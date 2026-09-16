@@ -9,6 +9,7 @@ create table tenant_isolation_probe (
 create index tenant_isolation_probe_business_id_idx on tenant_isolation_probe (business_id);
 
 alter table tenant_isolation_probe enable row level security;
+alter table tenant_isolation_probe force row level security;
 
 create policy tenant_isolation_probe_isolation on tenant_isolation_probe
     using (

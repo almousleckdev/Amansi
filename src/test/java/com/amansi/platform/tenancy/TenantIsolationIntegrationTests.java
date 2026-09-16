@@ -6,10 +6,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -21,6 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @Testcontainers
 @SpringBootTest
+@Import(TenantIsolationIntegrationTests.ProbeServiceConfig.class)
 class TenantIsolationIntegrationTests {
 
     @Container
@@ -49,6 +54,9 @@ class TenantIsolationIntegrationTests {
 
     @Autowired
     TenantScopedTransactionAspect tenantScopedTransactionAspect;
+
+    @Autowired
+    ProbeQueryService probeQueryService;
 
     TransactionTemplate transactionTemplate;
     TenantId tenantA;
@@ -86,18 +94,27 @@ class TenantIsolationIntegrationTests {
             tenantScopedTransactionAspect.applyTenantContext();
             jdbcTemplate.update("delete from tenant_isolation_probe");
         });
-        TenantContext.clear();
 
         TenantContext.set(tenantB);
         transactionTemplate.executeWithoutResult(status -> {
             tenantScopedTransactionAspect.applyTenantContext();
             jdbcTemplate.update("delete from tenant_isolation_probe");
         });
+
         TenantContext.clear();
     }
 
     @Test
     void queryWithoutTenantContextReturnsNoRows() {
+        List<String> labels = jdbcTemplate.queryForList("select label from tenant_isolation_probe", String.class);
+
+        assertThat(labels).isEmpty();
+    }
+
+    @Test
+    void queryWithGucExplicitlyResetToUndefinedReturnsNoRows() {
+        jdbcTemplate.execute("reset app.current_business_id");
+
         List<String> labels = jdbcTemplate.queryForList("select label from tenant_isolation_probe", String.class);
 
         assertThat(labels).isEmpty();
@@ -121,12 +138,41 @@ class TenantIsolationIntegrationTests {
         transactionTemplate.executeWithoutResult(status -> tenantScopedTransactionAspect.applyTenantContext());
         TenantContext.clear();
 
-        TenantContext.set(tenantB);
-        List<String> labels = transactionTemplate.execute(status -> {
-            tenantScopedTransactionAspect.applyTenantContext();
-            return jdbcTemplate.queryForList("select label from tenant_isolation_probe", String.class);
-        });
+        List<String> labels = jdbcTemplate.queryForList("select label from tenant_isolation_probe", String.class);
 
-        assertThat(labels).containsExactly("B row");
+        assertThat(labels).isEmpty();
+    }
+
+    @Test
+    void realTransactionalProxyAppliesTenantContextBeforeQueryExecutes() {
+        TenantContext.set(tenantA);
+
+        List<String> labels = probeQueryService.queryLabels();
+
+        assertThat(labels).containsExactly("A row");
+    }
+
+    @TestConfiguration
+    static class ProbeServiceConfig {
+
+        @Bean
+        ProbeQueryService probeQueryService(JdbcTemplate jdbcTemplate) {
+            return new ProbeQueryService(jdbcTemplate);
+        }
+    }
+
+    static class ProbeQueryService {
+
+        private final JdbcTemplate jdbcTemplate;
+
+        ProbeQueryService(JdbcTemplate jdbcTemplate) {
+            this.jdbcTemplate = jdbcTemplate;
+        }
+
+        @Transactional
+        @TenantScoped
+        public List<String> queryLabels() {
+            return jdbcTemplate.queryForList("select label from tenant_isolation_probe", String.class);
+        }
     }
 }
