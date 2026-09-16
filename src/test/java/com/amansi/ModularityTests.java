@@ -22,7 +22,7 @@ class ModularityTests {
             "sharedkernel", "platform", "identityinfrastructure", "customeridentity",
             "driveridentity", "tenancy", "platformadmin", "catalog", "cartordering",
             "paymentscommission", "deliverydispatch", "promotions", "reviews",
-            "notifications", "chat", "addressesgeo"
+            "notifications", "chat", "addressesgeo", "wishlist"
         );
 
         org.assertj.core.api.Assertions.assertThat(names)
