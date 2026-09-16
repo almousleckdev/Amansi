@@ -1,5 +1,6 @@
 package com.amansi;
 
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
 
@@ -25,7 +26,7 @@ class ModularityTests {
             "notifications", "chat", "addressesgeo", "wishlist"
         );
 
-        org.assertj.core.api.Assertions.assertThat(names)
+        Assertions.assertThat(names)
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 }
