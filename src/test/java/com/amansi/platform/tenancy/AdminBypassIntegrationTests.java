@@ -1,6 +1,7 @@
 package com.amansi.platform.tenancy;
 
 import com.amansi.sharedkernel.TenantId;
+import jakarta.persistence.EntityManagerFactory;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -43,6 +44,18 @@ class AdminBypassIntegrationTests {
     @Autowired
     @Qualifier("adminJdbcTemplate")
     JdbcTemplate adminJdbcTemplate;
+
+    @Autowired
+    EntityManagerFactory entityManagerFactory;
+
+    @Test
+    void jpaEntityManagerFactoryIsBoundToTheAppRoleNotTheAdminRole() {
+        try (var entityManager = entityManagerFactory.createEntityManager()) {
+            var currentUser = (String) entityManager.createNativeQuery("select current_user").getSingleResult();
+
+            assertThat(currentUser).isEqualTo("amansi_app");
+        }
+    }
 
     @Test
     void adminRoleSeesRowsAcrossAllTenantsWithoutAnyTenantContextSet() {
