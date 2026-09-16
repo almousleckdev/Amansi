@@ -1,0 +1,31 @@
+package com.amansi;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.modulith.core.ApplicationModules;
+
+class ModularityTests {
+
+    static final ApplicationModules MODULES = ApplicationModules.of(BackendApplication.class);
+
+    @Test
+    void modulesAreVerified() {
+        MODULES.verify();
+    }
+
+    @Test
+    void expectedModulesAreDetected() {
+        var names = MODULES.stream()
+            .map(module -> module.getIdentifier().toString())
+            .toList();
+
+        var expected = java.util.List.of(
+            "sharedkernel", "platform", "identityinfrastructure", "customeridentity",
+            "driveridentity", "tenancy", "platformadmin", "catalog", "cartordering",
+            "paymentscommission", "deliverydispatch", "promotions", "reviews",
+            "notifications", "chat", "addressesgeo"
+        );
+
+        org.assertj.core.api.Assertions.assertThat(names)
+            .containsExactlyInAnyOrderElementsOf(expected);
+    }
+}
