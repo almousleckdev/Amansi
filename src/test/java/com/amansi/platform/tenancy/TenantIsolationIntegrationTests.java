@@ -6,14 +6,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -25,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @Testcontainers
 @SpringBootTest
-@Import(TenantIsolationIntegrationTests.ProbeServiceConfig.class)
+@Import(ProbeServiceConfig.class)
 class TenantIsolationIntegrationTests {
 
     @Container
@@ -151,29 +148,5 @@ class TenantIsolationIntegrationTests {
         List<String> labels = probeQueryService.queryLabels();
 
         assertThat(labels).containsExactly("A row");
-    }
-
-    @TestConfiguration
-    static class ProbeServiceConfig {
-
-        @Bean
-        ProbeQueryService probeQueryService(JdbcTemplate jdbcTemplate) {
-            return new ProbeQueryService(jdbcTemplate);
-        }
-    }
-
-    static class ProbeQueryService {
-
-        private final JdbcTemplate jdbcTemplate;
-
-        ProbeQueryService(JdbcTemplate jdbcTemplate) {
-            this.jdbcTemplate = jdbcTemplate;
-        }
-
-        @Transactional
-        @TenantScoped
-        public List<String> queryLabels() {
-            return jdbcTemplate.queryForList("select label from tenant_isolation_probe", String.class);
-        }
     }
 }
