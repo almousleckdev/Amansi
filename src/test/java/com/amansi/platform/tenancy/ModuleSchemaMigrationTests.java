@@ -47,13 +47,13 @@ class ModuleSchemaMigrationTests {
             (Object) new String[]{
                 "customeridentity", "driveridentity", "tenancy", "platformadmin", "catalog",
                 "cartordering", "paymentscommission", "deliverydispatch", "promotions",
-                "reviews", "notifications", "chat", "addressesgeo"
+                "reviews", "notifications", "chat", "addressesgeo", "wishlist"
             });
 
         assertThat(schemas).containsExactlyInAnyOrder(
             "customeridentity", "driveridentity", "tenancy", "platformadmin", "catalog",
             "cartordering", "paymentscommission", "deliverydispatch", "promotions",
-            "reviews", "notifications", "chat", "addressesgeo");
+            "reviews", "notifications", "chat", "addressesgeo", "wishlist");
     }
 
     @Test

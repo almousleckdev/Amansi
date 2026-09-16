@@ -31,6 +31,20 @@ Both are created by `src/test/resources/db-init/roles.sql`, run automatically as
 script by both Testcontainers and docker-compose — never by a Flyway migration, since the app's
 own datasource depends on `amansi_app` already existing before it can connect.
 
+## Environment variables for deployment
+
+The application datasource and Flyway's migration datasource are configured independently
+(see "Database roles" above) — setting only `SPRING_DATASOURCE_*` variables leaves Flyway
+pointed at the default `localhost`/`postgres` values from `application.yml`, which will fail
+against a real database. Both must be set explicitly in any environment outside local
+docker-compose:
+
+- `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` — the
+  application's own connection, using the restricted `amansi_app` role.
+- `SPRING_FLYWAY_URL`, `SPRING_FLYWAY_USER`, `SPRING_FLYWAY_PASSWORD` — the migration
+  connection, using a role with schema-modification privileges (`postgres` locally; a
+  dedicated migration role in production).
+
 ## Module boundaries
 
 Every top-level package under `com.amansi` is a Spring Modulith module. `ModularityTests`

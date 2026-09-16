@@ -20,6 +20,7 @@ import org.testcontainers.utility.DockerImageName;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @Testcontainers
 @SpringBootTest
@@ -149,5 +150,25 @@ class TenantIsolationIntegrationTests {
         List<String> labels = probeQueryService.queryLabels();
 
         assertThat(labels).containsExactly("A row");
+    }
+
+    @Test
+    void insertWithMismatchedTenantIdIsRejectedByRowLevelSecurity() {
+        TenantContext.set(tenantA);
+
+        assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(status -> {
+            tenantScopedTransactionAspect.applyTenantContext();
+            jdbcTemplate.update(
+                "insert into tenant_isolation_probe (id, business_id, label) values (gen_random_uuid(), ?, 'mismatched row')",
+                tenantB.value());
+        })).isInstanceOf(org.springframework.dao.DataAccessException.class);
+    }
+
+    @Test
+    void applyTenantContextThrowsWhenNoTenantContextIsSet() {
+        TenantContext.clear();
+
+        assertThatThrownBy(() -> tenantScopedTransactionAspect.applyTenantContext())
+            .isInstanceOf(MissingTenantContextException.class);
     }
 }

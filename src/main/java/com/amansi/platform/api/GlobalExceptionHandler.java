@@ -23,4 +23,15 @@ public class GlobalExceptionHandler {
         problemDetail.setTitle("Resource Not Found");
         return problemDetail;
     }
+
+    @ExceptionHandler(org.springframework.web.bind.MethodArgumentNotValidException.class)
+    public ProblemDetail handleValidationException(org.springframework.web.bind.MethodArgumentNotValidException exception) {
+        var problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Validation failed");
+        problemDetail.setTitle("Validation Failed");
+        var errors = exception.getBindingResult().getFieldErrors().stream()
+            .map(org.springframework.validation.FieldError::getDefaultMessage)
+            .toList();
+        problemDetail.setProperty("errors", errors);
+        return problemDetail;
+    }
 }

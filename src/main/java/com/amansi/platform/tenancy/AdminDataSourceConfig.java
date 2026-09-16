@@ -22,6 +22,7 @@ public class AdminDataSourceConfig {
         dataSource.setUsername(username);
         dataSource.setPassword(password);
         dataSource.setPoolName("amansi-admin-pool");
+        dataSource.setMaximumPoolSize(2);
         return dataSource;
     }
 
