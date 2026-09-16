@@ -112,12 +112,13 @@ class TenantIsolationIntegrationTests {
     }
 
     @Test
-    void queryWithGucExplicitlyResetToUndefinedReturnsNoRows() {
-        jdbcTemplate.execute("reset app.current_business_id");
+    void queryOnAPristineConnectionNeverGivenTenantContextReturnsNoRows() throws java.sql.SQLException {
+        try (var connection = java.sql.DriverManager.getConnection(postgres.getJdbcUrl(), "amansi_app", "amansi_app");
+             var statement = connection.createStatement();
+             var resultSet = statement.executeQuery("select label from tenant_isolation_probe")) {
 
-        List<String> labels = jdbcTemplate.queryForList("select label from tenant_isolation_probe", String.class);
-
-        assertThat(labels).isEmpty();
+            assertThat(resultSet.next()).isFalse();
+        }
     }
 
     @Test
