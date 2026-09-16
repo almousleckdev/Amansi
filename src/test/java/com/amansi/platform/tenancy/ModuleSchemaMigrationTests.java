@@ -41,7 +41,7 @@ class ModuleSchemaMigrationTests {
     @Test
     void everyDataOwningModuleHasItsOwnSchema() {
         List<String> schemas = jdbcTemplate.queryForList(
-            "select schema_name from information_schema.schemata where schema_name = any(?)",
+            "select nspname from pg_catalog.pg_namespace where nspname = any(?)",
             String.class,
             (Object) new String[]{
                 "customeridentity", "driveridentity", "tenancy", "platformadmin", "catalog",
@@ -49,6 +49,17 @@ class ModuleSchemaMigrationTests {
                 "reviews", "notifications", "chat", "addressesgeo"
             });
 
-        assertThat(schemas).hasSize(13);
+        assertThat(schemas).containsExactlyInAnyOrder(
+            "customeridentity", "driveridentity", "tenancy", "platformadmin", "catalog",
+            "cartordering", "paymentscommission", "deliverydispatch", "promotions",
+            "reviews", "notifications", "chat", "addressesgeo");
+    }
+
+    @Test
+    void appRoleHasNoUsagePrivilegeOnThePlatformAdminSchema() {
+        Boolean canUse = jdbcTemplate.queryForObject(
+            "select has_schema_privilege('amansi_app', 'platformadmin', 'usage')", Boolean.class);
+
+        assertThat(canUse).isFalse();
     }
 }

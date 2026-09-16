@@ -13,7 +13,6 @@ create schema if not exists chat authorization amansi_app;
 create schema if not exists addressesgeo authorization amansi_app;
 
 grant usage on schema customeridentity, driveridentity, tenancy, catalog, cartordering,
-    paymentscommission, deliverydispatch, promotions, reviews, notifications, chat, addressesgeo,
-    platformadmin
+    paymentscommission, deliverydispatch, promotions, reviews, notifications, chat, addressesgeo
     to amansi_app;
 grant usage on schema platformadmin to amansi_admin;
