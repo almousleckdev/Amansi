@@ -1,0 +1,42 @@
+package com.amansi.driveridentity.interfaces;
+
+import com.amansi.driveridentity.application.DriverAuthenticationService;
+import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
+import com.amansi.sharedkernel.PhoneNumber;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/v1/driver/auth")
+public class DriverAuthController {
+
+    private final DriverAuthenticationService service;
+
+    public DriverAuthController(DriverAuthenticationService service) {
+        this.service = service;
+    }
+
+    @PostMapping("/otp/request")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public void requestOtp(@Valid @RequestBody PhoneOtpRequest request) {
+        service.requestPhoneOtp(PhoneNumber.of(request.phoneNumber()));
+    }
+
+    @PostMapping("/otp/verify")
+    public DriverAuthenticationResponse verifyOtp(@Valid @RequestBody OtpVerifyRequest request) {
+        var result = service.verifyPhoneOtpAndAuthenticate(PhoneNumber.of(request.phoneNumber()), request.code());
+        return DriverAuthenticationResponse.from(result);
+    }
+
+    @GetMapping("/status")
+    public DriverStatusResponse status() {
+        var accountId = AuthenticatedActorContext.current().orElseThrow().accountId();
+        return DriverStatusResponse.from(service.checkStatus(accountId));
+    }
+
+    @PostMapping("/refresh")
+    public TokenPairResponse refresh(@Valid @RequestBody RefreshRequest request) {
+        return TokenPairResponse.from(service.refresh(request.refreshToken()));
+    }
+}
