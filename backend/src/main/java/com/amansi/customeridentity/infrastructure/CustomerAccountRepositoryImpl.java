@@ -1,0 +1,62 @@
+package com.amansi.customeridentity.infrastructure;
+
+import com.amansi.customeridentity.domain.CustomerAccount;
+import com.amansi.customeridentity.domain.CustomerAccountRepository;
+import com.amansi.sharedkernel.PhoneNumber;
+import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
+import java.util.UUID;
+
+@Repository
+class CustomerAccountRepositoryImpl implements CustomerAccountRepository {
+
+    private final CustomerAccountJpaRepository jpaRepository;
+
+    CustomerAccountRepositoryImpl(CustomerAccountJpaRepository jpaRepository) {
+        this.jpaRepository = jpaRepository;
+    }
+
+    @Override
+    public Optional<CustomerAccount> findById(UUID id) {
+        return jpaRepository.findById(id).map(this::toDomain);
+    }
+
+    @Override
+    public Optional<CustomerAccount> findByPhoneNumber(PhoneNumber phoneNumber) {
+        return jpaRepository.findByPhoneNumber(phoneNumber.value()).map(this::toDomain);
+    }
+
+    @Override
+    public Optional<CustomerAccount> findByGoogleSubject(String googleSubject) {
+        return jpaRepository.findByGoogleSubject(googleSubject).map(this::toDomain);
+    }
+
+    @Override
+    public Optional<CustomerAccount> findByAppleSubject(String appleSubject) {
+        return jpaRepository.findByAppleSubject(appleSubject).map(this::toDomain);
+    }
+
+    @Override
+    public CustomerAccount save(CustomerAccount account) {
+        var entity = new CustomerAccountJpaEntity(
+            account.id(),
+            account.phoneNumber() != null ? account.phoneNumber().value() : null,
+            account.phoneVerified(),
+            account.googleSubject(),
+            account.appleSubject(),
+            account.createdAt());
+        var saved = jpaRepository.save(entity);
+        return toDomain(saved);
+    }
+
+    private CustomerAccount toDomain(CustomerAccountJpaEntity entity) {
+        return CustomerAccount.reconstitute(
+            entity.getId(),
+            entity.getPhoneNumber() != null ? PhoneNumber.of(entity.getPhoneNumber()) : null,
+            entity.isPhoneVerified(),
+            entity.getGoogleSubject(),
+            entity.getAppleSubject(),
+            entity.getCreatedAt());
+    }
+}
