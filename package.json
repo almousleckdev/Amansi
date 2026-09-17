@@ -6,6 +6,7 @@
   "scripts": {
     "build": "pnpm -r --filter=./web/** build",
     "lint": "pnpm -r --filter=./web/** lint",
-    "test": "pnpm -r --filter=./packages/** test"
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck"
   }
 }

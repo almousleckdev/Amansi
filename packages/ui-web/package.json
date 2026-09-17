@@ -10,7 +10,8 @@
     "./styles/tokens.css": "./src/styles/tokens.css"
   },
   "scripts": {
-    "test": "vitest run"
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
     "react": "^19"
