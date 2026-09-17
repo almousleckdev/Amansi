@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@amansi/ui-web/styles/tokens.css";
 
 :root {
   --background: #ffffff;
