@@ -34,6 +34,24 @@ how `V4`–`V6` were never given their own dedicated migration test either.
 
 ## Global Constraints
 
+- **Amendment discovered during Task 3 execution, applies to every remaining task:** every
+  `@SpringBootTest`-annotated integration test in this plan relies on the test-classpath JWT
+  secret default added in Task 1 (`src/test/resources/config/application.yml`) — never pass
+  `properties = "amansi.security.jwt-secret=" + "..."` as an annotation attribute. This was the
+  plan's original (wrong) pattern; `"a".repeat(32)` is not a Java compile-time constant, so it
+  cannot appear inside an annotation element, and every such usage has already been removed from
+  this plan's text. Every `@SpringBootTest` in this plan whose class body needs a valid secret at
+  all already gets one automatically from Task 1's global test config — plain `@SpringBootTest`
+  with no `properties` attribute is correct everywhere in this plan.
+- **Second amendment, also discovered during Task 3:** `@SpringBootTest` boots the full
+  application context, which includes JPA/datasource auto-configuration — this needs a reachable
+  real Postgres even for a test that never touches a repository, or context startup fails/hangs.
+  Every `@SpringBootTest`-annotated integration test in this plan must pair a `PostgreSQLContainer`
+  (the same `postgis/postgis:18-3.6-alpine` + `db-init/roles.sql` + datasource/flyway
+  dynamic-properties pattern used throughout this plan and the existing codebase) alongside
+  whatever else it needs (Redis, WireMock) — this has been corrected in every remaining task's
+  test below; Task 4's `TokenServiceIntegrationTests`, Task 5's two ID-token verifier tests, and
+  Task 6's `ActorTypeAuthenticationFilterIntegrationTests` are the ones that were missing it.
 - No comments in any source file. No `Co-Authored-By: Claude` or any AI-attribution trailer in
   any commit message — see `CLAUDE.md`'s Git Conventions section, this is a hard rule.
 - Domain aggregates (`CustomerAccount`, `DriverAccount`) have zero imports from `jakarta.persistence`,
@@ -290,11 +308,19 @@ public class RedisConfig {
         template.setConnectionFactory(connectionFactory);
         template.setKeySerializer(new StringRedisSerializer());
         template.setValueSerializer(new StringRedisSerializer());
+        template.setHashKeySerializer(new StringRedisSerializer());
+        template.setHashValueSerializer(new StringRedisSerializer());
         template.afterPropertiesSet();
         return template;
     }
 }
 ```
+
+(The two hash serializers were added retroactively — the original version left them unset,
+which defaults to Java serialization and breaks native Redis hash-integer commands like `HINCRBY`.
+Task 3's `OtpService` calls `redisTemplate.opsForHash().increment(...)`, which surfaced this as a
+`RedisSystemException: ERR hash value is not an integer` — fixed and verified there, folded back
+into this task's canonical code for anyone building Task 1 fresh from this plan.)
 
 - [ ] **Step 8: Add a minimal, permissive `SecurityConfig`**
 
@@ -670,6 +696,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
@@ -678,15 +705,28 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @Testcontainers
-@SpringBootTest(properties = "amansi.security.jwt-secret=" + "a".repeat(32))
+@SpringBootTest
 class OtpServiceIntegrationTests {
+
+    @Container
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgis/postgis:18-3.6-alpine").asCompatibleSubstituteFor("postgres"))
+        .withUsername("postgres")
+        .withPassword("postgres")
+        .withDatabaseName("amansi")
+        .withInitScript("db-init/roles.sql");
 
     @Container
     static GenericContainer<?> redis = new GenericContainer<>(DockerImageName.parse("redis:7-alpine"))
         .withExposedPorts(6379);
 
     @DynamicPropertySource
-    static void redisProperties(DynamicPropertyRegistry registry) {
+    static void properties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", () -> "amansi_app");
+        registry.add("spring.datasource.password", () -> "amansi_app");
+        registry.add("spring.flyway.url", postgres::getJdbcUrl);
+        registry.add("spring.flyway.user", () -> "postgres");
+        registry.add("spring.flyway.password", () -> "postgres");
         registry.add("spring.data.redis.host", redis::getHost);
         registry.add("spring.data.redis.port", () -> redis.getMappedPort(6379));
     }
@@ -941,6 +981,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
@@ -952,15 +993,28 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @Testcontainers
-@SpringBootTest(properties = "amansi.security.jwt-secret=" + "a".repeat(32))
+@SpringBootTest
 class TokenServiceIntegrationTests {
+
+    @Container
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgis/postgis:18-3.6-alpine").asCompatibleSubstituteFor("postgres"))
+        .withUsername("postgres")
+        .withPassword("postgres")
+        .withDatabaseName("amansi")
+        .withInitScript("db-init/roles.sql");
 
     @Container
     static GenericContainer<?> redis = new GenericContainer<>(DockerImageName.parse("redis:7-alpine"))
         .withExposedPorts(6379);
 
     @DynamicPropertySource
-    static void redisProperties(DynamicPropertyRegistry registry) {
+    static void properties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", () -> "amansi_app");
+        registry.add("spring.datasource.password", () -> "amansi_app");
+        registry.add("spring.flyway.url", postgres::getJdbcUrl);
+        registry.add("spring.flyway.user", () -> "postgres");
+        registry.add("spring.flyway.password", () -> "postgres");
         registry.add("spring.data.redis.host", redis::getHost);
         registry.add("spring.data.redis.port", () -> redis.getMappedPort(6379));
     }
@@ -1326,6 +1380,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.utility.DockerImageName;
 
 import java.time.Instant;
 import java.util.Date;
@@ -1335,8 +1393,16 @@ import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@SpringBootTest(properties = "amansi.security.jwt-secret=" + "a".repeat(32))
+@Testcontainers
+@SpringBootTest
 class GoogleIdTokenVerifierIntegrationTests {
+
+    @Container
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgis/postgis:18-3.6-alpine").asCompatibleSubstituteFor("postgres"))
+        .withUsername("postgres")
+        .withPassword("postgres")
+        .withDatabaseName("amansi")
+        .withInitScript("db-init/roles.sql");
 
     @RegisterExtension
     static WireMockExtension wireMock = WireMockExtension.newInstance().options(wireMockConfig().dynamicPort()).build();
@@ -1345,6 +1411,12 @@ class GoogleIdTokenVerifierIntegrationTests {
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) throws Exception {
+        registry.add("spring.datasource.url", postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", () -> "amansi_app");
+        registry.add("spring.datasource.password", () -> "amansi_app");
+        registry.add("spring.flyway.url", postgres::getJdbcUrl);
+        registry.add("spring.flyway.user", () -> "postgres");
+        registry.add("spring.flyway.password", () -> "postgres");
         rsaKey = new RSAKeyGenerator(2048).keyID("test-key").generate();
         registry.add("amansi.identity.google.jwks-uri", () -> wireMock.baseUrl() + "/certs");
         registry.add("amansi.identity.google.client-id", () -> "test-client-id");
@@ -1580,6 +1652,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
@@ -1597,14 +1670,26 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ActorTypeAuthenticationFilterIntegrationTests {
 
     @Container
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgis/postgis:18-3.6-alpine").asCompatibleSubstituteFor("postgres"))
+        .withUsername("postgres")
+        .withPassword("postgres")
+        .withDatabaseName("amansi")
+        .withInitScript("db-init/roles.sql");
+
+    @Container
     static GenericContainer<?> redis = new GenericContainer<>(DockerImageName.parse("redis:7-alpine"))
         .withExposedPorts(6379);
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", () -> "amansi_app");
+        registry.add("spring.datasource.password", () -> "amansi_app");
+        registry.add("spring.flyway.url", postgres::getJdbcUrl);
+        registry.add("spring.flyway.user", () -> "postgres");
+        registry.add("spring.flyway.password", () -> "postgres");
         registry.add("spring.data.redis.host", redis::getHost);
         registry.add("spring.data.redis.port", () -> redis.getMappedPort(6379));
-        registry.add("amansi.security.jwt-secret", () -> "a".repeat(32));
     }
 
     @org.springframework.boot.test.context.TestConfiguration
@@ -2097,7 +2182,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Testcontainers
-@SpringBootTest(properties = "amansi.security.jwt-secret=" + "a".repeat(32))
+@SpringBootTest
 class CustomerAccountRepositoryImplIntegrationTests {
 
     @Container
@@ -2450,7 +2535,7 @@ import org.testcontainers.utility.DockerImageName;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Testcontainers
-@SpringBootTest(properties = "amansi.security.jwt-secret=" + "a".repeat(32))
+@SpringBootTest
 class CustomerAuthenticationServiceIntegrationTests {
 
     @Container
@@ -3383,7 +3468,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Testcontainers
-@SpringBootTest(properties = "amansi.security.jwt-secret=" + "a".repeat(32))
+@SpringBootTest
 class DriverAccountRepositoryImplIntegrationTests {
 
     @Container
@@ -3673,7 +3758,7 @@ import org.testcontainers.utility.DockerImageName;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Testcontainers
-@SpringBootTest(properties = "amansi.security.jwt-secret=" + "a".repeat(32))
+@SpringBootTest
 class DriverAuthenticationServiceIntegrationTests {
 
     @Container
@@ -4305,7 +4390,7 @@ git commit -m "feat: add driver authentication REST endpoints"
   manually-constructed `Validator`, not full Spring Boot context startup with a blank secret — this
   plan does not include a dedicated "app refuses to start with a blank `AMANSI_JWT_SECRET`" test,
   since every other integration test in Tasks 3+ already supplies a valid one via
-  `@SpringBootTest(properties = "amansi.security.jwt-secret=" + "a".repeat(32))`, which would
+  `@SpringBootTest`, which would
   itself fail to start (and thus fail the whole test) if the fail-fast wiring were broken — this is
   adequate indirect coverage, not a gap, but is called out here so it isn't mistaken for
   deliberately-designed direct coverage.
