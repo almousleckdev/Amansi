@@ -175,9 +175,11 @@ Product-level risks:
 
 ## 10. Non-Functional Notes
 
-- Primary market: Mali. French is the likely primary language; local language support
-  (e.g. Bambara) is a plausible future requirement — not scoped for V1 but the architecture
-  should not hard-code English-only text.
+- **Confirmed:** UI language support is **English and French only** across all client
+  applications (Customer, Driver, Vendor panel, Admin panel) — no other language (e.g. Bambara)
+  is in scope. All UI text must go through an i18n layer (no hard-coded English-only strings in
+  any client), even though only two locales are supported today, so adding a third later is a
+  translation-file change, not a code change.
 - Currency: assume CFA franc (XOF) unless told otherwise (open question §8.2 covers payment
   rails, not currency itself).
 - Connectivity: design should tolerate intermittent/low-bandwidth mobile connections common in
