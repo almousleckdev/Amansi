@@ -199,11 +199,16 @@ rather than a single cross-platform look. Screens are composed from these adapti
 individual feature code never hand-rolls a platform check — the platform-adaptive rule is
 enforced once, in the design system, not re-decided per screen.
 
-Mobbin MCP is used during screen-level design work to study Meituan Takeaway's UX patterns for
-inspiration (information density, order-tracking presentation, etc.) — explicitly as a reference,
-never a template to copy, and always filtered through the platform-adaptive requirement (a
-pattern borrowed from Meituan still has to become properly Cupertino on iOS, not transplanted
-as-is).
+Mobbin MCP is used during screen-level design work to study reference apps' UX patterns for
+inspiration — explicitly as a reference, never a template to copy, and always filtered through
+the platform-adaptive requirement (a borrowed pattern still has to become properly Cupertino on
+iOS, not transplanted as-is). Mobbin has no Meituan driver/rider app indexed (only the
+customer-facing "Meituan Takeaway" app exists there — confirmed by search, not assumed), so the
+two client apps use different references:
+
+- **Customer app** — Meituan Takeaway (information density, order-tracking presentation, etc.).
+- **Driver app** — Grab Driver (order acceptance, active-delivery/navigation, earnings — the
+  closest available analog to Amansi's driver role, since no Meituan rider app exists in Mobbin).
 
 ## 10. Multi-Tenancy Enforcement at Architecture Level
 
