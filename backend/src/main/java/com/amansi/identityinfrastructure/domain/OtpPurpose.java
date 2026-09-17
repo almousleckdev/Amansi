@@ -1,0 +1,7 @@
+package com.amansi.identityinfrastructure.domain;
+
+public enum OtpPurpose {
+    CUSTOMER_PHONE_AUTH,
+    CUSTOMER_LINK_PHONE,
+    DRIVER_PHONE_AUTH
+}
