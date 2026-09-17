@@ -59,7 +59,11 @@ amansi/
 | Admin panel | `web/admin` | Next.js + TypeScript | Not yet confirmed — see open questions in `docs/PRODUCT_REQUIREMENTS.md` |
 
 Both mobile apps use **strict platform-adaptive UI**: iOS renders Cupertino patterns, Android
-renders Material patterns, via the shared `amansi_design_system` package. Both web apps share a
+renders Material patterns, via the shared `amansi_design_system` package. As of this foundation
+phase, both apps' home screens are still generic placeholders on a plain `MaterialApp` shell —
+`AmansiButton` exists but isn't wired into either app yet. The first real screen's implementation
+should use it and introduce an adaptive shell (e.g. `AmansiScaffold`/`AmansiAppBar`) rather than
+defaulting to Material everywhere. Both web apps share a
 Tailwind-based design system (`@amansi/ui-web`) without coupling vendor and admin business logic
 to one another.
 
