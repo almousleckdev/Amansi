@@ -1,2 +1,11 @@
 export { Skeleton } from "./skeleton/Skeleton";
 export type { SkeletonProps } from "./skeleton/Skeleton";
+export { SkeletonText } from "./skeleton/SkeletonText";
+export type { SkeletonTextProps } from "./skeleton/SkeletonText";
+export { SkeletonCard } from "./skeleton/SkeletonCard";
+export { SkeletonList } from "./skeleton/SkeletonList";
+export type { SkeletonListProps } from "./skeleton/SkeletonList";
+export { SkeletonTable } from "./skeleton/SkeletonTable";
+export type { SkeletonTableProps } from "./skeleton/SkeletonTable";
+export { SkeletonForm } from "./skeleton/SkeletonForm";
+export type { SkeletonFormProps } from "./skeleton/SkeletonForm";
