@@ -11,6 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.util.UrlPathHelper;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
@@ -18,6 +19,8 @@ import java.util.LinkedHashMap;
 
 @Component
 public class ActorTypeAuthenticationFilter extends OncePerRequestFilter {
+
+    private static final UrlPathHelper PATH_HELPER = UrlPathHelper.defaultInstance;
 
     private final TokenService tokenService;
     private final ObjectMapper objectMapper;
@@ -31,7 +34,7 @@ public class ActorTypeAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
         try {
-            String path = request.getRequestURI();
+            String path = PATH_HELPER.getPathWithinApplication(request);
             var requirement = resolveRequirement(path);
 
             if (requirement == null) {

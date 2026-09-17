@@ -22,6 +22,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
+import java.net.URI;
 import java.time.Duration;
 import java.util.UUID;
 
@@ -118,5 +119,11 @@ class ActorTypeAuthenticationFilterIntegrationTests {
     void publicOtpRequestPathIsNeverBlockedByTheFilter() throws Exception {
         mockMvc.perform(get("/api/v1/customer/auth/otp/request-probe"))
             .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void percentEncodedDriverStatusPathIsRejectedWithoutAValidToken() throws Exception {
+        mockMvc.perform(get(URI.create("/api/v1/dri%76er/auth/status")))
+            .andExpect(status().isUnauthorized());
     }
 }
