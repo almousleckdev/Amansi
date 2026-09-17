@@ -99,6 +99,22 @@ class DriverAuthControllerIntegrationTests {
     }
 
     @Test
+    void requestingOtpWithANullPhoneNumberReturnsBadRequestNotAServerError() throws Exception {
+        mockMvc.perform(post("/api/v1/driver/auth/otp/request")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"phoneNumber\": null}"))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void requestingOtpWithAMissingPhoneNumberReturnsBadRequestNotAServerError() throws Exception {
+        mockMvc.perform(post("/api/v1/driver/auth/otp/request")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}"))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void statusEndpointWithAValidStatusTokenReturnsTheCurrentStatus() throws Exception {
         String phone = "+22375000002";
         mockMvc.perform(post("/api/v1/driver/auth/otp/request")

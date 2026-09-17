@@ -121,6 +121,22 @@ class CustomerAuthControllerIntegrationTests {
     }
 
     @Test
+    void requestingOtpWithANullPhoneNumberReturnsBadRequestNotAServerError() throws Exception {
+        mockMvc.perform(post("/api/v1/customer/auth/otp/request")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"phoneNumber\": null}"))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void requestingOtpWithAMissingPhoneNumberReturnsBadRequestNotAServerError() throws Exception {
+        mockMvc.perform(post("/api/v1/customer/auth/otp/request")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}"))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void googleFlowThenPhoneLinkFlowReturnsAWorkingTokenPair() throws Exception {
         String idToken = "test-only-not-a-real-jwt:google-sub-controller-1";
 
