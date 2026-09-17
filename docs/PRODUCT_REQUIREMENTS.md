@@ -1,0 +1,185 @@
+# Amansi — Product Requirements
+
+Status: **Foundation phase.** This document captures confirmed product decisions and open
+questions for a Mali-first, multi-tenant food marketplace. See `DOMAIN_MODEL.md` for entity-level
+detail and `MULTI_TENANCY.md` for the tenant model.
+
+## 1. Vision
+
+A multi-tenant marketplace connecting independent food vendors in Mali with customers, fulfilled
+by a platform-managed driver network. Built so that the same core (tenancy, catalog, ordering,
+payments, delivery, promotions, reviews) can support additional retail verticals later without a
+redesign.
+
+## 2. Client Surfaces
+
+| Surface | Users | Platform |
+|---|---|---|
+| Customer app | End customers placing orders | Flutter mobile |
+| Driver app | Platform-approved delivery drivers | Flutter mobile |
+| Vendor panel | Vendor owners/managers/staff | Web (proposed — see `ARCHITECTURE.md`) |
+| Platform Admin panel | Amansi platform operators | Web (proposed — see `ARCHITECTURE.md`) |
+| Backend/API | Serves all of the above | See `ARCHITECTURE.md` |
+
+## 3. Actors & Roles
+
+| Actor | Description | Tenant-scoped? |
+|---|---|---|
+| Customer | Places orders, browses vendors, rates orders | No — platform user |
+| Driver | Delivers orders, part of the platform driver pool | No — platform user |
+| Vendor Owner | Ultimate owner of a Business; full authority over it | Yes — scoped to one Business |
+| Vendor Manager | Delegated authority over a Business or specific Locations | Yes |
+| Vendor Staff | Operational role (e.g. order acceptance, catalog updates) | Yes, and optionally further scoped to specific Locations |
+| Platform Admin | Operates across all tenants; approvals, disputes, configuration | No — cross-tenant by design |
+| Platform Support/Ops | Narrower admin capabilities (support tooling) | No — cross-tenant, permission-limited |
+
+Full role/permission detail: `MULTI_TENANCY.md` §5.
+
+## 4. Authentication Requirements (Confirmed)
+
+### Customer app
+- Phone number + OTP.
+- Google Sign-In and Apple Sign-In as alternatives.
+- No email/password authentication.
+- A customer account cannot authenticate into the Driver app.
+
+### Driver app
+- Phone number + OTP only. No Google/Apple sign-in.
+- Driver accounts are created and approved by the platform.
+- A driver cannot authenticate/use the Driver app until their account is confirmed/approved,
+  even if phone verification succeeds.
+- A driver account cannot authenticate into the Customer app.
+
+### Vendor panel / Platform Admin panel
+**Not yet confirmed — open question, see §8.**
+
+Architecturally, Customer and Driver identities are separate accounts in separate bounded
+contexts (not one account with a role switch) — see `ARCHITECTURE.md` §8. This is what makes the
+"cannot cross-login" rule structural rather than a UI restriction. The same phone number may
+independently hold a Customer account, a Driver account, and a Vendor staff account — these are
+distinct records, not a shared identity.
+
+## 5. MVP Feature Scope
+
+### Customer app
+- Discover vendors/locations by proximity, browse catalog, search.
+- Build a single-vendor cart, checkout, track order status and driver location live.
+- Manage saved addresses (GPS-pin based).
+- Rate completed orders (vendor and driver separately).
+- Order-scoped chat with vendor and driver.
+- Apply promotions/coupons at checkout.
+- Save products to a personal wishlist for later (products only, private to the customer).
+
+### Driver app
+- Apply/onboard as a driver; see approval status.
+- Go online/offline, receive and accept/reject delivery assignments.
+- Navigate to vendor and customer, update delivery task status.
+- Order-scoped chat with customer.
+- View earnings per delivery (payout mechanics depend on §8 payment custody decision).
+
+### Vendor panel
+- Manage Business profile and Location(s).
+- Manage catalog: products and option groups, per-location availability/pricing, and
+  vendor-specific menu organization. Products are assigned to existing platform categories —
+  vendors cannot create or edit categories.
+- Accept/reject/prepare incoming orders.
+- Manage staff accounts and their permissions/location scope.
+- View orders, payouts (pending payment model decision), and reviews; respond to reviews.
+- Create vendor-funded promotions.
+
+### Platform Admin panel
+- Own and manage the global product category taxonomy.
+- Approve/suspend vendors and locations.
+- Approve/reject driver applications.
+- Configure default and per-vendor commission rates.
+- Cross-tenant order/dispute visibility and resolution.
+- Manage platform-funded promotions.
+- Moderate reviews.
+
+## 6. Explicitly Out of Scope for V1
+
+- Multi-vendor cart / split checkout.
+- Vendor-owned/managed delivery fleets (driver pool is platform-managed only).
+- Actual payment gateway integration. Providers are now confirmed as Orange Money and Moov
+  Money for V1 (§7), but no integration work happens until payment custody (§8.1) is resolved.
+- Automated dispatch/matching algorithm design (the domain must support it; the algorithm itself
+  is a later design task).
+- Multi-currency support (assume CFA franc only unless told otherwise).
+- Any non-restaurant vertical content (grocery, pharmacy, etc.) — the domain must not preclude
+  it, but no vertical-specific features are built now.
+- Real-time chat infrastructure choice, push/SMS provider integration.
+- Any UI screens — this phase is domain/architecture only.
+
+## 7. Confirmed Business Decisions
+
+| Decision | Choice |
+|---|---|
+| Cart scope | Single-vendor (single-location) cart only |
+| Driver model | Platform-managed driver pool, dispatched across vendors |
+| Tenant isolation strategy | Shared database, `business_id` on every tenant-owned record, enforced isolation (app layer + DB row-level security) |
+| Staff scope | Staff accounts belong to the Business (tenant), assignable to specific Locations |
+| Commission model | Per-vendor configurable rate, platform-set default |
+| Delivery fee | Platform-calculated, not vendor-set |
+| Catalog model | Generic Product/Category/Option model from day one, reusable beyond restaurants |
+| Category taxonomy ownership | Platform Admin owns and manages the global category taxonomy. Vendors select existing categories for their products and cannot create duplicate global categories. Vendor-specific menu organization is a separate, vendor-owned concept. |
+| Cancellation/refund authority | Tiered: customer can self-cancel before vendor acceptance; vendor can cancel/reject before preparation begins; platform admin can cancel/refund at any stage |
+| Addressing | GPS-pin-first, with free-text landmark description; no dependency on formal street addressing |
+| Promotion funding | Configurable per promotion: platform-funded, vendor-funded, or split |
+| Mobile money providers (V1) | Orange Money and Moov Money (Mali) |
+| Mobile stack | Flutter + Riverpod, shared design system, strict platform-adaptive UI (Cupertino/Material) |
+| Backend architectural style | Clean Architecture + DDD + Modular Monolith |
+| Backend language | Java 21 |
+| Wishlist scope | Products only (not vendors/locations), customer-private, own module (`docs/DOMAIN_MODEL.md` §22) |
+
+## 8. Open Questions Requiring Project Owner Confirmation
+
+These are **not implemented and not assumed**. Each blocks the directly related domain area.
+
+1. **Payment custody** — Is Amansi the merchant of record (collects payment, holds funds, pays
+   out vendors minus commission), or do vendors collect directly and get invoiced for commission
+   separately? This blocks the entire Payments & Commission domain and payout mechanics. This
+   remains open regardless of the mobile money providers now being confirmed (§7) — custody is a
+   separate question from which providers are integrated.
+2. **Vendor panel / Admin panel authentication method** — Not specified. Recommendation: reuse
+   phone + OTP for consistency and to avoid building password-reset flows, but this needs
+   explicit sign-off since it wasn't part of the original instruction.
+3. **Customer identity when signing in via Google/Apple** — Is a verified phone number still
+   mandatory (collected before first order), given SMS is used for delivery communication? If
+   so, at what point in the flow is it collected?
+4. **Driver application/approval workflow** — Does a driver self-register in the app (phone OTP
+   verifies identity, then submits documents, then waits for admin approval), or are accounts
+   created entirely by platform staff with no driver-initiated flow? What documents/KYC are
+   required for Mali?
+5. **Per-location catalog** — Assumed that catalog is owned at Business level with per-Location
+   availability/price overrides (a location can hide or reprice an item). Needs confirmation.
+6. **Exact cancellation/refund windows** — The tiered authority model is confirmed; the specific
+   time windows and refund percentages are not defined yet.
+7. **Tax/VAT handling** — Does Mali require tax to be calculated/itemized on orders? Not
+   addressed yet.
+8. **Vendor onboarding process** — Self-service application vs. platform-initiated onboarding;
+   what verification/legal documentation is required before a Business goes ACTIVE?
+9. **Backend and Vendor/Admin panel tech stack** — Proposed in `ARCHITECTURE.md`, pending your
+   approval before anything is scaffolded.
+
+## 9. Risks
+
+See `ARCHITECTURE.md` §14 and `MULTI_TENANCY.md` §9 for architecture- and tenancy-specific risks.
+Product-level risks:
+
+- Building Payments before the custody question is resolved would require rework of money-moving
+  code — this domain is intentionally sequenced last among core flows.
+- Undefined driver KYC/approval requirements could block the Driver app's core value proposition
+  (a working, trustworthy delivery pool) at launch.
+- GPS-pin-first addressing depends on customers having reasonable location accuracy/data
+  connectivity at signup and checkout — worth validating early with real Malian address data.
+
+## 10. Non-Functional Notes
+
+- Primary market: Mali. French is the likely primary language; local language support
+  (e.g. Bambara) is a plausible future requirement — not scoped for V1 but the architecture
+  should not hard-code English-only text.
+- Currency: assume CFA franc (XOF) unless told otherwise (open question §8.2 covers payment
+  rails, not currency itself).
+- Connectivity: design should tolerate intermittent/low-bandwidth mobile connections common in
+  the target market — this affects later technical choices (e.g. sync strategy, image sizes),
+  not the domain model itself.

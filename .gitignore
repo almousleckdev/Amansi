@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.turbo/
+.env
+.env.local
+.env.*.local
+!.env.example
+**/env/*.json
+!**/env/*.example.json
+/backend/
+/build/
+.idea/
+.junie/
+.DS_Store
+*.log
