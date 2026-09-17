@@ -1,6 +1,7 @@
 package com.amansi.customeridentity.domain;
 
 import com.amansi.sharedkernel.PhoneNumber;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -8,14 +9,14 @@ import java.util.UUID;
 public class CustomerAccount {
 
     private final UUID id;
-    private PhoneNumber phoneNumber;
+    private @Nullable PhoneNumber phoneNumber;
     private boolean phoneVerified;
-    private final String googleSubject;
-    private final String appleSubject;
+    private final @Nullable String googleSubject;
+    private final @Nullable String appleSubject;
     private final Instant createdAt;
 
-    private CustomerAccount(UUID id, PhoneNumber phoneNumber, boolean phoneVerified,
-            String googleSubject, String appleSubject, Instant createdAt) {
+    private CustomerAccount(UUID id, @Nullable PhoneNumber phoneNumber, boolean phoneVerified,
+            @Nullable String googleSubject, @Nullable String appleSubject, Instant createdAt) {
         this.id = id;
         this.phoneNumber = phoneNumber;
         this.phoneVerified = phoneVerified;
@@ -36,8 +37,8 @@ public class CustomerAccount {
         return new CustomerAccount(UUID.randomUUID(), null, false, null, appleSubject, Instant.now());
     }
 
-    public static CustomerAccount reconstitute(UUID id, PhoneNumber phoneNumber, boolean phoneVerified,
-            String googleSubject, String appleSubject, Instant createdAt) {
+    public static CustomerAccount reconstitute(UUID id, @Nullable PhoneNumber phoneNumber, boolean phoneVerified,
+            @Nullable String googleSubject, @Nullable String appleSubject, Instant createdAt) {
         return new CustomerAccount(id, phoneNumber, phoneVerified, googleSubject, appleSubject, createdAt);
     }
 
@@ -50,7 +51,7 @@ public class CustomerAccount {
         return id;
     }
 
-    public PhoneNumber phoneNumber() {
+    public @Nullable PhoneNumber phoneNumber() {
         return phoneNumber;
     }
 
@@ -58,11 +59,11 @@ public class CustomerAccount {
         return phoneVerified;
     }
 
-    public String googleSubject() {
+    public @Nullable String googleSubject() {
         return googleSubject;
     }
 
-    public String appleSubject() {
+    public @Nullable String appleSubject() {
         return appleSubject;
     }
 

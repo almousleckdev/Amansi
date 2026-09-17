@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -16,16 +17,16 @@ public class CustomerAccountJpaEntity {
     private UUID id;
 
     @Column(name = "phone_number")
-    private String phoneNumber;
+    private @Nullable String phoneNumber;
 
     @Column(name = "phone_verified", nullable = false)
     private boolean phoneVerified;
 
     @Column(name = "google_subject")
-    private String googleSubject;
+    private @Nullable String googleSubject;
 
     @Column(name = "apple_subject")
-    private String appleSubject;
+    private @Nullable String appleSubject;
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
@@ -33,8 +34,8 @@ public class CustomerAccountJpaEntity {
     protected CustomerAccountJpaEntity() {
     }
 
-    public CustomerAccountJpaEntity(UUID id, String phoneNumber, boolean phoneVerified,
-            String googleSubject, String appleSubject, Instant createdAt) {
+    public CustomerAccountJpaEntity(UUID id, @Nullable String phoneNumber, boolean phoneVerified,
+            @Nullable String googleSubject, @Nullable String appleSubject, Instant createdAt) {
         this.id = id;
         this.phoneNumber = phoneNumber;
         this.phoneVerified = phoneVerified;
@@ -47,7 +48,7 @@ public class CustomerAccountJpaEntity {
         return id;
     }
 
-    public String getPhoneNumber() {
+    public @Nullable String getPhoneNumber() {
         return phoneNumber;
     }
 
@@ -55,11 +56,11 @@ public class CustomerAccountJpaEntity {
         return phoneVerified;
     }
 
-    public String getGoogleSubject() {
+    public @Nullable String getGoogleSubject() {
         return googleSubject;
     }
 
-    public String getAppleSubject() {
+    public @Nullable String getAppleSubject() {
         return appleSubject;
     }
 
