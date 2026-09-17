@@ -69,4 +69,32 @@ class GlobalExceptionHandlerTests {
             .andExpect(jsonPath("$.errors").isArray())
             .andExpect(jsonPath("$.errors[0]").isNotEmpty());
     }
+
+    @Test
+    void rateLimitedExceptionMapsToTooManyRequestsProblemDetail() throws Exception {
+        mockMvc.perform(get("/diagnostics/rate-limited"))
+            .andExpect(status().isTooManyRequests())
+            .andExpect(jsonPath("$.title").value("Rate Limited"));
+    }
+
+    @Test
+    void expiredResourceExceptionMapsToGoneProblemDetail() throws Exception {
+        mockMvc.perform(get("/diagnostics/expired-resource"))
+            .andExpect(status().isGone())
+            .andExpect(jsonPath("$.title").value("Resource Expired"));
+    }
+
+    @Test
+    void invalidCredentialsExceptionMapsToUnauthorizedProblemDetail() throws Exception {
+        mockMvc.perform(get("/diagnostics/invalid-credentials"))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.title").value("Invalid Credentials"));
+    }
+
+    @Test
+    void accountNotApprovedExceptionMapsToForbiddenProblemDetail() throws Exception {
+        mockMvc.perform(get("/diagnostics/account-not-approved"))
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.title").value("Account Not Approved"));
+    }
 }

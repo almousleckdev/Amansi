@@ -36,4 +36,36 @@ public class GlobalExceptionHandler {
         problemDetail.setProperty("errors", errors);
         return problemDetail;
     }
+
+    @ExceptionHandler(RateLimitedException.class)
+    public ProblemDetail handleRateLimited(RateLimitedException exception) {
+        var problemDetail = ProblemDetail.forStatusAndDetail(
+            HttpStatus.TOO_MANY_REQUESTS, exception.getMessage());
+        problemDetail.setTitle("Rate Limited");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(ExpiredResourceException.class)
+    public ProblemDetail handleExpiredResource(ExpiredResourceException exception) {
+        var problemDetail = ProblemDetail.forStatusAndDetail(
+            HttpStatus.GONE, exception.getMessage());
+        problemDetail.setTitle("Resource Expired");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ProblemDetail handleInvalidCredentials(InvalidCredentialsException exception) {
+        var problemDetail = ProblemDetail.forStatusAndDetail(
+            HttpStatus.UNAUTHORIZED, exception.getMessage());
+        problemDetail.setTitle("Invalid Credentials");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(AccountNotApprovedException.class)
+    public ProblemDetail handleAccountNotApproved(AccountNotApprovedException exception) {
+        var problemDetail = ProblemDetail.forStatusAndDetail(
+            HttpStatus.FORBIDDEN, exception.getMessage());
+        problemDetail.setTitle("Account Not Approved");
+        return problemDetail;
+    }
 }

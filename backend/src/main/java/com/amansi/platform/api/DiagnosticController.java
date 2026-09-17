@@ -27,6 +27,26 @@ class DiagnosticController {
     void validate(@Valid @RequestBody ValidatedRequest request) {
     }
 
+    @GetMapping("/diagnostics/rate-limited")
+    void rateLimited() {
+        throw new RateLimitedException("simulated rate limit");
+    }
+
+    @GetMapping("/diagnostics/expired-resource")
+    void expiredResource() {
+        throw new ExpiredResourceException("simulated expired resource");
+    }
+
+    @GetMapping("/diagnostics/invalid-credentials")
+    void invalidCredentials() {
+        throw new InvalidCredentialsException("simulated invalid credentials");
+    }
+
+    @GetMapping("/diagnostics/account-not-approved")
+    void accountNotApproved() {
+        throw new AccountNotApprovedException("simulated account not approved");
+    }
+
     record ValidatedRequest(@NotBlank String requiredField) {
     }
 }
