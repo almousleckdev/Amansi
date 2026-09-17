@@ -46,6 +46,7 @@ public class TokenService {
                 .subject(accountId.toString())
                 .claim("actor_type", actorType.name())
                 .claim("token_purpose", purpose.name())
+                .jwtID(UUID.randomUUID().toString())
                 .issueTime(Date.from(Instant.now()))
                 .expirationTime(Date.from(Instant.now().plus(ttl)))
                 .build();
