@@ -1,0 +1,11 @@
+import 'package:driver_app/core/config/env_config.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('exposes the values it was constructed with', () {
+    const config = EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test');
+
+    expect(config.apiBaseUrl, 'http://localhost:8080');
+    expect(config.environment, 'test');
+  });
+}
