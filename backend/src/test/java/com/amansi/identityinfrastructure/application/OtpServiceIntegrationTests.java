@@ -106,12 +106,13 @@ class OtpServiceIntegrationTests {
     }
 
     @Test
-    void aDifferentPurposeForTheSamePhoneIsIndependentlyRateLimited() {
+    void aDifferentPurposeForTheSamePhoneSharesTheSameRateLimit() {
         var phone = PhoneNumber.of("+22370000006");
         otpService.requestOtp(phone, OtpPurpose.CUSTOMER_PHONE_AUTH);
         otpService.requestOtp(phone, OtpPurpose.CUSTOMER_PHONE_AUTH);
         otpService.requestOtp(phone, OtpPurpose.CUSTOMER_PHONE_AUTH);
 
-        otpService.requestOtp(phone, OtpPurpose.CUSTOMER_LINK_PHONE);
+        assertThatThrownBy(() -> otpService.requestOtp(phone, OtpPurpose.CUSTOMER_LINK_PHONE))
+            .isInstanceOf(RateLimitedException.class);
     }
 }

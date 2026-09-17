@@ -31,7 +31,7 @@ public class OtpService {
     }
 
     public void requestOtp(PhoneNumber phoneNumber, OtpPurpose purpose) {
-        String rateLimitKey = "otp-rate:%s:%s".formatted(purpose, phoneNumber.value());
+        String rateLimitKey = "otp-rate:%s".formatted(phoneNumber.value());
         Long requestCount = redisTemplate.opsForValue().increment(rateLimitKey);
         if (requestCount != null && requestCount == 1L) {
             redisTemplate.expire(rateLimitKey, RATE_LIMIT_WINDOW);
