@@ -24,6 +24,8 @@ amansi:
   admin-datasource:
     username: amansi_admin
     password: amansi_admin
+  security:
+    jwt-secret: ${AMANSI_JWT_SECRET:}
 
 management:
   endpoints:
