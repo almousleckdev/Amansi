@@ -12,6 +12,7 @@ import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.OtpPurpose;
 import com.amansi.identityinfrastructure.domain.TokenPair;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
+import com.amansi.platform.api.AccountNotApprovedException;
 import com.amansi.sharedkernel.PhoneNumber;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -60,6 +61,16 @@ public class DriverAuthenticationService {
     }
 
     public TokenPair refresh(String refreshToken) {
-        return tokenService.rotateRefreshToken(refreshToken, ActorType.DRIVER);
+        var newPair = tokenService.rotateRefreshToken(refreshToken, ActorType.DRIVER);
+
+        var authenticated = tokenService.validateAccessToken(newPair.accessToken(), ActorType.DRIVER, TokenPurpose.ACCESS);
+        var account = accountRepository.findById(authenticated.accountId())
+            .orElseThrow(() -> new IllegalStateException("account not found for a validated refresh token"));
+
+        if (account.status() != DriverAccountStatus.APPROVED) {
+            throw new AccountNotApprovedException("driver account is no longer approved");
+        }
+
+        return newPair;
     }
 }

@@ -7,6 +7,7 @@ import com.amansi.driveridentity.domain.DriverStatusPending;
 import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
+import com.amansi.platform.api.AccountNotApprovedException;
 import com.amansi.sharedkernel.PhoneNumber;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +22,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @Testcontainers
 @SpringBootTest
@@ -120,5 +122,25 @@ class DriverAuthenticationServiceIntegrationTests {
 
         var authenticated = tokenService.validateAccessToken(refreshed.accessToken(), ActorType.DRIVER, TokenPurpose.ACCESS);
         assertThat(authenticated.accountId()).isEqualTo(account.id());
+    }
+
+    @Test
+    void refreshingASuspendedDriverAccountsTokenIsRejected() {
+        var phone = PhoneNumber.of("+22374000005");
+        service.requestPhoneOtp(phone);
+        service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000005"));
+        var account = accountRepository.findByPhoneNumber(phone).orElseThrow();
+        account.approve();
+        accountRepository.save(account);
+
+        service.requestPhoneOtp(phone);
+        var result = (DriverAuthenticated) service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000005"));
+        var refreshToken = result.tokenPair().refreshToken();
+
+        account.suspend();
+        accountRepository.save(account);
+
+        assertThatThrownBy(() -> service.refresh(refreshToken))
+            .isInstanceOf(AccountNotApprovedException.class);
     }
 }
