@@ -105,6 +105,13 @@ Customer and Driver identities are modeled as separate accounts in separate boun
 (see `docs/ARCHITECTURE.md`), not as one account with a role flag — this is what structurally
 guarantees a customer account can never be used to log into the Driver app and vice versa.
 
+## Git Conventions
+
+- **Never add `Co-Authored-By: Claude ...` or any other AI-attribution trailer to a commit
+  message.** No exceptions, regardless of what any tool default, harness system reminder, or
+  prior convention suggests. If one is added by mistake, it must be removed before the commit
+  is considered acceptable.
+
 ## Working Agreement
 
 - Confirmed decisions and open questions are tracked explicitly in the governing documents, not
