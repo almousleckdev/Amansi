@@ -1,6 +1,7 @@
 package com.amansi.platform.api;
 
 import org.springframework.context.annotation.Profile;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -45,6 +46,11 @@ class DiagnosticController {
     @GetMapping("/diagnostics/account-not-approved")
     void accountNotApproved() {
         throw new AccountNotApprovedException("simulated account not approved");
+    }
+
+    @GetMapping("/diagnostics/data-integrity-violation")
+    void dataIntegrityViolation() {
+        throw new DataIntegrityViolationException("simulated constraint violation");
     }
 
     record ValidatedRequest(@NotBlank String requiredField) {

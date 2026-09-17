@@ -1,5 +1,6 @@
 package com.amansi.platform.api;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.validation.FieldError;
@@ -66,6 +67,14 @@ public class GlobalExceptionHandler {
         var problemDetail = ProblemDetail.forStatusAndDetail(
             HttpStatus.FORBIDDEN, exception.getMessage());
         problemDetail.setTitle("Account Not Approved");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException exception) {
+        var problemDetail = ProblemDetail.forStatusAndDetail(
+            HttpStatus.CONFLICT, "the requested change conflicts with existing data");
+        problemDetail.setTitle("Conflict");
         return problemDetail;
     }
 }

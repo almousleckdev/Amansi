@@ -97,4 +97,11 @@ class GlobalExceptionHandlerTests {
             .andExpect(status().isForbidden())
             .andExpect(jsonPath("$.title").value("Account Not Approved"));
     }
+
+    @Test
+    void dataIntegrityViolationExceptionMapsToConflictProblemDetail() throws Exception {
+        mockMvc.perform(get("/diagnostics/data-integrity-violation"))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.title").value("Conflict"));
+    }
 }

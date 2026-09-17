@@ -10,6 +10,7 @@ import com.amansi.sharedkernel.PhoneNumber;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -20,6 +21,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @Testcontainers
 @SpringBootTest
@@ -115,6 +117,22 @@ class CustomerAuthenticationServiceIntegrationTests {
         assertThat(account).isPresent();
         assertThat(account.get().phoneVerified()).isTrue();
         assertThat(account.get().phoneNumber()).isEqualTo(phone);
+    }
+
+    @Test
+    void linkingAPhoneAlreadyOwnedByAnotherAccountThrowsDataIntegrityViolation() {
+        var phone = PhoneNumber.of("+22371000005");
+        service.requestPhoneOtp(phone);
+        service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("CUSTOMER_PHONE_AUTH", "+22371000005"));
+
+        var result = (PhoneVerificationRequiredResult) service.authenticateWithGoogle(fakeVerifiedGoogleIdToken("google-sub-conflict"));
+        var verified = tokenService.validateAccessToken(result.verificationToken(), ActorType.CUSTOMER, TokenPurpose.PHONE_VERIFICATION);
+
+        service.requestLinkPhoneOtp(verified.accountId(), phone);
+        String code = currentOtpCode("CUSTOMER_LINK_PHONE", "+22371000005");
+
+        assertThatThrownBy(() -> service.completePhoneLinkAndAuthenticate(verified.accountId(), phone, code))
+            .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
