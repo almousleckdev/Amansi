@@ -2,6 +2,8 @@ package com.amansi.platform.api;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -24,12 +26,12 @@ public class GlobalExceptionHandler {
         return problemDetail;
     }
 
-    @ExceptionHandler(org.springframework.web.bind.MethodArgumentNotValidException.class)
-    public ProblemDetail handleValidationException(org.springframework.web.bind.MethodArgumentNotValidException exception) {
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail handleValidationException(MethodArgumentNotValidException exception) {
         var problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Validation failed");
         problemDetail.setTitle("Validation Failed");
         var errors = exception.getBindingResult().getFieldErrors().stream()
-            .map(org.springframework.validation.FieldError::getDefaultMessage)
+            .map(FieldError::getDefaultMessage)
             .toList();
         problemDetail.setProperty("errors", errors);
         return problemDetail;

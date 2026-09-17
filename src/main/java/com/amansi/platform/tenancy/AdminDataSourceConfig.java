@@ -14,9 +14,10 @@ import javax.sql.DataSource;
 public class AdminDataSourceConfig {
 
     @Bean(defaultCandidate = false)
-    public DataSource adminDataSource(DataSourceProperties properties,
-                                       @Value("${amansi.admin-datasource.username}") String username,
-                                       @Value("${amansi.admin-datasource.password}") String password) {
+    public DataSource adminDataSource(
+            DataSourceProperties properties,
+            @Value("${amansi.admin-datasource.username}") String username,
+            @Value("${amansi.admin-datasource.password}") String password) {
         var dataSource = new HikariDataSource();
         dataSource.setJdbcUrl(properties.getUrl());
         dataSource.setUsername(username);
