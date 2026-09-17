@@ -26,6 +26,15 @@ amansi:
     password: amansi_admin
   security:
     jwt-secret: ${AMANSI_JWT_SECRET:}
+  identity:
+    google:
+      jwks-uri: https://www.googleapis.com/oauth2/v3/certs
+      issuer: https://accounts.google.com
+      client-id: ${AMANSI_GOOGLE_CLIENT_ID:}
+    apple:
+      jwks-uri: https://appleid.apple.com/auth/keys
+      issuer: https://appleid.apple.com
+      client-id: ${AMANSI_APPLE_CLIENT_ID:}
 
 management:
   endpoints:
