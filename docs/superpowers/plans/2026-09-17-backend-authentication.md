@@ -73,9 +73,35 @@ how `V4`–`V6` were never given their own dedicated migration test either.
 - Modify: `backend/src/main/java/com/amansi/identityinfrastructure/package-info.java`
 - Create: `backend/src/main/java/com/amansi/identityinfrastructure/infrastructure/AmansiSecurityProperties.java`
 - Create: `backend/src/main/java/com/amansi/identityinfrastructure/infrastructure/RedisConfig.java`
+- Create: `backend/src/main/java/com/amansi/identityinfrastructure/infrastructure/SecurityConfig.java`
+- Create: `backend/src/test/resources/config/application.yml`
 - Modify: `backend/src/main/resources/application.yml`
 - Modify: `backend/docker-compose.yml`
 - Test: `backend/src/test/java/com/amansi/identityinfrastructure/infrastructure/AmansiSecurityPropertiesTests.java`
+
+**Second critical note, discovered during execution (not in the original design):** adding
+`spring-boot-starter-security` (Step 1) activates Spring Security's default auto-configuration
+the moment it's on the classpath — every endpoint, including every pre-existing one
+(`/diagnostics/**`, actuator health, etc.), starts requiring authentication and returns 401/403
+via Spring Security's default entry point instead of reaching this project's own
+`GlobalExceptionHandler`. The real enforcement mechanism (`ActorTypeAuthenticationFilter`) isn't
+built until Task 6, so without an interim fix, every pre-existing test hitting a real endpoint
+would stay broken from Task 1 through Task 6 — five tasks of a red suite, violating "keep the
+repository buildable and tests passing after each task." Step 7 below adds a **minimal**
+`SecurityConfig` now — CSRF disabled, stateless sessions, `permitAll()` on every request, no
+filter yet (there is nothing to filter with) — so Spring Security stops blocking anything while
+still being present on the classpath. Task 6 later **modifies this same file** to add the real
+`ActorTypeAuthenticationFilter` via `.addFilterBefore(...)` — it does not create a second config.
+
+Also discovered during execution: Spring Boot's exact-resource `classpath:/application.yml`
+lookup (used for `src/test/resources/application.yml`) uses `ClassLoader.getResource()`, which
+returns exactly one physical file — since Maven Surefire puts `test-classes` ahead of `classes`
+on the classpath, a test-side `application.yml` at that exact path **completely shadows** the
+main one instead of layering on top of it, silently deleting every other property (breaking
+`amansi.admin-datasource.*` and everything else). Step 8 below uses
+`src/test/resources/config/application.yml` instead — `classpath:/config/` is a *separate* entry
+in Spring Boot's default config-location search order, so it layers additively rather than
+replacing anything.
 
 **Critical architectural note:** `identity-infrastructure`'s current `package-info.java` has no
 `@ApplicationModule` annotation, meaning it defaults to Spring Modulith's closed-module behavior
@@ -270,14 +296,69 @@ public class RedisConfig {
 }
 ```
 
-- [ ] **Step 8: Add the JWT secret env var to `docker-compose.yml`**
+- [ ] **Step 8: Add a minimal, permissive `SecurityConfig`**
+
+Write `backend/src/main/java/com/amansi/identityinfrastructure/infrastructure/SecurityConfig.java`:
+
+```java
+package com.amansi.identityinfrastructure.infrastructure;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+public class SecurityConfig {
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+            .csrf(AbstractHttpConfigurer::disable)
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
+
+        return http.build();
+    }
+}
+```
+
+This deliberately does nothing except stop Spring Security's default auto-configuration from
+blocking every endpoint — Task 6 modifies this exact file to add the real
+`ActorTypeAuthenticationFilter` gate once that filter exists.
+
+- [ ] **Step 9: Add a layered test-classpath default for the JWT secret**
+
+Write `backend/src/test/resources/config/application.yml`:
+
+```yaml
+amansi:
+  security:
+    jwt-secret: test-only-jwt-signing-secret-not-for-production-use
+```
+
+(51 characters, comfortably over the 32-character minimum. `classpath:/config/application.yml`
+is a separate, additive entry in Spring Boot's default config-location search order — unlike a
+same-named file at the exact `classpath:/application.yml` path, it layers on top of
+`src/main/resources/application.yml` instead of replacing it, so every other property — datasource,
+admin-datasource, redis, etc. — is preserved for every test, regardless of active profile.)
+
+Run: `cd backend && ./mvnw test`
+Expected: every pre-existing test that was passing before this task started (all of them) still
+passes, now that both the JWT-secret fail-fast validation and Spring Security's default lockdown
+have interim fixes. This full-suite run is the actual verification for Steps 8-9 — there's no
+narrower single-class check that would prove both fixes together.
+
+- [ ] **Step 10: Add the JWT secret env var to `docker-compose.yml`**
 
 Read `backend/docker-compose.yml` first. Add `AMANSI_JWT_SECRET` to the backend service's
 `environment:` block (if the compose file only runs Postgres/Redis and not the app itself,
 instead add a comment-free entry to a `.env.example`-equivalent — check what the file actually
 contains before deciding; if it's infra-only, skip this step and note it in your report).
 
-- [ ] **Step 9: Verify the full module builds and the module boundary is genuinely OPEN**
+- [ ] **Step 11: Verify the full module builds and the module boundary is genuinely OPEN**
 
 Run: `cd backend && ./mvnw compile`
 Expected: BUILD SUCCESS.
@@ -289,11 +370,11 @@ correct and doesn't break Modulith's own bootstrap) and `expectedModulesAreDetec
 green. This is the earliest point to catch a mistake in Step 0 — every later task depends on it
 being right.
 
-- [ ] **Step 10: Commit**
+- [ ] **Step 12: Commit**
 
 ```bash
 cd backend
-git add pom.xml src/main/java/com/amansi/identityinfrastructure/package-info.java src/main/java/com/amansi/identityinfrastructure/infrastructure/AmansiSecurityProperties.java src/main/java/com/amansi/identityinfrastructure/infrastructure/RedisConfig.java src/test/java/com/amansi/identityinfrastructure/infrastructure/AmansiSecurityPropertiesTests.java src/main/resources/application.yml
+git add pom.xml src/main/java/com/amansi/identityinfrastructure/package-info.java src/main/java/com/amansi/identityinfrastructure/infrastructure/AmansiSecurityProperties.java src/main/java/com/amansi/identityinfrastructure/infrastructure/RedisConfig.java src/main/java/com/amansi/identityinfrastructure/infrastructure/SecurityConfig.java src/test/resources/config/application.yml src/test/java/com/amansi/identityinfrastructure/infrastructure/AmansiSecurityPropertiesTests.java src/main/resources/application.yml
 git add docker-compose.yml 2>/dev/null || true
 git commit -m "feat: add JWT signing config, Redis template bean, and auth dependencies"
 ```
@@ -1423,11 +1504,14 @@ git commit -m "feat: add Google and Apple ID-token verification via shared JWKS 
 **Files:**
 - Create: `backend/src/main/java/com/amansi/identityinfrastructure/infrastructure/AuthenticatedActorContext.java`
 - Create: `backend/src/main/java/com/amansi/identityinfrastructure/infrastructure/ActorTypeAuthenticationFilter.java`
-- Create: `backend/src/main/java/com/amansi/identityinfrastructure/infrastructure/SecurityConfig.java`
+- Modify: `backend/src/main/java/com/amansi/identityinfrastructure/infrastructure/SecurityConfig.java`
 - Test: `backend/src/test/java/com/amansi/identityinfrastructure/infrastructure/ActorTypeAuthenticationFilterIntegrationTests.java`
 
 **Interfaces:**
-- Consumes: `TokenService` (Task 4), `ActorType`/`TokenPurpose` (Task 4).
+- Consumes: `TokenService` (Task 4), `ActorType`/`TokenPurpose` (Task 4). `SecurityConfig` already
+  exists from Task 1 (a minimal `permitAll()` config added there specifically to unblock every
+  endpoint while Spring Security's dependency is present but no real filter exists yet) — this
+  task modifies it, adding the actor-type filter to the chain; it does not create the file fresh.
 - Produces: `AuthenticatedActorContext.current(): Optional<AuthenticatedToken>` (thread-local,
   cleared per-request — mirrors `TenantContext`'s exact API shape) — this is the actual
   enforcement mechanism: a request under `/api/v1/customer/**` whose token has `actor_type=DRIVER`
@@ -1594,8 +1678,9 @@ public path before routing ever got a chance to say "no such endpoint.")
 - [ ] **Step 3: Run the test to verify it fails**
 
 Run: `cd backend && ./mvnw test -Dtest=ActorTypeAuthenticationFilterIntegrationTests`
-Expected: FAIL — `ActorTypeAuthenticationFilter` and `SecurityConfig` don't exist yet, so every
-request currently either 404s or is unprotected.
+Expected: FAIL — `ActorTypeAuthenticationFilter` doesn't exist yet, and `SecurityConfig` (Task 1)
+currently `permitAll()`s everything with no filter, so every request the test expects to be
+rejected (401) instead succeeds unprotected.
 
 - [ ] **Step 4: Implement the filter**
 
@@ -1703,9 +1788,15 @@ public class ActorTypeAuthenticationFilter extends OncePerRequestFilter {
 }
 ```
 
-- [ ] **Step 5: Implement `SecurityConfig`**
+- [ ] **Step 5: Modify `SecurityConfig` to add the actor-type filter**
 
-Write `backend/src/main/java/com/amansi/identityinfrastructure/infrastructure/SecurityConfig.java`:
+Read the existing `backend/src/main/java/com/amansi/identityinfrastructure/infrastructure/SecurityConfig.java`
+first (from Task 1) — it currently has a `securityFilterChain(HttpSecurity http)` bean that only
+disables CSRF, sets stateless sessions, and permits every request, with no filter. Modify it to
+match the following: add an `ActorTypeAuthenticationFilter actorTypeFilter` parameter to the
+bean method, add the `UsernamePasswordAuthenticationFilter` import, and add
+`.addFilterBefore(actorTypeFilter, UsernamePasswordAuthenticationFilter.class)` to the chain.
+The full resulting file:
 
 ```java
 package com.amansi.identityinfrastructure.infrastructure;
