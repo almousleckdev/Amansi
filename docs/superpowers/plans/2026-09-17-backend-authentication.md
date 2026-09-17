@@ -182,9 +182,9 @@ Add inside the existing `<dependencies>` block, in the test-scoped section (alon
 
 ```xml
 <dependency>
-    <groupId>com.github.tomakehurst</groupId>
-    <artifactId>wiremock-jre8</artifactId>
-    <version>2.35.2</version>
+    <groupId>org.wiremock</groupId>
+    <artifactId>wiremock-standalone</artifactId>
+    <version>3.9.2</version>
     <scope>test</scope>
 </dependency>
 ```
