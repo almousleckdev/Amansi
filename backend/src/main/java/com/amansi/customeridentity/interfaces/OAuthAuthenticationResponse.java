@@ -8,8 +8,7 @@ public record OAuthAuthenticationResponse(
     boolean phoneVerificationRequired,
     String accessToken,
     String refreshToken,
-    String verificationToken
-) {
+    String verificationToken) {
 
     public static OAuthAuthenticationResponse from(OAuthAuthenticationResult result) {
         return switch (result) {

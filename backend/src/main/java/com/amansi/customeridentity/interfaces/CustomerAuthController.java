@@ -57,4 +57,23 @@ public class CustomerAuthController {
     public TokenPairResponse refresh(@Valid @RequestBody RefreshRequest request) {
         return TokenPairResponse.from(service.refresh(request.refreshToken()));
     }
+
+    @PostMapping("/password/login")
+    public TokenPairResponse passwordLogin(@Valid @RequestBody PasswordLoginRequest request) {
+        var tokenPair = service.authenticateWithPassword(PhoneNumber.of(request.phoneNumber()), request.password());
+        return TokenPairResponse.from(tokenPair);
+    }
+
+    @PostMapping("/password/set")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void setPassword(@Valid @RequestBody SetPasswordRequest request) {
+        var accountId = AuthenticatedActorContext.current().orElseThrow().accountId();
+        service.setPassword(accountId, request.password());
+    }
+
+    @PostMapping("/password/create-initial")
+    public TokenPairResponse createInitialPassword(@Valid @RequestBody InitialPasswordRequest request) {
+        var tokenPair = service.createInitialPassword(PhoneNumber.of(request.phoneNumber()), request.password());
+        return TokenPairResponse.from(tokenPair);
+    }
 }

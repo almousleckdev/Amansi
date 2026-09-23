@@ -1,8 +1,8 @@
 package com.amansi.customeridentity.application;
 
-import com.amansi.customeridentity.domain.AuthenticatedResult;
 import com.amansi.customeridentity.domain.CustomerAccountRepository;
 import com.amansi.customeridentity.domain.PhoneVerificationRequiredResult;
+import com.amansi.identityinfrastructure.application.GoogleIdTokenVerifier;
 import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
@@ -10,6 +10,9 @@ import com.amansi.sharedkernel.PhoneNumber;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -26,6 +29,23 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Testcontainers
 @SpringBootTest
 class CustomerAuthenticationServiceIntegrationTests {
+
+    @Autowired
+    CustomerAuthenticationService service;
+
+    @Autowired
+    CustomerAccountRepository accountRepository;
+
+    @Autowired
+    TokenService tokenService;
+
+    @Autowired
+    RedisTemplate<String, String> redisTemplate;
+
+    private String currentOtpCode(String purpose, String phone) {
+        return redisTemplate.<String, String>opsForHash().get("otp:%s:%s".formatted(purpose, phone), "code");
+    }
+
 
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgis/postgis:18-3.6-alpine").asCompatibleSubstituteFor("postgres"))
@@ -48,22 +68,6 @@ class CustomerAuthenticationServiceIntegrationTests {
         registry.add("spring.flyway.password", () -> "postgres");
         registry.add("spring.data.redis.host", redis::getHost);
         registry.add("spring.data.redis.port", () -> redis.getMappedPort(6379));
-    }
-
-    @Autowired
-    CustomerAuthenticationService service;
-
-    @Autowired
-    CustomerAccountRepository accountRepository;
-
-    @Autowired
-    TokenService tokenService;
-
-    @Autowired
-    RedisTemplate<String, String> redisTemplate;
-
-    private String currentOtpCode(String purpose, String phone) {
-        return redisTemplate.<String, String>opsForHash().get("otp:%s:%s".formatted(purpose, phone), "code");
     }
 
     @Test
@@ -146,16 +150,52 @@ class CustomerAuthenticationServiceIntegrationTests {
         assertThat(refreshed.accessToken()).isNotEqualTo(original.accessToken());
     }
 
+    @Test
+    void settingAPasswordThenLoggingInWithItIssuesATokenPair() {
+        var phone = PhoneNumber.of("+22371000006");
+        service.requestPhoneOtp(phone);
+        var pair = service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("CUSTOMER_PHONE_AUTH", "+22371000006"));
+        var accountId = tokenService.validateAccessToken(pair.accessToken(), ActorType.CUSTOMER, TokenPurpose.ACCESS).accountId();
+
+        service.setPassword(accountId, "a-strong-password");
+        var loginPair = service.authenticateWithPassword(phone, "a-strong-password");
+
+        var authenticated = tokenService.validateAccessToken(loginPair.accessToken(), ActorType.CUSTOMER, TokenPurpose.ACCESS);
+        assertThat(authenticated.accountId()).isEqualTo(accountId);
+    }
+
+    @Test
+    void loggingInWithTheWrongPasswordIsRejected() {
+        var phone = PhoneNumber.of("+22371000007");
+        service.requestPhoneOtp(phone);
+        var pair = service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("CUSTOMER_PHONE_AUTH", "+22371000007"));
+        var accountId = tokenService.validateAccessToken(pair.accessToken(), ActorType.CUSTOMER, TokenPurpose.ACCESS).accountId();
+        service.setPassword(accountId, "a-strong-password");
+
+        assertThatThrownBy(() -> service.authenticateWithPassword(phone, "the-wrong-password"))
+            .isInstanceOf(com.amansi.platform.api.InvalidCredentialsException.class);
+    }
+
+    @Test
+    void settingATooShortPasswordIsRejected() {
+        var phone = PhoneNumber.of("+22371000010");
+        service.requestPhoneOtp(phone);
+        var pair = service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("CUSTOMER_PHONE_AUTH", "+22371000010"));
+        var accountId = tokenService.validateAccessToken(pair.accessToken(), ActorType.CUSTOMER, TokenPurpose.ACCESS).accountId();
+
+        assertThatThrownBy(() -> service.setPassword(accountId, "short"))
+            .isInstanceOf(IllegalArgumentException.class);
+    }
+
     private String fakeVerifiedGoogleIdToken(String subject) {
         return "test-only-not-a-real-jwt:" + subject;
     }
 
-    @org.springframework.boot.test.context.TestConfiguration
+    @TestConfiguration
     static class FakeVerifierConfig {
-
-        @org.springframework.context.annotation.Bean
-        @org.springframework.context.annotation.Primary
-        com.amansi.identityinfrastructure.application.GoogleIdTokenVerifier googleIdTokenVerifier() {
+        @Bean
+        @Primary
+        GoogleIdTokenVerifier googleIdTokenVerifier() {
             return idToken -> idToken.replace("test-only-not-a-real-jwt:", "");
         }
     }

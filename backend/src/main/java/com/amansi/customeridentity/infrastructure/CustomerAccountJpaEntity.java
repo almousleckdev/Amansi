@@ -28,6 +28,9 @@ public class CustomerAccountJpaEntity {
     @Column(name = "apple_subject")
     private @Nullable String appleSubject;
 
+    @Column(name = "password_hash")
+    private @Nullable String passwordHash;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -35,12 +38,14 @@ public class CustomerAccountJpaEntity {
     }
 
     public CustomerAccountJpaEntity(UUID id, @Nullable String phoneNumber, boolean phoneVerified,
-            @Nullable String googleSubject, @Nullable String appleSubject, Instant createdAt) {
+            @Nullable String googleSubject, @Nullable String appleSubject, @Nullable String passwordHash,
+            Instant createdAt) {
         this.id = id;
         this.phoneNumber = phoneNumber;
         this.phoneVerified = phoneVerified;
         this.googleSubject = googleSubject;
         this.appleSubject = appleSubject;
+        this.passwordHash = passwordHash;
         this.createdAt = createdAt;
     }
 
@@ -62,6 +67,10 @@ public class CustomerAccountJpaEntity {
 
     public @Nullable String getAppleSubject() {
         return appleSubject;
+    }
+
+    public @Nullable String getPasswordHash() {
+        return passwordHash;
     }
 
     public Instant getCreatedAt() {

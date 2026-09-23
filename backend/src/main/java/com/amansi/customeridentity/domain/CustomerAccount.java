@@ -13,38 +13,48 @@ public class CustomerAccount {
     private boolean phoneVerified;
     private final @Nullable String googleSubject;
     private final @Nullable String appleSubject;
+    private @Nullable String passwordHash;
     private final Instant createdAt;
 
-    private CustomerAccount(UUID id, @Nullable PhoneNumber phoneNumber, boolean phoneVerified,
-            @Nullable String googleSubject, @Nullable String appleSubject, Instant createdAt) {
+    private CustomerAccount(
+            UUID id, @Nullable PhoneNumber phoneNumber, boolean phoneVerified,
+            @Nullable String googleSubject, @Nullable String appleSubject, @Nullable String passwordHash,
+            Instant createdAt) {
         this.id = id;
         this.phoneNumber = phoneNumber;
         this.phoneVerified = phoneVerified;
         this.googleSubject = googleSubject;
         this.appleSubject = appleSubject;
+        this.passwordHash = passwordHash;
         this.createdAt = createdAt;
     }
 
-    public static CustomerAccount registerViaPhone(PhoneNumber phoneNumber) {
-        return new CustomerAccount(UUID.randomUUID(), phoneNumber, true, null, null, Instant.now());
+    public static CustomerAccount registerViaPhone(PhoneNumber phoneNumber, Instant now) {
+        return new CustomerAccount(UUID.randomUUID(), phoneNumber, true, null, null, null, now);
     }
 
-    public static CustomerAccount registerViaGoogle(String googleSubject) {
-        return new CustomerAccount(UUID.randomUUID(), null, false, googleSubject, null, Instant.now());
+    public static CustomerAccount registerViaGoogle(String googleSubject, Instant now) {
+        return new CustomerAccount(UUID.randomUUID(), null, false, googleSubject, null, null, now);
     }
 
-    public static CustomerAccount registerViaApple(String appleSubject) {
-        return new CustomerAccount(UUID.randomUUID(), null, false, null, appleSubject, Instant.now());
+    public static CustomerAccount registerViaApple(String appleSubject, Instant now) {
+        return new CustomerAccount(UUID.randomUUID(), null, false, null, appleSubject, null, now);
     }
 
-    public static CustomerAccount reconstitute(UUID id, @Nullable PhoneNumber phoneNumber, boolean phoneVerified,
-            @Nullable String googleSubject, @Nullable String appleSubject, Instant createdAt) {
-        return new CustomerAccount(id, phoneNumber, phoneVerified, googleSubject, appleSubject, createdAt);
+    public static CustomerAccount reconstitute(
+            UUID id, @Nullable PhoneNumber phoneNumber, boolean phoneVerified,
+            @Nullable String googleSubject, @Nullable String appleSubject, @Nullable String passwordHash,
+            Instant createdAt) {
+        return new CustomerAccount(id, phoneNumber, phoneVerified, googleSubject, appleSubject, passwordHash, createdAt);
     }
 
     public void verifyPhone(PhoneNumber phoneNumber) {
         this.phoneNumber = phoneNumber;
         this.phoneVerified = true;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 
     public UUID id() {
@@ -65,6 +75,14 @@ public class CustomerAccount {
 
     public @Nullable String appleSubject() {
         return appleSubject;
+    }
+
+    public @Nullable String passwordHash() {
+        return passwordHash;
+    }
+
+    public boolean hasPassword() {
+        return passwordHash != null;
     }
 
     public Instant createdAt() {

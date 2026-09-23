@@ -4,6 +4,7 @@ import com.amansi.customeridentity.domain.CustomerAccount;
 import com.amansi.customeridentity.domain.CustomerAccountRepository;
 import com.amansi.sharedkernel.PhoneNumber;
 import org.junit.jupiter.api.Test;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -13,6 +14,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -44,7 +46,7 @@ class CustomerAccountRepositoryImplIntegrationTests {
 
     @Test
     void savingThenFindingByIdRoundTrips() {
-        var account = CustomerAccount.registerViaPhone(PhoneNumber.of("+22370000020"));
+        var account = CustomerAccount.registerViaPhone(PhoneNumber.of("+22370000020"), Instant.now());
 
         repository.save(account);
         Optional<CustomerAccount> found = repository.findById(account.id());
@@ -56,7 +58,7 @@ class CustomerAccountRepositoryImplIntegrationTests {
 
     @Test
     void findingByPhoneNumberWorks() {
-        var account = CustomerAccount.registerViaPhone(PhoneNumber.of("+22370000021"));
+        var account = CustomerAccount.registerViaPhone(PhoneNumber.of("+22370000021"), Instant.now());
         repository.save(account);
 
         Optional<CustomerAccount> found = repository.findByPhoneNumber(PhoneNumber.of("+22370000021"));
@@ -67,7 +69,7 @@ class CustomerAccountRepositoryImplIntegrationTests {
 
     @Test
     void findingByGoogleSubjectWorks() {
-        var account = CustomerAccount.registerViaGoogle("google-sub-integration-1");
+        var account = CustomerAccount.registerViaGoogle("google-sub-integration-1", Instant.now());
         repository.save(account);
 
         Optional<CustomerAccount> found = repository.findByGoogleSubject("google-sub-integration-1");
@@ -78,7 +80,7 @@ class CustomerAccountRepositoryImplIntegrationTests {
 
     @Test
     void findingByAppleSubjectWorks() {
-        var account = CustomerAccount.registerViaApple("apple-sub-integration-1");
+        var account = CustomerAccount.registerViaApple("apple-sub-integration-1", Instant.now());
         repository.save(account);
 
         Optional<CustomerAccount> found = repository.findByAppleSubject("apple-sub-integration-1");
@@ -95,7 +97,7 @@ class CustomerAccountRepositoryImplIntegrationTests {
 
     @Test
     void updatingAnExistingAccountPersistsTheChange() {
-        var account = CustomerAccount.registerViaGoogle("google-sub-integration-2");
+        var account = CustomerAccount.registerViaGoogle("google-sub-integration-2", Instant.now());
         repository.save(account);
 
         account.verifyPhone(PhoneNumber.of("+22370000022"));
@@ -105,5 +107,19 @@ class CustomerAccountRepositoryImplIntegrationTests {
         assertThat(found).isPresent();
         assertThat(found.get().phoneVerified()).isTrue();
         assertThat(found.get().phoneNumber()).isEqualTo(PhoneNumber.of("+22370000022"));
+    }
+
+    @Test
+    void settingAPasswordHashPersistsAcrossASaveAndReload() {
+        var account = CustomerAccount.registerViaPhone(PhoneNumber.of("+22370000023"), Instant.now());
+        repository.save(account);
+
+        account.setPasswordHash("a-bcrypt-hash");
+        repository.save(account);
+
+        Optional<CustomerAccount> found = repository.findById(account.id());
+        assertThat(found).isPresent();
+        assertThat(found.get().hasPassword()).isTrue();
+        assertThat(found.get().passwordHash()).isEqualTo("a-bcrypt-hash");
     }
 }

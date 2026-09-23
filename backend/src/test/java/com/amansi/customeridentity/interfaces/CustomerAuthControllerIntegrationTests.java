@@ -209,4 +209,46 @@ class CustomerAuthControllerIntegrationTests {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.accessToken").isNotEmpty());
     }
+
+    @Test
+    void settingAPasswordThenLoggingInWithItThroughTheControllerWorksEndToEnd() throws Exception {
+        String phone = "+22372000006";
+        mockMvc.perform(post("/api/v1/customer/auth/otp/request")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(new PhoneOtpRequest(phone))));
+        String code = currentOtpCode("CUSTOMER_PHONE_AUTH", phone);
+        var verifyResponse = mockMvc.perform(post("/api/v1/customer/auth/otp/verify")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new OtpVerifyRequest(phone, code))))
+            .andReturn();
+        var tokenPair = objectMapper.readValue(verifyResponse.getResponse().getContentAsString(), TokenPairResponse.class);
+
+        mockMvc.perform(post("/api/v1/customer/auth/password/set")
+                .header("Authorization", "Bearer " + tokenPair.accessToken())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new SetPasswordRequest("a-strong-password"))))
+            .andExpect(status().isNoContent());
+
+        mockMvc.perform(post("/api/v1/customer/auth/password/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new PasswordLoginRequest(phone, "a-strong-password"))))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.accessToken").isNotEmpty());
+    }
+
+    @Test
+    void settingAPasswordRequiresAuthentication() throws Exception {
+        mockMvc.perform(post("/api/v1/customer/auth/password/set")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new SetPasswordRequest("a-strong-password"))))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void loggingInWithAnUnregisteredPhoneReturnsNotFound() throws Exception {
+        mockMvc.perform(post("/api/v1/customer/auth/password/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new PasswordLoginRequest("+22372000007", "anything-at-all"))))
+            .andExpect(status().isNotFound());
+    }
 }

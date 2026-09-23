@@ -3,21 +3,26 @@ package com.amansi.customeridentity.domain;
 import com.amansi.sharedkernel.PhoneNumber;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class CustomerAccountTests {
 
+    private static final Instant NOW = Instant.parse("2024-01-01T00:00:00Z");
+
     @Test
     void registeringViaPhoneMarksPhoneVerifiedImmediately() {
-        var account = CustomerAccount.registerViaPhone(PhoneNumber.of("+22370000010"));
+        var account = CustomerAccount.registerViaPhone(PhoneNumber.of("+22370000010"), NOW);
 
         assertThat(account.phoneVerified()).isTrue();
         assertThat(account.phoneNumber()).isEqualTo(PhoneNumber.of("+22370000010"));
+        assertThat(account.createdAt()).isEqualTo(NOW);
     }
 
     @Test
     void registeringViaGoogleStartsUnverified() {
-        var account = CustomerAccount.registerViaGoogle("google-sub-1");
+        var account = CustomerAccount.registerViaGoogle("google-sub-1", NOW);
 
         assertThat(account.phoneVerified()).isFalse();
         assertThat(account.phoneNumber()).isNull();
@@ -26,7 +31,7 @@ class CustomerAccountTests {
 
     @Test
     void registeringViaAppleStartsUnverified() {
-        var account = CustomerAccount.registerViaApple("apple-sub-1");
+        var account = CustomerAccount.registerViaApple("apple-sub-1", NOW);
 
         assertThat(account.phoneVerified()).isFalse();
         assertThat(account.appleSubject()).isEqualTo("apple-sub-1");
@@ -34,7 +39,7 @@ class CustomerAccountTests {
 
     @Test
     void verifyingPhoneLinksTheNumberAndMarksVerified() {
-        var account = CustomerAccount.registerViaGoogle("google-sub-2");
+        var account = CustomerAccount.registerViaGoogle("google-sub-2", NOW);
 
         account.verifyPhone(PhoneNumber.of("+22370000011"));
 
@@ -44,9 +49,27 @@ class CustomerAccountTests {
 
     @Test
     void everyNewAccountHasAUniqueId() {
-        var first = CustomerAccount.registerViaPhone(PhoneNumber.of("+22370000012"));
-        var second = CustomerAccount.registerViaPhone(PhoneNumber.of("+22370000013"));
+        var first = CustomerAccount.registerViaPhone(PhoneNumber.of("+22370000012"), NOW);
+        var second = CustomerAccount.registerViaPhone(PhoneNumber.of("+22370000013"), NOW);
 
         assertThat(first.id()).isNotEqualTo(second.id());
+    }
+
+    @Test
+    void newAccountsHaveNoPasswordUntilOneIsSet() {
+        var account = CustomerAccount.registerViaPhone(PhoneNumber.of("+22370000014"), NOW);
+
+        assertThat(account.hasPassword()).isFalse();
+        assertThat(account.passwordHash()).isNull();
+    }
+
+    @Test
+    void settingAPasswordHashMarksTheAccountAsHavingAPassword() {
+        var account = CustomerAccount.registerViaPhone(PhoneNumber.of("+22370000015"), NOW);
+
+        account.setPasswordHash("hashed-value");
+
+        assertThat(account.hasPassword()).isTrue();
+        assertThat(account.passwordHash()).isEqualTo("hashed-value");
     }
 }

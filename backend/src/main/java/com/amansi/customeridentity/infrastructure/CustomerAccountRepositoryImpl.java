@@ -45,6 +45,7 @@ class CustomerAccountRepositoryImpl implements CustomerAccountRepository {
             account.phoneVerified(),
             account.googleSubject(),
             account.appleSubject(),
+            account.passwordHash(),
             account.createdAt());
         var saved = jpaRepository.save(entity);
         return toDomain(saved);
@@ -57,6 +58,7 @@ class CustomerAccountRepositoryImpl implements CustomerAccountRepository {
             entity.isPhoneVerified(),
             entity.getGoogleSubject(),
             entity.getAppleSubject(),
+            entity.getPasswordHash(),
             entity.getCreatedAt());
     }
 }
