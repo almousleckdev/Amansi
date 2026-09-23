@@ -1,7 +1,6 @@
-export default function AdminHomePage() {
-  return (
-    <main className="min-h-full p-8">
-      <h1 className="text-2xl font-semibold">Amansi Admin Panel</h1>
-    </main>
-  );
+import { redirect } from "next/navigation";
+import { DEFAULT_AUTHENTICATED_PATH } from "@/lib/auth/constants";
+
+export default function RootPage() {
+  redirect(DEFAULT_AUTHENTICATED_PATH);
 }

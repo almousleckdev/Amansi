@@ -1,0 +1,66 @@
+import "server-only";
+import { env } from "@/lib/config/env";
+import { clearSessionCookies, getAccessToken, getRefreshToken, setSessionCookies } from "@/lib/auth/session";
+import { ApiError, type ProblemDetail } from "@/types/api";
+
+type ApiRequestOptions = Omit<RequestInit, "body"> & { body?: unknown };
+
+async function rawFetch(path: string, accessToken: string | undefined, options: ApiRequestOptions) {
+  return fetch(`${env.NEXT_PUBLIC_API_BASE_URL}${path}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+      ...options.headers,
+    },
+    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    cache: "no-store",
+  });
+}
+
+async function toApiError(response: Response): Promise<ApiError> {
+  const problem = (await response.json().catch(() => null)) as ProblemDetail | null;
+  return new ApiError(problem ?? { status: response.status, detail: "Request failed" });
+}
+
+async function refreshAccessToken(): Promise<string | undefined> {
+  const refreshToken = await getRefreshToken();
+  if (!refreshToken) return undefined;
+
+  const response = await rawFetch("/api/v1/admin/auth/refresh", undefined, {
+    method: "POST",
+    body: { refreshToken },
+  });
+
+  if (!response.ok) {
+    await clearSessionCookies();
+    return undefined;
+  }
+
+  const tokens = (await response.json()) as { accessToken: string; refreshToken: string };
+  await setSessionCookies(tokens);
+  return tokens.accessToken;
+}
+
+export async function apiFetchPublic<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+  const response = await rawFetch(path, undefined, options);
+  if (!response.ok) throw await toApiError(response);
+  if (response.status === 204) return undefined as T;
+  return (await response.json()) as T;
+}
+
+export async function apiFetch<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+  let accessToken = await getAccessToken();
+  let response = await rawFetch(path, accessToken, options);
+
+  if (response.status === 401 && accessToken) {
+    accessToken = await refreshAccessToken();
+    if (accessToken) {
+      response = await rawFetch(path, accessToken, options);
+    }
+  }
+
+  if (!response.ok) throw await toApiError(response);
+  if (response.status === 204) return undefined as T;
+  return (await response.json()) as T;
+}
