@@ -72,7 +72,7 @@ class TokenServiceIntegrationTests {
 
     @Test
     void validatingWithTheWrongPurposeThrowsInvalidCredentials() {
-        String token = tokenService.issueAccessToken(UUID.randomUUID(), ActorType.CUSTOMER, TokenPurpose.STATUS_CHECK, Duration.ofMinutes(15));
+        String token = tokenService.issueAccessToken(UUID.randomUUID(), ActorType.CUSTOMER, TokenPurpose.ONBOARDING, Duration.ofMinutes(15));
 
         assertThatThrownBy(() -> tokenService.validateAccessToken(token, ActorType.CUSTOMER, TokenPurpose.ACCESS))
             .isInstanceOf(InvalidCredentialsException.class);

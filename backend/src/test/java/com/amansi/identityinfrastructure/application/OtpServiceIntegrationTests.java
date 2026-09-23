@@ -17,7 +17,6 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @Testcontainers
@@ -69,7 +68,7 @@ class OtpServiceIntegrationTests {
         var phone = PhoneNumber.of("+22370000002");
         otpService.requestOtp(phone, OtpPurpose.CUSTOMER_PHONE_AUTH);
 
-        assertThatThrownBy(() -> otpService.verifyOtp(phone, OtpPurpose.CUSTOMER_PHONE_AUTH, "000000"))
+        assertThatThrownBy(() -> otpService.verifyOtp(phone, OtpPurpose.CUSTOMER_PHONE_AUTH, "0000"))
             .isInstanceOf(InvalidCredentialsException.class);
     }
 
@@ -77,7 +76,7 @@ class OtpServiceIntegrationTests {
     void verifyingWithNoPriorRequestThrowsExpiredResource() {
         var phone = PhoneNumber.of("+22370000003");
 
-        assertThatThrownBy(() -> otpService.verifyOtp(phone, OtpPurpose.CUSTOMER_PHONE_AUTH, "123456"))
+        assertThatThrownBy(() -> otpService.verifyOtp(phone, OtpPurpose.CUSTOMER_PHONE_AUTH, "1234"))
             .isInstanceOf(ExpiredResourceException.class);
     }
 
@@ -98,10 +97,10 @@ class OtpServiceIntegrationTests {
         otpService.requestOtp(phone, OtpPurpose.CUSTOMER_PHONE_AUTH);
 
         for (int i = 0; i < 5; i++) {
-            assertThatThrownBy(() -> otpService.verifyOtp(phone, OtpPurpose.CUSTOMER_PHONE_AUTH, "000000"));
+            assertThatThrownBy(() -> otpService.verifyOtp(phone, OtpPurpose.CUSTOMER_PHONE_AUTH, "0000"));
         }
 
-        assertThatThrownBy(() -> otpService.verifyOtp(phone, OtpPurpose.CUSTOMER_PHONE_AUTH, "000000"))
+        assertThatThrownBy(() -> otpService.verifyOtp(phone, OtpPurpose.CUSTOMER_PHONE_AUTH, "0000"))
             .isInstanceOf(ExpiredResourceException.class);
     }
 

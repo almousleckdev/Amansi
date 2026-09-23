@@ -53,6 +53,16 @@ class DiagnosticController {
         throw new DataIntegrityViolationException("simulated constraint violation");
     }
 
+    @GetMapping("/diagnostics/account-locked")
+    void accountLocked() {
+        throw new AccountLockedException("simulated account locked");
+    }
+
+    @GetMapping("/diagnostics/authorization-denied")
+    void authorizationDenied() {
+        throw new AuthorizationDeniedException("simulated authorization denied");
+    }
+
     record ValidatedRequest(@NotBlank String requiredField) {
     }
 }

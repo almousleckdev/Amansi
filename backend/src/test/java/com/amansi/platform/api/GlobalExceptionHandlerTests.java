@@ -104,4 +104,28 @@ class GlobalExceptionHandlerTests {
             .andExpect(status().isConflict())
             .andExpect(jsonPath("$.title").value("Conflict"));
     }
+
+    @Test
+    void accountLockedExceptionMapsToForbiddenProblemDetail() throws Exception {
+        mockMvc.perform(get("/diagnostics/account-locked"))
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.title").value("Account Locked"));
+    }
+
+    @Test
+    void authorizationDeniedExceptionMapsToForbiddenProblemDetail() throws Exception {
+        mockMvc.perform(get("/diagnostics/authorization-denied"))
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.title").value("Authorization Denied"));
+    }
+
+    @Test
+    void everyProblemDetailCarriesCodeTimestampInstanceAndTraceId() throws Exception {
+        mockMvc.perform(get("/diagnostics/domain-error").header("X-Correlation-Id", "test-trace-id"))
+            .andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.code").value("DOMAIN_RULE_VIOLATED"))
+            .andExpect(jsonPath("$.timestamp").isNotEmpty())
+            .andExpect(jsonPath("$.instance").value("/diagnostics/domain-error"))
+            .andExpect(jsonPath("$.traceId").value("test-trace-id"));
+    }
 }

@@ -65,12 +65,25 @@ public class ActorTypeAuthenticationFilter extends OncePerRequestFilter {
                 || path.equals("/api/v1/customer/auth/google")
                 || path.equals("/api/v1/customer/auth/apple")
                 || path.equals("/api/v1/customer/auth/refresh")
+                || path.equals("/api/v1/customer/auth/password/login")
                 || path.matches("/api/v1/driver/auth/otp/.*")
-                || path.equals("/api/v1/driver/auth/refresh")) {
+                || path.equals("/api/v1/driver/auth/refresh")
+                || path.equals("/api/v1/driver/auth/password/login")
+                || path.matches("/api/v1/vendor/auth/otp/.*")
+                || path.equals("/api/v1/vendor/auth/refresh")
+                || path.equals("/api/v1/vendor/auth/password/login")
+                || path.equals("/api/v1/admin/auth/login")
+                || path.equals("/api/v1/admin/auth/refresh")) {
             return null;
         }
-        if (path.equals("/api/v1/driver/auth/status")) {
-            return new Requirement(ActorType.DRIVER, TokenPurpose.STATUS_CHECK);
+        if (path.equals("/api/v1/driver/auth/status")
+                || path.equals("/api/v1/driver/auth/password/set")
+                || path.startsWith("/api/v1/driver/profile")) {
+            return new Requirement(ActorType.DRIVER, TokenPurpose.ONBOARDING);
+        }
+        if (path.equals("/api/v1/vendor/auth/password/set")
+                || path.equals("/api/v1/vendor/registration")) {
+            return new Requirement(ActorType.VENDOR_STAFF, TokenPurpose.ONBOARDING);
         }
         if (path.matches("/api/v1/customer/auth/verify-phone/.*")) {
             return new Requirement(ActorType.CUSTOMER, TokenPurpose.PHONE_VERIFICATION);
@@ -80,6 +93,12 @@ public class ActorTypeAuthenticationFilter extends OncePerRequestFilter {
         }
         if (path.startsWith("/api/v1/driver/")) {
             return new Requirement(ActorType.DRIVER, TokenPurpose.ACCESS);
+        }
+        if (path.startsWith("/api/v1/vendor/")) {
+            return new Requirement(ActorType.VENDOR_STAFF, TokenPurpose.ACCESS);
+        }
+        if (path.startsWith("/api/v1/admin/")) {
+            return new Requirement(ActorType.PLATFORM_ADMIN, TokenPurpose.ACCESS);
         }
         return null;
     }

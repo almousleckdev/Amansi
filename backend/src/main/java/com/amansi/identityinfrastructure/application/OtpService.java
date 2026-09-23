@@ -40,7 +40,7 @@ public class OtpService {
             throw new RateLimitedException("too many OTP requests for this phone number, try again later");
         }
 
-        String code = "%06d".formatted(random.nextInt(1_000_000));
+        String code = "%04d".formatted(random.nextInt(10_000));
         String codeKey = "otp:%s:%s".formatted(purpose, phoneNumber.value());
         redisTemplate.opsForHash().putAll(codeKey, Map.of("code", code, "attempts", "0"));
         redisTemplate.expire(codeKey, CODE_TTL);

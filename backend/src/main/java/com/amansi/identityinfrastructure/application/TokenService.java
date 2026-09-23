@@ -28,7 +28,7 @@ import java.util.UUID;
 @Service
 public class TokenService {
 
-    private static final Duration ACCESS_TOKEN_TTL = Duration.ofMinutes(15);
+    private static final Duration ACCESS_TOKEN_TTL = Duration.ofHours(24);
     private static final Duration REFRESH_TOKEN_TTL = Duration.ofDays(30);
 
     private final RedisTemplate<String, String> redisTemplate;

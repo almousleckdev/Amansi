@@ -9,14 +9,14 @@ class PhoneNumberTests {
 
     @Test
     void acceptsAValidE164MaliNumber() {
-        var phone = PhoneNumber.of("+22370123456");
+        var phone = PhoneNumber.of("+223701234");
 
-        assertThat(phone.value()).isEqualTo("+22370123456");
+        assertThat(phone.value()).isEqualTo("+223701234");
     }
 
     @Test
     void rejectsANumberWithoutALeadingPlus() {
-        assertThatThrownBy(() -> PhoneNumber.of("22370123456"))
+        assertThatThrownBy(() -> PhoneNumber.of("223701234"))
             .isInstanceOf(IllegalArgumentException.class);
     }
 }
