@@ -25,9 +25,9 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
-        <Link href="/dashboard" className="flex items-center gap-2 px-2 py-1.5">
-          <Image src="/logo/logo.png" alt="Amansi" width={28} height={28} className="shrink-0 rounded-sm" />
-          <span className="truncate text-sm font-semibold group-data-[collapsible=icon]:hidden">
+        <Link href="/dashboard" className="flex items-center gap-2.5 px-2 py-2">
+          <Image src="/logo/icon.png" alt="Amansi" width={319} height={319} className="size-7 shrink-0 object-contain" />
+          <span className="truncate text-base font-semibold group-data-[collapsible=icon]:hidden">
             Amansi Admin
           </span>
         </Link>

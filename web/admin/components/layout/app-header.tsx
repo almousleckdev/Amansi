@@ -28,13 +28,16 @@ export function AppHeader() {
         <BreadcrumbList>
           {breadcrumbs.map((crumb, index) => {
             const isLast = index === breadcrumbs.length - 1;
+            const isRealDestination = crumb.href !== breadcrumbs[breadcrumbs.length - 1].href;
             return (
-              <span key={crumb.href} className="flex items-center gap-1.5">
+              <span key={`${crumb.label}-${index}`} className="flex items-center gap-1.5">
                 <BreadcrumbItem>
                   {isLast ? (
                     <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
-                  ) : (
+                  ) : isRealDestination ? (
                     <BreadcrumbLink href={crumb.href}>{crumb.label}</BreadcrumbLink>
+                  ) : (
+                    <span className="text-muted-foreground">{crumb.label}</span>
                   )}
                 </BreadcrumbItem>
                 {!isLast && <BreadcrumbSeparator />}
