@@ -40,17 +40,35 @@ Full role/permission detail: `MULTI_TENANCY.md` §5.
 ### Customer app
 - Phone number + OTP.
 - Google Sign-In and Apple Sign-In as alternatives.
-- No email/password authentication.
+- Phone number + password as a further alternative, added 2026-09-21 — the password is always
+  tied to the same phone-verified `CustomerAccount` (set from within the app after establishing
+  identity via OTP or OAuth), never a standalone email/password identity. There is no
+  forgot-password-by-email flow; a customer who forgets their password re-authenticates via
+  phone + OTP and sets a new one.
 - A customer account cannot authenticate into the Driver app.
 
 ### Driver app
-- Phone number + OTP only. No Google/Apple sign-in.
+- Phone number + OTP. No Google/Apple sign-in.
+- Phone number + password as a further alternative, added 2026-09-23 — mirrors the customer
+  model: the password is always tied to the same phone-verified `DriverAccount` (set from within
+  the app after establishing identity via OTP), never a standalone email/password identity.
 - Driver accounts are created and approved by the platform.
 - A driver cannot authenticate/use the Driver app until their account is confirmed/approved,
-  even if phone verification succeeds.
+  even if phone verification (or password authentication) succeeds.
 - A driver account cannot authenticate into the Customer app.
 
-### Vendor panel / Platform Admin panel
+### Vendor panel (staff)
+- Phone number + OTP, or phone number + password — confirmed 2026-09-23, mirrors the
+  customer/driver model. Resolves PRQ-2 for vendor staff (Platform Admin auth remains open).
+- A prospective Business Owner authenticates via phone **before** any Business exists — the
+  resulting `VendorStaffAccount` starts unlinked (`role = OWNER`, no `business_id`). Submitting
+  registration (business details + certificate + owner identity documents) creates the `Business`
+  (`PENDING_REVIEW`) and links the account to it in the same transaction.
+- Manager/Staff accounts are not self-registered: they're created by an existing Owner/Manager
+  for their already-linked Business, and only ever exist with a `business_id` already set.
+- A vendor staff account cannot authenticate into the Customer or Driver apps.
+
+### Platform Admin panel
 **Not yet confirmed — open question, see §8.**
 
 Architecturally, Customer and Driver identities are separate accounts in separate bounded
@@ -141,9 +159,9 @@ These are **not implemented and not assumed**. Each blocks the directly related 
    separately? This blocks the entire Payments & Commission domain and payout mechanics. This
    remains open regardless of the mobile money providers now being confirmed (§7) — custody is a
    separate question from which providers are integrated.
-2. **Vendor panel / Admin panel authentication method** — Not specified. Recommendation: reuse
-   phone + OTP for consistency and to avoid building password-reset flows, but this needs
-   explicit sign-off since it wasn't part of the original instruction.
+2. **Platform Admin panel authentication method** — Not specified. (Vendor panel/staff auth is
+   now confirmed — phone + OTP or phone + password, §4 — this item now covers Platform Admin
+   only.)
 3. **Customer identity when signing in via Google/Apple** — Is a verified phone number still
    mandatory (collected before first order), given SMS is used for delivery communication? If
    so, at what point in the flow is it collected?
@@ -161,8 +179,13 @@ These are **not implemented and not assumed**. Each blocks the directly related 
    time windows and refund percentages are not defined yet.
 7. **Tax/VAT handling** — Does Mali require tax to be calculated/itemized on orders? Not
    addressed yet.
-8. **Vendor onboarding process** — Self-service application vs. platform-initiated onboarding;
-   what verification/legal documentation is required before a Business goes ACTIVE?
+8. **Vendor onboarding process** — Partially confirmed 2026-09-23: self-service, phone-first
+   (§4), submitting business legal/display name, business phone/email, a business certificate
+   document, and the Owner's full name + passport/national ID (front and back) — a `Business`
+   created this way starts `PENDING_REVIEW`. Still open: exactly which certificate/registration
+   document Malian regulation requires (this scaffold accepts any document upload without
+   validating its type against a specific legal registry), and whether bank/payout details are
+   collected at this stage or deferred to when Payments & Commission (PRQ-1) is built.
 9. **Backend and Vendor/Admin panel tech stack** — Proposed in `ARCHITECTURE.md`, pending your
    approval before anything is scaffolded.
 
@@ -185,6 +208,10 @@ Product-level risks:
   is in scope. All UI text must go through an i18n layer (no hard-coded English-only strings in
   any client), even though only two locales are supported today, so adding a third later is a
   translation-file change, not a code change.
+- **Confirmed 2026-09-21:** the Customer app's default/fallback locale is **French**, not English
+  — device locale resolves to French or English if the device is set to one of those, and falls
+  back to French (not English) for any other device locale. Driver/Vendor/Admin default locale is
+  not yet confirmed; do not assume French applies there without asking.
 - Currency: assume CFA franc (XOF) unless told otherwise (open question §8.2 covers payment
   rails, not currency itself).
 - Connectivity: design should tolerate intermittent/low-bandwidth mobile connections common in

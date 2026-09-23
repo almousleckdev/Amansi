@@ -9,13 +9,28 @@ backed by a single API.
 
 ## Current Phase
 
-**Foundation / domain-design phase. No production code exists yet.** The documents below are
-the source of truth for how the system is modeled. Nothing described here should be treated as implemented until code exists that matches it.
+**Domain-design phase for most of the system, with the identity slice implemented.** The
+governing documents below remain the source of truth for how the system is modeled overall.
 
-Do not begin implementing features, scaffolding apps, or generating code until the governing
-documents are reviewed and the Project Owner has explicitly signed off. When a business rule
-affecting money, orders, delivery, or tenant isolation is ambiguous, it must be flagged as an
-open question — never assumed.
+Implemented today (backend, Spring Modulith): `customeridentity`, `driveridentity`,
+`identityinfrastructure`, `vendormanagement` (Business, Location, VendorStaff), `platformadmin`
+(admin auth, roles/permissions, the Category taxonomy, audit log), `catalog` (Product,
+OptionGroup/Option, MenuGroup — no Location-level price/availability overrides yet, see PRQ-5),
+`platform` (cross-cutting: exceptions, tenancy, storage), and `sharedkernel`. Everything else
+described in the governing documents — cart/ordering, delivery dispatch, payments/commission,
+promotions, reviews, wishlist, notifications, addresses/geo, chat — is domain-design-only:
+scaffolded module packages with no implementation. Nothing in those areas should be treated as
+built until code exists that matches it.
+
+Client surfaces: the `apps/user` (customer) and `apps/rider` (driver) Flutter apps have their
+first real features (phone/OTP/password auth for `apps/user`; a multi-step onboarding flow for
+`apps/rider`). `web/vendor` and `web/admin` are still empty Next.js scaffolds.
+
+Do not begin implementing a new bounded context (any of the domain-design-only modules above)
+until the governing documents for it are reviewed and the Project Owner has explicitly signed
+off. Work on the already-implemented identity slice (bug fixes, refactors, hardening) does not
+require re-triggering that sign-off. When a business rule affecting money, orders, delivery, or
+tenant isolation is ambiguous, it must be flagged as an open question — never assumed.
 
 ## Governing Documents
 
@@ -97,9 +112,10 @@ Full detail: `docs/MULTI_TENANCY.md`.
 
 | Actor | Method | Notes |
 |---|---|---|
-| Customer | Phone + OTP, Google Sign-In, Apple Sign-In | No email/password. Cannot authenticate into the Driver app. |
-| Driver | Phone + OTP only | No social login. Account must be platform-approved before the app grants access, even after phone verification succeeds. Cannot authenticate into the Customer app. |
-| Vendor staff / Platform admin | Not yet confirmed | See open questions in `docs/PRODUCT_REQUIREMENTS.md`. |
+| Customer | Phone + OTP, Google Sign-In, Apple Sign-In, Phone + Password | Password is always tied to the phone-verified account (set from within the app after establishing identity via OTP/OAuth) — there is no separate email/password identity. Cannot authenticate into the Driver app. |
+| Driver | Phone + OTP, Phone + Password | No social login. Password is always tied to the phone-verified account, set from within the app (mirrors the customer model). Account must be platform-approved before the app grants access, even after successful authentication. Cannot authenticate into the Customer app. |
+| Vendor staff | Phone + OTP, Phone + Password | Mirrors customer/driver. A prospective Owner registers via phone before any Business exists; the account starts unlinked, then registration (business + owner documents) links it to a newly created Business (`PENDING_REVIEW`). Manager/Staff accounts are instead created by an existing Owner/Manager for an already-linked Business — no self-registration for those roles. |
+| Platform admin | Not yet confirmed | See open questions in `docs/PRODUCT_REQUIREMENTS.md`. |
 
 Customer and Driver identities are modeled as separate accounts in separate bounded contexts
 (see `docs/ARCHITECTURE.md`), not as one account with a role flag — this is what structurally

@@ -53,7 +53,7 @@ cross-module command.
 |---|---|---|
 | customer-identity | `CustomerAccount` | Address is a **separate** aggregate (own lifecycle — added/edited/removed independently), referencing `customer_id` |
 | driver-identity | `DriverAccount` | Contains `VehicleProfile` as an internal value object. Live position is **not** part of this aggregate — see §7.2 |
-| tenancy | `Business`, `Location` (separate), `VendorStaffAccount` (separate) | See §4.2 — deliberately not nested, to avoid serializing unrelated writes through one row |
+| vendor-management | `Business`, `Location` (separate), `VendorStaffAccount` (separate) | See §4.2 — deliberately not nested, to avoid serializing unrelated writes through one row |
 | platform-admin | `AdminAccount`, `Category` (separate) | `Category` is independently versioned reference data, not part of any admin session aggregate |
 | catalog | `Product` (contains `OptionGroup`/`Option` as internal entities), `MenuGroup` (separate) | Options never make sense outside their Product — true aggregate-internal parts. MenuGroup references many Products by id and is edited independently, so it is its own aggregate |
 | cart-ordering | `Cart`, `Order` (separate) | Despite Order originating from Cart, they are different aggregates: Cart is mutable/session-like, Order is an immutable snapshot plus a state machine — conflating them would mean every cart edit and every order-status change contend for the same lock |
@@ -170,8 +170,8 @@ JWT access tokens, issued by `identity-infrastructure`, scoped per actor type:
 
 | Event | Published by | Consumed by |
 |---|---|---|
-| `BusinessActivated` / `BusinessSuspended` | tenancy | notifications, catalog (visibility), cart-ordering (reject new carts against suspended businesses) |
-| `LocationActivated` / `LocationDeactivated` | tenancy | tenancy itself (§4.2 invariant check), catalog |
+| `BusinessActivated` / `BusinessSuspended` | vendor-management | notifications, catalog (visibility), cart-ordering (reject new carts against suspended businesses) |
+| `LocationActivated` / `LocationDeactivated` | vendor-management | vendor-management itself (§4.2 invariant check), catalog |
 | `DriverApproved` / `DriverSuspended` | driver-identity | notifications |
 | `OrderPlaced` | cart-ordering | payments-commission, notifications |
 | `PaymentCaptured` / `PaymentFailed` | payments-commission | cart-ordering, notifications |
@@ -180,7 +180,7 @@ JWT access tokens, issued by `identity-infrastructure`, scoped per actor type:
 | `DeliveryTaskAssigned` / `DeliveryTaskDispatchFailed` | delivery-dispatch | cart-ordering, notifications |
 | `OrderDelivered` | cart-ordering (derived once DeliveryTask reaches `DELIVERED`) | payments-commission (payout accrual), reviews (unlocks review creation), notifications |
 | `PromotionApplied` | cart-ordering | payments-commission (payout deduction attribution to the correct funding party) |
-| `ReviewSubmitted` | reviews | notifications, tenancy (vendor-facing visibility) |
+| `ReviewSubmitted` | reviews | notifications, vendor-management (vendor-facing visibility) |
 
 ### 5.5 Reliability of event delivery
 
@@ -196,7 +196,7 @@ is observed," so at-least-once delivery never produces duplicate side effects.
 
 ### 6.1 Schema structure and RLS mechanics
 
-**One PostgreSQL schema per module** (e.g. `tenancy.business`, `catalog.product`,
+**One PostgreSQL schema per module** (e.g. `vendormanagement.business`, `catalog.product`,
 `paymentscommission.payment`), not one flat schema. This mirrors the enforced code-level module
 boundary at the database level too: each module's infrastructure layer is granted privileges only
 on its own schema, so a bug in Catalog's SQL cannot physically touch the Payments schema's tables

@@ -51,7 +51,7 @@ shared-kernel            (money, geo-point, pagination, id types, result/error t
 identity-infrastructure  (OTP/phone verification, OAuth integration — technical service, no aggregate)
 customer-identity
 driver-identity
-tenancy                  (Business, Location, VendorStaffAccount)
+vendor-management        (Business, Location, VendorStaffAccount)
 platform-admin           (AdminAccount, cross-tenant operations, global Category taxonomy)
 catalog                  (Product, OptionGroup, MenuGroup — references Category by id)
 cart-ordering
@@ -170,15 +170,17 @@ identity-infrastructure (shared technical service — no aggregate of its own)
  └─ Apple OAuth verification
 
 customer-identity
- └─ CustomerAccount — auth via phone+OTP, Google, or Apple
+ └─ CustomerAccount — auth via phone+OTP, Google, Apple, or phone+password
 
 driver-identity
- └─ DriverAccount — auth via phone+OTP only; app access additionally gated on
+ └─ DriverAccount — auth via phone+OTP or phone+password; app access additionally gated on
     status == APPROVED, independent of successful authentication
 
-tenancy
- └─ VendorStaffAccount — auth method PROPOSED as phone+OTP for consistency
-    (PRODUCT_REQUIREMENTS.md §8.3, not yet confirmed)
+vendor-management
+ └─ VendorStaffAccount — auth via phone+OTP or phone+password, confirmed 2026-09-23
+    (PRODUCT_REQUIREMENTS.md §4). A prospective Owner registers via phone before any Business
+    exists (account starts unlinked); Manager/Staff accounts are created against an
+    already-linked Business instead, with no self-registration.
 
 platform-admin
  └─ AdminAccount — auth method not yet specified (same open item)
@@ -257,11 +259,12 @@ broker). This is a reason for the module discipline now, not a plan being execut
 |---|---|
 | Module boundaries erode without enforcement tooling | Mitigated by proposing Spring Modulith specifically for its compile/test-time boundary verification (§4, §6) — a convention-only approach was considered and rejected for this reason |
 | Tech stack proposal (§6) is not yet approved | Nothing should be scaffolded against it until you sign off |
-| Vendor/Admin panel auth method undecided | Blocks `tenancy` and `platform-admin` module auth design; tracked as PRQ-2 |
+| Platform Admin panel auth method undecided | Blocks `platform-admin` module auth design; tracked as PRQ-2 (vendor-management auth is now confirmed, see Authentication Architecture below) |
 | Payment custody undecided | Blocks `payments-commission` module design entirely; tracked as PRQ-1, sequenced last in implementation order for this reason |
 | Generic Catalog model adds upfront complexity vs. a restaurant-only V1 | Accepted tradeoff per your explicit decision (`PRODUCT_REQUIREMENTS.md` §7) — flagged here only as a reminder it's a deliberate cost, not an oversight |
 
 ## 15. Open Questions
 
 Tracked centrally in `PRODUCT_REQUIREMENTS.md` §8. Architecture-relevant ones specifically: §6
-tech stack approval, §7 repository layout approval, and PRQ-2 (Vendor/Admin panel auth method).
+tech stack approval, §7 repository layout approval, and PRQ-2 (Platform Admin panel auth method
+— vendor-management's own auth is now confirmed).
