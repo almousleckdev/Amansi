@@ -1,7 +1,1 @@
 @import "tailwindcss";
-@import "@amansi/ui-web/styles/tokens.css";
-
-body {
-  background-color: var(--color-amansi-surface);
-  color: var(--color-amansi-text);
-}
