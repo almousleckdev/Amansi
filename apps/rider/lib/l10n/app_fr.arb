@@ -1,0 +1,59 @@
+{
+  "@@locale": "fr",
+  "appName": "Amansi",
+  "errorGeneric": "Une erreur s'est produite. Veuillez réessayer.",
+  "networkError": "Impossible de se connecter. Vérifiez votre connexion internet.",
+  "rateLimited": "Trop de tentatives. Réessayez dans quelques minutes.",
+
+  "authWelcomeTitle": "Bienvenue, Rider !",
+  "phoneNumberHint": "Entrez votre numéro de téléphone",
+  "phoneAutoCreateHint": "Un compte Amansi sera créé automatiquement si ce numéro n'est pas déjà enregistré.",
+  "consentAgreementPrefix": "J'ai lu et j'accepte les ",
+  "termsOfService": "Conditions d'utilisation",
+  "consentAgreementMiddle": " et la ",
+  "privacyPolicy": "Politique de confidentialité",
+  "consentAgreementSuffix": ".",
+  "consentPromptMessage": "Veuillez d'abord accepter les conditions",
+  "sendCodeButton": "Envoyer le code",
+  "passwordLoginLink": "Connexion par mot de passe",
+  "otpLoginLink": "Connexion par code",
+  "troubleLink": "Besoin d'aide ?",
+  "orContinueWith": "Ou continuer avec",
+  "continueWithGoogle": "Continuer avec Google",
+  "continueWithApple": "Continuer avec Apple",
+  "invalidPhoneNumber": "Veuillez entrer un numéro de téléphone valide",
+
+  "otpTitle": "Entrez le code de vérification",
+  "otpSentTo": "Code envoyé au {phone}",
+  "@otpSentTo": {
+    "placeholders": {
+      "phone": { "type": "String" }
+    }
+  },
+  "resendCode": "Renvoyer le code",
+  "resendCodeCountdown": "Renvoyer dans {seconds} s",
+  "@resendCodeCountdown": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "otpIncorrect": "Code incorrect",
+  "otpExpired": "Code expiré. Veuillez en demander un nouveau.",
+
+  "passwordLoginTitle": "Connexion par mot de passe",
+  "passwordHint": "Entrez votre mot de passe",
+  "loginButton": "Se connecter",
+  "incorrectPhoneOrPassword": "Numéro de téléphone ou mot de passe incorrect",
+
+  "setPasswordTitle": "Créer un mot de passe",
+  "setPasswordDescription": "Ajoutez un mot de passe pour vous connecter plus rapidement la prochaine fois. Vous pouvez aussi ignorer cette étape.",
+  "newPasswordHint": "Nouveau mot de passe",
+  "confirmPasswordHint": "Confirmez le mot de passe",
+  "passwordsDoNotMatch": "Les mots de passe ne correspondent pas",
+  "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères",
+  "savePasswordButton": "Enregistrer",
+  "skipForNow": "Plus tard",
+
+  "linkPhoneTitle": "Vérifiez votre numéro",
+  "linkPhoneDescription": "Pour continuer, veuillez vérifier votre numéro de téléphone."
+}

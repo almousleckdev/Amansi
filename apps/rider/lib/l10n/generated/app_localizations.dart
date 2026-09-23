@@ -1,0 +1,380 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_fr.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('fr'),
+  ];
+
+  /// No description provided for @appName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Amansi'**
+  String get appName;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une erreur s\'est produite. Veuillez réessayer.'**
+  String get errorGeneric;
+
+  /// No description provided for @networkError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de se connecter. Vérifiez votre connexion internet.'**
+  String get networkError;
+
+  /// No description provided for @rateLimited.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de tentatives. Réessayez dans quelques minutes.'**
+  String get rateLimited;
+
+  /// No description provided for @authWelcomeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bienvenue, Rider !'**
+  String get authWelcomeTitle;
+
+  /// No description provided for @phoneNumberHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez votre numéro de téléphone'**
+  String get phoneNumberHint;
+
+  /// No description provided for @phoneAutoCreateHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un compte Amansi sera créé automatiquement si ce numéro n\'est pas déjà enregistré.'**
+  String get phoneAutoCreateHint;
+
+  /// No description provided for @consentAgreementPrefix.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai lu et j\'accepte les '**
+  String get consentAgreementPrefix;
+
+  /// No description provided for @termsOfService.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditions d\'utilisation'**
+  String get termsOfService;
+
+  /// No description provided for @consentAgreementMiddle.
+  ///
+  /// In fr, this message translates to:
+  /// **' et la '**
+  String get consentAgreementMiddle;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Politique de confidentialité'**
+  String get privacyPolicy;
+
+  /// No description provided for @consentAgreementSuffix.
+  ///
+  /// In fr, this message translates to:
+  /// **'.'**
+  String get consentAgreementSuffix;
+
+  /// No description provided for @consentPromptMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez d\'abord accepter les conditions'**
+  String get consentPromptMessage;
+
+  /// No description provided for @sendCodeButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer le code'**
+  String get sendCodeButton;
+
+  /// No description provided for @passwordLoginLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion par mot de passe'**
+  String get passwordLoginLink;
+
+  /// No description provided for @otpLoginLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion par code'**
+  String get otpLoginLink;
+
+  /// No description provided for @troubleLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Besoin d\'aide ?'**
+  String get troubleLink;
+
+  /// No description provided for @orContinueWith.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ou continuer avec'**
+  String get orContinueWith;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer avec Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @continueWithApple.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer avec Apple'**
+  String get continueWithApple;
+
+  /// No description provided for @invalidPhoneNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez entrer un numéro de téléphone valide'**
+  String get invalidPhoneNumber;
+
+  /// No description provided for @otpTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez le code de vérification'**
+  String get otpTitle;
+
+  /// No description provided for @otpSentTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code envoyé au {phone}'**
+  String otpSentTo(String phone);
+
+  /// No description provided for @resendCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer le code'**
+  String get resendCode;
+
+  /// No description provided for @resendCodeCountdown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer dans {seconds} s'**
+  String resendCodeCountdown(int seconds);
+
+  /// No description provided for @otpIncorrect.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code incorrect'**
+  String get otpIncorrect;
+
+  /// No description provided for @otpExpired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code expiré. Veuillez en demander un nouveau.'**
+  String get otpExpired;
+
+  /// No description provided for @passwordLoginTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion par mot de passe'**
+  String get passwordLoginTitle;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez votre mot de passe'**
+  String get passwordHint;
+
+  /// No description provided for @loginButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se connecter'**
+  String get loginButton;
+
+  /// No description provided for @incorrectPhoneOrPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de téléphone ou mot de passe incorrect'**
+  String get incorrectPhoneOrPassword;
+
+  /// No description provided for @setPasswordTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un mot de passe'**
+  String get setPasswordTitle;
+
+  /// No description provided for @setPasswordDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez un mot de passe pour vous connecter plus rapidement la prochaine fois. Vous pouvez aussi ignorer cette étape.'**
+  String get setPasswordDescription;
+
+  /// No description provided for @newPasswordHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau mot de passe'**
+  String get newPasswordHint;
+
+  /// No description provided for @confirmPasswordHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmez le mot de passe'**
+  String get confirmPasswordHint;
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les mots de passe ne correspondent pas'**
+  String get passwordsDoNotMatch;
+
+  /// No description provided for @passwordTooShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le mot de passe doit contenir au moins 8 caractères'**
+  String get passwordTooShort;
+
+  /// No description provided for @savePasswordButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get savePasswordButton;
+
+  /// No description provided for @skipForNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus tard'**
+  String get skipForNow;
+
+  /// No description provided for @linkPhoneTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre numéro'**
+  String get linkPhoneTitle;
+
+  /// No description provided for @linkPhoneDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour continuer, veuillez vérifier votre numéro de téléphone.'**
+  String get linkPhoneDescription;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'fr'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'fr':
+      return AppLocalizationsFr();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

@@ -1,0 +1,146 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for French (`fr`).
+class AppLocalizationsFr extends AppLocalizations {
+  AppLocalizationsFr([String locale = 'fr']) : super(locale);
+
+  @override
+  String get appName => 'Amansi';
+
+  @override
+  String get errorGeneric => 'Une erreur s\'est produite. Veuillez réessayer.';
+
+  @override
+  String get networkError =>
+      'Impossible de se connecter. Vérifiez votre connexion internet.';
+
+  @override
+  String get rateLimited =>
+      'Trop de tentatives. Réessayez dans quelques minutes.';
+
+  @override
+  String get authWelcomeTitle => 'Bienvenue, Rider !';
+
+  @override
+  String get phoneNumberHint => 'Entrez votre numéro de téléphone';
+
+  @override
+  String get phoneAutoCreateHint =>
+      'Un compte Amansi sera créé automatiquement si ce numéro n\'est pas déjà enregistré.';
+
+  @override
+  String get consentAgreementPrefix => 'J\'ai lu et j\'accepte les ';
+
+  @override
+  String get termsOfService => 'Conditions d\'utilisation';
+
+  @override
+  String get consentAgreementMiddle => ' et la ';
+
+  @override
+  String get privacyPolicy => 'Politique de confidentialité';
+
+  @override
+  String get consentAgreementSuffix => '.';
+
+  @override
+  String get consentPromptMessage =>
+      'Veuillez d\'abord accepter les conditions';
+
+  @override
+  String get sendCodeButton => 'Envoyer le code';
+
+  @override
+  String get passwordLoginLink => 'Connexion par mot de passe';
+
+  @override
+  String get otpLoginLink => 'Connexion par code';
+
+  @override
+  String get troubleLink => 'Besoin d\'aide ?';
+
+  @override
+  String get orContinueWith => 'Ou continuer avec';
+
+  @override
+  String get continueWithGoogle => 'Continuer avec Google';
+
+  @override
+  String get continueWithApple => 'Continuer avec Apple';
+
+  @override
+  String get invalidPhoneNumber =>
+      'Veuillez entrer un numéro de téléphone valide';
+
+  @override
+  String get otpTitle => 'Entrez le code de vérification';
+
+  @override
+  String otpSentTo(String phone) {
+    return 'Code envoyé au $phone';
+  }
+
+  @override
+  String get resendCode => 'Renvoyer le code';
+
+  @override
+  String resendCodeCountdown(int seconds) {
+    return 'Renvoyer dans $seconds s';
+  }
+
+  @override
+  String get otpIncorrect => 'Code incorrect';
+
+  @override
+  String get otpExpired => 'Code expiré. Veuillez en demander un nouveau.';
+
+  @override
+  String get passwordLoginTitle => 'Connexion par mot de passe';
+
+  @override
+  String get passwordHint => 'Entrez votre mot de passe';
+
+  @override
+  String get loginButton => 'Se connecter';
+
+  @override
+  String get incorrectPhoneOrPassword =>
+      'Numéro de téléphone ou mot de passe incorrect';
+
+  @override
+  String get setPasswordTitle => 'Créer un mot de passe';
+
+  @override
+  String get setPasswordDescription =>
+      'Ajoutez un mot de passe pour vous connecter plus rapidement la prochaine fois. Vous pouvez aussi ignorer cette étape.';
+
+  @override
+  String get newPasswordHint => 'Nouveau mot de passe';
+
+  @override
+  String get confirmPasswordHint => 'Confirmez le mot de passe';
+
+  @override
+  String get passwordsDoNotMatch => 'Les mots de passe ne correspondent pas';
+
+  @override
+  String get passwordTooShort =>
+      'Le mot de passe doit contenir au moins 8 caractères';
+
+  @override
+  String get savePasswordButton => 'Enregistrer';
+
+  @override
+  String get skipForNow => 'Plus tard';
+
+  @override
+  String get linkPhoneTitle => 'Vérifiez votre numéro';
+
+  @override
+  String get linkPhoneDescription =>
+      'Pour continuer, veuillez vérifier votre numéro de téléphone.';
+}

@@ -1,0 +1,37 @@
+name: rider_app
+description: "A new Flutter project."
+publish_to: 'none'
+version: 1.0.0+1
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  amansi_design_system:
+    path: ../../packages/design_system
+  amansi_env_config:
+    path: ../../packages/env_config
+
+  flutter_riverpod: ^2.6.1
+  dio: ^5.8.0
+  flutter_secure_storage: ^9.2.2
+  image_picker: ^1.1.2
+  google_maps_flutter: ^2.18.1
+  geolocator: ^14.0.2
+  file_picker: ^11.0.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/logo/image.png

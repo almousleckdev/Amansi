@@ -1,0 +1,31 @@
+import 'package:flutter/widgets.dart';
+import '../../l10n/generated/app_localizations.dart';
+import 'api_exception.dart';
+
+String localizeApiError(
+  BuildContext context,
+  ApiException exception, {
+  String? invalidCredentialsMessage,
+}) {
+  final l10n = AppLocalizations.of(context);
+  switch (exception.kind) {
+    case ApiErrorKind.accountNotFound:
+      return invalidCredentialsMessage ?? l10n.errorGeneric;
+
+    case ApiErrorKind.invalidCredentials:
+      return invalidCredentialsMessage ?? exception.detail ?? l10n.errorGeneric;
+    case ApiErrorKind.rateLimited:
+      return l10n.rateLimited;
+    case ApiErrorKind.network:
+      return l10n.networkError;
+    case ApiErrorKind.expired:
+      return l10n.otpExpired;
+    case ApiErrorKind.validation:
+    case ApiErrorKind.domainRuleViolated:
+      return exception.detail ?? l10n.errorGeneric;
+    case ApiErrorKind.passwordNotSet:
+      return exception.detail ?? l10n.errorGeneric;
+    case ApiErrorKind.unknown:
+      return l10n.errorGeneric;
+  }
+}

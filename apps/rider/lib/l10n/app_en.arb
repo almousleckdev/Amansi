@@ -1,0 +1,59 @@
+{
+  "@@locale": "en",
+  "appName": "Amansi",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "networkError": "Couldn't connect. Check your internet connection.",
+  "rateLimited": "Too many attempts. Try again in a few minutes.",
+
+  "authWelcomeTitle": "Welcome, Rider!",
+  "phoneNumberHint": "Enter your phone number",
+  "phoneAutoCreateHint": "An Amansi account will be created automatically if this number isn't already registered.",
+  "consentAgreementPrefix": "I have read and agree to the ",
+  "termsOfService": "Terms of Service",
+  "consentAgreementMiddle": " and ",
+  "privacyPolicy": "Privacy Policy",
+  "consentAgreementSuffix": ".",
+  "consentPromptMessage": "Please agree to the terms first",
+  "sendCodeButton": "Send code",
+  "passwordLoginLink": "Log in with password",
+  "otpLoginLink": "Log in with code",
+  "troubleLink": "Having trouble?",
+  "orContinueWith": "Or continue with",
+  "continueWithGoogle": "Continue with Google",
+  "continueWithApple": "Continue with Apple",
+  "invalidPhoneNumber": "Please enter a valid phone number",
+
+  "otpTitle": "Enter verification code",
+  "otpSentTo": "Code sent to {phone}",
+  "@otpSentTo": {
+    "placeholders": {
+      "phone": { "type": "String" }
+    }
+  },
+  "resendCode": "Resend code",
+  "resendCodeCountdown": "Resend in {seconds}s",
+  "@resendCodeCountdown": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "otpIncorrect": "Incorrect code",
+  "otpExpired": "Code expired. Please request a new one.",
+
+  "passwordLoginTitle": "Log in with password",
+  "passwordHint": "Enter your password",
+  "loginButton": "Log in",
+  "incorrectPhoneOrPassword": "Incorrect phone number or password",
+
+  "setPasswordTitle": "Create a password",
+  "setPasswordDescription": "Add a password to log in faster next time. You can also skip this step.",
+  "newPasswordHint": "New password",
+  "confirmPasswordHint": "Confirm password",
+  "passwordsDoNotMatch": "Passwords don't match",
+  "passwordTooShort": "Password must be at least 8 characters",
+  "savePasswordButton": "Save",
+  "skipForNow": "Skip for now",
+
+  "linkPhoneTitle": "Verify your number",
+  "linkPhoneDescription": "To continue, please verify your phone number."
+}
