@@ -30,8 +30,7 @@ public class MenuGroup {
         return new MenuGroup(UUID.randomUUID(), businessId, name, displayOrder, now);
     }
 
-    public static MenuGroup reconstitute(
-            UUID id, TenantId businessId, String name, int displayOrder, Set<UUID> productIds, Instant createdAt) {
+    public static MenuGroup reconstitute(UUID id, TenantId businessId, String name, int displayOrder, Set<UUID> productIds, Instant createdAt) {
         var menuGroup = new MenuGroup(id, businessId, name, displayOrder, createdAt);
         menuGroup.productIds.addAll(productIds);
         return menuGroup;

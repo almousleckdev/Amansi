@@ -36,9 +36,7 @@ public class OptionJpaEntity {
     protected OptionJpaEntity() {
     }
 
-    public OptionJpaEntity(
-            UUID id, UUID businessId, String name, long priceDeltaMinorUnits, String priceDeltaCurrency,
-            int displayOrder) {
+    public OptionJpaEntity(UUID id, UUID businessId, String name, long priceDeltaMinorUnits, String priceDeltaCurrency, int displayOrder) {
         this.id = id;
         this.businessId = businessId;
         this.name = name;

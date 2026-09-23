@@ -49,9 +49,7 @@ public class OptionGroupJpaEntity {
     protected OptionGroupJpaEntity() {
     }
 
-    public OptionGroupJpaEntity(
-            UUID id, UUID businessId, String name, boolean required, int minSelections, int maxSelections,
-            int displayOrder) {
+    public OptionGroupJpaEntity(UUID id, UUID businessId, String name, boolean required, int minSelections, int maxSelections, int displayOrder) {
         this.id = id;
         this.businessId = businessId;
         this.name = name;

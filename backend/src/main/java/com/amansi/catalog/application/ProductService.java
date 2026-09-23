@@ -31,9 +31,7 @@ public class ProductService {
 
     @Transactional
     @TenantScoped
-    public Product create(
-            TenantId businessId, UUID categoryId, String name, @Nullable String description,
-            Money basePrice, @Nullable String imageUrl) {
+    public Product create(TenantId businessId, UUID categoryId, String name, @Nullable String description, Money basePrice, @Nullable String imageUrl) {
         requireActiveMenuCategory(categoryId);
         var product = Product.create(businessId, categoryId, name, description, basePrice, imageUrl, clock.instant());
         repository.save(product);
