@@ -1,5 +1,10 @@
 package com.amansi.platform.api;
 
+import com.amansi.platform.correlation.CorrelationContext;
+import com.amansi.platform.tenancy.MissingTenantContextException;
+import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -7,30 +12,34 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import java.net.URI;
+import java.time.Instant;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(AccountNotFoundException.class)
+    public ProblemDetail handleAccountNotFound(AccountNotFoundException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.NOT_FOUND, "Account Not Found", "ACCOUNT_NOT_FOUND", exception.getMessage());
+    }
+
     @ExceptionHandler(DomainException.class)
-    public ProblemDetail handleDomainException(DomainException exception) {
-        var problemDetail = ProblemDetail.forStatusAndDetail(
-            HttpStatus.UNPROCESSABLE_ENTITY, exception.getMessage());
-        problemDetail.setTitle("Domain Rule Violated");
-        return problemDetail;
+    public ProblemDetail handleDomainException(DomainException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.UNPROCESSABLE_ENTITY, "Domain Rule Violated", "DOMAIN_RULE_VIOLATED", exception.getMessage());
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ProblemDetail handleResourceNotFound(ResourceNotFoundException exception) {
-        var problemDetail = ProblemDetail.forStatusAndDetail(
-            HttpStatus.NOT_FOUND, exception.getMessage());
-        problemDetail.setTitle("Resource Not Found");
-        return problemDetail;
+    public ProblemDetail handleResourceNotFound(ResourceNotFoundException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.NOT_FOUND, "Resource Not Found", "RESOURCE_NOT_FOUND", exception.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ProblemDetail handleValidationException(MethodArgumentNotValidException exception) {
-        var problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Validation failed");
-        problemDetail.setTitle("Validation Failed");
+    public ProblemDetail handleValidationException(MethodArgumentNotValidException exception, HttpServletRequest request) {
+        var problemDetail = problemDetail(request, HttpStatus.BAD_REQUEST, "Validation Failed", "VALIDATION_FAILED", "Validation failed");
         var errors = exception.getBindingResult().getFieldErrors().stream()
             .map(FieldError::getDefaultMessage)
             .toList();
@@ -39,42 +48,73 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(RateLimitedException.class)
-    public ProblemDetail handleRateLimited(RateLimitedException exception) {
-        var problemDetail = ProblemDetail.forStatusAndDetail(
-            HttpStatus.TOO_MANY_REQUESTS, exception.getMessage());
-        problemDetail.setTitle("Rate Limited");
-        return problemDetail;
+    public ProblemDetail handleRateLimited(RateLimitedException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.TOO_MANY_REQUESTS, "Rate Limited", "RATE_LIMITED", exception.getMessage());
     }
 
     @ExceptionHandler(ExpiredResourceException.class)
-    public ProblemDetail handleExpiredResource(ExpiredResourceException exception) {
-        var problemDetail = ProblemDetail.forStatusAndDetail(
-            HttpStatus.GONE, exception.getMessage());
-        problemDetail.setTitle("Resource Expired");
-        return problemDetail;
+    public ProblemDetail handleExpiredResource(ExpiredResourceException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.GONE, "Resource Expired", "RESOURCE_EXPIRED", exception.getMessage());
     }
 
     @ExceptionHandler(InvalidCredentialsException.class)
-    public ProblemDetail handleInvalidCredentials(InvalidCredentialsException exception) {
-        var problemDetail = ProblemDetail.forStatusAndDetail(
-            HttpStatus.UNAUTHORIZED, exception.getMessage());
-        problemDetail.setTitle("Invalid Credentials");
-        return problemDetail;
+    public ProblemDetail handleInvalidCredentials(InvalidCredentialsException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.UNAUTHORIZED, "Invalid Credentials", "INVALID_CREDENTIALS", exception.getMessage());
+    }
+
+    @ExceptionHandler(PasswordNotSetException.class)
+    public ProblemDetail handlePasswordNotSet(PasswordNotSetException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.FORBIDDEN, "Password Not Set", "PASSWORD_NOT_SET", exception.getMessage());
     }
 
     @ExceptionHandler(AccountNotApprovedException.class)
-    public ProblemDetail handleAccountNotApproved(AccountNotApprovedException exception) {
-        var problemDetail = ProblemDetail.forStatusAndDetail(
-            HttpStatus.FORBIDDEN, exception.getMessage());
-        problemDetail.setTitle("Account Not Approved");
-        return problemDetail;
+    public ProblemDetail handleAccountNotApproved(AccountNotApprovedException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.FORBIDDEN, "Account Not Approved", "ACCOUNT_NOT_APPROVED", exception.getMessage());
+    }
+
+    @ExceptionHandler(AccountLockedException.class)
+    public ProblemDetail handleAccountLocked(AccountLockedException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.FORBIDDEN, "Account Locked", "ACCOUNT_LOCKED", exception.getMessage());
+    }
+
+    @ExceptionHandler(AuthorizationDeniedException.class)
+    public ProblemDetail handleAuthorizationDenied(AuthorizationDeniedException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.FORBIDDEN, "Authorization Denied", "AUTHORIZATION_DENIED", exception.getMessage());
+    }
+
+    @ExceptionHandler(MissingTenantContextException.class)
+    public ProblemDetail handleMissingTenantContext(MissingTenantContextException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.FORBIDDEN, "Not Linked To A Business", "MISSING_TENANT_CONTEXT", "this account is not linked to a business");
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
-    public ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException exception) {
-        var problemDetail = ProblemDetail.forStatusAndDetail(
-            HttpStatus.CONFLICT, "the requested change conflicts with existing data");
-        problemDetail.setTitle("Conflict");
+    public ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.CONFLICT, "Conflict", "CONFLICT", "the requested change conflicts with existing data");
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ProblemDetail handleIllegalArgument(IllegalArgumentException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.BAD_REQUEST, "Invalid Request", "INVALID_REQUEST", exception.getMessage());
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ProblemDetail handleNoResourceFound(NoResourceFoundException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.NOT_FOUND, "Not Found", "NOT_FOUND", "no such resource");
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail handleUnexpected(Exception exception, HttpServletRequest request) {
+        log.error("unhandled exception reached the API boundary", exception);
+        return problemDetail(request, HttpStatus.INTERNAL_SERVER_ERROR, "Internal Server Error", "INTERNAL_ERROR", "an unexpected error occurred");
+    }
+
+    private ProblemDetail problemDetail(HttpServletRequest request, HttpStatus status, String title, String code, String detail) {
+        var problemDetail = ProblemDetail.forStatusAndDetail(status, detail);
+        problemDetail.setTitle(title);
+        problemDetail.setInstance(URI.create(request.getRequestURI()));
+        problemDetail.setProperty("code", code);
+        problemDetail.setProperty("timestamp", Instant.now());
+        CorrelationContext.current().ifPresent(traceId -> problemDetail.setProperty("traceId", traceId));
         return problemDetail;
     }
 }

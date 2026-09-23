@@ -45,22 +45,30 @@ class ModuleSchemaMigrationTests {
             "select nspname from pg_catalog.pg_namespace where nspname = any(?)",
             String.class,
             (Object) new String[]{
-                "customeridentity", "driveridentity", "tenancy", "platformadmin", "catalog",
+                "customeridentity", "driveridentity", "vendormanagement", "platformadmin", "catalog",
                 "cartordering", "paymentscommission", "deliverydispatch", "promotions",
                 "reviews", "notifications", "chat", "addressesgeo", "wishlist"
             });
 
         assertThat(schemas).containsExactlyInAnyOrder(
-            "customeridentity", "driveridentity", "tenancy", "platformadmin", "catalog",
+            "customeridentity", "driveridentity", "vendormanagement", "platformadmin", "catalog",
             "cartordering", "paymentscommission", "deliverydispatch", "promotions",
             "reviews", "notifications", "chat", "addressesgeo", "wishlist");
     }
 
     @Test
-    void appRoleHasNoUsagePrivilegeOnThePlatformAdminSchema() {
-        Boolean canUse = jdbcTemplate.queryForObject(
-            "select has_schema_privilege('amansi_app', 'platformadmin', 'usage')", Boolean.class);
+    void appRoleCanOnlyReachTheCategoryTableWithinThePlatformAdminSchema() {
+        List<String> adminOnlyTables = List.of("admin_user", "role", "role_permission", "admin_user_role", "audit_log");
 
-        assertThat(canUse).isFalse();
+        for (String table : adminOnlyTables) {
+            Boolean canSelect = jdbcTemplate.queryForObject(
+                "select has_table_privilege('amansi_app', ?, 'select')", Boolean.class,
+                "platformadmin." + table);
+            assertThat(canSelect).as("amansi_app should not read platformadmin.%s", table).isFalse();
+        }
+
+        Boolean canSelectCategory = jdbcTemplate.queryForObject(
+            "select has_table_privilege('amansi_app', 'platformadmin.category', 'select')", Boolean.class);
+        assertThat(canSelectCategory).as("amansi_app must read the public category table").isTrue();
     }
 }
