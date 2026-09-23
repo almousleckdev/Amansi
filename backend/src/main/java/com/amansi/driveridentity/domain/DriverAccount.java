@@ -10,21 +10,27 @@ public class DriverAccount {
     private final UUID id;
     private final PhoneNumber phoneNumber;
     private DriverAccountStatus status;
+    private String passwordHash;
     private final Instant createdAt;
 
-    private DriverAccount(UUID id, PhoneNumber phoneNumber, DriverAccountStatus status, Instant createdAt) {
+    private DriverAccount(UUID id, PhoneNumber phoneNumber, DriverAccountStatus status, String passwordHash, Instant createdAt) {
         this.id = id;
         this.phoneNumber = phoneNumber;
         this.status = status;
+        this.passwordHash = passwordHash;
         this.createdAt = createdAt;
     }
 
-    public static DriverAccount registerViaPhone(PhoneNumber phoneNumber) {
-        return new DriverAccount(UUID.randomUUID(), phoneNumber, DriverAccountStatus.PENDING_APPROVAL, Instant.now());
+    public static DriverAccount registerViaPhone(PhoneNumber phoneNumber, Instant now) {
+        return new DriverAccount(UUID.randomUUID(), phoneNumber, DriverAccountStatus.PENDING_APPROVAL, null, now);
     }
 
-    public static DriverAccount reconstitute(UUID id, PhoneNumber phoneNumber, DriverAccountStatus status, Instant createdAt) {
-        return new DriverAccount(id, phoneNumber, status, createdAt);
+    public static DriverAccount reconstitute(UUID id, PhoneNumber phoneNumber, DriverAccountStatus status, String passwordHash, Instant createdAt) {
+        return new DriverAccount(id, phoneNumber, status, passwordHash, createdAt);
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 
     public void approve() {
@@ -62,5 +68,9 @@ public class DriverAccount {
 
     public Instant createdAt() {
         return createdAt;
+    }
+
+    public String passwordHash() {
+        return passwordHash;
     }
 }

@@ -14,6 +14,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -45,7 +46,7 @@ class DriverAccountRepositoryImplIntegrationTests {
 
     @Test
     void savingThenFindingByIdRoundTrips() {
-        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000010"));
+        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000010"), Instant.now());
 
         repository.save(account);
         Optional<DriverAccount> found = repository.findById(account.id());
@@ -56,7 +57,7 @@ class DriverAccountRepositoryImplIntegrationTests {
 
     @Test
     void findingByPhoneNumberWorks() {
-        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000011"));
+        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000011"), Instant.now());
         repository.save(account);
 
         Optional<DriverAccount> found = repository.findByPhoneNumber(PhoneNumber.of("+22373000011"));
@@ -67,7 +68,7 @@ class DriverAccountRepositoryImplIntegrationTests {
 
     @Test
     void statusChangesPersistAcrossSaves() {
-        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000012"));
+        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000012"), Instant.now());
         repository.save(account);
 
         account.approve();

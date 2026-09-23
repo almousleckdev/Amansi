@@ -1,0 +1,76 @@
+package com.amansi.driveridentity.application;
+
+import com.amansi.driveridentity.domain.DocumentType;
+import com.amansi.driveridentity.domain.DriverProfile;
+import com.amansi.driveridentity.domain.DriverProfileRepository;
+import com.amansi.driveridentity.domain.VehicleType;
+import com.amansi.platform.api.AccountNotFoundException;
+import com.amansi.platform.storage.DocumentStorageService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.time.Clock;
+import java.util.UUID;
+
+@Service
+public class DriverProfileService {
+    private final DriverProfileRepository repository;
+    private final DocumentStorageService storageService;
+    private final Clock clock;
+
+    public DriverProfileService(DriverProfileRepository repository, DocumentStorageService storageService, Clock clock) {
+        this.repository = repository;
+        this.storageService = storageService;
+        this.clock = clock;
+    }
+
+    @Transactional
+    public void updatePersonalInfo(UUID accountId, String firstName, String lastName, String province, String city) {
+        var profile = repository.findByAccountId(accountId)
+            .orElseGet(() -> DriverProfile.startFor(accountId, clock.instant()));
+        profile.updatePersonalInfo(firstName, lastName, province, city);
+        repository.save(profile);
+    }
+
+    @Transactional
+    public void updateDetails(UUID accountId, String nationalIdNumber, VehicleType vehicleType, String plate, String color) {
+        var profile = repository.findByAccountId(accountId).orElseThrow(() -> new AccountNotFoundException(accountId.toString()));
+        profile.updateDetails(nationalIdNumber, vehicleType, plate, color);
+        repository.save(profile);
+    }
+    
+    @Transactional
+    public String uploadDocument(UUID accountId, DocumentType type, MultipartFile file) {
+        var profile = repository.findByAccountId(accountId).orElseThrow(() -> new AccountNotFoundException(accountId.toString()));
+        String url = storageService.upload(accountId, type.name(), file);
+        profile.attachDocument(type, url);
+        repository.save(profile);
+        return url;
+    }
+
+    @Transactional
+    public void submitProfile(UUID accountId) {
+        var profile = repository.findByAccountId(accountId).orElseThrow(() -> new AccountNotFoundException(accountId.toString()));
+        profile.submit(clock.instant());
+        repository.save(profile);
+    }
+
+    @Transactional
+    public void updateEmergencyContact(UUID accountId, String name, String relationship, String phone, String address) {
+        var profile = repository.findByAccountId(accountId).orElseThrow(() -> new AccountNotFoundException(accountId.toString()));
+        profile.updateEmergencyContact(name, relationship, phone, address);
+        repository.save(profile);
+    }
+
+    @Transactional
+    public void acceptConsents(UUID accountId, boolean terms, boolean privacy, boolean codeOfConduct, boolean goodStanding) {
+        var profile = repository.findByAccountId(accountId).orElseThrow(() -> new AccountNotFoundException(accountId.toString()));
+        var now = clock.instant();
+        if (terms) profile.acceptTerms(now);
+        if (privacy) profile.acceptPrivacy(now);
+        if (codeOfConduct) profile.acceptCodeOfConduct(now);
+        if (goodStanding) profile.declareGoodStanding();
+        repository.save(profile);
+    }
+}

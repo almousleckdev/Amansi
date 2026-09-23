@@ -6,10 +6,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface DriverAccountRepository {
-
     Optional<DriverAccount> findById(UUID id);
-
     Optional<DriverAccount> findByPhoneNumber(PhoneNumber phoneNumber);
-
     DriverAccount save(DriverAccount account);
 }

@@ -1,0 +1,53 @@
+package com.amansi.driveridentity.domain;
+
+import org.jspecify.annotations.Nullable;
+
+public record DriverIdentityDocuments(
+    @Nullable String nationalIdNumber,
+    @Nullable String profilePhotoUrl,
+    @Nullable String nationalIdFrontUrl,
+    @Nullable String nationalIdBackUrl,
+    @Nullable String drivingLicenseFrontUrl,
+    @Nullable String drivingLicenseBackUrl,
+    @Nullable String vehicleRegistrationUrl,
+    @Nullable String commercialPermitUrl,
+    @Nullable String insuranceUrl) {
+
+    public static DriverIdentityDocuments empty() {
+        return new DriverIdentityDocuments(null, null, null, null, null, null, null, null, null);
+    }
+
+    public DriverIdentityDocuments withNationalIdNumber(String nationalIdNumber) {
+        return new DriverIdentityDocuments(nationalIdNumber, profilePhotoUrl, nationalIdFrontUrl, nationalIdBackUrl,
+            drivingLicenseFrontUrl, drivingLicenseBackUrl, vehicleRegistrationUrl, commercialPermitUrl, insuranceUrl);
+    }
+
+    public DriverIdentityDocuments withDocument(DocumentType type, String url) {
+        return switch (type) {
+            case PROFILE_PHOTO -> new DriverIdentityDocuments(nationalIdNumber, url, nationalIdFrontUrl,
+                nationalIdBackUrl, drivingLicenseFrontUrl, drivingLicenseBackUrl, vehicleRegistrationUrl,
+                commercialPermitUrl, insuranceUrl);
+            case NATIONAL_ID_FRONT -> new DriverIdentityDocuments(nationalIdNumber, profilePhotoUrl, url,
+                nationalIdBackUrl, drivingLicenseFrontUrl, drivingLicenseBackUrl, vehicleRegistrationUrl,
+                commercialPermitUrl, insuranceUrl);
+            case NATIONAL_ID_BACK -> new DriverIdentityDocuments(nationalIdNumber, profilePhotoUrl,
+                nationalIdFrontUrl, url, drivingLicenseFrontUrl, drivingLicenseBackUrl, vehicleRegistrationUrl,
+                commercialPermitUrl, insuranceUrl);
+            case LICENSE_FRONT -> new DriverIdentityDocuments(nationalIdNumber, profilePhotoUrl, nationalIdFrontUrl,
+                nationalIdBackUrl, url, drivingLicenseBackUrl, vehicleRegistrationUrl, commercialPermitUrl,
+                insuranceUrl);
+            case LICENSE_BACK -> new DriverIdentityDocuments(nationalIdNumber, profilePhotoUrl, nationalIdFrontUrl,
+                nationalIdBackUrl, drivingLicenseFrontUrl, url, vehicleRegistrationUrl, commercialPermitUrl,
+                insuranceUrl);
+            case VEHICLE_REGISTRATION -> new DriverIdentityDocuments(nationalIdNumber, profilePhotoUrl,
+                nationalIdFrontUrl, nationalIdBackUrl, drivingLicenseFrontUrl, drivingLicenseBackUrl, url,
+                commercialPermitUrl, insuranceUrl);
+            case COMMERCIAL_PERMIT -> new DriverIdentityDocuments(nationalIdNumber, profilePhotoUrl,
+                nationalIdFrontUrl, nationalIdBackUrl, drivingLicenseFrontUrl, drivingLicenseBackUrl,
+                vehicleRegistrationUrl, url, insuranceUrl);
+            case INSURANCE -> new DriverIdentityDocuments(nationalIdNumber, profilePhotoUrl, nationalIdFrontUrl,
+                nationalIdBackUrl, drivingLicenseFrontUrl, drivingLicenseBackUrl, vehicleRegistrationUrl,
+                commercialPermitUrl, url);
+        };
+    }
+}

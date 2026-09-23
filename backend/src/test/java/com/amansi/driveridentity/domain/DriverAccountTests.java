@@ -3,21 +3,25 @@ package com.amansi.driveridentity.domain;
 import com.amansi.sharedkernel.PhoneNumber;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class DriverAccountTests {
 
+    private static final Instant NOW = Instant.parse("2024-01-01T00:00:00Z");
+
     @Test
     void registeringViaPhoneStartsAsPendingApproval() {
-        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000001"));
+        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000001"), NOW);
 
         assertThat(account.status()).isEqualTo(DriverAccountStatus.PENDING_APPROVAL);
     }
 
     @Test
     void approvingAPendingAccountSucceeds() {
-        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000002"));
+        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000002"), NOW);
 
         account.approve();
 
@@ -26,7 +30,7 @@ class DriverAccountTests {
 
     @Test
     void approvingAnAlreadyRejectedAccountThrows() {
-        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000003"));
+        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000003"), NOW);
         account.reject();
 
         assertThatThrownBy(account::approve).isInstanceOf(IllegalStateException.class);
@@ -34,7 +38,7 @@ class DriverAccountTests {
 
     @Test
     void suspendingAnApprovedAccountSucceeds() {
-        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000004"));
+        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000004"), NOW);
         account.approve();
 
         account.suspend();
@@ -44,14 +48,14 @@ class DriverAccountTests {
 
     @Test
     void suspendingAPendingAccountThrows() {
-        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000005"));
+        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000005"), NOW);
 
         assertThatThrownBy(account::suspend).isInstanceOf(IllegalStateException.class);
     }
 
     @Test
     void reApprovingASuspendedAccountSucceeds() {
-        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000006"));
+        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000006"), NOW);
         account.approve();
         account.suspend();
 
@@ -62,7 +66,7 @@ class DriverAccountTests {
 
     @Test
     void rejectingAnApprovedAccountThrows() {
-        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000007"));
+        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000007"), NOW);
         account.approve();
 
         assertThatThrownBy(account::reject).isInstanceOf(IllegalStateException.class);

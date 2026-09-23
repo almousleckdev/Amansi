@@ -1,0 +1,33 @@
+create table driveridentity.driver_profile (
+    id uuid primary key,
+    driver_account_id uuid not null unique references driveridentity.driver_account(id),
+    profile_photo_url text,
+    national_id_front_url text,
+    national_id_back_url text,
+    national_id_number varchar(64),
+    driving_license_front_url text,
+    driving_license_back_url text,
+    vehicle_type varchar(20),
+    vehicle_plate_number varchar(32),
+    vehicle_color varchar(32),
+    vehicle_registration_url text,
+    commercial_permit_url text,
+    emergency_contact_name varchar(255),
+    emergency_contact_relationship varchar(100),
+    emergency_contact_phone varchar(20),
+    emergency_contact_address text,
+    marketing_sms_consent boolean not null default false,
+    marketing_call_consent boolean not null default false,
+    marketing_email_consent boolean not null default false,
+    marketing_push_consent boolean not null default false,
+    marketing_chat_apps_consent boolean not null default false,
+    accepted_terms_at timestamptz,
+    accepted_privacy_at timestamptz,
+    accepted_code_of_conduct_at timestamptz,
+    declared_good_standing boolean not null default false,
+    submitted boolean not null default false,
+    submitted_at timestamptz,
+    created_at timestamptz not null default now()
+);
+
+grant select, insert, update, delete on driveridentity.driver_profile to amansi_app;

@@ -30,8 +30,17 @@ class DriverAccountRepositoryImpl implements DriverAccountRepository {
 
     @Override
     public DriverAccount save(DriverAccount account) {
-        var entity = new DriverAccountJpaEntity(
-            account.id(), account.phoneNumber().value(), account.status().name(), account.createdAt());
+        var existingOpt = jpaRepository.findById(account.id());
+        DriverAccountJpaEntity entity;
+        if (existingOpt.isPresent()) {
+            entity = existingOpt.get();
+            entity.setStatus(account.status().name());
+            entity.setPasswordHash(account.passwordHash());
+        } else {
+            entity = new DriverAccountJpaEntity(
+                account.id(), account.phoneNumber().value(), account.status().name(),
+                account.passwordHash(), account.createdAt());
+        }
         var saved = jpaRepository.save(entity);
         return toDomain(saved);
     }
@@ -41,6 +50,7 @@ class DriverAccountRepositoryImpl implements DriverAccountRepository {
             entity.getId(),
             PhoneNumber.of(entity.getPhoneNumber()),
             DriverAccountStatus.valueOf(entity.getStatus()),
+            entity.getPasswordHash(),
             entity.getCreatedAt());
     }
 }

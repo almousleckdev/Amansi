@@ -13,25 +13,43 @@ import com.amansi.identityinfrastructure.domain.OtpPurpose;
 import com.amansi.identityinfrastructure.domain.TokenPair;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
 import com.amansi.platform.api.AccountNotApprovedException;
+import com.amansi.platform.api.AccountNotFoundException;
+import com.amansi.platform.api.InvalidCredentialsException;
+import com.amansi.platform.api.RateLimitedException;
 import com.amansi.sharedkernel.PhoneNumber;
+import com.amansi.sharedkernel.RateLimiter;
+import com.amansi.sharedkernel.RawPassword;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.Duration;
 import java.util.UUID;
 
 @Service
 public class DriverAuthenticationService {
 
+    private static final Duration PASSWORD_LOGIN_RATE_LIMIT_WINDOW = Duration.ofMinutes(10);
+    private static final int MAX_PASSWORD_LOGIN_ATTEMPTS_PER_WINDOW = 5;
+
     private final OtpService otpService;
     private final TokenService tokenService;
     private final DriverAccountRepository accountRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final RateLimiter rateLimiter;
+    private final Clock clock;
 
-    public DriverAuthenticationService(OtpService otpService, TokenService tokenService,
-            DriverAccountRepository accountRepository) {
+    public DriverAuthenticationService(
+            OtpService otpService, TokenService tokenService,
+            DriverAccountRepository accountRepository, PasswordEncoder passwordEncoder,
+            RateLimiter rateLimiter, Clock clock) {
         this.otpService = otpService;
         this.tokenService = tokenService;
         this.accountRepository = accountRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.rateLimiter = rateLimiter;
+        this.clock = clock;
     }
 
     public void requestPhoneOtp(PhoneNumber phoneNumber) {
@@ -43,20 +61,20 @@ public class DriverAuthenticationService {
         otpService.verifyOtp(phoneNumber, OtpPurpose.DRIVER_PHONE_AUTH, code);
 
         var account = accountRepository.findByPhoneNumber(phoneNumber)
-            .orElseGet(() -> accountRepository.save(DriverAccount.registerViaPhone(phoneNumber)));
+            .orElseGet(() -> accountRepository.save(DriverAccount.registerViaPhone(phoneNumber, clock.instant())));
 
         if (account.status() == DriverAccountStatus.APPROVED) {
             return new DriverAuthenticated(tokenService.issueTokenPair(account.id(), ActorType.DRIVER));
         }
 
         String statusToken = tokenService.issueAccessToken(
-            account.id(), ActorType.DRIVER, TokenPurpose.STATUS_CHECK, Duration.ofMinutes(10));
-        return new DriverStatusPending(statusToken, account.status());
+            account.id(), ActorType.DRIVER, TokenPurpose.ONBOARDING, Duration.ofHours(24));
+        return new DriverStatusPending(statusToken, account.status(), account.passwordHash() != null);
     }
 
     public DriverAccountStatus checkStatus(UUID accountId) {
         return accountRepository.findById(accountId)
-            .orElseThrow(() -> new IllegalStateException("account not found for a validated status-check token"))
+            .orElseThrow(() -> new AccountNotFoundException(accountId.toString()))
             .status();
     }
 
@@ -65,12 +83,45 @@ public class DriverAuthenticationService {
 
         var authenticated = tokenService.validateAccessToken(newPair.accessToken(), ActorType.DRIVER, TokenPurpose.ACCESS);
         var account = accountRepository.findById(authenticated.accountId())
-            .orElseThrow(() -> new IllegalStateException("account not found for a validated refresh token"));
+            .orElseThrow(() -> new AccountNotFoundException(authenticated.accountId().toString()));
 
         if (account.status() != DriverAccountStatus.APPROVED) {
             throw new AccountNotApprovedException("driver account is no longer approved");
         }
 
         return newPair;
+    }
+
+    @Transactional
+    public void setPassword(UUID accountId, String rawPassword) {
+        var password = RawPassword.of(rawPassword);
+
+        var account = accountRepository.findById(accountId)
+            .orElseThrow(() -> new AccountNotFoundException(accountId.toString()));
+        account.setPasswordHash(passwordEncoder.encode(password.value()));
+        accountRepository.save(account);
+    }
+
+    @Transactional
+    public DriverAuthenticationResult loginWithPassword(PhoneNumber phoneNumber, String rawPassword) {
+        String rateLimitKey = "driver-password-login-rate:%s".formatted(phoneNumber.value());
+        if (!rateLimiter.allowRequest(rateLimitKey, MAX_PASSWORD_LOGIN_ATTEMPTS_PER_WINDOW, PASSWORD_LOGIN_RATE_LIMIT_WINDOW)) {
+            throw new RateLimitedException("too many login attempts for this phone number, try again later");
+        }
+
+        var account = accountRepository.findByPhoneNumber(phoneNumber)
+            .orElseThrow(() -> new InvalidCredentialsException("incorrect phone number or password"));
+
+        if (account.passwordHash() == null || !passwordEncoder.matches(rawPassword, account.passwordHash())) {
+            throw new InvalidCredentialsException("incorrect phone number or password");
+        }
+
+        if (account.status() == DriverAccountStatus.APPROVED) {
+            return new DriverAuthenticated(tokenService.issueTokenPair(account.id(), ActorType.DRIVER));
+        }
+
+        String statusToken = tokenService.issueAccessToken(
+            account.id(), ActorType.DRIVER, TokenPurpose.ONBOARDING, Duration.ofHours(24));
+        return new DriverStatusPending(statusToken, account.status(), account.passwordHash() != null);
     }
 }

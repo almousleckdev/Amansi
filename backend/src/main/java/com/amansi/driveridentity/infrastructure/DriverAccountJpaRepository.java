@@ -6,6 +6,5 @@ import java.util.Optional;
 import java.util.UUID;
 
 interface DriverAccountJpaRepository extends JpaRepository<DriverAccountJpaEntity, UUID> {
-
     Optional<DriverAccountJpaEntity> findByPhoneNumber(String phoneNumber);
 }

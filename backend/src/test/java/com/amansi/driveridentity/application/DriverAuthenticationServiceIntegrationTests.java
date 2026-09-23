@@ -8,6 +8,7 @@ import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
 import com.amansi.platform.api.AccountNotApprovedException;
+import com.amansi.platform.api.InvalidCredentialsException;
 import com.amansi.sharedkernel.PhoneNumber;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -142,5 +143,41 @@ class DriverAuthenticationServiceIntegrationTests {
 
         assertThatThrownBy(() -> service.refresh(refreshToken))
             .isInstanceOf(AccountNotApprovedException.class);
+    }
+
+    @Test
+    void settingAPasswordThenLoggingInWithItIssuesAResult() {
+        var phone = PhoneNumber.of("+22374000006");
+        service.requestPhoneOtp(phone);
+        service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000006"));
+        var accountId = accountRepository.findByPhoneNumber(phone).orElseThrow().id();
+
+        service.setPassword(accountId, "a-strong-password");
+        var loginResult = service.loginWithPassword(phone, "a-strong-password");
+
+        assertThat(loginResult).isInstanceOf(DriverStatusPending.class);
+    }
+
+    @Test
+    void loggingInWithTheWrongPasswordIsRejected() {
+        var phone = PhoneNumber.of("+22374000007");
+        service.requestPhoneOtp(phone);
+        service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000007"));
+        var accountId = accountRepository.findByPhoneNumber(phone).orElseThrow().id();
+        service.setPassword(accountId, "a-strong-password");
+
+        assertThatThrownBy(() -> service.loginWithPassword(phone, "the-wrong-password"))
+            .isInstanceOf(InvalidCredentialsException.class);
+    }
+
+    @Test
+    void settingATooShortPasswordIsRejected() {
+        var phone = PhoneNumber.of("+22374000008");
+        service.requestPhoneOtp(phone);
+        service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000008"));
+        var accountId = accountRepository.findByPhoneNumber(phone).orElseThrow().id();
+
+        assertThatThrownBy(() -> service.setPassword(accountId, "short"))
+            .isInstanceOf(IllegalArgumentException.class);
     }
 }

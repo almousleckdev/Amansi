@@ -39,4 +39,17 @@ public class DriverAuthController {
     public TokenPairResponse refresh(@Valid @RequestBody RefreshRequest request) {
         return TokenPairResponse.from(service.refresh(request.refreshToken()));
     }
+
+    @PostMapping("/password/set")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void setPassword(@Valid @RequestBody SetPasswordRequest request) {
+        var accountId = AuthenticatedActorContext.current().orElseThrow().accountId();
+        service.setPassword(accountId, request.password());
+    }
+
+    @PostMapping("/password/login")
+    public DriverAuthenticationResponse loginWithPassword(@Valid @RequestBody PasswordLoginRequest request) {
+        var result = service.loginWithPassword(PhoneNumber.of(request.phoneNumber()), request.password());
+        return DriverAuthenticationResponse.from(result);
+    }
 }
