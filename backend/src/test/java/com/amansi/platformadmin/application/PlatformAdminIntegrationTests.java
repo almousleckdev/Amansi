@@ -61,6 +61,9 @@ class PlatformAdminIntegrationTests {
     CategoryService categoryService;
 
     @Autowired
+    AdminUserService adminUserService;
+
+    @Autowired
     PasswordEncoder passwordEncoder;
 
     @Autowired
@@ -168,5 +171,22 @@ class PlatformAdminIntegrationTests {
         var active = categoryService.listActiveByKind(CategoryKind.CUISINE);
 
         assertThat(active).extracting(c -> c.id()).contains(visible.id()).doesNotContain(hidden.id());
+    }
+
+    @Test
+    void getCurrentAdminReturnsTheAuthenticatedAdminRegardlessOfGrantedPermissions() {
+        var admin = createTestAdmin("test-admin-8", "correct-password");
+        AdminActorContext.set(new ResolvedAdminActor(admin.id(), java.util.Set.of(Permission.CATEGORY_READ)));
+
+        var current = adminUserService.getCurrentAdmin();
+
+        assertThat(current.id()).isEqualTo(admin.id());
+        assertThat(current.username()).isEqualTo("test-admin-8");
+    }
+
+    @Test
+    void getCurrentAdminWithNoAuthenticatedContextIsDenied() {
+        assertThatThrownBy(() -> adminUserService.getCurrentAdmin())
+            .isInstanceOf(AuthorizationDeniedException.class);
     }
 }

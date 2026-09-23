@@ -1,5 +1,6 @@
 package com.amansi.platformadmin.interfaces;
 
+import com.amansi.platformadmin.application.AdminActorContext;
 import com.amansi.platformadmin.application.AdminUserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -15,6 +16,13 @@ public class AdminUserController {
 
     public AdminUserController(AdminUserService service) {
         this.service = service;
+    }
+
+    @GetMapping("/me")
+    public AdminMeResponse me() {
+        var admin = service.getCurrentAdmin();
+        var permissions = AdminActorContext.current().orElseThrow().permissions();
+        return AdminMeResponse.from(admin, permissions);
     }
 
     @PostMapping

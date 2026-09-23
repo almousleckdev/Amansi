@@ -1,5 +1,6 @@
 package com.amansi.platformadmin.application;
 
+import com.amansi.platform.api.AuthorizationDeniedException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platformadmin.domain.AdminUser;
 import com.amansi.platformadmin.domain.AdminUserRepository;
@@ -72,6 +73,12 @@ public class AdminUserService {
         account.reactivate();
         repository.save(account);
         audit("ADMIN_USER_REACTIVATED", adminUserId);
+    }
+
+    public AdminUser getCurrentAdmin() {
+        var actor = AdminActorContext.current()
+            .orElseThrow(() -> new AuthorizationDeniedException("no authenticated admin context"));
+        return findOrThrow(actor.adminId());
     }
 
     private AdminUser findOrThrow(UUID adminUserId) {
