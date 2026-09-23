@@ -1,4 +1,3 @@
-import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/user_auth/presentation/screens/otp_verify_screen.dart';
 import 'package:user_app/features/user_auth/presentation/screens/password_login_screen.dart';
@@ -32,6 +31,7 @@ void main() {
     await tester.pumpWidget(_wrap(const PhoneEntryScreen(), repository: repository));
 
     await tester.enterText(find.byType(TextField).first, '70000001');
+    await tester.pump();
     await tester.tap(find.text('Send code'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
@@ -46,10 +46,12 @@ void main() {
     await tester.pumpWidget(_wrap(const PhoneEntryScreen(), repository: repository));
 
     await tester.enterText(find.byType(TextField).first, '70000001');
-    await tester.tap(find.byType(AmansiConsentCheckbox));
+    await tester.pump();
+    await tester.tap(find.byType(Checkbox));
     await tester.pump();
     await tester.tap(find.text('Send code'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
 
     expect(repository.lastRequestedOtpPhone, '+22370000001');
     expect(find.byType(OtpVerifyScreen), findsOneWidget);

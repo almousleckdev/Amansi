@@ -1,7 +1,8 @@
-import 'package:rider_app/app/app.dart';
-import 'package:rider_app/core/providers/env_config_provider.dart';
 import 'package:rider_app/core/config/env_config.dart';
+import 'package:rider_app/core/providers/env_config_provider.dart';
+import 'package:rider_app/features/home/presentation/screens/home_screen.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,7 +15,7 @@ void main() {
             const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test'),
           ),
         ],
-        child: const RiderApp(),
+        child: const MaterialApp(home: HomeScreen()),
       ),
     );
 

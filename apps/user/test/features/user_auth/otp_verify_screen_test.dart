@@ -30,7 +30,7 @@ Widget _wrap(Widget child, {required FakeUserAuthRepository repository, required
 }
 
 void main() {
-  testWidgets('completing all six digits verifies the code, stores the session, and reaches Home', (tester) async {
+  testWidgets('completing all four digits verifies the code, stores the session, and reaches Home', (tester) async {
     final repository = FakeUserAuthRepository();
     final tokenStore = FakeAuthTokenStore();
     await tester.pumpWidget(_wrap(
@@ -39,15 +39,11 @@ void main() {
       tokenStore: tokenStore,
     ));
 
-    final fields = find.byType(TextField);
-    for (var i = 0; i < 6; i++) {
-      await tester.enterText(fields.at(i), '${(i + 1) % 10}');
-      await tester.pump();
-    }
+    await tester.enterText(find.byType(TextField), '1234');
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 250));
 
-    expect(repository.lastVerifiedCode, '123456');
+    expect(repository.lastVerifiedCode, '1234');
     expect(await tokenStore.readAccessToken(), 'access-token');
     expect(find.byType(HomeScreen), findsOneWidget);
   });
@@ -62,17 +58,12 @@ void main() {
       tokenStore: tokenStore,
     ));
 
-    final fields = find.byType(TextField);
-    for (var i = 0; i < 6; i++) {
-      await tester.enterText(fields.at(i), '${(i + 1) % 10}');
-      await tester.pump();
-    }
-    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '1234');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
 
     expect(find.text('Incorrect code'), findsOneWidget);
-    for (var i = 0; i < 6; i++) {
-      final textField = tester.widget<TextField>(fields.at(i));
-      expect(textField.controller!.text, isEmpty);
-    }
+    final textField = tester.widget<TextField>(find.byType(TextField));
+    expect(textField.controller!.text, isEmpty);
   });
 }
