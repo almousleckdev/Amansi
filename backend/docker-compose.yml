@@ -1,6 +1,7 @@
 services:
   postgres:
     image: postgis/postgis:18-3.6-alpine
+    platform: linux/amd64
     container_name: amansi-postgres
     environment:
       POSTGRES_DB: amansi
