@@ -8,7 +8,6 @@ import jakarta.validation.constraints.PositiveOrZero;
 
 public record OptionRequest(
     @NotBlank String name, @Valid @NotNull MoneyRequest priceDelta, @PositiveOrZero int displayOrder) {
-
     public Option toDomain() {
         return Option.create(name, priceDelta.toDomain(), displayOrder);
     }
