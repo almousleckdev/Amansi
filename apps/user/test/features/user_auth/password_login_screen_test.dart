@@ -1,0 +1,68 @@
+import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:user_app/core/config/env_config.dart';
+import 'package:user_app/core/network/api_exception.dart';
+import 'package:user_app/core/providers/env_config_provider.dart';
+import 'package:user_app/core/providers/network_providers.dart';
+import 'package:user_app/features/user_auth/presentation/screens/password_login_screen.dart';
+import 'package:user_app/features/home/presentation/screens/home_screen.dart';
+import 'package:user_app/l10n/generated/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support/fakes.dart';
+
+Widget _wrap(FakeUserAuthRepository repository, FakeAuthTokenStore tokenStore) {
+  return ProviderScope(
+    overrides: [
+      userAuthRepositoryProvider.overrideWithValue(repository),
+      authTokenStoreProvider.overrideWithValue(tokenStore),
+      envConfigProvider.overrideWithValue(
+        const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test'),
+      ),
+    ],
+    child: MaterialApp(
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const PasswordLoginScreen(),
+    ),
+  );
+}
+
+void main() {
+  testWidgets('logging in with correct phone, password and consent reaches Home', (tester) async {
+    final repository = FakeUserAuthRepository();
+    final tokenStore = FakeAuthTokenStore();
+    await tester.pumpWidget(_wrap(repository, tokenStore));
+
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), '70000001');
+    await tester.enterText(fields.at(1), 'a-strong-password');
+    await tester.tap(find.byType(AmansiConsentCheckbox));
+    await tester.pump();
+    await tester.tap(find.text('Log in'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(await tokenStore.readAccessToken(), 'access-token');
+    expect(find.byType(HomeScreen), findsOneWidget);
+  });
+
+  testWidgets('an incorrect password shows the generic invalid-credentials message', (tester) async {
+    final repository = FakeUserAuthRepository()
+      ..passwordLoginError = const ApiException(kind: ApiErrorKind.invalidCredentials);
+    final tokenStore = FakeAuthTokenStore();
+    await tester.pumpWidget(_wrap(repository, tokenStore));
+
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), '70000001');
+    await tester.enterText(fields.at(1), 'the-wrong-password');
+    await tester.tap(find.byType(AmansiConsentCheckbox));
+    await tester.pump();
+    await tester.tap(find.text('Log in'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Incorrect phone number or password'), findsOneWidget);
+  });
+}

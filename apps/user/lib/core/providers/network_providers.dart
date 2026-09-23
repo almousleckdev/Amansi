@@ -1,0 +1,23 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../features/user_auth/data/user_auth_repository.dart';
+import '../../features/user_auth/data/social_sign_in_service.dart';
+import '../network/api_client.dart';
+import '../network/auth_token_store.dart';
+import 'env_config_provider.dart';
+
+final apiClientProvider = Provider<ApiClient>((ref) {
+  final env = ref.watch(envConfigProvider);
+  return ApiClient(baseUrl: env.apiBaseUrl);
+});
+
+final authTokenStoreProvider = Provider<AuthTokenStore>((ref) {
+  return AuthTokenStore();
+});
+
+final userAuthRepositoryProvider = Provider<UserAuthRepository>((ref) {
+  return UserAuthRepository(ref.watch(apiClientProvider));
+});
+
+final socialSignInServiceProvider = Provider<SocialSignInService>((ref) {
+  return SocialSignInService();
+});
