@@ -1,0 +1,69 @@
+package com.amansi.platformadmin.application;
+
+import com.amansi.platform.api.ResourceNotFoundException;
+import com.amansi.platformadmin.domain.AuditResult;
+import com.amansi.platformadmin.domain.Permission;
+import com.amansi.platformadmin.domain.Role;
+import com.amansi.platformadmin.domain.RoleRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+public class RoleService {
+
+    private final RoleRepository repository;
+    private final AuditLogService auditLogService;
+    private final Clock clock;
+
+    public RoleService(RoleRepository repository, AuditLogService auditLogService, Clock clock) {
+        this.repository = repository;
+        this.auditLogService = auditLogService;
+        this.clock = clock;
+    }
+
+    @RequiresPermission(Permission.ROLE_CREATE)
+    @Transactional
+    public Role createRole(String name, String description) {
+        var role = Role.create(name, description, clock.instant());
+        repository.save(role);
+        audit("ROLE_CREATED", role.id());
+        return role;
+    }
+
+    @RequiresPermission(Permission.ROLE_UPDATE)
+    @Transactional
+    public void grantPermission(UUID roleId, Permission permission) {
+        var role = findOrThrow(roleId);
+        role.grantPermission(permission);
+        repository.save(role);
+        audit("ROLE_PERMISSION_GRANTED", roleId);
+    }
+
+    @RequiresPermission(Permission.ROLE_UPDATE)
+    @Transactional
+    public void revokePermission(UUID roleId, Permission permission) {
+        var role = findOrThrow(roleId);
+        role.revokePermission(permission);
+        repository.save(role);
+        audit("ROLE_PERMISSION_REVOKED", roleId);
+    }
+
+    @RequiresPermission(Permission.ROLE_READ)
+    public List<Role> listRoles() {
+        return repository.findAll();
+    }
+
+    private Role findOrThrow(UUID roleId) {
+        return repository.findById(roleId)
+            .orElseThrow(() -> new ResourceNotFoundException("role not found: " + roleId));
+    }
+
+    private void audit(String action, UUID roleId) {
+        var actorId = AdminActorContext.current().map(ResolvedAdminActor::adminId).orElse(null);
+        auditLogService.record(actorId, action, "Role", roleId.toString(), AuditResult.SUCCESS, null, null, null);
+    }
+}
