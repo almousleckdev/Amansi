@@ -1,0 +1,74 @@
+package com.amansi.vendormanagement.application;
+
+import com.amansi.platform.api.ResourceNotFoundException;
+import com.amansi.sharedkernel.Email;
+import com.amansi.sharedkernel.PhoneNumber;
+import com.amansi.sharedkernel.TenantId;
+import com.amansi.vendormanagement.domain.Business;
+import com.amansi.vendormanagement.domain.BusinessRepository;
+import com.amansi.vendormanagement.domain.BusinessVertical;
+import org.springframework.stereotype.Service;
+
+import java.time.Clock;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+public class BusinessAdminService {
+
+    private final BusinessRepository repository;
+    private final Clock clock;
+
+    public BusinessAdminService(BusinessRepository repository, Clock clock) {
+        this.repository = repository;
+        this.clock = clock;
+    }
+
+    public Business registerPendingReview(
+            String legalName, String displayName, PhoneNumber businessPhoneNumber, Email businessEmail,
+            BusinessVertical vertical) {
+        var business = Business.registerPendingReview(
+            legalName, displayName, businessPhoneNumber, businessEmail, vertical, clock.instant());
+        repository.save(business);
+        return business;
+    }
+
+    public List<Business> findAll() {
+        return repository.findAll();
+    }
+
+    public void approve(TenantId businessId) {
+        var business = findOrThrow(businessId);
+        business.approve(clock.instant());
+        repository.save(business);
+    }
+
+    public void suspend(TenantId businessId) {
+        var business = findOrThrow(businessId);
+        business.suspend(clock.instant());
+        repository.save(business);
+    }
+
+    public void reactivate(TenantId businessId) {
+        var business = findOrThrow(businessId);
+        business.reactivate(clock.instant());
+        repository.save(business);
+    }
+
+    public void deactivate(TenantId businessId) {
+        var business = findOrThrow(businessId);
+        business.deactivate(clock.instant());
+        repository.save(business);
+    }
+
+    public void assignOwner(TenantId businessId, UUID staffAccountId) {
+        var business = findOrThrow(businessId);
+        business.assignOwner(staffAccountId, clock.instant());
+        repository.save(business);
+    }
+
+    private Business findOrThrow(TenantId businessId) {
+        return repository.findById(businessId)
+            .orElseThrow(() -> new ResourceNotFoundException("business not found: " + businessId.value()));
+    }
+}

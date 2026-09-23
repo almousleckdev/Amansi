@@ -1,0 +1,87 @@
+package com.amansi.vendormanagement.application;
+
+import com.amansi.platform.api.ResourceNotFoundException;
+import com.amansi.platform.tenancy.TenantScoped;
+import com.amansi.sharedkernel.GeoPoint;
+import com.amansi.sharedkernel.TenantId;
+import com.amansi.vendormanagement.domain.Business;
+import com.amansi.vendormanagement.domain.BusinessRepository;
+import com.amansi.vendormanagement.domain.Location;
+import com.amansi.vendormanagement.domain.LocationRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+public class LocationService {
+
+    private final LocationRepository locationRepository;
+    private final BusinessRepository businessRepository;
+    private final Clock clock;
+
+    public LocationService(LocationRepository locationRepository, BusinessRepository businessRepository, Clock clock) {
+        this.locationRepository = locationRepository;
+        this.businessRepository = businessRepository;
+        this.clock = clock;
+    }
+
+    @Transactional
+    @TenantScoped
+    public Location create(TenantId businessId, String name, GeoPoint geoPoint, int deliveryRadiusMeters) {
+        var location = Location.create(businessId, name, geoPoint, deliveryRadiusMeters, clock.instant());
+        locationRepository.save(location);
+        return location;
+    }
+
+    @Transactional
+    @TenantScoped
+    public void open(UUID locationId) {
+        var location = findOrThrow(locationId);
+        var business = findBusinessOrThrow(location.businessId());
+        location.open(clock.instant(), business.isActive());
+        locationRepository.save(location);
+    }
+
+    @Transactional
+    @TenantScoped
+    public void close(UUID locationId) {
+        var location = findOrThrow(locationId);
+        location.close(clock.instant());
+        locationRepository.save(location);
+    }
+
+    @Transactional
+    @TenantScoped
+    public void markTemporarilyUnavailable(UUID locationId) {
+        var location = findOrThrow(locationId);
+        location.markTemporarilyUnavailable(clock.instant());
+        locationRepository.save(location);
+    }
+
+    @Transactional
+    @TenantScoped
+    public boolean canAcceptOrders(UUID locationId) {
+        var location = findOrThrow(locationId);
+        var business = findBusinessOrThrow(location.businessId());
+        return location.canAcceptOrders(business.isActive());
+    }
+
+    @Transactional
+    @TenantScoped
+    public List<Location> listForBusiness(TenantId businessId) {
+        return locationRepository.findByBusinessId(businessId);
+    }
+
+    private Location findOrThrow(UUID locationId) {
+        return locationRepository.findById(locationId)
+            .orElseThrow(() -> new ResourceNotFoundException("location not found: " + locationId));
+    }
+
+    private Business findBusinessOrThrow(TenantId businessId) {
+        return businessRepository.findById(businessId)
+            .orElseThrow(() -> new ResourceNotFoundException("business not found: " + businessId.value()));
+    }
+}

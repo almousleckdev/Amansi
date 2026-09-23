@@ -21,7 +21,7 @@ class ModularityTests {
 
         var expected = java.util.List.of(
             "sharedkernel", "platform", "identityinfrastructure", "customeridentity",
-            "driveridentity", "tenancy", "platformadmin", "catalog", "cartordering",
+            "driveridentity", "vendormanagement", "platformadmin", "catalog", "cartordering",
             "paymentscommission", "deliverydispatch", "promotions", "reviews",
             "notifications", "chat", "addressesgeo", "wishlist"
         );

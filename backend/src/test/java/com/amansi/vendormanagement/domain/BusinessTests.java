@@ -1,0 +1,142 @@
+package com.amansi.vendormanagement.domain;
+
+import com.amansi.sharedkernel.Email;
+import com.amansi.sharedkernel.PhoneNumber;
+import org.junit.jupiter.api.Test;
+
+import java.time.Instant;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class BusinessTests {
+
+    private static final Instant NOW = Instant.parse("2024-01-01T00:00:00Z");
+    private static final Instant LATER = Instant.parse("2024-01-02T00:00:00Z");
+    private static final PhoneNumber BUSINESS_PHONE = PhoneNumber.of("+22370000050");
+    private static final Email BUSINESS_EMAIL = Email.of("owner@amansigrill.ml");
+
+    @Test
+    void registeringStartsPendingReviewWithNoOwner() {
+        var business = pendingReview();
+
+        assertThat(business.status()).isEqualTo(BusinessStatus.PENDING_REVIEW);
+        assertThat(business.ownerStaffAccountId()).isNull();
+        assertThat(business.isActive()).isFalse();
+        assertThat(business.certificateDocumentUrl()).isNull();
+        assertThat(business.businessPhoneNumber()).isEqualTo(BUSINESS_PHONE);
+        assertThat(business.businessEmail()).isEqualTo(BUSINESS_EMAIL);
+    }
+
+    @Test
+    void attachingACertificateRecordsItsUrl() {
+        var business = pendingReview();
+
+        business.attachCertificate("in-memory://certificate/1", LATER);
+
+        assertThat(business.certificateDocumentUrl()).isEqualTo("in-memory://certificate/1");
+        assertThat(business.updatedAt()).isEqualTo(LATER);
+    }
+
+    @Test
+    void approvingAPendingReviewBusinessActivatesIt() {
+        var business = pendingReview();
+
+        business.approve(LATER);
+
+        assertThat(business.status()).isEqualTo(BusinessStatus.ACTIVE);
+        assertThat(business.isActive()).isTrue();
+        assertThat(business.updatedAt()).isEqualTo(LATER);
+    }
+
+    @Test
+    void approvingAnAlreadyActiveBusinessThrows() {
+        var business = pendingReview();
+        business.approve(NOW);
+
+        assertThatThrownBy(() -> business.approve(LATER)).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void suspendingAnActiveBusinessSucceeds() {
+        var business = pendingReview();
+        business.approve(NOW);
+
+        business.suspend(LATER);
+
+        assertThat(business.status()).isEqualTo(BusinessStatus.SUSPENDED);
+    }
+
+    @Test
+    void suspendingAPendingReviewBusinessThrows() {
+        var business = pendingReview();
+
+        assertThatThrownBy(() -> business.suspend(NOW)).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void reactivatingASuspendedBusinessSucceeds() {
+        var business = pendingReview();
+        business.approve(NOW);
+        business.suspend(NOW);
+
+        business.reactivate(LATER);
+
+        assertThat(business.status()).isEqualTo(BusinessStatus.ACTIVE);
+    }
+
+    @Test
+    void reactivatingAnActiveBusinessThrows() {
+        var business = pendingReview();
+        business.approve(NOW);
+
+        assertThatThrownBy(() -> business.reactivate(LATER)).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void deactivatingFromActiveOrSuspendedSucceeds() {
+        var fromActive = pendingReview();
+        fromActive.approve(NOW);
+        fromActive.deactivate(LATER);
+        assertThat(fromActive.status()).isEqualTo(BusinessStatus.DEACTIVATED);
+
+        var fromSuspended = pendingReview();
+        fromSuspended.approve(NOW);
+        fromSuspended.suspend(NOW);
+        fromSuspended.deactivate(LATER);
+        assertThat(fromSuspended.status()).isEqualTo(BusinessStatus.DEACTIVATED);
+    }
+
+    @Test
+    void deactivatingAPendingReviewBusinessThrows() {
+        var business = pendingReview();
+
+        assertThatThrownBy(() -> business.deactivate(NOW)).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void deactivationIsTerminal() {
+        var business = pendingReview();
+        business.approve(NOW);
+        business.deactivate(NOW);
+
+        assertThatThrownBy(() -> business.approve(LATER)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> business.reactivate(LATER)).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void assigningAnOwnerRecordsTheReference() {
+        var business = pendingReview();
+        var ownerStaffAccountId = UUID.randomUUID();
+
+        business.assignOwner(ownerStaffAccountId, LATER);
+
+        assertThat(business.ownerStaffAccountId()).isEqualTo(ownerStaffAccountId);
+    }
+
+    private Business pendingReview() {
+        return Business.registerPendingReview(
+            "Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessVertical.RESTAURANT, NOW);
+    }
+}

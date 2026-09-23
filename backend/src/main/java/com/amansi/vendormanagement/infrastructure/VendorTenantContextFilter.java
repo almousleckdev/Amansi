@@ -1,0 +1,50 @@
+package com.amansi.vendormanagement.infrastructure;
+
+import com.amansi.identityinfrastructure.domain.ActorType;
+import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
+import com.amansi.platform.tenancy.TenantContext;
+import com.amansi.vendormanagement.domain.VendorStaffAccount;
+import com.amansi.vendormanagement.domain.VendorStaffAccountAuthRepository;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import java.io.IOException;
+
+/**
+ * Must run after Spring Security's filter chain (which includes
+ * {@code ActorTypeAuthenticationFilter}, populating {@link AuthenticatedActorContext}) so this
+ * filter can read the resolved actor. Explicit lowest-precedence order rather than relying on the
+ * implicit default, since getting this wrong silently breaks every tenant-scoped vendor endpoint.
+ */
+@Component
+@Order(Ordered.LOWEST_PRECEDENCE)
+public class VendorTenantContextFilter extends OncePerRequestFilter {
+
+    private final VendorStaffAccountAuthRepository accountRepository;
+
+    public VendorTenantContextFilter(VendorStaffAccountAuthRepository accountRepository) {
+        this.accountRepository = accountRepository;
+    }
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
+        try {
+            AuthenticatedActorContext.current()
+                .filter(token -> token.actorType() == ActorType.VENDOR_STAFF)
+                .flatMap(token -> accountRepository.findById(token.accountId()))
+                .map(VendorStaffAccount::businessId)
+                .ifPresent(TenantContext::set);
+
+            filterChain.doFilter(request, response);
+        } finally {
+            TenantContext.clear();
+        }
+    }
+}

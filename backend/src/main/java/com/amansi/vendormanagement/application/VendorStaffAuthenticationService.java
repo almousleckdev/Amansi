@@ -1,0 +1,110 @@
+package com.amansi.vendormanagement.application;
+
+import com.amansi.identityinfrastructure.application.OtpService;
+import com.amansi.identityinfrastructure.application.TokenService;
+import com.amansi.identityinfrastructure.domain.ActorType;
+import com.amansi.identityinfrastructure.domain.OtpPurpose;
+import com.amansi.identityinfrastructure.domain.TokenPair;
+import com.amansi.identityinfrastructure.domain.TokenPurpose;
+import com.amansi.platform.api.AccountNotFoundException;
+import com.amansi.platform.api.InvalidCredentialsException;
+import com.amansi.platform.api.RateLimitedException;
+import com.amansi.sharedkernel.PhoneNumber;
+import com.amansi.sharedkernel.RateLimiter;
+import com.amansi.sharedkernel.RawPassword;
+import com.amansi.vendormanagement.domain.VendorStaffAccount;
+import com.amansi.vendormanagement.domain.VendorStaffAccountAuthRepository;
+import com.amansi.vendormanagement.domain.VendorStaffAuthenticated;
+import com.amansi.vendormanagement.domain.VendorStaffAuthenticationResult;
+import com.amansi.vendormanagement.domain.VendorStaffRegistrationPending;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.util.UUID;
+
+@Service
+public class VendorStaffAuthenticationService {
+
+    private static final Duration PASSWORD_LOGIN_RATE_LIMIT_WINDOW = Duration.ofMinutes(10);
+    private static final int MAX_PASSWORD_LOGIN_ATTEMPTS_PER_WINDOW = 5;
+
+    private final OtpService otpService;
+    private final TokenService tokenService;
+    private final VendorStaffAccountAuthRepository accountRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final RateLimiter rateLimiter;
+    private final Clock clock;
+
+    public VendorStaffAuthenticationService(
+            OtpService otpService, TokenService tokenService, VendorStaffAccountAuthRepository accountRepository,
+            PasswordEncoder passwordEncoder, RateLimiter rateLimiter, Clock clock) {
+        this.otpService = otpService;
+        this.tokenService = tokenService;
+        this.accountRepository = accountRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.rateLimiter = rateLimiter;
+        this.clock = clock;
+    }
+
+    public void requestPhoneOtp(PhoneNumber phoneNumber) {
+        otpService.requestOtp(phoneNumber, OtpPurpose.VENDOR_STAFF_PHONE_AUTH);
+    }
+
+    @Transactional
+    public VendorStaffAuthenticationResult verifyPhoneOtpAndAuthenticate(PhoneNumber phoneNumber, String code) {
+        otpService.verifyOtp(phoneNumber, OtpPurpose.VENDOR_STAFF_PHONE_AUTH, code);
+
+        var account = accountRepository.findByPhoneNumber(phoneNumber)
+            .orElseGet(() -> {
+                var registered = VendorStaffAccount.registerViaPhone(phoneNumber, clock.instant());
+                accountRepository.save(registered);
+                return registered;
+            });
+
+        return resultFor(account);
+    }
+
+    public TokenPair refresh(String refreshToken) {
+        return tokenService.rotateRefreshToken(refreshToken, ActorType.VENDOR_STAFF);
+    }
+
+    @Transactional
+    public void setPassword(UUID accountId, String rawPassword) {
+        var password = RawPassword.of(rawPassword);
+
+        var account = accountRepository.findById(accountId)
+            .orElseThrow(() -> new AccountNotFoundException(accountId.toString()));
+        account.setPasswordHash(passwordEncoder.encode(password.value()));
+        accountRepository.save(account);
+    }
+
+    @Transactional
+    public VendorStaffAuthenticationResult loginWithPassword(PhoneNumber phoneNumber, String rawPassword) {
+        String rateLimitKey = "vendor-staff-password-login-rate:%s".formatted(phoneNumber.value());
+        if (!rateLimiter.allowRequest(rateLimitKey, MAX_PASSWORD_LOGIN_ATTEMPTS_PER_WINDOW, PASSWORD_LOGIN_RATE_LIMIT_WINDOW)) {
+            throw new RateLimitedException("too many login attempts for this phone number, try again later");
+        }
+
+        var account = accountRepository.findByPhoneNumber(phoneNumber)
+            .orElseThrow(() -> new InvalidCredentialsException("incorrect phone number or password"));
+
+        if (!account.hasPassword() || !passwordEncoder.matches(rawPassword, account.passwordHash())) {
+            throw new InvalidCredentialsException("incorrect phone number or password");
+        }
+
+        return resultFor(account);
+    }
+
+    private VendorStaffAuthenticationResult resultFor(VendorStaffAccount account) {
+        if (account.isLinkedToBusiness()) {
+            return new VendorStaffAuthenticated(tokenService.issueTokenPair(account.id(), ActorType.VENDOR_STAFF));
+        }
+
+        String onboardingToken = tokenService.issueAccessToken(
+            account.id(), ActorType.VENDOR_STAFF, TokenPurpose.ONBOARDING, Duration.ofHours(24));
+        return new VendorStaffRegistrationPending(onboardingToken, account.id());
+    }
+}

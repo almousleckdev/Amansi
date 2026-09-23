@@ -1,0 +1,59 @@
+package com.amansi.vendormanagement.infrastructure;
+
+import com.amansi.sharedkernel.GeoPoint;
+import com.amansi.sharedkernel.TenantId;
+import com.amansi.vendormanagement.domain.Location;
+import com.amansi.vendormanagement.domain.LocationRepository;
+import com.amansi.vendormanagement.domain.LocationStatus;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+@Repository
+class LocationRepositoryImpl implements LocationRepository {
+
+    private final LocationJpaRepository jpaRepository;
+
+    LocationRepositoryImpl(LocationJpaRepository jpaRepository) {
+        this.jpaRepository = jpaRepository;
+    }
+
+    @Override
+    public Optional<Location> findById(UUID id) {
+        return jpaRepository.findById(id).map(this::toDomain);
+    }
+
+    @Override
+    public List<Location> findByBusinessId(TenantId businessId) {
+        return jpaRepository.findByBusinessId(businessId.value()).stream().map(this::toDomain).toList();
+    }
+
+    @Override
+    public void save(Location location) {
+        var existingOpt = jpaRepository.findById(location.id());
+        LocationJpaEntity entity;
+        if (existingOpt.isPresent()) {
+            entity = existingOpt.get();
+            entity.setStatus(location.status().name());
+        } else {
+            entity = new LocationJpaEntity(
+                location.id(), location.businessId().value(), location.name(),
+                location.geoPoint().latitude(), location.geoPoint().longitude(),
+                location.status().name(), location.deliveryRadiusMeters(), location.createdAt());
+        }
+        jpaRepository.save(entity);
+    }
+
+    private Location toDomain(LocationJpaEntity entity) {
+        return Location.reconstitute(
+            entity.getId(),
+            TenantId.of(entity.getBusinessId()),
+            entity.getName(),
+            new GeoPoint(entity.getLatitude(), entity.getLongitude()),
+            LocationStatus.valueOf(entity.getStatus()),
+            entity.getDeliveryRadiusMeters(),
+            entity.getCreatedAt());
+    }
+}

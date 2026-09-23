@@ -1,0 +1,52 @@
+package com.amansi.vendormanagement.interfaces;
+
+import com.amansi.platform.tenancy.MissingTenantContextException;
+import com.amansi.platform.tenancy.TenantContext;
+import com.amansi.sharedkernel.PhoneNumber;
+import com.amansi.sharedkernel.TenantId;
+import com.amansi.vendormanagement.application.VendorStaffService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/v1/vendor/staff")
+public class VendorStaffController {
+
+    private final VendorStaffService service;
+
+    public VendorStaffController(VendorStaffService service) {
+        this.service = service;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public VendorStaffResponse invite(@Valid @RequestBody InviteStaffRequest request) {
+        var account = service.inviteStaff(currentBusinessId(), PhoneNumber.of(request.phoneNumber()), request.role(), request.locationScope().toDomain());
+        return VendorStaffResponse.from(account);
+    }
+
+    @GetMapping
+    public List<VendorStaffResponse> list() {
+        return service.listForBusiness(currentBusinessId()).stream().map(VendorStaffResponse::from).toList();
+    }
+
+    @PutMapping("/{staffAccountId}/role")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changeRole(@PathVariable UUID staffAccountId, @Valid @RequestBody ChangeRoleRequest request) {
+        service.changeRole(staffAccountId, request.role());
+    }
+
+    @PutMapping("/{staffAccountId}/location-scope")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changeLocationScope(@PathVariable UUID staffAccountId, @Valid @RequestBody LocationScopeRequest request) {
+        service.changeLocationScope(staffAccountId, request.toDomain());
+    }
+
+    private TenantId currentBusinessId() {
+        return TenantContext.current().orElseThrow(MissingTenantContextException::new);
+    }
+}
