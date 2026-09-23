@@ -122,6 +122,10 @@ Category (platform-global taxonomy — e.g. "Starters", "Beverages")
  — owned and managed exclusively by Platform Admin (Platform Administration module)
  — vendors have read-only access: they select existing entries, they cannot create, edit,
    or delete Category entries, which structurally prevents duplicate global categories
+ — this is the same Category entity used for vendor-registration classification
+   (`CUISINE`/`DIETARY`/`TAG`, see `MULTI_TENANCY.md`/vendor registration), distinguished by a
+   `MENU` kind — one platform-global taxonomy with multiple kinds, not two separate systems
+   (confirmed 2026-09-23, `PRODUCT_REQUIREMENTS.md` §7)
  └─ Product   — a sellable item; business-owned, id, name, description, base price,
                  reference to exactly one platform Category, image reference,
                  status (ACTIVE/INACTIVE)
@@ -135,8 +139,11 @@ MenuGroup (vendor-owned, e.g. "Chef's Specials", "Today's Offers")
 ```
 
 Product and OptionGroup are owned at **Business** level — one catalog per vendor, shared
-conceptually across its Locations. A **Location** may override: availability (in-stock toggle)
-and price, per Product, without duplicating the Product itself. Category, by contrast, is
+conceptually across its Locations. **[OPEN: PRQ-5]** Whether a Location may override
+availability (in-stock toggle) and price per Product, without duplicating the Product itself, is
+not yet confirmed — see `PRODUCT_REQUIREMENTS.md` §8.5. The `catalog` module's first
+implementation pass (2026-09-23) deliberately has no Location-override concept; Product
+pricing/availability is business-wide only until this is answered. Category, by contrast, is
 **not** business-owned — it is shared platform-wide reference data that every vendor's Products
 draw from, which is what keeps category naming consistent across the whole marketplace
 (customers searching "Beverages" get consistent results across every vendor).

@@ -130,6 +130,7 @@ distinct records, not a shared identity.
 | Backend architectural style | Clean Architecture + DDD + Modular Monolith |
 | Backend language | Java 21 |
 | Wishlist scope | Products only (not vendors/locations), customer-private, own module (`docs/DOMAIN_MODEL.md` §22) |
+| Category taxonomy shape (confirmed 2026-09-23) | `Category` is a single platform-global taxonomy with multiple kinds, not separate systems: `CUISINE`/`DIETARY`/`TAG` (vendor-registration classification, confirmed during the vendor-registration work) and `MENU` (Product's menu categorization, e.g. "Starters"/"Beverages", per `docs/DOMAIN_MODEL.md` §7). All kinds share the same Platform-Admin-only CRUD/audit/permission machinery and the same public read path. |
 
 ## 8. Open Questions Requiring Project Owner Confirmation
 
@@ -152,6 +153,10 @@ These are **not implemented and not assumed**. Each blocks the directly related 
    required for Mali?
 5. **Per-location catalog** — Assumed that catalog is owned at Business level with per-Location
    availability/price overrides (a location can hide or reprice an item). Needs confirmation.
+   The `catalog` module's first implementation pass (2026-09-23) deliberately does not build any
+   Location-level override — `Product` pricing/availability is business-wide only — pending this
+   answer. This is a scoping decision, not an oversight; Location overrides are a distinct,
+   additive piece of work once PRQ-5 is resolved.
 6. **Exact cancellation/refund windows** — The tiered authority model is confirmed; the specific
    time windows and refund percentages are not defined yet.
 7. **Tax/VAT handling** — Does Mali require tax to be calculated/itemized on orders? Not
