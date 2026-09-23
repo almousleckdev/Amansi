@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_error_localizer.dart';
 import '../providers/auth_notifier.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../home/presentation/screens/home_screen.dart';
 
 enum OtpVerifyMode {
   login,
@@ -77,14 +78,17 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
     ref.listen<AuthState>(authNotifierProvider, (previous, next) {
       if (next.successEvent == 'verifyOtpAndLogin' || next.successEvent == 'completePhoneLink') {
         ref.read(authNotifierProvider.notifier).clearSuccess();
-        // Router automatically handles auth state
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
+          (route) => false,
+        );
       } else if (next.successEvent == 'requestOtp' || next.successEvent == 'requestLinkPhoneOtp') {
         ref.read(authNotifierProvider.notifier).clearSuccess();
         
       }
       
       if (next.error != null && previous?.error != next.error) {
-        
+        _otpController.clear();
       }
     });
 

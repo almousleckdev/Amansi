@@ -5,20 +5,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../../../core/network/api_error_localizer.dart';
-import '../../../../core/network/api_exception.dart';
 import '../providers/auth_notifier.dart';
 import '../../../../core/providers/network_providers.dart';
 import '../../data/oauth_result.dart';
 
-
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../home/presentation/screens/home_screen.dart';
-import '../../data/oauth_result.dart';
 
 import '../widgets/legal_consent_row.dart';
 
 import 'otp_verify_screen.dart';
 import 'password_login_screen.dart';
+import '../../../home/presentation/screens/home_screen.dart';
 
 enum PhoneEntryMode { initial, linkAfterOAuth }
 
@@ -131,6 +128,12 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
             accessToken: pair.accessToken,
             refreshToken: pair.refreshToken,
           );
+          if (mounted) {
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
+              (route) => false,
+            );
+          }
           break;
       }
     } catch (e) {

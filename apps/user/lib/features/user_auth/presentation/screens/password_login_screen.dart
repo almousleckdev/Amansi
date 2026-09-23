@@ -16,6 +16,7 @@ import '../widgets/legal_consent_row.dart';
 import 'otp_verify_screen.dart';
 import 'phone_entry_screen.dart';
 import 'set_initial_password_screen.dart';
+import '../../../home/presentation/screens/home_screen.dart';
 
 
 
@@ -117,6 +118,12 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
           accessToken: pair.accessToken,
           refreshToken: pair.refreshToken,
         );
+        if (mounted) {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
+            (route) => false,
+          );
+        }
         break;
     }
   }
@@ -127,7 +134,13 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
     final phone = toE164(_phoneController.text);
     
     ref.listen<AuthState>(authNotifierProvider, (previous, next) {
-      if (next.error != null) {
+      if (next.successEvent == 'loginWithPassword') {
+        ref.read(authNotifierProvider.notifier).clearSuccess();
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
+          (route) => false,
+        );
+      } else if (next.error != null) {
         if (next.error!.kind == ApiErrorKind.passwordNotSet) {
           ref.read(authNotifierProvider.notifier).clearError();
           Navigator.push(
@@ -198,7 +211,11 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
                         controller: _passwordController,
                         placeholder: l10n.passwordHint,
                         errorText: (authState.error != null && authState.error!.kind != ApiErrorKind.passwordNotSet && authState.error!.kind != ApiErrorKind.accountNotFound)
-                            ? localizeApiError(context, authState.error!)
+                            ? localizeApiError(
+                                context,
+                                authState.error!,
+                                invalidCredentialsMessage: l10n.incorrectPhoneOrPassword,
+                              )
                             : null,
                         textInputAction: TextInputAction.done,
                         onSubmitted: (_) => _handleSubmit(),
