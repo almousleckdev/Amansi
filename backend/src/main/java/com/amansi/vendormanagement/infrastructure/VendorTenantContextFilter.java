@@ -3,6 +3,8 @@ package com.amansi.vendormanagement.infrastructure;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
 import com.amansi.platform.tenancy.TenantContext;
+import com.amansi.vendormanagement.application.ResolvedVendorStaffActor;
+import com.amansi.vendormanagement.application.VendorStaffActorContext;
 import com.amansi.vendormanagement.domain.VendorStaffAccount;
 import com.amansi.vendormanagement.domain.VendorStaffAccountAuthRepository;
 import jakarta.servlet.FilterChain;
@@ -39,12 +41,19 @@ public class VendorTenantContextFilter extends OncePerRequestFilter {
             AuthenticatedActorContext.current()
                 .filter(token -> token.actorType() == ActorType.VENDOR_STAFF)
                 .flatMap(token -> accountRepository.findById(token.accountId()))
-                .map(VendorStaffAccount::businessId)
-                .ifPresent(TenantContext::set);
+                .ifPresent(this::applyContext);
 
             filterChain.doFilter(request, response);
         } finally {
             TenantContext.clear();
+            VendorStaffActorContext.clear();
         }
+    }
+
+    private void applyContext(VendorStaffAccount account) {
+        if (account.businessId() != null) {
+            TenantContext.set(account.businessId());
+        }
+        VendorStaffActorContext.set(new ResolvedVendorStaffActor(account.id(), account.role()));
     }
 }

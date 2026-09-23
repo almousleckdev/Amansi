@@ -8,6 +8,7 @@ import com.amansi.vendormanagement.domain.Business;
 import com.amansi.vendormanagement.domain.BusinessRepository;
 import com.amansi.vendormanagement.domain.Location;
 import com.amansi.vendormanagement.domain.LocationRepository;
+import com.amansi.vendormanagement.domain.VendorStaffRole;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +31,7 @@ public class LocationService {
 
     @Transactional
     @TenantScoped
+    @RequiresVendorRole({VendorStaffRole.OWNER, VendorStaffRole.MANAGER})
     public Location create(TenantId businessId, String name, GeoPoint geoPoint, int deliveryRadiusMeters) {
         var location = Location.create(businessId, name, geoPoint, deliveryRadiusMeters, clock.instant());
         locationRepository.save(location);
@@ -38,6 +40,7 @@ public class LocationService {
 
     @Transactional
     @TenantScoped
+    @RequiresVendorRole({VendorStaffRole.OWNER, VendorStaffRole.MANAGER})
     public void open(UUID locationId) {
         var location = findOrThrow(locationId);
         var business = findBusinessOrThrow(location.businessId());
@@ -47,6 +50,7 @@ public class LocationService {
 
     @Transactional
     @TenantScoped
+    @RequiresVendorRole({VendorStaffRole.OWNER, VendorStaffRole.MANAGER})
     public void close(UUID locationId) {
         var location = findOrThrow(locationId);
         location.close(clock.instant());
@@ -55,6 +59,7 @@ public class LocationService {
 
     @Transactional
     @TenantScoped
+    @RequiresVendorRole({VendorStaffRole.OWNER, VendorStaffRole.MANAGER})
     public void markTemporarilyUnavailable(UUID locationId) {
         var location = findOrThrow(locationId);
         location.markTemporarilyUnavailable(clock.instant());

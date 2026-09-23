@@ -41,6 +41,7 @@ public class VendorStaffService {
 
     @Transactional
     @TenantScoped
+    @RequiresVendorRole({VendorStaffRole.OWNER, VendorStaffRole.MANAGER})
     public VendorStaffAccount inviteStaff(TenantId businessId, PhoneNumber phoneNumber, VendorStaffRole role, LocationScope locationScope) {
         if (role == VendorStaffRole.OWNER) {
             throw new DomainException("owners cannot be invited; ownership is established through business registration");
@@ -56,6 +57,7 @@ public class VendorStaffService {
 
     @Transactional
     @TenantScoped
+    @RequiresVendorRole(VendorStaffRole.OWNER)
     public void changeRole(UUID staffAccountId, VendorStaffRole newRole) {
         var account = findOrThrow(staffAccountId);
         account.changeRole(newRole);
@@ -64,6 +66,7 @@ public class VendorStaffService {
 
     @Transactional
     @TenantScoped
+    @RequiresVendorRole({VendorStaffRole.OWNER, VendorStaffRole.MANAGER})
     public void changeLocationScope(UUID staffAccountId, LocationScope newScope) {
         var account = findOrThrow(staffAccountId);
         account.changeLocationScope(newScope);
