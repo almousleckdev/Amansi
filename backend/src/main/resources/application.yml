@@ -1,6 +1,10 @@
 spring:
   application:
     name: amansi-backend
+  servlet:
+    multipart:
+      max-file-size: 15MB
+      max-request-size: 15MB
   datasource:
     url: jdbc:postgresql://localhost:5432/amansi
     username: amansi_app
@@ -25,7 +29,7 @@ amansi:
     username: amansi_admin
     password: amansi_admin
   security:
-    jwt-secret: ${AMANSI_JWT_SECRET:}
+    jwt-secret: ${AMANSI_JWT_SECRET:amansi-local-dev-jwt-secret-key-must-be-32-chars-long}
   identity:
     google:
       jwks-uri: https://www.googleapis.com/oauth2/v3/certs
@@ -35,6 +39,10 @@ amansi:
       jwks-uri: https://appleid.apple.com/auth/keys
       issuer: https://appleid.apple.com
       client-id: ${AMANSI_APPLE_CLIENT_ID:}
+  cloudinary:
+    cloud-name: ${AMANSI_CLOUDINARY_CLOUD_NAME:}
+    api-key: ${AMANSI_CLOUDINARY_API_KEY:}
+    api-secret: ${AMANSI_CLOUDINARY_API_SECRET:}
 
 management:
   endpoints:
