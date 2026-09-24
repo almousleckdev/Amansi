@@ -2,6 +2,7 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/providers/network_providers.dart';
+import '../../providers/rider_onboarding_provider.dart';
 import 'phone_entry_step.dart';
 
 class WaitingApprovalStep extends ConsumerStatefulWidget {
@@ -48,6 +49,8 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
 
   @override
   Widget build(BuildContext context) {
+    final rejectionReason = ref.watch(riderOnboardingProvider).rejectionReason;
+    final isRejected = rejectionReason != null;
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -66,12 +69,12 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
                     child: child,
                   );
                 },
-                child: const Icon(Icons.hourglass_empty, size: 80, color: AmansiColors.primary),
+                child: Icon(isRejected ? Icons.cancel_outlined : Icons.hourglass_empty, size: 80, color: isRejected ? Colors.red : AmansiColors.primary),
               ),
               const SizedBox(height: 32),
-              const Text(
-                'Waiting for Approval',
-                style: TextStyle(
+              Text(
+                isRejected ? 'Application Rejected' : 'Waiting for Approval',
+                style: const TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w600,
                   color: Colors.black,
@@ -79,9 +82,11 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Your registration has been submitted and your documents are being reviewed.\n\nYou will be notified when your account is approved. You cannot access delivery operations until approved.',
-                style: TextStyle(color: AmansiColors.textMuted, fontSize: 16, height: 1.5),
+              Text(
+                isRejected
+                    ? 'Your application was not approved for the following reason:\n\n$rejectionReason'
+                    : 'Your registration has been submitted and your documents are being reviewed.\n\nYou will be notified when your account is approved. You cannot access delivery operations until approved.',
+                style: const TextStyle(color: AmansiColors.textMuted, fontSize: 16, height: 1.5),
                 textAlign: TextAlign.center,
               ),
               const Spacer(),

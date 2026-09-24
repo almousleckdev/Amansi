@@ -8,6 +8,7 @@ class AuthResponse {
   final String? statusToken;
   final String? status;
   final bool onboardingCompleted;
+  final String? rejectionReason;
 
   AuthResponse({
     required this.approved,
@@ -16,6 +17,7 @@ class AuthResponse {
     this.statusToken,
     this.status,
     this.onboardingCompleted = false,
+    this.rejectionReason,
   });
 
   factory AuthResponse.fromJson(Map<String, dynamic> json) {
@@ -26,6 +28,7 @@ class AuthResponse {
       statusToken: json['statusToken'] as String?,
       status: json['status'] as String?,
       onboardingCompleted: json['onboardingCompleted'] as bool? ?? false,
+      rejectionReason: json['rejectionReason'] as String?,
     );
   }
 }
@@ -126,8 +129,7 @@ class DriverAuthRepository {
     final formData = FormData.fromMap({
       'file': await MultipartFile.fromFile(filePath),
     });
-    
-    // We need a post multipart in ApiClient or use dio directly.
+
     try {
       await _client.dio.post<dynamic>(
         '/api/v1/driver/profile/documents?type=$type',
@@ -135,7 +137,6 @@ class DriverAuthRepository {
         options: Options(headers: {'Authorization': 'Bearer $token'}),
       );
     } on DioException catch (e) {
-      // mapping error logic should be exposed
       throw _client.mapError(e);
     }
   }

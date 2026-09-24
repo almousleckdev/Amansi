@@ -9,6 +9,7 @@ class RiderOnboardingState {
   final String? onboardingToken; // The statusToken for pending accounts
   final bool onboardingCompleted;
   final bool hasAccessToken;
+  final String? rejectionReason;
 
   const RiderOnboardingState({
     this.isLoading = false,
@@ -17,6 +18,7 @@ class RiderOnboardingState {
     this.onboardingToken,
     this.onboardingCompleted = false,
     this.hasAccessToken = false,
+    this.rejectionReason,
   });
 
   RiderOnboardingState copyWith({
@@ -26,6 +28,7 @@ class RiderOnboardingState {
     String? onboardingToken,
     bool? onboardingCompleted,
     bool? hasAccessToken,
+    String? rejectionReason,
     bool clearError = false,
     bool clearSuccess = false,
   }) {
@@ -36,6 +39,7 @@ class RiderOnboardingState {
       onboardingToken: onboardingToken ?? this.onboardingToken,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
       hasAccessToken: hasAccessToken ?? this.hasAccessToken,
+      rejectionReason: rejectionReason ?? this.rejectionReason,
     );
   }
 }
@@ -72,7 +76,7 @@ class RiderOnboardingNotifier extends AutoDisposeNotifier<RiderOnboardingState> 
         );
         state = state.copyWith(hasAccessToken: true);
       } else if (response.statusToken != null) {
-        state = state.copyWith(onboardingToken: response.statusToken, onboardingCompleted: response.onboardingCompleted);
+        state = state.copyWith(onboardingToken: response.statusToken, onboardingCompleted: response.onboardingCompleted, rejectionReason: response.rejectionReason);
       }
     });
   }
@@ -87,7 +91,7 @@ class RiderOnboardingNotifier extends AutoDisposeNotifier<RiderOnboardingState> 
         );
         state = state.copyWith(hasAccessToken: true);
       } else if (response.statusToken != null) {
-        state = state.copyWith(onboardingToken: response.statusToken, onboardingCompleted: response.onboardingCompleted);
+        state = state.copyWith(onboardingToken: response.statusToken, onboardingCompleted: response.onboardingCompleted, rejectionReason: response.rejectionReason);
       }
     });
   }
