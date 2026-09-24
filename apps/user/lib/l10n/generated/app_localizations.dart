@@ -122,6 +122,18 @@ abstract class AppLocalizations {
   /// **'Trop de tentatives. Réessayez dans quelques minutes.'**
   String get rateLimited;
 
+  /// No description provided for @accountBlocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte a été bloqué. Contactez le support.'**
+  String get accountBlocked;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce compte a été supprimé. Contactez le support.'**
+  String get accountDeleted;
+
   /// No description provided for @authWelcomeTitle.
   ///
   /// In fr, this message translates to:

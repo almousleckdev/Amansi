@@ -29,6 +29,7 @@ class ApiClient {
     final status = error.response?.statusCode;
     final body = error.response?.data;
     final detail = body is Map ? body['detail'] as String? : null;
+    final code = body is Map ? body['code'] as String? : null;
     final errors = body is Map && body['errors'] is List
         ? (body['errors'] as List).map((e) => e.toString()).toList()
         : const <String>[];
@@ -43,6 +44,12 @@ class ApiClient {
       case 403:
         if (detail == 'PASSWORD_NOT_SET') {
           return ApiException(kind: ApiErrorKind.passwordNotSet, detail: detail);
+        }
+        if (code == 'ACCOUNT_BLOCKED') {
+          return ApiException(kind: ApiErrorKind.accountBlocked, detail: detail);
+        }
+        if (code == 'ACCOUNT_DELETED') {
+          return ApiException(kind: ApiErrorKind.accountDeleted, detail: detail);
         }
         return ApiException(kind: ApiErrorKind.unknown, detail: detail);
       case 410:

@@ -4,6 +4,8 @@
   "errorGeneric": "Something went wrong. Please try again.",
   "networkError": "Couldn't connect. Check your internet connection.",
   "rateLimited": "Too many attempts. Try again in a few minutes.",
+  "accountBlocked": "Your account has been blocked. Contact support.",
+  "accountDeleted": "This account has been deleted. Contact support.",
 
   "authWelcomeTitle": "Welcome to Amansi",
   "phoneNumberHint": "Enter your phone number",

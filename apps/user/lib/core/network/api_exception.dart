@@ -6,6 +6,8 @@ enum ApiErrorKind {
   domainRuleViolated,
   passwordNotSet,
   accountNotFound,
+  accountBlocked,
+  accountDeleted,
   network,
   unknown,
 }

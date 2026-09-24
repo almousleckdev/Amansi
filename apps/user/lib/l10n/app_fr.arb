@@ -4,6 +4,8 @@
   "errorGeneric": "Une erreur s'est produite. Veuillez réessayer.",
   "networkError": "Impossible de se connecter. Vérifiez votre connexion internet.",
   "rateLimited": "Trop de tentatives. Réessayez dans quelques minutes.",
+  "accountBlocked": "Votre compte a été bloqué. Contactez le support.",
+  "accountDeleted": "Ce compte a été supprimé. Contactez le support.",
 
   "authWelcomeTitle": "Bienvenue sur Amansi",
   "phoneNumberHint": "Entrez votre numéro de téléphone",
