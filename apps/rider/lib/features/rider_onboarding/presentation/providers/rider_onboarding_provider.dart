@@ -29,6 +29,7 @@ class RiderOnboardingState {
     bool? onboardingCompleted,
     bool? hasAccessToken,
     String? rejectionReason,
+    bool clearRejectionReason = false,
     bool clearError = false,
     bool clearSuccess = false,
   }) {
@@ -39,7 +40,7 @@ class RiderOnboardingState {
       onboardingToken: onboardingToken ?? this.onboardingToken,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
       hasAccessToken: hasAccessToken ?? this.hasAccessToken,
-      rejectionReason: rejectionReason ?? this.rejectionReason,
+      rejectionReason: clearRejectionReason ? null : (rejectionReason ?? this.rejectionReason),
     );
   }
 }
@@ -76,7 +77,7 @@ class RiderOnboardingNotifier extends AutoDisposeNotifier<RiderOnboardingState> 
         );
         state = state.copyWith(hasAccessToken: true);
       } else if (response.statusToken != null) {
-        state = state.copyWith(onboardingToken: response.statusToken, onboardingCompleted: response.onboardingCompleted, rejectionReason: response.rejectionReason);
+        state = state.copyWith(onboardingToken: response.statusToken, onboardingCompleted: response.onboardingCompleted, rejectionReason: response.rejectionReason, clearRejectionReason: response.rejectionReason == null);
       }
     });
   }
@@ -91,7 +92,7 @@ class RiderOnboardingNotifier extends AutoDisposeNotifier<RiderOnboardingState> 
         );
         state = state.copyWith(hasAccessToken: true);
       } else if (response.statusToken != null) {
-        state = state.copyWith(onboardingToken: response.statusToken, onboardingCompleted: response.onboardingCompleted, rejectionReason: response.rejectionReason);
+        state = state.copyWith(onboardingToken: response.statusToken, onboardingCompleted: response.onboardingCompleted, rejectionReason: response.rejectionReason, clearRejectionReason: response.rejectionReason == null);
       }
     });
   }
