@@ -8,6 +8,8 @@ import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platform.storage.DocumentStorageService;
 import com.amansi.platform.tenancy.TenantScoped;
+import com.amansi.vendormanagement.application.RequiresVendorPermission;
+import com.amansi.vendormanagement.domain.VendorPermission;
 import com.amansi.platformadmin.application.CategoryService;
 import com.amansi.sharedkernel.Money;
 import com.amansi.sharedkernel.TenantId;
@@ -43,6 +45,7 @@ public class ProductService {
 
     @Transactional
     @TenantScoped
+    @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
     public Product create(TenantId businessId, UUID categoryId, String name, @Nullable String description, Money basePrice) {
         requireActiveMenuCategory(categoryId);
         var product = Product.create(businessId, categoryId, name, description, basePrice, clock.instant());
@@ -52,6 +55,7 @@ public class ProductService {
 
     @Transactional
     @TenantScoped
+    @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
     public void rename(UUID productId, String newName) {
         var product = findOrThrow(productId);
         product.rename(newName);
@@ -60,6 +64,7 @@ public class ProductService {
 
     @Transactional
     @TenantScoped
+    @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
     public void updateDescription(UUID productId, @Nullable String newDescription) {
         var product = findOrThrow(productId);
         product.updateDescription(newDescription);
@@ -68,6 +73,7 @@ public class ProductService {
 
     @Transactional
     @TenantScoped
+    @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
     public void updatePrice(UUID productId, Money newPrice) {
         var product = findOrThrow(productId);
         product.updatePrice(newPrice);
@@ -76,6 +82,7 @@ public class ProductService {
 
     @Transactional
     @TenantScoped
+    @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
     public void changeCategory(UUID productId, UUID newCategoryId) {
         requireActiveMenuCategory(newCategoryId);
         var product = findOrThrow(productId);
@@ -85,6 +92,7 @@ public class ProductService {
 
     @Transactional
     @TenantScoped
+    @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
     public ProductImage addImage(UUID productId, MultipartFile file) {
         var product = findOrThrow(productId);
         if (file.isEmpty() || file.getContentType() == null || !ACCEPTED_IMAGE_TYPES.contains(file.getContentType())) {
@@ -97,6 +105,7 @@ public class ProductService {
 
     @Transactional
     @TenantScoped
+    @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
     public void removeImage(UUID productId, UUID imageId) {
         var product = findOrThrow(productId);
         product.removeImage(imageId);
@@ -105,6 +114,7 @@ public class ProductService {
 
     @Transactional
     @TenantScoped
+    @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
     public void replaceOptionGroup(UUID productId, UUID optionGroupId, OptionGroup replacement) {
         var product = findOrThrow(productId);
         product.replaceOptionGroup(optionGroupId, replacement);
@@ -113,6 +123,7 @@ public class ProductService {
 
     @Transactional
     @TenantScoped
+    @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
     public void activate(UUID productId) {
         var product = findOrThrow(productId);
         product.activate();
@@ -121,6 +132,7 @@ public class ProductService {
 
     @Transactional
     @TenantScoped
+    @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
     public void deactivate(UUID productId) {
         var product = findOrThrow(productId);
         product.deactivate();
@@ -129,6 +141,7 @@ public class ProductService {
 
     @Transactional
     @TenantScoped
+    @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
     public void addOptionGroup(UUID productId, OptionGroup optionGroup) {
         var product = findOrThrow(productId);
         product.addOptionGroup(optionGroup);
@@ -137,6 +150,7 @@ public class ProductService {
 
     @Transactional
     @TenantScoped
+    @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
     public void removeOptionGroup(UUID productId, UUID optionGroupId) {
         var product = findOrThrow(productId);
         product.removeOptionGroup(optionGroupId);
@@ -145,12 +159,14 @@ public class ProductService {
 
     @Transactional
     @TenantScoped
+    @RequiresVendorPermission(VendorPermission.MENU_READ)
     public Product findById(UUID productId) {
         return findOrThrow(productId);
     }
 
     @Transactional
     @TenantScoped
+    @RequiresVendorPermission(VendorPermission.MENU_READ)
     public List<Product> listByBusiness(TenantId businessId) {
         return repository.findByBusinessId(businessId);
     }

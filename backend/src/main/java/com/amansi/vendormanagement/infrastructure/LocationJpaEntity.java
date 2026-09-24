@@ -92,4 +92,21 @@ public class LocationJpaEntity {
     public Instant getCreatedAt() { return createdAt; }
 
     public void setStatus(String status) { this.status = status; }
+
+    public void updateDetails(
+            String name, String address, String city, String province, double latitude, double longitude,
+            int deliveryRadiusMeters) {
+        this.name = name;
+        this.address = address;
+        this.city = city;
+        this.province = province;
+        this.latitude = latitude;
+        this.longitude = longitude;
+        this.deliveryRadiusMeters = deliveryRadiusMeters;
+    }
+
+    public void replaceOpeningHours(List<OpeningHoursEntry> entries) {
+        openingHours.clear();
+        openingHours.addAll(entries);
+    }
 }

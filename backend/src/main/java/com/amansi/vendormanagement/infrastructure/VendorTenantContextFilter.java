@@ -41,6 +41,7 @@ public class VendorTenantContextFilter extends OncePerRequestFilter {
             AuthenticatedActorContext.current()
                 .filter(token -> token.actorType() == ActorType.VENDOR_STAFF)
                 .flatMap(token -> accountRepository.findById(token.accountId()))
+                .filter(VendorStaffAccount::isActive)
                 .ifPresent(this::applyContext);
 
             filterChain.doFilter(request, response);

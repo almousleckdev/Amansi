@@ -4,6 +4,7 @@ import com.amansi.vendormanagement.domain.Business;
 import com.amansi.vendormanagement.domain.VendorStaffAccount;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.UUID;
 
 public record VendorStaffSelfResponse(
@@ -14,12 +15,14 @@ public record VendorStaffSelfResponse(
     String businessDisplayName,
     String businessStatus,
     @Nullable String businessLogoUrl,
-    @Nullable String businessRejectionReason) {
+    @Nullable String businessRejectionReason,
+    List<String> permissions) {
 
     public static VendorStaffSelfResponse from(VendorStaffAccount account, Business business) {
         return new VendorStaffSelfResponse(
             account.id(), account.phoneNumber().value(), account.role().name(),
             business.id().value(), business.displayName(), business.status().name(), business.logoUrl(),
-            business.rejectionReason());
+            business.rejectionReason(),
+            account.role().permissions().stream().map(Enum::name).sorted().toList());
     }
 }

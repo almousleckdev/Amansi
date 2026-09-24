@@ -50,6 +50,18 @@ public class VendorStaffController {
         service.changeRole(staffAccountId, request.role());
     }
 
+    @PostMapping("/{staffAccountId}/deactivate")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deactivate(@PathVariable UUID staffAccountId) {
+        service.deactivate(staffAccountId);
+    }
+
+    @PostMapping("/{staffAccountId}/reactivate")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void reactivate(@PathVariable UUID staffAccountId) {
+        service.reactivate(staffAccountId);
+    }
+
     @PutMapping("/{staffAccountId}/location-scope")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void changeLocationScope(@PathVariable UUID staffAccountId, @Valid @RequestBody LocationScopeRequest request) {

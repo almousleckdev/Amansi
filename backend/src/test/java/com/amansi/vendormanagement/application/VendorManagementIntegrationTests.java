@@ -4,6 +4,7 @@ import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.AuthenticatedToken;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
 import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
+import com.amansi.platform.api.AccountLockedException;
 import com.amansi.platform.api.AuthorizationDeniedException;
 import com.amansi.platformadmin.application.AdminActorContext;
 import com.amansi.platformadmin.application.ResolvedAdminActor;
@@ -81,6 +82,9 @@ class VendorManagementIntegrationTests {
 
     @Autowired
     VendorStaffService vendorStaffService;
+
+    @Autowired
+    BusinessProfileService businessProfileService;
 
     @Autowired
     VendorStaffAuthenticationService vendorStaffAuthenticationService;
@@ -410,5 +414,127 @@ class VendorManagementIntegrationTests {
         DocumentStorageService documentStorageService() {
             return (ownerId, docType, file) -> "in-memory://%s/%s".formatted(docType, ownerId);
         }
+    }
+
+    @Test
+    void anOwnerUpdatesTheProfileWithoutTouchingAnotherBusiness() {
+        var business = businessAdminService.registerPendingReview("Profile SARL", "Profile Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        var other = businessAdminService.registerPendingReview("Other SARL", "Other Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.OWNER);
+        var updated = businessProfileService.updateProfile("Profile Kitchen", "Grills.", PhoneNumber.of("+22370000061"), Email.of("kitchen@amansi.ml"));
+
+        assertThat(updated.displayName()).isEqualTo("Profile Kitchen");
+        assertThat(businessAdminService.getCurrentBusiness().description()).isEqualTo("Grills.");
+        assertThat(businessAdminService.getCurrentBusiness().legalName()).isEqualTo("Profile SARL");
+        TenantContext.set(other.id());
+        assertThat(businessAdminService.getCurrentBusiness().displayName()).isEqualTo("Other Grill");
+    }
+
+    @Test
+    void aStaffMemberCannotUpdateTheProfileOrLocations() {
+        var business = businessAdminService.registerPendingReview("Denied Profile SARL", "Denied Profile", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.STAFF);
+
+        assertThatThrownBy(() -> businessProfileService.updateProfile("X", null, BUSINESS_PHONE, BUSINESS_EMAIL))
+            .isInstanceOf(AuthorizationDeniedException.class);
+        assertThatThrownBy(() -> locationService.create(business.id(), "Main", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6, -8.0), 3000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0))))
+            .isInstanceOf(AuthorizationDeniedException.class);
+        assertThat(locationService.listForBusiness(business.id())).isEmpty();
+    }
+
+    @Test
+    void aManagerUpdatesLocationDetailsAndOvernightOpeningHours() {
+        var business = businessAdminService.registerPendingReview("Edit SARL", "Edit Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.OWNER);
+        var location = locationService.create(business.id(), "Main", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6392, -8.0029), 3000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)));
+
+        actAs(VendorStaffRole.MANAGER);
+        locationService.updateDetails(location.id(), "Main Street", "Rue 2", "Kayes", "Kayes", GeoPoint.of(14.4469, -11.4445), 4500);
+        locationService.changeOpeningHours(location.id(), new OpeningHours(List.of(
+            new com.amansi.vendormanagement.domain.DaySchedule(java.time.DayOfWeek.SATURDAY, java.time.LocalTime.of(18, 0), java.time.LocalTime.of(2, 0)))));
+
+        var reloaded = locationService.listForBusiness(business.id()).get(0);
+        assertThat(reloaded.name()).isEqualTo("Main Street");
+        assertThat(reloaded.city()).isEqualTo("Kayes");
+        assertThat(reloaded.deliveryRadiusMeters()).isEqualTo(4500);
+        assertThat(reloaded.openingHours().days()).hasSize(1);
+        assertThat(reloaded.openingHours().days().get(0).closesNextDay()).isTrue();
+    }
+
+    @Test
+    void managersMayOnlyInviteAndManageStaffMembersAndOnlyOwnersAssignRoles() {
+        var business = businessAdminService.registerPendingReview("Team SARL", "Team Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.MANAGER);
+
+        var invited = vendorStaffService.inviteStaff(business.id(), PhoneNumber.of("+22370000071"), VendorStaffRole.STAFF, new AllLocations());
+        assertThat(invited.role()).isEqualTo(VendorStaffRole.STAFF);
+        assertThatThrownBy(() -> vendorStaffService.inviteStaff(business.id(), PhoneNumber.of("+22370000072"), VendorStaffRole.MANAGER, new AllLocations()))
+            .isInstanceOf(AuthorizationDeniedException.class);
+        assertThatThrownBy(() -> vendorStaffService.changeRole(invited.id(), VendorStaffRole.MANAGER))
+            .isInstanceOf(AuthorizationDeniedException.class);
+
+        actAs(VendorStaffRole.OWNER);
+        vendorStaffService.changeRole(invited.id(), VendorStaffRole.MANAGER);
+        assertThat(vendorStaffService.listForBusiness(business.id())).extracting(account -> account.role())
+            .containsExactly(VendorStaffRole.MANAGER);
+        assertThatThrownBy(() -> vendorStaffService.changeRole(invited.id(), VendorStaffRole.OWNER))
+            .isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void aDeactivatedStaffMemberCannotSignInAndCanBeReactivated() {
+        var business = businessAdminService.registerPendingReview("Off SARL", "Off Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.MANAGER);
+        var phone = PhoneNumber.of("+22370000081");
+        var invited = vendorStaffService.inviteStaff(business.id(), phone, VendorStaffRole.STAFF, new AllLocations());
+
+        vendorStaffService.deactivate(invited.id());
+        TenantContext.clear();
+        vendorStaffAuthenticationService.requestPhoneOtp(phone);
+        assertThatThrownBy(() -> vendorStaffAuthenticationService.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22370000081")))
+            .isInstanceOf(AccountLockedException.class);
+
+        TenantContext.set(business.id());
+        vendorStaffService.reactivate(invited.id());
+        TenantContext.clear();
+        vendorStaffAuthenticationService.requestPhoneOtp(phone);
+        assertThat(vendorStaffAuthenticationService.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22370000081")))
+            .isInstanceOf(com.amansi.vendormanagement.domain.VendorStaffAuthenticated.class);
+    }
+
+    @Test
+    void anActorCannotDeactivateItselfOrAnOwnerAndAManagerCannotDeactivateAManager() {
+        var business = businessAdminService.registerPendingReview("Self SARL", "Self Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.OWNER);
+        var owner = vendorStaffService.create(business.id(), PhoneNumber.of("+22370000091"), VendorStaffRole.OWNER, new AllLocations());
+        var manager = vendorStaffService.create(business.id(), PhoneNumber.of("+22370000092"), VendorStaffRole.MANAGER, new AllLocations());
+        var otherManager = vendorStaffService.create(business.id(), PhoneNumber.of("+22370000093"), VendorStaffRole.MANAGER, new AllLocations());
+
+        VendorStaffActorContext.set(new ResolvedVendorStaffActor(manager.id(), VendorStaffRole.MANAGER));
+        assertThatThrownBy(() -> vendorStaffService.deactivate(manager.id())).isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> vendorStaffService.deactivate(otherManager.id())).isInstanceOf(AuthorizationDeniedException.class);
+        assertThatThrownBy(() -> vendorStaffService.deactivate(owner.id())).isInstanceOf(AuthorizationDeniedException.class);
+
+        actAs(VendorStaffRole.OWNER);
+        assertThatThrownBy(() -> vendorStaffService.deactivate(owner.id())).isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void theStaffListOfOneBusinessIsInvisibleToAnother() {
+        var business = businessAdminService.registerPendingReview("Iso SARL", "Iso Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        var otherBusinessId = TenantId.generate();
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.OWNER);
+        vendorStaffService.inviteStaff(business.id(), PhoneNumber.of("+22370000095"), VendorStaffRole.STAFF, new AllLocations());
+
+        TenantContext.set(otherBusinessId);
+        assertThat(vendorStaffService.listForBusiness(otherBusinessId)).isEmpty();
     }
 }

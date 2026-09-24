@@ -199,6 +199,17 @@ These are **not implemented and not assumed**. Each blocks the directly related 
 9. **Backend and Vendor/Admin panel tech stack** — Proposed in `ARCHITECTURE.md`, pending your
    approval before anything is scaffolded.
 
+18. **Vendor staff permission matrix** — Defaults implemented, awaiting Owner confirmation (not
+    confirmed). `OWNER`: every permission. `MANAGER`: everything except assigning roles
+    (`STAFF_ROLE_ASSIGN`); a manager may invite, deactivate and change the location scope of `STAFF`
+    accounts only, never other managers or the owner. `STAFF`: read menu and locations, read and
+    update orders (`LOCATION_READ`, `MENU_READ`, `ORDER_READ`, `ORDER_UPDATE`). Permissions:
+    `PROFILE_UPDATE`, `LOCATION_READ`, `LOCATION_MANAGE`, `STAFF_READ`, `STAFF_MANAGE`,
+    `STAFF_ROLE_ASSIGN`, `MENU_READ`, `MENU_UPDATE`, `ORDER_READ`, `ORDER_UPDATE`, `FINANCE_READ`.
+    The matrix is fixed per role; custom per-staff permissions are not built. Deactivated staff
+    cannot sign in. Open: should managers see finance, may staff toggle a location open/closed, and
+    should the owner be able to grant per-person permissions?
+
 ## 9. Risks
 
 See `ARCHITECTURE.md` §14 and `MULTI_TENANCY.md` §9 for architecture- and tenancy-specific risks.

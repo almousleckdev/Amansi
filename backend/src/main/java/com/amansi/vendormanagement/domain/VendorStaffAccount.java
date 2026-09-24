@@ -16,12 +16,13 @@ public class VendorStaffAccount {
     private VendorStaffRole role;
     private LocationScope locationScope;
     private @Nullable OwnerIdentity ownerIdentity;
+    private boolean active;
     private final Instant createdAt;
 
     private VendorStaffAccount(
             UUID id, @Nullable TenantId businessId, PhoneNumber phoneNumber, @Nullable String passwordHash,
             VendorStaffRole role, LocationScope locationScope, @Nullable OwnerIdentity ownerIdentity,
-            Instant createdAt) {
+            boolean active, Instant createdAt) {
         this.id = id;
         this.businessId = businessId;
         this.phoneNumber = phoneNumber;
@@ -29,23 +30,25 @@ public class VendorStaffAccount {
         this.role = role;
         this.locationScope = locationScope;
         this.ownerIdentity = ownerIdentity;
+        this.active = active;
         this.createdAt = createdAt;
     }
 
     public static VendorStaffAccount create(TenantId businessId, PhoneNumber phoneNumber, VendorStaffRole role, LocationScope locationScope, Instant now) {
-        return new VendorStaffAccount(UUID.randomUUID(), businessId, phoneNumber, null, role, locationScope, null, now);
+        return new VendorStaffAccount(UUID.randomUUID(), businessId, phoneNumber, null, role, locationScope, null, true, now);
     }
 
     public static VendorStaffAccount registerViaPhone(PhoneNumber phoneNumber, Instant now) {
         return new VendorStaffAccount(
-            UUID.randomUUID(), null, phoneNumber, null, VendorStaffRole.OWNER, new AllLocations(), null, now);
+            UUID.randomUUID(), null, phoneNumber, null, VendorStaffRole.OWNER, new AllLocations(), null, true, now);
     }
 
     public static VendorStaffAccount reconstitute(
             UUID id, @Nullable TenantId businessId, PhoneNumber phoneNumber, @Nullable String passwordHash,
             VendorStaffRole role, LocationScope locationScope, @Nullable OwnerIdentity ownerIdentity,
-            Instant createdAt) {
-        return new VendorStaffAccount(id, businessId, phoneNumber, passwordHash, role, locationScope, ownerIdentity, createdAt);
+            boolean active, Instant createdAt) {
+        return new VendorStaffAccount(
+            id, businessId, phoneNumber, passwordHash, role, locationScope, ownerIdentity, active, createdAt);
     }
 
     public void changeRole(VendorStaffRole newRole) {
@@ -53,6 +56,17 @@ public class VendorStaffAccount {
             throw new IllegalStateException("ownership must be transferred, not changed via changeRole");
         }
         this.role = newRole;
+    }
+
+    public void deactivate() {
+        if (role == VendorStaffRole.OWNER) {
+            throw new IllegalStateException("the owner account cannot be deactivated");
+        }
+        this.active = false;
+    }
+
+    public void reactivate() {
+        this.active = true;
     }
 
     public void changeLocationScope(LocationScope newScope) {
@@ -79,6 +93,10 @@ public class VendorStaffAccount {
 
     public boolean hasPassword() {
         return passwordHash != null;
+    }
+
+    public boolean isActive() {
+        return active;
     }
 
     public boolean isLinkedToBusiness() {

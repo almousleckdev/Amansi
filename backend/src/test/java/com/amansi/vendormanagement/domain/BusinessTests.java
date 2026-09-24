@@ -167,4 +167,29 @@ class BusinessTests {
         return Business.registerPendingReview(
             "Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT, NOW);
     }
+
+    @Test
+    void updatingTheProfileChangesTheEditableFieldsAndTrimsThem() {
+        var business = pendingReview();
+
+        business.updateProfile(
+            "  Amansi Kitchen ", "  Grills and stews.  ", PhoneNumber.of("+22370000060"), Email.of("hello@amansi.ml"), LATER);
+
+        assertThat(business.displayName()).isEqualTo("Amansi Kitchen");
+        assertThat(business.description()).isEqualTo("Grills and stews.");
+        assertThat(business.businessPhoneNumber()).isEqualTo(PhoneNumber.of("+22370000060"));
+        assertThat(business.legalName()).isEqualTo("Amansi SARL");
+        assertThat(business.updatedAt()).isEqualTo(LATER);
+    }
+
+    @Test
+    void updatingTheProfileWithABlankDisplayNameIsRefusedAndBlankDescriptionClears() {
+        var business = pendingReview();
+
+        assertThatThrownBy(() -> business.updateProfile(" ", null, BUSINESS_PHONE, BUSINESS_EMAIL, LATER))
+            .isInstanceOf(IllegalArgumentException.class);
+
+        business.updateProfile("Amansi Grill", "   ", BUSINESS_PHONE, BUSINESS_EMAIL, LATER);
+        assertThat(business.description()).isNull();
+    }
 }

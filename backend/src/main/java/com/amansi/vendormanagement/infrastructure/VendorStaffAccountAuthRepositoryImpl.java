@@ -37,6 +37,7 @@ class VendorStaffAccountAuthRepositoryImpl implements VendorStaffAccountAuthRepo
                 rs.getString("owner_id_front_url"),
                 rs.getString("owner_id_back_url"))
             : null,
+        rs.getBoolean("active"),
         rs.getTimestamp("created_at").toInstant());
 
     private final JdbcTemplate adminJdbcTemplate;
@@ -67,8 +68,8 @@ class VendorStaffAccountAuthRepositoryImpl implements VendorStaffAccountAuthRepo
             """
             insert into vendormanagement.vendor_staff_account
                 (id, business_id, phone_number, password_hash, role, location_scope_type, location_scope_ids,
-                 owner_full_name, owner_id_document_type, owner_id_front_url, owner_id_back_url, created_at)
-            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 owner_full_name, owner_id_document_type, owner_id_front_url, owner_id_back_url, created_at, active)
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             on conflict (id) do update set
                 business_id = excluded.business_id,
                 password_hash = excluded.password_hash,
@@ -78,7 +79,8 @@ class VendorStaffAccountAuthRepositoryImpl implements VendorStaffAccountAuthRepo
                 owner_full_name = excluded.owner_full_name,
                 owner_id_document_type = excluded.owner_id_document_type,
                 owner_id_front_url = excluded.owner_id_front_url,
-                owner_id_back_url = excluded.owner_id_back_url
+                owner_id_back_url = excluded.owner_id_back_url,
+                active = excluded.active
             """,
             ps -> {
                 ps.setObject(1, account.id());
@@ -93,6 +95,7 @@ class VendorStaffAccountAuthRepositoryImpl implements VendorStaffAccountAuthRepo
                 ps.setString(10, ownerIdentity != null ? ownerIdentity.idFrontUrl() : null);
                 ps.setString(11, ownerIdentity != null ? ownerIdentity.idBackUrl() : null);
                 ps.setTimestamp(12, Timestamp.from(account.createdAt()));
+                ps.setBoolean(13, account.isActive());
             });
     }
 
