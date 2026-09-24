@@ -50,7 +50,8 @@ export function SuggestionReviewDialog({
       toast.success("Suggestion updated.");
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["category-suggestions"] }),
-        queryClient.invalidateQueries({ queryKey: ["cuisine-categories"] }),
+        queryClient.invalidateQueries({ queryKey: ["categories", suggestion.kind] }),
+        queryClient.invalidateQueries({ queryKey: ["admin-categories", suggestion.kind] }),
       ]);
       onClose();
     },

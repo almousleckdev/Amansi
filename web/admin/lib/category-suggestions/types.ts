@@ -13,4 +13,11 @@ export type CuisineCategory = {
   displayOrder: number;
 };
 
+export const KIND_LABELS: Record<string, string> = {
+  CUISINE: "Cuisine type",
+  MENU: "Menu category",
+  DIETARY: "Dietary tag",
+  TAG: "Tag",
+};
+
 export type SuggestionAction = "approve" | "reject" | "merge";

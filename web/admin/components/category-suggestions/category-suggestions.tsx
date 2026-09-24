@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { Lightbulb } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -11,6 +11,7 @@ import { ErrorState } from "@/components/feedback/error-state";
 import { useAuth } from "@/components/providers/auth-provider";
 import { clientFetch } from "@/lib/api/client";
 import type { CategorySuggestion, CuisineCategory, SuggestionAction } from "@/lib/category-suggestions/types";
+import { KIND_LABELS } from "@/lib/category-suggestions/types";
 import { ApiError } from "@/types/api";
 import { SuggestionReviewDialog } from "./suggestion-review-dialog";
 
@@ -23,10 +24,14 @@ export function CategorySuggestions() {
     queryFn: () => clientFetch<CategorySuggestion[]>("/api/category-suggestions"),
   });
 
-  const categories = useQuery({
-    queryKey: ["cuisine-categories"],
-    queryFn: () => clientFetch<CuisineCategory[]>("/api/categories"),
+  const kinds = [...new Set((suggestions.data ?? []).map((suggestion) => suggestion.kind))];
+  const categoriesByKind = useQueries({
+    queries: kinds.map((kind) => ({
+      queryKey: ["categories", kind],
+      queryFn: () => clientFetch<CuisineCategory[]>(`/api/categories?kind=${kind}`),
+    })),
   });
+  const categoriesFor = (kind: string): CuisineCategory[] => categoriesByKind[kinds.indexOf(kind)]?.data ?? [];
 
   const canReview = can("CATEGORY_SUGGESTION_REVIEW");
 
@@ -64,6 +69,7 @@ export function CategorySuggestions() {
             <TableHeader>
               <TableRow>
                 <TableHead>Suggested category</TableHead>
+                <TableHead>Type</TableHead>
                 <TableHead>Suggested on</TableHead>
                 {canReview ? <TableHead className="text-right">Actions</TableHead> : null}
               </TableRow>
@@ -72,6 +78,7 @@ export function CategorySuggestions() {
               {suggestions.data.map((suggestion) => (
                 <TableRow key={suggestion.id}>
                   <TableCell className="font-medium">{suggestion.suggestedName}</TableCell>
+                  <TableCell className="text-muted-foreground">{KIND_LABELS[suggestion.kind] ?? suggestion.kind}</TableCell>
                   <TableCell className="text-muted-foreground">{new Date(suggestion.createdAt).toLocaleDateString()}</TableCell>
                   {canReview ? (
                     <TableCell>
@@ -82,7 +89,7 @@ export function CategorySuggestions() {
                         <Button
                           size="sm"
                           variant="outline"
-                          disabled={!categories.data?.length}
+                          disabled={categoriesFor(suggestion.kind).length === 0}
                           onClick={() => setReview({ suggestion, action: "merge" })}
                         >
                           Merge
@@ -105,7 +112,7 @@ export function CategorySuggestions() {
           key={`${review.suggestion.id}-${review.action}`}
           suggestion={review.suggestion}
           action={review.action}
-          categories={categories.data ?? []}
+          categories={categoriesFor(review.suggestion.kind)}
           onClose={() => setReview(null)}
         />
       ) : null}

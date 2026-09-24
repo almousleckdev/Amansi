@@ -1,5 +1,12 @@
-import { ComingSoon } from "@/components/feedback/coming-soon";
+import { CategoryManagement } from "@/components/catalog/category-management";
 
 export default function Page() {
-  return <ComingSoon title="Dietary Tags" />;
+  return (
+    <CategoryManagement
+      kind="DIETARY"
+      title="Dietary tags"
+      itemLabel="dietary tag"
+      description="Dietary labels such as Vegetarian or Halal that describe what a business or product offers."
+    />
+  );
 }
