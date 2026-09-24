@@ -1,0 +1,11 @@
+export const ACCESS_TOKEN_COOKIE = "amansi_vendor_at";
+export const REFRESH_TOKEN_COOKIE = "amansi_vendor_rt";
+export const ONBOARDING_TOKEN_COOKIE = "amansi_vendor_ot";
+export const ACCESS_TOKEN_MAX_AGE_SECONDS = 60 * 60 * 24;
+export const REFRESH_TOKEN_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
+export const ONBOARDING_TOKEN_MAX_AGE_SECONDS = 60 * 60;
+export const LOGIN_PATH = "/login";
+export const REGISTER_PATH = "/register";
+export const WAITING_PATH = "/waiting";
+export const SUSPENDED_PATH = "/suspended";
+export const DEFAULT_AUTHENTICATED_PATH = "/dashboard";

@@ -1,0 +1,33 @@
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { AppSidebar } from "@/components/layout/app-sidebar";
+import { AppHeader } from "@/components/layout/app-header";
+import { AuthProvider } from "@/components/providers/auth-provider";
+import { loadVendorProfile } from "@/lib/auth/load-profile";
+import { SUSPENDED_PATH, WAITING_PATH } from "@/lib/auth/constants";
+
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const [profile, cookieStore] = await Promise.all([loadVendorProfile(), cookies()]);
+
+  if (profile.businessStatus === "PENDING_REVIEW") {
+    redirect(WAITING_PATH);
+  }
+  if (profile.businessStatus === "SUSPENDED" || profile.businessStatus === "DEACTIVATED") {
+    redirect(SUSPENDED_PATH);
+  }
+
+  const sidebarDefaultOpen = cookieStore.get("sidebar_state")?.value !== "false";
+
+  return (
+    <AuthProvider profile={profile}>
+      <SidebarProvider defaultOpen={sidebarDefaultOpen}>
+        <AppSidebar />
+        <SidebarInset>
+          <AppHeader />
+          <main className="flex flex-1 flex-col gap-4 p-4 md:p-6">{children}</main>
+        </SidebarInset>
+      </SidebarProvider>
+    </AuthProvider>
+  );
+}

@@ -1,0 +1,54 @@
+"use client";
+
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { clientFetch } from "@/lib/api/client";
+import { LOGIN_PATH } from "@/lib/auth/constants";
+import type { VendorProfile, VendorStaffRole } from "@/lib/auth/types";
+
+type AuthContextValue = {
+  profile: VendorProfile;
+  hasRole: (allowed: VendorStaffRole | VendorStaffRole[]) => boolean;
+  logout: () => Promise<void>;
+  isLoggingOut: boolean;
+};
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+export function AuthProvider({ profile, children }: { profile: VendorProfile; children: React.ReactNode }) {
+  const router = useRouter();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const hasRole = useCallback(
+    (allowed: VendorStaffRole | VendorStaffRole[]) => {
+      const list = Array.isArray(allowed) ? allowed : [allowed];
+      return list.includes(profile.role);
+    },
+    [profile.role],
+  );
+
+  const logout = useCallback(async () => {
+    setIsLoggingOut(true);
+    try {
+      await clientFetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      router.push(LOGIN_PATH);
+      router.refresh();
+    }
+  }, [router]);
+
+  const value = useMemo<AuthContextValue>(
+    () => ({ profile, hasRole, logout, isLoggingOut }),
+    [profile, hasRole, logout, isLoggingOut],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth(): AuthContextValue {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
+  return context;
+}
