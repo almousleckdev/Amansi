@@ -6,7 +6,9 @@ import com.amansi.platform.tenancy.TenantContext;
 import com.amansi.sharedkernel.TenantId;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
@@ -68,6 +70,11 @@ public class ProductController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void updateImageUrl(@PathVariable UUID productId, @Valid @RequestBody UpdateImageUrlRequest request) {
         service.updateImageUrl(productId, request.imageUrl());
+    }
+
+    @PostMapping(value = "/{productId}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public UploadedImageResponse uploadImage(@PathVariable UUID productId, @RequestParam("image") MultipartFile image) {
+        return new UploadedImageResponse(service.uploadImage(productId, image));
     }
 
     @PostMapping("/{productId}/activate")

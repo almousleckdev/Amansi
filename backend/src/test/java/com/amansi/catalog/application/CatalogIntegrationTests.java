@@ -2,7 +2,9 @@ package com.amansi.catalog.application;
 
 import com.amansi.catalog.domain.OptionGroup;
 import com.amansi.catalog.domain.Option;
+import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
+import com.amansi.platform.storage.DocumentStorageService;
 import com.amansi.platform.tenancy.TenantContext;
 import com.amansi.platformadmin.application.AdminActorContext;
 import com.amansi.platformadmin.application.CategoryService;
@@ -18,6 +20,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -84,7 +90,7 @@ class CatalogIntegrationTests {
         var admin = AdminUser.create("catalog-test-admin-" + UUID.randomUUID(), passwordEncoder.encode("password"), clock.instant());
         adminUserRepository.save(admin);
         AdminActorContext.set(new ResolvedAdminActor(admin.id(), Set.of(Permission.CATEGORY_CREATE)));
-        var category = categoryService.create(CategoryKind.MENU, name, 1);
+        var category = categoryService.create(CategoryKind.MENU, name + "-" + UUID.randomUUID(), 1);
         AdminActorContext.clear();
         return category.id();
     }
@@ -93,7 +99,7 @@ class CatalogIntegrationTests {
         var admin = AdminUser.create("catalog-test-admin-" + UUID.randomUUID(), passwordEncoder.encode("password"), clock.instant());
         adminUserRepository.save(admin);
         AdminActorContext.set(new ResolvedAdminActor(admin.id(), Set.of(Permission.CATEGORY_CREATE)));
-        var category = categoryService.create(CategoryKind.CUISINE, name, 1);
+        var category = categoryService.create(CategoryKind.CUISINE, name + "-" + UUID.randomUUID(), 1);
         AdminActorContext.clear();
         return category.id();
     }
@@ -193,5 +199,39 @@ class CatalogIntegrationTests {
         TenantContext.clear();
 
         assertThat(reloaded.productIds()).containsExactly(product.id());
+    }
+
+    @Test
+    void uploadingAnImageStoresItsUrlOnTheProduct() {
+        var businessId = TenantId.generate();
+        var categoryId = createMenuCategory("Starters");
+        TenantContext.set(businessId);
+        var product = productService.create(businessId, categoryId, "Jollof Rice", null, BASE_PRICE, null);
+
+        var url = productService.uploadImage(product.id(), new MockMultipartFile("image", "rice.png", "image/png", new byte[] {1, 2, 3}));
+
+        assertThat(url).isEqualTo("in-memory://PRODUCT_IMAGE/" + product.id());
+        assertThat(productService.findById(product.id()).imageUrl()).isEqualTo(url);
+    }
+
+    @Test
+    void uploadingANonImageIsRefused() {
+        var businessId = TenantId.generate();
+        var categoryId = createMenuCategory("Starters");
+        TenantContext.set(businessId);
+        var product = productService.create(businessId, categoryId, "Jollof Rice", null, BASE_PRICE, null);
+
+        assertThatThrownBy(() -> productService.uploadImage(
+                product.id(), new MockMultipartFile("image", "menu.pdf", "application/pdf", new byte[] {1})))
+            .isInstanceOf(DomainException.class);
+    }
+
+    @TestConfiguration
+    static class FakeDocumentStorageConfig {
+        @Bean
+        @Primary
+        DocumentStorageService documentStorageService() {
+            return (ownerId, docType, file) -> "in-memory://%s/%s".formatted(docType, ownerId);
+        }
     }
 }

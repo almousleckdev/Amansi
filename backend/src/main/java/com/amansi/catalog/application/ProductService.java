@@ -3,7 +3,9 @@ package com.amansi.catalog.application;
 import com.amansi.catalog.domain.OptionGroup;
 import com.amansi.catalog.domain.Product;
 import com.amansi.catalog.domain.ProductRepository;
+import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
+import com.amansi.platform.storage.DocumentStorageService;
 import com.amansi.platform.tenancy.TenantScoped;
 import com.amansi.platformadmin.application.CategoryService;
 import com.amansi.sharedkernel.Money;
@@ -11,21 +13,30 @@ import com.amansi.sharedkernel.TenantId;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Clock;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 public class ProductService {
 
+    private static final String PRODUCT_IMAGE_DOCUMENT_TYPE = "PRODUCT_IMAGE";
+    private static final Set<String> ACCEPTED_IMAGE_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
+
     private final ProductRepository repository;
     private final CategoryService categoryService;
+    private final DocumentStorageService storageService;
     private final Clock clock;
 
-    public ProductService(ProductRepository repository, CategoryService categoryService, Clock clock) {
+    public ProductService(
+            ProductRepository repository, CategoryService categoryService, DocumentStorageService storageService,
+            Clock clock) {
         this.repository = repository;
         this.categoryService = categoryService;
+        this.storageService = storageService;
         this.clock = clock;
     }
 
@@ -77,6 +88,19 @@ public class ProductService {
         var product = findOrThrow(productId);
         product.updateImageUrl(newImageUrl);
         repository.save(product);
+    }
+
+    @Transactional
+    @TenantScoped
+    public String uploadImage(UUID productId, MultipartFile file) {
+        var product = findOrThrow(productId);
+        if (file.isEmpty() || file.getContentType() == null || !ACCEPTED_IMAGE_TYPES.contains(file.getContentType())) {
+            throw new DomainException("the product image must be a JPG, PNG or WebP file");
+        }
+        var url = storageService.upload(product.id(), PRODUCT_IMAGE_DOCUMENT_TYPE, file);
+        product.updateImageUrl(url);
+        repository.save(product);
+        return url;
     }
 
     @Transactional
