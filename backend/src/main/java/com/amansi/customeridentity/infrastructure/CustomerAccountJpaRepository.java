@@ -1,6 +1,10 @@
 package com.amansi.customeridentity.infrastructure;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -12,4 +16,16 @@ interface CustomerAccountJpaRepository extends JpaRepository<CustomerAccountJpaE
     Optional<CustomerAccountJpaEntity> findByGoogleSubject(String googleSubject);
 
     Optional<CustomerAccountJpaEntity> findByAppleSubject(String appleSubject);
+
+    @Query("""
+        select c from CustomerAccountJpaEntity c
+        where (:phoneFragment = '' or c.phoneNumber like concat('%', :phoneFragment, '%'))
+          and (:method = 'ALL'
+               or (:method = 'PHONE' and c.phoneNumber is not null and c.phoneVerified = true)
+               or (:method = 'GOOGLE' and c.googleSubject is not null)
+               or (:method = 'APPLE' and c.appleSubject is not null))
+        order by c.createdAt desc
+        """)
+    Page<CustomerAccountJpaEntity> search(
+        @Param("phoneFragment") String phoneFragment, @Param("method") String method, Pageable pageable);
 }

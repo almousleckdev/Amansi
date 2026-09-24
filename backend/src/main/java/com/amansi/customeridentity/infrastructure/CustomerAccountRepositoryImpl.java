@@ -2,7 +2,11 @@ package com.amansi.customeridentity.infrastructure;
 
 import com.amansi.customeridentity.domain.CustomerAccount;
 import com.amansi.customeridentity.domain.CustomerAccountRepository;
+import com.amansi.customeridentity.domain.CustomerPage;
+import com.amansi.customeridentity.domain.CustomerSignInMethod;
 import com.amansi.sharedkernel.PhoneNumber;
+import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -35,6 +39,13 @@ class CustomerAccountRepositoryImpl implements CustomerAccountRepository {
     @Override
     public Optional<CustomerAccount> findByAppleSubject(String appleSubject) {
         return jpaRepository.findByAppleSubject(appleSubject).map(this::toDomain);
+    }
+
+    @Override
+    public CustomerPage search(String phoneFragment, @Nullable CustomerSignInMethod signInMethod, int page, int size) {
+        var method = signInMethod == null ? "ALL" : signInMethod.name();
+        var result = jpaRepository.search(phoneFragment, method, PageRequest.of(page, size));
+        return new CustomerPage(result.getContent().stream().map(this::toDomain).toList(), result.getTotalElements());
     }
 
     @Override

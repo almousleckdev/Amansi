@@ -21,6 +21,18 @@ class CustomerAccountTests {
     }
 
     @Test
+    void signInMethodsListEveryLinkedMethodAndSkipAnUnverifiedPhone() {
+        var google = CustomerAccount.registerViaGoogle("google-sub-2", NOW);
+        assertThat(google.signInMethods()).containsExactly(CustomerSignInMethod.GOOGLE);
+
+        google.verifyPhone(PhoneNumber.of("+22370000011"));
+        assertThat(google.signInMethods()).containsExactly(CustomerSignInMethod.PHONE, CustomerSignInMethod.GOOGLE);
+
+        var phone = CustomerAccount.registerViaPhone(PhoneNumber.of("+22370000012"), NOW);
+        assertThat(phone.signInMethods()).containsExactly(CustomerSignInMethod.PHONE);
+    }
+
+    @Test
     void registeringViaGoogleStartsUnverified() {
         var account = CustomerAccount.registerViaGoogle("google-sub-1", NOW);
 

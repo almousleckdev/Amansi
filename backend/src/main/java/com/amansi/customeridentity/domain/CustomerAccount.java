@@ -4,6 +4,8 @@ import com.amansi.sharedkernel.PhoneNumber;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class CustomerAccount {
@@ -79,6 +81,20 @@ public class CustomerAccount {
 
     public @Nullable String passwordHash() {
         return passwordHash;
+    }
+
+    public List<CustomerSignInMethod> signInMethods() {
+        var methods = new ArrayList<CustomerSignInMethod>();
+        if (phoneNumber != null && phoneVerified) {
+            methods.add(CustomerSignInMethod.PHONE);
+        }
+        if (googleSubject != null) {
+            methods.add(CustomerSignInMethod.GOOGLE);
+        }
+        if (appleSubject != null) {
+            methods.add(CustomerSignInMethod.APPLE);
+        }
+        return List.copyOf(methods);
     }
 
     public boolean hasPassword() {

@@ -13,6 +13,8 @@ public enum Permission {
     DRIVER_REJECT,
     DRIVER_SUSPEND,
 
+    CUSTOMER_READ,
+
     CATEGORY_READ,
     CATEGORY_CREATE,
     CATEGORY_UPDATE,
