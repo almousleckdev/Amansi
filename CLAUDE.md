@@ -30,7 +30,8 @@ first real features (phone/OTP/password auth for `apps/user`; a multi-step onboa
 application-status and rejection-reason display for `apps/rider`). `web/admin` has auth, dashboard
 shell, and vendor and driver application review. `web/vendor` has auth, a multi-step registration
 wizard (business, location with Google Maps picker and opening hours, owner ID, documents), and a
-dashboard shell whose feature pages are still empty.
+dashboard shell with working Menu pages (products with image and options, menu groups, platform
+categories, options overview); its other feature pages are still empty.
 
 The rider app's post-registration experience (`docs/RIDER.md`) depends on Delivery & Dispatch,
 which is domain-design-only. It must not be built ahead of that backend slice.

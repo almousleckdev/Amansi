@@ -5,15 +5,20 @@ import { ApiError, type ProblemDetail } from "@/types/api";
 
 type ApiRequestOptions = Omit<RequestInit, "body"> & { body?: unknown };
 
+function encodeBody(body: unknown): BodyInit | undefined {
+  if (body === undefined) return undefined;
+  return body instanceof FormData ? body : JSON.stringify(body);
+}
+
 async function rawFetch(path: string, accessToken: string | undefined, options: ApiRequestOptions) {
   return fetch(`${env.NEXT_PUBLIC_API_BASE_URL}${path}`, {
     ...options,
     headers: {
-      "Content-Type": "application/json",
+      ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
       ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       ...options.headers,
     },
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    body: encodeBody(options.body),
     cache: "no-store",
   });
 }

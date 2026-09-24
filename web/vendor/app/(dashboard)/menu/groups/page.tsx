@@ -1,5 +1,5 @@
-import { ComingSoon } from "@/components/feedback/coming-soon";
+import { MenuGroupsPage } from "@/components/menu/menu-groups-page";
 
 export default function Page() {
-  return <ComingSoon title="Menu Groups" />;
+  return <MenuGroupsPage />;
 }
