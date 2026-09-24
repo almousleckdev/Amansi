@@ -2,6 +2,7 @@ package com.amansi.platformadmin.application;
 
 import com.amansi.platform.api.AuthorizationDeniedException;
 import com.amansi.platform.api.DomainException;
+import com.amansi.platform.storage.DocumentStorageService;
 import com.amansi.platformadmin.domain.AdminUser;
 import com.amansi.platformadmin.domain.AdminUserRepository;
 import com.amansi.platformadmin.domain.AuditLogFilter;
@@ -13,6 +14,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -222,5 +227,74 @@ class AdminAdministrationIntegrationTests {
 
         assertThatThrownBy(() -> auditLogService.search(new AuditLogFilter(null, null, null, null, null, null), 0, 10))
             .isInstanceOf(AuthorizationDeniedException.class);
+    }
+
+    @Test
+    void anAdminUpdatesOnlyTheirOwnProfileWithoutNeedingAnyPermission() {
+        var me = existingAdmin("profile-owner-1");
+        var other = existingAdmin("profile-owner-2");
+        actAs(me);
+
+        adminUserService.updateOwnProfile("  Aminata Traoré  ", "aminata@amansi.ml", "+22370123456");
+
+        var reloaded = adminUserRepository.findById(me.id()).orElseThrow();
+        assertThat(reloaded.displayName()).isEqualTo("Aminata Traoré");
+        assertThat(reloaded.email()).isEqualTo("aminata@amansi.ml");
+        assertThat(reloaded.phone()).isEqualTo("+22370123456");
+        assertThat(adminUserRepository.findById(other.id()).orElseThrow().displayName()).isNull();
+    }
+
+    @Test
+    void anInvalidEmailOrPhoneIsRefusedAndBlankValuesAreCleared() {
+        var me = existingAdmin("profile-owner-3");
+        actAs(me);
+        adminUserService.updateOwnProfile("Name", "name@amansi.ml", "+22370123456");
+
+        assertThatThrownBy(() -> adminUserService.updateOwnProfile("Name", "not-an-email", null))
+            .isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> adminUserService.updateOwnProfile("Name", null, "12345"))
+            .isInstanceOf(DomainException.class);
+
+        adminUserService.updateOwnProfile("Name", " ", "");
+        var reloaded = adminUserRepository.findById(me.id()).orElseThrow();
+        assertThat(reloaded.email()).isNull();
+        assertThat(reloaded.phone()).isNull();
+    }
+
+    @Test
+    void anAdminUploadsAnAvatarImageButNotOtherFileTypes() {
+        var me = existingAdmin("profile-owner-4");
+        actAs(me);
+
+        var updated = adminUserService.changeOwnAvatar(new MockMultipartFile("image", "me.png", "image/png", new byte[] {1, 2}));
+
+        assertThat(updated.avatarUrl()).isEqualTo("in-memory://ADMIN_AVATAR/" + me.id());
+        assertThatThrownBy(() -> adminUserService.changeOwnAvatar(
+                new MockMultipartFile("image", "cv.pdf", "application/pdf", new byte[] {1})))
+            .isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void changingOwnPasswordNeedsTheCurrentPasswordAndClearsTheForcedChangeFlag() {
+        var me = existingAdmin("profile-owner-5");
+        actAs(me);
+
+        assertThatThrownBy(() -> adminUserService.changeOwnPassword("Wrong-password1", "Brand-new-pass1"))
+            .isInstanceOf(DomainException.class);
+
+        adminUserService.changeOwnPassword("Correct-password1", "Brand-new-pass1");
+
+        var reloaded = adminUserRepository.findById(me.id()).orElseThrow();
+        assertThat(passwordEncoder.matches("Brand-new-pass1", reloaded.passwordHash())).isTrue();
+        assertThat(reloaded.mustChangePassword()).isFalse();
+    }
+
+    @TestConfiguration
+    static class FakeDocumentStorageConfig {
+        @Bean
+        @Primary
+        DocumentStorageService documentStorageService() {
+            return (ownerId, docType, file) -> "in-memory://%s/%s".formatted(docType, ownerId);
+        }
     }
 }

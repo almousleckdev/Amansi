@@ -1,5 +1,5 @@
 import { ComingSoon } from "@/components/feedback/coming-soon";
 
 export default function Page() {
-  return <ComingSoon title="Driver Analytics" />;
+  return <ComingSoon title="Deliveries" />;
 }

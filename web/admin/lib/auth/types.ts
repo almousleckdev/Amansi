@@ -6,6 +6,10 @@ export type AdminProfile = {
   status: string;
   mustChangePassword: boolean;
   permissions: Permission[];
+  displayName: string | null;
+  email: string | null;
+  phone: string | null;
+  avatarUrl: string | null;
 };
 
 export type TokenPair = {

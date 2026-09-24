@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Bell, HelpCircle, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -12,8 +12,8 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { Button } from "@/components/ui/button";
 import { getBreadcrumbs } from "@/components/navigation/nav-config";
+import { NotificationsPopover } from "./notifications-popover";
 import { UserMenu } from "./user-menu";
 
 export function AppHeader() {
@@ -57,12 +57,7 @@ export function AppHeader() {
             className="h-8 w-full rounded-md border bg-transparent pl-8 pr-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
-        <Button variant="ghost" size="icon" aria-label="Notifications">
-          <Bell />
-        </Button>
-        <Button variant="ghost" size="icon" aria-label="Help and support">
-          <HelpCircle />
-        </Button>
+        <NotificationsPopover />
         <Separator orientation="vertical" className="mx-1 h-6" />
         <UserMenu />
       </div>

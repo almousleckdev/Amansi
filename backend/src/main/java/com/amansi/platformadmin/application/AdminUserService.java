@@ -3,6 +3,7 @@ package com.amansi.platformadmin.application;
 import com.amansi.platform.api.AuthorizationDeniedException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
+import com.amansi.platform.storage.DocumentStorageService;
 import com.amansi.platformadmin.domain.AdminUser;
 import com.amansi.platformadmin.domain.AdminUserRepository;
 import com.amansi.platformadmin.domain.AdminUserStatus;
@@ -10,10 +11,13 @@ import com.amansi.platformadmin.domain.AuditResult;
 import com.amansi.platformadmin.domain.Permission;
 import com.amansi.platformadmin.domain.Role;
 import com.amansi.platformadmin.domain.RoleRepository;
+import com.amansi.sharedkernel.Email;
+import com.amansi.sharedkernel.PhoneNumber;
 import com.amansi.sharedkernel.RawPassword;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import org.jspecify.annotations.Nullable;
 
@@ -29,19 +33,24 @@ import java.util.UUID;
 @Service
 public class AdminUserService {
 
+    private static final String AVATAR_DOCUMENT_TYPE = "ADMIN_AVATAR";
+    private static final Set<String> ACCEPTED_IMAGE_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
+
     private final AdminUserRepository repository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuditLogService auditLogService;
+    private final DocumentStorageService storageService;
     private final Clock clock;
 
     public AdminUserService(
             AdminUserRepository repository, RoleRepository roleRepository, PasswordEncoder passwordEncoder,
-            AuditLogService auditLogService, Clock clock) {
+            AuditLogService auditLogService, DocumentStorageService storageService, Clock clock) {
         this.repository = repository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
         this.auditLogService = auditLogService;
+        this.storageService = storageService;
         this.clock = clock;
     }
 
@@ -122,6 +131,53 @@ public class AdminUserService {
         account.reactivate();
         repository.save(account);
         audit("ADMIN_USER_REACTIVATED", adminUserId);
+    }
+
+    @Transactional
+    public AdminUser updateOwnProfile(@Nullable String displayName, @Nullable String email, @Nullable String phone) {
+        var account = getCurrentAdmin();
+        validateContact(email, phone);
+        account.updateProfile(displayName, email, phone);
+        repository.save(account);
+        audit("ADMIN_PROFILE_UPDATED", account.id());
+        return account;
+    }
+
+    @Transactional
+    public AdminUser changeOwnAvatar(MultipartFile image) {
+        var account = getCurrentAdmin();
+        if (image.isEmpty() || image.getContentType() == null || !ACCEPTED_IMAGE_TYPES.contains(image.getContentType())) {
+            throw new DomainException("the profile image must be a JPG, PNG or WebP file");
+        }
+        account.changeAvatar(storageService.upload(account.id(), AVATAR_DOCUMENT_TYPE, image));
+        repository.save(account);
+        audit("ADMIN_AVATAR_CHANGED", account.id());
+        return account;
+    }
+
+    @Transactional
+    public void changeOwnPassword(String currentPassword, String newPassword) {
+        var account = getCurrentAdmin();
+        if (!passwordEncoder.matches(currentPassword, account.passwordHash())) {
+            throw new DomainException("the current password is incorrect");
+        }
+        var password = RawPassword.of(newPassword);
+        account.changePassword(passwordEncoder.encode(password.value()));
+        repository.save(account);
+        audit("ADMIN_PASSWORD_CHANGED", account.id());
+    }
+
+    private static void validateContact(@Nullable String email, @Nullable String phone) {
+        try {
+            if (email != null && !email.isBlank()) {
+                Email.of(email.trim());
+            }
+            if (phone != null && !phone.isBlank()) {
+                PhoneNumber.of(phone.trim());
+            }
+        } catch (IllegalArgumentException e) {
+            throw new DomainException(e.getMessage());
+        }
     }
 
     public AdminUser getCurrentAdmin() {

@@ -10,7 +10,6 @@ import {
   LayoutDashboard,
   Leaf,
   LifeBuoy,
-  ListChecks,
   Megaphone,
   MessageSquare,
   Percent,
@@ -54,11 +53,6 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: "Overview", href: "/analytics/overview", icon: BarChart3 },
       { label: "Sales", href: "/analytics/sales", icon: BarChart3 },
-      { label: "Orders", href: "/analytics/orders", icon: ShoppingCart },
-      { label: "Customers", href: "/analytics/customers", icon: Users },
-      { label: "Vendors", href: "/analytics/vendors", icon: Store },
-      { label: "Drivers", href: "/analytics/drivers", icon: Car },
-      { label: "Deliveries", href: "/analytics/deliveries", icon: Truck },
     ],
   },
   {
@@ -77,13 +71,13 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Customers", href: "/customers", icon: Users, permission: "CUSTOMER_READ" },
       { label: "Drivers", href: "/drivers", icon: Car, permission: "DRIVER_READ" },
       { label: "Orders", href: "/orders", icon: ShoppingCart },
+      { label: "Deliveries", href: "/deliveries", icon: Truck },
     ],
   },
   {
     label: "Operations",
     items: [
       { label: "Live Deliveries", href: "/delivery/live", icon: Truck },
-      { label: "Delivery Tasks", href: "/delivery/tasks", icon: ListChecks },
       { label: "Service Areas", href: "/delivery/service-areas", icon: MapPin },
     ],
   },
@@ -137,11 +131,24 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+const ACCOUNT_PAGES = [
+  { label: "Profile", href: "/profile" },
+  { label: "Settings", href: "/settings" },
+];
+
 export type Breadcrumb = { label: string; href: string };
 
 export function getBreadcrumbs(pathname: string): Breadcrumb[] {
   if (pathname === NAV_TOP.href) {
     return [{ label: NAV_TOP.label, href: NAV_TOP.href }];
+  }
+
+  const accountPage = ACCOUNT_PAGES.find((page) => pathname === page.href);
+  if (accountPage) {
+    return [
+      { label: "Account", href: accountPage.href },
+      { label: accountPage.label, href: accountPage.href },
+    ];
   }
 
   for (const group of NAV_GROUPS) {

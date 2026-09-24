@@ -232,6 +232,14 @@ These are **not implemented and not assumed**. Each blocks the directly related 
     be allowed to reset passwords at all, is a temporary-password hand-over acceptable versus an
     SMS invitation, and should staff have a display name (the header shows the phone number).
 
+21. **Admin sidebar structure** — `docs/PlatformAdminDashboard.md` lists Orders, Customers,
+    Vendors, Drivers, and Deliveries both as analytics views and as marketplace management pages.
+    Implemented: Marketplace holds the management pages (Vendors, Customers, Drivers, Orders,
+    Deliveries); Analytics keeps only Overview and Sales until real analytics data exists, and
+    per-entity metrics are to be shown inside the corresponding management page. The header help
+    icon was removed and the notification bell shows an empty state, since neither has a backend.
+    Open: confirm this structure, or state which per-entity analytics views should return.
+
 ## 9. Risks
 
 See `ARCHITECTURE.md` §14 and `MULTI_TENANCY.md` §9 for architecture- and tenancy-specific risks.
