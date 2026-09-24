@@ -1,5 +1,5 @@
-import { ComingSoon } from "@/components/feedback/coming-soon";
+import { RolesPage } from "@/components/administration/roles-page";
 
 export default function Page() {
-  return <ComingSoon title="Roles & Permissions" />;
+  return <RolesPage />;
 }
