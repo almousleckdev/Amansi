@@ -154,7 +154,7 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
     ref.listen<AuthState>(authNotifierProvider, (previous, next) {
       if (next.error != null) {
         // Errors are displayed via _errorText dynamically
-      } else if (next.successEvent == 'requestOtp') {
+      } else if (next.successEvent == 'requestOtp' && (ModalRoute.of(context)?.isCurrent ?? false)) {
         ref.read(authNotifierProvider.notifier).clearSuccess();
         Navigator.of(context).push(
           MaterialPageRoute<void>(
@@ -164,7 +164,7 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
             ),
           ),
         );
-      } else if (next.successEvent == 'requestLinkPhoneOtp') {
+      } else if (next.successEvent == 'requestLinkPhoneOtp' && (ModalRoute.of(context)?.isCurrent ?? false)) {
         ref.read(authNotifierProvider.notifier).clearSuccess();
         Navigator.of(context).push(
           MaterialPageRoute<void>(

@@ -46,6 +46,7 @@ class _OtpVerifyStepState extends ConsumerState<OtpVerifyStep> {
   Future<void> _handleResend() async {
     await ref.read(riderOnboardingProvider.notifier).requestOtp(widget.phoneNumber);
     _otpController.clear();
+    ref.read(riderOnboardingProvider.notifier).clearSuccess();
   }
 
   @override
@@ -124,16 +125,19 @@ class _OtpVerifyStepState extends ConsumerState<OtpVerifyStep> {
                 onCompleted: authState.isLoading ? (_) {} : _handleCompleted,
               ),
               const SizedBox(height: AmansiSpacing.l),
-              if (authState.isLoading && authState.successEvent != 'requestOtp')
-                const Center(child: CircularProgressIndicator())
-              else
-                AmansiCountdownLink(
+              SizedBox(
+                height: 24.0,
+                child: authState.isLoading ? const Center(child: CircularProgressIndicator()) : null,
+              ),
+              Center(
+                child: AmansiCountdownLink(
                   label: l10n.resendCode,
                   duration: const Duration(seconds: 60),
                   countdownLabelBuilder:
                       (seconds) => l10n.resendCodeCountdown(seconds),
-                  onPressed: authState.isLoading ? () {} : _handleResend,
+                  onPressed: authState.isLoading ? null : _handleResend,
                 ),
+              ),
             ],
           ),
         ),

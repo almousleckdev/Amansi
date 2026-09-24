@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../tokens/amansi_spacing.dart';
@@ -338,7 +340,7 @@ class _CursorState extends State<_Cursor> with SingleTickerProviderStateMixin {
   }
 }
 
-class AmansiCountdownLink extends StatelessWidget {
+class AmansiCountdownLink extends StatefulWidget {
   const AmansiCountdownLink({
     super.key,
     required this.label,
@@ -350,16 +352,62 @@ class AmansiCountdownLink extends StatelessWidget {
   final String label;
   final Duration duration;
   final String Function(int) countdownLabelBuilder;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
+
+  @override
+  State<AmansiCountdownLink> createState() => _AmansiCountdownLinkState();
+}
+
+class _AmansiCountdownLinkState extends State<AmansiCountdownLink> {
+  Timer? _timer;
+  late int _remainingSeconds;
+
+  @override
+  void initState() {
+    super.initState();
+    _startCountdown();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _startCountdown() {
+    _timer?.cancel();
+    _remainingSeconds = widget.duration.inSeconds;
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) return;
+      setState(() => _remainingSeconds--);
+      if (_remainingSeconds <= 0) timer.cancel();
+    });
+  }
+
+  void _handlePressed() {
+    widget.onPressed?.call();
+    setState(_startCountdown);
+  }
 
   @override
   Widget build(BuildContext context) {
-    // A simplified mocked version for now
+    final isCountingDown = _remainingSeconds > 0;
+    if (isCountingDown) {
+      return TextButton(
+        onPressed: null,
+        child: Text(
+          widget.countdownLabelBuilder(_remainingSeconds),
+          style: const TextStyle(color: AmansiColors.textMuted),
+        ),
+      );
+    }
     return TextButton(
-      onPressed: onPressed,
+      onPressed: widget.onPressed == null ? null : _handlePressed,
       child: Text(
-        label,
-        style: const TextStyle(color: AmansiColors.primary),
+        widget.label,
+        style: TextStyle(
+          color: widget.onPressed == null ? AmansiColors.textMuted : AmansiColors.primary,
+        ),
       ),
     );
   }
