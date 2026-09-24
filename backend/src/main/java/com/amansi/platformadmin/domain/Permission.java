@@ -22,6 +22,7 @@ public enum Permission {
     ADMIN_USER_READ,
     ADMIN_USER_CREATE,
     ADMIN_USER_SUSPEND,
+    ADMIN_USER_RESET_PASSWORD,
 
     ROLE_READ,
     ROLE_CREATE,

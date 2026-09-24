@@ -30,6 +30,12 @@ public class RoleController {
         return service.listRoles().stream().map(RoleResponse::from).toList();
     }
 
+    @PutMapping("/{roleId}/permissions")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void replacePermissions(@PathVariable UUID roleId, @Valid @RequestBody ReplaceRolePermissionsRequest request) {
+        service.replacePermissions(roleId, request.permissions());
+    }
+
     @PutMapping("/{roleId}/permissions/{permission}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void grantPermission(@PathVariable UUID roleId, @PathVariable Permission permission) {

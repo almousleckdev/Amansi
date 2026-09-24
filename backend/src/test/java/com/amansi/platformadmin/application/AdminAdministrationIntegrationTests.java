@@ -1,0 +1,226 @@
+package com.amansi.platformadmin.application;
+
+import com.amansi.platform.api.AuthorizationDeniedException;
+import com.amansi.platform.api.DomainException;
+import com.amansi.platformadmin.domain.AdminUser;
+import com.amansi.platformadmin.domain.AdminUserRepository;
+import com.amansi.platformadmin.domain.AuditLogFilter;
+import com.amansi.platformadmin.domain.AuditResult;
+import com.amansi.platformadmin.domain.Permission;
+import com.amansi.platformadmin.domain.Role;
+import com.amansi.platformadmin.domain.RoleRepository;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.utility.DockerImageName;
+
+import java.time.Clock;
+import java.util.Set;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+@Testcontainers
+@SpringBootTest
+class AdminAdministrationIntegrationTests {
+
+    @Container
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgis/postgis:18-3.6-alpine").asCompatibleSubstituteFor("postgres"))
+        .withUsername("postgres")
+        .withPassword("postgres")
+        .withDatabaseName("amansi")
+        .withInitScript("db-init/roles.sql");
+
+    @DynamicPropertySource
+    static void properties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", () -> "amansi_app");
+        registry.add("spring.datasource.password", () -> "amansi_app");
+        registry.add("spring.flyway.url", postgres::getJdbcUrl);
+        registry.add("spring.flyway.user", () -> "postgres");
+        registry.add("spring.flyway.password", () -> "postgres");
+    }
+
+    @Autowired
+    AdminUserService adminUserService;
+
+    @Autowired
+    RoleService roleService;
+
+    @Autowired
+    AuditLogService auditLogService;
+
+    @Autowired
+    AdminUserRepository adminUserRepository;
+
+    @Autowired
+    RoleRepository roleRepository;
+
+    @Autowired
+    PasswordEncoder passwordEncoder;
+
+    @Autowired
+    Clock clock;
+
+    @AfterEach
+    void cleanUp() {
+        AdminActorContext.clear();
+    }
+
+    private AdminUser existingAdmin(String username) {
+        var admin = AdminUser.create(username, passwordEncoder.encode("Correct-password1"), clock.instant());
+        adminUserRepository.save(admin);
+        return admin;
+    }
+
+    private void actAs(AdminUser admin, Permission... permissions) {
+        AdminActorContext.set(new ResolvedAdminActor(admin.id(), Set.of(permissions)));
+    }
+
+    private Role newRole(String name) {
+        var role = Role.create(name, "test role", clock.instant());
+        roleRepository.save(role);
+        return role;
+    }
+
+    @Test
+    void creatingAnAdminUserWithARoleAssignsItAndRequiresAPasswordChange() {
+        var actor = existingAdmin("creator-1");
+        var role = newRole("SUPPORT-1");
+        actAs(actor, Permission.ADMIN_USER_CREATE, Permission.ROLE_ASSIGN, Permission.ADMIN_USER_READ);
+
+        var created = adminUserService.createAdminUser("new-admin-1", "Temporary-pass1", Set.of(role.id()));
+
+        assertThat(created.mustChangePassword()).isTrue();
+        assertThat(created.roleIds()).containsExactly(role.id());
+        var listed = adminUserService.listAdminUsers().stream()
+            .filter(summary -> summary.id().equals(created.id())).findFirst().orElseThrow();
+        assertThat(listed.roles()).extracting(AdminUserService.RoleRef::name).containsExactly("SUPPORT-1");
+    }
+
+    @Test
+    void assigningARoleAtCreationNeedsTheRoleAssignPermission() {
+        var actor = existingAdmin("creator-2");
+        var role = newRole("SUPPORT-2");
+        actAs(actor, Permission.ADMIN_USER_CREATE);
+
+        assertThatThrownBy(() -> adminUserService.createAdminUser("new-admin-2", "Temporary-pass1", Set.of(role.id())))
+            .isInstanceOf(AuthorizationDeniedException.class);
+    }
+
+    @Test
+    void aDuplicateUsernameIsRefused() {
+        var actor = existingAdmin("creator-3");
+        actAs(actor, Permission.ADMIN_USER_CREATE);
+
+        assertThatThrownBy(() -> adminUserService.createAdminUser("creator-3", "Temporary-pass1", Set.of()))
+            .isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void resettingAPasswordForcesAChangeAndClearsALock() {
+        var actor = existingAdmin("resetter-1");
+        var target = existingAdmin("locked-target-1");
+        target.recordFailedLogin(clock.instant());
+        target.changePassword(passwordEncoder.encode("Chosen-password1"));
+        adminUserRepository.save(target);
+        actAs(actor, Permission.ADMIN_USER_RESET_PASSWORD);
+
+        adminUserService.resetPassword(target.id(), "Another-temp-pass1");
+
+        var reloaded = adminUserRepository.findById(target.id()).orElseThrow();
+        assertThat(reloaded.mustChangePassword()).isTrue();
+        assertThat(reloaded.failedLoginAttempts()).isZero();
+        assertThat(passwordEncoder.matches("Another-temp-pass1", reloaded.passwordHash())).isTrue();
+    }
+
+    @Test
+    void anAdminCannotSuspendResetOrReRoleThemselves() {
+        var actor = existingAdmin("self-actor-1");
+        var role = newRole("SUPPORT-3");
+        actAs(actor, Permission.ADMIN_USER_SUSPEND, Permission.ADMIN_USER_RESET_PASSWORD, Permission.ROLE_ASSIGN);
+
+        assertThatThrownBy(() -> adminUserService.suspend(actor.id())).isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> adminUserService.resetPassword(actor.id(), "Another-temp-pass1")).isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> adminUserService.assignRole(actor.id(), role.id())).isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> adminUserService.revokeRole(actor.id(), role.id())).isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void replacingARolesPermissionsSwapsTheWholeSetAndIsAudited() {
+        var actor = existingAdmin("role-editor-1");
+        var role = newRole("SUPPORT-4");
+        role.grantPermission(Permission.DRIVER_READ);
+        roleRepository.save(role);
+        actAs(actor, Permission.ROLE_UPDATE, Permission.AUDIT_LOG_READ);
+
+        roleService.replacePermissions(role.id(), Set.of(Permission.BUSINESS_READ, Permission.CATEGORY_READ));
+
+        var reloaded = roleRepository.findById(role.id()).orElseThrow();
+        assertThat(reloaded.permissions()).containsExactlyInAnyOrder(Permission.BUSINESS_READ, Permission.CATEGORY_READ);
+        var page = auditLogService.search(new AuditLogFilter(actor.id(), "ROLE_PERMISSIONS_REPLACED", null, null, null, null), 0, 10);
+        assertThat(page.entries()).extracting(view -> view.entry().resourceId()).contains(role.id().toString());
+    }
+
+    @Test
+    void theSuperAdminRoleCannotHaveItsPermissionsChanged() {
+        var actor = existingAdmin("role-editor-2");
+        actAs(actor, Permission.ROLE_UPDATE);
+        var target = roleRepository.findAll().stream().filter(Role::isSuperAdmin).findFirst().orElseGet(() -> {
+            var created = Role.create(Role.SUPER_ADMIN_NAME, "bootstrap", clock.instant());
+            roleRepository.save(created);
+            return created;
+        });
+
+        assertThatThrownBy(() -> roleService.replacePermissions(target.id(), Set.of(Permission.BUSINESS_READ)))
+            .isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> roleService.revokePermission(target.id(), Permission.BUSINESS_READ))
+            .isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> roleService.grantPermission(target.id(), Permission.BUSINESS_READ))
+            .isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void aDuplicateRoleNameIsRefused() {
+        var actor = existingAdmin("role-creator-1");
+        newRole("SUPPORT-5");
+        actAs(actor, Permission.ROLE_CREATE);
+
+        assertThatThrownBy(() -> roleService.createRole("support-5", "duplicate")).isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void theAuditLogIsSearchableByActionResultAndPagedNewestFirst() {
+        var actor = existingAdmin("auditor-1");
+        actAs(actor, Permission.ROLE_CREATE, Permission.AUDIT_LOG_READ);
+        roleService.createRole("AUDITED-A", "a");
+        roleService.createRole("AUDITED-B", "b");
+
+        var firstPage = auditLogService.search(new AuditLogFilter(actor.id(), "ROLE_CREATED", null, AuditResult.SUCCESS, null, null), 0, 1);
+        var secondPage = auditLogService.search(new AuditLogFilter(actor.id(), "ROLE_CREATED", null, AuditResult.SUCCESS, null, null), 1, 1);
+
+        assertThat(firstPage.total()).isEqualTo(2);
+        assertThat(firstPage.entries()).hasSize(1);
+        assertThat(firstPage.entries().get(0).actorUsername()).isEqualTo("auditor-1");
+        assertThat(secondPage.entries()).hasSize(1);
+        assertThat(firstPage.entries().get(0).entry().timestamp())
+            .isAfterOrEqualTo(secondPage.entries().get(0).entry().timestamp());
+    }
+
+    @Test
+    void readingTheAuditLogNeedsItsOwnPermission() {
+        var actor = existingAdmin("auditor-2");
+        actAs(actor, Permission.ROLE_READ);
+
+        assertThatThrownBy(() -> auditLogService.search(new AuditLogFilter(null, null, null, null, null, null), 0, 10))
+            .isInstanceOf(AuthorizationDeniedException.class);
+    }
+}

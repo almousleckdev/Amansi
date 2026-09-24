@@ -13,6 +13,7 @@ import java.sql.Timestamp;
 import java.sql.Types;
 import java.time.Instant;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -38,6 +39,13 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
         var rows = adminJdbcTemplate.query(
             "select * from platformadmin.admin_user where username = ?", this::mapRow, username);
         return rows.stream().findFirst().map(row -> toDomain(row, loadRoleIds(row.id())));
+    }
+
+    @Override
+    public List<AdminUser> findAll() {
+        return adminJdbcTemplate.query("select * from platformadmin.admin_user order by created_at", this::mapRow).stream()
+            .map(row -> toDomain(row, loadRoleIds(row.id())))
+            .toList();
     }
 
     @Override

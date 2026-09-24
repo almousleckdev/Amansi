@@ -22,7 +22,6 @@ import java.util.Arrays;
 public class SuperAdminBootstrapRunner implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(SuperAdminBootstrapRunner.class);
-    private static final String SUPER_ADMIN_ROLE_NAME = "SUPER_ADMIN";
 
     private final AdminUserRepository adminUserRepository;
     private final RoleRepository roleRepository;
@@ -68,7 +67,7 @@ public class SuperAdminBootstrapRunner implements ApplicationRunner {
         }
 
         var now = clock.instant();
-        var role = Role.create(SUPER_ADMIN_ROLE_NAME, "Full platform access, bootstrapped at startup", now);
+        var role = Role.create(Role.SUPER_ADMIN_NAME, "Full platform access, bootstrapped at startup", now);
         for (Permission permission : Permission.values()) {
             role.grantPermission(permission);
         }
@@ -83,7 +82,7 @@ public class SuperAdminBootstrapRunner implements ApplicationRunner {
 
     private void grantMissingPermissionsToSuperAdminRole() {
         roleRepository.findAll().stream()
-            .filter(role -> role.name().equals(SUPER_ADMIN_ROLE_NAME))
+            .filter(role -> role.isSuperAdmin())
             .forEach(role -> {
                 var missing = Arrays.stream(Permission.values())
                     .filter(permission -> !role.permissions().contains(permission))
@@ -93,7 +92,7 @@ public class SuperAdminBootstrapRunner implements ApplicationRunner {
                 }
                 missing.forEach(role::grantPermission);
                 roleRepository.save(role);
-                log.info("granted {} new permission(s) to the {} role: {}", missing.size(), SUPER_ADMIN_ROLE_NAME, missing);
+                log.info("granted {} new permission(s) to the {} role: {}", missing.size(), Role.SUPER_ADMIN_NAME, missing);
             });
     }
 }
