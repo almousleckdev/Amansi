@@ -69,13 +69,23 @@ public class DriverAuthenticationService {
 
         String statusToken = tokenService.issueAccessToken(
             account.id(), ActorType.DRIVER, TokenPurpose.ONBOARDING, Duration.ofHours(24));
-        return new DriverStatusPending(statusToken, account.status(), account.passwordHash() != null);
+        return new DriverStatusPending(
+            statusToken, account.status(), account.passwordHash() != null, account.rejectionReason());
     }
 
     public DriverAccountStatus checkStatus(UUID accountId) {
         return accountRepository.findById(accountId)
             .orElseThrow(() -> new AccountNotFoundException(accountId.toString()))
             .status();
+    }
+
+    public DriverStatusView statusOf(UUID accountId) {
+        var account = accountRepository.findById(accountId)
+            .orElseThrow(() -> new AccountNotFoundException(accountId.toString()));
+        return new DriverStatusView(account.status(), account.rejectionReason());
+    }
+
+    public record DriverStatusView(DriverAccountStatus status, @org.jspecify.annotations.Nullable String rejectionReason) {
     }
 
     public TokenPair refresh(String refreshToken) {
@@ -122,6 +132,7 @@ public class DriverAuthenticationService {
 
         String statusToken = tokenService.issueAccessToken(
             account.id(), ActorType.DRIVER, TokenPurpose.ONBOARDING, Duration.ofHours(24));
-        return new DriverStatusPending(statusToken, account.status(), account.passwordHash() != null);
+        return new DriverStatusPending(
+            statusToken, account.status(), account.passwordHash() != null, account.rejectionReason());
     }
 }

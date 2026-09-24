@@ -10,6 +10,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
@@ -95,6 +98,24 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ProblemDetail handleIllegalArgument(IllegalArgumentException exception, HttpServletRequest request) {
         return problemDetail(request, HttpStatus.BAD_REQUEST, "Invalid Request", "INVALID_REQUEST", exception.getMessage());
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ProblemDetail handleMissingParameter(MissingServletRequestParameterException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.BAD_REQUEST, "Invalid Request", "INVALID_REQUEST",
+            "missing required parameter: " + exception.getParameterName());
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ProblemDetail handleMissingPart(MissingServletRequestPartException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.BAD_REQUEST, "Invalid Request", "INVALID_REQUEST",
+            "missing required part: " + exception.getRequestPartName());
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail handleTypeMismatch(MethodArgumentTypeMismatchException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.BAD_REQUEST, "Invalid Request", "INVALID_REQUEST",
+            "invalid value for parameter: " + exception.getName());
     }
 
     @ExceptionHandler(NoResourceFoundException.class)

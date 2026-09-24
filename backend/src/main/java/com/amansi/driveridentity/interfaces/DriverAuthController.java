@@ -32,7 +32,7 @@ public class DriverAuthController {
     @GetMapping("/status")
     public DriverStatusResponse status() {
         var accountId = AuthenticatedActorContext.current().orElseThrow().accountId();
-        return DriverStatusResponse.from(service.checkStatus(accountId));
+        return DriverStatusResponse.from(service.statusOf(accountId));
     }
 
     @PostMapping("/refresh")

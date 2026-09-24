@@ -1,10 +1,11 @@
 package com.amansi.driveridentity.interfaces;
 
-import com.amansi.driveridentity.domain.DriverAccountStatus;
+import com.amansi.driveridentity.application.DriverAuthenticationService.DriverStatusView;
+import org.jspecify.annotations.Nullable;
 
-public record DriverStatusResponse(String status) {
+public record DriverStatusResponse(String status, @Nullable String rejectionReason) {
 
-    public static DriverStatusResponse from(DriverAccountStatus status) {
-        return new DriverStatusResponse(status.name());
+    public static DriverStatusResponse from(DriverStatusView view) {
+        return new DriverStatusResponse(view.status().name(), view.rejectionReason());
     }
 }

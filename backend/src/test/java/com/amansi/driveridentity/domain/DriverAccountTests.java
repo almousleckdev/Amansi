@@ -31,7 +31,7 @@ class DriverAccountTests {
     @Test
     void approvingAnAlreadyRejectedAccountThrows() {
         var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000003"), NOW);
-        account.reject();
+        account.reject("The national ID photo is unreadable.");
 
         assertThatThrownBy(account::approve).isInstanceOf(IllegalStateException.class);
     }
@@ -69,6 +69,18 @@ class DriverAccountTests {
         var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000007"), NOW);
         account.approve();
 
-        assertThatThrownBy(account::reject).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> account.reject("Reason")).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void rejectingRequiresAReasonAndKeepsIt() {
+        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22370000099"), NOW);
+
+        assertThatThrownBy(() -> account.reject(" "))
+            .isInstanceOf(IllegalArgumentException.class);
+
+        account.reject("Documents are incomplete.");
+
+        assertThat(account.rejectionReason()).isEqualTo("Documents are incomplete.");
     }
 }

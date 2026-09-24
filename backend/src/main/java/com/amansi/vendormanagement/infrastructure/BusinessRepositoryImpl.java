@@ -1,12 +1,12 @@
 package com.amansi.vendormanagement.infrastructure;
 
+import com.amansi.sharedkernel.BusinessType;
 import com.amansi.sharedkernel.Email;
 import com.amansi.sharedkernel.PhoneNumber;
 import com.amansi.sharedkernel.TenantId;
 import com.amansi.vendormanagement.domain.Business;
 import com.amansi.vendormanagement.domain.BusinessRepository;
 import com.amansi.vendormanagement.domain.BusinessStatus;
-import com.amansi.vendormanagement.domain.BusinessVertical;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -31,8 +31,9 @@ class BusinessRepositoryImpl implements BusinessRepository {
         PhoneNumber.of(rs.getString("business_phone_number")),
         Email.of(rs.getString("business_email")),
         BusinessStatus.valueOf(rs.getString("status")),
-        BusinessVertical.valueOf(rs.getString("vertical")),
+        BusinessType.valueOf(rs.getString("business_type")),
         rs.getString("certificate_document_url"),
+        rs.getString("logo_url"),
         (UUID) rs.getObject("owner_staff_account_id"),
         rs.getTimestamp("created_at").toInstant(),
         rs.getTimestamp("updated_at").toInstant());
@@ -60,14 +61,15 @@ class BusinessRepositoryImpl implements BusinessRepository {
         adminJdbcTemplate.update(
             """
             insert into vendormanagement.business
-                (id, legal_name, display_name, business_phone_number, business_email, status, vertical,
-                 certificate_document_url, owner_staff_account_id, created_at, updated_at)
-            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (id, legal_name, display_name, business_phone_number, business_email, status, business_type,
+                 certificate_document_url, logo_url, owner_staff_account_id, created_at, updated_at)
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             on conflict (id) do update set
                 legal_name = excluded.legal_name,
                 display_name = excluded.display_name,
                 status = excluded.status,
                 certificate_document_url = excluded.certificate_document_url,
+                logo_url = excluded.logo_url,
                 owner_staff_account_id = excluded.owner_staff_account_id,
                 updated_at = excluded.updated_at
             """,
@@ -78,12 +80,30 @@ class BusinessRepositoryImpl implements BusinessRepository {
                 ps.setString(4, business.businessPhoneNumber().value());
                 ps.setString(5, business.businessEmail().value());
                 ps.setString(6, business.status().name());
-                ps.setString(7, business.vertical().name());
+                ps.setString(7, business.businessType().name());
                 ps.setString(8, business.certificateDocumentUrl());
-                setNullableUuid(ps, 9, business.ownerStaffAccountId());
-                ps.setTimestamp(10, Timestamp.from(business.createdAt()));
-                ps.setTimestamp(11, Timestamp.from(business.updatedAt()));
+                ps.setString(9, business.logoUrl());
+                setNullableUuid(ps, 10, business.ownerStaffAccountId());
+                ps.setTimestamp(11, Timestamp.from(business.createdAt()));
+                ps.setTimestamp(12, Timestamp.from(business.updatedAt()));
             });
+    }
+
+    @Override
+    public void saveCategories(TenantId businessId, List<UUID> categoryIds) {
+        adminJdbcTemplate.update("delete from vendormanagement.business_category where business_id = ?", businessId.value());
+        for (UUID categoryId : categoryIds) {
+            adminJdbcTemplate.update(
+                "insert into vendormanagement.business_category (business_id, category_id) values (?, ?)",
+                businessId.value(), categoryId);
+        }
+    }
+
+    @Override
+    public List<UUID> findCategoryIds(TenantId businessId) {
+        return adminJdbcTemplate.query(
+            "select category_id from vendormanagement.business_category where business_id = ?",
+            (rs, rowNum) -> (UUID) rs.getObject("category_id"), businessId.value());
     }
 
     private void setNullableUuid(PreparedStatement ps, int index, @Nullable UUID value) throws SQLException {

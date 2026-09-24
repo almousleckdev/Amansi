@@ -5,6 +5,9 @@ import com.amansi.identityinfrastructure.domain.AuthenticatedToken;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
 import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
 import com.amansi.platform.api.AuthorizationDeniedException;
+import com.amansi.platformadmin.application.AdminActorContext;
+import com.amansi.platformadmin.application.ResolvedAdminActor;
+import com.amansi.platformadmin.domain.Permission;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.storage.DocumentStorageService;
 import com.amansi.platform.tenancy.TenantContext;
@@ -14,8 +17,9 @@ import com.amansi.sharedkernel.PhoneNumber;
 import com.amansi.sharedkernel.TenantId;
 import com.amansi.vendormanagement.domain.AllLocations;
 import com.amansi.vendormanagement.domain.BusinessStatus;
-import com.amansi.vendormanagement.domain.BusinessVertical;
+import com.amansi.sharedkernel.BusinessType;
 import com.amansi.vendormanagement.domain.IdDocumentType;
+import com.amansi.vendormanagement.domain.OpeningHours;
 import com.amansi.vendormanagement.domain.VendorStaffRegistrationPending;
 import com.amansi.vendormanagement.domain.VendorStaffRole;
 import org.junit.jupiter.api.AfterEach;
@@ -36,6 +40,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -84,6 +89,9 @@ class VendorManagementIntegrationTests {
     VendorRegistrationService vendorRegistrationService;
 
     @Autowired
+    VendorApplicationReviewService reviewService;
+
+    @Autowired
     RedisTemplate<String, String> redisTemplate;
 
     private static final PhoneNumber BUSINESS_PHONE = PhoneNumber.of("+22370000050");
@@ -98,6 +106,7 @@ class VendorManagementIntegrationTests {
         TenantContext.clear();
         VendorStaffActorContext.clear();
         AuthenticatedActorContext.clear();
+        AdminActorContext.clear();
     }
 
     private void actAs(VendorStaffRole role) {
@@ -106,12 +115,12 @@ class VendorManagementIntegrationTests {
 
     @Test
     void aLocationCreatedUnderOneBusinessIsInvisibleToAnotherBusinessesContext() {
-        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessVertical.RESTAURANT);
+        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
         var otherBusinessId = TenantId.generate();
 
         TenantContext.set(business.id());
         actAs(VendorStaffRole.OWNER);
-        var location = locationService.create(business.id(), "Downtown", GeoPoint.of(12.6392, -8.0029), 5000);
+        var location = locationService.create(business.id(), "Downtown", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6392, -8.0029), 5000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)));
         TenantContext.clear();
         VendorStaffActorContext.clear();
 
@@ -126,11 +135,11 @@ class VendorManagementIntegrationTests {
 
     @Test
     void aLocationCannotOpenUntilItsBusinessIsApproved() {
-        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessVertical.RESTAURANT);
+        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
 
         TenantContext.set(business.id());
         actAs(VendorStaffRole.OWNER);
-        var location = locationService.create(business.id(), "Downtown", GeoPoint.of(12.6392, -8.0029), 5000);
+        var location = locationService.create(business.id(), "Downtown", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6392, -8.0029), 5000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)));
 
         assertThatThrownBy(() -> locationService.open(location.id())).isInstanceOf(DomainException.class);
         TenantContext.clear();
@@ -148,7 +157,7 @@ class VendorManagementIntegrationTests {
 
     @Test
     void aBusinessCanOnlyHaveOneOwner() {
-        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessVertical.RESTAURANT);
+        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
 
         TenantContext.set(business.id());
         vendorStaffService.create(business.id(), PhoneNumber.of("+22370000040"), VendorStaffRole.OWNER, new AllLocations());
@@ -161,7 +170,7 @@ class VendorManagementIntegrationTests {
 
     @Test
     void invitingAStaffMemberWithOwnerRoleIsRejected() {
-        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessVertical.RESTAURANT);
+        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
 
         TenantContext.set(business.id());
         actAs(VendorStaffRole.OWNER);
@@ -173,7 +182,7 @@ class VendorManagementIntegrationTests {
 
     @Test
     void invitedManagersAndStaffAppearInTheBusinessListing() {
-        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessVertical.RESTAURANT);
+        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
 
         TenantContext.set(business.id());
         actAs(VendorStaffRole.OWNER);
@@ -189,12 +198,12 @@ class VendorManagementIntegrationTests {
 
     @Test
     void createdLocationsAppearInTheBusinessListing() {
-        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessVertical.RESTAURANT);
+        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
 
         TenantContext.set(business.id());
         actAs(VendorStaffRole.OWNER);
-        locationService.create(business.id(), "Downtown", GeoPoint.of(12.6392, -8.0029), 5000);
-        locationService.create(business.id(), "Airport Road", GeoPoint.of(12.5340, -7.9497), 3000);
+        locationService.create(business.id(), "Downtown", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6392, -8.0029), 5000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)));
+        locationService.create(business.id(), "Airport Road", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.5340, -7.9497), 3000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)));
 
         var locations = locationService.listForBusiness(business.id());
         TenantContext.clear();
@@ -211,22 +220,28 @@ class VendorManagementIntegrationTests {
         assertThat(result).isInstanceOf(VendorStaffRegistrationPending.class);
         var staffAccountId = ((VendorStaffRegistrationPending) result).staffAccountId();
 
-        var business = vendorRegistrationService.submitRegistration(
-            staffAccountId, "Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessVertical.RESTAURANT,
+        var registrationResult = vendorRegistrationService.submitRegistration(
+            staffAccountId, "Secret-Pass-1", "Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT,
             new MockMultipartFile("certificate", "certificate.pdf", "application/pdf", "certificate-bytes".getBytes()),
             "Ibrahim Traore", IdDocumentType.PASSPORT,
             new MockMultipartFile("idFront", "id-front.jpg", "image/jpeg", "front-bytes".getBytes()),
             new MockMultipartFile("idBack", "id-back.jpg", "image/jpeg", "back-bytes".getBytes()),
-            List.of("Malian cuisine", "Street food"));
+            new MockMultipartFile("logo", "logo.png", "image/png", "logo-bytes".getBytes()),
+            List.of(), List.of("Malian cuisine", "Street food"));
+        var business = registrationResult.business();
 
         assertThat(business.status()).isEqualTo(BusinessStatus.PENDING_REVIEW);
         assertThat(business.certificateDocumentUrl()).isNotNull();
         assertThat(business.ownerStaffAccountId()).isEqualTo(staffAccountId);
+        assertThat(business.logoUrl()).isNotNull();
+        assertThat(vendorStaffAuthenticationService.loginWithPassword(phone, "Secret-Pass-1")).isInstanceOf(com.amansi.vendormanagement.domain.VendorStaffAuthenticated.class);
+        assertThat(registrationResult.tokenPair().accessToken()).isNotBlank();
+        assertThat(registrationResult.tokenPair().refreshToken()).isNotBlank();
     }
 
     @Test
     void staffCannotInviteOtherStaff() {
-        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessVertical.RESTAURANT);
+        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
 
         TenantContext.set(business.id());
         actAs(VendorStaffRole.STAFF);
@@ -237,7 +252,7 @@ class VendorManagementIntegrationTests {
 
     @Test
     void managerCanInviteStaffButOnlyOwnerCanChangeRoles() {
-        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessVertical.RESTAURANT);
+        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
 
         TenantContext.set(business.id());
         actAs(VendorStaffRole.MANAGER);
@@ -253,26 +268,26 @@ class VendorManagementIntegrationTests {
 
     @Test
     void staffCannotCreateALocation() {
-        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessVertical.RESTAURANT);
+        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
 
         TenantContext.set(business.id());
         actAs(VendorStaffRole.STAFF);
-        assertThatThrownBy(() -> locationService.create(business.id(), "Downtown", GeoPoint.of(12.6392, -8.0029), 5000))
+        assertThatThrownBy(() -> locationService.create(business.id(), "Downtown", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6392, -8.0029), 5000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0))))
             .isInstanceOf(AuthorizationDeniedException.class);
     }
 
     @Test
     void aRoleCheckedOperationWithNoAuthenticatedVendorStaffContextIsDenied() {
-        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessVertical.RESTAURANT);
+        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
 
         TenantContext.set(business.id());
-        assertThatThrownBy(() -> locationService.create(business.id(), "Downtown", GeoPoint.of(12.6392, -8.0029), 5000))
+        assertThatThrownBy(() -> locationService.create(business.id(), "Downtown", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6392, -8.0029), 5000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0))))
             .isInstanceOf(AuthorizationDeniedException.class);
     }
 
     @Test
     void aLinkedStaffAccountCanReadItsOwnProfileAndBusinessStatus() {
-        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessVertical.RESTAURANT);
+        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
 
         TenantContext.set(business.id());
         actAs(VendorStaffRole.OWNER);
@@ -285,6 +300,60 @@ class VendorManagementIntegrationTests {
         assertThat(self.id()).isEqualTo(owner.id());
         assertThat(currentBusiness.id()).isEqualTo(business.id());
         assertThat(currentBusiness.status()).isEqualTo(BusinessStatus.PENDING_REVIEW);
+    }
+
+    @Test
+    void anAdminWithTheRightPermissionsReviewsAndApprovesAPendingApplication() {
+        var business = businessAdminService.registerPendingReview("Review SARL", "Review Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.COFFEE_SHOP);
+        AdminActorContext.set(new ResolvedAdminActor(UUID.randomUUID(), Set.of(Permission.BUSINESS_READ, Permission.BUSINESS_APPROVE)));
+
+        var listed = reviewService.list();
+        assertThat(listed).anyMatch(item -> item.id().equals(business.id().value()));
+        assertThat(reviewService.detail(business.id().value()).summary().status()).isEqualTo(BusinessStatus.PENDING_REVIEW);
+
+        reviewService.approve(business.id().value());
+
+        assertThat(reviewService.detail(business.id().value()).summary().status()).isEqualTo(BusinessStatus.ACTIVE);
+    }
+
+    @Test
+    void anAdminReviewSeesTheLocationAddressAndOpeningHours() {
+        var business = businessAdminService.registerPendingReview("Hours SARL", "Hours Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.OWNER);
+        locationService.create(business.id(), "Main", "Rue 12, Hamdallaye", "Bamako", "District de Bamako",
+            GeoPoint.of(12.6392, -8.0029), 4000,
+            new OpeningHours(List.of(new com.amansi.vendormanagement.domain.DaySchedule(
+                java.time.DayOfWeek.MONDAY, java.time.LocalTime.of(9, 0), java.time.LocalTime.of(21, 30)))));
+        TenantContext.clear();
+        VendorStaffActorContext.clear();
+        AdminActorContext.set(new ResolvedAdminActor(UUID.randomUUID(), Set.of(Permission.BUSINESS_READ)));
+
+        var detail = reviewService.detail(business.id().value());
+
+        assertThat(detail.locations()).hasSize(1);
+        var location = detail.locations().get(0);
+        assertThat(location.address()).isEqualTo("Rue 12, Hamdallaye");
+        assertThat(location.province()).isEqualTo("District de Bamako");
+        assertThat(location.openingHours()).hasSize(1);
+        assertThat(location.openingHours().get(0).closesAt()).isEqualTo(java.time.LocalTime.of(21, 30));
+    }
+
+    @Test
+    void reviewActionsRequireTheMatchingPermission() {
+        var business = businessAdminService.registerPendingReview("Denied SARL", "Denied Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        AdminActorContext.set(new ResolvedAdminActor(UUID.randomUUID(), Set.of(Permission.BUSINESS_READ)));
+
+        assertThatThrownBy(() -> reviewService.approve(business.id().value())).isInstanceOf(AuthorizationDeniedException.class);
+    }
+
+    @Test
+    void approvingAnAlreadyActiveBusinessIsAClientError() {
+        var business = businessAdminService.registerPendingReview("Twice SARL", "Twice Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.FAST_FOOD);
+        AdminActorContext.set(new ResolvedAdminActor(UUID.randomUUID(), Set.of(Permission.BUSINESS_APPROVE)));
+        reviewService.approve(business.id().value());
+
+        assertThatThrownBy(() -> reviewService.approve(business.id().value())).isInstanceOf(DomainException.class);
     }
 
     @TestConfiguration

@@ -7,6 +7,7 @@ import com.amansi.platformadmin.domain.CategoryKind;
 import com.amansi.platformadmin.domain.CategoryRepository;
 import com.amansi.platformadmin.domain.CategoryStatus;
 import com.amansi.platformadmin.domain.Permission;
+import com.amansi.sharedkernel.BusinessType;
 import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -83,6 +84,26 @@ public class CategoryService {
     public List<Category> listActiveByKind(CategoryKind kind) {
         return repository.findByKind(kind).stream()
             .filter(category -> category.status() == CategoryStatus.ACTIVE)
+            .toList();
+    }
+
+    public List<Category> listActiveByKindRecommendedFor(CategoryKind kind, BusinessType businessType) {
+        return listActiveByKind(kind).stream()
+            .filter(category -> category.isRecommendedFor(businessType))
+            .toList();
+    }
+
+    public Optional<CategoryRef> findActiveCuisineCategory(UUID categoryId) {
+        return repository.findById(categoryId)
+            .filter(category -> category.kind() == CategoryKind.CUISINE && category.status() == CategoryStatus.ACTIVE)
+            .map(category -> new CategoryRef(category.id(), category.name()));
+    }
+
+    public List<String> namesOf(java.util.Collection<UUID> categoryIds) {
+        return categoryIds.stream()
+            .map(repository::findById)
+            .flatMap(Optional::stream)
+            .map(Category::name)
             .toList();
     }
 

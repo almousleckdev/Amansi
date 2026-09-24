@@ -12,32 +12,46 @@ public class Location {
     private final UUID id;
     private final TenantId businessId;
     private String name;
+    private String address;
+    private String city;
+    private String province;
     private GeoPoint geoPoint;
     private LocationStatus status;
     private int deliveryRadiusMeters;
+    private final OpeningHours openingHours;
     private final Instant createdAt;
 
     private Location(
-            UUID id, TenantId businessId, String name, GeoPoint geoPoint, LocationStatus status,
-            int deliveryRadiusMeters, Instant createdAt) {
+            UUID id, TenantId businessId, String name, String address, String city, String province,
+            GeoPoint geoPoint, LocationStatus status, int deliveryRadiusMeters, OpeningHours openingHours,
+            Instant createdAt) {
         this.id = id;
         this.businessId = businessId;
         this.name = name;
+        this.address = address;
+        this.city = city;
+        this.province = province;
         this.geoPoint = geoPoint;
         this.status = status;
         this.deliveryRadiusMeters = deliveryRadiusMeters;
+        this.openingHours = openingHours;
         this.createdAt = createdAt;
     }
 
-    public static Location create(TenantId businessId, String name, GeoPoint geoPoint, int deliveryRadiusMeters, Instant now) {
-        return new Location(UUID.randomUUID(), businessId, name, geoPoint, LocationStatus.CLOSED,
-            deliveryRadiusMeters, now);
+    public static Location create(
+            TenantId businessId, String name, String address, String city, String province, GeoPoint geoPoint,
+            int deliveryRadiusMeters, OpeningHours openingHours, Instant now) {
+        return new Location(UUID.randomUUID(), businessId, name, address, city, province, geoPoint,
+            LocationStatus.CLOSED, deliveryRadiusMeters, openingHours, now);
     }
 
     public static Location reconstitute(
-            UUID id, TenantId businessId, String name, GeoPoint geoPoint, LocationStatus status,
-            int deliveryRadiusMeters, Instant createdAt) {
-        return new Location(id, businessId, name, geoPoint, status, deliveryRadiusMeters, createdAt);
+            UUID id, TenantId businessId, String name, String address, String city, String province,
+            GeoPoint geoPoint, LocationStatus status, int deliveryRadiusMeters, OpeningHours openingHours,
+            Instant createdAt) {
+        return new Location(
+            id, businessId, name, address, city, province, geoPoint, status, deliveryRadiusMeters, openingHours,
+            createdAt);
     }
 
     public void open(Instant now, boolean businessIsActive) {
@@ -72,6 +86,22 @@ public class Location {
 
     public String name() {
         return name;
+    }
+
+    public String address() {
+        return address;
+    }
+
+    public OpeningHours openingHours() {
+        return openingHours;
+    }
+
+    public String city() {
+        return city;
+    }
+
+    public String province() {
+        return province;
     }
 
     public GeoPoint geoPoint() {

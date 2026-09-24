@@ -4,9 +4,12 @@ import com.amansi.platformadmin.domain.Category;
 import com.amansi.platformadmin.domain.CategoryKind;
 import com.amansi.platformadmin.domain.CategoryRepository;
 import com.amansi.platformadmin.domain.CategoryStatus;
+import com.amansi.sharedkernel.BusinessType;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -38,10 +41,12 @@ class CategoryRepositoryImpl implements CategoryRepository {
             entity.setName(category.name());
             entity.setDisplayOrder(category.displayOrder());
             entity.setStatus(category.status().name());
+            entity.setRecommendedBusinessTypes(names(category));
         } else {
             entity = new CategoryJpaEntity(
                 category.id(), category.kind().name(), category.name(), category.displayOrder(),
                 category.status().name(), category.createdAt());
+            entity.setRecommendedBusinessTypes(names(category));
         }
         jpaRepository.save(entity);
     }
@@ -50,6 +55,11 @@ class CategoryRepositoryImpl implements CategoryRepository {
         return Category.reconstitute(
             entity.getId(), CategoryKind.valueOf(entity.getKind()),
                 entity.getName(), entity.getDisplayOrder(),
-            CategoryStatus.valueOf(entity.getStatus()), entity.getCreatedAt());
+            CategoryStatus.valueOf(entity.getStatus()), entity.getCreatedAt(),
+            entity.getRecommendedBusinessTypes().stream().map(BusinessType::valueOf).collect(Collectors.toSet()));
+    }
+
+    private Set<String> names(Category category) {
+        return category.recommendedBusinessTypes().stream().map(Enum::name).collect(Collectors.toSet());
     }
 }

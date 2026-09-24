@@ -1,4 +1,7 @@
 package com.amansi.driveridentity.domain;
 
-public record DriverStatusPending(String statusToken, DriverAccountStatus status, boolean onboardingCompleted) implements DriverAuthenticationResult {
+import org.jspecify.annotations.Nullable;
+
+public record DriverStatusPending(
+    String statusToken, DriverAccountStatus status, boolean onboardingCompleted, @Nullable String rejectionReason) implements DriverAuthenticationResult {
 }

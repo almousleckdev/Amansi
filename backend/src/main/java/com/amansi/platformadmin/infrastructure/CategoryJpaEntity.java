@@ -1,11 +1,17 @@
 package com.amansi.platformadmin.infrastructure;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 @Entity
@@ -30,6 +36,13 @@ public class CategoryJpaEntity {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
+        name = "category_recommended_business_type", schema = "platformadmin",
+        joinColumns = @JoinColumn(name = "category_id"))
+    @Column(name = "business_type", nullable = false)
+    private Set<String> recommendedBusinessTypes = new HashSet<>();
+
     protected CategoryJpaEntity() {
     }
 
@@ -48,6 +61,13 @@ public class CategoryJpaEntity {
     public int getDisplayOrder() { return displayOrder; }
     public String getStatus() { return status; }
     public Instant getCreatedAt() { return createdAt; }
+
+    public Set<String> getRecommendedBusinessTypes() { return recommendedBusinessTypes; }
+
+    public void setRecommendedBusinessTypes(Set<String> types) {
+        recommendedBusinessTypes.clear();
+        recommendedBusinessTypes.addAll(types);
+    }
 
     public void setName(String name) { this.name = name; }
     public void setDisplayOrder(int displayOrder) { this.displayOrder = displayOrder; }

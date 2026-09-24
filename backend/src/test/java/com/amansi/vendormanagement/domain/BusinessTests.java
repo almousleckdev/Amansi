@@ -1,5 +1,6 @@
 package com.amansi.vendormanagement.domain;
 
+import com.amansi.sharedkernel.BusinessType;
 import com.amansi.sharedkernel.Email;
 import com.amansi.sharedkernel.PhoneNumber;
 import org.junit.jupiter.api.Test;
@@ -137,6 +138,6 @@ class BusinessTests {
 
     private Business pendingReview() {
         return Business.registerPendingReview(
-            "Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessVertical.RESTAURANT, NOW);
+            "Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT, NOW);
     }
 }

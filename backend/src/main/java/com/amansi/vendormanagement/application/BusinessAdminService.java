@@ -9,7 +9,7 @@ import com.amansi.sharedkernel.PhoneNumber;
 import com.amansi.sharedkernel.TenantId;
 import com.amansi.vendormanagement.domain.Business;
 import com.amansi.vendormanagement.domain.BusinessRepository;
-import com.amansi.vendormanagement.domain.BusinessVertical;
+import com.amansi.sharedkernel.BusinessType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,9 +30,9 @@ public class BusinessAdminService {
 
     public Business registerPendingReview(
             String legalName, String displayName, PhoneNumber businessPhoneNumber, Email businessEmail,
-            BusinessVertical vertical) {
+            BusinessType businessType) {
         var business = Business.registerPendingReview(
-            legalName, displayName, businessPhoneNumber, businessEmail, vertical, clock.instant());
+            legalName, displayName, businessPhoneNumber, businessEmail, businessType, clock.instant());
         repository.save(business);
         return business;
     }

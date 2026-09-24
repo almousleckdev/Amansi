@@ -8,6 +8,7 @@ import com.amansi.vendormanagement.domain.Business;
 import com.amansi.vendormanagement.domain.BusinessRepository;
 import com.amansi.vendormanagement.domain.Location;
 import com.amansi.vendormanagement.domain.LocationRepository;
+import com.amansi.vendormanagement.domain.OpeningHours;
 import com.amansi.vendormanagement.domain.VendorStaffRole;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,8 +33,11 @@ public class LocationService {
     @Transactional
     @TenantScoped
     @RequiresVendorRole({VendorStaffRole.OWNER, VendorStaffRole.MANAGER})
-    public Location create(TenantId businessId, String name, GeoPoint geoPoint, int deliveryRadiusMeters) {
-        var location = Location.create(businessId, name, geoPoint, deliveryRadiusMeters, clock.instant());
+    public Location create(
+            TenantId businessId, String name, String address, String city, String province, GeoPoint geoPoint,
+            int deliveryRadiusMeters, OpeningHours openingHours) {
+        var location = Location.create(
+            businessId, name, address, city, province, geoPoint, deliveryRadiusMeters, openingHours, clock.instant());
         locationRepository.save(location);
         return location;
     }

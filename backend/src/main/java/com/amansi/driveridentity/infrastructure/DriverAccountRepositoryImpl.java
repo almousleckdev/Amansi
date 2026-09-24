@@ -6,6 +6,7 @@ import com.amansi.driveridentity.domain.DriverAccountStatus;
 import com.amansi.sharedkernel.PhoneNumber;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -29,6 +30,11 @@ class DriverAccountRepositoryImpl implements DriverAccountRepository {
     }
 
     @Override
+    public List<DriverAccount> findAll() {
+        return jpaRepository.findAll().stream().map(this::toDomain).toList();
+    }
+
+    @Override
     public DriverAccount save(DriverAccount account) {
         var existingOpt = jpaRepository.findById(account.id());
         DriverAccountJpaEntity entity;
@@ -36,6 +42,7 @@ class DriverAccountRepositoryImpl implements DriverAccountRepository {
             entity = existingOpt.get();
             entity.setStatus(account.status().name());
             entity.setPasswordHash(account.passwordHash());
+            entity.setRejectionReason(account.rejectionReason());
         } else {
             entity = new DriverAccountJpaEntity(
                 account.id(), account.phoneNumber().value(), account.status().name(),
@@ -51,6 +58,7 @@ class DriverAccountRepositoryImpl implements DriverAccountRepository {
             PhoneNumber.of(entity.getPhoneNumber()),
             DriverAccountStatus.valueOf(entity.getStatus()),
             entity.getPasswordHash(),
+            entity.getRejectionReason(),
             entity.getCreatedAt());
     }
 }

@@ -4,9 +4,12 @@ import com.amansi.sharedkernel.GeoPoint;
 import com.amansi.sharedkernel.TenantId;
 import com.amansi.vendormanagement.domain.Location;
 import com.amansi.vendormanagement.domain.LocationRepository;
+import com.amansi.vendormanagement.domain.DaySchedule;
 import com.amansi.vendormanagement.domain.LocationStatus;
+import com.amansi.vendormanagement.domain.OpeningHours;
 import org.springframework.stereotype.Repository;
 
+import java.time.DayOfWeek;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -39,9 +42,9 @@ class LocationRepositoryImpl implements LocationRepository {
             entity.setStatus(location.status().name());
         } else {
             entity = new LocationJpaEntity(
-                location.id(), location.businessId().value(), location.name(),
-                location.geoPoint().latitude(), location.geoPoint().longitude(),
-                location.status().name(), location.deliveryRadiusMeters(), location.createdAt());
+                location.id(), location.businessId().value(), location.name(), location.address(), location.city(),
+                location.province(), location.geoPoint().latitude(), location.geoPoint().longitude(),
+                location.status().name(), location.deliveryRadiusMeters(), entriesOf(location), location.createdAt());
         }
         jpaRepository.save(entity);
     }
@@ -51,9 +54,23 @@ class LocationRepositoryImpl implements LocationRepository {
             entity.getId(),
             TenantId.of(entity.getBusinessId()),
             entity.getName(),
+            entity.getAddress(),
+            entity.getCity(),
+            entity.getProvince(),
             new GeoPoint(entity.getLatitude(), entity.getLongitude()),
             LocationStatus.valueOf(entity.getStatus()),
             entity.getDeliveryRadiusMeters(),
+            new OpeningHours(entity.getOpeningHours().stream()
+                .map(entry -> new DaySchedule(
+                    DayOfWeek.valueOf(entry.getDayOfWeek()), entry.getOpensAt(), entry.getClosesAt()))
+                .toList()),
             entity.getCreatedAt());
+    }
+
+    private List<OpeningHoursEntry> entriesOf(Location location) {
+        return location.openingHours().days().stream()
+            .map(schedule -> new OpeningHoursEntry(
+                location.businessId().value(), schedule.day().name(), schedule.opensAt(), schedule.closesAt()))
+            .toList();
     }
 }

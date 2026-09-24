@@ -1,5 +1,6 @@
 package com.amansi.vendormanagement.domain;
 
+import com.amansi.sharedkernel.BusinessType;
 import com.amansi.sharedkernel.Email;
 import com.amansi.sharedkernel.PhoneNumber;
 import com.amansi.sharedkernel.TenantId;
@@ -16,16 +17,17 @@ public class Business {
     private final PhoneNumber businessPhoneNumber;
     private final Email businessEmail;
     private BusinessStatus status;
-    private final BusinessVertical vertical;
+    private final BusinessType businessType;
     private @Nullable String certificateDocumentUrl;
+    private @Nullable String logoUrl;
     private @Nullable UUID ownerStaffAccountId;
     private final Instant createdAt;
     private Instant updatedAt;
 
     private Business(
             TenantId id, String legalName, String displayName, PhoneNumber businessPhoneNumber,
-            Email businessEmail, BusinessStatus status, BusinessVertical vertical,
-            @Nullable String certificateDocumentUrl, @Nullable UUID ownerStaffAccountId,
+            Email businessEmail, BusinessStatus status, BusinessType businessType,
+            @Nullable String certificateDocumentUrl, @Nullable String logoUrl, @Nullable UUID ownerStaffAccountId,
             Instant createdAt, Instant updatedAt) {
         this.id = id;
         this.legalName = legalName;
@@ -33,8 +35,9 @@ public class Business {
         this.businessPhoneNumber = businessPhoneNumber;
         this.businessEmail = businessEmail;
         this.status = status;
-        this.vertical = vertical;
+        this.businessType = businessType;
         this.certificateDocumentUrl = certificateDocumentUrl;
+        this.logoUrl = logoUrl;
         this.ownerStaffAccountId = ownerStaffAccountId;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
@@ -42,18 +45,18 @@ public class Business {
 
     public static Business registerPendingReview(
             String legalName, String displayName, PhoneNumber businessPhoneNumber, Email businessEmail,
-            BusinessVertical vertical, Instant now) {
+            BusinessType businessType, Instant now) {
         return new Business(TenantId.generate(), legalName, displayName, businessPhoneNumber, businessEmail,
-            BusinessStatus.PENDING_REVIEW, vertical, null, null, now, now);
+            BusinessStatus.PENDING_REVIEW, businessType, null, null, null, now, now);
     }
 
     public static Business reconstitute(
             TenantId id, String legalName, String displayName, PhoneNumber businessPhoneNumber,
-            Email businessEmail, BusinessStatus status, BusinessVertical vertical,
-            @Nullable String certificateDocumentUrl, @Nullable UUID ownerStaffAccountId,
+            Email businessEmail, BusinessStatus status, BusinessType businessType,
+            @Nullable String certificateDocumentUrl, @Nullable String logoUrl, @Nullable UUID ownerStaffAccountId,
             Instant createdAt, Instant updatedAt) {
-        return new Business(id, legalName, displayName, businessPhoneNumber, businessEmail, status, vertical,
-            certificateDocumentUrl, ownerStaffAccountId, createdAt, updatedAt);
+        return new Business(id, legalName, displayName, businessPhoneNumber, businessEmail, status, businessType,
+            certificateDocumentUrl, logoUrl, ownerStaffAccountId, createdAt, updatedAt);
     }
 
     public void approve(Instant now) {
@@ -98,6 +101,11 @@ public class Business {
         this.updatedAt = now;
     }
 
+    public void attachLogo(String url, Instant now) {
+        this.logoUrl = url;
+        this.updatedAt = now;
+    }
+
     public boolean isActive() {
         return status == BusinessStatus.ACTIVE;
     }
@@ -126,12 +134,16 @@ public class Business {
         return status;
     }
 
-    public BusinessVertical vertical() {
-        return vertical;
+    public BusinessType businessType() {
+        return businessType;
     }
 
     public @Nullable String certificateDocumentUrl() {
         return certificateDocumentUrl;
+    }
+
+    public @Nullable String logoUrl() {
+        return logoUrl;
     }
 
     public @Nullable UUID ownerStaffAccountId() {

@@ -2,6 +2,7 @@ package com.amansi.platformadmin.interfaces;
 
 import com.amansi.platformadmin.application.CategoryService;
 import com.amansi.platformadmin.domain.CategoryKind;
+import com.amansi.sharedkernel.BusinessType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -20,7 +21,11 @@ public class CategoryQueryController {
     }
 
     @GetMapping
-    public List<CategoryResponse> listActive(@RequestParam CategoryKind kind) {
-        return service.listActiveByKind(kind).stream().map(CategoryResponse::from).toList();
+    public List<CategoryResponse> listActive(
+            @RequestParam CategoryKind kind, @RequestParam(required = false) BusinessType businessType) {
+        var categories = businessType == null
+            ? service.listActiveByKind(kind)
+            : service.listActiveByKindRecommendedFor(kind, businessType);
+        return categories.stream().map(CategoryResponse::from).toList();
     }
 }

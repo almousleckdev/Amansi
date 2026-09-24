@@ -4,7 +4,7 @@ import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContex
 import com.amansi.sharedkernel.Email;
 import com.amansi.sharedkernel.PhoneNumber;
 import com.amansi.vendormanagement.application.VendorRegistrationService;
-import com.amansi.vendormanagement.domain.BusinessVertical;
+import com.amansi.sharedkernel.BusinessType;
 import com.amansi.vendormanagement.domain.IdDocumentType;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/vendor/registration")
@@ -27,25 +28,29 @@ public class VendorRegistrationController {
 
     @PostMapping(consumes = "multipart/form-data")
     public BusinessRegistrationResponse submitRegistration(
+            @RequestParam String password,
             @RequestParam String legalName,
             @RequestParam String displayName,
             @RequestParam String businessPhoneNumber,
             @RequestParam String businessEmail,
-            @RequestParam BusinessVertical vertical,
+            @RequestParam BusinessType businessType,
             @RequestPart MultipartFile certificate,
             @RequestParam String ownerFullName,
             @RequestParam IdDocumentType ownerIdDocumentType,
             @RequestPart MultipartFile ownerIdFront,
             @RequestPart MultipartFile ownerIdBack,
+            @RequestPart(required = false) MultipartFile logo,
+            @RequestParam(required = false) List<UUID> categoryIds,
             @RequestParam(required = false) List<String> suggestedCategories) {
 
         var staffAccountId = AuthenticatedActorContext.current().orElseThrow().accountId();
 
-        var business = service.submitRegistration(
-            staffAccountId, legalName, displayName, PhoneNumber.of(businessPhoneNumber), Email.of(businessEmail),
-            vertical, certificate, ownerFullName, ownerIdDocumentType, ownerIdFront, ownerIdBack,
+        var result = service.submitRegistration(
+            staffAccountId, password, legalName, displayName, PhoneNumber.of(businessPhoneNumber), Email.of(businessEmail),
+            businessType, certificate, ownerFullName, ownerIdDocumentType, ownerIdFront, ownerIdBack,
+            logo, categoryIds != null ? categoryIds : List.of(),
             suggestedCategories != null ? suggestedCategories : List.of());
 
-        return BusinessRegistrationResponse.from(business);
+        return BusinessRegistrationResponse.from(result);
     }
 }
