@@ -313,7 +313,7 @@ class VendorManagementIntegrationTests {
         var business = businessAdminService.registerPendingReview("Review SARL", "Review Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.COFFEE_SHOP);
         AdminActorContext.set(new ResolvedAdminActor(UUID.randomUUID(), Set.of(Permission.BUSINESS_READ, Permission.BUSINESS_APPROVE)));
 
-        var listed = reviewService.list();
+        var listed = reviewService.list(false);
         assertThat(listed).anyMatch(item -> item.id().equals(business.id().value()));
         assertThat(reviewService.detail(business.id().value()).summary().status()).isEqualTo(BusinessStatus.PENDING_REVIEW);
 
@@ -390,6 +390,75 @@ class VendorManagementIntegrationTests {
 
         assertThat(hours.opensAt()).isEqualTo(java.time.LocalTime.of(18, 0));
         assertThat(hours.closesAt()).isEqualTo(java.time.LocalTime.of(2, 0));
+    }
+
+    @Test
+    void anAdminSuspendsWithAReasonAndReactivationClearsIt() {
+        var business = businessAdminService.registerPendingReview("Susp SARL", "Susp Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        AdminActorContext.set(new ResolvedAdminActor(UUID.randomUUID(), Set.of(
+            Permission.BUSINESS_READ, Permission.BUSINESS_APPROVE, Permission.BUSINESS_SUSPEND, Permission.BUSINESS_REACTIVATE)));
+        reviewService.approve(business.id().value());
+
+        assertThatThrownBy(() -> reviewService.suspend(business.id().value(), " ")).isInstanceOf(IllegalArgumentException.class);
+        reviewService.suspend(business.id().value(), "Repeated customer complaints.");
+
+        var suspended = reviewService.detail(business.id().value()).summary();
+        assertThat(suspended.status()).isEqualTo(BusinessStatus.SUSPENDED);
+        assertThat(suspended.statusReason()).isEqualTo("Repeated customer complaints.");
+
+        reviewService.reactivate(business.id().value());
+        assertThat(reviewService.detail(business.id().value()).summary().statusReason()).isNull();
+    }
+
+    @Test
+    void deletingAVendorHidesItFromTheDefaultListButKeepsItsData() {
+        var business = businessAdminService.registerPendingReview("Gone SARL", "Gone Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        AdminActorContext.set(new ResolvedAdminActor(UUID.randomUUID(), Set.of(Permission.BUSINESS_READ, Permission.BUSINESS_DELETE)));
+
+        assertThatThrownBy(() -> reviewService.delete(business.id().value(), "")).isInstanceOf(IllegalArgumentException.class);
+        reviewService.delete(business.id().value(), "Fraudulent registration.");
+
+        assertThat(reviewService.list(false)).noneMatch(item -> item.id().equals(business.id().value()));
+        assertThat(reviewService.list(true)).anyMatch(item -> item.id().equals(business.id().value()) && item.status() == BusinessStatus.DELETED);
+        assertThat(reviewService.detail(business.id().value()).summary().statusReason()).isEqualTo("Fraudulent registration.");
+        assertThatThrownBy(() -> reviewService.delete(business.id().value(), "Again")).isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void suspendDeactivateAndDeleteEachRequireTheirOwnPermission() {
+        var business = businessAdminService.registerPendingReview("Perm SARL", "Perm Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        AdminActorContext.set(new ResolvedAdminActor(UUID.randomUUID(), Set.of(Permission.BUSINESS_READ)));
+
+        assertThatThrownBy(() -> reviewService.suspend(business.id().value(), "Reason")).isInstanceOf(AuthorizationDeniedException.class);
+        assertThatThrownBy(() -> reviewService.deactivate(business.id().value(), "Reason")).isInstanceOf(AuthorizationDeniedException.class);
+        assertThatThrownBy(() -> reviewService.delete(business.id().value(), "Reason")).isInstanceOf(AuthorizationDeniedException.class);
+    }
+
+    @Test
+    void aDeletedBusinessesStaffCanNoLongerSignInOrRefreshButASuspendedOnesStillCan() {
+        var business = businessAdminService.registerPendingReview("Del SARL", "Del Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.OWNER);
+        var phone = PhoneNumber.of("+22370000401");
+        var staff = vendorStaffService.inviteStaff(business.id(), phone, "Temp#1234", VendorStaffRole.STAFF, new AllLocations());
+        TenantContext.clear();
+        VendorStaffActorContext.clear();
+        var authenticated = (com.amansi.vendormanagement.domain.VendorStaffAuthenticated) vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234");
+        AdminActorContext.set(new ResolvedAdminActor(UUID.randomUUID(), Set.of(
+            Permission.BUSINESS_APPROVE, Permission.BUSINESS_SUSPEND, Permission.BUSINESS_DELETE)));
+        reviewService.approve(business.id().value());
+        reviewService.suspend(business.id().value(), "Under investigation.");
+
+        assertThat(vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234"))
+            .isInstanceOf(com.amansi.vendormanagement.domain.VendorStaffAuthenticated.class);
+
+        reviewService.delete(business.id().value(), "Removed from the platform.");
+
+        assertThatThrownBy(() -> vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234"))
+            .isInstanceOf(AccountLockedException.class);
+        assertThatThrownBy(() -> vendorStaffAuthenticationService.refresh(authenticated.tokenPair().refreshToken()))
+            .isInstanceOf(AccountLockedException.class);
+        assertThat(staff.id()).isNotNull();
     }
 
     @Test

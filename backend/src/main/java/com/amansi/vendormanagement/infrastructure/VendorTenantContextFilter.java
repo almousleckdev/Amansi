@@ -5,6 +5,9 @@ import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContex
 import com.amansi.platform.tenancy.TenantContext;
 import com.amansi.vendormanagement.application.ResolvedVendorStaffActor;
 import com.amansi.vendormanagement.application.VendorStaffActorContext;
+import com.amansi.vendormanagement.domain.Business;
+import com.amansi.vendormanagement.domain.BusinessRepository;
+import com.amansi.vendormanagement.domain.BusinessStatus;
 import com.amansi.vendormanagement.domain.VendorStaffAccount;
 import com.amansi.vendormanagement.domain.VendorStaffAccountAuthRepository;
 import jakarta.servlet.FilterChain;
@@ -35,10 +38,15 @@ public class VendorTenantContextFilter extends OncePerRequestFilter {
     private static final String SELF_PATH = "/api/v1/vendor/staff/me";
     private static final String SELF_PASSWORD_PATH = "/api/v1/vendor/staff/me/password";
 
-    private final VendorStaffAccountAuthRepository accountRepository;
+    private static final String LOCATIONS_PATH = "/api/v1/vendor/locations";
 
-    public VendorTenantContextFilter(VendorStaffAccountAuthRepository accountRepository) {
+    private final VendorStaffAccountAuthRepository accountRepository;
+    private final BusinessRepository businessRepository;
+
+    public VendorTenantContextFilter(
+            VendorStaffAccountAuthRepository accountRepository, BusinessRepository businessRepository) {
         this.accountRepository = accountRepository;
+        this.businessRepository = businessRepository;
     }
 
     @Override
@@ -55,6 +63,15 @@ public class VendorTenantContextFilter extends OncePerRequestFilter {
                 return;
             }
 
+            var businessStatus = account
+                .filter(VendorStaffAccount::isLinkedToBusiness)
+                .flatMap(linked -> businessRepository.findById(linked.businessId()))
+                .map(Business::status);
+            if (businessStatus.isPresent() && !isAllowedForStatus(request, businessStatus.get())) {
+                rejectInactiveBusiness(response, businessStatus.get());
+                return;
+            }
+
             account.ifPresent(this::applyContext);
             filterChain.doFilter(request, response);
         } finally {
@@ -68,6 +85,27 @@ public class VendorTenantContextFilter extends OncePerRequestFilter {
         return path.startsWith(AUTH_PATH_PREFIX)
             || (path.equals(SELF_PATH) && HttpMethod.GET.matches(request.getMethod()))
             || (path.equals(SELF_PASSWORD_PATH) && HttpMethod.POST.matches(request.getMethod()));
+    }
+
+    private boolean isAllowedForStatus(HttpServletRequest request, BusinessStatus status) {
+        if (status == BusinessStatus.ACTIVE) {
+            return true;
+        }
+        var path = request.getRequestURI();
+        if (path.startsWith(AUTH_PATH_PREFIX) || (path.equals(SELF_PATH) && HttpMethod.GET.matches(request.getMethod()))) {
+            return true;
+        }
+        return status == BusinessStatus.PENDING_REVIEW
+            && path.equals(LOCATIONS_PATH)
+            && HttpMethod.POST.matches(request.getMethod());
+    }
+
+    private void rejectInactiveBusiness(HttpServletResponse response, BusinessStatus status) throws IOException {
+        response.setStatus(HttpStatus.FORBIDDEN.value());
+        response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+        response.getWriter().write(
+            "{\"status\":403,\"detail\":\"This business cannot use the vendor dashboard while its status is "
+                + status.name() + ".\",\"code\":\"BUSINESS_" + status.name() + "\"}");
     }
 
     private void rejectPendingPasswordChange(HttpServletResponse response) throws IOException {
