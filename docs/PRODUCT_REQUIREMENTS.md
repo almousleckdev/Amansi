@@ -150,6 +150,14 @@ distinct records, not a shared identity.
 | Wishlist scope | Products only (not vendors/locations), customer-private, own module (`docs/DOMAIN_MODEL.md` §22) |
 | Business type and category recommendation | A `Business` has a business type (`BusinessType`). Cuisine categories are recommended per business type (a restaurant sees Fast Food, Breakfast & Bakery, Coffee & Tea, etc.); type `OTHER` sees all. Vendors may suggest a new category, which Platform Admin approves, rejects, or merges into an existing one. |
 | Driver rejection | Rejecting a driver application requires a reason. It is stored and shown to the driver. |
+| Proof of delivery (confirmed 2026-09-24) | Customer OTP: the customer reads a short code to the driver to complete delivery. Photo proof may be added later. Not yet implemented. |
+| Dispatch offer model (confirmed 2026-09-24) | Timed offer of roughly 30-45 seconds. If the driver does not accept in time, the task is re-dispatched to another driver. Not yet implemented. |
+| Driver delivery state machine (confirmed 2026-09-24) | `docs/DOMAIN_MODEL.md` §11 is authoritative. `docs/RIDER.md` must follow it. An `ARRIVED_AT_CUSTOMER` state exists only if it is first added to the domain model. |
+| Driver location reporting (confirmed 2026-09-24) | Only while online. About every 5-10 seconds during a delivery and about 30 seconds while idle. Background location is required while a delivery is active. Not yet implemented. |
+| Vendor rejection (confirmed 2026-09-24) | A vendor application can be rejected with a required reason shown to the vendor, mirroring the driver flow. Not yet implemented: `Business` has no `REJECTED` status today. |
+| Business logo (confirmed 2026-09-24) | Optional at registration. Can be added later from the vendor dashboard. |
+| Overnight opening hours (confirmed 2026-09-24) | A location may close after midnight (for example 18:00 to 02:00). Not yet supported by `OpeningHours`. |
+| Category mappings (confirmed 2026-09-24) | The seeded business-type to category mappings in migration V22 are accepted, including the bakery, dessert, and food-truck ones that were inferred. |
 | Category taxonomy shape (confirmed 2026-09-23) | `Category` is a single platform-global taxonomy with multiple kinds, not separate systems: `CUISINE`/`DIETARY`/`TAG` (vendor-registration classification, confirmed during the vendor-registration work) and `MENU` (Product's menu categorization, e.g. "Starters"/"Beverages", per `docs/DOMAIN_MODEL.md` §7). All kinds share the same Platform-Admin-only CRUD/audit/permission machinery and the same public read path. |
 
 ## 8. Open Questions Requiring Project Owner Confirmation
@@ -190,23 +198,6 @@ These are **not implemented and not assumed**. Each blocks the directly related 
    collected at this stage or deferred to when Payments & Commission (PRQ-1) is built.
 9. **Backend and Vendor/Admin panel tech stack** — Proposed in `ARCHITECTURE.md`, pending your
    approval before anything is scaffolded.
-
-10. **Proof of delivery** — Is delivery confirmed by the driver alone, by a customer OTP, or by
-    a photo? Blocks the "Complete Delivery" step in `docs/RIDER.md`.
-11. **Dispatch offer model** — Is a driver offered a task that expires if not accepted, or
-    directly assigned and able to reject (`docs/DOMAIN_MODEL.md` §11 currently models assignment
-    with reject-and-redispatch)?
-12. **Delivery state machine for the driver app** — `docs/RIDER.md` lists states that differ from
-    `docs/DOMAIN_MODEL.md` §11 (for example "arrived at customer"). Which is authoritative?
-13. **Driver location reporting** — How often is location sent, and is background location
-    required during a delivery?
-14. **Vendor rejection** — There is no rejected status for a vendor application. Should there be,
-    and should it carry a reason shown to the vendor, as it does for drivers?
-15. **Business logo** — Optional or required at registration?
-16. **Overnight opening hours** — Can a location close after midnight (for example 18:00 to
-    02:00)? The current model does not support it.
-17. **Category mappings** — Which business types should see bakery, dessert, and food-truck
-    categories? Current mappings for those are inferred, not confirmed.
 
 ## 9. Risks
 

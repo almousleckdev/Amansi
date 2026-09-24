@@ -52,7 +52,7 @@ tenant isolation is ambiguous, it must be flagged as an open question — never 
 | `docs/IMPLEMENTATION_BLUEPRINT.md` | Implementation-grade detail — aggregates, API/event contracts, database/concurrency, resilience, client architecture, deployment |
 | `docs/PLATFORM_ADMIN_BRIEF.md`, `docs/PlatformAdminDashboard.md` | Platform Admin panel scope and dashboard specification |
 | `docs/VendorDashboard.md` | Vendor dashboard and registration specification |
-| `docs/RIDER.md` | Driver app post-registration experience specification (blocked on Delivery & Dispatch, see PRQ-10 to PRQ-13) |
+| `docs/RIDER.md` | Driver app post-registration experience specification (blocked on Delivery & Dispatch) |
 
 Read `DOMAIN_MODEL.md` and `MULTI_TENANCY.md` before touching anything related to vendors,
 orders, or tenant-scoped data. Read `ARCHITECTURE.md` before creating any new module, service,

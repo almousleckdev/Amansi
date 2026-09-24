@@ -249,6 +249,11 @@ domain one, and is not resolved here). Once a DeliveryTask is `PICKED_UP` or lat
 at that point the order physically exists in the driver's possession and re-dispatch from scratch
 is not meaningful in the same way.
 
+**Offer and completion (confirmed 2026-09-24):** an assignment is a timed offer of roughly 30-45
+seconds. If the driver does not accept in time it is treated like a rejection and the task
+returns to `UNASSIGNED` for re-dispatch, within the same bounded retry count. Completing a
+delivery (`EN_ROUTE_TO_CUSTOMER` to `DELIVERED`) requires the customer's OTP.
+
 The actual assignment/matching algorithm (nearest driver, load balancing, etc.) is explicitly out
 of scope for this phase (`PRODUCT_REQUIREMENTS.md` §6) — the domain only needs to support "a
 DeliveryTask gets assigned a driver somehow," with the retry/failure semantics above being the
