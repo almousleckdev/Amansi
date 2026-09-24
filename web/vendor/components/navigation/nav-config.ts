@@ -119,6 +119,10 @@ export function getBreadcrumbs(pathname: string): Breadcrumb[] {
     return [{ label: NAV_TOP.label, href: NAV_TOP.href }];
   }
 
+  if (pathname === "/profile") {
+    return [{ label: "Profile", href: "/profile" }];
+  }
+
   for (const group of NAV_GROUPS) {
     const item = group.items.find((candidate) => pathname.startsWith(candidate.href));
     if (item) {

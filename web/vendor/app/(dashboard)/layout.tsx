@@ -5,11 +5,14 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import { loadVendorProfile } from "@/lib/auth/load-profile";
-import { REJECTED_PATH, SUSPENDED_PATH, WAITING_PATH } from "@/lib/auth/constants";
+import { CHANGE_PASSWORD_PATH, REJECTED_PATH, SUSPENDED_PATH, WAITING_PATH } from "@/lib/auth/constants";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [profile, cookieStore] = await Promise.all([loadVendorProfile(), cookies()]);
 
+  if (profile.mustChangePassword) {
+    redirect(CHANGE_PASSWORD_PATH);
+  }
   if (profile.businessStatus === "PENDING_REVIEW") {
     redirect(WAITING_PATH);
   }

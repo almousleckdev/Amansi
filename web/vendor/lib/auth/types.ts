@@ -25,6 +25,7 @@ export type VendorProfile = {
   businessLogoUrl: string | null;
   businessRejectionReason: string | null;
   permissions: VendorPermission[];
+  mustChangePassword: boolean;
 };
 
 export type TokenPair = {

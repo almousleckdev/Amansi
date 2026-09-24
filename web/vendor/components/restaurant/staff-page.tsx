@@ -23,6 +23,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { StaffInviteDialog, ROLE_LABELS } from "@/components/restaurant/staff-invite-dialog";
+import { StaffPasswordResetDialog } from "@/components/restaurant/staff-password-reset-dialog";
 import { useAuth } from "@/components/providers/auth-provider";
 import { clientFetch } from "@/lib/api/client";
 import { STAFF_KEY, fetchStaff } from "@/lib/restaurant/queries";
@@ -33,7 +34,9 @@ type Dialogs =
   | { kind: "closed" }
   | { kind: "invite" }
   | { kind: "role"; member: StaffMember }
-  | { kind: "toggle"; member: StaffMember };
+  | { kind: "toggle"; member: StaffMember }
+  | { kind: "reset"; member: StaffMember }
+  | { kind: "remove"; member: StaffMember };
 
 export function StaffPage() {
   const { can, profile } = useAuth();
@@ -69,6 +72,16 @@ export function StaffPage() {
       await queryClient.invalidateQueries({ queryKey: STAFF_KEY });
     },
     onError: (error) => toast.error(error instanceof ApiError ? error.message : "Could not update the staff member."),
+    onSettled: () => setDialog({ kind: "closed" }),
+  });
+
+  const removeMutation = useMutation({
+    mutationFn: (member: StaffMember) => clientFetch(`/api/restaurant/staff/${member.id}`, { method: "DELETE" }),
+    onSuccess: async () => {
+      toast.success("Staff member removed.");
+      await queryClient.invalidateQueries({ queryKey: STAFF_KEY });
+    },
+    onError: (error) => toast.error(error instanceof ApiError ? error.message : "Could not remove the staff member."),
     onSettled: () => setDialog({ kind: "closed" }),
   });
 
@@ -151,9 +164,17 @@ export function StaffPage() {
                           </Button>
                         ) : null}
                         {mayManage(member) ? (
-                          <Button size="sm" variant="outline" onClick={() => setDialog({ kind: "toggle", member })}>
-                            {member.active ? "Deactivate" : "Reactivate"}
-                          </Button>
+                          <>
+                            <Button size="sm" variant="outline" onClick={() => setDialog({ kind: "toggle", member })}>
+                              {member.active ? "Deactivate" : "Reactivate"}
+                            </Button>
+                            <Button size="sm" variant="outline" onClick={() => setDialog({ kind: "reset", member })}>
+                              Reset password
+                            </Button>
+                            <Button size="sm" variant="outline" onClick={() => setDialog({ kind: "remove", member })}>
+                              Remove
+                            </Button>
+                          </>
                         ) : null}
                       </div>
                     </TableCell>
@@ -166,6 +187,10 @@ export function StaffPage() {
       ) : null}
 
       {dialog.kind === "invite" ? <StaffInviteDialog canInviteManagers={canAssignRoles} onClose={() => setDialog({ kind: "closed" })} /> : null}
+
+      {dialog.kind === "reset" ? (
+        <StaffPasswordResetDialog member={dialog.member} onClose={() => setDialog({ kind: "closed" })} />
+      ) : null}
 
       {dialog.kind === "role" ? (
         <Dialog open onOpenChange={(open) => !open && !roleMutation.isPending && setDialog({ kind: "closed" })}>
@@ -208,7 +233,7 @@ export function StaffPage() {
             <AlertDialogDescription>
               {dialog.kind === "toggle" && !dialog.member.active
                 ? "They will be able to sign in again."
-                : "They will be signed out of the dashboard and will not be able to sign in until you reactivate them."}
+                : "Deactivating blocks this staff member from signing in and ends their access. Reactivate them at any time to unblock them."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -222,6 +247,32 @@ export function StaffPage() {
             >
               {toggleMutation.isPending ? <Loader2 className="animate-spin" /> : null}
               {dialog.kind === "toggle" && !dialog.member.active ? "Reactivate" : "Deactivate"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={dialog.kind === "remove"} onOpenChange={(open) => !open && setDialog({ kind: "closed" })}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove this staff member?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {dialog.kind === "remove"
+                ? `${dialog.member.phoneNumber} will be removed from your team and can no longer sign in. Their phone number can be used again for a new staff account. This cannot be undone.`
+                : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={removeMutation.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={removeMutation.isPending}
+              onClick={(event) => {
+                event.preventDefault();
+                if (dialog.kind === "remove") removeMutation.mutate(dialog.member);
+              }}
+            >
+              {removeMutation.isPending ? <Loader2 className="animate-spin" /> : null}
+              Remove
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

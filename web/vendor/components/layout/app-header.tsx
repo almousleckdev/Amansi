@@ -1,7 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Bell, LifeBuoy } from "lucide-react";
+import Link from "next/link";
+import { LifeBuoy } from "lucide-react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -15,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { getBreadcrumbs } from "@/components/navigation/nav-config";
 import { LocationSwitcher } from "./location-switcher";
+import { NotificationsMenu } from "./notifications-menu";
 import { UserMenu } from "./user-menu";
 
 export function AppHeader() {
@@ -50,11 +52,11 @@ export function AppHeader() {
 
       <div className="flex flex-1 items-center justify-end gap-1.5">
         <LocationSwitcher />
-        <Button variant="ghost" size="icon" aria-label="Notifications">
-          <Bell />
-        </Button>
-        <Button variant="ghost" size="icon" aria-label="Support">
-          <LifeBuoy />
+        <NotificationsMenu />
+        <Button variant="ghost" size="icon" aria-label="Support" asChild>
+          <Link href="/support">
+            <LifeBuoy />
+          </Link>
         </Button>
         <Separator orientation="vertical" className="mx-1 h-6" />
         <UserMenu />

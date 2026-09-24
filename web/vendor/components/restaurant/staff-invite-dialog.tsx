@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PhoneNumberField } from "@/components/forms/phone-number-field";
@@ -20,19 +21,23 @@ export const ROLE_LABELS = { OWNER: "Owner", MANAGER: "Manager", STAFF: "Staff" 
 export function StaffInviteDialog({ canInviteManagers, onClose }: { canInviteManagers: boolean; onClose: () => void }) {
   const queryClient = useQueryClient();
   const {
+    register,
     control,
     handleSubmit,
     formState: { errors },
   } = useForm<StaffInviteFormValues>({
     resolver: zodResolver(staffInviteSchema),
-    defaultValues: { phoneNumber: "", role: "STAFF" },
+    defaultValues: { phoneNumber: "", password: "", confirmPassword: "", role: "STAFF" },
   });
 
   const mutation = useMutation({
     mutationFn: (values: StaffInviteFormValues) =>
-      clientFetch("/api/restaurant/staff", { method: "POST", body: { ...values, locationScope: { type: "ALL" } } }),
+      clientFetch("/api/restaurant/staff", {
+        method: "POST",
+        body: { phoneNumber: values.phoneNumber, password: values.password, role: values.role, locationScope: { type: "ALL" } },
+      }),
     onSuccess: async () => {
-      toast.success("Staff member added. They can sign in with their phone number.");
+      toast.success("Staff member added. They can sign in with their phone number and the temporary password.");
       await queryClient.invalidateQueries({ queryKey: STAFF_KEY });
       onClose();
     },
@@ -46,7 +51,8 @@ export function StaffInviteDialog({ canInviteManagers, onClose }: { canInviteMan
           <DialogHeader>
             <DialogTitle>Add a staff member</DialogTitle>
             <DialogDescription>
-              They sign in to the vendor dashboard with this phone number. The role controls what they can do.
+              They sign in with this phone number and the temporary password you set, and are asked to choose their own
+              password the first time. The role controls what they can do.
             </DialogDescription>
           </DialogHeader>
 
@@ -66,6 +72,18 @@ export function StaffInviteDialog({ canInviteManagers, onClose }: { canInviteMan
               )}
             />
             {errors.phoneNumber ? <p className="text-sm text-destructive">{errors.phoneNumber.message}</p> : null}
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="staff-password">Temporary password</Label>
+            <Input id="staff-password" type="password" autoComplete="new-password" className="h-11" {...register("password")} />
+            {errors.password ? <p className="text-sm text-destructive">{errors.password.message}</p> : null}
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="staff-password-confirm">Confirm temporary password</Label>
+            <Input id="staff-password-confirm" type="password" autoComplete="new-password" className="h-11" {...register("confirmPassword")} />
+            {errors.confirmPassword ? <p className="text-sm text-destructive">{errors.confirmPassword.message}</p> : null}
           </div>
 
           <div className="flex flex-col gap-1.5">

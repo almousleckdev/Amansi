@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { LogOut, Settings } from "lucide-react";
+import { LogOut, Settings, User } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/components/providers/auth-provider";
 import { LogoutDialog } from "./logout-dialog";
 
@@ -21,9 +21,8 @@ const ROLE_LABELS: Record<string, string> = {
   STAFF: "Staff",
 };
 
-function initials(phoneNumber: string): string {
-  const digits = phoneNumber.replace(/\D/g, "");
-  return digits.slice(-2) || "VS";
+function businessInitial(displayName: string): string {
+  return displayName.trim().slice(0, 1).toUpperCase() || "A";
 }
 
 export function UserMenu() {
@@ -40,7 +39,8 @@ export function UserMenu() {
             aria-label="Vendor profile menu"
           >
             <Avatar className="size-8">
-              <AvatarFallback className="text-xs">{initials(profile.phoneNumber)}</AvatarFallback>
+              {profile.businessLogoUrl ? <AvatarImage src={profile.businessLogoUrl} alt={`${profile.businessDisplayName} logo`} className="object-contain" /> : null}
+              <AvatarFallback className="text-xs">{businessInitial(profile.businessDisplayName)}</AvatarFallback>
             </Avatar>
           </button>
         </DropdownMenuTrigger>
@@ -52,6 +52,12 @@ export function UserMenu() {
             </span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <Link href="/profile">
+              <User />
+              Profile
+            </Link>
+          </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <Link href="/settings">
               <Settings />

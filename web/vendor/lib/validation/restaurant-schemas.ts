@@ -25,9 +25,27 @@ export type LocationFormValues = z.infer<typeof locationFormSchema>;
 
 export const STAFF_INVITE_ROLES = ["STAFF", "MANAGER"] as const;
 
-export const staffInviteSchema = z.object({
-  phoneNumber: internationalPhone,
-  role: z.enum(STAFF_INVITE_ROLES),
-});
+const newPassword = z.string().min(8, "Password must be at least 8 characters").max(128, "Password is too long");
+
+export const staffInviteSchema = z
+  .object({
+    phoneNumber: internationalPhone,
+    password: newPassword,
+    confirmPassword: z.string(),
+    role: z.enum(STAFF_INVITE_ROLES),
+  })
+  .refine((values) => values.password === values.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match",
+  });
+
+export const staffPasswordResetSchema = z
+  .object({ password: newPassword, confirmPassword: z.string() })
+  .refine((values) => values.password === values.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match",
+  });
+
+export type StaffPasswordResetFormValues = z.infer<typeof staffPasswordResetSchema>;
 
 export type StaffInviteFormValues = z.infer<typeof staffInviteSchema>;
