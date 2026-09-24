@@ -21,11 +21,17 @@ public class AdminUser {
     private boolean mustChangePassword;
     private int failedLoginAttempts;
     private @Nullable Instant lockedUntil;
+    private @Nullable String displayName;
+    private @Nullable String email;
+    private @Nullable String phone;
+    private @Nullable String avatarUrl;
     private final Instant createdAt;
 
     private AdminUser(
             UUID id, String username, String passwordHash, Set<UUID> roleIds, AdminUserStatus status,
-            boolean mustChangePassword, int failedLoginAttempts, @Nullable Instant lockedUntil, Instant createdAt) {
+            boolean mustChangePassword, int failedLoginAttempts, @Nullable Instant lockedUntil,
+            @Nullable String displayName, @Nullable String email, @Nullable String phone, @Nullable String avatarUrl,
+            Instant createdAt) {
         this.id = id;
         this.username = username;
         this.passwordHash = passwordHash;
@@ -34,6 +40,10 @@ public class AdminUser {
         this.mustChangePassword = mustChangePassword;
         this.failedLoginAttempts = failedLoginAttempts;
         this.lockedUntil = lockedUntil;
+        this.displayName = displayName;
+        this.email = email;
+        this.phone = phone;
+        this.avatarUrl = avatarUrl;
         this.createdAt = createdAt;
     }
 
@@ -41,13 +51,17 @@ public class AdminUser {
         if (username == null || username.isBlank()) {
             throw new IllegalArgumentException("username must not be blank");
         }
-        return new AdminUser(UUID.randomUUID(), username, passwordHash, Set.of(), AdminUserStatus.ACTIVE, true, 0, null, now);
+        return new AdminUser(UUID.randomUUID(), username, passwordHash, Set.of(), AdminUserStatus.ACTIVE, true, 0, null,
+            null, null, null, null, now);
     }
 
     public static AdminUser reconstitute(
             UUID id, String username, String passwordHash, Set<UUID> roleIds, AdminUserStatus status,
-            boolean mustChangePassword, int failedLoginAttempts, @Nullable Instant lockedUntil, Instant createdAt) {
-        return new AdminUser(id, username, passwordHash, roleIds, status, mustChangePassword, failedLoginAttempts, lockedUntil, createdAt);
+            boolean mustChangePassword, int failedLoginAttempts, @Nullable Instant lockedUntil,
+            @Nullable String displayName, @Nullable String email, @Nullable String phone, @Nullable String avatarUrl,
+            Instant createdAt) {
+        return new AdminUser(id, username, passwordHash, roleIds, status, mustChangePassword, failedLoginAttempts,
+            lockedUntil, displayName, email, phone, avatarUrl, createdAt);
     }
 
     public void recordFailedLogin(Instant now) {
@@ -96,6 +110,20 @@ public class AdminUser {
         this.lockedUntil = null;
     }
 
+    public void updateProfile(@Nullable String newDisplayName, @Nullable String newEmail, @Nullable String newPhone) {
+        this.displayName = blankToNull(newDisplayName);
+        this.email = blankToNull(newEmail);
+        this.phone = blankToNull(newPhone);
+    }
+
+    public void changeAvatar(String newAvatarUrl) {
+        this.avatarUrl = newAvatarUrl;
+    }
+
+    private static @Nullable String blankToNull(@Nullable String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+
     public void assignRole(UUID roleId) {
         roleIds.add(roleId);
     }
@@ -134,6 +162,22 @@ public class AdminUser {
 
     public @Nullable Instant lockedUntil() {
         return lockedUntil;
+    }
+
+    public @Nullable String displayName() {
+        return displayName;
+    }
+
+    public @Nullable String email() {
+        return email;
+    }
+
+    public @Nullable String phone() {
+        return phone;
+    }
+
+    public @Nullable String avatarUrl() {
+        return avatarUrl;
     }
 
     public Instant createdAt() {
