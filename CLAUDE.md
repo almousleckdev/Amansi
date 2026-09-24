@@ -28,10 +28,12 @@ it.
 Client surfaces: the `apps/user` (customer) and `apps/rider` (driver) Flutter apps have their
 first real features (phone/OTP/password auth for `apps/user`; a multi-step onboarding flow plus
 application-status and rejection-reason display for `apps/rider`). `web/admin` has auth, dashboard
-shell, and vendor and driver application review. `web/vendor` has auth, a multi-step registration
+shell, vendor and driver application review, catalog taxonomy management, customers
+(read-only), and Administration (admin users, roles and permissions, audit log). `web/vendor` has auth, a multi-step registration
 wizard (business, location with Google Maps picker and opening hours, owner ID, documents), and a
 dashboard shell with working Menu pages (products with image and options, menu groups, platform
-categories, options overview); its other feature pages are still empty.
+categories, options), and the Restaurant section (business profile, locations, opening hours,
+staff with a fixed role-to-permission matrix, see PRQ-18); its other feature pages are still empty.
 
 The rider app's post-registration experience (`docs/RIDER.md`) depends on Delivery & Dispatch,
 which is domain-design-only. It must not be built ahead of that backend slice.
