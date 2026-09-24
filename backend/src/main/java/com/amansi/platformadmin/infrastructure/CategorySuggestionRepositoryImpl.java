@@ -30,6 +30,11 @@ class CategorySuggestionRepositoryImpl implements CategorySuggestionRepository {
     }
 
     @Override
+    public List<CategorySuggestion> findByBusinessId(UUID businessId) {
+        return jpaRepository.findByBusinessIdOrderByCreatedAtDesc(businessId).stream().map(this::toDomain).toList();
+    }
+
+    @Override
     public void save(CategorySuggestion suggestion) {
         var existing = jpaRepository.findById(suggestion.id());
         if (existing.isPresent()) {

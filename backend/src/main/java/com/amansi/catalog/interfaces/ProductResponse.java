@@ -12,14 +12,15 @@ public record ProductResponse(
     String name,
     @Nullable String description,
     MoneyResponse basePrice,
-    @Nullable String imageUrl,
+    List<ProductImageResponse> images,
     String status,
     List<OptionGroupResponse> optionGroups) {
 
     public static ProductResponse from(Product product) {
         return new ProductResponse(
             product.id(), product.categoryId(), product.name(), product.description(),
-            MoneyResponse.from(product.basePrice()), product.imageUrl(), product.status().name(),
+            MoneyResponse.from(product.basePrice()),
+            product.images().stream().map(ProductImageResponse::from).toList(), product.status().name(),
             product.optionGroups().stream().map(OptionGroupResponse::from).toList());
     }
 }

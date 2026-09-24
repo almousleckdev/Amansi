@@ -2,6 +2,7 @@ package com.amansi.catalog.application;
 
 import com.amansi.catalog.domain.OptionGroup;
 import com.amansi.catalog.domain.Product;
+import com.amansi.catalog.domain.ProductImage;
 import com.amansi.catalog.domain.ProductRepository;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
@@ -42,9 +43,9 @@ public class ProductService {
 
     @Transactional
     @TenantScoped
-    public Product create(TenantId businessId, UUID categoryId, String name, @Nullable String description, Money basePrice, @Nullable String imageUrl) {
+    public Product create(TenantId businessId, UUID categoryId, String name, @Nullable String description, Money basePrice) {
         requireActiveMenuCategory(categoryId);
-        var product = Product.create(businessId, categoryId, name, description, basePrice, imageUrl, clock.instant());
+        var product = Product.create(businessId, categoryId, name, description, basePrice, clock.instant());
         repository.save(product);
         return product;
     }
@@ -84,23 +85,30 @@ public class ProductService {
 
     @Transactional
     @TenantScoped
-    public void updateImageUrl(UUID productId, @Nullable String newImageUrl) {
+    public ProductImage addImage(UUID productId, MultipartFile file) {
         var product = findOrThrow(productId);
-        product.updateImageUrl(newImageUrl);
+        if (file.isEmpty() || file.getContentType() == null || !ACCEPTED_IMAGE_TYPES.contains(file.getContentType())) {
+            throw new DomainException("the product image must be a JPG, PNG or WebP file");
+        }
+        var image = product.addImage(storageService.upload(product.id(), PRODUCT_IMAGE_DOCUMENT_TYPE, file));
+        repository.save(product);
+        return image;
+    }
+
+    @Transactional
+    @TenantScoped
+    public void removeImage(UUID productId, UUID imageId) {
+        var product = findOrThrow(productId);
+        product.removeImage(imageId);
         repository.save(product);
     }
 
     @Transactional
     @TenantScoped
-    public String uploadImage(UUID productId, MultipartFile file) {
+    public void replaceOptionGroup(UUID productId, UUID optionGroupId, OptionGroup replacement) {
         var product = findOrThrow(productId);
-        if (file.isEmpty() || file.getContentType() == null || !ACCEPTED_IMAGE_TYPES.contains(file.getContentType())) {
-            throw new DomainException("the product image must be a JPG, PNG or WebP file");
-        }
-        var url = storageService.upload(product.id(), PRODUCT_IMAGE_DOCUMENT_TYPE, file);
-        product.updateImageUrl(url);
+        product.replaceOptionGroup(optionGroupId, replacement);
         repository.save(product);
-        return url;
     }
 
     @Transactional

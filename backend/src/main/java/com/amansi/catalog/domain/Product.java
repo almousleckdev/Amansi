@@ -12,44 +12,46 @@ import java.util.UUID;
 
 public class Product {
 
+    public static final int MAX_IMAGES = 6;
+
     private final UUID id;
     private final TenantId businessId;
     private UUID categoryId;
     private String name;
     private @Nullable String description;
     private Money basePrice;
-    private @Nullable String imageUrl;
     private ProductStatus status;
+    private final List<ProductImage> images = new ArrayList<>();
     private final List<OptionGroup> optionGroups = new ArrayList<>();
     private final Instant createdAt;
 
     private Product(
             UUID id, TenantId businessId, UUID categoryId, String name, @Nullable String description,
-            Money basePrice, @Nullable String imageUrl, ProductStatus status, Instant createdAt) {
+            Money basePrice, ProductStatus status, Instant createdAt) {
         this.id = id;
         this.businessId = businessId;
         this.categoryId = categoryId;
         this.name = name;
         this.description = description;
         this.basePrice = basePrice;
-        this.imageUrl = imageUrl;
         this.status = status;
         this.createdAt = createdAt;
     }
 
     public static Product create(
             TenantId businessId, UUID categoryId, String name, @Nullable String description,
-            Money basePrice, @Nullable String imageUrl, Instant now) {
+            Money basePrice, Instant now) {
         validateName(name);
-        return new Product(UUID.randomUUID(), businessId, categoryId, name, description, basePrice, imageUrl,
+        return new Product(UUID.randomUUID(), businessId, categoryId, name, description, basePrice,
             ProductStatus.ACTIVE, now);
     }
 
     public static Product reconstitute(
             UUID id, TenantId businessId, UUID categoryId, String name, @Nullable String description,
-            Money basePrice, @Nullable String imageUrl, ProductStatus status, List<OptionGroup> optionGroups,
+            Money basePrice, ProductStatus status, List<ProductImage> images, List<OptionGroup> optionGroups,
             Instant createdAt) {
-        var product = new Product(id, businessId, categoryId, name, description, basePrice, imageUrl, status, createdAt);
+        var product = new Product(id, businessId, categoryId, name, description, basePrice, status, createdAt);
+        product.images.addAll(images);
         product.optionGroups.addAll(optionGroups);
         return product;
     }
@@ -77,8 +79,20 @@ public class Product {
         this.categoryId = newCategoryId;
     }
 
-    public void updateImageUrl(@Nullable String newImageUrl) {
-        this.imageUrl = newImageUrl;
+    public ProductImage addImage(String url) {
+        if (images.size() >= MAX_IMAGES) {
+            throw new DomainException("a product can have at most " + MAX_IMAGES + " images");
+        }
+        var image = ProductImage.of(url);
+        images.add(image);
+        return image;
+    }
+
+    public void removeImage(UUID imageId) {
+        boolean removed = images.removeIf(image -> image.id().equals(imageId));
+        if (!removed) {
+            throw new DomainException("image not found on product: " + imageId);
+        }
     }
 
     public void activate() {
@@ -91,6 +105,16 @@ public class Product {
 
     public void addOptionGroup(OptionGroup optionGroup) {
         optionGroups.add(optionGroup);
+    }
+
+    public void replaceOptionGroup(UUID optionGroupId, OptionGroup replacement) {
+        for (int index = 0; index < optionGroups.size(); index++) {
+            if (optionGroups.get(index).id().equals(optionGroupId)) {
+                optionGroups.set(index, replacement);
+                return;
+            }
+        }
+        throw new DomainException("option group not found on product: " + optionGroupId);
     }
 
     public void removeOptionGroup(UUID optionGroupId) {
@@ -124,8 +148,8 @@ public class Product {
         return basePrice;
     }
 
-    public @Nullable String imageUrl() {
-        return imageUrl;
+    public List<ProductImage> images() {
+        return List.copyOf(images);
     }
 
     public ProductStatus status() {

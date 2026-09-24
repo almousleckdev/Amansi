@@ -6,6 +6,7 @@ import com.amansi.platformadmin.domain.AuditResult;
 import com.amansi.platformadmin.domain.Category;
 import com.amansi.platformadmin.domain.CategoryKind;
 import com.amansi.platformadmin.domain.CategoryRepository;
+import com.amansi.platformadmin.domain.CategoryStatus;
 import com.amansi.platformadmin.domain.CategorySuggestion;
 import com.amansi.platformadmin.domain.CategorySuggestionRepository;
 import com.amansi.platformadmin.domain.CategorySuggestionStatus;
@@ -14,13 +15,18 @@ import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.jspecify.annotations.Nullable;
+
 import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
 @NamedInterface
 @Service
 public class CategorySuggestionService {
+
+    private static final int MAX_REQUESTED_NAME_LENGTH = 80;
 
     private final CategorySuggestionRepository suggestionRepository;
     private final CategoryRepository categoryRepository;
@@ -39,6 +45,44 @@ public class CategorySuggestionService {
     @Transactional
     public void submit(CategoryKind kind, String suggestedName, UUID businessId) {
         suggestionRepository.save(CategorySuggestion.submit(kind, suggestedName, businessId, clock.instant()));
+    }
+
+    @Transactional
+    public CategoryRequestView requestCategory(CategoryKind kind, String name, UUID businessId) {
+        var trimmed = name == null ? "" : name.trim();
+        if (trimmed.isEmpty() || trimmed.length() > MAX_REQUESTED_NAME_LENGTH) {
+            throw new DomainException("the category name must be between 1 and " + MAX_REQUESTED_NAME_LENGTH + " characters");
+        }
+        boolean alreadyExists = categoryRepository.findByKind(kind).stream()
+            .anyMatch(category -> category.status() == CategoryStatus.ACTIVE && category.name().equalsIgnoreCase(trimmed));
+        if (alreadyExists) {
+            throw new DomainException("a category named \"" + trimmed + "\" already exists");
+        }
+        boolean alreadyRequested = suggestionRepository.findByBusinessId(businessId).stream()
+            .anyMatch(suggestion -> suggestion.kind() == kind
+                && suggestion.status() == CategorySuggestionStatus.PENDING
+                && suggestion.suggestedName().equalsIgnoreCase(trimmed));
+        if (alreadyRequested) {
+            throw new DomainException("you have already requested \"" + trimmed + "\"");
+        }
+        var suggestion = CategorySuggestion.submit(kind, trimmed, businessId, clock.instant());
+        suggestionRepository.save(suggestion);
+        return CategoryRequestView.of(suggestion);
+    }
+
+    @Transactional(readOnly = true)
+    public List<CategoryRequestView> listRequestsOf(UUID businessId) {
+        return suggestionRepository.findByBusinessId(businessId).stream().map(CategoryRequestView::of).toList();
+    }
+
+    public record CategoryRequestView(
+            UUID id, CategoryKind kind, String name, String status, @Nullable String reviewNote, Instant createdAt) {
+
+        static CategoryRequestView of(CategorySuggestion suggestion) {
+            return new CategoryRequestView(
+                suggestion.id(), suggestion.kind(), suggestion.suggestedName(), suggestion.status().name(),
+                suggestion.reviewNote(), suggestion.createdAt());
+        }
     }
 
     @RequiresPermission(Permission.CATEGORY_SUGGESTION_REVIEW)

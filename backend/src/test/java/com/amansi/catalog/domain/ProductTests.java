@@ -18,7 +18,7 @@ class ProductTests {
     private static final Money BASE_PRICE = Money.of(2500, CurrencyCode.XOF);
 
     private Product newProduct() {
-        return Product.create(TenantId.generate(), UUID.randomUUID(), "Jollof Rice", "Spicy rice dish", BASE_PRICE, null, NOW);
+        return Product.create(TenantId.generate(), UUID.randomUUID(), "Jollof Rice", "Spicy rice dish", BASE_PRICE, NOW);
     }
 
     @Test
@@ -31,7 +31,7 @@ class ProductTests {
 
     @Test
     void creatingAProductWithABlankNameThrows() {
-        assertThatThrownBy(() -> Product.create(TenantId.generate(), UUID.randomUUID(), " ", null, BASE_PRICE, null, NOW))
+        assertThatThrownBy(() -> Product.create(TenantId.generate(), UUID.randomUUID(), " ", null, BASE_PRICE, NOW))
             .isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -102,5 +102,20 @@ class ProductTests {
         product.removeOptionGroup(optionGroup.id());
 
         assertThat(product.optionGroups()).isEmpty();
+    }
+
+    @Test
+    void aProductHoldsAtMostSixImagesAndImagesCanBeRemoved() {
+        var product = newProduct();
+        var first = product.addImage("https://img/1");
+        for (int count = 1; count < Product.MAX_IMAGES; count++) {
+            product.addImage("https://img/" + (count + 1));
+        }
+
+        assertThatThrownBy(() -> product.addImage("https://img/7")).isInstanceOf(DomainException.class);
+
+        product.removeImage(first.id());
+        assertThat(product.images()).hasSize(Product.MAX_IMAGES - 1);
+        assertThatThrownBy(() -> product.removeImage(first.id())).isInstanceOf(DomainException.class);
     }
 }

@@ -1,6 +1,7 @@
 package com.amansi.catalog.application;
 
 import com.amansi.catalog.domain.OptionGroup;
+import com.amansi.catalog.domain.Product;
 import com.amansi.catalog.domain.Option;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
@@ -109,7 +110,7 @@ class CatalogIntegrationTests {
         var businessId = TenantId.generate();
 
         TenantContext.set(businessId);
-        assertThatThrownBy(() -> productService.create(businessId, UUID.randomUUID(), "Jollof Rice", null, BASE_PRICE, null))
+        assertThatThrownBy(() -> productService.create(businessId, UUID.randomUUID(), "Jollof Rice", null, BASE_PRICE))
             .isInstanceOf(ResourceNotFoundException.class);
         TenantContext.clear();
     }
@@ -120,7 +121,7 @@ class CatalogIntegrationTests {
         var cuisineCategoryId = createCuisineCategory("Malian");
 
         TenantContext.set(businessId);
-        assertThatThrownBy(() -> productService.create(businessId, cuisineCategoryId, "Jollof Rice", null, BASE_PRICE, null))
+        assertThatThrownBy(() -> productService.create(businessId, cuisineCategoryId, "Jollof Rice", null, BASE_PRICE))
             .isInstanceOf(ResourceNotFoundException.class);
         TenantContext.clear();
     }
@@ -132,7 +133,7 @@ class CatalogIntegrationTests {
         var categoryId = createMenuCategory("Starters");
 
         TenantContext.set(businessId);
-        var product = productService.create(businessId, categoryId, "Jollof Rice", null, BASE_PRICE, null);
+        var product = productService.create(businessId, categoryId, "Jollof Rice", null, BASE_PRICE);
         TenantContext.clear();
 
         TenantContext.set(otherBusinessId);
@@ -147,7 +148,7 @@ class CatalogIntegrationTests {
         var categoryId = createMenuCategory("Mains");
 
         TenantContext.set(businessId);
-        var product = productService.create(businessId, categoryId, "Jollof Rice", "Spicy rice dish", BASE_PRICE, null);
+        var product = productService.create(businessId, categoryId, "Jollof Rice", "Spicy rice dish", BASE_PRICE);
 
         var spiceLevel = OptionGroup.create("Spice Level", true, 1, 1, 0);
         spiceLevel.addOption(Option.create("Mild", Money.zero(CurrencyCode.XOF), 0));
@@ -174,7 +175,7 @@ class CatalogIntegrationTests {
         var categoryId = createMenuCategory("Beverages");
 
         TenantContext.set(otherBusinessId);
-        var foreignProduct = productService.create(otherBusinessId, categoryId, "Bissap", null, Money.of(500, CurrencyCode.XOF), null);
+        var foreignProduct = productService.create(otherBusinessId, categoryId, "Bissap", null, Money.of(500, CurrencyCode.XOF));
         TenantContext.clear();
 
         TenantContext.set(businessId);
@@ -191,7 +192,7 @@ class CatalogIntegrationTests {
         var categoryId = createMenuCategory("Beverages");
 
         TenantContext.set(businessId);
-        var product = productService.create(businessId, categoryId, "Bissap", null, Money.of(500, CurrencyCode.XOF), null);
+        var product = productService.create(businessId, categoryId, "Bissap", null, Money.of(500, CurrencyCode.XOF));
         var menuGroup = menuGroupService.create(businessId, "Drinks", 0);
 
         menuGroupService.addProduct(menuGroup.id(), product.id());
@@ -202,16 +203,34 @@ class CatalogIntegrationTests {
     }
 
     @Test
-    void uploadingAnImageStoresItsUrlOnTheProduct() {
+    void uploadedImagesAreStoredInOrderAndCanBeRemoved() {
         var businessId = TenantId.generate();
         var categoryId = createMenuCategory("Starters");
         TenantContext.set(businessId);
-        var product = productService.create(businessId, categoryId, "Jollof Rice", null, BASE_PRICE, null);
+        var product = productService.create(businessId, categoryId, "Jollof Rice", null, BASE_PRICE);
 
-        var url = productService.uploadImage(product.id(), new MockMultipartFile("image", "rice.png", "image/png", new byte[] {1, 2, 3}));
+        var first = productService.addImage(product.id(), pngImage());
+        var second = productService.addImage(product.id(), pngImage());
 
-        assertThat(url).isEqualTo("in-memory://PRODUCT_IMAGE/" + product.id());
-        assertThat(productService.findById(product.id()).imageUrl()).isEqualTo(url);
+        assertThat(productService.findById(product.id()).images()).containsExactly(first, second);
+
+        productService.removeImage(product.id(), first.id());
+
+        assertThat(productService.findById(product.id()).images()).containsExactly(second);
+    }
+
+    @Test
+    void aProductCannotHoldMoreThanSixImages() {
+        var businessId = TenantId.generate();
+        var categoryId = createMenuCategory("Starters");
+        TenantContext.set(businessId);
+        var product = productService.create(businessId, categoryId, "Jollof Rice", null, BASE_PRICE);
+        for (int count = 0; count < Product.MAX_IMAGES; count++) {
+            productService.addImage(product.id(), pngImage());
+        }
+
+        assertThatThrownBy(() -> productService.addImage(product.id(), pngImage())).isInstanceOf(DomainException.class);
+        assertThat(productService.findById(product.id()).images()).hasSize(Product.MAX_IMAGES);
     }
 
     @Test
@@ -219,11 +238,37 @@ class CatalogIntegrationTests {
         var businessId = TenantId.generate();
         var categoryId = createMenuCategory("Starters");
         TenantContext.set(businessId);
-        var product = productService.create(businessId, categoryId, "Jollof Rice", null, BASE_PRICE, null);
+        var product = productService.create(businessId, categoryId, "Jollof Rice", null, BASE_PRICE);
 
-        assertThatThrownBy(() -> productService.uploadImage(
+        assertThatThrownBy(() -> productService.addImage(
                 product.id(), new MockMultipartFile("image", "menu.pdf", "application/pdf", new byte[] {1})))
             .isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void replacingAnOptionGroupKeepsItsPositionAndSwapsItsContent() {
+        var businessId = TenantId.generate();
+        var categoryId = createMenuCategory("Starters");
+        TenantContext.set(businessId);
+        var product = productService.create(businessId, categoryId, "Jollof Rice", null, BASE_PRICE);
+        var size = OptionGroup.create("Size", true, 1, 1, 0);
+        size.addOption(Option.create("Small", Money.of(0, CurrencyCode.XOF), 0));
+        var extras = OptionGroup.create("Extras", false, 0, 2, 1);
+        extras.addOption(Option.create("Egg", Money.of(300, CurrencyCode.XOF), 0));
+        productService.addOptionGroup(product.id(), size);
+        productService.addOptionGroup(product.id(), extras);
+
+        var replacement = OptionGroup.create("Portion", true, 1, 1, 0);
+        replacement.addOption(Option.create("Large", Money.of(500, CurrencyCode.XOF), 0));
+        productService.replaceOptionGroup(product.id(), size.id(), replacement);
+
+        var groups = productService.findById(product.id()).optionGroups();
+        assertThat(groups).extracting(OptionGroup::name).containsExactly("Portion", "Extras");
+        assertThat(groups.get(0).options()).extracting(Option::name).containsExactly("Large");
+    }
+
+    private static MockMultipartFile pngImage() {
+        return new MockMultipartFile("image", "photo.png", "image/png", new byte[] {1, 2, 3});
     }
 
     @TestConfiguration

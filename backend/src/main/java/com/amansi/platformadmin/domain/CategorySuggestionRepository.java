@@ -7,5 +7,6 @@ import java.util.UUID;
 public interface CategorySuggestionRepository {
     Optional<CategorySuggestion> findById(UUID id);
     List<CategorySuggestion> findByStatus(CategorySuggestionStatus status);
+    List<CategorySuggestion> findByBusinessId(UUID businessId);
     void save(CategorySuggestion suggestion);
 }

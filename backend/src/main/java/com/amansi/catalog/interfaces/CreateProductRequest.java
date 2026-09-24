@@ -11,6 +11,5 @@ public record CreateProductRequest(
     @NotNull UUID categoryId,
     @NotBlank String name,
     @Nullable String description,
-    @Valid @NotNull MoneyRequest basePrice,
-    @Nullable String imageUrl) {
+    @Valid @NotNull MoneyRequest basePrice) {
 }

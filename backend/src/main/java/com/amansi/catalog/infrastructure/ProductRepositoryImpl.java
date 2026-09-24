@@ -3,6 +3,7 @@ package com.amansi.catalog.infrastructure;
 import com.amansi.catalog.domain.Option;
 import com.amansi.catalog.domain.OptionGroup;
 import com.amansi.catalog.domain.Product;
+import com.amansi.catalog.domain.ProductImage;
 import com.amansi.catalog.domain.ProductRepository;
 import com.amansi.catalog.domain.ProductStatus;
 import com.amansi.sharedkernel.CurrencyCode;
@@ -44,14 +45,19 @@ class ProductRepositoryImpl implements ProductRepository {
             entity.setDescription(product.description());
             entity.setBasePriceMinorUnits(product.basePrice().amountMinorUnits());
             entity.setBasePriceCurrency(product.basePrice().currency().name());
-            entity.setImageUrl(product.imageUrl());
             entity.setStatus(product.status().name());
             entity.clearOptionGroups();
+            entity.clearImages();
         } else {
             entity = new ProductJpaEntity(
                 product.id(), product.businessId().value(), product.categoryId(), product.name(),
                 product.description(), product.basePrice().amountMinorUnits(), product.basePrice().currency().name(),
-                product.imageUrl(), product.status().name(), product.createdAt());
+                product.status().name(), product.createdAt());
+        }
+        var images = product.images();
+        for (int position = 0; position < images.size(); position++) {
+            var image = images.get(position);
+            entity.addImage(new ProductImageJpaEntity(image.id(), product.businessId().value(), image.url(), position));
         }
         for (var optionGroup : product.optionGroups()) {
             entity.addOptionGroup(toEntity(optionGroup, product.businessId().value()));
@@ -81,7 +87,8 @@ class ProductRepositoryImpl implements ProductRepository {
             entity.getId(), TenantId.of(entity.getBusinessId()), entity.getCategoryId(), entity.getName(),
             entity.getDescription(),
             Money.of(entity.getBasePriceMinorUnits(), CurrencyCode.valueOf(entity.getBasePriceCurrency())),
-            entity.getImageUrl(), ProductStatus.valueOf(entity.getStatus()),
+            ProductStatus.valueOf(entity.getStatus()),
+            entity.getImages().stream().map(image -> new ProductImage(image.getId(), image.getUrl())).toList(),
             optionGroups, entity.getCreatedAt());
     }
 

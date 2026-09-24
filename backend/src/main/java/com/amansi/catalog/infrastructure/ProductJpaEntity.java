@@ -8,6 +8,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -39,9 +41,6 @@ public class ProductJpaEntity {
     @Column(name = "base_price_currency", nullable = false)
     private String basePriceCurrency;
 
-    @Column(name = "image_url")
-    private String imageUrl;
-
     @Column(name = "status", nullable = false)
     private String status;
 
@@ -50,14 +49,20 @@ public class ProductJpaEntity {
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @OrderBy("displayOrder asc")
+    @Fetch(FetchMode.SUBSELECT)
     private final List<OptionGroupJpaEntity> optionGroups = new ArrayList<>();
+
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OrderBy("position asc")
+    @Fetch(FetchMode.SUBSELECT)
+    private final List<ProductImageJpaEntity> images = new ArrayList<>();
 
     protected ProductJpaEntity() {
     }
 
     public ProductJpaEntity(
             UUID id, UUID businessId, UUID categoryId, String name, String description,
-            long basePriceMinorUnits, String basePriceCurrency, String imageUrl, String status, Instant createdAt) {
+            long basePriceMinorUnits, String basePriceCurrency, String status, Instant createdAt) {
         this.id = id;
         this.businessId = businessId;
         this.categoryId = categoryId;
@@ -65,7 +70,6 @@ public class ProductJpaEntity {
         this.description = description;
         this.basePriceMinorUnits = basePriceMinorUnits;
         this.basePriceCurrency = basePriceCurrency;
-        this.imageUrl = imageUrl;
         this.status = status;
         this.createdAt = createdAt;
     }
@@ -77,17 +81,16 @@ public class ProductJpaEntity {
     public String getDescription() { return description; }
     public long getBasePriceMinorUnits() { return basePriceMinorUnits; }
     public String getBasePriceCurrency() { return basePriceCurrency; }
-    public String getImageUrl() { return imageUrl; }
     public String getStatus() { return status; }
     public Instant getCreatedAt() { return createdAt; }
     public List<OptionGroupJpaEntity> getOptionGroups() { return optionGroups; }
+    public List<ProductImageJpaEntity> getImages() { return images; }
 
     public void setCategoryId(UUID categoryId) { this.categoryId = categoryId; }
     public void setName(String name) { this.name = name; }
     public void setDescription(String description) { this.description = description; }
     public void setBasePriceMinorUnits(long basePriceMinorUnits) { this.basePriceMinorUnits = basePriceMinorUnits; }
     public void setBasePriceCurrency(String basePriceCurrency) { this.basePriceCurrency = basePriceCurrency; }
-    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
     public void setStatus(String status) { this.status = status; }
 
     public void addOptionGroup(OptionGroupJpaEntity optionGroup) {
@@ -97,5 +100,14 @@ public class ProductJpaEntity {
 
     public void clearOptionGroups() {
         optionGroups.clear();
+    }
+
+    public void addImage(ProductImageJpaEntity image) {
+        image.setProduct(this);
+        images.add(image);
+    }
+
+    public void clearImages() {
+        images.clear();
     }
 }

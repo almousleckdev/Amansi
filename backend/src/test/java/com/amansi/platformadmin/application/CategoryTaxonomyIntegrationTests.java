@@ -1,6 +1,7 @@
 package com.amansi.platformadmin.application;
 
 import com.amansi.platform.api.AuthorizationDeniedException;
+import com.amansi.platform.api.DomainException;
 import com.amansi.platformadmin.domain.CategoryKind;
 import com.amansi.platformadmin.domain.CategorySuggestionStatus;
 import com.amansi.sharedkernel.BusinessType;
@@ -129,5 +130,38 @@ class CategoryTaxonomyIntegrationTests {
         AdminActorContext.set(new ResolvedAdminActor(UUID.randomUUID(), Set.of(Permission.CATEGORY_READ)));
 
         assertThatThrownBy(() -> suggestionService.listPending()).isInstanceOf(AuthorizationDeniedException.class);
+    }
+
+    @Test
+    void aVendorRequestIsListedForThatBusinessWithItsReviewOutcome() {
+        var businessId = UUID.randomUUID();
+        var otherBusinessId = UUID.randomUUID();
+
+        var request = suggestionService.requestCategory(CategoryKind.MENU, "  Wraps  ", businessId);
+        suggestionService.requestCategory(CategoryKind.MENU, "Tacos", otherBusinessId);
+
+        assertThat(request.name()).isEqualTo("Wraps");
+        assertThat(suggestionService.listRequestsOf(businessId)).extracting(view -> view.name()).containsExactly("Wraps");
+
+        actAsReviewer();
+        suggestionService.reject(request.id(), "Too similar to Sandwiches & Burgers.");
+
+        var reviewed = suggestionService.listRequestsOf(businessId).get(0);
+        assertThat(reviewed.status()).isEqualTo("REJECTED");
+        assertThat(reviewed.reviewNote()).isEqualTo("Too similar to Sandwiches & Burgers.");
+    }
+
+    @Test
+    void aVendorCannotRequestAnExistingOrAlreadyRequestedCategory() {
+        var businessId = UUID.randomUUID();
+
+        assertThatThrownBy(() -> suggestionService.requestCategory(CategoryKind.MENU, "starters", businessId))
+            .isInstanceOf(DomainException.class);
+
+        suggestionService.requestCategory(CategoryKind.MENU, "Kebabs", businessId);
+        assertThatThrownBy(() -> suggestionService.requestCategory(CategoryKind.MENU, "KEBABS", businessId))
+            .isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> suggestionService.requestCategory(CategoryKind.MENU, "   ", businessId))
+            .isInstanceOf(DomainException.class);
     }
 }

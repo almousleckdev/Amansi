@@ -28,7 +28,7 @@ public class ProductController {
     public ProductResponse create(@Valid @RequestBody CreateProductRequest request) {
         var product = service.create(
             currentBusinessId(), request.categoryId(), request.name(), request.description(),
-            request.basePrice().toDomain(), request.imageUrl());
+            request.basePrice().toDomain());
         return ProductResponse.from(product);
     }
 
@@ -66,15 +66,16 @@ public class ProductController {
         service.changeCategory(productId, request.categoryId());
     }
 
-    @PutMapping("/{productId}/image")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void updateImageUrl(@PathVariable UUID productId, @Valid @RequestBody UpdateImageUrlRequest request) {
-        service.updateImageUrl(productId, request.imageUrl());
+    @PostMapping(value = "/{productId}/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public ProductImageResponse addImage(@PathVariable UUID productId, @RequestParam("image") MultipartFile image) {
+        return ProductImageResponse.from(service.addImage(productId, image));
     }
 
-    @PostMapping(value = "/{productId}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public UploadedImageResponse uploadImage(@PathVariable UUID productId, @RequestParam("image") MultipartFile image) {
-        return new UploadedImageResponse(service.uploadImage(productId, image));
+    @DeleteMapping("/{productId}/images/{imageId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeImage(@PathVariable UUID productId, @PathVariable UUID imageId) {
+        service.removeImage(productId, imageId);
     }
 
     @PostMapping("/{productId}/activate")
@@ -93,6 +94,13 @@ public class ProductController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void addOptionGroup(@PathVariable UUID productId, @Valid @RequestBody AddOptionGroupRequest request) {
         service.addOptionGroup(productId, request.toDomain());
+    }
+
+    @PutMapping("/{productId}/option-groups/{optionGroupId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void replaceOptionGroup(
+            @PathVariable UUID productId, @PathVariable UUID optionGroupId, @Valid @RequestBody AddOptionGroupRequest request) {
+        service.replaceOptionGroup(productId, optionGroupId, request.toDomain());
     }
 
     @DeleteMapping("/{productId}/option-groups/{optionGroupId}")
