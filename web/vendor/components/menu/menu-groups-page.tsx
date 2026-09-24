@@ -6,6 +6,7 @@ import { Boxes, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/feedback/empty-state";
+import { useAuth } from "@/components/providers/auth-provider";
 import { ErrorState } from "@/components/feedback/error-state";
 import { MenuGroupDialog } from "@/components/menu/menu-group-dialog";
 import { MenuGroupProductsDialog } from "@/components/menu/menu-group-products-dialog";
@@ -20,6 +21,7 @@ type Dialogs =
   | { kind: "products"; groupId: string };
 
 export function MenuGroupsPage() {
+  const canUpdate = useAuth().can("MENU_UPDATE");
   const [dialog, setDialog] = useState<Dialogs>({ kind: "closed" });
   const groups = useQuery({ queryKey: MENU_GROUPS_KEY, queryFn: fetchMenuGroups });
 
@@ -40,10 +42,12 @@ export function MenuGroupsPage() {
             in that section.
           </p>
         </div>
-        <Button onClick={() => setDialog({ kind: "create" })}>
-          <Plus className="size-4" />
-          New menu group
-        </Button>
+        {canUpdate ? (
+          <Button onClick={() => setDialog({ kind: "create" })}>
+            <Plus className="size-4" />
+            New menu group
+          </Button>
+        ) : null}
       </div>
 
       {groups.isLoading ? (
@@ -73,14 +77,16 @@ export function MenuGroupsPage() {
                 {group.productIds.length} product(s) · position {group.displayOrder}
               </p>
             </div>
-            <div className="flex gap-2">
-              <Button size="sm" variant="outline" onClick={() => setDialog({ kind: "products", groupId: group.id })}>
-                Products
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => setDialog({ kind: "edit", groupId: group.id })}>
-                Edit
-              </Button>
-            </div>
+            {canUpdate ? (
+              <div className="flex gap-2">
+                <Button size="sm" variant="outline" onClick={() => setDialog({ kind: "products", groupId: group.id })}>
+                  Products
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => setDialog({ kind: "edit", groupId: group.id })}>
+                  Edit
+                </Button>
+              </div>
+            ) : null}
           </li>
         ))}
       </ul>

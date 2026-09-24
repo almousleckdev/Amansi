@@ -4,11 +4,12 @@ import { createContext, useCallback, useContext, useMemo, useState } from "react
 import { useRouter } from "next/navigation";
 import { clientFetch } from "@/lib/api/client";
 import { LOGIN_PATH } from "@/lib/auth/constants";
-import type { VendorProfile, VendorStaffRole } from "@/lib/auth/types";
+import type { VendorPermission, VendorProfile, VendorStaffRole } from "@/lib/auth/types";
 
 type AuthContextValue = {
   profile: VendorProfile;
   hasRole: (allowed: VendorStaffRole | VendorStaffRole[]) => boolean;
+  can: (permission: VendorPermission) => boolean;
   logout: () => Promise<void>;
   isLoggingOut: boolean;
 };
@@ -27,6 +28,8 @@ export function AuthProvider({ profile, children }: { profile: VendorProfile; ch
     [profile.role],
   );
 
+  const can = useCallback((permission: VendorPermission) => profile.permissions.includes(permission), [profile.permissions]);
+
   const logout = useCallback(async () => {
     setIsLoggingOut(true);
     try {
@@ -38,8 +41,8 @@ export function AuthProvider({ profile, children }: { profile: VendorProfile; ch
   }, [router]);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ profile, hasRole, logout, isLoggingOut }),
-    [profile, hasRole, logout, isLoggingOut],
+    () => ({ profile, hasRole, can, logout, isLoggingOut }),
+    [profile, hasRole, can, logout, isLoggingOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

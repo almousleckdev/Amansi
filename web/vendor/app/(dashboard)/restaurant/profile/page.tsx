@@ -1,5 +1,5 @@
-import { ComingSoon } from "@/components/feedback/coming-soon";
+import { BusinessProfilePage } from "@/components/restaurant/business-profile-page";
 
 export default function Page() {
-  return <ComingSoon title="Business Profile" />;
+  return <BusinessProfilePage />;
 }
