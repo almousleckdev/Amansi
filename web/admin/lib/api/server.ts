@@ -23,6 +23,11 @@ async function toApiError(response: Response): Promise<ApiError> {
   return new ApiError(problem ?? { status: response.status, detail: "Request failed" });
 }
 
+async function parseBody<T>(response: Response): Promise<T> {
+  const text = await response.text();
+  return (text.length > 0 ? JSON.parse(text) : undefined) as T;
+}
+
 async function refreshAccessToken(): Promise<string | undefined> {
   const refreshToken = await getRefreshToken();
   if (!refreshToken) return undefined;
@@ -45,8 +50,7 @@ async function refreshAccessToken(): Promise<string | undefined> {
 export async function apiFetchPublic<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
   const response = await rawFetch(path, undefined, options);
   if (!response.ok) throw await toApiError(response);
-  if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
+  return parseBody<T>(response);
 }
 
 export async function apiFetch<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
@@ -61,6 +65,5 @@ export async function apiFetch<T>(path: string, options: ApiRequestOptions = {})
   }
 
   if (!response.ok) throw await toApiError(response);
-  if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
+  return parseBody<T>(response);
 }

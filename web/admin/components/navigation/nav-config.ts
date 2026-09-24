@@ -49,6 +49,27 @@ export const NAV_TOP: NavLeaf = { label: "Dashboard", href: "/dashboard", icon: 
 
 export const NAV_GROUPS: NavGroup[] = [
   {
+    label: "Analytics",
+    items: [
+      { label: "Overview", href: "/analytics/overview", icon: BarChart3 },
+      { label: "Sales", href: "/analytics/sales", icon: BarChart3 },
+      { label: "Orders", href: "/analytics/orders", icon: ShoppingCart },
+      { label: "Customers", href: "/analytics/customers", icon: Users },
+      { label: "Vendors", href: "/analytics/vendors", icon: Store },
+      { label: "Drivers", href: "/analytics/drivers", icon: Car },
+      { label: "Deliveries", href: "/analytics/deliveries", icon: Truck },
+    ],
+  },
+  {
+    label: "Finance",
+    items: [
+      { label: "Transactions", href: "/finance/transactions", icon: Receipt },
+      { label: "Commissions", href: "/finance/commissions", icon: Percent },
+      { label: "Refunds", href: "/finance/refunds", icon: RotateCcw },
+      { label: "Payouts", href: "/finance/payouts", icon: Wallet },
+    ],
+  },
+  {
     label: "Marketplace",
     items: [
       { label: "Vendors", href: "/vendors", icon: Store, permission: "BUSINESS_READ" },
@@ -63,15 +84,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Live Deliveries", href: "/delivery/live", icon: Truck },
       { label: "Delivery Tasks", href: "/delivery/tasks", icon: ListChecks },
       { label: "Service Areas", href: "/delivery/service-areas", icon: MapPin },
-    ],
-  },
-  {
-    label: "Finance",
-    items: [
-      { label: "Transactions", href: "/finance/transactions", icon: Receipt },
-      { label: "Commissions", href: "/finance/commissions", icon: Percent },
-      { label: "Refunds", href: "/finance/refunds", icon: RotateCcw },
-      { label: "Payouts", href: "/finance/payouts", icon: Wallet },
     ],
   },
   {
@@ -102,18 +114,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Notifications", href: "/communication/notifications", icon: Bell },
       { label: "Support", href: "/communication/support", icon: LifeBuoy },
       { label: "Chat", href: "/communication/chat", icon: MessageSquare },
-    ],
-  },
-  {
-    label: "Analytics",
-    items: [
-      { label: "Overview", href: "/analytics/overview", icon: BarChart3 },
-      { label: "Sales", href: "/analytics/sales", icon: BarChart3 },
-      { label: "Orders", href: "/analytics/orders", icon: ShoppingCart },
-      { label: "Customers", href: "/analytics/customers", icon: Users },
-      { label: "Vendors", href: "/analytics/vendors", icon: Store },
-      { label: "Drivers", href: "/analytics/drivers", icon: Car },
-      { label: "Deliveries", href: "/analytics/deliveries", icon: Truck },
     ],
   },
   {

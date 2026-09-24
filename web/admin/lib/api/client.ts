@@ -18,6 +18,6 @@ export async function clientFetch<T>(path: string, options: ClientRequestOptions
     throw new ApiError(problem ?? { status: response.status, detail: "Request failed" });
   }
 
-  if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
+  const text = await response.text();
+  return (text.length > 0 ? JSON.parse(text) : undefined) as T;
 }

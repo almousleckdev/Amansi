@@ -1,5 +1,5 @@
-import { ComingSoon } from "@/components/feedback/coming-soon";
+import { DriverApplications } from "@/components/drivers/driver-applications";
 
 export default function Page() {
-  return <ComingSoon title="Drivers" />;
+  return <DriverApplications />;
 }
