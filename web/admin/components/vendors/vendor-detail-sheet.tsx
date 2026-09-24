@@ -26,6 +26,8 @@ import {
   ACTIONS_BY_STATUS,
   ACTION_COPY,
   ACTION_PERMISSIONS,
+  REASON_ACTIONS,
+  REASON_PROMPTS,
   BUSINESS_TYPE_LABELS,
   STATUS_LABELS,
 } from "@/lib/vendors/presentation";
@@ -105,7 +107,7 @@ export function VendorDetailSheet({ businessId, onClose }: { businessId: string 
     mutationFn: (action: VendorAction) =>
       clientFetch(
         `/api/vendors/${businessId}/${action}`,
-        action === "reject"
+        REASON_ACTIONS.has(action)
           ? { method: "POST", body: { reason: rejectionReason.trim() } }
           : { method: "POST" },
       ),
@@ -122,6 +124,8 @@ export function VendorDetailSheet({ businessId, onClose }: { businessId: string 
       closeConfirmation();
     },
   });
+
+  const reasonPrompt = pendingAction ? REASON_PROMPTS[pendingAction] : undefined;
 
   const availableActions = data
     ? ACTIONS_BY_STATUS[data.summary.status].filter((action) => can(ACTION_PERMISSIONS[action]))
@@ -156,6 +160,9 @@ export function VendorDetailSheet({ businessId, onClose }: { businessId: string 
               <>
                 {data.summary.status === "REJECTED" && data.summary.rejectionReason ? (
                   <RejectionReasonNotice reason={data.summary.rejectionReason} />
+                ) : null}
+                {data.summary.statusReason && ["SUSPENDED", "DEACTIVATED", "DELETED"].includes(data.summary.status) ? (
+                  <RejectionReasonNotice reason={data.summary.statusReason} title="Status reason" />
                 ) : null}
                 <div className="flex items-center justify-between gap-3">
                   <Badge variant={data.summary.status === "ACTIVE" ? "default" : "secondary"}>
@@ -238,19 +245,20 @@ export function VendorDetailSheet({ businessId, onClose }: { businessId: string 
             <AlertDialogTitle>{pendingAction ? ACTION_COPY[pendingAction].title : ""}</AlertDialogTitle>
             <AlertDialogDescription>{pendingAction ? ACTION_COPY[pendingAction].description : ""}</AlertDialogDescription>
           </AlertDialogHeader>
-          {pendingAction === "reject" ? (
+          {reasonPrompt ? (
             <RejectionReasonField
-              id="vendor-rejection-reason"
+              id="vendor-status-reason"
               audience="vendor"
+              label={reasonPrompt.label}
               value={rejectionReason}
-              placeholder="e.g. The business certificate is expired. Please register again with a valid certificate."
+              placeholder={reasonPrompt.placeholder}
               onChange={setRejectionReason}
             />
           ) : null}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={mutation.isPending}>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              disabled={mutation.isPending || (pendingAction === "reject" && rejectionReason.trim().length === 0)}
+              disabled={mutation.isPending || (pendingAction !== null && REASON_ACTIONS.has(pendingAction) && rejectionReason.trim().length === 0)}
               onClick={(event) => {
                 event.preventDefault();
                 if (pendingAction) mutation.mutate(pendingAction);

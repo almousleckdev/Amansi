@@ -5,9 +5,39 @@ import Image from "next/image";
 import { LifeBuoy, LogOut, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LogoutDialog } from "@/components/layout/logout-dialog";
+import type { BusinessStatus } from "@/lib/auth/types";
 
-export function SuspendedAccountCard({ businessDisplayName }: { businessDisplayName: string }) {
+type RestrictedStatus = Extract<BusinessStatus, "SUSPENDED" | "DEACTIVATED" | "DELETED">;
+
+const COPY: Record<RestrictedStatus, { title: string; message: (name: string) => string; showsReason: boolean }> = {
+  SUSPENDED: {
+    title: "Account suspended",
+    message: (name) => `${name} is currently suspended on Amansi. Contact support for details and next steps.`,
+    showsReason: true,
+  },
+  DEACTIVATED: {
+    title: "Account deactivated",
+    message: (name) => `${name} has been deactivated and can no longer operate on Amansi.`,
+    showsReason: true,
+  },
+  DELETED: {
+    title: "Business removed",
+    message: (name) => `${name} has been removed from Amansi. Contact support if you think this is a mistake.`,
+    showsReason: false,
+  },
+};
+
+export function SuspendedAccountCard({
+  businessDisplayName,
+  status,
+  reason,
+}: {
+  businessDisplayName: string;
+  status: BusinessStatus;
+  reason: string | null;
+}) {
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const copy = COPY[status as RestrictedStatus] ?? COPY.SUSPENDED;
 
   return (
     <div className="flex min-h-svh flex-col items-center justify-center gap-8 px-4 py-12">
@@ -15,10 +45,14 @@ export function SuspendedAccountCard({ businessDisplayName }: { businessDisplayN
 
       <div className="w-full max-w-md rounded-xl border bg-card p-8 text-center">
         <TriangleAlert className="mx-auto size-8 text-destructive" />
-        <h1 className="mt-4 text-xl font-semibold tracking-tight">Account suspended</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {businessDisplayName} is currently suspended on Amansi. Contact support for details and next steps.
-        </p>
+        <h1 className="mt-4 text-xl font-semibold tracking-tight">{copy.title}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{copy.message(businessDisplayName)}</p>
+        {copy.showsReason && reason ? (
+          <div className="mt-4 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-left text-sm">
+            <p className="font-medium">Reason</p>
+            <p className="mt-1 text-muted-foreground">{reason}</p>
+          </div>
+        ) : null}
 
         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
           <Button variant="outline" size="sm" asChild>
