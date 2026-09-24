@@ -34,20 +34,31 @@ const EMPTY_FORM: OptionGroupFormValues = {
   options: [{ name: "", priceDelta: "0" }],
 };
 
-function AddOptionGroupForm({ productId, onDone }: { productId: string; onDone: () => void }) {
+function toFormValues(group: OptionGroup | null): OptionGroupFormValues {
+  if (!group) return EMPTY_FORM;
+  return {
+    name: group.name,
+    required: group.required,
+    minSelections: String(group.minSelections),
+    maxSelections: String(group.maxSelections),
+    options: group.options.map((option) => ({ name: option.name, priceDelta: String(option.priceDelta.amountMinorUnits) })),
+  };
+}
+
+function OptionGroupForm({ productId, group, onDone }: { productId: string; group: OptionGroup | null; onDone: () => void }) {
   const queryClient = useQueryClient();
   const {
     register,
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<OptionGroupFormValues>({ resolver: zodResolver(optionGroupSchema), defaultValues: EMPTY_FORM });
+  } = useForm<OptionGroupFormValues>({ resolver: zodResolver(optionGroupSchema), defaultValues: toFormValues(group) });
   const { fields, append, remove } = useFieldArray({ control, name: "options" });
 
   const mutation = useMutation({
     mutationFn: (values: OptionGroupFormValues) =>
-      clientFetch(`/api/menu/products/${productId}/option-groups`, {
-        method: "POST",
+      clientFetch(group ? `/api/menu/products/${productId}/option-groups/${group.id}` : `/api/menu/products/${productId}/option-groups`, {
+        method: group ? "PUT" : "POST",
         body: {
           name: values.name,
           required: values.required,
@@ -62,11 +73,11 @@ function AddOptionGroupForm({ productId, onDone }: { productId: string; onDone: 
         },
       }),
     onSuccess: async () => {
-      toast.success("Option group added.");
+      toast.success(group ? "Option group updated." : "Option group added.");
       await queryClient.invalidateQueries({ queryKey: PRODUCTS_KEY });
       onDone();
     },
-    onError: (error) => toast.error(error instanceof ApiError ? error.message : "Could not add the option group."),
+    onError: (error) => toast.error(error instanceof ApiError ? error.message : "Could not save the option group."),
   });
 
   return (
@@ -152,6 +163,7 @@ function AddOptionGroupForm({ productId, onDone }: { productId: string; onDone: 
 export function OptionGroupsEditor({ productId, groups }: { productId: string; groups: OptionGroup[] }) {
   const queryClient = useQueryClient();
   const [isAdding, setIsAdding] = useState(false);
+  const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
   const [groupToRemove, setGroupToRemove] = useState<OptionGroup | null>(null);
 
   const removal = useMutation({
@@ -180,7 +192,10 @@ export function OptionGroupsEditor({ productId, groups }: { productId: string; g
         <p className="text-sm text-muted-foreground">No options yet. Add sizes, extras or sides customers can choose.</p>
       ) : null}
 
-      {groups.map((group) => (
+      {groups.map((group) =>
+        editingGroupId === group.id ? (
+          <OptionGroupForm key={group.id} productId={productId} group={group} onDone={() => setEditingGroupId(null)} />
+        ) : (
         <div key={group.id} className="rounded-lg border p-3">
           <div className="flex items-start justify-between gap-2">
             <div>
@@ -189,9 +204,14 @@ export function OptionGroupsEditor({ productId, groups }: { productId: string; g
                 {group.required ? "Required" : "Optional"} · choose {group.minSelections}–{group.maxSelections}
               </p>
             </div>
-            <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${group.name}`} onClick={() => setGroupToRemove(group)}>
-              <Trash2 className="size-4" />
-            </Button>
+            <div className="flex gap-1">
+              <Button type="button" variant="ghost" size="sm" onClick={() => setEditingGroupId(group.id)}>
+                Edit
+              </Button>
+              <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${group.name}`} onClick={() => setGroupToRemove(group)}>
+                <Trash2 className="size-4" />
+              </Button>
+            </div>
           </div>
           <ul className="mt-2 flex flex-col gap-1 text-sm">
             {group.options.map((option) => (
@@ -204,9 +224,10 @@ export function OptionGroupsEditor({ productId, groups }: { productId: string; g
             ))}
           </ul>
         </div>
-      ))}
+        ),
+      )}
 
-      {isAdding ? <AddOptionGroupForm productId={productId} onDone={() => setIsAdding(false)} /> : null}
+      {isAdding ? <OptionGroupForm productId={productId} group={null} onDone={() => setIsAdding(false)} /> : null}
 
       <AlertDialog open={groupToRemove !== null} onOpenChange={(open) => !open && setGroupToRemove(null)}>
         <AlertDialogContent>

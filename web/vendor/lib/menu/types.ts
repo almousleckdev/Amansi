@@ -14,13 +14,17 @@ export type OptionGroup = {
   options: MenuOption[];
 };
 
+export type ProductImage = { id: string; url: string };
+
+export const MAX_PRODUCT_IMAGES = 6;
+
 export type Product = {
   id: string;
   categoryId: string;
   name: string;
   description: string | null;
   basePrice: Money;
-  imageUrl: string | null;
+  images: ProductImage[];
   status: ProductStatus;
   optionGroups: OptionGroup[];
 };
@@ -28,3 +32,14 @@ export type Product = {
 export type MenuGroup = { id: string; name: string; displayOrder: number; productIds: string[] };
 
 export type MenuCategory = { id: string; name: string; displayOrder: number };
+
+export type CategoryRequestStatus = "PENDING" | "APPROVED" | "REJECTED" | "MERGED";
+
+export type CategoryRequest = {
+  id: string;
+  kind: "MENU" | "CUISINE";
+  name: string;
+  status: CategoryRequestStatus;
+  reviewNote: string | null;
+  createdAt: string;
+};

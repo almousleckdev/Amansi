@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { DocumentUploadCard } from "@/components/forms/document-upload-card";
+import { ProductImagesField } from "@/components/menu/product-images-field";
 import { OptionGroupsEditor } from "@/components/menu/option-groups-editor";
 import { clientFetch } from "@/lib/api/client";
 import { MENU_CATEGORIES_KEY, PRODUCTS_KEY, fetchMenuCategories } from "@/lib/menu/queries";
@@ -20,7 +20,6 @@ import type { Product } from "@/lib/menu/types";
 import { productSchema, type ProductFormValues } from "@/lib/validation/product-schema";
 import { ApiError } from "@/types/api";
 
-const IMAGE_TYPES = "image/jpeg,image/png,image/webp";
 const CURRENCY = "XOF";
 
 function jsonPut(productId: string, field: string, body: unknown) {
@@ -30,7 +29,7 @@ function jsonPut(productId: string, field: string, body: unknown) {
 async function uploadImage(productId: string, image: File) {
   const formData = new FormData();
   formData.append("image", image);
-  const response = await fetch(`/api/menu/products/${productId}/image`, { method: "POST", body: formData });
+  const response = await fetch(`/api/menu/products/${productId}/images`, { method: "POST", body: formData });
   if (!response.ok) {
     const problem = await response.json().catch(() => null);
     throw new ApiError(problem ?? { status: response.status, detail: "The image could not be uploaded." });
@@ -39,7 +38,9 @@ async function uploadImage(productId: string, image: File) {
 
 function ProductForm({ product, onSaved }: { product: Product | null; onSaved: () => void }) {
   const queryClient = useQueryClient();
-  const [image, setImage] = useState<File | undefined>();
+  const [newImages, setNewImages] = useState<File[]>([]);
+  const [removedImageIds, setRemovedImageIds] = useState<string[]>([]);
+  const [imageError, setImageError] = useState<string | null>(null);
 
   const categories = useQuery({ queryKey: MENU_CATEGORIES_KEY, queryFn: fetchMenuCategories });
 
@@ -66,9 +67,9 @@ function ProductForm({ product, onSaved }: { product: Product | null; onSaved: (
       if (!product) {
         const created = await clientFetch<Product>("/api/menu/products", {
           method: "POST",
-          body: { categoryId: values.categoryId, name: values.name, description, basePrice: price, imageUrl: null },
+          body: { categoryId: values.categoryId, name: values.name, description, basePrice: price },
         });
-        if (image) await uploadImage(created.id, image);
+        for (const image of newImages) await uploadImage(created.id, image);
         return;
       }
 
@@ -76,7 +77,10 @@ function ProductForm({ product, onSaved }: { product: Product | null; onSaved: (
       if (description !== product.description) await jsonPut(product.id, "description", { description });
       if (Number(values.price) !== product.basePrice.amountMinorUnits) await jsonPut(product.id, "price", { price });
       if (values.categoryId !== product.categoryId) await jsonPut(product.id, "category", { categoryId: values.categoryId });
-      if (image) await uploadImage(product.id, image);
+      for (const imageId of removedImageIds) {
+        await clientFetch(`/api/menu/products/${product.id}/images/${imageId}`, { method: "DELETE" });
+      }
+      for (const image of newImages) await uploadImage(product.id, image);
     },
     onSuccess: async () => {
       toast.success(product ? "Product updated." : "Product created.");
@@ -131,18 +135,15 @@ function ProductForm({ product, onSaved }: { product: Product | null; onSaved: (
         </div>
       </div>
 
-      {product?.imageUrl && !image ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={product.imageUrl} alt={product.name} className="h-40 w-full rounded-lg border object-contain" />
-      ) : null}
-      <DocumentUploadCard
-        id="product-image"
-        label={product?.imageUrl ? "Replace image" : "Image (optional)"}
-        file={image}
-        onChange={setImage}
-        accept={IMAGE_TYPES}
-        hint="JPG, PNG or WebP · up to 10MB"
+      <ProductImagesField
+        existing={product?.images ?? []}
+        removedIds={removedImageIds}
+        newFiles={newImages}
+        onRemoveExisting={(imageId) => setRemovedImageIds((ids) => [...ids, imageId])}
+        onNewFilesChange={setNewImages}
+        onError={setImageError}
       />
+      {imageError ? <p className="text-sm text-destructive">{imageError}</p> : null}
 
       <Button type="submit" className="h-11" disabled={mutation.isPending}>
         {mutation.isPending ? <Loader2 className="animate-spin" /> : null}

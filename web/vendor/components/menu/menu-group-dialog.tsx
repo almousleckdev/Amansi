@@ -72,20 +72,28 @@ export function MenuGroupDialog({
         <form onSubmit={handleSubmit((values) => mutation.mutate(values))} className="flex flex-col gap-4">
           <DialogHeader>
             <DialogTitle>{group ? "Edit menu group" : "New menu group"}</DialogTitle>
-            <DialogDescription>Menu groups organise your menu, for example Breakfast, Lunch or Drinks.</DialogDescription>
+            <DialogDescription>
+              A menu group is a section of your menu that customers browse, such as Breakfast, Lunch or Drinks. After creating
+              it, add products to it.
+            </DialogDescription>
           </DialogHeader>
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="menu-group-name">Name</Label>
-            <Input id="menu-group-name" className="h-11" {...register("name")} />
+            <Input id="menu-group-name" className="h-11" placeholder="e.g. Breakfast" {...register("name")} />
             {errors.name ? <p className="text-sm text-destructive">{errors.name.message}</p> : null}
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="menu-group-order">Display order</Label>
-            <Input id="menu-group-order" className="h-11" inputMode="numeric" {...register("displayOrder")} />
-            {errors.displayOrder ? <p className="text-sm text-destructive">{errors.displayOrder.message}</p> : null}
-          </div>
+          {group ? (
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="menu-group-order">Position in menu</Label>
+              <Input id="menu-group-order" className="h-11" inputMode="numeric" {...register("displayOrder")} />
+              <p className="text-xs text-muted-foreground">
+                Groups are shown to customers in this order. Lower numbers appear first.
+              </p>
+              {errors.displayOrder ? <p className="text-sm text-destructive">{errors.displayOrder.message}</p> : null}
+            </div>
+          ) : null}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={mutation.isPending}>

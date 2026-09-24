@@ -35,7 +35,10 @@ export function MenuGroupsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Menu groups</h1>
-          <p className="text-sm text-muted-foreground">Organise your menu into sections customers can browse.</p>
+          <p className="text-sm text-muted-foreground">
+            Sections of your menu that customers browse, such as Breakfast, Lunch or Drinks. Each group holds the products shown
+            in that section.
+          </p>
         </div>
         <Button onClick={() => setDialog({ kind: "create" })}>
           <Plus className="size-4" />
@@ -67,7 +70,7 @@ export function MenuGroupsPage() {
             <div>
               <p className="font-medium">{group.name}</p>
               <p className="text-sm text-muted-foreground">
-                {group.productIds.length} product(s) · order {group.displayOrder}
+                {group.productIds.length} product(s) · position {group.displayOrder}
               </p>
             </div>
             <div className="flex gap-2">

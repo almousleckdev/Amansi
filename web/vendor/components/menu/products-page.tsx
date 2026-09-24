@@ -123,9 +123,9 @@ export function ProductsPage() {
                 <TableRow key={product.id}>
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      {product.imageUrl ? (
+                      {product.images.length > 0 ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={product.imageUrl} alt="" className="size-10 rounded-md border object-cover" />
+                        <img src={product.images[0].url} alt="" className="size-10 rounded-md border object-cover" />
                       ) : (
                         <span className="flex size-10 items-center justify-center rounded-md border bg-muted text-muted-foreground">
                           <ShoppingBag className="size-4" />
