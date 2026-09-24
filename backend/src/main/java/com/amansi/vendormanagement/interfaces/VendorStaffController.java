@@ -4,6 +4,7 @@ import com.amansi.platform.tenancy.MissingTenantContextException;
 import com.amansi.platform.tenancy.TenantContext;
 import com.amansi.sharedkernel.PhoneNumber;
 import com.amansi.sharedkernel.TenantId;
+import com.amansi.vendormanagement.application.BusinessAdminService;
 import com.amansi.vendormanagement.application.VendorStaffService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -17,9 +18,18 @@ import java.util.UUID;
 public class VendorStaffController {
 
     private final VendorStaffService service;
+    private final BusinessAdminService businessAdminService;
 
-    public VendorStaffController(VendorStaffService service) {
+    public VendorStaffController(VendorStaffService service, BusinessAdminService businessAdminService) {
         this.service = service;
+        this.businessAdminService = businessAdminService;
+    }
+
+    @GetMapping("/me")
+    public VendorStaffSelfResponse me() {
+        var account = service.getCurrentStaffAccount();
+        var business = businessAdminService.getCurrentBusiness();
+        return VendorStaffSelfResponse.from(account, business);
     }
 
     @PostMapping

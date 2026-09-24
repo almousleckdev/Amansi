@@ -1,5 +1,9 @@
 package com.amansi.vendormanagement.application;
 
+import com.amansi.identityinfrastructure.domain.ActorType;
+import com.amansi.identityinfrastructure.domain.AuthenticatedToken;
+import com.amansi.identityinfrastructure.domain.TokenPurpose;
+import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
 import com.amansi.platform.api.AuthorizationDeniedException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.storage.DocumentStorageService;
@@ -93,6 +97,7 @@ class VendorManagementIntegrationTests {
     void cleanUp() {
         TenantContext.clear();
         VendorStaffActorContext.clear();
+        AuthenticatedActorContext.clear();
     }
 
     private void actAs(VendorStaffRole role) {
@@ -263,6 +268,23 @@ class VendorManagementIntegrationTests {
         TenantContext.set(business.id());
         assertThatThrownBy(() -> locationService.create(business.id(), "Downtown", GeoPoint.of(12.6392, -8.0029), 5000))
             .isInstanceOf(AuthorizationDeniedException.class);
+    }
+
+    @Test
+    void aLinkedStaffAccountCanReadItsOwnProfileAndBusinessStatus() {
+        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessVertical.RESTAURANT);
+
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.OWNER);
+        var owner = vendorStaffService.create(business.id(), PhoneNumber.of("+22370000047"), VendorStaffRole.OWNER, new AllLocations());
+        AuthenticatedActorContext.set(new AuthenticatedToken(owner.id(), ActorType.VENDOR_STAFF, TokenPurpose.ACCESS));
+
+        var self = vendorStaffService.getCurrentStaffAccount();
+        var currentBusiness = businessAdminService.getCurrentBusiness();
+
+        assertThat(self.id()).isEqualTo(owner.id());
+        assertThat(currentBusiness.id()).isEqualTo(business.id());
+        assertThat(currentBusiness.status()).isEqualTo(BusinessStatus.PENDING_REVIEW);
     }
 
     @TestConfiguration

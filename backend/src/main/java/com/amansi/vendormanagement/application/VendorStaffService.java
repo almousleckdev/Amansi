@@ -1,5 +1,6 @@
 package com.amansi.vendormanagement.application;
 
+import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platform.tenancy.TenantScoped;
@@ -71,6 +72,13 @@ public class VendorStaffService {
         var account = findOrThrow(staffAccountId);
         account.changeLocationScope(newScope);
         repository.save(account);
+    }
+
+    @Transactional
+    @TenantScoped
+    public VendorStaffAccount getCurrentStaffAccount() {
+        var accountId = AuthenticatedActorContext.current().orElseThrow().accountId();
+        return findOrThrow(accountId);
     }
 
     private VendorStaffAccount findOrThrow(UUID staffAccountId) {

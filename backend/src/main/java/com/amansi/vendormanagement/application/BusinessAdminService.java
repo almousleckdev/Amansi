@@ -1,6 +1,9 @@
 package com.amansi.vendormanagement.application;
 
 import com.amansi.platform.api.ResourceNotFoundException;
+import com.amansi.platform.tenancy.MissingTenantContextException;
+import com.amansi.platform.tenancy.TenantContext;
+import com.amansi.platform.tenancy.TenantScoped;
 import com.amansi.sharedkernel.Email;
 import com.amansi.sharedkernel.PhoneNumber;
 import com.amansi.sharedkernel.TenantId;
@@ -8,6 +11,7 @@ import com.amansi.vendormanagement.domain.Business;
 import com.amansi.vendormanagement.domain.BusinessRepository;
 import com.amansi.vendormanagement.domain.BusinessVertical;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.util.List;
@@ -65,6 +69,13 @@ public class BusinessAdminService {
         var business = findOrThrow(businessId);
         business.assignOwner(staffAccountId, clock.instant());
         repository.save(business);
+    }
+
+    @Transactional
+    @TenantScoped
+    public Business getCurrentBusiness() {
+        var businessId = TenantContext.current().orElseThrow(MissingTenantContextException::new);
+        return findOrThrow(businessId);
     }
 
     private Business findOrThrow(TenantId businessId) {
