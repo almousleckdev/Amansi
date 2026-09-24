@@ -3,6 +3,7 @@ import type { BusinessStatus, VendorAction } from "./types";
 
 export const STATUS_LABELS: Record<BusinessStatus, string> = {
   PENDING_REVIEW: "Pending review",
+  REJECTED: "Rejected",
   ACTIVE: "Active",
   SUSPENDED: "Suspended",
   DEACTIVATED: "Deactivated",
@@ -19,7 +20,8 @@ export const BUSINESS_TYPE_LABELS: Record<string, string> = {
 };
 
 export const ACTIONS_BY_STATUS: Record<BusinessStatus, VendorAction[]> = {
-  PENDING_REVIEW: ["approve"],
+  PENDING_REVIEW: ["approve", "reject"],
+  REJECTED: [],
   ACTIVE: ["suspend", "deactivate"],
   SUSPENDED: ["reactivate", "deactivate"],
   DEACTIVATED: [],
@@ -27,6 +29,7 @@ export const ACTIONS_BY_STATUS: Record<BusinessStatus, VendorAction[]> = {
 
 export const ACTION_PERMISSIONS: Record<VendorAction, Permission> = {
   approve: "BUSINESS_APPROVE",
+  reject: "BUSINESS_REJECT",
   suspend: "BUSINESS_SUSPEND",
   reactivate: "BUSINESS_REACTIVATE",
   deactivate: "BUSINESS_DEACTIVATE",
@@ -41,6 +44,12 @@ export const ACTION_COPY: Record<
     title: "Approve this application?",
     description: "The vendor gains access to the dashboard and can start operating on Amansi.",
     destructive: false,
+  },
+  reject: {
+    label: "Reject",
+    title: "Reject this application?",
+    description: "The vendor is told the reason below and cannot access the dashboard.",
+    destructive: true,
   },
   suspend: {
     label: "Suspend",

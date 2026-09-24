@@ -1,6 +1,6 @@
 export type VendorStaffRole = "OWNER" | "MANAGER" | "STAFF";
 
-export type BusinessStatus = "PENDING_REVIEW" | "ACTIVE" | "SUSPENDED" | "DEACTIVATED";
+export type BusinessStatus = "PENDING_REVIEW" | "REJECTED" | "ACTIVE" | "SUSPENDED" | "DEACTIVATED";
 
 export type VendorProfile = {
   staffAccountId: string;
@@ -10,6 +10,7 @@ export type VendorProfile = {
   businessDisplayName: string;
   businessStatus: BusinessStatus;
   businessLogoUrl: string | null;
+  businessRejectionReason: string | null;
 };
 
 export type TokenPair = {

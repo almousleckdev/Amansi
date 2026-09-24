@@ -18,6 +18,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { ErrorState } from "@/components/feedback/error-state";
 import { useAuth } from "@/components/providers/auth-provider";
 import { clientFetch } from "@/lib/api/client";
@@ -92,6 +94,7 @@ function LocationCard({ location }: { location: VendorApplicationLocation }) {
             <span className="text-muted-foreground">{DAY_LABELS[day.dayOfWeek] ?? day.dayOfWeek}</span>
             <span className="font-medium">
               {day.opensAt.slice(0, 5)} – {day.closesAt.slice(0, 5)}
+              {day.closesAt < day.opensAt ? " (next day)" : ""}
             </span>
           </div>
         ))}
@@ -104,6 +107,12 @@ export function VendorDetailSheet({ businessId, onClose }: { businessId: string 
   const { can } = useAuth();
   const queryClient = useQueryClient();
   const [pendingAction, setPendingAction] = useState<VendorAction | null>(null);
+  const [rejectionReason, setRejectionReason] = useState("");
+
+  function closeConfirmation() {
+    setPendingAction(null);
+    setRejectionReason("");
+  }
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["vendor-application", businessId],
@@ -112,10 +121,16 @@ export function VendorDetailSheet({ businessId, onClose }: { businessId: string 
   });
 
   const mutation = useMutation({
-    mutationFn: (action: VendorAction) => clientFetch(`/api/vendors/${businessId}/${action}`, { method: "POST" }),
+    mutationFn: (action: VendorAction) =>
+      clientFetch(
+        `/api/vendors/${businessId}/${action}`,
+        action === "reject"
+          ? { method: "POST", body: { reason: rejectionReason.trim() } }
+          : { method: "POST" },
+      ),
     onSuccess: async () => {
       toast.success("Status updated.");
-      setPendingAction(null);
+      closeConfirmation();
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["vendor-applications"] }),
         queryClient.invalidateQueries({ queryKey: ["vendor-application", businessId] }),
@@ -123,7 +138,7 @@ export function VendorDetailSheet({ businessId, onClose }: { businessId: string 
     },
     onError: (mutationError) => {
       toast.error(mutationError instanceof ApiError ? mutationError.message : "Could not update the status.");
-      setPendingAction(null);
+      closeConfirmation();
     },
   });
 
@@ -158,6 +173,12 @@ export function VendorDetailSheet({ businessId, onClose }: { businessId: string 
 
             {data ? (
               <>
+                {data.summary.status === "REJECTED" && data.summary.rejectionReason ? (
+                  <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
+                    <p className="font-medium">Rejection reason</p>
+                    <p className="mt-1 text-muted-foreground">{data.summary.rejectionReason}</p>
+                  </div>
+                ) : null}
                 <div className="flex items-center justify-between gap-3">
                   <Badge variant={data.summary.status === "ACTIVE" ? "default" : "secondary"}>
                     {STATUS_LABELS[data.summary.status]}
@@ -233,16 +254,29 @@ export function VendorDetailSheet({ businessId, onClose }: { businessId: string 
         </SheetContent>
       </Sheet>
 
-      <AlertDialog open={pendingAction !== null} onOpenChange={(open) => !open && setPendingAction(null)}>
+      <AlertDialog open={pendingAction !== null} onOpenChange={(open) => !open && closeConfirmation()}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{pendingAction ? ACTION_COPY[pendingAction].title : ""}</AlertDialogTitle>
             <AlertDialogDescription>{pendingAction ? ACTION_COPY[pendingAction].description : ""}</AlertDialogDescription>
           </AlertDialogHeader>
+          {pendingAction === "reject" ? (
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="vendor-rejection-reason">Reason shown to the vendor</Label>
+              <Textarea
+                id="vendor-rejection-reason"
+                value={rejectionReason}
+                onChange={(event) => setRejectionReason(event.target.value)}
+                maxLength={1000}
+                rows={4}
+                placeholder="e.g. The business certificate is expired. Please register again with a valid certificate."
+              />
+            </div>
+          ) : null}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={mutation.isPending}>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              disabled={mutation.isPending}
+              disabled={mutation.isPending || (pendingAction === "reject" && rejectionReason.trim().length === 0)}
               onClick={(event) => {
                 event.preventDefault();
                 if (pendingAction) mutation.mutate(pendingAction);

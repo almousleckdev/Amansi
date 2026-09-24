@@ -12,6 +12,7 @@ import com.amansi.vendormanagement.domain.BusinessRepository;
 import com.amansi.vendormanagement.domain.BusinessStatus;
 import com.amansi.vendormanagement.domain.LocationAdminRepository;
 import com.amansi.vendormanagement.domain.VendorStaffAccountAuthRepository;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
 import java.time.DayOfWeek;
@@ -90,6 +91,11 @@ public class VendorApplicationReviewService {
         transition(() -> businessAdminService.approve(TenantId.of(businessId)));
     }
 
+    @RequiresPermission(Permission.BUSINESS_REJECT)
+    public void reject(UUID businessId, String reason) {
+        transition(() -> businessAdminService.reject(TenantId.of(businessId), reason));
+    }
+
     @RequiresPermission(Permission.BUSINESS_SUSPEND)
     public void suspend(UUID businessId) {
         transition(() -> businessAdminService.suspend(TenantId.of(businessId)));
@@ -116,12 +122,12 @@ public class VendorApplicationReviewService {
     private static VendorApplicationSummary summaryOf(Business business) {
         return new VendorApplicationSummary(
             business.id().value(), business.legalName(), business.displayName(), business.businessType(),
-            business.status(), business.createdAt());
+            business.status(), business.rejectionReason(), business.createdAt());
     }
 
     public record VendorApplicationSummary(
         UUID id, String legalName, String displayName, BusinessType businessType, BusinessStatus status,
-        Instant submittedAt) {
+        @Nullable String rejectionReason, Instant submittedAt) {
     }
 
     public record VendorApplicationOwner(

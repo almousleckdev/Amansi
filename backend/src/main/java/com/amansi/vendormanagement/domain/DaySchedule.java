@@ -6,8 +6,12 @@ import java.time.LocalTime;
 public record DaySchedule(DayOfWeek day, LocalTime opensAt, LocalTime closesAt) {
 
     public DaySchedule {
-        if (!opensAt.isBefore(closesAt)) {
-            throw new IllegalArgumentException("opening time must be before closing time on " + day);
+        if (opensAt.equals(closesAt)) {
+            throw new IllegalArgumentException("opening and closing time must differ on " + day);
         }
+    }
+
+    public boolean closesNextDay() {
+        return closesAt.isBefore(opensAt);
     }
 }

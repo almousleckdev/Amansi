@@ -340,6 +340,53 @@ class VendorManagementIntegrationTests {
     }
 
     @Test
+    void anAdminRejectsAPendingApplicationWithAReasonTheVendorCanSee() {
+        var business = businessAdminService.registerPendingReview("Reject SARL", "Reject Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        AdminActorContext.set(new ResolvedAdminActor(UUID.randomUUID(), Set.of(Permission.BUSINESS_READ, Permission.BUSINESS_REJECT)));
+
+        reviewService.reject(business.id().value(), "The certificate is expired.");
+
+        var summary = reviewService.detail(business.id().value()).summary();
+        assertThat(summary.status()).isEqualTo(BusinessStatus.REJECTED);
+        assertThat(summary.rejectionReason()).isEqualTo("The certificate is expired.");
+
+        TenantContext.set(business.id());
+        var seenByVendor = businessAdminService.getCurrentBusiness();
+        assertThat(seenByVendor.status()).isEqualTo(BusinessStatus.REJECTED);
+        assertThat(seenByVendor.rejectionReason()).isEqualTo("The certificate is expired.");
+    }
+
+    @Test
+    void rejectingWithoutAReasonOrPermissionIsRefused() {
+        var business = businessAdminService.registerPendingReview("Blank SARL", "Blank Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        AdminActorContext.set(new ResolvedAdminActor(UUID.randomUUID(), Set.of(Permission.BUSINESS_REJECT)));
+
+        assertThatThrownBy(() -> reviewService.reject(business.id().value(), " ")).isInstanceOf(IllegalArgumentException.class);
+
+        AdminActorContext.set(new ResolvedAdminActor(UUID.randomUUID(), Set.of(Permission.BUSINESS_READ)));
+        assertThatThrownBy(() -> reviewService.reject(business.id().value(), "Reason")).isInstanceOf(AuthorizationDeniedException.class);
+    }
+
+    @Test
+    void anOvernightLocationScheduleIsStoredAndSurfacedToTheAdmin() {
+        var business = businessAdminService.registerPendingReview("Night SARL", "Night Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.FOOD_TRUCK);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.OWNER);
+        locationService.create(business.id(), "Truck", "Rue 1", "Bamako", "District de Bamako",
+            GeoPoint.of(12.6392, -8.0029), 3000,
+            new OpeningHours(List.of(new com.amansi.vendormanagement.domain.DaySchedule(
+                java.time.DayOfWeek.FRIDAY, java.time.LocalTime.of(18, 0), java.time.LocalTime.of(2, 0)))));
+        TenantContext.clear();
+        VendorStaffActorContext.clear();
+        AdminActorContext.set(new ResolvedAdminActor(UUID.randomUUID(), Set.of(Permission.BUSINESS_READ)));
+
+        var hours = reviewService.detail(business.id().value()).locations().get(0).openingHours().get(0);
+
+        assertThat(hours.opensAt()).isEqualTo(java.time.LocalTime.of(18, 0));
+        assertThat(hours.closesAt()).isEqualTo(java.time.LocalTime.of(2, 0));
+    }
+
+    @Test
     void reviewActionsRequireTheMatchingPermission() {
         var business = businessAdminService.registerPendingReview("Denied SARL", "Denied Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
         AdminActorContext.set(new ResolvedAdminActor(UUID.randomUUID(), Set.of(Permission.BUSINESS_READ)));

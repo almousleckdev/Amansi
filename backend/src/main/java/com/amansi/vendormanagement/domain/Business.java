@@ -21,6 +21,7 @@ public class Business {
     private @Nullable String certificateDocumentUrl;
     private @Nullable String logoUrl;
     private @Nullable UUID ownerStaffAccountId;
+    private @Nullable String rejectionReason;
     private final Instant createdAt;
     private Instant updatedAt;
 
@@ -28,7 +29,7 @@ public class Business {
             TenantId id, String legalName, String displayName, PhoneNumber businessPhoneNumber,
             Email businessEmail, BusinessStatus status, BusinessType businessType,
             @Nullable String certificateDocumentUrl, @Nullable String logoUrl, @Nullable UUID ownerStaffAccountId,
-            Instant createdAt, Instant updatedAt) {
+            @Nullable String rejectionReason, Instant createdAt, Instant updatedAt) {
         this.id = id;
         this.legalName = legalName;
         this.displayName = displayName;
@@ -39,6 +40,7 @@ public class Business {
         this.certificateDocumentUrl = certificateDocumentUrl;
         this.logoUrl = logoUrl;
         this.ownerStaffAccountId = ownerStaffAccountId;
+        this.rejectionReason = rejectionReason;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -47,16 +49,16 @@ public class Business {
             String legalName, String displayName, PhoneNumber businessPhoneNumber, Email businessEmail,
             BusinessType businessType, Instant now) {
         return new Business(TenantId.generate(), legalName, displayName, businessPhoneNumber, businessEmail,
-            BusinessStatus.PENDING_REVIEW, businessType, null, null, null, now, now);
+            BusinessStatus.PENDING_REVIEW, businessType, null, null, null, null, now, now);
     }
 
     public static Business reconstitute(
             TenantId id, String legalName, String displayName, PhoneNumber businessPhoneNumber,
             Email businessEmail, BusinessStatus status, BusinessType businessType,
             @Nullable String certificateDocumentUrl, @Nullable String logoUrl, @Nullable UUID ownerStaffAccountId,
-            Instant createdAt, Instant updatedAt) {
+            @Nullable String rejectionReason, Instant createdAt, Instant updatedAt) {
         return new Business(id, legalName, displayName, businessPhoneNumber, businessEmail, status, businessType,
-            certificateDocumentUrl, logoUrl, ownerStaffAccountId, createdAt, updatedAt);
+            certificateDocumentUrl, logoUrl, ownerStaffAccountId, rejectionReason, createdAt, updatedAt);
     }
 
     public void approve(Instant now) {
@@ -64,6 +66,18 @@ public class Business {
             throw new IllegalStateException("cannot approve a business with status " + status);
         }
         status = BusinessStatus.ACTIVE;
+        updatedAt = now;
+    }
+
+    public void reject(String reason, Instant now) {
+        if (status != BusinessStatus.PENDING_REVIEW) {
+            throw new IllegalStateException("cannot reject a business with status " + status);
+        }
+        if (reason == null || reason.isBlank()) {
+            throw new IllegalArgumentException("a rejection reason is required");
+        }
+        status = BusinessStatus.REJECTED;
+        rejectionReason = reason.trim();
         updatedAt = now;
     }
 
@@ -148,6 +162,10 @@ public class Business {
 
     public @Nullable UUID ownerStaffAccountId() {
         return ownerStaffAccountId;
+    }
+
+    public @Nullable String rejectionReason() {
+        return rejectionReason;
     }
 
     public Instant createdAt() {

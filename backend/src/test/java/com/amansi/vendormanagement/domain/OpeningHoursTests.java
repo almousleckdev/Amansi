@@ -20,11 +20,15 @@ class OpeningHoursTests {
     }
 
     @Test
-    void aDayMustOpenBeforeItCloses() {
-        assertThatThrownBy(() -> new DaySchedule(DayOfWeek.MONDAY, TEN_PM, EIGHT))
-            .isInstanceOf(IllegalArgumentException.class);
+    void aDayMustNotOpenAndCloseAtTheSameTime() {
         assertThatThrownBy(() -> new DaySchedule(DayOfWeek.MONDAY, EIGHT, EIGHT))
             .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void closingBeforeOpeningMeansClosingTheNextDay() {
+        assertThat(new DaySchedule(DayOfWeek.FRIDAY, TEN_PM, EIGHT).closesNextDay()).isTrue();
+        assertThat(new DaySchedule(DayOfWeek.FRIDAY, EIGHT, TEN_PM).closesNextDay()).isFalse();
     }
 
     @Test

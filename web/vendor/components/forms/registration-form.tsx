@@ -27,6 +27,7 @@ import {
   DAY_LABELS,
   DEFAULT_OPENING_HOURS,
   INVALID_HOURS_MESSAGE,
+  closesNextDay,
   NO_OPEN_DAY_MESSAGE,
   PASSWORD_MISMATCH_MESSAGE,
   openingHoursIssues,
@@ -594,7 +595,7 @@ export function RegistrationForm() {
               value={
                 values.openingHours
                   .filter((day) => day.isOpen)
-                  .map((day) => `${DAY_LABELS[day.day].slice(0, 3)} ${day.opensAt}–${day.closesAt}`)
+                  .map((day) => `${DAY_LABELS[day.day].slice(0, 3)} ${day.opensAt}–${day.closesAt}${closesNextDay(day.opensAt, day.closesAt) ? " (+1)" : ""}`)
                   .join(" · ") || "—"
               }
             />

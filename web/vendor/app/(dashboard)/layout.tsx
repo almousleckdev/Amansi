@@ -5,13 +5,16 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import { loadVendorProfile } from "@/lib/auth/load-profile";
-import { SUSPENDED_PATH, WAITING_PATH } from "@/lib/auth/constants";
+import { REJECTED_PATH, SUSPENDED_PATH, WAITING_PATH } from "@/lib/auth/constants";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [profile, cookieStore] = await Promise.all([loadVendorProfile(), cookies()]);
 
   if (profile.businessStatus === "PENDING_REVIEW") {
     redirect(WAITING_PATH);
+  }
+  if (profile.businessStatus === "REJECTED") {
+    redirect(REJECTED_PATH);
   }
   if (profile.businessStatus === "SUSPENDED" || profile.businessStatus === "DEACTIVATED") {
     redirect(SUSPENDED_PATH);

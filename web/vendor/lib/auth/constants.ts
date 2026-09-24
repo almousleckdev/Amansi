@@ -8,4 +8,5 @@ export const LOGIN_PATH = "/login";
 export const REGISTER_PATH = "/register";
 export const WAITING_PATH = "/waiting";
 export const SUSPENDED_PATH = "/suspended";
+export const REJECTED_PATH = "/rejected";
 export const DEFAULT_AUTHENTICATED_PATH = "/dashboard";

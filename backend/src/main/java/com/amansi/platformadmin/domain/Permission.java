@@ -3,6 +3,7 @@ package com.amansi.platformadmin.domain;
 public enum Permission {
     BUSINESS_READ,
     BUSINESS_APPROVE,
+    BUSINESS_REJECT,
     BUSINESS_SUSPEND,
     BUSINESS_REACTIVATE,
     BUSINESS_DEACTIVATE,

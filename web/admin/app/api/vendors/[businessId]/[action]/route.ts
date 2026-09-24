@@ -2,10 +2,10 @@ import { NextResponse } from "next/server";
 import { apiFetch } from "@/lib/api/server";
 import { apiErrorResponse } from "@/lib/api/route-helpers";
 
-const ALLOWED_ACTIONS = new Set(["approve", "suspend", "reactivate", "deactivate"]);
+const ALLOWED_ACTIONS = new Set(["approve", "reject", "suspend", "reactivate", "deactivate"]);
 
 export async function POST(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ businessId: string; action: string }> },
 ) {
   const { businessId, action } = await params;
@@ -14,7 +14,8 @@ export async function POST(
   }
 
   try {
-    await apiFetch(`/api/v1/admin/vendors/${encodeURIComponent(businessId)}/${action}`, { method: "POST" });
+    const body = action === "reject" ? await request.json() : undefined;
+    await apiFetch(`/api/v1/admin/vendors/${encodeURIComponent(businessId)}/${action}`, { method: "POST", body });
     return new NextResponse(null, { status: 204 });
   } catch (error) {
     return apiErrorResponse(error);

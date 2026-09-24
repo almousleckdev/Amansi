@@ -31,17 +31,21 @@ export const BUSINESS_TYPE_LABELS: Record<(typeof BUSINESS_TYPES)[number], strin
 
 export const PASSWORD_MISMATCH_MESSAGE = "Passwords do not match";
 export const NO_OPEN_DAY_MESSAGE = "Select at least one opening day";
-export const INVALID_HOURS_MESSAGE = "Closing time must be after opening time";
+export const INVALID_HOURS_MESSAGE = "Opening and closing time must be different";
 
 export function passwordsMatch(password: string, confirmPassword: string): boolean {
   return password === confirmPassword;
+}
+
+export function closesNextDay(opensAt: string, closesAt: string): boolean {
+  return Boolean(opensAt && closesAt && closesAt < opensAt);
 }
 
 export function openingHoursIssues(hours: { isOpen: boolean; opensAt: string; closesAt: string }[]) {
   return {
     noOpenDay: hours.every((day) => !day.isOpen),
     invalidDayIndexes: hours.flatMap((day, index) =>
-      day.isOpen && !(day.opensAt && day.closesAt && day.opensAt < day.closesAt) ? [index] : [],
+      day.isOpen && !(day.opensAt && day.closesAt && day.opensAt !== day.closesAt) ? [index] : [],
     ),
   };
 }

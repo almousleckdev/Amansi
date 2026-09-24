@@ -47,6 +47,12 @@ public class BusinessAdminService {
         repository.save(business);
     }
 
+    public void reject(TenantId businessId, String reason) {
+        var business = findOrThrow(businessId);
+        business.reject(reason, clock.instant());
+        repository.save(business);
+    }
+
     public void suspend(TenantId businessId) {
         var business = findOrThrow(businessId);
         business.suspend(clock.instant());

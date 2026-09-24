@@ -1,4 +1,4 @@
-export type BusinessStatus = "PENDING_REVIEW" | "ACTIVE" | "SUSPENDED" | "DEACTIVATED";
+export type BusinessStatus = "PENDING_REVIEW" | "REJECTED" | "ACTIVE" | "SUSPENDED" | "DEACTIVATED";
 
 export type VendorApplicationSummary = {
   id: string;
@@ -6,6 +6,7 @@ export type VendorApplicationSummary = {
   displayName: string;
   businessType: string;
   status: BusinessStatus;
+  rejectionReason: string | null;
   submittedAt: string;
 };
 
@@ -45,4 +46,4 @@ export type VendorApplicationDetail = {
   locations: VendorApplicationLocation[];
 };
 
-export type VendorAction = "approve" | "suspend" | "reactivate" | "deactivate";
+export type VendorAction = "approve" | "reject" | "suspend" | "reactivate" | "deactivate";

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { loadVendorProfile } from "@/lib/auth/load-profile";
-import { DEFAULT_AUTHENTICATED_PATH, SUSPENDED_PATH } from "@/lib/auth/constants";
+import { DEFAULT_AUTHENTICATED_PATH, REJECTED_PATH, SUSPENDED_PATH } from "@/lib/auth/constants";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import { WaitingReviewCard } from "@/components/feedback/waiting-review-card";
 
@@ -9,6 +9,9 @@ export default async function WaitingPage() {
 
   if (profile.businessStatus === "ACTIVE") {
     redirect(DEFAULT_AUTHENTICATED_PATH);
+  }
+  if (profile.businessStatus === "REJECTED") {
+    redirect(REJECTED_PATH);
   }
   if (profile.businessStatus === "SUSPENDED" || profile.businessStatus === "DEACTIVATED") {
     redirect(SUSPENDED_PATH);

@@ -2,7 +2,7 @@
 
 import { Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DAY_LABELS, type DayHours } from "@/lib/validation/registration-schema";
+import { DAY_LABELS, closesNextDay, type DayHours } from "@/lib/validation/registration-schema";
 import { cn } from "@/lib/utils";
 
 const TIME_INPUT_CLASS =
@@ -75,6 +75,9 @@ export function OpeningHoursEditor({
                   className={TIME_INPUT_CLASS}
                   aria-label={`${DAY_LABELS[day.day]} closing time`}
                 />
+                {closesNextDay(day.opensAt, day.closesAt) ? (
+                  <span className="text-xs text-muted-foreground">next day</span>
+                ) : null}
               </div>
             ) : (
               <span className="text-sm text-muted-foreground">Closed</span>

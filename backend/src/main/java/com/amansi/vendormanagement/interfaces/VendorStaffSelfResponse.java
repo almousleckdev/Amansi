@@ -13,11 +13,13 @@ public record VendorStaffSelfResponse(
     UUID businessId,
     String businessDisplayName,
     String businessStatus,
-    @Nullable String businessLogoUrl) {
+    @Nullable String businessLogoUrl,
+    @Nullable String businessRejectionReason) {
 
     public static VendorStaffSelfResponse from(VendorStaffAccount account, Business business) {
         return new VendorStaffSelfResponse(
             account.id(), account.phoneNumber().value(), account.role().name(),
-            business.id().value(), business.displayName(), business.status().name(), business.logoUrl());
+            business.id().value(), business.displayName(), business.status().name(), business.logoUrl(),
+            business.rejectionReason());
     }
 }

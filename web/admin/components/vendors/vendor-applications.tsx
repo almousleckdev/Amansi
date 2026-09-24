@@ -19,6 +19,7 @@ import { VendorDetailSheet } from "./vendor-detail-sheet";
 const FILTERS: { value: BusinessStatus | "ALL"; label: string }[] = [
   { value: "ALL", label: "All" },
   { value: "PENDING_REVIEW", label: "Pending review" },
+  { value: "REJECTED", label: "Rejected" },
   { value: "ACTIVE", label: "Active" },
   { value: "SUSPENDED", label: "Suspended" },
   { value: "DEACTIVATED", label: "Deactivated" },

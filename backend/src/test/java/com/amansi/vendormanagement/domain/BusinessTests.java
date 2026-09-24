@@ -136,6 +136,33 @@ class BusinessTests {
         assertThat(business.ownerStaffAccountId()).isEqualTo(ownerStaffAccountId);
     }
 
+    @Test
+    void rejectingAPendingBusinessKeepsTheTrimmedReason() {
+        var business = pendingReview();
+
+        business.reject("  Certificate is expired.  ", LATER);
+
+        assertThat(business.status()).isEqualTo(BusinessStatus.REJECTED);
+        assertThat(business.rejectionReason()).isEqualTo("Certificate is expired.");
+        assertThat(business.isActive()).isFalse();
+    }
+
+    @Test
+    void rejectingWithoutAReasonIsRefused() {
+        var business = pendingReview();
+
+        assertThatThrownBy(() -> business.reject(" ", LATER)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(business.status()).isEqualTo(BusinessStatus.PENDING_REVIEW);
+    }
+
+    @Test
+    void onlyAPendingBusinessCanBeRejected() {
+        var business = pendingReview();
+        business.approve(LATER);
+
+        assertThatThrownBy(() -> business.reject("Too late", LATER)).isInstanceOf(IllegalStateException.class);
+    }
+
     private Business pendingReview() {
         return Business.registerPendingReview(
             "Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT, NOW);
