@@ -159,7 +159,7 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
         Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (context) => OtpVerifyScreen(
-              phoneNumber: _phoneController.text,
+              phoneNumber: toE164(_phoneController.text.trim()),
               mode: OtpVerifyMode.login,
             ),
           ),
@@ -169,7 +169,7 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
         Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (context) => OtpVerifyScreen(
-              phoneNumber: _phoneController.text,
+              phoneNumber: toE164(_phoneController.text.trim()),
               mode: OtpVerifyMode.linkAfterOAuth,
               verificationToken: widget.verificationToken,
             ),
