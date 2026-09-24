@@ -1,5 +1,6 @@
 package com.amansi.platformadmin.application;
 
+import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platformadmin.domain.AuditResult;
 import com.amansi.platformadmin.domain.Permission;
@@ -10,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -28,7 +30,11 @@ public class RoleService {
     @RequiresPermission(Permission.ROLE_CREATE)
     @Transactional
     public Role createRole(String name, String description) {
-        var role = Role.create(name, description, clock.instant());
+        boolean nameTaken = repository.findAll().stream().anyMatch(existing -> existing.name().equalsIgnoreCase(name.trim()));
+        if (nameTaken) {
+            throw new DomainException("a role named \"" + name.trim() + "\" already exists");
+        }
+        var role = Role.create(name.trim(), description, clock.instant());
         repository.save(role);
         audit("ROLE_CREATED", role.id());
         return role;
@@ -37,7 +43,7 @@ public class RoleService {
     @RequiresPermission(Permission.ROLE_UPDATE)
     @Transactional
     public void grantPermission(UUID roleId, Permission permission) {
-        var role = findOrThrow(roleId);
+        var role = findEditableOrThrow(roleId);
         role.grantPermission(permission);
         repository.save(role);
         audit("ROLE_PERMISSION_GRANTED", roleId);
@@ -46,15 +52,32 @@ public class RoleService {
     @RequiresPermission(Permission.ROLE_UPDATE)
     @Transactional
     public void revokePermission(UUID roleId, Permission permission) {
-        var role = findOrThrow(roleId);
+        var role = findEditableOrThrow(roleId);
         role.revokePermission(permission);
         repository.save(role);
         audit("ROLE_PERMISSION_REVOKED", roleId);
     }
 
+    @RequiresPermission(Permission.ROLE_UPDATE)
+    @Transactional
+    public void replacePermissions(UUID roleId, Set<Permission> permissions) {
+        var role = findEditableOrThrow(roleId);
+        role.replacePermissions(permissions);
+        repository.save(role);
+        audit("ROLE_PERMISSIONS_REPLACED", roleId);
+    }
+
     @RequiresPermission(Permission.ROLE_READ)
     public List<Role> listRoles() {
         return repository.findAll();
+    }
+
+    private Role findEditableOrThrow(UUID roleId) {
+        var role = findOrThrow(roleId);
+        if (role.isSuperAdmin()) {
+            throw new DomainException("the permissions of the " + Role.SUPER_ADMIN_NAME + " role cannot be changed");
+        }
+        return role;
     }
 
     private Role findOrThrow(UUID roleId) {

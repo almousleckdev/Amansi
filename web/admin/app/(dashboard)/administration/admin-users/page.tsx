@@ -1,5 +1,5 @@
-import { ComingSoon } from "@/components/feedback/coming-soon";
+import { AdminUsersPage } from "@/components/administration/admin-users-page";
 
 export default function Page() {
-  return <ComingSoon title="Admin Users" />;
+  return <AdminUsersPage />;
 }

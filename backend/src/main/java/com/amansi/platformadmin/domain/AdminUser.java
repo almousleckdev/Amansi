@@ -89,6 +89,13 @@ public class AdminUser {
         this.mustChangePassword = false;
     }
 
+    public void resetPassword(String newPasswordHash) {
+        this.passwordHash = newPasswordHash;
+        this.mustChangePassword = true;
+        this.failedLoginAttempts = 0;
+        this.lockedUntil = null;
+    }
+
     public void assignRole(UUID roleId) {
         roleIds.add(roleId);
     }

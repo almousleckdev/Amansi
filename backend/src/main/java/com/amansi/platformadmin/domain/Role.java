@@ -7,6 +7,8 @@ import java.util.UUID;
 
 public class Role {
 
+    public static final String SUPER_ADMIN_NAME = "SUPER_ADMIN";
+
     private final UUID id;
     private String name;
     private String description;
@@ -38,6 +40,15 @@ public class Role {
 
     public void revokePermission(Permission permission) {
         permissions.remove(permission);
+    }
+
+    public void replacePermissions(Set<Permission> newPermissions) {
+        permissions.clear();
+        permissions.addAll(newPermissions);
+    }
+
+    public boolean isSuperAdmin() {
+        return SUPER_ADMIN_NAME.equals(name);
     }
 
     public boolean hasPermission(Permission permission) {

@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -25,10 +26,21 @@ public class AdminUserController {
         return AdminMeResponse.from(admin, permissions);
     }
 
+    @GetMapping
+    public List<AdminUserSummaryResponse> list() {
+        return service.listAdminUsers().stream().map(AdminUserSummaryResponse::from).toList();
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public AdminUserResponse create(@Valid @RequestBody CreateAdminUserRequest request) {
-        return AdminUserResponse.from(service.createAdminUser(request.username(), request.password()));
+        return AdminUserResponse.from(service.createAdminUser(request.username(), request.password(), request.roleIds()));
+    }
+
+    @PostMapping("/{adminUserId}/reset-password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void resetPassword(@PathVariable UUID adminUserId, @Valid @RequestBody ResetAdminPasswordRequest request) {
+        service.resetPassword(adminUserId, request.password());
     }
 
     @PostMapping("/{adminUserId}/roles/{roleId}")

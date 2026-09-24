@@ -1,5 +1,5 @@
-import { ComingSoon } from "@/components/feedback/coming-soon";
+import { AuditLogsPage } from "@/components/administration/audit-logs-page";
 
 export default function Page() {
-  return <ComingSoon title="Audit Logs" />;
+  return <AuditLogsPage />;
 }
