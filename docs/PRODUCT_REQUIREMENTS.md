@@ -148,6 +148,8 @@ distinct records, not a shared identity.
 | Backend architectural style | Clean Architecture + DDD + Modular Monolith |
 | Backend language | Java 21 |
 | Wishlist scope | Products only (not vendors/locations), customer-private, own module (`docs/DOMAIN_MODEL.md` §22) |
+| Business type and category recommendation | A `Business` has a business type (`BusinessType`). Cuisine categories are recommended per business type (a restaurant sees Fast Food, Breakfast & Bakery, Coffee & Tea, etc.); type `OTHER` sees all. Vendors may suggest a new category, which Platform Admin approves, rejects, or merges into an existing one. |
+| Driver rejection | Rejecting a driver application requires a reason. It is stored and shown to the driver. |
 | Category taxonomy shape (confirmed 2026-09-23) | `Category` is a single platform-global taxonomy with multiple kinds, not separate systems: `CUISINE`/`DIETARY`/`TAG` (vendor-registration classification, confirmed during the vendor-registration work) and `MENU` (Product's menu categorization, e.g. "Starters"/"Beverages", per `docs/DOMAIN_MODEL.md` §7). All kinds share the same Platform-Admin-only CRUD/audit/permission machinery and the same public read path. |
 
 ## 8. Open Questions Requiring Project Owner Confirmation
@@ -188,6 +190,23 @@ These are **not implemented and not assumed**. Each blocks the directly related 
    collected at this stage or deferred to when Payments & Commission (PRQ-1) is built.
 9. **Backend and Vendor/Admin panel tech stack** — Proposed in `ARCHITECTURE.md`, pending your
    approval before anything is scaffolded.
+
+10. **Proof of delivery** — Is delivery confirmed by the driver alone, by a customer OTP, or by
+    a photo? Blocks the "Complete Delivery" step in `docs/RIDER.md`.
+11. **Dispatch offer model** — Is a driver offered a task that expires if not accepted, or
+    directly assigned and able to reject (`docs/DOMAIN_MODEL.md` §11 currently models assignment
+    with reject-and-redispatch)?
+12. **Delivery state machine for the driver app** — `docs/RIDER.md` lists states that differ from
+    `docs/DOMAIN_MODEL.md` §11 (for example "arrived at customer"). Which is authoritative?
+13. **Driver location reporting** — How often is location sent, and is background location
+    required during a delivery?
+14. **Vendor rejection** — There is no rejected status for a vendor application. Should there be,
+    and should it carry a reason shown to the vendor, as it does for drivers?
+15. **Business logo** — Optional or required at registration?
+16. **Overnight opening hours** — Can a location close after midnight (for example 18:00 to
+    02:00)? The current model does not support it.
+17. **Category mappings** — Which business types should see bakery, dessert, and food-truck
+    categories? Current mappings for those are inferred, not confirmed.
 
 ## 9. Risks
 

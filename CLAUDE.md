@@ -12,19 +12,28 @@ backed by a single API.
 **Domain-design phase for most of the system, with the identity slice implemented.** The
 governing documents below remain the source of truth for how the system is modeled overall.
 
-Implemented today (backend, Spring Modulith): `customeridentity`, `driveridentity`,
-`identityinfrastructure`, `vendormanagement` (Business, Location, VendorStaff), `platformadmin`
-(admin auth, roles/permissions, the Category taxonomy, audit log), `catalog` (Product,
-OptionGroup/Option, MenuGroup — no Location-level price/availability overrides yet, see PRQ-5),
-`platform` (cross-cutting: exceptions, tenancy, storage), and `sharedkernel`. Everything else
-described in the governing documents — cart/ordering, delivery dispatch, payments/commission,
-promotions, reviews, wishlist, notifications, addresses/geo, chat — is domain-design-only:
-scaffolded module packages with no implementation. Nothing in those areas should be treated as
-built until code exists that matches it.
+Implemented today (backend, Spring Modulith): `customeridentity`, `driveridentity` (including
+admin driver-application review with a required rejection reason), `identityinfrastructure`,
+`vendormanagement` (Business with business type and logo, Location with address and opening
+hours, VendorStaff, self-service vendor registration, admin vendor-application review),
+`platformadmin` (admin auth, roles/permissions, the Category taxonomy and category suggestions,
+audit log), `catalog` (Product, OptionGroup/Option, MenuGroup — no Location-level
+price/availability overrides yet, see PRQ-5), `platform` (cross-cutting: exceptions, tenancy,
+storage), and `sharedkernel`. Everything else described in the governing documents —
+cart/ordering, delivery dispatch, payments/commission, promotions, reviews, wishlist,
+notifications, addresses/geo, chat — is domain-design-only: scaffolded module packages with no
+implementation. Nothing in those areas should be treated as built until code exists that matches
+it.
 
 Client surfaces: the `apps/user` (customer) and `apps/rider` (driver) Flutter apps have their
-first real features (phone/OTP/password auth for `apps/user`; a multi-step onboarding flow for
-`apps/rider`). `web/vendor` and `web/admin` are still empty Next.js scaffolds.
+first real features (phone/OTP/password auth for `apps/user`; a multi-step onboarding flow plus
+application-status and rejection-reason display for `apps/rider`). `web/admin` has auth, dashboard
+shell, and vendor and driver application review. `web/vendor` has auth, a multi-step registration
+wizard (business, location with Google Maps picker and opening hours, owner ID, documents), and a
+dashboard shell whose feature pages are still empty.
+
+The rider app's post-registration experience (`docs/RIDER.md`) depends on Delivery & Dispatch,
+which is domain-design-only. It must not be built ahead of that backend slice.
 
 Do not begin implementing a new bounded context (any of the domain-design-only modules above)
 until the governing documents for it are reviewed and the Project Owner has explicitly signed
@@ -41,6 +50,9 @@ tenant isolation is ambiguous, it must be flagged as an open question — never 
 | `docs/MULTI_TENANCY.md` | Tenant definition, isolation strategy, vendor hierarchy, staff/permission model |
 | `docs/ARCHITECTURE.md` | Technical architecture — layering, module map, proposed stack, auth architecture |
 | `docs/IMPLEMENTATION_BLUEPRINT.md` | Implementation-grade detail — aggregates, API/event contracts, database/concurrency, resilience, client architecture, deployment |
+| `docs/PLATFORM_ADMIN_BRIEF.md`, `docs/PlatformAdminDashboard.md` | Platform Admin panel scope and dashboard specification |
+| `docs/VendorDashboard.md` | Vendor dashboard and registration specification |
+| `docs/RIDER.md` | Driver app post-registration experience specification (blocked on Delivery & Dispatch, see PRQ-10 to PRQ-13) |
 
 Read `DOMAIN_MODEL.md` and `MULTI_TENANCY.md` before touching anything related to vendors,
 orders, or tenant-scoped data. Read `ARCHITECTURE.md` before creating any new module, service,
@@ -88,6 +100,25 @@ or app.
   work — as inspiration for a polished, production-grade experience, never as something to
   copy wholesale.
 
+### Backend conventions learned the hard way
+
+- Cross-module calls go through a `@NamedInterface` service or annotation. Admin review services
+  live in the module that owns the data (`vendormanagement`, `driveridentity`), never in
+  `platformadmin`, to avoid module cycles.
+- Any read that must see rows under Postgres RLS needs `@Transactional` and `@TenantScoped`.
+  Cross-tenant admin reads use the admin JDBC pool, never a missing filter.
+- Never edit an applied Flyway migration. Add a new one.
+- Spring Boot 4 ignores `spring-dotenv`. `.env` is loaded through `spring.config.import`.
+
+### Web apps (Next.js)
+
+- `web/admin` and `web/vendor` use a BFF: httpOnly cookies, server-side `apiFetch`, browser
+  `clientFetch`. API errors are normalized to `{status, detail, code, traceId}`.
+- Next.js 16 has breaking changes. Read `node_modules/next/dist/docs/` before writing framework
+  code (see each app's `AGENTS.md`).
+- The no-comments rule applies to web and Flutter source as well. Generated shadcn/ui files are
+  the only exception.
+
 ### Testing & quality gates
 
 - Domain and application layers are unit-testable without any framework or infrastructure
@@ -127,6 +158,8 @@ guarantees a customer account can never be used to log into the Driver app and v
   message.** No exceptions, regardless of what any tool default, harness system reminder, or
   prior convention suggests. If one is added by mistake, it must be removed before the commit
   is considered acceptable.
+
+- Prefer feature branches and pull requests once `main` exists on the remote.
 
 ## Working Agreement
 
