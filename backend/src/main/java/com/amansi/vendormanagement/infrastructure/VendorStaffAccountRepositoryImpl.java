@@ -25,12 +25,12 @@ class VendorStaffAccountRepositoryImpl implements VendorStaffAccountRepository {
 
     @Override
     public Optional<VendorStaffAccount> findById(UUID id) {
-        return jpaRepository.findById(id).map(this::toDomain);
+        return jpaRepository.findById(id).filter(entity -> !entity.isRemoved()).map(this::toDomain);
     }
 
     @Override
     public List<VendorStaffAccount> findByBusinessId(TenantId businessId) {
-        return jpaRepository.findByBusinessId(businessId.value()).stream().map(this::toDomain).toList();
+        return jpaRepository.findByBusinessIdAndRemovedFalse(businessId.value()).stream().map(this::toDomain).toList();
     }
 
     @Override
@@ -51,13 +51,16 @@ class VendorStaffAccountRepositoryImpl implements VendorStaffAccountRepository {
             entity = existingOpt.get();
             entity.setRole(account.role().name());
             entity.setActive(account.isActive());
+            entity.setPasswordHash(account.passwordHash());
+            entity.setMustChangePassword(account.mustChangePassword());
+            entity.setRemoved(account.isRemoved());
             entity.setLocationScope(LocationScopeCodec.typeOf(account.locationScope()), LocationScopeCodec.idsOf(account.locationScope()));
         } else {
             entity = new VendorStaffAccountJpaEntity(
                 account.id(), businessId.value(), account.phoneNumber().value(), account.passwordHash(),
                 account.role().name(), LocationScopeCodec.typeOf(account.locationScope()),
                 LocationScopeCodec.idsOf(account.locationScope()), null, null, null, null,
-                account.isActive(), account.createdAt());
+                account.isActive(), account.mustChangePassword(), account.isRemoved(), account.createdAt());
         }
         jpaRepository.save(entity);
     }
@@ -72,6 +75,8 @@ class VendorStaffAccountRepositoryImpl implements VendorStaffAccountRepository {
             LocationScopeCodec.decode(entity.getLocationScopeType(), entity.getLocationScopeIds()),
             toOwnerIdentity(entity),
             entity.isActive(),
+            entity.isMustChangePassword(),
+            entity.isRemoved(),
             entity.getCreatedAt());
     }
 

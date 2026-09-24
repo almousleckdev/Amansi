@@ -69,7 +69,14 @@ public class VendorStaffAuthenticationService {
     }
 
     public TokenPair refresh(String refreshToken) {
-        return tokenService.rotateRefreshToken(refreshToken, ActorType.VENDOR_STAFF);
+        var tokenPair = tokenService.rotateRefreshToken(refreshToken, ActorType.VENDOR_STAFF);
+        var accountId = tokenService.validateAccessToken(tokenPair.accessToken(), ActorType.VENDOR_STAFF, TokenPurpose.ACCESS).accountId();
+        var account = accountRepository.findById(accountId)
+            .orElseThrow(() -> new InvalidCredentialsException("invalid or expired refresh token"));
+        if (!account.isActive()) {
+            throw new AccountLockedException("this staff account has been deactivated");
+        }
+        return tokenPair;
     }
 
     @Transactional

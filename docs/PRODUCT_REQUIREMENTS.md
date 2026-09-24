@@ -216,6 +216,22 @@ These are **not implemented and not assumed**. Each blocks the directly related 
     cannot sign in. Open: should managers see finance, may staff toggle a location open/closed, and
     should the owner be able to grant per-person permissions?
 
+20. **Vendor staff account rules** — Defaults implemented, awaiting Owner confirmation (not
+    confirmed). An Owner or Manager creates a staff account with a phone number, a temporary
+    password and a role; the staff member signs in with phone and password and must choose their own
+    password before using anything else (enforced by the backend: other vendor endpoints return
+    `PASSWORD_CHANGE_REQUIRED` until they do). Any staff member can change their own password by
+    giving the current one. "Block" and "deactivate" are the same reversible state: the account
+    cannot sign in, its session cannot be refreshed, and it can be reactivated ("unblocked").
+    "Remove" is a soft delete: the account disappears from the list, cannot sign in or be
+    reactivated, and its phone number can be used for a new account. Who may act on whom: the Owner
+    may manage Managers and Staff, a Manager may manage Staff only, nobody may deactivate, remove or
+    reset the password of themselves (use Profile to change your own) or of the Owner, and the
+    Owner cannot be deactivated, removed or re-roled, which also guarantees a business always keeps
+    its one Owner. Open: should a removed account's history be retained for audit, should managers
+    be allowed to reset passwords at all, is a temporary-password hand-over acceptable versus an
+    SMS invitation, and should staff have a display name (the header shows the phone number).
+
 ## 9. Risks
 
 See `ARCHITECTURE.md` §14 and `MULTI_TENANCY.md` §9 for architecture- and tenancy-specific risks.

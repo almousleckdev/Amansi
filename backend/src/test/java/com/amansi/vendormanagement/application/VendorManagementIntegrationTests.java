@@ -5,6 +5,8 @@ import com.amansi.identityinfrastructure.domain.AuthenticatedToken;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
 import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
 import com.amansi.platform.api.AccountLockedException;
+import com.amansi.platform.api.InvalidCredentialsException;
+import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platform.api.AuthorizationDeniedException;
 import com.amansi.platformadmin.application.AdminActorContext;
 import com.amansi.platformadmin.application.ResolvedAdminActor;
@@ -179,7 +181,7 @@ class VendorManagementIntegrationTests {
         TenantContext.set(business.id());
         actAs(VendorStaffRole.OWNER);
         assertThatThrownBy(() -> vendorStaffService.inviteStaff(
-                business.id(), PhoneNumber.of("+22370000042"), VendorStaffRole.OWNER, new AllLocations()))
+                business.id(), PhoneNumber.of("+22370000042"), "Temp#1234", VendorStaffRole.OWNER, new AllLocations()))
             .isInstanceOf(DomainException.class);
         TenantContext.clear();
     }
@@ -190,8 +192,8 @@ class VendorManagementIntegrationTests {
 
         TenantContext.set(business.id());
         actAs(VendorStaffRole.OWNER);
-        vendorStaffService.inviteStaff(business.id(), PhoneNumber.of("+22370000043"), VendorStaffRole.MANAGER, new AllLocations());
-        vendorStaffService.inviteStaff(business.id(), PhoneNumber.of("+22370000044"), VendorStaffRole.STAFF, new AllLocations());
+        vendorStaffService.inviteStaff(business.id(), PhoneNumber.of("+22370000043"), "Temp#1234", VendorStaffRole.MANAGER, new AllLocations());
+        vendorStaffService.inviteStaff(business.id(), PhoneNumber.of("+22370000044"), "Temp#1234", VendorStaffRole.STAFF, new AllLocations());
 
         var staff = vendorStaffService.listForBusiness(business.id());
         TenantContext.clear();
@@ -250,7 +252,7 @@ class VendorManagementIntegrationTests {
         TenantContext.set(business.id());
         actAs(VendorStaffRole.STAFF);
         assertThatThrownBy(() -> vendorStaffService.inviteStaff(
-                business.id(), PhoneNumber.of("+22370000045"), VendorStaffRole.STAFF, new AllLocations()))
+                business.id(), PhoneNumber.of("+22370000045"), "Temp#1234", VendorStaffRole.STAFF, new AllLocations()))
             .isInstanceOf(AuthorizationDeniedException.class);
     }
 
@@ -261,7 +263,7 @@ class VendorManagementIntegrationTests {
         TenantContext.set(business.id());
         actAs(VendorStaffRole.MANAGER);
         var invited = vendorStaffService.inviteStaff(
-            business.id(), PhoneNumber.of("+22370000046"), VendorStaffRole.STAFF, new AllLocations());
+            business.id(), PhoneNumber.of("+22370000046"), "Temp#1234", VendorStaffRole.STAFF, new AllLocations());
 
         assertThatThrownBy(() -> vendorStaffService.changeRole(invited.id(), VendorStaffRole.MANAGER))
             .isInstanceOf(AuthorizationDeniedException.class);
@@ -407,6 +409,120 @@ class VendorManagementIntegrationTests {
         assertThatThrownBy(() -> reviewService.approve(business.id().value())).isInstanceOf(DomainException.class);
     }
 
+    @Test
+    void anInvitedStaffMemberSignsInWithPhoneAndPasswordAndMustChooseTheirOwnPassword() {
+        var business = businessAdminService.registerPendingReview("Login SARL", "Login Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.OWNER);
+        var phone = PhoneNumber.of("+22370000101");
+        var invited = vendorStaffService.inviteStaff(business.id(), phone, "Temp#1234", VendorStaffRole.STAFF, new AllLocations());
+        TenantContext.clear();
+
+        assertThat(vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234"))
+            .isInstanceOf(com.amansi.vendormanagement.domain.VendorStaffAuthenticated.class);
+
+        TenantContext.set(business.id());
+        AuthenticatedActorContext.set(new AuthenticatedToken(invited.id(), ActorType.VENDOR_STAFF, TokenPurpose.ACCESS));
+        assertThat(vendorStaffService.getCurrentStaffAccount().mustChangePassword()).isTrue();
+
+        assertThatThrownBy(() -> vendorStaffService.changeOwnPassword("wrong-password", "Better#5678"))
+            .isInstanceOf(InvalidCredentialsException.class);
+        assertThatThrownBy(() -> vendorStaffService.changeOwnPassword("Temp#1234", "short"))
+            .isInstanceOf(IllegalArgumentException.class);
+
+        vendorStaffService.changeOwnPassword("Temp#1234", "Better#5678");
+
+        assertThat(vendorStaffService.getCurrentStaffAccount().mustChangePassword()).isFalse();
+        TenantContext.clear();
+        assertThat(vendorStaffAuthenticationService.loginWithPassword(phone, "Better#5678"))
+            .isInstanceOf(com.amansi.vendormanagement.domain.VendorStaffAuthenticated.class);
+        assertThatThrownBy(() -> vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234"))
+            .isInstanceOf(InvalidCredentialsException.class);
+    }
+
+    @Test
+    void aPhoneNumberAlreadyInUseCannotBeInvitedAgain() {
+        var business = businessAdminService.registerPendingReview("Dup SARL", "Dup Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.OWNER);
+        var phone = PhoneNumber.of("+22370000102");
+        vendorStaffService.inviteStaff(business.id(), phone, "Temp#1234", VendorStaffRole.STAFF, new AllLocations());
+
+        assertThatThrownBy(() -> vendorStaffService.inviteStaff(business.id(), phone, "Temp#1234", VendorStaffRole.STAFF, new AllLocations()))
+            .isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void anOwnerResetsAStaffPasswordAndNobodyResetsTheirOwnOrTheOwnersThisWay() {
+        var business = businessAdminService.registerPendingReview("Reset SARL", "Reset Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.OWNER);
+        var owner = vendorStaffService.create(business.id(), PhoneNumber.of("+22370000103"), VendorStaffRole.OWNER, new AllLocations());
+        var phone = PhoneNumber.of("+22370000104");
+        var invited = vendorStaffService.inviteStaff(business.id(), phone, "Temp#1234", VendorStaffRole.STAFF, new AllLocations());
+        var manager = vendorStaffService.inviteStaff(business.id(), PhoneNumber.of("+22370000105"), "Temp#1234", VendorStaffRole.MANAGER, new AllLocations());
+
+        VendorStaffActorContext.set(new ResolvedVendorStaffActor(owner.id(), VendorStaffRole.OWNER));
+        vendorStaffService.resetPassword(invited.id(), "Reset#98765");
+        assertThatThrownBy(() -> vendorStaffService.resetPassword(owner.id(), "Reset#98765")).isInstanceOf(DomainException.class);
+
+        VendorStaffActorContext.set(new ResolvedVendorStaffActor(manager.id(), VendorStaffRole.MANAGER));
+        assertThatThrownBy(() -> vendorStaffService.resetPassword(owner.id(), "Reset#98765")).isInstanceOf(DomainException.class);
+
+        TenantContext.clear();
+        assertThat(vendorStaffAuthenticationService.loginWithPassword(phone, "Reset#98765"))
+            .isInstanceOf(com.amansi.vendormanagement.domain.VendorStaffAuthenticated.class);
+        assertThatThrownBy(() -> vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234"))
+            .isInstanceOf(InvalidCredentialsException.class);
+    }
+
+    @Test
+    void removingAStaffMemberHidesThemBlocksSignInAndFreesThePhoneNumber() {
+        var business = businessAdminService.registerPendingReview("Remove SARL", "Remove Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.OWNER);
+        var owner = vendorStaffService.create(business.id(), PhoneNumber.of("+22370000106"), VendorStaffRole.OWNER, new AllLocations());
+        var phone = PhoneNumber.of("+22370000107");
+        var invited = vendorStaffService.inviteStaff(business.id(), phone, "Temp#1234", VendorStaffRole.STAFF, new AllLocations());
+
+        VendorStaffActorContext.set(new ResolvedVendorStaffActor(owner.id(), VendorStaffRole.OWNER));
+        assertThatThrownBy(() -> vendorStaffService.remove(owner.id())).isInstanceOf(DomainException.class);
+
+        vendorStaffService.remove(invited.id());
+
+        assertThat(vendorStaffService.listForBusiness(business.id())).extracting(account -> account.id()).containsExactly(owner.id());
+        assertThatThrownBy(() -> vendorStaffService.reactivate(invited.id())).isInstanceOf(ResourceNotFoundException.class);
+        TenantContext.clear();
+        assertThatThrownBy(() -> vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234"))
+            .isInstanceOf(InvalidCredentialsException.class);
+
+        TenantContext.set(business.id());
+        var replacement = vendorStaffService.inviteStaff(business.id(), phone, "Fresh#123456", VendorStaffRole.STAFF, new AllLocations());
+        assertThat(replacement.id()).isNotEqualTo(invited.id());
+        TenantContext.clear();
+        assertThat(vendorStaffAuthenticationService.loginWithPassword(phone, "Fresh#123456"))
+            .isInstanceOf(com.amansi.vendormanagement.domain.VendorStaffAuthenticated.class);
+    }
+
+    @Test
+    void aDeactivatedStaffMemberCanNoLongerRefreshTheirSession() {
+        var business = businessAdminService.registerPendingReview("Refresh SARL", "Refresh Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.OWNER);
+        var phone = PhoneNumber.of("+22370000108");
+        var invited = vendorStaffService.inviteStaff(business.id(), phone, "Temp#1234", VendorStaffRole.STAFF, new AllLocations());
+        TenantContext.clear();
+        var authenticated = (com.amansi.vendormanagement.domain.VendorStaffAuthenticated)
+            vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234");
+
+        TenantContext.set(business.id());
+        vendorStaffService.deactivate(invited.id());
+        TenantContext.clear();
+
+        assertThatThrownBy(() -> vendorStaffAuthenticationService.refresh(authenticated.tokenPair().refreshToken()))
+            .isInstanceOf(AccountLockedException.class);
+    }
+
     @TestConfiguration
     static class FakeDocumentStorageConfig {
         @Bean
@@ -471,9 +587,9 @@ class VendorManagementIntegrationTests {
         TenantContext.set(business.id());
         actAs(VendorStaffRole.MANAGER);
 
-        var invited = vendorStaffService.inviteStaff(business.id(), PhoneNumber.of("+22370000071"), VendorStaffRole.STAFF, new AllLocations());
+        var invited = vendorStaffService.inviteStaff(business.id(), PhoneNumber.of("+22370000071"), "Temp#1234", VendorStaffRole.STAFF, new AllLocations());
         assertThat(invited.role()).isEqualTo(VendorStaffRole.STAFF);
-        assertThatThrownBy(() -> vendorStaffService.inviteStaff(business.id(), PhoneNumber.of("+22370000072"), VendorStaffRole.MANAGER, new AllLocations()))
+        assertThatThrownBy(() -> vendorStaffService.inviteStaff(business.id(), PhoneNumber.of("+22370000072"), "Temp#1234", VendorStaffRole.MANAGER, new AllLocations()))
             .isInstanceOf(AuthorizationDeniedException.class);
         assertThatThrownBy(() -> vendorStaffService.changeRole(invited.id(), VendorStaffRole.MANAGER))
             .isInstanceOf(AuthorizationDeniedException.class);
@@ -492,7 +608,7 @@ class VendorManagementIntegrationTests {
         TenantContext.set(business.id());
         actAs(VendorStaffRole.MANAGER);
         var phone = PhoneNumber.of("+22370000081");
-        var invited = vendorStaffService.inviteStaff(business.id(), phone, VendorStaffRole.STAFF, new AllLocations());
+        var invited = vendorStaffService.inviteStaff(business.id(), phone, "Temp#1234", VendorStaffRole.STAFF, new AllLocations());
 
         vendorStaffService.deactivate(invited.id());
         TenantContext.clear();
@@ -532,7 +648,7 @@ class VendorManagementIntegrationTests {
         var otherBusinessId = TenantId.generate();
         TenantContext.set(business.id());
         actAs(VendorStaffRole.OWNER);
-        vendorStaffService.inviteStaff(business.id(), PhoneNumber.of("+22370000095"), VendorStaffRole.STAFF, new AllLocations());
+        vendorStaffService.inviteStaff(business.id(), PhoneNumber.of("+22370000095"), "Temp#1234", VendorStaffRole.STAFF, new AllLocations());
 
         TenantContext.set(otherBusinessId);
         assertThat(vendorStaffService.listForBusiness(otherBusinessId)).isEmpty();

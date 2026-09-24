@@ -6,6 +6,6 @@ import java.util.List;
 import java.util.UUID;
 
 interface VendorStaffAccountJpaRepository extends JpaRepository<VendorStaffAccountJpaEntity, UUID> {
-    List<VendorStaffAccountJpaEntity> findByBusinessId(UUID businessId);
+    List<VendorStaffAccountJpaEntity> findByBusinessIdAndRemovedFalse(UUID businessId);
     boolean existsByBusinessIdAndRole(UUID businessId, String role);
 }

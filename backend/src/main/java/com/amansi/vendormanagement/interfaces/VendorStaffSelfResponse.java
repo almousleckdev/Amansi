@@ -16,13 +16,15 @@ public record VendorStaffSelfResponse(
     String businessStatus,
     @Nullable String businessLogoUrl,
     @Nullable String businessRejectionReason,
-    List<String> permissions) {
+    List<String> permissions,
+    boolean mustChangePassword) {
 
     public static VendorStaffSelfResponse from(VendorStaffAccount account, Business business) {
         return new VendorStaffSelfResponse(
             account.id(), account.phoneNumber().value(), account.role().name(),
             business.id().value(), business.displayName(), business.status().name(), business.logoUrl(),
             business.rejectionReason(),
-            account.role().permissions().stream().map(Enum::name).sorted().toList());
+            account.role().permissions().stream().map(Enum::name).sorted().toList(),
+            account.mustChangePassword());
     }
 }

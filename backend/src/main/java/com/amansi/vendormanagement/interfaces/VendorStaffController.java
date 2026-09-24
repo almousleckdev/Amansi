@@ -35,7 +35,9 @@ public class VendorStaffController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public VendorStaffResponse invite(@Valid @RequestBody InviteStaffRequest request) {
-        var account = service.inviteStaff(currentBusinessId(), PhoneNumber.of(request.phoneNumber()), request.role(), request.locationScope().toDomain());
+        var account = service.inviteStaff(
+            currentBusinessId(), PhoneNumber.of(request.phoneNumber()), request.password(), request.role(),
+            request.locationScope().toDomain());
         return VendorStaffResponse.from(account);
     }
 
@@ -54,6 +56,24 @@ public class VendorStaffController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deactivate(@PathVariable UUID staffAccountId) {
         service.deactivate(staffAccountId);
+    }
+
+    @PostMapping("/{staffAccountId}/reset-password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void resetPassword(@PathVariable UUID staffAccountId, @Valid @RequestBody ResetStaffPasswordRequest request) {
+        service.resetPassword(staffAccountId, request.password());
+    }
+
+    @DeleteMapping("/{staffAccountId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void remove(@PathVariable UUID staffAccountId) {
+        service.remove(staffAccountId);
+    }
+
+    @PostMapping("/me/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changeOwnPassword(@Valid @RequestBody ChangeOwnPasswordRequest request) {
+        service.changeOwnPassword(request.currentPassword(), request.newPassword());
     }
 
     @PostMapping("/{staffAccountId}/reactivate")

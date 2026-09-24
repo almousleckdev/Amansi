@@ -49,6 +49,12 @@ public class VendorStaffAccountJpaEntity {
     @Column(name = "active", nullable = false)
     private boolean active;
 
+    @Column(name = "must_change_password", nullable = false)
+    private boolean mustChangePassword;
+
+    @Column(name = "removed", nullable = false)
+    private boolean removed;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -59,7 +65,7 @@ public class VendorStaffAccountJpaEntity {
             UUID id, @Nullable UUID businessId, String phoneNumber, @Nullable String passwordHash, String role,
             String locationScopeType, @Nullable String locationScopeIds, @Nullable String ownerFullName,
             @Nullable String ownerIdDocumentType, @Nullable String ownerIdFrontUrl, @Nullable String ownerIdBackUrl,
-            boolean active, Instant createdAt) {
+            boolean active, boolean mustChangePassword, boolean removed, Instant createdAt) {
         this.id = id;
         this.businessId = businessId;
         this.phoneNumber = phoneNumber;
@@ -72,6 +78,8 @@ public class VendorStaffAccountJpaEntity {
         this.ownerIdFrontUrl = ownerIdFrontUrl;
         this.ownerIdBackUrl = ownerIdBackUrl;
         this.active = active;
+        this.mustChangePassword = mustChangePassword;
+        this.removed = removed;
         this.createdAt = createdAt;
     }
 
@@ -87,12 +95,16 @@ public class VendorStaffAccountJpaEntity {
     public @Nullable String getOwnerIdFrontUrl() { return ownerIdFrontUrl; }
     public @Nullable String getOwnerIdBackUrl() { return ownerIdBackUrl; }
     public boolean isActive() { return active; }
+    public boolean isMustChangePassword() { return mustChangePassword; }
+    public boolean isRemoved() { return removed; }
     public Instant getCreatedAt() { return createdAt; }
 
     public void setBusinessId(@Nullable UUID businessId) { this.businessId = businessId; }
     public void setPasswordHash(@Nullable String passwordHash) { this.passwordHash = passwordHash; }
     public void setRole(String role) { this.role = role; }
     public void setActive(boolean active) { this.active = active; }
+    public void setMustChangePassword(boolean mustChangePassword) { this.mustChangePassword = mustChangePassword; }
+    public void setRemoved(boolean removed) { this.removed = removed; }
 
     public void setLocationScope(String locationScopeType, @Nullable String locationScopeIds) {
         this.locationScopeType = locationScopeType;

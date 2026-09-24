@@ -149,4 +149,36 @@ class VendorStaffAccountTests {
 
         assertThatThrownBy(owner::deactivate).isInstanceOf(IllegalStateException.class);
     }
+
+    @Test
+    void aTemporaryPasswordForcesAChangeUntilTheStaffMemberSetsTheirOwn() {
+        var account = VendorStaffAccount.create(
+            TenantId.generate(), PhoneNumber.of("+22370000033"), VendorStaffRole.STAFF, new AllLocations(), NOW);
+
+        account.assignTemporaryPassword("hash-1");
+        assertThat(account.mustChangePassword()).isTrue();
+
+        account.setPasswordHash("hash-2");
+        assertThat(account.mustChangePassword()).isFalse();
+        assertThat(account.passwordHash()).isEqualTo("hash-2");
+    }
+
+    @Test
+    void removingAStaffAccountDeactivatesItAndPreventsReactivation() {
+        var account = VendorStaffAccount.create(
+            TenantId.generate(), PhoneNumber.of("+22370000034"), VendorStaffRole.STAFF, new AllLocations(), NOW);
+
+        account.remove();
+
+        assertThat(account.isRemoved()).isTrue();
+        assertThat(account.isActive()).isFalse();
+        assertThatThrownBy(account::reactivate).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void theOwnerAccountCannotBeRemoved() {
+        var owner = VendorStaffAccount.registerViaPhone(PhoneNumber.of("+22370000035"), NOW);
+
+        assertThatThrownBy(owner::remove).isInstanceOf(IllegalStateException.class);
+    }
 }
