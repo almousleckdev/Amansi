@@ -19,10 +19,10 @@ export function DetailSection({ title, children }: { title: string; children: Re
   );
 }
 
-export function RejectionReasonNotice({ reason }: { reason: string }) {
+export function RejectionReasonNotice({ reason, title = "Rejection reason" }: { reason: string; title?: string }) {
   return (
     <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
-      <p className="font-medium">Rejection reason</p>
+      <p className="font-medium">{title}</p>
       <p className="mt-1 text-muted-foreground">{reason}</p>
     </div>
   );
@@ -31,19 +31,21 @@ export function RejectionReasonNotice({ reason }: { reason: string }) {
 export function RejectionReasonField({
   id,
   audience,
+  label = `Reason shown to the ${audience}`,
   value,
   placeholder,
   onChange,
 }: {
   id: string;
-  audience: string;
+  audience?: string;
+  label?: string;
   value: string;
   placeholder: string;
   onChange: (value: string) => void;
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor={id}>Reason shown to the {audience}</Label>
+      <Label htmlFor={id}>{label}</Label>
       <Textarea
         id={id}
         value={value}
