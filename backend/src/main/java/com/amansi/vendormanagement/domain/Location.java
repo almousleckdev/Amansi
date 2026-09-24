@@ -18,7 +18,7 @@ public class Location {
     private GeoPoint geoPoint;
     private LocationStatus status;
     private int deliveryRadiusMeters;
-    private final OpeningHours openingHours;
+    private OpeningHours openingHours;
     private final Instant createdAt;
 
     private Location(
@@ -52,6 +52,26 @@ public class Location {
         return new Location(
             id, businessId, name, address, city, province, geoPoint, status, deliveryRadiusMeters, openingHours,
             createdAt);
+    }
+
+    public void updateDetails(
+            String name, String address, String city, String province, GeoPoint geoPoint, int deliveryRadiusMeters) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("location name must not be blank");
+        }
+        if (deliveryRadiusMeters <= 0) {
+            throw new IllegalArgumentException("delivery radius must be positive");
+        }
+        this.name = name.trim();
+        this.address = address;
+        this.city = city;
+        this.province = province;
+        this.geoPoint = geoPoint;
+        this.deliveryRadiusMeters = deliveryRadiusMeters;
+    }
+
+    public void changeOpeningHours(OpeningHours openingHours) {
+        this.openingHours = openingHours;
     }
 
     public void open(Instant now, boolean businessIsActive) {

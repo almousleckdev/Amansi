@@ -9,7 +9,7 @@ import com.amansi.vendormanagement.domain.BusinessRepository;
 import com.amansi.vendormanagement.domain.Location;
 import com.amansi.vendormanagement.domain.LocationRepository;
 import com.amansi.vendormanagement.domain.OpeningHours;
-import com.amansi.vendormanagement.domain.VendorStaffRole;
+import com.amansi.vendormanagement.domain.VendorPermission;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,7 +32,7 @@ public class LocationService {
 
     @Transactional
     @TenantScoped
-    @RequiresVendorRole({VendorStaffRole.OWNER, VendorStaffRole.MANAGER})
+    @RequiresVendorPermission(VendorPermission.LOCATION_MANAGE)
     public Location create(
             TenantId businessId, String name, String address, String city, String province, GeoPoint geoPoint,
             int deliveryRadiusMeters, OpeningHours openingHours) {
@@ -44,7 +44,29 @@ public class LocationService {
 
     @Transactional
     @TenantScoped
-    @RequiresVendorRole({VendorStaffRole.OWNER, VendorStaffRole.MANAGER})
+    @RequiresVendorPermission(VendorPermission.LOCATION_MANAGE)
+    public Location updateDetails(
+            UUID locationId, String name, String address, String city, String province, GeoPoint geoPoint,
+            int deliveryRadiusMeters) {
+        var location = findOrThrow(locationId);
+        location.updateDetails(name, address, city, province, geoPoint, deliveryRadiusMeters);
+        locationRepository.save(location);
+        return location;
+    }
+
+    @Transactional
+    @TenantScoped
+    @RequiresVendorPermission(VendorPermission.LOCATION_MANAGE)
+    public Location changeOpeningHours(UUID locationId, OpeningHours openingHours) {
+        var location = findOrThrow(locationId);
+        location.changeOpeningHours(openingHours);
+        locationRepository.save(location);
+        return location;
+    }
+
+    @Transactional
+    @TenantScoped
+    @RequiresVendorPermission(VendorPermission.LOCATION_MANAGE)
     public void open(UUID locationId) {
         var location = findOrThrow(locationId);
         var business = findBusinessOrThrow(location.businessId());
@@ -54,7 +76,7 @@ public class LocationService {
 
     @Transactional
     @TenantScoped
-    @RequiresVendorRole({VendorStaffRole.OWNER, VendorStaffRole.MANAGER})
+    @RequiresVendorPermission(VendorPermission.LOCATION_MANAGE)
     public void close(UUID locationId) {
         var location = findOrThrow(locationId);
         location.close(clock.instant());
@@ -63,7 +85,7 @@ public class LocationService {
 
     @Transactional
     @TenantScoped
-    @RequiresVendorRole({VendorStaffRole.OWNER, VendorStaffRole.MANAGER})
+    @RequiresVendorPermission(VendorPermission.LOCATION_MANAGE)
     public void markTemporarilyUnavailable(UUID locationId) {
         var location = findOrThrow(locationId);
         location.markTemporarilyUnavailable(clock.instant());
@@ -80,6 +102,7 @@ public class LocationService {
 
     @Transactional
     @TenantScoped
+    @RequiresVendorPermission(VendorPermission.LOCATION_READ)
     public List<Location> listForBusiness(TenantId businessId) {
         return locationRepository.findByBusinessId(businessId);
     }

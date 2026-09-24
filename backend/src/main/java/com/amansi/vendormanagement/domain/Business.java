@@ -14,12 +14,13 @@ public class Business {
     private final TenantId id;
     private String legalName;
     private String displayName;
-    private final PhoneNumber businessPhoneNumber;
-    private final Email businessEmail;
+    private PhoneNumber businessPhoneNumber;
+    private Email businessEmail;
     private BusinessStatus status;
     private final BusinessType businessType;
     private @Nullable String certificateDocumentUrl;
     private @Nullable String logoUrl;
+    private @Nullable String description;
     private @Nullable UUID ownerStaffAccountId;
     private @Nullable String rejectionReason;
     private final Instant createdAt;
@@ -28,8 +29,8 @@ public class Business {
     private Business(
             TenantId id, String legalName, String displayName, PhoneNumber businessPhoneNumber,
             Email businessEmail, BusinessStatus status, BusinessType businessType,
-            @Nullable String certificateDocumentUrl, @Nullable String logoUrl, @Nullable UUID ownerStaffAccountId,
-            @Nullable String rejectionReason, Instant createdAt, Instant updatedAt) {
+            @Nullable String certificateDocumentUrl, @Nullable String logoUrl, @Nullable String description,
+            @Nullable UUID ownerStaffAccountId, @Nullable String rejectionReason, Instant createdAt, Instant updatedAt) {
         this.id = id;
         this.legalName = legalName;
         this.displayName = displayName;
@@ -39,6 +40,7 @@ public class Business {
         this.businessType = businessType;
         this.certificateDocumentUrl = certificateDocumentUrl;
         this.logoUrl = logoUrl;
+        this.description = description;
         this.ownerStaffAccountId = ownerStaffAccountId;
         this.rejectionReason = rejectionReason;
         this.createdAt = createdAt;
@@ -49,16 +51,16 @@ public class Business {
             String legalName, String displayName, PhoneNumber businessPhoneNumber, Email businessEmail,
             BusinessType businessType, Instant now) {
         return new Business(TenantId.generate(), legalName, displayName, businessPhoneNumber, businessEmail,
-            BusinessStatus.PENDING_REVIEW, businessType, null, null, null, null, now, now);
+            BusinessStatus.PENDING_REVIEW, businessType, null, null, null, null, null, now, now);
     }
 
     public static Business reconstitute(
             TenantId id, String legalName, String displayName, PhoneNumber businessPhoneNumber,
             Email businessEmail, BusinessStatus status, BusinessType businessType,
-            @Nullable String certificateDocumentUrl, @Nullable String logoUrl, @Nullable UUID ownerStaffAccountId,
-            @Nullable String rejectionReason, Instant createdAt, Instant updatedAt) {
+            @Nullable String certificateDocumentUrl, @Nullable String logoUrl, @Nullable String description,
+            @Nullable UUID ownerStaffAccountId, @Nullable String rejectionReason, Instant createdAt, Instant updatedAt) {
         return new Business(id, legalName, displayName, businessPhoneNumber, businessEmail, status, businessType,
-            certificateDocumentUrl, logoUrl, ownerStaffAccountId, rejectionReason, createdAt, updatedAt);
+            certificateDocumentUrl, logoUrl, description, ownerStaffAccountId, rejectionReason, createdAt, updatedAt);
     }
 
     public void approve(Instant now) {
@@ -115,6 +117,19 @@ public class Business {
         this.updatedAt = now;
     }
 
+    public void updateProfile(
+            String displayName, @Nullable String description, PhoneNumber businessPhoneNumber, Email businessEmail,
+            Instant now) {
+        if (displayName == null || displayName.isBlank()) {
+            throw new IllegalArgumentException("display name must not be blank");
+        }
+        this.displayName = displayName.trim();
+        this.description = description == null || description.isBlank() ? null : description.trim();
+        this.businessPhoneNumber = businessPhoneNumber;
+        this.businessEmail = businessEmail;
+        this.updatedAt = now;
+    }
+
     public void attachLogo(String url, Instant now) {
         this.logoUrl = url;
         this.updatedAt = now;
@@ -158,6 +173,10 @@ public class Business {
 
     public @Nullable String logoUrl() {
         return logoUrl;
+    }
+
+    public @Nullable String description() {
+        return description;
     }
 
     public @Nullable UUID ownerStaffAccountId() {

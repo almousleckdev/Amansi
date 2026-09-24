@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import type { VendorPermission } from "@/lib/auth/types";
 import {
   Bell,
   Boxes,
@@ -29,6 +30,7 @@ export type NavLeaf = {
   label: string;
   href: string;
   icon: LucideIcon;
+  permission?: VendorPermission;
 };
 
 export type NavGroup = {
@@ -51,35 +53,35 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Finance",
     items: [
-      { label: "Transactions", href: "/finance/transactions", icon: Receipt },
-      { label: "Earnings", href: "/finance/earnings", icon: Wallet },
-      { label: "Payouts", href: "/finance/payouts", icon: ListOrdered },
+      { label: "Transactions", href: "/finance/transactions", icon: Receipt, permission: "FINANCE_READ" },
+      { label: "Earnings", href: "/finance/earnings", icon: Wallet, permission: "FINANCE_READ" },
+      { label: "Payouts", href: "/finance/payouts", icon: ListOrdered, permission: "FINANCE_READ" },
     ],
   },
   {
     label: "Orders",
     items: [
-      { label: "All Orders", href: "/orders/all", icon: ShoppingCart },
-      { label: "Active Orders", href: "/orders/active", icon: Clock },
-      { label: "Order History", href: "/orders/history", icon: History },
+      { label: "All Orders", href: "/orders/all", icon: ShoppingCart, permission: "ORDER_READ" },
+      { label: "Active Orders", href: "/orders/active", icon: Clock, permission: "ORDER_READ" },
+      { label: "Order History", href: "/orders/history", icon: History, permission: "ORDER_READ" },
     ],
   },
   {
     label: "Restaurant",
     items: [
       { label: "Business Profile", href: "/restaurant/profile", icon: Store },
-      { label: "Locations", href: "/restaurant/locations", icon: MapPin },
-      { label: "Opening Hours", href: "/restaurant/hours", icon: Clock },
-      { label: "Staff", href: "/restaurant/staff", icon: UserCog },
+      { label: "Locations", href: "/restaurant/locations", icon: MapPin, permission: "LOCATION_READ" },
+      { label: "Opening Hours", href: "/restaurant/hours", icon: Clock, permission: "LOCATION_READ" },
+      { label: "Staff", href: "/restaurant/staff", icon: UserCog, permission: "STAFF_READ" },
     ],
   },
   {
     label: "Menu",
     items: [
-      { label: "Menu Groups", href: "/menu/groups", icon: Boxes },
-      { label: "Products", href: "/menu/products", icon: ShoppingBag },
-      { label: "Categories", href: "/menu/categories", icon: Tag },
-      { label: "Options / Add-ons", href: "/menu/options", icon: SlidersHorizontal },
+      { label: "Menu Groups", href: "/menu/groups", icon: Boxes, permission: "MENU_READ" },
+      { label: "Products", href: "/menu/products", icon: ShoppingBag, permission: "MENU_READ" },
+      { label: "Categories", href: "/menu/categories", icon: Tag, permission: "MENU_READ" },
+      { label: "Options / Add-ons", href: "/menu/options", icon: SlidersHorizontal, permission: "MENU_READ" },
     ],
   },
   {

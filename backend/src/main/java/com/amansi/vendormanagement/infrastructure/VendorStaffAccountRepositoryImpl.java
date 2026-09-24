@@ -50,13 +50,14 @@ class VendorStaffAccountRepositoryImpl implements VendorStaffAccountRepository {
         if (existingOpt.isPresent()) {
             entity = existingOpt.get();
             entity.setRole(account.role().name());
+            entity.setActive(account.isActive());
             entity.setLocationScope(LocationScopeCodec.typeOf(account.locationScope()), LocationScopeCodec.idsOf(account.locationScope()));
         } else {
             entity = new VendorStaffAccountJpaEntity(
                 account.id(), businessId.value(), account.phoneNumber().value(), account.passwordHash(),
                 account.role().name(), LocationScopeCodec.typeOf(account.locationScope()),
                 LocationScopeCodec.idsOf(account.locationScope()), null, null, null, null,
-                account.createdAt());
+                account.isActive(), account.createdAt());
         }
         jpaRepository.save(entity);
     }
@@ -70,6 +71,7 @@ class VendorStaffAccountRepositoryImpl implements VendorStaffAccountRepository {
             VendorStaffRole.valueOf(entity.getRole()),
             LocationScopeCodec.decode(entity.getLocationScopeType(), entity.getLocationScopeIds()),
             toOwnerIdentity(entity),
+            entity.isActive(),
             entity.getCreatedAt());
     }
 

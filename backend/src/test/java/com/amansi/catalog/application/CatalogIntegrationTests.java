@@ -3,6 +3,7 @@ package com.amansi.catalog.application;
 import com.amansi.catalog.domain.OptionGroup;
 import com.amansi.catalog.domain.Product;
 import com.amansi.catalog.domain.Option;
+import com.amansi.platform.api.AuthorizationDeniedException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platform.storage.DocumentStorageService;
@@ -17,7 +18,11 @@ import com.amansi.platformadmin.domain.Permission;
 import com.amansi.sharedkernel.CurrencyCode;
 import com.amansi.sharedkernel.Money;
 import com.amansi.sharedkernel.TenantId;
+import com.amansi.vendormanagement.application.ResolvedVendorStaffActor;
+import com.amansi.vendormanagement.application.VendorStaffActorContext;
+import com.amansi.vendormanagement.domain.VendorStaffRole;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -81,10 +86,16 @@ class CatalogIntegrationTests {
 
     private static final Money BASE_PRICE = Money.of(2500, CurrencyCode.XOF);
 
+    @BeforeEach
+    void actAsOwner() {
+        VendorStaffActorContext.set(new ResolvedVendorStaffActor(UUID.randomUUID(), VendorStaffRole.OWNER));
+    }
+
     @AfterEach
     void cleanUp() {
         TenantContext.clear();
         AdminActorContext.clear();
+        VendorStaffActorContext.clear();
     }
 
     private UUID createMenuCategory(String name) {
@@ -278,5 +289,21 @@ class CatalogIntegrationTests {
         DocumentStorageService documentStorageService() {
             return (ownerId, docType, file) -> "in-memory://%s/%s".formatted(docType, ownerId);
         }
+    }
+
+    @Test
+    void aStaffMemberCanReadTheMenuButNotChangeIt() {
+        var businessId = TenantId.generate();
+        var categoryId = createMenuCategory("Starters");
+        TenantContext.set(businessId);
+        var product = productService.create(businessId, categoryId, "Jollof Rice", null, BASE_PRICE);
+
+        VendorStaffActorContext.set(new ResolvedVendorStaffActor(UUID.randomUUID(), VendorStaffRole.STAFF));
+
+        assertThat(productService.findById(product.id()).name()).isEqualTo("Jollof Rice");
+        assertThatThrownBy(() -> productService.rename(product.id(), "Renamed"))
+            .isInstanceOf(AuthorizationDeniedException.class);
+        assertThatThrownBy(() -> menuGroupService.create(businessId, "Lunch", 0))
+            .isInstanceOf(AuthorizationDeniedException.class);
     }
 }

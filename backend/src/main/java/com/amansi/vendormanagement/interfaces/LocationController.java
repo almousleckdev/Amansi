@@ -38,6 +38,19 @@ public class LocationController {
         return service.listForBusiness(currentBusinessId()).stream().map(LocationResponse::from).toList();
     }
 
+    @PutMapping("/{locationId}")
+    public LocationResponse update(@PathVariable UUID locationId, @Valid @RequestBody UpdateLocationRequest request) {
+        return LocationResponse.from(service.updateDetails(
+            locationId, request.name(), request.address(), request.city(), request.province(),
+            GeoPoint.of(request.latitude(), request.longitude()), request.deliveryRadiusMeters()));
+    }
+
+    @PutMapping("/{locationId}/opening-hours")
+    public LocationResponse changeOpeningHours(
+            @PathVariable UUID locationId, @Valid @RequestBody UpdateOpeningHoursRequest request) {
+        return LocationResponse.from(service.changeOpeningHours(locationId, request.toOpeningHours()));
+    }
+
     @PostMapping("/{locationId}/open")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void open(@PathVariable UUID locationId) {

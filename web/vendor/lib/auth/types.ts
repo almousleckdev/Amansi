@@ -1,5 +1,18 @@
 export type VendorStaffRole = "OWNER" | "MANAGER" | "STAFF";
 
+export type VendorPermission =
+  | "PROFILE_UPDATE"
+  | "LOCATION_READ"
+  | "LOCATION_MANAGE"
+  | "STAFF_READ"
+  | "STAFF_MANAGE"
+  | "STAFF_ROLE_ASSIGN"
+  | "MENU_READ"
+  | "MENU_UPDATE"
+  | "ORDER_READ"
+  | "ORDER_UPDATE"
+  | "FINANCE_READ";
+
 export type BusinessStatus = "PENDING_REVIEW" | "REJECTED" | "ACTIVE" | "SUSPENDED" | "DEACTIVATED";
 
 export type VendorProfile = {
@@ -11,6 +24,7 @@ export type VendorProfile = {
   businessStatus: BusinessStatus;
   businessLogoUrl: string | null;
   businessRejectionReason: string | null;
+  permissions: VendorPermission[];
 };
 
 export type TokenPair = {

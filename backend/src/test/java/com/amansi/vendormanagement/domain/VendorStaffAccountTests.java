@@ -129,4 +129,24 @@ class VendorStaffAccountTests {
         assertThat(account.hasPassword()).isTrue();
         assertThat(account.passwordHash()).isEqualTo("hashed-value");
     }
+
+    @Test
+    void deactivatingAndReactivatingAStaffAccountTogglesItsActiveFlag() {
+        var account = VendorStaffAccount.create(
+            TenantId.generate(), PhoneNumber.of("+22370000031"), VendorStaffRole.STAFF, new AllLocations(), NOW);
+        assertThat(account.isActive()).isTrue();
+
+        account.deactivate();
+        assertThat(account.isActive()).isFalse();
+
+        account.reactivate();
+        assertThat(account.isActive()).isTrue();
+    }
+
+    @Test
+    void theOwnerAccountCannotBeDeactivated() {
+        var owner = VendorStaffAccount.registerViaPhone(PhoneNumber.of("+22370000032"), NOW);
+
+        assertThatThrownBy(owner::deactivate).isInstanceOf(IllegalStateException.class);
+    }
 }

@@ -19,6 +19,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAuth } from "@/components/providers/auth-provider";
 import { clientFetch } from "@/lib/api/client";
 import { formatMoney } from "@/lib/menu/format";
 import { PRODUCTS_KEY } from "@/lib/menu/queries";
@@ -162,6 +163,7 @@ function OptionGroupForm({ productId, group, onDone }: { productId: string; grou
 
 export function OptionGroupsEditor({ productId, groups }: { productId: string; groups: OptionGroup[] }) {
   const queryClient = useQueryClient();
+  const canUpdate = useAuth().can("MENU_UPDATE");
   const [isAdding, setIsAdding] = useState(false);
   const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
   const [groupToRemove, setGroupToRemove] = useState<OptionGroup | null>(null);
@@ -180,7 +182,7 @@ export function OptionGroupsEditor({ productId, groups }: { productId: string; g
     <section className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold">Options &amp; add-ons</h3>
-        {!isAdding ? (
+        {!isAdding && canUpdate ? (
           <Button type="button" variant="outline" size="sm" onClick={() => setIsAdding(true)}>
             <Plus className="size-4" />
             Add option group
@@ -204,14 +206,16 @@ export function OptionGroupsEditor({ productId, groups }: { productId: string; g
                 {group.required ? "Required" : "Optional"} · choose {group.minSelections}–{group.maxSelections}
               </p>
             </div>
-            <div className="flex gap-1">
-              <Button type="button" variant="ghost" size="sm" onClick={() => setEditingGroupId(group.id)}>
-                Edit
-              </Button>
-              <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${group.name}`} onClick={() => setGroupToRemove(group)}>
-                <Trash2 className="size-4" />
-              </Button>
-            </div>
+            {canUpdate ? (
+              <div className="flex gap-1">
+                <Button type="button" variant="ghost" size="sm" onClick={() => setEditingGroupId(group.id)}>
+                  Edit
+                </Button>
+                <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${group.name}`} onClick={() => setGroupToRemove(group)}>
+                  <Trash2 className="size-4" />
+                </Button>
+              </div>
+            ) : null}
           </div>
           <ul className="mt-2 flex flex-col gap-1 text-sm">
             {group.options.map((option) => (

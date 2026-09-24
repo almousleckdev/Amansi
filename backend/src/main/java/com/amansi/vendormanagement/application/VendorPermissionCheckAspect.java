@@ -12,18 +12,18 @@ import org.springframework.stereotype.Component;
 @Aspect
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 100)
-public class VendorRoleCheckAspect {
+public class VendorPermissionCheckAspect {
 
-    @Before("@annotation(com.amansi.vendormanagement.application.RequiresVendorRole)")
-    public void checkRole(JoinPoint joinPoint) {
+    @Before("@annotation(com.amansi.vendormanagement.application.RequiresVendorPermission)")
+    public void checkPermission(JoinPoint joinPoint) {
         var method = ((MethodSignature) joinPoint.getSignature()).getMethod();
-        var allowed = method.getAnnotation(RequiresVendorRole.class).value();
+        var required = method.getAnnotation(RequiresVendorPermission.class).value();
 
         var actor = VendorStaffActorContext.current()
-            .orElseThrow(() -> new AuthorizationDeniedException("no authenticated vendor staff context for a role-checked operation"));
+            .orElseThrow(() -> new AuthorizationDeniedException("no authenticated vendor staff context for a permission-checked operation"));
 
-        if (!actor.hasRole(allowed)) {
-            throw new AuthorizationDeniedException("role " + actor.role() + " is not permitted to perform this operation");
+        if (!actor.can(required)) {
+            throw new AuthorizationDeniedException("role " + actor.role() + " lacks permission " + required);
         }
     }
 }

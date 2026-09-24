@@ -6,6 +6,7 @@ import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.OtpPurpose;
 import com.amansi.identityinfrastructure.domain.TokenPair;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
+import com.amansi.platform.api.AccountLockedException;
 import com.amansi.platform.api.AccountNotFoundException;
 import com.amansi.platform.api.InvalidCredentialsException;
 import com.amansi.platform.api.RateLimitedException;
@@ -99,6 +100,9 @@ public class VendorStaffAuthenticationService {
     }
 
     private VendorStaffAuthenticationResult resultFor(VendorStaffAccount account) {
+        if (!account.isActive()) {
+            throw new AccountLockedException("this staff account has been deactivated");
+        }
         if (account.isLinkedToBusiness()) {
             return new VendorStaffAuthenticated(tokenService.issueTokenPair(account.id(), ActorType.VENDOR_STAFF));
         }

@@ -40,6 +40,10 @@ class LocationRepositoryImpl implements LocationRepository {
         if (existingOpt.isPresent()) {
             entity = existingOpt.get();
             entity.setStatus(location.status().name());
+            entity.updateDetails(
+                location.name(), location.address(), location.city(), location.province(),
+                location.geoPoint().latitude(), location.geoPoint().longitude(), location.deliveryRadiusMeters());
+            entity.replaceOpeningHours(entriesOf(location));
         } else {
             entity = new LocationJpaEntity(
                 location.id(), location.businessId().value(), location.name(), location.address(), location.city(),

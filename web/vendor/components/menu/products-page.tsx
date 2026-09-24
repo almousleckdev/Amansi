@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EmptyState } from "@/components/feedback/empty-state";
+import { useAuth } from "@/components/providers/auth-provider";
 import { ErrorState } from "@/components/feedback/error-state";
 import { ProductFormSheet } from "@/components/menu/product-form-sheet";
 import { clientFetch } from "@/lib/api/client";
@@ -32,6 +33,7 @@ type Editing = { kind: "closed" } | { kind: "new" } | { kind: "edit"; productId:
 
 export function ProductsPage() {
   const queryClient = useQueryClient();
+  const canUpdate = useAuth().can("MENU_UPDATE");
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<Editing>({ kind: "closed" });
   const [toggling, setToggling] = useState<Product | null>(null);
@@ -72,10 +74,12 @@ export function ProductsPage() {
           <h1 className="text-xl font-semibold tracking-tight">Products</h1>
           <p className="text-sm text-muted-foreground">Manage what customers can order from your menu.</p>
         </div>
-        <Button onClick={() => setEditing({ kind: "new" })}>
-          <Plus className="size-4" />
-          New product
-        </Button>
+        {canUpdate ? (
+          <Button onClick={() => setEditing({ kind: "new" })}>
+            <Plus className="size-4" />
+            New product
+          </Button>
+        ) : null}
       </div>
 
       <div className="relative w-full sm:w-72">
@@ -115,7 +119,7 @@ export function ProductsPage() {
                 <TableHead>Category</TableHead>
                 <TableHead>Price</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                {canUpdate ? <TableHead className="text-right">Actions</TableHead> : null}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -146,16 +150,18 @@ export function ProductsPage() {
                       {product.status === "ACTIVE" ? "Available" : "Disabled"}
                     </Badge>
                   </TableCell>
-                  <TableCell>
-                    <div className="flex justify-end gap-2">
-                      <Button size="sm" variant="outline" onClick={() => setEditing({ kind: "edit", productId: product.id })}>
-                        Edit
-                      </Button>
-                      <Button size="sm" variant="outline" onClick={() => setToggling(product)}>
-                        {product.status === "ACTIVE" ? "Disable" : "Enable"}
-                      </Button>
-                    </div>
-                  </TableCell>
+                  {canUpdate ? (
+                    <TableCell>
+                      <div className="flex justify-end gap-2">
+                        <Button size="sm" variant="outline" onClick={() => setEditing({ kind: "edit", productId: product.id })}>
+                          Edit
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => setToggling(product)}>
+                          {product.status === "ACTIVE" ? "Disable" : "Enable"}
+                        </Button>
+                      </div>
+                    </TableCell>
+                  ) : null}
                 </TableRow>
               ))}
             </TableBody>

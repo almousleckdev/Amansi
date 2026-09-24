@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/feedback/empty-state";
+import { useAuth } from "@/components/providers/auth-provider";
 import { ErrorState } from "@/components/feedback/error-state";
 import { CategoryRequestDialog } from "@/components/menu/category-request-dialog";
 import {
@@ -28,6 +29,7 @@ const REQUEST_STATUS_LABELS: Record<CategoryRequestStatus, string> = {
 const KIND_LABELS = { MENU: "Product category", CUISINE: "Cuisine type" } as const;
 
 export function MenuCategoriesPage() {
+  const canUpdate = useAuth().can("MENU_UPDATE");
   const [isRequesting, setIsRequesting] = useState(false);
   const categories = useQuery({ queryKey: MENU_CATEGORIES_KEY, queryFn: fetchMenuCategories });
   const requests = useQuery({ queryKey: CATEGORY_REQUESTS_KEY, queryFn: fetchCategoryRequests });
@@ -42,10 +44,12 @@ export function MenuCategoriesPage() {
             menu groups.
           </p>
         </div>
-        <Button onClick={() => setIsRequesting(true)}>
-          <Plus className="size-4" />
-          Request a category
-        </Button>
+        {canUpdate ? (
+          <Button onClick={() => setIsRequesting(true)}>
+            <Plus className="size-4" />
+            Request a category
+          </Button>
+        ) : null}
       </div>
 
       {categories.isLoading ? <Skeleton className="h-40 w-full" /> : null}
