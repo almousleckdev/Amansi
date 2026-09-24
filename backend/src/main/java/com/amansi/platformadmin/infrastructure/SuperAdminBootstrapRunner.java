@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.util.Arrays;
 
 @Component
 public class SuperAdminBootstrapRunner implements ApplicationRunner {
@@ -47,6 +48,7 @@ public class SuperAdminBootstrapRunner implements ApplicationRunner {
     @Transactional
     public void run(ApplicationArguments args) {
         if (adminUserRepository.count() > 0) {
+            grantMissingPermissionsToSuperAdminRole();
             return;
         }
 
@@ -77,5 +79,21 @@ public class SuperAdminBootstrapRunner implements ApplicationRunner {
         adminUserRepository.save(admin);
 
         log.info("bootstrapped initial Super Admin user '{}' - password must be changed on first login", bootstrapUsername);
+    }
+
+    private void grantMissingPermissionsToSuperAdminRole() {
+        roleRepository.findAll().stream()
+            .filter(role -> role.name().equals(SUPER_ADMIN_ROLE_NAME))
+            .forEach(role -> {
+                var missing = Arrays.stream(Permission.values())
+                    .filter(permission -> !role.permissions().contains(permission))
+                    .toList();
+                if (missing.isEmpty()) {
+                    return;
+                }
+                missing.forEach(role::grantPermission);
+                roleRepository.save(role);
+                log.info("granted {} new permission(s) to the {} role: {}", missing.size(), SUPER_ADMIN_ROLE_NAME, missing);
+            });
     }
 }

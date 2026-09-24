@@ -73,4 +73,17 @@ class SuperAdminBootstrapRunnerIntegrationTests {
 
         assertThat(adminUserRepository.count()).isEqualTo(before);
     }
+
+    @Test
+    void runningTheBootstrapAgainRestoresAPermissionMissingFromTheSuperAdminRole() {
+        var admin = adminUserRepository.findByUsername("test-super-admin").orElseThrow();
+        var role = roleRepository.findById(admin.roleIds().iterator().next()).orElseThrow();
+        role.revokePermission(Permission.BUSINESS_REJECT);
+        roleRepository.save(role);
+
+        runner.run(new DefaultApplicationArguments());
+
+        var reloaded = roleRepository.findById(role.id()).orElseThrow();
+        assertThat(reloaded.permissions()).containsExactlyInAnyOrder(Permission.values());
+    }
 }
