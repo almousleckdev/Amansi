@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Car, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { StatusFilterChips } from "@/components/detail/status-filter-chips";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -12,7 +13,6 @@ import { ErrorState } from "@/components/feedback/error-state";
 import { clientFetch } from "@/lib/api/client";
 import { DRIVER_STATUS_LABELS } from "@/lib/drivers/presentation";
 import type { DriverAccountStatus, DriverApplicationSummary } from "@/lib/drivers/types";
-import { cn } from "@/lib/utils";
 import { ApiError } from "@/types/api";
 import { DriverDetailSheet } from "./driver-detail-sheet";
 
@@ -59,23 +59,7 @@ export function DriverApplications() {
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-1.5">
-          {FILTERS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              onClick={() => setFilter(option.value)}
-              className={cn(
-                "rounded-full border px-3 py-1 text-sm transition-colors",
-                filter === option.value
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-muted",
-              )}
-            >
-              {option.label} <span className="opacity-70">{counts[option.value] ?? 0}</span>
-            </button>
-          ))}
-        </div>
+        <StatusFilterChips options={FILTERS} selected={filter} counts={counts} onSelect={setFilter} />
         <div className="relative w-full sm:w-72">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input

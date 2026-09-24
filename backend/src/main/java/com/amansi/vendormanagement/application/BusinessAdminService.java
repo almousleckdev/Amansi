@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -35,10 +34,6 @@ public class BusinessAdminService {
             legalName, displayName, businessPhoneNumber, businessEmail, businessType, clock.instant());
         repository.save(business);
         return business;
-    }
-
-    public List<Business> findAll() {
-        return repository.findAll();
     }
 
     public void approve(TenantId businessId) {

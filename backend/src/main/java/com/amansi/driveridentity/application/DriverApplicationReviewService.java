@@ -7,6 +7,7 @@ import com.amansi.driveridentity.domain.DriverProfile;
 import com.amansi.driveridentity.domain.DriverProfileRepository;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
+import com.amansi.platform.api.StateTransitions;
 import com.amansi.platformadmin.application.RequiresPermission;
 import com.amansi.platformadmin.domain.Permission;
 import org.jspecify.annotations.Nullable;
@@ -90,11 +91,7 @@ public class DriverApplicationReviewService {
     }
 
     private void transition(DriverAccount account, Consumer<DriverAccount> action) {
-        try {
-            action.accept(account);
-        } catch (IllegalStateException e) {
-            throw new DomainException(e.getMessage());
-        }
+        StateTransitions.run(() -> action.accept(account));
         accountRepository.save(account);
     }
 

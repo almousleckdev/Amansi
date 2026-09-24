@@ -1,7 +1,7 @@
 package com.amansi.vendormanagement.application;
 
-import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
+import com.amansi.platform.api.StateTransitions;
 import com.amansi.platformadmin.application.CategoryService;
 import com.amansi.platformadmin.application.RequiresPermission;
 import com.amansi.platformadmin.domain.Permission;
@@ -88,35 +88,27 @@ public class VendorApplicationReviewService {
 
     @RequiresPermission(Permission.BUSINESS_APPROVE)
     public void approve(UUID businessId) {
-        transition(() -> businessAdminService.approve(TenantId.of(businessId)));
+        StateTransitions.run(() -> businessAdminService.approve(TenantId.of(businessId)));
     }
 
     @RequiresPermission(Permission.BUSINESS_REJECT)
     public void reject(UUID businessId, String reason) {
-        transition(() -> businessAdminService.reject(TenantId.of(businessId), reason));
+        StateTransitions.run(() -> businessAdminService.reject(TenantId.of(businessId), reason));
     }
 
     @RequiresPermission(Permission.BUSINESS_SUSPEND)
     public void suspend(UUID businessId) {
-        transition(() -> businessAdminService.suspend(TenantId.of(businessId)));
+        StateTransitions.run(() -> businessAdminService.suspend(TenantId.of(businessId)));
     }
 
     @RequiresPermission(Permission.BUSINESS_REACTIVATE)
     public void reactivate(UUID businessId) {
-        transition(() -> businessAdminService.reactivate(TenantId.of(businessId)));
+        StateTransitions.run(() -> businessAdminService.reactivate(TenantId.of(businessId)));
     }
 
     @RequiresPermission(Permission.BUSINESS_DEACTIVATE)
     public void deactivate(UUID businessId) {
-        transition(() -> businessAdminService.deactivate(TenantId.of(businessId)));
-    }
-
-    private static void transition(Runnable action) {
-        try {
-            action.run();
-        } catch (IllegalStateException e) {
-            throw new DomainException(e.getMessage());
-        }
+        StateTransitions.run(() -> businessAdminService.deactivate(TenantId.of(businessId)));
     }
 
     private static VendorApplicationSummary summaryOf(Business business) {

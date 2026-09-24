@@ -129,9 +129,3 @@ export function getBreadcrumbs(pathname: string): Breadcrumb[] {
 
   return [{ label: "Dashboard", href: NAV_TOP.href }];
 }
-
-const ALL_HREFS = [NAV_TOP, ...NAV_GROUPS.flatMap((group) => group.items)].map((item) => item.href);
-
-export function isKnownRoute(pathname: string): boolean {
-  return ALL_HREFS.some((href) => pathname === href || pathname.startsWith(`${href}/`));
-}

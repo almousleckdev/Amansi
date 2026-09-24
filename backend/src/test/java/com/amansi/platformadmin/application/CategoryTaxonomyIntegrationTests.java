@@ -3,7 +3,6 @@ package com.amansi.platformadmin.application;
 import com.amansi.platform.api.AuthorizationDeniedException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platformadmin.domain.CategoryKind;
-import com.amansi.platformadmin.domain.CategorySuggestionStatus;
 import com.amansi.sharedkernel.BusinessType;
 import com.amansi.platformadmin.domain.Permission;
 import org.junit.jupiter.api.AfterEach;

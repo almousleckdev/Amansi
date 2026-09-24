@@ -96,15 +96,16 @@ class DriverAuthenticationServiceIntegrationTests {
     }
 
     @Test
-    void checkStatusReturnsTheCurrentStatus() {
+    void statusOfReturnsTheCurrentStatus() {
         var phone = PhoneNumber.of("+22374000003");
         service.requestPhoneOtp(phone);
         service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000003"));
         var accountId = accountRepository.findByPhoneNumber(phone).orElseThrow().id();
 
-        var status = service.checkStatus(accountId);
+        var status = service.statusOf(accountId);
 
-        assertThat(status).isEqualTo(DriverAccountStatus.PENDING_APPROVAL);
+        assertThat(status.status()).isEqualTo(DriverAccountStatus.PENDING_APPROVAL);
+        assertThat(status.rejectionReason()).isNull();
     }
 
     @Test

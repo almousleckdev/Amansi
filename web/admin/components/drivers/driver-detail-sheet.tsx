@@ -16,10 +16,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Textarea } from "@/components/ui/textarea";
+import { DetailField, DetailSection, RejectionReasonField, RejectionReasonNotice } from "@/components/detail/detail-parts";
 import { ErrorState } from "@/components/feedback/error-state";
 import { useAuth } from "@/components/providers/auth-provider";
 import { VendorDocument } from "@/components/vendors/vendor-documents";
@@ -33,24 +32,6 @@ import {
 } from "@/lib/drivers/presentation";
 import type { DriverAction, DriverApplicationDetail } from "@/lib/drivers/types";
 import { ApiError } from "@/types/api";
-
-function Field({ label, value }: { label: string; value: string | null | undefined }) {
-  return (
-    <div className="flex items-start justify-between gap-4 border-b py-2 text-sm last:border-b-0">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="text-right font-medium">{value || "—"}</span>
-    </div>
-  );
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="rounded-lg border p-4">
-      <h3 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{title}</h3>
-      {children}
-    </section>
-  );
-}
 
 function formatDate(value: string | null | undefined): string {
   return value ? new Date(value).toLocaleString() : "Not accepted";
@@ -148,10 +129,7 @@ export function DriverDetailSheet({ driverId, onClose }: { driverId: string | nu
                 </div>
 
                 {status === "REJECTED" && data.summary.rejectionReason ? (
-                  <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
-                    <p className="font-medium">Rejection reason</p>
-                    <p className="mt-1 text-muted-foreground">{data.summary.rejectionReason}</p>
-                  </div>
+                  <RejectionReasonNotice reason={data.summary.rejectionReason} />
                 ) : null}
 
                 {!data.summary.submitted ? (
@@ -160,36 +138,36 @@ export function DriverDetailSheet({ driverId, onClose }: { driverId: string | nu
                   </p>
                 ) : null}
 
-                <Section title="Applicant">
-                  <Field label="Full name" value={data.summary.fullName} />
-                  <Field label="Phone" value={data.summary.phoneNumber} />
-                  <Field label="City" value={data.summary.city} />
-                  <Field label="Province" value={data.summary.province} />
-                  <Field label="National ID number" value={data.documents?.nationalIdNumber} />
-                  <Field label="Submitted" value={data.summary.submittedAt ? new Date(data.summary.submittedAt).toLocaleString() : null} />
-                </Section>
+                <DetailSection title="Applicant">
+                  <DetailField label="Full name" value={data.summary.fullName} />
+                  <DetailField label="Phone" value={data.summary.phoneNumber} />
+                  <DetailField label="City" value={data.summary.city} />
+                  <DetailField label="Province" value={data.summary.province} />
+                  <DetailField label="National ID number" value={data.documents?.nationalIdNumber} />
+                  <DetailField label="Submitted" value={data.summary.submittedAt ? new Date(data.summary.submittedAt).toLocaleString() : null} />
+                </DetailSection>
 
-                <Section title="Vehicle">
-                  <Field label="Type" value={data.vehicle ? (VEHICLE_LABELS[data.vehicle.vehicleType] ?? data.vehicle.vehicleType) : null} />
-                  <Field label="Plate number" value={data.vehicle?.plateNumber} />
-                  <Field label="Colour" value={data.vehicle?.color} />
-                </Section>
+                <DetailSection title="Vehicle">
+                  <DetailField label="Type" value={data.vehicle ? (VEHICLE_LABELS[data.vehicle.vehicleType] ?? data.vehicle.vehicleType) : null} />
+                  <DetailField label="Plate number" value={data.vehicle?.plateNumber} />
+                  <DetailField label="Colour" value={data.vehicle?.color} />
+                </DetailSection>
 
-                <Section title="Emergency contact">
-                  <Field label="Name" value={data.emergencyContact?.name} />
-                  <Field label="Relationship" value={data.emergencyContact?.relationship} />
-                  <Field label="Phone" value={data.emergencyContact?.phone} />
-                  <Field label="Address" value={data.emergencyContact?.address} />
-                </Section>
+                <DetailSection title="Emergency contact">
+                  <DetailField label="Name" value={data.emergencyContact?.name} />
+                  <DetailField label="Relationship" value={data.emergencyContact?.relationship} />
+                  <DetailField label="Phone" value={data.emergencyContact?.phone} />
+                  <DetailField label="Address" value={data.emergencyContact?.address} />
+                </DetailSection>
 
-                <Section title="Consents">
-                  <Field label="Terms of Service" value={formatDate(data.consents?.acceptedTermsAt)} />
-                  <Field label="Privacy Policy" value={formatDate(data.consents?.acceptedPrivacyAt)} />
-                  <Field label="Code of Conduct" value={formatDate(data.consents?.acceptedCodeOfConductAt)} />
-                  <Field label="Good-standing declaration" value={data.consents?.declaredGoodStanding ? "Declared" : "Not declared"} />
-                </Section>
+                <DetailSection title="Consents">
+                  <DetailField label="Terms of Service" value={formatDate(data.consents?.acceptedTermsAt)} />
+                  <DetailField label="Privacy Policy" value={formatDate(data.consents?.acceptedPrivacyAt)} />
+                  <DetailField label="Code of Conduct" value={formatDate(data.consents?.acceptedCodeOfConductAt)} />
+                  <DetailField label="Good-standing declaration" value={data.consents?.declaredGoodStanding ? "Declared" : "Not declared"} />
+                </DetailSection>
 
-                <Section title="Documents">
+                <DetailSection title="Documents">
                   <div className="flex flex-col gap-4">
                     <div className="grid gap-4 sm:grid-cols-2">
                       <VendorDocument label="Profile photo" url={data.documents?.profilePhotoUrl ?? null} />
@@ -206,7 +184,7 @@ export function DriverDetailSheet({ driverId, onClose }: { driverId: string | nu
                       ) : null}
                     </div>
                   </div>
-                </Section>
+                </DetailSection>
               </>
             ) : null}
           </div>
@@ -222,17 +200,13 @@ export function DriverDetailSheet({ driverId, onClose }: { driverId: string | nu
             </AlertDialogDescription>
           </AlertDialogHeader>
           {pendingAction === "reject" ? (
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="driver-rejection-reason">Reason shown to the driver</Label>
-              <Textarea
-                id="driver-rejection-reason"
-                value={rejectionReason}
-                onChange={(event) => setRejectionReason(event.target.value)}
-                maxLength={1000}
-                rows={4}
-                placeholder="e.g. Your driving licence photo is unreadable. Please upload a clearer photo."
-              />
-            </div>
+            <RejectionReasonField
+              id="driver-rejection-reason"
+              audience="driver"
+              value={rejectionReason}
+              placeholder="e.g. Your driving licence photo is unreadable. Please upload a clearer photo."
+              onChange={setRejectionReason}
+            />
           ) : null}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={mutation.isPending}>Cancel</AlertDialogCancel>

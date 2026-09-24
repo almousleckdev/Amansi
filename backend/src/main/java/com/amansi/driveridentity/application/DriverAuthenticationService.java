@@ -19,6 +19,7 @@ import com.amansi.platform.api.RateLimitedException;
 import com.amansi.sharedkernel.PhoneNumber;
 import com.amansi.sharedkernel.RateLimiter;
 import com.amansi.sharedkernel.RawPassword;
+import org.jspecify.annotations.Nullable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -73,19 +74,13 @@ public class DriverAuthenticationService {
             statusToken, account.status(), account.passwordHash() != null, account.rejectionReason());
     }
 
-    public DriverAccountStatus checkStatus(UUID accountId) {
-        return accountRepository.findById(accountId)
-            .orElseThrow(() -> new AccountNotFoundException(accountId.toString()))
-            .status();
-    }
-
     public DriverStatusView statusOf(UUID accountId) {
         var account = accountRepository.findById(accountId)
             .orElseThrow(() -> new AccountNotFoundException(accountId.toString()));
         return new DriverStatusView(account.status(), account.rejectionReason());
     }
 
-    public record DriverStatusView(DriverAccountStatus status, @org.jspecify.annotations.Nullable String rejectionReason) {
+    public record DriverStatusView(DriverAccountStatus status, @Nullable String rejectionReason) {
     }
 
     public TokenPair refresh(String refreshToken) {
