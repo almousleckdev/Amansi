@@ -28,6 +28,7 @@ import {
   UserCog,
   Users,
   Utensils,
+  Lightbulb,
   MapPin,
   Wallet,
 } from "lucide-react";
@@ -90,6 +91,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Catalog",
     items: [
       { label: "Categories", href: "/catalog/categories", icon: Tag, permission: "CATEGORY_READ" },
+      { label: "Category Suggestions", href: "/catalog/category-suggestions", icon: Lightbulb, permission: "CATEGORY_SUGGESTION_REVIEW" },
       { label: "Cuisine Types", href: "/catalog/cuisine-types", icon: Utensils, permission: "CATEGORY_READ" },
       { label: "Dietary Tags", href: "/catalog/dietary-tags", icon: Leaf, permission: "CATEGORY_READ" },
     ],
