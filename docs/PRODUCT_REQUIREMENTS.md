@@ -198,6 +198,12 @@ These are **not implemented and not assumed**. Each blocks the directly related 
    collected at this stage or deferred to when Payments & Commission (PRQ-1) is built.
 9. **Backend and Vendor/Admin panel tech stack** — Proposed in `ARCHITECTURE.md`, pending your
    approval before anything is scaffolded.
+19. **Customer account suspension** — `CustomerAccount` has no status today, so the admin
+    Customers page is read-only (search by phone, sign-in method filter, detail). Can a Platform
+    Admin suspend a customer? If so: does suspension block login immediately, what happens to
+    in-progress orders and refunds, and can the customer see a reason (as drivers and vendors
+    can)? Also: `CustomerAccount` stores no name, so search by name is not possible until the
+    customer profile is modelled.
 
 ## 9. Risks
 
