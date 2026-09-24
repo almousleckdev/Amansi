@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm, type FieldPath } from "react-hook-form";
+import { Controller, useForm, useWatch, type FieldPath } from "react-hook-form";
 import { Check, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -113,14 +113,13 @@ export function RegistrationForm() {
   const [formError, setFormError] = useState<string | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
   const [isRetryingLocation, setIsRetryingLocation] = useState(false);
-  const addressChosenManually = useRef(false);
+  const [addressChosenManually, setAddressChosenManually] = useState(false);
 
   const {
     register,
     control,
     setValue,
     setError,
-    watch,
     trigger,
     getValues,
     handleSubmit,
@@ -141,7 +140,7 @@ export function RegistrationForm() {
   });
 
   const currentStep = STEPS[stepIndex].key;
-  const values = watch();
+  const values = useWatch({ control }) as RegistrationFormValues;
 
   function passesCrossFieldChecks(): boolean {
     if (currentStep === "account") {
@@ -446,12 +445,12 @@ export function RegistrationForm() {
               setValue("longitude", longitude, { shouldValidate: true });
             }}
             onAddressResolved={(address) => {
-              if (!addressChosenManually.current) setValue("address", address, { shouldValidate: false });
+              if (!addressChosenManually) setValue("address", address, { shouldValidate: false });
             }}
             onLocationResolved={(result) => {
               if (result.address) {
                 setValue("address", result.address, { shouldValidate: true });
-                addressChosenManually.current = true;
+                setAddressChosenManually(true);
               }
               if (result.city) setValue("city", result.city, { shouldValidate: true });
               if (result.province) setValue("province", result.province, { shouldValidate: true });
@@ -469,7 +468,7 @@ export function RegistrationForm() {
               placeholder="Street, neighbourhood"
               {...register("address", {
                 onChange: () => {
-                  addressChosenManually.current = true;
+                  setAddressChosenManually(true);
                 },
               })}
               aria-invalid={Boolean(errors.address)}
