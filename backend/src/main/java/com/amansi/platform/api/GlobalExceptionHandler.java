@@ -80,6 +80,16 @@ public class GlobalExceptionHandler {
         return problemDetail(request, HttpStatus.FORBIDDEN, "Account Locked", "ACCOUNT_LOCKED", exception.getMessage());
     }
 
+    @ExceptionHandler(AccountBlockedException.class)
+    public ProblemDetail handleAccountBlocked(AccountBlockedException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.FORBIDDEN, "Account Blocked", "ACCOUNT_BLOCKED", exception.getMessage());
+    }
+
+    @ExceptionHandler(AccountDeletedException.class)
+    public ProblemDetail handleAccountDeleted(AccountDeletedException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.FORBIDDEN, "Account Deleted", "ACCOUNT_DELETED", exception.getMessage());
+    }
+
     @ExceptionHandler(AuthorizationDeniedException.class)
     public ProblemDetail handleAuthorizationDenied(AuthorizationDeniedException exception, HttpServletRequest request) {
         return problemDetail(request, HttpStatus.FORBIDDEN, "Authorization Denied", "AUTHORIZATION_DENIED", exception.getMessage());

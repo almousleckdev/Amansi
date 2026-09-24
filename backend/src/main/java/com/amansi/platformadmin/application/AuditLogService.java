@@ -8,11 +8,13 @@ import com.amansi.platformadmin.domain.AuditLogRepository;
 import com.amansi.platformadmin.domain.AuditResult;
 import com.amansi.platformadmin.domain.Permission;
 import org.jspecify.annotations.Nullable;
+import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
 import java.util.UUID;
 
+@NamedInterface
 @Service
 public class AuditLogService {
 
@@ -29,6 +31,12 @@ public class AuditLogService {
     @RequiresPermission(Permission.AUDIT_LOG_READ)
     public AuditLogPage search(AuditLogFilter filter, int page, int size) {
         return repository.search(filter, Math.max(page, 0), Math.min(Math.max(size, 1), MAX_PAGE_SIZE));
+    }
+
+    public void recordAdminAction(String action, String resourceType, String resourceId, @Nullable String metadata) {
+        var actorId = AdminActorContext.current().map(ResolvedAdminActor::adminId)
+            .orElseThrow(() -> new IllegalStateException("no admin actor is authenticated for this action"));
+        record(actorId, action, resourceType, resourceId, AuditResult.SUCCESS, null, null, metadata);
     }
 
     public void record(UUID actorId, String action, String resourceType, @Nullable String resourceId, AuditResult result,

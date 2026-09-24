@@ -20,6 +20,7 @@ interface CustomerAccountJpaRepository extends JpaRepository<CustomerAccountJpaE
     @Query("""
         select c from CustomerAccountJpaEntity c
         where (:phoneFragment = '' or c.phoneNumber like concat('%', :phoneFragment, '%'))
+          and ((:status = 'NOT_DELETED' and c.status <> 'DELETED') or c.status = :status)
           and (:method = 'ALL'
                or (:method = 'PHONE' and c.phoneNumber is not null and c.phoneVerified = true)
                or (:method = 'GOOGLE' and c.googleSubject is not null)
@@ -27,5 +28,6 @@ interface CustomerAccountJpaRepository extends JpaRepository<CustomerAccountJpaE
         order by c.createdAt desc
         """)
     Page<CustomerAccountJpaEntity> search(
-        @Param("phoneFragment") String phoneFragment, @Param("method") String method, Pageable pageable);
+        @Param("phoneFragment") String phoneFragment, @Param("method") String method, @Param("status") String status,
+        Pageable pageable);
 }

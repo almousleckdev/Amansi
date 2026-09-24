@@ -2,6 +2,7 @@ package com.amansi.customeridentity.infrastructure;
 
 import com.amansi.customeridentity.domain.CustomerAccount;
 import com.amansi.customeridentity.domain.CustomerAccountRepository;
+import com.amansi.customeridentity.domain.CustomerAccountStatus;
 import com.amansi.customeridentity.domain.CustomerPage;
 import com.amansi.customeridentity.domain.CustomerSignInMethod;
 import com.amansi.sharedkernel.PhoneNumber;
@@ -42,9 +43,12 @@ class CustomerAccountRepositoryImpl implements CustomerAccountRepository {
     }
 
     @Override
-    public CustomerPage search(String phoneFragment, @Nullable CustomerSignInMethod signInMethod, int page, int size) {
+    public CustomerPage search(
+            String phoneFragment, @Nullable CustomerSignInMethod signInMethod, @Nullable CustomerAccountStatus status,
+            int page, int size) {
         var method = signInMethod == null ? "ALL" : signInMethod.name();
-        var result = jpaRepository.search(phoneFragment, method, PageRequest.of(page, size));
+        var statusFilter = status == null ? "NOT_DELETED" : status.name();
+        var result = jpaRepository.search(phoneFragment, method, statusFilter, PageRequest.of(page, size));
         return new CustomerPage(result.getContent().stream().map(this::toDomain).toList(), result.getTotalElements());
     }
 
@@ -57,6 +61,9 @@ class CustomerAccountRepositoryImpl implements CustomerAccountRepository {
             account.googleSubject(),
             account.appleSubject(),
             account.passwordHash(),
+            account.status().name(),
+            account.statusReason(),
+            account.statusChangedAt(),
             account.createdAt());
         var saved = jpaRepository.save(entity);
         return toDomain(saved);
@@ -70,6 +77,9 @@ class CustomerAccountRepositoryImpl implements CustomerAccountRepository {
             entity.getGoogleSubject(),
             entity.getAppleSubject(),
             entity.getPasswordHash(),
+            CustomerAccountStatus.valueOf(entity.getStatus()),
+            entity.getStatusReason(),
+            entity.getStatusChangedAt(),
             entity.getCreatedAt());
     }
 }
