@@ -1,5 +1,7 @@
 package com.amansi.platform.api;
 
+import com.amansi.sharedkernel.InvalidStateTransitionException;
+
 public final class StateTransitions {
 
     private StateTransitions() {
@@ -8,7 +10,7 @@ public final class StateTransitions {
     public static void run(Runnable transition) {
         try {
             transition.run();
-        } catch (IllegalStateException e) {
+        } catch (InvalidStateTransitionException e) {
             throw new DomainException(e.getMessage());
         }
     }

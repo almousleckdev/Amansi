@@ -2,6 +2,7 @@ package com.amansi.vendormanagement.domain;
 
 import com.amansi.sharedkernel.BusinessType;
 import com.amansi.sharedkernel.Email;
+import com.amansi.sharedkernel.InvalidStateTransitionException;
 import com.amansi.sharedkernel.PhoneNumber;
 import com.amansi.sharedkernel.TenantId;
 import org.jspecify.annotations.Nullable;
@@ -69,7 +70,7 @@ public class Business {
 
     public void approve(Instant now) {
         if (status != BusinessStatus.PENDING_REVIEW) {
-            throw new IllegalStateException("cannot approve a business with status " + status);
+            throw new InvalidStateTransitionException("cannot approve a business with status " + status);
         }
         status = BusinessStatus.ACTIVE;
         updatedAt = now;
@@ -77,7 +78,7 @@ public class Business {
 
     public void reject(String reason, Instant now) {
         if (status != BusinessStatus.PENDING_REVIEW) {
-            throw new IllegalStateException("cannot reject a business with status " + status);
+            throw new InvalidStateTransitionException("cannot reject a business with status " + status);
         }
         if (reason == null || reason.isBlank()) {
             throw new IllegalArgumentException("a rejection reason is required");
@@ -89,7 +90,7 @@ public class Business {
 
     public void suspend(String reason, Instant now) {
         if (status != BusinessStatus.ACTIVE) {
-            throw new IllegalStateException("cannot suspend a business with status " + status);
+            throw new InvalidStateTransitionException("cannot suspend a business with status " + status);
         }
         statusReason = requireReason(reason);
         status = BusinessStatus.SUSPENDED;
@@ -98,7 +99,7 @@ public class Business {
 
     public void reactivate(Instant now) {
         if (status != BusinessStatus.SUSPENDED) {
-            throw new IllegalStateException("cannot reactivate a business with status " + status);
+            throw new InvalidStateTransitionException("cannot reactivate a business with status " + status);
         }
         status = BusinessStatus.ACTIVE;
         statusReason = null;
@@ -107,7 +108,7 @@ public class Business {
 
     public void deactivate(String reason, Instant now) {
         if (status != BusinessStatus.ACTIVE && status != BusinessStatus.SUSPENDED) {
-            throw new IllegalStateException("cannot deactivate a business with status " + status);
+            throw new InvalidStateTransitionException("cannot deactivate a business with status " + status);
         }
         statusReason = requireReason(reason);
         status = BusinessStatus.DEACTIVATED;
@@ -116,7 +117,7 @@ public class Business {
 
     public void delete(String reason, Instant now) {
         if (status == BusinessStatus.DELETED) {
-            throw new IllegalStateException("the business has already been deleted");
+            throw new InvalidStateTransitionException("the business has already been deleted");
         }
         statusReason = requireReason(reason);
         status = BusinessStatus.DELETED;

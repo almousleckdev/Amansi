@@ -1,5 +1,6 @@
 package com.amansi.customeridentity.domain;
 
+import com.amansi.sharedkernel.InvalidStateTransitionException;
 import com.amansi.sharedkernel.PhoneNumber;
 import org.jspecify.annotations.Nullable;
 
@@ -76,21 +77,21 @@ public class CustomerAccount {
 
     public void block(String reason, Instant now) {
         if (status != CustomerAccountStatus.ACTIVE) {
-            throw new IllegalStateException("cannot block a customer with status " + status);
+            throw new InvalidStateTransitionException("cannot block a customer with status " + status);
         }
         changeStatus(CustomerAccountStatus.BLOCKED, requireReason(reason), now);
     }
 
     public void unblock(Instant now) {
         if (status != CustomerAccountStatus.BLOCKED) {
-            throw new IllegalStateException("cannot unblock a customer with status " + status);
+            throw new InvalidStateTransitionException("cannot unblock a customer with status " + status);
         }
         changeStatus(CustomerAccountStatus.ACTIVE, null, now);
     }
 
     public void delete(String reason, Instant now) {
         if (status == CustomerAccountStatus.DELETED) {
-            throw new IllegalStateException("the customer is already deleted");
+            throw new InvalidStateTransitionException("the customer is already deleted");
         }
         changeStatus(CustomerAccountStatus.DELETED, requireReason(reason), now);
     }

@@ -1,5 +1,6 @@
 package com.amansi.driveridentity.domain;
 
+import com.amansi.sharedkernel.InvalidStateTransitionException;
 import com.amansi.sharedkernel.PhoneNumber;
 import org.jspecify.annotations.Nullable;
 
@@ -42,7 +43,7 @@ public class DriverAccount {
 
     public void approve() {
         if (status != DriverAccountStatus.PENDING_APPROVAL) {
-            throw new IllegalStateException("cannot approve a driver account with status " + status);
+            throw new InvalidStateTransitionException("cannot approve a driver account with status " + status);
         }
         status = DriverAccountStatus.APPROVED;
         statusReason = null;
@@ -50,7 +51,7 @@ public class DriverAccount {
 
     public void reactivate() {
         if (status != DriverAccountStatus.SUSPENDED) {
-            throw new IllegalStateException("cannot reactivate a driver account with status " + status);
+            throw new InvalidStateTransitionException("cannot reactivate a driver account with status " + status);
         }
         status = DriverAccountStatus.APPROVED;
         statusReason = null;
@@ -59,7 +60,7 @@ public class DriverAccount {
     public void reject(String reason) {
         var trimmed = requireReason(reason);
         if (status != DriverAccountStatus.PENDING_APPROVAL) {
-            throw new IllegalStateException("cannot reject a driver account with status " + status);
+            throw new InvalidStateTransitionException("cannot reject a driver account with status " + status);
         }
         status = DriverAccountStatus.REJECTED;
         statusReason = trimmed;
@@ -68,7 +69,7 @@ public class DriverAccount {
     public void suspend(String reason) {
         var trimmed = requireReason(reason);
         if (status != DriverAccountStatus.APPROVED) {
-            throw new IllegalStateException("cannot suspend a driver account with status " + status);
+            throw new InvalidStateTransitionException("cannot suspend a driver account with status " + status);
         }
         status = DriverAccountStatus.SUSPENDED;
         statusReason = trimmed;
@@ -77,7 +78,7 @@ public class DriverAccount {
     public void deactivate(String reason) {
         var trimmed = requireReason(reason);
         if (status != DriverAccountStatus.APPROVED && status != DriverAccountStatus.SUSPENDED) {
-            throw new IllegalStateException("cannot deactivate a driver account with status " + status);
+            throw new InvalidStateTransitionException("cannot deactivate a driver account with status " + status);
         }
         status = DriverAccountStatus.DEACTIVATED;
         statusReason = trimmed;
@@ -86,7 +87,7 @@ public class DriverAccount {
     public void delete(String reason) {
         var trimmed = requireReason(reason);
         if (status == DriverAccountStatus.PENDING_APPROVAL || status == DriverAccountStatus.DELETED) {
-            throw new IllegalStateException("cannot delete a driver account with status " + status);
+            throw new InvalidStateTransitionException("cannot delete a driver account with status " + status);
         }
         status = DriverAccountStatus.DELETED;
         statusReason = trimmed;
