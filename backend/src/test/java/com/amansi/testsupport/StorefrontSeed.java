@@ -162,4 +162,26 @@ public class StorefrontSeed {
             values (?, ?, ?, ?)
             """, UUID.randomUUID(), businessId, menuGroupId, productId);
     }
+
+    public void setProductPrice(UUID productId, long priceXof) {
+        jdbc.update("update catalog.product set base_price_minor_units = ? where id = ?", priceXof, productId);
+    }
+
+    public void setProductStatus(UUID productId, String status) {
+        jdbc.update("update catalog.product set status = ? where id = ?", status, productId);
+    }
+
+    public void setLocationStatus(UUID locationId, String status) {
+        jdbc.update("update vendormanagement.location set status = ? where id = ?", status, locationId);
+    }
+
+    public void setBusinessStatus(UUID businessId, String status) {
+        jdbc.update("update vendormanagement.business set status = ? where id = ?", status, businessId);
+    }
+
+    public int activeCartCount(UUID customerId) {
+        var count = jdbc.queryForObject(
+            "select count(*) from cartordering.cart where customer_id = ? and status = 'ACTIVE'", Integer.class, customerId);
+        return count == null ? 0 : count;
+    }
 }
