@@ -154,6 +154,29 @@ class AddressRepositoryIntegrationTests {
     }
 
     @Test
+    void savingAnotherCustomersIdFailsAndLeavesTheOwnersRowUnchanged() {
+        var owner = UUID.randomUUID();
+        var stranger = UUID.randomUUID();
+        var original = address(owner, "Home", true, NOON);
+        repository.save(original);
+        var hijack = Address.reconstitute(
+            original.id(), stranger, "Hijacked", GeoPoint.of(1.0, 2.0), "elsewhere", "changed note", false,
+            NOON, NOON.plusSeconds(600));
+
+        assertThatThrownBy(() -> repository.save(hijack)).hasRootCauseInstanceOf(IllegalStateException.class);
+
+        var stored = repository.findByIdAndCustomerId(original.id(), owner).orElseThrow();
+        assertThat(stored.label()).isEqualTo("Home");
+        assertThat(stored.pin()).isEqualTo(PIN);
+        assertThat(stored.landmark()).isEqualTo("blue gate near Total station");
+        assertThat(stored.deliveryNote()).isEqualTo("call on arrival");
+        assertThat(stored.isDefault()).isTrue();
+        assertThat(stored.updatedAt()).isEqualTo(NOON);
+        assertThat(repository.findByIdAndCustomerId(original.id(), stranger)).isEmpty();
+        assertThat(repository.countByCustomerId(stranger)).isZero();
+    }
+
+    @Test
     void twoCustomersMayEachHaveADefault() {
         repository.save(address(UUID.randomUUID(), "Home", true, NOON));
         repository.save(address(UUID.randomUUID(), "Home", true, NOON));

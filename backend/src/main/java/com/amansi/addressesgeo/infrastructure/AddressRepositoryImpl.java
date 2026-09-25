@@ -62,7 +62,7 @@ class AddressRepositoryImpl implements AddressRepository {
 
     @Override
     public void save(Address address) {
-        jdbc.update("""
+        var affected = jdbc.update("""
             insert into addressesgeo.customer_address
                 (id, customer_id, label, latitude, longitude, landmark, delivery_note, is_default, created_at, updated_at)
             values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -74,10 +74,14 @@ class AddressRepositoryImpl implements AddressRepository {
                 delivery_note = excluded.delivery_note,
                 is_default = excluded.is_default,
                 updated_at = excluded.updated_at
+            where addressesgeo.customer_address.customer_id = excluded.customer_id
             """,
             address.id(), address.customerId(), address.label(), address.pin().latitude(), address.pin().longitude(),
             address.landmark(), address.deliveryNote(), address.isDefault(),
             Timestamp.from(address.createdAt()), Timestamp.from(address.updatedAt()));
+        if (affected != 1) {
+            throw new IllegalStateException("address was not saved because it belongs to another customer");
+        }
     }
 
     @Override
