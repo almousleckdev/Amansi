@@ -73,8 +73,9 @@ Tenant-owned data stays in `vendormanagement` and `catalog`.
 | Opening-hours evaluation ("open at this instant", "next opening time") | `vendormanagement` domain (`OpeningHours`) | Pure, unit-testable, handles overnight hours. |
 | Ordering eligibility (`canOrder` and reason) | `vendormanagement` (published) | One rule, reused later by Cart and Order. |
 | Public location and menu queries | `vendormanagement`, `catalog` | Read-only, run under the storefront setting. |
-| Composition, sorting, paging, DTOs | `storefront` | |
-| Customer-only access | existing actor-type filter | Vendor, driver and admin tokens are refused. |
+| Composition and response DTOs | `storefront` | |
+| Paging types (`Page`, `PageRequest`) | `sharedkernel` | Pagination is listed as a shared-kernel primitive in `ARCHITECTURE.md`; none exists yet. |
+| Customer-only access | existing actor-type filter, via the `/api/v1/customer/` path prefix | Vendor, driver and admin tokens are refused. |
 
 ## Tenancy and row-level security
 
@@ -140,7 +141,9 @@ skipped and `deliverable` is null. Clients never compute this themselves.
 
 ## API
 
-Base path `/api/v1/storefront`. Customer token required. Read-only.
+Base path `/api/v1/customer/storefront`. Customer token required. Read-only. The
+`/api/v1/customer/` prefix is what makes `ActorTypeAuthenticationFilter` demand a customer access
+token; a path outside the `/api/v1/<actor>/` prefixes would match no rule and be publicly open.
 
 ### `GET /locations`
 
