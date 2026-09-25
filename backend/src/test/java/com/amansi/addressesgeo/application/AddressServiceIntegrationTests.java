@@ -158,6 +158,40 @@ class AddressServiceIntegrationTests {
     }
 
     @Test
+    void deletingTheDefaultPromotesTheFirstRemainingAddressOfTheListEvenOnAnUpdatedAtTie() {
+        for (int round = 0; round < 12; round++) {
+            var customer = UUID.randomUUID();
+            var home = add(customer, "Home");
+            var work = add(customer, "Work");
+            var gym = add(customer, "Gym");
+            clock.advance(Duration.ofMinutes(1));
+            service.update(customer, work.id(), "Work", PIN, LANDMARK, null);
+            service.update(customer, gym.id(), "Gym", PIN, LANDMARK, null);
+            var expected = service.list(customer).stream()
+                .filter(address -> !address.id().equals(home.id()))
+                .findFirst()
+                .orElseThrow();
+
+            service.delete(customer, home.id());
+
+            var promoted = service.list(customer).stream().filter(Address::isDefault).toList();
+            assertThat(promoted).extracting(Address::id).containsExactly(expected.id());
+        }
+    }
+
+    @Test
+    void timestampsReturnedOnCreateEqualTheReloadedOnes() {
+        var customer = UUID.randomUUID();
+        clock.advance(Duration.ofNanos(123_456_789));
+
+        var created = service.create(customer, "Home", PIN, LANDMARK, null);
+        var reloaded = service.get(customer, created.id());
+
+        assertThat(created.createdAt()).isEqualTo(reloaded.createdAt());
+        assertThat(created.updatedAt()).isEqualTo(reloaded.updatedAt());
+    }
+
+    @Test
     void deletingAnAddressThatIsNotTheDefaultKeepsTheDefault() {
         var customer = UUID.randomUUID();
         var home = add(customer, "Home");

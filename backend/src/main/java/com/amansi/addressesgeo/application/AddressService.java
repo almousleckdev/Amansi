@@ -11,7 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
-import java.util.Comparator;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
@@ -37,7 +38,7 @@ public class AddressService {
         if (existing >= maxPerCustomer) {
             throw new ConflictException("a customer may save at most " + maxPerCustomer + " addresses");
         }
-        var address = Address.create(customerId, label, pin, landmark, deliveryNote, existing == 0, clock.instant());
+        var address = Address.create(customerId, label, pin, landmark, deliveryNote, existing == 0, now());
         repository.save(address);
         return address;
     }
@@ -57,7 +58,7 @@ public class AddressService {
             UUID customerId, UUID addressId, String label, GeoPoint pin, String landmark, @Nullable String deliveryNote) {
         repository.lockAddressesOf(customerId);
         var address = repository.findByIdAndCustomerId(addressId, customerId).orElseThrow(AddressService::notFound);
-        address.edit(label, pin, landmark, deliveryNote, clock.instant());
+        address.edit(label, pin, landmark, deliveryNote, now());
         repository.save(address);
         return address;
     }
@@ -76,7 +77,7 @@ public class AddressService {
                 previous.clearDefault();
                 repository.save(previous);
             });
-        target.markDefault(clock.instant());
+        target.markDefault(now());
         repository.save(target);
         return target;
     }
@@ -93,12 +94,16 @@ public class AddressService {
         if (target.isDefault()) {
             addresses.stream()
                 .filter(address -> !address.id().equals(addressId))
-                .min(Comparator.comparing(Address::updatedAt, Comparator.reverseOrder()).thenComparing(Address::id))
+                .findFirst()
                 .ifPresent(next -> {
-                    next.markDefault(clock.instant());
+                    next.markDefault(now());
                     repository.save(next);
                 });
         }
+    }
+
+    private Instant now() {
+        return clock.instant().truncatedTo(ChronoUnit.MICROS);
     }
 
     private static ResourceNotFoundException notFound() {
