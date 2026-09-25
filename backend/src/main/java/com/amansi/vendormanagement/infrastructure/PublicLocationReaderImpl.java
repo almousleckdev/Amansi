@@ -1,0 +1,148 @@
+package com.amansi.vendormanagement.infrastructure;
+
+import com.amansi.sharedkernel.BusinessType;
+import com.amansi.sharedkernel.GeoPoint;
+import com.amansi.sharedkernel.Page;
+import com.amansi.sharedkernel.PageRequest;
+import com.amansi.vendormanagement.domain.BusinessStatus;
+import com.amansi.vendormanagement.domain.DaySchedule;
+import com.amansi.vendormanagement.domain.LocationStatus;
+import com.amansi.vendormanagement.domain.OpeningHours;
+import com.amansi.vendormanagement.domain.PublicLocationReader;
+import com.amansi.vendormanagement.domain.PublicLocationSnapshot;
+import org.jspecify.annotations.Nullable;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowCallbackHandler;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.DayOfWeek;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Repository
+class PublicLocationReaderImpl implements PublicLocationReader {
+
+    private static final String DISTANCE_FROM_PIN =
+        "st_distance(l.geo_point, cast(st_setsrid(st_makepoint(:lng, :lat), 4326) as geography))";
+
+    private static final String NO_DISTANCE = "cast(null as double precision)";
+
+    private static final String SELECT = """
+        select l.id, l.business_id, l.name, l.address, l.city, l.province, l.status,
+               l.delivery_radius_meters, b.display_name, b.logo_url, b.business_type,
+               b.status as business_status, %s as distance_meters
+        from vendormanagement.location l
+        join vendormanagement.business b on b.id = l.business_id
+        """;
+
+    private static final String COUNT = """
+        select count(*)
+        from vendormanagement.location l
+        join vendormanagement.business b on b.id = l.business_id
+        """;
+
+    private static final String HOURS = """
+        select location_id, day_of_week, opens_at, closes_at
+        from vendormanagement.location_opening_hours
+        where location_id in (:ids)
+        """;
+
+    private record LocationRow(
+        UUID id, UUID businessId, String name, String address, String city, String province,
+        LocationStatus status, int deliveryRadiusMeters, String businessDisplayName,
+        @Nullable String businessLogoUrl, BusinessType businessType, BusinessStatus businessStatus,
+        @Nullable Double distanceMeters) {
+    }
+
+    private final NamedParameterJdbcTemplate jdbc;
+
+    PublicLocationReaderImpl(JdbcTemplate jdbcTemplate) {
+        this.jdbc = new NamedParameterJdbcTemplate(jdbcTemplate);
+    }
+
+    @Override
+    public Page<PublicLocationSnapshot> findPage(@Nullable GeoPoint pin, PageRequest pageRequest) {
+        var params = parametersFor(pin)
+            .addValue("limit", pageRequest.size())
+            .addValue("offset", pageRequest.offset());
+        var order = pin == null ? "l.name, l.id" : "distance_meters, l.id";
+        var rows = jdbc.query(selectFor(pin) + " order by " + order + " limit :limit offset :offset", params,
+            PublicLocationReaderImpl::mapRow);
+        var total = jdbc.queryForObject(COUNT, Map.of(), Long.class);
+        return new Page<>(snapshotsOf(rows), pageRequest.page(), pageRequest.size(), total == null ? 0 : total);
+    }
+
+    @Override
+    public Optional<PublicLocationSnapshot> findById(UUID locationId, @Nullable GeoPoint pin) {
+        var params = parametersFor(pin).addValue("id", locationId);
+        var rows = jdbc.query(selectFor(pin) + " where l.id = :id", params, PublicLocationReaderImpl::mapRow);
+        return snapshotsOf(rows).stream().findFirst();
+    }
+
+    private static String selectFor(@Nullable GeoPoint pin) {
+        return SELECT.formatted(pin == null ? NO_DISTANCE : DISTANCE_FROM_PIN);
+    }
+
+    private static MapSqlParameterSource parametersFor(@Nullable GeoPoint pin) {
+        var params = new MapSqlParameterSource();
+        if (pin != null) {
+            params.addValue("lat", pin.latitude()).addValue("lng", pin.longitude());
+        }
+        return params;
+    }
+
+    private static LocationRow mapRow(ResultSet rs, int rowNum) throws SQLException {
+        var rawDistance = rs.getDouble("distance_meters");
+        Double distance = rs.wasNull() ? null : rawDistance;
+        return new LocationRow(
+            (UUID) rs.getObject("id"),
+            (UUID) rs.getObject("business_id"),
+            rs.getString("name"),
+            rs.getString("address"),
+            rs.getString("city"),
+            rs.getString("province"),
+            LocationStatus.valueOf(rs.getString("status")),
+            rs.getInt("delivery_radius_meters"),
+            rs.getString("display_name"),
+            rs.getString("logo_url"),
+            BusinessType.valueOf(rs.getString("business_type")),
+            BusinessStatus.valueOf(rs.getString("business_status")),
+            distance);
+    }
+
+    private List<PublicLocationSnapshot> snapshotsOf(List<LocationRow> rows) {
+        var hours = hoursOf(rows.stream().map(LocationRow::id).toList());
+        return rows.stream()
+            .map(row -> new PublicLocationSnapshot(
+                row.id(), row.businessId(), row.name(), row.address(), row.city(), row.province(),
+                row.status(), row.deliveryRadiusMeters(), hours.get(row.id()), row.businessDisplayName(),
+                row.businessLogoUrl(), row.businessType(), row.businessStatus(), row.distanceMeters()))
+            .toList();
+    }
+
+    private Map<UUID, OpeningHours> hoursOf(Collection<UUID> locationIds) {
+        if (locationIds.isEmpty()) {
+            return Map.of();
+        }
+        var schedules = new HashMap<UUID, List<DaySchedule>>();
+        jdbc.query(HOURS, Map.of("ids", locationIds), (RowCallbackHandler) rs ->
+            schedules.computeIfAbsent((UUID) rs.getObject("location_id"), id -> new ArrayList<>())
+                .add(new DaySchedule(
+                    DayOfWeek.valueOf(rs.getString("day_of_week")),
+                    rs.getObject("opens_at", LocalTime.class),
+                    rs.getObject("closes_at", LocalTime.class))));
+        return schedules.entrySet().stream()
+            .collect(Collectors.toMap(Map.Entry::getKey, entry -> new OpeningHours(entry.getValue())));
+    }
+}
