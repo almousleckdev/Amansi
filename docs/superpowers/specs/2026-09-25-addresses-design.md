@@ -132,15 +132,18 @@ Errors use the existing normalized shape `{ status, detail, code, traceId }`:
 |---|---|
 | Missing token, or a token that is not a customer access token | 401 |
 | Address does not exist or belongs to another customer | 404 (identical) |
-| Blank or too-long label, landmark or note; missing or non-finite or out-of-range coordinates | 400 |
-| Creating an 11th address | 409 |
+| Blank or too-long label, landmark or note; missing or non-finite or out-of-range coordinates; a missing, malformed or mistyped JSON body (a fixed message that never echoes the input; needs a new `HttpMessageNotReadableException` mapping, which the shared handler lacks today) | 400 |
+| Creating an 11th address | 409, code `CONFLICT`. `DomainException` maps to 422, so the limit is signalled with a new `ConflictException` in `platform.api`, mapped to 409 in `GlobalExceptionHandler` |
 
 ## Architecture
 
 Standard layers in `addressesgeo`: `domain` (`Address`, `AddressRepository`), `application`
 (`AddressService`, transactional, holds the per-customer lock), `infrastructure` (JPA entity and
 repository implementation following the existing aggregates), `interfaces` (controller, request
-and response records). `AddressService` is not published to other modules yet (see Non-goals).
+and response records). `AddressService` is not published to other modules yet (see Non-goals). The repository is plain
+JDBC on the application datasource, like the recent read repositories, so the per-customer
+advisory lock and the upsert are direct SQL. The limit is read from
+`amansi.addresses.max-per-customer` (default 10).
 `Clock` is injected; no `Instant.now()`.
 
 ## Testing
