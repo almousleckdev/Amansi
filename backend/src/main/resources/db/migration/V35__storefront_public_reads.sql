@@ -22,8 +22,8 @@ create policy location_opening_hours_storefront_read on vendormanagement.locatio
     using (
         current_setting('app.storefront', true) = 'on'
         and exists (
-            select 1 from vendormanagement.business b
-            where b.id = location_opening_hours.business_id and b.status = 'ACTIVE')
+            select 1 from vendormanagement.location l
+            where l.id = location_opening_hours.location_id and l.business_id = location_opening_hours.business_id)
     );
 
 create policy product_storefront_read on catalog.product
@@ -40,21 +40,27 @@ create policy option_group_storefront_read on catalog.option_group
     for select
     using (
         current_setting('app.storefront', true) = 'on'
-        and exists (select 1 from catalog.product p where p.id = option_group.product_id)
+        and exists (
+            select 1 from catalog.product p
+            where p.id = option_group.product_id and p.business_id = option_group.business_id)
     );
 
 create policy option_storefront_read on catalog.option
     for select
     using (
         current_setting('app.storefront', true) = 'on'
-        and exists (select 1 from catalog.option_group g where g.id = option.option_group_id)
+        and exists (
+            select 1 from catalog.option_group g
+            where g.id = option.option_group_id and g.business_id = option.business_id)
     );
 
 create policy product_image_storefront_read on catalog.product_image
     for select
     using (
         current_setting('app.storefront', true) = 'on'
-        and exists (select 1 from catalog.product p where p.id = product_image.product_id)
+        and exists (
+            select 1 from catalog.product p
+            where p.id = product_image.product_id and p.business_id = product_image.business_id)
     );
 
 create policy menu_group_storefront_read on catalog.menu_group
@@ -70,5 +76,7 @@ create policy menu_group_product_storefront_read on catalog.menu_group_product
     for select
     using (
         current_setting('app.storefront', true) = 'on'
-        and exists (select 1 from catalog.menu_group m where m.id = menu_group_product.menu_group_id)
+        and exists (
+            select 1 from catalog.menu_group m
+            where m.id = menu_group_product.menu_group_id and m.business_id = menu_group_product.business_id)
     );

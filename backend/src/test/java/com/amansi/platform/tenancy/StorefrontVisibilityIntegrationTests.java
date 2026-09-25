@@ -142,6 +142,9 @@ class StorefrontVisibilityIntegrationTests {
         suspendedMenuGroup = seed.menuGroup(suspended, "Mains", 1);
         seed.menuGroupProduct(active, activeMenuGroup, activeProduct);
         seed.menuGroupProduct(suspended, suspendedMenuGroup, suspendedProduct);
+        var inactiveOptionGroup = seed.optionGroup(active, inactiveProduct, "Size", true, 1, 1, 1);
+        seed.option(active, inactiveOptionGroup, "Large", 500, 1);
+        seed.image(active, inactiveProduct, "https://img.test/i.png", 0);
         seed.staffAccount(active);
         seed.staffAccount(suspended);
     }
@@ -216,6 +219,35 @@ class StorefrontVisibilityIntegrationTests {
         assertThat(inTransaction(true, () -> ids("catalog.option_group"))).containsExactly(activeOptionGroup);
         assertThat(inTransaction(true, () -> count("catalog.option"))).isEqualTo(1);
         assertThat(inTransaction(true, () -> count("catalog.product_image"))).isEqualTo(1);
+    }
+
+    @Test
+    void childrenOfAnInactiveProductAreNotVisible() {
+        assertThat(inTransaction(true, () -> ids("catalog.option_group"))).containsExactly(activeOptionGroup);
+        assertThat(inTransaction(true, () -> count("catalog.option"))).isEqualTo(1);
+        assertThat(inTransaction(true, () -> count("catalog.product_image"))).isEqualTo(1);
+    }
+
+    @Test
+    void childRowsWhoseBusinessDiffersFromTheirParentsAreNotVisible() {
+        var other = seed.business("Other", "ACTIVE");
+        var otherCategory = seed.category("Other mains", "ACTIVE");
+        var otherProduct = seed.product(other, otherCategory, "Other product", 1000, "ACTIVE");
+        var mismatchedHoursLocation = seed.location(active, "Mismatched hours", 12.64, -8.0, "OPEN", 5000);
+        seed.hours(mismatchedHoursLocation, other, java.time.DayOfWeek.MONDAY, "01:00", "02:00");
+        var crossGroup = seed.optionGroup(other, activeProduct, "Cross group", true, 1, 1, 2);
+        seed.option(other, activeOptionGroup, "Cross option", 100, 2);
+        seed.image(other, activeProduct, "https://img.test/cross.png", 1);
+        seed.menuGroupProduct(other, activeMenuGroup, otherProduct);
+
+        assertThat(inTransaction(true, () -> ids("catalog.option_group"))).containsExactly(activeOptionGroup)
+            .doesNotContain(crossGroup);
+        assertThat(inTransaction(true, () -> count("catalog.option"))).isEqualTo(1);
+        assertThat(inTransaction(true, () -> count("catalog.product_image"))).isEqualTo(1);
+        assertThat(inTransaction(true, () -> count("catalog.menu_group_product"))).isEqualTo(1);
+        assertThat(inTransaction(true, () -> jdbcTemplate.queryForObject(
+            "select count(*) from vendormanagement.location_opening_hours where location_id = ?", Long.class,
+            mismatchedHoursLocation))).isZero();
     }
 
     @Test

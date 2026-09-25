@@ -156,7 +156,9 @@ Practical rules to hold the line during implementation (referenced by `CLAUDE.md
 - Row-level security policies exist for every tenant-owned table before that table is used in
   any environment beyond local development.
 - Platform Administration module is the only module permitted to construct a cross-tenant query,
-  and every such query is logged with actor, tenant(s), and action.
+  and every such query is logged with actor, tenant(s), and action. The one exception is public
+  storefront reads, the only non-admin cross-tenant read path: it is enforced in the database by
+  the additive `for select` policies and `@StorefrontRead`, never by the admin pool.
 - Tests for any tenant-owned aggregate must include a case proving tenant B cannot read or
   mutate tenant A's data through the given code path.
 
