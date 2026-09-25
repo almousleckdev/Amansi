@@ -196,6 +196,15 @@ current total differs. A cart can be added to only while its Location can take a
 Location later closes and reports that it cannot be ordered. Clearing the cart, or removing its
 last line, marks it `ABANDONED`.
 
+The cart view reports `cannotOrderReason` as one of: the storefront reasons (`BUSINESS_NOT_ACTIVE`,
+`LOCATION_CLOSED`, `LOCATION_TEMPORARILY_UNAVAILABLE`, `OUTSIDE_OPENING_HOURS`),
+`RESTAURANT_UNAVAILABLE` when the Location is no longer public (for example its Business was
+suspended), `UNAVAILABLE_ITEMS` when a line's product or option is no longer active, and
+`EMPTY_CART` for a customer with no cart, in that order of precedence. The cart does not re-validate
+a line's option selection against option rules a vendor changed after the line was added (for
+example a group that became required); checkout must re-validate every line's selection against
+the current rules before an Order is placed.
+
 ## 9. Order Lifecycle
 
 **Order** is created from a Cart at checkout: immutable snapshot of items, options, and prices at

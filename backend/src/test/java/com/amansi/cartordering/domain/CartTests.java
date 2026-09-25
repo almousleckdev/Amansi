@@ -93,6 +93,38 @@ class CartTests {
     }
 
     @Test
+    void aMergeKeepsTheOriginalUnitPriceEvenWhenTheProductPriceHasChanged() {
+        var cart = cart();
+        var original = new ProductSpec(RIZ, xof(2500), List.of(
+            new OptionGroupSpec(UUID.randomUUID(), false, 0, 1, List.of(new OptionSpec(LARGE, xof(500))))));
+        var repriced = new ProductSpec(RIZ, xof(2800), List.of(
+            new OptionGroupSpec(UUID.randomUUID(), false, 0, 1, List.of(new OptionSpec(LARGE, xof(700))))));
+        cart.addLine(LOCATION, original, List.of(LARGE), 1, LIMITS, NOW);
+
+        var merged = cart.addLine(LOCATION, repriced, List.of(LARGE), 2, LIMITS, NOW.plusSeconds(60));
+
+        assertThat(cart.lines()).hasSize(1);
+        assertThat(merged.quantity()).isEqualTo(3);
+        assertThat(merged.unitPrice()).isEqualTo(xof(3000));
+    }
+
+    @Test
+    void anAddRejectedByOptionValidationLeavesAnExistingLineUntouched() {
+        var cart = cart();
+        var line = cart.addLine(LOCATION, riz(), List.of(REGULAR), 2, LIMITS, NOW);
+        var unitPrice = line.unitPrice();
+
+        assertThatThrownBy(() -> cart.addLine(LOCATION, riz(), List.of(), 1, LIMITS, NOW.plusSeconds(60)))
+            .isInstanceOf(IllegalArgumentException.class);
+
+        assertThat(cart.lines()).containsExactly(line);
+        assertThat(line.quantity()).isEqualTo(2);
+        assertThat(line.unitPrice()).isEqualTo(unitPrice);
+        assertThat(line.updatedAt()).isEqualTo(NOW);
+        assertThat(cart.updatedAt()).isEqualTo(NOW);
+    }
+
+    @Test
     void theOrderOfOptionsDoesNotChangeALinesIdentity() {
         var cart = cart();
         cart.addLine(LOCATION, riz(), List.of(LARGE, EGG), 1, LIMITS, NOW);

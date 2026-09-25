@@ -34,6 +34,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -273,7 +274,8 @@ class CartControllerIntegrationTests {
         mockMvc.perform(post(BASE + "/items").header("Authorization", customerToken)
                 .contentType(MediaType.APPLICATION_JSON).content(addBody(location, riz, ids(regular), 1)))
             .andExpect(status().isUnprocessableEntity())
-            .andExpect(jsonPath("$.code").value("DOMAIN_RULE_VIOLATED"));
+            .andExpect(jsonPath("$.code").value("DOMAIN_RULE_VIOLATED"))
+            .andExpect(jsonPath("$.detail").value(containsString("LOCATION_CLOSED")));
     }
 
     @Test
