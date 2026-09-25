@@ -177,10 +177,24 @@ Per the confirmed decision: **single-vendor (single-Location) cart only.**
 options, quantity, unit price captured at add-time), status (`ACTIVE`, `CONVERTED`,
 `ABANDONED`).
 
-A customer has at most one `ACTIVE` cart at a time. Adding a product from a different Location
-than the cart's current `location_id` requires clearing the cart first (this is a UX rule
-enforced by the domain invariant "a Cart has exactly one Location," not a separate business
-process). A Cart converts to an Order at checkout and is never mutated afterward.
+A customer has at most one `ACTIVE` cart at a time (a database guarantee as well as a domain
+rule). Adding a product from a different Location than the cart's current `location_id` requires
+clearing the cart first (this is a UX rule enforced by the domain invariant "a Cart has exactly
+one Location," not a separate business process). A Cart converts to an Order at checkout and is
+never mutated afterward.
+
+Confirmed 2026-09-25: a line is identified by its product plus the set of chosen options, and
+adding the same selection again adds to its quantity; a line's quantity is 1 to 20 and a cart has
+at most 30 lines (configuration); there are no per-line notes. A line stores the unit price it had
+when it was added (base price plus the chosen options' deltas). Every read re-prices the line from
+the current catalog and flags it `priceChanged` when the price differs; a line whose product or
+option is no longer active is `unavailable`, is not counted in the subtotal, and blocks ordering
+until removed. The cart shows a subtotal only, because the delivery fee is decided at checkout.
+The customer's checkout request carries the total they saw, and checkout is refused if the
+current total differs. A cart can be added to only while its Location can take an order (Business
+`ACTIVE`, Location `OPEN`, inside opening hours); a cart that already exists stays when the
+Location later closes and reports that it cannot be ordered. Clearing the cart, or removing its
+last line, marks it `ABANDONED`.
 
 ## 9. Order Lifecycle
 

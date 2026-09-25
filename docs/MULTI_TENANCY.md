@@ -131,6 +131,7 @@ this codebase must follow the same pattern or re-introduce a silent, total RLS b
 | AdminAccount | Platform-global |
 | Review | Platform-global for reads (public); write/authorship tied to Customer, subject reference tied to a tenant Order |
 | Public storefront reads (restaurant list, menus) | Platform-global, read-only. A customer session sees only rows meant to be public (`ACTIVE` businesses, their locations, active products with options and images, menu groups), enforced by additive `for select` row-level-security policies keyed on the transaction-local setting `app.storefront`, never by the admin pool |
+| Cart, Cart line, Cart line option (customer-scoped access) | Tenant-scoped (`business_id`, `location_id`) and customer-scoped (`customer_id`). Row-level security has the standard tenant policy plus a customer policy keyed on the transaction-local setting `app.customer_id`, set by `@CustomerScoped` (in `customeridentity`) from the authenticated token; line and option rows follow their parent cart and must carry the same `business_id` |
 | Promotion | Tenant-scoped if vendor-funded; platform-global if platform-funded (see `DOMAIN_MODEL.md` §12) |
 | Notification, Conversation/Message | Platform-global, scoped to their owning Order/recipient rather than a tenant |
 
@@ -145,6 +146,13 @@ Platform Admin path. They exist so a customer can browse across vendors. The pol
 read-only and additive: they never widen what a vendor or admin session can see or write, and the
 `app.storefront` setting is set only by `@StorefrontRead` on storefront query methods, inside a
 read-only transaction.
+
+Customer-scoped access is a fourth scope. It exists so a customer can read and change their own
+tenant-scoped rows (a cart at one restaurant today, orders across many restaurants later) without
+a business context. It is enforced in the database, works in read-write transactions, is refused
+without a transaction, without an authenticated customer, or inside a tenant context, and restores
+the previous setting when the call ends. A vendor session never sees carts through it, and it never
+widens the tenant policy.
 
 ## 8. Data Isolation Enforcement Checklist
 
