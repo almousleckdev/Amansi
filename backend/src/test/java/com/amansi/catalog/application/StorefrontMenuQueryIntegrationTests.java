@@ -83,6 +83,24 @@ class StorefrontMenuQueryIntegrationTests {
     }
 
     @Test
+    void uncategorizedAndGroupedProductsFollowTheSameDatabaseOrder() {
+        var category = seed.category("Mains", "ACTIVE");
+        var grouped = seed.business("Grouped", "ACTIVE");
+        var group = seed.menuGroup(grouped, "Mains", 1);
+        var loose = seed.business("Loose", "ACTIVE");
+        for (var name : List.of("riz", "Attieke", "Yassa")) {
+            seed.menuGroupProduct(grouped, group, seed.product(grouped, category, name, 1000, "ACTIVE"));
+            seed.product(loose, category, name, 1000, "ACTIVE");
+        }
+
+        var groupedOrder = names(service.menuOf(grouped).menuGroups().get(0).products());
+        var looseOrder = names(service.menuOf(loose).uncategorized());
+
+        assertThat(groupedOrder).containsExactlyInAnyOrder("riz", "Attieke", "Yassa");
+        assertThat(groupedOrder).isEqualTo(looseOrder);
+    }
+
+    @Test
     void productsInNoMenuGroupAreReportedSeparately() {
         var business = seed.business("Chez Awa", "ACTIVE");
         var category = seed.category("Mains", "ACTIVE");

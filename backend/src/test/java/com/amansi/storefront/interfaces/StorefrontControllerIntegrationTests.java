@@ -1,5 +1,7 @@
 package com.amansi.storefront.interfaces;
 
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
@@ -26,8 +28,11 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -120,7 +125,7 @@ class StorefrontControllerIntegrationTests {
                 .param("lat", "12.6392").param("lng", "-8.0029")
                 .header("Authorization", customerToken))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.totalItems").value(1))
+            .andExpect(jsonPath("$.total").value(1))
             .andExpect(jsonPath("$.items[0].name").value("Awa Hamdallaye"))
             .andExpect(jsonPath("$.items[0].business.displayName").value("Chez Awa"))
             .andExpect(jsonPath("$.items[0].availability").value("OPEN"))
@@ -182,7 +187,7 @@ class StorefrontControllerIntegrationTests {
             .andExpect(jsonPath("$.location.canOrder").value(true))
             .andExpect(jsonPath("$.menuGroups[0].name").value("Mains"))
             .andExpect(jsonPath("$.menuGroups[0].products[0].name").value("Riz gras"))
-            .andExpect(jsonPath("$.menuGroups[0].products[0].price.amount").value(2500))
+            .andExpect(jsonPath("$.menuGroups[0].products[0].price.amountMinorUnits").value(2500))
             .andExpect(jsonPath("$.menuGroups[0].products[0].price.currency").value("XOF"))
             .andExpect(jsonPath("$.menuGroups[0].products[0].optionGroups[0].name").value("Size"));
     }
@@ -200,9 +205,49 @@ class StorefrontControllerIntegrationTests {
         var hidden = seed.location(suspended, "Hidden", 12.64, -8.0, "OPEN", 5000);
         seed.hoursEveryDay(hidden, suspended, "08:00", "22:00");
 
-        mockMvc.perform(get("/api/v1/customer/storefront/locations/{id}/menu", hidden)
+        var unknown = UUID.randomUUID();
+        var suspendedResponse = mockMvc.perform(get("/api/v1/customer/storefront/locations/{id}/menu", hidden)
                 .header("Authorization", customerToken))
-            .andExpect(status().isNotFound());
+            .andExpect(status().isNotFound())
+            .andReturn().getResponse().getContentAsString();
+        var unknownResponse = mockMvc.perform(get("/api/v1/customer/storefront/locations/{id}/menu", unknown)
+                .header("Authorization", customerToken))
+            .andExpect(status().isNotFound())
+            .andReturn().getResponse().getContentAsString();
+
+        assertThat(withoutVolatileFields(suspendedResponse, hidden))
+            .isEqualTo(withoutVolatileFields(unknownResponse, unknown));
+    }
+
+    private static Map<String, Object> withoutVolatileFields(String body, UUID locationId) throws Exception {
+        var fields = new TreeMap<>(new ObjectMapper().readValue(body, new TypeReference<Map<String, Object>>() { }));
+        fields.remove("traceId");
+        fields.remove("timestamp");
+        fields.replaceAll((key, value) -> value.toString().replace(locationId.toString(), "ID"));
+        return fields;
+    }
+
+    @Test
+    void menuRejectsAPinWithOnlyOneCoordinate() throws Exception {
+        mockMvc.perform(get("/api/v1/customer/storefront/locations/{id}/menu", location).param("lat", "12.6")
+                .header("Authorization", customerToken))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void menuRejectsAnOutOfRangePin() throws Exception {
+        mockMvc.perform(get("/api/v1/customer/storefront/locations/{id}/menu", location)
+                .param("lat", "91").param("lng", "0")
+                .header("Authorization", customerToken))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void menuRejectsANonNumericLatitude() throws Exception {
+        mockMvc.perform(get("/api/v1/customer/storefront/locations/{id}/menu", location)
+                .param("lat", "abc").param("lng", "0")
+                .header("Authorization", customerToken))
+            .andExpect(status().isBadRequest());
     }
 
     @Test

@@ -35,17 +35,18 @@ public class StorefrontLocationQueryService {
     @Transactional(readOnly = true)
     @StorefrontRead
     public Page<PublicLocation> list(@Nullable GeoPoint pin, PageRequest pageRequest) {
-        return reader.findPage(pin, pageRequest).map(this::viewOf);
+        var now = clock.instant();
+        return reader.findPage(pin, pageRequest).map(snapshot -> viewOf(snapshot, now));
     }
 
     @Transactional(readOnly = true)
     @StorefrontRead
     public Optional<PublicLocation> find(UUID locationId, @Nullable GeoPoint pin) {
-        return reader.findById(locationId, pin).map(this::viewOf);
+        var now = clock.instant();
+        return reader.findById(locationId, pin).map(snapshot -> viewOf(snapshot, now));
     }
 
-    private PublicLocation viewOf(PublicLocationSnapshot snapshot) {
-        var now = clock.instant();
+    private PublicLocation viewOf(PublicLocationSnapshot snapshot, Instant now) {
         var hours = snapshot.openingHours();
         var availability = LocationAvailability.of(snapshot.status(), hours, now, OperatingZone.MALI);
         var blockedBy = OrderingEligibility.blockedBy(
@@ -58,7 +59,7 @@ public class StorefrontLocationQueryService {
             snapshot.id(), snapshot.businessId(), snapshot.name(), snapshot.address(), snapshot.city(),
             snapshot.province(), snapshot.businessDisplayName(), snapshot.businessLogoUrl(),
             snapshot.businessType(), availability.name(), nextOpensAt, distance,
-            distance == null ? null : distance <= snapshot.deliveryRadiusMeters(),
+            distance == null ? null : OrderingEligibility.isDeliverable(snapshot.deliveryRadiusMeters(), distance),
             blockedBy == null, blockedBy == null ? null : blockedBy.name());
     }
 

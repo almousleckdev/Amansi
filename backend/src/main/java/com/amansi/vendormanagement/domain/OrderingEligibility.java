@@ -17,9 +17,13 @@ public final class OrderingEligibility {
             case CLOSED -> CannotOrderReason.LOCATION_CLOSED;
             case TEMPORARILY_UNAVAILABLE -> CannotOrderReason.LOCATION_TEMPORARILY_UNAVAILABLE;
             case OUTSIDE_OPENING_HOURS -> CannotOrderReason.OUTSIDE_OPENING_HOURS;
-            case OPEN -> distanceMeters != null && distanceMeters > deliveryRadiusMeters
+            case OPEN -> distanceMeters != null && !isDeliverable(deliveryRadiusMeters, distanceMeters)
                 ? CannotOrderReason.OUTSIDE_DELIVERY_AREA
                 : null;
         };
+    }
+
+    public static boolean isDeliverable(int deliveryRadiusMeters, double distanceMeters) {
+        return distanceMeters <= deliveryRadiusMeters;
     }
 }

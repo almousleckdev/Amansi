@@ -95,7 +95,7 @@ class StorefrontLocationQueryIntegrationTests {
         var page = service.list(null, FIRST_PAGE);
 
         assertThat(page.items()).extracting(PublicLocation::name).containsExactly("Awa Hamdallaye");
-        assertThat(page.totalItems()).isEqualTo(1);
+        assertThat(page.total()).isEqualTo(1);
         assertThat(page.items().get(0).businessDisplayName()).isEqualTo("Chez Awa");
     }
 
@@ -210,7 +210,7 @@ class StorefrontLocationQueryIntegrationTests {
         var seen = new HashSet<UUID>();
         for (int page = 0; page < 3; page++) {
             var result = service.list(PIN, PageRequest.of(page, 2, 50));
-            assertThat(result.totalItems()).isEqualTo(5);
+            assertThat(result.total()).isEqualTo(5);
             result.items().forEach(location -> assertThat(seen.add(location.id())).isTrue());
         }
 
@@ -225,7 +225,7 @@ class StorefrontLocationQueryIntegrationTests {
         var result = service.list(null, PageRequest.of(4, 20, 50));
 
         assertThat(result.items()).isEmpty();
-        assertThat(result.totalItems()).isEqualTo(1);
+        assertThat(result.total()).isEqualTo(1);
     }
 
     @Test

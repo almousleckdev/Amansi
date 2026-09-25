@@ -36,6 +36,6 @@ class PageRequestTests {
         assertThat(page.items()).containsExactly("n1", "n2");
         assertThat(page.page()).isEqualTo(1);
         assertThat(page.size()).isEqualTo(2);
-        assertThat(page.totalItems()).isEqualTo(5);
+        assertThat(page.total()).isEqualTo(5);
     }
 }

@@ -14,12 +14,12 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Repository
 class PublicMenuReaderImpl implements PublicMenuReader {
@@ -82,11 +82,12 @@ class PublicMenuReaderImpl implements PublicMenuReader {
         var placedProductIds = new HashSet<UUID>();
         jdbc.query(MENU_GROUPS, params, (rs, rowNum) -> Map.entry((UUID) rs.getObject("id"), rs.getString("name")))
             .forEach(group -> {
-                var members = groupLinks.stream()
+                var memberIds = groupLinks.stream()
                     .filter(link -> link.getKey().equals(group.getKey()))
-                    .map(link -> products.get(link.getValue()))
-                    .filter(product -> product != null)
-                    .sorted(Comparator.comparing(PublicProductSnapshot::name).thenComparing(PublicProductSnapshot::id))
+                    .map(Map.Entry::getValue)
+                    .collect(Collectors.toSet());
+                var members = products.values().stream()
+                    .filter(product -> memberIds.contains(product.id()))
                     .toList();
                 if (!members.isEmpty()) {
                     groups.add(new PublicMenuGroupSnapshot(group.getKey(), group.getValue(), members));

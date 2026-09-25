@@ -80,4 +80,14 @@ class OrderingEligibilityTests {
         assertThat(OrderingEligibility.blockedBy(BusinessStatus.ACTIVE, LocationAvailability.OUTSIDE_OPENING_HOURS, 5000, 9999.0))
             .isEqualTo(CannotOrderReason.OUTSIDE_OPENING_HOURS);
     }
+
+    @Test
+    void distanceEqualToTheRadiusIsDeliverable() {
+        assertThat(OrderingEligibility.isDeliverable(5000, 5000.0)).isTrue();
+    }
+
+    @Test
+    void distanceJustOverTheRadiusIsNotDeliverable() {
+        assertThat(OrderingEligibility.isDeliverable(5000, 5000.1)).isFalse();
+    }
 }

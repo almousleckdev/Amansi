@@ -32,7 +32,7 @@ public record StorefrontMenuResponse(
     public record Option(UUID id, String name, Price priceDelta) {
     }
 
-    public record Price(long amount, String currency) {
+    public record Price(long amountMinorUnits, String currency) {
 
         static Price from(Money money) {
             return new Price(money.amountMinorUnits(), money.currency().name());
