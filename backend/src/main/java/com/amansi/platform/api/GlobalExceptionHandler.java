@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -103,6 +104,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MissingTenantContextException.class)
     public ProblemDetail handleMissingTenantContext(MissingTenantContextException exception, HttpServletRequest request) {
         return problemDetail(request, HttpStatus.FORBIDDEN, "Not Linked To A Business", "MISSING_TENANT_CONTEXT", "this account is not linked to a business");
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    public ProblemDetail handleConflict(ConflictException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.CONFLICT, "Conflict", "CONFLICT", exception.getMessage());
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ProblemDetail handleUnreadableBody(HttpMessageNotReadableException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.BAD_REQUEST, "Invalid Request", "INVALID_REQUEST", "the request body is missing or malformed");
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
