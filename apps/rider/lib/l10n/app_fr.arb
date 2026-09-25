@@ -2,6 +2,7 @@
   "@@locale": "fr",
   "appName": "Amansi",
   "errorGeneric": "Une erreur s'est produite. Veuillez réessayer.",
+  "accountRemoved": "Ce compte a été supprimé. Veuillez contacter le support.",
   "networkError": "Impossible de se connecter. Vérifiez votre connexion internet.",
   "rateLimited": "Trop de tentatives. Réessayez dans quelques minutes.",
 

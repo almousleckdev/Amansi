@@ -41,26 +41,88 @@ class DriverAccountTests {
         var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000004"), NOW);
         account.approve();
 
-        account.suspend();
+        account.suspend("Repeated late deliveries.");
 
         assertThat(account.status()).isEqualTo(DriverAccountStatus.SUSPENDED);
+        assertThat(account.statusReason()).isEqualTo("Repeated late deliveries.");
     }
 
     @Test
     void suspendingAPendingAccountThrows() {
         var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000005"), NOW);
 
-        assertThatThrownBy(account::suspend).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> account.suspend("Reason")).isInstanceOf(IllegalStateException.class);
     }
 
     @Test
-    void reApprovingASuspendedAccountSucceeds() {
+    void reactivatingASuspendedAccountApprovesItAndClearsTheReason() {
         var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000006"), NOW);
         account.approve();
-        account.suspend();
+        account.suspend("Reason");
 
+        account.reactivate();
+
+        assertThat(account.status()).isEqualTo(DriverAccountStatus.APPROVED);
+        assertThat(account.statusReason()).isNull();
+    }
+
+    @Test
+    void approvingASuspendedAccountThrows() {
+        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000010"), NOW);
+        account.approve();
+        account.suspend("Reason");
+
+        assertThatThrownBy(account::approve).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void reactivatingAnAccountThatIsNotSuspendedThrows() {
+        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000011"), NOW);
         account.approve();
 
+        assertThatThrownBy(account::reactivate).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void deactivatingIsPossibleFromApprovedOrSuspendedOnly() {
+        var approved = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000012"), NOW);
+        approved.approve();
+        approved.deactivate("Left the platform.");
+        assertThat(approved.status()).isEqualTo(DriverAccountStatus.DEACTIVATED);
+        assertThat(approved.statusReason()).isEqualTo("Left the platform.");
+
+        var suspended = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000013"), NOW);
+        suspended.approve();
+        suspended.suspend("Reason");
+        suspended.deactivate("Reason");
+        assertThat(suspended.status()).isEqualTo(DriverAccountStatus.DEACTIVATED);
+
+        var pending = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000014"), NOW);
+        assertThatThrownBy(() -> pending.deactivate("Reason")).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void deletingIsIrreversibleAndNotAllowedWhilePending() {
+        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000015"), NOW);
+        assertThatThrownBy(() -> account.delete("Reason")).isInstanceOf(IllegalStateException.class);
+
+        account.approve();
+        account.delete("Fraud.");
+
+        assertThat(account.status()).isEqualTo(DriverAccountStatus.DELETED);
+        assertThat(account.isRemoved()).isTrue();
+        assertThatThrownBy(() -> account.delete("Again")).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(account::reactivate).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void suspendingDeactivatingAndDeletingEachRequireAReason() {
+        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000016"), NOW);
+        account.approve();
+
+        assertThatThrownBy(() -> account.suspend(" ")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> account.deactivate("")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> account.delete("  ")).isInstanceOf(IllegalArgumentException.class);
         assertThat(account.status()).isEqualTo(DriverAccountStatus.APPROVED);
     }
 
@@ -81,6 +143,6 @@ class DriverAccountTests {
 
         account.reject("Documents are incomplete.");
 
-        assertThat(account.rejectionReason()).isEqualTo("Documents are incomplete.");
+        assertThat(account.statusReason()).isEqualTo("Documents are incomplete.");
     }
 }

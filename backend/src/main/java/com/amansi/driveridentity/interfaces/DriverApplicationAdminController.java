@@ -46,16 +46,34 @@ public class DriverApplicationAdminController {
 
     @PostMapping("/{driverAccountId}/reject")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void reject(@PathVariable UUID driverAccountId, @Valid @RequestBody RejectRequest request) {
+    public void reject(@PathVariable UUID driverAccountId, @Valid @RequestBody ReasonRequest request) {
         service.reject(driverAccountId, request.reason());
     }
 
-    public record RejectRequest(@NotBlank @Size(max = 1000) String reason) {
+    public record ReasonRequest(@NotBlank @Size(max = 1000) String reason) {
     }
 
     @PostMapping("/{driverAccountId}/suspend")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void suspend(@PathVariable UUID driverAccountId) {
-        service.suspend(driverAccountId);
+    public void suspend(@PathVariable UUID driverAccountId, @Valid @RequestBody ReasonRequest request) {
+        service.suspend(driverAccountId, request.reason());
+    }
+
+    @PostMapping("/{driverAccountId}/reactivate")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void reactivate(@PathVariable UUID driverAccountId) {
+        service.reactivate(driverAccountId);
+    }
+
+    @PostMapping("/{driverAccountId}/deactivate")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deactivate(@PathVariable UUID driverAccountId, @Valid @RequestBody ReasonRequest request) {
+        service.deactivate(driverAccountId, request.reason());
+    }
+
+    @PostMapping("/{driverAccountId}/delete")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable UUID driverAccountId, @Valid @RequestBody ReasonRequest request) {
+        service.delete(driverAccountId, request.reason());
     }
 }

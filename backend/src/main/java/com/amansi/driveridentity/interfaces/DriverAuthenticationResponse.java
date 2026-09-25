@@ -13,7 +13,7 @@ public record DriverAuthenticationResponse(
     String statusToken,
     String status,
     Boolean onboardingCompleted,
-    @Nullable String rejectionReason) {
+    @Nullable String statusReason) {
 
     public static DriverAuthenticationResponse from(DriverAuthenticationResult result) {
         return switch (result) {
@@ -21,7 +21,7 @@ public record DriverAuthenticationResponse(
                 true, authenticated.tokenPair().accessToken(), authenticated.tokenPair().refreshToken(), null, null, true, null);
             case DriverStatusPending pending -> new DriverAuthenticationResponse(
                 false, null, null, pending.statusToken(), pending.status().name(), pending.onboardingCompleted(),
-                pending.rejectionReason());
+                pending.statusReason());
         };
     }
 }

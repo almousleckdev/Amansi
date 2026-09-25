@@ -12,17 +12,17 @@ public class DriverAccount {
     private final PhoneNumber phoneNumber;
     private DriverAccountStatus status;
     private String passwordHash;
-    private @Nullable String rejectionReason;
+    private @Nullable String statusReason;
     private final Instant createdAt;
 
     private DriverAccount(
             UUID id, PhoneNumber phoneNumber, DriverAccountStatus status, String passwordHash,
-            @Nullable String rejectionReason, Instant createdAt) {
+            @Nullable String statusReason, Instant createdAt) {
         this.id = id;
         this.phoneNumber = phoneNumber;
         this.status = status;
         this.passwordHash = passwordHash;
-        this.rejectionReason = rejectionReason;
+        this.statusReason = statusReason;
         this.createdAt = createdAt;
     }
 
@@ -32,8 +32,8 @@ public class DriverAccount {
 
     public static DriverAccount reconstitute(
             UUID id, PhoneNumber phoneNumber, DriverAccountStatus status, String passwordHash,
-            @Nullable String rejectionReason, Instant createdAt) {
-        return new DriverAccount(id, phoneNumber, status, passwordHash, rejectionReason, createdAt);
+            @Nullable String statusReason, Instant createdAt) {
+        return new DriverAccount(id, phoneNumber, status, passwordHash, statusReason, createdAt);
     }
 
     public void setPasswordHash(String passwordHash) {
@@ -41,28 +41,66 @@ public class DriverAccount {
     }
 
     public void approve() {
-        if (status != DriverAccountStatus.PENDING_APPROVAL && status != DriverAccountStatus.SUSPENDED) {
+        if (status != DriverAccountStatus.PENDING_APPROVAL) {
             throw new IllegalStateException("cannot approve a driver account with status " + status);
         }
         status = DriverAccountStatus.APPROVED;
+        statusReason = null;
     }
 
-    public void suspend() {
-        if (status != DriverAccountStatus.APPROVED) {
-            throw new IllegalStateException("cannot suspend a driver account with status " + status);
+    public void reactivate() {
+        if (status != DriverAccountStatus.SUSPENDED) {
+            throw new IllegalStateException("cannot reactivate a driver account with status " + status);
         }
-        status = DriverAccountStatus.SUSPENDED;
+        status = DriverAccountStatus.APPROVED;
+        statusReason = null;
     }
 
     public void reject(String reason) {
-        if (reason == null || reason.isBlank()) {
-            throw new IllegalArgumentException("a rejection reason is required");
-        }
+        var trimmed = requireReason(reason);
         if (status != DriverAccountStatus.PENDING_APPROVAL) {
             throw new IllegalStateException("cannot reject a driver account with status " + status);
         }
         status = DriverAccountStatus.REJECTED;
-        rejectionReason = reason.trim();
+        statusReason = trimmed;
+    }
+
+    public void suspend(String reason) {
+        var trimmed = requireReason(reason);
+        if (status != DriverAccountStatus.APPROVED) {
+            throw new IllegalStateException("cannot suspend a driver account with status " + status);
+        }
+        status = DriverAccountStatus.SUSPENDED;
+        statusReason = trimmed;
+    }
+
+    public void deactivate(String reason) {
+        var trimmed = requireReason(reason);
+        if (status != DriverAccountStatus.APPROVED && status != DriverAccountStatus.SUSPENDED) {
+            throw new IllegalStateException("cannot deactivate a driver account with status " + status);
+        }
+        status = DriverAccountStatus.DEACTIVATED;
+        statusReason = trimmed;
+    }
+
+    public void delete(String reason) {
+        var trimmed = requireReason(reason);
+        if (status == DriverAccountStatus.PENDING_APPROVAL || status == DriverAccountStatus.DELETED) {
+            throw new IllegalStateException("cannot delete a driver account with status " + status);
+        }
+        status = DriverAccountStatus.DELETED;
+        statusReason = trimmed;
+    }
+
+    public boolean isRemoved() {
+        return status == DriverAccountStatus.DELETED;
+    }
+
+    private static String requireReason(String reason) {
+        if (reason == null || reason.isBlank()) {
+            throw new IllegalArgumentException("a reason is required");
+        }
+        return reason.trim();
     }
 
     public UUID id() {
@@ -77,8 +115,8 @@ public class DriverAccount {
         return status;
     }
 
-    public @Nullable String rejectionReason() {
-        return rejectionReason;
+    public @Nullable String statusReason() {
+        return statusReason;
     }
 
     public Instant createdAt() {

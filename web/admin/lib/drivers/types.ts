@@ -1,4 +1,10 @@
-export type DriverAccountStatus = "PENDING_APPROVAL" | "APPROVED" | "SUSPENDED" | "REJECTED";
+export type DriverAccountStatus =
+  | "PENDING_APPROVAL"
+  | "APPROVED"
+  | "SUSPENDED"
+  | "REJECTED"
+  | "DEACTIVATED"
+  | "DELETED";
 
 export type DriverApplicationSummary = {
   id: string;
@@ -7,7 +13,7 @@ export type DriverApplicationSummary = {
   city: string | null;
   province: string | null;
   status: DriverAccountStatus;
-  rejectionReason: string | null;
+  statusReason: string | null;
   submitted: boolean;
   submittedAt: string | null;
   createdAt: string;
@@ -36,4 +42,4 @@ export type DriverApplicationDetail = {
   } | null;
 };
 
-export type DriverAction = "approve" | "reject" | "suspend";
+export type DriverAction = "approve" | "reject" | "suspend" | "reactivate" | "deactivate" | "delete";

@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { apiFetch } from "@/lib/api/server";
 import { apiErrorResponse } from "@/lib/api/route-helpers";
 
-const ALLOWED_ACTIONS = new Set(["approve", "reject", "suspend"]);
+const ALLOWED_ACTIONS = new Set(["approve", "reject", "suspend", "reactivate", "deactivate", "delete"]);
+const ACTIONS_WITH_REASON = new Set(["reject", "suspend", "deactivate", "delete"]);
 
 export async function POST(
   request: Request,
@@ -14,7 +15,7 @@ export async function POST(
   }
 
   try {
-    const body = action === "reject" ? await request.json() : undefined;
+    const body = ACTIONS_WITH_REASON.has(action) ? await request.json() : undefined;
     await apiFetch(`/api/v1/admin/drivers/${encodeURIComponent(driverId)}/${action}`, { method: "POST", body });
     return new NextResponse(null, { status: 204 });
   } catch (error) {

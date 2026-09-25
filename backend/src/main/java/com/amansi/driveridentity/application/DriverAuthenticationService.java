@@ -13,6 +13,7 @@ import com.amansi.identityinfrastructure.domain.OtpPurpose;
 import com.amansi.identityinfrastructure.domain.TokenPair;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
 import com.amansi.platform.api.AccountNotApprovedException;
+import com.amansi.platform.api.AccountRemovedException;
 import com.amansi.platform.api.AccountNotFoundException;
 import com.amansi.platform.api.InvalidCredentialsException;
 import com.amansi.platform.api.RateLimitedException;
@@ -63,6 +64,7 @@ public class DriverAuthenticationService {
 
         var account = accountRepository.findByPhoneNumber(phoneNumber)
             .orElseGet(() -> accountRepository.save(DriverAccount.registerViaPhone(phoneNumber, clock.instant())));
+        rejectIfRemoved(account);
 
         if (account.status() == DriverAccountStatus.APPROVED) {
             return new DriverAuthenticated(tokenService.issueTokenPair(account.id(), ActorType.DRIVER));
@@ -71,16 +73,16 @@ public class DriverAuthenticationService {
         String statusToken = tokenService.issueAccessToken(
             account.id(), ActorType.DRIVER, TokenPurpose.ONBOARDING, Duration.ofHours(24));
         return new DriverStatusPending(
-            statusToken, account.status(), account.passwordHash() != null, account.rejectionReason());
+            statusToken, account.status(), account.passwordHash() != null, account.statusReason());
     }
 
     public DriverStatusView statusOf(UUID accountId) {
         var account = accountRepository.findById(accountId)
             .orElseThrow(() -> new AccountNotFoundException(accountId.toString()));
-        return new DriverStatusView(account.status(), account.rejectionReason());
+        return new DriverStatusView(account.status(), account.statusReason());
     }
 
-    public record DriverStatusView(DriverAccountStatus status, @Nullable String rejectionReason) {
+    public record DriverStatusView(DriverAccountStatus status, @Nullable String statusReason) {
     }
 
     public TokenPair refresh(String refreshToken) {
@@ -95,6 +97,12 @@ public class DriverAuthenticationService {
         }
 
         return newPair;
+    }
+
+    private static void rejectIfRemoved(DriverAccount account) {
+        if (account.isRemoved()) {
+            throw new AccountRemovedException("this driver account has been removed");
+        }
     }
 
     @Transactional
@@ -120,6 +128,7 @@ public class DriverAuthenticationService {
         if (account.passwordHash() == null || !passwordEncoder.matches(rawPassword, account.passwordHash())) {
             throw new InvalidCredentialsException("incorrect phone number or password");
         }
+        rejectIfRemoved(account);
 
         if (account.status() == DriverAccountStatus.APPROVED) {
             return new DriverAuthenticated(tokenService.issueTokenPair(account.id(), ActorType.DRIVER));
@@ -128,6 +137,6 @@ public class DriverAuthenticationService {
         String statusToken = tokenService.issueAccessToken(
             account.id(), ActorType.DRIVER, TokenPurpose.ONBOARDING, Duration.ofHours(24));
         return new DriverStatusPending(
-            statusToken, account.status(), account.passwordHash() != null, account.rejectionReason());
+            statusToken, account.status(), account.passwordHash() != null, account.statusReason());
     }
 }

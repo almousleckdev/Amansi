@@ -15,6 +15,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorGeneric => 'Something went wrong. Please try again.';
 
   @override
+  String get accountRemoved =>
+      'This account has been removed. Please contact support.';
+
+  @override
   String get networkError =>
       'Couldn\'t connect. Check your internet connection.';
 

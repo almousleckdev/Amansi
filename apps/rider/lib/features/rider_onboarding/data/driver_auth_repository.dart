@@ -8,7 +8,7 @@ class AuthResponse {
   final String? statusToken;
   final String? status;
   final bool onboardingCompleted;
-  final String? rejectionReason;
+  final String? statusReason;
 
   AuthResponse({
     required this.approved,
@@ -17,7 +17,7 @@ class AuthResponse {
     this.statusToken,
     this.status,
     this.onboardingCompleted = false,
-    this.rejectionReason,
+    this.statusReason,
   });
 
   factory AuthResponse.fromJson(Map<String, dynamic> json) {
@@ -28,7 +28,7 @@ class AuthResponse {
       statusToken: json['statusToken'] as String?,
       status: json['status'] as String?,
       onboardingCompleted: json['onboardingCompleted'] as bool? ?? false,
-      rejectionReason: json['rejectionReason'] as String?,
+      statusReason: json['statusReason'] as String?,
     );
   }
 }

@@ -47,10 +47,43 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
     );
   }
 
+  static _Restriction? _restrictionFor(String? accountStatus) {
+    switch (accountStatus) {
+      case 'REJECTED':
+        return const _Restriction(
+          title: 'Application Rejected',
+          intro: 'Your application was not approved for the following reason:',
+          icon: Icons.cancel_outlined,
+        );
+      case 'SUSPENDED':
+        return const _Restriction(
+          title: 'Account Suspended',
+          intro: 'Your account has been suspended for the following reason:',
+          icon: Icons.pause_circle_outline,
+        );
+      case 'DEACTIVATED':
+        return const _Restriction(
+          title: 'Account Deactivated',
+          intro: 'Your account has been deactivated for the following reason:',
+          icon: Icons.block,
+        );
+      default:
+        return null;
+    }
+  }
+
+  static String _restrictionMessage(_Restriction restriction, String? reason) {
+    if (reason == null) {
+      return '${restriction.intro}\n\nPlease contact support for details.';
+    }
+    return '${restriction.intro}\n\n$reason';
+  }
+
   @override
   Widget build(BuildContext context) {
-    final rejectionReason = ref.watch(riderOnboardingProvider).rejectionReason;
-    final isRejected = rejectionReason != null;
+    final onboarding = ref.watch(riderOnboardingProvider);
+    final statusReason = onboarding.statusReason;
+    final restriction = _restrictionFor(onboarding.accountStatus);
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -69,11 +102,15 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
                     child: child,
                   );
                 },
-                child: Icon(isRejected ? Icons.cancel_outlined : Icons.hourglass_empty, size: 80, color: isRejected ? Colors.red : AmansiColors.primary),
+                child: Icon(
+                  restriction?.icon ?? Icons.hourglass_empty,
+                  size: 80,
+                  color: restriction == null ? AmansiColors.primary : Colors.red,
+                ),
               ),
               const SizedBox(height: 32),
               Text(
-                isRejected ? 'Application Rejected' : 'Waiting for Approval',
+                restriction?.title ?? 'Waiting for Approval',
                 style: const TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w600,
@@ -83,8 +120,8 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
               ),
               const SizedBox(height: 16),
               Text(
-                isRejected
-                    ? 'Your application was not approved for the following reason:\n\n$rejectionReason'
+                restriction != null
+                    ? _restrictionMessage(restriction, statusReason)
                     : 'Your registration has been submitted and your documents are being reviewed.\n\nYou will be notified when your account is approved. You cannot access delivery operations until approved.',
                 style: const TextStyle(color: AmansiColors.textMuted, fontSize: 16, height: 1.5),
                 textAlign: TextAlign.center,
@@ -104,4 +141,12 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
       ),
     );
   }
+}
+
+class _Restriction {
+  const _Restriction({required this.title, required this.intro, required this.icon});
+
+  final String title;
+  final String intro;
+  final IconData icon;
 }

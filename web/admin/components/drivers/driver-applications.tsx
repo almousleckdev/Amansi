@@ -22,6 +22,8 @@ const FILTERS: { value: DriverAccountStatus | "ALL"; label: string }[] = [
   { value: "APPROVED", label: "Approved" },
   { value: "SUSPENDED", label: "Suspended" },
   { value: "REJECTED", label: "Rejected" },
+  { value: "DEACTIVATED", label: "Deactivated" },
+  { value: "DELETED", label: "Deleted" },
 ];
 
 export function DriverApplications() {
@@ -38,7 +40,7 @@ export function DriverApplications() {
     const term = search.trim().toLowerCase();
     return (data ?? []).filter(
       (item) =>
-        (filter === "ALL" || item.status === filter) &&
+        (filter === "ALL" ? item.status !== "DELETED" : item.status === filter) &&
         (term === "" ||
           item.phoneNumber.includes(term) ||
           (item.fullName ?? "").toLowerCase().includes(term)),
@@ -46,8 +48,11 @@ export function DriverApplications() {
   }, [data, filter, search]);
 
   const counts = useMemo(() => {
-    const result: Record<string, number> = { ALL: data?.length ?? 0 };
-    for (const item of data ?? []) result[item.status] = (result[item.status] ?? 0) + 1;
+    const result: Record<string, number> = { ALL: 0 };
+    for (const item of data ?? []) {
+      result[item.status] = (result[item.status] ?? 0) + 1;
+      if (item.status !== "DELETED") result.ALL += 1;
+    }
     return result;
   }, [data]);
 
