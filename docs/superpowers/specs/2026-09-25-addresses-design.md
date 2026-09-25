@@ -1,7 +1,6 @@
 # Saved Addresses — Design
 
-Status: **Draft for Project Owner review.** No implementation until this spec and the
-implementation plan are approved.
+Status: **Implemented on branch `feat/addresses`.**
 
 This is sub-project 2 of 7 in the Cart & Ordering slice (see
 `docs/superpowers/specs/2026-09-25-storefront-reads-design.md`, "Context", for the decomposition).
