@@ -7,10 +7,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -22,9 +26,11 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @Testcontainers
 @SpringBootTest
+@Import(StorefrontVisibilityIntegrationTests.ProbeConfig.class)
 class StorefrontVisibilityIntegrationTests {
 
     @Container
@@ -45,6 +51,30 @@ class StorefrontVisibilityIntegrationTests {
         registry.add("spring.datasource.hikari.maximum-pool-size", () -> "1");
     }
 
+    @TestConfiguration
+    static class ProbeConfig {
+
+        @Bean
+        StorefrontProbe storefrontProbe() {
+            return new StorefrontProbe();
+        }
+    }
+
+    static class StorefrontProbe {
+
+        @Transactional(readOnly = true)
+        @StorefrontRead
+        public <T> T read(Supplier<T> query) {
+            return query.get();
+        }
+
+        @Transactional(readOnly = true, noRollbackFor = IllegalArgumentException.class)
+        @StorefrontRead
+        public void fail() {
+            throw new IllegalArgumentException("boom");
+        }
+    }
+
     @Autowired
     JdbcTemplate jdbcTemplate;
 
@@ -52,7 +82,7 @@ class StorefrontVisibilityIntegrationTests {
     PlatformTransactionManager transactionManager;
 
     @Autowired
-    StorefrontReadTransactionAspect storefrontAspect;
+    StorefrontProbe storefrontProbe;
 
     @Autowired
     TenantScopedTransactionAspect tenantAspect;
@@ -122,11 +152,22 @@ class StorefrontVisibilityIntegrationTests {
     }
 
     private <T> T inTransaction(boolean storefront, Supplier<T> query) {
+        if (storefront) {
+            return inStorefrontRead(query);
+        }
         return transaction.execute(status -> {
-            if (storefront) {
-                storefrontAspect.applyStorefrontVisibility();
-            }
             return query.get();
+        });
+    }
+
+    private <T> T inStorefrontRead(Supplier<T> query) {
+        return storefrontProbe.read(query);
+    }
+
+    private <T> T inWritableTransactionWithStorefrontSetting(Supplier<T> statement) {
+        return transaction.execute(status -> {
+            jdbcTemplate.queryForObject("select set_config('app.storefront', 'on', true)", String.class);
+            return statement.get();
         });
     }
 
@@ -196,10 +237,53 @@ class StorefrontVisibilityIntegrationTests {
     }
 
     @Test
+    void storefrontReadInsideAReadWriteTransactionIsRefused() {
+        assertThatThrownBy(() -> transaction.execute(status -> storefrontProbe.read(() -> count("vendormanagement.location"))))
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("read-only transaction");
+    }
+
+    @Test
+    void storefrontReadInsideATenantContextIsRefused() {
+        TenantContext.set(TenantId.of(active));
+
+        assertThatThrownBy(() -> storefrontProbe.read(() -> count("vendormanagement.location")))
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("tenant context");
+    }
+
+    @Test
+    void storefrontSettingIsRestoredAfterASuccessfulRead() {
+        var readOnly = new TransactionTemplate(transactionManager);
+        readOnly.setReadOnly(true);
+
+        var counts = readOnly.execute(status -> {
+            var inside = storefrontProbe.read(() -> count("vendormanagement.location"));
+            var after = count("vendormanagement.location");
+            return List.of(inside, after);
+        });
+
+        assertThat(counts).containsExactly(1L, 0L);
+    }
+
+    @Test
+    void storefrontSettingIsRestoredWhenTheReadFails() {
+        var readOnly = new TransactionTemplate(transactionManager);
+        readOnly.setReadOnly(true);
+
+        var after = readOnly.execute(status -> {
+            assertThatThrownBy(storefrontProbe::fail).isInstanceOf(IllegalArgumentException.class);
+            return count("vendormanagement.location");
+        });
+
+        assertThat(after).isZero();
+    }
+
+    @Test
     void storefrontAccessIsReadOnly() {
-        var updated = inTransaction(true, () -> jdbcTemplate.update(
+        var updated = inWritableTransactionWithStorefrontSetting(() -> jdbcTemplate.update(
             "update vendormanagement.location set name = 'hijacked' where id = ?", activeLocation));
-        var deletedRows = inTransaction(true, () -> jdbcTemplate.update(
+        var deletedRows = inWritableTransactionWithStorefrontSetting(() -> jdbcTemplate.update(
             "delete from catalog.product where id = ?", activeProduct));
 
         assertThat(updated).isZero();
