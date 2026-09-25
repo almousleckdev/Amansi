@@ -8,6 +8,7 @@ import com.amansi.customeridentity.application.CustomerScoped;
 import com.amansi.platform.api.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
@@ -43,7 +44,7 @@ public class CartTransactions {
         repository.save(cart);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     @CustomerScoped
     public Optional<Cart> findActive(UUID customerId) {
         return repository.findActiveByCustomerId(customerId);

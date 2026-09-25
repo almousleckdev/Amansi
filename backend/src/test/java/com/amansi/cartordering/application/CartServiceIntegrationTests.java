@@ -1,6 +1,8 @@
 package com.amansi.cartordering.application;
 
 import com.amansi.cartordering.application.CartView.LineView;
+import com.amansi.cartordering.domain.Cart;
+import com.amansi.cartordering.domain.CartRepository;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.AuthenticatedToken;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
@@ -19,6 +21,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -31,10 +35,12 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
@@ -72,6 +78,34 @@ class CartServiceIntegrationTests {
         }
     }
 
+    static final List<String> observedIsolations = new CopyOnWriteArrayList<>();
+
+    @TestConfiguration
+    static class IsolationRecording {
+
+        @Bean
+        @Primary
+        CartRepository recordingCartRepository(@Qualifier("cartRepositoryImpl") CartRepository delegate, JdbcTemplate jdbc) {
+            return new CartRepository() {
+                @Override
+                public Optional<Cart> findActiveByCustomerId(UUID customerId) {
+                    observedIsolations.add(jdbc.queryForObject("show transaction_isolation", String.class));
+                    return delegate.findActiveByCustomerId(customerId);
+                }
+
+                @Override
+                public void save(Cart cart) {
+                    delegate.save(cart);
+                }
+
+                @Override
+                public void lockCartsOf(UUID customerId) {
+                    delegate.lockCartsOf(customerId);
+                }
+            };
+        }
+    }
+
     @Autowired
     CartService service;
 
@@ -88,6 +122,7 @@ class CartServiceIntegrationTests {
     void seedRestaurant() {
         seed = new StorefrontSeed(postgres.getJdbcUrl());
         seed.reset();
+        observedIsolations.clear();
         business = seed.business("Chez Awa", "ACTIVE");
         location = seed.location(business, "Awa Hamdallaye", 12.6392, -8.0029, "OPEN", 5000);
         seed.hoursEveryDay(location, business, "08:00", "22:00");
@@ -481,5 +516,27 @@ class CartServiceIntegrationTests {
         var lines = view(customer).lines();
         assertThat(lines).hasSize(1);
         assertThat(lines.stream().mapToInt(LineView::quantity).sum()).isEqualTo(10);
+    }
+
+    @Test
+    void viewingTheCartReadsOneSnapshotAtRepeatableRead() {
+        var customer = UUID.randomUUID();
+        add(customer, riz, List.of(regular), 1);
+        observedIsolations.clear();
+
+        view(customer);
+
+        assertThat(observedIsolations).containsExactly("repeatable read");
+    }
+
+    @Test
+    void writesKeepTheDefaultIsolation() {
+        var customer = UUID.randomUUID();
+        var lineId = add(customer, riz, List.of(regular), 1).lines().get(0).id();
+        observedIsolations.clear();
+
+        asCustomer(customer, () -> service.changeQuantity(customer, lineId, 2));
+
+        assertThat(observedIsolations).first().isEqualTo("read committed");
     }
 }
