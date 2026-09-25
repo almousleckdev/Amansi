@@ -19,7 +19,11 @@ export default async function SuspendedPage() {
 
   return (
     <AuthProvider profile={profile}>
-      <SuspendedAccountCard businessDisplayName={profile.businessDisplayName} />
+      <SuspendedAccountCard
+        businessDisplayName={profile.businessDisplayName}
+        status={profile.businessStatus}
+        reason={profile.businessStatusReason}
+      />
     </AuthProvider>
   );
 }

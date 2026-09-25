@@ -48,9 +48,9 @@ public class BusinessAdminService {
         repository.save(business);
     }
 
-    public void suspend(TenantId businessId) {
+    public void suspend(TenantId businessId, String reason) {
         var business = findOrThrow(businessId);
-        business.suspend(clock.instant());
+        business.suspend(reason, clock.instant());
         repository.save(business);
     }
 
@@ -60,9 +60,15 @@ public class BusinessAdminService {
         repository.save(business);
     }
 
-    public void deactivate(TenantId businessId) {
+    public void deactivate(TenantId businessId, String reason) {
         var business = findOrThrow(businessId);
-        business.deactivate(clock.instant());
+        business.deactivate(reason, clock.instant());
+        repository.save(business);
+    }
+
+    public void delete(TenantId businessId, String reason) {
+        var business = findOrThrow(businessId);
+        business.delete(reason, clock.instant());
         repository.save(business);
     }
 

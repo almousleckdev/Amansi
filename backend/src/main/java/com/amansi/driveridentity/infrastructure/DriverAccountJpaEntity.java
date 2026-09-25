@@ -24,8 +24,8 @@ public class DriverAccountJpaEntity {
     @Column(name = "password_hash")
     private String passwordHash;
 
-    @Column(name = "rejection_reason")
-    private String rejectionReason;
+    @Column(name = "status_reason")
+    private String statusReason;
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
@@ -45,10 +45,10 @@ public class DriverAccountJpaEntity {
     public String getPhoneNumber() { return phoneNumber; }
     public String getStatus() { return status; }
     public String getPasswordHash() { return passwordHash; }
-    public String getRejectionReason() { return rejectionReason; }
+    public String getStatusReason() { return statusReason; }
     public Instant getCreatedAt() { return createdAt; }
 
     public void setStatus(String status) { this.status = status; }
-    public void setRejectionReason(String rejectionReason) { this.rejectionReason = rejectionReason; }
+    public void setStatusReason(String statusReason) { this.statusReason = statusReason; }
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
 }

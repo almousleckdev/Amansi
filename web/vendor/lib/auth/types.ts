@@ -13,7 +13,7 @@ export type VendorPermission =
   | "ORDER_UPDATE"
   | "FINANCE_READ";
 
-export type BusinessStatus = "PENDING_REVIEW" | "REJECTED" | "ACTIVE" | "SUSPENDED" | "DEACTIVATED";
+export type BusinessStatus = "PENDING_REVIEW" | "REJECTED" | "ACTIVE" | "SUSPENDED" | "DEACTIVATED" | "DELETED";
 
 export type VendorProfile = {
   staffAccountId: string;
@@ -24,6 +24,7 @@ export type VendorProfile = {
   businessStatus: BusinessStatus;
   businessLogoUrl: string | null;
   businessRejectionReason: string | null;
+  businessStatusReason: string | null;
   permissions: VendorPermission[];
   mustChangePassword: boolean;
 };

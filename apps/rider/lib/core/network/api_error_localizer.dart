@@ -12,6 +12,9 @@ String localizeApiError(
     case ApiErrorKind.accountNotFound:
       return invalidCredentialsMessage ?? l10n.errorGeneric;
 
+    case ApiErrorKind.accountRemoved:
+      return l10n.accountRemoved;
+
     case ApiErrorKind.invalidCredentials:
       return invalidCredentialsMessage ?? exception.detail ?? l10n.errorGeneric;
     case ApiErrorKind.rateLimited:

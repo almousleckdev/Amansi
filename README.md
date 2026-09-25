@@ -20,9 +20,8 @@ applications, organized as:
   isolated module; cross-module interaction happens only through published application-layer
   interfaces or domain events.
 - **Clients** — a Customer mobile app, a Driver mobile app, a Vendor operations panel, and a
-  Platform Admin panel, each a thin shell over shared, per-ecosystem packages (Flutter apps share
-  Flutter packages; web apps share TypeScript packages — the two ecosystems never share code with
-  each other).
+  Platform Admin panel, each a thin shell (the Flutter apps share Flutter packages; the
+  web apps each own their code and share no package).
 - **Multi-tenancy** — a tenant is a business/vendor, never a single location or `restaurant_id`.
   Tenant isolation is enforced at the database layer via PostgreSQL Row-Level Security, with a
   separate, audited path for platform-admin cross-tenant access.
@@ -43,9 +42,7 @@ amansi/
 │   └── admin/            Next.js + TypeScript — platform admin panel
 ├── packages/
 │   ├── design_system/    Flutter tokens, adaptive primitives, shimmer/skeleton widgets
-│   ├── env_config/        Pure-Dart fail-fast environment variable validation
-│   ├── ui-web/            Tailwind tokens and shimmer/skeleton components for the web
-│   └── config/             zod-based fail-fast environment variable validation for the web
+│   └── env_config/        Pure-Dart fail-fast environment variable validation
 └── docs/                Domain model, architecture, multi-tenancy, and implementation docs
 ```
 
@@ -63,9 +60,8 @@ renders Material patterns, via the shared `amansi_design_system` package. As of 
 phase, both apps' home screens are still generic placeholders on a plain `MaterialApp` shell —
 `AmansiButton` exists but isn't wired into either app yet. The first real screen's implementation
 should use it and introduce an adaptive shell (e.g. `AmansiScaffold`/`AmansiAppBar`) rather than
-defaulting to Material everywhere. Both web apps share a
-Tailwind-based design system (`@amansi/ui-web`) without coupling vendor and admin business logic
-to one another.
+defaulting to Material everywhere. The web apps are styled with Tailwind
+and shadcn/ui, and never share business logic with one another.
 
 ## Backend
 
@@ -87,8 +83,7 @@ deployment environment variables, and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE
   (`domain/` → `data/` → `presentation/`), and consumes `amansi_design_system` and
   `amansi_env_config` as local path dependencies.
 - **Web** — Next.js 16 with React 19, TypeScript in strict mode, and Tailwind CSS v4
-  (CSS-first configuration). Managed as a pnpm workspace alongside the shared TypeScript
-  packages.
+  (CSS-first configuration). Managed as a pnpm workspace of `web/*`.
 
 ## Shared packages
 
@@ -96,10 +91,8 @@ deployment environment variables, and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE
 |---|---|---|
 | `amansi_design_system` (`packages/design_system`) | Flutter | Design tokens, platform-adaptive primitives (`AmansiButton`), shimmer/skeleton loading widgets |
 | `amansi_env_config` (`packages/env_config`) | Flutter (pure Dart) | Fail-fast environment variable validation, shared by both mobile apps |
-| `@amansi/ui-web` (`packages/ui-web`) | TypeScript | Shared Tailwind design tokens and shimmer/skeleton components |
-| `@amansi/config` (`packages/config`) | TypeScript | zod-based fail-fast environment variable validation, shared by both web apps |
 
-Flutter and TypeScript code is never shared across the two ecosystems — only within each. A
+Flutter and TypeScript code is never shared across the two ecosystems. A
 package is only added when a concrete, current requirement needs it (no speculative `core` or
 API-client packages exist yet, since no API contract is established between clients and backend).
 

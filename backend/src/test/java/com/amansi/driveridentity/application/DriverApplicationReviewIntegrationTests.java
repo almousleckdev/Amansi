@@ -11,7 +11,10 @@ import com.amansi.driveridentity.domain.VehicleType;
 import com.amansi.platform.api.AuthorizationDeniedException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platformadmin.application.AdminActorContext;
+import com.amansi.platformadmin.application.AuditLogService;
 import com.amansi.platformadmin.application.ResolvedAdminActor;
+import com.amansi.platformadmin.domain.AuditLogFilter;
+import com.amansi.platformadmin.domain.AuditResult;
 import com.amansi.platformadmin.domain.Permission;
 import com.amansi.sharedkernel.PhoneNumber;
 import org.junit.jupiter.api.AfterEach;
@@ -67,13 +70,17 @@ class DriverApplicationReviewIntegrationTests {
     DriverAuthenticationService authenticationService;
 
     @Autowired
+    AuditLogService auditLogService;
+
+    @Autowired
     DriverAccountRepository accountRepository;
 
     @Autowired
     DriverProfileRepository profileRepository;
 
     private static final Set<Permission> ALL_DRIVER_PERMISSIONS = Set.of(
-        Permission.DRIVER_READ, Permission.DRIVER_APPROVE, Permission.DRIVER_REJECT, Permission.DRIVER_SUSPEND);
+        Permission.DRIVER_READ, Permission.DRIVER_APPROVE, Permission.DRIVER_REJECT, Permission.DRIVER_SUSPEND,
+        Permission.DRIVER_REACTIVATE, Permission.DRIVER_DEACTIVATE, Permission.DRIVER_DELETE);
 
     @AfterEach
     void cleanUp() {
@@ -128,11 +135,15 @@ class DriverApplicationReviewIntegrationTests {
         reviewService.approve(account.id());
         assertThat(reviewService.detail(account.id()).summary().status()).isEqualTo(DriverAccountStatus.APPROVED);
 
-        reviewService.suspend(account.id());
-        assertThat(reviewService.detail(account.id()).summary().status()).isEqualTo(DriverAccountStatus.SUSPENDED);
+        reviewService.suspend(account.id(), "Late deliveries.");
+        var suspended = reviewService.detail(account.id()).summary();
+        assertThat(suspended.status()).isEqualTo(DriverAccountStatus.SUSPENDED);
+        assertThat(suspended.statusReason()).isEqualTo("Late deliveries.");
 
-        reviewService.approve(account.id());
-        assertThat(reviewService.detail(account.id()).summary().status()).isEqualTo(DriverAccountStatus.APPROVED);
+        reviewService.reactivate(account.id());
+        var reactivated = reviewService.detail(account.id()).summary();
+        assertThat(reactivated.status()).isEqualTo(DriverAccountStatus.APPROVED);
+        assertThat(reactivated.statusReason()).isNull();
     }
 
     @Test
@@ -159,11 +170,11 @@ class DriverApplicationReviewIntegrationTests {
 
         reviewService.reject(account.id(), "  Your driving licence photo is unreadable.  ");
 
-        assertThat(reviewService.detail(account.id()).summary().rejectionReason())
+        assertThat(reviewService.detail(account.id()).summary().statusReason())
             .isEqualTo("Your driving licence photo is unreadable.");
         var status = authenticationService.statusOf(account.id());
         assertThat(status.status()).isEqualTo(DriverAccountStatus.REJECTED);
-        assertThat(status.rejectionReason()).isEqualTo("Your driving licence photo is unreadable.");
+        assertThat(status.statusReason()).isEqualTo("Your driving licence photo is unreadable.");
     }
 
     @Test
@@ -182,6 +193,48 @@ class DriverApplicationReviewIntegrationTests {
 
         assertThatThrownBy(() -> reviewService.approve(account.id())).isInstanceOf(AuthorizationDeniedException.class);
         assertThatThrownBy(() -> reviewService.reject(account.id(), "Reason")).isInstanceOf(AuthorizationDeniedException.class);
-        assertThatThrownBy(() -> reviewService.suspend(account.id())).isInstanceOf(AuthorizationDeniedException.class);
+        assertThatThrownBy(() -> reviewService.suspend(account.id(), "Reason")).isInstanceOf(AuthorizationDeniedException.class);
+        assertThatThrownBy(() -> reviewService.reactivate(account.id())).isInstanceOf(AuthorizationDeniedException.class);
+        assertThatThrownBy(() -> reviewService.deactivate(account.id(), "Reason")).isInstanceOf(AuthorizationDeniedException.class);
+        assertThatThrownBy(() -> reviewService.delete(account.id(), "Reason")).isInstanceOf(AuthorizationDeniedException.class);
+    }
+
+    @Test
+    void anAdminCanDeactivateAndThenDeleteADriverWithReasonsAndEachActionIsAudited() {
+        var account = newAccount("+22370100010", true);
+        actAsAdmin(ALL_DRIVER_PERMISSIONS);
+        reviewService.approve(account.id());
+
+        reviewService.deactivate(account.id(), "Left the platform.");
+        var deactivated = authenticationService.statusOf(account.id());
+        assertThat(deactivated.status()).isEqualTo(DriverAccountStatus.DEACTIVATED);
+        assertThat(deactivated.statusReason()).isEqualTo("Left the platform.");
+
+        reviewService.delete(account.id(), "Confirmed fraud.");
+        assertThat(reviewService.detail(account.id()).summary().status()).isEqualTo(DriverAccountStatus.DELETED);
+
+        actAsAdmin(Set.of(Permission.AUDIT_LOG_READ));
+        var audited = auditLogService.search(
+            new AuditLogFilter(null, null, "DriverAccount", AuditResult.SUCCESS, null, null), 0, 100).entries().stream()
+            .map(view -> view.entry())
+            .filter(entry -> account.id().toString().equals(entry.resourceId()))
+            .toList();
+        assertThat(audited).extracting(entry -> entry.action())
+            .containsExactlyInAnyOrder("DRIVER_APPROVED", "DRIVER_DEACTIVATED", "DRIVER_DELETED");
+        assertThat(audited).filteredOn(entry -> entry.action().equals("DRIVER_DELETED"))
+            .extracting(entry -> entry.metadata()).containsExactly("Confirmed fraud.");
+        actAsAdmin(ALL_DRIVER_PERMISSIONS);
+        assertThatThrownBy(() -> reviewService.reactivate(account.id())).isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> reviewService.suspend(account.id(), "Reason")).isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void suspendingWithoutAReasonIsRefusedAndLeavesTheDriverApproved() {
+        var account = newAccount("+22370100011", true);
+        actAsAdmin(ALL_DRIVER_PERMISSIONS);
+        reviewService.approve(account.id());
+
+        assertThatThrownBy(() -> reviewService.suspend(account.id(), " ")).isInstanceOf(IllegalArgumentException.class);
+        assertThat(reviewService.detail(account.id()).summary().status()).isEqualTo(DriverAccountStatus.APPROVED);
     }
 }

@@ -25,10 +25,12 @@ import { VendorDocument } from "@/components/vendors/vendor-documents";
 import { clientFetch } from "@/lib/api/client";
 import {
   DRIVER_ACTIONS_BY_STATUS,
+  DRIVER_ACTIONS_REQUIRING_REASON,
+  DRIVER_ACTION_COPY,
   DRIVER_ACTION_PERMISSIONS,
+  DRIVER_REASON_PLACEHOLDERS,
   DRIVER_STATUS_LABELS,
   VEHICLE_LABELS,
-  actionCopy,
 } from "@/lib/drivers/presentation";
 import type { DriverAction, DriverApplicationDetail } from "@/lib/drivers/types";
 import { ApiError } from "@/types/api";
@@ -41,7 +43,7 @@ export function DriverDetailSheet({ driverId, onClose }: { driverId: string | nu
   const { can } = useAuth();
   const queryClient = useQueryClient();
   const [pendingAction, setPendingAction] = useState<DriverAction | null>(null);
-  const [rejectionReason, setRejectionReason] = useState("");
+  const [reason, setReason] = useState("");
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["driver-application", driverId],
@@ -51,15 +53,15 @@ export function DriverDetailSheet({ driverId, onClose }: { driverId: string | nu
 
   function closeConfirmation() {
     setPendingAction(null);
-    setRejectionReason("");
+    setReason("");
   }
 
   const mutation = useMutation({
     mutationFn: (action: DriverAction) =>
       clientFetch(
         `/api/drivers/${driverId}/${action}`,
-        action === "reject"
-          ? { method: "POST", body: { reason: rejectionReason.trim() } }
+        DRIVER_ACTIONS_REQUIRING_REASON.has(action)
+          ? { method: "POST", body: { reason: reason.trim() } }
           : { method: "POST" },
       ),
     onSuccess: async () => {
@@ -113,7 +115,7 @@ export function DriverDetailSheet({ driverId, onClose }: { driverId: string | nu
                   <Badge variant={status === "APPROVED" ? "default" : "secondary"}>{DRIVER_STATUS_LABELS[status]}</Badge>
                   <div className="flex flex-wrap justify-end gap-2">
                     {availableActions.map((action) => {
-                      const copy = actionCopy(action, status);
+                      const copy = DRIVER_ACTION_COPY[action];
                       return (
                         <Button
                           key={action}
@@ -128,8 +130,11 @@ export function DriverDetailSheet({ driverId, onClose }: { driverId: string | nu
                   </div>
                 </div>
 
-                {status === "REJECTED" && data.summary.rejectionReason ? (
-                  <RejectionReasonNotice reason={data.summary.rejectionReason} />
+                {data.summary.statusReason && status !== "APPROVED" && status !== "PENDING_APPROVAL" ? (
+                  <RejectionReasonNotice
+                    reason={data.summary.statusReason}
+                    title={status === "REJECTED" ? "Rejection reason" : "Reason recorded for this status"}
+                  />
                 ) : null}
 
                 {!data.summary.submitted ? (
@@ -194,24 +199,28 @@ export function DriverDetailSheet({ driverId, onClose }: { driverId: string | nu
       <AlertDialog open={pendingAction !== null} onOpenChange={(open) => !open && closeConfirmation()}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{pendingAction && status ? actionCopy(pendingAction, status).title : ""}</AlertDialogTitle>
+            <AlertDialogTitle>{pendingAction ? DRIVER_ACTION_COPY[pendingAction].title : ""}</AlertDialogTitle>
             <AlertDialogDescription>
-              {pendingAction && status ? actionCopy(pendingAction, status).description : ""}
+              {pendingAction ? DRIVER_ACTION_COPY[pendingAction].description : ""}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          {pendingAction === "reject" ? (
+          {pendingAction && DRIVER_ACTIONS_REQUIRING_REASON.has(pendingAction) ? (
             <RejectionReasonField
-              id="driver-rejection-reason"
+              id="driver-status-reason"
               audience="driver"
-              value={rejectionReason}
-              placeholder="e.g. Your driving licence photo is unreadable. Please upload a clearer photo."
-              onChange={setRejectionReason}
+              label={pendingAction === "delete" ? "Reason (kept in the audit log, not shown to the driver)" : undefined}
+              value={reason}
+              placeholder={DRIVER_REASON_PLACEHOLDERS[pendingAction] ?? ""}
+              onChange={setReason}
             />
           ) : null}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={mutation.isPending}>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              disabled={mutation.isPending || (pendingAction === "reject" && rejectionReason.trim().length === 0)}
+              disabled={
+                mutation.isPending ||
+                (pendingAction !== null && DRIVER_ACTIONS_REQUIRING_REASON.has(pendingAction) && reason.trim().length === 0)
+              }
               onClick={(event) => {
                 event.preventDefault();
                 if (pendingAction) mutation.mutate(pendingAction);

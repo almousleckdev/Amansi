@@ -51,7 +51,7 @@ class _PhoneEntryStepState extends ConsumerState<PhoneEntryStep> {
   @override
   Widget build(BuildContext context) {
     ref.listen<RiderOnboardingState>(riderOnboardingProvider, (previous, next) {
-      if (next.successEvent == 'requestOtp') {
+      if (next.successEvent == 'requestOtp' && (ModalRoute.of(context)?.isCurrent ?? false)) {
         ref.read(riderOnboardingProvider.notifier).clearSuccess();
         Navigator.of(context).push(
           MaterialPageRoute(

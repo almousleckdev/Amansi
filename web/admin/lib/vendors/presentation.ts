@@ -7,6 +7,7 @@ export const STATUS_LABELS: Record<BusinessStatus, string> = {
   ACTIVE: "Active",
   SUSPENDED: "Suspended",
   DEACTIVATED: "Deactivated",
+  DELETED: "Deleted",
 };
 
 export const BUSINESS_TYPE_LABELS: Record<string, string> = {
@@ -21,10 +22,32 @@ export const BUSINESS_TYPE_LABELS: Record<string, string> = {
 
 export const ACTIONS_BY_STATUS: Record<BusinessStatus, VendorAction[]> = {
   PENDING_REVIEW: ["approve", "reject"],
-  REJECTED: [],
-  ACTIVE: ["suspend", "deactivate"],
-  SUSPENDED: ["reactivate", "deactivate"],
-  DEACTIVATED: [],
+  REJECTED: ["delete"],
+  ACTIVE: ["suspend", "deactivate", "delete"],
+  SUSPENDED: ["reactivate", "deactivate", "delete"],
+  DEACTIVATED: ["delete"],
+  DELETED: [],
+};
+
+export const REASON_ACTIONS: ReadonlySet<VendorAction> = new Set(["reject", "suspend", "deactivate", "delete"]);
+
+export const REASON_PROMPTS: Partial<Record<VendorAction, { label: string; placeholder: string }>> = {
+  reject: {
+    label: "Reason shown to the vendor",
+    placeholder: "e.g. The business certificate is expired. Please register again with a valid certificate.",
+  },
+  suspend: {
+    label: "Reason shown to the vendor",
+    placeholder: "e.g. Repeated customer complaints are under investigation.",
+  },
+  deactivate: {
+    label: "Reason shown to the vendor",
+    placeholder: "e.g. The business has closed permanently.",
+  },
+  delete: {
+    label: "Reason (kept in the audit log, not shown to the vendor)",
+    placeholder: "e.g. Fraudulent registration.",
+  },
 };
 
 export const ACTION_PERMISSIONS: Record<VendorAction, Permission> = {
@@ -33,6 +56,7 @@ export const ACTION_PERMISSIONS: Record<VendorAction, Permission> = {
   suspend: "BUSINESS_SUSPEND",
   reactivate: "BUSINESS_REACTIVATE",
   deactivate: "BUSINESS_DEACTIVATE",
+  delete: "BUSINESS_DELETE",
 };
 
 export const ACTION_COPY: Record<
@@ -54,7 +78,7 @@ export const ACTION_COPY: Record<
   suspend: {
     label: "Suspend",
     title: "Suspend this vendor?",
-    description: "The vendor loses access to the dashboard until it is reactivated.",
+    description: "The vendor loses access to the dashboard until it is reactivated. They are shown the reason below.",
     destructive: true,
   },
   reactivate: {
@@ -66,7 +90,15 @@ export const ACTION_COPY: Record<
   deactivate: {
     label: "Deactivate",
     title: "Deactivate this vendor?",
-    description: "This permanently ends the vendor's presence on Amansi. It cannot be undone from this panel.",
+    description:
+      "This ends the vendor's presence on Amansi and cannot be undone from this panel. They are shown the reason below.",
+    destructive: true,
+  },
+  delete: {
+    label: "Delete",
+    title: "Delete this vendor?",
+    description:
+      "The vendor and all of its staff can no longer sign in, and it disappears from the default list. Its data is kept for the record. This cannot be undone from this panel.",
     destructive: true,
   },
 };

@@ -32,6 +32,7 @@ const STATUS_LABELS: Record<string, string> = {
   ACTIVE: "Active",
   SUSPENDED: "Suspended",
   DEACTIVATED: "Deactivated",
+  DELETED: "Deleted",
 };
 
 function ReadOnlyRow({ label, value }: { label: string; value: string }) {

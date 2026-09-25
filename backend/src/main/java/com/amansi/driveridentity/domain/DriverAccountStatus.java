@@ -4,5 +4,7 @@ public enum DriverAccountStatus {
     PENDING_APPROVAL,
     APPROVED,
     SUSPENDED,
-    REJECTED
+    REJECTED,
+    DEACTIVATED,
+    DELETED
 }

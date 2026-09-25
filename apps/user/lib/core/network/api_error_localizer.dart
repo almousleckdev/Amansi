@@ -14,6 +14,10 @@ String localizeApiError(
 
     case ApiErrorKind.invalidCredentials:
       return invalidCredentialsMessage ?? exception.detail ?? l10n.errorGeneric;
+    case ApiErrorKind.accountBlocked:
+      return l10n.accountBlocked;
+    case ApiErrorKind.accountDeleted:
+      return l10n.accountDeleted;
     case ApiErrorKind.rateLimited:
       return l10n.rateLimited;
     case ApiErrorKind.network:

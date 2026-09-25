@@ -42,7 +42,7 @@ class DriverAccountRepositoryImpl implements DriverAccountRepository {
             entity = existingOpt.get();
             entity.setStatus(account.status().name());
             entity.setPasswordHash(account.passwordHash());
-            entity.setRejectionReason(account.rejectionReason());
+            entity.setStatusReason(account.statusReason());
         } else {
             entity = new DriverAccountJpaEntity(
                 account.id(), account.phoneNumber().value(), account.status().name(),
@@ -58,7 +58,7 @@ class DriverAccountRepositoryImpl implements DriverAccountRepository {
             PhoneNumber.of(entity.getPhoneNumber()),
             DriverAccountStatus.valueOf(entity.getStatus()),
             entity.getPasswordHash(),
-            entity.getRejectionReason(),
+            entity.getStatusReason(),
             entity.getCreatedAt());
     }
 }

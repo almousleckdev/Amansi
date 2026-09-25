@@ -64,27 +64,29 @@ class BusinessTests {
         var business = pendingReview();
         business.approve(NOW);
 
-        business.suspend(LATER);
+        business.suspend("  Unpaid commission.  ", LATER);
 
         assertThat(business.status()).isEqualTo(BusinessStatus.SUSPENDED);
+        assertThat(business.statusReason()).isEqualTo("Unpaid commission.");
     }
 
     @Test
     void suspendingAPendingReviewBusinessThrows() {
         var business = pendingReview();
 
-        assertThatThrownBy(() -> business.suspend(NOW)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> business.suspend("Reason", NOW)).isInstanceOf(IllegalStateException.class);
     }
 
     @Test
     void reactivatingASuspendedBusinessSucceeds() {
         var business = pendingReview();
         business.approve(NOW);
-        business.suspend(NOW);
+        business.suspend("Reason", NOW);
 
         business.reactivate(LATER);
 
         assertThat(business.status()).isEqualTo(BusinessStatus.ACTIVE);
+        assertThat(business.statusReason()).isNull();
     }
 
     @Test
@@ -99,13 +101,13 @@ class BusinessTests {
     void deactivatingFromActiveOrSuspendedSucceeds() {
         var fromActive = pendingReview();
         fromActive.approve(NOW);
-        fromActive.deactivate(LATER);
+        fromActive.deactivate("Closed permanently.", LATER);
         assertThat(fromActive.status()).isEqualTo(BusinessStatus.DEACTIVATED);
 
         var fromSuspended = pendingReview();
         fromSuspended.approve(NOW);
-        fromSuspended.suspend(NOW);
-        fromSuspended.deactivate(LATER);
+        fromSuspended.suspend("Reason", NOW);
+        fromSuspended.deactivate("Closed permanently.", LATER);
         assertThat(fromSuspended.status()).isEqualTo(BusinessStatus.DEACTIVATED);
     }
 
@@ -113,17 +115,49 @@ class BusinessTests {
     void deactivatingAPendingReviewBusinessThrows() {
         var business = pendingReview();
 
-        assertThatThrownBy(() -> business.deactivate(NOW)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> business.deactivate("Reason", NOW)).isInstanceOf(IllegalStateException.class);
     }
 
     @Test
     void deactivationIsTerminal() {
         var business = pendingReview();
         business.approve(NOW);
-        business.deactivate(NOW);
+        business.deactivate("Reason", NOW);
 
         assertThatThrownBy(() -> business.approve(LATER)).isInstanceOf(IllegalStateException.class);
         assertThatThrownBy(() -> business.reactivate(LATER)).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void suspendingAndDeactivatingRequireAReason() {
+        var business = pendingReview();
+        business.approve(NOW);
+
+        assertThatThrownBy(() -> business.suspend(" ", LATER)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> business.deactivate("", LATER)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(business.status()).isEqualTo(BusinessStatus.ACTIVE);
+    }
+
+    @Test
+    void deletingIsPossibleFromAnyStatusExceptDeletedAndNeedsAReason() {
+        for (var prepare : java.util.List.<java.util.function.Consumer<Business>>of(
+                business -> { },
+                business -> business.reject("Bad documents", NOW),
+                business -> business.approve(NOW),
+                business -> { business.approve(NOW); business.suspend("Reason", NOW); },
+                business -> { business.approve(NOW); business.deactivate("Reason", NOW); })) {
+            var business = pendingReview();
+            prepare.accept(business);
+
+            assertThatThrownBy(() -> business.delete(" ", LATER)).isInstanceOf(IllegalArgumentException.class);
+            business.delete("Fraudulent business.", LATER);
+
+            assertThat(business.status()).isEqualTo(BusinessStatus.DELETED);
+            assertThat(business.statusReason()).isEqualTo("Fraudulent business.");
+            assertThatThrownBy(() -> business.delete("Again", LATER)).isInstanceOf(IllegalStateException.class);
+            assertThatThrownBy(() -> business.approve(LATER)).isInstanceOf(IllegalStateException.class);
+            assertThatThrownBy(() -> business.reactivate(LATER)).isInstanceOf(IllegalStateException.class);
+        }
     }
 
     @Test

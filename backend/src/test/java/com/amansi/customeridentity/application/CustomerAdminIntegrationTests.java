@@ -77,8 +77,8 @@ class CustomerAdminIntegrationTests {
         repository.save(CustomerAccount.registerViaGoogle("google-subject-search", Instant.now()));
         actAsReader();
 
-        var byPhone = service.list("7600100", null, 0, 20);
-        var google = service.list(null, CustomerSignInMethod.GOOGLE, 0, 100);
+        var byPhone = service.list("7600100", null, null, 0, 20);
+        var google = service.list(null, CustomerSignInMethod.GOOGLE, null, 0, 100);
 
         assertThat(byPhone.items()).extracting(item -> item.phoneNumber()).containsExactly("+22376001001");
         assertThat(byPhone.items().get(0).signInMethods()).containsExactly(CustomerSignInMethod.PHONE);
@@ -92,8 +92,8 @@ class CustomerAdminIntegrationTests {
         }
         actAsReader();
 
-        var firstPage = service.list("7602000", null, 0, 2);
-        var secondPage = service.list("7602000", null, 1, 2);
+        var firstPage = service.list("7602000", null, null, 0, 2);
+        var secondPage = service.list("7602000", null, null, 1, 2);
 
         assertThat(firstPage.total()).isEqualTo(3);
         assertThat(firstPage.items()).extracting(item -> item.phoneNumber()).containsExactly("+22376020002", "+22376020001");
@@ -119,14 +119,14 @@ class CustomerAdminIntegrationTests {
         actAsReader();
 
         assertThatThrownBy(() -> service.detail(UUID.randomUUID())).isInstanceOf(ResourceNotFoundException.class);
-        assertThatThrownBy(() -> service.list(null, null, -1, 20)).isInstanceOf(DomainException.class);
-        assertThatThrownBy(() -> service.list(null, null, 0, 1000)).isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> service.list(null, null, null, -1, 20)).isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> service.list(null, null, null, 0, 1000)).isInstanceOf(DomainException.class);
     }
 
     @Test
     void readingCustomersRequiresThePermission() {
         AdminActorContext.set(new ResolvedAdminActor(UUID.randomUUID(), Set.of(Permission.DRIVER_READ)));
 
-        assertThatThrownBy(() -> service.list(null, null, 0, 20)).isInstanceOf(AuthorizationDeniedException.class);
+        assertThatThrownBy(() -> service.list(null, null, null, 0, 20)).isInstanceOf(AuthorizationDeniedException.class);
     }
 }

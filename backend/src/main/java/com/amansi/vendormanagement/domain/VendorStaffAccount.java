@@ -1,5 +1,6 @@
 package com.amansi.vendormanagement.domain;
 
+import com.amansi.sharedkernel.InvalidStateTransitionException;
 import com.amansi.sharedkernel.PhoneNumber;
 import com.amansi.sharedkernel.TenantId;
 import org.jspecify.annotations.Nullable;
@@ -58,21 +59,21 @@ public class VendorStaffAccount {
 
     public void changeRole(VendorStaffRole newRole) {
         if (role == VendorStaffRole.OWNER) {
-            throw new IllegalStateException("ownership must be transferred, not changed via changeRole");
+            throw new InvalidStateTransitionException("ownership must be transferred, not changed via changeRole");
         }
         this.role = newRole;
     }
 
     public void deactivate() {
         if (role == VendorStaffRole.OWNER) {
-            throw new IllegalStateException("the owner account cannot be deactivated");
+            throw new InvalidStateTransitionException("the owner account cannot be deactivated");
         }
         this.active = false;
     }
 
     public void reactivate() {
         if (removed) {
-            throw new IllegalStateException("a removed account cannot be reactivated");
+            throw new InvalidStateTransitionException("a removed account cannot be reactivated");
         }
         this.active = true;
     }
@@ -93,7 +94,7 @@ public class VendorStaffAccount {
 
     public void remove() {
         if (role == VendorStaffRole.OWNER) {
-            throw new IllegalStateException("the owner account cannot be removed");
+            throw new InvalidStateTransitionException("the owner account cannot be removed");
         }
         this.removed = true;
         this.active = false;

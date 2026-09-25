@@ -5,5 +5,6 @@ public enum BusinessStatus {
     REJECTED,
     ACTIVE,
     SUSPENDED,
-    DEACTIVATED
+    DEACTIVATED,
+    DELETED
 }

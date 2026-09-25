@@ -8,6 +8,7 @@ import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
 import com.amansi.platform.api.AccountNotApprovedException;
+import com.amansi.platform.api.AccountRemovedException;
 import com.amansi.platform.api.InvalidCredentialsException;
 import com.amansi.sharedkernel.PhoneNumber;
 import org.junit.jupiter.api.Test;
@@ -105,7 +106,7 @@ class DriverAuthenticationServiceIntegrationTests {
         var status = service.statusOf(accountId);
 
         assertThat(status.status()).isEqualTo(DriverAccountStatus.PENDING_APPROVAL);
-        assertThat(status.rejectionReason()).isNull();
+        assertThat(status.statusReason()).isNull();
     }
 
     @Test
@@ -139,11 +140,46 @@ class DriverAuthenticationServiceIntegrationTests {
         var result = (DriverAuthenticated) service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000005"));
         var refreshToken = result.tokenPair().refreshToken();
 
-        account.suspend();
+        account.suspend("Reason");
         accountRepository.save(account);
 
         assertThatThrownBy(() -> service.refresh(refreshToken))
             .isInstanceOf(AccountNotApprovedException.class);
+    }
+
+    @Test
+    void aDeletedDriverCannotSignInOrReRegisterWithTheSamePhoneNumber() {
+        var phone = PhoneNumber.of("+22374000020");
+        service.requestPhoneOtp(phone);
+        service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000020"));
+        var account = accountRepository.findByPhoneNumber(phone).orElseThrow();
+        account.approve();
+        account.delete("Fraud.");
+        accountRepository.save(account);
+
+        service.requestPhoneOtp(phone);
+        assertThatThrownBy(() -> service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000020")))
+            .isInstanceOf(AccountRemovedException.class);
+        assertThat(accountRepository.findByPhoneNumber(phone)).isPresent();
+    }
+
+    @Test
+    void aDeactivatedDriverGetsAStatusTokenInsteadOfSessionTokens() {
+        var phone = PhoneNumber.of("+22374000021");
+        service.requestPhoneOtp(phone);
+        service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000021"));
+        var account = accountRepository.findByPhoneNumber(phone).orElseThrow();
+        account.approve();
+        account.deactivate("Left the platform.");
+        accountRepository.save(account);
+
+        service.requestPhoneOtp(phone);
+        var result = service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000021"));
+
+        assertThat(result).isInstanceOf(DriverStatusPending.class);
+        var pending = (DriverStatusPending) result;
+        assertThat(pending.status()).isEqualTo(DriverAccountStatus.DEACTIVATED);
+        assertThat(pending.statusReason()).isEqualTo("Left the platform.");
     }
 
     @Test

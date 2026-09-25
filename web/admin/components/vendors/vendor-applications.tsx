@@ -23,6 +23,7 @@ const FILTERS: { value: BusinessStatus | "ALL"; label: string }[] = [
   { value: "ACTIVE", label: "Active" },
   { value: "SUSPENDED", label: "Suspended" },
   { value: "DEACTIVATED", label: "Deactivated" },
+  { value: "DELETED", label: "Deleted" },
 ];
 
 export function VendorApplications() {
@@ -30,9 +31,11 @@ export function VendorApplications() {
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
+  const includeDeleted = filter === "DELETED";
+
   const { data, isLoading, isError, error, refetch } = useQuery({
-    queryKey: ["vendor-applications"],
-    queryFn: () => clientFetch<VendorApplicationSummary[]>("/api/vendors"),
+    queryKey: ["vendor-applications", includeDeleted],
+    queryFn: () => clientFetch<VendorApplicationSummary[]>(`/api/vendors?includeDeleted=${includeDeleted}`),
   });
 
   const visible = useMemo(() => {

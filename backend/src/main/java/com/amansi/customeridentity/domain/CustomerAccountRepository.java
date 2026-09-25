@@ -17,7 +17,9 @@ public interface CustomerAccountRepository {
 
     Optional<CustomerAccount> findByAppleSubject(String appleSubject);
 
-    CustomerPage search(String phoneFragment, @Nullable CustomerSignInMethod signInMethod, int page, int size);
+    CustomerPage search(
+        String phoneFragment, @Nullable CustomerSignInMethod signInMethod, @Nullable CustomerAccountStatus status,
+        int page, int size);
 
     CustomerAccount save(CustomerAccount account);
 }

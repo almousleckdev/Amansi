@@ -22,6 +22,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rateLimited => 'Too many attempts. Try again in a few minutes.';
 
   @override
+  String get accountBlocked =>
+      'Your account has been blocked. Contact support.';
+
+  @override
+  String get accountDeleted =>
+      'This account has been deleted. Contact support.';
+
+  @override
   String get authWelcomeTitle => 'Welcome to Amansi';
 
   @override

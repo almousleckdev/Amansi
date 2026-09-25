@@ -9,7 +9,8 @@ class RiderOnboardingState {
   final String? onboardingToken; // The statusToken for pending accounts
   final bool onboardingCompleted;
   final bool hasAccessToken;
-  final String? rejectionReason;
+  final String? statusReason;
+  final String? accountStatus;
 
   const RiderOnboardingState({
     this.isLoading = false,
@@ -18,7 +19,8 @@ class RiderOnboardingState {
     this.onboardingToken,
     this.onboardingCompleted = false,
     this.hasAccessToken = false,
-    this.rejectionReason,
+    this.statusReason,
+    this.accountStatus,
   });
 
   RiderOnboardingState copyWith({
@@ -28,8 +30,9 @@ class RiderOnboardingState {
     String? onboardingToken,
     bool? onboardingCompleted,
     bool? hasAccessToken,
-    String? rejectionReason,
-    bool clearRejectionReason = false,
+    String? statusReason,
+    String? accountStatus,
+    bool clearStatusReason = false,
     bool clearError = false,
     bool clearSuccess = false,
   }) {
@@ -40,7 +43,8 @@ class RiderOnboardingState {
       onboardingToken: onboardingToken ?? this.onboardingToken,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
       hasAccessToken: hasAccessToken ?? this.hasAccessToken,
-      rejectionReason: clearRejectionReason ? null : (rejectionReason ?? this.rejectionReason),
+      statusReason: clearStatusReason ? null : (statusReason ?? this.statusReason),
+      accountStatus: accountStatus ?? this.accountStatus,
     );
   }
 }
@@ -77,7 +81,7 @@ class RiderOnboardingNotifier extends AutoDisposeNotifier<RiderOnboardingState> 
         );
         state = state.copyWith(hasAccessToken: true);
       } else if (response.statusToken != null) {
-        state = state.copyWith(onboardingToken: response.statusToken, onboardingCompleted: response.onboardingCompleted, rejectionReason: response.rejectionReason, clearRejectionReason: response.rejectionReason == null);
+        state = state.copyWith(onboardingToken: response.statusToken, onboardingCompleted: response.onboardingCompleted, statusReason: response.statusReason, accountStatus: response.status, clearStatusReason: response.statusReason == null);
       }
     });
   }
@@ -92,7 +96,7 @@ class RiderOnboardingNotifier extends AutoDisposeNotifier<RiderOnboardingState> 
         );
         state = state.copyWith(hasAccessToken: true);
       } else if (response.statusToken != null) {
-        state = state.copyWith(onboardingToken: response.statusToken, onboardingCompleted: response.onboardingCompleted, rejectionReason: response.rejectionReason, clearRejectionReason: response.rejectionReason == null);
+        state = state.copyWith(onboardingToken: response.statusToken, onboardingCompleted: response.onboardingCompleted, statusReason: response.statusReason, accountStatus: response.status, clearStatusReason: response.statusReason == null);
       }
     });
   }

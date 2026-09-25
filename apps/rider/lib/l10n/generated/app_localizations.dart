@@ -110,6 +110,12 @@ abstract class AppLocalizations {
   /// **'Une erreur s\'est produite. Veuillez réessayer.'**
   String get errorGeneric;
 
+  /// No description provided for @accountRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce compte a été supprimé. Veuillez contacter le support.'**
+  String get accountRemoved;
+
   /// No description provided for @networkError.
   ///
   /// In fr, this message translates to:

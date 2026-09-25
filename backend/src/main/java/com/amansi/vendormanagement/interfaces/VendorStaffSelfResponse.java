@@ -16,6 +16,7 @@ public record VendorStaffSelfResponse(
     String businessStatus,
     @Nullable String businessLogoUrl,
     @Nullable String businessRejectionReason,
+    @Nullable String businessStatusReason,
     List<String> permissions,
     boolean mustChangePassword) {
 
@@ -23,7 +24,7 @@ public record VendorStaffSelfResponse(
         return new VendorStaffSelfResponse(
             account.id(), account.phoneNumber().value(), account.role().name(),
             business.id().value(), business.displayName(), business.status().name(), business.logoUrl(),
-            business.rejectionReason(),
+            business.rejectionReason(), business.statusReason(),
             account.role().permissions().stream().map(Enum::name).sorted().toList(),
             account.mustChangePassword());
     }

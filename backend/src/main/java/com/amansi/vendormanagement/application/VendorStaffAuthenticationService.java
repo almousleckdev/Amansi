@@ -13,6 +13,8 @@ import com.amansi.platform.api.RateLimitedException;
 import com.amansi.sharedkernel.PhoneNumber;
 import com.amansi.sharedkernel.RateLimiter;
 import com.amansi.sharedkernel.RawPassword;
+import com.amansi.vendormanagement.domain.BusinessRepository;
+import com.amansi.vendormanagement.domain.BusinessStatus;
 import com.amansi.vendormanagement.domain.VendorStaffAccount;
 import com.amansi.vendormanagement.domain.VendorStaffAccountAuthRepository;
 import com.amansi.vendormanagement.domain.VendorStaffAuthenticated;
@@ -35,16 +37,18 @@ public class VendorStaffAuthenticationService {
     private final OtpService otpService;
     private final TokenService tokenService;
     private final VendorStaffAccountAuthRepository accountRepository;
+    private final BusinessRepository businessRepository;
     private final PasswordEncoder passwordEncoder;
     private final RateLimiter rateLimiter;
     private final Clock clock;
 
     public VendorStaffAuthenticationService(
             OtpService otpService, TokenService tokenService, VendorStaffAccountAuthRepository accountRepository,
-            PasswordEncoder passwordEncoder, RateLimiter rateLimiter, Clock clock) {
+            BusinessRepository businessRepository, PasswordEncoder passwordEncoder, RateLimiter rateLimiter, Clock clock) {
         this.otpService = otpService;
         this.tokenService = tokenService;
         this.accountRepository = accountRepository;
+        this.businessRepository = businessRepository;
         this.passwordEncoder = passwordEncoder;
         this.rateLimiter = rateLimiter;
         this.clock = clock;
@@ -73,9 +77,7 @@ public class VendorStaffAuthenticationService {
         var accountId = tokenService.validateAccessToken(tokenPair.accessToken(), ActorType.VENDOR_STAFF, TokenPurpose.ACCESS).accountId();
         var account = accountRepository.findById(accountId)
             .orElseThrow(() -> new InvalidCredentialsException("invalid or expired refresh token"));
-        if (!account.isActive()) {
-            throw new AccountLockedException("this staff account has been deactivated");
-        }
+        requireUsable(account);
         return tokenPair;
     }
 
@@ -106,10 +108,23 @@ public class VendorStaffAuthenticationService {
         return resultFor(account);
     }
 
-    private VendorStaffAuthenticationResult resultFor(VendorStaffAccount account) {
+    private void requireUsable(VendorStaffAccount account) {
         if (!account.isActive()) {
             throw new AccountLockedException("this staff account has been deactivated");
         }
+        if (account.isLinkedToBusiness() && isBusinessDeleted(account)) {
+            throw new AccountLockedException("this business has been removed from Amansi");
+        }
+    }
+
+    private boolean isBusinessDeleted(VendorStaffAccount account) {
+        return businessRepository.findById(account.businessId())
+            .map(business -> business.status() == BusinessStatus.DELETED)
+            .orElse(false);
+    }
+
+    private VendorStaffAuthenticationResult resultFor(VendorStaffAccount account) {
+        requireUsable(account);
         if (account.isLinkedToBusiness()) {
             return new VendorStaffAuthenticated(tokenService.issueTokenPair(account.id(), ActorType.VENDOR_STAFF));
         }
