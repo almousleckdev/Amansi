@@ -13,6 +13,8 @@ import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.OtpPurpose;
 import com.amansi.identityinfrastructure.domain.TokenPair;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
+import com.amansi.platform.api.AccountBlockedException;
+import com.amansi.platform.api.AccountDeletedException;
 import com.amansi.platform.api.AccountNotFoundException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.InvalidCredentialsException;
@@ -59,7 +61,9 @@ public class CustomerAuthenticationService {
         this.clock = clock;
     }
 
+    @Transactional(readOnly = true)
     public void requestPhoneOtp(PhoneNumber phoneNumber) {
+        accountRepository.findByPhoneNumber(phoneNumber).ifPresent(CustomerAuthenticationService::requireSignInAllowed);
         otpService.requestOtp(phoneNumber, OtpPurpose.CUSTOMER_PHONE_AUTH);
     }
 
@@ -67,7 +71,9 @@ public class CustomerAuthenticationService {
     public TokenPair verifyPhoneOtpAndAuthenticate(PhoneNumber phoneNumber, String code) {
         otpService.verifyOtp(phoneNumber, OtpPurpose.CUSTOMER_PHONE_AUTH, code);
 
-        var account = accountRepository.findByPhoneNumber(phoneNumber)
+        var existing = accountRepository.findByPhoneNumber(phoneNumber);
+        existing.ifPresent(CustomerAuthenticationService::requireSignInAllowed);
+        var account = existing
             .orElseGet(() -> accountRepository.save(CustomerAccount.registerViaPhone(phoneNumber, clock.instant())));
 
         return tokenService.issueTokenPair(account.id(), ActorType.CUSTOMER);
@@ -76,7 +82,9 @@ public class CustomerAuthenticationService {
     @Transactional
     public OAuthAuthenticationResult authenticateWithGoogle(String idToken) {
         String subject = googleIdTokenVerifier.verify(idToken);
-        var account = accountRepository.findByGoogleSubject(subject)
+        var existing = accountRepository.findByGoogleSubject(subject);
+        existing.ifPresent(CustomerAuthenticationService::requireSignInAllowed);
+        var account = existing
             .orElseGet(() -> accountRepository.save(CustomerAccount.registerViaGoogle(subject, clock.instant())));
 
         return resultFor(account);
@@ -85,10 +93,26 @@ public class CustomerAuthenticationService {
     @Transactional
     public OAuthAuthenticationResult authenticateWithApple(String idToken) {
         String subject = appleIdTokenVerifier.verify(idToken);
-        var account = accountRepository.findByAppleSubject(subject)
+        var existing = accountRepository.findByAppleSubject(subject);
+        existing.ifPresent(CustomerAuthenticationService::requireSignInAllowed);
+        var account = existing
             .orElseGet(() -> accountRepository.save(CustomerAccount.registerViaApple(subject, clock.instant())));
 
         return resultFor(account);
+    }
+
+    private static void requireSignInAllowed(CustomerAccount account) {
+        switch (account.status()) {
+            case ACTIVE -> {
+            }
+            case BLOCKED -> throw new AccountBlockedException("Your account has been blocked. Contact support.");
+            case DELETED -> throw new AccountDeletedException("This account has been deleted. Contact support.");
+        }
+    }
+
+    private CustomerAccount findAccount(UUID accountId) {
+        return accountRepository.findById(accountId)
+            .orElseThrow(() -> new AccountNotFoundException(accountId.toString()));
     }
 
     private OAuthAuthenticationResult resultFor(CustomerAccount account) {
@@ -100,7 +124,9 @@ public class CustomerAuthenticationService {
         return new PhoneVerificationRequiredResult(verificationToken);
     }
 
+    @Transactional(readOnly = true)
     public void requestLinkPhoneOtp(UUID accountId, PhoneNumber phoneNumber) {
+        requireSignInAllowed(findAccount(accountId));
         otpService.requestOtp(phoneNumber, OtpPurpose.CUSTOMER_LINK_PHONE);
     }
 
@@ -108,24 +134,30 @@ public class CustomerAuthenticationService {
     public TokenPair completePhoneLinkAndAuthenticate(UUID accountId, PhoneNumber phoneNumber, String code) {
         otpService.verifyOtp(phoneNumber, OtpPurpose.CUSTOMER_LINK_PHONE, code);
 
-        var account = accountRepository.findById(accountId)
-            .orElseThrow(() -> new AccountNotFoundException(accountId.toString()));
+        var account = findAccount(accountId);
+        requireSignInAllowed(account);
         account.verifyPhone(phoneNumber);
         accountRepository.save(account);
 
         return tokenService.issueTokenPair(account.id(), ActorType.CUSTOMER);
     }
 
+    @Transactional(readOnly = true)
     public TokenPair refresh(String refreshToken) {
-        return tokenService.rotateRefreshToken(refreshToken, ActorType.CUSTOMER);
+        var tokenPair = tokenService.rotateRefreshToken(refreshToken, ActorType.CUSTOMER);
+        var accountId = tokenService.validateAccessToken(tokenPair.accessToken(), ActorType.CUSTOMER, TokenPurpose.ACCESS).accountId();
+        var account = accountRepository.findById(accountId)
+            .orElseThrow(() -> new InvalidCredentialsException("invalid or expired refresh token"));
+        requireSignInAllowed(account);
+        return tokenPair;
     }
 
     @Transactional
     public void setPassword(UUID accountId, String rawPassword) {
         var password = RawPassword.of(rawPassword);
 
-        var account = accountRepository.findById(accountId)
-            .orElseThrow(() -> new AccountNotFoundException(accountId.toString()));
+        var account = findAccount(accountId);
+        requireSignInAllowed(account);
         account.setPasswordHash(passwordEncoder.encode(password.value()));
         accountRepository.save(account);
     }
@@ -147,6 +179,7 @@ public class CustomerAuthenticationService {
         if (!passwordEncoder.matches(rawPassword, account.passwordHash())) {
             throw new InvalidCredentialsException("incorrect phone number or password");
         }
+        requireSignInAllowed(account);
 
         return tokenService.issueTokenPair(account.id(), ActorType.CUSTOMER);
     }
@@ -157,6 +190,7 @@ public class CustomerAuthenticationService {
 
         var account = accountRepository.findByPhoneNumber(phoneNumber)
             .orElseThrow(() -> new AccountNotFoundException(phoneNumber.value()));
+        requireSignInAllowed(account);
 
         if (account.hasPassword()) {
             throw new DomainException("password already set");

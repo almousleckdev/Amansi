@@ -12,30 +12,39 @@ import { StatusFilterChips, type StatusFilterOption } from "@/components/detail/
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { clientFetch } from "@/lib/api/client";
-import { CUSTOMERS_PAGE_SIZE, SIGN_IN_METHOD_LABELS } from "@/lib/customers/presentation";
-import type { CustomerListPage, CustomerSignInMethod } from "@/lib/customers/types";
+import { CUSTOMERS_PAGE_SIZE, CUSTOMER_STATUS_LABELS, SIGN_IN_METHOD_LABELS } from "@/lib/customers/presentation";
+import type { CustomerAccountStatus, CustomerListPage, CustomerSignInMethod } from "@/lib/customers/types";
 import { ApiError } from "@/types/api";
 import { CustomerDetailSheet } from "./customer-detail-sheet";
 
-const FILTERS: StatusFilterOption<CustomerSignInMethod>[] = [
+const STATUS_FILTERS: StatusFilterOption<CustomerAccountStatus>[] = [
   { value: "ALL", label: "All" },
+  { value: "ACTIVE", label: "Active" },
+  { value: "BLOCKED", label: "Blocked" },
+  { value: "DELETED", label: "Deleted" },
+];
+
+const FILTERS: StatusFilterOption<CustomerSignInMethod>[] = [
+  { value: "ALL", label: "Any sign-in" },
   { value: "PHONE", label: "Phone" },
   { value: "GOOGLE", label: "Google" },
   { value: "APPLE", label: "Apple" },
 ];
 
 export function CustomerList() {
+  const [statusFilter, setStatusFilter] = useState<CustomerAccountStatus | "ALL">("ALL");
   const [filter, setFilter] = useState<CustomerSignInMethod | "ALL">("ALL");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const { data, isLoading, isError, error, refetch } = useQuery({
-    queryKey: ["customers", filter, search, page],
+    queryKey: ["customers", statusFilter, filter, search, page],
     queryFn: () => {
       const params = new URLSearchParams({ page: String(page), size: String(CUSTOMERS_PAGE_SIZE) });
       if (search.trim()) params.set("search", search.trim());
       if (filter !== "ALL") params.set("signInMethod", filter);
+      if (statusFilter !== "ALL") params.set("status", statusFilter);
       return clientFetch<CustomerListPage>(`/api/customers?${params.toString()}`);
     },
     placeholderData: keepPreviousData,
@@ -51,15 +60,26 @@ export function CustomerList() {
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <StatusFilterChips
-          options={FILTERS}
-          selected={filter}
-          counts={{}}
-          onSelect={(value) => {
-            setFilter(value);
-            setPage(0);
-          }}
-        />
+        <div className="flex flex-col gap-2">
+          <StatusFilterChips
+            options={STATUS_FILTERS}
+            selected={statusFilter}
+            counts={{}}
+            onSelect={(value) => {
+              setStatusFilter(value);
+              setPage(0);
+            }}
+          />
+          <StatusFilterChips
+            options={FILTERS}
+            selected={filter}
+            counts={{}}
+            onSelect={(value) => {
+              setFilter(value);
+              setPage(0);
+            }}
+          />
+        </div>
         <div className="relative w-full sm:w-72">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -97,6 +117,7 @@ export function CustomerList() {
               <TableRow>
                 <TableHead>Phone</TableHead>
                 <TableHead>Sign-in methods</TableHead>
+                <TableHead>Status</TableHead>
                 <TableHead className="text-right">Registered</TableHead>
               </TableRow>
             </TableHeader>
@@ -112,6 +133,11 @@ export function CustomerList() {
                         </Badge>
                       ))}
                     </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={customer.status === "ACTIVE" ? "default" : "secondary"}>
+                      {CUSTOMER_STATUS_LABELS[customer.status]}
+                    </Badge>
                   </TableCell>
                   <TableCell className="text-right text-muted-foreground">
                     {new Date(customer.registeredAt).toLocaleDateString()}

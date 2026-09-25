@@ -31,6 +31,15 @@ public class CustomerAccountJpaEntity {
     @Column(name = "password_hash")
     private @Nullable String passwordHash;
 
+    @Column(name = "status", nullable = false)
+    private String status;
+
+    @Column(name = "status_reason")
+    private @Nullable String statusReason;
+
+    @Column(name = "status_changed_at")
+    private @Nullable Instant statusChangedAt;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -39,14 +48,29 @@ public class CustomerAccountJpaEntity {
 
     public CustomerAccountJpaEntity(UUID id, @Nullable String phoneNumber, boolean phoneVerified,
             @Nullable String googleSubject, @Nullable String appleSubject, @Nullable String passwordHash,
-            Instant createdAt) {
+            String status, @Nullable String statusReason, @Nullable Instant statusChangedAt, Instant createdAt) {
         this.id = id;
         this.phoneNumber = phoneNumber;
         this.phoneVerified = phoneVerified;
         this.googleSubject = googleSubject;
         this.appleSubject = appleSubject;
         this.passwordHash = passwordHash;
+        this.status = status;
+        this.statusReason = statusReason;
+        this.statusChangedAt = statusChangedAt;
         this.createdAt = createdAt;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public @Nullable String getStatusReason() {
+        return statusReason;
+    }
+
+    public @Nullable Instant getStatusChangedAt() {
+        return statusChangedAt;
     }
 
     public UUID getId() {
