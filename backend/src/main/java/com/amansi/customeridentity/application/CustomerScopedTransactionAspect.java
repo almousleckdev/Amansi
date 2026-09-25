@@ -1,6 +1,7 @@
 package com.amansi.customeridentity.application;
 
 import com.amansi.identityinfrastructure.domain.ActorType;
+import com.amansi.identityinfrastructure.domain.TokenPurpose;
 import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
 import com.amansi.platform.tenancy.TenantContext;
 import jakarta.persistence.EntityManager;
@@ -33,10 +34,25 @@ public class CustomerScopedTransactionAspect {
         var customerId = requireTransactionAndCustomer();
         var previous = previousSetting();
         applySetting(customerId.toString());
+        Throwable failure = null;
         try {
             return joinPoint.proceed();
+        } catch (Throwable thrown) {
+            failure = thrown;
+            throw thrown;
         } finally {
+            restoreSetting(previous, failure);
+        }
+    }
+
+    private void restoreSetting(String previous, Throwable failure) {
+        try {
             applySetting(previous);
+        } catch (RuntimeException restoreFailure) {
+            if (failure == null) {
+                throw restoreFailure;
+            }
+            failure.addSuppressed(restoreFailure);
         }
     }
 
@@ -51,6 +67,9 @@ public class CustomerScopedTransactionAspect {
             .orElseThrow(() -> new IllegalStateException("Customer-scoped work requires an authenticated customer"));
         if (token.actorType() != ActorType.CUSTOMER) {
             throw new IllegalStateException("Customer-scoped work requires a customer actor");
+        }
+        if (token.purpose() != TokenPurpose.ACCESS) {
+            throw new IllegalStateException("Customer-scoped work requires an access token");
         }
         return token.accountId();
     }

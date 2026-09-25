@@ -13,6 +13,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -91,6 +93,16 @@ class CustomerScopedAspectIntegrationTests {
             throw new IllegalArgumentException("probe failure");
         }
 
+        @CustomerScoped
+        @Transactional
+        public void insertTwoActiveCarts(UUID customerId) {
+            for (int attempt = 0; attempt < 2; attempt++) {
+                jdbc.update(
+                    "insert into cartordering.cart (id, customer_id, business_id, location_id, status, created_at, updated_at) values (?, ?, ?, ?, 'ACTIVE', now(), now())",
+                    UUID.randomUUID(), customerId, UUID.randomUUID(), UUID.randomUUID());
+            }
+        }
+
         public String setting() {
             return jdbc.queryForObject("select coalesce(current_setting('app.customer_id', true), '')", String.class);
         }
@@ -112,7 +124,11 @@ class CustomerScopedAspectIntegrationTests {
     }
 
     private static void actAs(UUID accountId, ActorType type) {
-        AuthenticatedActorContext.set(new AuthenticatedToken(accountId, type, TokenPurpose.ACCESS));
+        actAs(accountId, type, TokenPurpose.ACCESS);
+    }
+
+    private static void actAs(UUID accountId, ActorType type, TokenPurpose purpose) {
+        AuthenticatedActorContext.set(new AuthenticatedToken(accountId, type, purpose));
     }
 
     @Test
@@ -198,5 +214,23 @@ class CustomerScopedAspectIntegrationTests {
         actAs(UUID.randomUUID(), ActorType.VENDOR_STAFF);
 
         assertThatThrownBy(() -> probe.scopedSetting()).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void itIsRefusedForACustomerTokenThatIsNotAnAccessToken() {
+        actAs(UUID.randomUUID(), ActorType.CUSTOMER, TokenPurpose.PHONE_VERIFICATION);
+
+        assertThatThrownBy(() -> probe.scopedSetting()).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void aDatabaseFailureInsideTheCallSurfacesAsItselfNotAsAnAbortedTransaction() {
+        var customer = UUID.randomUUID();
+        actAs(customer, ActorType.CUSTOMER);
+
+        assertThatThrownBy(() -> probe.insertTwoActiveCarts(customer))
+            .isInstanceOf(DataIntegrityViolationException.class)
+            .isNotInstanceOf(InvalidDataAccessApiUsageException.class)
+            .hasMessageNotContaining("aborted");
     }
 }
