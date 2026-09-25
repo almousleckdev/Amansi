@@ -18,8 +18,8 @@ is not repeated in full here, only flagged inline as **[OPEN: PRQ-n]**.
 | Platform Administration | Supporting | AdminAccount, cross-tenant operations, global Category taxonomy |
 | Catalog | Supporting | Product, OptionGroup, availability, vendor-specific menu organization (MenuGroup) — references Category by id |
 | Cart & Ordering | **Core** | Cart, Order, OrderItem, order state machine |
-| Payments & Commission | **Core** | Payment, CommissionRule, Payout |
-| Delivery & Dispatch | **Core** | Driver assignment, DeliveryTask, delivery state machine |
+| Payments & Commission | **Core** | Payment, CommissionRule, earnings records, Payout |
+| Delivery & Dispatch | **Core** | Driver assignment, DeliveryTask, DeliveryOffer, delivery state machine |
 | Promotions | Supporting | Promotion, Coupon, funding rules |
 | Reviews & Ratings | Supporting | Review |
 | Notifications | Generic | NotificationTemplate, delivery record |
@@ -97,10 +97,24 @@ what point in onboarding it's collected.
 ## 6. Driver/Delivery Domain
 
 **DriverAccount** attributes: id, phone number (E.164, unique, verified flag), status
-(`PENDING_APPROVAL`, `APPROVED`, `REJECTED`, `SUSPENDED`), vehicle type, required documents
-(scope pending §8.5), availability state (`OFFLINE`, `ONLINE_AVAILABLE`, `ON_DELIVERY`), current
-location (ephemeral, not a durable domain record — see `ARCHITECTURE.md` for how live location
-data is handled outside the relational model).
+(`PENDING_APPROVAL`, `APPROVED`, `REJECTED`, `SUSPENDED`, `DEACTIVATED`, `DELETED`), vehicle type,
+required documents (scope pending §8.5), availability, current location (ephemeral, not a durable
+domain record — see `ARCHITECTURE.md` for how live location data is handled outside the
+relational model).
+
+**Availability is a separate value from status** (confirmed 2026-09-25): `OFFLINE`,
+`ONLINE_AVAILABLE`, `ON_DELIVERY`. Status is the account lifecycle an admin controls; availability
+is the operational state of a working driver. Rules:
+- Only an `APPROVED` driver may be `ONLINE_AVAILABLE` or `ON_DELIVERY`. Any status other than
+  `APPROVED` forces availability to `OFFLINE`.
+- `OFFLINE` and `ONLINE_AVAILABLE` are set by the driver. `ON_DELIVERY` is set only by the system
+  when the driver claims a DeliveryTask (§11) and cleared when that task reaches `DELIVERED` or is
+  released.
+- A driver whose location heartbeat stops for longer than a configurable timeout is treated as
+  unavailable for new dispatches, without changing their status.
+- **Suspension during a delivery:** suspending a driver who is `ON_DELIVERY` takes effect once the
+  current DeliveryTask ends. An admin may explicitly force immediate suspension. **[OPEN: PRQ-22]**
+  What happens to the active DeliveryTask on a forced suspension is not decided.
 
 A DriverAccount is a platform-wide identity, never scoped to a Business — it is not "vendor
 staff," even though a driver's day-to-day work involves picking up from vendor Locations.
@@ -197,24 +211,50 @@ the state machine above is confirmed, the numeric thresholds are not.
 
 `READY_FOR_PICKUP` is the handoff point to the Delivery & Dispatch context (§11) — Order status
 and DeliveryTask status are deliberately separate state machines (see §11) so delivery logistics
-never leak into order semantics.
+never leak into order semantics. An Order whose DeliveryTask has failed dispatch stays at
+`READY_FOR_PICKUP` and is handled through the Platform Admin resolution queue (§11); it is never
+cancelled automatically.
 
 ## 10. Payment and Commission Model
 
-**[OPEN: PRQ-1]** — Payment custody (who is merchant of record) is **not decided**. Mobile money
-providers for V1 are confirmed as Orange Money and Moov Money (`PRODUCT_REQUIREMENTS.md` §7) —
-that is a separate question from custody and does not resolve it. The structures below are drawn
-regardless of custody model, since both models need the same records; what differs is which
-party's system of record is authoritative for the money movement.
+**[OPEN: PRQ-1]** — Production payment custody (who is merchant of record) is **not decided**.
+**Payment providers (confirmed 2026-09-25):** Stripe Test Mode is the development and testing
+provider, used to exercise the complete flow. It is not a production provider. Orange Money and
+Moov Money are the intended production providers, but their APIs are not available to Amansi yet;
+they are planned, not integrated, and nothing in the system may claim otherwise. The Payment
+domain must not depend on any specific provider: a provider is reached through a port owned by
+the Payments & Commission context, and adding Orange Money or Moov Money later is a new adapter,
+not a change to the domain. The structures below are drawn regardless of custody model, since both
+models need the same records; what differs is which party's system of record is authoritative for
+the money movement.
 
 **Payment** attributes: id, `order_id`, amount breakdown (subtotal, delivery fee, promotion
 discount, commission amount, total charged to customer), status (`PENDING`, `CAPTURED`,
-`REFUNDED`, `FAILED`), provider reference (pending §8.2).
+`REFUNDED`, `FAILED`), provider identifier and provider reference (opaque to the domain).
 
-**CommissionRule** attributes: id, `business_id`, percentage, effective date range. An Order's
+**CommissionRule** attributes: id, `business_id`, percentage, effective date range. The platform
+default rate for V1 is **15% per order** and is configuration, not a constant in code. An Order's
 commission is computed using the CommissionRule effective **at order placement time** — later
 rate changes never retroactively alter historical orders (mirrors the Catalog-snapshot
-invariant in §9).
+invariant in §9). **[OPEN: PRQ-24]** Which amounts the percentage applies to (item subtotal only,
+or also the delivery fee), and how promotions affect the base, are not decided.
+
+**Separated earnings concepts (confirmed 2026-09-25).** Money owed to each party is recorded as
+its own concept and never derived from another party's record at read time:
+- **Payment** — what the customer paid.
+- **Platform earnings** — the commission and any platform-retained amount, per Order.
+- **Vendor earnings** — what the Business earns from an Order after commission.
+- **Driver earnings** — what the driver earns for a delivery. **[OPEN: PRQ-24]** the calculation
+  rule is not decided.
+
+Visibility follows from this: a vendor sees its own order revenue and earnings, a driver sees its
+own delivery earnings, and the Platform Admin sees total platform revenue, commissions and
+financial activity across all parties.
+
+**Delivery fee (confirmed 2026-09-25).** The fee is platform-calculated and **distance-based**, not
+flat-rate, and is computed at checkout from the pickup and delivery GeoPoints. Its parameters are
+configuration. **[OPEN: PRQ-23]** The formula is not decided. Like commission, the fee charged is
+a snapshot on the Order and never changes after placement.
 
 **Payout** (vendor-facing aggregation of what a Business is owed): id, `business_id`, period,
 gross amount, commission deducted, vendor-funded promotion deductions, net amount, status. This
@@ -226,39 +266,75 @@ designed further until that's resolved.
 Driver pool is platform-managed (confirmed) — dispatch may assign any `APPROVED`,
 `ONLINE_AVAILABLE` driver to any vendor's order, not just drivers tied to one Business.
 
-**DeliveryTask** attributes: id, `order_id`, `driver_id` (nullable until assigned), status,
-timestamps per transition. Independent state machine from Order:
+**DeliveryTask** attributes: id, `order_id`, `driver_id` (nullable until claimed), status,
+`version` (optimistic lock), timestamps per transition. Independent state machine from Order:
 
 ```
 UNASSIGNED → ASSIGNED → EN_ROUTE_TO_VENDOR → ARRIVED_AT_VENDOR → PICKED_UP
-  → EN_ROUTE_TO_CUSTOMER → DELIVERED
-ASSIGNED → UNASSIGNED (driver rejects/cancels before pickup — automatic re-dispatch, bounded
-  retry count)
-UNASSIGNED → DISPATCH_FAILED (retry count exhausted, or no driver found within a timeout —
+  → EN_ROUTE_TO_CUSTOMER → ARRIVED_AT_CUSTOMER → DELIVERED
+ASSIGNED / EN_ROUTE_TO_VENDOR / ARRIVED_AT_VENDOR → UNASSIGNED (driver cancels before pickup —
+  automatic re-dispatch, bounded by the offer limit below)
+UNASSIGNED → DISPATCH_FAILED (offers exhausted, or no driver found within the no-driver timeout —
   terminal for the DeliveryTask, requires human resolution)
 ```
+
+`ARRIVED_AT_CUSTOMER` was added on 2026-09-25. `docs/RIDER.md` follows these names.
+
+**Eligibility is distance-based (confirmed 2026-09-25).** A driver is eligible for a task only if
+they are `APPROVED`, `ONLINE_AVAILABLE`, have a live heartbeat, and their current location is
+within the configured radius of the pickup location. Initial radius options are 5 km and 10 km.
+The radius is configuration. The geographic filter uses PostGIS (see `IMPLEMENTATION_BLUEPRINT.md`
+§6). A driver only ever receives or sees offers inside that radius.
+
+**Offers.** A **DeliveryOffer** is a timed invitation to one driver to take one DeliveryTask:
+id, `delivery_task_id`, `driver_id`, status (`PENDING`, `ACCEPTED`, `DECLINED`, `EXPIRED`,
+`WITHDRAWN`), expiry. An offer expires after **30 seconds** (configurable) and is then treated as
+a rejection. A DeliveryTask is offered **at most 3 times** (confirmed 2026-09-25). The
+no-driver timeout, for a task that finds no eligible driver at all, is also configurable.
+**[OPEN: PRQ-22]** Whether offers go out one driver at a time or to several at once, and how a
+post-acceptance cancellation counts toward the 3, are not decided.
+
+**Claim invariant (critical, confirmed 2026-09-25).** Two drivers must never be able to accept or
+claim the same DeliveryTask, including under concurrent requests. The backend enforces this
+transactionally: accepting an offer atomically moves the task from `UNASSIGNED` to `ASSIGNED` for
+exactly one driver, sets that driver `ON_DELIVERY`, and marks the offer `ACCEPTED`. Every other
+offer for the task becomes `WITHDRAWN` and can no longer be accepted, and a late acceptance
+attempt fails cleanly. The claim goes through the synchronous `ClaimDriver` operation with
+row-level locking or optimistic locking described in `IMPLEMENTATION_BLUEPRINT.md` §6.
 
 **Order/DeliveryTask synchronization is explicit, not implied:** while a DeliveryTask is
 `UNASSIGNED` or being re-dispatched, the Order stays at `READY_FOR_PICKUP` — re-dispatch attempts
 are invisible to Order status by design, since they're an operational retry, not a customer-facing
-state change. Only when a DeliveryTask reaches `DISPATCH_FAILED` does the Order transition
-(to `CANCELLED` with a system-attributed actor, or to a state awaiting Platform Admin
-intervention — **[OPEN]** which of the two is the right default is a product decision, not a
-domain one, and is not resolved here). Once a DeliveryTask is `PICKED_UP` or later, a failure
-(e.g. the driver cannot complete delivery) moves the Order to `FAILED_DELIVERY` directly, since
-at that point the order physically exists in the driver's possession and re-dispatch from scratch
-is not meaningful in the same way.
+state change. Once a DeliveryTask is `PICKED_UP` or later, a failure (e.g. the driver cannot
+complete delivery) moves the Order to `FAILED_DELIVERY` directly, since at that point the order
+physically exists in the driver's possession and re-dispatch from scratch is not meaningful in
+the same way.
 
-**Offer and completion (confirmed 2026-09-24):** an assignment is a timed offer of roughly 30-45
-seconds. If the driver does not accept in time it is treated like a rejection and the task
-returns to `UNASSIGNED` for re-dispatch, within the same bounded retry count. Completing a
-delivery (`EN_ROUTE_TO_CUSTOMER` to `DELIVERED`) requires the customer's OTP.
+**Dispatch failure and the admin resolution queue (confirmed 2026-09-25).** When a DeliveryTask
+reaches `DISPATCH_FAILED` the DeliveryTask owns that state and the Order **remains
+`READY_FOR_PICKUP`**. The Order is not cancelled automatically. The task enters a **Platform Admin
+resolution queue**, the customer is notified, and it needs manual resolution. The queue is the set
+of `DISPATCH_FAILED` tasks. For now an admin can:
+- **re-dispatch** the task, which resets its offer count, or
+- **assign a driver manually**.
 
-The actual assignment/matching algorithm (nearest driver, load balancing, etc.) is explicitly out
-of scope for this phase (`PRODUCT_REQUIREMENTS.md` §6) — the domain only needs to support "a
-DeliveryTask gets assigned a driver somehow," with the retry/failure semantics above being the
-part that *is* decided now, because leaving it undefined would surface as a real bug (orders
-stuck with no resolution path) rather than a cosmetic gap.
+Cancelling the Order from the queue is deliberately not offered yet, because it involves a
+refund and Payments is sequenced later. The queue shows for each item how long it has been waiting
+and raises age alerts, since the food is prepared and waiting at the vendor.
+
+**Completion (confirmed 2026-09-24):** completing a delivery (`ARRIVED_AT_CUSTOMER` to
+`DELIVERED`) requires the customer's OTP.
+
+**Location reporting.** Driver location is ephemeral and never stored as a domain record. It is
+reported only while online, about every 5-10 seconds during a delivery and about every 30 seconds
+while idle, with background location required during an active delivery. The heartbeat timeout
+that makes a silent driver unavailable is configurable (**[OPEN: PRQ-25]** value).
+
+The ranking of eligible drivers (nearest first, load balancing and so on) remains out of scope for
+this phase (`PRODUCT_REQUIREMENTS.md` §6). The domain only needs to support "a DeliveryTask gets
+claimed by one eligible driver", with the exclusivity, retry and failure semantics above being the
+part that *is* decided now, because leaving it undefined would surface as a real bug (orders stuck
+with no resolution path, or a double-booked driver) rather than a cosmetic gap.
 
 ## 12. Promotions
 
@@ -383,6 +459,7 @@ Order 1───* Conversation (Customer↔Vendor, Customer↔Driver)
 Product *───* OptionGroup *───* Option
 
 DriverAccount 1───* DeliveryTask
+DeliveryTask 1───* DeliveryOffer
 
 Promotion 1───* Coupon
 ```
@@ -401,6 +478,13 @@ Promotion 1───* Coupon
 - A Cart has exactly one Location; an Order has exactly one Location (single-vendor checkout).
 - Order line items and applied commission rate are immutable snapshots at placement time.
 - Order status and DeliveryTask status are independent state machines — never conflated.
+- A DeliveryTask is claimed by at most one driver, enforced transactionally, including under
+  concurrent accept requests. A claim invalidates every other offer for that task.
+- A DeliveryTask is offered at most 3 times. A permanently failed dispatch never cancels the Order
+  automatically; it goes to the Platform Admin resolution queue.
+- Driver availability is separate from account status. Only an `APPROVED` driver can be online.
+- The Payment domain never depends on a specific payment provider. Payments, commission, vendor
+  earnings, driver earnings and platform earnings are separate records.
 - A Business inherits suspension down to all its Locations; a Location cannot be independently
   reactivated while its Business is suspended.
 - A DriverAccount must be `APPROVED` to access delivery workflow functionality, independent of
