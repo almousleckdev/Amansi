@@ -45,8 +45,6 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Analytics",
     items: [
       { label: "Sales", href: "/analytics/sales", icon: BarChart3 },
-      { label: "Orders", href: "/analytics/orders", icon: ShoppingCart },
-      { label: "Products", href: "/analytics/products", icon: ShoppingBag },
       { label: "Customers", href: "/analytics/customers", icon: Users },
     ],
   },
