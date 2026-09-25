@@ -87,7 +87,7 @@ Rules:
 | `lineTotal` | `currentUnitPrice` times quantity for an available line |
 | `available` | the product and every chosen option are still active in the current menu |
 | `subtotal` | the sum of `lineTotal` over available lines, in whole XOF |
-| `canOrder` and `cannotOrderReason` | the storefront eligibility (business `ACTIVE`, location `OPEN`, inside opening hours; no delivery-area check), or `UNAVAILABLE_ITEMS` if any line is unavailable |
+| `canOrder` and `cannotOrderReason` | first the storefront eligibility of the location (business `ACTIVE`, location `OPEN`, inside opening hours; no delivery-area check); if the location is no longer public at all (for example its business was suspended, so the storefront hides it) the reason is `RESTAURANT_UNAVAILABLE`; otherwise `UNAVAILABLE_ITEMS` when any line is unavailable |
 
 An unavailable line is not counted in the subtotal, and the cart cannot be ordered until the
 customer removes it.
@@ -122,8 +122,11 @@ the numbering has moved on when this is implemented, use the next free number). 
 - Grants: select, insert, update, delete on the three tables to `amansi_app`.
 - A vendor never needs to read carts; the tenant policy exists for isolation and consistency.
 
-**`@CustomerScoped`** (new, in `platform.tenancy`, beside `@TenantScoped`): an `@Around` aspect at
-the same order as the other tenancy aspects. It reads the customer id from
+**`@CustomerScoped`** (new, in `customeridentity.application`, a `@NamedInterface` annotation like
+`RequiresVendorPermission`; it cannot live in `platform.tenancy` because it must read the
+authenticated actor from `identityinfrastructure`, which already depends on `platform`, and a
+reverse dependency would be a module cycle): an `@Around` aspect at the same order as the other
+tenancy aspects. It reads the customer id from
 `AuthenticatedActorContext`, requires an active transaction (read-write is allowed), refuses if
 there is no authenticated customer or if a tenant context is set, sets `app.customer_id` with
 `set_config(..., true)`, and restores the previous value in a `finally`.
@@ -217,7 +220,7 @@ In order of importance (customer-owned data and money carry the highest rigor):
 - `DOMAIN_MODEL.md` §8: the confirmed price behavior, the limits, no per-line notes, and clearing
   semantics.
 - `MULTI_TENANCY.md` §7: the customer-scoped policy mechanism (`app.customer_id`,
-  `@CustomerScoped`), beside the tenant and storefront scopes.
+  `@CustomerScoped` in `customeridentity`), beside the tenant and storefront scopes.
 - `PRODUCT_REQUIREMENTS.md` §7: a decision row for the cart.
 
 ## Risks and assumptions
