@@ -17,11 +17,39 @@ public class StorefrontSeed {
 
     public void reset() {
         jdbc.execute("""
-            truncate vendormanagement.location_opening_hours, vendormanagement.location,
+            truncate cartordering.cart_line_option, cartordering.cart_line, cartordering.cart,
+                vendormanagement.location_opening_hours, vendormanagement.location,
                 vendormanagement.vendor_staff_account, vendormanagement.business,
                 catalog.option, catalog.option_group, catalog.product_image,
                 catalog.menu_group_product, catalog.menu_group, catalog.product
             """);
+    }
+
+    public UUID cart(UUID customerId, UUID businessId, UUID locationId, String status) {
+        var id = UUID.randomUUID();
+        jdbc.update("""
+            insert into cartordering.cart (id, customer_id, business_id, location_id, status, created_at, updated_at)
+            values (?, ?, ?, ?, ?, now(), now())
+            """, id, customerId, businessId, locationId, status);
+        return id;
+    }
+
+    public UUID cartLine(UUID cartId, UUID businessId, UUID productId, int quantity, long unitPriceXof) {
+        var id = UUID.randomUUID();
+        jdbc.update("""
+            insert into cartordering.cart_line
+                (id, cart_id, business_id, product_id, quantity, unit_price_minor_units, unit_price_currency,
+                 created_at, updated_at)
+            values (?, ?, ?, ?, ?, ?, 'XOF', now(), now())
+            """, id, cartId, businessId, productId, quantity, unitPriceXof);
+        return id;
+    }
+
+    public void cartLineOption(UUID cartLineId, UUID businessId, UUID optionId) {
+        jdbc.update("""
+            insert into cartordering.cart_line_option (id, cart_line_id, business_id, option_id)
+            values (?, ?, ?, ?)
+            """, UUID.randomUUID(), cartLineId, businessId, optionId);
     }
 
     public UUID business(String displayName, String status) {
