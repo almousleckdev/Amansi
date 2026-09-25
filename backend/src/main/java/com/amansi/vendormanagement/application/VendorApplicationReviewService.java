@@ -2,6 +2,7 @@ package com.amansi.vendormanagement.application;
 
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platform.api.StateTransitions;
+import com.amansi.platformadmin.application.AdminActionAuditor;
 import com.amansi.platformadmin.application.CategoryService;
 import com.amansi.platformadmin.application.RequiresPermission;
 import com.amansi.platformadmin.domain.Permission;
@@ -25,25 +26,31 @@ import java.util.UUID;
 @Service
 public class VendorApplicationReviewService {
 
+    private static final String BUSINESS_RESOURCE = "Business";
+
     private final BusinessRepository businessRepository;
     private final VendorStaffAccountAuthRepository staffAccountRepository;
     private final LocationAdminRepository locationAdminRepository;
     private final BusinessAdminService businessAdminService;
     private final CategoryService categoryService;
+    private final AdminActionAuditor auditor;
 
     public VendorApplicationReviewService(
             BusinessRepository businessRepository, VendorStaffAccountAuthRepository staffAccountRepository,
-            LocationAdminRepository locationAdminRepository, BusinessAdminService businessAdminService, CategoryService categoryService) {
+            LocationAdminRepository locationAdminRepository, BusinessAdminService businessAdminService, CategoryService categoryService,
+            AdminActionAuditor auditor) {
         this.businessRepository = businessRepository;
         this.staffAccountRepository = staffAccountRepository;
         this.locationAdminRepository = locationAdminRepository;
         this.businessAdminService = businessAdminService;
         this.categoryService = categoryService;
+        this.auditor = auditor;
     }
 
     @RequiresPermission(Permission.BUSINESS_READ)
-    public List<VendorApplicationSummary> list() {
+    public List<VendorApplicationSummary> list(boolean includeDeleted) {
         return businessRepository.findAll().stream()
+            .filter(business -> includeDeleted || business.status() != BusinessStatus.DELETED)
             .map(VendorApplicationReviewService::summaryOf)
             .sorted((left, right) -> right.submittedAt().compareTo(left.submittedAt()))
             .toList();
@@ -97,8 +104,9 @@ public class VendorApplicationReviewService {
     }
 
     @RequiresPermission(Permission.BUSINESS_SUSPEND)
-    public void suspend(UUID businessId) {
-        StateTransitions.run(() -> businessAdminService.suspend(TenantId.of(businessId)));
+    public void suspend(UUID businessId, String reason) {
+        StateTransitions.run(() -> businessAdminService.suspend(TenantId.of(businessId), reason));
+        auditor.record("BUSINESS_SUSPENDED", BUSINESS_RESOURCE, businessId.toString(), reason);
     }
 
     @RequiresPermission(Permission.BUSINESS_REACTIVATE)
@@ -107,19 +115,26 @@ public class VendorApplicationReviewService {
     }
 
     @RequiresPermission(Permission.BUSINESS_DEACTIVATE)
-    public void deactivate(UUID businessId) {
-        StateTransitions.run(() -> businessAdminService.deactivate(TenantId.of(businessId)));
+    public void deactivate(UUID businessId, String reason) {
+        StateTransitions.run(() -> businessAdminService.deactivate(TenantId.of(businessId), reason));
+        auditor.record("BUSINESS_DEACTIVATED", BUSINESS_RESOURCE, businessId.toString(), reason);
+    }
+
+    @RequiresPermission(Permission.BUSINESS_DELETE)
+    public void delete(UUID businessId, String reason) {
+        StateTransitions.run(() -> businessAdminService.delete(TenantId.of(businessId), reason));
+        auditor.record("BUSINESS_DELETED", BUSINESS_RESOURCE, businessId.toString(), reason);
     }
 
     private static VendorApplicationSummary summaryOf(Business business) {
         return new VendorApplicationSummary(
             business.id().value(), business.legalName(), business.displayName(), business.businessType(),
-            business.status(), business.rejectionReason(), business.createdAt());
+            business.status(), business.rejectionReason(), business.statusReason(), business.createdAt());
     }
 
     public record VendorApplicationSummary(
         UUID id, String legalName, String displayName, BusinessType businessType, BusinessStatus status,
-        @Nullable String rejectionReason, Instant submittedAt) {
+        @Nullable String rejectionReason, @Nullable String statusReason, Instant submittedAt) {
     }
 
     public record VendorApplicationOwner(

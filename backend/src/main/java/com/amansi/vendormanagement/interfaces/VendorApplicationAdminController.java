@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -29,8 +30,8 @@ public class VendorApplicationAdminController {
     }
 
     @GetMapping
-    public List<VendorApplicationSummary> list() {
-        return service.list();
+    public List<VendorApplicationSummary> list(@RequestParam(defaultValue = "false") boolean includeDeleted) {
+        return service.list(includeDeleted);
     }
 
     @GetMapping("/{businessId}")
@@ -46,14 +47,14 @@ public class VendorApplicationAdminController {
 
     @PostMapping("/{businessId}/reject")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void reject(@PathVariable UUID businessId, @Valid @RequestBody RejectRequest request) {
+    public void reject(@PathVariable UUID businessId, @Valid @RequestBody ReasonRequest request) {
         service.reject(businessId, request.reason());
     }
 
     @PostMapping("/{businessId}/suspend")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void suspend(@PathVariable UUID businessId) {
-        service.suspend(businessId);
+    public void suspend(@PathVariable UUID businessId, @Valid @RequestBody ReasonRequest request) {
+        service.suspend(businessId, request.reason());
     }
 
     @PostMapping("/{businessId}/reactivate")
@@ -64,10 +65,16 @@ public class VendorApplicationAdminController {
 
     @PostMapping("/{businessId}/deactivate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deactivate(@PathVariable UUID businessId) {
-        service.deactivate(businessId);
+    public void deactivate(@PathVariable UUID businessId, @Valid @RequestBody ReasonRequest request) {
+        service.deactivate(businessId, request.reason());
     }
 
-    public record RejectRequest(@NotBlank @Size(max = 1000) String reason) {
+    @PostMapping("/{businessId}/delete")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable UUID businessId, @Valid @RequestBody ReasonRequest request) {
+        service.delete(businessId, request.reason());
+    }
+
+    public record ReasonRequest(@NotBlank @Size(max = 1000) String reason) {
     }
 }

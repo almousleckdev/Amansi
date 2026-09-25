@@ -37,6 +37,7 @@ class BusinessRepositoryImpl implements BusinessRepository {
         rs.getString("description"),
         (UUID) rs.getObject("owner_staff_account_id"),
         rs.getString("rejection_reason"),
+        rs.getString("status_reason"),
         rs.getTimestamp("created_at").toInstant(),
         rs.getTimestamp("updated_at").toInstant());
 
@@ -65,8 +66,8 @@ class BusinessRepositoryImpl implements BusinessRepository {
             insert into vendormanagement.business
                 (id, legal_name, display_name, business_phone_number, business_email, status, business_type,
                  certificate_document_url, logo_url, owner_staff_account_id, rejection_reason, created_at, updated_at,
-                 description)
-            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 description, status_reason)
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             on conflict (id) do update set
                 legal_name = excluded.legal_name,
                 display_name = excluded.display_name,
@@ -78,6 +79,7 @@ class BusinessRepositoryImpl implements BusinessRepository {
                 logo_url = excluded.logo_url,
                 owner_staff_account_id = excluded.owner_staff_account_id,
                 rejection_reason = excluded.rejection_reason,
+                status_reason = excluded.status_reason,
                 updated_at = excluded.updated_at
             """,
             ps -> {
@@ -95,6 +97,7 @@ class BusinessRepositoryImpl implements BusinessRepository {
                 ps.setTimestamp(12, Timestamp.from(business.createdAt()));
                 ps.setTimestamp(13, Timestamp.from(business.updatedAt()));
                 ps.setString(14, business.description());
+                ps.setString(15, business.statusReason());
             });
     }
 

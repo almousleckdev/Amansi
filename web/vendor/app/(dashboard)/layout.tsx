@@ -19,7 +19,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (profile.businessStatus === "REJECTED") {
     redirect(REJECTED_PATH);
   }
-  if (profile.businessStatus === "SUSPENDED" || profile.businessStatus === "DEACTIVATED") {
+  if (profile.businessStatus === "SUSPENDED" || profile.businessStatus === "DEACTIVATED" || profile.businessStatus === "DELETED") {
     redirect(SUSPENDED_PATH);
   }
 

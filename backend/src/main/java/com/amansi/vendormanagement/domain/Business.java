@@ -23,6 +23,7 @@ public class Business {
     private @Nullable String description;
     private @Nullable UUID ownerStaffAccountId;
     private @Nullable String rejectionReason;
+    private @Nullable String statusReason;
     private final Instant createdAt;
     private Instant updatedAt;
 
@@ -30,7 +31,8 @@ public class Business {
             TenantId id, String legalName, String displayName, PhoneNumber businessPhoneNumber,
             Email businessEmail, BusinessStatus status, BusinessType businessType,
             @Nullable String certificateDocumentUrl, @Nullable String logoUrl, @Nullable String description,
-            @Nullable UUID ownerStaffAccountId, @Nullable String rejectionReason, Instant createdAt, Instant updatedAt) {
+            @Nullable UUID ownerStaffAccountId, @Nullable String rejectionReason, @Nullable String statusReason,
+            Instant createdAt, Instant updatedAt) {
         this.id = id;
         this.legalName = legalName;
         this.displayName = displayName;
@@ -43,6 +45,7 @@ public class Business {
         this.description = description;
         this.ownerStaffAccountId = ownerStaffAccountId;
         this.rejectionReason = rejectionReason;
+        this.statusReason = statusReason;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -51,16 +54,17 @@ public class Business {
             String legalName, String displayName, PhoneNumber businessPhoneNumber, Email businessEmail,
             BusinessType businessType, Instant now) {
         return new Business(TenantId.generate(), legalName, displayName, businessPhoneNumber, businessEmail,
-            BusinessStatus.PENDING_REVIEW, businessType, null, null, null, null, null, now, now);
+            BusinessStatus.PENDING_REVIEW, businessType, null, null, null, null, null, null, now, now);
     }
 
     public static Business reconstitute(
             TenantId id, String legalName, String displayName, PhoneNumber businessPhoneNumber,
             Email businessEmail, BusinessStatus status, BusinessType businessType,
             @Nullable String certificateDocumentUrl, @Nullable String logoUrl, @Nullable String description,
-            @Nullable UUID ownerStaffAccountId, @Nullable String rejectionReason, Instant createdAt, Instant updatedAt) {
+            @Nullable UUID ownerStaffAccountId, @Nullable String rejectionReason, @Nullable String statusReason,
+            Instant createdAt, Instant updatedAt) {
         return new Business(id, legalName, displayName, businessPhoneNumber, businessEmail, status, businessType,
-            certificateDocumentUrl, logoUrl, description, ownerStaffAccountId, rejectionReason, createdAt, updatedAt);
+            certificateDocumentUrl, logoUrl, description, ownerStaffAccountId, rejectionReason, statusReason, createdAt, updatedAt);
     }
 
     public void approve(Instant now) {
@@ -83,10 +87,11 @@ public class Business {
         updatedAt = now;
     }
 
-    public void suspend(Instant now) {
+    public void suspend(String reason, Instant now) {
         if (status != BusinessStatus.ACTIVE) {
             throw new IllegalStateException("cannot suspend a business with status " + status);
         }
+        statusReason = requireReason(reason);
         status = BusinessStatus.SUSPENDED;
         updatedAt = now;
     }
@@ -96,15 +101,33 @@ public class Business {
             throw new IllegalStateException("cannot reactivate a business with status " + status);
         }
         status = BusinessStatus.ACTIVE;
+        statusReason = null;
         updatedAt = now;
     }
 
-    public void deactivate(Instant now) {
+    public void deactivate(String reason, Instant now) {
         if (status != BusinessStatus.ACTIVE && status != BusinessStatus.SUSPENDED) {
             throw new IllegalStateException("cannot deactivate a business with status " + status);
         }
+        statusReason = requireReason(reason);
         status = BusinessStatus.DEACTIVATED;
         updatedAt = now;
+    }
+
+    public void delete(String reason, Instant now) {
+        if (status == BusinessStatus.DELETED) {
+            throw new IllegalStateException("the business has already been deleted");
+        }
+        statusReason = requireReason(reason);
+        status = BusinessStatus.DELETED;
+        updatedAt = now;
+    }
+
+    private static String requireReason(String reason) {
+        if (reason == null || reason.isBlank()) {
+            throw new IllegalArgumentException("a reason is required");
+        }
+        return reason.trim();
     }
 
     public void assignOwner(UUID staffAccountId, Instant now) {
@@ -185,6 +208,10 @@ public class Business {
 
     public @Nullable String rejectionReason() {
         return rejectionReason;
+    }
+
+    public @Nullable String statusReason() {
+        return statusReason;
     }
 
     public Instant createdAt() {
