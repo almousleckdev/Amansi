@@ -63,6 +63,7 @@ notifications
 chat
 addresses-geo
 wishlist
+storefront               (read-only customer browsing: composes vendor-management and catalog queries; no aggregates or tables)
 ```
 
 Rule: a module may depend on `shared-kernel`. No other cross-module dependency is direct — see

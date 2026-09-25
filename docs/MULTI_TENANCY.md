@@ -130,6 +130,7 @@ this codebase must follow the same pattern or re-introduce a silent, total RLS b
 | DriverAccount, DeliveryTask | Platform-global |
 | AdminAccount | Platform-global |
 | Review | Platform-global for reads (public); write/authorship tied to Customer, subject reference tied to a tenant Order |
+| Public storefront reads (restaurant list, menus) | Platform-global, read-only. A customer session sees only rows meant to be public (`ACTIVE` businesses, their locations, active products with options and images, menu groups), enforced by additive `for select` row-level-security policies keyed on the transaction-local setting `app.storefront`, never by the admin pool |
 | Promotion | Tenant-scoped if vendor-funded; platform-global if platform-funded (see `DOMAIN_MODEL.md` §12) |
 | Notification, Conversation/Message | Platform-global, scoped to their owning Order/recipient rather than a tenant |
 
@@ -138,6 +139,12 @@ it is not a tenant — the isolation boundary follows the vendor side of the rel
 customer's own query path (their own orders across many vendors) is a platform-global,
 customer-scoped read, not a tenant-scoped one. These are different scoping dimensions on the
 same table and both must be modeled correctly.
+
+Public storefront reads are a third scope, distinct from tenant-scoped access and from the audited
+Platform Admin path. They exist so a customer can browse across vendors. The policies are
+read-only and additive: they never widen what a vendor or admin session can see or write, and the
+`app.storefront` setting is set only by `@StorefrontRead` on storefront query methods, inside a
+read-only transaction.
 
 ## 8. Data Isolation Enforcement Checklist
 
