@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.BadSqlGrammarException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -273,19 +274,62 @@ class CartRepositoryIntegrationTests {
     }
 
     @Test
-    void aVendorTenantSeesOnlyItsOwnBusinessCarts() {
+    void aVendorTenantSeesOnlyItsOwnBusinessCartsLinesAndOptions() {
         var customerOne = UUID.randomUUID();
         var customerTwo = UUID.randomUUID();
-        seed.cart(customerOne, businessA, locationA, "ACTIVE");
-        seed.cart(customerTwo, businessB, locationB, "ACTIVE");
+        var cartOne = seed.cart(customerOne, businessA, locationA, "ACTIVE");
+        var cartTwo = seed.cart(customerTwo, businessB, locationB, "ACTIVE");
+        var lineOne = seed.cartLine(cartOne, businessA, UUID.randomUUID(), 1, 1000);
+        var lineTwo = seed.cartLine(cartTwo, businessB, UUID.randomUUID(), 1, 1000);
+        seed.cartLineOption(lineOne, businessA, UUID.randomUUID());
+        seed.cartLineOption(lineTwo, businessB, UUID.randomUUID());
         TenantContext.set(TenantId.of(businessA));
 
         var visible = new TransactionTemplate(transactionManager).execute(status -> {
             tenantAspect.applyTenantContext();
-            return jdbc.queryForList("select customer_id from cartordering.cart", UUID.class);
+            return List.of(
+                jdbc.queryForList("select customer_id from cartordering.cart", UUID.class),
+                jdbc.queryForList("select id from cartordering.cart_line", UUID.class),
+                jdbc.queryForList("select cart_line_id from cartordering.cart_line_option", UUID.class));
         });
 
-        assertThat(visible).containsExactly(customerOne);
+        assertThat(visible.get(0)).containsExactly(customerOne);
+        assertThat(visible.get(1)).containsExactly(lineOne);
+        assertThat(visible.get(2)).containsExactly(lineOne);
+    }
+
+    @Test
+    void aCustomerCannotWriteAnotherCustomersCartLinesOrOptions() {
+        var alice = UUID.randomUUID();
+        var bob = UUID.randomUUID();
+        var bobCart = seed.cart(bob, businessB, locationB, "ACTIVE");
+        var bobLine = seed.cartLine(bobCart, businessB, UUID.randomUUID(), 3, 1000);
+        seed.cartLineOption(bobLine, businessB, UUID.randomUUID());
+
+        assertThatThrownBy(() -> asCustomer(alice, () -> jdbc.update("""
+            insert into cartordering.cart_line
+                (id, cart_id, business_id, product_id, quantity, unit_price_minor_units, unit_price_currency, created_at, updated_at)
+            values (?, ?, ?, ?, 1, 1000, 'XOF', now(), now())
+            """, UUID.randomUUID(), bobCart, businessB, UUID.randomUUID()))).isInstanceOf(BadSqlGrammarException.class);
+        assertThatThrownBy(() -> asCustomer(alice, () -> jdbc.update("""
+            insert into cartordering.cart_line_option (id, cart_line_id, business_id, option_id)
+            values (?, ?, ?, ?)
+            """, UUID.randomUUID(), bobLine, businessB, UUID.randomUUID()))).isInstanceOf(BadSqlGrammarException.class);
+
+        var affected = asCustomer(alice, () -> List.of(
+            jdbc.update("update cartordering.cart_line set quantity = 9 where id = ?", bobLine),
+            jdbc.update("update cartordering.cart set status = 'ABANDONED' where id = ?", bobCart),
+            jdbc.update("delete from cartordering.cart_line_option where cart_line_id = ?", bobLine),
+            jdbc.update("delete from cartordering.cart_line where id = ?", bobLine),
+            jdbc.update("delete from cartordering.cart where id = ?", bobCart)));
+
+        assertThat(affected).containsExactly(0, 0, 0, 0, 0);
+        var bobsView = asCustomer(bob, () -> List.of(
+            jdbc.queryForObject("select status from cartordering.cart where id = ?", String.class, bobCart),
+            jdbc.queryForObject("select quantity from cartordering.cart_line where id = ?", Integer.class, bobLine),
+            jdbc.queryForObject("select count(*) from cartordering.cart_line_option where cart_line_id = ?", Long.class, bobLine),
+            jdbc.queryForObject("select count(*) from cartordering.cart_line where cart_id = ?", Long.class, bobCart)));
+        assertThat(bobsView).containsExactly("ACTIVE", 3, 1L, 1L);
     }
 
     @Test
