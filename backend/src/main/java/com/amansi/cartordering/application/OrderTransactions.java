@@ -1,5 +1,6 @@
 package com.amansi.cartordering.application;
 
+import com.amansi.cartordering.domain.CancelReason;
 import com.amansi.cartordering.domain.CartRepository;
 import com.amansi.cartordering.domain.Order;
 import com.amansi.cartordering.domain.OrderDraft;
@@ -65,7 +66,7 @@ public class OrderTransactions {
         carts.lockCartsOf(customerId);
         var order = orders.findByIdAndCustomerId(orderId, customerId)
             .orElseThrow(() -> new ResourceNotFoundException("order not found"));
-        order.cancel(clock.instant());
+        order.cancel(clock.instant(), CancelReason.CUSTOMER_REQUEST);
         orders.update(order);
         return order;
     }

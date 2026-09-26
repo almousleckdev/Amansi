@@ -205,7 +205,7 @@ class OrderRepositoryImpl implements OrderRepository {
             .map(row -> Order.reconstitute(
                 row.id(), row.customerId(), row.businessId(), row.locationId(), row.businessDisplayName(),
                 row.locationName(), row.reference(), row.status(), row.delivery(), row.quote(),
-                lines.getOrDefault(row.id(), List.of()), row.placedAt(), row.cancelledAt(), row.updatedAt()))
+                lines.getOrDefault(row.id(), List.of()), row.placedAt(), null, row.cancelledAt(), null, row.updatedAt()))
             .toList();
     }
 }

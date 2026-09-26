@@ -42,10 +42,10 @@ class OrderTests {
     }
 
     @Test
-    void placeCreatesAPlacedOrderWithTheSnapshot() {
+    void placeCreatesAPendingPaymentOrderWithTheSnapshot() {
         var order = Order.place(validDraft(), "AMS-ABCDEFGH", NOW);
 
-        assertThat(order.status()).isEqualTo(OrderStatus.PLACED);
+        assertThat(order.status()).isEqualTo(OrderStatus.PENDING_PAYMENT);
         assertThat(order.reference()).isEqualTo("AMS-ABCDEFGH");
         assertThat(order.customerId()).isEqualTo(CUSTOMER);
         assertThat(order.businessId()).isEqualTo(BUSINESS);
@@ -63,16 +63,73 @@ class OrderTests {
     }
 
     @Test
+    void placeCreatesAPendingPaymentOrder() {
+        var order = Order.place(validDraft(), "AMS-ABCDEFGH", NOW);
+
+        assertThat(order.status()).isEqualTo(OrderStatus.PENDING_PAYMENT);
+        assertThat(order.paidAt()).isNull();
+        assertThat(order.cancelReason()).isNull();
+    }
+
+    @Test
+    void markPaidMovesAPendingOrderToPlaced() {
+        var order = Order.place(validDraft(), "AMS-ABCDEFGH", NOW);
+        var later = NOW.plusSeconds(30);
+
+        order.markPaid(later);
+
+        assertThat(order.status()).isEqualTo(OrderStatus.PLACED);
+        assertThat(order.paidAt()).isEqualTo(later);
+        assertThat(order.updatedAt()).isEqualTo(later);
+    }
+
+    @Test
+    void markPaidIsRefusedUnlessPending() {
+        var placed = Order.place(validDraft(), "AMS-ABCDEFGH", NOW);
+        placed.markPaid(NOW);
+        var cancelled = Order.place(validDraft(), "AMS-BCDEFGHJ", NOW);
+        cancelled.cancel(NOW, CancelReason.CUSTOMER_REQUEST);
+
+        assertThatThrownBy(() -> placed.markPaid(NOW)).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> cancelled.markPaid(NOW)).isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    void aPendingOrderAndAPlacedOrderCanBeCancelledWithAReason() {
+        var pending = Order.place(validDraft(), "AMS-ABCDEFGH", NOW);
+        var placed = Order.place(validDraft(), "AMS-BCDEFGHJ", NOW);
+        placed.markPaid(NOW);
+
+        pending.cancel(NOW.plusSeconds(1), CancelReason.PAYMENT_EXPIRED);
+        placed.cancel(NOW.plusSeconds(2), CancelReason.CUSTOMER_REQUEST);
+
+        assertThat(pending.status()).isEqualTo(OrderStatus.CANCELLED);
+        assertThat(pending.cancelReason()).isEqualTo(CancelReason.PAYMENT_EXPIRED);
+        assertThat(pending.cancelledAt()).isEqualTo(NOW.plusSeconds(1));
+        assertThat(placed.cancelReason()).isEqualTo(CancelReason.CUSTOMER_REQUEST);
+    }
+
+    @Test
+    void aCancelledOrderCannotBeCancelledAgain() {
+        var order = Order.place(validDraft(), "AMS-ABCDEFGH", NOW);
+        order.cancel(NOW, CancelReason.CUSTOMER_REQUEST);
+
+        assertThatThrownBy(() -> order.cancel(NOW.plusSeconds(1), CancelReason.CUSTOMER_REQUEST))
+            .isInstanceOf(ConflictException.class);
+        assertThat(order.cancelledAt()).isEqualTo(NOW);
+    }
+
+    @Test
     void aPlacedOrderCanBeCancelledOnce() {
         var order = Order.place(validDraft(), "AMS-ABCDEFGH", NOW);
         var later = NOW.plusSeconds(60);
 
-        order.cancel(later);
+        order.cancel(later, CancelReason.CUSTOMER_REQUEST);
 
         assertThat(order.status()).isEqualTo(OrderStatus.CANCELLED);
         assertThat(order.cancelledAt()).isEqualTo(later);
         assertThat(order.updatedAt()).isEqualTo(later);
-        assertThatThrownBy(() -> order.cancel(later.plusSeconds(1))).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> order.cancel(later.plusSeconds(1), CancelReason.CUSTOMER_REQUEST)).isInstanceOf(ConflictException.class);
         assertThat(order.cancelledAt()).isEqualTo(later);
     }
 
@@ -111,11 +168,14 @@ class OrderTests {
 
         var restored = Order.reconstitute(
             id, CUSTOMER, BUSINESS, LOCATION, "Chez Awa", "Awa Hamdallaye", "AMS-ABCDEFGH", OrderStatus.CANCELLED,
-            draft.delivery(), draft.quote(), draft.lines(), NOW, NOW.plusSeconds(5), NOW.plusSeconds(5));
+            draft.delivery(), draft.quote(), draft.lines(), NOW, NOW.plusSeconds(2), NOW.plusSeconds(5), CancelReason.PAYMENT_EXPIRED,
+            NOW.plusSeconds(5));
 
         assertThat(restored.id()).isEqualTo(id);
         assertThat(restored.status()).isEqualTo(OrderStatus.CANCELLED);
         assertThat(restored.cancelledAt()).isEqualTo(NOW.plusSeconds(5));
+        assertThat(restored.paidAt()).isEqualTo(NOW.plusSeconds(2));
+        assertThat(restored.cancelReason()).isEqualTo(CancelReason.PAYMENT_EXPIRED);
         assertThat(restored.lines()).isEqualTo(draft.lines());
     }
 }

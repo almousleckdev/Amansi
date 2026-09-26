@@ -1,5 +1,6 @@
 package com.amansi.cartordering.infrastructure;
 
+import com.amansi.cartordering.domain.CancelReason;
 import com.amansi.cartordering.domain.DeliveryAddress;
 import com.amansi.cartordering.domain.Order;
 import com.amansi.cartordering.domain.OrderDraft;
@@ -155,7 +156,7 @@ class OrderRepositoryIntegrationTests {
         assertThat(loaded.businessDisplayName()).isEqualTo("Chez Awa");
         assertThat(loaded.locationName()).isEqualTo("Awa Hamdallaye");
         assertThat(loaded.reference()).isEqualTo("AMS-ABCDEFGH");
-        assertThat(loaded.status()).isEqualTo(OrderStatus.PLACED);
+        assertThat(loaded.status()).isEqualTo(OrderStatus.PENDING_PAYMENT);
         assertThat(loaded.delivery().pin()).isEqualTo(GeoPoint.of(12.6968, -8.0029));
         assertThat(loaded.delivery().landmark()).isEqualTo("blue gate near Total");
         assertThat(loaded.delivery().label()).isEqualTo("Home");
@@ -211,7 +212,7 @@ class OrderRepositoryIntegrationTests {
         var order = order(customer, businessA, locationA, "AMS-ABCDEFGH", NOON);
         asCustomer(customer, () -> repository.insert(order));
         var later = NOON.plusSeconds(90);
-        order.cancel(later);
+        order.cancel(later, CancelReason.CUSTOMER_REQUEST);
 
         asCustomer(customer, () -> {
             repository.update(order);
@@ -232,7 +233,8 @@ class OrderRepositoryIntegrationTests {
         asCustomer(owner, () -> repository.insert(order));
         var hijack = Order.reconstitute(
             order.id(), stranger, businessA, locationA, "Chez Awa", "Awa Hamdallaye", "AMS-ABCDEFGH", OrderStatus.CANCELLED,
-            order.delivery(), order.quote(), order.lines(), NOON, NOON.plusSeconds(60), NOON.plusSeconds(60));
+            order.delivery(), order.quote(), order.lines(), NOON, null, NOON.plusSeconds(60), CancelReason.CUSTOMER_REQUEST,
+            NOON.plusSeconds(60));
 
         assertThatThrownBy(() -> asCustomer(stranger, () -> {
             repository.update(hijack);
@@ -241,7 +243,7 @@ class OrderRepositoryIntegrationTests {
             .hasMessageContaining("does not belong to this customer");
 
         var reloaded = asCustomer(owner, () -> repository.findByIdAndCustomerId(order.id(), owner)).orElseThrow();
-        assertThat(reloaded.status()).isEqualTo(OrderStatus.PLACED);
+        assertThat(reloaded.status()).isEqualTo(OrderStatus.PENDING_PAYMENT);
         assertThat(reloaded.cancelledAt()).isNull();
     }
 

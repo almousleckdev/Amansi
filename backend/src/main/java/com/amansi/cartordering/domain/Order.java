@@ -22,13 +22,16 @@ public class Order {
     private final OrderQuote quote;
     private final List<OrderLine> lines;
     private final Instant placedAt;
+    private @Nullable Instant paidAt;
     private @Nullable Instant cancelledAt;
+    private @Nullable CancelReason cancelReason;
     private Instant updatedAt;
 
     private Order(
             UUID id, UUID customerId, UUID businessId, UUID locationId, String businessDisplayName,
             String locationName, String reference, OrderStatus status, DeliveryAddress delivery, OrderQuote quote,
-            List<OrderLine> lines, Instant placedAt, @Nullable Instant cancelledAt, Instant updatedAt) {
+            List<OrderLine> lines, Instant placedAt, @Nullable Instant paidAt, @Nullable Instant cancelledAt,
+            @Nullable CancelReason cancelReason, Instant updatedAt) {
         this.id = id;
         this.customerId = customerId;
         this.businessId = businessId;
@@ -41,32 +44,45 @@ public class Order {
         this.quote = quote;
         this.lines = List.copyOf(lines);
         this.placedAt = placedAt;
+        this.paidAt = paidAt;
         this.cancelledAt = cancelledAt;
+        this.cancelReason = cancelReason;
         this.updatedAt = updatedAt;
     }
 
     public static Order place(OrderDraft draft, String reference, Instant now) {
         return new Order(
             UUID.randomUUID(), draft.customerId(), draft.businessId(), draft.locationId(),
-            draft.businessDisplayName(), draft.locationName(), reference, OrderStatus.PLACED, draft.delivery(),
-            draft.quote(), draft.lines(), now, null, now);
+            draft.businessDisplayName(), draft.locationName(), reference, OrderStatus.PENDING_PAYMENT,
+            draft.delivery(), draft.quote(), draft.lines(), now, null, null, null, now);
     }
 
     public static Order reconstitute(
             UUID id, UUID customerId, UUID businessId, UUID locationId, String businessDisplayName,
             String locationName, String reference, OrderStatus status, DeliveryAddress delivery, OrderQuote quote,
-            List<OrderLine> lines, Instant placedAt, @Nullable Instant cancelledAt, Instant updatedAt) {
+            List<OrderLine> lines, Instant placedAt, @Nullable Instant paidAt, @Nullable Instant cancelledAt,
+            @Nullable CancelReason cancelReason, Instant updatedAt) {
         return new Order(
             id, customerId, businessId, locationId, businessDisplayName, locationName, reference, status, delivery,
-            quote, lines, placedAt, cancelledAt, updatedAt);
+            quote, lines, placedAt, paidAt, cancelledAt, cancelReason, updatedAt);
     }
 
-    public void cancel(Instant now) {
-        if (status != OrderStatus.PLACED) {
-            throw new ConflictException("only a placed order can be cancelled");
+    public void markPaid(Instant now) {
+        if (status != OrderStatus.PENDING_PAYMENT) {
+            throw new ConflictException("this order cannot be paid");
+        }
+        this.status = OrderStatus.PLACED;
+        this.paidAt = now;
+        this.updatedAt = now;
+    }
+
+    public void cancel(Instant now, CancelReason reason) {
+        if (status != OrderStatus.PENDING_PAYMENT && status != OrderStatus.PLACED) {
+            throw new ConflictException("this order can no longer be cancelled");
         }
         this.status = OrderStatus.CANCELLED;
         this.cancelledAt = now;
+        this.cancelReason = reason;
         this.updatedAt = now;
     }
 
@@ -116,6 +132,14 @@ public class Order {
 
     public Instant placedAt() {
         return placedAt;
+    }
+
+    public @Nullable Instant paidAt() {
+        return paidAt;
+    }
+
+    public @Nullable CancelReason cancelReason() {
+        return cancelReason;
     }
 
     public @Nullable Instant cancelledAt() {

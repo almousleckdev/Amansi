@@ -210,7 +210,7 @@ class OrderControllerIntegrationTests {
                 .contentType(MediaType.APPLICATION_JSON).content(placeBody(ONE_OFF, total)))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.reference").value(matchesPattern("AMS-[A-Z2-9]{8}")))
-            .andExpect(jsonPath("$.status").value("PLACED"))
+            .andExpect(jsonPath("$.status").value("PENDING_PAYMENT"))
             .andExpect(jsonPath("$.business.displayName").value("Chez Awa"))
             .andExpect(jsonPath("$.location.name").value("Awa Hamdallaye"))
             .andExpect(jsonPath("$.delivery.landmark").value("blue gate near Total"))
@@ -332,7 +332,7 @@ class OrderControllerIntegrationTests {
         mockMvc.perform(post(ORDERS).header("Authorization", customerToken)
                 .contentType(MediaType.APPLICATION_JSON).content(json))
             .andExpect(status().isCreated())
-            .andExpect(jsonPath("$.status").value("PLACED"))
+            .andExpect(jsonPath("$.status").value("PENDING_PAYMENT"))
             .andExpect(jsonPath("$.total.amountMinorUnits").value(total));
         mockMvc.perform(get(ORDERS).header("Authorization", otherCustomerToken))
             .andExpect(jsonPath("$.items.length()").value(0));
@@ -391,6 +391,6 @@ class OrderControllerIntegrationTests {
                 .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("RESOURCE_NOT_FOUND"));
         }
         mockMvc.perform(get(ORDERS + "/" + mine).header("Authorization", customerToken))
-            .andExpect(jsonPath("$.status").value("PLACED"));
+            .andExpect(jsonPath("$.status").value("PENDING_PAYMENT"));
     }
 }

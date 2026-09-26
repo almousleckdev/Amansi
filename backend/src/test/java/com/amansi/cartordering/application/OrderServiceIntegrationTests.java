@@ -258,7 +258,7 @@ class OrderServiceIntegrationTests {
 
         var order = place(customer, near(), quote.total());
 
-        assertThat(order.status()).isEqualTo(OrderStatus.PLACED);
+        assertThat(order.status()).isEqualTo(OrderStatus.PENDING_PAYMENT);
         assertThat(OrderReference.isValid(order.reference())).isTrue();
         assertThat(order.customerId()).isEqualTo(customer);
         assertThat(order.businessId()).isEqualTo(business);
