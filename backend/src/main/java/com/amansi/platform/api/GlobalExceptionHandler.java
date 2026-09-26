@@ -113,6 +113,11 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(ProviderUnavailableException.class)
+    public ProblemDetail handleProviderUnavailable(ProviderUnavailableException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.BAD_GATEWAY, "Bad Gateway", "PROVIDER_UNAVAILABLE", exception.getMessage());
+    }
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ProblemDetail handleUnreadableBody(HttpMessageNotReadableException exception, HttpServletRequest request) {
         return problemDetail(request, HttpStatus.BAD_REQUEST, "Invalid Request", "INVALID_REQUEST", "the request body is missing or malformed");

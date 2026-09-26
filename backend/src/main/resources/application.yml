@@ -55,6 +55,17 @@ amansi:
     delivery-fee-per-km: 100
     delivery-max-fee: 3000
     commission-rate-basis-points: 1500
+  jobs:
+    enabled: true
+  orders:
+    payment-expiry-minutes: 15
+    expiry-scan-interval: PT60S
+  payments:
+    provider: stripe
+    reconcile-interval: PT10S
+    stripe:
+      secret-key: ${STRIPE_SECRET_KEY:}
+      webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
 
 management:
   endpoints:
