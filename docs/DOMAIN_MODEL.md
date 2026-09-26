@@ -240,7 +240,9 @@ PLACED
 FAILED_DELIVERY  (terminal, reached from OUT_FOR_DELIVERY)
 ```
 
-A vendor and a driver only ever see a paid order: `PENDING_PAYMENT` orders are invisible to both.
+A vendor and a driver only ever see a paid order. Row-level security alone does not hide
+`PENDING_PAYMENT` orders from the owning business, so every vendor and driver read (later slices)
+MUST filter to paid statuses (`PLACED` and later).
 Placing an order creates it `PENDING_PAYMENT`. An order that is not paid within a configurable
 window (default 15 minutes) is cancelled with the reason `PAYMENT_EXPIRED`. Status changes are
 compare-and-set, so a payment and a cancel that race have exactly one winner. The cart is
@@ -275,10 +277,11 @@ not a change to the domain. The structures below are drawn regardless of custody
 models need the same records; what differs is which party's system of record is authoritative for
 the money movement.
 
-**Payment** attributes: id, `order_id`, amount breakdown (subtotal, delivery fee, promotion
-discount, commission amount, total charged to customer), status (`PENDING`, `CAPTURED`,
-`FAILED`, `REFUND_PENDING`, `REFUNDED`, `REFUND_FAILED`), provider identifier and provider
-reference (opaque to the domain).
+**Payment** attributes: id, `order_id`, the order total charged to the customer (the breakdown of
+subtotal, delivery fee, promotion discount and commission lives on the Order snapshot, not on the
+Payment), status (`PENDING`, `CAPTURED`, `FAILED`, `REFUND_PENDING`, `REFUNDED`,
+`REFUND_FAILED`), provider identifier and provider reference (opaque to the domain), the
+provider refund reference and the refund attempt number.
 
 One Payment per Order. A payment is captured **only** by a signature-verified provider webhook,
 never by a client statement, and the amount and currency in the webhook must equal the Payment's;
@@ -288,6 +291,29 @@ cancelled or expired, is refunded **in full** (food, delivery fee and commission
 issued by a scheduled reconciler (about every 10 seconds) using a refund idempotency key per
 Payment, so it happens at most once; a refund that fails is visible to Platform Admin and can be
 retried. Cancellation windows and partial refunds remain open (`PRQ-6`).
+
+Payment transitions (anything else is a domain error): `PENDING → CAPTURED`, `FAILED → CAPTURED`
+(captured money is always recorded), `PENDING → FAILED`, `CAPTURED → REFUND_PENDING`,
+`REFUND_FAILED → REFUND_PENDING` (retry), `REFUND_PENDING → REFUNDED`, `REFUND_PENDING →
+REFUND_FAILED`, and, because a verified refund event is the truth, `REFUNDED → REFUND_FAILED` and
+`REFUND_FAILED → REFUNDED`. A verified refund event overrides the refund state recorded from the
+provider's answer to the refund call: a refund reported as succeeded that later fails moves the
+Payment to `REFUND_FAILED` (and onto the admin list), and a refund recorded as failed after a
+timeout that the provider reports as succeeded moves it to `REFUNDED`. An event whose refund id
+differs from the Payment's recorded refund reference is ignored; when no reference is recorded
+yet, the event's refund id is adopted.
+
+Refund idempotency keys: the first attempt uses `refund-<paymentId>`; each retry after a
+provider-confirmed failure (a verified failure event, which leaves a refund reference on the
+Payment) is a new provider refund with `refund-<paymentId>-<n>`. A retry after a timeout or
+outage, where the provider never confirmed a refund, reuses the same key so the provider replays
+the original request. Only one caller at a time may drive a refund: a refund stuck without a
+provider reference is re-claimed only after it has been untouched for a minute.
+
+The Stripe webhook endpoint must be subscribed to `payment_intent.succeeded`,
+`payment_intent.payment_failed`, `payment_intent.canceled`, `refund.updated` and `refund.failed`
+(not `charge.refunded`). The reconciler runs about every 10 seconds and never polls Stripe: a
+payment that succeeds late is only learned through the webhook.
 
 **CommissionRule** attributes: id, `business_id`, percentage, effective date range. The platform
 default rate for V1 is **15% of the menu subtotal** (never of the delivery fee) and is

@@ -191,12 +191,15 @@ class OrderPaymentServicesIntegrationTests {
             pool.shutdown();
 
             var finalStatus = seed.orderStatus(id);
+            assertThat(finalStatus.equals("PLACED")).isEqualTo(cancelResult.equals("CANCEL_LOST"));
             if (payResult.equals("PLACED")) {
-                assertThat(finalStatus).isIn("PLACED", "CANCELLED");
+                assertThat(seed.orderPaidAt(id)).isNotNull();
+                assertThat(finalStatus).isEqualTo(cancelResult.equals("CANCEL_LOST") ? "PLACED" : "CANCELLED");
             } else {
                 assertThat(payResult).isEqualTo("NOT_PAYABLE");
-                assertThat(finalStatus).isEqualTo("CANCELLED");
                 assertThat(cancelResult).isEqualTo("CANCELLED_BY_CUSTOMER");
+                assertThat(finalStatus).isEqualTo("CANCELLED");
+                assertThat(seed.orderPaidAt(id)).isNull();
             }
         }
     }

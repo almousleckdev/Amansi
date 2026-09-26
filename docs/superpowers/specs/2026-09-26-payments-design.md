@@ -161,8 +161,9 @@ fake provider is used by every domain and application test.
   not change the order; it is recorded as a rejected event for follow-up and answered 200 (so
   Stripe does not retry forever).
 - Handled: `payment_intent.succeeded`, `payment_intent.payment_failed` (recorded, the payment stays
-  `PENDING`), `payment_intent.canceled`, `charge.refunded` and the refund failure event. Everything
-  else is acknowledged and ignored.
+  `PENDING`), `payment_intent.canceled`, `refund.updated` and `refund.failed` (the endpoint must be
+  subscribed to exactly these five; `charge.refunded` is not used). Everything else is acknowledged
+  and ignored.
 - Response 200 only after the change is committed; on an internal error the response is 500 so
   Stripe retries. Handlers are idempotent, so a retry is safe.
 
@@ -171,8 +172,12 @@ fake provider is used by every domain and application test.
 - Triggered by `OrderCancelled` for a `CAPTURED` payment, or by a late payment. The refund is for
   the full captured amount, created with the idempotency key `refund-<paymentId>` (so a retried
   listener or a duplicate event cannot refund twice), and the payment goes to `REFUND_PENDING`.
-- `charge.refunded` (or the Stripe refund success event) moves it to `REFUNDED`; a failure moves it
-  to `REFUND_FAILED`.
+- A verified `refund.updated` (succeeded) moves it to `REFUNDED`; `refund.updated` (failed or
+  canceled) or `refund.failed` moves it to `REFUND_FAILED`. A verified refund event is the truth and
+  overrides the state recorded from the refund call (`REFUNDED → REFUND_FAILED`,
+  `REFUND_FAILED → REFUNDED`); an event for a different refund id than the recorded one is ignored.
+  A retry after a provider-confirmed failure is a new refund with the key
+  `refund-<paymentId>-<n>`; a retry after a timeout reuses the same key.
 - The listener runs after the cancelling transaction commits and is retried through the Spring
   Modulith event publication registry (`spring-modulith-starter-jpa` is already a dependency).
 - **Refund failures are visible.** `GET /api/v1/admin/payments?status=REFUND_FAILED` lists them and

@@ -251,7 +251,7 @@ class OrderServiceIntegrationTests {
     }
 
     @Test
-    void placingCreatesThePlacedOrderWithTheFullSnapshotAndConvertsTheCart() {
+    void placingCreatesAPendingPaymentOrderWithTheFullSnapshotAndConvertsTheCart() {
         var customer = UUID.randomUUID();
         fillCart(customer, large, 2);
         var quote = quote(customer, near());
