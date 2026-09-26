@@ -257,6 +257,45 @@ class OrderRepositoryIntegrationTests extends PostgresIntegrationTest {
     }
 
     @Test
+    void theVendorFieldsRoundTripThroughInsertAndUpdate() {
+        var customer = UUID.randomUUID();
+        var base = order(customer, businessA, locationA, "AMS-VVVVVVVV", NOON);
+        var accepted = NOON.plusSeconds(10);
+        var preparing = NOON.plusSeconds(20);
+        var ready = NOON.plusSeconds(30);
+        var rejected = NOON.plusSeconds(40);
+        var stored = Order.reconstitute(
+            base.id(), customer, businessA, locationA, "Chez Awa", "Awa Hamdallaye", "AMS-VVVVVVVV", OrderStatus.PLACED,
+            base.delivery(), base.quote(), base.lines(), NOON, NOON, accepted, preparing, ready, rejected, null, null,
+            "out of rice", NOON);
+
+        asCustomer(customer, () -> repository.insert(stored));
+        var loaded = asCustomer(customer, () -> repository.findByIdAndCustomerId(stored.id(), customer)).orElseThrow();
+
+        assertThat(loaded.acceptedAt()).isEqualTo(accepted);
+        assertThat(loaded.preparingAt()).isEqualTo(preparing);
+        assertThat(loaded.readyAt()).isEqualTo(ready);
+        assertThat(loaded.rejectedAt()).isEqualTo(rejected);
+        assertThat(loaded.statusReason()).isEqualTo("out of rice");
+
+        var changed = Order.reconstitute(
+            base.id(), customer, businessA, locationA, "Chez Awa", "Awa Hamdallaye", "AMS-VVVVVVVV", OrderStatus.REJECTED,
+            base.delivery(), base.quote(), base.lines(), NOON, NOON, accepted.plusSeconds(1), preparing.plusSeconds(1),
+            ready.plusSeconds(1), rejected.plusSeconds(1), null, null, "closed early", NOON.plusSeconds(50));
+
+        var updated = asCustomer(customer, () -> repository.update(changed, OrderStatus.PLACED));
+        var reloaded = asCustomer(customer, () -> repository.findByIdAndCustomerId(stored.id(), customer)).orElseThrow();
+
+        assertThat(updated).isTrue();
+        assertThat(reloaded.status()).isEqualTo(OrderStatus.REJECTED);
+        assertThat(reloaded.acceptedAt()).isEqualTo(accepted.plusSeconds(1));
+        assertThat(reloaded.preparingAt()).isEqualTo(preparing.plusSeconds(1));
+        assertThat(reloaded.readyAt()).isEqualTo(ready.plusSeconds(1));
+        assertThat(reloaded.rejectedAt()).isEqualTo(rejected.plusSeconds(1));
+        assertThat(reloaded.statusReason()).isEqualTo("closed early");
+    }
+
+    @Test
     void theListIsNewestFirstThenIdAndPagedWithATotal() {
         var customer = UUID.randomUUID();
         var oldest = order(customer, businessA, locationA, "AMS-AAAAAAAA", NOON);
