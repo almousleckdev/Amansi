@@ -139,8 +139,9 @@ distinct records, not a shared identity.
 | Driver model | Platform-managed driver pool, dispatched across vendors |
 | Tenant isolation strategy | Shared database, `business_id` on every tenant-owned record, enforced isolation (app layer + DB row-level security) |
 | Staff scope | Staff accounts belong to the Business (tenant), assignable to specific Locations |
-| Commission model | Per-vendor configurable rate, platform-set default. The platform default is **15% per order for V1** and must be configurable, never hard-coded. Which amounts the 15% applies to is open (§8, PRQ-24). |
-| Delivery fee (confirmed 2026-09-25) | Platform-calculated, not vendor-set, and **distance-based**, not flat-rate. The calculation parameters must be configurable. The formula itself (base amount, per-kilometre rate, minimum and maximum, rounding in XOF) is open (§8, PRQ-23). |
+| Commission model (confirmed 2026-09-26) | Per-vendor configurable rate with a platform default. The platform default for V1 is **15% of the food subtotal, excluding delivery fees**, and it must be configurable, never hard-coded. The vendor receives the remaining 85% of the food subtotal. Not yet implemented. |
+| Delivery fee (confirmed 2026-09-26) | Platform-calculated, not vendor-set, and **distance-based**: **500 XOF base plus 100 XOF per kilometre**, with a **minimum of 500 XOF and a maximum of 3,000 XOF**, **rounded to the nearest 100 XOF**. Every value is configurable. Whether distance is straight-line or by road is open (§8, PRQ-23). Not yet implemented. |
+| Earnings split (confirmed 2026-09-26) | Amansi takes the 15% commission on the food subtotal and nothing from the delivery fee, so its revenue is the commission. The vendor receives the remaining 85% of the food subtotal. **The driver receives the delivery fee as earnings.** Vendor and driver dashboards must show earnings, transaction history and payout status (the payments slice). Not yet implemented. |
 | Catalog model | Generic Product/Category/Option model from day one, reusable beyond restaurants |
 | Category taxonomy ownership | Platform Admin owns and manages the global category taxonomy. Vendors select existing categories for their products and cannot create duplicate global categories. Vendor-specific menu organization is a separate, vendor-owned concept. |
 | Cancellation/refund authority | Tiered: customer can self-cancel before vendor acceptance; vendor can cancel/reject before preparation begins; platform admin can cancel/refund at any stage |
@@ -263,13 +264,14 @@ These are **not implemented and not assumed**. Each blocks the directly related 
     counts as one of the 3 offers, and whether a driver who declined or timed out may be offered
     the same task again. Also open: what happens to an active `DeliveryTask` when an admin forces
     a driver's suspension mid-delivery, especially after pickup.
-23. **Delivery fee formula** — The fee is distance-based and configurable. Not defined: the base
-    amount, the per-kilometre rate, any minimum or maximum, whether distance is straight-line or
-    by road, and rounding in XOF, which has no minor unit.
-24. **Commission base and earnings split** — The platform default commission is 15% per order.
-    Not defined: whether it applies to the item subtotal only or also to the delivery fee, how
-    promotions affect the base, how a driver's delivery earnings are calculated (a share of the
-    delivery fee, a fixed amount, or another rule), and how rounding is done in XOF.
+23. **Delivery fee formula** — Mostly resolved 2026-09-26: 500 XOF base plus 100 XOF per
+    kilometre, minimum 500, maximum 3,000, rounded to the nearest 100, all configurable (§7). Still
+    open: whether distance is measured in a straight line between the two pins or by road.
+24. **Commission base and earnings split** — Resolved 2026-09-26 (§7): 15% of the food subtotal,
+    excluding delivery fees; the vendor receives the remaining 85%; the driver receives the
+    delivery fee. Still open: how promotions affect the commission base (no promotions exist yet),
+    and how the commission is rounded in whole XOF (the vendor's share is the subtotal minus the
+    rounded commission, so the two always add up to the subtotal).
 25. **Dispatch timing values** — Not defined: the no-driver timeout (how long a task keeps
     looking when no driver is online before it becomes `DISPATCH_FAILED`), the heartbeat timeout
     after which a driver is treated as unavailable, and which of the 5 km and 10 km radii is the
