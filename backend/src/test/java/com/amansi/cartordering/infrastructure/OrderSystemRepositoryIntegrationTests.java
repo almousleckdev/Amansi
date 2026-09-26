@@ -81,15 +81,56 @@ class OrderSystemRepositoryIntegrationTests extends PostgresIntegrationTest {
         assertThat(seed.orderCancelReason(old)).isEqualTo("PAYMENT_EXPIRED");
     }
 
+    private UUID paidOrder(String reference, String status, Instant paidAt) {
+        var id = order(reference, "PLACED", NOON.minusSeconds(3600));
+        seed.markOrderPaid(id, paidAt);
+        seed.setOrderStatus(id, status);
+        return id;
+    }
+
     @Test
-    void cancelledAmongReturnsOnlyCancelledIds() {
-        var cancelled = order("AMS-HHHHHHHH", "CANCELLED", NOON);
+    void unansweredPaidOrdersOlderThanTheCutoffAreCancelledWithTheReason() {
+        var stale = paidOrder("AMS-AAAAAAAA", "PLACED", NOON.minusSeconds(1200));
+        var fresh = paidOrder("AMS-BBBBBBBB", "PLACED", NOON.minusSeconds(60));
+        var accepted = paidOrder("AMS-CCCCCCCC", "ACCEPTED", NOON.minusSeconds(1200));
+        var rejected = paidOrder("AMS-DDDDDDDD", "REJECTED", NOON.minusSeconds(1200));
+        var unpaid = order("AMS-EEEEEEEE", "PENDING_PAYMENT", NOON.minusSeconds(3600));
+
+        var cancelled = system.expireUnansweredPaid(NOON.minusSeconds(900), NOON);
+
+        assertThat(cancelled).isEqualTo(1);
+        assertThat(seed.orderStatus(stale)).isEqualTo("CANCELLED");
+        assertThat(seed.orderCancelReason(stale)).isEqualTo("VENDOR_NO_RESPONSE");
+        assertThat(seed.orderStatus(fresh)).isEqualTo("PLACED");
+        assertThat(seed.orderStatus(accepted)).isEqualTo("ACCEPTED");
+        assertThat(seed.orderStatus(rejected)).isEqualTo("REJECTED");
+        assertThat(seed.orderStatus(unpaid)).isEqualTo("PENDING_PAYMENT");
+    }
+
+    @Test
+    void theCutoffIsStrictSoAnOrderPaidExactlyAtItIsKept() {
+        var boundary = paidOrder("AMS-FFFFFFFF", "PLACED", NOON.minusSeconds(900));
+
+        var cancelled = system.expireUnansweredPaid(NOON.minusSeconds(900), NOON);
+
+        assertThat(cancelled).isZero();
+        assertThat(seed.orderStatus(boundary)).isEqualTo("PLACED");
+    }
+
+    @Test
+    void closedWithoutFulfilmentCoversCancelledAndRejectedOnly() {
+        var cancelled = order("AMS-GGGGGGGG", "CANCELLED", NOON);
+        var rejected = order("AMS-HHHHHHHH", "REJECTED", NOON);
         var placed = order("AMS-JJJJJJJJ", "PLACED", NOON);
-        var pending = order("AMS-KKKKKKKK", "PENDING_PAYMENT", NOON);
+        var accepted = order("AMS-KKKKKKKK", "ACCEPTED", NOON);
+        var preparing = order("AMS-LLLLLLLL", "PREPARING", NOON);
+        var ready = order("AMS-MMMMMMMM", "READY_FOR_PICKUP", NOON);
+        var pending = order("AMS-NNNNNNNN", "PENDING_PAYMENT", NOON);
 
-        var result = system.cancelledAmong(Set.of(cancelled, placed, pending, UUID.randomUUID()));
+        var result = system.closedWithoutFulfilmentAmong(
+            Set.of(cancelled, rejected, placed, accepted, preparing, ready, pending, UUID.randomUUID()));
 
-        assertThat(result).containsExactly(cancelled);
-        assertThat(system.cancelledAmong(Set.of())).isEmpty();
+        assertThat(result).containsExactlyInAnyOrder(cancelled, rejected);
+        assertThat(system.closedWithoutFulfilmentAmong(Set.of())).isEmpty();
     }
 }

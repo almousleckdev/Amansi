@@ -52,12 +52,21 @@ class OrderSystemRepositoryImpl implements OrderSystemRepository {
     }
 
     @Override
-    public Set<UUID> cancelledAmong(Set<UUID> orderIds) {
+    public int expireUnansweredPaid(Instant paidBefore, Instant now) {
+        return adminJdbc.update("""
+            update cartordering.orders
+            set status = 'CANCELLED', cancelled_at = ?, cancel_reason = 'VENDOR_NO_RESPONSE', updated_at = ?
+            where status = 'PLACED' and paid_at < ?
+            """, Timestamp.from(now), Timestamp.from(now), Timestamp.from(paidBefore));
+    }
+
+    @Override
+    public Set<UUID> closedWithoutFulfilmentAmong(Set<UUID> orderIds) {
         if (orderIds.isEmpty()) {
             return Set.of();
         }
         return new HashSet<>(namedAdminJdbc.queryForList(
-            "select id from cartordering.orders where status = 'CANCELLED' and id in (:ids)",
+            "select id from cartordering.orders where status in ('CANCELLED', 'REJECTED') and id in (:ids)",
             new MapSqlParameterSource("ids", orderIds), UUID.class));
     }
 }

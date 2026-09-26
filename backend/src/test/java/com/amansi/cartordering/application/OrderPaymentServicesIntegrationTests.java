@@ -132,11 +132,11 @@ class OrderPaymentServicesIntegrationTests extends PostgresIntegrationTest {
     }
 
     @Test
-    void cancelledAmongIsPublishedThroughTheQuery() {
+    void closedWithoutFulfilmentAmongIsPublishedThroughTheQuery() {
         var cancelled = seed.orderWithTotal(UUID.randomUUID(), business, location, "AMS-FFFFFFFF", "CANCELLED", 6890, NOON);
         var placed = seed.orderWithTotal(UUID.randomUUID(), business, location, "AMS-GGGGGGGG", "PLACED", 6890, NOON);
 
-        assertThat(query.cancelledAmong(Set.of(cancelled, placed))).containsExactly(cancelled);
+        assertThat(query.closedWithoutFulfilmentAmong(Set.of(cancelled, placed))).containsExactly(cancelled);
     }
 
     @Test

@@ -72,7 +72,7 @@ public class PaymentReconciler {
             return List.of();
         }
         Set<UUID> orderIds = candidates.stream().map(Payment::orderId).collect(Collectors.toSet());
-        var cancelled = orderPaymentQuery.cancelledAmong(orderIds);
+        var cancelled = orderPaymentQuery.closedWithoutFulfilmentAmong(orderIds);
         return candidates.stream().filter(payment -> cancelled.contains(payment.orderId())).toList();
     }
 

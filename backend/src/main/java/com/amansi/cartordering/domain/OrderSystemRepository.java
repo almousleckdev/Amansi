@@ -13,5 +13,7 @@ public interface OrderSystemRepository {
 
     int expireUnpaid(Instant placedBefore, Instant now);
 
-    Set<UUID> cancelledAmong(Set<UUID> orderIds);
+    int expireUnansweredPaid(Instant paidBefore, Instant now);
+
+    Set<UUID> closedWithoutFulfilmentAmong(Set<UUID> orderIds);
 }
