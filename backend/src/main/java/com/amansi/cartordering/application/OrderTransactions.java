@@ -66,8 +66,11 @@ public class OrderTransactions {
         carts.lockCartsOf(customerId);
         var order = orders.findByIdAndCustomerId(orderId, customerId)
             .orElseThrow(() -> new ResourceNotFoundException("order not found"));
+        var previous = order.status();
         order.cancel(clock.instant(), CancelReason.CUSTOMER_REQUEST);
-        orders.update(order);
+        if (!orders.update(order, previous)) {
+            throw new ConflictException("the order changed while it was being cancelled, please try again");
+        }
         return order;
     }
 

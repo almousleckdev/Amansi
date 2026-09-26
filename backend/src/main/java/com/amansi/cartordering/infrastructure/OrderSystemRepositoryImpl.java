@@ -1,0 +1,63 @@
+package com.amansi.cartordering.infrastructure;
+
+import com.amansi.cartordering.domain.OrderStatus;
+import com.amansi.cartordering.domain.OrderSystemRepository;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.HashSet;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+@Repository
+class OrderSystemRepositoryImpl implements OrderSystemRepository {
+
+    private final JdbcTemplate adminJdbc;
+    private final NamedParameterJdbcTemplate namedAdminJdbc;
+
+    OrderSystemRepositoryImpl(@Qualifier("adminJdbcTemplate") JdbcTemplate adminJdbc) {
+        this.adminJdbc = adminJdbc;
+        this.namedAdminJdbc = new NamedParameterJdbcTemplate(adminJdbc);
+    }
+
+    @Override
+    public boolean markPaid(UUID orderId, Instant now) {
+        return adminJdbc.update("""
+            update cartordering.orders set status = 'PLACED', paid_at = ?, updated_at = ?
+            where id = ? and status = 'PENDING_PAYMENT'
+            """, Timestamp.from(now), Timestamp.from(now), orderId) == 1;
+    }
+
+    @Override
+    public Optional<OrderStatus> statusOf(UUID orderId) {
+        return adminJdbc.query(
+                "select status from cartordering.orders where id = ?",
+                (rs, rowNum) -> OrderStatus.valueOf(rs.getString("status")), orderId)
+            .stream().findFirst();
+    }
+
+    @Override
+    public int expireUnpaid(Instant placedBefore, Instant now) {
+        return adminJdbc.update("""
+            update cartordering.orders
+            set status = 'CANCELLED', cancelled_at = ?, cancel_reason = 'PAYMENT_EXPIRED', updated_at = ?
+            where status = 'PENDING_PAYMENT' and placed_at < ?
+            """, Timestamp.from(now), Timestamp.from(now), Timestamp.from(placedBefore));
+    }
+
+    @Override
+    public Set<UUID> cancelledAmong(Set<UUID> orderIds) {
+        if (orderIds.isEmpty()) {
+            return Set.of();
+        }
+        return new HashSet<>(namedAdminJdbc.queryForList(
+            "select id from cartordering.orders where status = 'CANCELLED' and id in (:ids)",
+            new MapSqlParameterSource("ids", orderIds), UUID.class));
+    }
+}

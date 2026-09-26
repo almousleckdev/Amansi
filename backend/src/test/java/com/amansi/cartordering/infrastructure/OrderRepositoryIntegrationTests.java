@@ -29,7 +29,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.jdbc.BadSqlGrammarException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -214,11 +213,9 @@ class OrderRepositoryIntegrationTests {
         var later = NOON.plusSeconds(90);
         order.cancel(later, CancelReason.CUSTOMER_REQUEST);
 
-        asCustomer(customer, () -> {
-            repository.update(order);
-            return null;
-        });
+        var updated = asCustomer(customer, () -> repository.update(order, OrderStatus.PENDING_PAYMENT));
 
+        assertThat(updated).isTrue();
         var loaded = asCustomer(customer, () -> repository.findByIdAndCustomerId(order.id(), customer)).orElseThrow();
         assertThat(loaded.status()).isEqualTo(OrderStatus.CANCELLED);
         assertThat(loaded.cancelledAt()).isEqualTo(later);
@@ -226,7 +223,7 @@ class OrderRepositoryIntegrationTests {
     }
 
     @Test
-    void updatingAnotherCustomersOrderFailsLoudlyAndChangesNothing() {
+    void updatingAnotherCustomersOrderReturnsFalseAndChangesNothing() {
         var owner = UUID.randomUUID();
         var stranger = UUID.randomUUID();
         var order = order(owner, businessA, locationA, "AMS-ABCDEFGH", NOON);
@@ -236,15 +233,44 @@ class OrderRepositoryIntegrationTests {
             order.delivery(), order.quote(), order.lines(), NOON, null, NOON.plusSeconds(60), CancelReason.CUSTOMER_REQUEST,
             NOON.plusSeconds(60));
 
-        assertThatThrownBy(() -> asCustomer(stranger, () -> {
-            repository.update(hijack);
-            return null;
-        })).isInstanceOf(InvalidDataAccessApiUsageException.class)
-            .hasMessageContaining("does not belong to this customer");
+        var updated = asCustomer(stranger, () -> repository.update(hijack, OrderStatus.PENDING_PAYMENT));
+
+        assertThat(updated).isFalse();
 
         var reloaded = asCustomer(owner, () -> repository.findByIdAndCustomerId(order.id(), owner)).orElseThrow();
         assertThat(reloaded.status()).isEqualTo(OrderStatus.PENDING_PAYMENT);
         assertThat(reloaded.cancelledAt()).isNull();
+    }
+
+    @Test
+    void aStaleExpectedStatusLosesTheUpdate() {
+        var customer = UUID.randomUUID();
+        var order = order(customer, businessA, locationA, "AMS-ABCDEFGH", NOON);
+        asCustomer(customer, () -> repository.insert(order));
+        order.cancel(NOON.plusSeconds(30), CancelReason.CUSTOMER_REQUEST);
+
+        var lost = asCustomer(customer, () -> repository.update(order, OrderStatus.PLACED));
+        var won = asCustomer(customer, () -> repository.update(order, OrderStatus.PENDING_PAYMENT));
+
+        assertThat(lost).isFalse();
+        assertThat(won).isTrue();
+        var loaded = asCustomer(customer, () -> repository.findByIdAndCustomerId(order.id(), customer)).orElseThrow();
+        assertThat(loaded.status()).isEqualTo(OrderStatus.CANCELLED);
+        assertThat(loaded.cancelReason()).isEqualTo(CancelReason.CUSTOMER_REQUEST);
+    }
+
+    @Test
+    void paidAtAndCancelReasonRoundTrip() {
+        var customer = UUID.randomUUID();
+        var paid = order(customer, businessA, locationA, "AMS-BCDEFGHJ", NOON);
+        paid.markPaid(NOON.plusSeconds(10));
+        asCustomer(customer, () -> repository.insert(paid));
+
+        var loaded = asCustomer(customer, () -> repository.findByIdAndCustomerId(paid.id(), customer)).orElseThrow();
+
+        assertThat(loaded.status()).isEqualTo(OrderStatus.PLACED);
+        assertThat(loaded.paidAt()).isEqualTo(NOON.plusSeconds(10));
+        assertThat(loaded.cancelReason()).isNull();
     }
 
     @Test

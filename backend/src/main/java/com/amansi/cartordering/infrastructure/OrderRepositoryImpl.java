@@ -1,5 +1,6 @@
 package com.amansi.cartordering.infrastructure;
 
+import com.amansi.cartordering.domain.CancelReason;
 import com.amansi.cartordering.domain.DeliveryAddress;
 import com.amansi.cartordering.domain.Order;
 import com.amansi.cartordering.domain.OrderLine;
@@ -37,13 +38,14 @@ class OrderRepositoryImpl implements OrderRepository {
         id, customer_id, business_id, location_id, business_display_name, location_name, reference, status,
         delivery_latitude, delivery_longitude, delivery_landmark, delivery_label, delivery_note, distance_meters,
         subtotal_minor_units, delivery_fee_minor_units, commission_minor_units, commission_rate_basis_points,
-        total_minor_units, currency, placed_at, cancelled_at, updated_at
+        total_minor_units, currency, placed_at, paid_at, cancelled_at, cancel_reason, updated_at
         """;
 
     private record OrderRow(
         UUID id, UUID customerId, UUID businessId, UUID locationId, String businessDisplayName, String locationName,
         String reference, OrderStatus status, DeliveryAddress delivery, OrderQuote quote, CurrencyCode currency,
-        Instant placedAt, @Nullable Instant cancelledAt, Instant updatedAt) {
+        Instant placedAt, @Nullable Instant paidAt, @Nullable Instant cancelledAt, @Nullable CancelReason cancelReason,
+        Instant updatedAt) {
     }
 
     private final JdbcTemplate jdbc;
@@ -60,7 +62,7 @@ class OrderRepositoryImpl implements OrderRepository {
         var delivery = order.delivery();
         var inserted = jdbc.update("""
             insert into cartordering.orders (%s)
-            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             on conflict (reference) do nothing
             """.formatted(ORDER_COLUMNS),
             order.id(), order.customerId(), order.businessId(), order.locationId(), order.businessDisplayName(),
@@ -68,8 +70,8 @@ class OrderRepositoryImpl implements OrderRepository {
             delivery.pin().longitude(), delivery.landmark(), delivery.label(), delivery.note(),
             quote.distanceMeters(), quote.subtotal().amountMinorUnits(), quote.deliveryFee().amountMinorUnits(),
             quote.commission().amountMinorUnits(), quote.commissionRateBasisPoints(), quote.total().amountMinorUnits(),
-            quote.subtotal().currency().name(), Timestamp.from(order.placedAt()), timestampOf(order.cancelledAt()),
-            Timestamp.from(order.updatedAt()));
+            quote.subtotal().currency().name(), Timestamp.from(order.placedAt()), timestampOf(order.paidAt()),
+            timestampOf(order.cancelledAt()), cancelReasonName(order.cancelReason()), Timestamp.from(order.updatedAt()));
         if (inserted == 0) {
             return false;
         }
@@ -97,16 +99,16 @@ class OrderRepositoryImpl implements OrderRepository {
     }
 
     @Override
-    public void update(Order order) {
+    public boolean update(Order order, OrderStatus expectedStatus) {
         var affected = jdbc.update("""
-            update cartordering.orders set status = ?, cancelled_at = ?, updated_at = ?
-            where id = ? and customer_id = ?
+            update cartordering.orders
+            set status = ?, cancelled_at = ?, cancel_reason = ?, paid_at = ?, updated_at = ?
+            where id = ? and customer_id = ? and status = ?
             """,
-            order.status().name(), timestampOf(order.cancelledAt()), Timestamp.from(order.updatedAt()), order.id(),
-            order.customerId());
-        if (affected != 1) {
-            throw new IllegalStateException("order was not updated because it does not belong to this customer");
-        }
+            order.status().name(), timestampOf(order.cancelledAt()), cancelReasonName(order.cancelReason()),
+            timestampOf(order.paidAt()), Timestamp.from(order.updatedAt()), order.id(), order.customerId(),
+            expectedStatus.name());
+        return affected == 1;
     }
 
     @Override
@@ -128,6 +130,10 @@ class OrderRepositoryImpl implements OrderRepository {
         return new Page<>(ordersOf(rows), pageRequest.page(), pageRequest.size(), total == null ? 0 : total);
     }
 
+    private static @Nullable String cancelReasonName(@Nullable CancelReason reason) {
+        return reason == null ? null : reason.name();
+    }
+
     private static @Nullable Timestamp timestampOf(@Nullable Instant instant) {
         return instant == null ? null : Timestamp.from(instant);
     }
@@ -144,13 +150,16 @@ class OrderRepositoryImpl implements OrderRepository {
         var delivery = new DeliveryAddress(
             GeoPoint.of(rs.getDouble("delivery_latitude"), rs.getDouble("delivery_longitude")),
             rs.getString("delivery_landmark"), rs.getString("delivery_label"), rs.getString("delivery_note"));
+        var paid = rs.getTimestamp("paid_at");
         var cancelled = rs.getTimestamp("cancelled_at");
+        var cancelReason = rs.getString("cancel_reason");
         return new OrderRow(
             (UUID) rs.getObject("id"), (UUID) rs.getObject("customer_id"), (UUID) rs.getObject("business_id"),
             (UUID) rs.getObject("location_id"), rs.getString("business_display_name"), rs.getString("location_name"),
             rs.getString("reference"), OrderStatus.valueOf(rs.getString("status")), delivery, quote, currency,
-            rs.getTimestamp("placed_at").toInstant(), cancelled == null ? null : cancelled.toInstant(),
-            rs.getTimestamp("updated_at").toInstant());
+            rs.getTimestamp("placed_at").toInstant(), paid == null ? null : paid.toInstant(),
+            cancelled == null ? null : cancelled.toInstant(),
+            cancelReason == null ? null : CancelReason.valueOf(cancelReason), rs.getTimestamp("updated_at").toInstant());
     }
 
     private List<Order> ordersOf(List<OrderRow> rows) {
@@ -205,7 +214,8 @@ class OrderRepositoryImpl implements OrderRepository {
             .map(row -> Order.reconstitute(
                 row.id(), row.customerId(), row.businessId(), row.locationId(), row.businessDisplayName(),
                 row.locationName(), row.reference(), row.status(), row.delivery(), row.quote(),
-                lines.getOrDefault(row.id(), List.of()), row.placedAt(), null, row.cancelledAt(), null, row.updatedAt()))
+                lines.getOrDefault(row.id(), List.of()), row.placedAt(), row.paidAt(), row.cancelledAt(),
+                row.cancelReason(), row.updatedAt()))
             .toList();
     }
 }

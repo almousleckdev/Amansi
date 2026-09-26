@@ -56,6 +56,12 @@ public class StorefrontSeed {
     }
 
     public UUID order(UUID customerId, UUID businessId, UUID locationId, String reference, String status) {
+        return orderWithTotal(customerId, businessId, locationId, reference, status, 6890, Instant.now());
+    }
+
+    public UUID orderWithTotal(
+            UUID customerId, UUID businessId, UUID locationId, String reference, String status, long totalXof,
+            Instant placedAt) {
         var id = UUID.randomUUID();
         jdbc.update("""
             insert into cartordering.orders
@@ -64,9 +70,18 @@ public class StorefrontSeed {
                  delivery_fee_minor_units, commission_minor_units, commission_rate_basis_points, total_minor_units,
                  currency, placed_at, updated_at)
             values (?, ?, ?, ?, 'Chez Awa', 'Awa Hamdallaye', ?, ?, 12.6968, -8.0029, 'blue gate', 6400, 5000, 1140,
-                    750, 1500, 6890, 'XOF', now(), now())
-            """, id, customerId, businessId, locationId, reference, status);
+                    750, 1500, ?, 'XOF', ?, ?)
+            """, id, customerId, businessId, locationId, reference, status, totalXof, Timestamp.from(placedAt),
+            Timestamp.from(placedAt));
         return id;
+    }
+
+    public String orderStatus(UUID orderId) {
+        return jdbc.queryForObject("select status from cartordering.orders where id = ?", String.class, orderId);
+    }
+
+    public String orderCancelReason(UUID orderId) {
+        return jdbc.queryForObject("select cancel_reason from cartordering.orders where id = ?", String.class, orderId);
     }
 
     public UUID orderLine(UUID orderId, UUID businessId, UUID productId, int quantity, long unitPriceXof) {
