@@ -125,6 +125,19 @@ public class StorefrontSeed {
             refundReference, paymentId);
     }
 
+    public void setPaymentStatus(UUID paymentId, String status) {
+        jdbc.update("update paymentscommission.payment set status = ? where id = ?", status, paymentId);
+    }
+
+    public void setOrderStatus(UUID orderId, String status) {
+        jdbc.update("update cartordering.orders set status = ? where id = ?", status, orderId);
+    }
+
+    public int webhookEventCount() {
+        var count = jdbc.queryForObject("select count(*) from paymentscommission.payment_webhook_event", Integer.class);
+        return count == null ? 0 : count;
+    }
+
     public String webhookEventOutcome(String providerEventId) {
         return jdbc.queryForObject(
             "select outcome from paymentscommission.payment_webhook_event where provider_event_id = ?",
