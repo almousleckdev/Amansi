@@ -1,0 +1,67 @@
+package com.amansi.cartordering.interfaces;
+
+import com.amansi.cartordering.domain.Order;
+import com.amansi.cartordering.interfaces.CartResponse.Price;
+import org.jspecify.annotations.Nullable;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+public record OrderResponse(
+    UUID id,
+    String reference,
+    String status,
+    Business business,
+    Location location,
+    Delivery delivery,
+    List<Line> lines,
+    Price subtotal,
+    Price deliveryFee,
+    Price commission,
+    int commissionRateBasisPoints,
+    Price total,
+    Instant placedAt,
+    @Nullable Instant cancelledAt) {
+
+    public record Business(UUID id, String displayName) {
+    }
+
+    public record Location(UUID id, String name) {
+    }
+
+    public record Delivery(
+        double latitude, double longitude, String landmark, @Nullable String label, @Nullable String note,
+        long distanceMeters) {
+    }
+
+    public record Option(UUID id, String name, Price priceDelta) {
+    }
+
+    public record Line(
+        UUID id, UUID productId, String productName, List<Option> options, int quantity, Price unitPrice,
+        Price lineTotal) {
+    }
+
+    public static OrderResponse from(Order order) {
+        var quote = order.quote();
+        var delivery = order.delivery();
+        return new OrderResponse(
+            order.id(), order.reference(), order.status().name(),
+            new Business(order.businessId(), order.businessDisplayName()),
+            new Location(order.locationId(), order.locationName()),
+            new Delivery(
+                delivery.pin().latitude(), delivery.pin().longitude(), delivery.landmark(), delivery.label(),
+                delivery.note(), quote.distanceMeters()),
+            order.lines().stream()
+                .map(line -> new Line(
+                    line.id(), line.productId(), line.productName(),
+                    line.options().stream()
+                        .map(option -> new Option(option.optionId(), option.optionName(), Price.from(option.priceDelta())))
+                        .toList(),
+                    line.quantity(), Price.from(line.unitPrice()), Price.from(line.lineTotal())))
+                .toList(),
+            Price.from(quote.subtotal()), Price.from(quote.deliveryFee()), Price.from(quote.commission()),
+            quote.commissionRateBasisPoints(), Price.from(quote.total()), order.placedAt(), order.cancelledAt());
+    }
+}

@@ -1,0 +1,386 @@
+package com.amansi.cartordering.interfaces;
+
+import com.amansi.identityinfrastructure.application.TokenService;
+import com.amansi.identityinfrastructure.domain.ActorType;
+import com.amansi.identityinfrastructure.domain.TokenPurpose;
+import com.amansi.testsupport.StorefrontSeed;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.utility.DockerImageName;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.UUID;
+import java.util.regex.Pattern;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesPattern;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@Testcontainers
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+class OrderControllerIntegrationTests {
+
+    @Container
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgis/postgis:18-3.6-alpine").asCompatibleSubstituteFor("postgres"))
+        .withUsername("postgres")
+        .withPassword("postgres")
+        .withDatabaseName("amansi")
+        .withInitScript("db-init/roles.sql");
+
+    @Container
+    static GenericContainer<?> redis = new GenericContainer<>(DockerImageName.parse("redis:7-alpine"))
+        .withExposedPorts(6379);
+
+    @DynamicPropertySource
+    static void properties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", () -> "amansi_app");
+        registry.add("spring.datasource.password", () -> "amansi_app");
+        registry.add("spring.flyway.url", postgres::getJdbcUrl);
+        registry.add("spring.flyway.user", () -> "postgres");
+        registry.add("spring.flyway.password", () -> "postgres");
+        registry.add("spring.data.redis.host", redis::getHost);
+        registry.add("spring.data.redis.port", () -> redis.getMappedPort(6379));
+    }
+
+    @TestConfiguration
+    static class FixedNoon {
+
+        @Bean
+        @Primary
+        Clock fixedClock() {
+            return Clock.fixed(Instant.parse("2026-09-26T12:00:00Z"), ZoneOffset.UTC);
+        }
+    }
+
+    private static final String CART = "/api/v1/customer/cart";
+    private static final String QUOTE = "/api/v1/customer/checkout/quote";
+    private static final String ORDERS = "/api/v1/customer/orders";
+    private static final Pattern ORDER_ID = Pattern.compile("\"id\"\\s*:\\s*\"([0-9a-f-]{36})\"");
+    private static final Pattern TOTAL = Pattern.compile("\"total\"\\s*:\\s*\\{\\s*\"amountMinorUnits\"\\s*:\\s*(\\d+)");
+    private static final String ONE_OFF = "\"latitude\":12.6968,\"longitude\":-8.0029,\"landmark\":\"blue gate near Total\"";
+
+    @Autowired
+    MockMvc mockMvc;
+
+    @Autowired
+    TokenService tokenService;
+
+    StorefrontSeed seed;
+    String customerToken;
+    String otherCustomerToken;
+    UUID business;
+    UUID location;
+    UUID riz;
+    UUID regular;
+
+    private String tokenFor(ActorType type) {
+        return "Bearer " + tokenService.issueAccessToken(UUID.randomUUID(), type, TokenPurpose.ACCESS, Duration.ofMinutes(15));
+    }
+
+    @BeforeEach
+    void seedRestaurant() {
+        seed = new StorefrontSeed(postgres.getJdbcUrl());
+        seed.reset();
+        customerToken = tokenFor(ActorType.CUSTOMER);
+        otherCustomerToken = tokenFor(ActorType.CUSTOMER);
+        business = seed.business("Chez Awa", "ACTIVE");
+        location = seed.location(business, "Awa Hamdallaye", 12.6392, -8.0029, "OPEN", 10000);
+        seed.hoursEveryDay(location, business, "08:00", "22:00");
+        var category = seed.category("Mains", "ACTIVE");
+        riz = seed.product(business, category, "Riz gras", 2500, "ACTIVE");
+        var size = seed.optionGroup(business, riz, "Size", true, 1, 1, 1);
+        regular = seed.option(business, size, "Regular", 0, 1);
+    }
+
+    private void fillCart(String token, int quantity) throws Exception {
+        mockMvc.perform(post(CART + "/items").header("Authorization", token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"locationId\":\"%s\",\"productId\":\"%s\",\"optionIds\":[\"%s\"],\"quantity\":%d}"
+                    .formatted(location, riz, regular, quantity)))
+            .andExpect(status().isCreated());
+    }
+
+    private long quotedTotal(String token) throws Exception {
+        var body = mockMvc.perform(post(QUOTE).header("Authorization", token)
+                .contentType(MediaType.APPLICATION_JSON).content("{" + ONE_OFF + "}"))
+            .andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString();
+        var matcher = TOTAL.matcher(body);
+        assertThat(matcher.find()).isTrue();
+        return Long.parseLong(matcher.group(1));
+    }
+
+    private static String placeBody(String address, long total) {
+        return "{%s,\"expectedTotal\":{\"amountMinorUnits\":%d,\"currency\":\"XOF\"}}".formatted(address, total);
+    }
+
+    private MvcResult place(String token, long total) throws Exception {
+        return mockMvc.perform(post(ORDERS).header("Authorization", token)
+                .contentType(MediaType.APPLICATION_JSON).content(placeBody(ONE_OFF, total)))
+            .andExpect(status().isCreated())
+            .andReturn();
+    }
+
+    private String orderId(MvcResult result) throws Exception {
+        var matcher = ORDER_ID.matcher(result.getResponse().getContentAsString());
+        assertThat(matcher.find()).isTrue();
+        return matcher.group(1);
+    }
+
+    @Test
+    void everyRouteRequiresACustomerToken() throws Exception {
+        var vendorToken = tokenFor(ActorType.VENDOR_STAFF);
+        var id = UUID.randomUUID();
+        var body = "{" + ONE_OFF + "}";
+
+        mockMvc.perform(post(QUOTE).contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isUnauthorized());
+        mockMvc.perform(post(QUOTE).header("Authorization", vendorToken).contentType(MediaType.APPLICATION_JSON).content(body))
+            .andExpect(status().isUnauthorized());
+        mockMvc.perform(post(ORDERS).contentType(MediaType.APPLICATION_JSON).content(placeBody(ONE_OFF, 1)))
+            .andExpect(status().isUnauthorized());
+        mockMvc.perform(post(ORDERS).header("Authorization", vendorToken).contentType(MediaType.APPLICATION_JSON).content(placeBody(ONE_OFF, 1)))
+            .andExpect(status().isUnauthorized());
+        mockMvc.perform(get(ORDERS)).andExpect(status().isUnauthorized());
+        mockMvc.perform(get(ORDERS).header("Authorization", vendorToken)).andExpect(status().isUnauthorized());
+        mockMvc.perform(get(ORDERS + "/" + id)).andExpect(status().isUnauthorized());
+        mockMvc.perform(post(ORDERS + "/" + id + "/cancel")).andExpect(status().isUnauthorized());
+        mockMvc.perform(post(ORDERS + "/" + id + "/cancel").header("Authorization", vendorToken)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void theQuoteShowsTheSubtotalFeeCommissionAndTotal() throws Exception {
+        fillCart(customerToken, 2);
+
+        mockMvc.perform(post(QUOTE).header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content("{" + ONE_OFF + "}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.subtotal.amountMinorUnits").value(5000))
+            .andExpect(jsonPath("$.subtotal.currency").value("XOF"))
+            .andExpect(jsonPath("$.commission.amountMinorUnits").value(750))
+            .andExpect(jsonPath("$.deliveryFee.amountMinorUnits").isNumber())
+            .andExpect(jsonPath("$.total.amountMinorUnits").isNumber())
+            .andExpect(jsonPath("$.distanceMeters").isNumber())
+            .andExpect(jsonPath("$.canOrder").value(true))
+            .andExpect(jsonPath("$.customerId").doesNotExist());
+    }
+
+    @Test
+    void aQuoteForAnEmptyCartCannotBeOrdered() throws Exception {
+        mockMvc.perform(post(QUOTE).header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content("{" + ONE_OFF + "}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.canOrder").value(false))
+            .andExpect(jsonPath("$.cannotOrderReason").value("EMPTY_CART"))
+            .andExpect(jsonPath("$.total.amountMinorUnits").value(0));
+    }
+
+    @Test
+    void placingReturns201WithTheOrderAndTheCartIsConverted() throws Exception {
+        fillCart(customerToken, 2);
+        var total = quotedTotal(customerToken);
+
+        mockMvc.perform(post(ORDERS).header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content(placeBody(ONE_OFF, total)))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.reference").value(matchesPattern("AMS-[A-Z2-9]{8}")))
+            .andExpect(jsonPath("$.status").value("PLACED"))
+            .andExpect(jsonPath("$.business.displayName").value("Chez Awa"))
+            .andExpect(jsonPath("$.location.name").value("Awa Hamdallaye"))
+            .andExpect(jsonPath("$.delivery.landmark").value("blue gate near Total"))
+            .andExpect(jsonPath("$.lines.length()").value(1))
+            .andExpect(jsonPath("$.lines[0].productName").value("Riz gras"))
+            .andExpect(jsonPath("$.lines[0].quantity").value(2))
+            .andExpect(jsonPath("$.lines[0].lineTotal.amountMinorUnits").value(5000))
+            .andExpect(jsonPath("$.subtotal.amountMinorUnits").value(5000))
+            .andExpect(jsonPath("$.commission.amountMinorUnits").value(750))
+            .andExpect(jsonPath("$.commissionRateBasisPoints").value(1500))
+            .andExpect(jsonPath("$.total.amountMinorUnits").value(total))
+            .andExpect(jsonPath("$.placedAt").exists())
+            .andExpect(jsonPath("$.cancelledAt").doesNotExist())
+            .andExpect(jsonPath("$.customerId").doesNotExist());
+
+        mockMvc.perform(get(CART).header("Authorization", customerToken))
+            .andExpect(jsonPath("$.lines.length()").value(0));
+    }
+
+    @Test
+    void aStaleTotalIsAConflictWithTheFreshAmounts() throws Exception {
+        fillCart(customerToken, 1);
+        var total = quotedTotal(customerToken);
+        seed.setProductPrice(riz, 3000);
+
+        mockMvc.perform(post(ORDERS).header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content(placeBody(ONE_OFF, total)))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.code").value("TOTAL_CHANGED"))
+            .andExpect(jsonPath("$.subtotal").value(3000))
+            .andExpect(jsonPath("$.total").isNumber())
+            .andExpect(jsonPath("$.currency").value("XOF"));
+        mockMvc.perform(get(CART).header("Authorization", customerToken))
+            .andExpect(jsonPath("$.lines.length()").value(1));
+        mockMvc.perform(get(ORDERS).header("Authorization", customerToken))
+            .andExpect(jsonPath("$.items.length()").value(0));
+    }
+
+    @Test
+    void placingWithAnEmptyCartOrAClosedRestaurantIsUnprocessable() throws Exception {
+        mockMvc.perform(post(ORDERS).header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content(placeBody(ONE_OFF, 1000)))
+            .andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.code").value("DOMAIN_RULE_VIOLATED"))
+            .andExpect(jsonPath("$.detail").value(containsString("EMPTY_CART")));
+
+        fillCart(customerToken, 1);
+        var total = quotedTotal(customerToken);
+        seed.setLocationStatus(location, "CLOSED");
+        mockMvc.perform(post(ORDERS).header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content(placeBody(ONE_OFF, total)))
+            .andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.detail").value(containsString("LOCATION_CLOSED")));
+    }
+
+    @Test
+    void anAddressOutsideTheRadiusIsUnprocessable() throws Exception {
+        fillCart(customerToken, 1);
+
+        mockMvc.perform(post(ORDERS).header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(placeBody("\"latitude\":13.2,\"longitude\":-8.0029,\"landmark\":\"far away place\"", 1000)))
+            .andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.detail").value(containsString("OUTSIDE_DELIVERY_AREA")));
+    }
+
+    @Test
+    void invalidRequestBodiesAreBadRequests() throws Exception {
+        fillCart(customerToken, 1);
+        var bad = new String[] {
+            "{\"latitude\":12.6968,\"longitude\":-8.0029,\"landmark\":\"ab\",\"expectedTotal\":{\"amountMinorUnits\":1000,\"currency\":\"XOF\"}}",
+            "{\"latitude\":91,\"longitude\":-8.0029,\"landmark\":\"blue gate\",\"expectedTotal\":{\"amountMinorUnits\":1000,\"currency\":\"XOF\"}}",
+            "{\"latitude\":12.6968,\"landmark\":\"blue gate\",\"expectedTotal\":{\"amountMinorUnits\":1000,\"currency\":\"XOF\"}}",
+            "{\"addressId\":\"%s\",\"latitude\":12.6968,\"longitude\":-8.0029,\"landmark\":\"blue gate\",\"expectedTotal\":{\"amountMinorUnits\":1000,\"currency\":\"XOF\"}}".formatted(UUID.randomUUID()),
+            "{\"expectedTotal\":{\"amountMinorUnits\":1000,\"currency\":\"XOF\"}}",
+            "{" + ONE_OFF + "}",
+            "{" + ONE_OFF + ",\"expectedTotal\":{\"amountMinorUnits\":-5,\"currency\":\"XOF\"}}",
+            "{" + ONE_OFF + ",\"expectedTotal\":{\"amountMinorUnits\":1000,\"currency\":\"EUR-X\"}}",
+            "{" + ONE_OFF + ",\"expectedTotal\":{\"currency\":\"XOF\"}}",
+            "{not json"
+        };
+
+        for (var json : bad) {
+            mockMvc.perform(post(ORDERS).header("Authorization", customerToken)
+                    .contentType(MediaType.APPLICATION_JSON).content(json))
+                .andExpect(status().isBadRequest());
+        }
+        mockMvc.perform(post(ORDERS).header("Authorization", customerToken).contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isBadRequest());
+        mockMvc.perform(get(ORDERS).header("Authorization", customerToken))
+            .andExpect(jsonPath("$.items.length()").value(0));
+    }
+
+    @Test
+    void aForeignOrMissingSavedAddressIsNotFound() throws Exception {
+        fillCart(customerToken, 1);
+
+        mockMvc.perform(post(QUOTE).header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"addressId\":\"%s\"}".formatted(UUID.randomUUID())))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void bodyFieldsThatAreNotPartOfTheRequestAreIgnored() throws Exception {
+        fillCart(customerToken, 1);
+        var total = quotedTotal(customerToken);
+        var json = "{%s,\"expectedTotal\":{\"amountMinorUnits\":%d,\"currency\":\"XOF\"},\"customerId\":\"%s\",\"status\":\"CANCELLED\",\"total\":{\"amountMinorUnits\":1,\"currency\":\"XOF\"}}"
+            .formatted(ONE_OFF, total, UUID.randomUUID());
+
+        mockMvc.perform(post(ORDERS).header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content(json))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.status").value("PLACED"))
+            .andExpect(jsonPath("$.total.amountMinorUnits").value(total));
+        mockMvc.perform(get(ORDERS).header("Authorization", otherCustomerToken))
+            .andExpect(jsonPath("$.items.length()").value(0));
+    }
+
+    @Test
+    void ordersAreListedReadAndCancelledByTheirOwner() throws Exception {
+        fillCart(customerToken, 1);
+        var first = orderId(place(customerToken, quotedTotal(customerToken)));
+        seed.setOrderPlacedAt(UUID.fromString(first), Instant.parse("2026-09-26T11:00:00Z"));
+        fillCart(customerToken, 1);
+        var second = orderId(place(customerToken, quotedTotal(customerToken)));
+
+        mockMvc.perform(get(ORDERS).header("Authorization", customerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.total").value(2))
+            .andExpect(jsonPath("$.items.length()").value(2))
+            .andExpect(jsonPath("$.items[0].id").value(second))
+            .andExpect(jsonPath("$.items[1].id").value(first));
+        mockMvc.perform(get(ORDERS).param("size", "1").header("Authorization", customerToken))
+            .andExpect(jsonPath("$.items.length()").value(1))
+            .andExpect(jsonPath("$.size").value(1))
+            .andExpect(jsonPath("$.total").value(2));
+        mockMvc.perform(get(ORDERS).param("size", "1000").header("Authorization", customerToken))
+            .andExpect(jsonPath("$.size").value(50));
+        mockMvc.perform(get(ORDERS + "/" + first).header("Authorization", customerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(first))
+            .andExpect(jsonPath("$.lines.length()").value(1));
+
+        mockMvc.perform(post(ORDERS + "/" + first + "/cancel").header("Authorization", customerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("CANCELLED"))
+            .andExpect(jsonPath("$.cancelledAt").exists());
+        mockMvc.perform(post(ORDERS + "/" + first + "/cancel").header("Authorization", customerToken))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.code").value("CONFLICT"));
+    }
+
+    @Test
+    void invalidPagingIsABadRequest() throws Exception {
+        mockMvc.perform(get(ORDERS).param("page", "-1").header("Authorization", customerToken)).andExpect(status().isBadRequest());
+        mockMvc.perform(get(ORDERS).param("size", "0").header("Authorization", customerToken)).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void aForeignOrderAndAMissingOrderGetTheSameNotFound() throws Exception {
+        fillCart(customerToken, 1);
+        var mine = orderId(place(customerToken, quotedTotal(customerToken)));
+        var missing = UUID.randomUUID().toString();
+
+        for (var id : new String[] {mine, missing}) {
+            mockMvc.perform(get(ORDERS + "/" + id).header("Authorization", otherCustomerToken))
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("RESOURCE_NOT_FOUND"));
+            mockMvc.perform(post(ORDERS + "/" + id + "/cancel").header("Authorization", otherCustomerToken))
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("RESOURCE_NOT_FOUND"));
+        }
+        mockMvc.perform(get(ORDERS + "/" + mine).header("Authorization", customerToken))
+            .andExpect(jsonPath("$.status").value("PLACED"));
+    }
+}

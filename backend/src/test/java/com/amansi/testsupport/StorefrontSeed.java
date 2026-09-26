@@ -3,7 +3,9 @@ package com.amansi.testsupport;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
+import java.sql.Timestamp;
 import java.time.DayOfWeek;
+import java.time.Instant;
 import java.time.LocalTime;
 import java.util.UUID;
 
@@ -211,6 +213,10 @@ public class StorefrontSeed {
 
     public void setBusinessStatus(UUID businessId, String status) {
         jdbc.update("update vendormanagement.business set status = ? where id = ?", status, businessId);
+    }
+
+    public void setOrderPlacedAt(UUID orderId, Instant placedAt) {
+        jdbc.update("update cartordering.orders set placed_at = ? where id = ?", Timestamp.from(placedAt), orderId);
     }
 
     public int activeCartCount(UUID customerId) {
