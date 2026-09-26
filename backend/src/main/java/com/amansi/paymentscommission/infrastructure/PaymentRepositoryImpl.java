@@ -22,12 +22,12 @@ class PaymentRepositoryImpl implements PaymentRepository {
     public boolean insert(Payment payment) {
         return jdbc.update("""
             insert into paymentscommission.payment (%s)
-            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            on conflict (order_id) do nothing
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            on conflict do nothing
             """.formatted(PaymentRows.COLUMNS),
             payment.id(), payment.orderId(), payment.customerId(), payment.businessId(),
             payment.amount().amountMinorUnits(), payment.amount().currency().name(), payment.status().name(),
-            payment.provider(), payment.providerReference(), payment.refundReference(),
+            payment.provider(), payment.providerReference(), payment.refundReference(), payment.refundAttempt(),
             PaymentRows.timestampOf(payment.capturedAt()), PaymentRows.timestampOf(payment.refundedAt()),
             Timestamp.from(payment.createdAt()), Timestamp.from(payment.updatedAt())) == 1;
     }

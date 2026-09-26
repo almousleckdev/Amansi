@@ -16,7 +16,7 @@ final class PaymentRows {
 
     static final String COLUMNS = """
         id, order_id, customer_id, business_id, amount_minor_units, currency, status, provider, provider_reference,
-        refund_reference, captured_at, refunded_at, created_at, updated_at
+        refund_reference, refund_attempt, captured_at, refunded_at, created_at, updated_at
         """;
 
     private PaymentRows() {
@@ -33,6 +33,7 @@ final class PaymentRows {
             rs.getString("provider"),
             rs.getString("provider_reference"),
             rs.getString("refund_reference"),
+            rs.getInt("refund_attempt"),
             instantOf(rs.getTimestamp("captured_at")),
             instantOf(rs.getTimestamp("refunded_at")),
             rs.getTimestamp("created_at").toInstant(),

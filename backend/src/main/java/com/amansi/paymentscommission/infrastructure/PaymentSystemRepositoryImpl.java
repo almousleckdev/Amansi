@@ -40,12 +40,20 @@ class PaymentSystemRepositoryImpl implements PaymentSystemRepository {
     }
 
     @Override
+    public Optional<Payment> findById(UUID id) {
+        return admin.query("select " + PaymentRows.COLUMNS + " from paymentscommission.payment where id = ?",
+                PaymentRows::map, id)
+            .stream().findFirst();
+    }
+
+    @Override
     public void save(Payment payment) {
         var affected = admin.update("""
             update paymentscommission.payment
-            set status = ?, refund_reference = ?, captured_at = ?, refunded_at = ?, updated_at = ?
+            set status = ?, refund_reference = ?, refund_attempt = ?, captured_at = ?, refunded_at = ?, updated_at = ?
             where id = ?
-            """, payment.status().name(), payment.refundReference(), PaymentRows.timestampOf(payment.capturedAt()),
+            """, payment.status().name(), payment.refundReference(), payment.refundAttempt(),
+            PaymentRows.timestampOf(payment.capturedAt()),
             PaymentRows.timestampOf(payment.refundedAt()), Timestamp.from(payment.updatedAt()), payment.id());
         if (affected != 1) {
             throw new IllegalStateException("payment was not saved");

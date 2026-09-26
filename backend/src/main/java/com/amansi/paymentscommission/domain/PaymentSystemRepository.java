@@ -15,6 +15,8 @@ public interface PaymentSystemRepository {
 
     Optional<Payment> findByIdForUpdate(UUID id);
 
+    Optional<Payment> findById(UUID id);
+
     void save(Payment payment);
 
     List<Payment> findByStatus(PaymentStatus status, int limit);

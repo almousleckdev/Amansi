@@ -130,6 +130,17 @@ public class StorefrontSeed {
             Timestamp.from(createdAt), paymentId);
     }
 
+    public Instant orderPaidAt(UUID orderId) {
+        var paidAt = jdbc.queryForObject("select paid_at from cartordering.orders where id = ?", Timestamp.class, orderId);
+        return paidAt == null ? null : paidAt.toInstant();
+    }
+
+    public int paymentRefundAttempt(UUID paymentId) {
+        var attempt = jdbc.queryForObject(
+            "select refund_attempt from paymentscommission.payment where id = ?", Integer.class, paymentId);
+        return attempt == null ? 0 : attempt;
+    }
+
     public void setPaymentStatus(UUID paymentId, String status) {
         jdbc.update("update paymentscommission.payment set status = ? where id = ?", status, paymentId);
     }

@@ -150,6 +150,17 @@ class PaymentRepositoryIntegrationTests {
     }
 
     @Test
+    void aPaymentForAnotherOrderWithTheSameProviderReferenceIsRefusedWithoutAnError() {
+        var customer = UUID.randomUUID();
+        var first = Payment.create(UUID.randomUUID(), customer, businessA, Money.of(6890, CurrencyCode.XOF), "STRIPE", "pi_1", NOON);
+        var sameIntent = Payment.create(UUID.randomUUID(), customer, businessA, Money.of(6890, CurrencyCode.XOF), "STRIPE", "pi_1", NOON);
+
+        assertThat(asCustomer(customer, () -> repository.insert(first))).isTrue();
+        assertThat(asCustomer(customer, () -> repository.insert(sameIntent))).isFalse();
+        assertThat(asCustomer(customer, () -> repository.findByOrderIdAndCustomerId(sameIntent.orderId(), customer))).isEmpty();
+    }
+
+    @Test
     void anotherCustomerNeverSeesThePayment() {
         var owner = UUID.randomUUID();
         var stranger = UUID.randomUUID();
@@ -193,9 +204,56 @@ class PaymentRepositoryIntegrationTests {
 
     @Test
     void theApplicationRoleCannotTouchTheWebhookEventTable() {
-        assertThatThrownBy(() -> new TransactionTemplate(transactionManager).execute(status ->
+        assertThatThrownBy(() -> asPlainApp(() ->
             jdbc.queryForObject("select count(*) from paymentscommission.payment_webhook_event", Long.class)))
             .isInstanceOf(DataAccessException.class);
+        assertThatThrownBy(() -> asPlainApp(() -> jdbc.update("""
+            insert into paymentscommission.payment_webhook_event (provider_event_id, event_type, received_at)
+            values ('evt_forged', 'PAYMENT_SUCCEEDED', now())
+            """)))
+            .isInstanceOf(DataAccessException.class);
+        assertThat(seed.webhookEventCount()).isZero();
+    }
+
+    @Test
+    void theApplicationRoleCannotUpdateOrDeletePayments() {
+        var customer = UUID.randomUUID();
+        var id = seed.payment(UUID.randomUUID(), customer, businessA, "CAPTURED", "pi_1");
+
+        assertThatThrownBy(() -> asPlainApp(() ->
+            jdbc.update("update paymentscommission.payment set status = 'REFUNDED' where id = ?", id)))
+            .isInstanceOf(DataAccessException.class);
+        assertThatThrownBy(() -> asPlainApp(() ->
+            jdbc.update("delete from paymentscommission.payment where id = ?", id)))
+            .isInstanceOf(DataAccessException.class);
+        assertThatThrownBy(() -> asCustomer(customer, () ->
+            jdbc.update("update paymentscommission.payment set status = 'REFUNDED' where id = ?", id)))
+            .isInstanceOf(DataAccessException.class);
+        assertThat(system.findById(id).orElseThrow().status()).isEqualTo(PaymentStatus.CAPTURED);
+    }
+
+    @Test
+    void aVendorTenantCanReadButNotInsertItsOwnBusinessPayments() {
+        seed.payment(UUID.randomUUID(), UUID.randomUUID(), businessA, "CAPTURED", "pi_a");
+        var forged = Payment.create(UUID.randomUUID(), UUID.randomUUID(), businessA, Money.of(6890, CurrencyCode.XOF), "STRIPE", "pi_forged", NOON);
+        TenantContext.set(TenantId.of(businessA));
+
+        var visible = asTenant(() -> jdbc.queryForList("select provider_reference from paymentscommission.payment", String.class));
+
+        assertThat(visible).containsExactly("pi_a");
+        assertThatThrownBy(() -> asTenant(() -> repository.insert(forged))).isInstanceOf(DataAccessException.class);
+        assertThat(system.findByProviderReferenceForUpdate("pi_forged")).isEmpty();
+    }
+
+    private <T> T asPlainApp(Supplier<T> work) {
+        return new TransactionTemplate(transactionManager).execute(status -> work.get());
+    }
+
+    private <T> T asTenant(Supplier<T> work) {
+        return new TransactionTemplate(transactionManager).execute(status -> {
+            tenantAspect.applyTenantContext();
+            return work.get();
+        });
     }
 
     @Test
