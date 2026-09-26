@@ -56,6 +56,11 @@ public class GlobalExceptionHandler {
         return problemDetail(request, HttpStatus.TOO_MANY_REQUESTS, "Rate Limited", "RATE_LIMITED", exception.getMessage());
     }
 
+    @ExceptionHandler(PayloadTooLargeException.class)
+    public ProblemDetail handlePayloadTooLarge(PayloadTooLargeException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.CONTENT_TOO_LARGE, "Payload Too Large", "PAYLOAD_TOO_LARGE", exception.getMessage());
+    }
+
     @ExceptionHandler(ExpiredResourceException.class)
     public ProblemDetail handleExpiredResource(ExpiredResourceException exception, HttpServletRequest request) {
         return problemDetail(request, HttpStatus.GONE, "Resource Expired", "RESOURCE_EXPIRED", exception.getMessage());

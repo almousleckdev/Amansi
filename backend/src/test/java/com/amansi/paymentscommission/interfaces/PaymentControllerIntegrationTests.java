@@ -25,6 +25,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -250,6 +251,38 @@ class PaymentControllerIntegrationTests {
         mockMvc.perform(post(WEBHOOK).header("Stripe-Signature", FakePaymentProvider.VALID_SIGNATURE)
                 .content(FakePaymentProvider.webhook("evt_2", PaymentEventType.PAYMENT_SUCCEEDED, "pi_unknown", 6890, "XOF")))
             .andExpect(status().isOk());
+    }
+
+    private static byte[] paddedEvent(String reference, int totalBytes) {
+        var event = new String(event(reference, 6890), StandardCharsets.UTF_8) + "|";
+        return (event + "x".repeat(totalBytes - event.length())).getBytes(StandardCharsets.UTF_8);
+    }
+
+    @Test
+    void aWebhookBodyOverTheCapIsRefusedBeforeAnythingIsProcessed() throws Exception {
+        var orderId = pendingOrder(customer, "AMS-LARGE001");
+        var reference = referenceOf(start(orderId));
+
+        mockMvc.perform(post(WEBHOOK).header("Stripe-Signature", FakePaymentProvider.VALID_SIGNATURE)
+                .content(paddedEvent(reference, 64 * 1024 + 1)))
+            .andExpect(status().is(413))
+            .andExpect(jsonPath("$.code").value("PAYLOAD_TOO_LARGE"))
+            .andExpect(jsonPath("$.detail").value("the webhook body is too large"));
+
+        assertThat(seed.orderStatus(orderId)).isEqualTo("PENDING_PAYMENT");
+        assertThat(seed.webhookEventCount()).isZero();
+    }
+
+    @Test
+    void aWebhookBodyExactlyAtTheCapIsProcessed() throws Exception {
+        var orderId = pendingOrder(customer, "AMS-LARGE002");
+        var reference = referenceOf(start(orderId));
+
+        mockMvc.perform(post(WEBHOOK).header("Stripe-Signature", FakePaymentProvider.VALID_SIGNATURE)
+                .content(paddedEvent(reference, 64 * 1024)))
+            .andExpect(status().isOk());
+
+        assertThat(seed.orderStatus(orderId)).isEqualTo("PLACED");
     }
 
     @Test
