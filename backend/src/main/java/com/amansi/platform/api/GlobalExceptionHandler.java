@@ -108,7 +108,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ConflictException.class)
     public ProblemDetail handleConflict(ConflictException exception, HttpServletRequest request) {
-        return problemDetail(request, HttpStatus.CONFLICT, "Conflict", "CONFLICT", exception.getMessage());
+        var problem = problemDetail(request, HttpStatus.CONFLICT, "Conflict", exception.code(), exception.getMessage());
+        exception.properties().forEach(problem::setProperty);
+        return problem;
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
