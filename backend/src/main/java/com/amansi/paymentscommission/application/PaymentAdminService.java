@@ -18,6 +18,7 @@ import java.util.UUID;
 public class PaymentAdminService {
 
     private static final String RESOURCE_TYPE = "PAYMENT";
+    private static final String NOT_FOUND = "payment not found";
 
     private final PaymentSystemRepository payments;
     private final RefundService refunds;
@@ -36,13 +37,11 @@ public class PaymentAdminService {
 
     @RequiresPermission(Permission.PAYMENT_REFUND)
     public Payment retryRefund(UUID paymentId) {
-        var payment = payments.findByIdForUpdate(paymentId)
-            .orElseThrow(() -> new ResourceNotFoundException("payment not found"));
-        if (payment.status() != PaymentStatus.REFUND_FAILED) {
-            throw new ConflictException("only a payment whose refund failed can be retried");
+        switch (refunds.retryFailedRefund(paymentId)) {
+            case NOT_FOUND -> throw new ResourceNotFoundException(NOT_FOUND);
+            case NOT_CLAIMED -> throw new ConflictException("only a payment whose refund failed can be retried");
+            case STARTED -> auditLog.recordAdminAction("PAYMENT_REFUND_RETRY", RESOURCE_TYPE, paymentId.toString(), null);
         }
-        auditLog.recordAdminAction("PAYMENT_REFUND_RETRY", RESOURCE_TYPE, paymentId.toString(), null);
-        refunds.refund(paymentId);
-        return payments.findByIdForUpdate(paymentId).orElseThrow();
+        return payments.findById(paymentId).orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND));
     }
 }

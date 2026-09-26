@@ -13,10 +13,19 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 public class RefundService {
+
+    static final Duration STUCK_REFUND_AGE = Duration.ofMinutes(1);
+
+    private static final Set<PaymentStatus> REFERENCE_RECORDABLE =
+        Set.of(PaymentStatus.REFUND_PENDING, PaymentStatus.REFUNDED, PaymentStatus.REFUND_FAILED);
 
     private final PaymentProvider provider;
     private final PaymentSystemRepository payments;
@@ -33,35 +42,54 @@ public class RefundService {
     }
 
     public void refund(UUID paymentId) {
-        var claim = transaction.execute(status -> claim(paymentId));
-        if (claim == null) {
-            return;
+        start(paymentId, false);
+    }
+
+    public RefundStart retryFailedRefund(UUID paymentId) {
+        return start(paymentId, true);
+    }
+
+    private RefundStart start(UUID paymentId, boolean onlyFailed) {
+        var claim = Objects.requireNonNull(transaction.execute(status -> claim(paymentId, onlyFailed)));
+        var request = claim.request();
+        if (request == null) {
+            return claim.outcome();
         }
         ProviderRefund refund;
         try {
-            refund = provider.refund(claim.reference(), claim.amount(), "refund-" + paymentId);
+            refund = provider.refund(request.providerReference(), request.amount(), request.idempotencyKey());
         } catch (ProviderUnavailableException unavailable) {
             transaction.executeWithoutResult(status -> markFailed(paymentId));
-            return;
+            return RefundStart.STARTED;
         }
         transaction.executeWithoutResult(status -> record(paymentId, refund));
+        return RefundStart.STARTED;
     }
 
-    private @Nullable Claim claim(UUID paymentId) {
+    private Claim claim(UUID paymentId, boolean onlyFailed) {
         var found = payments.findByIdForUpdate(paymentId);
         if (found.isEmpty()) {
-            return null;
+            return new Claim(RefundStart.NOT_FOUND, null);
         }
         var payment = found.get();
-        if (payment.status() == PaymentStatus.CAPTURED || payment.status() == PaymentStatus.REFUND_FAILED) {
-            payment.beginRefund(clock.instant());
-            payments.save(payment);
-            return new Claim(payment.providerReference(), payment.amount());
+        var now = clock.instant();
+        if (payment.status() == PaymentStatus.REFUND_FAILED
+                || (!onlyFailed && payment.status() == PaymentStatus.CAPTURED)) {
+            payment.beginRefund(now);
+        } else if (!onlyFailed && isStuck(payment, now)) {
+            payment.reclaimRefund(now);
+        } else {
+            return new Claim(RefundStart.NOT_CLAIMED, null);
         }
-        if (payment.status() == PaymentStatus.REFUND_PENDING && payment.refundReference() == null) {
-            return new Claim(payment.providerReference(), payment.amount());
-        }
-        return null;
+        payments.save(payment);
+        return new Claim(RefundStart.STARTED,
+            new RefundRequest(payment.providerReference(), payment.amount(), payment.refundIdempotencyKey()));
+    }
+
+    private boolean isStuck(Payment payment, Instant now) {
+        return payment.status() == PaymentStatus.REFUND_PENDING
+            && payment.refundReference() == null
+            && payment.updatedAt().isBefore(now.minus(STUCK_REFUND_AGE));
     }
 
     private void markFailed(UUID paymentId) {
@@ -74,20 +102,29 @@ public class RefundService {
     }
 
     private void record(UUID paymentId, ProviderRefund refund) {
-        payments.findByIdForUpdate(paymentId)
-            .filter(payment -> payment.status() == PaymentStatus.REFUND_PENDING)
-            .ifPresent(payment -> complete(payment, refund));
+        payments.findByIdForUpdate(paymentId).ifPresent(payment -> complete(payment, refund));
     }
 
     private void complete(Payment payment, ProviderRefund refund) {
         var now = clock.instant();
-        payment.recordRefundReference(refund.reference(), now);
-        if (refund.succeeded()) {
-            payment.refundSucceeded(now);
+        var changed = false;
+        if (payment.refundReference() == null && REFERENCE_RECORDABLE.contains(payment.status())) {
+            payment.recordRefundReference(refund.reference(), now);
+            changed = true;
         }
-        payments.save(payment);
+        if (refund.succeeded() && payment.status() == PaymentStatus.REFUND_PENDING
+                && refund.reference().equals(payment.refundReference())) {
+            payment.refundSucceeded(now);
+            changed = true;
+        }
+        if (changed) {
+            payments.save(payment);
+        }
     }
 
-    private record Claim(String reference, Money amount) {
+    private record Claim(RefundStart outcome, @Nullable RefundRequest request) {
+    }
+
+    private record RefundRequest(String providerReference, Money amount, String idempotencyKey) {
     }
 }

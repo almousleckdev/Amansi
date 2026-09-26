@@ -207,15 +207,37 @@ class StripePaymentProviderTests {
         var cancelled = paymentEventPayload("evt_3", "payment_intent.canceled");
 
         assertThat(parse(succeeded)).isEqualTo(
-            new PaymentEvent("evt_1", PaymentEventType.PAYMENT_SUCCEEDED, "pi_1", 6890, "xof"));
+            new PaymentEvent("evt_1", PaymentEventType.PAYMENT_SUCCEEDED, "pi_1", 6890, "xof", null));
         assertThat(parse(failed).type()).isEqualTo(PaymentEventType.PAYMENT_FAILED);
         assertThat(parse(cancelled).type()).isEqualTo(PaymentEventType.PAYMENT_CANCELLED);
     }
 
     @Test
+    void theSucceededAmountIsTheAmountReceived() {
+        var payload = "{\"id\":\"evt_9\",\"object\":\"event\",\"type\":\"payment_intent.succeeded\","
+            + "\"api_version\":\"2024-06-20\",\"data\":{\"object\":{\"id\":\"pi_1\",\"object\":\"payment_intent\","
+            + "\"amount\":6890,\"amount_received\":6000,\"currency\":\"xof\"}}}";
+
+        assertThat(parse(payload).amountMinorUnits()).isEqualTo(6000);
+    }
+
+    @Test
+    void aVerifiedEventWithAnUnexpectedShapeIsUnavailableNotAnInvalidSignature() {
+        var payload = "{\"id\":\"evt_10\",\"object\":\"event\",\"type\":\"payment_intent.succeeded\","
+            + "\"api_version\":\"2024-06-20\",\"data\":{\"object\":{\"id\":\"re_secret_1\",\"object\":\"refund\","
+            + "\"amount\":6890,\"currency\":\"xof\",\"payment_intent\":\"pi_1\"}}}";
+
+        assertThatThrownBy(() -> parse(payload))
+            .isInstanceOf(ProviderUnavailableException.class)
+            .hasMessage("payment provider is unavailable")
+            .hasNoCause()
+            .satisfies(e -> assertThat(e.getMessage()).doesNotContain("re_secret_1").doesNotContain(WEBHOOK_SECRET));
+    }
+
+    @Test
     void mapsRefundEventsUsingThePaymentIntentAsTheReference() {
         assertThat(parse(refundEventPayload("evt_4", "refund.updated", "succeeded"))).isEqualTo(
-            new PaymentEvent("evt_4", PaymentEventType.REFUND_SUCCEEDED, "pi_1", 6890, "xof"));
+            new PaymentEvent("evt_4", PaymentEventType.REFUND_SUCCEEDED, "pi_1", 6890, "xof", "re_1"));
         assertThat(parse(refundEventPayload("evt_5", "refund.updated", "failed")).type())
             .isEqualTo(PaymentEventType.REFUND_FAILED);
         assertThat(parse(refundEventPayload("evt_6", "refund.updated", "canceled")).type())

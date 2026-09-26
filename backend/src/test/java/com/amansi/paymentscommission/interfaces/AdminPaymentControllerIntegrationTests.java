@@ -3,6 +3,10 @@ package com.amansi.paymentscommission.interfaces;
 import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
+import com.amansi.paymentscommission.application.PaymentAdminService;
+import com.amansi.paymentscommission.domain.PaymentStatus;
+import com.amansi.paymentscommission.domain.PaymentSystemRepository;
+import com.amansi.platform.api.ConflictException;
 import com.amansi.platformadmin.application.AdminActorContext;
 import com.amansi.platformadmin.application.AuditLogService;
 import com.amansi.platformadmin.application.ResolvedAdminActor;
@@ -38,8 +42,16 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorCompletionService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
@@ -120,6 +132,12 @@ class AdminPaymentControllerIntegrationTests {
     @Autowired
     Clock clock;
 
+    @Autowired
+    PaymentAdminService paymentAdminService;
+
+    @Autowired
+    PaymentSystemRepository system;
+
     StorefrontSeed seed;
     UUID business;
     UUID location;
@@ -162,6 +180,19 @@ class AdminPaymentControllerIntegrationTests {
     private UUID seededPayment(String reference, String status) {
         var order = seed.orderWithTotal(customer, business, location, "AMS-" + reference, "CANCELLED", 6890, NOON);
         return seed.payment(order, customer, business, status, reference);
+    }
+
+    private List<UUID> retryAuditActors(AdminUser reader, String resourceId) {
+        AdminActorContext.set(new ResolvedAdminActor(reader.id(), Set.of(Permission.AUDIT_LOG_READ)));
+        try {
+            return auditLogService.search(new AuditLogFilter(null, "PAYMENT_REFUND_RETRY", "PAYMENT", null, null, null), 0, 100)
+                .entries().stream()
+                .filter(view -> resourceId.equals(view.entry().resourceId()))
+                .map(view -> view.entry().actorId())
+                .toList();
+        } finally {
+            AdminActorContext.clear();
+        }
     }
 
     @Test
@@ -223,22 +254,91 @@ class AdminPaymentControllerIntegrationTests {
     @Test
     void retryingAPaymentThatIsNotRefundFailedIsAConflictAndAnUnknownIdIsNotFound() throws Exception {
         var captured = seededPayment("pi_conflict", "CAPTURED");
-        var token = adminToken(adminWith(Set.of(Permission.PAYMENT_REFUND)));
 
-        mockMvc.perform(post(PAYMENTS + "/" + captured + "/refund").header("Authorization", token))
+        var admin = adminWith(Set.of(Permission.PAYMENT_REFUND));
+        var unknown = UUID.randomUUID();
+
+        mockMvc.perform(post(PAYMENTS + "/" + captured + "/refund").header("Authorization", adminToken(admin)))
             .andExpect(status().isConflict());
-        mockMvc.perform(post(PAYMENTS + "/" + UUID.randomUUID() + "/refund").header("Authorization", token))
+        mockMvc.perform(post(PAYMENTS + "/" + unknown + "/refund").header("Authorization", adminToken(admin)))
             .andExpect(status().isNotFound());
+
+        assertThat(retryAuditActors(admin, captured.toString())).isEmpty();
+        assertThat(retryAuditActors(admin, unknown.toString())).isEmpty();
+        assertThat(provider.attemptedRefundKeys()).isEmpty();
     }
 
     @Test
     void aRetryThatFailsAgainKeepsThePaymentRefundFailed() throws Exception {
         var paymentId = seededPayment("pi_again", "REFUND_FAILED");
-        var token = adminToken(adminWith(Set.of(Permission.PAYMENT_REFUND)));
+        var admin = adminWith(Set.of(Permission.PAYMENT_REFUND));
         provider.failRefunds(true);
 
-        mockMvc.perform(post(PAYMENTS + "/" + paymentId + "/refund").header("Authorization", token))
+        mockMvc.perform(post(PAYMENTS + "/" + paymentId + "/refund").header("Authorization", adminToken(admin)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("REFUND_FAILED"));
+
+        assertThat(retryAuditActors(admin, paymentId.toString())).containsExactly(admin.id());
+    }
+
+    @Test
+    void twoConcurrentRetriesIssueExactlyOneProviderRefund() throws Exception {
+        var paymentId = seededPayment("pi_double", "REFUND_FAILED");
+        var admin = adminWith(Set.of(Permission.PAYMENT_REFUND));
+        var entered = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var first = new AtomicBoolean(true);
+        provider.onRefundCreated(refund -> {
+            if (first.getAndSet(false)) {
+                entered.countDown();
+                awaitQuietly(release);
+            }
+        });
+        var pool = Executors.newFixedThreadPool(2);
+        var completion = new ExecutorCompletionService<PaymentStatus>(pool);
+        var start = new CountDownLatch(1);
+        for (int i = 0; i < 2; i++) {
+            completion.submit(() -> {
+                start.await();
+                AdminActorContext.set(new ResolvedAdminActor(admin.id(), Set.of(Permission.PAYMENT_REFUND)));
+                try {
+                    return paymentAdminService.retryRefund(paymentId).status();
+                } finally {
+                    AdminActorContext.clear();
+                }
+            });
+        }
+        start.countDown();
+
+        assertThat(entered.await(30, TimeUnit.SECONDS)).isTrue();
+        var loser = completion.poll(30, TimeUnit.SECONDS);
+        assertThat(loser).isNotNull();
+        assertThat(system.findById(paymentId).orElseThrow().status()).isEqualTo(PaymentStatus.REFUND_PENDING);
+        release.countDown();
+        var winner = completion.poll(30, TimeUnit.SECONDS);
+        pool.shutdown();
+
+        assertThat(causeOf(loser)).isInstanceOf(ConflictException.class);
+        assertThat(winner.get(1, TimeUnit.SECONDS)).isEqualTo(PaymentStatus.REFUNDED);
+        assertThat(provider.attemptedRefundKeys()).containsExactly("refund-" + paymentId);
+        assertThat(system.findById(paymentId).orElseThrow().status()).isEqualTo(PaymentStatus.REFUNDED);
+        assertThat(retryAuditActors(admin, paymentId.toString())).containsExactly(admin.id());
+    }
+
+    private static Throwable causeOf(Future<?> future) throws Exception {
+        try {
+            future.get(1, TimeUnit.SECONDS);
+            return new AssertionError("the retry was expected to fail");
+        } catch (ExecutionException failure) {
+            return failure.getCause();
+        }
+    }
+
+    private static void awaitQuietly(CountDownLatch latch) {
+        try {
+            latch.await(30, TimeUnit.SECONDS);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        }
     }
 }

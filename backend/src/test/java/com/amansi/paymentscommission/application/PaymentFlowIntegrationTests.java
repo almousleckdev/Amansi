@@ -1,5 +1,6 @@
 package com.amansi.paymentscommission.application;
 
+import com.amansi.cartordering.application.OrderPaymentService;
 import com.amansi.cartordering.application.OrderService;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.AuthenticatedToken;
@@ -7,6 +8,7 @@ import com.amansi.identityinfrastructure.domain.TokenPurpose;
 import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
 import com.amansi.paymentscommission.domain.CancelResult;
 import com.amansi.paymentscommission.domain.InvalidWebhookException;
+import com.amansi.paymentscommission.domain.Payment;
 import com.amansi.paymentscommission.domain.PaymentEventType;
 import com.amansi.paymentscommission.domain.PaymentStatus;
 import com.amansi.paymentscommission.domain.PaymentSystemRepository;
@@ -15,6 +17,7 @@ import com.amansi.platform.api.ProviderUnavailableException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.sharedkernel.CurrencyCode;
 import com.amansi.sharedkernel.Money;
+import com.amansi.sharedkernel.PageRequest;
 import com.amansi.testsupport.FakePaymentProvider;
 import com.amansi.testsupport.StorefrontSeed;
 import org.junit.jupiter.api.AfterEach;
@@ -27,6 +30,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -39,15 +43,20 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorCompletionService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doCallRealMethod;
+import static org.mockito.Mockito.doThrow;
 
 @Testcontainers
 @SpringBootTest
@@ -109,6 +118,9 @@ class PaymentFlowIntegrationTests {
     @Autowired
     FakePaymentProvider provider;
 
+    @MockitoSpyBean
+    OrderPaymentService orderPaymentService;
+
     private final AtomicInteger counter = new AtomicInteger();
 
     StorefrontSeed seed;
@@ -150,6 +162,24 @@ class PaymentFlowIntegrationTests {
 
     private void webhook(String eventId, PaymentEventType type, String reference, long amount) {
         webhooks.handle(FakePaymentProvider.webhook(eventId, type, reference, amount, "XOF"), FakePaymentProvider.VALID_SIGNATURE);
+    }
+
+    private void refundWebhook(String eventId, PaymentEventType type, String reference, String refundReference) {
+        webhooks.handle(FakePaymentProvider.webhook(eventId, type, reference, 6890, "XOF", refundReference),
+            FakePaymentProvider.VALID_SIGNATURE);
+    }
+
+    private Payment paidThenCancelled() {
+        var customer = UUID.randomUUID();
+        var orderId = pendingOrder(customer);
+        var reference = startAndGetReference(customer, orderId);
+        webhook("evt_paid_" + orderId, PaymentEventType.PAYMENT_SUCCEEDED, reference, 6890);
+        asCustomer(customer, () -> orders.cancel(customer, orderId));
+        return system.findByProviderReferenceForUpdate(reference).orElseThrow();
+    }
+
+    private Payment reload(Payment payment) {
+        return system.findById(payment.id()).orElseThrow();
     }
 
     @Test
@@ -406,7 +436,7 @@ class PaymentFlowIntegrationTests {
         var payment = system.findByProviderReferenceForUpdate(reference).orElseThrow();
         assertThat(payment.status()).isEqualTo(PaymentStatus.REFUND_PENDING);
         assertThat(payment.refundReference()).isNotNull();
-        webhook("evt_2", PaymentEventType.REFUND_SUCCEEDED, reference, 6890);
+        refundWebhook("evt_2", PaymentEventType.REFUND_SUCCEEDED, reference, payment.refundReference());
         assertThat(system.findByProviderReferenceForUpdate(reference).orElseThrow().status()).isEqualTo(PaymentStatus.REFUNDED);
     }
 
@@ -510,5 +540,189 @@ class PaymentFlowIntegrationTests {
         assertThat(payment.status()).isEqualTo(PaymentStatus.REFUNDED);
         assertThat(provider.refundKeys()).containsExactly("refund-" + payment.id());
         assertThat(system.findByStatus(PaymentStatus.CAPTURED, 200)).hasSize(105);
+    }
+
+    @Test
+    void aRefundCreatedAsSucceededThatLaterFailsIsMarkedFailedAndListedForAdmins() {
+        var payment = paidThenCancelled();
+        reconciler.runOnce();
+        var refunded = reload(payment);
+        assertThat(refunded.status()).isEqualTo(PaymentStatus.REFUNDED);
+
+        refundWebhook("evt_r1", PaymentEventType.REFUND_FAILED, payment.providerReference(), refunded.refundReference());
+
+        var failed = reload(payment);
+        assertThat(failed.status()).isEqualTo(PaymentStatus.REFUND_FAILED);
+        assertThat(failed.refundedAt()).isNull();
+        assertThat(seed.webhookEventOutcome("evt_r1")).isEqualTo("APPLIED");
+        assertThat(system.findPageByStatus(PaymentStatus.REFUND_FAILED, PageRequest.of(0, 20, 100)).items())
+            .extracting(Payment::id).containsExactly(payment.id());
+    }
+
+    @Test
+    void aTimedOutRefundThatSucceededAtTheProviderEndsRefunded() {
+        var payment = paidThenCancelled();
+        provider.failRefundsFor("refund-" + payment.id());
+        reconciler.runOnce();
+        assertThat(reload(payment).status()).isEqualTo(PaymentStatus.REFUND_FAILED);
+
+        refundWebhook("evt_r1", PaymentEventType.REFUND_SUCCEEDED, payment.providerReference(), "re_late");
+
+        var refunded = reload(payment);
+        assertThat(refunded.status()).isEqualTo(PaymentStatus.REFUNDED);
+        assertThat(refunded.refundReference()).isEqualTo("re_late");
+    }
+
+    @Test
+    void anEventForAnotherRefundOfTheSamePaymentIsIgnored() {
+        var payment = paidThenCancelled();
+        provider.refundsSucceedImmediately(false);
+        reconciler.runOnce();
+        var pending = reload(payment);
+
+        refundWebhook("evt_r1", PaymentEventType.REFUND_SUCCEEDED, payment.providerReference(), "re_other");
+        refundWebhook("evt_r2", PaymentEventType.REFUND_FAILED, payment.providerReference(), "re_other");
+
+        var unchanged = reload(payment);
+        assertThat(unchanged.status()).isEqualTo(PaymentStatus.REFUND_PENDING);
+        assertThat(unchanged.refundReference()).isEqualTo(pending.refundReference());
+        assertThat(seed.webhookEventOutcome("evt_r1")).isEqualTo("IGNORED");
+        assertThat(seed.webhookEventOutcome("evt_r2")).isEqualTo("IGNORED");
+    }
+
+    @Test
+    void aRefundSuccessThatArrivesBeforeTheRefundIsRecordedStillKeepsTheReference() {
+        var payment = paidThenCancelled();
+        provider.refundsSucceedImmediately(false);
+        provider.onRefundCreated(refund -> refundWebhook(
+            "evt_fast", PaymentEventType.REFUND_SUCCEEDED, payment.providerReference(), refund.reference()));
+
+        reconciler.runOnce();
+
+        var refunded = reload(payment);
+        assertThat(refunded.status()).isEqualTo(PaymentStatus.REFUNDED);
+        assertThat(refunded.refundReference()).isEqualTo(provider.refundReferenceFor("refund-" + payment.id()));
+        assertThat(seed.webhookEventOutcome("evt_fast")).isEqualTo("APPLIED");
+    }
+
+    @Test
+    void retryingARefundTheProviderFailedIssuesANewRefundWithANewKey() {
+        var payment = paidThenCancelled();
+        provider.refundsSucceedImmediately(false);
+        reconciler.runOnce();
+        var firstRefund = reload(payment).refundReference();
+        refundWebhook("evt_r1", PaymentEventType.REFUND_FAILED, payment.providerReference(), firstRefund);
+        assertThat(reload(payment).status()).isEqualTo(PaymentStatus.REFUND_FAILED);
+        provider.refundsSucceedImmediately(true);
+
+        assertThat(refunds.retryFailedRefund(payment.id())).isEqualTo(RefundStart.STARTED);
+
+        var refunded = reload(payment);
+        assertThat(provider.refundKeys()).containsExactly("refund-" + payment.id(), "refund-" + payment.id() + "-1");
+        assertThat(refunded.status()).isEqualTo(PaymentStatus.REFUNDED);
+        assertThat(refunded.refundAttempt()).isEqualTo(1);
+        assertThat(refunded.refundReference())
+            .isEqualTo(provider.refundReferenceFor("refund-" + payment.id() + "-1"))
+            .isNotEqualTo(firstRefund);
+    }
+
+    @Test
+    void retryingAfterATimeoutReusesTheSameKey() {
+        var payment = paidThenCancelled();
+        provider.failRefunds(true);
+        reconciler.runOnce();
+        assertThat(reload(payment).status()).isEqualTo(PaymentStatus.REFUND_FAILED);
+        provider.failRefunds(false);
+
+        refunds.retryFailedRefund(payment.id());
+
+        assertThat(provider.attemptedRefundKeys()).containsExactly("refund-" + payment.id(), "refund-" + payment.id());
+        assertThat(reload(payment).status()).isEqualTo(PaymentStatus.REFUNDED);
+        assertThat(seed.paymentRefundAttempt(payment.id())).isZero();
+    }
+
+    @Test
+    void aTimedOutRefundLaterConfirmedFailedIsRetriedWithANewKey() {
+        var payment = paidThenCancelled();
+        provider.failRefunds(true);
+        reconciler.runOnce();
+        provider.failRefunds(false);
+        refundWebhook("evt_r1", PaymentEventType.REFUND_FAILED, payment.providerReference(), "re_timed_out");
+        assertThat(reload(payment).status()).isEqualTo(PaymentStatus.REFUND_FAILED);
+        assertThat(reload(payment).refundReference()).isEqualTo("re_timed_out");
+
+        refunds.retryFailedRefund(payment.id());
+
+        assertThat(provider.refundKeys()).containsExactly("refund-" + payment.id() + "-1");
+        assertThat(reload(payment).status()).isEqualTo(PaymentStatus.REFUNDED);
+    }
+
+    @Test
+    void aStuckRefundIsClaimedByExactlyOneOfSeveralParallelCalls() throws Exception {
+        var customer = UUID.randomUUID();
+        var orderId = seed.orderWithTotal(customer, business, location, "AMS-STUCK001", "CANCELLED", 6890, NOON);
+        var paymentId = seed.payment(orderId, customer, business, "REFUND_PENDING", "pi_stuck");
+        seed.setPaymentUpdatedAt(paymentId, NOON.minusSeconds(300));
+        var entered = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var first = new AtomicBoolean(true);
+        provider.onRefundCreated(refund -> {
+            if (first.getAndSet(false)) {
+                entered.countDown();
+                awaitQuietly(release);
+            }
+        });
+        var pool = Executors.newFixedThreadPool(4);
+        var completion = new ExecutorCompletionService<Void>(pool);
+        var start = new CountDownLatch(1);
+        for (int i = 0; i < 4; i++) {
+            completion.submit(() -> {
+                start.await();
+                refunds.refund(paymentId);
+                return null;
+            });
+        }
+        start.countDown();
+
+        assertThat(entered.await(30, TimeUnit.SECONDS)).isTrue();
+        for (int i = 0; i < 3; i++) {
+            assertThat(completion.poll(30, TimeUnit.SECONDS)).isNotNull().succeedsWithin(1, TimeUnit.SECONDS);
+        }
+        release.countDown();
+        assertThat(completion.poll(30, TimeUnit.SECONDS)).isNotNull().succeedsWithin(1, TimeUnit.SECONDS);
+        pool.shutdown();
+
+        assertThat(provider.attemptedRefundKeys()).containsExactly("refund-" + paymentId);
+        assertThat(system.findById(paymentId).orElseThrow().status()).isEqualTo(PaymentStatus.REFUNDED);
+    }
+
+    @Test
+    void aFailureWhilePlacingTheOrderRollsTheWholeWebhookBack() {
+        var customer = UUID.randomUUID();
+        var orderId = pendingOrder(customer);
+        var reference = startAndGetReference(customer, orderId);
+        doThrow(new IllegalStateException("order store unavailable")).doCallRealMethod()
+            .when(orderPaymentService).markPaid(any());
+
+        assertThatThrownBy(() -> webhook("evt_1", PaymentEventType.PAYMENT_SUCCEEDED, reference, 6890))
+            .isInstanceOf(IllegalStateException.class);
+
+        assertThat(system.findByProviderReferenceForUpdate(reference).orElseThrow().status()).isEqualTo(PaymentStatus.PENDING);
+        assertThat(seed.webhookEventCount()).isZero();
+        assertThat(seed.orderStatus(orderId)).isEqualTo("PENDING_PAYMENT");
+
+        webhook("evt_1", PaymentEventType.PAYMENT_SUCCEEDED, reference, 6890);
+
+        assertThat(system.findByProviderReferenceForUpdate(reference).orElseThrow().status()).isEqualTo(PaymentStatus.CAPTURED);
+        assertThat(seed.orderStatus(orderId)).isEqualTo("PLACED");
+        assertThat(seed.webhookEventOutcome("evt_1")).isEqualTo("APPLIED");
+    }
+
+    private static void awaitQuietly(CountDownLatch latch) {
+        try {
+            latch.await(30, TimeUnit.SECONDS);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        }
     }
 }

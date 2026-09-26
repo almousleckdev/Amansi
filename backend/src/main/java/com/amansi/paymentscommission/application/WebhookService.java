@@ -66,8 +66,8 @@ public class WebhookService {
             case PAYMENT_SUCCEEDED -> capture(payment, event, now);
             case PAYMENT_FAILED -> OUTCOME_APPLIED;
             case PAYMENT_CANCELLED -> failIfPending(payment, now);
-            case REFUND_SUCCEEDED -> completeRefund(payment, now);
-            case REFUND_FAILED -> failRefund(payment, now);
+            case REFUND_SUCCEEDED -> completeRefund(payment, event, now);
+            case REFUND_FAILED -> failRefund(payment, event, now);
             case IGNORED -> OUTCOME_IGNORED;
         };
         events.recordOutcome(event.providerEventId(), payment.id(), outcome);
@@ -101,8 +101,11 @@ public class WebhookService {
         return OUTCOME_APPLIED;
     }
 
-    private String completeRefund(Payment payment, Instant now) {
-        if (payment.status() != PaymentStatus.REFUND_PENDING) {
+    private String completeRefund(Payment payment, PaymentEvent event, Instant now) {
+        if (payment.status() != PaymentStatus.REFUND_PENDING && payment.status() != PaymentStatus.REFUND_FAILED) {
+            return OUTCOME_IGNORED;
+        }
+        if (!matchOrAdoptRefund(payment, event, now)) {
             return OUTCOME_IGNORED;
         }
         payment.refundSucceeded(now);
@@ -110,12 +113,39 @@ public class WebhookService {
         return OUTCOME_APPLIED;
     }
 
-    private String failRefund(Payment payment, Instant now) {
-        if (payment.status() != PaymentStatus.REFUND_PENDING) {
+    private String failRefund(Payment payment, PaymentEvent event, Instant now) {
+        if (payment.status() == PaymentStatus.REFUND_FAILED && payment.refundReference() == null) {
+            return confirmUnconfirmedFailure(payment, event, now);
+        }
+        if (payment.status() != PaymentStatus.REFUND_PENDING && payment.status() != PaymentStatus.REFUNDED) {
+            return OUTCOME_IGNORED;
+        }
+        if (!matchOrAdoptRefund(payment, event, now)) {
             return OUTCOME_IGNORED;
         }
         payment.refundFailed(now);
         payments.save(payment);
         return OUTCOME_APPLIED;
+    }
+
+    private String confirmUnconfirmedFailure(Payment payment, PaymentEvent event, Instant now) {
+        if (!matchOrAdoptRefund(payment, event, now)) {
+            return OUTCOME_IGNORED;
+        }
+        payments.save(payment);
+        return OUTCOME_APPLIED;
+    }
+
+    private boolean matchOrAdoptRefund(Payment payment, PaymentEvent event, Instant now) {
+        var eventRefund = event.refundReference();
+        if (eventRefund == null || eventRefund.isBlank()) {
+            return false;
+        }
+        var recorded = payment.refundReference();
+        if (recorded == null) {
+            payment.recordRefundReference(eventRefund, now);
+            return true;
+        }
+        return recorded.equals(eventRefund);
     }
 }

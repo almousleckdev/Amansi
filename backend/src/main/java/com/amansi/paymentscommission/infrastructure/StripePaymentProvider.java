@@ -20,6 +20,8 @@ import com.stripe.net.Webhook;
 import com.stripe.param.PaymentIntentCreateParams;
 import com.stripe.param.RefundCreateParams;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
@@ -27,6 +29,7 @@ import java.util.UUID;
 
 public class StripePaymentProvider implements PaymentProvider {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(StripePaymentProvider.class);
     private static final String UNAVAILABLE_MESSAGE = "payment provider is unavailable";
     private static final String INVALID_WEBHOOK_MESSAGE = "invalid webhook signature";
     private static final String SUCCEEDED = "succeeded";
@@ -100,12 +103,18 @@ public class StripePaymentProvider implements PaymentProvider {
         if (signatureHeader == null || signatureHeader.isBlank()) {
             throw new InvalidWebhookException(INVALID_WEBHOOK_MESSAGE);
         }
+        Event event;
         try {
-            var event = Webhook.constructEvent(
-                new String(rawBody, StandardCharsets.UTF_8), signatureHeader, webhookSecret);
-            return toPaymentEvent(event);
+            event = Webhook.constructEvent(new String(rawBody, StandardCharsets.UTF_8), signatureHeader, webhookSecret);
         } catch (StripeException | RuntimeException e) {
             throw new InvalidWebhookException(INVALID_WEBHOOK_MESSAGE);
+        }
+        try {
+            return toPaymentEvent(event);
+        } catch (StripeException | RuntimeException e) {
+            LOGGER.warn("verified webhook event {} of type {} could not be read: {}",
+                event.getId(), event.getType(), e.getClass().getSimpleName());
+            throw new ProviderUnavailableException(UNAVAILABLE_MESSAGE);
         }
     }
 
@@ -153,8 +162,15 @@ public class StripePaymentProvider implements PaymentProvider {
 
     private PaymentEvent paymentEvent(Event event, PaymentEventType type) throws StripeException {
         var intent = (PaymentIntent) dataObject(event);
-        return new PaymentEvent(event.getId(), type, intent.getId(), valueOf(intent.getAmount()),
-            intent.getCurrency());
+        return new PaymentEvent(event.getId(), type, intent.getId(), amountOf(intent, type), intent.getCurrency(), null);
+    }
+
+    private long amountOf(PaymentIntent intent, PaymentEventType type) {
+        var received = intent.getAmountReceived();
+        if (type == PaymentEventType.PAYMENT_SUCCEEDED && received != null) {
+            return received;
+        }
+        return valueOf(intent.getAmount());
     }
 
     private PaymentEvent refundEvent(Event event, PaymentEventType type) throws StripeException {
@@ -163,11 +179,11 @@ public class StripePaymentProvider implements PaymentProvider {
 
     private PaymentEvent refundEvent(Event event, Refund refund, PaymentEventType type) {
         return new PaymentEvent(event.getId(), type, refund.getPaymentIntent(), valueOf(refund.getAmount()),
-            refund.getCurrency());
+            refund.getCurrency(), refund.getId());
     }
 
     private PaymentEvent ignored(Event event) {
-        return new PaymentEvent(event.getId(), PaymentEventType.IGNORED, "", 0, "");
+        return new PaymentEvent(event.getId(), PaymentEventType.IGNORED, "", 0, "", null);
     }
 
     private StripeObject dataObject(Event event) throws StripeException {
