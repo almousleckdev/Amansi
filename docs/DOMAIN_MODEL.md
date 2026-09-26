@@ -382,11 +382,19 @@ a terminal state (`DELIVERED`, `CANCELLED`, `FAILED_DELIVERY`).
 
 ## 16. Addresses
 
-Confirmed: **GPS-pin-first.** **Address** attributes: id, owner reference (CustomerAccount, or
-none for an ad-hoc order-time address), GeoPoint (lat/lng — the source of truth), free-text label
-(e.g. "Home"), free-text landmark description (e.g. "blue gate near Total station, Hamdallaye").
-No dependency on formal street/postal fields; they may exist as optional free text but are never
-required or relied upon for delivery routing.
+Confirmed: **GPS-pin-first.** **Address** (a saved delivery address, owned by exactly one
+CustomerAccount) attributes: id, `customer_id`, GeoPoint (lat/lng — the source of truth, required
+and finite), label (required, 1 to 50 characters, e.g. "Home"), landmark description (required, 3
+to 200 characters, e.g. "blue gate near Total station, Hamdallaye"), optional delivery note (up
+to 200 characters), default flag, timestamps. There are no street, postal, city or neighborhood
+fields and nothing relies on them for delivery routing.
+
+Rules (confirmed 2026-09-25): a customer has at most 10 saved addresses; the first saved address
+is the default; choosing a default clears the previous one, so there is never more than one;
+deleting the default promotes the remaining address with the latest update; deletion is a hard
+delete. There are no ownerless address records: a one-off "deliver here once" address is a pin and
+landmark entered at checkout and stored inside the Order as a snapshot, exactly like a saved one,
+so editing or deleting a saved address never changes a past Order.
 
 A **Location**'s address (§4) uses the same GeoPoint-first Address shape for consistency and
 reuse of any geo/distance logic.
