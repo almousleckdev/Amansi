@@ -35,6 +35,8 @@ Success criteria:
 | 3 | A paid order refused or cancelled by the vendor is **refunded in full** (food, delivery fee and commission), as decided for payments. |
 | 4 | Authority follows the confirmed tiered model: the customer cancels only before acceptance (`PENDING_PAYMENT` or `PLACED`); the vendor rejects or cancels only before `PREPARING` begins; Platform Admin powers arrive in a later slice. |
 | 5 | Vendors find new orders by refreshing (the panel polls). There are no notifications yet. |
+| 6 | A paid order the vendor has not answered (accepted or rejected) within **15 minutes of payment** is cancelled by the system and refunded in full. The window is configuration (default 15 minutes). It applies only while the order is `PLACED`; a vendor who accepts and then never prepares is not covered here. |
+| 7 | A failed payment (for example insufficient funds) keeps the order `PENDING_PAYMENT`: the vendor never sees it and the customer has 15 minutes from order creation to pay (already built in the payments slice); afterwards the order is cancelled as `PAYMENT_EXPIRED` and nothing is charged. |
 
 Decisions taken by the design (the Owner has seen and approved the design that contains them):
 - `REJECTED` is its own status (as in `DOMAIN_MODEL.md` §9) and is refunded through the existing
@@ -50,7 +52,7 @@ Decisions taken by the design (the Owner has seen and approved the design that c
 Notifications and live push, Delivery & Dispatch (`READY_FOR_PICKUP` is the hand-off point; nothing
 picks the order up yet), the driver's `OUT_FOR_DELIVERY`/`DELIVERED` states, Platform Admin order
 views and cancel/refund powers, earnings records and dashboards, preparation-time estimates, an
-automatic response timeout for a vendor who never answers (open question, see Risks), Location-scoped
+timers for an accepted order that is never prepared or marked ready (with dispatch), Location-scoped
 staff, order chat, printing, and every customer or driver screen.
 
 ## Model
@@ -64,7 +66,7 @@ PENDING_PAYMENT
 PLACED
   -> ACCEPTED          (vendor)
   -> REJECTED          (vendor, reason required)
-  -> CANCELLED         (customer)
+  -> CANCELLED         (customer, or VENDOR_NO_RESPONSE 15 minutes after payment; system)
 ACCEPTED
   -> PREPARING         (vendor)
   -> CANCELLED         (vendor, reason required)
@@ -77,12 +79,13 @@ READY_FOR_PICKUP       (hand-off to Delivery & Dispatch, a later slice)
 ### Order aggregate changes
 
 - `OrderStatus` gains `ACCEPTED`, `REJECTED`, `PREPARING`, `READY_FOR_PICKUP`.
-- `CancelReason` gains `VENDOR_CANCELLED`.
+- `CancelReason` gains `VENDOR_CANCELLED` and `VENDOR_NO_RESPONSE`.
 - New nullable fields: `acceptedAt`, `preparingAt`, `readyAt`, `rejectedAt`, and `statusReason`
   (text, 1 to 200 characters, the vendor's reason for a rejection or vendor cancellation; shown to
   the customer).
 - New transitions: `accept(now)`, `reject(now, reason)`, `startPreparing(now)`, `markReady(now)`,
-  `cancelByVendor(now, reason)`. Each is allowed only from the source status in the diagram and
+  `cancelByVendor(now, reason)`; the system's `PLACED -> CANCELLED (VENDOR_NO_RESPONSE)` is done by
+  the response-timeout job below, not by an aggregate method. Each is allowed only from the source status in the diagram and
   throws `ConflictException` otherwise, leaving the aggregate unchanged. The existing customer
   `cancel(now, reason)` stays limited to `PENDING_PAYMENT` and `PLACED`.
 - Reasons are trimmed, required (not blank) and at most 200 characters.
@@ -91,8 +94,21 @@ READY_FOR_PICKUP       (hand-off to Delivery & Dispatch, a later slice)
 
 The published `OrderPaymentQuery.cancelledAmong` (and the system repository query behind it) is
 widened from `CANCELLED` to `CANCELLED` and `REJECTED`, so the existing reconciler refunds a
-rejected order exactly as it refunds a cancelled one (full amount, idempotency key, retries). The
+rejected order exactly as it refunds a cancelled one (full amount, idempotency key, retries). An
+order cancelled by the response timeout is `CANCELLED`, so it is refunded by the same path. The
 method is renamed to reflect its meaning (`closedWithoutFulfilmentAmong`). No other payments change.
+
+### Vendor response timeout (`cartordering`)
+
+A scheduled job (like `OrderExpiryJob`, off in tests, callable as `runOnce()`) runs one
+compare-and-set statement on the admin datasource: every order with `status = 'PLACED'` and
+`paid_at` older than the configured window becomes `CANCELLED` with `cancel_reason =
+'VENDOR_NO_RESPONSE'`, `cancelled_at` and `updated_at` set. Configuration:
+`amansi.orders.vendor-response-minutes` (default 15, must be at least 1, validated at startup) and
+`amansi.orders.vendor-response-scan-interval` (default `PT30S`). Because the statement is
+compare-and-set on `status = 'PLACED'`, a vendor accept or reject, a customer cancel and the timeout
+have exactly one winner. The vendor list returns `respondBy` (`paidAt` plus the window) for `PLACED`
+orders so the panel can show a countdown.
 
 ## Persistence
 
@@ -101,7 +117,8 @@ free number if it moved):
 
 - `cartordering.orders`: add `accepted_at`, `preparing_at`, `ready_at`, `rejected_at` (timestamptz,
   nullable) and `status_reason text` (nullable).
-- Index for the vendor list: `orders (business_id, status, paid_at desc)`.
+- Index for the vendor list and the timeout scan: `orders (business_id, status, paid_at desc)` and a
+  partial index `orders (paid_at) where status = 'PLACED'` for the timeout job.
 - No RLS or grant change is needed: the existing tenant policy on `orders` already exposes a
   business's own rows to its tenant scope, and `amansi_app` already has `update`. The
   `PENDING_PAYMENT` exclusion is enforced in the vendor queries and in every transition's
@@ -147,8 +164,9 @@ enforced with `@RequiresVendorPermission` on the service like the menu services.
 Response fields for an order: `id`, `reference`, `status`, `statusReason`, `location {id, name}`,
 `lines [{ productName, options [{name}], quantity, unitPrice, lineTotal }]`, `subtotal`
 (`{amountMinorUnits, currency}`), and the timestamps `placedAt`, `paidAt`, `acceptedAt`,
-`preparingAt`, `readyAt`, `rejectedAt`, `cancelledAt` (each nullable). No `customerId`, address,
-delivery, commission or total. The list returns the same fields per order.
+`preparingAt`, `readyAt`, `rejectedAt`, `cancelledAt` (each nullable), and `respondBy` (only for
+`PLACED` orders). No `customerId`, address, delivery, commission or total. The list returns the same
+fields per order.
 
 The **customer** order responses (`/api/v1/customer/orders`) gain the new status values, a nullable
 `statusReason`, and the new timestamps; nothing else about them changes.
@@ -169,6 +187,8 @@ list component:
 - **All** (`/orders/all`): every paid status with a status filter.
 - The list refreshes about every 20 seconds and on window focus; there is a manual refresh button and
   an empty state ("Your new orders will appear here").
+- New orders show a countdown ("Respond within 12:40") from `respondBy`; when it reaches zero the
+  order disappears from New on the next refresh (it was cancelled by the system).
 - An order opens in a side sheet (like the product form sheet): reference, timestamps, items with
   options and quantities, subtotal, and the action buttons valid for its status.
 - Reject and cancel open a dialog with a required reason (1 to 200 characters); the others confirm
@@ -208,6 +228,11 @@ In order of importance:
    cancel: exactly one winner, the loser gets 409, the final state is consistent.
 4. **Refunds.** Rejecting a paid order and cancelling an accepted one are refunded in full by the
    reconciler exactly once; a vendor transition never refunds an order that is still active.
+   **Response timeout:** only `PLACED` orders older than the window (from `paid_at`) are cancelled
+   with `VENDOR_NO_RESPONSE`; a fresh, accepted, rejected, prepared or unpaid order is untouched;
+   the exact boundary is pinned; the timed-out order is refunded once; the race between the timeout
+   and a vendor accept, and between the timeout and a customer cancel, has one winner; a window
+   below 1 minute fails startup.
 5. **Permissions.** Staff with only `ORDER_READ` can read but not act (403); staff without
    `ORDER_READ` cannot read; the Owner, Manager and Staff role matrix from `VendorStaffRole`.
 6. **Controller.** 401/403/404/409/400 shapes, list filters, paging, sorting, counts.
@@ -224,15 +249,18 @@ In order of importance:
   personal customer data.
 - `MULTI_TENANCY.md` §7: the Order row gains vendor-scoped access (visible rows limited to paid
   statuses in queries, response fields limited).
-- `PRODUCT_REQUIREMENTS.md` §7: a decision row for vendor order handling; §8: the open question below.
+- `PRODUCT_REQUIREMENTS.md` §7: a decision row for vendor order handling (including the 15-minute
+  response timeout and the unpaid-order window); §8: the open question about accepted orders never
+  prepared.
 - `VendorDashboard.md`: a pointer that the Orders section is implemented as described here.
 
 ## Risks and assumptions
 
-- **Open question (not built): a vendor who never answers.** A paid order can stay `PLACED`
-  indefinitely; the customer may cancel it (and is refunded) but nothing forces a response. A
-  response timeout with automatic rejection and refund is not decided and is not built. It should be
-  decided before production. Recorded as a new open question in `PRODUCT_REQUIREMENTS.md`.
+- **Worst-case wait:** up to 15 minutes to pay, then up to 15 minutes for the vendor to respond.
+- **Accepted but never prepared:** an `ACCEPTED` order has no timer in this slice; it needs one
+  with dispatch (open question recorded in `PRODUCT_REQUIREMENTS.md`).
+- **Cart after an expired or timed-out order:** the cart was converted when the order was created and
+  is not restored; the customer rebuilds it (a friendlier restore is a later decision).
 - **Refund latency:** a refund starts within about one reconcile interval (default 10 seconds) of a
   rejection or cancellation, as for payments.
 - **Polling, not push:** a new order can take up to the refresh interval (about 20 seconds) to appear
