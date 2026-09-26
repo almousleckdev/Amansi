@@ -97,6 +97,12 @@ public class Cart {
         this.updatedAt = now;
     }
 
+    public void markConverted(Instant now) {
+        requireActive();
+        this.status = CartStatus.CONVERTED;
+        this.updatedAt = now;
+    }
+
     public UUID id() {
         return id;
     }
