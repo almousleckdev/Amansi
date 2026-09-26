@@ -18,10 +18,13 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 import java.util.Queue;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -89,7 +92,11 @@ class StripePaymentProviderTests {
         var request = requests.getFirst();
         assertThat(request.method()).isEqualTo("POST");
         assertThat(request.path()).isEqualTo("/v1/payment_intents");
-        assertThat(request.body()).contains("amount=6890").contains("currency=xof");
+        var form = formOf(request.body());
+        assertThat(form).containsEntry("amount", "6890").containsEntry("currency", "xof")
+            .containsEntry("metadata[order_id]", orderId.toString())
+            .containsEntry("automatic_payment_methods[enabled]", "true");
+        assertThat(request.body().split("&")).filteredOn(pair -> pair.startsWith("amount")).hasSize(1);
         assertThat(request.idempotencyKey()).isEqualTo("payment-" + orderId);
         assertThat(request.authorization()).isEqualTo("Bearer " + SECRET);
     }
@@ -122,7 +129,9 @@ class StripePaymentProviderTests {
         var request = requests.getFirst();
         assertThat(request.method()).isEqualTo("POST");
         assertThat(request.path()).isEqualTo("/v1/refunds");
-        assertThat(request.body()).contains("payment_intent=pi_1").contains("amount=6890");
+        var form = formOf(request.body());
+        assertThat(form).containsEntry("payment_intent", "pi_1").containsEntry("amount", "6890");
+        assertThat(request.body().split("&")).filteredOn(pair -> pair.startsWith("amount")).hasSize(1);
         assertThat(request.idempotencyKey()).isEqualTo("refund-x");
     }
 
@@ -244,6 +253,15 @@ class StripePaymentProviderTests {
         var payload = "not json";
 
         assertInvalid(payload, signatureHeader(payload, WEBHOOK_SECRET, Instant.now().getEpochSecond()));
+    }
+
+    private Map<String, String> formOf(String body) {
+        var form = new HashMap<String, String>();
+        for (var pair : body.split("&")) {
+            var parts = pair.split("=", 2);
+            form.put(URLDecoder.decode(parts[0], StandardCharsets.UTF_8), URLDecoder.decode(parts[1], StandardCharsets.UTF_8));
+        }
+        return form;
     }
 
     private void assertInvalid(String payload, String header) {
