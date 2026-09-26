@@ -19,7 +19,8 @@ public class StorefrontSeed {
 
     public void reset() {
         jdbc.execute("""
-            truncate cartordering.order_line_option, cartordering.order_line, cartordering.orders,
+            truncate paymentscommission.payment_webhook_event, paymentscommission.payment,
+                cartordering.order_line_option, cartordering.order_line, cartordering.orders,
                 cartordering.cart_line_option, cartordering.cart_line, cartordering.cart,
                 vendormanagement.location_opening_hours, vendormanagement.location,
                 vendormanagement.vendor_staff_account, vendormanagement.business,
@@ -101,6 +102,33 @@ public class StorefrontSeed {
                 (id, order_line_id, business_id, option_id, option_name, price_delta_minor_units)
             values (?, ?, ?, ?, 'Large', 500)
             """, UUID.randomUUID(), orderLineId, businessId, optionId);
+    }
+
+    public UUID payment(UUID orderId, UUID customerId, UUID businessId, String status, String providerReference) {
+        var id = UUID.randomUUID();
+        jdbc.update("""
+            insert into paymentscommission.payment
+                (id, order_id, customer_id, business_id, amount_minor_units, currency, status, provider,
+                 provider_reference, created_at, updated_at)
+            values (?, ?, ?, ?, 6890, 'XOF', ?, 'STRIPE', ?, now(), now())
+            """, id, orderId, customerId, businessId, status, providerReference);
+        return id;
+    }
+
+    public void setPaymentUpdatedAt(UUID paymentId, Instant updatedAt) {
+        jdbc.update("update paymentscommission.payment set updated_at = ? where id = ?",
+            Timestamp.from(updatedAt), paymentId);
+    }
+
+    public void setPaymentRefundReference(UUID paymentId, String refundReference) {
+        jdbc.update("update paymentscommission.payment set refund_reference = ? where id = ?",
+            refundReference, paymentId);
+    }
+
+    public String webhookEventOutcome(String providerEventId) {
+        return jdbc.queryForObject(
+            "select outcome from paymentscommission.payment_webhook_event where provider_event_id = ?",
+            String.class, providerEventId);
     }
 
     public UUID business(String displayName, String status) {
