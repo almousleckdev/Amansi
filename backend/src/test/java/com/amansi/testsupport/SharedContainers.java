@@ -47,7 +47,7 @@ public final class SharedContainers {
             .withPassword("postgres")
             .withDatabaseName("amansi")
             .withInitScript("db-init/roles.sql")
-            .withCommand("postgres", "-c", "fsync=off", "-c", "max_connections=400");
+            .withCommand("postgres", "-c", "fsync=off", "-c", "max_connections=500");
         container.start();
         return container;
     }
