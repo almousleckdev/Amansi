@@ -139,8 +139,8 @@ distinct records, not a shared identity.
 | Driver model | Platform-managed driver pool, dispatched across vendors |
 | Tenant isolation strategy | Shared database, `business_id` on every tenant-owned record, enforced isolation (app layer + DB row-level security) |
 | Staff scope | Staff accounts belong to the Business (tenant), assignable to specific Locations |
-| Commission model (confirmed 2026-09-26, updated the same day) | Per-vendor configurable rate with a platform default. The platform default for V1 is **15% of the menu subtotal, charged to the customer as a separate line on top of the food and the delivery fee**, and it must be configurable, never hard-coded. The restaurant receives **100% of its menu subtotal**. Not yet implemented. |
-| Delivery fee (confirmed 2026-09-26, updated the same day) | Platform-calculated, not vendor-set, and **distance-based**: **500 XOF plus 100 XOF per kilometre**, measured between the restaurant pin and the customer's delivery pin. It must be configurable. Example: 6.4 km gives 1,140 XOF. The earlier rounding to the nearest 100 XOF, the 500 XOF minimum and the 3,000 XOF maximum are not in the updated rule and are open (§8, PRQ-23). Not yet implemented. |
+| Commission model (confirmed 2026-09-26) | Per-vendor configurable rate with a platform default. The platform default for V1 is **15% of the menu subtotal, charged to the customer as a separate line on top of the food and the delivery fee**, rounded to the nearest whole XOF with halves rounded up (751.5 XOF becomes 752 XOF), and it must be configurable, never hard-coded. The restaurant receives **100% of its menu subtotal**. Not yet implemented. |
+| Delivery fee (confirmed 2026-09-26) | Platform-calculated, not vendor-set, and **distance-based**: **500 XOF plus 100 XOF per kilometre**, measured in a straight line between the restaurant pin and the customer's delivery pin, rounded to the nearest whole XOF (halves up), **never above 3,000 XOF** (the 500 XOF minimum is implied by the base amount). Every value is configurable. Example: 6.4 km gives 1,140 XOF. Not yet implemented. |
 | Earnings split (confirmed 2026-09-26, updated the same day) | The customer pays the **menu subtotal + the delivery fee + Amansi's commission**. The restaurant earns 100% of the menu subtotal, the **driver earns the delivery fee**, and **Amansi earns the commission**. Worked example: food 5,000 XOF, delivery 1,140 XOF, commission 750 XOF; the customer pays 6,890 XOF; the restaurant earns 5,000, the driver 1,140 and Amansi 750. Vendor and driver dashboards must show earnings, transaction history and payout status (the payments slice). Not yet implemented. |
 | Catalog model | Generic Product/Category/Option model from day one, reusable beyond restaurants |
 | Category taxonomy ownership | Platform Admin owns and manages the global category taxonomy. Vendors select existing categories for their products and cannot create duplicate global categories. Vendor-specific menu organization is a separate, vendor-owned concept. |
@@ -264,17 +264,14 @@ These are **not implemented and not assumed**. Each blocks the directly related 
     counts as one of the 3 offers, and whether a driver who declined or timed out may be offered
     the same task again. Also open: what happens to an active `DeliveryTask` when an admin forces
     a driver's suspension mid-delivery, especially after pickup.
-23. **Delivery fee formula** — Mostly resolved 2026-09-26: 500 XOF plus 100 XOF per kilometre
-    between the restaurant pin and the delivery pin, configurable (§7). Still open: whether the
-    distance is a straight line between the two pins or by road; whether any rounding applies (the
-    worked example, 1,140 XOF for 6.4 km, is not rounded to 100 XOF as first stated); and whether
-    the 500 XOF minimum and 3,000 XOF maximum still apply (the minimum is implied by the base
-    amount; the maximum was in the first answer and is absent from the update).
+23. **Delivery fee formula** — Resolved 2026-09-26 (§7): 500 XOF plus 100 XOF per kilometre in a
+    straight line between the restaurant pin and the delivery pin, whole XOF (halves up), capped at
+    3,000 XOF, all configurable.
 24. **Commission base and earnings split** — Resolved 2026-09-26 (§7): the customer pays the menu
-    subtotal, the delivery fee and a 15% commission on the menu subtotal; the restaurant earns 100%
-    of the subtotal, the driver the delivery fee, Amansi the commission. Still open: how promotions
-    affect the commission base (no promotions exist yet), and how the commission is rounded in whole
-    XOF when 15% is not a whole number.
+    subtotal, the delivery fee and a 15% commission on the menu subtotal (rounded to the nearest
+    whole XOF, halves up); the restaurant earns 100% of the subtotal, the driver the delivery fee,
+    Amansi the commission. Still open: how promotions affect the commission base (no promotions
+    exist yet).
 25. **Dispatch timing values** — Not defined: the no-driver timeout (how long a task keeps
     looking when no driver is online before it becomes `DISPATCH_FAILED`), the heartbeat timeout
     after which a driver is treated as unavailable, and which of the 5 km and 10 km radii is the
