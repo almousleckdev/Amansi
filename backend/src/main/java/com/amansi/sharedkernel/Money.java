@@ -33,6 +33,10 @@ public record Money(long amountMinorUnits, CurrencyCode currency) {
         return new Money(this.amountMinorUnits - other.amountMinorUnits, currency);
     }
 
+    public Money times(long factor) {
+        return new Money(Math.multiplyExact(amountMinorUnits, factor), currency);
+    }
+
     private void requireSameCurrency(Money other) {
         if (this.currency != other.currency) {
             throw new IllegalArgumentException(
