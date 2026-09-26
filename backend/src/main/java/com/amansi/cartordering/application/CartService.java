@@ -10,11 +10,9 @@ import com.amansi.sharedkernel.CurrencyCode;
 import com.amansi.sharedkernel.Money;
 import com.amansi.vendormanagement.application.StorefrontLocationQueryService;
 import com.amansi.vendormanagement.application.StorefrontLocationQueryService.PublicLocation;
-import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -71,18 +69,8 @@ public class CartService {
             .filter(LineView::available)
             .map(LineView::lineTotal)
             .reduce(Money.zero(CurrencyCode.XOF), Money::add);
-        var reason = cannotOrderReason(location, lines);
+        var reason = CartPricing.reasonFor(location, lines, products);
         return new CartView(location.map(CartService::summaryOf).orElse(null), lines, subtotal, reason == null, reason);
-    }
-
-    private static @Nullable String cannotOrderReason(Optional<PublicLocation> location, List<LineView> lines) {
-        if (location.isEmpty()) {
-            return "RESTAURANT_UNAVAILABLE";
-        }
-        if (!location.get().canOrder()) {
-            return location.get().cannotOrderReason();
-        }
-        return lines.stream().anyMatch(line -> !line.available()) ? "UNAVAILABLE_ITEMS" : null;
     }
 
     private static LocationSummary summaryOf(PublicLocation location) {

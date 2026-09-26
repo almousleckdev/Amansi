@@ -34,6 +34,7 @@ import java.util.regex.Pattern;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.matchesPattern;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -298,6 +299,15 @@ class OrderControllerIntegrationTests {
                 .andExpect(status().isBadRequest());
         }
         mockMvc.perform(post(ORDERS).header("Authorization", customerToken).contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isBadRequest());
+        mockMvc.perform(post(ORDERS).header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{" + ONE_OFF + ",\"expectedTotal\":{\"amountMinorUnits\":1000,\"currency\":\"EUR-X\"}}"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.detail").value(not(containsString("com.amansi"))));
+        mockMvc.perform(post(ORDERS).header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{" + ONE_OFF + ",\"expectedTotal\":{\"amountMinorUnits\":1000,\"currency\":\"\"}}"))
             .andExpect(status().isBadRequest());
         mockMvc.perform(get(ORDERS).header("Authorization", customerToken))
             .andExpect(jsonPath("$.items.length()").value(0));

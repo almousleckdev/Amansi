@@ -4,6 +4,7 @@ import com.amansi.cartordering.application.DeliveryChoice;
 import com.amansi.sharedkernel.CurrencyCode;
 import com.amansi.sharedkernel.Money;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import org.jspecify.annotations.Nullable;
 
@@ -18,10 +19,14 @@ public record CheckoutRequest(
     @Nullable String deliveryNote,
     @Nullable @Valid ExpectedTotal expectedTotal) {
 
-    public record ExpectedTotal(@NotNull Long amountMinorUnits, @NotNull String currency) {
+    public record ExpectedTotal(@NotNull Long amountMinorUnits, @NotBlank String currency) {
 
         Money toMoney() {
-            return Money.of(amountMinorUnits, CurrencyCode.valueOf(currency));
+            try {
+                return Money.of(amountMinorUnits, CurrencyCode.valueOf(currency));
+            } catch (IllegalArgumentException unknown) {
+                throw new IllegalArgumentException("unsupported currency");
+            }
         }
     }
 

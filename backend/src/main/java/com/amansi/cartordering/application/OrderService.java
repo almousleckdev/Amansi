@@ -12,7 +12,6 @@ import com.amansi.cartordering.domain.OrderPricing;
 import com.amansi.cartordering.domain.OrderQuote;
 import com.amansi.cartordering.domain.PricingConfig;
 import com.amansi.catalog.application.StorefrontMenuQueryService;
-import com.amansi.catalog.application.StorefrontMenuQueryService.PublicProduct;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
@@ -26,7 +25,6 @@ import com.amansi.vendormanagement.application.StorefrontLocationQueryService.Pu
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -129,33 +127,15 @@ public class OrderService {
                 .filter(LineView::available)
                 .map(LineView::lineTotal)
                 .reduce(Money.zero(CurrencyCode.XOF), Money::add);
-            var distance = location.map(found -> found.distanceMeters() == null ? 0.0 : found.distanceMeters()).orElse(0.0);
+            var distance = location.map(found -> {
+                if (found.distanceMeters() == null) {
+                    throw new IllegalStateException("the location distance is missing for a priced delivery");
+                }
+                return found.distanceMeters();
+            }).orElse(0.0);
             var quote = OrderPricing.quote(subtotal, distance, pricing);
-            return new Priced(cart, delivery, location, lines, quote, reasonFor(location, lines, products));
+            return new Priced(cart, delivery, location, lines, quote, CartPricing.reasonFor(location, lines, products));
         });
-    }
-
-    private static @Nullable String reasonFor(
-            Optional<PublicLocation> location, List<LineView> lines, Map<UUID, PublicProduct> products) {
-        if (location.isEmpty()) {
-            return "RESTAURANT_UNAVAILABLE";
-        }
-        if (!location.get().canOrder()) {
-            return location.get().cannotOrderReason();
-        }
-        if (lines.stream().anyMatch(line -> !line.available())) {
-            return "UNAVAILABLE_ITEMS";
-        }
-        for (var line : lines) {
-            var product = products.get(line.productId());
-            try {
-                CartPricing.specOf(product).unitPriceFor(
-                    new LinkedHashSet<>(line.options().stream().map(CartView.OptionView::id).toList()));
-            } catch (IllegalArgumentException invalid) {
-                return "INVALID_OPTIONS";
-            }
-        }
-        return null;
     }
 
     private static List<OrderLine> orderLinesOf(List<LineView> lines) {

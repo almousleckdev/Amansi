@@ -418,6 +418,19 @@ class CartServiceIntegrationTests {
     }
 
     @Test
+    void anOptionSelectionThatBecameInvalidCannotBeOrdered() {
+        var customer = UUID.randomUUID();
+        add(customer, riz, List.of(regular), 1);
+        var spice = seed.optionGroup(business, riz, "Spice", true, 1, 1, 3);
+        seed.option(business, spice, "Mild", 0, 1);
+
+        var cart = view(customer);
+
+        assertThat(cart.canOrder()).isFalse();
+        assertThat(cart.cannotOrderReason()).isEqualTo("INVALID_OPTIONS");
+    }
+
+    @Test
     void aRestaurantThatClosesLaterKeepsTheCartButCannotBeOrdered() {
         var customer = UUID.randomUUID();
         add(customer, riz, List.of(regular), 1);

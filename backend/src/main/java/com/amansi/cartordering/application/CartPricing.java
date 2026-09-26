@@ -10,9 +10,14 @@ import com.amansi.catalog.application.StorefrontMenuQueryService.PublicMenu;
 import com.amansi.catalog.application.StorefrontMenuQueryService.PublicOption;
 import com.amansi.catalog.application.StorefrontMenuQueryService.PublicProduct;
 import com.amansi.sharedkernel.Money;
+import com.amansi.vendormanagement.application.StorefrontLocationQueryService.PublicLocation;
+import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -38,6 +43,28 @@ public final class CartPricing {
                     group.id(), group.required(), group.minSelections(), group.maxSelections(),
                     group.options().stream().map(option -> new OptionSpec(option.id(), option.priceDelta())).toList()))
                 .toList());
+    }
+
+    public static @Nullable String reasonFor(
+            Optional<PublicLocation> location, List<LineView> lines, Map<UUID, PublicProduct> products) {
+        if (location.isEmpty()) {
+            return "RESTAURANT_UNAVAILABLE";
+        }
+        if (!location.get().canOrder()) {
+            return location.get().cannotOrderReason();
+        }
+        if (lines.stream().anyMatch(line -> !line.available())) {
+            return "UNAVAILABLE_ITEMS";
+        }
+        for (var line : lines) {
+            try {
+                specOf(products.get(line.productId())).unitPriceFor(
+                    new LinkedHashSet<>(line.options().stream().map(OptionView::id).toList()));
+            } catch (IllegalArgumentException invalid) {
+                return "INVALID_OPTIONS";
+            }
+        }
+        return null;
     }
 
     public static LineView lineView(CartLine line, Map<UUID, PublicProduct> products) {
