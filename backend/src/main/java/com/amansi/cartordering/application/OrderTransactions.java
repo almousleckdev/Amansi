@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
 
@@ -78,6 +79,12 @@ public class OrderTransactions {
     @CustomerScoped
     public Page<Order> list(UUID customerId, PageRequest pageRequest) {
         return orders.findByCustomerId(customerId, pageRequest);
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    @CustomerScoped
+    public Optional<Order> find(UUID customerId, UUID orderId) {
+        return orders.findByIdAndCustomerId(orderId, customerId);
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)

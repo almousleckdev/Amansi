@@ -223,6 +223,7 @@ class OrderControllerIntegrationTests {
             .andExpect(jsonPath("$.commissionRateBasisPoints").value(1500))
             .andExpect(jsonPath("$.total.amountMinorUnits").value(total))
             .andExpect(jsonPath("$.placedAt").exists())
+            .andExpect(jsonPath("$.paidAt").doesNotExist())
             .andExpect(jsonPath("$.cancelledAt").doesNotExist())
             .andExpect(jsonPath("$.customerId").doesNotExist());
 
@@ -370,6 +371,18 @@ class OrderControllerIntegrationTests {
         mockMvc.perform(post(ORDERS + "/" + first + "/cancel").header("Authorization", customerToken))
             .andExpect(status().isConflict())
             .andExpect(jsonPath("$.code").value("CONFLICT"));
+    }
+
+    @Test
+    void aPaidOrderShowsWhenItWasPaid() throws Exception {
+        fillCart(customerToken, 1);
+        var id = orderId(place(customerToken, quotedTotal(customerToken)));
+        seed.markOrderPaid(UUID.fromString(id), Instant.parse("2026-09-26T12:00:00Z"));
+
+        mockMvc.perform(get(ORDERS + "/" + id).header("Authorization", customerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("PLACED"))
+            .andExpect(jsonPath("$.paidAt").value("2026-09-26T12:00:00Z"));
     }
 
     @Test

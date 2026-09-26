@@ -22,6 +22,7 @@ public record OrderResponse(
     int commissionRateBasisPoints,
     Price total,
     Instant placedAt,
+    @Nullable Instant paidAt,
     @Nullable Instant cancelledAt) {
 
     public record Business(UUID id, String displayName) {
@@ -62,6 +63,7 @@ public record OrderResponse(
                     line.quantity(), Price.from(line.unitPrice()), Price.from(line.lineTotal())))
                 .toList(),
             Price.from(quote.subtotal()), Price.from(quote.deliveryFee()), Price.from(quote.commission()),
-            quote.commissionRateBasisPoints(), Price.from(quote.total()), order.placedAt(), order.cancelledAt());
+            quote.commissionRateBasisPoints(), Price.from(quote.total()), order.placedAt(), order.paidAt(),
+            order.cancelledAt());
     }
 }

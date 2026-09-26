@@ -234,6 +234,15 @@ public class StorefrontSeed {
         jdbc.update("update cartordering.orders set placed_at = ? where id = ?", Timestamp.from(placedAt), orderId);
     }
 
+    public UUID orderIdByReference(String reference) {
+        return jdbc.queryForObject("select id from cartordering.orders where reference = ?", UUID.class, reference);
+    }
+
+    public void markOrderPaid(UUID orderId, Instant paidAt) {
+        jdbc.update("update cartordering.orders set status = 'PLACED', paid_at = ? where id = ?",
+            Timestamp.from(paidAt), orderId);
+    }
+
     public int activeCartCount(UUID customerId) {
         var count = jdbc.queryForObject(
             "select count(*) from cartordering.cart where customer_id = ? and status = 'ACTIVE'", Integer.class, customerId);
