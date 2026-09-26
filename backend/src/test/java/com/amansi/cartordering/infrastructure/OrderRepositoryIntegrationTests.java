@@ -213,8 +213,8 @@ class OrderRepositoryIntegrationTests extends PostgresIntegrationTest {
         asCustomer(owner, () -> repository.insert(order));
         var hijack = Order.reconstitute(
             order.id(), stranger, businessA, locationA, "Chez Awa", "Awa Hamdallaye", "AMS-ABCDEFGH", OrderStatus.CANCELLED,
-            order.delivery(), order.quote(), order.lines(), NOON, null, NOON.plusSeconds(60), CancelReason.CUSTOMER_REQUEST,
-            NOON.plusSeconds(60));
+            order.delivery(), order.quote(), order.lines(), NOON, null, null, null, null, null,
+            NOON.plusSeconds(60), CancelReason.CUSTOMER_REQUEST, null, NOON.plusSeconds(60));
 
         var updated = asCustomer(stranger, () -> repository.update(hijack, OrderStatus.PENDING_PAYMENT));
 
