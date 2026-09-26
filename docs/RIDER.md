@@ -159,7 +159,13 @@ Accept
 Decline
 ```
 
-The request must have a clear expiration state if the backend supports request expiration.
+A request is an offer that expires after 30 seconds (the value is configurable in the backend, so
+the app shows the expiry the backend provides). The request must show a clear countdown and a
+clear expired state. A request is only shown for a task within the driver's dispatch radius.
+
+If another driver claims the task first, or the offer is withdrawn, the request becomes
+unavailable and accepting it fails. Show this clearly as "no longer available". Two drivers can
+never hold the same delivery.
 
 Do not invent delivery requests or earnings.
 
@@ -176,20 +182,21 @@ Use a clear delivery state machine.
 ```text
 ASSIGNED
     ↓
-GOING_TO_PICKUP
+EN_ROUTE_TO_VENDOR
     ↓
-ARRIVED_AT_PICKUP
+ARRIVED_AT_VENDOR
     ↓
-ORDER_PICKED_UP
+PICKED_UP
     ↓
-GOING_TO_CUSTOMER
+EN_ROUTE_TO_CUSTOMER
     ↓
 ARRIVED_AT_CUSTOMER
     ↓
 DELIVERED
 ```
 
-The exact states must follow the backend Delivery/Dispatch domain model.
+These states are the `DeliveryTask` states in `docs/DOMAIN_MODEL.md` §11, which is authoritative.
+The terminology is "vendor" (not "restaurant" or "pickup") to match the domain model.
 
 Do not create a conflicting frontend state machine.
 
@@ -197,7 +204,7 @@ Do not create a conflicting frontend state machine.
 
 # 8. Pickup Experience
 
-### Going to Restaurant
+### En Route to Vendor
 
 Display:
 
@@ -217,7 +224,7 @@ I've Arrived
 
 The action must only be available when permitted by the backend/business rules.
 
-### Arrived at Restaurant
+### Arrived at Vendor
 
 Display:
 
@@ -226,7 +233,7 @@ Display:
 * Pickup instructions
 * Contact/support options where permitted
 
-Primary action:
+Primary action, which moves the task to `PICKED_UP`:
 
 ```text
 Order Picked Up
@@ -250,28 +257,23 @@ Display:
 * Delivery instructions
 * Safe contact options where permitted
 
-Primary action:
+Primary action, shown while the task is `EN_ROUTE_TO_CUSTOMER`, which moves it to
+`ARRIVED_AT_CUSTOMER`:
 
 ```text
 I've Arrived
 ```
 
-After arrival:
+After arrival, the driver completes the delivery with the customer's OTP:
 
 ```text
 Complete Delivery
 ```
 
-The exact completion mechanism must follow the backend delivery rules.
-
-If proof of delivery is required, support the backend-defined mechanism such as:
-
-* Delivery confirmation
-* OTP
-* Photo
-* Signature
-
-Do not invent a proof-of-delivery requirement if the backend does not support it.
+Proof of delivery is the customer's OTP: the customer reads a short code to the driver, and the
+backend validates it before the task becomes `DELIVERED` (confirmed 2026-09-24). Photo proof may
+be added later. Do not add other proof mechanisms, such as a signature, unless the backend
+supports them.
 
 ---
 
@@ -362,12 +364,14 @@ Provide:
 * Payout status
 * Payment method
 
-V1 payment/payout providers:
+Payment providers:
 
-* Orange Money
-* Moov Money
+* Development and testing use Stripe Test Mode.
+* Orange Money and Moov Money are the intended production providers. They are planned and not yet
+  integrated or available, so the app must not present them as working.
 
-The UI must follow the backend payment/commission module.
+The UI must be provider-agnostic and follow the backend payment/commission module. Driver
+earnings, balances and payouts come from the backend and are never calculated in the app.
 
 Never expose sensitive payment information unnecessarily.
 
@@ -456,14 +460,25 @@ Sensitive document information must only be accessible according to backend auth
 
 # 17. Driver Availability
 
-The driver must be able to switch:
+Availability is separate from the driver's account status. The values are:
 
 ```text
 OFFLINE
-ONLINE
+ONLINE_AVAILABLE
+ON_DELIVERY
 ```
 
-The backend is authoritative.
+The driver can switch between `OFFLINE` and `ONLINE_AVAILABLE`. `ON_DELIVERY` is set by the
+backend when the driver claims a delivery and is never a driver-controlled switch. Only an
+approved driver can go online.
+
+The backend is authoritative. If the location heartbeat stops for longer than the backend timeout,
+the backend treats the driver as unavailable for new deliveries, and the app must show that
+clearly rather than appearing online.
+
+If an admin suspends the account while a delivery is in progress, the suspension normally takes
+effect after that delivery finishes. Show that clearly. An admin can force an immediate
+suspension.
 
 Handle:
 
@@ -686,7 +701,9 @@ Driver location is operationally sensitive.
 
 Follow the backend location/privacy rules.
 
-Only collect location when required.
+Only collect location when required: only while the driver is online, about every 5-10 seconds
+during a delivery and about every 30 seconds while idle. Background location is required while a
+delivery is active.
 
 Handle:
 

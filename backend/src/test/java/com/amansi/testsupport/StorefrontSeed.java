@@ -1,0 +1,137 @@
+package com.amansi.testsupport;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+
+import java.time.DayOfWeek;
+import java.time.LocalTime;
+import java.util.UUID;
+
+public class StorefrontSeed {
+
+    private final JdbcTemplate jdbc;
+
+    public StorefrontSeed(String jdbcUrl) {
+        this.jdbc = new JdbcTemplate(new DriverManagerDataSource(jdbcUrl, "postgres", "postgres"));
+    }
+
+    public void reset() {
+        jdbc.execute("""
+            truncate vendormanagement.location_opening_hours, vendormanagement.location,
+                vendormanagement.vendor_staff_account, vendormanagement.business,
+                catalog.option, catalog.option_group, catalog.product_image,
+                catalog.menu_group_product, catalog.menu_group, catalog.product
+            """);
+    }
+
+    public UUID business(String displayName, String status) {
+        var id = UUID.randomUUID();
+        jdbc.update("""
+            insert into vendormanagement.business
+                (id, legal_name, display_name, status, business_type, created_at, updated_at,
+                 business_phone_number, business_email, logo_url)
+            values (?, ?, ?, ?, 'RESTAURANT', now(), now(), '+22370000000', 'seed@amansi.test',
+                    'https://img.test/logo.png')
+            """, id, displayName + " Ltd", displayName, status);
+        return id;
+    }
+
+    public UUID location(UUID businessId, String name, double latitude, double longitude, String status, int radiusMeters) {
+        var id = UUID.randomUUID();
+        jdbc.update("""
+            insert into vendormanagement.location
+                (id, business_id, name, latitude, longitude, status, delivery_radius_meters, created_at,
+                 city, province, address)
+            values (?, ?, ?, ?, ?, ?, ?, now(), 'Bamako', 'Bamako', 'Rue 1')
+            """, id, businessId, name, latitude, longitude, status, radiusMeters);
+        return id;
+    }
+
+    public void hours(UUID locationId, UUID businessId, DayOfWeek day, String opens, String closes) {
+        jdbc.update("""
+            insert into vendormanagement.location_opening_hours
+                (location_id, business_id, day_of_week, opens_at, closes_at)
+            values (?, ?, ?, ?, ?)
+            """, locationId, businessId, day.name(), LocalTime.parse(opens), LocalTime.parse(closes));
+    }
+
+    public void hoursEveryDay(UUID locationId, UUID businessId, String opens, String closes) {
+        for (DayOfWeek day : DayOfWeek.values()) {
+            hours(locationId, businessId, day, opens, closes);
+        }
+    }
+
+    public UUID staffAccount(UUID businessId) {
+        var id = UUID.randomUUID();
+        jdbc.update("""
+            insert into vendormanagement.vendor_staff_account
+                (id, business_id, phone_number, role, location_scope_type, created_at, active,
+                 must_change_password, removed)
+            values (?, ?, ?, 'OWNER', 'ALL', now(), true, false, false)
+            """, id, businessId, "+2237" + Math.abs(id.getMostSignificantBits() % 10_000_000));
+        return id;
+    }
+
+    public UUID category(String name, String status) {
+        var id = UUID.randomUUID();
+        jdbc.update("""
+            insert into platformadmin.category (id, kind, name, display_order, status, created_at)
+            values (?, 'MENU', ?, 1, ?, now())
+            """, id, name + "-" + id, status);
+        return id;
+    }
+
+    public UUID product(UUID businessId, UUID categoryId, String name, long priceXof, String status) {
+        var id = UUID.randomUUID();
+        jdbc.update("""
+            insert into catalog.product
+                (id, business_id, category_id, name, description, base_price_minor_units,
+                 base_price_currency, status, created_at)
+            values (?, ?, ?, ?, ?, ?, 'XOF', ?, now())
+            """, id, businessId, categoryId, name, name + " description", priceXof, status);
+        return id;
+    }
+
+    public UUID optionGroup(UUID businessId, UUID productId, String name, boolean required, int min, int max, int order) {
+        var id = UUID.randomUUID();
+        jdbc.update("""
+            insert into catalog.option_group
+                (id, business_id, product_id, name, required, min_selections, max_selections, display_order)
+            values (?, ?, ?, ?, ?, ?, ?, ?)
+            """, id, businessId, productId, name, required, min, max, order);
+        return id;
+    }
+
+    public UUID option(UUID businessId, UUID optionGroupId, String name, long deltaXof, int order) {
+        var id = UUID.randomUUID();
+        jdbc.update("""
+            insert into catalog.option
+                (id, business_id, option_group_id, name, price_delta_minor_units, price_delta_currency, display_order)
+            values (?, ?, ?, ?, ?, 'XOF', ?)
+            """, id, businessId, optionGroupId, name, deltaXof, order);
+        return id;
+    }
+
+    public void image(UUID businessId, UUID productId, String url, int position) {
+        jdbc.update("""
+            insert into catalog.product_image (id, business_id, product_id, url, position)
+            values (?, ?, ?, ?, ?)
+            """, UUID.randomUUID(), businessId, productId, url, position);
+    }
+
+    public UUID menuGroup(UUID businessId, String name, int order) {
+        var id = UUID.randomUUID();
+        jdbc.update("""
+            insert into catalog.menu_group (id, business_id, name, display_order, created_at)
+            values (?, ?, ?, ?, now())
+            """, id, businessId, name, order);
+        return id;
+    }
+
+    public void menuGroupProduct(UUID businessId, UUID menuGroupId, UUID productId) {
+        jdbc.update("""
+            insert into catalog.menu_group_product (id, business_id, menu_group_id, product_id)
+            values (?, ?, ?, ?)
+            """, UUID.randomUUID(), businessId, menuGroupId, productId);
+    }
+}

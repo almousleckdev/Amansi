@@ -118,10 +118,13 @@ distinct records, not a shared identity.
 
 - Multi-vendor cart / split checkout.
 - Vendor-owned/managed delivery fleets (driver pool is platform-managed only).
-- Actual payment gateway integration. Providers are now confirmed as Orange Money and Moov
-  Money for V1 (§7), but no integration work happens until payment custody (§8.1) is resolved.
-- Automated dispatch/matching algorithm design (the domain must support it; the algorithm itself
-  is a later design task).
+- Production payment gateway integration. Orange Money and Moov Money are the intended
+  production providers (§7) but no API access exists yet, so they are not integrated and must not
+  be described as available. Stripe Test Mode is the development and testing provider only (§7).
+  Stripe Test Mode integration is approved as part of the Cart & Ordering slice (§7, confirmed
+  2026-09-25). Production payment custody (§8.1) remains open.
+- Automated dispatch/matching algorithm design beyond the confirmed rules in §7 (the domain must
+  support it; the ranking of eligible drivers is a later design task).
 - Multi-currency support (assume CFA franc only unless told otherwise).
 - Any non-restaurant vertical content (grocery, pharmacy, etc.) — the domain must not preclude
   it, but no vertical-specific features are built now.
@@ -136,14 +139,15 @@ distinct records, not a shared identity.
 | Driver model | Platform-managed driver pool, dispatched across vendors |
 | Tenant isolation strategy | Shared database, `business_id` on every tenant-owned record, enforced isolation (app layer + DB row-level security) |
 | Staff scope | Staff accounts belong to the Business (tenant), assignable to specific Locations |
-| Commission model | Per-vendor configurable rate, platform-set default |
-| Delivery fee | Platform-calculated, not vendor-set |
+| Commission model | Per-vendor configurable rate, platform-set default. The platform default is **15% per order for V1** and must be configurable, never hard-coded. Which amounts the 15% applies to is open (§8, PRQ-24). |
+| Delivery fee (confirmed 2026-09-25) | Platform-calculated, not vendor-set, and **distance-based**, not flat-rate. The calculation parameters must be configurable. The formula itself (base amount, per-kilometre rate, minimum and maximum, rounding in XOF) is open (§8, PRQ-23). |
 | Catalog model | Generic Product/Category/Option model from day one, reusable beyond restaurants |
 | Category taxonomy ownership | Platform Admin owns and manages the global category taxonomy. Vendors select existing categories for their products and cannot create duplicate global categories. Vendor-specific menu organization is a separate, vendor-owned concept. |
 | Cancellation/refund authority | Tiered: customer can self-cancel before vendor acceptance; vendor can cancel/reject before preparation begins; platform admin can cancel/refund at any stage |
 | Addressing | GPS-pin-first, with free-text landmark description; no dependency on formal street addressing |
 | Promotion funding | Configurable per promotion: platform-funded, vendor-funded, or split |
-| Mobile money providers (V1) | Orange Money and Moov Money (Mali) |
+| Payment providers (confirmed 2026-09-25) | **Development and testing:** Stripe Test Mode, used to exercise the whole marketplace payment flow (customer payment, platform commission, vendor earnings, driver earnings). It is not a production provider. **Production:** Orange Money and Moov Money are planned, but their APIs are not available to Amansi yet and nothing is integrated. The payment architecture is provider-agnostic: adding a provider must not change the payment domain, and the domain must never depend on Stripe directly. Not yet implemented. |
+| Financial visibility (confirmed 2026-09-25) | The customer pays for the order. The platform receives its commission. A vendor sees its order revenue and earnings. A driver sees its delivery earnings. The admin sees total platform revenue, commissions and financial activity. Payments, commissions, vendor earnings, driver earnings and platform earnings are separate concepts. Not yet implemented. |
 | Mobile stack | Flutter + Riverpod, shared design system, strict platform-adaptive UI (Cupertino/Material) |
 | Backend architectural style | Clean Architecture + DDD + Modular Monolith |
 | Backend language | Java 21 |
@@ -151,14 +155,22 @@ distinct records, not a shared identity.
 | Business type and category recommendation | A `Business` has a business type (`BusinessType`). Cuisine categories are recommended per business type (a restaurant sees Fast Food, Breakfast & Bakery, Coffee & Tea, etc.); type `OTHER` sees all. Vendors may suggest a new category, which Platform Admin approves, rejects, or merges into an existing one. |
 | Driver rejection | Rejecting a driver application requires a reason. It is stored and shown to the driver. |
 | Proof of delivery (confirmed 2026-09-24) | Customer OTP: the customer reads a short code to the driver to complete delivery. Photo proof may be added later. Not yet implemented. |
-| Dispatch offer model (confirmed 2026-09-24) | Timed offer of roughly 30-45 seconds. If the driver does not accept in time, the task is re-dispatched to another driver. Not yet implemented. |
-| Driver delivery state machine (confirmed 2026-09-24) | `docs/DOMAIN_MODEL.md` §11 is authoritative. `docs/RIDER.md` must follow it. An `ARRIVED_AT_CUSTOMER` state exists only if it is first added to the domain model. |
+| Dispatch offer model (confirmed 2026-09-25, supersedes the 2026-09-24 30-45 second range) | An offer to a driver expires after **30 seconds**, treated as a rejection. A `DeliveryTask` is offered at most **3 times**. Both the offer timeout and the no-driver timeout are configurable. Not yet implemented. |
+| Dispatch eligibility (confirmed 2026-09-25) | Distance-based. A driver only receives or sees offers within a configured radius of their current location. Initial radius options are 5 km and 10 km. The radius is configurable. Geographic filtering uses PostGIS. Not yet implemented. |
+| Driver claim invariant (confirmed 2026-09-25) | Two drivers must never be able to accept or claim the same `DeliveryTask`, including under concurrent requests. The backend enforces this transactionally. When one driver claims a task, every other offer for it becomes invalid. Not yet implemented. |
+| Dispatch failure (confirmed 2026-09-25) | When a `DeliveryTask` reaches `DISPATCH_FAILED` the Order stays `READY_FOR_PICKUP` and is **not** cancelled automatically. It enters a Platform Admin resolution queue, the customer is notified, and it needs manual resolution. For now the admin can re-dispatch or assign a driver manually. Cancelling from the queue involves a refund and is not offered until payments exist. The queue shows how long each item has been waiting and raises age alerts. Not yet implemented. |
+| Driver availability (confirmed 2026-09-25) | A separate availability value (`OFFLINE`, `ONLINE_AVAILABLE`, `ON_DELIVERY`), distinct from the account lifecycle status. Only an `APPROVED` driver can be online. `ON_DELIVERY` is set by the system when a task is claimed, never by the driver. Not yet implemented. |
+| Driver heartbeat (confirmed 2026-09-25) | A driver whose location heartbeat stops for longer than a configurable timeout is treated as unavailable for new dispatches. Not yet implemented. |
+| Driver suspension during a delivery (confirmed 2026-09-25) | Suspension normally takes effect after the driver's current delivery finishes. An admin can force immediate suspension explicitly. Not yet implemented. |
+| Driver delivery state machine (confirmed 2026-09-24, updated 2026-09-25) | `docs/DOMAIN_MODEL.md` §11 is authoritative and `docs/RIDER.md` follows its terminology. `ARRIVED_AT_CUSTOMER` was added to the domain model on 2026-09-25. |
+| Implementation order (confirmed 2026-09-25, revised the same day) | Cart & Ordering first, including a **Stripe Test Mode payment of the order total** at checkout using the existing test keys, then Delivery & Dispatch. Commission, vendor earnings, driver earnings and platform earnings follow in a later payments slice, because their rules are undecided (§8, PRQ-23, PRQ-24). The Stripe integration sits behind the provider-agnostic payment port and is development and testing only. Not yet implemented. |
 | Driver location reporting (confirmed 2026-09-24) | Only while online. About every 5-10 seconds during a delivery and about 30 seconds while idle. Background location is required while a delivery is active. Not yet implemented. |
 | Vendor rejection (confirmed 2026-09-24) | A vendor application can be rejected with a required reason shown to the vendor, mirroring the driver flow. Implemented: `BusinessStatus.REJECTED`, `BUSINESS_REJECT` permission, reason shown to the vendor. A rejected vendor cannot resubmit yet; that flow is not decided. |
 | Business logo (confirmed 2026-09-24) | Optional at registration. Can be added later from the vendor dashboard. |
 | Overnight opening hours (confirmed 2026-09-24) | A location may close after midnight (for example 18:00 to 02:00). Implemented: a closing time earlier than the opening time means the next day; identical times are invalid. |
 | Category mappings (confirmed 2026-09-24) | The seeded business-type to category mappings in migration V22 are accepted, including the bakery, dessert, and food-truck ones that were inferred. |
 | Category taxonomy shape (confirmed 2026-09-23) | `Category` is a single platform-global taxonomy with multiple kinds, not separate systems: `CUISINE`/`DIETARY`/`TAG` (vendor-registration classification, confirmed during the vendor-registration work) and `MENU` (Product's menu categorization, e.g. "Starters"/"Beverages", per `docs/DOMAIN_MODEL.md` §7). All kinds share the same Platform-Admin-only CRUD/audit/permission machinery and the same public read path. |
+| Storefront reads (confirmed 2026-09-25) | Public cross-vendor reads use database-enforced public visibility, not the admin pool. The customer list shows all locations of `ACTIVE` businesses with availability and next opening time. A location can take an order only when its business is `ACTIVE`, its status is `OPEN`, and the current time (Mali time) is inside its opening hours. The client may send the customer's pin, which sorts nearest first and marks locations whose delivery radius does not reach the customer. Implemented: `GET /api/v1/customer/storefront/locations` and `/locations/{id}/menu`. |
 
 ## 8. Open Questions Requiring Project Owner Confirmation
 
@@ -198,12 +210,14 @@ These are **not implemented and not assumed**. Each blocks the directly related 
    collected at this stage or deferred to when Payments & Commission (PRQ-1) is built.
 9. **Backend and Vendor/Admin panel tech stack** — Proposed in `ARCHITECTURE.md`, pending your
    approval before anything is scaffolded.
-19. **Customer account suspension** — `CustomerAccount` has no status today, so the admin
-    Customers page is read-only (search by phone, sign-in method filter, detail). Can a Platform
-    Admin suspend a customer? If so: does suspension block login immediately, what happens to
-    in-progress orders and refunds, and can the customer see a reason (as drivers and vendors
-    can)? Also: `CustomerAccount` stores no name, so search by name is not possible until the
-    customer profile is modelled.
+19. **Customer account suspension** — Partly resolved 2026-09-25. Implemented: a Platform Admin
+    can block, unblock and delete a customer, each with a required reason recorded and audited. A
+    blocked or deleted customer is refused at sign-in immediately and sees a localized message
+    that tells them to contact support; the reason itself is not shown to the customer. Still
+    open: what happens to in-progress orders and refunds when a customer is blocked (blocked on
+    Cart & Ordering and Payments), whether the customer should see the reason, as drivers and
+    vendors can, and name search, since `CustomerAccount` stores no name until the customer
+    profile is modelled.
 
 18. **Vendor staff permission matrix** — Defaults implemented, awaiting Owner confirmation (not
     confirmed). `OWNER`: every permission. `MANAGER`: everything except assigning roles
@@ -240,13 +254,41 @@ These are **not implemented and not assumed**. Each blocks the directly related 
     icon was removed and the notification bell shows an empty state, since neither has a backend.
     Open: confirm this structure, or state which per-entity analytics views should return.
 
+22. **Offer concurrency model** — The confirmed rules say a driver claims a task exclusively and
+    that a task is offered at most 3 times with a 30 second timeout. They do not say whether an
+    offer goes to one driver at a time (sequentially) or to several eligible drivers at once. The
+    claim invariant holds either way. Also open: whether a driver cancelling after having accepted
+    counts as one of the 3 offers, and whether a driver who declined or timed out may be offered
+    the same task again. Also open: what happens to an active `DeliveryTask` when an admin forces
+    a driver's suspension mid-delivery, especially after pickup.
+23. **Delivery fee formula** — The fee is distance-based and configurable. Not defined: the base
+    amount, the per-kilometre rate, any minimum or maximum, whether distance is straight-line or
+    by road, and rounding in XOF, which has no minor unit.
+24. **Commission base and earnings split** — The platform default commission is 15% per order.
+    Not defined: whether it applies to the item subtotal only or also to the delivery fee, how
+    promotions affect the base, how a driver's delivery earnings are calculated (a share of the
+    delivery fee, a fixed amount, or another rule), and how rounding is done in XOF.
+25. **Dispatch timing values** — Not defined: the no-driver timeout (how long a task keeps
+    looking when no driver is online before it becomes `DISPATCH_FAILED`), the heartbeat timeout
+    after which a driver is treated as unavailable, and which of the 5 km and 10 km radii is the
+    default.
+26. **Payment method during Cart & Ordering** — Resolved for development 2026-09-25: orders are
+    paid with a Stripe Test Mode payment at checkout. Not decided: whether another method such as
+    cash on delivery is ever supported, and if so whether the driver handles cash. No other method
+    is built in this slice. Also open for the design: whether the vendor sees an order before the
+    payment succeeds.
+
 ## 9. Risks
 
 See `ARCHITECTURE.md` §14 and `MULTI_TENANCY.md` §9 for architecture- and tenancy-specific risks.
 Product-level risks:
 
 - Building Payments before the custody question is resolved would require rework of money-moving
-  code — this domain is intentionally sequenced last among core flows.
+  code — this domain is intentionally sequenced last among core flows. Stripe Test Mode does not
+  remove this risk: it exercises the flow in development, but production custody (§8.1) is still
+  undecided and Orange Money and Moov Money are not integrated.
+- Running a Stripe-based flow in development could be mistaken for a production payment
+  capability. It is a test provider only.
 - Undefined driver KYC/approval requirements could block the Driver app's core value proposition
   (a working, trustworthy delivery pool) at launch.
 - GPS-pin-first addressing depends on customers having reasonable location accuracy/data

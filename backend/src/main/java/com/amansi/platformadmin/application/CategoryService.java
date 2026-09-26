@@ -107,6 +107,14 @@ public class CategoryService {
             .toList();
     }
 
+    public List<CategoryRef> refsOf(java.util.Collection<UUID> categoryIds) {
+        return categoryIds.stream()
+            .map(repository::findById)
+            .flatMap(Optional::stream)
+            .map(category -> new CategoryRef(category.id(), category.name()))
+            .toList();
+    }
+
     public Optional<CategoryRef> findActiveMenuCategory(UUID categoryId) {
         return repository.findById(categoryId)
             .filter(category -> category.kind() == CategoryKind.MENU && category.status() == CategoryStatus.ACTIVE)
