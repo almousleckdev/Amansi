@@ -214,6 +214,32 @@ class PaymentRepositoryIntegrationTests {
     }
 
     @Test
+    void paymentsByStatusArePagedByCreationTimeThenIdAfterACursor() {
+        var tiedA = seed.payment(UUID.randomUUID(), UUID.randomUUID(), businessA, "CAPTURED", "pi_tied_a");
+        var tiedB = seed.payment(UUID.randomUUID(), UUID.randomUUID(), businessB, "CAPTURED", "pi_tied_b");
+        seed.setPaymentCreatedAt(tiedA, NOON.minusSeconds(60));
+        seed.setPaymentCreatedAt(tiedB, NOON.minusSeconds(60));
+        var earliest = seed.payment(UUID.randomUUID(), UUID.randomUUID(), businessA, "CAPTURED", "pi_earliest");
+        seed.setPaymentCreatedAt(earliest, NOON.minusSeconds(120));
+        var latest = seed.payment(UUID.randomUUID(), UUID.randomUUID(), businessA, "CAPTURED", "pi_latest");
+        seed.setPaymentCreatedAt(latest, NOON);
+        var otherStatus = seed.payment(UUID.randomUUID(), UUID.randomUUID(), businessA, "PENDING", "pi_pending");
+        seed.setPaymentCreatedAt(otherStatus, NOON.minusSeconds(30));
+        var firstTied = tiedA.toString().compareTo(tiedB.toString()) < 0 ? tiedA : tiedB;
+        var secondTied = firstTied.equals(tiedA) ? tiedB : tiedA;
+
+        var firstPage = system.findByStatusAfter(PaymentStatus.CAPTURED, null, null, 2);
+        var cursor = firstPage.getLast();
+        var secondPage = system.findByStatusAfter(PaymentStatus.CAPTURED, cursor.createdAt(), cursor.id(), 2);
+        var last = secondPage.getLast();
+        var afterEnd = system.findByStatusAfter(PaymentStatus.CAPTURED, last.createdAt(), last.id(), 2);
+
+        assertThat(firstPage).extracting(Payment::id).containsExactly(earliest, firstTied);
+        assertThat(secondPage).extracting(Payment::id).containsExactly(secondTied, latest);
+        assertThat(afterEnd).isEmpty();
+    }
+
+    @Test
     void savingAPaymentPersistsItsTransitions() {
         var id = seed.payment(UUID.randomUUID(), UUID.randomUUID(), businessA, "PENDING", "pi_1");
         var payment = system.findByIdForUpdate(id).orElseThrow();

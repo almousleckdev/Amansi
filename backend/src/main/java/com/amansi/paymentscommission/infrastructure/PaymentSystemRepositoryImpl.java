@@ -5,6 +5,7 @@ import com.amansi.paymentscommission.domain.PaymentStatus;
 import com.amansi.paymentscommission.domain.PaymentSystemRepository;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -56,6 +57,19 @@ class PaymentSystemRepositoryImpl implements PaymentSystemRepository {
         return admin.query("select " + PaymentRows.COLUMNS
                 + " from paymentscommission.payment where status = ? order by created_at, id limit ?",
             PaymentRows::map, status.name(), limit);
+    }
+
+    @Override
+    public List<Payment> findByStatusAfter(
+            PaymentStatus status, @Nullable Instant afterCreatedAt, @Nullable UUID afterId, int limit) {
+        if (afterCreatedAt == null || afterId == null) {
+            return findByStatus(status, limit);
+        }
+        return admin.query("select " + PaymentRows.COLUMNS + """
+                 from paymentscommission.payment
+                where status = ? and (created_at, id) > (?, ?)
+                order by created_at, id limit ?
+                """, PaymentRows::map, status.name(), Timestamp.from(afterCreatedAt), afterId, limit);
     }
 
     @Override

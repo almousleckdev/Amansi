@@ -125,6 +125,11 @@ public class StorefrontSeed {
             refundReference, paymentId);
     }
 
+    public void setPaymentCreatedAt(UUID paymentId, Instant createdAt) {
+        jdbc.update("update paymentscommission.payment set created_at = ? where id = ?",
+            Timestamp.from(createdAt), paymentId);
+    }
+
     public void setPaymentStatus(UUID paymentId, String status) {
         jdbc.update("update paymentscommission.payment set status = ? where id = ?", status, paymentId);
     }

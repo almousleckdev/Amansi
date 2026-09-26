@@ -14,6 +14,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -47,12 +48,25 @@ public class PaymentReconciler {
     }
 
     public void runOnce() {
-        withCancelledOrders(payments.findByStatus(PaymentStatus.PENDING, BATCH_SIZE)).forEach(
-            payment -> isolated(payment, this::cancelAtProvider));
-        withCancelledOrders(payments.findByStatus(PaymentStatus.CAPTURED, BATCH_SIZE)).forEach(
-            payment -> isolated(payment, captured -> refundService.refund(captured.id())));
+        sweepCancelledOrders(PaymentStatus.PENDING, this::cancelAtProvider);
+        sweepCancelledOrders(PaymentStatus.CAPTURED, captured -> refundService.refund(captured.id()));
         payments.findStuckRefunds(clock.instant().minus(STUCK_REFUND_AGE), BATCH_SIZE).forEach(
             payment -> isolated(payment, stuck -> refundService.refund(stuck.id())));
+    }
+
+    private void sweepCancelledOrders(PaymentStatus status, Consumer<Payment> action) {
+        Instant afterCreatedAt = null;
+        UUID afterId = null;
+        List<Payment> page;
+        do {
+            page = payments.findByStatusAfter(status, afterCreatedAt, afterId, BATCH_SIZE);
+            withCancelledOrders(page).forEach(payment -> isolated(payment, action));
+            if (!page.isEmpty()) {
+                var last = page.getLast();
+                afterCreatedAt = last.createdAt();
+                afterId = last.id();
+            }
+        } while (page.size() == BATCH_SIZE);
     }
 
     private List<Payment> withCancelledOrders(List<Payment> candidates) {

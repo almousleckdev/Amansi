@@ -33,6 +33,8 @@ public class FakePaymentProvider implements PaymentProvider {
     private volatile boolean failRefunds;
     private volatile boolean failCreates;
     private final Set<String> failingRefundKeys = ConcurrentHashMap.newKeySet();
+    private final Set<String> crashingRefundKeys = ConcurrentHashMap.newKeySet();
+    private final Set<String> crashingCancelReferences = ConcurrentHashMap.newKeySet();
 
     public void reset() {
         paymentsByKey.clear();
@@ -45,6 +47,16 @@ public class FakePaymentProvider implements PaymentProvider {
         failRefunds = false;
         failCreates = false;
         failingRefundKeys.clear();
+        crashingRefundKeys.clear();
+        crashingCancelReferences.clear();
+    }
+
+    public void crashRefundsFor(String idempotencyKey) {
+        crashingRefundKeys.add(idempotencyKey);
+    }
+
+    public void crashCancelsFor(String providerReference) {
+        crashingCancelReferences.add(providerReference);
     }
 
     public void failRefundsFor(String idempotencyKey) {
@@ -98,6 +110,9 @@ public class FakePaymentProvider implements PaymentProvider {
 
     @Override
     public CancelResult cancelPayment(String providerReference) {
+        if (crashingCancelReferences.contains(providerReference)) {
+            throw new IllegalStateException("unexpected provider response");
+        }
         cancelledReferences.add(providerReference);
         return nextCancelResult;
     }
@@ -106,6 +121,9 @@ public class FakePaymentProvider implements PaymentProvider {
     public ProviderRefund refund(String providerReference, Money amount, String idempotencyKey) {
         if (failRefunds || failingRefundKeys.contains(idempotencyKey)) {
             throw new ProviderUnavailableException("payment provider is unavailable");
+        }
+        if (crashingRefundKeys.contains(idempotencyKey)) {
+            throw new IllegalStateException("unexpected provider response");
         }
         refundKeys.add(idempotencyKey);
         return refundsByKey.computeIfAbsent(idempotencyKey,

@@ -46,6 +46,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @Testcontainers
@@ -67,7 +68,6 @@ class PaymentFlowIntegrationTests {
         registry.add("spring.flyway.url", postgres::getJdbcUrl);
         registry.add("spring.flyway.user", () -> "postgres");
         registry.add("spring.flyway.password", () -> "postgres");
-        registry.add("amansi.jobs.enabled", () -> "false");
     }
 
     @TestConfiguration
@@ -445,7 +445,7 @@ class PaymentFlowIntegrationTests {
     }
 
     @Test
-    void oneFailingPaymentDoesNotStopTheReconcilerFromHandlingTheOthers() {
+    void oneCrashingRefundDoesNotStopTheReconcilerFromRefundingTheOthers() {
         var first = UUID.randomUUID();
         var second = UUID.randomUUID();
         var firstOrder = pendingOrder(first);
@@ -456,10 +456,59 @@ class PaymentFlowIntegrationTests {
         webhook("evt_2", PaymentEventType.PAYMENT_SUCCEEDED, secondRef, 6890);
         asCustomer(first, () -> orders.cancel(first, firstOrder));
         asCustomer(second, () -> orders.cancel(second, secondOrder));
-        provider.failRefundsFor("refund-" + system.findByProviderReferenceForUpdate(firstRef).orElseThrow().id());
+        var captured = system.findByStatus(PaymentStatus.CAPTURED, 10);
+        var crashing = captured.getFirst();
+        var other = captured.getLast();
+        provider.crashRefundsFor("refund-" + crashing.id());
+
+        assertThatCode(() -> reconciler.runOnce()).doesNotThrowAnyException();
+
+        assertThat(system.findByIdForUpdate(other.id()).orElseThrow().status()).isEqualTo(PaymentStatus.REFUNDED);
+        assertThat(system.findByIdForUpdate(crashing.id()).orElseThrow().status()).isEqualTo(PaymentStatus.REFUND_PENDING);
+        assertThat(provider.refundKeys()).containsExactly("refund-" + other.id());
+    }
+
+    @Test
+    void oneCrashingCancellationDoesNotStopTheReconcilerFromCancellingTheOthers() {
+        var first = UUID.randomUUID();
+        var second = UUID.randomUUID();
+        var firstOrder = pendingOrder(first);
+        var secondOrder = pendingOrder(second);
+        startAndGetReference(first, firstOrder);
+        startAndGetReference(second, secondOrder);
+        asCustomer(first, () -> orders.cancel(first, firstOrder));
+        asCustomer(second, () -> orders.cancel(second, secondOrder));
+        var pending = system.findByStatus(PaymentStatus.PENDING, 10);
+        var crashing = pending.getFirst();
+        var other = pending.getLast();
+        provider.crashCancelsFor(crashing.providerReference());
+
+        assertThatCode(() -> reconciler.runOnce()).doesNotThrowAnyException();
+
+        assertThat(system.findByIdForUpdate(other.id()).orElseThrow().status()).isEqualTo(PaymentStatus.FAILED);
+        assertThat(system.findByIdForUpdate(crashing.id()).orElseThrow().status()).isEqualTo(PaymentStatus.PENDING);
+    }
+
+    @Test
+    void aCancelledOrderBehindMoreThanAPageOfPaidOrdersIsStillRefundedOnce() {
+        for (int i = 0; i < 105; i++) {
+            var customer = UUID.randomUUID();
+            var paidOrder = seed.orderWithTotal(customer, business, location, "AMS-PAID" + i, "PLACED", 6890, NOON);
+            var paid = seed.payment(paidOrder, customer, business, "CAPTURED", "pi_paid_" + i);
+            seed.setPaymentCreatedAt(paid, NOON.minusSeconds(3600 - i));
+        }
+        var customer = UUID.randomUUID();
+        var orderId = pendingOrder(customer);
+        var reference = startAndGetReference(customer, orderId);
+        webhook("evt_1", PaymentEventType.PAYMENT_SUCCEEDED, reference, 6890);
+        asCustomer(customer, () -> orders.cancel(customer, orderId));
 
         reconciler.runOnce();
+        reconciler.runOnce();
 
-        assertThat(system.findByProviderReferenceForUpdate(secondRef).orElseThrow().status()).isEqualTo(PaymentStatus.REFUNDED);
+        var payment = system.findByProviderReferenceForUpdate(reference).orElseThrow();
+        assertThat(payment.status()).isEqualTo(PaymentStatus.REFUNDED);
+        assertThat(provider.refundKeys()).containsExactly("refund-" + payment.id());
+        assertThat(system.findByStatus(PaymentStatus.CAPTURED, 200)).hasSize(105);
     }
 }

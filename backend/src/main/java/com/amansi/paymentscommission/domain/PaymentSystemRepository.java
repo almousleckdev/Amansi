@@ -2,6 +2,7 @@ package com.amansi.paymentscommission.domain;
 
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
 import java.util.List;
@@ -17,6 +18,9 @@ public interface PaymentSystemRepository {
     void save(Payment payment);
 
     List<Payment> findByStatus(PaymentStatus status, int limit);
+
+    List<Payment> findByStatusAfter(
+        PaymentStatus status, @Nullable Instant afterCreatedAt, @Nullable UUID afterId, int limit);
 
     Page<Payment> findPageByStatus(PaymentStatus status, PageRequest pageRequest);
 
