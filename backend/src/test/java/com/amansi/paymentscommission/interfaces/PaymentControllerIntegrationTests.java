@@ -1,0 +1,266 @@
+package com.amansi.paymentscommission.interfaces;
+
+import com.amansi.identityinfrastructure.application.TokenService;
+import com.amansi.identityinfrastructure.domain.ActorType;
+import com.amansi.identityinfrastructure.domain.TokenPurpose;
+import com.amansi.paymentscommission.domain.PaymentEventType;
+import com.amansi.testsupport.FakePaymentProvider;
+import com.amansi.testsupport.StorefrontSeed;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.utility.DockerImageName;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.UUID;
+import java.util.regex.Pattern;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.startsWith;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@Testcontainers
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+class PaymentControllerIntegrationTests {
+
+    @Container
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgis/postgis:18-3.6-alpine").asCompatibleSubstituteFor("postgres"))
+        .withUsername("postgres")
+        .withPassword("postgres")
+        .withDatabaseName("amansi")
+        .withInitScript("db-init/roles.sql");
+
+    @Container
+    static GenericContainer<?> redis = new GenericContainer<>(DockerImageName.parse("redis:7-alpine"))
+        .withExposedPorts(6379);
+
+    @DynamicPropertySource
+    static void properties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", () -> "amansi_app");
+        registry.add("spring.datasource.password", () -> "amansi_app");
+        registry.add("spring.flyway.url", postgres::getJdbcUrl);
+        registry.add("spring.flyway.user", () -> "postgres");
+        registry.add("spring.flyway.password", () -> "postgres");
+        registry.add("spring.data.redis.host", redis::getHost);
+        registry.add("spring.data.redis.port", () -> redis.getMappedPort(6379));
+    }
+
+    @TestConfiguration
+    static class FixedNoonWithFakeProvider {
+
+        @Bean
+        @Primary
+        Clock fixedClock() {
+            return Clock.fixed(Instant.parse("2026-09-26T12:00:00Z"), ZoneOffset.UTC);
+        }
+
+        @Bean
+        @Primary
+        FakePaymentProvider fakePaymentProvider() {
+            return new FakePaymentProvider();
+        }
+    }
+
+    private static final Instant NOON = Instant.parse("2026-09-26T12:00:00Z");
+    private static final String WEBHOOK = "/api/v1/payments/webhooks/stripe";
+    private static final Pattern PAYMENT_ID = Pattern.compile("\"paymentId\"\\s*:\\s*\"([0-9a-f-]{36})\"");
+    private static final Pattern CLIENT_SECRET = Pattern.compile("\"clientSecret\"\\s*:\\s*\"([^\"]+)\"");
+
+    @Autowired
+    MockMvc mockMvc;
+
+    @Autowired
+    TokenService tokenService;
+
+    @Autowired
+    FakePaymentProvider provider;
+
+    StorefrontSeed seed;
+    UUID customer;
+    String customerToken;
+    UUID business;
+    UUID location;
+
+    private String tokenFor(UUID accountId, ActorType type) {
+        return "Bearer " + tokenService.issueAccessToken(accountId, type, TokenPurpose.ACCESS, Duration.ofMinutes(15));
+    }
+
+    private static String paymentUrl(UUID orderId) {
+        return "/api/v1/customer/orders/" + orderId + "/payment";
+    }
+
+    @BeforeEach
+    void seedRestaurant() {
+        seed = new StorefrontSeed(postgres.getJdbcUrl());
+        seed.reset();
+        provider.reset();
+        customer = UUID.randomUUID();
+        customerToken = tokenFor(customer, ActorType.CUSTOMER);
+        business = seed.business("Chez Awa", "ACTIVE");
+        location = seed.location(business, "Awa Hamdallaye", 12.6392, -8.0029, "OPEN", 10000);
+    }
+
+    private UUID pendingOrder(UUID owner, String reference) {
+        return seed.orderWithTotal(owner, business, location, reference, "PENDING_PAYMENT", 6890, NOON);
+    }
+
+    private String start(UUID orderId) throws Exception {
+        return mockMvc.perform(post(paymentUrl(orderId)).header("Authorization", customerToken))
+            .andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString();
+    }
+
+    private static String find(Pattern pattern, String body) {
+        var matcher = pattern.matcher(body);
+        assertThat(matcher.find()).isTrue();
+        return matcher.group(1);
+    }
+
+    private String referenceOf(String startedBody) {
+        return find(CLIENT_SECRET, startedBody).substring("secret_".length());
+    }
+
+    private static byte[] event(String reference, long amount) {
+        return FakePaymentProvider.webhook("evt_1", PaymentEventType.PAYMENT_SUCCEEDED, reference, amount, "XOF");
+    }
+
+    @Test
+    void everyCustomerRouteRequiresACustomerToken() throws Exception {
+        var orderId = pendingOrder(customer, "AMS-AUTH0001");
+        var vendorToken = tokenFor(UUID.randomUUID(), ActorType.VENDOR_STAFF);
+
+        mockMvc.perform(post(paymentUrl(orderId))).andExpect(status().isUnauthorized());
+        mockMvc.perform(post(paymentUrl(orderId)).header("Authorization", vendorToken)).andExpect(status().isUnauthorized());
+        mockMvc.perform(get(paymentUrl(orderId))).andExpect(status().isUnauthorized());
+        mockMvc.perform(get(paymentUrl(orderId)).header("Authorization", vendorToken)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void startingAPaymentReturnsTheClientSecretAndTheOrderTotal() throws Exception {
+        var orderId = pendingOrder(customer, "AMS-START001");
+
+        mockMvc.perform(post(paymentUrl(orderId)).header("Authorization", customerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.amount.amountMinorUnits").value(6890))
+            .andExpect(jsonPath("$.amount.currency").value("XOF"))
+            .andExpect(jsonPath("$.status").value("PENDING"))
+            .andExpect(jsonPath("$.clientSecret", startsWith("secret_")))
+            .andExpect(jsonPath("$.customerId").doesNotExist());
+    }
+
+    @Test
+    void startingTwiceReturnsTheSamePayment() throws Exception {
+        var orderId = pendingOrder(customer, "AMS-TWICE001");
+
+        var first = start(orderId);
+        var second = start(orderId);
+
+        assertThat(find(PAYMENT_ID, second)).isEqualTo(find(PAYMENT_ID, first));
+        assertThat(find(CLIENT_SECRET, second)).isEqualTo(find(CLIENT_SECRET, first));
+    }
+
+    @Test
+    void aForeignMissingOrPaidOrderIsNotFoundOrConflict() throws Exception {
+        var foreign = pendingOrder(UUID.randomUUID(), "AMS-FOREIGN1");
+        var placed = seed.orderWithTotal(customer, business, location, "AMS-PLACED01", "PLACED", 6890, NOON);
+
+        mockMvc.perform(post(paymentUrl(foreign)).header("Authorization", customerToken))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.code").value("RESOURCE_NOT_FOUND"));
+        mockMvc.perform(post(paymentUrl(UUID.randomUUID())).header("Authorization", customerToken))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.code").value("RESOURCE_NOT_FOUND"));
+        mockMvc.perform(post(paymentUrl(placed)).header("Authorization", customerToken))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.code").value("CONFLICT"));
+    }
+
+    @Test
+    void aProviderOutageIsABadGateway() throws Exception {
+        var orderId = pendingOrder(customer, "AMS-OUTAGE01");
+        provider.failCreates(true);
+
+        mockMvc.perform(post(paymentUrl(orderId)).header("Authorization", customerToken))
+            .andExpect(status().isBadGateway())
+            .andExpect(jsonPath("$.code").value("PROVIDER_UNAVAILABLE"))
+            .andExpect(jsonPath("$.detail").value("payment provider is unavailable"));
+    }
+
+    @Test
+    void theStatusEndpointNeverReturnsTheSecret() throws Exception {
+        var orderId = pendingOrder(customer, "AMS-STATUS01");
+        var otherToken = tokenFor(UUID.randomUUID(), ActorType.CUSTOMER);
+
+        mockMvc.perform(get(paymentUrl(orderId)).header("Authorization", customerToken))
+            .andExpect(status().isNotFound());
+        var started = start(orderId);
+
+        mockMvc.perform(get(paymentUrl(orderId)).header("Authorization", customerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.paymentId").value(find(PAYMENT_ID, started)))
+            .andExpect(jsonPath("$.status").value("PENDING"))
+            .andExpect(jsonPath("$.amount.amountMinorUnits").value(6890))
+            .andExpect(jsonPath("$.clientSecret").doesNotExist());
+        mockMvc.perform(get(paymentUrl(orderId)).header("Authorization", otherToken))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void theWebhookNeedsNoBearerTokenButAValidSignature() throws Exception {
+        var orderId = pendingOrder(customer, "AMS-HOOK0001");
+        var reference = referenceOf(start(orderId));
+
+        mockMvc.perform(post(WEBHOOK).header("Stripe-Signature", "forged").content(event(reference, 6890)))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.detail").value("invalid webhook signature"));
+        mockMvc.perform(post(WEBHOOK).content(event(reference, 6890)))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.detail").value("invalid webhook signature"));
+        assertThat(seed.orderStatus(orderId)).isEqualTo("PENDING_PAYMENT");
+
+        mockMvc.perform(post(WEBHOOK).header("Stripe-Signature", FakePaymentProvider.VALID_SIGNATURE).content(event(reference, 6890)))
+            .andExpect(status().isOk())
+            .andExpect(content().string(""));
+        assertThat(seed.orderStatus(orderId)).isEqualTo("PLACED");
+
+        mockMvc.perform(post(WEBHOOK).header("Stripe-Signature", FakePaymentProvider.VALID_SIGNATURE)
+                .content(FakePaymentProvider.webhook("evt_2", PaymentEventType.PAYMENT_SUCCEEDED, "pi_unknown", 6890, "XOF")))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    void theWebhookUsesTheRawBodyAndIgnoresTheContentType() throws Exception {
+        var orderId = pendingOrder(customer, "AMS-RAW00001");
+        var reference = referenceOf(start(orderId));
+
+        mockMvc.perform(post(WEBHOOK).contentType(MediaType.TEXT_PLAIN)
+                .header("Stripe-Signature", FakePaymentProvider.VALID_SIGNATURE).content(event(reference, 6890)))
+            .andExpect(status().isOk());
+
+        assertThat(seed.orderStatus(orderId)).isEqualTo("PLACED");
+    }
+}

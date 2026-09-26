@@ -38,5 +38,7 @@ public enum Permission {
     ROLE_UPDATE,
     ROLE_ASSIGN,
 
-    AUDIT_LOG_READ
+    AUDIT_LOG_READ,
+
+    PAYMENT_REFUND
 }
