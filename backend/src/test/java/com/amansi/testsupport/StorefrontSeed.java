@@ -17,7 +17,8 @@ public class StorefrontSeed {
 
     public void reset() {
         jdbc.execute("""
-            truncate cartordering.cart_line_option, cartordering.cart_line, cartordering.cart,
+            truncate cartordering.order_line_option, cartordering.order_line, cartordering.orders,
+                cartordering.cart_line_option, cartordering.cart_line, cartordering.cart,
                 vendormanagement.location_opening_hours, vendormanagement.location,
                 vendormanagement.vendor_staff_account, vendormanagement.business,
                 catalog.option, catalog.option_group, catalog.product_image,
@@ -50,6 +51,39 @@ public class StorefrontSeed {
             insert into cartordering.cart_line_option (id, cart_line_id, business_id, option_id)
             values (?, ?, ?, ?)
             """, UUID.randomUUID(), cartLineId, businessId, optionId);
+    }
+
+    public UUID order(UUID customerId, UUID businessId, UUID locationId, String reference, String status) {
+        var id = UUID.randomUUID();
+        jdbc.update("""
+            insert into cartordering.orders
+                (id, customer_id, business_id, location_id, business_display_name, location_name, reference, status,
+                 delivery_latitude, delivery_longitude, delivery_landmark, distance_meters, subtotal_minor_units,
+                 delivery_fee_minor_units, commission_minor_units, commission_rate_basis_points, total_minor_units,
+                 currency, placed_at, updated_at)
+            values (?, ?, ?, ?, 'Chez Awa', 'Awa Hamdallaye', ?, ?, 12.6968, -8.0029, 'blue gate', 6400, 5000, 1140,
+                    750, 1500, 6890, 'XOF', now(), now())
+            """, id, customerId, businessId, locationId, reference, status);
+        return id;
+    }
+
+    public UUID orderLine(UUID orderId, UUID businessId, UUID productId, int quantity, long unitPriceXof) {
+        var id = UUID.randomUUID();
+        jdbc.update("""
+            insert into cartordering.order_line
+                (id, order_id, business_id, product_id, product_name, unit_price_minor_units, quantity,
+                 line_total_minor_units, position)
+            values (?, ?, ?, ?, 'Riz gras', ?, ?, ?, 0)
+            """, id, orderId, businessId, productId, unitPriceXof, quantity, unitPriceXof * quantity);
+        return id;
+    }
+
+    public void orderLineOption(UUID orderLineId, UUID businessId, UUID optionId) {
+        jdbc.update("""
+            insert into cartordering.order_line_option
+                (id, order_line_id, business_id, option_id, option_name, price_delta_minor_units)
+            values (?, ?, ?, ?, 'Large', 500)
+            """, UUID.randomUUID(), orderLineId, businessId, optionId);
     }
 
     public UUID business(String displayName, String status) {
