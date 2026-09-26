@@ -225,12 +225,14 @@ The Order snapshot holds the customer, Business and Location (with the restauran
 names), a human-readable reference (`AMS-` plus 8 characters), the delivery pin, landmark, label and
 note, the distance, each line's product and option names and prices at placement, the menu
 subtotal, the delivery fee, the commission amount and the rate used, and the total. Until the
-payment and vendor slices exist an Order is created `PLACED` and the customer may cancel it while
-it is `PLACED`.
+vendor slice exists the customer may cancel an Order while it is `PENDING_PAYMENT` or `PLACED`.
 
 State machine:
 
 ```
+PENDING_PAYMENT (created; the customer has not paid yet)
+  → PLACED (paid, confirmed by the payment provider's verified webhook)
+  → CANCELLED (customer, or expired after the payment window)
 PLACED
   → ACCEPTED (vendor)         → PREPARING → READY_FOR_PICKUP → OUT_FOR_DELIVERY → DELIVERED
   → REJECTED (vendor)
@@ -238,8 +240,16 @@ PLACED
 FAILED_DELIVERY  (terminal, reached from OUT_FOR_DELIVERY)
 ```
 
+A vendor and a driver only ever see a paid order: `PENDING_PAYMENT` orders are invisible to both.
+Placing an order creates it `PENDING_PAYMENT`. An order that is not paid within a configurable
+window (default 15 minutes) is cancelled with the reason `PAYMENT_EXPIRED`. Status changes are
+compare-and-set, so a payment and a cancel that race have exactly one winner. The cart is
+converted when the order is created and is not restored if the payment expires or the customer
+cancels.
+
 Authority per the confirmed tiered model:
-- **Customer** may cancel only while status is `PLACED` (before vendor acceptance).
+- **Customer** may cancel while the order is `PENDING_PAYMENT` or `PLACED` (before vendor
+  acceptance).
 - **Vendor** may reject/cancel only before `PREPARING` begins.
 - **Platform Admin** may cancel or force-refund at any stage.
 
@@ -267,7 +277,17 @@ the money movement.
 
 **Payment** attributes: id, `order_id`, amount breakdown (subtotal, delivery fee, promotion
 discount, commission amount, total charged to customer), status (`PENDING`, `CAPTURED`,
-`REFUNDED`, `FAILED`), provider identifier and provider reference (opaque to the domain).
+`FAILED`, `REFUND_PENDING`, `REFUNDED`, `REFUND_FAILED`), provider identifier and provider
+reference (opaque to the domain).
+
+One Payment per Order. A payment is captured **only** by a signature-verified provider webhook,
+never by a client statement, and the amount and currency in the webhook must equal the Payment's;
+a mismatch changes nothing. Money is charged immediately at payment (no authorise-then-capture
+hold). A paid order that is cancelled, and a payment that arrives for an order that is already
+cancelled or expired, is refunded **in full** (food, delivery fee and commission). The refund is
+issued by a scheduled reconciler (about every 10 seconds) using a refund idempotency key per
+Payment, so it happens at most once; a refund that fails is visible to Platform Admin and can be
+retried. Cancellation windows and partial refunds remain open (`PRQ-6`).
 
 **CommissionRule** attributes: id, `business_id`, percentage, effective date range. The platform
 default rate for V1 is **15% of the menu subtotal** (never of the delivery fee) and is
