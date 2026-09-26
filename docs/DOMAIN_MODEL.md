@@ -214,6 +214,20 @@ Order attributes: id, `customer_id`, `location_id` (and thus `business_id` trans
 OrderItems (snapshotted), delivery Address, applied Promotion (if any), Payment reference,
 DeliveryTask reference, status, timestamps per status transition.
 
+Order placement (confirmed 2026-09-26) is a two-step checkout. A quote prices the customer's cart
+for a chosen delivery address (a saved address, or a one-off pin and landmark typed at checkout and
+stored only inside the Order) and creates nothing. Placing the order carries the total the
+customer saw; it is refused with a conflict if the current total differs, or if the cart changed
+while placing. Placing re-checks that the Location can take the order (including the delivery
+radius), that every line is still available, and that every line's option selection is still valid
+against the current option rules, then creates the Order and converts the Cart in one transaction.
+The Order snapshot holds the customer, Business and Location (with the restaurant and location
+names), a human-readable reference (`AMS-` plus 8 characters), the delivery pin, landmark, label and
+note, the distance, each line's product and option names and prices at placement, the menu
+subtotal, the delivery fee, the commission amount and the rate used, and the total. Until the
+payment and vendor slices exist an Order is created `PLACED` and the customer may cancel it while
+it is `PLACED`.
+
 State machine:
 
 ```
@@ -256,28 +270,34 @@ discount, commission amount, total charged to customer), status (`PENDING`, `CAP
 `REFUNDED`, `FAILED`), provider identifier and provider reference (opaque to the domain).
 
 **CommissionRule** attributes: id, `business_id`, percentage, effective date range. The platform
-default rate for V1 is **15% per order** and is configuration, not a constant in code. An Order's
-commission is computed using the CommissionRule effective **at order placement time** — later
-rate changes never retroactively alter historical orders (mirrors the Catalog-snapshot
-invariant in §9). **[OPEN: PRQ-24]** Which amounts the percentage applies to (item subtotal only,
-or also the delivery fee), and how promotions affect the base, are not decided.
+default rate for V1 is **15% of the menu subtotal** (never of the delivery fee) and is
+configuration, not a constant in code. The commission is **charged to the customer on top** of the
+food and the delivery fee, rounded to the nearest whole XOF with halves up (751.5 becomes 752). An
+Order's commission is computed using the CommissionRule effective **at order placement time** —
+later rate changes never retroactively alter historical orders (mirrors the Catalog-snapshot
+invariant in §9). **[OPEN]** How promotions affect the commission base is not decided (no
+promotions exist yet).
 
 **Separated earnings concepts (confirmed 2026-09-25).** Money owed to each party is recorded as
 its own concept and never derived from another party's record at read time:
 - **Payment** — what the customer paid.
 - **Platform earnings** — the commission and any platform-retained amount, per Order.
-- **Vendor earnings** — what the Business earns from an Order after commission.
-- **Driver earnings** — what the driver earns for a delivery. **[OPEN: PRQ-24]** the calculation
-  rule is not decided.
+- **Vendor earnings** — what the Business earns from an Order: **100% of its menu subtotal** (the
+  commission is charged to the customer, not deducted from the vendor).
+- **Driver earnings** — what the driver earns for a delivery: **the delivery fee**.
 
 Visibility follows from this: a vendor sees its own order revenue and earnings, a driver sees its
 own delivery earnings, and the Platform Admin sees total platform revenue, commissions and
 financial activity across all parties.
 
-**Delivery fee (confirmed 2026-09-25).** The fee is platform-calculated and **distance-based**, not
-flat-rate, and is computed at checkout from the pickup and delivery GeoPoints. Its parameters are
-configuration. **[OPEN: PRQ-23]** The formula is not decided. Like commission, the fee charged is
-a snapshot on the Order and never changes after placement.
+**Delivery fee and total (confirmed 2026-09-26).** The fee is platform-calculated and
+**distance-based**: 500 XOF plus 100 XOF per kilometre, measured in a straight line between the
+Location's pin and the delivery pin, in whole XOF (halves up), never above 3,000 XOF. Its
+parameters are configuration. The customer pays the **menu subtotal + the delivery fee + the
+commission**. Worked example: food 5,000 XOF, 6.4 km gives a delivery fee of 1,140 XOF, the 15%
+commission is 750 XOF, and the customer pays 6,890 XOF; the restaurant earns 5,000, the driver
+1,140 and Amansi 750. The fee and the commission are snapshots on the Order and never change after
+placement.
 
 **Payout** (vendor-facing aggregation of what a Business is owed): id, `business_id`, period,
 gross amount, commission deducted, vendor-funded promotion deductions, net amount, status. This
