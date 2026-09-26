@@ -17,7 +17,7 @@ public record CartView(
     public record LocationSummary(UUID id, String name, String businessDisplayName) {
     }
 
-    public record OptionView(UUID id, @Nullable String name) {
+    public record OptionView(UUID id, @Nullable String name, @Nullable Money priceDelta) {
     }
 
     public record LineView(

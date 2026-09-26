@@ -50,6 +50,11 @@ amansi:
   cart:
     max-quantity-per-line: 20
     max-lines: 30
+  pricing:
+    delivery-base-fee: 500
+    delivery-fee-per-km: 100
+    delivery-max-fee: 3000
+    commission-rate-basis-points: 1500
 
 management:
   endpoints:
