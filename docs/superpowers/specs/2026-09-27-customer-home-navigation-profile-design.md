@@ -129,22 +129,28 @@ File: new `apps/user/lib/features/profile/presentation/screens/profile_screen.da
 
 File: new `apps/user/lib/features/profile/presentation/screens/my_account_screen.dart`.
 
-Confirmed against `CustomerAccount` (backend domain model): no name, email, or avatar field
-exists — only phone/OAuth identity, password hash, and status. Screen content:
+**Update (2026-09-27):** the backend now supports self-service name/email/avatar and account
+deletion — delivered in `customeridentity` (migration V44, `CustomerProfileService`,
+`CustomerProfileController`). This section is no longer scoped to the read-only version below;
+the client screen is built against the real endpoints:
 
-- **Phone number** — view-only (masked, matching the reference's `183****9957` style). Not
-  editable: there is no phone-change flow, and changing it would require re-verification that
-  doesn't exist as a customer-facing flow.
+- **Avatar** — tap to pick an image, uploads via `POST /api/v1/customer/account/avatar`
+  (JPG/PNG/WebP only, mirrors `BusinessProfileController`'s logo upload exactly).
+- **Name** — editable text field, `PUT /api/v1/customer/account/profile`.
+- **Email** — editable text field, same endpoint. **Ruling:** email is a plain profile field, not
+  a login credential — unverified, no uniqueness constraint, same trust level as "name." Email
+  verification/uniqueness is a separate, bigger decision if wanted later.
+- **Phone number** — still view-only (masked, matching the reference's `183****9957` style).
+  There is no phone-change flow; changing it would require re-verification that doesn't exist as
+  a customer-facing flow.
 - **Account Password** — real, opens the existing `SetPasswordScreen`.
+- **Delete Account** — real, `POST /api/v1/customer/account/delete`. Client shows a destructive
+  confirmation (`showAmansiConfirmationDialog`) before calling it, then clears the session and
+  returns to the phone-entry screen (mirrors `AddressListScreen._logInAgain`'s post-session-clear
+  navigation pattern). This is self-service and distinct from the admin-initiated delete path
+  (`CustomerAdminController./{customerId}/delete`) — same domain method
+  (`CustomerAccount.delete`), different caller and a fixed system reason server-side.
 - **Log out** — moved here from `HomeScreen`'s temporary logout action.
-- **No avatar row, no username row, no Delete Account row.** `CustomerAccount.delete(reason, now)`
-  exists on the domain model but is exposed only via `CustomerAdminController`'s
-  `/{customerId}/delete` (admin-initiated, with a required reason) — there is no self-service
-  delete-account endpoint. Building a "Delete Account" button with nothing behind it would be
-  exactly the kind of non-functional facade `CLAUDE.md` rules out. **Open product decision,** not
-  assumed: should customers be able to self-delete their account? If yes, that's new backend
-  scope (a customer-facing delete endpoint) requiring its own sign-off, tracked here rather than
-  silently built or silently dropped.
 
 ### 7.3 Settings
 
@@ -238,8 +244,8 @@ apps/user/lib/features/addresses/presentation/widgets/address_map_picker.dart   
 
 ## 11. Open questions (not assumed, tracked explicitly per `CLAUDE.md`)
 
-1. **Self-service account deletion** (§7.2) — out of scope until the Project Owner decides whether
-   customers get a self-service delete-account flow, which is new backend scope.
+1. ~~Self-service account deletion~~ — resolved 2026-09-27: implemented (§7.2). Backend delivered
+   in `customeridentity`; client screen still to build.
 2. **Cart/Checkout/Ordering** — deliberately deferred to its own dedicated brainstorm (§0), given
    it involves real payment and order-state logic.
 3. **Favorites, Chat, Reviews** — cannot be designed into working screens until their backend
