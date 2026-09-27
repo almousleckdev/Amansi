@@ -16,6 +16,7 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.Clock;
@@ -23,6 +24,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
 
@@ -41,6 +43,13 @@ class VendorOrderControllerIntegrationTests extends PostgresRedisIntegrationTest
 
     private static final Instant NOON = Instant.parse("2026-09-26T12:00:00Z");
     private static final String BASE = "/api/v1/vendor/orders";
+    private static final Set<String> ORDER_KEYS = Set.of(
+        "id", "reference", "status", "statusReason", "location", "lines", "subtotal", "placedAt", "paidAt",
+        "acceptedAt", "preparingAt", "readyAt", "rejectedAt", "cancelledAt", "respondBy");
+    private static final Set<String> LOCATION_KEYS = Set.of("id", "name");
+    private static final Set<String> LINE_KEYS = Set.of("productName", "options", "quantity", "unitPrice", "lineTotal");
+    private static final Set<String> OPTION_KEYS = Set.of("name");
+    private static final Set<String> MONEY_KEYS = Set.of("amountMinorUnits", "currency");
 
     @TestConfiguration
     static class FixedNoon {
@@ -107,6 +116,36 @@ class VendorOrderControllerIntegrationTests extends PostgresRedisIntegrationTest
         return id;
     }
 
+    private static void assertExactKeys(JsonNode node, Set<String> allowedKeys) {
+        assertThat(node.isObject()).isTrue();
+        assertThat(new TreeSet<>(node.propertyNames())).containsExactlyInAnyOrderElementsOf(allowedKeys);
+    }
+
+    private static void assertVendorOrderShape(JsonNode order) {
+        assertExactKeys(order, ORDER_KEYS);
+        assertExactKeys(order.get("location"), LOCATION_KEYS);
+        assertExactKeys(order.get("subtotal"), MONEY_KEYS);
+        var lines = order.get("lines");
+        assertThat(lines.isArray()).isTrue();
+        assertThat(lines.size()).isPositive();
+        for (var line : lines) {
+            assertExactKeys(line, LINE_KEYS);
+            assertExactKeys(line.get("unitPrice"), MONEY_KEYS);
+            assertExactKeys(line.get("lineTotal"), MONEY_KEYS);
+            var options = line.get("options");
+            assertThat(options.isArray()).isTrue();
+            assertThat(options.size()).isPositive();
+            for (var option : options) {
+                assertExactKeys(option, OPTION_KEYS);
+            }
+        }
+    }
+
+    private static void assertNoCustomerOrDeliveryData(String body) {
+        assertThat(body).doesNotContain("customerId").doesNotContain("delivery").doesNotContain("latitude")
+            .doesNotContain("landmark").doesNotContain("commission");
+    }
+
     private static String reasonBody(String reason) {
         return "{\"reason\":\"%s\"}".formatted(reason);
     }
@@ -154,14 +193,20 @@ class VendorOrderControllerIntegrationTests extends PostgresRedisIntegrationTest
             .andExpect(jsonPath("$.items[0].respondBy").exists())
             .andReturn().getResponse().getContentAsString();
 
-        var order = new ObjectMapper().readTree(body).get("items").get(0);
-        var fields = new TreeSet<String>();
-        fields.addAll(order.propertyNames());
-        assertThat(fields).containsExactlyInAnyOrder(
-            "id", "reference", "status", "statusReason", "location", "lines", "subtotal", "placedAt", "paidAt",
-            "acceptedAt", "preparingAt", "readyAt", "rejectedAt", "cancelledAt", "respondBy");
-        assertThat(body).doesNotContain("customerId").doesNotContain("delivery").doesNotContain("latitude")
-            .doesNotContain("landmark").doesNotContain("commission");
+        assertVendorOrderShape(new ObjectMapper().readTree(body).get("items").get(0));
+        assertNoCustomerOrDeliveryData(body);
+
+        var detail = mockMvc.perform(get(BASE + "/" + id).header("Authorization", tokenA))
+            .andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString();
+        assertVendorOrderShape(new ObjectMapper().readTree(detail));
+        assertNoCustomerOrDeliveryData(detail);
+
+        var accepted = mockMvc.perform(post(BASE + "/" + id + "/accept").header("Authorization", tokenA))
+            .andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString();
+        assertVendorOrderShape(new ObjectMapper().readTree(accepted));
+        assertNoCustomerOrDeliveryData(accepted);
     }
 
     @Test
