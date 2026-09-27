@@ -2,12 +2,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/user_auth/data/user_auth_repository.dart';
 import '../../features/user_auth/data/social_sign_in_service.dart';
 import '../network/api_client.dart';
+import '../network/auth_interceptor.dart';
 import '../network/auth_token_store.dart';
 import 'env_config_provider.dart';
 
 final apiClientProvider = Provider<ApiClient>((ref) {
   final env = ref.watch(envConfigProvider);
-  return ApiClient(baseUrl: env.apiBaseUrl);
+  final client = ApiClient(baseUrl: env.apiBaseUrl);
+  client.dio.interceptors.add(
+    AuthInterceptor(dio: client.dio, tokenStore: ref.watch(authTokenStoreProvider)),
+  );
+  return client;
 });
 
 final authTokenStoreProvider = Provider<AuthTokenStore>((ref) {
