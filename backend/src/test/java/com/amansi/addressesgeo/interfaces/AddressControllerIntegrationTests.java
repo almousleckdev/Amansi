@@ -55,7 +55,8 @@ class AddressControllerIntegrationTests extends PostgresRedisIntegrationTest {
 
     private static String body(String label, String latitude, String longitude, String landmark, String note) {
         return """
-            {"label":"%s","latitude":%s,"longitude":%s,"landmark":"%s"%s}
+            {"label":"%s","latitude":%s,"longitude":%s,"landmark":"%s","recipientName":"Awa Traore",\
+            "recipientPhone":"+22370000000"%s}
             """.formatted(label, latitude, longitude, landmark, note == null ? "" : ",\"deliveryNote\":\"" + note + "\"");
     }
 
@@ -100,6 +101,8 @@ class AddressControllerIntegrationTests extends PostgresRedisIntegrationTest {
             .andExpect(jsonPath("$.longitude").value(-8.0029))
             .andExpect(jsonPath("$.landmark").value("blue gate near Total station"))
             .andExpect(jsonPath("$.deliveryNote").value("call on arrival"))
+            .andExpect(jsonPath("$.recipientName").value("Awa Traore"))
+            .andExpect(jsonPath("$.recipientPhone").value("+22370000000"))
             .andExpect(jsonPath("$.isDefault").value(true))
             .andExpect(jsonPath("$.createdAt").exists())
             .andExpect(jsonPath("$.updatedAt").exists())
@@ -139,7 +142,8 @@ class AddressControllerIntegrationTests extends PostgresRedisIntegrationTest {
         mockMvc.perform(put(BASE + "/" + work).header("Authorization", customerToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                    {"label":"Office","latitude":12.7,"longitude":-8.1,"landmark":"green door","deliveryNote":"ring twice","isDefault":true}
+                    {"label":"Office","latitude":12.7,"longitude":-8.1,"landmark":"green door","deliveryNote":"ring twice",\
+                    "recipientName":"Awa Traore","recipientPhone":"+22370000000","isDefault":true}
                     """))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.label").value("Office"))
@@ -204,7 +208,8 @@ class AddressControllerIntegrationTests extends PostgresRedisIntegrationTest {
     void aCustomerIdInTheBodyIsIgnored() throws Exception {
         var victim = UUID.randomUUID();
         var json = """
-            {"label":"Home","latitude":12.6,"longitude":-8.0,"landmark":"blue gate","customerId":"%s"}
+            {"label":"Home","latitude":12.6,"longitude":-8.0,"landmark":"blue gate","recipientName":"Awa Traore",\
+            "recipientPhone":"+22370000000","customerId":"%s"}
             """.formatted(victim);
 
         var id = create(customerToken, json);
@@ -217,7 +222,8 @@ class AddressControllerIntegrationTests extends PostgresRedisIntegrationTest {
     void anIsDefaultValueInACreateBodyDoesNotForceTheDefault() throws Exception {
         create(customerToken, valid("Home"));
         var json = """
-            {"label":"Work","latitude":12.6,"longitude":-8.0,"landmark":"blue gate","isDefault":true}
+            {"label":"Work","latitude":12.6,"longitude":-8.0,"landmark":"blue gate","recipientName":"Awa Traore",\
+            "recipientPhone":"+22370000000","isDefault":true}
             """;
 
         mockMvc.perform(post(BASE).header("Authorization", customerToken)

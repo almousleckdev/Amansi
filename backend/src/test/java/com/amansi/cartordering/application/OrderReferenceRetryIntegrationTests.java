@@ -97,7 +97,9 @@ class OrderReferenceRetryIntegrationTests extends PostgresIntegrationTest {
     }
 
     private String placeOrder(UUID customer) {
-        var choice = new DeliveryChoice(null, 12.6968, -8.0029, "blue gate near Total", null, null);
+        var choice = new DeliveryChoice(
+            null, 12.6968, -8.0029, "blue gate near Total", null, null, "Awa Traore", "+22370000000", null, null,
+            null, null);
         asCustomer(customer, () -> carts.addItem(customer, location, product, List.of(), 1));
         var total = asCustomer(customer, () -> orders.quote(customer, choice)).total();
         return asCustomer(customer, () -> orders.place(customer, choice, total)).reference();

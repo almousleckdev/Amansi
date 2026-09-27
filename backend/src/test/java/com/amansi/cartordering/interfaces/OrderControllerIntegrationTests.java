@@ -55,7 +55,9 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
     private static final String ORDERS = "/api/v1/customer/orders";
     private static final Pattern ORDER_ID = Pattern.compile("\"id\"\\s*:\\s*\"([0-9a-f-]{36})\"");
     private static final Pattern TOTAL = Pattern.compile("\"total\"\\s*:\\s*\\{\\s*\"amountMinorUnits\"\\s*:\\s*(\\d+)");
-    private static final String ONE_OFF = "\"latitude\":12.6968,\"longitude\":-8.0029,\"landmark\":\"blue gate near Total\"";
+    private static final String ONE_OFF =
+        "\"latitude\":12.6968,\"longitude\":-8.0029,\"landmark\":\"blue gate near Total\","
+            + "\"recipientName\":\"Awa Traore\",\"recipientPhone\":\"+22370000000\"";
 
     @Autowired
     MockMvc mockMvc;
@@ -250,7 +252,10 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
 
         mockMvc.perform(post(ORDERS).header("Authorization", customerToken)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(placeBody("\"latitude\":13.2,\"longitude\":-8.0029,\"landmark\":\"far away place\"", 1000)))
+                .content(placeBody(
+                    "\"latitude\":13.2,\"longitude\":-8.0029,\"landmark\":\"far away place\","
+                        + "\"recipientName\":\"Awa Traore\",\"recipientPhone\":\"+22370000000\"",
+                    1000)))
             .andExpect(status().isUnprocessableEntity())
             .andExpect(jsonPath("$.detail").value(containsString("OUTSIDE_DELIVERY_AREA")));
     }
@@ -296,7 +301,10 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
         fillCart(customerToken, 1);
 
         mockMvc.perform(post(QUOTE).header("Authorization", customerToken)
-                .contentType(MediaType.APPLICATION_JSON).content("{\"addressId\":\"%s\"}".formatted(UUID.randomUUID())))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"addressId\":\"%s\",\"recipientName\":\"Awa Traore\",\"recipientPhone\":\"+22370000000\"}"
+                        .formatted(UUID.randomUUID())))
             .andExpect(status().isNotFound());
     }
 

@@ -67,11 +67,12 @@ public class StorefrontSeed {
         jdbc.update("""
             insert into cartordering.orders
                 (id, customer_id, business_id, location_id, business_display_name, location_name, reference, status,
-                 delivery_latitude, delivery_longitude, delivery_landmark, distance_meters, subtotal_minor_units,
-                 delivery_fee_minor_units, commission_minor_units, commission_rate_basis_points, total_minor_units,
-                 currency, placed_at, updated_at)
-            values (?, ?, ?, ?, 'Chez Awa', 'Awa Hamdallaye', ?, ?, 12.6968, -8.0029, 'blue gate', 6400, 5000, 1140,
-                    750, 1500, ?, 'XOF', ?, ?)
+                 delivery_latitude, delivery_longitude, delivery_landmark, delivery_recipient_name,
+                 delivery_recipient_phone, distance_meters, subtotal_minor_units, delivery_fee_minor_units,
+                 commission_minor_units, commission_rate_basis_points, total_minor_units, currency, placed_at,
+                 updated_at)
+            values (?, ?, ?, ?, 'Chez Awa', 'Awa Hamdallaye', ?, ?, 12.6968, -8.0029, 'blue gate', 'Awa Traore',
+                    '+22370000000', 6400, 5000, 1140, 750, 1500, ?, 'XOF', ?, ?)
             """, id, customerId, businessId, locationId, reference, status, totalXof, Timestamp.from(placedAt),
             Timestamp.from(placedAt));
         return id;

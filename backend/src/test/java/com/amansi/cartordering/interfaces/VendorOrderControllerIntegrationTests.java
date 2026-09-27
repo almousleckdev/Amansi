@@ -44,9 +44,11 @@ class VendorOrderControllerIntegrationTests extends PostgresRedisIntegrationTest
     private static final Instant NOON = Instant.parse("2026-09-26T12:00:00Z");
     private static final String BASE = "/api/v1/vendor/orders";
     private static final Set<String> ORDER_KEYS = Set.of(
-        "id", "reference", "status", "statusReason", "location", "lines", "subtotal", "placedAt", "paidAt",
-        "acceptedAt", "preparingAt", "readyAt", "rejectedAt", "cancelledAt", "respondBy");
+        "id", "reference", "status", "statusReason", "location", "delivery", "lines", "subtotal", "placedAt",
+        "paidAt", "acceptedAt", "preparingAt", "readyAt", "rejectedAt", "cancelledAt", "respondBy");
     private static final Set<String> LOCATION_KEYS = Set.of("id", "name");
+    private static final Set<String> DELIVERY_KEYS = Set.of(
+        "recipientName", "recipientPhone", "landmark", "street", "neighborhood", "city", "buildingDetails");
     private static final Set<String> LINE_KEYS = Set.of("productName", "options", "quantity", "unitPrice", "lineTotal");
     private static final Set<String> OPTION_KEYS = Set.of("name");
     private static final Set<String> MONEY_KEYS = Set.of("amountMinorUnits", "currency");
@@ -124,6 +126,7 @@ class VendorOrderControllerIntegrationTests extends PostgresRedisIntegrationTest
     private static void assertVendorOrderShape(JsonNode order) {
         assertExactKeys(order, ORDER_KEYS);
         assertExactKeys(order.get("location"), LOCATION_KEYS);
+        assertExactKeys(order.get("delivery"), DELIVERY_KEYS);
         assertExactKeys(order.get("subtotal"), MONEY_KEYS);
         var lines = order.get("lines");
         assertThat(lines.isArray()).isTrue();
@@ -141,9 +144,11 @@ class VendorOrderControllerIntegrationTests extends PostgresRedisIntegrationTest
         }
     }
 
-    private static void assertNoCustomerOrDeliveryData(String body) {
-        assertThat(body).doesNotContain("customerId").doesNotContain("delivery").doesNotContain("latitude")
-            .doesNotContain("landmark").doesNotContain("commission");
+    private static void assertShowsContactAndAddressButNoRawLocationOrCommission(String body) {
+        assertThat(body).doesNotContain("customerId").doesNotContain("latitude").doesNotContain("longitude")
+            .doesNotContain("commission");
+        assertThat(body).contains("recipientName").contains("recipientPhone").contains("Awa Traore")
+            .contains("+22370000000").contains("landmark");
     }
 
     private static String reasonBody(String reason) {
@@ -187,6 +192,9 @@ class VendorOrderControllerIntegrationTests extends PostgresRedisIntegrationTest
             .andExpect(jsonPath("$.items[0].reference").value("AMS-AAAAAAAA"))
             .andExpect(jsonPath("$.items[0].status").value("PLACED"))
             .andExpect(jsonPath("$.items[0].location.name").value("Awa Hamdallaye"))
+            .andExpect(jsonPath("$.items[0].delivery.recipientName").value("Awa Traore"))
+            .andExpect(jsonPath("$.items[0].delivery.recipientPhone").value("+22370000000"))
+            .andExpect(jsonPath("$.items[0].delivery.landmark").value("blue gate"))
             .andExpect(jsonPath("$.items[0].lines[0].productName").value("Riz gras"))
             .andExpect(jsonPath("$.items[0].lines[0].options[0].name").value("Large"))
             .andExpect(jsonPath("$.items[0].subtotal.amountMinorUnits").value(5000))
@@ -194,19 +202,19 @@ class VendorOrderControllerIntegrationTests extends PostgresRedisIntegrationTest
             .andReturn().getResponse().getContentAsString();
 
         assertVendorOrderShape(new ObjectMapper().readTree(body).get("items").get(0));
-        assertNoCustomerOrDeliveryData(body);
+        assertShowsContactAndAddressButNoRawLocationOrCommission(body);
 
         var detail = mockMvc.perform(get(BASE + "/" + id).header("Authorization", tokenA))
             .andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString();
         assertVendorOrderShape(new ObjectMapper().readTree(detail));
-        assertNoCustomerOrDeliveryData(detail);
+        assertShowsContactAndAddressButNoRawLocationOrCommission(detail);
 
         var accepted = mockMvc.perform(post(BASE + "/" + id + "/accept").header("Authorization", tokenA))
             .andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString();
         assertVendorOrderShape(new ObjectMapper().readTree(accepted));
-        assertNoCustomerOrDeliveryData(accepted);
+        assertShowsContactAndAddressButNoRawLocationOrCommission(accepted);
     }
 
     @Test

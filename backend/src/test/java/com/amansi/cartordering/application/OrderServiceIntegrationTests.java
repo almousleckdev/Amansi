@@ -63,6 +63,8 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     private static final PricingConfig CONFIG = new PricingConfig(500, 100, 3000, 1500);
     private static final double NEAR_LATITUDE = 12.6968;
     private static final double LONGITUDE = -8.0029;
+    private static final String RECIPIENT_NAME = "Awa Traore";
+    private static final String RECIPIENT_PHONE = "+22370000000";
 
     @Autowired
     OrderService orders;
@@ -120,7 +122,9 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     }
 
     private static DeliveryChoice oneOff(double latitude) {
-        return new DeliveryChoice(null, latitude, LONGITUDE, "blue gate near Total", "Home", "call on arrival");
+        return new DeliveryChoice(
+            null, latitude, LONGITUDE, "blue gate near Total", "Home", "call on arrival", RECIPIENT_NAME,
+            RECIPIENT_PHONE, null, null, null, null);
     }
 
     private static DeliveryChoice near() {
@@ -160,9 +164,12 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     void aSavedAddressGivesTheSameQuoteAsTheSamePinTypedIn() {
         var customer = UUID.randomUUID();
         fillCart(customer, regular, 1);
-        var saved = addresses.create(customer, "Home", GeoPoint.of(NEAR_LATITUDE, LONGITUDE), "blue gate near Total", null);
+        var saved = addresses.create(
+            customer, "Home", GeoPoint.of(NEAR_LATITUDE, LONGITUDE), "blue gate near Total", null, RECIPIENT_NAME,
+            RECIPIENT_PHONE, null, null, null, null);
 
-        var fromSaved = quote(customer, new DeliveryChoice(saved.id(), null, null, null, null, null));
+        var fromSaved = quote(customer, new DeliveryChoice(
+            saved.id(), null, null, null, null, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null));
         var fromOneOff = quote(customer, near());
 
         assertThat(fromSaved).isEqualTo(fromOneOff);
@@ -334,17 +341,27 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
         var customer = UUID.randomUUID();
         var stranger = UUID.randomUUID();
         fillCart(customer, regular, 1);
-        var foreign = addresses.create(stranger, "Elsewhere", GeoPoint.of(NEAR_LATITUDE, LONGITUDE), "green door", null);
+        var foreign = addresses.create(
+            stranger, "Elsewhere", GeoPoint.of(NEAR_LATITUDE, LONGITUDE), "green door", null, RECIPIENT_NAME,
+            RECIPIENT_PHONE, null, null, null, null);
 
-        assertThatThrownBy(() -> quote(customer, new DeliveryChoice(foreign.id(), null, null, null, null, null)))
+        assertThatThrownBy(() -> quote(customer, new DeliveryChoice(
+                foreign.id(), null, null, null, null, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null)))
             .isInstanceOf(ResourceNotFoundException.class);
-        assertThatThrownBy(() -> quote(customer, new DeliveryChoice(UUID.randomUUID(), null, null, null, null, null)))
+        assertThatThrownBy(() -> quote(customer, new DeliveryChoice(
+                UUID.randomUUID(), null, null, null, null, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null,
+                null)))
             .isInstanceOf(ResourceNotFoundException.class);
-        assertThatThrownBy(() -> quote(customer, new DeliveryChoice(foreign.id(), NEAR_LATITUDE, LONGITUDE, "blue gate", null, null)))
+        assertThatThrownBy(() -> quote(customer, new DeliveryChoice(
+                foreign.id(), NEAR_LATITUDE, LONGITUDE, "blue gate", null, null, RECIPIENT_NAME, RECIPIENT_PHONE,
+                null, null, null, null)))
             .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> quote(customer, new DeliveryChoice(null, null, null, null, null, null)))
+        assertThatThrownBy(() -> quote(customer, new DeliveryChoice(
+                null, null, null, null, null, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null)))
             .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> quote(customer, new DeliveryChoice(null, NEAR_LATITUDE, null, "blue gate", null, null)))
+        assertThatThrownBy(() -> quote(customer, new DeliveryChoice(
+                null, NEAR_LATITUDE, null, "blue gate", null, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null,
+                null)))
             .isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -369,14 +386,19 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     void thePlacedOrderNeverChangesWhenTheCatalogOrTheSavedAddressChangesLater() {
         var customer = UUID.randomUUID();
         fillCart(customer, large, 1);
-        var saved = addresses.create(customer, "Home", GeoPoint.of(NEAR_LATITUDE, LONGITUDE), "blue gate near Total", "call on arrival");
-        var choice = new DeliveryChoice(saved.id(), null, null, null, null, null);
+        var saved = addresses.create(
+            customer, "Home", GeoPoint.of(NEAR_LATITUDE, LONGITUDE), "blue gate near Total", "call on arrival",
+            RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null);
+        var choice = new DeliveryChoice(
+            saved.id(), null, null, null, null, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null);
         var quote = quote(customer, choice);
         var order = place(customer, choice, quote.total());
 
         seed.setProductPrice(riz, 9999);
         seed.setProductStatus(riz, "INACTIVE");
-        addresses.update(customer, saved.id(), "Work", GeoPoint.of(12.9, -8.5), "somewhere else", null);
+        addresses.update(
+            customer, saved.id(), "Work", GeoPoint.of(12.9, -8.5), "somewhere else", null, RECIPIENT_NAME,
+            RECIPIENT_PHONE, null, null, null, null);
         addresses.delete(customer, saved.id());
 
         var reloaded = asCustomer(customer, () -> orders.get(customer, order.id()));

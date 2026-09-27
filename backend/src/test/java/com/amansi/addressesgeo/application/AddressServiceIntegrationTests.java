@@ -41,6 +41,8 @@ class AddressServiceIntegrationTests extends PostgresIntegrationTest {
 
     private static final GeoPoint PIN = GeoPoint.of(12.6392, -8.0029);
     private static final String LANDMARK = "blue gate near Total station";
+    private static final String RECIPIENT_NAME = "Awa Traore";
+    private static final String RECIPIENT_PHONE = "+22370000000";
 
     @Autowired
     AddressService service;
@@ -50,7 +52,7 @@ class AddressServiceIntegrationTests extends PostgresIntegrationTest {
 
     private Address add(UUID customer, String label) {
         clock.advance(Duration.ofSeconds(1));
-        return service.create(customer, label, PIN, LANDMARK, null);
+        return service.create(customer, label, PIN, LANDMARK, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null);
     }
 
     private static List<String> labels(List<Address> addresses) {
@@ -99,7 +101,9 @@ class AddressServiceIntegrationTests extends PostgresIntegrationTest {
         var work = add(customer, "Work");
         clock.advance(Duration.ofMinutes(1));
 
-        var edited = service.update(customer, work.id(), "Office", GeoPoint.of(12.7, -8.1), "green door", "ring twice");
+        var edited = service.update(
+            customer, work.id(), "Office", GeoPoint.of(12.7, -8.1), "green door", "ring twice", RECIPIENT_NAME,
+            RECIPIENT_PHONE, null, null, null, null);
 
         assertThat(edited.label()).isEqualTo("Office");
         assertThat(edited.pin()).isEqualTo(GeoPoint.of(12.7, -8.1));
@@ -114,7 +118,8 @@ class AddressServiceIntegrationTests extends PostgresIntegrationTest {
         var customer = UUID.randomUUID();
         var home = add(customer, "Home");
 
-        assertThatThrownBy(() -> service.update(customer, home.id(), "", PIN, LANDMARK, null))
+        assertThatThrownBy(() -> service.update(
+                customer, home.id(), "", PIN, LANDMARK, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null))
             .isInstanceOf(IllegalArgumentException.class);
 
         assertThat(service.get(customer, home.id()).label()).isEqualTo("Home");
@@ -142,8 +147,12 @@ class AddressServiceIntegrationTests extends PostgresIntegrationTest {
             var work = add(customer, "Work");
             var gym = add(customer, "Gym");
             clock.advance(Duration.ofMinutes(1));
-            service.update(customer, work.id(), "Work", PIN, LANDMARK, null);
-            service.update(customer, gym.id(), "Gym", PIN, LANDMARK, null);
+            service.update(
+                customer, work.id(), "Work", PIN, LANDMARK, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null,
+                null);
+            service.update(
+                customer, gym.id(), "Gym", PIN, LANDMARK, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null,
+                null);
             var expected = service.list(customer).stream()
                 .filter(address -> !address.id().equals(home.id()))
                 .findFirst()
@@ -161,7 +170,8 @@ class AddressServiceIntegrationTests extends PostgresIntegrationTest {
         var customer = UUID.randomUUID();
         clock.advance(Duration.ofNanos(123_456_789));
 
-        var created = service.create(customer, "Home", PIN, LANDMARK, null);
+        var created = service.create(
+            customer, "Home", PIN, LANDMARK, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null);
         var reloaded = service.get(customer, created.id());
 
         assertThat(created.createdAt()).isEqualTo(reloaded.createdAt());
@@ -234,7 +244,9 @@ class AddressServiceIntegrationTests extends PostgresIntegrationTest {
         var work = add(owner, "Work");
 
         assertThatThrownBy(() -> service.get(stranger, home.id())).isInstanceOf(ResourceNotFoundException.class);
-        assertThatThrownBy(() -> service.update(stranger, home.id(), "Mine", PIN, LANDMARK, null))
+        assertThatThrownBy(() -> service.update(
+                stranger, home.id(), "Mine", PIN, LANDMARK, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null,
+                null))
             .isInstanceOf(ResourceNotFoundException.class);
         assertThatThrownBy(() -> service.makeDefault(stranger, work.id())).isInstanceOf(ResourceNotFoundException.class);
         assertThatThrownBy(() -> service.delete(stranger, home.id())).isInstanceOf(ResourceNotFoundException.class);
@@ -279,7 +291,8 @@ class AddressServiceIntegrationTests extends PostgresIntegrationTest {
             futures.add(pool.submit(() -> {
                 start.await();
                 try {
-                    service.create(customer, label, PIN, LANDMARK, null);
+                    service.create(
+                        customer, label, PIN, LANDMARK, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null);
                     return true;
                 } catch (ConflictException e) {
                     return false;
