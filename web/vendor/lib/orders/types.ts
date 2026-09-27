@@ -14,12 +14,23 @@ export type OrderLine = {
   lineTotal: Money;
 };
 
+export type OrderDelivery = {
+  recipientName: string | null;
+  recipientPhone: string | null;
+  landmark: string;
+  street: string | null;
+  neighborhood: string | null;
+  city: string | null;
+  buildingDetails: string | null;
+};
+
 export type VendorOrder = {
   id: string;
   reference: string;
   status: OrderStatus;
   statusReason: string | null;
   location: { id: string; name: string };
+  delivery: OrderDelivery;
   lines: OrderLine[];
   subtotal: Money;
   placedAt: string;

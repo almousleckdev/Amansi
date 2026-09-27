@@ -8,13 +8,19 @@ import { OrderActions } from "@/components/orders/order-actions";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { formatMoney } from "@/lib/menu/format";
 import { ORDERS_KEY, ORDERS_REFETCH_INTERVAL_MS, fetchOrder } from "@/lib/orders/queries";
-import type { VendorOrder } from "@/lib/orders/types";
+import type { OrderDelivery, VendorOrder } from "@/lib/orders/types";
 import { ApiError } from "@/types/api";
 
 type OrderDetailSheetProps = {
   orderId: string | null;
   onClose: () => void;
 };
+
+function deliveryAddressLine(delivery: OrderDelivery): string {
+  return [delivery.street, delivery.neighborhood, delivery.city, delivery.buildingDetails, delivery.landmark]
+    .filter((part): part is string => Boolean(part))
+    .join(", ");
+}
 
 function timestamps(order: VendorOrder): { label: string; value: string }[] {
   return [
@@ -78,6 +84,13 @@ export function OrderDetailSheet({ orderId, onClose }: OrderDetailSheetProps) {
                   <p className="text-sm">{order.statusReason}</p>
                 </div>
               ) : null}
+
+              <div className="rounded-lg border p-3">
+                <p className="text-xs font-medium text-muted-foreground">Delivery</p>
+                <p className="text-sm font-medium">{order.delivery.recipientName ?? "—"}</p>
+                {order.delivery.recipientPhone ? <p className="text-sm">{order.delivery.recipientPhone}</p> : null}
+                <p className="text-sm text-muted-foreground">{deliveryAddressLine(order.delivery)}</p>
+              </div>
 
               <div className="flex flex-col gap-1">
                 {timestamps(order).map(({ label, value }) => (
