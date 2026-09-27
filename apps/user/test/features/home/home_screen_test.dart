@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/config/env_config.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
+import 'package:user_app/core/widgets/error_retry_view.dart';
 import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
 import 'package:user_app/features/home/data/category_dto.dart';
 import 'package:user_app/features/home/data/storefront_location_dto.dart';
@@ -18,9 +19,11 @@ Widget _harness({
   List<CategoryDto> categories = const [],
   List<StorefrontLocationDto> restaurants = const [],
   FakeAddressRepository? addressRepository,
+  FakeCategoryRepository? categoryRepository,
+  FakeStorefrontRepository? storefrontRepository,
 }) {
-  final categoryRepo = FakeCategoryRepository()..categories = categories;
-  final storefrontRepo = FakeStorefrontRepository()..locations = restaurants;
+  final categoryRepo = categoryRepository ?? (FakeCategoryRepository()..categories = categories);
+  final storefrontRepo = storefrontRepository ?? (FakeStorefrontRepository()..locations = restaurants);
   return ProviderScope(
     overrides: [
       envConfigProvider.overrideWithValue(
@@ -100,6 +103,45 @@ void main() {
 
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
     expect(find.text(l10n.noNearbyRestaurantsMessage), findsOneWidget);
+  });
+
+  testWidgets('shows a retry button when categories fail to load', (tester) async {
+    final categoryRepo = FakeCategoryRepository()..listError = Exception('boom');
+    await tester.pumpWidget(_harness(categoryRepository: categoryRepo));
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+    expect(find.byType(ErrorRetryView), findsOneWidget);
+
+    categoryRepo.listError = null;
+    categoryRepo.categories = [const CategoryDto(id: 'c1', name: 'Desserts')];
+    await tester.tap(find.text(l10n.tryAgainAction));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Desserts'), findsOneWidget);
+  });
+
+  testWidgets('shows a retry button when nearby restaurants fail to load', (tester) async {
+    final storefrontRepo = FakeStorefrontRepository()..listError = Exception('boom');
+    await tester.pumpWidget(_harness(storefrontRepository: storefrontRepo));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ErrorRetryView), findsOneWidget);
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+    storefrontRepo.listError = null;
+    storefrontRepo.locations = const [
+      StorefrontLocationDto(
+        id: 'loc-1',
+        businessDisplayName: 'Chez Fatou',
+        availability: 'OPEN',
+        canOrder: true,
+      ),
+    ];
+    await tester.tap(find.text(l10n.tryAgainAction));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Chez Fatou'), findsOneWidget);
   });
 
   testWidgets('tapping the search bar shows a coming-soon message, not a keyboard', (tester) async {

@@ -1,6 +1,8 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/widgets/error_retry_view.dart';
+import '../../../addresses/presentation/providers/address_list_provider.dart';
 import '../../../addresses/presentation/providers/selected_address_provider.dart';
 import '../../../addresses/presentation/screens/address_list_screen.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -37,14 +39,18 @@ class HomeScreen extends ConsumerWidget {
               const Icon(Icons.location_on_outlined, color: Colors.white),
               const SizedBox(width: AmansiSpacing.xs),
               Flexible(
-                child: Text(
-                  selectedAddress.maybeWhen(
-                        data: (address) => address?.landmark,
-                        orElse: () => null,
-                      ) ??
-                      l10n.noSavedAddressesYet,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontSize: 16),
+                child: selectedAddress.when(
+                  loading: () => const ShimmerLine(width: 120),
+                  error: (_, _) => Text(
+                    l10n.errorGeneric,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white, fontSize: 16),
+                  ),
+                  data: (address) => Text(
+                    address?.landmark ?? l10n.noSavedAddressesYet,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white, fontSize: 16),
+                  ),
                 ),
               ),
             ],
@@ -59,8 +65,15 @@ class HomeScreen extends ConsumerWidget {
       ),
       body: RefreshIndicator(
         onRefresh: () async {
+          ref.invalidate(addressListProvider);
           ref.invalidate(categoryListProvider);
           ref.invalidate(nearbyStorefrontListProvider);
+          try {
+            await Future.wait([
+              ref.read(categoryListProvider.future),
+              ref.read(nearbyStorefrontListProvider.future),
+            ]);
+          } catch (_) {}
         },
         child: ListView(
           padding: const EdgeInsets.all(AmansiSpacing.m),
@@ -81,7 +94,10 @@ class HomeScreen extends ConsumerWidget {
                   ShimmerBox(width: 64, height: 64, borderRadius: 32),
                 ],
               ),
-              error: (_, _) => Text(l10n.errorGeneric),
+              error: (error, _) => ErrorRetryView(
+                error: error,
+                onRetry: () => ref.invalidate(categoryListProvider),
+              ),
               data: (items) => items.isEmpty
                   ? Text(l10n.allCategoriesEmptyMessage)
                   : SizedBox(
@@ -114,7 +130,10 @@ class HomeScreen extends ConsumerWidget {
               loading: () => const Column(
                 children: [ShimmerCard(), ShimmerCard()],
               ),
-              error: (_, _) => Text(l10n.errorGeneric),
+              error: (error, _) => ErrorRetryView(
+                error: error,
+                onRetry: () => ref.invalidate(nearbyStorefrontListProvider),
+              ),
               data: (items) => items.isEmpty
                   ? Text(l10n.noNearbyRestaurantsMessage)
                   : Column(

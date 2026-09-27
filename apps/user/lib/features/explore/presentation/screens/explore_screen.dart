@@ -1,6 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../home/data/category_icon.dart';
 import '../../../home/presentation/providers/category_list_provider.dart';
@@ -40,7 +41,10 @@ class ExploreScreen extends ConsumerWidget {
             Expanded(
               child: categories.when(
                 loading: () => const Center(child: CircularProgressIndicator.adaptive()),
-                error: (_, _) => Center(child: Text(l10n.errorGeneric)),
+                error: (error, _) => ErrorRetryView(
+                  error: error,
+                  onRetry: () => ref.invalidate(categoryListProvider),
+                ),
                 data: (items) => items.isEmpty
                     ? Center(child: Text(l10n.allCategoriesEmptyMessage))
                     : GridView.builder(
