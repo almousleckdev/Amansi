@@ -57,6 +57,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelCustom => 'Custom';
 
   @override
+  String get myAddressesTitle => 'My addresses';
+
+  @override
+  String get noSavedAddressesYet => 'No saved addresses yet';
+
+  @override
+  String get addAddressAction => 'Add address';
+
+  @override
+  String get deleteAddressConfirmTitle => 'Delete this address?';
+
+  @override
+  String get deleteAddressConfirmContent => 'This cannot be undone.';
+
+  @override
+  String get cancelAction => 'Cancel';
+
+  @override
   String get authWelcomeTitle => 'Welcome to Amansi';
 
   @override

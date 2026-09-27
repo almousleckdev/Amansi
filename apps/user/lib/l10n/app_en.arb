@@ -15,6 +15,12 @@
   "labelHome": "Home",
   "labelOffice": "Office",
   "labelCustom": "Custom",
+  "myAddressesTitle": "My addresses",
+  "noSavedAddressesYet": "No saved addresses yet",
+  "addAddressAction": "Add address",
+  "deleteAddressConfirmTitle": "Delete this address?",
+  "deleteAddressConfirmContent": "This cannot be undone.",
+  "cancelAction": "Cancel",
 
   "authWelcomeTitle": "Welcome to Amansi",
   "phoneNumberHint": "Enter your phone number",

@@ -59,6 +59,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get labelCustom => 'Autre';
 
   @override
+  String get myAddressesTitle => 'Mes adresses';
+
+  @override
+  String get noSavedAddressesYet => 'Aucune adresse enregistrée';
+
+  @override
+  String get addAddressAction => 'Ajouter une adresse';
+
+  @override
+  String get deleteAddressConfirmTitle => 'Supprimer cette adresse ?';
+
+  @override
+  String get deleteAddressConfirmContent => 'Cette action est irréversible.';
+
+  @override
+  String get cancelAction => 'Annuler';
+
+  @override
   String get authWelcomeTitle => 'Bienvenue sur Amansi';
 
   @override

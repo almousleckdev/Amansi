@@ -188,6 +188,42 @@ abstract class AppLocalizations {
   /// **'Autre'**
   String get labelCustom;
 
+  /// No description provided for @myAddressesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes adresses'**
+  String get myAddressesTitle;
+
+  /// No description provided for @noSavedAddressesYet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune adresse enregistrée'**
+  String get noSavedAddressesYet;
+
+  /// No description provided for @addAddressAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une adresse'**
+  String get addAddressAction;
+
+  /// No description provided for @deleteAddressConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer cette adresse ?'**
+  String get deleteAddressConfirmTitle;
+
+  /// No description provided for @deleteAddressConfirmContent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette action est irréversible.'**
+  String get deleteAddressConfirmContent;
+
+  /// No description provided for @cancelAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get cancelAction;
+
   /// No description provided for @authWelcomeTitle.
   ///
   /// In fr, this message translates to:

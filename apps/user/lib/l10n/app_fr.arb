@@ -15,6 +15,12 @@
   "labelHome": "Maison",
   "labelOffice": "Bureau",
   "labelCustom": "Autre",
+  "myAddressesTitle": "Mes adresses",
+  "noSavedAddressesYet": "Aucune adresse enregistrée",
+  "addAddressAction": "Ajouter une adresse",
+  "deleteAddressConfirmTitle": "Supprimer cette adresse ?",
+  "deleteAddressConfirmContent": "Cette action est irréversible.",
+  "cancelAction": "Annuler",
 
   "authWelcomeTitle": "Bienvenue sur Amansi",
   "phoneNumberHint": "Entrez votre numéro de téléphone",
