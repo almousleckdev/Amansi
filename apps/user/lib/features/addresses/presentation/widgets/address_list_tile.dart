@@ -1,3 +1,4 @@
+import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -87,8 +88,18 @@ class AddressListTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return ListTile(
       title: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AddressLabelBadge(label: address.label),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(address.landmark, style: const TextStyle(fontWeight: FontWeight.w600)),
+          ),
+        ],
+      ),
+      subtitle: Row(
+        children: [
+          Text(address.recipientName),
           if (address.isDefault) ...[
             const SizedBox(width: 8),
             Chip(
@@ -98,10 +109,6 @@ class AddressListTile extends StatelessWidget {
           ],
         ],
       ),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [Text(address.recipientName), Text(address.landmark)],
-      ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -110,7 +117,7 @@ class AddressListTile extends StatelessWidget {
             child: Text(l10n.deliverHereAction),
           ),
           IconButton(
-            icon: const Icon(Icons.more_vert),
+            icon: const Icon(Icons.edit_outlined, color: AmansiColors.primary),
             onPressed: () => _showActions(context),
           ),
         ],

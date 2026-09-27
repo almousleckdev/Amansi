@@ -78,13 +78,14 @@ class AddressListScreen extends ConsumerWidget {
         surfaceTintColor: Colors.transparent,
         leading: const AmansiBackButton(),
         title: Text(l10n.myAddressesTitle),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const AddressFormScreen()),
-        ),
-        label: Text(l10n.addAddressAction),
-        icon: const Icon(Icons.add),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AddressFormScreen()),
+            ),
+            child: Text(l10n.addAddressAction),
+          ),
+        ],
       ),
       body: addressesAsync.when(
         loading: () => const ShimmerListView(itemCount: 4),
