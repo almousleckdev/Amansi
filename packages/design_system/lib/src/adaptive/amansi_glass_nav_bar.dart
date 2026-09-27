@@ -59,21 +59,31 @@ class AmansiGlassNavBar extends StatelessWidget {
   }
 
   Widget _materialBar() {
-    return NavigationBar(
-      backgroundColor: Colors.transparent,
-      surfaceTintColor: Colors.transparent,
-      indicatorColor: Colors.white24,
-      selectedIndex: currentIndex,
-      onDestinationSelected: onTap,
-      destinations: items
-          .map(
-            (item) => NavigationDestination(
-              icon: Icon(item.icon, color: Colors.white70),
-              selectedIcon: Icon(item.icon, color: Colors.white),
-              label: item.label,
-            ),
-          )
-          .toList(),
+    return NavigationBarTheme(
+      data: NavigationBarThemeData(
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
+            color: states.contains(WidgetState.selected) ? Colors.white : Colors.white70,
+            fontSize: 12,
+          ),
+        ),
+      ),
+      child: NavigationBar(
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: Colors.white24,
+        selectedIndex: currentIndex,
+        onDestinationSelected: onTap,
+        destinations: items
+            .map(
+              (item) => NavigationDestination(
+                icon: Icon(item.icon, color: Colors.white70),
+                selectedIcon: Icon(item.icon, color: Colors.white),
+                label: item.label,
+              ),
+            )
+            .toList(),
+      ),
     );
   }
 }
