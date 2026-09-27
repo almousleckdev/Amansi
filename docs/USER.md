@@ -9,6 +9,48 @@
 
 ---
 
+## Implementation Status
+
+This table is the durable build tracker for this spec: a section flips to **Implemented** only
+after the corresponding `apps/user` code has actually shipped (merged, not just designed), the
+same discipline `CLAUDE.md`'s "Current Phase" table applies to the backend modules. Nothing here
+is marked done ahead of the code. **Blocked** means the backend module it needs is still
+domain-design-only (per `CLAUDE.md`) — that section cannot be built yet, not "not started yet."
+
+| # | Section | Status | Notes |
+|---|---|---|---|
+| 1 | Product Vision | — | Vision statement, not a build item |
+| 2 | Design System | 🚧 Partial | `packages/design_system` has tokens, adaptive buttons/dialogs/action sheets, form fields, shimmer states. Restaurant/food cards, category icons, rating/coupon badges, bottom nav, favorite buttons, quantity selectors not built |
+| 3 | Application Navigation | ⏳ Not started | Only a single placeholder Home screen exists; no four-tab bottom nav yet |
+| 4 | Authentication | ✅ Implemented | Phone+OTP, Google Sign-In, Apple Sign-In, password login/set/create-initial all shipped |
+| 5 | Location and Address Management | ⏳ Not started | **In brainstorming now** — first sub-project after auth |
+| 6 | Nearby Restaurant Discovery | 🚧 Partial backend | Backend does proximity sort + per-location delivery-radius check only; no progressive radius expansion or ranking algorithm exists |
+| 7 | Home Screen | ⏳ Not started | Category grid is backend-ready (`/api/v1/categories`) but the storefront endpoint doesn't filter by category yet; promotions/favorites/recently-ordered/reviews sections are Blocked |
+| 8 | Search and Explore | 🚫 Blocked | No backend search/filter/sort endpoint |
+| 9 | Restaurant Details Page | ⏳ Not started | Menu display is backend-ready (`storefront` module); reviews section is Blocked |
+| 10 | Food Item Details and Customization | ⏳ Not started | Backend-ready (`catalog` Product/OptionGroup/Option) |
+| 11 | Favorites and Wishlist | 🚫 Blocked | `wishlist` module is domain-design-only |
+| 12 | Cart | ⏳ Not started | Backend-ready (`cartordering` Cart) |
+| 13 | Checkout | ⏳ Not started | Backend-ready (checkout/quote, place, Stripe payment). §13.4 lists Orange Money/Moov Money as the payment methods — the confirmed current decision (`PRODUCT_REQUIREMENTS.md`) is **Stripe Test Mode now**; Orange/Moov are later adapters behind the same port |
+| 14 | Order Confirmation and Tracking | 🚧 Partial | Order placement/status is backend-ready; live driver tracking (§14.3) is Blocked on Delivery & Dispatch |
+| 15 | Order History and Reordering | ⏳ Not started | Order history is backend-ready; reorder needs current price/availability revalidation at add-time (buildable) |
+| 16 | Reviews and Ratings | 🚫 Blocked | `reviews` module is domain-design-only |
+| 17 | Promotions and Coupons | 🚫 Blocked | `promotions` module is domain-design-only |
+| 18 | Customer Profile | 🚧 Partial | Password/logout exist; saved addresses/favorites/order history sub-sections depend on their own rows above |
+| 19 | Notifications | 🚫 Blocked | `notifications` module is domain-design-only |
+| 20 | Customer Support | 🚫 Blocked | No support backend |
+| 21 | Dietary Preferences and Personalization | 🚫 Blocked | No backend field for this yet |
+| 22 | Address-Aware Home and Search Rules | ⏳ Not started | Depends on §5 and §6/§7 |
+| 23 | Empty, Error, and Loading States | 🚧 Cross-cutting | Applied per screen as each one is built, not tracked as its own deliverable |
+| 24 | Security and Privacy | 🚧 Cross-cutting | Applied per screen as each one is built |
+| 25 | Technical Architecture | 🚧 Partial | Riverpod + design system exist; the shared `amansi_core` package (`IMPLEMENTATION_BLUEPRINT.md` §9) is deliberately deferred until `apps/rider` needs it too — `apps/user` extends its own networking code in place for now |
+| 26 | Performance | 🚧 Cross-cutting | Applied per screen as each one is built |
+| 27 | Analytics | ⏳ Not started | |
+| 28 | Acceptance Criteria | — | Checklist, evaluated once the rows above are done, not a section of its own |
+| 29 | Open Product Decisions | ⏳ Open | Unchanged — still needs Project Owner confirmation before the sections they block are built |
+
+---
+
 # 1. Product Vision
 
 Amansi is a multi-vendor food delivery marketplace connecting customers with restaurants, enabling them to discover nearby food, browse menus, place orders, pay, and track deliveries.
