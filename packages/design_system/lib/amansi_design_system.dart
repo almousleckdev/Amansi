@@ -1,6 +1,7 @@
 export 'src/tokens/amansi_colors.dart';
 export 'src/tokens/amansi_spacing.dart';
 export 'src/adaptive/amansi_button.dart';
+export 'src/adaptive/amansi_back_button.dart';
 export 'src/branding/amansi_logo.dart';
 export 'src/shimmer/shimmer_effect.dart';
 export 'src/shimmer/shimmer_box.dart';
