@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 class AmansiColors {
   const AmansiColors._();
 
-  static const Color primary = Color(0xFF1A7F5A);
+  static const Color primary = Color(0xFF1B3B36);
   static const Color surface = Color(0xFFFFFFFF);
   static const Color surfaceMuted = Color(0xFFF4F4F5);
   static const Color textPrimary = Color(0xFF18181B);
