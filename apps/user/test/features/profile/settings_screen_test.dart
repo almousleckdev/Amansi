@@ -46,12 +46,13 @@ void main() {
     expect(find.byType(PrivacyScreen), findsOneWidget);
   });
 
-  testWidgets('tapping Clear cache shows a confirmation message', (tester) async {
+  testWidgets('tapping Clear cache actually clears the image cache and shows a confirmation', (tester) async {
+    var cleared = false;
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const SettingsScreen(),
+        home: SettingsScreen(clearCache: () => cleared = true),
       ),
     );
     await tester.pumpAndSettle();
@@ -60,6 +61,7 @@ void main() {
     await tester.tap(find.text(l10n.clearCacheAction));
     await tester.pump();
 
+    expect(cleared, isTrue);
     expect(find.text(l10n.cacheClearedMessage), findsOneWidget);
   });
 }
