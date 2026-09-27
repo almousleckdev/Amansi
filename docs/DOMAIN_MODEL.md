@@ -250,10 +250,16 @@ The vendor performs accept, reject (reason required), prepare, ready and, before
 starts, cancel (reason required). A paid order the vendor has not answered within 15 minutes of
 payment (configurable) is cancelled by the system with the reason `VENDOR_NO_RESPONSE` and
 refunded in full. A rejected or cancelled paid order is refunded in full by the payment
-reconciler. The vendor sees no personal customer data: only the order reference, the items with
-options and quantities, the subtotal, statuses, reasons and timestamps. Vendor reads and changes
-cover paid statuses only; `PENDING_PAYMENT` orders are excluded in the queries because row-level
-security alone does not hide them. `READY_FOR_PICKUP` is the hand-off to Delivery & Dispatch.
+reconciler. **(Confirmed 2026-09-27, reversing an earlier decision.)** The vendor sees the order
+reference, the items with options and quantities, the subtotal, statuses, reasons, timestamps, and
+the delivery recipient's **name, phone number, and full delivery address** (landmark, street,
+neighborhood, city, building details) — so the vendor can call the customer directly, for example
+when an ordered item has sold out. The vendor never sees the customer's account id, the raw GPS
+pin (reserved for the future driver), or the commission breakdown. A printable per-order receipt
+carrying the assigned driver's details is planned but blocked on Delivery & Dispatch (§11), which
+is domain-design-only today. Vendor reads and changes cover paid statuses only; `PENDING_PAYMENT`
+orders are excluded in the queries because row-level security alone does not hide them.
+`READY_FOR_PICKUP` is the hand-off to Delivery & Dispatch.
 
 A driver likewise only ever sees a paid order: every driver read (a later slice) MUST filter to
 paid statuses (`PLACED` and later), because row-level security alone does not hide
@@ -490,8 +496,19 @@ Confirmed: **GPS-pin-first.** **Address** (a saved delivery address, owned by ex
 CustomerAccount) attributes: id, `customer_id`, GeoPoint (lat/lng — the source of truth, required
 and finite), label (required, 1 to 50 characters, e.g. "Home"), landmark description (required, 3
 to 200 characters, e.g. "blue gate near Total station, Hamdallaye"), optional delivery note (up
-to 200 characters), default flag, timestamps. There are no street, postal, city or neighborhood
-fields and nothing relies on them for delivery routing.
+to 200 characters), default flag, timestamps. Delivery routing still relies on the pin, not on
+street/city text.
+
+**Recipient contact and free-text address details (confirmed 2026-09-27):** every Address also
+carries a recipient name (required, 1 to 100 characters) and recipient phone (required, E.164),
+plus optional free-text street (200 chars), neighborhood (100 chars), city (100 chars) and building
+details (200 chars) — added per `docs/USER.md` §5.2. These are informational only: nothing in
+delivery routing depends on them. Recipient name and phone are not really properties of the saved
+address itself — they are supplied fresh on every checkout (see §9), because who receives a given
+order can differ from who owns the saved address (e.g. an office delivery); a saved Address simply
+offers its own contact as the default to prefill. Rows created before this decision have these
+fields absent (nullable at the type level), which is tolerated on read; the fields are mandatory
+for anything created or edited going forward.
 
 Rules (confirmed 2026-09-25): a customer has at most 10 saved addresses; the first saved address
 is the default; choosing a default clears the previous one, so there is never more than one;

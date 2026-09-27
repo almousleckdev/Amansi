@@ -183,3 +183,61 @@ In order of importance (customer-owned personal data and location carry the high
   migration lands first, use the next free number.
 - **Privacy:** addresses are personal location data. They are never logged and never included in
   audit or error messages.
+
+## Addendum: recipient contact, richer address fields, and vendor visibility (2026-09-27)
+
+Bounded follow-up, decided directly with the Project Owner and implemented without a separate
+spec/plan pair (see the Working Agreement in `CLAUDE.md` — this stays proportionate to the size of
+the change). Ships on `feat/vendor-orders`, migration `V43__delivery_contact_details.sql`.
+
+**Trigger.** The Project Owner reversed an earlier vendor-order-handling decision: *"the vendor
+must see the customer's name and their phone otherwise how they can contact them ... and the
+vendor can even [see] the customer address ... on the receipt everything is writing"*. Getting
+there required the checkout flow to always carry a recipient name and phone, which in turn was the
+moment to add the richer address fields already specified in `docs/USER.md` §5.2.
+
+**Decisions (confirmed by the Project Owner, 2026-09-27):**
+
+| # | Decision |
+|---|---|
+| 1 | Recipient name and phone are **required on every order**, whether the customer picks a saved address or types a one-off delivery. They are always taken fresh from the checkout request body — never read back off a saved `Address` — because who receives a given order can differ from who owns the saved address (e.g. an office delivery). |
+| 2 | `Address` (and the order's own `DeliveryAddress` snapshot) gain optional free-text `street`, `neighborhood`, `city`, `buildingDetails`, alongside the now-required `recipientName` and `recipientPhone`. All are `@Nullable` at the type level so historical rows created before this migration still load, but `create()`/`edit()` enforce name and phone as mandatory for anything written going forward. |
+| 3 | The vendor order view now shows the customer's **recipient name, recipient phone, and full delivery address** (landmark, street, neighborhood, city, buildingDetails) on every order — list, detail, and after every status action. It still never shows the customer's account id, the raw GPS pin, or the commission breakdown; the pin stays reserved for the future driver, not the vendor. |
+| 4 | A printable per-order receipt carrying the assigned driver's details is **explicitly deferred** — it depends on Delivery & Dispatch, which is domain-design-only (see `CLAUDE.md`, "Current Phase"). Only the underlying contact/address data needed to eventually print it is being added now. |
+
+**Model changes.** `Address.recipientName`/`recipientPhone` follow the same required-but-nullable
+pattern as the rest of this document; phone reuses `sharedkernel.PhoneNumber` (E.164). `street`,
+`neighborhood`, `city`, `buildingDetails` are optional free text (200/100/100/200 chars) validated
+with the existing `optional(value, maxLength, name)` helper — no structured address parsing, no
+geocoding, consistent with this document's Non-goals. `cartordering.DeliveryAddress` mirrors the
+same six fields as its 5th–10th components; a 4-argument constructor is kept for source
+compatibility with call sites that never needed contact validation (tests constructing the value
+object directly, outside checkout).
+
+**Checkout changes.** `CheckoutRequest`/`DeliveryChoice` always carry `recipientName` and
+`recipientPhone`; `OrderService.resolve()` rejects a missing or blank one before it looks at the
+address form. When `addressId` is given, `street`/`neighborhood`/`city`/`buildingDetails` come from
+the saved `Address`; contact fields never do. When a one-off pin is given, all of them come from
+the request body. Mixing an `addressId` with any of the location fields (including the new ones)
+remains a validation error, unchanged from decision #1 in the base design.
+
+**Vendor visibility changes.** `VendorOrderResponse` gains a `delivery` object
+(`recipientName`, `recipientPhone`, `landmark`, `street`, `neighborhood`, `city`,
+`buildingDetails`) populated from the order's own snapshot — never a live join back to the
+customer's saved `Address` or account. `latitude`/`longitude` and `commission` stay out of every
+vendor-facing shape.
+
+**Persistence.** `V43` adds the six columns to both `addressesgeo.customer_address` and
+`cartordering.orders` (`delivery_recipient_name`, `delivery_recipient_phone`, `delivery_street`,
+`delivery_neighborhood`, `delivery_city`, `delivery_building_details`), all nullable — no backfill,
+no NOT NULL constraint, consistent with decision #2.
+
+**Payments (docs-only, no code in this change).** Confirmed with the Project Owner: Stripe Test
+Mode is the payment method for now; Orange Money and Moov Money remain future work. See
+`docs/PRODUCT_REQUIREMENTS.md`.
+
+**Testing.** Extended rather than replaced the base design's test list: every new `Address`/
+`DeliveryAddress` field boundary (domain), checkout rejecting a missing/blank recipient name or
+phone regardless of address form (application + controller), and the vendor order tests flipped
+from asserting the customer's contact/address are *absent* to asserting they are *present* with
+the exact expected key set (`interfaces`). No new isolation or concurrency surface was introduced.
