@@ -3,6 +3,7 @@ import '../../features/addresses/data/address_repository.dart';
 import '../../features/addresses/data/location_service.dart';
 import '../../features/addresses/data/place_autocomplete_service.dart';
 import '../../features/home/data/category_repository.dart';
+import '../../features/home/data/storefront_repository.dart';
 import '../../features/user_auth/data/user_auth_repository.dart';
 import '../../features/user_auth/data/social_sign_in_service.dart';
 import '../network/api_client.dart';
@@ -46,4 +47,8 @@ final placeAutocompleteServiceProvider = Provider<PlaceAutocompleteService>((ref
 
 final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
   return CategoryRepository(ref.watch(apiClientProvider));
+});
+
+final storefrontRepositoryProvider = Provider<StorefrontRepository>((ref) {
+  return StorefrontRepository(ref.watch(apiClientProvider));
 });
