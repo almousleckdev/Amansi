@@ -97,5 +97,52 @@
   "skipForNow": "Skip for now",
 
   "linkPhoneTitle": "Verify your number",
-  "linkPhoneDescription": "To continue, please verify your phone number."
+  "linkPhoneDescription": "To continue, please verify your phone number.",
+
+  "searchRestaurantOrDishHint": "Search for a restaurant or dish",
+  "searchComingSoonMessage": "Search is coming soon",
+  "categoryComingSoonMessage": "Browsing by category is coming soon",
+  "nearbyRestaurantsTitle": "Nearby restaurants",
+  "noNearbyRestaurantsMessage": "No restaurants nearby yet",
+  "exploreTitle": "Explore",
+  "allCategoriesEmptyMessage": "No categories yet",
+  "ordersComingSoonTitle": "Orders",
+  "ordersComingSoonMessage": "Your orders will appear here once you place one",
+  "profileTitle": "Profile",
+  "languageFeatureLabel": "Language",
+  "languageScreenTitle": "Language",
+  "frenchLanguageLabel": "Français",
+  "englishLanguageLabel": "English",
+  "myAccountTitle": "My account",
+  "nameFieldLabel": "Name",
+  "nameFieldHint": "Your name",
+  "emailFieldLabel": "Email",
+  "emailFieldHint": "you@example.com",
+  "changeAvatarAction": "Change photo",
+  "deleteAccountAction": "Delete account",
+  "deleteAccountConfirmTitle": "Delete your account?",
+  "deleteAccountConfirmContent": "This permanently deletes your account. This cannot be undone.",
+  "logOutAction": "Log out",
+  "logOutConfirmTitle": "Log out?",
+  "logOutConfirmContent": "You'll need to sign in again to place orders.",
+  "settingsTitle": "Settings",
+  "clearCacheAction": "Clear cache",
+  "cacheClearedMessage": "Cache cleared",
+  "aboutAmansiTitle": "About Amansi",
+  "appVersionLabel": "Version {version}",
+  "@appVersionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyPolicyAction": "Privacy Policy",
+  "privacyTitle": "Privacy",
+  "privacyPolicyPendingMessage": "Our Privacy Policy is being finalized and will be available here soon.",
+  "homeTabLabel": "Home",
+  "exploreTabLabel": "Explore",
+  "ordersTabLabel": "Orders",
+  "profileTabLabel": "Profile",
+  "profileSaveSuccessMessage": "Profile updated"
 }

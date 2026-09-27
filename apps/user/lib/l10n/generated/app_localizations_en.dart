@@ -269,4 +269,127 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get linkPhoneDescription =>
       'To continue, please verify your phone number.';
+
+  @override
+  String get searchRestaurantOrDishHint => 'Search for a restaurant or dish';
+
+  @override
+  String get searchComingSoonMessage => 'Search is coming soon';
+
+  @override
+  String get categoryComingSoonMessage => 'Browsing by category is coming soon';
+
+  @override
+  String get nearbyRestaurantsTitle => 'Nearby restaurants';
+
+  @override
+  String get noNearbyRestaurantsMessage => 'No restaurants nearby yet';
+
+  @override
+  String get exploreTitle => 'Explore';
+
+  @override
+  String get allCategoriesEmptyMessage => 'No categories yet';
+
+  @override
+  String get ordersComingSoonTitle => 'Orders';
+
+  @override
+  String get ordersComingSoonMessage =>
+      'Your orders will appear here once you place one';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get languageFeatureLabel => 'Language';
+
+  @override
+  String get languageScreenTitle => 'Language';
+
+  @override
+  String get frenchLanguageLabel => 'Français';
+
+  @override
+  String get englishLanguageLabel => 'English';
+
+  @override
+  String get myAccountTitle => 'My account';
+
+  @override
+  String get nameFieldLabel => 'Name';
+
+  @override
+  String get nameFieldHint => 'Your name';
+
+  @override
+  String get emailFieldLabel => 'Email';
+
+  @override
+  String get emailFieldHint => 'you@example.com';
+
+  @override
+  String get changeAvatarAction => 'Change photo';
+
+  @override
+  String get deleteAccountAction => 'Delete account';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountConfirmContent =>
+      'This permanently deletes your account. This cannot be undone.';
+
+  @override
+  String get logOutAction => 'Log out';
+
+  @override
+  String get logOutConfirmTitle => 'Log out?';
+
+  @override
+  String get logOutConfirmContent =>
+      'You\'ll need to sign in again to place orders.';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get clearCacheAction => 'Clear cache';
+
+  @override
+  String get cacheClearedMessage => 'Cache cleared';
+
+  @override
+  String get aboutAmansiTitle => 'About Amansi';
+
+  @override
+  String appVersionLabel(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get privacyPolicyAction => 'Privacy Policy';
+
+  @override
+  String get privacyTitle => 'Privacy';
+
+  @override
+  String get privacyPolicyPendingMessage =>
+      'Our Privacy Policy is being finalized and will be available here soon.';
+
+  @override
+  String get homeTabLabel => 'Home';
+
+  @override
+  String get exploreTabLabel => 'Explore';
+
+  @override
+  String get ordersTabLabel => 'Orders';
+
+  @override
+  String get profileTabLabel => 'Profile';
+
+  @override
+  String get profileSaveSuccessMessage => 'Profile updated';
 }

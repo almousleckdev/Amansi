@@ -97,5 +97,52 @@
   "skipForNow": "Plus tard",
 
   "linkPhoneTitle": "Vérifiez votre numéro",
-  "linkPhoneDescription": "Pour continuer, veuillez vérifier votre numéro de téléphone."
+  "linkPhoneDescription": "Pour continuer, veuillez vérifier votre numéro de téléphone.",
+
+  "searchRestaurantOrDishHint": "Rechercher un restaurant ou un plat",
+  "searchComingSoonMessage": "La recherche arrive bientôt",
+  "categoryComingSoonMessage": "La navigation par catégorie arrive bientôt",
+  "nearbyRestaurantsTitle": "Restaurants à proximité",
+  "noNearbyRestaurantsMessage": "Aucun restaurant à proximité pour le moment",
+  "exploreTitle": "Explorer",
+  "allCategoriesEmptyMessage": "Aucune catégorie pour le moment",
+  "ordersComingSoonTitle": "Commandes",
+  "ordersComingSoonMessage": "Vos commandes apparaîtront ici dès que vous en passerez une",
+  "profileTitle": "Profil",
+  "languageFeatureLabel": "Langue",
+  "languageScreenTitle": "Langue",
+  "frenchLanguageLabel": "Français",
+  "englishLanguageLabel": "English",
+  "myAccountTitle": "Mon compte",
+  "nameFieldLabel": "Nom",
+  "nameFieldHint": "Votre nom",
+  "emailFieldLabel": "E-mail",
+  "emailFieldHint": "vous@exemple.com",
+  "changeAvatarAction": "Changer la photo",
+  "deleteAccountAction": "Supprimer le compte",
+  "deleteAccountConfirmTitle": "Supprimer votre compte ?",
+  "deleteAccountConfirmContent": "Cela supprime définitivement votre compte. Cette action est irréversible.",
+  "logOutAction": "Se déconnecter",
+  "logOutConfirmTitle": "Se déconnecter ?",
+  "logOutConfirmContent": "Vous devrez vous reconnecter pour passer des commandes.",
+  "settingsTitle": "Paramètres",
+  "clearCacheAction": "Vider le cache",
+  "cacheClearedMessage": "Cache vidé",
+  "aboutAmansiTitle": "À propos d'Amansi",
+  "appVersionLabel": "Version {version}",
+  "@appVersionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyPolicyAction": "Politique de confidentialité",
+  "privacyTitle": "Confidentialité",
+  "privacyPolicyPendingMessage": "Notre politique de confidentialité est en cours de finalisation et sera bientôt disponible ici.",
+  "homeTabLabel": "Accueil",
+  "exploreTabLabel": "Explorer",
+  "ordersTabLabel": "Commandes",
+  "profileTabLabel": "Profil",
+  "profileSaveSuccessMessage": "Profil mis à jour"
 }
