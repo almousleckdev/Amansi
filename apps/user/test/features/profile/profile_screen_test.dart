@@ -8,6 +8,7 @@ import 'package:user_app/features/profile/data/customer_profile_dto.dart';
 import 'package:user_app/features/profile/data/customer_profile_repository.dart';
 import 'package:user_app/features/profile/presentation/screens/my_account_screen.dart';
 import 'package:user_app/features/profile/presentation/screens/profile_screen.dart';
+import 'package:user_app/features/profile/presentation/screens/settings_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../addresses/support/fakes.dart';
@@ -81,5 +82,15 @@ void main() {
 
     expect(find.text(l10n.frenchLanguageLabel), findsOneWidget);
     expect(find.text(l10n.englishLanguageLabel), findsOneWidget);
+  });
+
+  testWidgets('tapping Settings opens the settings screen', (tester) async {
+    await tester.pumpWidget(_harness());
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(ProfileScreen)));
+    await tester.tap(find.text(l10n.settingsTitle));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SettingsScreen), findsOneWidget);
   });
 }

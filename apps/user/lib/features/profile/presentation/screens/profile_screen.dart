@@ -6,6 +6,7 @@ import '../../../../core/providers/locale_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../addresses/presentation/screens/address_list_screen.dart';
 import 'my_account_screen.dart';
+import 'settings_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -98,6 +99,14 @@ class ProfileScreen extends ConsumerWidget {
             title: Text(l10n.languageFeatureLabel),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _pickLanguage(context, ref),
+          ),
+          ListTile(
+            leading: const Icon(Icons.settings_outlined, color: AmansiColors.primary),
+            title: Text(l10n.settingsTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+            ),
           ),
         ],
       ),
