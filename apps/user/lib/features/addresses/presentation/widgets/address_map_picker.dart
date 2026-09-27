@@ -194,12 +194,10 @@ class _AddressMapPickerState extends State<AddressMapPicker> {
 
     return Column(
       children: [
-        TextField(
+        AmansiTextField(
+          hintText: l10n.searchAddressHint,
           controller: _searchController,
-          decoration: InputDecoration(
-            hintText: l10n.searchAddressHint,
-            prefixIcon: const Icon(Icons.search),
-          ),
+          suffixIcon: const Icon(Icons.search),
           onChanged: _onQueryChanged,
         ),
         if (_searchError != null)

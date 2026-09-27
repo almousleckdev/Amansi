@@ -73,7 +73,12 @@ class AddressListScreen extends ConsumerWidget {
     final addressesAsync = ref.watch(addressListProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.myAddressesTitle)),
+      appBar: AppBar(
+        backgroundColor: AmansiColors.surface,
+        surfaceTintColor: Colors.transparent,
+        leading: const AmansiBackButton(),
+        title: Text(l10n.myAddressesTitle),
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.of(context).push(
           MaterialPageRoute<void>(builder: (_) => const AddressFormScreen()),

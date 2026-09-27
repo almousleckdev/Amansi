@@ -207,6 +207,9 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AmansiColors.surface,
+        surfaceTintColor: Colors.transparent,
+        leading: const AmansiBackButton(),
         title: Text(
           widget.isEditing ? l10n.editAddressTitle : l10n.newAddressTitle,
         ),
@@ -299,10 +302,13 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
               Text(_errorText!, style: const TextStyle(color: Colors.red)),
             ],
             const SizedBox(height: AmansiSpacing.l),
-            AmansiButton(
-              label: l10n.saveAction,
-              loading: _saving,
-              onPressed: _isValid ? _save : null,
+            SizedBox(
+              width: double.infinity,
+              child: AmansiButton(
+                label: l10n.saveAction,
+                loading: _saving,
+                onPressed: _isValid ? _save : null,
+              ),
             ),
           ],
         ),
