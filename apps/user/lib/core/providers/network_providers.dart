@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../features/addresses/data/address_repository.dart';
 import '../../features/user_auth/data/user_auth_repository.dart';
 import '../../features/user_auth/data/social_sign_in_service.dart';
 import '../network/api_client.dart';
@@ -25,4 +26,8 @@ final userAuthRepositoryProvider = Provider<UserAuthRepository>((ref) {
 
 final socialSignInServiceProvider = Provider<SocialSignInService>((ref) {
   return SocialSignInService();
+});
+
+final addressRepositoryProvider = Provider<AddressRepository>((ref) {
+  return AddressRepository(ref.watch(apiClientProvider));
 });
