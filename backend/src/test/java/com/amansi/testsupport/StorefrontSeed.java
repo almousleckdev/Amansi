@@ -153,6 +153,10 @@ public class StorefrontSeed {
         jdbc.update("update cartordering.orders set status_reason = ? where id = ?", reason, orderId);
     }
 
+    public void setOrderAcceptedAt(UUID orderId, Instant acceptedAt) {
+        jdbc.update("update cartordering.orders set accepted_at = ? where id = ?", Timestamp.from(acceptedAt), orderId);
+    }
+
     public int webhookEventCount() {
         var count = jdbc.queryForObject("select count(*) from paymentscommission.payment_webhook_event", Integer.class);
         return count == null ? 0 : count;

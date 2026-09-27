@@ -23,7 +23,12 @@ public record OrderResponse(
     Price total,
     Instant placedAt,
     @Nullable Instant paidAt,
-    @Nullable Instant cancelledAt) {
+    @Nullable Instant acceptedAt,
+    @Nullable Instant preparingAt,
+    @Nullable Instant readyAt,
+    @Nullable Instant rejectedAt,
+    @Nullable Instant cancelledAt,
+    @Nullable String statusReason) {
 
     public record Business(UUID id, String displayName) {
     }
@@ -64,6 +69,7 @@ public record OrderResponse(
                 .toList(),
             Price.from(quote.subtotal()), Price.from(quote.deliveryFee()), Price.from(quote.commission()),
             quote.commissionRateBasisPoints(), Price.from(quote.total()), order.placedAt(), order.paidAt(),
-            order.cancelledAt());
+            order.acceptedAt(), order.preparingAt(), order.readyAt(), order.rejectedAt(), order.cancelledAt(),
+            order.statusReason());
     }
 }

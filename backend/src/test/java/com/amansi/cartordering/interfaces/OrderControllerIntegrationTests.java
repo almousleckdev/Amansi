@@ -22,6 +22,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
@@ -63,6 +64,7 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
     TokenService tokenService;
 
     StorefrontSeed seed;
+    UUID customerId;
     String customerToken;
     String otherCustomerToken;
     UUID business;
@@ -71,14 +73,19 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
     UUID regular;
 
     private String tokenFor(ActorType type) {
-        return "Bearer " + tokenService.issueAccessToken(UUID.randomUUID(), type, TokenPurpose.ACCESS, Duration.ofMinutes(15));
+        return tokenFor(UUID.randomUUID(), type);
+    }
+
+    private String tokenFor(UUID accountId, ActorType type) {
+        return "Bearer " + tokenService.issueAccessToken(accountId, type, TokenPurpose.ACCESS, Duration.ofMinutes(15));
     }
 
     @BeforeEach
     void seedRestaurant() {
         seed = new StorefrontSeed(postgres.getJdbcUrl());
         seed.reset();
-        customerToken = tokenFor(ActorType.CUSTOMER);
+        customerId = UUID.randomUUID();
+        customerToken = tokenFor(customerId, ActorType.CUSTOMER);
         otherCustomerToken = tokenFor(ActorType.CUSTOMER);
         business = seed.business("Chez Awa", "ACTIVE");
         location = seed.location(business, "Awa Hamdallaye", 12.6392, -8.0029, "OPEN", 10000);
@@ -375,5 +382,67 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
         }
         mockMvc.perform(get(ORDERS + "/" + mine).header("Authorization", customerToken))
             .andExpect(jsonPath("$.status").value("PENDING_PAYMENT"));
+    }
+
+    private UUID seedOrderFor(UUID owner, String status) {
+        var id = seed.orderWithTotal(owner, business, location, "AMS-" + UUID.randomUUID().toString().substring(0, 8),
+            "PENDING_PAYMENT", 6890, Instant.now());
+        seed.orderLine(id, business, riz, 1, 2500);
+        seed.markOrderPaid(id, Instant.now());
+        seed.setOrderStatus(id, status);
+        return id;
+    }
+
+    @Test
+    void aRejectedOrderShowsItsStatusAndReasonToTheCustomer() throws Exception {
+        var id = seedOrderFor(customerId, "REJECTED");
+        seed.setOrderStatusReason(id, "closed early");
+
+        mockMvc.perform(get(ORDERS + "/" + id).header("Authorization", customerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("REJECTED"))
+            .andExpect(jsonPath("$.statusReason").value("closed early"));
+    }
+
+    @Test
+    void aVendorCancelledOrderShowsItsReason() throws Exception {
+        var id = seedOrderFor(customerId, "CANCELLED");
+        seed.setOrderStatusReason(id, "out of rice");
+
+        mockMvc.perform(get(ORDERS + "/" + id).header("Authorization", customerToken))
+            .andExpect(jsonPath("$.status").value("CANCELLED"))
+            .andExpect(jsonPath("$.statusReason").value("out of rice"));
+    }
+
+    @Test
+    void theCustomerCannotCancelAfterTheVendorAccepted() throws Exception {
+        for (var status : List.of("ACCEPTED", "PREPARING", "READY_FOR_PICKUP", "REJECTED")) {
+            var id = seedOrderFor(customerId, status);
+
+            mockMvc.perform(post(ORDERS + "/" + id + "/cancel").header("Authorization", customerToken))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CONFLICT"));
+            assertThat(seed.orderStatus(id)).isEqualTo(status);
+        }
+    }
+
+    @Test
+    void thePlacedOrderCanStillBeCancelledByTheCustomer() throws Exception {
+        var id = seedOrderFor(customerId, "PLACED");
+
+        mockMvc.perform(post(ORDERS + "/" + id + "/cancel").header("Authorization", customerToken))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CANCELLED"));
+    }
+
+    @Test
+    void theAcceptedTimestampIsExposedAndTheOtherVendorTimestampsAreNot() throws Exception {
+        var id = seedOrderFor(customerId, "ACCEPTED");
+        seed.setOrderAcceptedAt(id, Instant.parse("2026-09-26T12:30:00Z"));
+
+        mockMvc.perform(get(ORDERS + "/" + id).header("Authorization", customerToken))
+            .andExpect(jsonPath("$.acceptedAt").value("2026-09-26T12:30:00Z"))
+            .andExpect(jsonPath("$.preparingAt").doesNotExist())
+            .andExpect(jsonPath("$.readyAt").doesNotExist())
+            .andExpect(jsonPath("$.rejectedAt").doesNotExist())
+            .andExpect(jsonPath("$.statusReason").doesNotExist());
     }
 }
