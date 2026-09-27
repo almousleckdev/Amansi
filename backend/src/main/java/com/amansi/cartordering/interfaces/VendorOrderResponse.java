@@ -14,6 +14,7 @@ public record VendorOrderResponse(
     String status,
     @Nullable String statusReason,
     Location location,
+    Delivery delivery,
     List<Line> lines,
     Price subtotal,
     Instant placedAt,
@@ -28,6 +29,11 @@ public record VendorOrderResponse(
     public record Location(UUID id, String name) {
     }
 
+    public record Delivery(
+        @Nullable String recipientName, @Nullable String recipientPhone, String landmark, @Nullable String street,
+        @Nullable String neighborhood, @Nullable String city, @Nullable String buildingDetails) {
+    }
+
     public record Option(String name) {
     }
 
@@ -36,9 +42,13 @@ public record VendorOrderResponse(
 
     static VendorOrderResponse from(VendorOrderDetail detail) {
         var order = detail.order();
+        var delivery = order.delivery();
         return new VendorOrderResponse(
             order.id(), order.reference(), order.status().name(), order.statusReason(),
             new Location(order.locationId(), order.locationName()),
+            new Delivery(
+                delivery.recipientName(), delivery.recipientPhone(), delivery.landmark(), delivery.street(),
+                delivery.neighborhood(), delivery.city(), delivery.buildingDetails()),
             order.lines().stream()
                 .map(line -> new Line(
                     line.productName(), line.options().stream().map(option -> new Option(option.optionName())).toList(),

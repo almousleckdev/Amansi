@@ -38,7 +38,9 @@ public record OrderResponse(
 
     public record Delivery(
         double latitude, double longitude, String landmark, @Nullable String label, @Nullable String note,
-        long distanceMeters) {
+        long distanceMeters, @Nullable String recipientName, @Nullable String recipientPhone,
+        @Nullable String street, @Nullable String neighborhood, @Nullable String city,
+        @Nullable String buildingDetails) {
     }
 
     public record Option(UUID id, String name, Price priceDelta) {
@@ -58,7 +60,8 @@ public record OrderResponse(
             new Location(order.locationId(), order.locationName()),
             new Delivery(
                 delivery.pin().latitude(), delivery.pin().longitude(), delivery.landmark(), delivery.label(),
-                delivery.note(), quote.distanceMeters()),
+                delivery.note(), quote.distanceMeters(), delivery.recipientName(), delivery.recipientPhone(),
+                delivery.street(), delivery.neighborhood(), delivery.city(), delivery.buildingDetails()),
             order.lines().stream()
                 .map(line -> new Line(
                     line.id(), line.productId(), line.productName(),

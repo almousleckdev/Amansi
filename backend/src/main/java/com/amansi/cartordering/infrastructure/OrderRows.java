@@ -29,7 +29,9 @@ final class OrderRows {
 
     static final String COLUMNS = """
         id, customer_id, business_id, location_id, business_display_name, location_name, reference, status,
-        delivery_latitude, delivery_longitude, delivery_landmark, delivery_label, delivery_note, distance_meters,
+        delivery_latitude, delivery_longitude, delivery_landmark, delivery_label, delivery_note,
+        delivery_recipient_name, delivery_recipient_phone, delivery_street, delivery_neighborhood, delivery_city,
+        delivery_building_details, distance_meters,
         subtotal_minor_units, delivery_fee_minor_units, commission_minor_units, commission_rate_basis_points,
         total_minor_units, currency, placed_at, paid_at, accepted_at, preparing_at, ready_at, rejected_at,
         cancelled_at, cancel_reason, status_reason, updated_at
@@ -69,7 +71,10 @@ final class OrderRows {
             rs.getLong("distance_meters"));
         var delivery = new DeliveryAddress(
             GeoPoint.of(rs.getDouble("delivery_latitude"), rs.getDouble("delivery_longitude")),
-            rs.getString("delivery_landmark"), rs.getString("delivery_label"), rs.getString("delivery_note"));
+            rs.getString("delivery_landmark"), rs.getString("delivery_label"), rs.getString("delivery_note"),
+            rs.getString("delivery_recipient_name"), rs.getString("delivery_recipient_phone"),
+            rs.getString("delivery_street"), rs.getString("delivery_neighborhood"), rs.getString("delivery_city"),
+            rs.getString("delivery_building_details"));
         var paid = rs.getTimestamp("paid_at");
         var cancelled = rs.getTimestamp("cancelled_at");
         var cancelReason = rs.getString("cancel_reason");

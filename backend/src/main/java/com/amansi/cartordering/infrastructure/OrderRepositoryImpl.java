@@ -30,12 +30,14 @@ class OrderRepositoryImpl implements OrderRepository {
         var delivery = order.delivery();
         var inserted = jdbc.update("""
             insert into cartordering.orders (%s)
-            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             on conflict (reference) do nothing
             """.formatted(OrderRows.COLUMNS),
             order.id(), order.customerId(), order.businessId(), order.locationId(), order.businessDisplayName(),
             order.locationName(), order.reference(), order.status().name(), delivery.pin().latitude(),
             delivery.pin().longitude(), delivery.landmark(), delivery.label(), delivery.note(),
+            delivery.recipientName(), delivery.recipientPhone(), delivery.street(), delivery.neighborhood(),
+            delivery.city(), delivery.buildingDetails(),
             quote.distanceMeters(), quote.subtotal().amountMinorUnits(), quote.deliveryFee().amountMinorUnits(),
             quote.commission().amountMinorUnits(), quote.commissionRateBasisPoints(), quote.total().amountMinorUnits(),
             quote.subtotal().currency().name(), Timestamp.from(order.placedAt()), OrderRows.timestampOf(order.paidAt()),

@@ -24,10 +24,13 @@ public class AddressQueryService {
         return repository.findByIdAndCustomerId(addressId, customerId)
             .map(address -> new AddressSnapshot(
                 address.label(), address.pin().latitude(), address.pin().longitude(), address.landmark(),
-                address.deliveryNote()));
+                address.deliveryNote(), address.street(), address.neighborhood(), address.city(),
+                address.buildingDetails()));
     }
 
     public record AddressSnapshot(
-        String label, double latitude, double longitude, String landmark, @Nullable String deliveryNote) {
+        String label, double latitude, double longitude, String landmark, @Nullable String deliveryNote,
+        @Nullable String street, @Nullable String neighborhood, @Nullable String city,
+        @Nullable String buildingDetails) {
     }
 }
