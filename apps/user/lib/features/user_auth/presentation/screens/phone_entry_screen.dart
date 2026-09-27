@@ -15,7 +15,7 @@ import '../widgets/legal_consent_row.dart';
 
 import 'otp_verify_screen.dart';
 import 'password_login_screen.dart';
-import '../../../home/presentation/screens/home_screen.dart';
+import '../../../../app/app_shell.dart';
 
 enum PhoneEntryMode { initial, linkAfterOAuth }
 
@@ -130,7 +130,7 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
           );
           if (mounted) {
             Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
+              MaterialPageRoute<void>(builder: (_) => const AppShell()),
               (route) => false,
             );
           }
