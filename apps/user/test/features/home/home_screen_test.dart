@@ -97,6 +97,27 @@ void main() {
     expect(find.text('Chez Fatou'), findsOneWidget);
   });
 
+  testWidgets('shows a localized reason, never the raw backend enum code, for a closed restaurant', (tester) async {
+    await tester.pumpWidget(
+      _harness(
+        restaurants: const [
+          StorefrontLocationDto(
+            id: 'loc-1',
+            businessDisplayName: 'Far Kitchen',
+            availability: 'OPEN',
+            canOrder: false,
+            cannotOrderReason: 'OUTSIDE_DELIVERY_AREA',
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+    expect(find.text(l10n.reasonOutsideDeliveryAreaMessage), findsOneWidget);
+    expect(find.text('OUTSIDE_DELIVERY_AREA'), findsNothing);
+  });
+
   testWidgets('shows an empty-restaurants message when none are nearby', (tester) async {
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();

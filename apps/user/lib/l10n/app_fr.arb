@@ -145,5 +145,20 @@
   "ordersTabLabel": "Commandes",
   "profileTabLabel": "Profil",
   "profileSaveSuccessMessage": "Profil mis à jour",
-  "accountPasswordLabel": "Mot de passe du compte"
+  "accountPasswordLabel": "Mot de passe du compte",
+  "openStatusLabel": "Ouvert",
+  "closedStatusLabel": "Fermé",
+  "closedOpensAtLabel": "Fermé · ouvre à {time}",
+  "@closedOpensAtLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonBusinessNotActiveMessage": "Ce restaurant n'accepte pas de commandes pour le moment",
+  "reasonLocationClosedMessage": "Fermé",
+  "reasonLocationTemporarilyUnavailableMessage": "Temporairement indisponible",
+  "reasonOutsideOpeningHoursMessage": "En dehors des horaires d'ouverture",
+  "reasonOutsideDeliveryAreaMessage": "En dehors de la zone de livraison"
 }

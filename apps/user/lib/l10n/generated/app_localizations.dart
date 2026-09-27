@@ -835,6 +835,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Mot de passe du compte'**
   String get accountPasswordLabel;
+
+  /// No description provided for @openStatusLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvert'**
+  String get openStatusLabel;
+
+  /// No description provided for @closedStatusLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermé'**
+  String get closedStatusLabel;
+
+  /// No description provided for @closedOpensAtLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermé · ouvre à {time}'**
+  String closedOpensAtLabel(String time);
+
+  /// No description provided for @reasonBusinessNotActiveMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce restaurant n\'accepte pas de commandes pour le moment'**
+  String get reasonBusinessNotActiveMessage;
+
+  /// No description provided for @reasonLocationClosedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermé'**
+  String get reasonLocationClosedMessage;
+
+  /// No description provided for @reasonLocationTemporarilyUnavailableMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Temporairement indisponible'**
+  String get reasonLocationTemporarilyUnavailableMessage;
+
+  /// No description provided for @reasonOutsideOpeningHoursMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'En dehors des horaires d\'ouverture'**
+  String get reasonOutsideOpeningHoursMessage;
+
+  /// No description provided for @reasonOutsideDeliveryAreaMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'En dehors de la zone de livraison'**
+  String get reasonOutsideDeliveryAreaMessage;
 }
 
 class _AppLocalizationsDelegate

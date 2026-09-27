@@ -8,27 +8,19 @@ class AmansiRestaurantCard extends StatelessWidget {
     required this.name,
     this.logoUrl,
     required this.distanceKm,
-    required this.isOpen,
-    this.nextOpensAt,
+    required this.statusText,
     required this.canOrder,
-    this.cannotOrderReason,
+    this.cannotOrderReasonText,
     this.onTap,
   });
 
   final String name;
   final String? logoUrl;
   final double? distanceKm;
-  final bool isOpen;
-  final DateTime? nextOpensAt;
+  final String statusText;
   final bool canOrder;
-  final String? cannotOrderReason;
+  final String? cannotOrderReasonText;
   final VoidCallback? onTap;
-
-  String get _statusText {
-    if (isOpen) return 'Open';
-    if (nextOpensAt != null) return 'Closed · opens later';
-    return 'Closed';
-  }
 
   String get _distanceText => distanceKm != null ? '${distanceKm!.toStringAsFixed(1)} km · ' : '';
 
@@ -62,13 +54,13 @@ class AmansiRestaurantCard extends StatelessWidget {
                     Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
                     const SizedBox(height: AmansiSpacing.xs),
                     Text(
-                      '$_distanceText$_statusText',
+                      '$_distanceText$statusText',
                       style: const TextStyle(color: AmansiColors.textMuted, fontSize: 12),
                     ),
-                    if (!canOrder && cannotOrderReason != null)
+                    if (!canOrder && cannotOrderReasonText != null)
                       Text(
-                        cannotOrderReason!,
-                        style: const TextStyle(color: Colors.red, fontSize: 12),
+                        cannotOrderReasonText!,
+                        style: const TextStyle(color: AmansiColors.danger, fontSize: 12),
                       ),
                   ],
                 ),

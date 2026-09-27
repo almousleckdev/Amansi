@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('renders name, distance, and open status', (tester) async {
+  testWidgets('renders name, distance, and the given status text', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
           body: AmansiRestaurantCard(
             name: 'Chez Fatou',
             distanceKm: 1.2,
-            isOpen: true,
+            statusText: 'Open',
             canOrder: true,
           ),
         ),
@@ -19,9 +19,10 @@ void main() {
 
     expect(find.text('Chez Fatou'), findsOneWidget);
     expect(find.textContaining('1.2 km'), findsOneWidget);
+    expect(find.textContaining('Open'), findsOneWidget);
   });
 
-  testWidgets('shows the cannotOrderReason and disables tap when canOrder is false', (tester) async {
+  testWidgets('shows the cannotOrderReasonText and disables tap when canOrder is false', (tester) async {
     var tapped = false;
     await tester.pumpWidget(
       MaterialApp(
@@ -29,9 +30,9 @@ void main() {
           body: AmansiRestaurantCard(
             name: 'Chez Fatou',
             distanceKm: 1.2,
-            isOpen: false,
+            statusText: 'Closed',
             canOrder: false,
-            cannotOrderReason: 'Outside delivery radius',
+            cannotOrderReasonText: 'Outside delivery radius',
             onTap: () => tapped = true,
           ),
         ),

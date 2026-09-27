@@ -145,5 +145,20 @@
   "ordersTabLabel": "Orders",
   "profileTabLabel": "Profile",
   "profileSaveSuccessMessage": "Profile updated",
-  "accountPasswordLabel": "Account password"
+  "accountPasswordLabel": "Account password",
+  "openStatusLabel": "Open",
+  "closedStatusLabel": "Closed",
+  "closedOpensAtLabel": "Closed · opens at {time}",
+  "@closedOpensAtLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonBusinessNotActiveMessage": "This restaurant isn't taking orders right now",
+  "reasonLocationClosedMessage": "Closed",
+  "reasonLocationTemporarilyUnavailableMessage": "Temporarily unavailable",
+  "reasonOutsideOpeningHoursMessage": "Outside opening hours",
+  "reasonOutsideDeliveryAreaMessage": "Outside delivery area"
 }

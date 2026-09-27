@@ -406,4 +406,34 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountPasswordLabel => 'Mot de passe du compte';
+
+  @override
+  String get openStatusLabel => 'Ouvert';
+
+  @override
+  String get closedStatusLabel => 'Fermé';
+
+  @override
+  String closedOpensAtLabel(String time) {
+    return 'Fermé · ouvre à $time';
+  }
+
+  @override
+  String get reasonBusinessNotActiveMessage =>
+      'Ce restaurant n\'accepte pas de commandes pour le moment';
+
+  @override
+  String get reasonLocationClosedMessage => 'Fermé';
+
+  @override
+  String get reasonLocationTemporarilyUnavailableMessage =>
+      'Temporairement indisponible';
+
+  @override
+  String get reasonOutsideOpeningHoursMessage =>
+      'En dehors des horaires d\'ouverture';
+
+  @override
+  String get reasonOutsideDeliveryAreaMessage =>
+      'En dehors de la zone de livraison';
 }
