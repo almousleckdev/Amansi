@@ -2,6 +2,8 @@ package com.amansi.paymentscommission.application;
 
 import com.amansi.cartordering.application.OrderPaymentService;
 import com.amansi.cartordering.application.OrderService;
+import com.amansi.cartordering.application.VendorOrderService;
+import com.amansi.cartordering.application.VendorResponseTimeoutService;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.AuthenticatedToken;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
@@ -15,12 +17,17 @@ import com.amansi.paymentscommission.domain.PaymentSystemRepository;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.ProviderUnavailableException;
 import com.amansi.platform.api.ResourceNotFoundException;
+import com.amansi.platform.tenancy.TenantContext;
 import com.amansi.sharedkernel.CurrencyCode;
 import com.amansi.sharedkernel.Money;
 import com.amansi.sharedkernel.PageRequest;
+import com.amansi.sharedkernel.TenantId;
 import com.amansi.testsupport.FakePaymentProvider;
 import com.amansi.testsupport.PostgresIntegrationTest;
 import com.amansi.testsupport.StorefrontSeed;
+import com.amansi.vendormanagement.application.ResolvedVendorStaffActor;
+import com.amansi.vendormanagement.application.VendorStaffActorContext;
+import com.amansi.vendormanagement.domain.VendorStaffRole;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,10 +39,12 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorCompletionService;
@@ -95,6 +104,12 @@ class PaymentFlowIntegrationTests extends PostgresIntegrationTest {
     @Autowired
     FakePaymentProvider provider;
 
+    @Autowired
+    VendorOrderService vendorOrders;
+
+    @Autowired
+    VendorResponseTimeoutService timeout;
+
     @MockitoSpyBean
     OrderPaymentService orderPaymentService;
 
@@ -116,6 +131,19 @@ class PaymentFlowIntegrationTests extends PostgresIntegrationTest {
     @AfterEach
     void clearActor() {
         AuthenticatedActorContext.clear();
+        TenantContext.clear();
+        VendorStaffActorContext.clear();
+    }
+
+    private void asVendor(UUID businessId, Runnable work) {
+        TenantContext.set(TenantId.of(businessId));
+        VendorStaffActorContext.set(new ResolvedVendorStaffActor(UUID.randomUUID(), VendorStaffRole.OWNER));
+        try {
+            work.run();
+        } finally {
+            VendorStaffActorContext.clear();
+            TenantContext.clear();
+        }
     }
 
     private <T> T asCustomer(UUID customer, Supplier<T> action) {
@@ -693,6 +721,73 @@ class PaymentFlowIntegrationTests extends PostgresIntegrationTest {
         assertThat(system.findByProviderReferenceForUpdate(reference).orElseThrow().status()).isEqualTo(PaymentStatus.CAPTURED);
         assertThat(seed.orderStatus(orderId)).isEqualTo("PLACED");
         assertThat(seed.webhookEventOutcome("evt_1")).isEqualTo("APPLIED");
+    }
+
+    @Test
+    void aRejectedPaidOrderIsRefundedOnceInFull() {
+        var customer = UUID.randomUUID();
+        var orderId = pendingOrder(customer);
+        var reference = startAndGetReference(customer, orderId);
+        webhook("evt_1", PaymentEventType.PAYMENT_SUCCEEDED, reference, 6890);
+        asVendor(business, () -> vendorOrders.reject(orderId, "closed early"));
+
+        reconciler.runOnce();
+        reconciler.runOnce();
+
+        var payment = system.findByProviderReferenceForUpdate(reference).orElseThrow();
+        assertThat(seed.orderStatus(orderId)).isEqualTo("REJECTED");
+        assertThat(payment.status()).isEqualTo(PaymentStatus.REFUNDED);
+        assertThat(provider.refundKeys()).containsExactly("refund-" + payment.id());
+    }
+
+    @Test
+    void aVendorCancelledAcceptedOrderIsRefunded() {
+        var customer = UUID.randomUUID();
+        var orderId = pendingOrder(customer);
+        var reference = startAndGetReference(customer, orderId);
+        webhook("evt_1", PaymentEventType.PAYMENT_SUCCEEDED, reference, 6890);
+        asVendor(business, () -> vendorOrders.accept(orderId));
+        asVendor(business, () -> vendorOrders.cancel(orderId, "out of rice"));
+
+        reconciler.runOnce();
+
+        assertThat(system.findByProviderReferenceForUpdate(reference).orElseThrow().status()).isEqualTo(PaymentStatus.REFUNDED);
+    }
+
+    @Test
+    void anUnansweredPaidOrderIsCancelledByTheTimeoutAndRefunded() {
+        var customer = UUID.randomUUID();
+        var orderId = pendingOrder(customer);
+        var reference = startAndGetReference(customer, orderId);
+        webhook("evt_1", PaymentEventType.PAYMENT_SUCCEEDED, reference, 6890);
+        seed.markOrderPaid(orderId, NOON.minus(Duration.ofMinutes(16)));
+
+        var cancelled = timeout.cancelUnanswered();
+        reconciler.runOnce();
+        reconciler.runOnce();
+
+        var payment = system.findByProviderReferenceForUpdate(reference).orElseThrow();
+        assertThat(cancelled).isEqualTo(1);
+        assertThat(seed.orderStatus(orderId)).isEqualTo("CANCELLED");
+        assertThat(seed.orderCancelReason(orderId)).isEqualTo("VENDOR_NO_RESPONSE");
+        assertThat(payment.status()).isEqualTo(PaymentStatus.REFUNDED);
+        assertThat(provider.refundKeys()).containsExactly("refund-" + payment.id());
+    }
+
+    @Test
+    void activeVendorStatesAreNeverRefunded() {
+        for (var status : List.of("ACCEPTED", "PREPARING", "READY_FOR_PICKUP")) {
+            var customer = UUID.randomUUID();
+            var orderId = pendingOrder(customer);
+            var reference = startAndGetReference(customer, orderId);
+            webhook("evt_" + status, PaymentEventType.PAYMENT_SUCCEEDED, reference, 6890);
+            seed.setOrderStatus(orderId, status);
+
+            reconciler.runOnce();
+
+            assertThat(system.findByProviderReferenceForUpdate(reference).orElseThrow().status()).isEqualTo(PaymentStatus.CAPTURED);
+        }
+        assertThat(provider.refundKeys()).isEmpty();
     }
 
     private static void awaitQuietly(CountDownLatch latch) {
