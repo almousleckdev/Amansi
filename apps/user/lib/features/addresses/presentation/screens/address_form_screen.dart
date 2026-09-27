@@ -1,13 +1,285 @@
+import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/network/api_error_localizer.dart';
+import '../../../../core/network/api_exception.dart';
+import '../../../../core/providers/network_providers.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/address_dto.dart';
+import '../../data/location_service.dart';
+import '../providers/address_list_provider.dart';
+import '../providers/selected_address_provider.dart';
+import '../widgets/address_label_badge.dart';
+import '../widgets/address_map_picker.dart';
 
-class AddressFormScreen extends StatelessWidget {
+class AddressFormScreen extends ConsumerStatefulWidget {
   const AddressFormScreen({super.key, this.existing});
 
   final AddressDto? existing;
 
+  bool get isEditing => existing != null;
+
+  @override
+  ConsumerState<AddressFormScreen> createState() => _AddressFormScreenState();
+}
+
+class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
+  late double _latitude = widget.existing?.latitude ?? 12.6392;
+  late double _longitude = widget.existing?.longitude ?? -8.0029;
+  late final _recipientNameController = TextEditingController(
+    text: widget.existing?.recipientName ?? '',
+  );
+  late final _recipientPhoneController = TextEditingController(
+    text: widget.existing != null
+        ? widget.existing!.recipientPhone.replaceFirst(maliCountryCode, '')
+        : '',
+  );
+  late final _landmarkController = TextEditingController(
+    text: widget.existing?.landmark ?? '',
+  );
+  late final _customLabelController = TextEditingController(
+    text: widget.existing != null && _initialLabelKind == AddressLabel.custom
+        ? widget.existing!.label
+        : '',
+  );
+  late final _streetController = TextEditingController(
+    text: widget.existing?.street ?? '',
+  );
+  late final _neighborhoodController = TextEditingController(
+    text: widget.existing?.neighborhood ?? '',
+  );
+  late final _cityController = TextEditingController(
+    text: widget.existing?.city ?? '',
+  );
+  late final _buildingDetailsController = TextEditingController(
+    text: widget.existing?.buildingDetails ?? '',
+  );
+  late final _deliveryNoteController = TextEditingController(
+    text: widget.existing?.deliveryNote ?? '',
+  );
+  late AddressLabel _labelKind = _initialLabelKind;
+  bool _saving = false;
+  String? _errorText;
+
+  AddressLabel get _initialLabelKind {
+    final label = widget.existing?.label;
+    if (label == null) return AddressLabel.home;
+    if (label == 'Home') return AddressLabel.home;
+    if (label == 'Office') return AddressLabel.office;
+    return AddressLabel.custom;
+  }
+
+  @override
+  void dispose() {
+    _recipientNameController.dispose();
+    _recipientPhoneController.dispose();
+    _landmarkController.dispose();
+    _customLabelController.dispose();
+    _streetController.dispose();
+    _neighborhoodController.dispose();
+    _cityController.dispose();
+    _buildingDetailsController.dispose();
+    _deliveryNoteController.dispose();
+    super.dispose();
+  }
+
+  bool get _isValid {
+    final landmark = _landmarkController.text.trim();
+    final recipientName = _recipientNameController.text.trim();
+    return recipientName.isNotEmpty &&
+        recipientName.length <= 100 &&
+        isValidLocalPhoneDigits(_recipientPhoneController.text.trim()) &&
+        landmark.length >= 3 &&
+        landmark.length <= 200 &&
+        (_labelKind != AddressLabel.custom ||
+            _customLabelController.text.trim().isNotEmpty);
+  }
+
+  String _resolvedLabel(AppLocalizations l10n) {
+    switch (_labelKind) {
+      case AddressLabel.home:
+        return 'Home';
+      case AddressLabel.office:
+        return 'Office';
+      case AddressLabel.custom:
+        return _customLabelController.text.trim();
+    }
+  }
+
+  String? _orNull(TextEditingController controller) {
+    final value = controller.text.trim();
+    return value.isEmpty ? null : value;
+  }
+
+  void _onPicked(PickedLocation picked) {
+    setState(() {
+      _latitude = picked.latitude;
+      _longitude = picked.longitude;
+      if (picked.street != null) _streetController.text = picked.street!;
+      if (picked.neighborhood != null)
+        _neighborhoodController.text = picked.neighborhood!;
+      if (picked.city != null) _cityController.text = picked.city!;
+    });
+  }
+
+  Future<void> _save() async {
+    final l10n = AppLocalizations.of(context);
+    setState(() {
+      _saving = true;
+      _errorText = null;
+    });
+
+    final repository = ref.read(addressRepositoryProvider);
+    try {
+      final AddressDto saved;
+      if (widget.isEditing) {
+        saved = await repository.update(
+          addressId: widget.existing!.id,
+          label: _resolvedLabel(l10n),
+          latitude: _latitude,
+          longitude: _longitude,
+          landmark: _landmarkController.text.trim(),
+          deliveryNote: _orNull(_deliveryNoteController),
+          recipientName: _recipientNameController.text.trim(),
+          recipientPhone: toE164(_recipientPhoneController.text.trim()),
+          street: _orNull(_streetController),
+          neighborhood: _orNull(_neighborhoodController),
+          city: _orNull(_cityController),
+          buildingDetails: _orNull(_buildingDetailsController),
+        );
+      } else {
+        saved = await repository.create(
+          label: _resolvedLabel(l10n),
+          latitude: _latitude,
+          longitude: _longitude,
+          landmark: _landmarkController.text.trim(),
+          deliveryNote: _orNull(_deliveryNoteController),
+          recipientName: _recipientNameController.text.trim(),
+          recipientPhone: toE164(_recipientPhoneController.text.trim()),
+          street: _orNull(_streetController),
+          neighborhood: _orNull(_neighborhoodController),
+          city: _orNull(_cityController),
+          buildingDetails: _orNull(_buildingDetailsController),
+        );
+      }
+      ref.invalidate(addressListProvider);
+      if (!widget.isEditing) {
+        await ref.read(selectedAddressProvider.notifier).select(saved);
+      }
+      if (mounted) Navigator.of(context).pop();
+    } on ApiException catch (error) {
+      setState(() {
+        _saving = false;
+        _errorText = error.detail == 'CONFLICT'
+            ? l10n.addressLimitReached
+            : localizeApiError(context, error);
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(body: SizedBox.shrink());
+    final l10n = AppLocalizations.of(context);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          widget.isEditing ? l10n.editAddressTitle : l10n.newAddressTitle,
+        ),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(AmansiSpacing.m),
+        child: Column(
+          children: [
+            AddressMapPicker(
+              initial: LatLng(latitude: _latitude, longitude: _longitude),
+              onPicked: _onPicked,
+            ),
+            const SizedBox(height: AmansiSpacing.m),
+            AmansiTextField(
+              label: l10n.recipientNameHint,
+              hintText: l10n.recipientNameHint,
+              controller: _recipientNameController,
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: AmansiSpacing.m),
+            PhoneNumberField(
+              controller: _recipientPhoneController,
+              placeholder: l10n.recipientPhoneHint,
+            ),
+            const SizedBox(height: AmansiSpacing.m),
+            SegmentedButton<AddressLabel>(
+              segments: [
+                ButtonSegment(
+                  value: AddressLabel.home,
+                  label: Text(l10n.labelHome),
+                ),
+                ButtonSegment(
+                  value: AddressLabel.office,
+                  label: Text(l10n.labelOffice),
+                ),
+                ButtonSegment(
+                  value: AddressLabel.custom,
+                  label: Text(l10n.labelCustom),
+                ),
+              ],
+              selected: {_labelKind},
+              onSelectionChanged: (selection) =>
+                  setState(() => _labelKind = selection.first),
+            ),
+            if (_labelKind == AddressLabel.custom) ...[
+              const SizedBox(height: AmansiSpacing.m),
+              AmansiTextField(
+                hintText: l10n.customLabelHint,
+                controller: _customLabelController,
+                onChanged: (_) => setState(() {}),
+              ),
+            ],
+            const SizedBox(height: AmansiSpacing.m),
+            AmansiTextField(
+              label: l10n.landmarkHint,
+              hintText: l10n.landmarkHint,
+              controller: _landmarkController,
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: AmansiSpacing.m),
+            AmansiTextField(
+              hintText: l10n.streetHint,
+              controller: _streetController,
+            ),
+            const SizedBox(height: AmansiSpacing.m),
+            AmansiTextField(
+              hintText: l10n.neighborhoodHint,
+              controller: _neighborhoodController,
+            ),
+            const SizedBox(height: AmansiSpacing.m),
+            AmansiTextField(
+              hintText: l10n.cityHint,
+              controller: _cityController,
+            ),
+            const SizedBox(height: AmansiSpacing.m),
+            AmansiTextField(
+              hintText: l10n.buildingDetailsHint,
+              controller: _buildingDetailsController,
+            ),
+            const SizedBox(height: AmansiSpacing.m),
+            AmansiTextField(
+              hintText: l10n.deliveryNoteHint,
+              controller: _deliveryNoteController,
+            ),
+            if (_errorText != null) ...[
+              const SizedBox(height: AmansiSpacing.m),
+              Text(_errorText!, style: const TextStyle(color: Colors.red)),
+            ],
+            const SizedBox(height: AmansiSpacing.l),
+            AmansiButton(
+              label: l10n.saveAction,
+              loading: _saving,
+              onPressed: _isValid ? _save : null,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

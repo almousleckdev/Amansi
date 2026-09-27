@@ -96,6 +96,46 @@ class AppLocalizationsFr extends AppLocalizations {
   String get searchAddressHint => 'Rechercher une adresse';
 
   @override
+  String get newAddressTitle => 'Nouvelle adresse';
+
+  @override
+  String get editAddressTitle => 'Modifier l\'adresse';
+
+  @override
+  String get recipientNameHint => 'Nom du destinataire';
+
+  @override
+  String get recipientPhoneHint => 'Téléphone du destinataire';
+
+  @override
+  String get landmarkHint => 'Point de repère';
+
+  @override
+  String get streetHint => 'Rue';
+
+  @override
+  String get neighborhoodHint => 'Quartier';
+
+  @override
+  String get cityHint => 'Ville';
+
+  @override
+  String get buildingDetailsHint => 'Bâtiment, étage, porte';
+
+  @override
+  String get deliveryNoteHint => 'Instructions de livraison';
+
+  @override
+  String get customLabelHint => 'Nom de l\'adresse';
+
+  @override
+  String get saveAction => 'Enregistrer';
+
+  @override
+  String get addressLimitReached =>
+      'Vous avez atteint la limite de 10 adresses enregistrées. Supprimez-en une pour en ajouter une nouvelle.';
+
+  @override
   String get authWelcomeTitle => 'Bienvenue sur Amansi';
 
   @override

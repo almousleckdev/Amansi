@@ -94,6 +94,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchAddressHint => 'Search for an address';
 
   @override
+  String get newAddressTitle => 'New address';
+
+  @override
+  String get editAddressTitle => 'Edit address';
+
+  @override
+  String get recipientNameHint => 'Recipient name';
+
+  @override
+  String get recipientPhoneHint => 'Recipient phone';
+
+  @override
+  String get landmarkHint => 'Landmark';
+
+  @override
+  String get streetHint => 'Street';
+
+  @override
+  String get neighborhoodHint => 'Neighborhood';
+
+  @override
+  String get cityHint => 'City';
+
+  @override
+  String get buildingDetailsHint => 'Building, floor, door';
+
+  @override
+  String get deliveryNoteHint => 'Delivery instructions';
+
+  @override
+  String get customLabelHint => 'Address name';
+
+  @override
+  String get saveAction => 'Save';
+
+  @override
+  String get addressLimitReached =>
+      'You\'ve reached the 10 saved addresses limit. Delete one to add another.';
+
+  @override
   String get authWelcomeTitle => 'Welcome to Amansi';
 
   @override

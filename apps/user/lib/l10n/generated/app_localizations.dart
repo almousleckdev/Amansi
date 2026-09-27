@@ -260,6 +260,84 @@ abstract class AppLocalizations {
   /// **'Rechercher une adresse'**
   String get searchAddressHint;
 
+  /// No description provided for @newAddressTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle adresse'**
+  String get newAddressTitle;
+
+  /// No description provided for @editAddressTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier l\'adresse'**
+  String get editAddressTitle;
+
+  /// No description provided for @recipientNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du destinataire'**
+  String get recipientNameHint;
+
+  /// No description provided for @recipientPhoneHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone du destinataire'**
+  String get recipientPhoneHint;
+
+  /// No description provided for @landmarkHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Point de repère'**
+  String get landmarkHint;
+
+  /// No description provided for @streetHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rue'**
+  String get streetHint;
+
+  /// No description provided for @neighborhoodHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quartier'**
+  String get neighborhoodHint;
+
+  /// No description provided for @cityHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville'**
+  String get cityHint;
+
+  /// No description provided for @buildingDetailsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bâtiment, étage, porte'**
+  String get buildingDetailsHint;
+
+  /// No description provided for @deliveryNoteHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Instructions de livraison'**
+  String get deliveryNoteHint;
+
+  /// No description provided for @customLabelHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de l\'adresse'**
+  String get customLabelHint;
+
+  /// No description provided for @saveAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get saveAction;
+
+  /// No description provided for @addressLimitReached.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez atteint la limite de 10 adresses enregistrées. Supprimez-en une pour en ajouter une nouvelle.'**
+  String get addressLimitReached;
+
   /// No description provided for @authWelcomeTitle.
   ///
   /// In fr, this message translates to:
