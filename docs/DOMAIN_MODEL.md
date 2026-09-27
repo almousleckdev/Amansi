@@ -255,9 +255,9 @@ options and quantities, the subtotal, statuses, reasons and timestamps. Vendor r
 cover paid statuses only; `PENDING_PAYMENT` orders are excluded in the queries because row-level
 security alone does not hide them. `READY_FOR_PICKUP` is the hand-off to Delivery & Dispatch.
 
-A vendor and a driver only ever see a paid order. Row-level security alone does not hide
-`PENDING_PAYMENT` orders from the owning business, so every vendor and driver read (later slices)
-MUST filter to paid statuses (`PLACED` and later).
+A driver likewise only ever sees a paid order: every driver read (a later slice) MUST filter to
+paid statuses (`PLACED` and later), because row-level security alone does not hide
+`PENDING_PAYMENT` orders.
 Placing an order creates it `PENDING_PAYMENT`. An order that is not paid within a configurable
 window (default 15 minutes) is cancelled with the reason `PAYMENT_EXPIRED`. Status changes are
 compare-and-set, so a payment and a cancel that race have exactly one winner. The cart is
