@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
+import { OrderDetailSheet } from "@/components/orders/order-detail-sheet";
 import { OrderList } from "@/components/orders/order-list";
 import { ORDERS_KEY, ORDERS_REFETCH_INTERVAL_MS, ORDER_COUNTS_KEY, fetchOrderCounts, fetchOrders } from "@/lib/orders/queries";
 import { ORDER_STATUS_LABELS } from "@/lib/orders/status";
@@ -86,7 +87,7 @@ export function OrdersPage({ title, statuses, tabs, defaultSort, showStatusFilte
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-4" data-selected-order-id={selectedOrderId ?? undefined}>
+    <div className="flex flex-1 flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
@@ -165,6 +166,8 @@ export function OrdersPage({ title, statuses, tabs, defaultSort, showStatusFilte
           </div>
         </>
       ) : null}
+
+      <OrderDetailSheet orderId={selectedOrderId} onClose={() => setSelectedOrderId(null)} />
     </div>
   );
 }
