@@ -232,13 +232,28 @@ State machine:
 ```
 PENDING_PAYMENT (created; the customer has not paid yet)
   → PLACED (paid, confirmed by the payment provider's verified webhook)
-  → CANCELLED (customer, or expired after the payment window)
+  → CANCELLED (customer, or PAYMENT_EXPIRED after the payment window)
 PLACED
-  → ACCEPTED (vendor)         → PREPARING → READY_FOR_PICKUP → OUT_FOR_DELIVERY → DELIVERED
-  → REJECTED (vendor)
-  → CANCELLED (customer, only while PLACED; or admin, any state before DELIVERED)
+  → ACCEPTED (vendor)
+  → REJECTED (vendor, reason required)
+  → CANCELLED (customer, before vendor acceptance; or system, VENDOR_NO_RESPONSE 15 minutes
+    after payment, configurable)
+ACCEPTED
+  → PREPARING (vendor)
+  → CANCELLED (vendor, reason required, before preparation starts)
+PREPARING
+  → READY_FOR_PICKUP (vendor)         → OUT_FOR_DELIVERY → DELIVERED
 FAILED_DELIVERY  (terminal, reached from OUT_FOR_DELIVERY)
 ```
+
+The vendor performs accept, reject (reason required), prepare, ready and, before preparation
+starts, cancel (reason required). A paid order the vendor has not answered within 15 minutes of
+payment (configurable) is cancelled by the system with the reason `VENDOR_NO_RESPONSE` and
+refunded in full. A rejected or cancelled paid order is refunded in full by the payment
+reconciler. The vendor sees no personal customer data: only the order reference, the items with
+options and quantities, the subtotal, statuses, reasons and timestamps. Vendor reads and changes
+cover paid statuses only; `PENDING_PAYMENT` orders are excluded in the queries because row-level
+security alone does not hide them. `READY_FOR_PICKUP` is the hand-off to Delivery & Dispatch.
 
 A vendor and a driver only ever see a paid order. Row-level security alone does not hide
 `PENDING_PAYMENT` orders from the owning business, so every vendor and driver read (later slices)

@@ -589,6 +589,8 @@ Never use fake statistics in production.
 
 # 19. Orders
 
+Implemented as described in `docs/superpowers/specs/2026-09-26-vendor-order-handling-design.md`.
+
 Vendor order management is one of the most important areas.
 
 Support:
