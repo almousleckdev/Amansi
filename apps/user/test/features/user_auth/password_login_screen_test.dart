@@ -17,7 +17,7 @@ Widget _wrap(FakeUserAuthRepository repository, FakeAuthTokenStore tokenStore) {
       userAuthRepositoryProvider.overrideWithValue(repository),
       authTokenStoreProvider.overrideWithValue(tokenStore),
       envConfigProvider.overrideWithValue(
-        const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test'),
+        const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'test-places-api-key'),
       ),
     ],
     child: MaterialApp(

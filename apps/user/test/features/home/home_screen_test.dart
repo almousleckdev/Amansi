@@ -12,7 +12,7 @@ void main() {
       ProviderScope(
         overrides: [
           envConfigProvider.overrideWithValue(
-            const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test'),
+            const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'test-places-api-key'),
           ),
         ],
         child: const MaterialApp(home: HomeScreen()),
@@ -28,7 +28,7 @@ void main() {
       ProviderScope(
         overrides: [
           envConfigProvider.overrideWithValue(
-            const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test'),
+            const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'test-places-api-key'),
           ),
         ],
         child: const MaterialApp(home: HomeScreen()),

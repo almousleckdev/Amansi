@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/addresses/data/address_repository.dart';
 import '../../features/addresses/data/location_service.dart';
+import '../../features/addresses/data/place_autocomplete_service.dart';
 import '../../features/user_auth/data/user_auth_repository.dart';
 import '../../features/user_auth/data/social_sign_in_service.dart';
 import '../network/api_client.dart';
@@ -35,4 +36,9 @@ final addressRepositoryProvider = Provider<AddressRepository>((ref) {
 
 final locationServiceProvider = Provider<LocationService>((ref) {
   return GeolocatorLocationService();
+});
+
+final placeAutocompleteServiceProvider = Provider<PlaceAutocompleteService>((ref) {
+  final env = ref.watch(envConfigProvider);
+  return PlaceAutocompleteService(apiKey: env.placesApiKey);
 });
