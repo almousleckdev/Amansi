@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 class PlacePrediction {
   const PlacePrediction({required this.placeId, required this.description});
@@ -85,8 +86,17 @@ class PlaceAutocompleteService {
         );
       }).toList();
     } on DioException catch (error) {
+      _logFailure('autocomplete', error);
       throw PlaceLookupException(error.message ?? 'places autocomplete failed');
     }
+  }
+
+  void _logFailure(String operation, DioException error) {
+    debugPrint(
+      'PlaceAutocompleteService.$operation failed: '
+      'status=${error.response?.statusCode} '
+      'body=${error.response?.data}',
+    );
   }
 
   Future<ResolvedPlace> details(String placeId) async {
@@ -126,6 +136,7 @@ class PlaceAutocompleteService {
         city: componentOfType('locality'),
       );
     } on DioException catch (error) {
+      _logFailure('details', error);
       throw PlaceLookupException(error.message ?? 'place details failed');
     }
   }
