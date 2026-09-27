@@ -10,6 +10,15 @@ function buildOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
     status: "PLACED",
     statusReason: null,
     location: { id: "loc-1", name: "Bamako Center" },
+    delivery: {
+      recipientName: "Awa Traore",
+      recipientPhone: "+22370000000",
+      landmark: "blue gate near Total",
+      street: null,
+      neighborhood: null,
+      city: null,
+      buildingDetails: null,
+    },
     lines: [
       {
         productName: "Jollof Rice",

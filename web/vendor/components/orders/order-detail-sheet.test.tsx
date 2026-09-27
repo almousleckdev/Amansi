@@ -26,6 +26,15 @@ function buildOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
     status: "REJECTED",
     statusReason: "Out of stock",
     location: { id: "loc-1", name: "Bamako Center" },
+    delivery: {
+      recipientName: "Awa Traore",
+      recipientPhone: "+22370000000",
+      landmark: "blue gate near Total",
+      street: "Rue 1",
+      neighborhood: "ACI 2000",
+      city: "Bamako",
+      buildingDetails: "Gate 1",
+    },
     lines: [
       {
         productName: "Jollof Rice",
@@ -77,7 +86,7 @@ describe("OrderDetailSheet", () => {
     expect(await screen.findByText(/Something went wrong/)).toBeInTheDocument();
   });
 
-  it("shows the reference, items with options and quantity, the subtotal and the reason, and no customer or delivery data", async () => {
+  it("shows the reference, items with options and quantity, the subtotal, the reason, and the customer's contact and delivery address", async () => {
     mockedFetchOrder.mockResolvedValue(buildOrder());
     renderWithClient(<OrderDetailSheet orderId="order-1" onClose={() => {}} />);
 
@@ -87,10 +96,13 @@ describe("OrderDetailSheet", () => {
     expect(screen.getByText("Qty 2")).toBeInTheDocument();
     expect(screen.getAllByText((_, element) => (element?.textContent ?? "").replace(/\s+/g, " ").trim() === "5 000 FCFA").length).toBe(2);
     expect(screen.getByText("Out of stock")).toBeInTheDocument();
+    expect(screen.getByText("Awa Traore")).toBeInTheDocument();
+    expect(screen.getByText("+22370000000")).toBeInTheDocument();
+    expect(screen.getByText(/Rue 1, ACI 2000, Bamako, Gate 1, blue gate near Total/)).toBeInTheDocument();
 
     const text = (document.body.textContent ?? "").toLowerCase();
     expect(text).not.toMatch(/customerid/);
-    expect(text).not.toMatch(/phone/);
-    expect(text).not.toMatch(/address/);
+    expect(text).not.toMatch(/latitude/);
+    expect(text).not.toMatch(/longitude/);
   });
 });
