@@ -75,6 +75,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancelAction => 'Cancel';
 
   @override
+  String get locationPermissionRationale =>
+      'Amansi uses your location to find you faster.';
+
+  @override
+  String get tryAgainAction => 'Try again';
+
+  @override
+  String get openSettingsAction => 'Open settings';
+
+  @override
+  String get gpsDisabledMessage => 'GPS is turned off.';
+
+  @override
+  String get locationUnavailableMessage => 'Location unavailable.';
+
+  @override
+  String get searchAddressHint => 'Search for an address';
+
+  @override
   String get authWelcomeTitle => 'Welcome to Amansi';
 
   @override

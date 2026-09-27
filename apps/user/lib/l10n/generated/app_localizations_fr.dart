@@ -77,6 +77,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cancelAction => 'Annuler';
 
   @override
+  String get locationPermissionRationale =>
+      'Amansi utilise votre position pour vous trouver plus vite.';
+
+  @override
+  String get tryAgainAction => 'Réessayer';
+
+  @override
+  String get openSettingsAction => 'Ouvrir les paramètres';
+
+  @override
+  String get gpsDisabledMessage => 'Le GPS est désactivé.';
+
+  @override
+  String get locationUnavailableMessage => 'Position indisponible.';
+
+  @override
+  String get searchAddressHint => 'Rechercher une adresse';
+
+  @override
   String get authWelcomeTitle => 'Bienvenue sur Amansi';
 
   @override

@@ -224,6 +224,42 @@ abstract class AppLocalizations {
   /// **'Annuler'**
   String get cancelAction;
 
+  /// No description provided for @locationPermissionRationale.
+  ///
+  /// In fr, this message translates to:
+  /// **'Amansi utilise votre position pour vous trouver plus vite.'**
+  String get locationPermissionRationale;
+
+  /// No description provided for @tryAgainAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get tryAgainAction;
+
+  /// No description provided for @openSettingsAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir les paramètres'**
+  String get openSettingsAction;
+
+  /// No description provided for @gpsDisabledMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le GPS est désactivé.'**
+  String get gpsDisabledMessage;
+
+  /// No description provided for @locationUnavailableMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position indisponible.'**
+  String get locationUnavailableMessage;
+
+  /// No description provided for @searchAddressHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher une adresse'**
+  String get searchAddressHint;
+
   /// No description provided for @authWelcomeTitle.
   ///
   /// In fr, this message translates to:

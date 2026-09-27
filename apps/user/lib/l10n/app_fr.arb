@@ -21,6 +21,12 @@
   "deleteAddressConfirmTitle": "Supprimer cette adresse ?",
   "deleteAddressConfirmContent": "Cette action est irréversible.",
   "cancelAction": "Annuler",
+  "locationPermissionRationale": "Amansi utilise votre position pour vous trouver plus vite.",
+  "tryAgainAction": "Réessayer",
+  "openSettingsAction": "Ouvrir les paramètres",
+  "gpsDisabledMessage": "Le GPS est désactivé.",
+  "locationUnavailableMessage": "Position indisponible.",
+  "searchAddressHint": "Rechercher une adresse",
 
   "authWelcomeTitle": "Bienvenue sur Amansi",
   "phoneNumberHint": "Entrez votre numéro de téléphone",

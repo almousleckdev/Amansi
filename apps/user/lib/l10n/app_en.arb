@@ -21,6 +21,12 @@
   "deleteAddressConfirmTitle": "Delete this address?",
   "deleteAddressConfirmContent": "This cannot be undone.",
   "cancelAction": "Cancel",
+  "locationPermissionRationale": "Amansi uses your location to find you faster.",
+  "tryAgainAction": "Try again",
+  "openSettingsAction": "Open settings",
+  "gpsDisabledMessage": "GPS is turned off.",
+  "locationUnavailableMessage": "Location unavailable.",
+  "searchAddressHint": "Search for an address",
 
   "authWelcomeTitle": "Welcome to Amansi",
   "phoneNumberHint": "Enter your phone number",
