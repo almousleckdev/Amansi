@@ -35,6 +35,30 @@ class AppLocalizationsFr extends AppLocalizations {
       'Votre session a expiré. Veuillez vous reconnecter.';
 
   @override
+  String get defaultAddressBadge => 'Par défaut';
+
+  @override
+  String get editAction => 'Modifier';
+
+  @override
+  String get deleteAction => 'Supprimer';
+
+  @override
+  String get makeDefaultAction => 'Définir par défaut';
+
+  @override
+  String get deliverHereAction => 'Livrer ici';
+
+  @override
+  String get labelHome => 'Maison';
+
+  @override
+  String get labelOffice => 'Bureau';
+
+  @override
+  String get labelCustom => 'Autre';
+
+  @override
   String get authWelcomeTitle => 'Bienvenue sur Amansi';
 
   @override

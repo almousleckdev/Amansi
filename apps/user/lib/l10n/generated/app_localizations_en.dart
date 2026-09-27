@@ -33,6 +33,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionExpired => 'Your session expired. Please sign in again.';
 
   @override
+  String get defaultAddressBadge => 'Default';
+
+  @override
+  String get editAction => 'Edit';
+
+  @override
+  String get deleteAction => 'Delete';
+
+  @override
+  String get makeDefaultAction => 'Make default';
+
+  @override
+  String get deliverHereAction => 'Deliver here';
+
+  @override
+  String get labelHome => 'Home';
+
+  @override
+  String get labelOffice => 'Office';
+
+  @override
+  String get labelCustom => 'Custom';
+
+  @override
   String get authWelcomeTitle => 'Welcome to Amansi';
 
   @override

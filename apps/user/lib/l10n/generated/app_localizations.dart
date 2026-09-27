@@ -140,6 +140,54 @@ abstract class AppLocalizations {
   /// **'Votre session a expiré. Veuillez vous reconnecter.'**
   String get sessionExpired;
 
+  /// No description provided for @defaultAddressBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par défaut'**
+  String get defaultAddressBadge;
+
+  /// No description provided for @editAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get editAction;
+
+  /// No description provided for @deleteAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get deleteAction;
+
+  /// No description provided for @makeDefaultAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Définir par défaut'**
+  String get makeDefaultAction;
+
+  /// No description provided for @deliverHereAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrer ici'**
+  String get deliverHereAction;
+
+  /// No description provided for @labelHome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maison'**
+  String get labelHome;
+
+  /// No description provided for @labelOffice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bureau'**
+  String get labelOffice;
+
+  /// No description provided for @labelCustom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get labelCustom;
+
   /// No description provided for @authWelcomeTitle.
   ///
   /// In fr, this message translates to:
