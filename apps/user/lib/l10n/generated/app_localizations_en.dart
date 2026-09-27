@@ -30,6 +30,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'This account has been deleted. Contact support.';
 
   @override
+  String get sessionExpired => 'Your session expired. Please sign in again.';
+
+  @override
   String get authWelcomeTitle => 'Welcome to Amansi';
 
   @override

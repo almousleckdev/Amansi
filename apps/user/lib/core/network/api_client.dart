@@ -1,11 +1,28 @@
 import 'package:dio/dio.dart';
 import 'api_exception.dart';
+import 'session_expired_marker.dart';
 
 class ApiClient {
   ApiClient({required String baseUrl})
       : dio = Dio(BaseOptions(baseUrl: baseUrl, connectTimeout: const Duration(seconds: 15)));
 
   final Dio dio;
+
+  Future<Response<dynamic>> get(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+    String? bearerToken,
+  }) async {
+    try {
+      return await dio.get<dynamic>(
+        path,
+        queryParameters: queryParameters,
+        options: bearerToken != null ? Options(headers: {'Authorization': 'Bearer $bearerToken'}) : null,
+      );
+    } on DioException catch (error) {
+      throw _mapError(error);
+    }
+  }
 
   Future<Response<dynamic>> post(String path, {Object? data, String? bearerToken}) async {
     try {
@@ -19,7 +36,34 @@ class ApiClient {
     }
   }
 
+  Future<Response<dynamic>> put(String path, {Object? data, String? bearerToken}) async {
+    try {
+      return await dio.put<dynamic>(
+        path,
+        data: data,
+        options: bearerToken != null ? Options(headers: {'Authorization': 'Bearer $bearerToken'}) : null,
+      );
+    } on DioException catch (error) {
+      throw _mapError(error);
+    }
+  }
+
+  Future<Response<dynamic>> delete(String path, {String? bearerToken}) async {
+    try {
+      return await dio.delete<dynamic>(
+        path,
+        options: bearerToken != null ? Options(headers: {'Authorization': 'Bearer $bearerToken'}) : null,
+      );
+    } on DioException catch (error) {
+      throw _mapError(error);
+    }
+  }
+
   ApiException _mapError(DioException error) {
+    if (error.error == sessionExpiredMarker) {
+      return const ApiException(kind: ApiErrorKind.sessionExpired);
+    }
+
     if (error.type == DioExceptionType.connectionError ||
         error.type == DioExceptionType.connectionTimeout ||
         error.type == DioExceptionType.receiveTimeout) {
@@ -52,6 +96,8 @@ class ApiClient {
           return ApiException(kind: ApiErrorKind.accountDeleted, detail: detail);
         }
         return ApiException(kind: ApiErrorKind.unknown, detail: detail);
+      case 409:
+        return ApiException(kind: ApiErrorKind.domainRuleViolated, detail: detail);
       case 410:
         return ApiException(kind: ApiErrorKind.expired, detail: detail);
       case 422:

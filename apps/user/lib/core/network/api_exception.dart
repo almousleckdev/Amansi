@@ -10,6 +10,7 @@ enum ApiErrorKind {
   accountDeleted,
   network,
   unknown,
+  sessionExpired,
 }
 
 class ApiException implements Exception {

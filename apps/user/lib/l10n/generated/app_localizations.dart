@@ -134,6 +134,12 @@ abstract class AppLocalizations {
   /// **'Ce compte a été supprimé. Contactez le support.'**
   String get accountDeleted;
 
+  /// No description provided for @sessionExpired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre session a expiré. Veuillez vous reconnecter.'**
+  String get sessionExpired;
+
   /// No description provided for @authWelcomeTitle.
   ///
   /// In fr, this message translates to:
