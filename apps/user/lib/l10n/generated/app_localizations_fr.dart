@@ -96,6 +96,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get searchAddressHint => 'Rechercher une adresse';
 
   @override
+  String get searchUnavailableMessage =>
+      'Recherche indisponible pour le moment.';
+
+  @override
   String get newAddressTitle => 'Nouvelle adresse';
 
   @override
@@ -134,6 +138,23 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get addressLimitReached =>
       'Vous avez atteint la limite de 10 adresses enregistrées. Supprimez-en une pour en ajouter une nouvelle.';
+
+  @override
+  String get setActiveAddressTitle =>
+      'Définir comme adresse de livraison active ?';
+
+  @override
+  String get setActiveAddressContent =>
+      'Vos prochaines commandes seront livrées à cette adresse.';
+
+  @override
+  String get setActiveAddressConfirm => 'Oui';
+
+  @override
+  String get setActiveAddressCancel => 'Plus tard';
+
+  @override
+  String get logInAgainAction => 'Se reconnecter';
 
   @override
   String get authWelcomeTitle => 'Bienvenue sur Amansi';

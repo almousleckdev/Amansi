@@ -94,6 +94,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchAddressHint => 'Search for an address';
 
   @override
+  String get searchUnavailableMessage => 'Search is unavailable right now.';
+
+  @override
   String get newAddressTitle => 'New address';
 
   @override
@@ -132,6 +135,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get addressLimitReached =>
       'You\'ve reached the 10 saved addresses limit. Delete one to add another.';
+
+  @override
+  String get setActiveAddressTitle => 'Set as active delivery address?';
+
+  @override
+  String get setActiveAddressContent =>
+      'Your next orders will be delivered to this address.';
+
+  @override
+  String get setActiveAddressConfirm => 'Yes';
+
+  @override
+  String get setActiveAddressCancel => 'Not now';
+
+  @override
+  String get logInAgainAction => 'Log in again';
 
   @override
   String get authWelcomeTitle => 'Welcome to Amansi';

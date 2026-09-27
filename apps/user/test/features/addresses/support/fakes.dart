@@ -43,6 +43,7 @@ class FakeAddressRepository implements AddressRepository {
   Exception? createError;
   Exception? updateError;
   Exception? deleteError;
+  Exception? makeDefaultError;
   AddressDto Function(Map<String, Object?> fields)? onCreate;
   AddressDto Function(String addressId, Map<String, Object?> fields)? onUpdate;
   String? lastMadeDefaultId;
@@ -74,7 +75,8 @@ class FakeAddressRepository implements AddressRepository {
     String? buildingDetails,
   }) async {
     if (createError != null) throw createError!;
-    final created = onCreate?.call({
+    final created =
+        onCreate?.call({
           'label': label,
           'latitude': latitude,
           'longitude': longitude,
@@ -122,7 +124,8 @@ class FakeAddressRepository implements AddressRepository {
   }) async {
     if (updateError != null) throw updateError!;
     final existing = addresses.firstWhere((address) => address.id == addressId);
-    final updated = onUpdate?.call(addressId, {
+    final updated =
+        onUpdate?.call(addressId, {
           'label': label,
           'latitude': latitude,
           'longitude': longitude,
@@ -143,12 +146,16 @@ class FakeAddressRepository implements AddressRepository {
           buildingDetails: buildingDetails,
           isDefault: existing.isDefault,
         );
-    addresses = [for (final a in addresses) if (a.id == addressId) updated else a];
+    addresses = [
+      for (final a in addresses)
+        if (a.id == addressId) updated else a,
+    ];
     return updated;
   }
 
   @override
   Future<AddressDto> makeDefault(String addressId) async {
+    if (makeDefaultError != null) throw makeDefaultError!;
     lastMadeDefaultId = addressId;
     addresses = [
       for (final a in addresses)

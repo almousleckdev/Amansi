@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as maps;
 import '../../../../l10n/generated/app_localizations.dart';
@@ -27,16 +28,19 @@ class AddressMapPicker extends StatefulWidget {
     super.key,
     required this.initial,
     required this.onPicked,
+    this.autoLocate = true,
     this.locationService,
-    this.placeService,
+    required this.placeService,
     this.mapBuilder,
   });
 
   final LatLng initial;
   final ValueChanged<PickedLocation> onPicked;
+  final bool autoLocate;
   final LocationService? locationService;
-  final PlaceAutocompleteService? placeService;
-  final Widget Function(LatLng center, ValueChanged<LatLng> onPinMoved)? mapBuilder;
+  final PlaceAutocompleteService placeService;
+  final Widget Function(LatLng center, ValueChanged<LatLng> onPinMoved)?
+  mapBuilder;
 
   @override
   State<AddressMapPicker> createState() => _AddressMapPickerState();
@@ -48,12 +52,13 @@ class _AddressMapPickerState extends State<AddressMapPicker> {
   bool _serviceEnabled = true;
   bool _resolvingGps = false;
   bool _locationUnavailable = false;
+  String? _searchError;
   List<PlacePrediction> _predictions = const [];
   Timer? _debounce;
   final _searchController = TextEditingController();
 
-  LocationService get _locationService => widget.locationService ?? GeolocatorLocationService();
-  PlaceAutocompleteService get _placeService => widget.placeService!;
+  LocationService get _locationService =>
+      widget.locationService ?? GeolocatorLocationService();
 
   @override
   void initState() {
@@ -76,7 +81,9 @@ class _AddressMapPickerState extends State<AddressMapPicker> {
       _serviceEnabled = enabled;
       _permission = permission;
     });
-    if (enabled && permission == LocationPermissionStatus.granted) {
+    if (widget.autoLocate &&
+        enabled &&
+        permission == LocationPermissionStatus.granted) {
       await _useCurrentPosition();
     }
   }
@@ -93,6 +100,12 @@ class _AddressMapPickerState extends State<AddressMapPicker> {
         _center = position;
         _resolvingGps = false;
       });
+      widget.onPicked(
+        PickedLocation(
+          latitude: position.latitude,
+          longitude: position.longitude,
+        ),
+      );
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -114,36 +127,65 @@ class _AddressMapPickerState extends State<AddressMapPicker> {
   void _onQueryChanged(String query) {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 300), () async {
-      final results = await _placeService.suggest(
-        query,
-        biasLatitude: _center.latitude,
-        biasLongitude: _center.longitude,
-      );
-      if (!mounted) return;
-      setState(() => _predictions = results);
+      try {
+        final results = await widget.placeService.suggest(
+          query,
+          biasLatitude: _center.latitude,
+          biasLongitude: _center.longitude,
+        );
+        if (!mounted) return;
+        setState(() {
+          _predictions = results;
+          _searchError = null;
+        });
+      } on PlaceLookupException {
+        if (!mounted) return;
+        final l10n = AppLocalizations.of(context);
+        setState(() {
+          _predictions = const [];
+          _searchError = l10n.searchUnavailableMessage;
+        });
+      }
     });
   }
 
   Future<void> _selectPrediction(PlacePrediction prediction) async {
-    final resolved = await _placeService.details(prediction.placeId);
-    if (!mounted) return;
-    setState(() {
-      _center = LatLng(latitude: resolved.latitude, longitude: resolved.longitude);
-      _predictions = const [];
-      _searchController.clear();
-    });
-    widget.onPicked(PickedLocation(
-      latitude: resolved.latitude,
-      longitude: resolved.longitude,
-      street: resolved.street,
-      neighborhood: resolved.neighborhood,
-      city: resolved.city,
-    ));
+    try {
+      final resolved = await widget.placeService.details(prediction.placeId);
+      if (!mounted) return;
+      setState(() {
+        _center = LatLng(
+          latitude: resolved.latitude,
+          longitude: resolved.longitude,
+        );
+        _predictions = const [];
+        _searchError = null;
+        _searchController.clear();
+      });
+      widget.onPicked(
+        PickedLocation(
+          latitude: resolved.latitude,
+          longitude: resolved.longitude,
+          street: resolved.street,
+          neighborhood: resolved.neighborhood,
+          city: resolved.city,
+        ),
+      );
+    } on PlaceLookupException {
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
+      setState(() {
+        _predictions = const [];
+        _searchError = l10n.searchUnavailableMessage;
+      });
+    }
   }
 
   void _onPinMoved(LatLng point) {
     setState(() => _center = point);
-    widget.onPicked(PickedLocation(latitude: point.latitude, longitude: point.longitude));
+    widget.onPicked(
+      PickedLocation(latitude: point.latitude, longitude: point.longitude),
+    );
   }
 
   @override
@@ -154,16 +196,29 @@ class _AddressMapPickerState extends State<AddressMapPicker> {
       children: [
         TextField(
           controller: _searchController,
-          decoration: InputDecoration(hintText: l10n.searchAddressHint, prefixIcon: const Icon(Icons.search)),
+          decoration: InputDecoration(
+            hintText: l10n.searchAddressHint,
+            prefixIcon: const Icon(Icons.search),
+          ),
           onChanged: _onQueryChanged,
         ),
+        if (_searchError != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              _searchError!,
+              style: const TextStyle(color: Colors.red),
+            ),
+          ),
         if (_predictions.isNotEmpty)
           Column(
             children: _predictions
-                .map((prediction) => ListTile(
-                      title: Text(prediction.description),
-                      onTap: () => _selectPrediction(prediction),
-                    ))
+                .map(
+                  (prediction) => ListTile(
+                    title: Text(prediction.description),
+                    onTap: () => _selectPrediction(prediction),
+                  ),
+                )
                 .toList(),
           )
         else
@@ -172,55 +227,78 @@ class _AddressMapPickerState extends State<AddressMapPicker> {
     );
   }
 
-  Widget _buildMapArea(BuildContext context, AppLocalizations l10n) {
+  Widget? _statusBanner(AppLocalizations l10n) {
     if (!_serviceEnabled) {
-      return Center(child: Text(l10n.gpsDisabledMessage));
+      return Text(l10n.gpsDisabledMessage);
     }
     switch (_permission) {
       case LocationPermissionStatus.notRequested:
       case LocationPermissionStatus.denied:
-        return Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(l10n.locationPermissionRationale, textAlign: TextAlign.center),
-              const SizedBox(height: 12),
-              ElevatedButton(onPressed: _requestPermission, child: Text(l10n.tryAgainAction)),
-            ],
-          ),
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l10n.locationPermissionRationale, textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            AmansiButton(
+              label: l10n.tryAgainAction,
+              onPressed: _requestPermission,
+            ),
+          ],
         );
       case LocationPermissionStatus.deniedForever:
-        return Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(l10n.locationPermissionRationale, textAlign: TextAlign.center),
-              const SizedBox(height: 12),
-              ElevatedButton(
-                onPressed: _locationService.openAppSettings,
-                child: Text(l10n.openSettingsAction),
-              ),
-            ],
-          ),
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l10n.locationPermissionRationale, textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            AmansiButton(
+              label: l10n.openSettingsAction,
+              onPressed: _locationService.openAppSettings,
+            ),
+          ],
         );
       case LocationPermissionStatus.granted:
         if (_resolvingGps) {
-          return const Center(child: CircularProgressIndicator.adaptive());
+          return const CircularProgressIndicator.adaptive();
         }
         if (_locationUnavailable) {
-          return Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(l10n.locationUnavailableMessage),
-                const SizedBox(height: 12),
-                ElevatedButton(onPressed: _useCurrentPosition, child: Text(l10n.tryAgainAction)),
-              ],
-            ),
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l10n.locationUnavailableMessage),
+              const SizedBox(height: 12),
+              AmansiButton(
+                label: l10n.tryAgainAction,
+                onPressed: _useCurrentPosition,
+              ),
+            ],
           );
         }
-        return (widget.mapBuilder ?? _defaultMapBuilder)(_center, _onPinMoved);
+        return null;
     }
+  }
+
+  Widget _buildMapArea(BuildContext context, AppLocalizations l10n) {
+    final map = (widget.mapBuilder ?? _defaultMapBuilder)(_center, _onPinMoved);
+    final banner = _statusBanner(l10n);
+    if (banner == null) {
+      return map;
+    }
+    return Stack(
+      children: [
+        Positioned.fill(child: map),
+        Positioned(
+          left: 16,
+          right: 16,
+          top: 16,
+          child: Material(
+            elevation: 4,
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(padding: const EdgeInsets.all(12), child: banner),
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _defaultMapBuilder(LatLng center, ValueChanged<LatLng> onPinMoved) {
@@ -234,10 +312,14 @@ class _AddressMapPickerState extends State<AddressMapPicker> {
           markerId: const maps.MarkerId('picked'),
           position: maps.LatLng(center.latitude, center.longitude),
           draggable: true,
-          onDragEnd: (position) => onPinMoved(LatLng(latitude: position.latitude, longitude: position.longitude)),
+          onDragEnd: (position) => onPinMoved(
+            LatLng(latitude: position.latitude, longitude: position.longitude),
+          ),
         ),
       },
-      onTap: (position) => onPinMoved(LatLng(latitude: position.latitude, longitude: position.longitude)),
+      onTap: (position) => onPinMoved(
+        LatLng(latitude: position.latitude, longitude: position.longitude),
+      ),
     );
   }
 }

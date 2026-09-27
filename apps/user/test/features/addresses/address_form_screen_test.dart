@@ -9,11 +9,17 @@ import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import 'support/fakes.dart';
 
-Widget _wrap(FakeAddressRepository repository, {FakeSelectedAddressStore? store, AddressFormScreen? screen}) {
+Widget _wrap(
+  FakeAddressRepository repository, {
+  FakeSelectedAddressStore? store,
+  AddressFormScreen? screen,
+}) {
   return ProviderScope(
     overrides: [
       addressRepositoryProvider.overrideWithValue(repository),
-      selectedAddressStoreProvider.overrideWithValue(store ?? FakeSelectedAddressStore()),
+      selectedAddressStoreProvider.overrideWithValue(
+        store ?? FakeSelectedAddressStore(),
+      ),
     ],
     child: MaterialApp(
       theme: ThemeData(platform: TargetPlatform.android),
@@ -26,43 +32,146 @@ Widget _wrap(FakeAddressRepository repository, {FakeSelectedAddressStore? store,
 }
 
 Future<void> _fillRequiredFields(WidgetTester tester) async {
-  await tester.enterText(find.widgetWithText(TextField, 'Recipient name'), 'Awa Traore');
-  await tester.enterText(find.widgetWithText(TextField, 'Recipient phone'), '70000000');
-  await tester.enterText(find.widgetWithText(TextField, 'Landmark'), 'blue gate near Total');
+  await tester.enterText(
+    find.widgetWithText(TextField, 'Recipient name'),
+    'Awa Traore',
+  );
+  await tester.enterText(
+    find.widgetWithText(TextField, 'Recipient phone'),
+    '70000000',
+  );
+  await tester.enterText(
+    find.widgetWithText(TextField, 'Landmark'),
+    'blue gate near Total',
+  );
   await tester.pump();
 }
 
 void main() {
-  testWidgets('the save button is disabled until required fields are valid', (tester) async {
+  testWidgets('the save button is disabled until required fields are valid', (
+    tester,
+  ) async {
     await tester.pumpWidget(_wrap(FakeAddressRepository()));
     await tester.pumpAndSettle();
 
-    final saveButton = tester.widget<ElevatedButton>(find.widgetWithText(ElevatedButton, 'Save'));
+    final saveButton = tester.widget<ElevatedButton>(
+      find.widgetWithText(ElevatedButton, 'Save'),
+    );
     expect(saveButton.onPressed, isNull);
 
     await _fillRequiredFields(tester);
 
-    final enabledButton = tester.widget<ElevatedButton>(find.widgetWithText(ElevatedButton, 'Save'));
+    final enabledButton = tester.widget<ElevatedButton>(
+      find.widgetWithText(ElevatedButton, 'Save'),
+    );
     expect(enabledButton.onPressed, isNotNull);
   });
 
-  testWidgets('submitting a valid new address calls create and pops', (tester) async {
-    final repository = FakeAddressRepository();
-    await tester.pumpWidget(_wrap(repository));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'the save button reacts when the phone field is the last one edited',
+    (tester) async {
+      await tester.pumpWidget(_wrap(FakeAddressRepository()));
+      await tester.pumpAndSettle();
 
-    await _fillRequiredFields(tester);
-    await tester.ensureVisible(find.text('Save'));
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Recipient name'),
+        'Awa Traore',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Landmark'),
+        'blue gate near Total',
+      );
+      await tester.pump();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Recipient phone'),
+        '70000000',
+      );
+      await tester.pump();
 
-    expect(repository.addresses, hasLength(1));
-    expect(repository.addresses.first.recipientPhone, '+22370000000');
-  });
+      final enabledButton = tester.widget<ElevatedButton>(
+        find.widgetWithText(ElevatedButton, 'Save'),
+      );
+      expect(enabledButton.onPressed, isNotNull);
+    },
+  );
+
+  testWidgets(
+    'a custom label longer than 50 characters keeps the save button disabled',
+    (tester) async {
+      await tester.pumpWidget(_wrap(FakeAddressRepository()));
+      await tester.pumpAndSettle();
+
+      await _fillRequiredFields(tester);
+      await tester.ensureVisible(find.text('Custom'));
+      await tester.tap(find.text('Custom'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.widgetWithText(TextField, 'Address name'),
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Address name'),
+        'x' * 51,
+      );
+      await tester.pump();
+
+      final disabledButton = tester.widget<ElevatedButton>(
+        find.widgetWithText(ElevatedButton, 'Save'),
+      );
+      expect(disabledButton.onPressed, isNull);
+    },
+  );
+
+  testWidgets(
+    'submitting a valid new address calls create, offers to make it active, and pops on confirm',
+    (tester) async {
+      final repository = FakeAddressRepository();
+      final store = FakeSelectedAddressStore();
+      await tester.pumpWidget(_wrap(repository, store: store));
+      await tester.pumpAndSettle();
+
+      await _fillRequiredFields(tester);
+      await tester.ensureVisible(find.text('Save'));
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(repository.addresses, hasLength(1));
+      expect(repository.addresses.first.recipientPhone, '+22370000000');
+      expect(find.text('Set as active delivery address?'), findsOneWidget);
+
+      await tester.tap(find.text('Yes'));
+      await tester.pumpAndSettle();
+
+      expect(store.stored, repository.addresses.first.id);
+    },
+  );
+
+  testWidgets(
+    'declining to make a new address active leaves the selection unchanged',
+    (tester) async {
+      final repository = FakeAddressRepository();
+      final store = FakeSelectedAddressStore();
+      await tester.pumpWidget(_wrap(repository, store: store));
+      await tester.pumpAndSettle();
+
+      await _fillRequiredFields(tester);
+      await tester.ensureVisible(find.text('Save'));
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Not now'));
+      await tester.pumpAndSettle();
+
+      expect(store.stored, isNull);
+    },
+  );
 
   testWidgets('a 409 conflict shows the address-limit message', (tester) async {
     final repository = FakeAddressRepository()
-      ..createError = const ApiException(kind: ApiErrorKind.domainRuleViolated, detail: 'CONFLICT');
+      ..createError = const ApiException(
+        kind: ApiErrorKind.domainRuleViolated,
+        code: 'CONFLICT',
+        detail: 'a customer may save at most 10 addresses',
+      );
     await tester.pumpWidget(_wrap(repository));
     await tester.pumpAndSettle();
 
@@ -74,9 +183,66 @@ void main() {
     expect(find.textContaining('10 saved addresses'), findsOneWidget);
   });
 
+  testWidgets(
+    'a plain 400 validation error shows the generic message, not the conflict one',
+    (tester) async {
+      final repository = FakeAddressRepository()
+        ..createError = const ApiException(
+          kind: ApiErrorKind.validation,
+          detail: 'Validation failed',
+        );
+      await tester.pumpWidget(_wrap(repository));
+      await tester.pumpAndSettle();
+
+      await _fillRequiredFields(tester);
+      await tester.ensureVisible(find.text('Save'));
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Validation failed'), findsOneWidget);
+      expect(find.textContaining('10 saved addresses'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'editing a saved address calls update with the edited fields and pops without asking to activate',
+    (tester) async {
+      final existing = buildAddress(
+        id: 'a1',
+        recipientName: 'Bakary Coulibaly',
+        recipientPhone: '+22371111111',
+      );
+      final repository = FakeAddressRepository()..addresses = [existing];
+      await tester.pumpWidget(
+        _wrap(repository, screen: AddressFormScreen(existing: existing)),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Recipient name'),
+        'Bakary Traore',
+      );
+      await tester.pump();
+      await tester.ensureVisible(find.text('Save'));
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(repository.addresses.single.recipientName, 'Bakary Traore');
+      expect(find.text('Set as active delivery address?'), findsNothing);
+    },
+  );
+
   testWidgets('editing a saved address prefills its fields', (tester) async {
-    final existing = buildAddress(recipientName: 'Bakary Coulibaly', recipientPhone: '+22371111111');
-    await tester.pumpWidget(_wrap(FakeAddressRepository(), screen: AddressFormScreen(existing: existing)));
+    final existing = buildAddress(
+      recipientName: 'Bakary Coulibaly',
+      recipientPhone: '+22371111111',
+    );
+    await tester.pumpWidget(
+      _wrap(
+        FakeAddressRepository(),
+        screen: AddressFormScreen(existing: existing),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Bakary Coulibaly'), findsOneWidget);

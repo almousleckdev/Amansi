@@ -4,19 +4,21 @@ import 'auth_token_store.dart';
 import 'session_expired_marker.dart';
 
 class AuthInterceptor extends Interceptor {
-  AuthInterceptor({required Dio dio, required AuthTokenStore tokenStore})
-      : _dio = dio,
-        _tokenStore = tokenStore;
+  AuthInterceptor({required this._dio, required this._tokenStore});
 
   final Dio _dio;
   final AuthTokenStore _tokenStore;
   Future<TokenPair>? _refreshInFlight;
 
   static bool _needsAutoAuth(RequestOptions options) =>
-      options.path.startsWith('/api/v1/customer/') && !options.path.contains('/customer/auth/');
+      options.path.startsWith('/api/v1/customer/') &&
+      !options.path.contains('/customer/auth/');
 
   @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+  void onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
     if (_needsAutoAuth(options) && options.headers['Authorization'] == null) {
       final token = await _tokenStore.readAccessToken();
       if (token != null) {
@@ -34,19 +36,54 @@ class AuthInterceptor extends Interceptor {
       return;
     }
 
+    if (options.extra['amansi.retried'] == true) {
+      await _tokenStore.clear();
+      handler.reject(
+        DioException(requestOptions: options, error: sessionExpiredMarker),
+      );
+      return;
+    }
+
+    final TokenPair refreshed;
     try {
-      final refreshed = await _refresh();
-      options.headers['Authorization'] = 'Bearer ${refreshed.accessToken}';
+      refreshed = await _refresh();
+    } on StateError {
+      await _tokenStore.clear();
+      handler.reject(
+        DioException(requestOptions: options, error: sessionExpiredMarker),
+      );
+      return;
+    } on DioException catch (refreshError) {
+      final status = refreshError.response?.statusCode;
+      if (status == 401 || status == 400) {
+        await _tokenStore.clear();
+        handler.reject(
+          DioException(requestOptions: options, error: sessionExpiredMarker),
+        );
+      } else {
+        handler.next(err);
+      }
+      return;
+    } catch (_) {
+      handler.next(err);
+      return;
+    }
+
+    options
+      ..headers['Authorization'] = 'Bearer ${refreshed.accessToken}'
+      ..extra['amansi.retried'] = true;
+    try {
       final response = await _dio.fetch<dynamic>(options);
       handler.resolve(response);
-    } catch (_) {
-      await _tokenStore.clear();
-      handler.reject(DioException(requestOptions: options, error: sessionExpiredMarker));
+    } on DioException catch (retryError) {
+      handler.next(retryError);
     }
   }
 
   Future<TokenPair> _refresh() {
-    return _refreshInFlight ??= _performRefresh().whenComplete(() => _refreshInFlight = null);
+    return _refreshInFlight ??= _performRefresh().whenComplete(
+      () => _refreshInFlight = null,
+    );
   }
 
   Future<TokenPair> _performRefresh() async {
@@ -59,7 +96,10 @@ class AuthInterceptor extends Interceptor {
       data: {'refreshToken': refreshToken},
     );
     final pair = TokenPair.fromJson(response.data as Map<String, dynamic>);
-    await _tokenStore.saveTokenPair(accessToken: pair.accessToken, refreshToken: pair.refreshToken);
+    await _tokenStore.saveTokenPair(
+      accessToken: pair.accessToken,
+      refreshToken: pair.refreshToken,
+    );
     return pair;
   }
 }

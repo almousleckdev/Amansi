@@ -260,6 +260,12 @@ abstract class AppLocalizations {
   /// **'Rechercher une adresse'**
   String get searchAddressHint;
 
+  /// No description provided for @searchUnavailableMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche indisponible pour le moment.'**
+  String get searchUnavailableMessage;
+
   /// No description provided for @newAddressTitle.
   ///
   /// In fr, this message translates to:
@@ -337,6 +343,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vous avez atteint la limite de 10 adresses enregistrées. Supprimez-en une pour en ajouter une nouvelle.'**
   String get addressLimitReached;
+
+  /// No description provided for @setActiveAddressTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Définir comme adresse de livraison active ?'**
+  String get setActiveAddressTitle;
+
+  /// No description provided for @setActiveAddressContent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos prochaines commandes seront livrées à cette adresse.'**
+  String get setActiveAddressContent;
+
+  /// No description provided for @setActiveAddressConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui'**
+  String get setActiveAddressConfirm;
+
+  /// No description provided for @setActiveAddressCancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus tard'**
+  String get setActiveAddressCancel;
+
+  /// No description provided for @logInAgainAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se reconnecter'**
+  String get logInAgainAction;
 
   /// No description provided for @authWelcomeTitle.
   ///

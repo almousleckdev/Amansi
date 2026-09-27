@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:dio/dio.dart';
 
 class PlacePrediction {
@@ -33,12 +35,20 @@ class PlaceLookupException implements Exception {
 }
 
 class PlaceAutocompleteService {
-  PlaceAutocompleteService({required String apiKey, Dio? dio})
-      : _apiKey = apiKey,
-        _dio = dio ?? Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'));
+  PlaceAutocompleteService({required this._apiKey, Dio? dio})
+    : _dio =
+          dio ?? Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'));
 
   final String _apiKey;
   final Dio _dio;
+  String? _sessionToken;
+
+  String _currentSessionToken() {
+    return _sessionToken ??= List.generate(
+      16,
+      (_) => Random().nextInt(16).toRadixString(16),
+    ).join();
+  }
 
   Future<List<PlacePrediction>> suggest(
     String query, {
@@ -54,6 +64,7 @@ class PlaceAutocompleteService {
         options: Options(headers: {'X-Goog-Api-Key': _apiKey}),
         data: {
           'input': query,
+          'sessionToken': _currentSessionToken(),
           'locationBias': {
             'circle': {
               'center': {'latitude': biasLatitude, 'longitude': biasLongitude},
@@ -64,9 +75,14 @@ class PlaceAutocompleteService {
       );
       final suggestions = (response.data['suggestions'] as List?) ?? const [];
       return suggestions.map((entry) {
-        final prediction = (entry as Map<String, dynamic>)['placePrediction'] as Map<String, dynamic>;
+        final prediction =
+            (entry as Map<String, dynamic>)['placePrediction']
+                as Map<String, dynamic>;
         final text = prediction['text'] as Map<String, dynamic>;
-        return PlacePrediction(placeId: prediction['placeId'] as String, description: text['text'] as String);
+        return PlacePrediction(
+          placeId: prediction['placeId'] as String,
+          description: text['text'] as String,
+        );
       }).toList();
     } on DioException catch (error) {
       throw PlaceLookupException(error.message ?? 'places autocomplete failed');
@@ -77,11 +93,15 @@ class PlaceAutocompleteService {
     try {
       final response = await _dio.get<dynamic>(
         '/places/$placeId',
-        options: Options(headers: {
-          'X-Goog-Api-Key': _apiKey,
-          'X-Goog-FieldMask': 'location,addressComponents',
-        }),
+        queryParameters: {'sessionToken': _currentSessionToken()},
+        options: Options(
+          headers: {
+            'X-Goog-Api-Key': _apiKey,
+            'X-Goog-FieldMask': 'location,addressComponents',
+          },
+        ),
       );
+      _sessionToken = null;
       final data = response.data as Map<String, dynamic>;
       final location = data['location'] as Map<String, dynamic>;
       final components = (data['addressComponents'] as List?) ?? const [];
@@ -101,7 +121,8 @@ class PlaceAutocompleteService {
         latitude: (location['latitude'] as num).toDouble(),
         longitude: (location['longitude'] as num).toDouble(),
         street: componentOfType('route'),
-        neighborhood: componentOfType('sublocality') ?? componentOfType('neighborhood'),
+        neighborhood:
+            componentOfType('sublocality') ?? componentOfType('neighborhood'),
         city: componentOfType('locality'),
       );
     } on DioException catch (error) {

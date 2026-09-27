@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -23,7 +24,7 @@ class _FixedAdapter implements HttpClientAdapter {
     lastMethod = options.method;
     lastPath = options.path;
     return ResponseBody.fromString(
-      '{}',
+      jsonEncode(body),
       statusCode,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
@@ -38,7 +39,8 @@ class _FixedAdapter implements HttpClientAdapter {
 void main() {
   test('get issues a GET request and returns the response', () async {
     final adapter = _FixedAdapter(200, const {'ok': true});
-    final client = ApiClient(baseUrl: 'http://unused.invalid')..dio.httpClientAdapter = adapter;
+    final client = ApiClient(baseUrl: 'http://unused.invalid')
+      ..dio.httpClientAdapter = adapter;
 
     await client.get('/api/v1/customer/addresses');
 
@@ -48,7 +50,8 @@ void main() {
 
   test('put issues a PUT request with a body', () async {
     final adapter = _FixedAdapter(200, const {'ok': true});
-    final client = ApiClient(baseUrl: 'http://unused.invalid')..dio.httpClientAdapter = adapter;
+    final client = ApiClient(baseUrl: 'http://unused.invalid')
+      ..dio.httpClientAdapter = adapter;
 
     await client.put('/api/v1/customer/addresses/a1', data: {'label': 'Home'});
 
@@ -57,28 +60,66 @@ void main() {
 
   test('delete issues a DELETE request', () async {
     final adapter = _FixedAdapter(204, const {});
-    final client = ApiClient(baseUrl: 'http://unused.invalid')..dio.httpClientAdapter = adapter;
+    final client = ApiClient(baseUrl: 'http://unused.invalid')
+      ..dio.httpClientAdapter = adapter;
 
     await client.delete('/api/v1/customer/addresses/a1');
 
     expect(adapter.lastMethod, 'DELETE');
   });
 
-  test('a DioException carrying the session-expired marker maps to ApiErrorKind.sessionExpired', () async {
-    final adapter = _FixedAdapter(401, const {'detail': 'unauthorized'});
-    final client = ApiClient(baseUrl: 'http://unused.invalid')
-      ..dio.httpClientAdapter = adapter
-      ..dio.interceptors.add(
-        InterceptorsWrapper(
-          onError: (err, handler) => handler.reject(
-            DioException(requestOptions: err.requestOptions, error: sessionExpiredMarker),
+  test(
+    'a DioException carrying the session-expired marker maps to ApiErrorKind.sessionExpired',
+    () async {
+      final adapter = _FixedAdapter(401, const {'detail': 'unauthorized'});
+      final client = ApiClient(baseUrl: 'http://unused.invalid')
+        ..dio.httpClientAdapter = adapter
+        ..dio.interceptors.add(
+          InterceptorsWrapper(
+            onError: (err, handler) => handler.reject(
+              DioException(
+                requestOptions: err.requestOptions,
+                error: sessionExpiredMarker,
+              ),
+            ),
+          ),
+        );
+
+      await expectLater(
+        client.get('/api/v1/customer/addresses'),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.kind,
+            'kind',
+            ApiErrorKind.sessionExpired,
           ),
         ),
       );
+    },
+  );
 
-    await expectLater(
-      client.get('/api/v1/customer/addresses'),
-      throwsA(isA<ApiException>().having((e) => e.kind, 'kind', ApiErrorKind.sessionExpired)),
-    );
-  });
+  test(
+    'a 409 response carries the backend code and detail separately',
+    () async {
+      final adapter = _FixedAdapter(409, const {
+        'code': 'CONFLICT',
+        'detail': 'a customer may save at most 10 addresses',
+      });
+      final client = ApiClient(baseUrl: 'http://unused.invalid')
+        ..dio.httpClientAdapter = adapter;
+
+      await expectLater(
+        client.post('/api/v1/customer/addresses'),
+        throwsA(
+          isA<ApiException>()
+              .having((e) => e.code, 'code', 'CONFLICT')
+              .having(
+                (e) => e.detail,
+                'detail',
+                'a customer may save at most 10 addresses',
+              ),
+        ),
+      );
+    },
+  );
 }

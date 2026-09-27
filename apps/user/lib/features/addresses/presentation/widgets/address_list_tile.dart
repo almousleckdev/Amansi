@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/address_dto.dart';
@@ -19,6 +20,68 @@ class AddressListTile extends StatelessWidget {
   final VoidCallback? onMakeDefault;
   final VoidCallback onDeliverHere;
 
+  Future<void> _showActions(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final platform = Theme.of(context).platform;
+    final isIOS =
+        platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
+
+    final selected = isIOS
+        ? await showCupertinoModalPopup<VoidCallback>(
+            context: context,
+            builder: (context) => CupertinoActionSheet(
+              actions: [
+                CupertinoActionSheetAction(
+                  onPressed: () => Navigator.pop(context, onEdit),
+                  child: Text(l10n.editAction),
+                ),
+                if (onMakeDefault != null)
+                  CupertinoActionSheetAction(
+                    onPressed: () => Navigator.pop(context, onMakeDefault),
+                    child: Text(l10n.makeDefaultAction),
+                  ),
+                CupertinoActionSheetAction(
+                  onPressed: () => Navigator.pop(context, onDelete),
+                  isDestructiveAction: true,
+                  child: Text(l10n.deleteAction),
+                ),
+              ],
+              cancelButton: CupertinoActionSheetAction(
+                onPressed: () => Navigator.pop(context),
+                child: Text(l10n.cancelAction),
+              ),
+            ),
+          )
+        : await showModalBottomSheet<VoidCallback>(
+            context: context,
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+            ),
+            builder: (context) => SafeArea(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ListTile(
+                    title: Text(l10n.editAction),
+                    onTap: () => Navigator.pop(context, onEdit),
+                  ),
+                  if (onMakeDefault != null)
+                    ListTile(
+                      title: Text(l10n.makeDefaultAction),
+                      onTap: () => Navigator.pop(context, onMakeDefault),
+                    ),
+                  ListTile(
+                    title: Text(l10n.deleteAction),
+                    onTap: () => Navigator.pop(context, onDelete),
+                  ),
+                ],
+              ),
+            ),
+          );
+
+    selected?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -28,28 +91,27 @@ class AddressListTile extends StatelessWidget {
           AddressLabelBadge(label: address.label),
           if (address.isDefault) ...[
             const SizedBox(width: 8),
-            Chip(label: Text(l10n.defaultAddressBadge), visualDensity: VisualDensity.compact),
+            Chip(
+              label: Text(l10n.defaultAddressBadge),
+              visualDensity: VisualDensity.compact,
+            ),
           ],
         ],
       ),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(address.recipientName),
-          Text(address.landmark),
-        ],
+        children: [Text(address.recipientName), Text(address.landmark)],
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          TextButton(onPressed: onDeliverHere, child: Text(l10n.deliverHereAction)),
-          PopupMenuButton<VoidCallback>(
-            onSelected: (action) => action(),
-            itemBuilder: (context) => [
-              PopupMenuItem(value: onEdit, child: Text(l10n.editAction)),
-              if (onMakeDefault != null) PopupMenuItem(value: onMakeDefault, child: Text(l10n.makeDefaultAction)),
-              PopupMenuItem(value: onDelete, child: Text(l10n.deleteAction)),
-            ],
+          TextButton(
+            onPressed: onDeliverHere,
+            child: Text(l10n.deliverHereAction),
+          ),
+          IconButton(
+            icon: const Icon(Icons.more_vert),
+            onPressed: () => _showActions(context),
           ),
         ],
       ),

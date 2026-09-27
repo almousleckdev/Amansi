@@ -4,7 +4,12 @@ import 'session_expired_marker.dart';
 
 class ApiClient {
   ApiClient({required String baseUrl})
-      : dio = Dio(BaseOptions(baseUrl: baseUrl, connectTimeout: const Duration(seconds: 15)));
+    : dio = Dio(
+        BaseOptions(
+          baseUrl: baseUrl,
+          connectTimeout: const Duration(seconds: 15),
+        ),
+      );
 
   final Dio dio;
 
@@ -17,31 +22,45 @@ class ApiClient {
       return await dio.get<dynamic>(
         path,
         queryParameters: queryParameters,
-        options: bearerToken != null ? Options(headers: {'Authorization': 'Bearer $bearerToken'}) : null,
+        options: bearerToken != null
+            ? Options(headers: {'Authorization': 'Bearer $bearerToken'})
+            : null,
       );
     } on DioException catch (error) {
       throw _mapError(error);
     }
   }
 
-  Future<Response<dynamic>> post(String path, {Object? data, String? bearerToken}) async {
+  Future<Response<dynamic>> post(
+    String path, {
+    Object? data,
+    String? bearerToken,
+  }) async {
     try {
       return await dio.post<dynamic>(
         path,
         data: data,
-        options: bearerToken != null ? Options(headers: {'Authorization': 'Bearer $bearerToken'}) : null,
+        options: bearerToken != null
+            ? Options(headers: {'Authorization': 'Bearer $bearerToken'})
+            : null,
       );
     } on DioException catch (error) {
       throw _mapError(error);
     }
   }
 
-  Future<Response<dynamic>> put(String path, {Object? data, String? bearerToken}) async {
+  Future<Response<dynamic>> put(
+    String path, {
+    Object? data,
+    String? bearerToken,
+  }) async {
     try {
       return await dio.put<dynamic>(
         path,
         data: data,
-        options: bearerToken != null ? Options(headers: {'Authorization': 'Bearer $bearerToken'}) : null,
+        options: bearerToken != null
+            ? Options(headers: {'Authorization': 'Bearer $bearerToken'})
+            : null,
       );
     } on DioException catch (error) {
       throw _mapError(error);
@@ -52,7 +71,9 @@ class ApiClient {
     try {
       return await dio.delete<dynamic>(
         path,
-        options: bearerToken != null ? Options(headers: {'Authorization': 'Bearer $bearerToken'}) : null,
+        options: bearerToken != null
+            ? Options(headers: {'Authorization': 'Bearer $bearerToken'})
+            : null,
       );
     } on DioException catch (error) {
       throw _mapError(error);
@@ -80,32 +101,81 @@ class ApiClient {
 
     switch (status) {
       case 400:
-        return ApiException(kind: ApiErrorKind.validation, detail: detail, fieldErrors: errors);
+        return ApiException(
+          kind: ApiErrorKind.validation,
+          detail: detail,
+          code: code,
+          fieldErrors: errors,
+        );
       case 401:
-        return ApiException(kind: ApiErrorKind.invalidCredentials, detail: detail);
+        return ApiException(
+          kind: ApiErrorKind.invalidCredentials,
+          detail: detail,
+          code: code,
+        );
       case 404:
-        return ApiException(kind: ApiErrorKind.accountNotFound, detail: detail);
+        return ApiException(
+          kind: ApiErrorKind.accountNotFound,
+          detail: detail,
+          code: code,
+        );
       case 403:
         if (detail == 'PASSWORD_NOT_SET') {
-          return ApiException(kind: ApiErrorKind.passwordNotSet, detail: detail);
+          return ApiException(
+            kind: ApiErrorKind.passwordNotSet,
+            detail: detail,
+            code: code,
+          );
         }
         if (code == 'ACCOUNT_BLOCKED') {
-          return ApiException(kind: ApiErrorKind.accountBlocked, detail: detail);
+          return ApiException(
+            kind: ApiErrorKind.accountBlocked,
+            detail: detail,
+            code: code,
+          );
         }
         if (code == 'ACCOUNT_DELETED') {
-          return ApiException(kind: ApiErrorKind.accountDeleted, detail: detail);
+          return ApiException(
+            kind: ApiErrorKind.accountDeleted,
+            detail: detail,
+            code: code,
+          );
         }
-        return ApiException(kind: ApiErrorKind.unknown, detail: detail);
+        return ApiException(
+          kind: ApiErrorKind.unknown,
+          detail: detail,
+          code: code,
+        );
       case 409:
-        return ApiException(kind: ApiErrorKind.domainRuleViolated, detail: detail);
+        return ApiException(
+          kind: ApiErrorKind.domainRuleViolated,
+          detail: detail,
+          code: code,
+        );
       case 410:
-        return ApiException(kind: ApiErrorKind.expired, detail: detail);
+        return ApiException(
+          kind: ApiErrorKind.expired,
+          detail: detail,
+          code: code,
+        );
       case 422:
-        return ApiException(kind: ApiErrorKind.domainRuleViolated, detail: detail);
+        return ApiException(
+          kind: ApiErrorKind.domainRuleViolated,
+          detail: detail,
+          code: code,
+        );
       case 429:
-        return ApiException(kind: ApiErrorKind.rateLimited, detail: detail);
+        return ApiException(
+          kind: ApiErrorKind.rateLimited,
+          detail: detail,
+          code: code,
+        );
       default:
-        return ApiException(kind: ApiErrorKind.unknown, detail: detail);
+        return ApiException(
+          kind: ApiErrorKind.unknown,
+          detail: detail,
+          code: code,
+        );
     }
   }
 }

@@ -70,7 +70,16 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    _recipientPhoneController.addListener(_handleFieldChanged);
+  }
+
+  void _handleFieldChanged() => setState(() {});
+
+  @override
   void dispose() {
+    _recipientPhoneController.removeListener(_handleFieldChanged);
     _recipientNameController.dispose();
     _recipientPhoneController.dispose();
     _landmarkController.dispose();
@@ -86,13 +95,19 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
   bool get _isValid {
     final landmark = _landmarkController.text.trim();
     final recipientName = _recipientNameController.text.trim();
+    final customLabel = _customLabelController.text.trim();
     return recipientName.isNotEmpty &&
         recipientName.length <= 100 &&
         isValidLocalPhoneDigits(_recipientPhoneController.text.trim()) &&
         landmark.length >= 3 &&
         landmark.length <= 200 &&
+        _streetController.text.trim().length <= 200 &&
+        _neighborhoodController.text.trim().length <= 100 &&
+        _cityController.text.trim().length <= 100 &&
+        _buildingDetailsController.text.trim().length <= 200 &&
+        _deliveryNoteController.text.trim().length <= 200 &&
         (_labelKind != AddressLabel.custom ||
-            _customLabelController.text.trim().isNotEmpty);
+            (customLabel.isNotEmpty && customLabel.length <= 50));
   }
 
   String _resolvedLabel(AppLocalizations l10n) {
@@ -162,14 +177,24 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
         );
       }
       ref.invalidate(addressListProvider);
-      if (!widget.isEditing) {
-        await ref.read(selectedAddressProvider.notifier).select(saved);
+      if (mounted) setState(() => _saving = false);
+      if (!widget.isEditing && mounted) {
+        final setActive = await showAmansiConfirmationDialog(
+          context: context,
+          title: l10n.setActiveAddressTitle,
+          content: l10n.setActiveAddressContent,
+          confirmText: l10n.setActiveAddressConfirm,
+          cancelText: l10n.setActiveAddressCancel,
+        );
+        if (setActive) {
+          await ref.read(selectedAddressProvider.notifier).select(saved);
+        }
       }
       if (mounted) Navigator.of(context).pop();
     } on ApiException catch (error) {
       setState(() {
         _saving = false;
-        _errorText = error.detail == 'CONFLICT'
+        _errorText = error.code == 'CONFLICT'
             ? l10n.addressLimitReached
             : localizeApiError(context, error);
       });
@@ -193,6 +218,9 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
             AddressMapPicker(
               initial: LatLng(latitude: _latitude, longitude: _longitude),
               onPicked: _onPicked,
+              autoLocate: !widget.isEditing,
+              locationService: ref.watch(locationServiceProvider),
+              placeService: ref.watch(placeAutocompleteServiceProvider),
             ),
             const SizedBox(height: AmansiSpacing.m),
             AmansiTextField(
