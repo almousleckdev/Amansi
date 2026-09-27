@@ -135,6 +135,28 @@ describe("OrdersPage (Active variant)", () => {
     expect(await screen.findByText("Your new orders will appear here.")).toBeInTheDocument();
   });
 
+  it("moves back to the last real page instead of showing the empty state when a poll empties the current page", async () => {
+    mockedFetchOrders.mockImplementation(async ({ page }) =>
+      page === 0
+        ? { items: [buildOrder()], page: 0, size: 20, total: 21 }
+        : { items: [], page, size: 20, total: 20 },
+    );
+    renderWithClient(<OrdersPage {...activeProps} />);
+    await screen.findByText("ORD-1001");
+
+    fireEvent.click(screen.getByRole("button", { name: /Next/ }));
+
+    await waitFor(() =>
+      expect(mockedFetchOrders).toHaveBeenCalledWith({ statuses: ["PLACED"], sort: "oldest", page: 1, size: 20 }),
+    );
+    await waitFor(() =>
+      expect(mockedFetchOrders.mock.calls.filter(([params]) => params.page === 0).length).toBeGreaterThanOrEqual(2),
+    );
+    expect(await screen.findByText("ORD-1001")).toBeInTheDocument();
+    expect(screen.queryByText("No active orders")).not.toBeInTheDocument();
+    expect(screen.getByText("Showing 1-20 of 21")).toBeInTheDocument();
+  });
+
   it("shows the error state when fetchOrders rejects", async () => {
     mockedFetchOrders.mockRejectedValue(new Error("boom"));
     renderWithClient(<OrdersPage {...activeProps} />);

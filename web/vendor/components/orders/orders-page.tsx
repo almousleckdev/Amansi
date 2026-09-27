@@ -63,6 +63,11 @@ export function OrdersPage({ title, statuses, tabs, defaultSort, showStatusFilte
   const total = ordersQuery.data?.total ?? 0;
   const rangeStart = total === 0 ? 0 : page * PAGE_SIZE + 1;
   const rangeEnd = Math.min(total, (page + 1) * PAGE_SIZE);
+  const pageIsPastTheEnd = ordersQuery.isSuccess && page > 0 && total > 0 && orders.length === 0;
+
+  if (pageIsPastTheEnd) {
+    setPage(Math.min(page - 1, Math.ceil(total / PAGE_SIZE) - 1));
+  }
 
   const errorMessage = useMemo(
     () => (ordersQuery.error instanceof ApiError ? ordersQuery.error.message : undefined),
@@ -141,7 +146,7 @@ export function OrdersPage({ title, statuses, tabs, defaultSort, showStatusFilte
 
       {ordersQuery.isError ? <ErrorState message={errorMessage} onRetry={() => void ordersQuery.refetch()} /> : null}
 
-      {ordersQuery.isSuccess && orders.length === 0 ? <EmptyState title={emptyTitle} description={emptyDescription} /> : null}
+      {ordersQuery.isSuccess && orders.length === 0 && !pageIsPastTheEnd ? <EmptyState title={emptyTitle} description={emptyDescription} /> : null}
 
       {ordersQuery.isSuccess && orders.length > 0 ? (
         <>

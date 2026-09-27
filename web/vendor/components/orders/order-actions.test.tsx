@@ -118,6 +118,25 @@ describe("OrderActions", () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("This order was just changed, refreshed."));
   });
 
+  it.each([
+    { status: "PLACED", button: "Reject", confirm: "Reject order" },
+    { status: "ACCEPTED", button: "Cancel order", confirm: "Confirm cancellation" },
+  ] satisfies { status: OrderStatus; button: string; confirm: string }[])(
+    "closes the reason dialog when $button gets a 409 conflict",
+    async ({ status, button, confirm }) => {
+      mockedRunOrderAction.mockRejectedValue(new ApiError({ status: 409, detail: "stale" }));
+      renderWithClient(<OrderActions order={buildOrder({ status })} onDone={() => {}} />);
+
+      fireEvent.click(screen.getByRole("button", { name: button }));
+      fireEvent.change(screen.getByRole("textbox"), { target: { value: "closed early" } });
+      fireEvent.click(screen.getByRole("button", { name: confirm }));
+
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith("This order was just changed, refreshed."));
+      await waitFor(() => expect(screen.queryByRole("textbox")).not.toBeInTheDocument());
+      expect(screen.queryByRole("button", { name: confirm })).not.toBeInTheDocument();
+    },
+  );
+
   it("shows the error message for another ApiError", async () => {
     mockedRunOrderAction.mockRejectedValue(new ApiError({ status: 422, detail: "Cannot accept" }));
     renderWithClient(<OrderActions order={buildOrder()} onDone={() => {}} />);

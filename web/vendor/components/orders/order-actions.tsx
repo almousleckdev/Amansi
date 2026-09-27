@@ -49,6 +49,7 @@ export function OrderActions({ order, onDone }: OrderActionsProps) {
     onError: async (error) => {
       if (error instanceof ApiError && error.status === 409) {
         toast.error("This order was just changed, refreshed.");
+        setReasonAction(null);
         await queryClient.invalidateQueries({ queryKey: ORDERS_KEY });
         return;
       }
