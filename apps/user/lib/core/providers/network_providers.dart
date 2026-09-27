@@ -4,6 +4,7 @@ import '../../features/addresses/data/location_service.dart';
 import '../../features/addresses/data/place_autocomplete_service.dart';
 import '../../features/home/data/category_repository.dart';
 import '../../features/home/data/storefront_repository.dart';
+import '../../features/profile/data/customer_profile_repository.dart';
 import '../../features/user_auth/data/user_auth_repository.dart';
 import '../../features/user_auth/data/social_sign_in_service.dart';
 import '../network/api_client.dart';
@@ -51,4 +52,8 @@ final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
 
 final storefrontRepositoryProvider = Provider<StorefrontRepository>((ref) {
   return StorefrontRepository(ref.watch(apiClientProvider));
+});
+
+final customerProfileRepositoryProvider = Provider<CustomerProfileRepository>((ref) {
+  return CustomerProfileRepository(ref.watch(apiClientProvider));
 });
