@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/env_config_provider.dart';
 import '../../../../core/providers/network_providers.dart';
+import '../../../addresses/presentation/screens/address_list_screen.dart';
 import '../../../user_auth/presentation/screens/phone_entry_screen.dart';
 import '../../../user_auth/presentation/screens/set_password_screen.dart';
 
@@ -35,6 +36,12 @@ class HomeScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text('Amansi (${env.environment})'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.location_on_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (context) => const AddressListScreen()),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.lock_outline),
             onPressed: () => Navigator.of(context).push(

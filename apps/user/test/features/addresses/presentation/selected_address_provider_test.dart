@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/providers/network_providers.dart';
-import 'package:user_app/features/addresses/presentation/providers/address_list_provider.dart';
 import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
 
 import '../support/fakes.dart';

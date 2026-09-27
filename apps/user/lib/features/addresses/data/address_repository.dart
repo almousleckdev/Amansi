@@ -111,13 +111,13 @@ class AddressRepository {
       'latitude': latitude,
       'longitude': longitude,
       'landmark': landmark,
-      if (deliveryNote != null) 'deliveryNote': deliveryNote,
+      'deliveryNote': ?deliveryNote,
       'recipientName': recipientName,
       'recipientPhone': recipientPhone,
-      if (street != null) 'street': street,
-      if (neighborhood != null) 'neighborhood': neighborhood,
-      if (city != null) 'city': city,
-      if (buildingDetails != null) 'buildingDetails': buildingDetails,
+      'street': ?street,
+      'neighborhood': ?neighborhood,
+      'city': ?city,
+      'buildingDetails': ?buildingDetails,
     };
   }
 }

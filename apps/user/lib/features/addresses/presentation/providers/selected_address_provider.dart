@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/providers/network_providers.dart';
 import '../../data/address_dto.dart';
 import '../../data/selected_address_store.dart';
 import 'address_list_provider.dart';

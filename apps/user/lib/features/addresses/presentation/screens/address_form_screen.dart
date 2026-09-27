@@ -116,8 +116,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
       _latitude = picked.latitude;
       _longitude = picked.longitude;
       if (picked.street != null) _streetController.text = picked.street!;
-      if (picked.neighborhood != null)
-        _neighborhoodController.text = picked.neighborhood!;
+      if (picked.neighborhood != null) _neighborhoodController.text = picked.neighborhood!;
       if (picked.city != null) _cityController.text = picked.city!;
     });
   }
