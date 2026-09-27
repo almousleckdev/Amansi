@@ -1,60 +1,143 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/providers/env_config_provider.dart';
-import '../../../../core/providers/network_providers.dart';
+import '../../../addresses/presentation/providers/selected_address_provider.dart';
 import '../../../addresses/presentation/screens/address_list_screen.dart';
-import '../../../user_auth/presentation/screens/phone_entry_screen.dart';
-import '../../../user_auth/presentation/screens/set_password_screen.dart';
+import '../../../../l10n/generated/app_localizations.dart';
+import '../../data/category_icon.dart';
+import '../providers/category_list_provider.dart';
+import '../providers/nearby_storefront_list_provider.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
-  Future<void> _handleLogout(BuildContext context, WidgetRef ref) async {
-    final confirm = await showAmansiConfirmationDialog(
-      context: context,
-      title: 'Logout',
-      content: 'Are you sure you want to log out?',
-      confirmText: 'Logout',
-      cancelText: 'Cancel',
-      isDestructive: true,
-    );
-    if (!confirm) return;
-
-    await ref.read(authTokenStoreProvider).clear();
-    if (!context.mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (context) => const PhoneEntryScreen()),
-      (route) => false,
-    );
+  void _showComingSoon(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final env = ref.watch(envConfigProvider);
+    final l10n = AppLocalizations.of(context);
+    final selectedAddress = ref.watch(selectedAddressProvider);
+    final categories = ref.watch(categoryListProvider);
+    final nearby = ref.watch(nearbyStorefrontListProvider);
+
     return Scaffold(
+      backgroundColor: AmansiColors.surface,
       appBar: AppBar(
-        title: Text('Amansi (${env.environment})'),
+        backgroundColor: AmansiColors.primary,
+        foregroundColor: Colors.white,
+        title: InkWell(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const AddressListScreen()),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.location_on_outlined, color: Colors.white),
+              const SizedBox(width: AmansiSpacing.xs),
+              Flexible(
+                child: Text(
+                  selectedAddress.maybeWhen(
+                        data: (address) => address?.landmark,
+                        orElse: () => null,
+                      ) ??
+                      l10n.noSavedAddressesYet,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 16),
+                ),
+              ),
+            ],
+          ),
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.location_on_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (context) => const AddressListScreen()),
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.lock_outline),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (context) => const SetPasswordScreen()),
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () => _handleLogout(context, ref),
+            icon: const Icon(Icons.notifications_none, color: Colors.white),
+            onPressed: null,
           ),
         ],
       ),
-      body: const ShimmerListView(itemCount: 6),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(categoryListProvider);
+          ref.invalidate(nearbyStorefrontListProvider);
+        },
+        child: ListView(
+          padding: const EdgeInsets.all(AmansiSpacing.m),
+          children: [
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _showComingSoon(context, l10n.searchComingSoonMessage),
+              child: IgnorePointer(
+                child: AmansiTextField(hintText: l10n.searchRestaurantOrDishHint),
+              ),
+            ),
+            const SizedBox(height: AmansiSpacing.m),
+            categories.when(
+              loading: () => const Row(
+                children: [
+                  ShimmerBox(width: 64, height: 64, borderRadius: 32),
+                  SizedBox(width: AmansiSpacing.m),
+                  ShimmerBox(width: 64, height: 64, borderRadius: 32),
+                ],
+              ),
+              error: (_, _) => Text(l10n.errorGeneric),
+              data: (items) => items.isEmpty
+                  ? Text(l10n.allCategoriesEmptyMessage)
+                  : SizedBox(
+                      height: 96,
+                      child: ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: items.length,
+                        itemBuilder: (context, index) {
+                          final category = items[index];
+                          return SizedBox(
+                            width: 80,
+                            child: AmansiCategoryTile(
+                              icon: categoryIconFor(category.name),
+                              label: category.name,
+                              onTap: () =>
+                                  _showComingSoon(context, l10n.categoryComingSoonMessage),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+            ),
+            const SizedBox(height: AmansiSpacing.l),
+            Text(
+              l10n.nearbyRestaurantsTitle,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+            ),
+            const SizedBox(height: AmansiSpacing.s),
+            nearby.when(
+              loading: () => const Column(
+                children: [ShimmerCard(), ShimmerCard()],
+              ),
+              error: (_, _) => Text(l10n.errorGeneric),
+              data: (items) => items.isEmpty
+                  ? Text(l10n.noNearbyRestaurantsMessage)
+                  : Column(
+                      children: items
+                          .map(
+                            (location) => AmansiRestaurantCard(
+                              name: location.businessDisplayName,
+                              logoUrl: location.businessLogoUrl,
+                              distanceKm: location.distanceMeters != null
+                                  ? location.distanceMeters! / 1000
+                                  : null,
+                              isOpen: location.availability == 'OPEN',
+                              nextOpensAt: location.nextOpensAt,
+                              canOrder: location.canOrder,
+                              cannotOrderReason: location.cannotOrderReason,
+                            ),
+                          )
+                          .toList(),
+                    ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

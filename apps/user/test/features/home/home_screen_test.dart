@@ -1,71 +1,116 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/config/env_config.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
-import 'package:user_app/features/addresses/presentation/screens/address_list_screen.dart';
+import 'package:user_app/features/home/data/category_dto.dart';
+import 'package:user_app/features/home/data/storefront_location_dto.dart';
 import 'package:user_app/features/home/presentation/screens/home_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_test/flutter_test.dart';
 
 import '../addresses/support/fakes.dart';
+import 'support/fakes.dart';
+
+Widget _harness({
+  List<CategoryDto> categories = const [],
+  List<StorefrontLocationDto> restaurants = const [],
+  FakeAddressRepository? addressRepository,
+}) {
+  final categoryRepo = FakeCategoryRepository()..categories = categories;
+  final storefrontRepo = FakeStorefrontRepository()..locations = restaurants;
+  return ProviderScope(
+    overrides: [
+      envConfigProvider.overrideWithValue(
+        const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'test-key'),
+      ),
+      addressRepositoryProvider.overrideWithValue(addressRepository ?? FakeAddressRepository()),
+      selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
+      categoryRepositoryProvider.overrideWithValue(categoryRepo),
+      storefrontRepositoryProvider.overrideWithValue(storefrontRepo),
+    ],
+    child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const HomeScreen(),
+    ),
+  );
+}
 
 void main() {
-  testWidgets('renders a shimmer list while there is no real content yet', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          envConfigProvider.overrideWithValue(
-            const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'test-places-api-key'),
-          ),
-        ],
-        child: const MaterialApp(home: HomeScreen()),
-      ),
-    );
-
-    expect(find.byType(ShimmerListView), findsOneWidget);
-    expect(find.text('Amansi (test)'), findsOneWidget);
-  });
-
-  testWidgets('offers a way to set a password and to log out', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          envConfigProvider.overrideWithValue(
-            const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'test-places-api-key'),
-          ),
-        ],
-        child: const MaterialApp(home: HomeScreen()),
-      ),
-    );
-
-    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
-    expect(find.byIcon(Icons.logout), findsOneWidget);
-  });
-
-  testWidgets('the addresses icon navigates to AddressListScreen', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          envConfigProvider.overrideWithValue(
-            const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'test-places-api-key'),
-          ),
-          addressRepositoryProvider.overrideWithValue(FakeAddressRepository()),
-          selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
-        ],
-        child: MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const HomeScreen(),
-        ),
-      ),
-    );
-
-    await tester.tap(find.byIcon(Icons.location_on_outlined));
+  testWidgets('shows the selected address landmark in the header', (tester) async {
+    final addressRepository = FakeAddressRepository()
+      ..addresses = [buildAddress(landmark: 'ACI 2000', isDefault: true)];
+    await tester.pumpWidget(_harness(addressRepository: addressRepository));
     await tester.pumpAndSettle();
 
-    expect(find.byType(AddressListScreen), findsOneWidget);
+    expect(find.text('ACI 2000'), findsOneWidget);
+  });
+
+  testWidgets('shows a fallback header when there is no saved address yet', (tester) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+    expect(find.text(l10n.noSavedAddressesYet), findsOneWidget);
+  });
+
+  testWidgets('renders each category with its icon', (tester) async {
+    await tester.pumpWidget(
+      _harness(categories: const [CategoryDto(id: 'c1', name: 'Desserts')]),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Desserts'), findsOneWidget);
+    expect(find.byIcon(Icons.icecream_outlined), findsOneWidget);
+  });
+
+  testWidgets('shows an empty-categories message when none exist', (tester) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+    expect(find.text(l10n.allCategoriesEmptyMessage), findsOneWidget);
+  });
+
+  testWidgets('renders nearby restaurants from the storefront provider', (tester) async {
+    await tester.pumpWidget(
+      _harness(
+        restaurants: const [
+          StorefrontLocationDto(
+            id: 'loc-1',
+            businessDisplayName: 'Chez Fatou',
+            availability: 'OPEN',
+            distanceMeters: 1200,
+            canOrder: true,
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Chez Fatou'), findsOneWidget);
+  });
+
+  testWidgets('shows an empty-restaurants message when none are nearby', (tester) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+    expect(find.text(l10n.noNearbyRestaurantsMessage), findsOneWidget);
+  });
+
+  testWidgets('tapping the search bar shows a coming-soon message, not a keyboard', (tester) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(AmansiTextField), warnIfMissed: false);
+    await tester.pump();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+    expect(find.text(l10n.searchComingSoonMessage), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isFalse);
   });
 }
