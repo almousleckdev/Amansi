@@ -15,6 +15,11 @@ import '../addresses/support/fakes.dart';
 
 class _FakeCustomerProfileRepository implements CustomerProfileRepository {
   @override
+  Future<CustomerProfileDto> getProfile() async {
+    return const CustomerProfileDto(id: 'u1', phoneNumber: '+22370000000');
+  }
+
+  @override
   Future<CustomerProfileDto> updateProfile({String? name, String? email}) async {
     return CustomerProfileDto(id: 'u1', name: name, email: email);
   }
@@ -44,6 +49,13 @@ Widget _harness() {
 }
 
 void main() {
+  testWidgets('shows the phone number in the header', (tester) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    expect(find.text('+22370000000'), findsOneWidget);
+  });
+
   testWidgets('tapping My Account opens the account screen', (tester) async {
     await tester.pumpWidget(_harness());
 

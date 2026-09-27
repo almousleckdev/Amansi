@@ -8,6 +8,11 @@ class CustomerProfileRepository {
   final ApiClient _client;
   static const _basePath = '/api/v1/customer/account';
 
+  Future<CustomerProfileDto> getProfile() async {
+    final response = await _client.get('$_basePath/profile');
+    return CustomerProfileDto.fromJson(response.data as Map<String, dynamic>);
+  }
+
   Future<CustomerProfileDto> updateProfile({String? name, String? email}) async {
     final response = await _client.put(
       '$_basePath/profile',

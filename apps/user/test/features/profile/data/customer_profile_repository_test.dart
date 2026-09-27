@@ -36,6 +36,28 @@ class _RecordingAdapter implements HttpClientAdapter {
 }
 
 void main() {
+  test('getProfile GETs the current profile', () async {
+    final adapter = _RecordingAdapter()
+      ..nextResponse = {
+        'id': 'u1',
+        'phoneNumber': '+22370000000',
+        'name': 'Aïcha',
+        'email': 'a@x.com',
+        'avatarUrl': 'https://x/avatar.png',
+      };
+    final client = ApiClient(baseUrl: 'http://unused.invalid')..dio.httpClientAdapter = adapter;
+    final repository = CustomerProfileRepository(client);
+
+    final result = await repository.getProfile();
+
+    expect(adapter.method, 'GET');
+    expect(adapter.path, '/api/v1/customer/account/profile');
+    expect(result.phoneNumber, '+22370000000');
+    expect(result.name, 'Aïcha');
+    expect(result.email, 'a@x.com');
+    expect(result.avatarUrl, 'https://x/avatar.png');
+  });
+
   test('updateProfile PUTs name and email and returns the updated profile', () async {
     final adapter = _RecordingAdapter()
       ..nextResponse = {

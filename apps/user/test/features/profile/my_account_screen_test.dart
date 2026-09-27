@@ -14,6 +14,19 @@ class _FakeCustomerProfileRepository implements CustomerProfileRepository {
   bool deleteCalled = false;
   String? savedName;
   String? savedEmail;
+  CustomerProfileDto profile = const CustomerProfileDto(
+    id: 'u1',
+    phoneNumber: '+22370000000',
+    name: 'Existing Name',
+    email: 'existing@example.com',
+  );
+  Exception? getProfileError;
+
+  @override
+  Future<CustomerProfileDto> getProfile() async {
+    if (getProfileError != null) throw getProfileError!;
+    return profile;
+  }
 
   @override
   Future<CustomerProfileDto> updateProfile({String? name, String? email}) async {
@@ -66,9 +79,36 @@ Widget _harness(_FakeCustomerProfileRepository repository) {
 }
 
 void main() {
-  testWidgets('saving the name and email calls updateProfile', (tester) async {
+  testWidgets('prefills name, email, and phone from the loaded profile', (tester) async {
     final repository = _FakeCustomerProfileRepository();
     await tester.pumpWidget(_harness(repository));
+    await tester.pumpAndSettle();
+
+    final nameField = tester.widget<TextField>(find.byType(TextField).first);
+    expect(nameField.controller!.text, 'Existing Name');
+    expect(find.textContaining('+22370000000'), findsOneWidget);
+  });
+
+  testWidgets('shows an error with retry when the profile fails to load', (tester) async {
+    final repository = _FakeCustomerProfileRepository()..getProfileError = Exception('boom');
+    await tester.pumpWidget(_harness(repository));
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(MyAccountScreen)));
+    expect(find.text(l10n.errorGeneric), findsOneWidget);
+    expect(find.text(l10n.tryAgainAction), findsOneWidget);
+
+    repository.getProfileError = null;
+    await tester.tap(find.text(l10n.tryAgainAction));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.errorGeneric), findsNothing);
+  });
+
+  testWidgets('saving the name and email calls updateProfile with the current field values', (tester) async {
+    final repository = _FakeCustomerProfileRepository();
+    await tester.pumpWidget(_harness(repository));
+    await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(AmansiTextField).first, 'Aïcha Traoré');
     final l10n = AppLocalizations.of(tester.element(find.byType(MyAccountScreen)));
@@ -76,11 +116,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.savedName, 'Aïcha Traoré');
+    expect(repository.savedEmail, 'existing@example.com');
   });
 
   testWidgets('confirming account deletion calls deleteAccount and returns to phone entry', (tester) async {
     final repository = _FakeCustomerProfileRepository();
     await tester.pumpWidget(_harness(repository));
+    await tester.pumpAndSettle();
 
     final l10n = AppLocalizations.of(tester.element(find.byType(MyAccountScreen)));
     await tester.scrollUntilVisible(find.text(l10n.deleteAccountAction), 200, scrollable: find.byType(Scrollable).first);
@@ -96,6 +138,7 @@ void main() {
   testWidgets('declining the delete confirmation does not call deleteAccount', (tester) async {
     final repository = _FakeCustomerProfileRepository();
     await tester.pumpWidget(_harness(repository));
+    await tester.pumpAndSettle();
 
     final l10n = AppLocalizations.of(tester.element(find.byType(MyAccountScreen)));
     await tester.scrollUntilVisible(find.text(l10n.deleteAccountAction), 200, scrollable: find.byType(Scrollable).first);

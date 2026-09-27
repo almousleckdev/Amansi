@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/locale_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../addresses/presentation/screens/address_list_screen.dart';
+import '../providers/customer_profile_provider.dart';
 import 'my_account_screen.dart';
 import 'settings_screen.dart';
 
@@ -67,6 +68,7 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final profileAsync = ref.watch(customerProfileProvider);
 
     return Scaffold(
       backgroundColor: AmansiColors.surface,
@@ -78,6 +80,21 @@ class ProfileScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(AmansiSpacing.m),
         children: [
+          profileAsync.maybeWhen(
+            data: (profile) => profile.phoneNumber != null
+                ? Padding(
+                    padding: const EdgeInsets.only(bottom: AmansiSpacing.m),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.phone_outlined, color: AmansiColors.primary),
+                        const SizedBox(width: AmansiSpacing.s),
+                        Text(profile.phoneNumber!, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      ],
+                    ),
+                  )
+                : const SizedBox.shrink(),
+            orElse: () => const SizedBox.shrink(),
+          ),
           ListTile(
             leading: const Icon(Icons.person_outline, color: AmansiColors.primary),
             title: Text(l10n.myAccountTitle),
