@@ -1,5 +1,6 @@
 package com.amansi.customeridentity.domain;
 
+import com.amansi.sharedkernel.Email;
 import com.amansi.sharedkernel.InvalidStateTransitionException;
 import com.amansi.sharedkernel.PhoneNumber;
 import org.jspecify.annotations.Nullable;
@@ -12,6 +13,7 @@ import java.util.UUID;
 public class CustomerAccount {
 
     public static final int MAX_REASON_LENGTH = 1000;
+    public static final int MAX_NAME_LENGTH = 100;
 
     private final UUID id;
     private @Nullable PhoneNumber phoneNumber;
@@ -23,12 +25,15 @@ public class CustomerAccount {
     private @Nullable String statusReason;
     private @Nullable Instant statusChangedAt;
     private final Instant createdAt;
+    private @Nullable String name;
+    private @Nullable Email email;
+    private @Nullable String avatarUrl;
 
     private CustomerAccount(
             UUID id, @Nullable PhoneNumber phoneNumber, boolean phoneVerified,
             @Nullable String googleSubject, @Nullable String appleSubject, @Nullable String passwordHash,
             CustomerAccountStatus status, @Nullable String statusReason, @Nullable Instant statusChangedAt,
-            Instant createdAt) {
+            Instant createdAt, @Nullable String name, @Nullable Email email, @Nullable String avatarUrl) {
         this.id = id;
         this.phoneNumber = phoneNumber;
         this.phoneVerified = phoneVerified;
@@ -39,31 +44,37 @@ public class CustomerAccount {
         this.statusReason = statusReason;
         this.statusChangedAt = statusChangedAt;
         this.createdAt = createdAt;
+        this.name = name;
+        this.email = email;
+        this.avatarUrl = avatarUrl;
     }
 
     public static CustomerAccount registerViaPhone(PhoneNumber phoneNumber, Instant now) {
         return new CustomerAccount(
-            UUID.randomUUID(), phoneNumber, true, null, null, null, CustomerAccountStatus.ACTIVE, null, null, now);
+            UUID.randomUUID(), phoneNumber, true, null, null, null, CustomerAccountStatus.ACTIVE, null, null, now,
+            null, null, null);
     }
 
     public static CustomerAccount registerViaGoogle(String googleSubject, Instant now) {
         return new CustomerAccount(
-            UUID.randomUUID(), null, false, googleSubject, null, null, CustomerAccountStatus.ACTIVE, null, null, now);
+            UUID.randomUUID(), null, false, googleSubject, null, null, CustomerAccountStatus.ACTIVE, null, null, now,
+            null, null, null);
     }
 
     public static CustomerAccount registerViaApple(String appleSubject, Instant now) {
         return new CustomerAccount(
-            UUID.randomUUID(), null, false, null, appleSubject, null, CustomerAccountStatus.ACTIVE, null, null, now);
+            UUID.randomUUID(), null, false, null, appleSubject, null, CustomerAccountStatus.ACTIVE, null, null, now,
+            null, null, null);
     }
 
     public static CustomerAccount reconstitute(
             UUID id, @Nullable PhoneNumber phoneNumber, boolean phoneVerified,
             @Nullable String googleSubject, @Nullable String appleSubject, @Nullable String passwordHash,
             CustomerAccountStatus status, @Nullable String statusReason, @Nullable Instant statusChangedAt,
-            Instant createdAt) {
+            Instant createdAt, @Nullable String name, @Nullable Email email, @Nullable String avatarUrl) {
         return new CustomerAccount(
             id, phoneNumber, phoneVerified, googleSubject, appleSubject, passwordHash, status, statusReason,
-            statusChangedAt, createdAt);
+            statusChangedAt, createdAt, name, email, avatarUrl);
     }
 
     public void verifyPhone(PhoneNumber phoneNumber) {
@@ -73,6 +84,29 @@ public class CustomerAccount {
 
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
+    }
+
+    public void updateProfile(@Nullable String name, @Nullable Email email) {
+        this.name = normalizeName(name);
+        this.email = email;
+    }
+
+    public void attachAvatar(String avatarUrl) {
+        this.avatarUrl = avatarUrl;
+    }
+
+    private static @Nullable String normalizeName(@Nullable String name) {
+        if (name == null) {
+            return null;
+        }
+        var trimmed = name.trim();
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        if (trimmed.length() > MAX_NAME_LENGTH) {
+            throw new IllegalArgumentException("name must be at most " + MAX_NAME_LENGTH + " characters");
+        }
+        return trimmed;
     }
 
     public void block(String reason, Instant now) {
@@ -173,5 +207,17 @@ public class CustomerAccount {
 
     public Instant createdAt() {
         return createdAt;
+    }
+
+    public @Nullable String name() {
+        return name;
+    }
+
+    public @Nullable Email email() {
+        return email;
+    }
+
+    public @Nullable String avatarUrl() {
+        return avatarUrl;
     }
 }

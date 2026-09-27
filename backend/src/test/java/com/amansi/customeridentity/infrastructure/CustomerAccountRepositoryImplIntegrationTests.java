@@ -2,6 +2,7 @@ package com.amansi.customeridentity.infrastructure;
 
 import com.amansi.customeridentity.domain.CustomerAccount;
 import com.amansi.customeridentity.domain.CustomerAccountRepository;
+import com.amansi.sharedkernel.Email;
 import com.amansi.sharedkernel.PhoneNumber;
 import com.amansi.testsupport.PostgresIntegrationTest;
 import org.junit.jupiter.api.Test;
@@ -98,5 +99,21 @@ class CustomerAccountRepositoryImplIntegrationTests extends PostgresIntegrationT
         assertThat(found).isPresent();
         assertThat(found.get().hasPassword()).isTrue();
         assertThat(found.get().passwordHash()).isEqualTo("a-bcrypt-hash");
+    }
+
+    @Test
+    void updatingTheProfileAndAvatarPersistsAcrossASaveAndReload() {
+        var account = CustomerAccount.registerViaPhone(PhoneNumber.of("+22370000024"), Instant.now());
+        repository.save(account);
+
+        account.updateProfile("Aïcha Traoré", Email.of("aicha@example.com"));
+        account.attachAvatar("https://storage.example.com/avatars/1.png");
+        repository.save(account);
+
+        Optional<CustomerAccount> found = repository.findById(account.id());
+        assertThat(found).isPresent();
+        assertThat(found.get().name()).isEqualTo("Aïcha Traoré");
+        assertThat(found.get().email()).isEqualTo(Email.of("aicha@example.com"));
+        assertThat(found.get().avatarUrl()).isEqualTo("https://storage.example.com/avatars/1.png");
     }
 }
