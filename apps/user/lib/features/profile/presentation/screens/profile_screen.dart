@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/locale_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../addresses/presentation/screens/address_list_screen.dart';
+import 'my_account_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -76,6 +77,14 @@ class ProfileScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(AmansiSpacing.m),
         children: [
+          ListTile(
+            leading: const Icon(Icons.person_outline, color: AmansiColors.primary),
+            title: Text(l10n.myAccountTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const MyAccountScreen()),
+            ),
+          ),
           ListTile(
             leading: const Icon(Icons.place_outlined, color: AmansiColors.primary),
             title: Text(l10n.myAddressesTitle),

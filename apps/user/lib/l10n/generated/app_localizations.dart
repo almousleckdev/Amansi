@@ -829,6 +829,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Profil mis à jour'**
   String get profileSaveSuccessMessage;
+
+  /// No description provided for @accountPasswordLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe du compte'**
+  String get accountPasswordLabel;
 }
 
 class _AppLocalizationsDelegate

@@ -392,4 +392,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileSaveSuccessMessage => 'Profile updated';
+
+  @override
+  String get accountPasswordLabel => 'Account password';
 }

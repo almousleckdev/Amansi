@@ -403,4 +403,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get profileSaveSuccessMessage => 'Profil mis à jour';
+
+  @override
+  String get accountPasswordLabel => 'Mot de passe du compte';
 }

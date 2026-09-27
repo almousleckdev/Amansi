@@ -144,5 +144,6 @@
   "exploreTabLabel": "Explore",
   "ordersTabLabel": "Orders",
   "profileTabLabel": "Profile",
-  "profileSaveSuccessMessage": "Profile updated"
+  "profileSaveSuccessMessage": "Profile updated",
+  "accountPasswordLabel": "Account password"
 }
