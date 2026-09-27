@@ -70,6 +70,26 @@ class CustomerProfileControllerIntegrationTests extends PostgresRedisIntegration
     }
 
     @Test
+    void gettingTheProfileReturnsTheCurrentPhoneNameEmailAndAvatar() throws Exception {
+        var account = persistedAccount("+22373000006");
+        account.updateProfile("Aïcha", com.amansi.sharedkernel.Email.of("aicha@example.com"));
+        accountRepository.save(account);
+
+        mockMvc.perform(get("/api/v1/customer/account/profile")
+                .header("Authorization", "Bearer " + accessTokenFor(account)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.phoneNumber").value("+22373000006"))
+            .andExpect(jsonPath("$.name").value("Aïcha"))
+            .andExpect(jsonPath("$.email").value("aicha@example.com"));
+    }
+
+    @Test
+    void gettingTheProfileRequiresAuthentication() throws Exception {
+        mockMvc.perform(get("/api/v1/customer/account/profile"))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void updatingTheProfileSetsNameAndEmailAndReturnsThem() throws Exception {
         var account = persistedAccount("+22373000001");
 

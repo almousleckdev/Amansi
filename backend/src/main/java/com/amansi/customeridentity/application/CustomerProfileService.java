@@ -33,6 +33,11 @@ public class CustomerProfileService {
         this.clock = clock;
     }
 
+    @Transactional(readOnly = true)
+    public CustomerAccount getProfile(UUID accountId) {
+        return findAccount(accountId);
+    }
+
     @Transactional
     public CustomerAccount updateProfile(UUID accountId, @Nullable String name, @Nullable String email) {
         var account = findAccount(accountId);
