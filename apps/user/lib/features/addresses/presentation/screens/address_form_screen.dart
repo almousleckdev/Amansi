@@ -238,24 +238,25 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
               placeholder: l10n.recipientPhoneHint,
             ),
             const SizedBox(height: AmansiSpacing.m),
-            SegmentedButton<AddressLabel>(
-              segments: [
-                ButtonSegment(
-                  value: AddressLabel.home,
+            Wrap(
+              spacing: AmansiSpacing.s,
+              children: [
+                ChoiceChip(
                   label: Text(l10n.labelHome),
+                  selected: _labelKind == AddressLabel.home,
+                  onSelected: (_) => setState(() => _labelKind = AddressLabel.home),
                 ),
-                ButtonSegment(
-                  value: AddressLabel.office,
+                ChoiceChip(
                   label: Text(l10n.labelOffice),
+                  selected: _labelKind == AddressLabel.office,
+                  onSelected: (_) => setState(() => _labelKind = AddressLabel.office),
                 ),
-                ButtonSegment(
-                  value: AddressLabel.custom,
+                ChoiceChip(
                   label: Text(l10n.labelCustom),
+                  selected: _labelKind == AddressLabel.custom,
+                  onSelected: (_) => setState(() => _labelKind = AddressLabel.custom),
                 ),
               ],
-              selected: {_labelKind},
-              onSelectionChanged: (selection) =>
-                  setState(() => _labelKind = selection.first),
             ),
             if (_labelKind == AddressLabel.custom) ...[
               const SizedBox(height: AmansiSpacing.m),
