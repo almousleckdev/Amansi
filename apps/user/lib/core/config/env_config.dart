@@ -1,9 +1,15 @@
 class EnvConfig {
-  const EnvConfig({required this.apiBaseUrl, required this.environment, required this.placesApiKey});
+  const EnvConfig({
+    required this.apiBaseUrl,
+    required this.environment,
+    required this.placesApiKey,
+    this.useDeviceLocation = true,
+  });
 
   final String apiBaseUrl;
   final String environment;
   final String placesApiKey;
+  final bool useDeviceLocation;
 
   factory EnvConfig.fromDartDefines() {
     return EnvConfig(
@@ -13,6 +19,7 @@ class EnvConfig {
         'PLACES_API_KEY',
         defaultValue: 'AIzaSyDbBmzf4ArFhyzopkJb46iwRkdAo_B5MCg',
       ),
+      useDeviceLocation: const bool.fromEnvironment('USE_DEVICE_LOCATION', defaultValue: true),
     );
   }
 }

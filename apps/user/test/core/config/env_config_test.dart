@@ -12,4 +12,25 @@ void main() {
     expect(config.apiBaseUrl, 'http://localhost:8080');
     expect(config.environment, 'test');
   });
+
+  test('reads the device location by default', () {
+    const config = EnvConfig(
+      apiBaseUrl: 'http://localhost:8080',
+      environment: 'test',
+      placesApiKey: 'test-places-api-key',
+    );
+
+    expect(config.useDeviceLocation, isTrue);
+  });
+
+  test('can be told not to read the device location', () {
+    const config = EnvConfig(
+      apiBaseUrl: 'http://localhost:8080',
+      environment: 'test',
+      placesApiKey: 'test-places-api-key',
+      useDeviceLocation: false,
+    );
+
+    expect(config.useDeviceLocation, isFalse);
+  });
 }

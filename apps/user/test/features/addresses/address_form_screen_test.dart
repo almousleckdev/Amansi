@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:user_app/core/config/env_config.dart';
 import 'package:user_app/core/network/api_exception.dart';
+import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/addresses/data/location_service.dart';
 import 'package:user_app/features/addresses/data/place_autocomplete_service.dart';
@@ -12,8 +14,13 @@ import 'package:user_app/l10n/generated/app_localizations.dart';
 import 'support/fakes.dart';
 
 class _FakeLocationService implements LocationService {
+  _FakeLocationService({this.permission = LocationPermissionStatus.denied});
+
+  final LocationPermissionStatus permission;
+  int positionReads = 0;
+
   @override
-  Future<LocationPermissionStatus> checkPermission() async => LocationPermissionStatus.denied;
+  Future<LocationPermissionStatus> checkPermission() async => permission;
 
   @override
   Future<LocationPermissionStatus> requestPermission() async => LocationPermissionStatus.denied;
@@ -22,7 +29,10 @@ class _FakeLocationService implements LocationService {
   Future<bool> isLocationServiceEnabled() async => true;
 
   @override
-  Future<LatLng> currentPosition() async => const LatLng(latitude: 12.6, longitude: -8.0);
+  Future<LatLng> currentPosition() async {
+    positionReads++;
+    return const LatLng(latitude: 12.6, longitude: -8.0);
+  }
 
   @override
   Future<void> openAppSettings() async {}
@@ -45,14 +55,24 @@ Widget _wrap(
   FakeAddressRepository repository, {
   FakeSelectedAddressStore? store,
   AddressFormScreen? screen,
+  _FakeLocationService? locationService,
+  bool useDeviceLocation = true,
 }) {
   return ProviderScope(
     overrides: [
+      envConfigProvider.overrideWithValue(
+        EnvConfig(
+          apiBaseUrl: 'http://localhost:8080',
+          environment: 'test',
+          placesApiKey: 'test-key',
+          useDeviceLocation: useDeviceLocation,
+        ),
+      ),
       addressRepositoryProvider.overrideWithValue(repository),
       selectedAddressStoreProvider.overrideWithValue(
         store ?? FakeSelectedAddressStore(),
       ),
-      locationServiceProvider.overrideWithValue(_FakeLocationService()),
+      locationServiceProvider.overrideWithValue(locationService ?? _FakeLocationService()),
       placeAutocompleteServiceProvider.overrideWithValue(_FakePlaceAutocompleteService()),
     ],
     child: MaterialApp(
@@ -302,4 +322,28 @@ void main() {
       expect(find.text('Location pinned'), findsOneWidget);
     },
   );
+
+  testWidgets('a new address centres the map on the phone location when it is allowed', (tester) async {
+    final location = _FakeLocationService(permission: LocationPermissionStatus.granted);
+    await tester.pumpWidget(_wrap(FakeAddressRepository(), locationService: location));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Select delivery address'));
+    await tester.pumpAndSettle();
+
+    expect(location.positionReads, 1);
+  });
+
+  testWidgets('a new address leaves the map where it is when device location is switched off', (tester) async {
+    final location = _FakeLocationService(permission: LocationPermissionStatus.granted);
+    await tester.pumpWidget(
+      _wrap(FakeAddressRepository(), locationService: location, useDeviceLocation: false),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Select delivery address'));
+    await tester.pumpAndSettle();
+
+    expect(location.positionReads, 0);
+  });
 }

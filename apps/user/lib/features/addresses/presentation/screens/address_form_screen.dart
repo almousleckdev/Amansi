@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_error_localizer.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/providers/env_config_provider.dart';
 import '../../../../core/providers/network_providers.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/address_dto.dart';
@@ -145,7 +146,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
         builder: (_) => LocationSearchScreen(
           title: widget.isEditing ? l10n.editAddressTitle : l10n.newAddressTitle,
           initial: LatLng(latitude: _latitude, longitude: _longitude),
-          autoLocate: !widget.isEditing,
+          autoLocate: !widget.isEditing && ref.read(envConfigProvider).useDeviceLocation,
           locationService: ref.read(locationServiceProvider),
           placeService: ref.read(placeAutocompleteServiceProvider),
         ),
