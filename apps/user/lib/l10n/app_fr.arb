@@ -204,5 +204,48 @@
   "avatarUpdateFailedMessage": "Impossible de mettre à jour votre photo. Essayez une image JPG, PNG ou WebP.",
   "cuisineCategoriesTitle": "Cuisine",
   "dietaryCategoriesTitle": "Régime",
-  "tagCategoriesTitle": "Découvrir"
+  "tagCategoriesTitle": "Découvrir",
+  "menuEmptyMessage": "Ce menu est vide pour le moment.",
+  "uncategorizedGroupTitle": "Autres",
+  "requiredOptionLabel": "Obligatoire",
+  "optionalOptionLabel": "Facultatif",
+  "chooseUpToLabel": "Choisissez jusqu'à {count}",
+  "@chooseUpToLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addToCartAction": "Ajouter · {total}",
+  "@addToCartAction": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "cartBarSummary": "{count, plural, one{1 article} other{{count} articles}} · {total}",
+  "@cartBarSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "switchRestaurantTitle": "Commencer un nouveau panier ?",
+  "switchRestaurantMessage": "Votre panier contient des articles d'un autre restaurant. Ajouter cet article le videra.",
+  "switchRestaurantConfirm": "Nouveau panier",
+  "addToCartUnavailableMessage": "Ce restaurant ne prend pas de commandes pour le moment.",
+  "priceDeltaLabel": "+{amount}",
+  "@priceDeltaLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

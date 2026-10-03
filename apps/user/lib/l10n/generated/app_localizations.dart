@@ -1147,6 +1147,78 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Découvrir'**
   String get tagCategoriesTitle;
+
+  /// No description provided for @menuEmptyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce menu est vide pour le moment.'**
+  String get menuEmptyMessage;
+
+  /// No description provided for @uncategorizedGroupTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres'**
+  String get uncategorizedGroupTitle;
+
+  /// No description provided for @requiredOptionLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Obligatoire'**
+  String get requiredOptionLabel;
+
+  /// No description provided for @optionalOptionLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif'**
+  String get optionalOptionLabel;
+
+  /// No description provided for @chooseUpToLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez jusqu\'à {count}'**
+  String chooseUpToLabel(int count);
+
+  /// No description provided for @addToCartAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter · {total}'**
+  String addToCartAction(String total);
+
+  /// No description provided for @cartBarSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{1 article} other{{count} articles}} · {total}'**
+  String cartBarSummary(int count, String total);
+
+  /// No description provided for @switchRestaurantTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commencer un nouveau panier ?'**
+  String get switchRestaurantTitle;
+
+  /// No description provided for @switchRestaurantMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre panier contient des articles d\'un autre restaurant. Ajouter cet article le videra.'**
+  String get switchRestaurantMessage;
+
+  /// No description provided for @switchRestaurantConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau panier'**
+  String get switchRestaurantConfirm;
+
+  /// No description provided for @addToCartUnavailableMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce restaurant ne prend pas de commandes pour le moment.'**
+  String get addToCartUnavailableMessage;
+
+  /// No description provided for @priceDeltaLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'+{amount}'**
+  String priceDeltaLabel(String amount);
 }
 
 class _AppLocalizationsDelegate

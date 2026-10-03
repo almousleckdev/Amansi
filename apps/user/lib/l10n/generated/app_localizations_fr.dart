@@ -578,4 +578,56 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tagCategoriesTitle => 'Découvrir';
+
+  @override
+  String get menuEmptyMessage => 'Ce menu est vide pour le moment.';
+
+  @override
+  String get uncategorizedGroupTitle => 'Autres';
+
+  @override
+  String get requiredOptionLabel => 'Obligatoire';
+
+  @override
+  String get optionalOptionLabel => 'Facultatif';
+
+  @override
+  String chooseUpToLabel(int count) {
+    return 'Choisissez jusqu\'à $count';
+  }
+
+  @override
+  String addToCartAction(String total) {
+    return 'Ajouter · $total';
+  }
+
+  @override
+  String cartBarSummary(int count, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count articles',
+      one: '1 article',
+    );
+    return '$_temp0 · $total';
+  }
+
+  @override
+  String get switchRestaurantTitle => 'Commencer un nouveau panier ?';
+
+  @override
+  String get switchRestaurantMessage =>
+      'Votre panier contient des articles d\'un autre restaurant. Ajouter cet article le videra.';
+
+  @override
+  String get switchRestaurantConfirm => 'Nouveau panier';
+
+  @override
+  String get addToCartUnavailableMessage =>
+      'Ce restaurant ne prend pas de commandes pour le moment.';
+
+  @override
+  String priceDeltaLabel(String amount) {
+    return '+$amount';
+  }
 }

@@ -204,5 +204,48 @@
   "avatarUpdateFailedMessage": "Couldn't update your photo. Please try a JPG, PNG, or WebP image.",
   "cuisineCategoriesTitle": "Cuisine",
   "dietaryCategoriesTitle": "Dietary",
-  "tagCategoriesTitle": "Discover"
+  "tagCategoriesTitle": "Discover",
+  "menuEmptyMessage": "This menu is empty for now.",
+  "uncategorizedGroupTitle": "Other",
+  "requiredOptionLabel": "Required",
+  "optionalOptionLabel": "Optional",
+  "chooseUpToLabel": "Choose up to {count}",
+  "@chooseUpToLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addToCartAction": "Add · {total}",
+  "@addToCartAction": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "cartBarSummary": "{count, plural, one{1 item} other{{count} items}} · {total}",
+  "@cartBarSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "switchRestaurantTitle": "Start a new cart?",
+  "switchRestaurantMessage": "Your cart has items from another restaurant. Adding this item will empty it.",
+  "switchRestaurantConfirm": "Start new cart",
+  "addToCartUnavailableMessage": "This restaurant can't take orders right now.",
+  "priceDeltaLabel": "+{amount}",
+  "@priceDeltaLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

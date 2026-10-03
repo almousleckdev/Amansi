@@ -562,4 +562,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tagCategoriesTitle => 'Discover';
+
+  @override
+  String get menuEmptyMessage => 'This menu is empty for now.';
+
+  @override
+  String get uncategorizedGroupTitle => 'Other';
+
+  @override
+  String get requiredOptionLabel => 'Required';
+
+  @override
+  String get optionalOptionLabel => 'Optional';
+
+  @override
+  String chooseUpToLabel(int count) {
+    return 'Choose up to $count';
+  }
+
+  @override
+  String addToCartAction(String total) {
+    return 'Add · $total';
+  }
+
+  @override
+  String cartBarSummary(int count, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0 · $total';
+  }
+
+  @override
+  String get switchRestaurantTitle => 'Start a new cart?';
+
+  @override
+  String get switchRestaurantMessage =>
+      'Your cart has items from another restaurant. Adding this item will empty it.';
+
+  @override
+  String get switchRestaurantConfirm => 'Start new cart';
+
+  @override
+  String get addToCartUnavailableMessage =>
+      'This restaurant can\'t take orders right now.';
+
+  @override
+  String priceDeltaLabel(String amount) {
+    return '+$amount';
+  }
 }
