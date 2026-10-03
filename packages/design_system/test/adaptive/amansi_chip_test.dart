@@ -32,4 +32,32 @@ void main() {
 
     expect(taps, 1);
   });
+
+  testWidgets('a selected chip is filled with the primary color on Android', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.android),
+        home: Scaffold(body: AmansiChip(label: 'Burgers', selected: true, onPressed: () {})),
+      ),
+    );
+
+    expect(tester.widget<ActionChip>(find.byType(ActionChip)).backgroundColor, AmansiColors.primary);
+  });
+
+  testWidgets('a selected chip is filled with the primary color on iOS', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.iOS),
+        home: Scaffold(body: AmansiChip(label: 'Burgers', selected: true, onPressed: () {})),
+      ),
+    );
+
+    expect(tester.widget<CupertinoButton>(find.byType(CupertinoButton)).color, AmansiColors.primary);
+  });
+
+  testWidgets('an unselected chip stays muted', (tester) async {
+    await tester.pumpWidget(_harness(TargetPlatform.android, () {}));
+
+    expect(tester.widget<ActionChip>(find.byType(ActionChip)).backgroundColor, AmansiColors.surfaceMuted);
+  });
 }

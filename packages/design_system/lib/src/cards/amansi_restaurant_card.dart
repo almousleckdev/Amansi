@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../adaptive/amansi_tappable.dart';
 import '../tokens/amansi_colors.dart';
 import '../tokens/amansi_spacing.dart';
-import 'amansi_logo_image.dart';
+import 'amansi_image_tile.dart';
 
 class AmansiRestaurantCard extends StatelessWidget {
   const AmansiRestaurantCard({
@@ -36,7 +36,7 @@ class AmansiRestaurantCard extends StatelessWidget {
           padding: const EdgeInsets.all(AmansiSpacing.s),
           child: Row(
             children: [
-              AmansiLogoImage(url: logoUrl, size: 56),
+              AmansiImageTile(url: logoUrl, size: 56),
               const SizedBox(width: AmansiSpacing.m),
               Expanded(
                 child: Column(

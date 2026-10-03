@@ -83,4 +83,31 @@ void main() {
     expect(find.text('push'), findsOneWidget);
     expect(find.byType(IconButton), findsNothing);
   });
+
+  testWidgets('has no circle by default', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.android),
+        home: const Scaffold(body: AmansiBackButton()),
+      ),
+    );
+
+    expect(find.byKey(AmansiBackButton.circleKey), findsNothing);
+  });
+
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+    testWidgets('draws a circle behind the arrow when given a background on $platform', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(platform: platform),
+          home: const Scaffold(body: AmansiBackButton(backgroundColor: Colors.white)),
+        ),
+      );
+
+      final circle = tester.widget<DecoratedBox>(find.byKey(AmansiBackButton.circleKey));
+      final decoration = circle.decoration as BoxDecoration;
+      expect(decoration.shape, BoxShape.circle);
+      expect(decoration.color, Colors.white);
+    });
+  }
 }

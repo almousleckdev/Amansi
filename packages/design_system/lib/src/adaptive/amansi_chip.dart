@@ -5,10 +5,15 @@ import '../tokens/amansi_spacing.dart';
 import 'amansi_platform.dart';
 
 class AmansiChip extends StatelessWidget {
-  const AmansiChip({super.key, required this.label, required this.onPressed});
+  const AmansiChip({super.key, required this.label, required this.onPressed, this.selected = false});
 
   final String label;
   final VoidCallback onPressed;
+  final bool selected;
+
+  Color get _background => selected ? AmansiColors.primary : AmansiColors.surfaceMuted;
+
+  Color get _foreground => selected ? AmansiColors.surface : AmansiColors.textPrimary;
 
   @override
   Widget build(BuildContext context) {
@@ -16,15 +21,15 @@ class AmansiChip extends StatelessWidget {
       return CupertinoButton(
         padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: AmansiSpacing.xs),
         minimumSize: Size.zero,
-        color: AmansiColors.surfaceMuted,
+        color: _background,
         borderRadius: BorderRadius.circular(20),
         onPressed: onPressed,
-        child: Text(label, style: const TextStyle(color: AmansiColors.textPrimary, fontSize: 14)),
+        child: Text(label, style: TextStyle(color: _foreground, fontSize: 14)),
       );
     }
     return ActionChip(
-      label: Text(label),
-      backgroundColor: AmansiColors.surfaceMuted,
+      label: Text(label, style: TextStyle(color: _foreground)),
+      backgroundColor: _background,
       side: BorderSide.none,
       onPressed: onPressed,
     );

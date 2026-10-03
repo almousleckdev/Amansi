@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../adaptive/amansi_platform.dart';
 import '../tokens/amansi_colors.dart';
 
-class AmansiLogoImage extends StatelessWidget {
-  const AmansiLogoImage({super.key, required this.url, required this.size});
+class AmansiImageTile extends StatelessWidget {
+  const AmansiImageTile({super.key, required this.url, required this.size});
 
   final String? url;
   final double size;

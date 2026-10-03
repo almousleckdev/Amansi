@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 Widget _harness(TargetPlatform platform) => MaterialApp(
       theme: ThemeData(platform: platform),
-      home: const Scaffold(body: AmansiLogoImage(url: null, size: 56)),
+      home: const Scaffold(body: AmansiImageTile(url: null, size: 56)),
     );
 
 void main() {
