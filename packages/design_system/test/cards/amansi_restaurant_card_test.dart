@@ -22,7 +22,7 @@ void main() {
     expect(find.textContaining('Open'), findsOneWidget);
   });
 
-  testWidgets('shows the cannotOrderReasonText and disables tap when canOrder is false', (tester) async {
+  testWidgets('shows the cannotOrderReasonText dimmed but still tappable when canOrder is false', (tester) async {
     var tapped = false;
     await tester.pumpWidget(
       MaterialApp(
@@ -40,7 +40,7 @@ void main() {
     );
 
     expect(find.text('Outside delivery radius'), findsOneWidget);
-    await tester.tap(find.byType(AmansiRestaurantCard), warnIfMissed: false);
-    expect(tapped, isFalse);
+    await tester.tap(find.byType(AmansiRestaurantCard));
+    expect(tapped, isTrue);
   });
 }

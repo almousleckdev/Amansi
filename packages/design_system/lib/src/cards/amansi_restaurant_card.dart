@@ -31,7 +31,7 @@ class AmansiRestaurantCard extends StatelessWidget {
     return Opacity(
       opacity: canOrder ? 1 : 0.5,
       child: AmansiTappable(
-        onTap: canOrder ? onTap : null,
+        onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(AmansiSpacing.s),
           child: Row(
