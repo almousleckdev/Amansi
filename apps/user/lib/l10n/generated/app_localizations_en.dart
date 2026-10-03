@@ -586,17 +586,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String cartBarSummary(int count, String total) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items',
-      one: '1 item',
-    );
-    return '$_temp0 · $total';
-  }
-
-  @override
   String get switchRestaurantTitle => 'Start a new cart?';
 
   @override
@@ -614,4 +603,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String priceDeltaLabel(String amount) {
     return '+$amount';
   }
+
+  @override
+  String get restaurantTabMenu => 'Menu';
+
+  @override
+  String get restaurantTabReviews => 'Reviews';
+
+  @override
+  String get restaurantTabInfo => 'Info';
+
+  @override
+  String get reviewsEmptyMessage => 'No reviews yet.';
+
+  @override
+  String get infoAddressLabel => 'Address';
+
+  @override
+  String get infoStatusLabel => 'Status';
+
+  @override
+  String get infoDistanceLabel => 'Distance';
+
+  @override
+  String get viewCartAction => 'View cart';
 }

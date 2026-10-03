@@ -168,10 +168,7 @@ class HomeScreen extends ConsumerWidget {
                                   describeCannotOrderReason(l10n, location.cannotOrderReason),
                               onTap: () => Navigator.of(context).push(
                                 MaterialPageRoute<void>(
-                                  builder: (_) => RestaurantScreen(
-                                    locationId: location.id,
-                                    title: location.businessDisplayName,
-                                  ),
+                                  builder: (_) => RestaurantScreen(locationId: location.id),
                                 ),
                               ),
                             ),

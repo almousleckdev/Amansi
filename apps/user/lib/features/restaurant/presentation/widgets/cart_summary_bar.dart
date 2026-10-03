@@ -12,19 +12,29 @@ class CartSummaryBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final localeName = Localizations.localeOf(context).languageCode;
+    const textStyle = TextStyle(color: AmansiColors.surface, fontWeight: FontWeight.w700);
     return SafeArea(
       child: Container(
-        width: double.infinity,
         margin: const EdgeInsets.all(AmansiSpacing.m),
-        padding: const EdgeInsets.all(AmansiSpacing.m),
+        padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: AmansiSpacing.m),
         decoration: BoxDecoration(
           color: AmansiColors.primary,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
         ),
-        child: Text(
-          l10n.cartBarSummary(cart.itemCount, cart.subtotal.format(localeName)),
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.s, vertical: AmansiSpacing.xs),
+              decoration: BoxDecoration(
+                color: AmansiColors.surface.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text('${cart.itemCount}', style: textStyle),
+            ),
+            const SizedBox(width: AmansiSpacing.s),
+            Expanded(child: Text(l10n.viewCartAction.toUpperCase(), style: textStyle)),
+            Text(cart.subtotal.format(localeName), style: textStyle.copyWith(fontSize: 16)),
+          ],
         ),
       ),
     );

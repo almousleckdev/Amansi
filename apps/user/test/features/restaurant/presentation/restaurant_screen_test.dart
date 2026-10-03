@@ -50,7 +50,7 @@ Future<void> _pump(
         theme: ThemeData(platform: platform),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const RestaurantScreen(locationId: 'loc-1', title: 'Chez Fatou'),
+        home: const RestaurantScreen(locationId: 'loc-1'),
       ),
     ),
   );
@@ -214,12 +214,62 @@ void main() {
     expect(find.byType(AmansiSelectionTile), findsWidgets);
   });
 
-  testWidgets('uses Cupertino chrome and a popup on iOS only', (tester) async {
+  testWidgets('opens the item sheet from the add button too', (tester) async {
+    await _pump(tester, _Setup());
+
+    await tester.tap(find.byKey(AmansiAddButton.buttonKey).first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AmansiSelectionTile), findsWidgets);
+  });
+
+  testWidgets('shows an honest empty state on the reviews tab, never invented reviews', (tester) async {
+    await _pump(tester, _Setup());
+
+    await tester.tap(find.text(_l10n(tester).restaurantTabReviews));
+    await tester.pumpAndSettle();
+
+    expect(find.text(_l10n(tester).reviewsEmptyMessage), findsOneWidget);
+    expect(find.text('Cheeseburger'), findsNothing);
+  });
+
+  testWidgets('the info tab shows the address and the status', (tester) async {
+    await _pump(tester, _Setup());
+
+    await tester.tap(find.text(_l10n(tester).restaurantTabInfo));
+    await tester.pumpAndSettle();
+
+    final l10n = _l10n(tester);
+    expect(find.text(l10n.infoAddressLabel), findsOneWidget);
+    expect(find.text('ACI 2000, Bamako'), findsWidgets);
+    expect(find.text(l10n.infoStatusLabel), findsOneWidget);
+    expect(find.text(l10n.openStatusLabel), findsWidgets);
+  });
+
+  testWidgets('tapping a group chip selects it', (tester) async {
+    await _pump(tester, _Setup());
+
+    await tester.tap(find.widgetWithText(ActionChip, 'Drinks'));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<ActionChip>(find.widgetWithText(ActionChip, 'Drinks')).backgroundColor, AmansiColors.primary);
+    expect(tester.widget<ActionChip>(find.widgetWithText(ActionChip, 'Burgers')).backgroundColor, AmansiColors.surfaceMuted);
+  });
+
+  testWidgets('shows the open pill for an open restaurant', (tester) async {
+    await _pump(tester, _Setup());
+
+    expect(find.byType(AmansiStatusPill), findsOneWidget);
+    expect(find.text(_l10n(tester).openStatusLabel), findsOneWidget);
+  });
+
+  testWidgets('uses Cupertino controls and a popup on iOS only', (tester) async {
     await _pump(tester, _Setup(), platform: TargetPlatform.iOS);
 
-    expect(find.byType(CupertinoNavigationBar), findsOneWidget);
-    expect(find.byType(AppBar), findsNothing);
+    expect(find.byType(CupertinoSlidingSegmentedControl<int>), findsOneWidget);
     expect(find.byType(ActionChip), findsNothing);
+    expect(find.byType(IconButton), findsNothing);
+    expect(find.byType(AppBar), findsNothing);
 
     await _openBurger(tester);
 
@@ -227,15 +277,15 @@ void main() {
     expect(find.byType(BottomSheet), findsNothing);
     expect(find.byType(CupertinoListTile), findsWidgets);
     expect(find.byType(ListTile), findsNothing);
-    expect(find.byType(IconButton), findsNothing);
   });
 
-  testWidgets('uses Material chrome and a bottom sheet on Android only', (tester) async {
+  testWidgets('uses Material controls and a bottom sheet on Android only', (tester) async {
     await _pump(tester, _Setup());
 
-    expect(find.byType(AppBar), findsOneWidget);
-    expect(find.byType(CupertinoNavigationBar), findsNothing);
+    expect(find.byKey(AmansiTabBar.underlineKey), findsOneWidget);
     expect(find.byType(ActionChip), findsWidgets);
+    expect(find.byType(CupertinoSlidingSegmentedControl<int>), findsNothing);
+    expect(find.byType(CupertinoButton), findsNothing);
 
     await _openBurger(tester);
 
@@ -243,6 +293,5 @@ void main() {
     expect(find.byType(CupertinoPopupSurface), findsNothing);
     expect(find.byType(ListTile), findsWidgets);
     expect(find.byType(CupertinoListTile), findsNothing);
-    expect(find.byType(CupertinoButton), findsNothing);
   });
 }

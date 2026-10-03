@@ -225,17 +225,6 @@
       }
     }
   },
-  "cartBarSummary": "{count, plural, one{1 article} other{{count} articles}} · {total}",
-  "@cartBarSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
   "switchRestaurantTitle": "Commencer un nouveau panier ?",
   "switchRestaurantMessage": "Votre panier contient des articles d'un autre restaurant. Ajouter cet article le videra.",
   "switchRestaurantConfirm": "Nouveau panier",
@@ -247,5 +236,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "restaurantTabMenu": "Menu",
+  "restaurantTabReviews": "Avis",
+  "restaurantTabInfo": "Infos",
+  "reviewsEmptyMessage": "Aucun avis pour le moment.",
+  "infoAddressLabel": "Adresse",
+  "infoStatusLabel": "Statut",
+  "infoDistanceLabel": "Distance",
+  "viewCartAction": "Voir le panier"
 }

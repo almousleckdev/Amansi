@@ -1184,12 +1184,6 @@ abstract class AppLocalizations {
   /// **'Ajouter · {total}'**
   String addToCartAction(String total);
 
-  /// No description provided for @cartBarSummary.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, one{1 article} other{{count} articles}} · {total}'**
-  String cartBarSummary(int count, String total);
-
   /// No description provided for @switchRestaurantTitle.
   ///
   /// In fr, this message translates to:
@@ -1219,6 +1213,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'+{amount}'**
   String priceDeltaLabel(String amount);
+
+  /// No description provided for @restaurantTabMenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Menu'**
+  String get restaurantTabMenu;
+
+  /// No description provided for @restaurantTabReviews.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avis'**
+  String get restaurantTabReviews;
+
+  /// No description provided for @restaurantTabInfo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Infos'**
+  String get restaurantTabInfo;
+
+  /// No description provided for @reviewsEmptyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun avis pour le moment.'**
+  String get reviewsEmptyMessage;
+
+  /// No description provided for @infoAddressLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse'**
+  String get infoAddressLabel;
+
+  /// No description provided for @infoStatusLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut'**
+  String get infoStatusLabel;
+
+  /// No description provided for @infoDistanceLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Distance'**
+  String get infoDistanceLabel;
+
+  /// No description provided for @viewCartAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le panier'**
+  String get viewCartAction;
 }
 
 class _AppLocalizationsDelegate

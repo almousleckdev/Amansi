@@ -225,17 +225,6 @@
       }
     }
   },
-  "cartBarSummary": "{count, plural, one{1 item} other{{count} items}} · {total}",
-  "@cartBarSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
   "switchRestaurantTitle": "Start a new cart?",
   "switchRestaurantMessage": "Your cart has items from another restaurant. Adding this item will empty it.",
   "switchRestaurantConfirm": "Start new cart",
@@ -247,5 +236,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "restaurantTabMenu": "Menu",
+  "restaurantTabReviews": "Reviews",
+  "restaurantTabInfo": "Info",
+  "reviewsEmptyMessage": "No reviews yet.",
+  "infoAddressLabel": "Address",
+  "infoStatusLabel": "Status",
+  "infoDistanceLabel": "Distance",
+  "viewCartAction": "View cart"
 }

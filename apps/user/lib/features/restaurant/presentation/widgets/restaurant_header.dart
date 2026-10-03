@@ -9,6 +9,8 @@ class RestaurantHeader extends StatelessWidget {
 
   final StorefrontLocationDto location;
 
+  bool get _isOpen => location.availability == 'OPEN';
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -18,16 +20,29 @@ class RestaurantHeader extends StatelessWidget {
       nextOpensAt: location.nextOpensAt,
     );
     final cannotOrderText = describeCannotOrderReason(l10n, location.cannotOrderReason);
+    final pillLabel = _isOpen ? l10n.openStatusLabel : l10n.closedStatusLabel;
     final showBanner = !location.canOrder && cannotOrderText != null && cannotOrderText != statusText;
+    final distanceMeters = location.distanceMeters;
 
-    return Padding(
+    return Container(
       padding: const EdgeInsets.all(AmansiSpacing.m),
+      decoration: BoxDecoration(
+        color: AmansiColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: AmansiColors.textPrimary.withValues(alpha: 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              AmansiLogoImage(url: location.businessLogoUrl, size: 64),
+              AmansiImageTile(url: location.businessLogoUrl, size: 56),
               const SizedBox(width: AmansiSpacing.m),
               Expanded(
                 child: Column(
@@ -38,23 +53,52 @@ class RestaurantHeader extends StatelessWidget {
                       style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: AmansiSpacing.xs),
-                    Text(
-                      location.address,
-                      style: const TextStyle(color: AmansiColors.textMuted),
-                    ),
-                    Text(
-                      statusText,
-                      style: const TextStyle(color: AmansiColors.textMuted, fontSize: 12),
-                    ),
+                    Text(location.address, style: const TextStyle(color: AmansiColors.textMuted)),
                   ],
                 ),
               ),
+              const SizedBox(width: AmansiSpacing.s),
+              AmansiStatusPill(
+                label: pillLabel,
+                positive: _isOpen,
+              ),
             ],
           ),
+          if (statusText != pillLabel && !_isOpen) ...[
+            const SizedBox(height: AmansiSpacing.s),
+            Text(statusText, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 12)),
+          ],
+          if (distanceMeters != null) ...[
+            const Divider(height: AmansiSpacing.l),
+            _Stat(value: '${(distanceMeters / 1000).toStringAsFixed(1)} km', caption: l10n.infoDistanceLabel),
+          ],
           if (showBanner) ...[
             const SizedBox(height: AmansiSpacing.m),
             _StatusBanner(message: cannotOrderText),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.value, required this.caption});
+
+  final String value;
+  final String caption;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: Column(
+        children: [
+          Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          Text(
+            caption.toUpperCase(),
+            style: const TextStyle(color: AmansiColors.textMuted, fontSize: 11, letterSpacing: 0.5),
+          ),
         ],
       ),
     );
