@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import '../adaptive/amansi_tappable.dart';
 import '../tokens/amansi_colors.dart';
 import '../tokens/amansi_spacing.dart';
+import 'amansi_logo_image.dart';
 
 class AmansiRestaurantCard extends StatelessWidget {
   const AmansiRestaurantCard({
@@ -28,24 +30,13 @@ class AmansiRestaurantCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Opacity(
       opacity: canOrder ? 1 : 0.5,
-      child: InkWell(
+      child: AmansiTappable(
         onTap: canOrder ? onTap : null,
-        borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.all(AmansiSpacing.s),
           child: Row(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: logoUrl != null
-                    ? Image.network(logoUrl!, width: 56, height: 56, fit: BoxFit.cover)
-                    : Container(
-                        width: 56,
-                        height: 56,
-                        color: AmansiColors.surfaceMuted,
-                        child: const Icon(Icons.storefront_outlined),
-                      ),
-              ),
+              AmansiLogoImage(url: logoUrl, size: 56),
               const SizedBox(width: AmansiSpacing.m),
               Expanded(
                 child: Column(
