@@ -97,6 +97,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchUnavailableMessage => 'Search is unavailable right now.';
 
   @override
+  String get selectDeliveryAddressAction => 'Select delivery address';
+
+  @override
+  String get locationPinnedLabel => 'Location pinned';
+
+  @override
+  String get useThisLocationAction => 'Use this location';
+
+  @override
   String get newAddressTitle => 'New address';
 
   @override
@@ -317,6 +326,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myAccountTitle => 'My account';
 
   @override
+  String get avatarFieldLabel => 'Avatar';
+
+  @override
+  String get phoneNumberFieldLabel => 'Phone number';
+
+  @override
   String get nameFieldLabel => 'Name';
 
   @override
@@ -352,6 +367,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'ll need to sign in again to place orders.';
 
   @override
+  String get myFeaturesTitle => 'My features';
+
+  @override
+  String get myServicesTitle => 'My services';
+
+  @override
+  String get myFavoritesTitle => 'My favorites';
+
+  @override
+  String get recentlyViewedTitle => 'Recently viewed';
+
+  @override
+  String get myReviewsTitle => 'My reviews';
+
+  @override
+  String get invoicesTitle => 'Invoices';
+
+  @override
+  String get rewardsTitle => 'Rewards';
+
+  @override
+  String get cutleryPreferencesTitle => 'Cutlery preferences';
+
+  @override
+  String get helpFeedbackTitle => 'Help & feedback';
+
+  @override
+  String get customerSupportTitle => 'Customer support';
+
+  @override
+  String get featureComingSoonMessage => 'This feature is coming soon';
+
+  @override
   String get settingsTitle => 'Settings';
 
   @override
@@ -359,6 +407,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cacheClearedMessage => 'Cache cleared';
+
+  @override
+  String get networkDiagnosticsTitle => 'Network diagnostics';
+
+  @override
+  String get privacyManagementTitle => 'Privacy management';
+
+  @override
+  String get personalInfoCollectionListTitle =>
+      'Personal information collection list';
+
+  @override
+  String get thirdPartyDataSharingTitle => 'Third-party data sharing';
+
+  @override
+  String get generalSettingsTitle => 'General';
+
+  @override
+  String get rateUsTitle => 'Enjoying Amansi? Rate us';
 
   @override
   String get aboutAmansiTitle => 'About Amansi';
@@ -372,11 +439,70 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyPolicyAction => 'Privacy Policy';
 
   @override
-  String get privacyTitle => 'Privacy';
+  String get privacyTitle => 'Privacy management';
 
   @override
   String get privacyPolicyPendingMessage =>
       'Our Privacy Policy is being finalized and will be available here soon.';
+
+  @override
+  String get personalInformationSectionTitle => 'Personal information';
+
+  @override
+  String get personalInfoReviewTitle => 'Review & manage my information';
+
+  @override
+  String get personalInfoReviewSubtitle =>
+      'View and manage your personal information by category';
+
+  @override
+  String get personalInfoDownloadTitle => 'Download my information';
+
+  @override
+  String get systemManagementSectionTitle => 'System management';
+
+  @override
+  String get systemPermissionsTitle => 'System permissions';
+
+  @override
+  String get systemPermissionsSubtitle =>
+      'Manage the system permissions you\'ve granted this app';
+
+  @override
+  String get recommendationManagementSectionTitle => 'Recommendations';
+
+  @override
+  String get personalizedContentTitle => 'Personalized content';
+
+  @override
+  String get personalizedContentSubtitle =>
+      'Turning this off may make recommendations less relevant to you.';
+
+  @override
+  String get personalizedAdsTitle => 'Personalized ads';
+
+  @override
+  String get personalizedAdsSubtitle =>
+      'Turning this off won\'t stop ads, but they may be less relevant to you.';
+
+  @override
+  String get privacyProtectionSectionTitle => 'Privacy protection';
+
+  @override
+  String get recordingProtectionTitle => 'Delivery recording protection';
+
+  @override
+  String get recordingProtectionSubtitle =>
+      'Helps protect your rights during delivery.';
+
+  @override
+  String get privacyNoticesSectionTitle => 'Privacy notices';
+
+  @override
+  String get privacyPolicySummaryTitle => 'Privacy policy summary';
+
+  @override
+  String get appPermissionsExplainedTitle => 'App permissions explained';
 
   @override
   String get homeTabLabel => 'Home';
@@ -423,4 +549,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reasonOutsideDeliveryAreaMessage => 'Outside delivery area';
+
+  @override
+  String get avatarUpdateFailedMessage =>
+      'Couldn\'t update your photo. Please try a JPG, PNG, or WebP image.';
+
+  @override
+  String get cuisineCategoriesTitle => 'Cuisine';
+
+  @override
+  String get dietaryCategoriesTitle => 'Dietary';
+
+  @override
+  String get tagCategoriesTitle => 'Discover';
 }

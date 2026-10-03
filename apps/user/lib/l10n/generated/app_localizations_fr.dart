@@ -100,6 +100,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Recherche indisponible pour le moment.';
 
   @override
+  String get selectDeliveryAddressAction => 'Choisir l\'adresse de livraison';
+
+  @override
+  String get locationPinnedLabel => 'Position choisie';
+
+  @override
+  String get useThisLocationAction => 'Utiliser cette position';
+
+  @override
   String get newAddressTitle => 'Nouvelle adresse';
 
   @override
@@ -328,6 +337,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get myAccountTitle => 'Mon compte';
 
   @override
+  String get avatarFieldLabel => 'Photo de profil';
+
+  @override
+  String get phoneNumberFieldLabel => 'Numéro de téléphone';
+
+  @override
   String get nameFieldLabel => 'Nom';
 
   @override
@@ -363,6 +378,39 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous devrez vous reconnecter pour passer des commandes.';
 
   @override
+  String get myFeaturesTitle => 'Mes fonctionnalités';
+
+  @override
+  String get myServicesTitle => 'Mes services';
+
+  @override
+  String get myFavoritesTitle => 'Mes favoris';
+
+  @override
+  String get recentlyViewedTitle => 'Récemment consultés';
+
+  @override
+  String get myReviewsTitle => 'Mes avis';
+
+  @override
+  String get invoicesTitle => 'Factures';
+
+  @override
+  String get rewardsTitle => 'Récompenses';
+
+  @override
+  String get cutleryPreferencesTitle => 'Préférences de couverts';
+
+  @override
+  String get helpFeedbackTitle => 'Aide et retours';
+
+  @override
+  String get customerSupportTitle => 'Service client';
+
+  @override
+  String get featureComingSoonMessage => 'Cette fonctionnalité arrive bientôt';
+
+  @override
   String get settingsTitle => 'Paramètres';
 
   @override
@@ -370,6 +418,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cacheClearedMessage => 'Cache vidé';
+
+  @override
+  String get networkDiagnosticsTitle => 'Diagnostic réseau';
+
+  @override
+  String get privacyManagementTitle => 'Gestion de la confidentialité';
+
+  @override
+  String get personalInfoCollectionListTitle =>
+      'Liste de collecte des informations personnelles';
+
+  @override
+  String get thirdPartyDataSharingTitle => 'Partage de données avec des tiers';
+
+  @override
+  String get generalSettingsTitle => 'Général';
+
+  @override
+  String get rateUsTitle => 'Vous aimez Amansi ? Notez-nous';
 
   @override
   String get aboutAmansiTitle => 'À propos d\'Amansi';
@@ -383,11 +450,73 @@ class AppLocalizationsFr extends AppLocalizations {
   String get privacyPolicyAction => 'Politique de confidentialité';
 
   @override
-  String get privacyTitle => 'Confidentialité';
+  String get privacyTitle => 'Gestion de la confidentialité';
 
   @override
   String get privacyPolicyPendingMessage =>
       'Notre politique de confidentialité est en cours de finalisation et sera bientôt disponible ici.';
+
+  @override
+  String get personalInformationSectionTitle => 'Informations personnelles';
+
+  @override
+  String get personalInfoReviewTitle => 'Consulter et gérer mes informations';
+
+  @override
+  String get personalInfoReviewSubtitle =>
+      'Consultez et gérez vos informations personnelles par catégorie';
+
+  @override
+  String get personalInfoDownloadTitle => 'Télécharger mes informations';
+
+  @override
+  String get systemManagementSectionTitle => 'Gestion du système';
+
+  @override
+  String get systemPermissionsTitle => 'Autorisations système';
+
+  @override
+  String get systemPermissionsSubtitle =>
+      'Gérez les autorisations système accordées à cette application';
+
+  @override
+  String get recommendationManagementSectionTitle => 'Recommandations';
+
+  @override
+  String get personalizedContentTitle => 'Contenu personnalisé';
+
+  @override
+  String get personalizedContentSubtitle =>
+      'Désactiver ceci peut rendre les recommandations moins pertinentes.';
+
+  @override
+  String get personalizedAdsTitle => 'Publicités personnalisées';
+
+  @override
+  String get personalizedAdsSubtitle =>
+      'Désactiver ceci n\'arrête pas les publicités, mais elles seront moins pertinentes.';
+
+  @override
+  String get privacyProtectionSectionTitle => 'Protection de la vie privée';
+
+  @override
+  String get recordingProtectionTitle =>
+      'Protection par enregistrement à la livraison';
+
+  @override
+  String get recordingProtectionSubtitle =>
+      'Aide à protéger vos droits pendant la livraison.';
+
+  @override
+  String get privacyNoticesSectionTitle => 'Mentions de confidentialité';
+
+  @override
+  String get privacyPolicySummaryTitle =>
+      'Résumé de la politique de confidentialité';
+
+  @override
+  String get appPermissionsExplainedTitle =>
+      'Explication des autorisations de l\'application';
 
   @override
   String get homeTabLabel => 'Accueil';
@@ -436,4 +565,17 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get reasonOutsideDeliveryAreaMessage =>
       'En dehors de la zone de livraison';
+
+  @override
+  String get avatarUpdateFailedMessage =>
+      'Impossible de mettre à jour votre photo. Essayez une image JPG, PNG ou WebP.';
+
+  @override
+  String get cuisineCategoriesTitle => 'Cuisine';
+
+  @override
+  String get dietaryCategoriesTitle => 'Régime';
+
+  @override
+  String get tagCategoriesTitle => 'Découvrir';
 }
