@@ -21,6 +21,7 @@ class AmansiImageTile extends StatelessWidget {
               color: AmansiColors.surfaceMuted,
               child: Icon(
                 isCupertinoPlatform(context) ? CupertinoIcons.building_2_fill : Icons.storefront_outlined,
+                color: AmansiColors.textMuted,
               ),
             ),
     );
