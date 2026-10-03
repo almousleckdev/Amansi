@@ -1,0 +1,248 @@
+import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:user_app/core/config/env_config.dart';
+import 'package:user_app/core/network/api_exception.dart';
+import 'package:user_app/core/providers/env_config_provider.dart';
+import 'package:user_app/core/providers/network_providers.dart';
+import 'package:user_app/core/widgets/error_retry_view.dart';
+import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
+import 'package:user_app/features/restaurant/presentation/screens/restaurant_screen.dart';
+import 'package:user_app/features/restaurant/presentation/widgets/cart_summary_bar.dart';
+import 'package:user_app/l10n/generated/app_localizations.dart';
+
+import '../../addresses/support/fakes.dart';
+import '../../cart/support/fakes.dart';
+import '../../home/support/fakes.dart';
+import '../support/fakes.dart';
+
+class _Setup {
+  _Setup({FakeStorefrontRepository? storefront, FakeCartRepository? cart})
+      : storefront = storefront ?? (FakeStorefrontRepository()..menu = buildMenu()),
+        cart = cart ?? FakeCartRepository();
+
+  final FakeStorefrontRepository storefront;
+  final FakeCartRepository cart;
+}
+
+Future<void> _pump(
+  WidgetTester tester,
+  _Setup setup, {
+  TargetPlatform platform = TargetPlatform.android,
+}) async {
+  tester.view.physicalSize = const Size(800, 2000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        envConfigProvider.overrideWithValue(
+          const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'k'),
+        ),
+        addressRepositoryProvider.overrideWithValue(FakeAddressRepository()),
+        selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
+        storefrontRepositoryProvider.overrideWithValue(setup.storefront),
+        cartRepositoryProvider.overrideWithValue(setup.cart),
+      ],
+      child: MaterialApp(
+        theme: ThemeData(platform: platform),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const RestaurantScreen(locationId: 'loc-1', title: 'Chez Fatou'),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+AppLocalizations _l10n(WidgetTester tester) =>
+    AppLocalizations.of(tester.element(find.byType(RestaurantScreen)));
+
+Future<void> _openBurger(WidgetTester tester) async {
+  await tester.tap(find.text('Cheeseburger'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _chooseLargeAndAdd(WidgetTester tester) async {
+  await tester.tap(find.text('Large'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byType(ElevatedButton));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
+void main() {
+  testWidgets('shows the restaurant, its groups and its products with formatted prices', (tester) async {
+    await _pump(tester, _Setup());
+
+    expect(find.text('ACI 2000, Bamako'), findsOneWidget);
+    expect(find.text('Burgers'), findsNWidgets(2));
+    expect(find.text('Cheeseburger'), findsOneWidget);
+    expect(find.text('2,500 FCFA'), findsOneWidget);
+    expect(find.text('300 FCFA'), findsOneWidget);
+  });
+
+  testWidgets('shows the uncategorized products under an Other section', (tester) async {
+    final storefront = FakeStorefrontRepository()
+      ..menu = buildMenu(menuGroups: const [], uncategorized: [buildProduct(name: 'Special')]);
+    await _pump(tester, _Setup(storefront: storefront));
+
+    expect(find.text(_l10n(tester).uncategorizedGroupTitle), findsOneWidget);
+    expect(find.text('Special'), findsOneWidget);
+  });
+
+  testWidgets('shows an empty message when the menu has no products', (tester) async {
+    final storefront = FakeStorefrontRepository()..menu = buildMenu(menuGroups: const []);
+    await _pump(tester, _Setup(storefront: storefront));
+
+    expect(find.text(_l10n(tester).menuEmptyMessage), findsOneWidget);
+  });
+
+  testWidgets('shows a retryable error when the menu fails to load', (tester) async {
+    final storefront = FakeStorefrontRepository()
+      ..menu = buildMenu()
+      ..menuError = const ApiException(kind: ApiErrorKind.network);
+    await _pump(tester, _Setup(storefront: storefront));
+
+    expect(find.byType(ErrorRetryView), findsOneWidget);
+
+    storefront.menuError = null;
+    await tester.tap(find.text(_l10n(tester).tryAgainAction));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cheeseburger'), findsOneWidget);
+  });
+
+  testWidgets('a closed restaurant shows a localized reason and does not open items', (tester) async {
+    final storefront = FakeStorefrontRepository()
+      ..menu = buildMenu(
+        location: buildLocation(canOrder: false, cannotOrderReason: 'LOCATION_CLOSED', availability: 'CLOSED'),
+      );
+    await _pump(tester, _Setup(storefront: storefront));
+
+    expect(find.text(_l10n(tester).reasonLocationClosedMessage), findsOneWidget);
+    expect(find.text('LOCATION_CLOSED'), findsNothing);
+
+    await _openBurger(tester);
+
+    expect(find.byType(AmansiSelectionTile), findsNothing);
+  });
+
+  testWidgets('the add button stays disabled until the required option is chosen', (tester) async {
+    await _pump(tester, _Setup());
+    await _openBurger(tester);
+
+    final l10n = _l10n(tester);
+    expect(find.text(l10n.requiredOptionLabel), findsOneWidget);
+    expect(tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed, isNull);
+
+    await tester.tap(find.text('Large'));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed, isNotNull);
+    expect(find.text(l10n.addToCartAction('3,000 FCFA')), findsOneWidget);
+  });
+
+  testWidgets('adding sends the selection, closes the sheet and shows the cart bar', (tester) async {
+    final setup = _Setup();
+    await _pump(tester, setup);
+    await _openBurger(tester);
+
+    await tester.tap(find.text('Large'));
+    await tester.tap(find.byKey(AmansiQuantityStepper.incrementKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(ElevatedButton));
+    await tester.pumpAndSettle();
+
+    final call = setup.cart.addCalls.single;
+    expect(call.locationId, 'loc-1');
+    expect(call.productId, 'p-1');
+    expect(call.optionIds, ['large']);
+    expect(call.quantity, 2);
+    expect(find.byType(AmansiSelectionTile), findsNothing);
+    expect(find.byType(CartSummaryBar), findsOneWidget);
+  });
+
+  testWidgets('adding from another restaurant asks before replacing the cart', (tester) async {
+    final setup = _Setup();
+    setup.cart.addError = const ApiException(kind: ApiErrorKind.domainRuleViolated, code: 'CONFLICT');
+    await _pump(tester, setup);
+    await _openBurger(tester);
+    await _chooseLargeAndAdd(tester);
+
+    final l10n = _l10n(tester);
+    expect(find.text(l10n.switchRestaurantTitle), findsOneWidget);
+
+    await tester.tap(find.text(l10n.switchRestaurantConfirm));
+    await tester.pumpAndSettle();
+
+    expect(setup.cart.clearCalls, 1);
+    expect(setup.cart.addCalls, hasLength(2));
+    expect(find.byType(AmansiSelectionTile), findsNothing);
+  });
+
+  testWidgets('declining the restaurant switch keeps the cart and the sheet', (tester) async {
+    final setup = _Setup();
+    setup.cart.addError = const ApiException(kind: ApiErrorKind.domainRuleViolated, code: 'CONFLICT');
+    await _pump(tester, setup);
+    await _openBurger(tester);
+    await _chooseLargeAndAdd(tester);
+
+    await tester.tap(find.text(_l10n(tester).cancelAction));
+    await tester.pumpAndSettle();
+
+    expect(setup.cart.clearCalls, 0);
+    expect(setup.cart.addCalls, hasLength(1));
+    expect(find.byType(AmansiSelectionTile), findsWidgets);
+  });
+
+  testWidgets('a rejected add shows a localized message and keeps the sheet open', (tester) async {
+    final setup = _Setup();
+    setup.cart.addError = const ApiException(
+      kind: ApiErrorKind.domainRuleViolated,
+      code: 'DOMAIN_RULE_VIOLATED',
+      detail: 'the restaurant cannot take orders now: LOCATION_CLOSED',
+    );
+    await _pump(tester, setup);
+    await _openBurger(tester);
+    await _chooseLargeAndAdd(tester);
+
+    expect(find.text(_l10n(tester).addToCartUnavailableMessage), findsOneWidget);
+    expect(find.textContaining('LOCATION_CLOSED'), findsNothing);
+    expect(find.byType(AmansiSelectionTile), findsWidgets);
+  });
+
+  testWidgets('uses Cupertino chrome and a popup on iOS only', (tester) async {
+    await _pump(tester, _Setup(), platform: TargetPlatform.iOS);
+
+    expect(find.byType(CupertinoNavigationBar), findsOneWidget);
+    expect(find.byType(AppBar), findsNothing);
+    expect(find.byType(ActionChip), findsNothing);
+
+    await _openBurger(tester);
+
+    expect(find.byType(CupertinoPopupSurface), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byType(CupertinoListTile), findsWidgets);
+    expect(find.byType(ListTile), findsNothing);
+    expect(find.byType(IconButton), findsNothing);
+  });
+
+  testWidgets('uses Material chrome and a bottom sheet on Android only', (tester) async {
+    await _pump(tester, _Setup());
+
+    expect(find.byType(AppBar), findsOneWidget);
+    expect(find.byType(CupertinoNavigationBar), findsNothing);
+    expect(find.byType(ActionChip), findsWidgets);
+
+    await _openBurger(tester);
+
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.byType(CupertinoPopupSurface), findsNothing);
+    expect(find.byType(ListTile), findsWidgets);
+    expect(find.byType(CupertinoListTile), findsNothing);
+    expect(find.byType(CupertinoButton), findsNothing);
+  });
+}
