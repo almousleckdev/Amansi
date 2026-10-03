@@ -3,6 +3,8 @@ export 'src/tokens/amansi_spacing.dart';
 export 'src/adaptive/amansi_platform.dart';
 export 'src/adaptive/amansi_button.dart';
 export 'src/adaptive/amansi_back_button.dart';
+export 'src/adaptive/amansi_app_bar.dart';
+export 'src/adaptive/amansi_chip.dart';
 export 'src/adaptive/amansi_quantity_stepper.dart';
 export 'src/adaptive/amansi_selection_tile.dart';
 export 'src/adaptive/amansi_modal_sheet.dart';
