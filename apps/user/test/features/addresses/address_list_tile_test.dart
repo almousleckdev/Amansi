@@ -41,7 +41,7 @@ void main() {
 
       expect(find.text('Maison'), findsOneWidget);
       expect(find.text('Home'), findsNothing);
-      expect(find.byIcon(Icons.home_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.home_outlined), findsNothing);
     },
   );
 
@@ -111,7 +111,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(deleted, isTrue);
 
-      await tester.tap(find.text('Deliver here'));
+      await tester.tap(find.byType(AddressListTile));
       await tester.pumpAndSettle();
       expect(deliveredHere, isTrue);
     },

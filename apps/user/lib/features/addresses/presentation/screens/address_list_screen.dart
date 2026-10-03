@@ -76,8 +76,12 @@ class AddressListScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: AmansiColors.surface,
         surfaceTintColor: Colors.transparent,
+        centerTitle: true,
         leading: const AmansiBackButton(),
-        title: Text(l10n.myAddressesTitle),
+        title: Text(
+          l10n.myAddressesTitle,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).push(
@@ -122,8 +126,9 @@ class AddressListScreen extends ConsumerWidget {
           if (addresses.isEmpty) {
             return Center(child: Text(l10n.noSavedAddressesYet));
           }
-          return ListView.builder(
+          return ListView.separated(
             itemCount: addresses.length,
+            separatorBuilder: (context, index) => const Divider(height: 1),
             itemBuilder: (context, index) {
               final address = addresses[index];
               return AddressListTile(

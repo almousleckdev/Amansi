@@ -7,6 +7,7 @@ import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
 import 'package:user_app/features/addresses/presentation/screens/address_list_screen.dart';
 import 'package:user_app/features/addresses/presentation/screens/address_form_screen.dart';
+import 'package:user_app/features/addresses/presentation/widgets/address_list_tile.dart';
 import 'package:user_app/features/user_auth/presentation/screens/phone_entry_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
@@ -184,7 +185,7 @@ void main() {
     await tester.pumpWidget(_wrap(repository, store: store));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Deliver here'));
+    await tester.tap(find.byType(AddressListTile));
     await tester.pumpAndSettle();
 
     expect(store.stored, 'a1');

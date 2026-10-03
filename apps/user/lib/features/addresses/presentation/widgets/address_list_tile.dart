@@ -86,41 +86,72 @@ class AddressListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return ListTile(
-      title: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AddressLabelBadge(label: address.label),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(address.landmark, style: const TextStyle(fontWeight: FontWeight.w600)),
-          ),
-        ],
-      ),
-      subtitle: Row(
-        children: [
-          Text(address.recipientName),
-          if (address.isDefault) ...[
-            const SizedBox(width: 8),
-            Chip(
-              label: Text(l10n.defaultAddressBadge),
-              visualDensity: VisualDensity.compact,
+    return InkWell(
+      onTap: onDeliverHere,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AmansiSpacing.m,
+          vertical: AmansiSpacing.m,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      AddressLabelBadge(label: address.label),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          address.landmark,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          address.recipientName,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: AmansiColors.textMuted),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        address.recipientPhone,
+                        style: const TextStyle(color: AmansiColors.textMuted),
+                      ),
+                      if (address.isDefault) ...[
+                        const SizedBox(width: 8),
+                        Text(
+                          l10n.defaultAddressBadge,
+                          style: const TextStyle(
+                            color: AmansiColors.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.edit_outlined, color: AmansiColors.primary),
+              onPressed: () => _showActions(context),
             ),
           ],
-        ],
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextButton(
-            onPressed: onDeliverHere,
-            child: Text(l10n.deliverHereAction),
-          ),
-          IconButton(
-            icon: const Icon(Icons.edit_outlined, color: AmansiColors.primary),
-            onPressed: () => _showActions(context),
-          ),
-        ],
+        ),
       ),
     );
   }
