@@ -50,6 +50,8 @@ amansi:
     api-secret: ${AMANSI_CLOUDINARY_API_SECRET:}
   addresses:
     max-per-customer: 10
+  storefront:
+    enforce-delivery-area: ${AMANSI_ENFORCE_DELIVERY_AREA:true}
   cart:
     max-quantity-per-line: 20
     max-lines: 30

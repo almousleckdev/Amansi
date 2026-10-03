@@ -5,6 +5,7 @@ import com.amansi.sharedkernel.BusinessType;
 import com.amansi.sharedkernel.GeoPoint;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
+import com.amansi.vendormanagement.domain.DeliveryAreaPolicy;
 import com.amansi.vendormanagement.domain.LocationAvailability;
 import com.amansi.vendormanagement.domain.OperatingZone;
 import com.amansi.vendormanagement.domain.OrderingEligibility;
@@ -26,10 +27,13 @@ public class StorefrontLocationQueryService {
 
     private final PublicLocationReader reader;
     private final Clock clock;
+    private final DeliveryAreaPolicy deliveryAreaPolicy;
 
-    public StorefrontLocationQueryService(PublicLocationReader reader, Clock clock) {
+    public StorefrontLocationQueryService(
+            PublicLocationReader reader, Clock clock, DeliveryAreaPolicy deliveryAreaPolicy) {
         this.reader = reader;
         this.clock = clock;
+        this.deliveryAreaPolicy = deliveryAreaPolicy;
     }
 
     @Transactional(readOnly = true)
@@ -49,18 +53,24 @@ public class StorefrontLocationQueryService {
     private PublicLocation viewOf(PublicLocationSnapshot snapshot, Instant now) {
         var hours = snapshot.openingHours();
         var availability = LocationAvailability.of(snapshot.status(), hours, now, OperatingZone.MALI);
+        var distance = snapshot.distanceMeters();
+        var distanceToEnforce = deliveryAreaPolicy.enforced() ? distance : null;
         var blockedBy = OrderingEligibility.blockedBy(
-            snapshot.businessStatus(), availability, snapshot.deliveryRadiusMeters(), snapshot.distanceMeters());
+            snapshot.businessStatus(), availability, snapshot.deliveryRadiusMeters(), distanceToEnforce);
         var nextOpensAt = availability == LocationAvailability.OPEN || hours == null
             ? null
             : hours.nextOpeningAfter(now, OperatingZone.MALI);
-        var distance = snapshot.distanceMeters();
         return new PublicLocation(
             snapshot.id(), snapshot.businessId(), snapshot.name(), snapshot.address(), snapshot.city(),
             snapshot.province(), snapshot.businessDisplayName(), snapshot.businessLogoUrl(),
             snapshot.businessType(), availability.name(), nextOpensAt, distance,
-            distance == null ? null : OrderingEligibility.isDeliverable(snapshot.deliveryRadiusMeters(), distance),
+            distance == null ? null : isDeliverable(snapshot, distance),
             blockedBy == null, blockedBy == null ? null : blockedBy.name());
+    }
+
+    private boolean isDeliverable(PublicLocationSnapshot snapshot, double distance) {
+        return !deliveryAreaPolicy.enforced()
+            || OrderingEligibility.isDeliverable(snapshot.deliveryRadiusMeters(), distance);
     }
 
     public record PublicLocation(

@@ -1,0 +1,87 @@
+package com.amansi.vendormanagement.application;
+
+import com.amansi.sharedkernel.BusinessType;
+import com.amansi.sharedkernel.GeoPoint;
+import com.amansi.sharedkernel.Page;
+import com.amansi.sharedkernel.PageRequest;
+import com.amansi.vendormanagement.domain.BusinessStatus;
+import com.amansi.vendormanagement.domain.DeliveryAreaPolicy;
+import com.amansi.vendormanagement.domain.LocationStatus;
+import com.amansi.vendormanagement.domain.OpeningHours;
+import com.amansi.vendormanagement.domain.PublicLocationReader;
+import com.amansi.vendormanagement.domain.PublicLocationSnapshot;
+import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.Test;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalTime;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class StorefrontDeliveryAreaPolicyTests {
+
+    private static final Clock NOON = Clock.fixed(Instant.parse("2026-09-25T12:00:00Z"), ZoneOffset.UTC);
+    private static final GeoPoint PIN = GeoPoint.of(0.4162, 9.4673);
+    private static final UUID LOCATION_ID = UUID.randomUUID();
+
+    private static PublicLocationSnapshot snapshotAt(@Nullable Double distanceMeters) {
+        return new PublicLocationSnapshot(
+            LOCATION_ID, UUID.randomUUID(), "Sky Buffet", "ACI 2000", "Bamako", "District", LocationStatus.OPEN, 3000,
+            OpeningHours.everyDay(LocalTime.of(8, 0), LocalTime.of(22, 0)), "Sky Buffet", null,
+            BusinessType.RESTAURANT, BusinessStatus.ACTIVE, distanceMeters);
+    }
+
+    private static StorefrontLocationQueryService serviceWith(DeliveryAreaPolicy policy, @Nullable Double distance) {
+        PublicLocationReader reader = new PublicLocationReader() {
+            @Override
+            public Page<PublicLocationSnapshot> findPage(@Nullable GeoPoint pin, PageRequest pageRequest) {
+                return new Page<>(List.of(snapshotAt(distance)), 0, 20, 1);
+            }
+
+            @Override
+            public Optional<PublicLocationSnapshot> findById(UUID locationId, @Nullable GeoPoint pin) {
+                return Optional.of(snapshotAt(distance));
+            }
+        };
+        return new StorefrontLocationQueryService(reader, NOON, policy);
+    }
+
+    @Test
+    void enforcingBlocksALocationBeyondItsDeliveryRadius() {
+        var view = serviceWith(DeliveryAreaPolicy.enforcing(), 1_000_000.0).find(LOCATION_ID, PIN).orElseThrow();
+
+        assertThat(view.canOrder()).isFalse();
+        assertThat(view.cannotOrderReason()).isEqualTo("OUTSIDE_DELIVERY_AREA");
+        assertThat(view.deliverable()).isFalse();
+    }
+
+    @Test
+    void ignoringLetsAnOpenLocationTakeOrdersFromAnywhereAndKeepsTheRealDistance() {
+        var view = serviceWith(DeliveryAreaPolicy.ignoring(), 1_000_000.0).find(LOCATION_ID, PIN).orElseThrow();
+
+        assertThat(view.canOrder()).isTrue();
+        assertThat(view.cannotOrderReason()).isNull();
+        assertThat(view.deliverable()).isTrue();
+        assertThat(view.distanceMeters()).isEqualTo(1_000_000.0);
+    }
+
+    @Test
+    void ignoringStillAppliesToTheListAndStillRespectsOtherReasons() {
+        var page = serviceWith(DeliveryAreaPolicy.ignoring(), 1_000_000.0).list(PIN, PageRequest.of(0, 20, 50));
+
+        assertThat(page.items()).singleElement().satisfies(location -> assertThat(location.canOrder()).isTrue());
+    }
+
+    @Test
+    void ignoringWithoutAPinStaysUndetermined() {
+        var view = serviceWith(DeliveryAreaPolicy.ignoring(), null).find(LOCATION_ID, null).orElseThrow();
+
+        assertThat(view.deliverable()).isNull();
+        assertThat(view.canOrder()).isTrue();
+    }
+}
