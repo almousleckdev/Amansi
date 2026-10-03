@@ -6,6 +6,7 @@ import '../../../addresses/presentation/providers/address_list_provider.dart';
 import '../../../addresses/presentation/providers/selected_address_provider.dart';
 import '../../../addresses/presentation/screens/address_list_screen.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../restaurant/presentation/screens/restaurant_screen.dart';
 import '../../data/category_icon.dart';
 import '../../data/storefront_status.dart';
 import '../providers/category_list_provider.dart';
@@ -165,6 +166,14 @@ class HomeScreen extends ConsumerWidget {
                               canOrder: location.canOrder,
                               cannotOrderReasonText:
                                   describeCannotOrderReason(l10n, location.cannotOrderReason),
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => RestaurantScreen(
+                                    locationId: location.id,
+                                    title: location.businessDisplayName,
+                                  ),
+                                ),
+                              ),
                             ),
                           )
                           .toList(),

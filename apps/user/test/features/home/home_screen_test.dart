@@ -10,9 +10,12 @@ import 'package:user_app/features/addresses/presentation/providers/selected_addr
 import 'package:user_app/features/home/data/category_dto.dart';
 import 'package:user_app/features/home/data/storefront_location_dto.dart';
 import 'package:user_app/features/home/presentation/screens/home_screen.dart';
+import 'package:user_app/features/restaurant/presentation/screens/restaurant_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../addresses/support/fakes.dart';
+import '../cart/support/fakes.dart';
+import '../restaurant/support/fakes.dart';
 import 'support/fakes.dart';
 
 Widget _harness({
@@ -33,6 +36,7 @@ Widget _harness({
       selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
       categoryRepositoryProvider.overrideWithValue(categoryRepo),
       storefrontRepositoryProvider.overrideWithValue(storefrontRepo),
+      cartRepositoryProvider.overrideWithValue(FakeCartRepository()),
     ],
     child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -181,5 +185,35 @@ void main() {
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
     expect(find.text(l10n.searchComingSoonMessage), findsOneWidget);
     expect(tester.testTextInput.isVisible, isFalse);
+  });
+
+  testWidgets('tapping an open restaurant opens its page', (tester) async {
+    final storefrontRepo = FakeStorefrontRepository()
+      ..locations = [buildLocation()]
+      ..menu = buildMenu();
+    await tester.pumpWidget(_harness(storefrontRepository: storefrontRepo));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Chez Fatou'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RestaurantScreen), findsOneWidget);
+    expect(storefrontRepo.lastMenuLocationId, 'loc-1');
+    expect(find.text('Cheeseburger'), findsOneWidget);
+  });
+
+  testWidgets('a restaurant that cannot take orders still opens so the customer sees why', (tester) async {
+    final storefrontRepo = FakeStorefrontRepository()
+      ..locations = [buildLocation(canOrder: false, cannotOrderReason: 'LOCATION_CLOSED')]
+      ..menu = buildMenu(
+        location: buildLocation(canOrder: false, cannotOrderReason: 'LOCATION_CLOSED'),
+      );
+    await tester.pumpWidget(_harness(storefrontRepository: storefrontRepo));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Chez Fatou'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RestaurantScreen), findsOneWidget);
   });
 }
