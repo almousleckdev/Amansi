@@ -1,4 +1,5 @@
 import '../../../core/network/api_client.dart';
+import '../../restaurant/data/restaurant_menu_dto.dart';
 import 'storefront_location_dto.dart';
 
 class StorefrontRepository {
@@ -19,5 +20,16 @@ class StorefrontRepository {
     return items
         .map((json) => StorefrontLocationDto.fromJson(json as Map<String, dynamic>))
         .toList();
+  }
+
+  Future<RestaurantMenuDto> fetchMenu(String locationId, {double? latitude, double? longitude}) async {
+    final response = await _client.get(
+      '$_basePath/$locationId/menu',
+      queryParameters: {
+        'lat': ?latitude,
+        'lng': ?longitude,
+      },
+    );
+    return RestaurantMenuDto.fromJson(response.data as Map<String, dynamic>);
   }
 }
