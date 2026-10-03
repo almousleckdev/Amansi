@@ -3,16 +3,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../core/network/api_exception.dart';
-import '../../../../core/network/api_error_localizer.dart';
 import '../../../../core/providers/network_providers.dart';
+import '../../../../core/widgets/grouped_row.dart';
+import '../../../../core/widgets/grouped_section.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../user_auth/presentation/screens/phone_entry_screen.dart';
 import '../../../user_auth/presentation/screens/set_password_screen.dart';
 import '../../data/customer_profile_dto.dart';
 import '../providers/customer_profile_provider.dart';
 
+typedef PickImage = Future<XFile?> Function();
+
+Future<XFile?> _defaultPickImage() => ImagePicker().pickImage(source: ImageSource.gallery);
+
 class MyAccountScreen extends ConsumerStatefulWidget {
-  const MyAccountScreen({super.key});
+  const MyAccountScreen({super.key, this.pickImage = _defaultPickImage});
+
+  final PickImage pickImage;
 
   @override
   ConsumerState<MyAccountScreen> createState() => _MyAccountScreenState();
@@ -21,9 +28,9 @@ class MyAccountScreen extends ConsumerStatefulWidget {
 class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
-  bool _saving = false;
   bool _prefilled = false;
-  String? _errorText;
+  bool _uploadingAvatar = false;
+  bool _pickingAvatar = false;
   String? _phoneNumber;
   String? _avatarUrl;
 
@@ -45,42 +52,90 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
 
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
-    setState(() {
-      _saving = true;
-      _errorText = null;
-    });
     try {
       await ref.read(customerProfileRepositoryProvider).updateProfile(
             name: _nameController.text.trim().isEmpty ? null : _nameController.text.trim(),
             email: _emailController.text.trim().isEmpty ? null : _emailController.text.trim(),
           );
       if (mounted) {
-        setState(() => _saving = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.profileSaveSuccessMessage)),
         );
       }
-    } on ApiException catch (error) {
+    } on ApiException catch (_) {
       if (mounted) {
-        setState(() {
-          _saving = false;
-          _errorText = localizeApiError(context, error);
-        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.errorGeneric)),
+        );
       }
     }
   }
 
+  Future<void> _editField({
+    required String title,
+    required String hintText,
+    required TextEditingController controller,
+    TextInputType? keyboardType,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    final draftController = TextEditingController(text: controller.text);
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.only(
+          left: AmansiSpacing.m,
+          right: AmansiSpacing.m,
+          top: AmansiSpacing.l,
+          bottom: MediaQuery.of(sheetContext).viewInsets.bottom + AmansiSpacing.l,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+            const SizedBox(height: AmansiSpacing.m),
+            AmansiTextField(
+              hintText: hintText,
+              controller: draftController,
+              keyboardType: keyboardType,
+              autofocus: true,
+            ),
+            const SizedBox(height: AmansiSpacing.l),
+            SizedBox(
+              width: double.infinity,
+              child: AmansiButton(
+                label: l10n.saveAction,
+                onPressed: () => Navigator.of(sheetContext).pop(true),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (saved == true) {
+      setState(() => controller.text = draftController.text);
+      await _save();
+    }
+  }
+
   Future<void> _pickAvatar() async {
+    if (_uploadingAvatar || _pickingAvatar) return;
+    _pickingAvatar = true;
+    setState(() => _uploadingAvatar = true);
     final l10n = AppLocalizations.of(context);
     try {
-      final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+      final picked = await widget.pickImage();
       if (picked == null) return;
       final profile = await ref.read(customerProfileRepositoryProvider).replaceAvatar(picked.path);
       if (mounted) setState(() => _avatarUrl = profile.avatarUrl);
-    } on ApiException catch (error) {
+    } on ApiException catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(localizeApiError(context, error))),
+          SnackBar(content: Text(l10n.avatarUpdateFailedMessage)),
         );
       }
     } catch (_) {
@@ -89,6 +144,9 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
           SnackBar(content: Text(l10n.errorGeneric)),
         );
       }
+    } finally {
+      _pickingAvatar = false;
+      if (mounted) setState(() => _uploadingAvatar = false);
     }
   }
 
@@ -130,10 +188,10 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
         MaterialPageRoute<void>(builder: (_) => const PhoneEntryScreen()),
         (route) => false,
       );
-    } on ApiException catch (error) {
+    } on ApiException catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(localizeApiError(context, error))),
+          SnackBar(content: Text(l10n.errorGeneric)),
         );
       }
     }
@@ -145,12 +203,13 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
     final profileAsync = ref.watch(customerProfileProvider);
 
     return Scaffold(
-      backgroundColor: AmansiColors.surface,
+      backgroundColor: AmansiColors.surfaceMuted,
       appBar: AppBar(
         backgroundColor: AmansiColors.surface,
         surfaceTintColor: Colors.transparent,
+        centerTitle: true,
         leading: const AmansiBackButton(),
-        title: Text(l10n.myAccountTitle),
+        title: Text(l10n.myAccountTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
       ),
       body: profileAsync.when(
         loading: () => const Center(child: CircularProgressIndicator.adaptive()),
@@ -172,76 +231,97 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
         ),
         data: (profile) {
           _prefillIfNeeded(profile);
-          return ListView(
-            padding: const EdgeInsets.all(AmansiSpacing.m),
+          return Column(
             children: [
-              Center(
-                child: GestureDetector(
-                  onTap: _pickAvatar,
-                  child: CircleAvatar(
-                    radius: 40,
-                    backgroundColor: AmansiColors.surfaceMuted,
-                    backgroundImage: _avatarUrl != null ? NetworkImage(_avatarUrl!) : null,
-                    child: _avatarUrl == null
-                        ? const Icon(Icons.person_outline, size: 40, color: AmansiColors.primary)
-                        : null,
+              Expanded(
+                child: ListView(
+                  children: [
+                    const SizedBox(height: AmansiSpacing.s),
+                    _buildRows(l10n),
+                  ],
+                ),
+              ),
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(AmansiSpacing.m),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: AmansiButton(
+                      label: l10n.logOutAction,
+                      backgroundColor: AmansiColors.danger,
+                      foregroundColor: Colors.white,
+                      onPressed: _logOut,
+                    ),
                   ),
                 ),
-              ),
-              Center(
-                child: TextButton(
-                  onPressed: _pickAvatar,
-                  child: Text(l10n.changeAvatarAction),
-                ),
-              ),
-              const SizedBox(height: AmansiSpacing.m),
-              if (_phoneNumber != null)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.phone_outlined, color: AmansiColors.primary),
-                  title: Text(_phoneNumber!),
-                ),
-              AmansiTextField(
-                label: l10n.nameFieldLabel,
-                hintText: l10n.nameFieldHint,
-                controller: _nameController,
-              ),
-              const SizedBox(height: AmansiSpacing.m),
-              AmansiTextField(
-                label: l10n.emailFieldLabel,
-                hintText: l10n.emailFieldHint,
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-              ),
-              if (_errorText != null) ...[
-                const SizedBox(height: AmansiSpacing.m),
-                Text(_errorText!, style: const TextStyle(color: Colors.red)),
-              ],
-              const SizedBox(height: AmansiSpacing.l),
-              SizedBox(
-                width: double.infinity,
-                child: AmansiButton(label: l10n.saveAction, loading: _saving, onPressed: _save),
-              ),
-              const SizedBox(height: AmansiSpacing.l),
-              ListTile(
-                title: Text(l10n.accountPasswordLabel),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const SetPasswordScreen()),
-                ),
-              ),
-              ListTile(
-                title: Text(l10n.logOutAction),
-                onTap: _logOut,
-              ),
-              ListTile(
-                title: Text(l10n.deleteAccountAction, style: const TextStyle(color: Colors.red)),
-                onTap: _deleteAccount,
               ),
             ],
           );
         },
       ),
+    );
+  }
+
+  Widget _buildRows(AppLocalizations l10n) {
+    return GroupedSection(
+      rows: [
+        GroupedRow(
+          label: l10n.avatarFieldLabel,
+          onTap: _uploadingAvatar ? null : _pickAvatar,
+          trailing: _uploadingAvatar
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                )
+              : CircleAvatar(
+                  radius: 20,
+                  backgroundColor: AmansiColors.surfaceMuted,
+                  backgroundImage: _avatarUrl != null ? NetworkImage(_avatarUrl!) : null,
+                  child: _avatarUrl == null
+                      ? const Icon(Icons.person_outline, size: 20, color: AmansiColors.primary)
+                      : null,
+                ),
+        ),
+        GroupedRow(
+          label: l10n.nameFieldLabel,
+          value: _nameController.text.isEmpty ? l10n.nameFieldHint : _nameController.text,
+          onTap: () => _editField(
+            title: l10n.nameFieldLabel,
+            hintText: l10n.nameFieldHint,
+            controller: _nameController,
+            keyboardType: TextInputType.name,
+          ),
+        ),
+        GroupedRow(
+          label: l10n.emailFieldLabel,
+          value: _emailController.text.isEmpty ? l10n.emailFieldHint : _emailController.text,
+          onTap: () => _editField(
+            title: l10n.emailFieldLabel,
+            hintText: l10n.emailFieldHint,
+            controller: _emailController,
+            keyboardType: TextInputType.emailAddress,
+          ),
+        ),
+        GroupedRow(
+          label: l10n.accountPasswordLabel,
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const SetPasswordScreen()),
+          ),
+        ),
+        if (_phoneNumber != null)
+          GroupedRow(
+            label: l10n.phoneNumberFieldLabel,
+            value: _phoneNumber,
+            showChevron: false,
+          ),
+        GroupedRow(
+          label: l10n.deleteAccountAction,
+          labelColor: AmansiColors.danger,
+          onTap: _deleteAccount,
+        ),
+      ],
     );
   }
 }

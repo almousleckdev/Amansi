@@ -29,7 +29,7 @@ void main() {
     expect(find.textContaining('1.0.0'), findsOneWidget);
   });
 
-  testWidgets('tapping Privacy Policy opens the privacy screen', (tester) async {
+  testWidgets('tapping Privacy management opens the privacy screen', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -40,10 +40,27 @@ void main() {
     await tester.pumpAndSettle();
 
     final l10n = AppLocalizations.of(tester.element(find.byType(SettingsScreen)));
-    await tester.tap(find.text(l10n.privacyPolicyAction));
+    await tester.tap(find.text(l10n.privacyManagementTitle));
     await tester.pumpAndSettle();
 
     expect(find.byType(PrivacyScreen), findsOneWidget);
+  });
+
+  testWidgets('tapping a not-yet-implemented row shows a coming-soon message', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const SettingsScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(SettingsScreen)));
+    await tester.tap(find.text(l10n.networkDiagnosticsTitle));
+    await tester.pump();
+
+    expect(find.text(l10n.featureComingSoonMessage), findsOneWidget);
   });
 
   testWidgets('tapping Clear cache actually clears the image cache and shows a confirmation', (tester) async {

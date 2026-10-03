@@ -2,95 +2,46 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/core/network/auth_token_store.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/network_providers.dart';
-import 'package:user_app/features/profile/data/customer_profile_dto.dart';
-import 'package:user_app/features/profile/data/customer_profile_repository.dart';
 import 'package:user_app/features/profile/presentation/screens/my_account_screen.dart';
 import 'package:user_app/features/user_auth/presentation/screens/phone_entry_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
-class _FakeCustomerProfileRepository implements CustomerProfileRepository {
-  bool deleteCalled = false;
-  String? savedName;
-  String? savedEmail;
-  CustomerProfileDto profile = const CustomerProfileDto(
-    id: 'u1',
-    phoneNumber: '+22370000000',
-    name: 'Existing Name',
-    email: 'existing@example.com',
-  );
-  Exception? getProfileError;
+import '../user_auth/support/fakes.dart';
+import 'support/fakes.dart';
 
-  @override
-  Future<CustomerProfileDto> getProfile() async {
-    if (getProfileError != null) throw getProfileError!;
-    return profile;
-  }
-
-  @override
-  Future<CustomerProfileDto> updateProfile({String? name, String? email}) async {
-    savedName = name;
-    savedEmail = email;
-    return CustomerProfileDto(id: 'u1', name: name, email: email);
-  }
-
-  @override
-  Future<CustomerProfileDto> replaceAvatar(String filePath) async {
-    throw UnimplementedError();
-  }
-
-  @override
-  Future<void> deleteAccount() async {
-    deleteCalled = true;
-  }
-}
-
-class _FakeAuthTokenStore extends AuthTokenStore {
-  bool cleared = false;
-
-  @override
-  Future<void> clear() async {
-    cleared = true;
-  }
-
-  @override
-  Future<String?> readAccessToken() async => 'token';
-
-  @override
-  Future<String?> readRefreshToken() async => 'refresh';
-
-  @override
-  Future<void> saveTokenPair({required String accessToken, required String refreshToken}) async {}
-}
-
-Widget _harness(_FakeCustomerProfileRepository repository) {
+Widget _harness(
+  FakeCustomerProfileRepository repository, {
+  Future<XFile?> Function()? pickImage,
+}) {
   return ProviderScope(
     overrides: [
       customerProfileRepositoryProvider.overrideWithValue(repository),
-      authTokenStoreProvider.overrideWithValue(_FakeAuthTokenStore()),
+      authTokenStoreProvider.overrideWithValue(FakeAuthTokenStore()),
     ],
     child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const MyAccountScreen(),
+      home: MyAccountScreen(pickImage: pickImage ?? () async => XFile('test.png')),
     ),
   );
 }
 
 void main() {
   testWidgets('prefills name, email, and phone from the loaded profile', (tester) async {
-    final repository = _FakeCustomerProfileRepository();
+    final repository = FakeCustomerProfileRepository();
     await tester.pumpWidget(_harness(repository));
     await tester.pumpAndSettle();
 
-    final nameField = tester.widget<TextField>(find.byType(TextField).first);
-    expect(nameField.controller!.text, 'Existing Name');
-    expect(find.textContaining('+22370000000'), findsOneWidget);
+    expect(find.text('Existing Name'), findsOneWidget);
+    expect(find.text('existing@example.com'), findsOneWidget);
+    expect(find.text('+22370000000'), findsOneWidget);
   });
 
   testWidgets('shows an error with retry when the profile fails to load', (tester) async {
-    final repository = _FakeCustomerProfileRepository()..getProfileError = Exception('boom');
+    final repository = FakeCustomerProfileRepository()..getProfileError = Exception('boom');
     await tester.pumpWidget(_harness(repository));
     await tester.pumpAndSettle();
 
@@ -105,22 +56,63 @@ void main() {
     expect(find.text(l10n.errorGeneric), findsNothing);
   });
 
-  testWidgets('saving the name and email calls updateProfile with the current field values', (tester) async {
-    final repository = _FakeCustomerProfileRepository();
+  testWidgets('editing the name opens an edit sheet and calls updateProfile', (tester) async {
+    final repository = FakeCustomerProfileRepository();
     await tester.pumpWidget(_harness(repository));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(AmansiTextField).first, 'Aïcha Traoré');
     final l10n = AppLocalizations.of(tester.element(find.byType(MyAccountScreen)));
+    await tester.tap(find.text(l10n.nameFieldLabel));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(AmansiTextField), 'Aïcha Traoré');
     await tester.tap(find.widgetWithText(AmansiButton, l10n.saveAction));
     await tester.pumpAndSettle();
 
     expect(repository.savedName, 'Aïcha Traoré');
     expect(repository.savedEmail, 'existing@example.com');
+    expect(find.text('Aïcha Traoré'), findsOneWidget);
+  });
+
+  testWidgets('a rejected avatar upload shows a localized error, not the raw server detail', (tester) async {
+    final repository = FakeCustomerProfileRepository()
+      ..replaceAvatarError = const ApiException(
+        kind: ApiErrorKind.domainRuleViolated,
+        detail: 'the avatar must be a JPG, PNG or WebP image',
+      );
+    await tester.pumpWidget(_harness(repository));
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(MyAccountScreen)));
+    await tester.tap(find.text(l10n.avatarFieldLabel));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.avatarUpdateFailedMessage), findsOneWidget);
+    expect(find.text('the avatar must be a JPG, PNG or WebP image'), findsNothing);
+  });
+
+  testWidgets('tapping the avatar row twice quickly only starts one upload', (tester) async {
+    final repository = FakeCustomerProfileRepository();
+    await tester.pumpWidget(
+      _harness(
+        repository,
+        pickImage: () => Future.delayed(const Duration(milliseconds: 50), () => XFile('test.png')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(MyAccountScreen)));
+    final avatarRow = find.text(l10n.avatarFieldLabel);
+    await tester.tap(avatarRow);
+    await tester.tap(avatarRow);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+
+    expect(repository.replaceAvatarCallCount, 1);
   });
 
   testWidgets('confirming account deletion calls deleteAccount and returns to phone entry', (tester) async {
-    final repository = _FakeCustomerProfileRepository();
+    final repository = FakeCustomerProfileRepository();
     await tester.pumpWidget(_harness(repository));
     await tester.pumpAndSettle();
 
@@ -136,7 +128,7 @@ void main() {
   });
 
   testWidgets('declining the delete confirmation does not call deleteAccount', (tester) async {
-    final repository = _FakeCustomerProfileRepository();
+    final repository = FakeCustomerProfileRepository();
     await tester.pumpWidget(_harness(repository));
     await tester.pumpAndSettle();
 
@@ -149,5 +141,19 @@ void main() {
 
     expect(repository.deleteCalled, isFalse);
     expect(find.byType(MyAccountScreen), findsOneWidget);
+  });
+
+  testWidgets('logging out clears the session and returns to phone entry', (tester) async {
+    final repository = FakeCustomerProfileRepository();
+    await tester.pumpWidget(_harness(repository));
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(MyAccountScreen)));
+    await tester.tap(find.widgetWithText(AmansiButton, l10n.logOutAction));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.logOutAction).last);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PhoneEntryScreen), findsOneWidget);
   });
 }
