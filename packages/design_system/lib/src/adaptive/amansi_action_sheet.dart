@@ -1,11 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'amansi_platform.dart';
 
 enum DocumentAction { camera, gallery, pdf }
 
 Future<DocumentAction?> showAmansiDocumentActionSheet(BuildContext context) async {
-  final platform = Theme.of(context).platform;
-  final isIOS = platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
+  final isIOS = isCupertinoPlatform(context);
 
   if (isIOS) {
     return showCupertinoModalPopup<DocumentAction>(

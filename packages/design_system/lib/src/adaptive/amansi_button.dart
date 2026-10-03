@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'amansi_platform.dart';
 
 class AmansiButton extends StatelessWidget {
   const AmansiButton({
@@ -25,11 +26,7 @@ class AmansiButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final platform = Theme.of(context).platform;
-    if (platform == TargetPlatform.iOS || platform == TargetPlatform.macOS) {
-      return _buildCupertino();
-    }
-    return _buildMaterial();
+    return isCupertinoPlatform(context) ? _buildCupertino() : _buildMaterial();
   }
 
   Widget _buildContent() {

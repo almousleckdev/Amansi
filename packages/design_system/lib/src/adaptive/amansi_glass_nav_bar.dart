@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../tokens/amansi_colors.dart';
+import 'amansi_platform.dart';
 
 class AmansiGlassNavItem {
   const AmansiGlassNavItem({required this.icon, required this.label});
@@ -25,8 +26,7 @@ class AmansiGlassNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final platform = Theme.of(context).platform;
-    final isIOS = platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
+    final isIOS = isCupertinoPlatform(context);
 
     return ClipRect(
       child: BackdropFilter(
