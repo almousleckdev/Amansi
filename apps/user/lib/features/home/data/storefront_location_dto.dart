@@ -1,6 +1,8 @@
 class StorefrontLocationDto {
   const StorefrontLocationDto({
     required this.id,
+    required this.name,
+    required this.address,
     required this.businessDisplayName,
     this.businessLogoUrl,
     required this.availability,
@@ -11,6 +13,8 @@ class StorefrontLocationDto {
   });
 
   final String id;
+  final String name;
+  final String address;
   final String businessDisplayName;
   final String? businessLogoUrl;
   final String availability;
@@ -23,6 +27,8 @@ class StorefrontLocationDto {
     final business = json['business'] as Map<String, dynamic>;
     return StorefrontLocationDto(
       id: json['id'] as String,
+      name: json['name'] as String,
+      address: json['address'] as String,
       businessDisplayName: business['displayName'] as String,
       businessLogoUrl: business['logoUrl'] as String?,
       availability: json['availability'] as String,

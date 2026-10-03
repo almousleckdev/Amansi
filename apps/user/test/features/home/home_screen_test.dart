@@ -84,6 +84,8 @@ void main() {
         restaurants: const [
           StorefrontLocationDto(
             id: 'loc-1',
+            name: 'Main branch',
+            address: 'ACI 2000',
             businessDisplayName: 'Chez Fatou',
             availability: 'OPEN',
             distanceMeters: 1200,
@@ -103,6 +105,8 @@ void main() {
         restaurants: const [
           StorefrontLocationDto(
             id: 'loc-1',
+            name: 'Main branch',
+            address: 'ACI 2000',
             businessDisplayName: 'Far Kitchen',
             availability: 'OPEN',
             canOrder: false,
@@ -154,6 +158,8 @@ void main() {
     storefrontRepo.locations = const [
       StorefrontLocationDto(
         id: 'loc-1',
+        name: 'Main branch',
+        address: 'ACI 2000',
         businessDisplayName: 'Chez Fatou',
         availability: 'OPEN',
         canOrder: true,

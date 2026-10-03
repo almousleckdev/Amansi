@@ -19,6 +19,8 @@ void main() {
     });
 
     expect(dto.id, 'loc-1');
+    expect(dto.name, 'Chez Fatou - ACI 2000');
+    expect(dto.address, 'ACI 2000');
     expect(dto.businessDisplayName, 'Chez Fatou');
     expect(dto.businessLogoUrl, 'https://x/logo.png');
     expect(dto.availability, 'OPEN');
