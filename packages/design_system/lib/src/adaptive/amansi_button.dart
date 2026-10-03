@@ -19,62 +19,76 @@ class AmansiButton extends StatelessWidget {
   final Color? backgroundColor;
   final Color? foregroundColor;
 
+  bool get _hasColorOverride => backgroundColor != null || foregroundColor != null;
+
+  VoidCallback? get _effectiveOnPressed => loading ? null : onPressed;
+
   @override
   Widget build(BuildContext context) {
     final platform = Theme.of(context).platform;
-    final child = loading
-        ? SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator.adaptive(
-              strokeWidth: 2,
-              valueColor: foregroundColor != null
-                  ? AlwaysStoppedAnimation<Color>(foregroundColor!)
-                  : null,
-            ),
-          )
-        : Text(
-            label,
-            style: foregroundColor != null ? TextStyle(color: foregroundColor) : null,
-          );
-
     if (platform == TargetPlatform.iOS || platform == TargetPlatform.macOS) {
-      if (secondary) {
-        return CupertinoButton(
-          color: backgroundColor,
-          onPressed: loading ? null : onPressed,
-          child: child,
-        );
-      }
-      return CupertinoButton.filled(
-        color: backgroundColor,
-        onPressed: loading ? null : onPressed,
-        child: child,
+      return _buildCupertino();
+    }
+    return _buildMaterial();
+  }
+
+  Widget _buildContent() {
+    if (loading) {
+      return SizedBox(
+        width: 20,
+        height: 20,
+        child: CircularProgressIndicator.adaptive(
+          strokeWidth: 2,
+          valueColor: foregroundColor == null
+              ? null
+              : AlwaysStoppedAnimation<Color>(foregroundColor!),
+        ),
       );
     }
+    return Text(
+      label,
+      style: foregroundColor == null ? null : TextStyle(color: foregroundColor),
+    );
+  }
 
+  Widget _buildCupertino() {
+    if (secondary) {
+      return CupertinoButton(
+        color: backgroundColor,
+        onPressed: _effectiveOnPressed,
+        child: _buildContent(),
+      );
+    }
+    return CupertinoButton.filled(
+      color: backgroundColor,
+      onPressed: _effectiveOnPressed,
+      child: _buildContent(),
+    );
+  }
+
+  Widget _buildMaterial() {
     if (secondary) {
       return OutlinedButton(
-        style: (backgroundColor != null || foregroundColor != null)
+        style: _hasColorOverride
             ? OutlinedButton.styleFrom(
                 backgroundColor: backgroundColor,
                 foregroundColor: foregroundColor,
-                side: foregroundColor != null ? BorderSide(color: foregroundColor!) : null,
+                side: foregroundColor == null ? null : BorderSide(color: foregroundColor!),
               )
             : null,
-        onPressed: loading ? null : onPressed,
-        child: child,
+        onPressed: _effectiveOnPressed,
+        child: _buildContent(),
       );
     }
     return ElevatedButton(
-      style: (backgroundColor != null || foregroundColor != null)
+      style: _hasColorOverride
           ? ElevatedButton.styleFrom(
               backgroundColor: backgroundColor,
               foregroundColor: foregroundColor,
             )
           : null,
-      onPressed: loading ? null : onPressed,
-      child: child,
+      onPressed: _effectiveOnPressed,
+      child: _buildContent(),
     );
   }
 }
