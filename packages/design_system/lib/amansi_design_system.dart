@@ -11,6 +11,7 @@ export 'src/shimmer/shimmer_list_tile.dart';
 export 'src/shimmer/shimmer_card.dart';
 export 'src/shimmer/shimmer_list_view.dart';
 export 'src/forms/amansi_forms.dart';
+export 'src/forms/amansi_search_bar.dart';
 export 'src/forms/password_field.dart';
 export 'src/forms/phone_number_field.dart';
 export 'src/layout/amansi_layout.dart';
