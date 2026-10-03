@@ -266,6 +266,24 @@ abstract class AppLocalizations {
   /// **'Recherche indisponible pour le moment.'**
   String get searchUnavailableMessage;
 
+  /// No description provided for @selectDeliveryAddressAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir l\'adresse de livraison'**
+  String get selectDeliveryAddressAction;
+
+  /// No description provided for @locationPinnedLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position choisie'**
+  String get locationPinnedLabel;
+
+  /// No description provided for @useThisLocationAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utiliser cette position'**
+  String get useThisLocationAction;
+
   /// No description provided for @newAddressTitle.
   ///
   /// In fr, this message translates to:
@@ -595,6 +613,540 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Pour continuer, veuillez vérifier votre numéro de téléphone.'**
   String get linkPhoneDescription;
+
+  /// No description provided for @searchRestaurantOrDishHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un restaurant ou un plat'**
+  String get searchRestaurantOrDishHint;
+
+  /// No description provided for @searchComingSoonMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'La recherche arrive bientôt'**
+  String get searchComingSoonMessage;
+
+  /// No description provided for @categoryComingSoonMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'La navigation par catégorie arrive bientôt'**
+  String get categoryComingSoonMessage;
+
+  /// No description provided for @nearbyRestaurantsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurants à proximité'**
+  String get nearbyRestaurantsTitle;
+
+  /// No description provided for @noNearbyRestaurantsMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun restaurant à proximité pour le moment'**
+  String get noNearbyRestaurantsMessage;
+
+  /// No description provided for @exploreTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Explorer'**
+  String get exploreTitle;
+
+  /// No description provided for @allCategoriesEmptyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune catégorie pour le moment'**
+  String get allCategoriesEmptyMessage;
+
+  /// No description provided for @ordersComingSoonTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes'**
+  String get ordersComingSoonTitle;
+
+  /// No description provided for @ordersComingSoonMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos commandes apparaîtront ici dès que vous en passerez une'**
+  String get ordersComingSoonMessage;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil'**
+  String get profileTitle;
+
+  /// No description provided for @languageFeatureLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue'**
+  String get languageFeatureLabel;
+
+  /// No description provided for @languageScreenTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue'**
+  String get languageScreenTitle;
+
+  /// No description provided for @frenchLanguageLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Français'**
+  String get frenchLanguageLabel;
+
+  /// No description provided for @englishLanguageLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'English'**
+  String get englishLanguageLabel;
+
+  /// No description provided for @myAccountTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon compte'**
+  String get myAccountTitle;
+
+  /// No description provided for @avatarFieldLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo de profil'**
+  String get avatarFieldLabel;
+
+  /// No description provided for @phoneNumberFieldLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de téléphone'**
+  String get phoneNumberFieldLabel;
+
+  /// No description provided for @nameFieldLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get nameFieldLabel;
+
+  /// No description provided for @nameFieldHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre nom'**
+  String get nameFieldHint;
+
+  /// No description provided for @emailFieldLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'E-mail'**
+  String get emailFieldLabel;
+
+  /// No description provided for @emailFieldHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'vous@exemple.com'**
+  String get emailFieldHint;
+
+  /// No description provided for @changeAvatarAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer la photo'**
+  String get changeAvatarAction;
+
+  /// No description provided for @deleteAccountAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer le compte'**
+  String get deleteAccountAction;
+
+  /// No description provided for @deleteAccountConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer votre compte ?'**
+  String get deleteAccountConfirmTitle;
+
+  /// No description provided for @deleteAccountConfirmContent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cela supprime définitivement votre compte. Cette action est irréversible.'**
+  String get deleteAccountConfirmContent;
+
+  /// No description provided for @logOutAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se déconnecter'**
+  String get logOutAction;
+
+  /// No description provided for @logOutConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se déconnecter ?'**
+  String get logOutConfirmTitle;
+
+  /// No description provided for @logOutConfirmContent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous devrez vous reconnecter pour passer des commandes.'**
+  String get logOutConfirmContent;
+
+  /// No description provided for @myFeaturesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes fonctionnalités'**
+  String get myFeaturesTitle;
+
+  /// No description provided for @myServicesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes services'**
+  String get myServicesTitle;
+
+  /// No description provided for @myFavoritesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes favoris'**
+  String get myFavoritesTitle;
+
+  /// No description provided for @recentlyViewedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récemment consultés'**
+  String get recentlyViewedTitle;
+
+  /// No description provided for @myReviewsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes avis'**
+  String get myReviewsTitle;
+
+  /// No description provided for @invoicesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Factures'**
+  String get invoicesTitle;
+
+  /// No description provided for @rewardsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récompenses'**
+  String get rewardsTitle;
+
+  /// No description provided for @cutleryPreferencesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préférences de couverts'**
+  String get cutleryPreferencesTitle;
+
+  /// No description provided for @helpFeedbackTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aide et retours'**
+  String get helpFeedbackTitle;
+
+  /// No description provided for @customerSupportTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Service client'**
+  String get customerSupportTitle;
+
+  /// No description provided for @featureComingSoonMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette fonctionnalité arrive bientôt'**
+  String get featureComingSoonMessage;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paramètres'**
+  String get settingsTitle;
+
+  /// No description provided for @clearCacheAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vider le cache'**
+  String get clearCacheAction;
+
+  /// No description provided for @cacheClearedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cache vidé'**
+  String get cacheClearedMessage;
+
+  /// No description provided for @networkDiagnosticsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Diagnostic réseau'**
+  String get networkDiagnosticsTitle;
+
+  /// No description provided for @privacyManagementTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gestion de la confidentialité'**
+  String get privacyManagementTitle;
+
+  /// No description provided for @personalInfoCollectionListTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Liste de collecte des informations personnelles'**
+  String get personalInfoCollectionListTitle;
+
+  /// No description provided for @thirdPartyDataSharingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partage de données avec des tiers'**
+  String get thirdPartyDataSharingTitle;
+
+  /// No description provided for @generalSettingsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Général'**
+  String get generalSettingsTitle;
+
+  /// No description provided for @rateUsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous aimez Amansi ? Notez-nous'**
+  String get rateUsTitle;
+
+  /// No description provided for @aboutAmansiTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À propos d\'Amansi'**
+  String get aboutAmansiTitle;
+
+  /// No description provided for @appVersionLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Version {version}'**
+  String appVersionLabel(String version);
+
+  /// No description provided for @privacyPolicyAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Politique de confidentialité'**
+  String get privacyPolicyAction;
+
+  /// No description provided for @privacyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gestion de la confidentialité'**
+  String get privacyTitle;
+
+  /// No description provided for @privacyPolicyPendingMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notre politique de confidentialité est en cours de finalisation et sera bientôt disponible ici.'**
+  String get privacyPolicyPendingMessage;
+
+  /// No description provided for @personalInformationSectionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations personnelles'**
+  String get personalInformationSectionTitle;
+
+  /// No description provided for @personalInfoReviewTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Consulter et gérer mes informations'**
+  String get personalInfoReviewTitle;
+
+  /// No description provided for @personalInfoReviewSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Consultez et gérez vos informations personnelles par catégorie'**
+  String get personalInfoReviewSubtitle;
+
+  /// No description provided for @personalInfoDownloadTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Télécharger mes informations'**
+  String get personalInfoDownloadTitle;
+
+  /// No description provided for @systemManagementSectionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gestion du système'**
+  String get systemManagementSectionTitle;
+
+  /// No description provided for @systemPermissionsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisations système'**
+  String get systemPermissionsTitle;
+
+  /// No description provided for @systemPermissionsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gérez les autorisations système accordées à cette application'**
+  String get systemPermissionsSubtitle;
+
+  /// No description provided for @recommendationManagementSectionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recommandations'**
+  String get recommendationManagementSectionTitle;
+
+  /// No description provided for @personalizedContentTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu personnalisé'**
+  String get personalizedContentTitle;
+
+  /// No description provided for @personalizedContentSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactiver ceci peut rendre les recommandations moins pertinentes.'**
+  String get personalizedContentSubtitle;
+
+  /// No description provided for @personalizedAdsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publicités personnalisées'**
+  String get personalizedAdsTitle;
+
+  /// No description provided for @personalizedAdsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactiver ceci n\'arrête pas les publicités, mais elles seront moins pertinentes.'**
+  String get personalizedAdsSubtitle;
+
+  /// No description provided for @privacyProtectionSectionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Protection de la vie privée'**
+  String get privacyProtectionSectionTitle;
+
+  /// No description provided for @recordingProtectionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Protection par enregistrement à la livraison'**
+  String get recordingProtectionTitle;
+
+  /// No description provided for @recordingProtectionSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aide à protéger vos droits pendant la livraison.'**
+  String get recordingProtectionSubtitle;
+
+  /// No description provided for @privacyNoticesSectionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mentions de confidentialité'**
+  String get privacyNoticesSectionTitle;
+
+  /// No description provided for @privacyPolicySummaryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Résumé de la politique de confidentialité'**
+  String get privacyPolicySummaryTitle;
+
+  /// No description provided for @appPermissionsExplainedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Explication des autorisations de l\'application'**
+  String get appPermissionsExplainedTitle;
+
+  /// No description provided for @homeTabLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accueil'**
+  String get homeTabLabel;
+
+  /// No description provided for @exploreTabLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Explorer'**
+  String get exploreTabLabel;
+
+  /// No description provided for @ordersTabLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes'**
+  String get ordersTabLabel;
+
+  /// No description provided for @profileTabLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil'**
+  String get profileTabLabel;
+
+  /// No description provided for @profileSaveSuccessMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil mis à jour'**
+  String get profileSaveSuccessMessage;
+
+  /// No description provided for @accountPasswordLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe du compte'**
+  String get accountPasswordLabel;
+
+  /// No description provided for @openStatusLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvert'**
+  String get openStatusLabel;
+
+  /// No description provided for @closedStatusLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermé'**
+  String get closedStatusLabel;
+
+  /// No description provided for @closedOpensAtLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermé · ouvre à {time}'**
+  String closedOpensAtLabel(String time);
+
+  /// No description provided for @reasonBusinessNotActiveMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce restaurant n\'accepte pas de commandes pour le moment'**
+  String get reasonBusinessNotActiveMessage;
+
+  /// No description provided for @reasonLocationClosedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermé'**
+  String get reasonLocationClosedMessage;
+
+  /// No description provided for @reasonLocationTemporarilyUnavailableMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Temporairement indisponible'**
+  String get reasonLocationTemporarilyUnavailableMessage;
+
+  /// No description provided for @reasonOutsideOpeningHoursMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'En dehors des horaires d\'ouverture'**
+  String get reasonOutsideOpeningHoursMessage;
+
+  /// No description provided for @reasonOutsideDeliveryAreaMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'En dehors de la zone de livraison'**
+  String get reasonOutsideDeliveryAreaMessage;
+
+  /// No description provided for @avatarUpdateFailedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de mettre à jour votre photo. Essayez une image JPG, PNG ou WebP.'**
+  String get avatarUpdateFailedMessage;
+
+  /// No description provided for @cuisineCategoriesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cuisine'**
+  String get cuisineCategoriesTitle;
+
+  /// No description provided for @dietaryCategoriesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Régime'**
+  String get dietaryCategoriesTitle;
+
+  /// No description provided for @tagCategoriesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Découvrir'**
+  String get tagCategoriesTitle;
 }
 
 class _AppLocalizationsDelegate

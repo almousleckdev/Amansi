@@ -41,7 +41,7 @@ void main() {
 
       expect(find.text('Maison'), findsOneWidget);
       expect(find.text('Home'), findsNothing);
-      expect(find.byIcon(Icons.home_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.home_outlined), findsNothing);
     },
   );
 
@@ -93,25 +93,25 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.tap(find.byIcon(Icons.edit_outlined));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Edit'));
       await tester.pumpAndSettle();
       expect(edited, isTrue);
 
-      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.tap(find.byIcon(Icons.edit_outlined));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Make default'));
       await tester.pumpAndSettle();
       expect(madeDefault, isTrue);
 
-      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.tap(find.byIcon(Icons.edit_outlined));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
       expect(deleted, isTrue);
 
-      await tester.tap(find.text('Deliver here'));
+      await tester.tap(find.byType(AddressListTile));
       await tester.pumpAndSettle();
       expect(deliveredHere, isTrue);
     },
@@ -133,7 +133,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.tap(find.byIcon(Icons.edit_outlined));
     await tester.pumpAndSettle();
 
     expect(find.byType(CupertinoActionSheet), findsOneWidget);
@@ -155,10 +155,29 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.tap(find.byIcon(Icons.edit_outlined));
     await tester.pumpAndSettle();
 
     expect(find.byType(CupertinoActionSheet), findsNothing);
     expect(find.text('Edit'), findsOneWidget);
+  });
+
+  testWidgets('the overflow action uses an edit-pencil icon, not a kebab menu', (tester) async {
+    final address = buildAddress();
+
+    await tester.pumpWidget(
+      _wrap(
+        AddressListTile(
+          address: address,
+          onEdit: () {},
+          onDelete: () {},
+          onMakeDefault: () {},
+          onDeliverHere: () {},
+        ),
+      ),
+    );
+
+    expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.more_vert), findsNothing);
   });
 }

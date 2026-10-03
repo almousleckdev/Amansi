@@ -10,7 +10,7 @@ import '../../data/location_service.dart';
 import '../providers/address_list_provider.dart';
 import '../providers/selected_address_provider.dart';
 import '../widgets/address_label_badge.dart';
-import '../widgets/address_map_picker.dart';
+import 'location_search_screen.dart';
 
 class AddressFormScreen extends ConsumerStatefulWidget {
   const AddressFormScreen({super.key, this.existing});
@@ -58,6 +58,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
     text: widget.existing?.deliveryNote ?? '',
   );
   late AddressLabel _labelKind = _initialLabelKind;
+  late bool _locationChosen = widget.existing != null;
   bool _saving = false;
   String? _errorText;
 
@@ -128,12 +129,39 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
 
   void _onPicked(PickedLocation picked) {
     setState(() {
+      _locationChosen = true;
       _latitude = picked.latitude;
       _longitude = picked.longitude;
       if (picked.street != null) _streetController.text = picked.street!;
       if (picked.neighborhood != null) _neighborhoodController.text = picked.neighborhood!;
       if (picked.city != null) _cityController.text = picked.city!;
     });
+  }
+
+  Future<void> _openLocationSearch() async {
+    final l10n = AppLocalizations.of(context);
+    final result = await Navigator.of(context).push<PickedLocation>(
+      MaterialPageRoute<PickedLocation>(
+        builder: (_) => LocationSearchScreen(
+          title: widget.isEditing ? l10n.editAddressTitle : l10n.newAddressTitle,
+          initial: LatLng(latitude: _latitude, longitude: _longitude),
+          autoLocate: !widget.isEditing,
+          locationService: ref.read(locationServiceProvider),
+          placeService: ref.read(placeAutocompleteServiceProvider),
+        ),
+      ),
+    );
+    if (result != null) _onPicked(result);
+  }
+
+  String _locationSummary(AppLocalizations l10n) {
+    final parts = [
+      _streetController.text.trim(),
+      _neighborhoodController.text.trim(),
+      _cityController.text.trim(),
+    ].where((part) => part.isNotEmpty);
+    if (parts.isEmpty) return l10n.locationPinnedLabel;
+    return parts.join(', ');
   }
 
   Future<void> _save() async {
@@ -209,53 +237,79 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
       appBar: AppBar(
         backgroundColor: AmansiColors.surface,
         surfaceTintColor: Colors.transparent,
+        centerTitle: true,
         leading: const AmansiBackButton(),
         title: Text(
           widget.isEditing ? l10n.editAddressTitle : l10n.newAddressTitle,
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AmansiSpacing.m),
         child: Column(
           children: [
-            AddressMapPicker(
-              initial: LatLng(latitude: _latitude, longitude: _longitude),
-              onPicked: _onPicked,
-              autoLocate: !widget.isEditing,
-              locationService: ref.watch(locationServiceProvider),
-              placeService: ref.watch(placeAutocompleteServiceProvider),
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: _openLocationSearch,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AmansiSpacing.m,
+                    vertical: AmansiSpacing.m,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AmansiColors.primary),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _locationChosen
+                              ? _locationSummary(l10n)
+                              : l10n.selectDeliveryAddressAction,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AmansiColors.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right, color: AmansiColors.primary),
+                    ],
+                  ),
+                ),
+              ),
             ),
             const SizedBox(height: AmansiSpacing.m),
             AmansiTextField(
-              label: l10n.recipientNameHint,
-              hintText: l10n.recipientNameHint,
-              controller: _recipientNameController,
+              label: l10n.landmarkHint,
+              hintText: l10n.landmarkHint,
+              controller: _landmarkController,
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: AmansiSpacing.m),
-            PhoneNumberField(
-              controller: _recipientPhoneController,
-              placeholder: l10n.recipientPhoneHint,
-            ),
-            const SizedBox(height: AmansiSpacing.m),
-            SegmentedButton<AddressLabel>(
-              segments: [
-                ButtonSegment(
-                  value: AddressLabel.home,
+            Wrap(
+              spacing: AmansiSpacing.s,
+              children: [
+                ChoiceChip(
                   label: Text(l10n.labelHome),
+                  selected: _labelKind == AddressLabel.home,
+                  onSelected: (_) => setState(() => _labelKind = AddressLabel.home),
                 ),
-                ButtonSegment(
-                  value: AddressLabel.office,
+                ChoiceChip(
                   label: Text(l10n.labelOffice),
+                  selected: _labelKind == AddressLabel.office,
+                  onSelected: (_) => setState(() => _labelKind = AddressLabel.office),
                 ),
-                ButtonSegment(
-                  value: AddressLabel.custom,
+                ChoiceChip(
                   label: Text(l10n.labelCustom),
+                  selected: _labelKind == AddressLabel.custom,
+                  onSelected: (_) => setState(() => _labelKind = AddressLabel.custom),
                 ),
               ],
-              selected: {_labelKind},
-              onSelectionChanged: (selection) =>
-                  setState(() => _labelKind = selection.first),
             ),
             if (_labelKind == AddressLabel.custom) ...[
               const SizedBox(height: AmansiSpacing.m),
@@ -267,10 +321,15 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
             ],
             const SizedBox(height: AmansiSpacing.m),
             AmansiTextField(
-              label: l10n.landmarkHint,
-              hintText: l10n.landmarkHint,
-              controller: _landmarkController,
+              label: l10n.recipientNameHint,
+              hintText: l10n.recipientNameHint,
+              controller: _recipientNameController,
               onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: AmansiSpacing.m),
+            PhoneNumberField(
+              controller: _recipientPhoneController,
+              placeholder: l10n.recipientPhoneHint,
             ),
             const SizedBox(height: AmansiSpacing.m),
             AmansiTextField(

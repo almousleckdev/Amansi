@@ -3,11 +3,43 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/network_providers.dart';
+import 'package:user_app/features/addresses/data/location_service.dart';
+import 'package:user_app/features/addresses/data/place_autocomplete_service.dart';
 import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
 import 'package:user_app/features/addresses/presentation/screens/address_form_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import 'support/fakes.dart';
+
+class _FakeLocationService implements LocationService {
+  @override
+  Future<LocationPermissionStatus> checkPermission() async => LocationPermissionStatus.denied;
+
+  @override
+  Future<LocationPermissionStatus> requestPermission() async => LocationPermissionStatus.denied;
+
+  @override
+  Future<bool> isLocationServiceEnabled() async => true;
+
+  @override
+  Future<LatLng> currentPosition() async => const LatLng(latitude: 12.6, longitude: -8.0);
+
+  @override
+  Future<void> openAppSettings() async {}
+}
+
+class _FakePlaceAutocompleteService implements PlaceAutocompleteService {
+  @override
+  Future<List<PlacePrediction>> suggest(
+    String query, {
+    required double biasLatitude,
+    required double biasLongitude,
+  }) async => const [];
+
+  @override
+  Future<ResolvedPlace> details(String placeId) async =>
+      const ResolvedPlace(latitude: 12.7, longitude: -8.1);
+}
 
 Widget _wrap(
   FakeAddressRepository repository, {
@@ -20,6 +52,8 @@ Widget _wrap(
       selectedAddressStoreProvider.overrideWithValue(
         store ?? FakeSelectedAddressStore(),
       ),
+      locationServiceProvider.overrideWithValue(_FakeLocationService()),
+      placeAutocompleteServiceProvider.overrideWithValue(_FakePlaceAutocompleteService()),
     ],
     child: MaterialApp(
       theme: ThemeData(platform: TargetPlatform.android),
@@ -247,4 +281,25 @@ void main() {
 
     expect(find.text('Bakary Coulibaly'), findsOneWidget);
   });
+
+  testWidgets(
+    'tapping the location trigger opens the search screen and applies the picked location',
+    (tester) async {
+      await tester.pumpWidget(_wrap(FakeAddressRepository()));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Select delivery address'), findsOneWidget);
+
+      await tester.tap(find.text('Select delivery address'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Use this location'), findsOneWidget);
+
+      await tester.tap(find.text('Use this location'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Select delivery address'), findsNothing);
+      expect(find.text('Location pinned'), findsOneWidget);
+    },
+  );
 }
