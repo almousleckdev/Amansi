@@ -5,12 +5,17 @@ import 'package:user_app/features/home/data/storefront_repository.dart';
 
 class FakeCategoryRepository implements CategoryRepository {
   List<CategoryDto> categories = [];
+  Map<String, List<CategoryDto>> categoriesByKind = const {};
   Exception? listError;
 
   @override
-  Future<List<CategoryDto>> listCuisineCategories() async {
+  Future<List<CategoryDto>> listCuisineCategories() => listByKind('CUISINE');
+
+  @override
+  Future<List<CategoryDto>> listByKind(String kind) async {
     if (listError != null) throw listError!;
-    return categories;
+    if (kind == 'CUISINE' && categoriesByKind.isEmpty) return categories;
+    return categoriesByKind[kind] ?? const [];
   }
 }
 

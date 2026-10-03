@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../home/data/category_icon.dart';
-import '../../../home/presentation/providers/category_list_provider.dart';
+import '../providers/explore_categories_provider.dart';
 
 class ExploreScreen extends ConsumerWidget {
   const ExploreScreen({super.key});
@@ -13,57 +13,97 @@ class ExploreScreen extends ConsumerWidget {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
+  String _sectionTitle(AppLocalizations l10n, String kind) => switch (kind) {
+        'CUISINE' => l10n.cuisineCategoriesTitle,
+        'DIETARY' => l10n.dietaryCategoriesTitle,
+        _ => l10n.tagCategoriesTitle,
+      };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final categories = ref.watch(categoryListProvider);
+    final sections = ref.watch(exploreCategoriesProvider);
 
     return Scaffold(
-      backgroundColor: AmansiColors.surface,
+      backgroundColor: AmansiColors.surfaceMuted,
       appBar: AppBar(
         backgroundColor: AmansiColors.surface,
         surfaceTintColor: Colors.transparent,
-        title: Text(l10n.exploreTitle),
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        automaticallyImplyLeading: false,
+        toolbarHeight: 0,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(64),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AmansiSpacing.m,
+              AmansiSpacing.s,
+              AmansiSpacing.m,
+              AmansiSpacing.m,
+            ),
+            child: AmansiSearchBar(
+              hintText: l10n.searchRestaurantOrDishHint,
+              readOnly: true,
+              onTap: () => _showComingSoon(context, l10n.searchComingSoonMessage),
+            ),
+          ),
+        ),
       ),
       body: Padding(
         padding: const EdgeInsets.all(AmansiSpacing.m),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => _showComingSoon(context, l10n.searchComingSoonMessage),
-              child: IgnorePointer(
-                child: AmansiTextField(hintText: l10n.searchRestaurantOrDishHint),
-              ),
-            ),
-            const SizedBox(height: AmansiSpacing.m),
-            Expanded(
-              child: categories.when(
-                loading: () => const Center(child: CircularProgressIndicator.adaptive()),
-                error: (error, _) => ErrorRetryView(
-                  error: error,
-                  onRetry: () => ref.invalidate(categoryListProvider),
-                ),
-                data: (items) => items.isEmpty
-                    ? Center(child: Text(l10n.allCategoriesEmptyMessage))
-                    : GridView.builder(
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4),
-                        itemCount: items.length,
-                        itemBuilder: (context, index) {
-                          final category = items[index];
-                          return AmansiCategoryTile(
-                            icon: categoryIconFor(category.name),
-                            label: category.name,
-                            onTap: () =>
-                                _showComingSoon(context, l10n.categoryComingSoonMessage),
-                          );
-                        },
+        child: sections.when(
+          loading: () => const Center(child: CircularProgressIndicator.adaptive()),
+          error: (error, _) => ErrorRetryView(
+            error: error,
+            onRetry: () => ref.invalidate(exploreCategoriesProvider),
+          ),
+          data: (items) => items.isEmpty
+              ? Center(child: Text(l10n.allCategoriesEmptyMessage))
+              : ListView.builder(
+                  itemCount: items.length,
+                  itemBuilder: (context, sectionIndex) {
+                    final section = items[sectionIndex];
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: AmansiSpacing.m),
+                      padding: const EdgeInsets.all(AmansiSpacing.m),
+                      decoration: BoxDecoration(
+                        color: AmansiColors.surface,
+                        borderRadius: BorderRadius.circular(16),
                       ),
-              ),
-            ),
-          ],
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _sectionTitle(l10n, section.kind),
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                          ),
+                          const SizedBox(height: AmansiSpacing.m),
+                          GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 5,
+                              mainAxisExtent: 100,
+                            ),
+                            itemCount: section.categories.length,
+                            itemBuilder: (context, index) {
+                              final category = section.categories[index];
+                              return AmansiCategoryTile(
+                                icon: categoryIconFor(category.name),
+                                label: category.name,
+                                onTap: () => _showComingSoon(
+                                  context,
+                                  l10n.categoryComingSoonMessage,
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
         ),
       ),
     );

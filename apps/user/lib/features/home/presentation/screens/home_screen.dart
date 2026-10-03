@@ -30,6 +30,8 @@ class HomeScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: AmansiColors.primary,
         foregroundColor: Colors.white,
+        centerTitle: false,
+        titleSpacing: AmansiSpacing.m,
         title: InkWell(
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const AddressListScreen()),
@@ -54,15 +56,32 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+              const Icon(Icons.chevron_right, color: Colors.white, size: 18),
             ],
           ),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.notifications_none, color: Colors.white),
+            icon: const Icon(Icons.chat_bubble_outline, color: Colors.white),
             onPressed: null,
           ),
         ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(64),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AmansiSpacing.m,
+              0,
+              AmansiSpacing.m,
+              AmansiSpacing.m,
+            ),
+            child: AmansiSearchBar(
+              hintText: l10n.searchRestaurantOrDishHint,
+              readOnly: true,
+              onTap: () => _showComingSoon(context, l10n.searchComingSoonMessage),
+            ),
+          ),
+        ),
       ),
       body: RefreshIndicator(
         onRefresh: () async {
@@ -79,14 +98,7 @@ class HomeScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(AmansiSpacing.m),
           children: [
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => _showComingSoon(context, l10n.searchComingSoonMessage),
-              child: IgnorePointer(
-                child: AmansiTextField(hintText: l10n.searchRestaurantOrDishHint),
-              ),
-            ),
-            const SizedBox(height: AmansiSpacing.m),
+            const SizedBox(height: AmansiSpacing.s),
             categories.when(
               loading: () => const Row(
                 children: [
@@ -101,24 +113,23 @@ class HomeScreen extends ConsumerWidget {
               ),
               data: (items) => items.isEmpty
                   ? Text(l10n.allCategoriesEmptyMessage)
-                  : SizedBox(
-                      height: 96,
-                      child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: items.length,
-                        itemBuilder: (context, index) {
-                          final category = items[index];
-                          return SizedBox(
-                            width: 80,
-                            child: AmansiCategoryTile(
-                              icon: categoryIconFor(category.name),
-                              label: category.name,
-                              onTap: () =>
-                                  _showComingSoon(context, l10n.categoryComingSoonMessage),
-                            ),
-                          );
-                        },
+                  : GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 5,
+                        mainAxisExtent: 100,
                       ),
+                      itemCount: items.length,
+                      itemBuilder: (context, index) {
+                        final category = items[index];
+                        return AmansiCategoryTile(
+                          icon: categoryIconFor(category.name),
+                          label: category.name,
+                          onTap: () =>
+                              _showComingSoon(context, l10n.categoryComingSoonMessage),
+                        );
+                      },
                     ),
             ),
             const SizedBox(height: AmansiSpacing.l),

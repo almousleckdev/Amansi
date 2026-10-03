@@ -14,6 +14,7 @@ import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../features/addresses/support/fakes.dart';
 import '../features/home/support/fakes.dart';
+import '../features/profile/support/fakes.dart';
 
 Widget _harness() {
   return ProviderScope(
@@ -25,6 +26,7 @@ Widget _harness() {
       selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
       categoryRepositoryProvider.overrideWithValue(FakeCategoryRepository()),
       storefrontRepositoryProvider.overrideWithValue(FakeStorefrontRepository()),
+      customerProfileRepositoryProvider.overrideWithValue(FakeCustomerProfileRepository()),
     ],
     child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,

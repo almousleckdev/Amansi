@@ -6,10 +6,12 @@ class CategoryRepository {
 
   final ApiClient _client;
 
-  Future<List<CategoryDto>> listCuisineCategories() async {
+  Future<List<CategoryDto>> listCuisineCategories() => listByKind('CUISINE');
+
+  Future<List<CategoryDto>> listByKind(String kind) async {
     final response = await _client.get(
       '/api/v1/categories',
-      queryParameters: {'kind': 'CUISINE'},
+      queryParameters: {'kind': kind},
     );
     return (response.data as List)
         .map((json) => CategoryDto.fromJson(json as Map<String, dynamic>))
