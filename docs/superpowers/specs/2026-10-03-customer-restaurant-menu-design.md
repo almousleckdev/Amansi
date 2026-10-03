@@ -109,12 +109,15 @@ In order of importance:
 4. Item sheet: add button gating, limits, payload sent to the cart repository.
 5. Per-platform widget tests for every new adaptive primitive and both sheet containers.
 
-## Open questions
+## Decisions taken while building
 
-1. **Switching restaurants.** The cart is single-vendor with clear-on-switch. Does the app confirm
-   with the customer before the add clears the existing cart, or does the cart API's response drive
-   that prompt? The cart spec must be read to confirm; the answer affects only this part's add flow.
-2. **Delivery fee and estimated time on the header.** The fee formula is confirmed (PRQ section 7)
-   but is only computed at checkout quote. Show it on the page, or only at checkout?
-3. **Special instructions.** `docs/USER.md` 10.2 lists them, but `AddCartItemRequest` has no such
-   field. Out of scope here unless the backend gains one.
+1. **Switching restaurants.** Resolved from the cart API: adding from another location returns 409
+   `CONFLICT`. The app asks the customer to confirm, then clears the cart and repeats the add.
+2. **Delivery fee and estimated time on the header.** Shown only at checkout (part 3), where the
+   quote computes them.
+3. **Special instructions.** Not built; `AddCartItemRequest` has no such field.
+4. **A restaurant that cannot take orders is still opened** from its card, dimmed, so the customer
+   sees the reason. Its products cannot be added.
+5. **A 422 on add** carries only an English sentence, no reason code. The app shows a fixed
+   localized message instead of the backend text.
+6. **The cart bar is informational** in this part; it opens the cart screen once part 2 exists.

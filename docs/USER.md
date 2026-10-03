@@ -27,8 +27,8 @@ domain-design-only (per `CLAUDE.md`) — that section cannot be built yet, not "
 | 6 | Nearby Restaurant Discovery | 🚧 Partial backend | Backend does proximity sort + per-location delivery-radius check only; no progressive radius expansion or ranking algorithm exists |
 | 7 | Home Screen | ⏳ Not started | Category grid is backend-ready (`/api/v1/categories`) but the storefront endpoint doesn't filter by category yet; promotions/favorites/recently-ordered/reviews sections are Blocked |
 | 8 | Search and Explore | 🚫 Blocked | No backend search/filter/sort endpoint |
-| 9 | Restaurant Details Page | ⏳ Not started | Menu display is backend-ready (`storefront` module); reviews section is Blocked |
-| 10 | Food Item Details and Customization | ⏳ Not started | Backend-ready (`catalog` Product/OptionGroup/Option) |
+| 9 | Restaurant Details Page | 🚧 Partial | Header, status banner and the menu grouped as the vendor organised it ship in `apps/user`, opened from the Home restaurant card. Delivery fee and estimated time on the header, menu search and the reviews section are not built (reviews are Blocked) |
+| 10 | Food Item Details and Customization | 🚧 Partial | Item sheet with required and maximum option rules, quantity and a live estimated total ships; special instructions are not supported by the cart API |
 | 11 | Favorites and Wishlist | 🚫 Blocked | `wishlist` module is domain-design-only |
 | 12 | Cart | ⏳ Not started | Backend-ready (`cartordering` Cart) |
 | 13 | Checkout | ⏳ Not started | Backend-ready (checkout/quote, place, Stripe payment). §13.4 lists Orange Money/Moov Money as the payment methods — the confirmed current decision (`PRODUCT_REQUIREMENTS.md`) is **Stripe Test Mode now**; Orange/Moov are later adapters behind the same port |
