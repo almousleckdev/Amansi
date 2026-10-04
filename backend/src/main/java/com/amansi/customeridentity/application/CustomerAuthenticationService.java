@@ -163,6 +163,26 @@ public class CustomerAuthenticationService {
     }
 
     @Transactional
+    public void changePassword(UUID accountId, String currentPassword, String newPassword) {
+        var password = RawPassword.of(newPassword);
+        String rateLimitKey = "password-change-rate:%s".formatted(accountId);
+        if (!rateLimiter.allowRequest(rateLimitKey, MAX_PASSWORD_LOGIN_ATTEMPTS_PER_WINDOW, PASSWORD_LOGIN_RATE_LIMIT_WINDOW)) {
+            throw new RateLimitedException("too many password change attempts, try again later");
+        }
+
+        var account = findAccount(accountId);
+        requireSignInAllowed(account);
+        if (!account.hasPassword()) {
+            throw new PasswordNotSetException("PASSWORD_NOT_SET");
+        }
+        if (!passwordEncoder.matches(currentPassword, account.passwordHash())) {
+            throw new InvalidCredentialsException("current password is incorrect");
+        }
+        account.setPasswordHash(passwordEncoder.encode(password.value()));
+        accountRepository.save(account);
+    }
+
+    @Transactional
     public TokenPair authenticateWithPassword(PhoneNumber phoneNumber, String rawPassword) {
         String rateLimitKey = "password-login-rate:%s".formatted(phoneNumber.value());
         if (!rateLimiter.allowRequest(rateLimitKey, MAX_PASSWORD_LOGIN_ATTEMPTS_PER_WINDOW, PASSWORD_LOGIN_RATE_LIMIT_WINDOW)) {

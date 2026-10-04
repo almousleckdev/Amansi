@@ -10,7 +10,8 @@ public record CustomerProfileResponse(
     @Nullable String phoneNumber,
     @Nullable String name,
     @Nullable String email,
-    @Nullable String avatarUrl) {
+    @Nullable String avatarUrl,
+    boolean hasPassword) {
 
     public static CustomerProfileResponse from(CustomerAccount account) {
         return new CustomerProfileResponse(
@@ -18,6 +19,7 @@ public record CustomerProfileResponse(
             account.phoneNumber() != null ? account.phoneNumber().value() : null,
             account.name(),
             account.email() != null ? account.email().value() : null,
-            account.avatarUrl());
+            account.avatarUrl(),
+            account.hasPassword());
     }
 }

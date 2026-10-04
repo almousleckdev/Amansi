@@ -84,6 +84,21 @@ class CustomerProfileControllerIntegrationTests extends PostgresRedisIntegration
     }
 
     @Test
+    void theProfileSaysWhetherAPasswordHasBeenSet() throws Exception {
+        var withoutPassword = persistedAccount("+22373000007");
+        var withPassword = persistedAccount("+22373000008");
+        withPassword.setPasswordHash("{bcrypt}hash");
+        accountRepository.save(withPassword);
+
+        mockMvc.perform(get("/api/v1/customer/account/profile")
+                .header("Authorization", "Bearer " + accessTokenFor(withoutPassword)))
+            .andExpect(jsonPath("$.hasPassword").value(false));
+        mockMvc.perform(get("/api/v1/customer/account/profile")
+                .header("Authorization", "Bearer " + accessTokenFor(withPassword)))
+            .andExpect(jsonPath("$.hasPassword").value(true));
+    }
+
+    @Test
     void gettingTheProfileRequiresAuthentication() throws Exception {
         mockMvc.perform(get("/api/v1/customer/account/profile"))
             .andExpect(status().isUnauthorized());
