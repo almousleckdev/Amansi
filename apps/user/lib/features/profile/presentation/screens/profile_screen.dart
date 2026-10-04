@@ -1,10 +1,9 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/providers/locale_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../addresses/presentation/screens/address_list_screen.dart';
+import '../actions/account_session_actions.dart';
 import '../providers/customer_profile_provider.dart';
 import 'my_account_screen.dart';
 import 'settings_screen.dart';
@@ -12,61 +11,12 @@ import 'settings_screen.dart';
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
-  void _showComingSoon(BuildContext context, String message) {
-    showAmansiMessage(context, message);
+  void _open(BuildContext context, Widget screen) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
   }
 
-  Future<void> _pickLanguage(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final platform = Theme.of(context).platform;
-    final isIOS = platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
-
-    final selected = isIOS
-        ? await showCupertinoModalPopup<Locale>(
-            context: context,
-            builder: (context) => CupertinoActionSheet(
-              title: Text(l10n.languageScreenTitle),
-              actions: [
-                CupertinoActionSheetAction(
-                  onPressed: () => Navigator.pop(context, const Locale('fr')),
-                  child: Text(l10n.frenchLanguageLabel),
-                ),
-                CupertinoActionSheetAction(
-                  onPressed: () => Navigator.pop(context, const Locale('en')),
-                  child: Text(l10n.englishLanguageLabel),
-                ),
-              ],
-              cancelButton: CupertinoActionSheetAction(
-                onPressed: () => Navigator.pop(context),
-                child: Text(l10n.cancelAction),
-              ),
-            ),
-          )
-        : await showModalBottomSheet<Locale>(
-            context: context,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-            ),
-            builder: (context) => SafeArea(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ListTile(
-                    title: Text(l10n.frenchLanguageLabel),
-                    onTap: () => Navigator.pop(context, const Locale('fr')),
-                  ),
-                  ListTile(
-                    title: Text(l10n.englishLanguageLabel),
-                    onTap: () => Navigator.pop(context, const Locale('en')),
-                  ),
-                ],
-              ),
-            ),
-          );
-
-    if (selected != null) {
-      await ref.read(localeProvider.notifier).setLocale(selected);
-    }
+  void _showComingSoon(BuildContext context) {
+    showAmansiMessage(context, AppLocalizations.of(context).featureComingSoonMessage);
   }
 
   @override
@@ -81,9 +31,7 @@ class ProfileScreen extends ConsumerWidget {
           padding: const EdgeInsets.all(AmansiSpacing.m),
           children: [
             AmansiTappable(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const MyAccountScreen()),
-              ),
+              onTap: () => _open(context, const MyAccountScreen()),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.m),
                 child: Row(
@@ -105,9 +53,7 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                     AmansiIconButton(
                       icon: AmansiIcons.settings,
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
-                      ),
+                      onPressed: () => _open(context, const SettingsScreen()),
                     ),
                   ],
                 ),
@@ -120,44 +66,27 @@ class ProfileScreen extends ConsumerWidget {
                 _ProfileFeatureTile(
                   icon: AmansiIcons.place,
                   label: l10n.myAddressesTitle,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const AddressListScreen()),
-                  ),
-                ),
-                _ProfileFeatureTile(
-                  icon: AmansiIcons.favorite,
-                  label: l10n.myFavoritesTitle,
-                  onTap: () => _showComingSoon(context, l10n.featureComingSoonMessage),
+                  onTap: () => _open(context, const AddressListScreen()),
                 ),
                 _ProfileFeatureTile(
                   icon: AmansiIcons.history,
-                  label: l10n.recentlyViewedTitle,
-                  onTap: () => _showComingSoon(context, l10n.featureComingSoonMessage),
+                  label: l10n.footprintTitle,
+                  onTap: () => _showComingSoon(context),
+                ),
+                _ProfileFeatureTile(
+                  icon: AmansiIcons.tip,
+                  label: l10n.tipHistoryTitle,
+                  onTap: () => _showComingSoon(context),
                 ),
                 _ProfileFeatureTile(
                   icon: AmansiIcons.review,
                   label: l10n.myReviewsTitle,
-                  onTap: () => _showComingSoon(context, l10n.featureComingSoonMessage),
-                ),
-                _ProfileFeatureTile(
-                  icon: AmansiIcons.language,
-                  label: l10n.languageFeatureLabel,
-                  onTap: () => _pickLanguage(context, ref),
+                  onTap: () => _showComingSoon(context),
                 ),
                 _ProfileFeatureTile(
                   icon: AmansiIcons.orders,
                   label: l10n.invoicesTitle,
-                  onTap: () => _showComingSoon(context, l10n.featureComingSoonMessage),
-                ),
-                _ProfileFeatureTile(
-                  icon: AmansiIcons.gift,
-                  label: l10n.rewardsTitle,
-                  onTap: () => _showComingSoon(context, l10n.featureComingSoonMessage),
-                ),
-                _ProfileFeatureTile(
-                  icon: AmansiIcons.restaurant,
-                  label: l10n.cutleryPreferencesTitle,
-                  onTap: () => _showComingSoon(context, l10n.featureComingSoonMessage),
+                  onTap: () => _showComingSoon(context),
                 ),
               ],
             ),
@@ -168,22 +97,60 @@ class ProfileScreen extends ConsumerWidget {
                 _ProfileFeatureTile(
                   icon: AmansiIcons.help,
                   label: l10n.helpFeedbackTitle,
-                  onTap: () => _showComingSoon(context, l10n.featureComingSoonMessage),
+                  onTap: () => _showComingSoon(context),
                 ),
                 _ProfileFeatureTile(
                   icon: AmansiIcons.support,
                   label: l10n.customerSupportTitle,
-                  onTap: () => _showComingSoon(context, l10n.featureComingSoonMessage),
+                  onTap: () => _showComingSoon(context),
                 ),
                 _ProfileFeatureTile(
                   icon: AmansiIcons.settings,
                   label: l10n.settingsTitle,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
-                  ),
+                  onTap: () => _open(context, const SettingsScreen()),
+                ),
+                _ProfileFeatureTile(
+                  icon: AmansiIcons.delete,
+                  label: l10n.deleteAccountAction,
+                  color: AmansiColors.danger,
+                  onTap: () => confirmAndDeleteAccount(context, ref),
                 ),
               ],
             ),
+            const SizedBox(height: AmansiSpacing.m),
+            _ProfileSection(
+              title: l10n.recommendationsTitle,
+              tiles: [
+                _ProfileFeatureTile(
+                  icon: AmansiIcons.personAdd,
+                  label: l10n.inviteTitle,
+                  onTap: () => _showComingSoon(context),
+                ),
+                _ProfileFeatureTile(
+                  icon: AmansiIcons.storefront,
+                  label: l10n.openShopTitle,
+                  onTap: () => _showComingSoon(context),
+                ),
+                _ProfileFeatureTile(
+                  icon: AmansiIcons.rider,
+                  label: l10n.joinRiderTitle,
+                  onTap: () => _showComingSoon(context),
+                ),
+                _ProfileFeatureTile(
+                  icon: AmansiIcons.partner,
+                  label: l10n.partnerUpTitle,
+                  onTap: () => _showComingSoon(context),
+                ),
+              ],
+            ),
+            const SizedBox(height: AmansiSpacing.l),
+            AmansiButton(
+              label: l10n.logOutAction,
+              backgroundColor: AmansiColors.danger,
+              foregroundColor: Colors.white,
+              onPressed: () => confirmAndLogOut(context, ref),
+            ),
+            const SizedBox(height: AmansiSpacing.l),
           ],
         ),
       ),
@@ -226,11 +193,17 @@ class _ProfileSection extends StatelessWidget {
 }
 
 class _ProfileFeatureTile extends StatelessWidget {
-  const _ProfileFeatureTile({required this.icon, required this.label, required this.onTap});
+  const _ProfileFeatureTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.color = AmansiColors.primary,
+  });
 
   final AmansiIconData icon;
   final String label;
   final VoidCallback onTap;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -239,13 +212,13 @@ class _ProfileFeatureTile extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AmansiIcon(icon, color: AmansiColors.primary, size: 26),
+          AmansiIcon(icon, color: color, size: 26),
           const SizedBox(height: AmansiSpacing.xs),
           Text(
             label,
-            style: const TextStyle(fontSize: 12),
+            style: TextStyle(fontSize: 12, color: color == AmansiColors.primary ? null : color),
             textAlign: TextAlign.center,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
         ],

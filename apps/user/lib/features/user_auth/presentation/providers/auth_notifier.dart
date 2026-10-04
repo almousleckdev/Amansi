@@ -96,6 +96,14 @@ class AuthNotifier extends AutoDisposeNotifier<AuthState> {
     });
   }
 
+  Future<void> changePassword(String currentPassword, String newPassword) async {
+    await _runAsync('changePassword', () async {
+      final accessToken = await ref.read(authTokenStoreProvider).readAccessToken();
+      if (accessToken == null) throw Exception('No active session');
+      await ref.read(userAuthRepositoryProvider).changePassword(currentPassword, newPassword, accessToken);
+    });
+  }
+
   Future<void> requestLinkPhoneOtp(String phoneNumber, String verificationToken) async {
     await _runAsync('requestLinkPhoneOtp', () async {
       await ref.read(userAuthRepositoryProvider).requestLinkPhoneOtp(phoneNumber, verificationToken);

@@ -566,6 +566,12 @@ abstract class AppLocalizations {
   /// **'Ajoutez un mot de passe pour vous connecter plus rapidement la prochaine fois. Vous pouvez aussi ignorer cette étape.'**
   String get setPasswordDescription;
 
+  /// No description provided for @createPasswordDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez un mot de passe pour vous connecter plus rapidement la prochaine fois.'**
+  String get createPasswordDescription;
+
   /// No description provided for @newPasswordHint.
   ///
   /// In fr, this message translates to:
@@ -595,6 +601,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Enregistrer'**
   String get savePasswordButton;
+
+  /// No description provided for @changePasswordTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le mot de passe'**
+  String get changePasswordTitle;
+
+  /// No description provided for @changePasswordDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez votre mot de passe actuel, puis choisissez-en un nouveau.'**
+  String get changePasswordDescription;
+
+  /// No description provided for @currentPasswordHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe actuel'**
+  String get currentPasswordHint;
+
+  /// No description provided for @currentPasswordIncorrect.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre mot de passe actuel est incorrect'**
+  String get currentPasswordIncorrect;
+
+  /// No description provided for @passwordSavedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe enregistré'**
+  String get passwordSavedMessage;
 
   /// No description provided for @skipForNow.
   ///
@@ -794,18 +830,6 @@ abstract class AppLocalizations {
   /// **'Mes services'**
   String get myServicesTitle;
 
-  /// No description provided for @myFavoritesTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Mes favoris'**
-  String get myFavoritesTitle;
-
-  /// No description provided for @recentlyViewedTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Récemment consultés'**
-  String get recentlyViewedTitle;
-
   /// No description provided for @myReviewsTitle.
   ///
   /// In fr, this message translates to:
@@ -818,17 +842,47 @@ abstract class AppLocalizations {
   /// **'Factures'**
   String get invoicesTitle;
 
-  /// No description provided for @rewardsTitle.
+  /// No description provided for @footprintTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Récompenses'**
-  String get rewardsTitle;
+  /// **'Empreintes'**
+  String get footprintTitle;
 
-  /// No description provided for @cutleryPreferencesTitle.
+  /// No description provided for @tipHistoryTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Préférences de couverts'**
-  String get cutleryPreferencesTitle;
+  /// **'Historique des pourboires'**
+  String get tipHistoryTitle;
+
+  /// No description provided for @recommendationsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recommandations'**
+  String get recommendationsTitle;
+
+  /// No description provided for @inviteTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inviter'**
+  String get inviteTitle;
+
+  /// No description provided for @openShopTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir une boutique'**
+  String get openShopTitle;
+
+  /// No description provided for @joinRiderTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Devenir livreur'**
+  String get joinRiderTitle;
+
+  /// No description provided for @partnerUpTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Devenir partenaire'**
+  String get partnerUpTitle;
 
   /// No description provided for @helpFeedbackTitle.
   ///
@@ -1069,12 +1123,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Profil mis à jour'**
   String get profileSaveSuccessMessage;
-
-  /// No description provided for @accountPasswordLabel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Mot de passe du compte'**
-  String get accountPasswordLabel;
 
   /// No description provided for @openStatusLabel.
   ///

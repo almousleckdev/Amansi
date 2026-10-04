@@ -262,6 +262,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ajoutez un mot de passe pour vous connecter plus rapidement la prochaine fois. Vous pouvez aussi ignorer cette étape.';
 
   @override
+  String get createPasswordDescription =>
+      'Ajoutez un mot de passe pour vous connecter plus rapidement la prochaine fois.';
+
+  @override
   String get newPasswordHint => 'Nouveau mot de passe';
 
   @override
@@ -276,6 +280,23 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get savePasswordButton => 'Enregistrer';
+
+  @override
+  String get changePasswordTitle => 'Modifier le mot de passe';
+
+  @override
+  String get changePasswordDescription =>
+      'Saisissez votre mot de passe actuel, puis choisissez-en un nouveau.';
+
+  @override
+  String get currentPasswordHint => 'Mot de passe actuel';
+
+  @override
+  String get currentPasswordIncorrect =>
+      'Votre mot de passe actuel est incorrect';
+
+  @override
+  String get passwordSavedMessage => 'Mot de passe enregistré';
 
   @override
   String get skipForNow => 'Plus tard';
@@ -384,22 +405,31 @@ class AppLocalizationsFr extends AppLocalizations {
   String get myServicesTitle => 'Mes services';
 
   @override
-  String get myFavoritesTitle => 'Mes favoris';
-
-  @override
-  String get recentlyViewedTitle => 'Récemment consultés';
-
-  @override
   String get myReviewsTitle => 'Mes avis';
 
   @override
   String get invoicesTitle => 'Factures';
 
   @override
-  String get rewardsTitle => 'Récompenses';
+  String get footprintTitle => 'Empreintes';
 
   @override
-  String get cutleryPreferencesTitle => 'Préférences de couverts';
+  String get tipHistoryTitle => 'Historique des pourboires';
+
+  @override
+  String get recommendationsTitle => 'Recommandations';
+
+  @override
+  String get inviteTitle => 'Inviter';
+
+  @override
+  String get openShopTitle => 'Ouvrir une boutique';
+
+  @override
+  String get joinRiderTitle => 'Devenir livreur';
+
+  @override
+  String get partnerUpTitle => 'Devenir partenaire';
 
   @override
   String get helpFeedbackTitle => 'Aide et retours';
@@ -532,9 +562,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get profileSaveSuccessMessage => 'Profil mis à jour';
-
-  @override
-  String get accountPasswordLabel => 'Mot de passe du compte';
 
   @override
   String get openStatusLabel => 'Ouvert';

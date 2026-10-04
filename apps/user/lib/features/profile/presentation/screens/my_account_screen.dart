@@ -7,9 +7,9 @@ import '../../../../core/providers/network_providers.dart';
 import '../../../../core/widgets/grouped_row.dart';
 import '../../../../core/widgets/grouped_section.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../user_auth/presentation/screens/phone_entry_screen.dart';
 import '../../../user_auth/presentation/screens/set_password_screen.dart';
 import '../../data/customer_profile_dto.dart';
+import '../actions/account_session_actions.dart';
 import '../providers/customer_profile_provider.dart';
 
 typedef PickImage = Future<XFile?> Function();
@@ -138,51 +138,6 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
     }
   }
 
-  Future<void> _logOut() async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showAmansiConfirmationDialog(
-      context: context,
-      title: l10n.logOutConfirmTitle,
-      content: l10n.logOutConfirmContent,
-      confirmText: l10n.logOutAction,
-      cancelText: l10n.cancelAction,
-      isDestructive: true,
-    );
-    if (!confirmed) return;
-    await ref.read(authTokenStoreProvider).clear();
-    if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const PhoneEntryScreen()),
-      (route) => false,
-    );
-  }
-
-  Future<void> _deleteAccount() async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showAmansiConfirmationDialog(
-      context: context,
-      title: l10n.deleteAccountConfirmTitle,
-      content: l10n.deleteAccountConfirmContent,
-      confirmText: l10n.deleteAccountAction,
-      cancelText: l10n.cancelAction,
-      isDestructive: true,
-    );
-    if (!confirmed) return;
-    try {
-      await ref.read(customerProfileRepositoryProvider).deleteAccount();
-      await ref.read(authTokenStoreProvider).clear();
-      if (!mounted) return;
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute<void>(builder: (_) => const PhoneEntryScreen()),
-        (route) => false,
-      );
-    } on ApiException catch (_) {
-      if (mounted) {
-        showAmansiMessage(context, l10n.errorGeneric);
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -217,7 +172,7 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
                 child: ListView(
                   children: [
                     const SizedBox(height: AmansiSpacing.s),
-                    _buildRows(l10n),
+                    _buildRows(l10n, hasPassword: profile.hasPassword),
                   ],
                 ),
               ),
@@ -231,7 +186,7 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
                       label: l10n.logOutAction,
                       backgroundColor: AmansiColors.danger,
                       foregroundColor: Colors.white,
-                      onPressed: _logOut,
+                      onPressed: () => confirmAndLogOut(context, ref),
                     ),
                   ),
                 ),
@@ -243,7 +198,16 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
     );
   }
 
-  Widget _buildRows(AppLocalizations l10n) {
+  Future<void> _openPasswordScreen(bool hasPassword) async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(builder: (_) => SetPasswordScreen(changing: hasPassword)),
+    );
+    if (saved != true || !mounted) return;
+    ref.invalidate(customerProfileProvider);
+    showAmansiMessage(context, AppLocalizations.of(context).passwordSavedMessage);
+  }
+
+  Widget _buildRows(AppLocalizations l10n, {required bool hasPassword}) {
     return GroupedSection(
       rows: [
         GroupedRow(
@@ -278,10 +242,8 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
           ),
         ),
         GroupedRow(
-          label: l10n.accountPasswordLabel,
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const SetPasswordScreen()),
-          ),
+          label: hasPassword ? l10n.changePasswordTitle : l10n.setPasswordTitle,
+          onTap: () => _openPasswordScreen(hasPassword),
         ),
         if (_phoneNumber != null)
           GroupedRow(
@@ -292,7 +254,7 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
         GroupedRow(
           label: l10n.deleteAccountAction,
           labelColor: AmansiColors.danger,
-          onTap: _deleteAccount,
+          onTap: () => confirmAndDeleteAccount(context, ref),
         ),
       ],
     );

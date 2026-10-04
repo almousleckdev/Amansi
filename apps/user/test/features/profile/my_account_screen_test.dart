@@ -5,8 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/network_providers.dart';
+import 'package:user_app/features/profile/data/customer_profile_dto.dart';
 import 'package:user_app/features/profile/presentation/screens/my_account_screen.dart';
 import 'package:user_app/features/user_auth/presentation/screens/phone_entry_screen.dart';
+import 'package:user_app/features/user_auth/presentation/screens/set_password_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../user_auth/support/fakes.dart';
@@ -155,5 +157,49 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(PhoneEntryScreen), findsOneWidget);
+  });
+
+  testWidgets('offers to create a password when none is set', (tester) async {
+    await tester.pumpWidget(_harness(FakeCustomerProfileRepository()));
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(MyAccountScreen)));
+    expect(find.text(l10n.setPasswordTitle), findsOneWidget);
+    expect(find.text(l10n.changePasswordTitle), findsNothing);
+
+    await tester.tap(find.text(l10n.setPasswordTitle));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<SetPasswordScreen>(find.byType(SetPasswordScreen)).changing, isFalse);
+  });
+
+  testWidgets('offers to change the password once one is set', (tester) async {
+    final repository = FakeCustomerProfileRepository(
+      profile: const CustomerProfileDto(id: 'u1', phoneNumber: '+22370000000', hasPassword: true),
+    );
+    await tester.pumpWidget(_harness(repository));
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(MyAccountScreen)));
+    expect(find.text(l10n.changePasswordTitle), findsOneWidget);
+    expect(find.text(l10n.setPasswordTitle), findsNothing);
+
+    await tester.tap(find.text(l10n.changePasswordTitle));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<SetPasswordScreen>(find.byType(SetPasswordScreen)).changing, isTrue);
+    expect(find.text(l10n.currentPasswordHint), findsOneWidget);
+  });
+
+  testWidgets('name, email and phone number values end on the same edge', (tester) async {
+    await tester.pumpWidget(_harness(FakeCustomerProfileRepository()));
+    await tester.pumpAndSettle();
+
+    final name = tester.getTopRight(find.text('Existing Name')).dx;
+    final email = tester.getTopRight(find.text('existing@example.com')).dx;
+    final phone = tester.getTopRight(find.text('+22370000000')).dx;
+
+    expect(email, closeTo(name, 0.5));
+    expect(phone, closeTo(name, 0.5));
   });
 }

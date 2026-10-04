@@ -255,6 +255,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add a password to log in faster next time. You can also skip this step.';
 
   @override
+  String get createPasswordDescription =>
+      'Add a password to log in faster next time.';
+
+  @override
   String get newPasswordHint => 'New password';
 
   @override
@@ -268,6 +272,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get savePasswordButton => 'Save';
+
+  @override
+  String get changePasswordTitle => 'Change password';
+
+  @override
+  String get changePasswordDescription =>
+      'Enter your current password, then choose a new one.';
+
+  @override
+  String get currentPasswordHint => 'Current password';
+
+  @override
+  String get currentPasswordIncorrect => 'Your current password is incorrect';
+
+  @override
+  String get passwordSavedMessage => 'Password saved';
 
   @override
   String get skipForNow => 'Skip for now';
@@ -373,22 +393,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myServicesTitle => 'My services';
 
   @override
-  String get myFavoritesTitle => 'My favorites';
-
-  @override
-  String get recentlyViewedTitle => 'Recently viewed';
-
-  @override
   String get myReviewsTitle => 'My reviews';
 
   @override
   String get invoicesTitle => 'Invoices';
 
   @override
-  String get rewardsTitle => 'Rewards';
+  String get footprintTitle => 'Footprint';
 
   @override
-  String get cutleryPreferencesTitle => 'Cutlery preferences';
+  String get tipHistoryTitle => 'Tip history';
+
+  @override
+  String get recommendationsTitle => 'Recommendations';
+
+  @override
+  String get inviteTitle => 'Invite';
+
+  @override
+  String get openShopTitle => 'Open shop';
+
+  @override
+  String get joinRiderTitle => 'Join rider';
+
+  @override
+  String get partnerUpTitle => 'Partner up';
 
   @override
   String get helpFeedbackTitle => 'Help & feedback';
@@ -518,9 +547,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileSaveSuccessMessage => 'Profile updated';
-
-  @override
-  String get accountPasswordLabel => 'Account password';
 
   @override
   String get openStatusLabel => 'Open';

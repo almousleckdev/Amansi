@@ -68,4 +68,15 @@ class FakeUserAuthRepository extends UserAuthRepository {
 
   @override
   Future<void> setPassword(String password, String accessToken) async {}
+
+  String? changedFromPassword;
+  String? changedToPassword;
+  ApiException? changePasswordError;
+
+  @override
+  Future<void> changePassword(String currentPassword, String newPassword, String accessToken) async {
+    if (changePasswordError != null) throw changePasswordError!;
+    changedFromPassword = currentPassword;
+    changedToPassword = newPassword;
+  }
 }

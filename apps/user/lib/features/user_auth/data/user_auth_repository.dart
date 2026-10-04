@@ -62,6 +62,14 @@ class UserAuthRepository {
     return TokenPair.fromJson(response.data as Map<String, dynamic>);
   }
 
+  Future<void> changePassword(String currentPassword, String newPassword, String accessToken) async {
+    await _client.post(
+      '/api/v1/customer/auth/password/change',
+      data: {'currentPassword': currentPassword, 'newPassword': newPassword},
+      bearerToken: accessToken,
+    );
+  }
+
   Future<void> setPassword(String password, String accessToken) async {
     await _client.post(
       '/api/v1/customer/auth/password/set',

@@ -1,6 +1,8 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
+const _chevronWidth = 24.0;
+
 class GroupedRow extends StatelessWidget {
   const GroupedRow({
     super.key,
@@ -21,6 +23,19 @@ class GroupedRow extends StatelessWidget {
   final bool showChevron;
   final VoidCallback? onTap;
 
+  Widget _label() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: TextStyle(color: labelColor)),
+        if (subtitle != null) ...[
+          const SizedBox(height: 4),
+          Text(subtitle!, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13)),
+        ],
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AmansiTappable(
@@ -33,25 +48,11 @@ class GroupedRow extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: TextStyle(color: labelColor)),
-                  if (subtitle != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle!,
-                      style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13),
-                    ),
-                  ],
-                ],
-              ),
-            ),
+            if (value == null) Expanded(child: _label()) else _label(),
             ?trailing,
             if (value != null) ...[
               const SizedBox(width: AmansiSpacing.s),
-              Flexible(
+              Expanded(
                 child: Text(
                   value!,
                   overflow: TextOverflow.ellipsis,
@@ -60,10 +61,11 @@ class GroupedRow extends StatelessWidget {
                 ),
               ),
             ],
-            if (showChevron) ...[
-              const SizedBox(width: 4),
-              const AmansiIcon(AmansiIcons.chevronRight, color: AmansiColors.textMuted),
-            ],
+            const SizedBox(width: 4),
+            if (showChevron)
+              const AmansiIcon(AmansiIcons.chevronRight, color: AmansiColors.textMuted)
+            else
+              const SizedBox(width: _chevronWidth),
           ],
         ),
       ),

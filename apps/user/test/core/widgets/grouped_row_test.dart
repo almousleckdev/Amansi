@@ -90,4 +90,42 @@ void main() {
     expect(find.byIcon(Icons.chevron_right), findsOneWidget);
     expect(find.byType(InkWell), findsOneWidget);
   });
+
+  testWidgets('right-aligns values of different lengths and with or without a chevron on the same edge', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              GroupedRow(label: 'Name', value: 'Aïcha'),
+              GroupedRow(label: 'Email', value: 'aicha.traore@example.com'),
+              GroupedRow(label: 'Phone number', value: '+22370000000', showChevron: false),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final edges = [
+      tester.getTopRight(find.text('Aïcha')).dx,
+      tester.getTopRight(find.text('aicha.traore@example.com')).dx,
+      tester.getTopRight(find.text('+22370000000')).dx,
+    ];
+
+    expect(edges[1], closeTo(edges[0], 0.5));
+    expect(edges[2], closeTo(edges[0], 0.5));
+  });
+
+  testWidgets('keeps a short value next to the right edge instead of beside its label', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: GroupedRow(label: 'Name', value: 'Aïcha', showChevron: false)),
+      ),
+    );
+
+    final rowWidth = tester.getSize(find.byType(GroupedRow)).width;
+    final valueRight = tester.getTopRight(find.text('Aïcha')).dx;
+
+    expect(valueRight, greaterThan(rowWidth - 60));
+  });
 }
