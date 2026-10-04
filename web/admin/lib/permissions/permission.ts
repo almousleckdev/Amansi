@@ -31,6 +31,7 @@ export const PERMISSIONS = [
   "ROLE_UPDATE",
   "ROLE_ASSIGN",
   "AUDIT_LOG_READ",
+  "ORDER_READ",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];

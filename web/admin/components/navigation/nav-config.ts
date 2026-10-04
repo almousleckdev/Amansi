@@ -70,7 +70,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Vendors", href: "/vendors", icon: Store, permission: "BUSINESS_READ" },
       { label: "Customers", href: "/customers", icon: Users, permission: "CUSTOMER_READ" },
       { label: "Drivers", href: "/drivers", icon: Car, permission: "DRIVER_READ" },
-      { label: "Orders", href: "/orders", icon: ShoppingCart },
+      { label: "Orders", href: "/orders", icon: ShoppingCart, permission: "ORDER_READ" },
       { label: "Deliveries", href: "/deliveries", icon: Truck },
     ],
   },
