@@ -24,6 +24,7 @@ public record CartResponse(
         UUID id,
         UUID productId,
         @Nullable String productName,
+        @Nullable String imageUrl,
         List<Option> options,
         int quantity,
         Price unitPrice,
@@ -53,7 +54,7 @@ public record CartResponse(
 
     private static Line lineOf(CartView.LineView line) {
         return new Line(
-            line.id(), line.productId(), line.productName(),
+            line.id(), line.productId(), line.productName(), line.imageUrl(),
             line.options().stream().map(option -> new Option(option.id(), option.name())).toList(),
             line.quantity(), Price.from(line.unitPrice()), Price.from(line.currentUnitPrice()), line.priceChanged(),
             Price.from(line.lineTotal()), line.available());

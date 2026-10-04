@@ -24,6 +24,7 @@ public record CartView(
         UUID id,
         UUID productId,
         @Nullable String productName,
+        @Nullable String imageUrl,
         List<OptionView> options,
         int quantity,
         Money unitPrice,

@@ -529,4 +529,24 @@ class CartServiceIntegrationTests extends PostgresIntegrationTest {
 
         assertThat(observedIsolations).first().isEqualTo("read committed");
     }
+
+    @Test
+    void aLineCarriesTheFirstPictureOfItsDish() {
+        seed.image(business, riz, "https://img.test/riz-1.png", 0);
+        seed.image(business, riz, "https://img.test/riz-2.png", 1);
+        var customer = UUID.randomUUID();
+
+        var cart = add(customer, riz, List.of(regular), 1);
+
+        assertThat(cart.lines().get(0).imageUrl()).isEqualTo("https://img.test/riz-1.png");
+    }
+
+    @Test
+    void aLineWithoutPicturesHasNoImage() {
+        var customer = UUID.randomUUID();
+
+        var cart = add(customer, riz, List.of(regular), 1);
+
+        assertThat(cart.lines().get(0).imageUrl()).isNull();
+    }
 }

@@ -330,4 +330,14 @@ class CartControllerIntegrationTests extends PostgresRedisIntegrationTest {
         mockMvc.perform(get(BASE).header("Authorization", otherCustomerToken))
             .andExpect(jsonPath("$.lines.length()").value(0));
     }
+
+    @Test
+    void aLineShowsThePictureOfItsDishWhenThereIsOne() throws Exception {
+        seed.image(business, riz, "https://img.test/riz.png", 0);
+
+        mockMvc.perform(post(BASE + "/items").header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content(addBody(location, riz, ids(large), 1)))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.lines[0].imageUrl").value("https://img.test/riz.png"));
+    }
 }

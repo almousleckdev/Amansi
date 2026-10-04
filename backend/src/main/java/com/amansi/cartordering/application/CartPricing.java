@@ -50,6 +50,7 @@ public final class CartPricing {
             product.optionGroups().forEach(group -> group.options().forEach(option -> options.put(option.id(), option)));
         }
         var available = product != null && options.keySet().containsAll(line.optionIds());
+        var imageUrl = product == null || product.imageUrls().isEmpty() ? null : product.imageUrls().get(0);
         var optionViews = line.optionIds().stream()
             .map(id -> new OptionView(
                 id, options.containsKey(id) ? options.get(id).name() : null,
@@ -57,14 +58,14 @@ public final class CartPricing {
             .toList();
         if (!available) {
             return new LineView(
-                line.id(), line.productId(), product == null ? null : product.name(), optionViews, line.quantity(),
+                line.id(), line.productId(), product == null ? null : product.name(), imageUrl, optionViews, line.quantity(),
                 line.unitPrice(), null, false, null, false);
         }
         var current = line.optionIds().stream()
             .map(id -> options.get(id).priceDelta())
             .reduce(product.price(), Money::add);
         return new LineView(
-            line.id(), line.productId(), product.name(), optionViews, line.quantity(), line.unitPrice(), current,
+            line.id(), line.productId(), product.name(), imageUrl, optionViews, line.quantity(), line.unitPrice(), current,
             !current.equals(line.unitPrice()), current.times(line.quantity()), true);
     }
 }
