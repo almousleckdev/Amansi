@@ -587,6 +587,59 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
         assertThat(businessAdminService.getCurrentBusiness().displayName()).isEqualTo("Other Grill");
     }
 
+    private static MockMultipartFile image(String name, String contentType) {
+        return new MockMultipartFile(name, name + ".jpg", contentType, new byte[] {1, 2, 3});
+    }
+
+    @Test
+    void anOwnerUploadsReplacesAndRemovesTheCoverImageOfItsOwnBusinessOnly() {
+        var business = businessAdminService.registerPendingReview("Cover SARL", "Cover Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        var other = businessAdminService.registerPendingReview("Plain SARL", "Plain Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.OWNER);
+
+        var uploaded = businessProfileService.replaceCoverImage(image("coverImage", "image/jpeg"));
+        assertThat(uploaded.coverImageUrl()).isEqualTo("in-memory://BUSINESS_COVER_IMAGE/" + business.id().value());
+        assertThat(businessAdminService.getCurrentBusiness().coverImageUrl()).isNotNull();
+
+        var replaced = businessProfileService.replaceCoverImage(image("coverImage", "image/webp"));
+        assertThat(replaced.coverImageUrl()).isNotNull();
+
+        var removed = businessProfileService.removeCoverImage();
+        assertThat(removed.coverImageUrl()).isNull();
+        assertThat(businessAdminService.getCurrentBusiness().coverImageUrl()).isNull();
+
+        businessProfileService.replaceCoverImage(image("coverImage", "image/png"));
+        TenantContext.set(other.id());
+        assertThat(businessAdminService.getCurrentBusiness().coverImageUrl()).isNull();
+    }
+
+    @Test
+    void theCoverImageMustBeAJpgPngOrWebpImage() {
+        var business = businessAdminService.registerPendingReview("Bad Cover SARL", "Bad Cover", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.OWNER);
+
+        assertThatThrownBy(() -> businessProfileService.replaceCoverImage(image("coverImage", "application/pdf")))
+            .isInstanceOf(DomainException.class)
+            .hasMessageContaining("cover image");
+        assertThatThrownBy(() -> businessProfileService.replaceCoverImage(new MockMultipartFile("coverImage", new byte[0])))
+            .isInstanceOf(DomainException.class);
+        assertThat(businessAdminService.getCurrentBusiness().coverImageUrl()).isNull();
+    }
+
+    @Test
+    void aStaffMemberCannotChangeTheCoverImage() {
+        var business = businessAdminService.registerPendingReview("Denied Cover SARL", "Denied Cover", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.STAFF);
+
+        assertThatThrownBy(() -> businessProfileService.replaceCoverImage(image("coverImage", "image/jpeg")))
+            .isInstanceOf(AuthorizationDeniedException.class);
+        assertThatThrownBy(() -> businessProfileService.removeCoverImage())
+            .isInstanceOf(AuthorizationDeniedException.class);
+    }
+
     @Test
     void aStaffMemberCannotUpdateTheProfileOrLocations() {
         var business = businessAdminService.registerPendingReview("Denied Profile SARL", "Denied Profile", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);

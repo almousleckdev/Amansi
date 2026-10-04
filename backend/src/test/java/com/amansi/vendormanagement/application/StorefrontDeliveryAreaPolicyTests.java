@@ -32,7 +32,7 @@ class StorefrontDeliveryAreaPolicyTests {
     private static PublicLocationSnapshot snapshotAt(@Nullable Double distanceMeters) {
         return new PublicLocationSnapshot(
             LOCATION_ID, UUID.randomUUID(), "Sky Buffet", "ACI 2000", "Bamako", "District", LocationStatus.OPEN, 3000,
-            OpeningHours.everyDay(LocalTime.of(8, 0), LocalTime.of(22, 0)), "Sky Buffet", null,
+            OpeningHours.everyDay(LocalTime.of(8, 0), LocalTime.of(22, 0)), "Sky Buffet", null, null,
             BusinessType.RESTAURANT, BusinessStatus.ACTIVE, distanceMeters);
     }
 

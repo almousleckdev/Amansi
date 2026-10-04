@@ -62,7 +62,7 @@ public class StorefrontLocationQueryService {
             : hours.nextOpeningAfter(now, OperatingZone.MALI);
         return new PublicLocation(
             snapshot.id(), snapshot.businessId(), snapshot.name(), snapshot.address(), snapshot.city(),
-            snapshot.province(), snapshot.businessDisplayName(), snapshot.businessLogoUrl(),
+            snapshot.province(), snapshot.businessDisplayName(), snapshot.businessLogoUrl(), snapshot.businessCoverImageUrl(),
             snapshot.businessType(), availability.name(), nextOpensAt, distance,
             distance == null ? null : isDeliverable(snapshot, distance),
             blockedBy == null, blockedBy == null ? null : blockedBy.name());
@@ -82,6 +82,7 @@ public class StorefrontLocationQueryService {
         String province,
         String businessDisplayName,
         @Nullable String businessLogoUrl,
+        @Nullable String businessCoverImageUrl,
         BusinessType businessType,
         String availability,
         @Nullable Instant nextOpensAt,

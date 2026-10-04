@@ -21,6 +21,7 @@ public class Business {
     private final BusinessType businessType;
     private @Nullable String certificateDocumentUrl;
     private @Nullable String logoUrl;
+    private @Nullable String coverImageUrl;
     private @Nullable String description;
     private @Nullable UUID ownerStaffAccountId;
     private @Nullable String rejectionReason;
@@ -31,7 +32,8 @@ public class Business {
     private Business(
             TenantId id, String legalName, String displayName, PhoneNumber businessPhoneNumber,
             Email businessEmail, BusinessStatus status, BusinessType businessType,
-            @Nullable String certificateDocumentUrl, @Nullable String logoUrl, @Nullable String description,
+            @Nullable String certificateDocumentUrl, @Nullable String logoUrl, @Nullable String coverImageUrl,
+            @Nullable String description,
             @Nullable UUID ownerStaffAccountId, @Nullable String rejectionReason, @Nullable String statusReason,
             Instant createdAt, Instant updatedAt) {
         this.id = id;
@@ -43,6 +45,7 @@ public class Business {
         this.businessType = businessType;
         this.certificateDocumentUrl = certificateDocumentUrl;
         this.logoUrl = logoUrl;
+        this.coverImageUrl = coverImageUrl;
         this.description = description;
         this.ownerStaffAccountId = ownerStaffAccountId;
         this.rejectionReason = rejectionReason;
@@ -55,17 +58,19 @@ public class Business {
             String legalName, String displayName, PhoneNumber businessPhoneNumber, Email businessEmail,
             BusinessType businessType, Instant now) {
         return new Business(TenantId.generate(), legalName, displayName, businessPhoneNumber, businessEmail,
-            BusinessStatus.PENDING_REVIEW, businessType, null, null, null, null, null, null, now, now);
+            BusinessStatus.PENDING_REVIEW, businessType, null, null, null, null, null, null, null, now, now);
     }
 
     public static Business reconstitute(
             TenantId id, String legalName, String displayName, PhoneNumber businessPhoneNumber,
             Email businessEmail, BusinessStatus status, BusinessType businessType,
-            @Nullable String certificateDocumentUrl, @Nullable String logoUrl, @Nullable String description,
+            @Nullable String certificateDocumentUrl, @Nullable String logoUrl, @Nullable String coverImageUrl,
+            @Nullable String description,
             @Nullable UUID ownerStaffAccountId, @Nullable String rejectionReason, @Nullable String statusReason,
             Instant createdAt, Instant updatedAt) {
         return new Business(id, legalName, displayName, businessPhoneNumber, businessEmail, status, businessType,
-            certificateDocumentUrl, logoUrl, description, ownerStaffAccountId, rejectionReason, statusReason, createdAt, updatedAt);
+            certificateDocumentUrl, logoUrl, coverImageUrl, description, ownerStaffAccountId, rejectionReason, statusReason,
+            createdAt, updatedAt);
     }
 
     public void approve(Instant now) {
@@ -159,6 +164,16 @@ public class Business {
         this.updatedAt = now;
     }
 
+    public void attachCoverImage(String url, Instant now) {
+        this.coverImageUrl = url;
+        this.updatedAt = now;
+    }
+
+    public void removeCoverImage(Instant now) {
+        this.coverImageUrl = null;
+        this.updatedAt = now;
+    }
+
     public boolean isActive() {
         return status == BusinessStatus.ACTIVE;
     }
@@ -197,6 +212,10 @@ public class Business {
 
     public @Nullable String logoUrl() {
         return logoUrl;
+    }
+
+    public @Nullable String coverImageUrl() {
+        return coverImageUrl;
     }
 
     public @Nullable String description() {

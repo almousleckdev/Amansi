@@ -17,6 +17,7 @@ public record PublicLocationSnapshot(
     @Nullable OpeningHours openingHours,
     String businessDisplayName,
     @Nullable String businessLogoUrl,
+    @Nullable String businessCoverImageUrl,
     BusinessType businessType,
     BusinessStatus businessStatus,
     @Nullable Double distanceMeters) {

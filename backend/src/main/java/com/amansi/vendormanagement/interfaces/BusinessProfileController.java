@@ -6,6 +6,7 @@ import com.amansi.vendormanagement.application.BusinessAdminService;
 import com.amansi.vendormanagement.application.BusinessProfileService;
 import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -43,5 +44,15 @@ public class BusinessProfileController {
     @PostMapping(value = "/logo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public BusinessProfileResponse replaceLogo(@RequestParam("logo") MultipartFile logo) {
         return BusinessProfileResponse.from(profileService.replaceLogo(logo));
+    }
+
+    @PostMapping(value = "/cover-image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public BusinessProfileResponse replaceCoverImage(@RequestParam("coverImage") MultipartFile coverImage) {
+        return BusinessProfileResponse.from(profileService.replaceCoverImage(coverImage));
+    }
+
+    @DeleteMapping("/cover-image")
+    public BusinessProfileResponse removeCoverImage() {
+        return BusinessProfileResponse.from(profileService.removeCoverImage());
     }
 }

@@ -41,6 +41,42 @@ class BusinessTests {
     }
 
     @Test
+    void aNewBusinessHasNoCoverImage() {
+        assertThat(pendingReview().coverImageUrl()).isNull();
+    }
+
+    @Test
+    void attachingACoverImageRecordsItsUrl() {
+        var business = pendingReview();
+
+        business.attachCoverImage("in-memory://cover/1", LATER);
+
+        assertThat(business.coverImageUrl()).isEqualTo("in-memory://cover/1");
+        assertThat(business.updatedAt()).isEqualTo(LATER);
+    }
+
+    @Test
+    void replacingTheCoverImageKeepsOnlyTheNewUrl() {
+        var business = pendingReview();
+        business.attachCoverImage("in-memory://cover/1", NOW);
+
+        business.attachCoverImage("in-memory://cover/2", LATER);
+
+        assertThat(business.coverImageUrl()).isEqualTo("in-memory://cover/2");
+    }
+
+    @Test
+    void removingTheCoverImageClearsIt() {
+        var business = pendingReview();
+        business.attachCoverImage("in-memory://cover/1", NOW);
+
+        business.removeCoverImage(LATER);
+
+        assertThat(business.coverImageUrl()).isNull();
+        assertThat(business.updatedAt()).isEqualTo(LATER);
+    }
+
+    @Test
     void approvingAPendingReviewBusinessActivatesIt() {
         var business = pendingReview();
 
