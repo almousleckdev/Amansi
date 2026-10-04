@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../tokens/amansi_spacing.dart';
 import '../tokens/amansi_colors.dart';
+import 'amansi_input.dart';
 
 class AmansiTextField extends StatelessWidget {
   const AmansiTextField({
@@ -60,7 +61,8 @@ class AmansiTextField extends StatelessWidget {
           Text(label!, style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: AmansiSpacing.xs),
         ],
-        TextField(
+        AmansiInput(
+          hintText: hintText,
           controller: controller,
           keyboardType: keyboardType,
           obscureText: obscureText,
@@ -73,43 +75,12 @@ class AmansiTextField extends StatelessWidget {
           readOnly: readOnly,
           onTap: onTap,
           minLines: minLines,
-          maxLines: obscureText ? 1 : maxLines,
+          maxLines: maxLines,
           maxLength: maxLength,
-          maxLengthEnforcement: MaxLengthEnforcement.enforced,
-          style: dense
-              ? const TextStyle(fontSize: 15, fontWeight: FontWeight.w400)
-              : const TextStyle(fontSize: 20, fontWeight: FontWeight.w500, letterSpacing: 1.2),
-          decoration: InputDecoration(
-            hintText: hintText,
-            hintStyle: dense
-                ? TextStyle(color: Colors.grey.shade500, fontSize: 15, fontWeight: FontWeight.normal)
-                : const TextStyle(color: Color(0xFFCCCCCC), fontSize: 18, fontWeight: FontWeight.normal),
-            errorText: errorText,
-            isDense: dense,
-            contentPadding: dense
-                ? const EdgeInsets.symmetric(vertical: 8)
-                : const EdgeInsets.symmetric(vertical: 16),
-            prefixIconConstraints: prefixIcon != null ? const BoxConstraints(minWidth: 0, minHeight: 0) : null,
-            prefixIcon: prefixIcon != null ? Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: prefixIcon,
-            ) : null,
-            suffixIconConstraints: suffixIcon != null ? const BoxConstraints(minWidth: 0, minHeight: 0) : null,
-            suffixIcon: suffixIcon != null ? Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: suffixIcon,
-            ) : null,
-            border: dense ? InputBorder.none : null,
-            enabledBorder: dense
-                ? InputBorder.none
-                : UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey.shade300, width: 1)),
-            focusedBorder: dense
-                ? InputBorder.none
-                : const UnderlineInputBorder(borderSide: BorderSide(color: Colors.black, width: 1)),
-            errorBorder: dense
-                ? InputBorder.none
-                : const UnderlineInputBorder(borderSide: BorderSide(color: Colors.red, width: 1)),
-          ),
+          errorText: errorText,
+          prefix: prefixIcon,
+          suffix: suffixIcon,
+          style: dense ? AmansiInputStyle.plain : AmansiInputStyle.underline,
         ),
       ],
     );

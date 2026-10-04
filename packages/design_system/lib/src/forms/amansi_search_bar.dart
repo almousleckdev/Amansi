@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../tokens/amansi_colors.dart';
 import '../tokens/amansi_spacing.dart';
+import '../icons/amansi_icons.dart';
 import 'amansi_forms.dart';
 
 class AmansiSearchBar extends StatelessWidget {
@@ -41,7 +42,7 @@ class AmansiSearchBar extends StatelessWidget {
         readOnly: readOnly,
         autofocus: autofocus,
         focusNode: focusNode,
-        prefixIcon: Icon(Icons.search, color: Colors.grey.shade500, size: 20),
+        prefixIcon: AmansiIcon(AmansiIcons.search, color: Colors.grey.shade500, size: 20),
         dense: true,
       ),
     );

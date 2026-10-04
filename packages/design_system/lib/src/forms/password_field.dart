@@ -1,6 +1,6 @@
-
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import '../icons/amansi_icons.dart';
+import 'amansi_input.dart';
 
 class PasswordField extends StatefulWidget {
   const PasswordField({
@@ -27,58 +27,57 @@ class PasswordField extends StatefulWidget {
 }
 
 class _PasswordFieldState extends State<PasswordField> {
+  static const _hintColor = Color(0xFFCCCCCC);
+
   bool _obscure = true;
 
   @override
   void initState() {
     super.initState();
-    widget.controller.addListener(() => setState(() {}));
+    widget.controller.addListener(_onTextChanged);
   }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onTextChanged);
+    super.dispose();
+  }
+
+  void _onTextChanged() => setState(() {});
 
   @override
   Widget build(BuildContext context) {
     final hasText = widget.controller.text.isNotEmpty;
-    return TextField(
+    return AmansiInput(
       controller: widget.controller,
+      hintText: widget.placeholder,
       obscureText: _obscure,
       autofocus: widget.autofocus,
       textInputAction: widget.textInputAction,
       onSubmitted: widget.onSubmitted,
       focusNode: widget.focusNode,
-      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500, letterSpacing: 1.2),
-      decoration: InputDecoration(
-        hintText: widget.placeholder,
-        hintStyle: const TextStyle(color: Color(0xFFCCCCCC), fontSize: 18, fontWeight: FontWeight.normal),
-        errorText: widget.errorText,
-        contentPadding: const EdgeInsets.symmetric(vertical: 16),
-        suffixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
-        suffixIcon: hasText ? Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            GestureDetector(
-              onTap: () => widget.controller.clear(),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8),
-                child: Icon(Icons.close, size: 20, color: Color(0xFFCCCCCC)),
-              ),
-            ),
-            GestureDetector(
-              onTap: () => setState(() => _obscure = !_obscure),
-              child: Padding(
-                padding: const EdgeInsets.only(left: 4, right: 12),
-                child: Icon(
-                  _obscure ? CupertinoIcons.eye_slash : CupertinoIcons.eye,
-                  size: 24,
-                  color: const Color(0xFFCCCCCC),
+      errorText: widget.errorText,
+      suffix: hasText
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GestureDetector(
+                  onTap: widget.controller.clear,
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8),
+                    child: AmansiIcon(AmansiIcons.close, size: 20, color: _hintColor),
+                  ),
                 ),
-              ),
-            ),
-          ],
-        ) : null,
-        enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey.shade300, width: 1)),
-        focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Colors.black, width: 1)),
-        errorBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Colors.red, width: 1)),
-      ),
+                GestureDetector(
+                  onTap: () => setState(() => _obscure = !_obscure),
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 4, right: 12),
+                    child: AmansiIcon(_obscure ? AmansiIcons.eyeOff : AmansiIcons.eye, size: 24, color: _hintColor),
+                  ),
+                ),
+              ],
+            )
+          : null,
     );
   }
 }

@@ -1,6 +1,7 @@
 export 'src/tokens/amansi_colors.dart';
 export 'src/tokens/amansi_spacing.dart';
 export 'src/adaptive/amansi_platform.dart';
+export 'src/icons/amansi_icons.dart';
 export 'src/adaptive/amansi_button.dart';
 export 'src/adaptive/amansi_back_button.dart';
 export 'src/adaptive/amansi_add_button.dart';
@@ -20,6 +21,7 @@ export 'src/shimmer/shimmer_list_tile.dart';
 export 'src/shimmer/shimmer_card.dart';
 export 'src/shimmer/shimmer_list_view.dart';
 export 'src/forms/amansi_forms.dart';
+export 'src/forms/amansi_input.dart';
 export 'src/forms/amansi_search_bar.dart';
 export 'src/forms/password_field.dart';
 export 'src/forms/phone_number_field.dart';

@@ -1,0 +1,76 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import '../adaptive/amansi_platform.dart';
+
+class AmansiIconData {
+  const AmansiIconData({required this.material, required this.cupertino});
+
+  final IconData material;
+  final IconData cupertino;
+
+  IconData resolve(BuildContext context) => isCupertinoPlatform(context) ? cupertino : material;
+}
+
+class AmansiIcons {
+  const AmansiIcons._();
+
+  static const home = AmansiIconData(material: Icons.home_outlined, cupertino: CupertinoIcons.house);
+  static const explore = AmansiIconData(material: Icons.explore_outlined, cupertino: CupertinoIcons.compass);
+  static const orders = AmansiIconData(material: Icons.receipt_long_outlined, cupertino: CupertinoIcons.doc_text);
+  static const profile = AmansiIconData(material: Icons.person_outline, cupertino: CupertinoIcons.person);
+  static const settings = AmansiIconData(material: Icons.settings_outlined, cupertino: CupertinoIcons.settings);
+  static const chevronRight = AmansiIconData(material: Icons.chevron_right, cupertino: CupertinoIcons.chevron_right);
+  static const error = AmansiIconData(material: Icons.error_outline, cupertino: CupertinoIcons.exclamationmark_circle);
+  static const close = AmansiIconData(material: Icons.close, cupertino: CupertinoIcons.xmark);
+  static const add = AmansiIconData(material: Icons.add, cupertino: CupertinoIcons.add);
+  static const back = AmansiIconData(material: Icons.arrow_back, cupertino: CupertinoIcons.back);
+  static const search = AmansiIconData(material: Icons.search, cupertino: CupertinoIcons.search);
+  static const edit = AmansiIconData(material: Icons.edit_outlined, cupertino: CupertinoIcons.pencil);
+  static const help = AmansiIconData(material: Icons.help_outline, cupertino: CupertinoIcons.question_circle);
+  static const history = AmansiIconData(material: Icons.history, cupertino: CupertinoIcons.clock);
+  static const favorite = AmansiIconData(material: Icons.favorite_border, cupertino: CupertinoIcons.heart);
+  static const chat = AmansiIconData(material: Icons.chat_bubble_outline, cupertino: CupertinoIcons.chat_bubble);
+  static const gift = AmansiIconData(material: Icons.card_giftcard_outlined, cupertino: CupertinoIcons.gift);
+  static const language = AmansiIconData(material: Icons.language_outlined, cupertino: CupertinoIcons.globe);
+  static const support = AmansiIconData(material: Icons.support_agent_outlined, cupertino: CupertinoIcons.headphones);
+  static const review = AmansiIconData(material: Icons.rate_review_outlined, cupertino: CupertinoIcons.text_bubble);
+  static const place = AmansiIconData(material: Icons.place_outlined, cupertino: CupertinoIcons.placemark);
+  static const locationOn = AmansiIconData(material: Icons.location_on_outlined, cupertino: CupertinoIcons.location);
+  static const locationOff = AmansiIconData(material: Icons.location_off_outlined, cupertino: CupertinoIcons.location_slash);
+  static const myLocation = AmansiIconData(material: Icons.my_location, cupertino: CupertinoIcons.location_fill);
+  static const camera = AmansiIconData(material: Icons.camera_alt, cupertino: CupertinoIcons.camera);
+  static const photoLibrary = AmansiIconData(material: Icons.photo_library, cupertino: CupertinoIcons.photo);
+  static const document = AmansiIconData(material: Icons.insert_drive_file, cupertino: CupertinoIcons.doc);
+  static const upload = AmansiIconData(material: Icons.upload, cupertino: CupertinoIcons.arrow_up_doc);
+  static const eye = AmansiIconData(material: Icons.visibility_outlined, cupertino: CupertinoIcons.eye);
+  static const eyeOff = AmansiIconData(material: Icons.visibility_off_outlined, cupertino: CupertinoIcons.eye_slash);
+  static const restaurant = AmansiIconData(material: Icons.restaurant_outlined, cupertino: CupertinoIcons.tag);
+  static const storefront = AmansiIconData(material: Icons.storefront_outlined, cupertino: CupertinoIcons.building_2_fill);
+  static const dinner = AmansiIconData(material: Icons.dinner_dining_outlined, cupertino: CupertinoIcons.flame);
+  static const grill = AmansiIconData(material: Icons.outdoor_grill_outlined, cupertino: CupertinoIcons.flame_fill);
+  static const sandwich = AmansiIconData(material: Icons.lunch_dining_outlined, cupertino: CupertinoIcons.rectangle_stack);
+  static const dessert = AmansiIconData(material: Icons.icecream_outlined, cupertino: CupertinoIcons.gift_fill);
+  static const drink = AmansiIconData(material: Icons.local_drink_outlined, cupertino: CupertinoIcons.drop);
+  static const breakfast = AmansiIconData(material: Icons.free_breakfast_outlined, cupertino: CupertinoIcons.sun_max);
+  static const fastFood = AmansiIconData(material: Icons.fastfood_outlined, cupertino: CupertinoIcons.bolt);
+  static const star = AmansiIconData(material: Icons.star, cupertino: CupertinoIcons.star_fill);
+  static const starOutline = AmansiIconData(material: Icons.star_border, cupertino: CupertinoIcons.star);
+
+  static const all = <AmansiIconData>[
+    home, explore, orders, profile, settings, chevronRight, error, close, add, back, search, edit, help, history,
+    favorite, chat, gift, language, support, review, place, locationOn, locationOff, myLocation, camera,
+    photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, dinner, grill, sandwich, dessert, drink,
+    breakfast, fastFood, star, starOutline,
+  ];
+}
+
+class AmansiIcon extends StatelessWidget {
+  const AmansiIcon(this.data, {super.key, this.size, this.color});
+
+  final AmansiIconData data;
+  final double? size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Icon(data.resolve(context), size: size, color: color);
+}
