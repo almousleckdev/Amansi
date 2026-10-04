@@ -7,13 +7,20 @@ import '../../data/booking_dtos.dart';
 import '../occasion_label.dart';
 
 class BookingCard extends StatelessWidget {
-  const BookingCard({super.key, required this.booking, required this.now, required this.onCancel});
+  const BookingCard({
+    super.key,
+    required this.booking,
+    required this.now,
+    required this.onChange,
+    required this.onCancel,
+  });
 
   final BookingDto booking;
   final DateTime now;
+  final VoidCallback onChange;
   final VoidCallback onCancel;
 
-  bool get _canCancel => booking.status.isOpen && booking.startsAt.isAfter(now);
+  bool get _canChange => booking.status.isOpen && booking.startsAt.isAfter(now);
 
   @override
   Widget build(BuildContext context) {
@@ -21,44 +28,71 @@ class BookingCard extends StatelessWidget {
     final localeName = Localizations.localeOf(context).languageCode;
     final when = operatingTime(booking.startsAt);
     final reason = booking.reason;
+    final dishCount = booking.items.fold<int>(0, (sum, item) => sum + item.quantity);
 
-    return Container(
-      padding: const EdgeInsets.all(AmansiSpacing.m),
-      decoration: BoxDecoration(
-        color: AmansiColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AmansiColors.surfaceMuted),
-      ),
+    return AmansiSectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
+              _DateBadge(month: DateFormat.MMM(localeName).format(when).toUpperCase(), day: '${when.day}'),
+              const SizedBox(width: AmansiSpacing.m),
               Expanded(
-                child: Text(
-                  '${DateFormat.MMMEd(localeName).format(when)} · ${formatOperatingTime(booking.startsAt)}',
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${toBeginningOfSentenceCase(DateFormat.EEEE(localeName).format(when), localeName)} · '
+                      '${formatOperatingTime(booking.startsAt)}',
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${l10n.bookingGuestsCount(booking.partySize)} · ${occasionLabel(l10n, booking.occasion)}',
+                      style: const TextStyle(color: AmansiColors.textMuted),
+                    ),
+                    const SizedBox(height: AmansiSpacing.s),
+                    AmansiStatusPill(label: _statusLabel(l10n), tone: _tone),
+                  ],
                 ),
               ),
-              AmansiStatusPill(label: _statusLabel(l10n), tone: _tone),
             ],
           ),
-          const SizedBox(height: AmansiSpacing.xs),
-          Text(
-            '${l10n.bookingGuestsCount(booking.partySize)} · ${occasionLabel(l10n, booking.occasion)}',
-            style: const TextStyle(color: AmansiColors.textMuted),
-          ),
+          if (dishCount > 0) ...[
+            const SizedBox(height: AmansiSpacing.m),
+            Row(
+              children: [
+                const AmansiIcon(AmansiIcons.restaurant, color: AmansiColors.textMuted, size: 18),
+                const SizedBox(width: AmansiSpacing.s),
+                Text(
+                  '${l10n.bookingDishesCount(dishCount)} · ${booking.estimatedTotal.format(localeName)}',
+                  style: const TextStyle(color: AmansiColors.textMuted),
+                ),
+              ],
+            ),
+          ],
           if (reason != null) ...[
-            const SizedBox(height: AmansiSpacing.xs),
+            const SizedBox(height: AmansiSpacing.s),
             Text(l10n.bookingReasonLabel(reason), style: const TextStyle(color: AmansiColors.danger, fontSize: 13)),
           ],
-          if (_canCancel) ...[
+          if (_canChange) ...[
+            const SizedBox(height: AmansiSpacing.m),
+            const AmansiDivider(),
             const SizedBox(height: AmansiSpacing.s),
-            AmansiButton(
-              label: l10n.bookingCancelAction,
-              secondary: true,
-              foregroundColor: AmansiColors.danger,
-              onPressed: onCancel,
+            Row(
+              children: [
+                Expanded(child: AmansiButton(label: l10n.bookingEditAction, secondary: true, onPressed: onChange)),
+                const SizedBox(width: AmansiSpacing.s),
+                Expanded(
+                  child: AmansiButton(
+                    label: l10n.bookingCancelShortAction,
+                    secondary: true,
+                    foregroundColor: AmansiColors.danger,
+                    onPressed: onCancel,
+                  ),
+                ),
+              ],
             ),
           ],
         ],
@@ -78,4 +112,32 @@ class BookingCard extends StatelessWidget {
         BookingStatus.declined => l10n.bookingStatusDeclined,
         BookingStatus.cancelled => l10n.bookingStatusCancelled,
       };
+}
+
+class _DateBadge extends StatelessWidget {
+  const _DateBadge({required this.month, required this.day});
+
+  final String month;
+  final String day;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 56,
+      padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s),
+      decoration: BoxDecoration(
+        color: AmansiColors.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          Text(
+            month,
+            style: const TextStyle(color: AmansiColors.primary, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5),
+          ),
+          Text(day, style: const TextStyle(color: AmansiColors.primary, fontSize: 22, fontWeight: FontWeight.w800)),
+        ],
+      ),
+    );
+  }
 }

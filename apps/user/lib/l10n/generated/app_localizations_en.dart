@@ -652,6 +652,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get infoDistanceLabel => 'Distance';
 
   @override
+  String get favoriteAction => 'Add to favorites';
+
+  @override
+  String get chatAction => 'Chat with the restaurant';
+
+  @override
+  String get shareAction => 'Share';
+
+  @override
+  String get infoDetailsTitle => 'Details';
+
+  @override
+  String get infoPhoneLabel => 'Phone';
+
+  @override
+  String get infoCallAction => 'Call';
+
+  @override
+  String get infoDirectionsAction => 'Get directions';
+
+  @override
+  String get infoOpeningHoursTitle => 'Opening hours';
+
+  @override
+  String get infoTodayLabel => 'Today';
+
+  @override
+  String get infoClosedDayLabel => 'Closed';
+
+  @override
+  String get infoLocationTitle => 'Location';
+
+  @override
+  String get infoBookingsLabel => 'Table booking';
+
+  @override
+  String get infoBookingsAvailable => 'Available';
+
+  @override
+  String get couldNotOpenMessage => 'Couldn\'t open this on your device';
+
+  @override
   String get viewCartAction => 'View cart';
 
   @override
@@ -862,6 +904,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingCancelAction => 'Cancel booking';
 
   @override
+  String get bookingCancelShortAction => 'Cancel';
+
+  @override
   String get bookingCancelTitle => 'Cancel this booking?';
 
   @override
@@ -905,6 +950,86 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bookingErrorAlreadyBooked =>
       'You already have a booking here at that time.';
+
+  @override
+  String get bookingHeroTitle => 'Reserve a table';
+
+  @override
+  String get bookingHeroSubtitle =>
+      'Choose a day, a time and your guests. The restaurant confirms your request.';
+
+  @override
+  String get bookingHeroAction => 'Book a table';
+
+  @override
+  String get bookingUpcomingTitle => 'Upcoming';
+
+  @override
+  String get bookingPastTitle => 'Past';
+
+  @override
+  String get bookingEditAction => 'Change';
+
+  @override
+  String get editBookingTitle => 'Change your booking';
+
+  @override
+  String get bookingEditNotice =>
+      'Changing the day, time, guests or dishes sends your request back to the restaurant for confirmation.';
+
+  @override
+  String get bookingChangesSentMessage =>
+      'Changes sent. The restaurant will confirm again.';
+
+  @override
+  String get bookingSaveChangesAction => 'Send changes';
+
+  @override
+  String get bookingWhenTitle => 'When';
+
+  @override
+  String get requiredLabel => 'Required';
+
+  @override
+  String get optionalLabel => 'Optional';
+
+  @override
+  String get bookingMissingDate => 'Choose a day to continue';
+
+  @override
+  String get bookingMissingTime => 'Choose a time to continue';
+
+  @override
+  String get bookingMissingPhone => 'Enter a contact phone to continue';
+
+  @override
+  String get bookingCancelReasonTitle => 'Why are you cancelling?';
+
+  @override
+  String get bookingCancelReasonHint => 'Tell the restaurant why';
+
+  @override
+  String get bookingReasonChangeOfPlans => 'Change of plans';
+
+  @override
+  String get bookingReasonFoundAnotherPlace => 'Found another place';
+
+  @override
+  String get bookingReasonSomethingCameUp => 'Something came up';
+
+  @override
+  String get bookingCancelledMessage => 'Booking cancelled';
+
+  @override
+  String bookingDishesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dishes',
+      one: '1 dish',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get bookingErrorPassed => 'The time of this booking has passed.';

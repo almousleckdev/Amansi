@@ -63,6 +63,14 @@ class AmansiIcons {
   static const rider = AmansiIconData(material: Icons.two_wheeler_outlined, cupertino: CupertinoIcons.car_detailed);
   static const partner = AmansiIconData(material: Icons.handshake_outlined, cupertino: CupertinoIcons.person_2);
   static const delete = AmansiIconData(material: Icons.delete_outline, cupertino: CupertinoIcons.delete);
+  static const share = AmansiIconData(material: Icons.share_outlined, cupertino: CupertinoIcons.share);
+  static const phone = AmansiIconData(material: Icons.phone_outlined, cupertino: CupertinoIcons.phone);
+  static const directions = AmansiIconData(material: Icons.directions_outlined, cupertino: CupertinoIcons.location_north);
+  static const calendar = AmansiIconData(material: Icons.calendar_today_outlined, cupertino: CupertinoIcons.calendar);
+  static const time = AmansiIconData(material: Icons.schedule_outlined, cupertino: CupertinoIcons.time);
+  static const guests = AmansiIconData(material: Icons.groups_outlined, cupertino: CupertinoIcons.person_3);
+  static const note = AmansiIconData(material: Icons.notes_outlined, cupertino: CupertinoIcons.text_alignleft);
+  static const info = AmansiIconData(material: Icons.info_outline, cupertino: CupertinoIcons.info);
   static const star = AmansiIconData(material: Icons.star, cupertino: CupertinoIcons.star_fill);
   static const starOutline = AmansiIconData(material: Icons.star_border, cupertino: CupertinoIcons.star);
 
@@ -70,7 +78,7 @@ class AmansiIcons {
     home, explore, orders, profile, settings, chevronRight, error, close, add, back, search, edit, help, history,
     favorite, chat, gift, language, support, review, place, locationOn, locationOff, myLocation, camera,
     photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, dinner, grill, sandwich, dessert, drink,
-    breakfast, fastFood, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, partner, delete, star, starOutline,
+    breakfast, fastFood, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, partner, delete, share, phone, directions, calendar, time, guests, note, info, star, starOutline,
   ];
 }
 

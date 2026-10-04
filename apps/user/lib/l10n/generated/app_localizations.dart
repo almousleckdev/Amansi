@@ -1304,6 +1304,90 @@ abstract class AppLocalizations {
   /// **'Distance'**
   String get infoDistanceLabel;
 
+  /// No description provided for @favoriteAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter aux favoris'**
+  String get favoriteAction;
+
+  /// No description provided for @chatAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discuter avec le restaurant'**
+  String get chatAction;
+
+  /// No description provided for @shareAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager'**
+  String get shareAction;
+
+  /// No description provided for @infoDetailsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations'**
+  String get infoDetailsTitle;
+
+  /// No description provided for @infoPhoneLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone'**
+  String get infoPhoneLabel;
+
+  /// No description provided for @infoCallAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler'**
+  String get infoCallAction;
+
+  /// No description provided for @infoDirectionsAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Itinéraire'**
+  String get infoDirectionsAction;
+
+  /// No description provided for @infoOpeningHoursTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Horaires d\'ouverture'**
+  String get infoOpeningHoursTitle;
+
+  /// No description provided for @infoTodayLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd\'hui'**
+  String get infoTodayLabel;
+
+  /// No description provided for @infoClosedDayLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermé'**
+  String get infoClosedDayLabel;
+
+  /// No description provided for @infoLocationTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Localisation'**
+  String get infoLocationTitle;
+
+  /// No description provided for @infoBookingsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservation de table'**
+  String get infoBookingsLabel;
+
+  /// No description provided for @infoBookingsAvailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponible'**
+  String get infoBookingsAvailable;
+
+  /// No description provided for @couldNotOpenMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir ceci sur votre appareil'**
+  String get couldNotOpenMessage;
+
   /// No description provided for @viewCartAction.
   ///
   /// In fr, this message translates to:
@@ -1610,6 +1694,12 @@ abstract class AppLocalizations {
   /// **'Annuler la réservation'**
   String get bookingCancelAction;
 
+  /// No description provided for @bookingCancelShortAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get bookingCancelShortAction;
+
   /// No description provided for @bookingCancelTitle.
   ///
   /// In fr, this message translates to:
@@ -1681,6 +1771,144 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vous avez déjà une réservation ici à cette heure.'**
   String get bookingErrorAlreadyBooked;
+
+  /// No description provided for @bookingHeroTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réserver une table'**
+  String get bookingHeroTitle;
+
+  /// No description provided for @bookingHeroSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un jour, une heure et vos invités. Le restaurant confirme votre demande.'**
+  String get bookingHeroSubtitle;
+
+  /// No description provided for @bookingHeroAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faire une réservation'**
+  String get bookingHeroAction;
+
+  /// No description provided for @bookingUpcomingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À venir'**
+  String get bookingUpcomingTitle;
+
+  /// No description provided for @bookingPastTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passées'**
+  String get bookingPastTitle;
+
+  /// No description provided for @bookingEditAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get bookingEditAction;
+
+  /// No description provided for @editBookingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier votre réservation'**
+  String get editBookingTitle;
+
+  /// No description provided for @bookingEditNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le jour, l\'heure, les invités ou les plats renvoie votre demande au restaurant pour confirmation.'**
+  String get bookingEditNotice;
+
+  /// No description provided for @bookingChangesSentMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifications envoyées. Le restaurant confirmera à nouveau.'**
+  String get bookingChangesSentMessage;
+
+  /// No description provided for @bookingSaveChangesAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer les modifications'**
+  String get bookingSaveChangesAction;
+
+  /// No description provided for @bookingWhenTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand'**
+  String get bookingWhenTitle;
+
+  /// No description provided for @requiredLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Obligatoire'**
+  String get requiredLabel;
+
+  /// No description provided for @optionalLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif'**
+  String get optionalLabel;
+
+  /// No description provided for @bookingMissingDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un jour pour continuer'**
+  String get bookingMissingDate;
+
+  /// No description provided for @bookingMissingTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez une heure pour continuer'**
+  String get bookingMissingTime;
+
+  /// No description provided for @bookingMissingPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez un numéro de contact pour continuer'**
+  String get bookingMissingPhone;
+
+  /// No description provided for @bookingCancelReasonTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi annulez-vous ?'**
+  String get bookingCancelReasonTitle;
+
+  /// No description provided for @bookingCancelReasonHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dites au restaurant pourquoi'**
+  String get bookingCancelReasonHint;
+
+  /// No description provided for @bookingReasonChangeOfPlans.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changement de programme'**
+  String get bookingReasonChangeOfPlans;
+
+  /// No description provided for @bookingReasonFoundAnotherPlace.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai trouvé un autre endroit'**
+  String get bookingReasonFoundAnotherPlace;
+
+  /// No description provided for @bookingReasonSomethingCameUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un imprévu'**
+  String get bookingReasonSomethingCameUp;
+
+  /// No description provided for @bookingCancelledMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservation annulée'**
+  String get bookingCancelledMessage;
+
+  /// No description provided for @bookingDishesCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{1 plat} other{{count} plats}}'**
+  String bookingDishesCount(int count);
 
   /// No description provided for @bookingErrorPassed.
   ///

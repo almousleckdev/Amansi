@@ -2,14 +2,13 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/error_retry_view.dart';
-import '../../../../core/widgets/grouped_row.dart';
-import '../../../../core/widgets/grouped_section.dart';
+import '../../../../core/providers/external_actions_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../cart/presentation/providers/cart_provider.dart';
 import '../../../home/data/storefront_location_dto.dart';
-import '../../../home/data/storefront_status.dart';
 import '../../../booking/presentation/widgets/booking_tab.dart';
 import '../../../reviews/presentation/widgets/reviews_view.dart';
+import '../../application/restaurant_share_text.dart';
 import '../../data/restaurant_menu_dto.dart';
 import '../providers/restaurant_menu_provider.dart';
 import '../widgets/cart_summary_bar.dart';
@@ -17,6 +16,8 @@ import '../widgets/item_sheet.dart';
 import '../widgets/menu_product_tile.dart';
 import '../widgets/restaurant_header.dart';
 import '../widgets/restaurant_hero.dart';
+import '../widgets/restaurant_hero_actions.dart';
+import '../widgets/restaurant_info_tab.dart';
 
 enum _RestaurantTab { menu, reviews, info, book }
 
@@ -43,6 +44,14 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> {
     final sectionContext = _keyFor(sectionId).currentContext;
     if (sectionContext == null) return;
     Scrollable.ensureVisible(sectionContext, duration: const Duration(milliseconds: 250));
+  }
+
+  void _showComingSoon() {
+    showAmansiMessage(context, AppLocalizations.of(context).featureComingSoonMessage);
+  }
+
+  void _share(StorefrontLocationDto location) {
+    ref.read(externalActionsProvider).share(restaurantShareText(location));
   }
 
   List<_MenuSection> _sections(RestaurantMenuDto menu, AppLocalizations l10n) => [
@@ -89,6 +98,11 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> {
       children: [
         RestaurantHero(
           coverImageUrl: menu.location.businessCoverImageUrl,
+          actions: RestaurantHeroActions(
+            onFavorite: _showComingSoon,
+            onChat: _showComingSoon,
+            onShare: () => _share(menu.location),
+          ),
           card: RestaurantHeader(location: menu.location),
         ),
         Padding(
@@ -107,7 +121,7 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> {
         ...switch (_tab) {
           _RestaurantTab.menu => _menuTab(context, l10n, menu.location, sections),
           _RestaurantTab.reviews => [ReviewsView(locationId: widget.locationId)],
-          _RestaurantTab.info => [_infoTab(l10n, menu.location)],
+          _RestaurantTab.info => [RestaurantInfoTab(location: menu.location)],
           _RestaurantTab.book => [BookingTab(locationId: widget.locationId, menu: menu)],
         },
       ],
@@ -170,26 +184,6 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> {
         padding: const EdgeInsets.all(AmansiSpacing.l),
         child: Center(child: Text(message, style: const TextStyle(color: AmansiColors.textMuted))),
       );
-
-  Widget _infoTab(AppLocalizations l10n, StorefrontLocationDto location) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m),
-      child: GroupedSection(
-        rows: [
-          GroupedRow(label: l10n.infoAddressLabel, value: location.address, showChevron: false),
-          GroupedRow(
-            label: l10n.infoStatusLabel,
-            value: describeAvailability(
-              l10n,
-              availability: location.availability,
-              nextOpensAt: location.nextOpensAt,
-            ),
-            showChevron: false,
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _MenuSection {

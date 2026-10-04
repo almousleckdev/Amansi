@@ -2,13 +2,14 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
 class RestaurantHero extends StatelessWidget {
-  const RestaurantHero({super.key, required this.card, this.coverImageUrl});
+  const RestaurantHero({super.key, required this.card, this.coverImageUrl, this.actions});
 
   static const _coverHeight = 190.0;
   static const _cardOverlap = 64.0;
 
   final Widget card;
   final String? coverImageUrl;
+  final Widget? actions;
 
   @override
   Widget build(BuildContext context) {
@@ -22,12 +23,16 @@ class RestaurantHero extends StatelessWidget {
         ),
         SizedBox(
           height: bandHeight,
-          child: const SafeArea(
+          child: SafeArea(
             child: Padding(
-              padding: EdgeInsets.all(AmansiSpacing.s),
-              child: Align(
-                alignment: Alignment.topLeft,
-                child: AmansiBackButton(backgroundColor: Colors.black45, iconColor: AmansiColors.surface),
+              padding: const EdgeInsets.all(AmansiSpacing.s),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const AmansiBackButton(backgroundColor: Colors.black45, iconColor: AmansiColors.surface),
+                  ?actions,
+                ],
               ),
             ),
           ),

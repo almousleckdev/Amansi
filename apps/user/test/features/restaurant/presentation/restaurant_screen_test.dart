@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/config/env_config.dart';
 import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
+import 'package:user_app/core/providers/external_actions_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/core/widgets/error_retry_view.dart';
 import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
@@ -14,6 +15,7 @@ import 'package:user_app/features/reviews/data/review_dtos.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/cart_summary_bar.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
+import '../../../core/platform/support/fake_external_actions.dart';
 import '../../addresses/support/fakes.dart';
 import '../../reviews/support/fakes.dart';
 import '../../cart/support/fakes.dart';
@@ -21,14 +23,20 @@ import '../../home/support/fakes.dart';
 import '../support/fakes.dart';
 
 class _Setup {
-  _Setup({FakeStorefrontRepository? storefront, FakeCartRepository? cart, FakeReviewRepository? reviews})
-      : storefront = storefront ?? (FakeStorefrontRepository()..menu = buildMenu()),
+  _Setup({
+    FakeStorefrontRepository? storefront,
+    FakeCartRepository? cart,
+    FakeReviewRepository? reviews,
+    FakeExternalActions? actions,
+  })  : storefront = storefront ?? (FakeStorefrontRepository()..menu = buildMenu()),
         cart = cart ?? FakeCartRepository(),
-        reviews = reviews ?? FakeReviewRepository();
+        reviews = reviews ?? FakeReviewRepository(),
+        actions = actions ?? FakeExternalActions();
 
   final FakeStorefrontRepository storefront;
   final FakeCartRepository cart;
   final FakeReviewRepository reviews;
+  final FakeExternalActions actions;
 }
 
 Future<void> _pump(
@@ -50,6 +58,7 @@ Future<void> _pump(
         storefrontRepositoryProvider.overrideWithValue(setup.storefront),
         cartRepositoryProvider.overrideWithValue(setup.cart),
         reviewRepositoryProvider.overrideWithValue(setup.reviews),
+        externalActionsProvider.overrideWithValue(setup.actions),
       ],
       child: MaterialApp(
         theme: ThemeData(platform: platform),
@@ -352,5 +361,62 @@ void main() {
     expect(find.byType(CupertinoPopupSurface), findsNothing);
     expect(find.byType(ListTile), findsWidgets);
     expect(find.byType(CupertinoListTile), findsNothing);
+  });
+
+  testWidgets('the cover shows a favorite, a chat and a share button next to the back button', (tester) async {
+    await _pump(tester, _Setup());
+    final l10n = _l10n(tester);
+
+    expect(find.byTooltip(l10n.favoriteAction), findsOneWidget);
+    expect(find.byTooltip(l10n.chatAction), findsOneWidget);
+    expect(find.byTooltip(l10n.shareAction), findsOneWidget);
+    final share = tester.getTopRight(find.byTooltip(l10n.shareAction)).dx;
+    final back = tester.getTopLeft(find.byKey(AmansiBackButton.circleKey)).dx;
+    expect(share, greaterThan(back));
+  });
+
+  testWidgets('sharing sends the restaurant name, address, phone and a map link', (tester) async {
+    final setup = _Setup();
+    await _pump(tester, setup);
+
+    await tester.tap(find.byTooltip(_l10n(tester).shareAction));
+    await tester.pump();
+
+    expect(setup.actions.shared, hasLength(1));
+    final text = setup.actions.shared.single;
+    expect(text, contains('Chez Fatou'));
+    expect(text, contains('ACI 2000, Bamako'));
+    expect(text, contains('+22370000000'));
+    expect(text, contains('https://www.google.com/maps/search/?api=1&query=12.6392%2C-8.0029'));
+  });
+
+  testWidgets('favorite and chat tell the customer they are coming soon', (tester) async {
+    await _pump(tester, _Setup());
+    final l10n = _l10n(tester);
+
+    await tester.tap(find.byTooltip(l10n.favoriteAction));
+    await tester.pump();
+    expect(find.text(l10n.featureComingSoonMessage), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+
+    await tester.tap(find.byTooltip(l10n.chatAction));
+    await tester.pump();
+    expect(find.text(l10n.featureComingSoonMessage), findsOneWidget);
+  });
+
+  testWidgets('the cover buttons use Material icons on Android', (tester) async {
+    await _pump(tester, _Setup());
+
+    expect(find.byIcon(Icons.share_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.chat_bubble_outline), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.share), findsNothing);
+  });
+
+  testWidgets('the cover buttons use Cupertino icons on iOS', (tester) async {
+    await _pump(tester, _Setup(), platform: TargetPlatform.iOS);
+
+    expect(find.byIcon(CupertinoIcons.share), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.chat_bubble), findsOneWidget);
+    expect(find.byIcon(Icons.share_outlined), findsNothing);
   });
 }

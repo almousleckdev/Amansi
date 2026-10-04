@@ -45,6 +45,8 @@ void main() {
     expect(booking.status, BookingStatus.pending);
     expect(booking.reason, isNull);
     expect(booking.items.single.productName, 'Poulet braisé');
+    expect(booking.items.single.productId, 'p-1');
+    expect(booking.items.single.optionIds, ['o-1']);
     expect(booking.items.single.optionNames, ['Large']);
     expect(booking.items.single.quantity, 2);
     expect(booking.items.single.lineTotal.amountMinorUnits, 9000);

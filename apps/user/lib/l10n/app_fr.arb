@@ -252,6 +252,20 @@
   "infoAddressLabel": "Adresse",
   "infoStatusLabel": "Statut",
   "infoDistanceLabel": "Distance",
+  "favoriteAction": "Ajouter aux favoris",
+  "chatAction": "Discuter avec le restaurant",
+  "shareAction": "Partager",
+  "infoDetailsTitle": "Informations",
+  "infoPhoneLabel": "Téléphone",
+  "infoCallAction": "Appeler",
+  "infoDirectionsAction": "Itinéraire",
+  "infoOpeningHoursTitle": "Horaires d'ouverture",
+  "infoTodayLabel": "Aujourd'hui",
+  "infoClosedDayLabel": "Fermé",
+  "infoLocationTitle": "Localisation",
+  "infoBookingsLabel": "Réservation de table",
+  "infoBookingsAvailable": "Disponible",
+  "couldNotOpenMessage": "Impossible d'ouvrir ceci sur votre appareil",
   "viewCartAction": "Voir le panier",
   "restaurantTabReviewsCount": "Avis ({count})",
   "@restaurantTabReviewsCount": {
@@ -359,6 +373,7 @@
     }
   },
   "bookingCancelAction": "Annuler la réservation",
+  "bookingCancelShortAction": "Annuler",
   "bookingCancelTitle": "Annuler cette réservation ?",
   "bookingCancelMessage": "Le restaurant sera prévenu que votre table n'est plus nécessaire.",
   "bookingKeepAction": "La garder",
@@ -371,5 +386,35 @@
   "bookingErrorUnknownDish": "Un des plats n'est plus au menu.",
   "bookingErrorInvalidOptions": "Un des plats a des options qui ne sont plus valides.",
   "bookingErrorAlreadyBooked": "Vous avez déjà une réservation ici à cette heure.",
+  "bookingHeroTitle": "Réserver une table",
+  "bookingHeroSubtitle": "Choisissez un jour, une heure et vos invités. Le restaurant confirme votre demande.",
+  "bookingHeroAction": "Faire une réservation",
+  "bookingUpcomingTitle": "À venir",
+  "bookingPastTitle": "Passées",
+  "bookingEditAction": "Modifier",
+  "editBookingTitle": "Modifier votre réservation",
+  "bookingEditNotice": "Modifier le jour, l'heure, les invités ou les plats renvoie votre demande au restaurant pour confirmation.",
+  "bookingChangesSentMessage": "Modifications envoyées. Le restaurant confirmera à nouveau.",
+  "bookingSaveChangesAction": "Envoyer les modifications",
+  "bookingWhenTitle": "Quand",
+  "requiredLabel": "Obligatoire",
+  "optionalLabel": "Facultatif",
+  "bookingMissingDate": "Choisissez un jour pour continuer",
+  "bookingMissingTime": "Choisissez une heure pour continuer",
+  "bookingMissingPhone": "Saisissez un numéro de contact pour continuer",
+  "bookingCancelReasonTitle": "Pourquoi annulez-vous ?",
+  "bookingCancelReasonHint": "Dites au restaurant pourquoi",
+  "bookingReasonChangeOfPlans": "Changement de programme",
+  "bookingReasonFoundAnotherPlace": "J'ai trouvé un autre endroit",
+  "bookingReasonSomethingCameUp": "Un imprévu",
+  "bookingCancelledMessage": "Réservation annulée",
+  "bookingDishesCount": "{count, plural, one{1 plat} other{{count} plats}}",
+  "@bookingDishesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bookingErrorPassed": "L'heure de cette réservation est passée."
 }

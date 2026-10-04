@@ -59,9 +59,36 @@ class DraftDish {
 class BookingDraft {
   BookingDraft({required this.contactPhone});
 
+  factory BookingDraft.fromBooking(BookingDto booking) {
+    final start = operatingTime(booking.startsAt);
+    final draft = BookingDraft(contactPhone: localDigits(booking.contactPhone))
+      ..date = DateTime(start.year, start.month, start.day)
+      ..slot = SlotDto(startsAt: booking.startsAt, available: true, remainingSeats: 0)
+      ..partySize = booking.partySize
+      ..occasion = booking.occasion
+      ..note = booking.note ?? '';
+    for (final item in booking.items) {
+      draft._dishes.add(
+        DraftDish(
+          productId: item.productId,
+          productName: item.productName,
+          optionIds: item.optionIds,
+          optionNames: item.optionNames,
+          quantity: item.quantity,
+          unitPrice: item.unitPrice,
+        ),
+      );
+    }
+    return draft;
+  }
+
+  static String localDigits(String? e164) =>
+      e164 != null && e164.startsWith(maliCountryCode) ? e164.substring(maliCountryCode.length) : '';
+
   static const maxPartySize = 20;
   static const maxDaysAhead = 60;
   static const maxNoteLength = 500;
+  static const maxReasonLength = 200;
 
   DateTime? date;
   SlotDto? slot;
@@ -104,19 +131,13 @@ class BookingDraft {
 
   void removeDish(int index) => _dishes.removeAt(index);
 
-  void reset() {
-    date = null;
-    slot = null;
-    note = '';
-    _dishes.clear();
-  }
+  NewBookingRequest toRequest(String locationId) => NewBookingRequest(locationId: locationId, details: toDetails());
 
-  NewBookingRequest toRequest(String locationId) {
+  BookingDetails toDetails() {
     if (!isReady) {
       throw StateError('the booking is not ready to be sent');
     }
-    return NewBookingRequest(
-      locationId: locationId,
+    return BookingDetails(
       date: formatOperatingDate(date!),
       time: formatOperatingTime(slot!.startsAt),
       partySize: partySize,

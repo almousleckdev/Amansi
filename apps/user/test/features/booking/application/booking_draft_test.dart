@@ -157,18 +157,87 @@ void main() {
     expect(() => BookingDraft(contactPhone: '').toRequest('loc-1'), throwsStateError);
   });
 
-  test('can be cleared for a new request while keeping the phone', () {
-    final draft = _readyDraft()
-      ..note = 'x'
-      ..addDish(_dish());
+  test('details leave out the location and carry everything else', () {
+    final details = _readyDraft().toDetails();
 
-    draft.reset();
+    expect(details.toJson().containsKey('locationId'), isFalse);
+    expect(details.date, '2026-10-10');
+    expect(details.time, '19:00');
+    expect(details.contactPhone, '+22370000001');
+  });
 
-    expect(draft.date, isNull);
-    expect(draft.slot, isNull);
-    expect(draft.note, '');
-    expect(draft.dishes, isEmpty);
-    expect(draft.contactPhone, '70000001');
+  group('starting from an existing booking', () {
+    BookingDto booking({List<BookingItemDto> items = const [], String? note = 'Un gâteau'}) => BookingDto(
+          id: 'b-1',
+          locationId: 'loc-1',
+          locationName: 'ACI 2000',
+          businessDisplayName: 'Chez Fatou',
+          startsAt: DateTime.utc(2026, 10, 10, 19),
+          partySize: 6,
+          occasion: Occasion.anniversary,
+          note: note,
+          contactPhone: '+22370000001',
+          status: BookingStatus.accepted,
+          items: items,
+          estimatedTotal: const MoneyDto(amountMinorUnits: 0, currency: 'XOF'),
+          createdAt: DateTime.utc(2026, 10, 4),
+        );
+
+    test('fills the date, the time, the guests, the occasion, the note and the phone', () {
+      final draft = BookingDraft.fromBooking(booking());
+
+      expect(draft.date, DateTime(2026, 10, 10));
+      expect(draft.slot?.startsAt, DateTime.utc(2026, 10, 10, 19));
+      expect(draft.partySize, 6);
+      expect(draft.occasion, Occasion.anniversary);
+      expect(draft.note, 'Un gâteau');
+      expect(draft.contactPhone, '70000001');
+    });
+
+    test('is ready to be sent again without choosing the time again', () {
+      expect(BookingDraft.fromBooking(booking()).isReady, isTrue);
+    });
+
+    test('keeps the dishes with their options, quantity and price', () {
+      final draft = BookingDraft.fromBooking(
+        booking(
+          items: [
+            BookingItemDto(
+              productId: 'p-1',
+              productName: 'Poulet braisé',
+              optionIds: const ['o-1'],
+              optionNames: const ['Large'],
+              quantity: 2,
+              unitPrice: const MoneyDto(amountMinorUnits: 4500, currency: 'XOF'),
+              lineTotal: const MoneyDto(amountMinorUnits: 9000, currency: 'XOF'),
+            ),
+          ],
+        ),
+      );
+
+      expect(draft.dishes.single.productId, 'p-1');
+      expect(draft.dishes.single.optionIds, ['o-1']);
+      expect(draft.dishes.single.quantity, 2);
+      expect(draft.estimatedTotal?.amountMinorUnits, 9000);
+      expect(draft.toDetails().items.single.optionIds, ['o-1']);
+    });
+
+    test('has no note when the booking had none', () {
+      expect(BookingDraft.fromBooking(booking(note: null)).note, '');
+    });
+
+    test('forgets the time when the guests change, as for a new request', () {
+      final draft = BookingDraft.fromBooking(booking())..changePartySize(7);
+
+      expect(draft.slot, isNull);
+      expect(draft.isReady, isFalse);
+    });
+  });
+
+  test('reads the local digits of a Mali number and nothing for other numbers', () {
+    expect(BookingDraft.localDigits('+22370000001'), '70000001');
+    expect(BookingDraft.localDigits('+33612345678'), '');
+    expect(BookingDraft.localDigits(null), '');
   });
 
   test('turns a chosen dish selection into a draft dish with its option names and price', () {

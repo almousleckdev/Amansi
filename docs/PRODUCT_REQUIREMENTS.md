@@ -335,9 +335,13 @@ Product-level risks:
     one-hour time slots on the hour inside the location's opening hours; a booking must start at
     least 2 hours from now and at most 60 days ahead; 1 to 20 guests; capacity counts the guests
     of `ACCEPTED` bookings in the same slot and a request that would exceed it is refused; a
-    customer may cancel a `PENDING` or `ACCEPTED` booking any time before it starts, and a
-    restaurant may cancel an `ACCEPTED` one with a reason; a `PENDING` booking is not
-    auto-expired. Open: cancellation windows, no-show handling, whether a PENDING request should
+    customer may cancel a `PENDING` or `ACCEPTED` booking any time before it starts and must give a
+    reason (Owner decision, 2026-10-04), and a restaurant may cancel an `ACCEPTED` one with a
+    reason; a customer may change the day, time, guests, occasion, note, phone and dishes of a
+    `PENDING` or `ACCEPTED` booking before it starts (Owner decision, 2026-10-04), and a change
+    to an `ACCEPTED` booking sends it back to `PENDING` so the restaurant confirms again (default,
+    not confirmed: it protects the restaurant from a table it never agreed to); a `PENDING`
+    booking is not auto-expired. Open: cancellation windows, no-show handling, whether a PENDING request should
     expire, whether pre-selected dishes become a real order on arrival, deposits (blocked on
     payment custody, question 1), and whether bookings should notify by SMS or push (the
     notifications module is not built).
@@ -349,3 +353,8 @@ Product-level risks:
     cuisine line on the restaurant card. None of these has a defined source yet: no delivery time
     estimate rule, no minimum-order setting, and the fee is only computed at checkout. They are
     not shown until the Project Owner defines them.
+32. **Menu categories and "Popular"** — The category chips on the restaurant menu (for example Populaire,
+    Entrées, Plats de résistance) are the restaurant's own menu groups, created in the vendor
+    dashboard. An automatic "Popular" section needs a ranking rule that does not exist yet (most
+    ordered over which period, and whether a vendor may pin dishes). Until the Project Owner defines
+    it, "Popular" is only a group the restaurant creates itself.

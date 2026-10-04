@@ -16,6 +16,8 @@ BookingDto buildBooking({
   DateTime? startsAt,
   int partySize = 4,
   Occasion occasion = Occasion.birthday,
+  String? note,
+  List<BookingItemDto> items = const [],
 }) =>
     BookingDto(
       id: id,
@@ -25,11 +27,14 @@ BookingDto buildBooking({
       startsAt: startsAt ?? DateTime.now().toUtc().add(const Duration(days: 5)),
       partySize: partySize,
       occasion: occasion,
+      note: note,
       contactPhone: '+22370000001',
       status: status,
       reason: reason,
-      items: const [],
-      estimatedTotal: const MoneyDto(amountMinorUnits: 0, currency: 'XOF'),
+      items: items,
+      estimatedTotal: items.isEmpty
+          ? const MoneyDto(amountMinorUnits: 0, currency: 'XOF')
+          : items.map((item) => item.lineTotal).reduce((sum, line) => sum + line),
       createdAt: DateTime.now().toUtc(),
     );
 
@@ -37,14 +42,23 @@ class FakeBookingRepository implements BookingRepository {
   List<SlotDto> slots = [buildSlot(hour: 12), buildSlot(hour: 19), buildSlot(hour: 20, available: false)];
   List<BookingDto> bookings = [];
   Exception? createError;
+  Exception? reviseError;
   Exception? cancelError;
   final List<NewBookingRequest> created = [];
+  final Map<String, BookingDetails> revised = {};
   final List<int> requestedPartySizes = [];
-  final List<String> cancelled = [];
+  final List<String?> requestedExclusions = [];
+  final Map<String, String> cancelled = {};
 
   @override
-  Future<List<SlotDto>> fetchSlots(String locationId, DateTime day, int partySize) async {
+  Future<List<SlotDto>> fetchSlots(
+    String locationId,
+    DateTime day,
+    int partySize, {
+    String? excludingBookingId,
+  }) async {
     requestedPartySizes.add(partySize);
+    requestedExclusions.add(excludingBookingId);
     return slots;
   }
 
@@ -59,9 +73,16 @@ class FakeBookingRepository implements BookingRepository {
   Future<List<BookingDto>> list(String locationId) async => bookings;
 
   @override
-  Future<BookingDto> cancel(String bookingId) async {
+  Future<BookingDto> revise(String bookingId, BookingDetails details) async {
+    if (reviseError != null) throw reviseError!;
+    revised[bookingId] = details;
+    return buildBooking(id: bookingId);
+  }
+
+  @override
+  Future<BookingDto> cancel(String bookingId, String reason) async {
     if (cancelError != null) throw cancelError!;
-    cancelled.add(bookingId);
+    cancelled[bookingId] = reason;
     bookings = bookings.where((booking) => booking.id != bookingId).toList();
     return buildBooking(id: bookingId, status: BookingStatus.cancelled);
   }

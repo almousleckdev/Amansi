@@ -689,8 +689,12 @@ reason, optional **pre-ordered items** (product, chosen options, quantity, snaps
 price), created, responded.
 
 Lifecycle: `PENDING` -> `ACCEPTED` or `DECLINED` (the restaurant; a decline requires a reason);
-`PENDING` or `ACCEPTED` -> `CANCELLED` (the customer at any time before it starts, or the
-restaurant for an `ACCEPTED` booking with a reason). `DECLINED` and `CANCELLED` are terminal.
+`PENDING` or `ACCEPTED` -> `CANCELLED` (the customer at any time before it starts, with a required
+reason, or the restaurant for an `ACCEPTED` booking with a reason). A customer may also **revise** a
+`PENDING` or `ACCEPTED` booking before it starts (day, time, guests, occasion, note, phone, dishes):
+the booking keeps its identity and returns to `PENDING`, its previous answer and reason are cleared,
+and an `ACCEPTED` booking releases its seats until the restaurant accepts again. `DECLINED` and
+`CANCELLED` are terminal.
 
 Invariants:
 - The start time is inside the Location's opening hours, on the hour, at least the minimum lead
@@ -701,4 +705,6 @@ Invariants:
 - A customer has at most one non-terminal booking per Location and slot.
 - Pre-ordered items belong to the Business, are active, and satisfy the same option rules as a cart
   line (`ProductSpec`). They are informational: no payment, no order is created.
-- A past booking can no longer be accepted, declined or cancelled.
+- A past booking can no longer be accepted, declined, revised or cancelled.
+- A revision is held to the same rules as a request (lead time, opening hours, party size, seats left
+  excluding the booking's own seats, one open booking per customer, Location and slot).

@@ -10,9 +10,8 @@ class NewBookingItem {
   Map<String, dynamic> toJson() => {'productId': productId, 'optionIds': optionIds, 'quantity': quantity};
 }
 
-class NewBookingRequest {
-  const NewBookingRequest({
-    required this.locationId,
+class BookingDetails {
+  const BookingDetails({
     required this.date,
     required this.time,
     required this.partySize,
@@ -22,7 +21,6 @@ class NewBookingRequest {
     required this.items,
   });
 
-  final String locationId;
   final String date;
   final String time;
   final int partySize;
@@ -32,7 +30,6 @@ class NewBookingRequest {
   final List<NewBookingItem> items;
 
   Map<String, dynamic> toJson() => {
-        'locationId': locationId,
         'date': date,
         'time': time,
         'partySize': partySize,
@@ -41,4 +38,13 @@ class NewBookingRequest {
         'contactPhone': contactPhone,
         'items': items.map((item) => item.toJson()).toList(),
       };
+}
+
+class NewBookingRequest {
+  const NewBookingRequest({required this.locationId, required this.details});
+
+  final String locationId;
+  final BookingDetails details;
+
+  Map<String, dynamic> toJson() => {'locationId': locationId, ...details.toJson()};
 }

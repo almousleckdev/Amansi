@@ -9,10 +9,19 @@ class BookingRepository {
   final ApiClient _client;
   static const _pageSize = 20;
 
-  Future<List<SlotDto>> fetchSlots(String locationId, DateTime day, int partySize) async {
+  Future<List<SlotDto>> fetchSlots(
+    String locationId,
+    DateTime day,
+    int partySize, {
+    String? excludingBookingId,
+  }) async {
     final response = await _client.get(
       '/api/v1/customer/storefront/locations/$locationId/booking-slots',
-      queryParameters: {'date': formatOperatingDate(day), 'partySize': partySize},
+      queryParameters: {
+        'date': formatOperatingDate(day),
+        'partySize': partySize,
+        'excludingBookingId': ?excludingBookingId,
+      },
     );
     return (response.data as List).map((slot) => SlotDto.fromJson(slot as Map<String, dynamic>)).toList();
   }
@@ -31,8 +40,13 @@ class BookingRepository {
     return items.map((booking) => BookingDto.fromJson(booking as Map<String, dynamic>)).toList();
   }
 
-  Future<BookingDto> cancel(String bookingId) async {
-    final response = await _client.post('/api/v1/customer/bookings/$bookingId/cancel');
+  Future<BookingDto> revise(String bookingId, BookingDetails details) async {
+    final response = await _client.put('/api/v1/customer/bookings/$bookingId', data: details.toJson());
+    return BookingDto.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  Future<BookingDto> cancel(String bookingId, String reason) async {
+    final response = await _client.post('/api/v1/customer/bookings/$bookingId/cancel', data: {'reason': reason});
     return BookingDto.fromJson(response.data as Map<String, dynamic>);
   }
 }

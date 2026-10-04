@@ -669,6 +669,49 @@ class AppLocalizationsFr extends AppLocalizations {
   String get infoDistanceLabel => 'Distance';
 
   @override
+  String get favoriteAction => 'Ajouter aux favoris';
+
+  @override
+  String get chatAction => 'Discuter avec le restaurant';
+
+  @override
+  String get shareAction => 'Partager';
+
+  @override
+  String get infoDetailsTitle => 'Informations';
+
+  @override
+  String get infoPhoneLabel => 'Téléphone';
+
+  @override
+  String get infoCallAction => 'Appeler';
+
+  @override
+  String get infoDirectionsAction => 'Itinéraire';
+
+  @override
+  String get infoOpeningHoursTitle => 'Horaires d\'ouverture';
+
+  @override
+  String get infoTodayLabel => 'Aujourd\'hui';
+
+  @override
+  String get infoClosedDayLabel => 'Fermé';
+
+  @override
+  String get infoLocationTitle => 'Localisation';
+
+  @override
+  String get infoBookingsLabel => 'Réservation de table';
+
+  @override
+  String get infoBookingsAvailable => 'Disponible';
+
+  @override
+  String get couldNotOpenMessage =>
+      'Impossible d\'ouvrir ceci sur votre appareil';
+
+  @override
   String get viewCartAction => 'Voir le panier';
 
   @override
@@ -873,6 +916,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bookingCancelAction => 'Annuler la réservation';
 
   @override
+  String get bookingCancelShortAction => 'Annuler';
+
+  @override
   String get bookingCancelTitle => 'Annuler cette réservation ?';
 
   @override
@@ -915,6 +961,87 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get bookingErrorAlreadyBooked =>
       'Vous avez déjà une réservation ici à cette heure.';
+
+  @override
+  String get bookingHeroTitle => 'Réserver une table';
+
+  @override
+  String get bookingHeroSubtitle =>
+      'Choisissez un jour, une heure et vos invités. Le restaurant confirme votre demande.';
+
+  @override
+  String get bookingHeroAction => 'Faire une réservation';
+
+  @override
+  String get bookingUpcomingTitle => 'À venir';
+
+  @override
+  String get bookingPastTitle => 'Passées';
+
+  @override
+  String get bookingEditAction => 'Modifier';
+
+  @override
+  String get editBookingTitle => 'Modifier votre réservation';
+
+  @override
+  String get bookingEditNotice =>
+      'Modifier le jour, l\'heure, les invités ou les plats renvoie votre demande au restaurant pour confirmation.';
+
+  @override
+  String get bookingChangesSentMessage =>
+      'Modifications envoyées. Le restaurant confirmera à nouveau.';
+
+  @override
+  String get bookingSaveChangesAction => 'Envoyer les modifications';
+
+  @override
+  String get bookingWhenTitle => 'Quand';
+
+  @override
+  String get requiredLabel => 'Obligatoire';
+
+  @override
+  String get optionalLabel => 'Facultatif';
+
+  @override
+  String get bookingMissingDate => 'Choisissez un jour pour continuer';
+
+  @override
+  String get bookingMissingTime => 'Choisissez une heure pour continuer';
+
+  @override
+  String get bookingMissingPhone =>
+      'Saisissez un numéro de contact pour continuer';
+
+  @override
+  String get bookingCancelReasonTitle => 'Pourquoi annulez-vous ?';
+
+  @override
+  String get bookingCancelReasonHint => 'Dites au restaurant pourquoi';
+
+  @override
+  String get bookingReasonChangeOfPlans => 'Changement de programme';
+
+  @override
+  String get bookingReasonFoundAnotherPlace => 'J\'ai trouvé un autre endroit';
+
+  @override
+  String get bookingReasonSomethingCameUp => 'Un imprévu';
+
+  @override
+  String get bookingCancelledMessage => 'Réservation annulée';
+
+  @override
+  String bookingDishesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plats',
+      one: '1 plat',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get bookingErrorPassed => 'L\'heure de cette réservation est passée.';

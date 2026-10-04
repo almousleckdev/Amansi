@@ -31,13 +31,15 @@ the app.
 | Cancellation | The customer may cancel a `PENDING` or `ACCEPTED` booking until it starts. The restaurant may cancel an `ACCEPTED` booking with a reason. | none |
 | Expiry | A `PENDING` booking is never auto-expired. Once its time has passed it can no longer be answered. | none |
 | Time zone | The existing operating zone for Mali | none |
+| Customer changes | A `PENDING` or `ACCEPTED` booking can be changed before it starts: day, time, guests, occasion, note, phone and dishes. The booking keeps its id, goes back to `PENDING` and an accepted booking releases its seats until it is accepted again. | none |
+| Customer cancellation | A reason of 1 to 200 characters is required (Owner decision). | none |
 | Duplicates | A customer has at most one open booking per Location and slot | none |
 
 ## Out of scope
 
 Deposits and any payment, SMS or push notifications (the notifications module is not built),
 table layouts and per-table seats, no-show handling, waiting lists, turning a pre-order into a
-real order, and booking changes (a customer cancels and books again).
+real order.
 
 ## Domain
 
@@ -72,11 +74,12 @@ Customer (`/api/v1/customer`):
 
 | Method and path | Purpose |
 |---|---|
-| `GET /storefront/locations/{id}/booking-slots?date=YYYY-MM-DD&partySize=n` | The slots of that day with `available` and the remaining seats, or an empty list when the Location takes no bookings. |
+| `GET /storefront/locations/{id}/booking-slots?date=YYYY-MM-DD&partySize=n&excludingBookingId=` | The slots of that day with `available` and the remaining seats, or an empty list when the Location takes no bookings. `excludingBookingId` (the customer's own booking, 404 otherwise) ignores that booking's seats while it is being changed. |
 | `POST /bookings` | Create a request: `locationId`, `date`, `time`, `partySize`, `occasion`, `note?`, `contactPhone`, `items[] {productId, optionIds[], quantity}`. Returns the booking. 201. |
 | `GET /bookings?locationId=` | The customer's own bookings, newest first. |
 | `GET /bookings/{id}` | One booking. 404 for another customer's booking. |
-| `POST /bookings/{id}/cancel` | Cancel. |
+| `PUT /bookings/{id}` | Change a booking: `date`, `time`, `partySize`, `occasion`, `note?`, `contactPhone`, `items[]` (the Location cannot change). Same rules as a request; returns the booking in `PENDING`. |
+| `POST /bookings/{id}/cancel` | Cancel with `{reason}` (1 to 200 characters, required). |
 
 Vendor (`/api/v1/vendor`):
 
@@ -99,15 +102,29 @@ too soon, too far ahead, party too large, bookings off, unknown dish, invalid op
 
 ## Screens
 
-**Customer app, restaurant page, fourth tab "Réserver".** My bookings at this restaurant (status
-chips, cancel), then a new request form: date (adaptive picker), time-slot chips for that day,
-guests stepper, occasion chips, note, phone (prefilled), and "Choose dishes in advance" which reuses
-the item sheet. A summary and a "Send request" button. After sending, the new booking shows at the top
-as `PENDING`.
+**Customer app, restaurant page, fourth tab "Réserver".** A green call-to-action card ("Reserve a table"), then
+the customer's bookings at this restaurant grouped as Upcoming and Past. Each card shows a date badge, the
+weekday and time, guests and occasion, the status, the pre-ordered dishes and total, and the reason when
+there is one; open future bookings have **Change** and **Cancel** buttons.
+
+*New or changed booking* opens a full screen of section cards: **When** (required: day and time slots),
+**Guests** (required), **Occasion**, **Dishes in advance** (optional), **Special request** (optional) and
+**Contact phone** (required), with a bottom bar that summarises the choice, says what is still missing and
+holds the send button. Changing an accepted booking shows a notice that the restaurant must confirm again.
+
+*Cancel* opens a sheet that asks why (quick reasons or free text) and cannot be confirmed without a reason.
+
+**Restaurant page, cover and Info tab.** The cover carries back, favorite, chat and share buttons (favorite and
+chat are placeholders until the wishlist and chat modules exist; share sends the name, address, phone and a
+map link). The Info tab lists address, phone (tap to call), open or closed status, distance and whether tables
+can be booked, then the weekly opening hours with today highlighted, then a map of the restaurant at the
+bottom with an icon (and a tap on the map) that opens directions in Apple Maps on iOS and Google Maps on
+Android.
 
 **Vendor dashboard, "Bookings".** A list with Pending, Upcoming and Past tabs, a detail sheet with
 the guest, occasion, note, phone and pre-ordered dishes, and Accept, Decline and Cancel actions (the
-existing reason dialog). The Locations page gets a "Guests per hour" setting.
+existing reason dialog). The Locations page gets a "Guests per hour" setting. A booking the customer changed
+reappears under Pending.
 
 ## Decisions taken while building
 

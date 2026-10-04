@@ -14,11 +14,20 @@ StorefrontLocationDto buildLocation({
   RatingSummaryDto? rating,
   double? distanceMeters,
   bool acceptsBookings = true,
+  List<DayHoursDto>? openingHours,
 }) =>
     StorefrontLocationDto(
       id: id,
       name: 'ACI 2000',
       address: 'ACI 2000, Bamako',
+      latitude: 12.6392,
+      longitude: -8.0029,
+      phoneNumber: '+22370000000',
+      openingHours: openingHours ??
+          [
+            for (var day = DateTime.monday; day <= DateTime.sunday; day++)
+              DayHoursDto(weekday: day, opensAt: '08:00', closesAt: '22:00'),
+          ],
       businessDisplayName: 'Chez Fatou',
       availability: availability,
       businessCoverImageUrl: coverImageUrl,

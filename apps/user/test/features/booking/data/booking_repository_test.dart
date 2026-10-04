@@ -24,6 +24,15 @@ Map<String, dynamic> _booking() => {
       'createdAt': '2026-10-04T10:00:00Z',
     };
 
+const _details = BookingDetails(
+  date: '2026-10-10',
+  time: '19:00',
+  partySize: 4,
+  occasion: Occasion.dinner,
+  contactPhone: '+22370000001',
+  items: [],
+);
+
 void main() {
   late RecordingHttpAdapter adapter;
   late BookingRepository repository;
@@ -49,15 +58,7 @@ void main() {
   test('sends a request and returns the pending booking', () async {
     adapter.nextResponse = _booking();
     adapter.statusCode = 201;
-    const request = NewBookingRequest(
-      locationId: 'loc-1',
-      date: '2026-10-10',
-      time: '19:00',
-      partySize: 4,
-      occasion: Occasion.dinner,
-      contactPhone: '+22370000001',
-      items: [],
-    );
+    const request = NewBookingRequest(locationId: 'loc-1', details: _details);
 
     final booking = await repository.create(request);
 
@@ -83,28 +84,73 @@ void main() {
     expect(bookings.single.id, 'b-1');
   });
 
-  test('cancels a booking', () async {
+  test('cancels a booking and sends the reason', () async {
     adapter.nextResponse = {..._booking(), 'status': 'CANCELLED'};
 
-    final booking = await repository.cancel('b-1');
+    final booking = await repository.cancel('b-1', 'Un imprévu');
 
     expect(adapter.method, 'POST');
     expect(adapter.path, '/api/v1/customer/bookings/b-1/cancel');
+    expect(adapter.body, {'reason': 'Un imprévu'});
     expect(booking.status, BookingStatus.cancelled);
+  });
+
+  test('changes a booking with the same details as a new request, without the location', () async {
+    adapter.nextResponse = _booking();
+    const details = BookingDetails(
+      date: '2026-10-11',
+      time: '20:00',
+      partySize: 6,
+      occasion: Occasion.anniversary,
+      note: 'Près de la fenêtre',
+      contactPhone: '+22370000002',
+      items: [NewBookingItem(productId: 'p-1', optionIds: ['o-1'], quantity: 2)],
+    );
+
+    final booking = await repository.revise('b-1', details);
+
+    expect(adapter.method, 'PUT');
+    expect(adapter.path, '/api/v1/customer/bookings/b-1');
+    expect(adapter.body, {
+      'date': '2026-10-11',
+      'time': '20:00',
+      'partySize': 6,
+      'occasion': 'ANNIVERSARY',
+      'note': 'Près de la fenêtre',
+      'contactPhone': '+22370000002',
+      'items': [
+        {'productId': 'p-1', 'optionIds': ['o-1'], 'quantity': 2},
+      ],
+    });
+    expect(booking.id, 'b-1');
+  });
+
+  test('asks for the slots while ignoring the booking being changed', () async {
+    adapter.nextResponse = [];
+
+    await repository.fetchSlots('loc-1', DateTime(2026, 10, 10), 4, excludingBookingId: 'b-1');
+
+    expect(adapter.queryParameters, {'date': '2026-10-10', 'partySize': 4, 'excludingBookingId': 'b-1'});
+  });
+
+  test('a new request carries its location beside the booking details', () {
+    const request = NewBookingRequest(locationId: 'loc-1', details: _details);
+
+    expect(request.toJson(), {
+      'locationId': 'loc-1',
+      'date': '2026-10-10',
+      'time': '19:00',
+      'partySize': 4,
+      'occasion': 'DINNER',
+      'contactPhone': '+22370000001',
+      'items': [],
+    });
   });
 
   test('surfaces the reason code the backend gives for a refusal', () async {
     adapter.statusCode = 422;
     adapter.nextResponse = {'status': 422, 'detail': 'this time slot is full', 'code': 'BOOKING_SLOT_FULL'};
-    const request = NewBookingRequest(
-      locationId: 'loc-1',
-      date: '2026-10-10',
-      time: '19:00',
-      partySize: 4,
-      occasion: Occasion.dinner,
-      contactPhone: '+22370000001',
-      items: [],
-    );
+    const request = NewBookingRequest(locationId: 'loc-1', details: _details);
 
     expect(
       () => repository.create(request),

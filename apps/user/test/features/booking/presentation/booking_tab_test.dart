@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/booking/data/booking_dtos.dart';
+import 'package:user_app/features/booking/presentation/screens/booking_form_screen.dart';
 import 'package:user_app/features/booking/presentation/widgets/booking_tab.dart';
 import 'package:user_app/features/profile/data/customer_profile_dto.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
@@ -19,7 +20,6 @@ Future<void> _pump(
   FakeBookingRepository repository, {
   bool acceptsBookings = true,
   TargetPlatform platform = TargetPlatform.android,
-  String locale = 'fr',
 }) async {
   tester.view.physicalSize = const Size(800, 3600);
   tester.view.devicePixelRatio = 1;
@@ -34,7 +34,7 @@ Future<void> _pump(
       ],
       child: MaterialApp(
         theme: ThemeData(platform: platform),
-        locale: Locale(locale),
+        locale: const Locale('fr'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
@@ -53,231 +53,237 @@ Future<void> _pump(
 
 AppLocalizations _l10n(WidgetTester tester) => AppLocalizations.of(tester.element(find.byType(BookingTab)));
 
-Future<void> _chooseDate(WidgetTester tester) async {
-  await tester.tap(find.text(_l10n(tester).bookingChooseDate));
+Future<void> _sendNewRequest(WidgetTester tester) async {
+  final l10n = _l10n(tester);
+  await tester.tap(find.text(l10n.bookingHeroAction));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(l10n.bookingChooseDate));
   await tester.pumpAndSettle();
   await tester.tap(find.text('OK'));
   await tester.pumpAndSettle();
-}
-
-Future<void> _fillAndChooseSlot(WidgetTester tester, {int hour = 19}) async {
-  await _chooseDate(tester);
-  await tester.tap(find.text('$hour:00'));
+  await tester.tap(find.text('19:00'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.widgetWithText(AmansiButton, l10n.bookingSendAction));
   await tester.pumpAndSettle();
 }
+
+Finder _reasonField() => find.byType(TextField);
 
 void main() {
   testWidgets('says so when the restaurant does not take bookings', (tester) async {
     await _pump(tester, FakeBookingRepository(), acceptsBookings: false);
 
     expect(find.text(_l10n(tester).bookingNotAcceptingMessage), findsOneWidget);
-    expect(find.text(_l10n(tester).bookingSendAction), findsNothing);
+    expect(find.text(_l10n(tester).bookingHeroAction), findsNothing);
   });
 
-  testWidgets('shows the form with the phone filled in from the profile', (tester) async {
+  testWidgets('invites the customer to reserve a table', (tester) async {
+    await _pump(tester, FakeBookingRepository());
+    final l10n = _l10n(tester);
+
+    expect(find.text(l10n.bookingHeroTitle), findsOneWidget);
+    expect(find.text(l10n.bookingHeroSubtitle), findsOneWidget);
+    expect(find.text(l10n.bookingHeroAction), findsOneWidget);
+  });
+
+  testWidgets('opens the booking form with the phone from the profile', (tester) async {
     await _pump(tester, FakeBookingRepository());
 
-    expect(find.text(_l10n(tester).newBookingTitle), findsOneWidget);
+    await tester.tap(find.text(_l10n(tester).bookingHeroAction));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BookingFormScreen), findsOneWidget);
     expect(find.text('70000001'), findsOneWidget);
-    expect(find.text(_l10n(tester).bookingPickDateFirst), findsOneWidget);
-    expect(tester.widget<ElevatedButton>(find.byType(ElevatedButton).last).onPressed, isNull);
   });
 
-  testWidgets('choosing a date lists the slots and greys out the ones that are full', (tester) async {
-    await _pump(tester, FakeBookingRepository());
-
-    await _chooseDate(tester);
-
-    expect(find.text('12:00'), findsOneWidget);
-    expect(find.text('19:00'), findsOneWidget);
-    expect(tester.widget<ActionChip>(find.widgetWithText(ActionChip, '19:00')).onPressed, isNotNull);
-    expect(tester.widget<ActionChip>(find.widgetWithText(ActionChip, '20:00')).onPressed, isNull);
-  });
-
-  testWidgets('shows a message when no table is open that day', (tester) async {
-    final repository = FakeBookingRepository()..slots = [];
-    await _pump(tester, repository);
-
-    await _chooseDate(tester);
-
-    expect(find.text(_l10n(tester).bookingNoSlotsMessage), findsOneWidget);
-  });
-
-  testWidgets('changing the number of guests asks for the slots again with that number', (tester) async {
+  testWidgets('after a request is sent it returns to the tab, confirms and reloads the bookings', (tester) async {
     final repository = FakeBookingRepository();
     await _pump(tester, repository);
-    await _chooseDate(tester);
 
-    await tester.tap(find.byKey(AmansiQuantityStepper.incrementKey));
-    await tester.pumpAndSettle();
+    await _sendNewRequest(tester);
 
-    expect(repository.requestedPartySizes.last, 3);
-  });
-
-  testWidgets('sends the request once a slot is chosen, then confirms and clears the form', (tester) async {
-    final repository = FakeBookingRepository();
-    await _pump(tester, repository);
-    await _fillAndChooseSlot(tester);
-    await tester.tap(find.text(_l10n(tester).occasionBirthday));
-    await tester.pumpAndSettle();
-
-    final send = find.widgetWithText(ElevatedButton, _l10n(tester).bookingSendAction);
-    expect(tester.widget<ElevatedButton>(send).onPressed, isNotNull);
-    await tester.tap(send);
-    await tester.pumpAndSettle();
-
-    final request = repository.created.single;
-    expect(request.locationId, 'loc-1');
-    expect(request.time, '19:00');
-    expect(request.partySize, 2);
-    expect(request.occasion, Occasion.birthday);
-    expect(request.contactPhone, '+22370000001');
+    expect(repository.created, hasLength(1));
+    expect(find.byType(BookingFormScreen), findsNothing);
     expect(find.text(_l10n(tester).bookingSentMessage), findsOneWidget);
-    expect(find.text(_l10n(tester).bookingChooseDate), findsOneWidget);
   });
 
-  testWidgets('shows a localized message when the restaurant refuses the time', (tester) async {
-    final repository = FakeBookingRepository()
-      ..createError = const ApiException(
-        kind: ApiErrorKind.domainRuleViolated,
-        code: 'BOOKING_SLOT_FULL',
-        detail: 'this time slot is full',
-      );
-    await _pump(tester, repository);
-    await _fillAndChooseSlot(tester);
-
-    await tester.tap(find.widgetWithText(ElevatedButton, _l10n(tester).bookingSendAction));
-    await tester.pumpAndSettle();
-
-    expect(find.text(_l10n(tester).bookingErrorSlotFull), findsOneWidget);
-    expect(find.text('this time slot is full'), findsNothing);
-    expect(find.text(_l10n(tester).bookingSentMessage), findsNothing);
-  });
-
-  testWidgets('a dish chosen in advance appears with its price and the estimated total', (tester) async {
-    final repository = FakeBookingRepository();
-    await _pump(tester, repository);
-
-    await tester.tap(find.text(_l10n(tester).bookingAddDishAction));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Water'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byType(ElevatedButton).last);
-    await tester.pumpAndSettle();
-
-    expect(find.text('1 × Water'), findsOneWidget);
-    expect(find.textContaining(_l10n(tester).bookingEstimatedTotal), findsOneWidget);
-  });
-
-  Future<void> addWater(WidgetTester tester) async {
-    await tester.tap(find.text(_l10n(tester).bookingAddDishAction));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Water'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byType(ElevatedButton).last);
-    await tester.pumpAndSettle();
-  }
-
-  testWidgets('a dish added in advance can be removed again', (tester) async {
-    await _pump(tester, FakeBookingRepository());
-    await addWater(tester);
-    expect(find.text('1 × Water'), findsOneWidget);
-
-    await tester.tap(find.text(_l10n(tester).bookingRemoveDishAction));
-    await tester.pumpAndSettle();
-
-    expect(find.text('1 × Water'), findsNothing);
-    expect(find.textContaining(_l10n(tester).bookingEstimatedTotal), findsNothing);
-  });
-
-  testWidgets('the dish chosen in advance travels with the request', (tester) async {
-    final repository = FakeBookingRepository();
-    await _pump(tester, repository);
-    await _fillAndChooseSlot(tester);
-    await addWater(tester);
-
-    await tester.tap(find.widgetWithText(ElevatedButton, _l10n(tester).bookingSendAction));
-    await tester.pumpAndSettle();
-
-    final item = repository.created.single.items.single;
-    expect(item.productId, 'p-2');
-    expect(item.quantity, 1);
-  });
-
-  testWidgets('lists my bookings here with their status and the reason for a refusal', (tester) async {
+  testWidgets('lists upcoming and past bookings with their status and the reason for a refusal', (tester) async {
     final repository = FakeBookingRepository()
       ..bookings = [
         buildBooking(id: 'b-1', status: BookingStatus.accepted),
         buildBooking(id: 'b-2', status: BookingStatus.declined, reason: 'Complet ce soir'),
       ];
     await _pump(tester, repository);
+    final l10n = _l10n(tester);
 
-    expect(find.text(_l10n(tester).myBookingsTitle), findsOneWidget);
-    expect(find.text(_l10n(tester).bookingStatusAccepted), findsOneWidget);
-    expect(find.text(_l10n(tester).bookingStatusDeclined), findsOneWidget);
-    expect(find.text(_l10n(tester).bookingReasonLabel('Complet ce soir')), findsOneWidget);
+    expect(find.text(l10n.bookingUpcomingTitle), findsOneWidget);
+    expect(find.text(l10n.bookingPastTitle), findsOneWidget);
+    expect(find.text(l10n.bookingStatusAccepted), findsOneWidget);
+    expect(find.text(l10n.bookingStatusDeclined), findsOneWidget);
+    expect(find.text(l10n.bookingReasonLabel('Complet ce soir')), findsOneWidget);
   });
 
-  testWidgets('only an open booking in the future can be cancelled', (tester) async {
+  testWidgets('shows no list headings when there are no bookings', (tester) async {
+    await _pump(tester, FakeBookingRepository());
+
+    expect(find.text(_l10n(tester).bookingUpcomingTitle), findsNothing);
+    expect(find.text(_l10n(tester).bookingPastTitle), findsNothing);
+  });
+
+  testWidgets('summarises the dishes ordered in advance on a booking', (tester) async {
+    final repository = FakeBookingRepository()
+      ..bookings = [
+        buildBooking(
+          items: [
+            BookingItemDto(
+              productId: 'p-1',
+              productName: 'Poulet braisé',
+              optionIds: const [],
+              optionNames: const [],
+              quantity: 3,
+              unitPrice: xof(2000),
+              lineTotal: xof(6000),
+            ),
+          ],
+        ),
+      ];
+    await _pump(tester, repository);
+
+    expect(find.textContaining('3 plats'), findsOneWidget);
+  });
+
+  testWidgets('only an open booking in the future can be changed or cancelled', (tester) async {
     final repository = FakeBookingRepository()
       ..bookings = [
         buildBooking(id: 'b-1', status: BookingStatus.pending),
         buildBooking(id: 'b-2', status: BookingStatus.cancelled),
-        buildBooking(id: 'b-3', status: BookingStatus.accepted, startsAt: DateTime.now().toUtc().subtract(const Duration(days: 1))),
+        buildBooking(
+          id: 'b-3',
+          status: BookingStatus.accepted,
+          startsAt: DateTime.now().toUtc().subtract(const Duration(days: 1)),
+        ),
       ];
     await _pump(tester, repository);
 
-    expect(find.text(_l10n(tester).bookingCancelAction), findsOneWidget);
+    expect(find.text(_l10n(tester).bookingEditAction), findsOneWidget);
+    expect(find.text(_l10n(tester).bookingCancelShortAction), findsOneWidget);
   });
 
-  testWidgets('cancelling asks first and then cancels the booking', (tester) async {
-    final repository = FakeBookingRepository()..bookings = [buildBooking(id: 'b-1')];
+  testWidgets('changing a booking opens the form with its details and confirms the changes', (tester) async {
+    final repository = FakeBookingRepository()..bookings = [buildBooking(id: 'b-1', note: 'Un gâteau')];
     await _pump(tester, repository);
+    final l10n = _l10n(tester);
 
-    await tester.tap(find.text(_l10n(tester).bookingCancelAction));
-    await tester.pumpAndSettle();
-    expect(find.text(_l10n(tester).bookingCancelTitle), findsOneWidget);
-    expect(repository.cancelled, isEmpty);
-
-    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text(_l10n(tester).bookingCancelAction)));
+    await tester.tap(find.text(l10n.bookingEditAction));
     await tester.pumpAndSettle();
 
-    expect(repository.cancelled, ['b-1']);
-    expect(find.text(_l10n(tester).myBookingsTitle), findsNothing);
+    expect(find.text(l10n.editBookingTitle), findsOneWidget);
+    expect(find.text('Un gâteau'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(AmansiButton, l10n.bookingSaveChangesAction));
+    await tester.pumpAndSettle();
+
+    expect(repository.revised.keys, ['b-1']);
+    expect(repository.created, isEmpty);
+    expect(find.byType(BookingFormScreen), findsNothing);
+    expect(find.text(l10n.bookingChangesSentMessage), findsOneWidget);
   });
 
-  testWidgets('keeping the booking does not cancel it', (tester) async {
-    final repository = FakeBookingRepository()..bookings = [buildBooking(id: 'b-1')];
-    await _pump(tester, repository);
+  group('cancelling', () {
+    Future<FakeBookingRepository> openSheet(WidgetTester tester, {TargetPlatform platform = TargetPlatform.android}) async {
+      final repository = FakeBookingRepository()..bookings = [buildBooking(id: 'b-1')];
+      await _pump(tester, repository, platform: platform);
+      await tester.tap(find.text(_l10n(tester).bookingCancelShortAction));
+      await tester.pumpAndSettle();
+      return repository;
+    }
 
-    await tester.tap(find.text(_l10n(tester).bookingCancelAction));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(_l10n(tester).bookingKeepAction));
-    await tester.pumpAndSettle();
+    Finder confirmButton(WidgetTester tester) =>
+        find.widgetWithText(AmansiButton, _l10n(tester).bookingCancelAction).last;
 
-    expect(repository.cancelled, isEmpty);
-  });
+    testWidgets('asks why and cannot be confirmed without a reason', (tester) async {
+      final repository = await openSheet(tester);
+      final l10n = _l10n(tester);
 
-  testWidgets('uses a Cupertino date wheel and Cupertino controls on iOS only', (tester) async {
-    await _pump(tester, FakeBookingRepository(), platform: TargetPlatform.iOS);
+      expect(find.text(l10n.bookingCancelReasonTitle), findsOneWidget);
+      expect(tester.widget<AmansiButton>(confirmButton(tester)).onPressed, isNull);
+      expect(repository.cancelled, isEmpty);
+    });
 
-    await tester.tap(find.text(_l10n(tester).bookingChooseDate));
-    await tester.pumpAndSettle();
+    testWidgets('a reason that is only spaces does not count', (tester) async {
+      await openSheet(tester);
 
-    expect(find.byType(CupertinoDatePicker), findsOneWidget);
-    expect(find.byType(DatePickerDialog), findsNothing);
-    expect(find.byType(ActionChip), findsNothing);
-    expect(find.byType(IconButton), findsNothing);
-  });
+      await tester.enterText(_reasonField(), '   ');
+      await tester.pumpAndSettle();
 
-  testWidgets('uses the Material date dialog and chips on Android only', (tester) async {
-    await _pump(tester, FakeBookingRepository());
+      expect(tester.widget<AmansiButton>(confirmButton(tester)).onPressed, isNull);
+    });
 
-    await tester.tap(find.text(_l10n(tester).bookingChooseDate));
-    await tester.pumpAndSettle();
+    testWidgets('a written reason cancels the booking and sends that reason', (tester) async {
+      final repository = await openSheet(tester);
 
-    expect(find.byType(DatePickerDialog), findsOneWidget);
-    expect(find.byType(CupertinoDatePicker), findsNothing);
-    expect(find.byType(ActionChip), findsWidgets);
+      await tester.enterText(_reasonField(), '  Un imprévu au travail  ');
+      await tester.pumpAndSettle();
+      await tester.tap(confirmButton(tester));
+      await tester.pumpAndSettle();
+
+      expect(repository.cancelled, {'b-1': 'Un imprévu au travail'});
+      expect(find.text(_l10n(tester).bookingCancelledMessage), findsOneWidget);
+    });
+
+    testWidgets('a quick reason fills the field and can be confirmed', (tester) async {
+      final repository = await openSheet(tester);
+      final l10n = _l10n(tester);
+
+      await tester.tap(find.text(l10n.bookingReasonFoundAnotherPlace));
+      await tester.pumpAndSettle();
+      await tester.tap(confirmButton(tester));
+      await tester.pumpAndSettle();
+
+      expect(repository.cancelled, {'b-1': l10n.bookingReasonFoundAnotherPlace});
+    });
+
+    testWidgets('keeping the booking does not cancel it', (tester) async {
+      final repository = await openSheet(tester);
+
+      await tester.tap(find.text(_l10n(tester).bookingKeepAction));
+      await tester.pumpAndSettle();
+
+      expect(repository.cancelled, isEmpty);
+      expect(find.text(_l10n(tester).bookingCancelReasonTitle), findsNothing);
+    });
+
+    testWidgets('shows a localized message when the booking can no longer be cancelled', (tester) async {
+      final repository = FakeBookingRepository()
+        ..bookings = [buildBooking(id: 'b-1')]
+        ..cancelError = const ApiException(kind: ApiErrorKind.domainRuleViolated, code: 'BOOKING_PASSED');
+      await _pump(tester, repository);
+      await tester.tap(find.text(_l10n(tester).bookingCancelShortAction));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(_reasonField(), 'Un imprévu');
+      await tester.pumpAndSettle();
+      await tester.tap(confirmButton(tester));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_l10n(tester).bookingErrorPassed), findsOneWidget);
+    });
+
+    testWidgets('uses a Material bottom sheet and chips on Android', (tester) async {
+      await openSheet(tester);
+
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.byType(CupertinoPopupSurface), findsNothing);
+      expect(find.byType(ActionChip), findsWidgets);
+    });
+
+    testWidgets('uses a Cupertino popup and Cupertino controls on iOS', (tester) async {
+      await openSheet(tester, platform: TargetPlatform.iOS);
+
+      expect(find.byType(CupertinoPopupSurface), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byType(ActionChip), findsNothing);
+      expect(find.byType(ElevatedButton), findsNothing);
+    });
   });
 }

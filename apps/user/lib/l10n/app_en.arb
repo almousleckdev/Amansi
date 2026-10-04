@@ -252,6 +252,20 @@
   "infoAddressLabel": "Address",
   "infoStatusLabel": "Status",
   "infoDistanceLabel": "Distance",
+  "favoriteAction": "Add to favorites",
+  "chatAction": "Chat with the restaurant",
+  "shareAction": "Share",
+  "infoDetailsTitle": "Details",
+  "infoPhoneLabel": "Phone",
+  "infoCallAction": "Call",
+  "infoDirectionsAction": "Get directions",
+  "infoOpeningHoursTitle": "Opening hours",
+  "infoTodayLabel": "Today",
+  "infoClosedDayLabel": "Closed",
+  "infoLocationTitle": "Location",
+  "infoBookingsLabel": "Table booking",
+  "infoBookingsAvailable": "Available",
+  "couldNotOpenMessage": "Couldn't open this on your device",
   "viewCartAction": "View cart",
   "restaurantTabReviewsCount": "Reviews ({count})",
   "@restaurantTabReviewsCount": {
@@ -359,6 +373,7 @@
     }
   },
   "bookingCancelAction": "Cancel booking",
+  "bookingCancelShortAction": "Cancel",
   "bookingCancelTitle": "Cancel this booking?",
   "bookingCancelMessage": "The restaurant will be told your table is no longer needed.",
   "bookingKeepAction": "Keep it",
@@ -371,5 +386,35 @@
   "bookingErrorUnknownDish": "One of the dishes is no longer on the menu.",
   "bookingErrorInvalidOptions": "One of the dishes has options that are no longer valid.",
   "bookingErrorAlreadyBooked": "You already have a booking here at that time.",
+  "bookingHeroTitle": "Reserve a table",
+  "bookingHeroSubtitle": "Choose a day, a time and your guests. The restaurant confirms your request.",
+  "bookingHeroAction": "Book a table",
+  "bookingUpcomingTitle": "Upcoming",
+  "bookingPastTitle": "Past",
+  "bookingEditAction": "Change",
+  "editBookingTitle": "Change your booking",
+  "bookingEditNotice": "Changing the day, time, guests or dishes sends your request back to the restaurant for confirmation.",
+  "bookingChangesSentMessage": "Changes sent. The restaurant will confirm again.",
+  "bookingSaveChangesAction": "Send changes",
+  "bookingWhenTitle": "When",
+  "requiredLabel": "Required",
+  "optionalLabel": "Optional",
+  "bookingMissingDate": "Choose a day to continue",
+  "bookingMissingTime": "Choose a time to continue",
+  "bookingMissingPhone": "Enter a contact phone to continue",
+  "bookingCancelReasonTitle": "Why are you cancelling?",
+  "bookingCancelReasonHint": "Tell the restaurant why",
+  "bookingReasonChangeOfPlans": "Change of plans",
+  "bookingReasonFoundAnotherPlace": "Found another place",
+  "bookingReasonSomethingCameUp": "Something came up",
+  "bookingCancelledMessage": "Booking cancelled",
+  "bookingDishesCount": "{count, plural, one{1 dish} other{{count} dishes}}",
+  "@bookingDishesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bookingErrorPassed": "The time of this booking has passed."
 }

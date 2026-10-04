@@ -9,6 +9,10 @@ void main() {
       'address': 'ACI 2000',
       'city': 'Bamako',
       'province': 'District',
+      'latitude': 12.6392,
+      'longitude': -8.0029,
+      'phoneNumber': '+22370000000',
+      'openingHours': [],
       'business': {'id': 'biz-1', 'displayName': 'Chez Fatou', 'logoUrl': 'https://x/logo.png', 'type': 'RESTAURANT'},
       'availability': 'OPEN',
       'nextOpensAt': null,
@@ -35,6 +39,10 @@ void main() {
       'address': 'Somewhere',
       'city': 'Bamako',
       'province': 'District',
+      'latitude': 12.6392,
+      'longitude': -8.0029,
+      'phoneNumber': '+22370000000',
+      'openingHours': [],
       'business': {'id': 'biz-2', 'displayName': 'Far Kitchen', 'logoUrl': null, 'type': 'RESTAURANT'},
       'availability': 'CLOSED',
       'nextOpensAt': '2026-09-28T08:00:00Z',
@@ -58,6 +66,10 @@ void main() {
       'address': 'ACI 2000',
       'city': 'Bamako',
       'province': 'District',
+      'latitude': 12.6392,
+      'longitude': -8.0029,
+      'phoneNumber': '+22370000000',
+      'openingHours': [],
       'business': {
         'id': 'biz-3',
         'displayName': 'Sky Buffet',
@@ -86,6 +98,10 @@ void main() {
       'address': 'Rue 1',
       'city': 'Bamako',
       'province': 'District',
+      'latitude': 12.6392,
+      'longitude': -8.0029,
+      'phoneNumber': '+22370000000',
+      'openingHours': [],
       'business': {'id': 'biz-4', 'displayName': 'Plain', 'logoUrl': null, 'coverImageUrl': null, 'type': 'RESTAURANT'},
       'availability': 'OPEN',
       'canOrder': true,
@@ -103,6 +119,10 @@ void main() {
           'address': 'Rue 1',
           'city': 'Bamako',
           'province': 'District',
+          'latitude': 12.6392,
+          'longitude': -8.0029,
+          'phoneNumber': '+22370000000',
+          'openingHours': [],
           'business': {'id': 'biz-5', 'displayName': 'Booking', 'logoUrl': null, 'type': 'RESTAURANT'},
           'availability': 'OPEN',
           'canOrder': true,
@@ -112,5 +132,36 @@ void main() {
     expect(StorefrontLocationDto.fromJson(json(true)).acceptsBookings, isTrue);
     expect(StorefrontLocationDto.fromJson(json(false)).acceptsBookings, isFalse);
     expect(StorefrontLocationDto.fromJson(json(null)).acceptsBookings, isFalse);
+  });
+
+  test('parses the coordinates, the phone number and the weekly opening hours', () {
+    final dto = StorefrontLocationDto.fromJson({
+      'id': 'loc-7',
+      'name': 'Chez Fatou',
+      'address': 'ACI 2000',
+      'city': 'Bamako',
+      'province': 'District',
+      'latitude': 12.6392,
+      'longitude': -8.0029,
+      'phoneNumber': '+22370000000',
+      'openingHours': [
+        {'day': 'MONDAY', 'opensAt': '08:00:00', 'closesAt': '22:00:00'},
+        {'day': 'SUNDAY', 'opensAt': '10:30:00', 'closesAt': '02:00:00'},
+      ],
+      'business': {'id': 'biz-7', 'displayName': 'Chez Fatou', 'logoUrl': null, 'type': 'RESTAURANT'},
+      'availability': 'OPEN',
+      'canOrder': true,
+    });
+
+    expect(dto.latitude, 12.6392);
+    expect(dto.longitude, -8.0029);
+    expect(dto.phoneNumber, '+22370000000');
+    expect(dto.openingHours, hasLength(2));
+    expect(dto.openingHours.first.weekday, DateTime.monday);
+    expect(dto.openingHours.first.opensAt, '08:00');
+    expect(dto.openingHours.first.closesAt, '22:00');
+    expect(dto.openingHours.last.weekday, DateTime.sunday);
+    expect(dto.openingHours.last.opensAt, '10:30');
+    expect(dto.openingHours.last.closesAt, '02:00');
   });
 }

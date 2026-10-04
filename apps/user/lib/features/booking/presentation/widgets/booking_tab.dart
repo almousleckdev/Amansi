@@ -7,10 +7,14 @@ import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../profile/presentation/providers/customer_profile_provider.dart';
 import '../../../restaurant/data/restaurant_menu_dto.dart';
+import '../../application/booking_draft.dart';
+import '../../data/booking_dtos.dart';
 import '../booking_error_message.dart';
 import '../providers/booking_providers.dart';
+import '../screens/booking_form_screen.dart';
 import 'booking_card.dart';
-import 'booking_form.dart';
+import 'booking_hero_card.dart';
+import 'cancel_booking_sheet.dart';
 
 class BookingTab extends ConsumerWidget {
   const BookingTab({super.key, required this.locationId, required this.menu});
@@ -18,28 +22,32 @@ class BookingTab extends ConsumerWidget {
   final String locationId;
   final RestaurantMenuDto menu;
 
-  Future<void> _cancel(BuildContext context, WidgetRef ref, String bookingId) async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showAmansiConfirmationDialog(
-      context: context,
-      title: l10n.bookingCancelTitle,
-      content: l10n.bookingCancelMessage,
-      confirmText: l10n.bookingCancelAction,
-      cancelText: l10n.bookingKeepAction,
-      isDestructive: true,
+  Future<void> _openForm(
+    BuildContext context,
+    WidgetRef ref, {
+    BookingDto? existing,
+  }) async {
+    final phone = BookingDraft.localDigits(ref.read(customerProfileProvider).valueOrNull?.phoneNumber);
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => BookingFormScreen(locationId: locationId, menu: menu, initialPhone: phone, existing: existing),
+      ),
     );
-    if (!confirmed || !context.mounted) return;
+    if (saved != true || !context.mounted) return;
+    ref.invalidate(locationBookingsProvider(locationId));
+    final l10n = AppLocalizations.of(context);
+    showAmansiMessage(context, existing == null ? l10n.bookingSentMessage : l10n.bookingChangesSentMessage);
+  }
+
+  Future<void> _cancel(BuildContext context, WidgetRef ref, BookingDto booking) async {
+    final reason = await showCancelBookingSheet(context);
+    if (reason == null || !context.mounted) return;
+    final l10n = AppLocalizations.of(context);
     try {
-      await ref.read(bookingRepositoryProvider).cancel(bookingId);
+      await ref.read(bookingRepositoryProvider).cancel(booking.id, reason);
+      if (context.mounted) showAmansiMessage(context, l10n.bookingCancelledMessage);
     } on ApiException catch (error) {
-      if (!context.mounted) return;
-      await showAmansiConfirmationDialog(
-        context: context,
-        title: l10n.bookingCancelTitle,
-        content: describeBookingError(context, error),
-        confirmText: l10n.bookingDoneAction,
-        cancelText: l10n.bookingKeepAction,
-      );
+      if (context.mounted) showAmansiMessage(context, describeBookingError(context, error));
     }
     ref.invalidate(locationBookingsProvider(locationId));
   }
@@ -60,59 +68,60 @@ class BookingTab extends ConsumerWidget {
       );
     }
     final bookings = ref.watch(locationBookingsProvider(locationId));
-    final profile = ref.watch(customerProfileProvider);
+    ref.watch(customerProfileProvider);
+    final now = DateTime.now();
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m),
+      padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, 0, AmansiSpacing.m, AmansiSpacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          BookingHeroCard(onBook: () => _openForm(context, ref)),
+          const SizedBox(height: AmansiSpacing.l),
           bookings.when(
             loading: () => const ShimmerCard(),
             error: (error, _) => ErrorRetryView(
               error: error,
               onRetry: () => ref.invalidate(locationBookingsProvider(locationId)),
             ),
-            data: (items) => items.isEmpty
-                ? const SizedBox.shrink()
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l10n.myBookingsTitle, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
-                      const SizedBox(height: AmansiSpacing.s),
-                      for (final booking in items)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: AmansiSpacing.s),
-                          child: BookingCard(
-                            booking: booking,
-                            now: DateTime.now(),
-                            onCancel: () => _cancel(context, ref, booking.id),
-                          ),
-                        ),
-                      const SizedBox(height: AmansiSpacing.m),
-                    ],
-                  ),
+            data: (items) {
+              final upcoming = items.where((booking) => booking.status.isOpen && booking.startsAt.isAfter(now));
+              final past = items.where((booking) => !(booking.status.isOpen && booking.startsAt.isAfter(now)));
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _group(context, ref, l10n.bookingUpcomingTitle, upcoming.toList(), now),
+                  _group(context, ref, l10n.bookingPastTitle, past.toList(), now),
+                ],
+              );
+            },
           ),
-          profile.when(
-            loading: () => const ShimmerCard(),
-            error: (_, _) => _form(ref, ''),
-            data: (customer) => _form(ref, _localDigits(customer.phoneNumber)),
-          ),
-          const SizedBox(height: AmansiSpacing.xl),
         ],
       ),
     );
   }
 
-  Widget _form(WidgetRef ref, String phone) => BookingForm(
-        locationId: locationId,
-        menu: menu,
-        initialPhone: phone,
-        onSent: () => ref.invalidate(locationBookingsProvider(locationId)),
-      );
-
-  static String _localDigits(String? e164) {
-    if (e164 == null || !e164.startsWith(maliCountryCode)) return '';
-    return e164.substring(maliCountryCode.length);
+  Widget _group(BuildContext context, WidgetRef ref, String title, List<BookingDto> items, DateTime now) {
+    if (items.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AmansiSpacing.m),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          const SizedBox(height: AmansiSpacing.s),
+          for (final booking in items)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AmansiSpacing.s),
+              child: BookingCard(
+                booking: booking,
+                now: now,
+                onChange: () => _openForm(context, ref, existing: booking),
+                onCancel: () => _cancel(context, ref, booking),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
