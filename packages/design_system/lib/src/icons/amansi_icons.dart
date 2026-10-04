@@ -62,6 +62,9 @@ class AmansiIcons {
   static const calendar = AmansiIconData(material: Icons.calendar_today_outlined, cupertino: CupertinoIcons.calendar);
   static const time = AmansiIconData(material: Icons.schedule_outlined, cupertino: CupertinoIcons.time);
   static const guests = AmansiIconData(material: Icons.groups_outlined, cupertino: CupertinoIcons.person_3);
+  static const check = AmansiIconData(material: Icons.check, cupertino: CupertinoIcons.checkmark);
+  static const card = AmansiIconData(material: Icons.credit_card_outlined, cupertino: CupertinoIcons.creditcard);
+  static const mobileMoney = AmansiIconData(material: Icons.smartphone_outlined, cupertino: CupertinoIcons.device_phone_portrait);
   static const note = AmansiIconData(material: Icons.notes_outlined, cupertino: CupertinoIcons.text_alignleft);
   static const info = AmansiIconData(material: Icons.info_outline, cupertino: CupertinoIcons.info);
   static const cart = AmansiIconData(material: Icons.shopping_cart_outlined, cupertino: CupertinoIcons.cart);
@@ -71,7 +74,7 @@ class AmansiIcons {
   static const all = <AmansiIconData>[
     home, explore, orders, profile, settings, chevronRight, error, close, add, back, search, edit, help, history,
     favorite, chat, gift, language, support, review, place, locationOn, locationOff, myLocation, camera,
-    photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, partner, delete, share, phone, directions, calendar, time, guests, note, info, cart, star, starOutline,
+    photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, partner, delete, share, phone, directions, calendar, time, guests, check, card, mobileMoney, note, info, cart, star, starOutline,
   ];
 }
 
