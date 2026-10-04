@@ -71,4 +71,56 @@ void main() {
       expect(decrements, 0);
     });
   }
+
+  testWidgets('a compact stepper is narrower than a regular one', (tester) async {
+    Future<double> widthOf(bool compact) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(child: AmansiQuantityStepper(quantity: 2, compact: compact, onIncrement: () {}, onDecrement: () {})),
+          ),
+        ),
+      );
+      return tester.getSize(find.byType(AmansiQuantityStepper)).width;
+    }
+
+    final regular = await widthOf(false);
+    final compact = await widthOf(true);
+
+    expect(compact, lessThan(regular));
+    expect(find.text('2'), findsOneWidget);
+  });
+
+  testWidgets('a compact stepper still reacts to taps on Android', (tester) async {
+    var more = 0;
+    var fewer = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(child: AmansiQuantityStepper(quantity: 2, compact: true, onIncrement: () => more++, onDecrement: () => fewer++)),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(AmansiQuantityStepper.incrementKey));
+    await tester.tap(find.byKey(AmansiQuantityStepper.decrementKey));
+
+    expect([more, fewer], [1, 1]);
+  });
+
+  testWidgets('a compact stepper still reacts to taps on iOS', (tester) async {
+    var more = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.iOS),
+        home: Scaffold(
+          body: Center(child: AmansiQuantityStepper(quantity: 2, compact: true, onIncrement: () => more++, onDecrement: () {})),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(AmansiQuantityStepper.incrementKey));
+
+    expect(more, 1);
+  });
 }
