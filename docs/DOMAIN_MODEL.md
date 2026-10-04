@@ -466,7 +466,7 @@ vendor/location rating + comment, **driver rating + comment as a separate dimens
 quality and delivery experience are independent concerns, per the confirmed design). Optional
 **VendorResponse**: text reply from the vendor to a review, one per review.
 
-A Review can only be created once an Order reaches `DELIVERED`. Reviews are visible platform-wide
+The driver dimension is optional and carries its own rating, comment and driver id; it is never shown on the restaurant. A Review can only be created once an Order reaches `DELIVERED`. Reviews are visible platform-wide
 (read model, not tenant-scoped for reading) but only editable by their author and moderatable by
 Platform Admin.
 
@@ -678,3 +678,27 @@ Product for later" needs no vertical-specific extension.
 **[OPEN]** Whether a wishlist item should surface back into the Cart with one tap (e.g. an
 "add saved items to cart" action) is a UX decision for the screen-design phase, not a domain
 question — the domain only needs `WishlistItem` to exist and be queryable by `customer_id`.
+
+## 23. Table Booking
+
+**Booking** (bounded context `booking`, tenant-owned: every row carries `business_id`) is a customer's
+request to dine at one Location at a given time. Attributes: id, `customer_id`, `business_id`,
+`location_id`, `starts_at`, party size, `Occasion` (`DINNER`, `LUNCH`, `BIRTHDAY`, `ANNIVERSARY`,
+`BUSINESS`, `OTHER`), optional note, contact phone, `BookingStatus`, optional decline or cancel
+reason, optional **pre-ordered items** (product, chosen options, quantity, snapshot name and
+price), created, responded.
+
+Lifecycle: `PENDING` -> `ACCEPTED` or `DECLINED` (the restaurant; a decline requires a reason);
+`PENDING` or `ACCEPTED` -> `CANCELLED` (the customer at any time before it starts, or the
+restaurant for an `ACCEPTED` booking with a reason). `DECLINED` and `CANCELLED` are terminal.
+
+Invariants:
+- The start time is inside the Location's opening hours, on the hour, at least the minimum lead
+  time ahead and at most the maximum lead time ahead, in the operating time zone.
+- A Location accepts bookings only when its booking capacity (guests per slot) is above zero.
+- The guests of `ACCEPTED` bookings in one slot never exceed the Location's capacity; this is checked
+  when the request is made and again when the restaurant accepts.
+- A customer has at most one non-terminal booking per Location and slot.
+- Pre-ordered items belong to the Business, are active, and satisfy the same option rules as a cart
+  line (`ProductSpec`). They are informational: no payment, no order is created.
+- A past booking can no longer be accepted, declined or cancelled.

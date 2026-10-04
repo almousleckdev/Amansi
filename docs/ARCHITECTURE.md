@@ -59,6 +59,7 @@ payments-commission
 delivery-dispatch
 promotions
 reviews
+booking                 (table reservations: customer requests, restaurant accepts or declines, guests-per-slot capacity)
 notifications
 chat
 addresses-geo

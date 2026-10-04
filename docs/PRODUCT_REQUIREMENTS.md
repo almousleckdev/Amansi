@@ -87,6 +87,7 @@ distinct records, not a shared identity.
 - Order-scoped chat with vendor and driver.
 - Apply promotions/coupons at checkout.
 - Save products to a personal wishlist for later (products only, private to the customer).
+- Book a table in advance (date, time slot, party size, occasion, note, contact phone) and optionally pick dishes ahead; the restaurant accepts or declines.
 
 ### Driver app
 - Apply/onboard as a driver; see approval status.
@@ -101,6 +102,8 @@ distinct records, not a shared identity.
   vendor-specific menu organization. Products are assigned to existing platform categories —
   vendors cannot create or edit categories.
 - Accept/reject/prepare incoming orders.
+- Accept or decline table bookings and set how many guests each location seats per time slot.
+- Upload, replace or remove the restaurant's cover image.
 - Manage staff accounts and their permissions/location scope.
 - View orders, payouts (pending payment model decision), and reviews; respond to reviews.
 - Create vendor-funded promotions.
@@ -178,6 +181,9 @@ distinct records, not a shared identity.
 | Order placement (confirmed 2026-09-26) | Two-step checkout: a quote for the chosen delivery address (saved, or a one-off pin and landmark stored only inside the order), then placing the order with the total the customer saw; refused if the total or the cart changed. The customer pays the menu subtotal + the delivery fee (500 XOF + 100 XOF per km in a straight line, capped at 3,000 XOF) + the 15% commission; the restaurant earns 100% of the subtotal, the driver the delivery fee, Amansi the commission. Placing re-checks the restaurant, the delivery radius, availability and option rules and converts the cart atomically; the order is an immutable snapshot with a random `AMS-` reference. The customer can list, read and cancel their orders while `PENDING_PAYMENT` or `PLACED`. Earnings records are a later slice; the vendor's actions are covered by the Vendor order handling row below. Implemented: `/api/v1/customer/checkout/quote` and `/api/v1/customer/orders`. |
 | Payments, Stripe Test Mode (confirmed 2026-09-26) | The customer pays a Stripe PaymentIntent (client secret returned by the backend); a signature-verified webhook is the only thing that marks it paid. Money is charged immediately. An order is created `PENDING_PAYMENT` and becomes `PLACED` only when paid; unpaid orders expire after 15 minutes; only paid orders may be shown to vendors and drivers, and because row-level security alone does not hide `PENDING_PAYMENT` orders from the owning business, the vendor reads filter to `PLACED` and later (see Vendor order handling) and driver reads (a later slice) must do the same. A paid order that is cancelled, or a payment that arrives after cancellation or expiry, is refunded in full by a scheduled reconciler (about every 10 seconds, at most once per payment through a refund idempotency key); failed refunds are listed for Platform Admin to retry. A verified refund event overrides the recorded refund state, and a retry after a provider-confirmed failure is a new refund with the key `refund-<paymentId>-<n>` (a retry after a timeout reuses the same key). The Stripe webhook must be subscribed to `payment_intent.succeeded`, `payment_intent.payment_failed`, `payment_intent.canceled`, `refund.updated` and `refund.failed`; the reconciler never polls Stripe, so late payments depend on the webhook. Stripe Test Mode is for development and testing only; Orange Money and Moov Money are later adapters behind the same port. Implemented: `POST/GET /api/v1/customer/orders/{id}/payment`, `POST /api/v1/payments/webhooks/stripe`, `GET /api/v1/admin/payments` and `POST /api/v1/admin/payments/{id}/refund` (`PAYMENT_REFUND`). |
 | Vendor order handling (confirmed 2026-09-26; vendor visibility reversed 2026-09-27) | A paid order flows `PLACED` → `ACCEPTED` → `PREPARING` → `READY_FOR_PICKUP`, or `PLACED` → `REJECTED` (reason required), or `ACCEPTED` → `CANCELLED` (vendor, reason required, only before preparation starts). A paid order the vendor has not answered within 15 minutes of payment (configurable) is cancelled by the system with the reason `VENDOR_NO_RESPONSE`; a rejected, vendor-cancelled or system-cancelled paid order is refunded in full by the existing payment reconciler. `PENDING_PAYMENT` orders are never shown to the vendor — the vendor queries filter to paid statuses because row-level security alone does not hide them. The vendor sees the order reference, the items with options and quantities, the subtotal, statuses, reasons, timestamps, and the delivery recipient's **name, phone and full delivery address** (landmark, street, neighborhood, city, building details) — so the vendor can call the customer directly, for example when an item has sold out. The vendor never sees the customer's account id, the raw GPS pin (reserved for the future driver), the fees or the commission. A printable per-order receipt with the assigned driver's details is planned but blocked on Delivery & Dispatch. Access is business-level, not per-location. The panel polls rather than receiving push notifications. Implemented: `/api/v1/vendor/orders` (list, counts, get, accept, reject, prepare, ready, cancel) and the panel pages `/orders/active`, `/orders/all`, `/orders/history`. |
+| Table booking (confirmed 2026-10-04) | A customer books a table at a restaurant location in advance for a date and time slot, with a party size, an occasion (dinner, lunch, birthday, anniversary, business, other), an optional note, a contact phone and optionally dishes chosen ahead of time. The restaurant **accepts or declines** the request (a decline needs a reason). **No payment or deposit** is taken in this version. A restaurant limits seating with a **maximum number of guests per time slot** per location. `docs/superpowers/specs/2026-10-04-table-booking-design.md` lists the defaults chosen where the Project Owner has not yet decided. |
+| Reviews (confirmed 2026-10-04) | A review rates the restaurant and may also rate the driver, as two separate dimensions (`docs/DOMAIN_MODEL.md` §13). Reviews are public to customers per restaurant, newest first, with an average, a count and a 1 to 5 distribution; driver ratings are never shown on the restaurant page. Filters: all, recent (last 30 days), positive (4 and 5), negative (1 and 2). A customer can only write a review for a `DELIVERED` order, which needs Delivery & Dispatch, so submission is not built yet. In development every restaurant location without reviews gets two sample reviews at startup. |
+| Restaurant cover image (confirmed 2026-10-04) | A business has an optional cover image shown at the top of its restaurant page. Owners and managers (`PROFILE_UPDATE`) can upload, replace and remove it from the vendor dashboard. JPG, PNG or WebP, up to 10MB. |
 
 ## 8. Open Questions Requiring Project Owner Confirmation
 
@@ -325,3 +331,21 @@ Product-level risks:
 - Connectivity: design should tolerate intermittent/low-bandwidth mobile connections common in
   the target market — this affects later technical choices (e.g. sync strategy, image sizes),
   not the domain model itself.
+29. **Table booking defaults** — Implemented as defaults, awaiting Owner confirmation (not confirmed):
+    one-hour time slots on the hour inside the location's opening hours; a booking must start at
+    least 2 hours from now and at most 60 days ahead; 1 to 20 guests; capacity counts the guests
+    of `ACCEPTED` bookings in the same slot and a request that would exceed it is refused; a
+    customer may cancel a `PENDING` or `ACCEPTED` booking any time before it starts, and a
+    restaurant may cancel an `ACCEPTED` one with a reason; a `PENDING` booking is not
+    auto-expired. Open: cancellation windows, no-show handling, whether a PENDING request should
+    expire, whether pre-selected dishes become a real order on arrival, deposits (blocked on
+    payment custody, question 1), and whether bookings should notify by SMS or push (the
+    notifications module is not built).
+30. **Review submission** — Writing a review needs a `DELIVERED` order, which does not exist until
+    Delivery & Dispatch is built, so only reading, summaries and the development seed exist.
+    Open: whether a customer may rate only the driver, how long after delivery a review stays
+    editable, and the moderation workflow for hiding a review.
+31. **Restaurant page figures** — The design shows delivery time, minimum order, delivery fee and
+    cuisine line on the restaurant card. None of these has a defined source yet: no delivery time
+    estimate rule, no minimum-order setting, and the fee is only computed at checkout. They are
+    not shown until the Project Owner defines them.
