@@ -3,11 +3,12 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/feedback/empty-state";
+import { CountTabs } from "@/components/navigation/count-tabs";
+import { PaginationBar } from "@/components/navigation/pagination-bar";
 import { ErrorState } from "@/components/feedback/error-state";
 import { OrderDetailSheet } from "@/components/orders/order-detail-sheet";
 import { OrderList } from "@/components/orders/order-list";
@@ -61,8 +62,6 @@ export function OrdersPage({ title, statuses, tabs, defaultSort, showStatusFilte
 
   const orders = ordersQuery.data?.items ?? [];
   const total = ordersQuery.data?.total ?? 0;
-  const rangeStart = total === 0 ? 0 : page * PAGE_SIZE + 1;
-  const rangeEnd = Math.min(total, (page + 1) * PAGE_SIZE);
   const pageIsPastTheEnd = ordersQuery.isSuccess && page > 0 && total > 0 && orders.length === 0;
 
   if (pageIsPastTheEnd) {
@@ -104,20 +103,11 @@ export function OrdersPage({ title, statuses, tabs, defaultSort, showStatusFilte
       </div>
 
       {tabs ? (
-        <div className="flex flex-wrap gap-2">
-          {tabs.map((tab, index) => (
-            <Button
-              key={tab.label}
-              type="button"
-              variant={index === activeTab ? "default" : "outline"}
-              size="sm"
-              onClick={() => handleTabChange(index)}
-            >
-              {tab.label}
-              <Badge variant={index === activeTab ? "secondary" : "outline"}>{tabCount(countsQuery.data, tab.statuses)}</Badge>
-            </Button>
-          ))}
-        </div>
+        <CountTabs
+          tabs={tabs.map((tab) => ({ label: tab.label, count: tabCount(countsQuery.data, tab.statuses) }))}
+          activeIndex={activeTab}
+          onChange={handleTabChange}
+        />
       ) : null}
 
       {showStatusFilter ? (
@@ -151,24 +141,7 @@ export function OrdersPage({ title, statuses, tabs, defaultSort, showStatusFilte
       {ordersQuery.isSuccess && orders.length > 0 ? (
         <>
           <OrderList orders={orders} onSelect={(order) => setSelectedOrderId(order.id)} />
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-muted-foreground">
-              Showing {rangeStart}-{rangeEnd} of {total}
-            </p>
-            <div className="flex gap-2">
-              <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage((current) => current - 1)}>
-                Previous
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={rangeEnd >= total}
-                onClick={() => setPage((current) => current + 1)}
-              >
-                Next
-              </Button>
-            </div>
-          </div>
+          <PaginationBar page={page} size={PAGE_SIZE} total={total} onPageChange={setPage} />
         </>
       ) : null}
 
