@@ -709,4 +709,177 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ratingStatCaption => 'Reviews';
+
+  @override
+  String get restaurantTabBook => 'Book';
+
+  @override
+  String get myBookingsTitle => 'My bookings';
+
+  @override
+  String get newBookingTitle => 'Book a table';
+
+  @override
+  String get bookingNotAcceptingMessage =>
+      'This restaurant doesn\'t take table bookings yet.';
+
+  @override
+  String get bookingDateLabel => 'Date';
+
+  @override
+  String get bookingChooseDate => 'Choose a date';
+
+  @override
+  String get bookingDoneAction => 'Done';
+
+  @override
+  String get bookingGuestsLabel => 'Guests';
+
+  @override
+  String get bookingTimeLabel => 'Time';
+
+  @override
+  String get bookingPickDateFirst =>
+      'Choose a date to see the available times.';
+
+  @override
+  String get bookingNoSlotsMessage => 'No tables are open on this day.';
+
+  @override
+  String get bookingOccasionLabel => 'Occasion';
+
+  @override
+  String get occasionDinner => 'Dinner';
+
+  @override
+  String get occasionLunch => 'Lunch';
+
+  @override
+  String get occasionBirthday => 'Birthday';
+
+  @override
+  String get occasionAnniversary => 'Anniversary';
+
+  @override
+  String get occasionBusiness => 'Business';
+
+  @override
+  String get occasionOther => 'Other';
+
+  @override
+  String get bookingNoteLabel => 'Special request';
+
+  @override
+  String get bookingNoteHint => 'A cake, a quiet table, an allergy…';
+
+  @override
+  String get bookingPhoneLabel => 'Contact phone';
+
+  @override
+  String get bookingPhoneHint => '70 00 00 00';
+
+  @override
+  String get bookingDishesTitle => 'Dishes in advance';
+
+  @override
+  String get bookingDishesHint =>
+      'Optional. Tell the restaurant what you would like. Nothing is paid now.';
+
+  @override
+  String get bookingAddDishAction => 'Add a dish';
+
+  @override
+  String get bookingRemoveDishAction => 'Remove';
+
+  @override
+  String get bookingEstimatedTotal => 'Estimated total';
+
+  @override
+  String get bookingChooseDishAction => 'Choose';
+
+  @override
+  String get bookingSendAction => 'Send request';
+
+  @override
+  String get bookingSentMessage =>
+      'Request sent. The restaurant will answer soon.';
+
+  @override
+  String get bookingStatusPending => 'Awaiting answer';
+
+  @override
+  String get bookingStatusAccepted => 'Accepted';
+
+  @override
+  String get bookingStatusDeclined => 'Declined';
+
+  @override
+  String get bookingStatusCancelled => 'Cancelled';
+
+  @override
+  String bookingReasonLabel(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String bookingGuestsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count guests',
+      one: '1 guest',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookingCancelAction => 'Cancel booking';
+
+  @override
+  String get bookingCancelTitle => 'Cancel this booking?';
+
+  @override
+  String get bookingCancelMessage =>
+      'The restaurant will be told your table is no longer needed.';
+
+  @override
+  String get bookingKeepAction => 'Keep it';
+
+  @override
+  String get bookingErrorSlotFull =>
+      'That time is full. Please choose another time.';
+
+  @override
+  String get bookingErrorClosed => 'The restaurant is closed at that time.';
+
+  @override
+  String get bookingErrorTooSoon =>
+      'Bookings must be made a little earlier. Please choose a later time.';
+
+  @override
+  String get bookingErrorTooFar =>
+      'That day is too far ahead. Please choose an earlier date.';
+
+  @override
+  String get bookingErrorPartySize =>
+      'That number of guests can\'t be booked online.';
+
+  @override
+  String get bookingErrorNotAccepting =>
+      'This restaurant doesn\'t take table bookings right now.';
+
+  @override
+  String get bookingErrorUnknownDish =>
+      'One of the dishes is no longer on the menu.';
+
+  @override
+  String get bookingErrorInvalidOptions =>
+      'One of the dishes has options that are no longer valid.';
+
+  @override
+  String get bookingErrorAlreadyBooked =>
+      'You already have a booking here at that time.';
+
+  @override
+  String get bookingErrorPassed => 'The time of this booking has passed.';
 }

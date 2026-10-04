@@ -62,7 +62,7 @@ class RestaurantHeader extends StatelessWidget {
               const SizedBox(width: AmansiSpacing.s),
               AmansiStatusPill(
                 label: pillLabel,
-                positive: _isOpen,
+                tone: _isOpen ? AmansiStatusTone.positive : AmansiStatusTone.negative,
               ),
             ],
           ),

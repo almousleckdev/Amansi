@@ -95,4 +95,22 @@ void main() {
     expect(dto.businessCoverImageUrl, isNull);
     expect(dto.rating, isNull);
   });
+
+  test('knows whether the restaurant takes table bookings', () {
+    Map<String, dynamic> json(Object? accepts) => {
+          'id': 'loc-5',
+          'name': 'Booking',
+          'address': 'Rue 1',
+          'city': 'Bamako',
+          'province': 'District',
+          'business': {'id': 'biz-5', 'displayName': 'Booking', 'logoUrl': null, 'type': 'RESTAURANT'},
+          'availability': 'OPEN',
+          'canOrder': true,
+          'acceptsBookings': accepts,
+        };
+
+    expect(StorefrontLocationDto.fromJson(json(true)).acceptsBookings, isTrue);
+    expect(StorefrontLocationDto.fromJson(json(false)).acceptsBookings, isFalse);
+    expect(StorefrontLocationDto.fromJson(json(null)).acceptsBookings, isFalse);
+  });
 }

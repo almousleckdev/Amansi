@@ -9,6 +9,7 @@ class StorefrontLocationDto {
     this.businessLogoUrl,
     this.businessCoverImageUrl,
     this.rating,
+    this.acceptsBookings = false,
     required this.availability,
     this.nextOpensAt,
     this.distanceMeters,
@@ -23,6 +24,7 @@ class StorefrontLocationDto {
   final String? businessLogoUrl;
   final String? businessCoverImageUrl;
   final RatingSummaryDto? rating;
+  final bool acceptsBookings;
   final String availability;
   final DateTime? nextOpensAt;
   final double? distanceMeters;
@@ -44,6 +46,7 @@ class StorefrontLocationDto {
           ? DateTime.parse(json['nextOpensAt'] as String)
           : null,
       distanceMeters: (json['distanceMeters'] as num?)?.toDouble(),
+      acceptsBookings: json['acceptsBookings'] as bool? ?? false,
       canOrder: json['canOrder'] as bool,
       cannotOrderReason: json['cannotOrderReason'] as String?,
     );

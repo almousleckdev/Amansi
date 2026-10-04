@@ -13,6 +13,7 @@ StorefrontLocationDto buildLocation({
   String? coverImageUrl,
   RatingSummaryDto? rating,
   double? distanceMeters,
+  bool acceptsBookings = true,
 }) =>
     StorefrontLocationDto(
       id: id,
@@ -23,6 +24,7 @@ StorefrontLocationDto buildLocation({
       businessCoverImageUrl: coverImageUrl,
       rating: rating,
       distanceMeters: distanceMeters,
+      acceptsBookings: acceptsBookings,
       canOrder: canOrder,
       cannotOrderReason: cannotOrderReason,
     );

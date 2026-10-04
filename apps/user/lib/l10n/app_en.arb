@@ -299,5 +299,69 @@
       }
     }
   },
-  "ratingStatCaption": "Reviews"
+  "ratingStatCaption": "Reviews",
+  "restaurantTabBook": "Book",
+  "myBookingsTitle": "My bookings",
+  "newBookingTitle": "Book a table",
+  "bookingNotAcceptingMessage": "This restaurant doesn't take table bookings yet.",
+  "bookingDateLabel": "Date",
+  "bookingChooseDate": "Choose a date",
+  "bookingDoneAction": "Done",
+  "bookingGuestsLabel": "Guests",
+  "bookingTimeLabel": "Time",
+  "bookingPickDateFirst": "Choose a date to see the available times.",
+  "bookingNoSlotsMessage": "No tables are open on this day.",
+  "bookingOccasionLabel": "Occasion",
+  "occasionDinner": "Dinner",
+  "occasionLunch": "Lunch",
+  "occasionBirthday": "Birthday",
+  "occasionAnniversary": "Anniversary",
+  "occasionBusiness": "Business",
+  "occasionOther": "Other",
+  "bookingNoteLabel": "Special request",
+  "bookingNoteHint": "A cake, a quiet table, an allergy…",
+  "bookingPhoneLabel": "Contact phone",
+  "bookingPhoneHint": "70 00 00 00",
+  "bookingDishesTitle": "Dishes in advance",
+  "bookingDishesHint": "Optional. Tell the restaurant what you would like. Nothing is paid now.",
+  "bookingAddDishAction": "Add a dish",
+  "bookingRemoveDishAction": "Remove",
+  "bookingEstimatedTotal": "Estimated total",
+  "bookingChooseDishAction": "Choose",
+  "bookingSendAction": "Send request",
+  "bookingSentMessage": "Request sent. The restaurant will answer soon.",
+  "bookingStatusPending": "Awaiting answer",
+  "bookingStatusAccepted": "Accepted",
+  "bookingStatusDeclined": "Declined",
+  "bookingStatusCancelled": "Cancelled",
+  "bookingReasonLabel": "Reason: {reason}",
+  "@bookingReasonLabel": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingGuestsCount": "{count, plural, one{1 guest} other{{count} guests}}",
+  "@bookingGuestsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingCancelAction": "Cancel booking",
+  "bookingCancelTitle": "Cancel this booking?",
+  "bookingCancelMessage": "The restaurant will be told your table is no longer needed.",
+  "bookingKeepAction": "Keep it",
+  "bookingErrorSlotFull": "That time is full. Please choose another time.",
+  "bookingErrorClosed": "The restaurant is closed at that time.",
+  "bookingErrorTooSoon": "Bookings must be made a little earlier. Please choose a later time.",
+  "bookingErrorTooFar": "That day is too far ahead. Please choose an earlier date.",
+  "bookingErrorPartySize": "That number of guests can't be booked online.",
+  "bookingErrorNotAccepting": "This restaurant doesn't take table bookings right now.",
+  "bookingErrorUnknownDish": "One of the dishes is no longer on the menu.",
+  "bookingErrorInvalidOptions": "One of the dishes has options that are no longer valid.",
+  "bookingErrorAlreadyBooked": "You already have a booking here at that time.",
+  "bookingErrorPassed": "The time of this booking has passed."
 }

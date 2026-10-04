@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/addresses/data/address_repository.dart';
 import '../../features/addresses/data/location_service.dart';
 import '../../features/addresses/data/place_autocomplete_service.dart';
+import '../../features/booking/data/booking_repository.dart';
 import '../../features/cart/data/cart_repository.dart';
 import '../../features/home/data/category_repository.dart';
 import '../../features/home/data/storefront_repository.dart';
@@ -66,4 +67,8 @@ final cartRepositoryProvider = Provider<CartRepository>((ref) {
 
 final reviewRepositoryProvider = Provider<ReviewRepository>((ref) {
   return ReviewRepository(ref.watch(apiClientProvider));
+});
+
+final bookingRepositoryProvider = Provider<BookingRepository>((ref) {
+  return BookingRepository(ref.watch(apiClientProvider));
 });

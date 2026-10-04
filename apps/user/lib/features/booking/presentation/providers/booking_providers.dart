@@ -1,0 +1,14 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/providers/network_providers.dart';
+import '../../data/booking_dtos.dart';
+
+typedef SlotsQuery = ({String locationId, DateTime day, int partySize});
+
+final bookingSlotsProvider = FutureProvider.autoDispose.family<List<SlotDto>, SlotsQuery>((ref, query) {
+  return ref.read(bookingRepositoryProvider).fetchSlots(query.locationId, query.day, query.partySize);
+});
+
+final locationBookingsProvider =
+    FutureProvider.autoDispose.family<List<BookingDto>, String>((ref, locationId) {
+  return ref.read(bookingRepositoryProvider).list(locationId);
+});

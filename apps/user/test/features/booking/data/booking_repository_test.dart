@@ -1,0 +1,114 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:user_app/core/network/api_exception.dart';
+import 'package:user_app/features/booking/data/booking_dtos.dart';
+import 'package:user_app/features/booking/data/booking_repository.dart';
+import 'package:user_app/features/booking/data/new_booking_request.dart';
+
+import '../../../support/recording_http_adapter.dart';
+
+Map<String, dynamic> _booking() => {
+      'id': 'b-1',
+      'locationId': 'loc-1',
+      'locationName': 'ACI 2000',
+      'businessDisplayName': 'Chez Fatou',
+      'startsAt': '2026-10-10T19:00:00Z',
+      'partySize': 4,
+      'occasion': 'DINNER',
+      'note': null,
+      'contactPhone': '+22370000001',
+      'status': 'PENDING',
+      'reason': null,
+      'items': [],
+      'estimatedTotal': {'amountMinorUnits': 0, 'currency': 'XOF'},
+      'respondedAt': null,
+      'createdAt': '2026-10-04T10:00:00Z',
+    };
+
+void main() {
+  late RecordingHttpAdapter adapter;
+  late BookingRepository repository;
+
+  setUp(() {
+    adapter = RecordingHttpAdapter();
+    repository = BookingRepository(adapter.client);
+  });
+
+  test('asks for the slots of a day for a party size', () async {
+    adapter.nextResponse = [
+      {'startsAt': '2026-10-10T19:00:00Z', 'available': true, 'remainingSeats': 10},
+    ];
+
+    final slots = await repository.fetchSlots('loc-1', DateTime(2026, 10, 10), 4);
+
+    expect(adapter.method, 'GET');
+    expect(adapter.path, '/api/v1/customer/storefront/locations/loc-1/booking-slots');
+    expect(adapter.queryParameters, {'date': '2026-10-10', 'partySize': 4});
+    expect(slots.single.available, isTrue);
+  });
+
+  test('sends a request and returns the pending booking', () async {
+    adapter.nextResponse = _booking();
+    adapter.statusCode = 201;
+    const request = NewBookingRequest(
+      locationId: 'loc-1',
+      date: '2026-10-10',
+      time: '19:00',
+      partySize: 4,
+      occasion: Occasion.dinner,
+      contactPhone: '+22370000001',
+      items: [],
+    );
+
+    final booking = await repository.create(request);
+
+    expect(adapter.method, 'POST');
+    expect(adapter.path, '/api/v1/customer/bookings');
+    expect(adapter.body, request.toJson());
+    expect(booking.status, BookingStatus.pending);
+  });
+
+  test('lists the bookings of one restaurant location', () async {
+    adapter.nextResponse = {
+      'items': [_booking()],
+      'page': 0,
+      'size': 20,
+      'total': 1,
+    };
+
+    final bookings = await repository.list('loc-1');
+
+    expect(adapter.method, 'GET');
+    expect(adapter.path, '/api/v1/customer/bookings');
+    expect(adapter.queryParameters, {'locationId': 'loc-1', 'page': 0, 'size': 20});
+    expect(bookings.single.id, 'b-1');
+  });
+
+  test('cancels a booking', () async {
+    adapter.nextResponse = {..._booking(), 'status': 'CANCELLED'};
+
+    final booking = await repository.cancel('b-1');
+
+    expect(adapter.method, 'POST');
+    expect(adapter.path, '/api/v1/customer/bookings/b-1/cancel');
+    expect(booking.status, BookingStatus.cancelled);
+  });
+
+  test('surfaces the reason code the backend gives for a refusal', () async {
+    adapter.statusCode = 422;
+    adapter.nextResponse = {'status': 422, 'detail': 'this time slot is full', 'code': 'BOOKING_SLOT_FULL'};
+    const request = NewBookingRequest(
+      locationId: 'loc-1',
+      date: '2026-10-10',
+      time: '19:00',
+      partySize: 4,
+      occasion: Occasion.dinner,
+      contactPhone: '+22370000001',
+      items: [],
+    );
+
+    expect(
+      () => repository.create(request),
+      throwsA(isA<ApiException>().having((error) => error.code, 'code', 'BOOKING_SLOT_FULL')),
+    );
+  });
+}

@@ -299,5 +299,69 @@
       }
     }
   },
-  "ratingStatCaption": "Avis"
+  "ratingStatCaption": "Avis",
+  "restaurantTabBook": "Réserver",
+  "myBookingsTitle": "Mes réservations",
+  "newBookingTitle": "Réserver une table",
+  "bookingNotAcceptingMessage": "Ce restaurant ne prend pas encore de réservations de table.",
+  "bookingDateLabel": "Date",
+  "bookingChooseDate": "Choisir une date",
+  "bookingDoneAction": "OK",
+  "bookingGuestsLabel": "Personnes",
+  "bookingTimeLabel": "Heure",
+  "bookingPickDateFirst": "Choisissez une date pour voir les heures disponibles.",
+  "bookingNoSlotsMessage": "Aucune table n'est ouverte ce jour-là.",
+  "bookingOccasionLabel": "Occasion",
+  "occasionDinner": "Dîner",
+  "occasionLunch": "Déjeuner",
+  "occasionBirthday": "Anniversaire",
+  "occasionAnniversary": "Anniversaire de mariage",
+  "occasionBusiness": "Affaires",
+  "occasionOther": "Autre",
+  "bookingNoteLabel": "Demande particulière",
+  "bookingNoteHint": "Un gâteau, une table calme, une allergie…",
+  "bookingPhoneLabel": "Téléphone de contact",
+  "bookingPhoneHint": "70 00 00 00",
+  "bookingDishesTitle": "Plats à l'avance",
+  "bookingDishesHint": "Facultatif. Dites au restaurant ce que vous aimeriez. Rien n'est payé maintenant.",
+  "bookingAddDishAction": "Ajouter un plat",
+  "bookingRemoveDishAction": "Retirer",
+  "bookingEstimatedTotal": "Total estimé",
+  "bookingChooseDishAction": "Choisir",
+  "bookingSendAction": "Envoyer la demande",
+  "bookingSentMessage": "Demande envoyée. Le restaurant vous répondra bientôt.",
+  "bookingStatusPending": "En attente de réponse",
+  "bookingStatusAccepted": "Acceptée",
+  "bookingStatusDeclined": "Refusée",
+  "bookingStatusCancelled": "Annulée",
+  "bookingReasonLabel": "Motif : {reason}",
+  "@bookingReasonLabel": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingGuestsCount": "{count, plural, one{1 personne} other{{count} personnes}}",
+  "@bookingGuestsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingCancelAction": "Annuler la réservation",
+  "bookingCancelTitle": "Annuler cette réservation ?",
+  "bookingCancelMessage": "Le restaurant sera prévenu que votre table n'est plus nécessaire.",
+  "bookingKeepAction": "La garder",
+  "bookingErrorSlotFull": "Cette heure est complète. Choisissez une autre heure.",
+  "bookingErrorClosed": "Le restaurant est fermé à cette heure.",
+  "bookingErrorTooSoon": "Il faut réserver un peu plus tôt. Choisissez une heure plus tardive.",
+  "bookingErrorTooFar": "Ce jour est trop éloigné. Choisissez une date plus proche.",
+  "bookingErrorPartySize": "Ce nombre de personnes ne peut pas être réservé en ligne.",
+  "bookingErrorNotAccepting": "Ce restaurant ne prend pas de réservations pour le moment.",
+  "bookingErrorUnknownDish": "Un des plats n'est plus au menu.",
+  "bookingErrorInvalidOptions": "Un des plats a des options qui ne sont plus valides.",
+  "bookingErrorAlreadyBooked": "Vous avez déjà une réservation ici à cette heure.",
+  "bookingErrorPassed": "L'heure de cette réservation est passée."
 }
