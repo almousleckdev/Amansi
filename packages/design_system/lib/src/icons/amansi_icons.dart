@@ -23,7 +23,7 @@ class AmansiIcons {
   static const error = AmansiIconData(material: Icons.error_outline, cupertino: CupertinoIcons.exclamationmark_circle);
   static const close = AmansiIconData(material: Icons.close, cupertino: CupertinoIcons.xmark);
   static const add = AmansiIconData(material: Icons.add, cupertino: CupertinoIcons.add);
-  static const back = AmansiIconData(material: Icons.arrow_back_rounded, cupertino: CupertinoIcons.chevron_back);
+  static const back = AmansiIconData(material: Icons.chevron_left_rounded, cupertino: CupertinoIcons.chevron_back);
   static const search = AmansiIconData(material: Icons.search, cupertino: CupertinoIcons.search);
   static const edit = AmansiIconData(material: Icons.edit_outlined, cupertino: CupertinoIcons.pencil);
   static const help = AmansiIconData(material: Icons.help_outline, cupertino: CupertinoIcons.question_circle);

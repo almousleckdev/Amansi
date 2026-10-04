@@ -8,7 +8,7 @@ class AmansiBackButton extends StatelessWidget {
   const AmansiBackButton({super.key, this.onPressed, this.backgroundColor, this.iconColor = AmansiColors.primary});
 
   static const circleKey = Key('amansi_back_button_circle');
-  static const _iconSize = 26.0;
+  static const _iconSize = 32.0;
 
   final VoidCallback? onPressed;
   final Color? backgroundColor;
