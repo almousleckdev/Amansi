@@ -13,7 +13,8 @@ void main() {
     );
 
     expect(find.byType(CupertinoButton), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.back), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.chevron_back), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back), findsNothing);
     expect(find.byType(IconButton), findsNothing);
   });
 
@@ -26,7 +27,8 @@ void main() {
     );
 
     expect(find.byType(IconButton), findsOneWidget);
-    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back), findsNothing);
     expect(find.byType(CupertinoButton), findsNothing);
   });
 

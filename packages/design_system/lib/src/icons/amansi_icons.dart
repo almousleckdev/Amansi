@@ -23,7 +23,7 @@ class AmansiIcons {
   static const error = AmansiIconData(material: Icons.error_outline, cupertino: CupertinoIcons.exclamationmark_circle);
   static const close = AmansiIconData(material: Icons.close, cupertino: CupertinoIcons.xmark);
   static const add = AmansiIconData(material: Icons.add, cupertino: CupertinoIcons.add);
-  static const back = AmansiIconData(material: Icons.arrow_back, cupertino: CupertinoIcons.back);
+  static const back = AmansiIconData(material: Icons.arrow_back_rounded, cupertino: CupertinoIcons.chevron_back);
   static const search = AmansiIconData(material: Icons.search, cupertino: CupertinoIcons.search);
   static const edit = AmansiIconData(material: Icons.edit_outlined, cupertino: CupertinoIcons.pencil);
   static const help = AmansiIconData(material: Icons.help_outline, cupertino: CupertinoIcons.question_circle);
@@ -58,6 +58,11 @@ class AmansiIcons {
   static const blocked = AmansiIconData(material: Icons.block, cupertino: CupertinoIcons.nosign);
   static const waiting = AmansiIconData(material: Icons.hourglass_empty, cupertino: CupertinoIcons.hourglass);
   static const done = AmansiIconData(material: Icons.check_circle, cupertino: CupertinoIcons.checkmark_circle_fill);
+  static const tip = AmansiIconData(material: Icons.volunteer_activism_outlined, cupertino: CupertinoIcons.money_dollar_circle);
+  static const personAdd = AmansiIconData(material: Icons.person_add_alt_outlined, cupertino: CupertinoIcons.person_add);
+  static const rider = AmansiIconData(material: Icons.two_wheeler_outlined, cupertino: CupertinoIcons.car_detailed);
+  static const partner = AmansiIconData(material: Icons.handshake_outlined, cupertino: CupertinoIcons.person_2);
+  static const delete = AmansiIconData(material: Icons.delete_outline, cupertino: CupertinoIcons.delete);
   static const star = AmansiIconData(material: Icons.star, cupertino: CupertinoIcons.star_fill);
   static const starOutline = AmansiIconData(material: Icons.star_border, cupertino: CupertinoIcons.star);
 
@@ -65,7 +70,7 @@ class AmansiIcons {
     home, explore, orders, profile, settings, chevronRight, error, close, add, back, search, edit, help, history,
     favorite, chat, gift, language, support, review, place, locationOn, locationOff, myLocation, camera,
     photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, dinner, grill, sandwich, dessert, drink,
-    breakfast, fastFood, cancelled, paused, blocked, waiting, done, star, starOutline,
+    breakfast, fastFood, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, partner, delete, star, starOutline,
   ];
 }
 
