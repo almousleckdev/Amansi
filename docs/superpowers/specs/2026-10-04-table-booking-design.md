@@ -109,6 +109,22 @@ as `PENDING`.
 the guest, occasion, note, phone and pre-ordered dishes, and Accept, Decline and Cancel actions (the
 existing reason dialog). The Locations page gets a "Guests per hour" setting.
 
+## Decisions taken while building
+
+1. **Opening hours decide, the open or closed toggle does not.** The manual open or closed switch describes
+   the present moment, so a restaurant that is closed right now can still take bookings for tomorrow.
+2. **Reason codes.** Every business refusal carries a code (`BOOKING_SLOT_FULL`, `BOOKING_CLOSED`,
+   `BOOKING_TOO_SOON`, `BOOKING_TOO_FAR`, `BOOKING_PARTY_SIZE`, `BOOKING_NOT_ACCEPTING`,
+   `BOOKING_UNKNOWN_DISH`, `BOOKING_INVALID_OPTIONS`, `BOOKING_PASSED`, and `BOOKING_ALREADY_BOOKED` for a
+   duplicate), so the app shows the message in the customer's language.
+3. **Times are shown on the restaurant's clock.** A customer travelling abroad sees Mali time, never the
+   phone's.
+4. **The vendor accept uses a per-slot lock** so two simultaneous accepts cannot overbook a slot; a race test
+   covers it.
+5. **`acceptsBookings`** on the storefront location tells the app whether to show the form.
+6. **Shared dish rule.** The price and option rule for pre-ordered dishes is the same `ProductSpec` the cart
+   uses, now in the shared kernel.
+
 ## Testing
 
 By importance: capacity and slot rules (pure domain), state transitions, tenant and customer

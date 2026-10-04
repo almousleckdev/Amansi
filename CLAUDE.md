@@ -17,13 +17,14 @@ admin driver-application review with a required rejection reason), `identityinfr
 `vendormanagement` (Business with business type and logo, Location with address and opening
 hours, VendorStaff, self-service vendor registration, admin vendor-application review),
 `platformadmin` (admin auth, roles/permissions, the Category taxonomy and category suggestions,
-audit log), `catalog` (Product, OptionGroup/Option, MenuGroup — no Location-level
+audit log), `reviews` (restaurant reviews with an optional driver dimension, public reads and summaries, a development seed; writing a review waits for Delivery & Dispatch), `booking` (table bookings: customer requests, restaurant accepts or declines, guests-per-slot capacity), `catalog` (Product, OptionGroup/Option, MenuGroup — no Location-level
 price/availability overrides yet, see PRQ-5), `platform` (cross-cutting: exceptions, tenancy,
-storage), and `sharedkernel`. Everything else described in the governing documents —
-cart/ordering, delivery dispatch, payments/commission, promotions, reviews, wishlist,
-notifications, addresses/geo, chat — is domain-design-only: scaffolded module packages with no
-implementation. Nothing in those areas should be treated as built until code exists that matches
-it.
+storage), `sharedkernel`, and the customer-facing slice: `addressesgeo`, `storefront`,
+`cartordering` (cart, order placement, vendor order handling) and `paymentscommission` (Stripe Test
+Mode). Everything else described in the governing documents — delivery dispatch, promotions,
+wishlist, notifications, chat, and review writing and moderation — is domain-design-only: scaffolded
+module packages with no implementation. Nothing in those areas should be treated as built until code
+exists that matches it.
 
 Client surfaces: the `apps/user` (customer) and `apps/rider` (driver) Flutter apps have their
 first real features (phone/OTP/password auth for `apps/user`; a multi-step onboarding flow plus
