@@ -2,6 +2,7 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:user_app/app/shell_providers.dart';
 import 'package:user_app/core/config/env_config.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
@@ -10,6 +11,8 @@ import 'package:user_app/features/addresses/presentation/providers/selected_addr
 import 'package:user_app/features/home/data/category_dto.dart';
 import 'package:user_app/features/home/data/storefront_location_dto.dart';
 import 'package:user_app/features/home/presentation/screens/home_screen.dart';
+import 'package:user_app/features/home/presentation/widgets/home_header.dart';
+import 'package:user_app/features/reviews/data/review_dtos.dart';
 import 'package:user_app/features/restaurant/presentation/screens/restaurant_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
@@ -184,16 +187,110 @@ void main() {
     expect(find.text('Chez Fatou'), findsOneWidget);
   });
 
-  testWidgets('tapping the search bar shows a coming-soon message, not a keyboard', (tester) async {
+  testWidgets('tapping the search bar sends the customer to Explore to search, without a keyboard here', (tester) async {
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(tester.element(find.byType(HomeScreen)));
 
     await tester.tap(find.byType(AmansiTextField), warnIfMissed: false);
     await tester.pump();
 
-    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
-    expect(find.text(l10n.searchComingSoonMessage), findsOneWidget);
+    expect(container.read(shellTabProvider), ShellTab.explore);
+    expect(container.read(exploreSearchRequestProvider), 1);
     expect(tester.testTextInput.isVisible, isFalse);
+  });
+
+  testWidgets('the Search button does the same', (tester) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.byKey(AmansiSearchBar.actionKey));
+    await tester.pump();
+
+    expect(container.read(shellTabProvider), ShellTab.explore);
+  });
+
+  testWidgets('the header is the green gradient with the location in white and a Search button', (tester) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    expect(find.text(l10n.searchAction), findsOneWidget);
+    expect(find.text(l10n.searchRestaurantHint), findsOneWidget);
+    final header = tester.widget<DecoratedBox>(find.descendant(of: find.byType(HomeHeader), matching: find.byType(DecoratedBox)).first);
+    final gradient = (header.decoration as BoxDecoration).gradient! as LinearGradient;
+    expect(gradient.colors, [AmansiColors.primary, AmansiColors.primarySoft]);
+  });
+
+  testWidgets('categories are shown ten at a time in two rows, with dots when there are more', (tester) async {
+    await tester.pumpWidget(
+      _harness(categories: [for (var i = 1; i <= 12; i++) CategoryDto(id: 'c$i', name: 'Cat $i')]),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cat 10'), findsOneWidget);
+    expect(find.text('Cat 11'), findsNothing);
+    expect(find.byKey(AmansiPagedGrid.dotsKey), findsOneWidget);
+  });
+
+  testWidgets('shows the filter chips and applies them to the restaurants', (tester) async {
+    final closed = buildLocation(id: 'loc-2', availability: 'CLOSED');
+    final storefrontRepo = FakeStorefrontRepository()..locations = [buildLocation(), closed];
+    await tester.pumpWidget(_harness(storefrontRepository: storefrontRepo));
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+    expect(find.text('Chez Fatou'), findsNWidgets(2));
+
+    await tester.tap(find.text(l10n.filterOpenNow));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Chez Fatou'), findsOneWidget);
+  });
+
+  testWidgets('says nothing matches and clears the filters when asked', (tester) async {
+    final storefrontRepo = FakeStorefrontRepository()..locations = [buildLocation(acceptsBookings: false)];
+    await tester.pumpWidget(_harness(storefrontRepository: storefrontRepo));
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.text(l10n.filterTableBooking));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.noRestaurantsMatchMessage), findsOneWidget);
+
+    await tester.tap(find.text(l10n.clearFiltersAction));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Chez Fatou'), findsOneWidget);
+    expect(find.text(l10n.noRestaurantsMatchMessage), findsNothing);
+  });
+
+  testWidgets('a restaurant card shows its rating, distance, status and the table booking tag', (tester) async {
+    final storefrontRepo = FakeStorefrontRepository()
+      ..locations = [
+        buildLocation(rating: const RatingSummaryDto(average: 4.7, count: 124), distanceMeters: 1200, acceptsBookings: true),
+      ];
+    await tester.pumpWidget(_harness(storefrontRepository: storefrontRepo));
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    expect(find.text('4.7'), findsOneWidget);
+    expect(find.text(' (124)'), findsOneWidget);
+    expect(find.text('1.2 km'), findsOneWidget);
+    expect(find.text(l10n.openStatusLabel), findsOneWidget);
+    expect(find.text(l10n.tableBookingTag), findsNWidgets(2));
+    expect(find.descendant(of: find.byType(AmansiRestaurantCard), matching: find.text(l10n.tableBookingTag)), findsOneWidget);
+    expect(find.text('ACI 2000, Bamako'), findsOneWidget);
+  });
+
+  testWidgets('a closed restaurant shows when it opens', (tester) async {
+    final storefrontRepo = FakeStorefrontRepository()..locations = [buildLocation(availability: 'CLOSED')];
+    await tester.pumpWidget(_harness(storefrontRepository: storefrontRepo));
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    expect(find.text(l10n.closedStatusLabel), findsOneWidget);
+    expect(tester.widget<AmansiStatusPill>(find.byType(AmansiStatusPill)).tone, AmansiStatusTone.negative);
   });
 
   testWidgets('tapping an open restaurant opens its page', (tester) async {

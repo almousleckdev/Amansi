@@ -321,10 +321,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nearbyRestaurantsTitle => 'Nearby restaurants';
 
   @override
-  String get noNearbyRestaurantsMessage => 'No restaurants nearby yet';
+  String get searchAction => 'Search';
+
+  @override
+  String get searchRestaurantHint => 'Search for a restaurant';
+
+  @override
+  String get filterOpenNow => 'Open now';
+
+  @override
+  String get filterTopRated => 'Top rated';
+
+  @override
+  String get filterTableBooking => 'Table booking';
+
+  @override
+  String get tableBookingTag => 'Table booking';
+
+  @override
+  String get exploreBannerTag => 'TABLE BOOKING';
+
+  @override
+  String get exploreBannerTitle => 'Dinner, birthday, a celebration?';
+
+  @override
+  String get exploreBannerSubtitle =>
+      'Choose a day and a time. The restaurant confirms.';
+
+  @override
+  String get exploreBannerAction => 'See restaurants';
+
+  @override
+  String get noRestaurantsMatchMessage => 'No restaurant matches your search.';
+
+  @override
+  String get clearFiltersAction => 'Clear filters';
 
   @override
   String get exploreTitle => 'Explore';
+
+  @override
+  String get noNearbyRestaurantsMessage => 'No restaurants nearby yet';
 
   @override
   String get allCategoriesEmptyMessage => 'No categories yet';
@@ -588,15 +625,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get avatarUpdateFailedMessage =>
       'Couldn\'t update your photo. Please try a JPG, PNG, or WebP image.';
-
-  @override
-  String get cuisineCategoriesTitle => 'Cuisine';
-
-  @override
-  String get dietaryCategoriesTitle => 'Dietary';
-
-  @override
-  String get tagCategoriesTitle => 'Discover';
 
   @override
   String get menuEmptyMessage => 'This menu is empty for now.';

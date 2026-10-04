@@ -332,11 +332,49 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nearbyRestaurantsTitle => 'Restaurants à proximité';
 
   @override
-  String get noNearbyRestaurantsMessage =>
-      'Aucun restaurant à proximité pour le moment';
+  String get searchAction => 'Rechercher';
+
+  @override
+  String get searchRestaurantHint => 'Rechercher un restaurant';
+
+  @override
+  String get filterOpenNow => 'Ouvert';
+
+  @override
+  String get filterTopRated => 'Les mieux notés';
+
+  @override
+  String get filterTableBooking => 'Réservation';
+
+  @override
+  String get tableBookingTag => 'Réservation';
+
+  @override
+  String get exploreBannerTag => 'RÉSERVATION DE TABLE';
+
+  @override
+  String get exploreBannerTitle => 'Dîner, anniversaire, une fête ?';
+
+  @override
+  String get exploreBannerSubtitle =>
+      'Choisissez un jour et une heure. Le restaurant confirme.';
+
+  @override
+  String get exploreBannerAction => 'Voir les restaurants';
+
+  @override
+  String get noRestaurantsMatchMessage =>
+      'Aucun restaurant ne correspond à votre recherche.';
+
+  @override
+  String get clearFiltersAction => 'Effacer les filtres';
 
   @override
   String get exploreTitle => 'Explorer';
+
+  @override
+  String get noNearbyRestaurantsMessage =>
+      'Aucun restaurant à proximité pour le moment';
 
   @override
   String get allCategoriesEmptyMessage => 'Aucune catégorie pour le moment';
@@ -605,15 +643,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get avatarUpdateFailedMessage =>
       'Impossible de mettre à jour votre photo. Essayez une image JPG, PNG ou WebP.';
-
-  @override
-  String get cuisineCategoriesTitle => 'Cuisine';
-
-  @override
-  String get dietaryCategoriesTitle => 'Régime';
-
-  @override
-  String get tagCategoriesTitle => 'Découvrir';
 
   @override
   String get menuEmptyMessage => 'Ce menu est vide pour le moment.';

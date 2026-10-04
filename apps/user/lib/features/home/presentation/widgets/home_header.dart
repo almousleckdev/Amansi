@@ -17,54 +17,45 @@ class HomeHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return ColoredBox(
-      color: AmansiColors.primary,
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [AmansiColors.primary, AmansiColors.primarySoft],
+        ),
+      ),
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AmansiSpacing.m,
-            AmansiSpacing.s,
-            AmansiSpacing.m,
-            AmansiSpacing.m,
-          ),
+          padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.s, AmansiSpacing.m, AmansiSpacing.l),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: AmansiTappable(
-                      onTap: onLocationTap,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const AmansiIcon(
-                            AmansiIcons.locationOn,
-                            color: Colors.white,
-                          ),
-                          const SizedBox(width: AmansiSpacing.xs),
-                          Flexible(child: locationLabel),
-                          const AmansiIcon(
-                            AmansiIcons.chevronRight,
-                            color: Colors.white,
-                            size: 18,
-                          ),
-                        ],
-                      ),
-                    ),
+              AmansiTappable(
+                onTap: onLocationTap,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const AmansiIcon(AmansiIcons.locationOn, color: Colors.white, size: 24),
+                      const SizedBox(width: AmansiSpacing.s),
+                      Flexible(child: locationLabel),
+                      const SizedBox(width: AmansiSpacing.xs),
+                      const AmansiIcon(AmansiIcons.chevronRight, color: Colors.white, size: 20),
+                    ],
                   ),
-                  const AmansiIconButton(
-                    icon: AmansiIcons.chat,
-                    onPressed: null,
-                    color: Colors.white,
-                  ),
-                ],
+                ),
               ),
               const SizedBox(height: AmansiSpacing.s),
               AmansiSearchBar(
-                hintText: l10n.searchRestaurantOrDishHint,
+                hintText: l10n.searchRestaurantHint,
                 readOnly: true,
+                backgroundColor: AmansiColors.surface,
                 onTap: onSearchTap,
+                actionLabel: l10n.searchAction,
+                onAction: onSearchTap,
               ),
             ],
           ),

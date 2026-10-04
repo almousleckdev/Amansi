@@ -692,17 +692,89 @@ abstract class AppLocalizations {
   /// **'Restaurants à proximité'**
   String get nearbyRestaurantsTitle;
 
-  /// No description provided for @noNearbyRestaurantsMessage.
+  /// No description provided for @searchAction.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun restaurant à proximité pour le moment'**
-  String get noNearbyRestaurantsMessage;
+  /// **'Rechercher'**
+  String get searchAction;
+
+  /// No description provided for @searchRestaurantHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un restaurant'**
+  String get searchRestaurantHint;
+
+  /// No description provided for @filterOpenNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvert'**
+  String get filterOpenNow;
+
+  /// No description provided for @filterTopRated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les mieux notés'**
+  String get filterTopRated;
+
+  /// No description provided for @filterTableBooking.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservation'**
+  String get filterTableBooking;
+
+  /// No description provided for @tableBookingTag.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservation'**
+  String get tableBookingTag;
+
+  /// No description provided for @exploreBannerTag.
+  ///
+  /// In fr, this message translates to:
+  /// **'RÉSERVATION DE TABLE'**
+  String get exploreBannerTag;
+
+  /// No description provided for @exploreBannerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dîner, anniversaire, une fête ?'**
+  String get exploreBannerTitle;
+
+  /// No description provided for @exploreBannerSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un jour et une heure. Le restaurant confirme.'**
+  String get exploreBannerSubtitle;
+
+  /// No description provided for @exploreBannerAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les restaurants'**
+  String get exploreBannerAction;
+
+  /// No description provided for @noRestaurantsMatchMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun restaurant ne correspond à votre recherche.'**
+  String get noRestaurantsMatchMessage;
+
+  /// No description provided for @clearFiltersAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer les filtres'**
+  String get clearFiltersAction;
 
   /// No description provided for @exploreTitle.
   ///
   /// In fr, this message translates to:
   /// **'Explorer'**
   String get exploreTitle;
+
+  /// No description provided for @noNearbyRestaurantsMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun restaurant à proximité pour le moment'**
+  String get noNearbyRestaurantsMessage;
 
   /// No description provided for @allCategoriesEmptyMessage.
   ///
@@ -1195,24 +1267,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Impossible de mettre à jour votre photo. Essayez une image JPG, PNG ou WebP.'**
   String get avatarUpdateFailedMessage;
-
-  /// No description provided for @cuisineCategoriesTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Cuisine'**
-  String get cuisineCategoriesTitle;
-
-  /// No description provided for @dietaryCategoriesTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Régime'**
-  String get dietaryCategoriesTitle;
-
-  /// No description provided for @tagCategoriesTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Découvrir'**
-  String get tagCategoriesTitle;
 
   /// No description provided for @menuEmptyMessage.
   ///
