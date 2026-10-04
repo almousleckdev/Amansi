@@ -25,6 +25,9 @@ class AmansiTextField extends StatelessWidget {
     this.focusNode,
     this.readOnly = false,
     this.onTap,
+    this.minLines,
+    this.maxLines = 1,
+    this.maxLength,
   });
 
   final String? label;
@@ -44,6 +47,9 @@ class AmansiTextField extends StatelessWidget {
   final FocusNode? focusNode;
   final bool readOnly;
   final VoidCallback? onTap;
+  final int? minLines;
+  final int maxLines;
+  final int? maxLength;
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +72,10 @@ class AmansiTextField extends StatelessWidget {
           focusNode: focusNode,
           readOnly: readOnly,
           onTap: onTap,
+          minLines: minLines,
+          maxLines: obscureText ? 1 : maxLines,
+          maxLength: maxLength,
+          maxLengthEnforcement: MaxLengthEnforcement.enforced,
           style: dense
               ? const TextStyle(fontSize: 15, fontWeight: FontWeight.w400)
               : const TextStyle(fontSize: 20, fontWeight: FontWeight.w500, letterSpacing: 1.2),

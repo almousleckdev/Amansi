@@ -10,6 +10,7 @@ export 'src/adaptive/amansi_tappable.dart';
 export 'src/adaptive/amansi_quantity_stepper.dart';
 export 'src/adaptive/amansi_selection_tile.dart';
 export 'src/adaptive/amansi_modal_sheet.dart';
+export 'src/adaptive/amansi_date_picker.dart';
 export 'src/branding/amansi_logo.dart';
 export 'src/shimmer/shimmer_effect.dart';
 export 'src/shimmer/shimmer_box.dart';

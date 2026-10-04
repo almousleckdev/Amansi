@@ -60,4 +60,30 @@ void main() {
 
     expect(tester.widget<ActionChip>(find.byType(ActionChip)).backgroundColor, AmansiColors.surfaceMuted);
   });
+
+  testWidgets('a chip without a callback is disabled and muted on Android', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.android),
+        home: const Scaffold(body: AmansiChip(label: 'Full', onPressed: null)),
+      ),
+    );
+
+    final chip = tester.widget<ActionChip>(find.byType(ActionChip));
+    expect(chip.onPressed, isNull);
+    expect(tester.widget<Text>(find.text('Full')).style?.color, AmansiColors.textMuted);
+  });
+
+  testWidgets('a chip without a callback is disabled and muted on iOS', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.iOS),
+        home: const Scaffold(body: AmansiChip(label: 'Full', onPressed: null)),
+      ),
+    );
+
+    final button = tester.widget<CupertinoButton>(find.byType(CupertinoButton));
+    expect(button.onPressed, isNull);
+    expect(tester.widget<Text>(find.text('Full')).style?.color, AmansiColors.textMuted);
+  });
 }
