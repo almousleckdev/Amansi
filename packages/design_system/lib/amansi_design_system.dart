@@ -45,6 +45,7 @@ export 'src/cards/amansi_restaurant_card.dart';
 export 'src/cards/amansi_image_tile.dart';
 export 'src/cards/amansi_avatar.dart';
 export 'src/cards/amansi_status_pill.dart';
+export 'src/cards/amansi_image_gallery.dart';
 export 'src/cards/amansi_icon_badge.dart';
 export 'src/cards/amansi_detail_row.dart';
 export 'src/cards/amansi_section_card.dart';

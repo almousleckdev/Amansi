@@ -32,12 +32,15 @@ class AmansiSelectionTile extends StatelessWidget {
         onTap: onChanged,
       );
     }
-    return ListTile(
-      title: Text(title),
-      leading: Icon(_materialIcon, color: _markColor),
-      trailing: trailing,
-      enabled: onChanged != null,
-      onTap: onChanged,
+    return Material(
+      type: MaterialType.transparency,
+      child: ListTile(
+        title: Text(title),
+        leading: Icon(_materialIcon, color: _markColor),
+        trailing: trailing,
+        enabled: onChanged != null,
+        onTap: onChanged,
+      ),
     );
   }
 
