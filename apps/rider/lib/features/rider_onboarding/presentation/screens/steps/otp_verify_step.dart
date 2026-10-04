@@ -85,14 +85,7 @@ class _OtpVerifyStepState extends ConsumerState<OtpVerifyStep> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
+      appBar: const AmansiAppBar(backgroundColor: Colors.white),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -127,7 +120,7 @@ class _OtpVerifyStepState extends ConsumerState<OtpVerifyStep> {
               const SizedBox(height: AmansiSpacing.l),
               SizedBox(
                 height: 24.0,
-                child: authState.isLoading ? const Center(child: CircularProgressIndicator()) : null,
+                child: authState.isLoading ? const Center(child: CircularProgressIndicator.adaptive()) : null,
               ),
               Center(
                 child: AmansiCountdownLink(

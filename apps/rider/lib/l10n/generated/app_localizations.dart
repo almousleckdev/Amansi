@@ -349,6 +349,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Pour continuer, veuillez vérifier votre numéro de téléphone.'**
   String get linkPhoneDescription;
+
+  /// No description provided for @featureComingSoonMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette fonctionnalité arrive bientôt'**
+  String get featureComingSoonMessage;
 }
 
 class _AppLocalizationsDelegate

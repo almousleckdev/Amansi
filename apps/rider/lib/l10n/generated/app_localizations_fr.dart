@@ -147,4 +147,7 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get linkPhoneDescription =>
       'Pour continuer, veuillez vérifier votre numéro de téléphone.';
+
+  @override
+  String get featureComingSoonMessage => 'Cette fonctionnalité arrive bientôt';
 }

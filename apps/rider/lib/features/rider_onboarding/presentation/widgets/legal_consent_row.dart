@@ -26,8 +26,8 @@ class _LegalConsentRowState extends State<LegalConsentRow> {
   @override
   void initState() {
     super.initState();
-    _termsRecognizer = TapGestureRecognizer()..onTap = () => _showComingSoon(AppLocalizations.of(context).termsOfService);
-    _privacyRecognizer = TapGestureRecognizer()..onTap = () => _showComingSoon(AppLocalizations.of(context).privacyPolicy);
+    _termsRecognizer = TapGestureRecognizer()..onTap = () => _showComingSoon();
+    _privacyRecognizer = TapGestureRecognizer()..onTap = () => _showComingSoon();
   }
 
   @override
@@ -37,18 +37,7 @@ class _LegalConsentRowState extends State<LegalConsentRow> {
     super.dispose();
   }
 
-  void _showComingSoon(String title) {
-    showAdaptiveDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog.adaptive(
-        title: Text(title),
-        content: const Text('Coming soon'),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK')),
-        ],
-      ),
-    );
-  }
+  void _showComingSoon() => showAmansiMessage(context, AppLocalizations.of(context).featureComingSoonMessage);
 
   @override
   Widget build(BuildContext context) {

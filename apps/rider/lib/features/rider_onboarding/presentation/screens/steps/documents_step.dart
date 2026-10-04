@@ -80,7 +80,7 @@ class _DocumentsStepState extends ConsumerState<DocumentsStep> {
         });
       } catch (e) {
         if (mounted) {
-           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to upload document')));
+           showAmansiMessage(context, 'Failed to upload document');
         }
       }
     }
@@ -100,14 +100,7 @@ class _DocumentsStepState extends ConsumerState<DocumentsStep> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
+      appBar: const AmansiAppBar(backgroundColor: Colors.white),
       body: SafeArea(
         child: Column(
           children: [
@@ -174,22 +167,21 @@ class _DocumentsStepState extends ConsumerState<DocumentsStep> {
     final isUploading = ref.watch(riderOnboardingProvider).isLoading && 
                        ref.watch(riderOnboardingProvider).successEvent?.contains(req.id) == true;
     
-    return Card(
-      elevation: 0,
+    return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      shape: RoundedRectangleBorder(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: isUploaded ? AmansiColors.primary : Colors.grey.shade300),
+        border: Border.all(color: isUploaded ? AmansiColors.primary : Colors.grey.shade300),
       ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.all(16),
+      child: AmansiListTile(
         title: Text(req.title, style: const TextStyle(fontWeight: FontWeight.w600)),
         subtitle: Text(req.description, style: const TextStyle(fontSize: 12)),
         trailing: isUploading 
-            ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))
+            ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator.adaptive(strokeWidth: 2))
             : isUploaded 
-                ? const Icon(Icons.check_circle, color: AmansiColors.primary)
-                : const Icon(Icons.upload_file, color: Colors.grey),
+                ? const AmansiIcon(AmansiIcons.done, color: AmansiColors.primary)
+                : const AmansiIcon(AmansiIcons.upload, color: Colors.grey),
         onTap: isUploading ? null : () => _pickAndUpload(req.id),
       ),
     );

@@ -10,7 +10,7 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final env = ref.watch(envConfigProvider);
     return Scaffold(
-      appBar: AppBar(title: Text('Amansi (${env.environment})')),
+      appBar: AmansiAppBar(title: 'Amansi (${env.environment})'),
       body: const ShimmerListView(itemCount: 6),
     );
   }

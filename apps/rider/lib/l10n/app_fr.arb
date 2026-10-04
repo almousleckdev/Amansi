@@ -56,5 +56,6 @@
   "skipForNow": "Plus tard",
 
   "linkPhoneTitle": "Vérifiez votre numéro",
-  "linkPhoneDescription": "Pour continuer, veuillez vérifier votre numéro de téléphone."
+  "linkPhoneDescription": "Pour continuer, veuillez vérifier votre numéro de téléphone.",
+  "featureComingSoonMessage": "Cette fonctionnalité arrive bientôt"
 }

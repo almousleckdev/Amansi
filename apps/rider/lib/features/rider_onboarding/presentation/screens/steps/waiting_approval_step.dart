@@ -53,19 +53,19 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
         return const _Restriction(
           title: 'Application Rejected',
           intro: 'Your application was not approved for the following reason:',
-          icon: Icons.cancel_outlined,
+          icon: AmansiIcons.cancelled,
         );
       case 'SUSPENDED':
         return const _Restriction(
           title: 'Account Suspended',
           intro: 'Your account has been suspended for the following reason:',
-          icon: Icons.pause_circle_outline,
+          icon: AmansiIcons.paused,
         );
       case 'DEACTIVATED':
         return const _Restriction(
           title: 'Account Deactivated',
           intro: 'Your account has been deactivated for the following reason:',
-          icon: Icons.block,
+          icon: AmansiIcons.blocked,
         );
       default:
         return null;
@@ -102,8 +102,8 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
                     child: child,
                   );
                 },
-                child: Icon(
-                  restriction?.icon ?? Icons.hourglass_empty,
+                child: AmansiIcon(
+                  restriction?.icon ?? AmansiIcons.waiting,
                   size: 80,
                   color: restriction == null ? AmansiColors.primary : Colors.red,
                 ),
@@ -148,5 +148,5 @@ class _Restriction {
 
   final String title;
   final String intro;
-  final IconData icon;
+  final AmansiIconData icon;
 }

@@ -90,8 +90,7 @@ class _PhoneEntryStepState extends ConsumerState<PhoneEntryStep> {
                             onTap: () => Navigator.of(context).canPop()
                                 ? Navigator.of(context).pop()
                                 : null,
-                            child: const Icon(
-                              Icons.close,
+                            child: const AmansiIcon(AmansiIcons.close,
                               color: AmansiColors.primary,
                               size: 32,
                             ),
@@ -171,11 +170,7 @@ class _PhoneEntryStepState extends ConsumerState<PhoneEntryStep> {
                           ),
                           GestureDetector(
                             onTap: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(l10n.troubleLink),
-                                ),
-                              );
+                              showAmansiMessage(context, l10n.troubleLink);
                             },
                             child: Text(
                               l10n.troubleLink,

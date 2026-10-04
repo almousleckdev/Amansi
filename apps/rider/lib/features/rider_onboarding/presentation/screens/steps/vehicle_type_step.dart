@@ -77,14 +77,7 @@ class _VehicleTypeStepState extends ConsumerState<VehicleTypeStep> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
+      appBar: const AmansiAppBar(backgroundColor: Colors.white),
       body: SafeArea(
         child: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
@@ -164,17 +157,11 @@ class _VehicleTypeStepState extends ConsumerState<VehicleTypeStep> {
   }
 
   Widget _buildRadioOption(String value, String title) {
-    return RadioListTile<String>(
-      title: Text(title),
-      value: value,
-      groupValue: _selectedVehicleType,
-      onChanged: (val) {
-        setState(() {
-          _selectedVehicleType = val;
-        });
-      },
-      contentPadding: EdgeInsets.zero,
-      activeColor: AmansiColors.primary,
+    return AmansiSelectionTile(
+      title: title,
+      selected: _selectedVehicleType == value,
+      multiple: false,
+      onChanged: () => setState(() => _selectedVehicleType = value),
     );
   }
 }

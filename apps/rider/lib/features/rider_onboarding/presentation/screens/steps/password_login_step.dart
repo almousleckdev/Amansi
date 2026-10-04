@@ -100,8 +100,7 @@ class _PasswordLoginStepState extends ConsumerState<PasswordLoginStep> {
                             onTap: () => Navigator.of(context).canPop()
                                 ? Navigator.of(context).pop()
                                 : null,
-                            child: const Icon(
-                              Icons.close,
+                            child: const AmansiIcon(AmansiIcons.close,
                               color: AmansiColors.primary,
                               size: 32,
                             ),
@@ -138,9 +137,7 @@ class _PasswordLoginStepState extends ConsumerState<PasswordLoginStep> {
                       const SizedBox(height: 16),
                       GestureDetector(
                         onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(l10n.troubleLink)),
-                          );
+                          showAmansiMessage(context, l10n.troubleLink);
                         },
                         child: Text(
                           l10n.troubleLink,
