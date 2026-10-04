@@ -74,4 +74,47 @@ void main() {
 
     expect(result, 'done');
   });
+
+  Widget styledHarness(TargetPlatform platform) => MaterialApp(
+        theme: ThemeData(platform: platform),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => showAmansiModalSheet<void>(
+                context: context,
+                backgroundColor: const Color(0xFFF5F5F5),
+                topRadius: 28,
+                builder: (_) => const Text('Sheet content'),
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      );
+
+  testWidgets('can have its own background and a larger top radius on Android', (tester) async {
+    await tester.pumpWidget(styledHarness(TargetPlatform.android));
+
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    final sheet = tester.widget<BottomSheet>(find.byType(BottomSheet));
+    expect(sheet.backgroundColor, const Color(0xFFF5F5F5));
+    expect(
+      (sheet.shape! as RoundedRectangleBorder).borderRadius,
+      const BorderRadius.vertical(top: Radius.circular(28)),
+    );
+  });
+
+  testWidgets('can have its own background on iOS', (tester) async {
+    await tester.pumpWidget(styledHarness(TargetPlatform.iOS));
+
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byWidgetPredicate((widget) => widget is ColoredBox && widget.color == const Color(0xFFF5F5F5)),
+      findsOneWidget,
+    );
+  });
 }

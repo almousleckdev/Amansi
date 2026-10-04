@@ -140,4 +140,60 @@ void main() {
     final button = tester.widget<CupertinoButton>(find.byType(CupertinoButton));
     expect(button.color, Colors.red);
   });
+
+  testWidgets('a pill button is a tall stadium on Android', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.android),
+        home: Scaffold(body: AmansiButton(label: 'Done', pill: true, onPressed: () {})),
+      ),
+    );
+
+    final style = tester.widget<ElevatedButton>(find.byType(ElevatedButton)).style!;
+    expect(style.shape?.resolve({}), isA<StadiumBorder>());
+    expect(style.minimumSize?.resolve({})?.height, 56);
+    expect(tester.getSize(find.byType(ElevatedButton)).height, 56);
+  });
+
+  testWidgets('a pill button is rounded all the way on iOS', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.iOS),
+        home: Scaffold(body: AmansiButton(label: 'Done', pill: true, onPressed: () {})),
+      ),
+    );
+
+    final button = tester.widget<CupertinoButton>(find.byType(CupertinoButton));
+    expect(button.borderRadius, BorderRadius.circular(28));
+    expect(button.minimumSize?.height, 56);
+  });
+
+  testWidgets('a secondary pill button is an outlined stadium on Android', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.android),
+        home: Scaffold(
+          body: AmansiButton(label: 'View', pill: true, secondary: true, foregroundColor: Colors.black, onPressed: () {}),
+        ),
+      ),
+    );
+
+    final outlined = tester.widget<OutlinedButton>(find.byType(OutlinedButton)).style!;
+    expect(outlined.shape?.resolve({}), isA<StadiumBorder>());
+  });
+
+  testWidgets('a secondary pill button has a border and no Material button on iOS', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.iOS),
+        home: Scaffold(
+          body: AmansiButton(label: 'View', pill: true, secondary: true, foregroundColor: Colors.black, onPressed: () {}),
+        ),
+      ),
+    );
+
+    expect(find.byType(OutlinedButton), findsNothing);
+    final border = tester.widget<DecoratedBox>(find.ancestor(of: find.byType(CupertinoButton), matching: find.byType(DecoratedBox)).first);
+    expect((border.decoration as BoxDecoration).border, isNotNull);
+  });
 }
