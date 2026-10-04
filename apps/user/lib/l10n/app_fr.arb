@@ -52,7 +52,6 @@
   "setActiveAddressConfirm": "Oui",
   "setActiveAddressCancel": "Plus tard",
   "logInAgainAction": "Se reconnecter",
-
   "authWelcomeTitle": "Bienvenue sur Amansi",
   "phoneNumberHint": "Entrez votre numéro de téléphone",
   "phoneAutoCreateHint": "Un compte Amansi sera créé automatiquement si ce numéro n'est pas déjà enregistré.",
@@ -70,29 +69,30 @@
   "continueWithGoogle": "Continuer avec Google",
   "continueWithApple": "Continuer avec Apple",
   "invalidPhoneNumber": "Veuillez entrer un numéro de téléphone valide",
-
   "otpTitle": "Entrez le code de vérification",
   "otpSentTo": "Code envoyé au {phone}",
   "@otpSentTo": {
     "placeholders": {
-      "phone": { "type": "String" }
+      "phone": {
+        "type": "String"
+      }
     }
   },
   "resendCode": "Renvoyer le code",
   "resendCodeCountdown": "Renvoyer dans {seconds} s",
   "@resendCodeCountdown": {
     "placeholders": {
-      "seconds": { "type": "int" }
+      "seconds": {
+        "type": "int"
+      }
     }
   },
   "otpIncorrect": "Code incorrect",
   "otpExpired": "Code expiré. Veuillez en demander un nouveau.",
-
   "passwordLoginTitle": "Connexion par mot de passe",
   "passwordHint": "Entrez votre mot de passe",
   "loginButton": "Se connecter",
   "incorrectPhoneOrPassword": "Numéro de téléphone ou mot de passe incorrect",
-
   "setPasswordTitle": "Créer un mot de passe",
   "setPasswordDescription": "Ajoutez un mot de passe pour vous connecter plus rapidement la prochaine fois. Vous pouvez aussi ignorer cette étape.",
   "createPasswordDescription": "Ajoutez un mot de passe pour vous connecter plus rapidement la prochaine fois.",
@@ -107,10 +107,8 @@
   "currentPasswordIncorrect": "Votre mot de passe actuel est incorrect",
   "passwordSavedMessage": "Mot de passe enregistré",
   "skipForNow": "Plus tard",
-
   "linkPhoneTitle": "Vérifiez votre numéro",
   "linkPhoneDescription": "Pour continuer, veuillez vérifier votre numéro de téléphone.",
-
   "searchRestaurantOrDishHint": "Rechercher un restaurant ou un plat",
   "searchComingSoonMessage": "La recherche arrive bientôt",
   "categoryComingSoonMessage": "La navigation par catégorie arrive bientôt",
@@ -127,9 +125,8 @@
   "exploreBannerAction": "Voir",
   "noRestaurantsMatchMessage": "Aucun restaurant ne correspond à votre recherche.",
   "clearFiltersAction": "Effacer les filtres",
-  "exploreTitle": "Tous les restaurants",
-  "noNearbyRestaurantsMessage": "Aucun restaurant à proximité pour le moment",
   "exploreTitle": "Explorer",
+  "noNearbyRestaurantsMessage": "Aucun restaurant à proximité pour le moment",
   "allCategoriesEmptyMessage": "Aucune catégorie pour le moment",
   "ordersComingSoonTitle": "Commandes",
   "ordersComingSoonMessage": "Vos commandes apparaîtront ici dès que vous en passerez une",
@@ -308,7 +305,6 @@
   "cartClearMessage": "Tous les plats seront retirés de votre panier.",
   "cartSubtotalLabel": "Sous-total",
   "checkoutAction": "Commander",
-  "checkoutComingSoonMessage": "La commande arrive bientôt",
   "cartLineUnavailable": "N'est plus disponible",
   "cartLinePriceChanged": "Le prix a changé",
   "cartFromRestaurant": "De",
@@ -470,5 +466,46 @@
       }
     }
   },
-  "bookingErrorPassed": "L'heure de cette réservation est passée."
+  "bookingErrorPassed": "L'heure de cette réservation est passée.",
+  "checkoutDeliveryFeeLabel": "Frais de livraison",
+  "checkoutServiceFeeLabel": "Frais de service",
+  "checkoutTotalLabel": "Total",
+  "checkoutNoteLabel": "Note",
+  "checkoutNoteEmpty": "Ajouter une note",
+  "checkoutNoteTitle": "Ajouter une note",
+  "checkoutNoteDone": "Terminé",
+  "checkoutNotePlaceholder": "Livraison sans contact, laissez-le à la porte, appelez-moi à votre arrivée",
+  "checkoutNoteTagsTitle": "Raccourcis",
+  "checkoutNoteTagNoSpice": "Sans piment",
+  "checkoutNoteTagLeaveAtDoor": "Laisser à la porte",
+  "checkoutNoteTagCallMe": "M'appeler à l'arrivée",
+  "checkoutNoteTagNoCutlery": "Pas de couverts",
+  "checkoutChooseAddress": "Choisissez une adresse de livraison pour voir le total",
+  "checkoutTotalChanged": "Les prix ont changé. Vérifiez le nouveau total.",
+  "checkoutQuoteFailed": "Nous n'avons pas pu calculer le total.",
+  "paymentTitle": "Paiement",
+  "paymentOrderDetails": "Détails de la commande",
+  "paymentTimeLeft": "Temps restant pour payer {time}",
+  "@paymentTimeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentMethodsTitle": "Mode de paiement",
+  "paymentMethodCard": "Carte bancaire",
+  "paymentMethodCardHint": "Visa, Mastercard",
+  "paymentMethodOrangeMoney": "Orange Money",
+  "paymentMethodMoovMoney": "Moov Money",
+  "paymentMethodComingSoon": "Bientôt",
+  "paymentConfirm": "Confirmer le paiement",
+  "paymentExpired": "Le temps pour payer est écoulé et la commande a été annulée.",
+  "paymentFailed": "Le paiement n'a pas abouti. Veuillez réessayer.",
+  "paymentUnavailable": "Le paiement par carte n'est pas disponible pour le moment.",
+  "paymentSuccessTitle": "Paiement réussi",
+  "paymentSuccessMessage": "Le restaurant a été prévenu de votre commande.",
+  "paymentSuccessAction": "Suivre ma commande",
+  "paymentPending": "Votre paiement est en cours de confirmation. Cela peut prendre quelques secondes.",
+  "paymentCardMerchantName": "Amansi"
 }

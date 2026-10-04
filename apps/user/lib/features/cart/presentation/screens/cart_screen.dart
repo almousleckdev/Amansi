@@ -5,7 +5,13 @@ import '../../../../core/network/api_error_localizer.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../addresses/presentation/providers/selected_address_provider.dart';
+import '../../../checkout/presentation/providers/checkout_actions.dart';
+import '../../../checkout/presentation/providers/checkout_providers.dart';
+import '../../../checkout/presentation/widgets/checkout_note_row.dart';
+import '../../../checkout/presentation/widgets/checkout_summary.dart';
 import '../../../home/data/storefront_status.dart';
+import '../../../payment/presentation/screens/payment_screen.dart';
 import '../../data/cart_dto.dart';
 import '../providers/cart_provider.dart';
 import '../widgets/cart_address_card.dart';
@@ -36,6 +42,29 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     }
   }
 
+  Future<void> _placeOrder() async {
+    final quote = ref.read(checkoutQuoteProvider).valueOrNull;
+    if (quote == null) return;
+    setState(() => _busy = true);
+    try {
+      final order = await placeOrder(ref, quote);
+      if (!mounted) return;
+      await Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => PaymentScreen(order: order)),
+      );
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      if (error.code == 'TOTAL_CHANGED') {
+        ref.invalidate(checkoutQuoteProvider);
+        showAmansiMessage(context, AppLocalizations.of(context).checkoutTotalChanged);
+      } else {
+        showAmansiMessage(context, localizeApiError(context, error));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _clear() async {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showAmansiConfirmationDialog(
@@ -57,6 +86,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     final topInset = MediaQuery.paddingOf(context).top;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final hasItems = cart.valueOrNull?.isEmpty == false;
+    final quote = ref.watch(checkoutQuoteProvider);
+    final quoted = quote.valueOrNull;
 
     return Scaffold(
       backgroundColor: AmansiColors.surfaceMuted,
@@ -127,10 +158,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
               right: AmansiSpacing.m,
               bottom: bottomInset + AmansiSpacing.s + AmansiSpacing.xs,
               child: CartCheckoutBar(
-                total: cart.requireValue.subtotal.format(localeName),
+                total: (quoted?.total ?? cart.requireValue.subtotal).format(localeName),
                 actionLabel: l10n.checkoutAction,
-                onPressed: cart.requireValue.canOrder
-                    ? () => showAmansiMessage(context, l10n.checkoutComingSoonMessage)
+                onPressed: !_busy && cart.requireValue.canOrder && quoted != null && quoted.canOrder
+                    ? _placeOrder
                     : null,
               ),
             ),
@@ -141,7 +172,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 
   Widget _content(AppLocalizations l10n, String localeName, CartDto cart, double bottomInset) {
     final notifier = ref.read(cartProvider.notifier);
-    final reason = cart.canOrder ? null : describeCannotOrderReason(l10n, cart.cannotOrderReason);
+    final quote = ref.watch(checkoutQuoteProvider);
+    final reasonCode = cart.canOrder ? quote.valueOrNull?.cannotOrderReason : cart.cannotOrderReason;
+    final reason = describeCannotOrderReason(l10n, reasonCode);
     return ListView(
       padding: EdgeInsets.fromLTRB(
         AmansiSpacing.m,
@@ -185,18 +218,18 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                   onRemove: () => _run(() => notifier.removeLine(cart.lines[index].id)),
                 ),
               const AmansiDivider(),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s + AmansiSpacing.xs),
-                child: Row(
-                  children: [
-                    Expanded(child: Text(l10n.cartSubtotalLabel, style: const TextStyle(color: AmansiColors.textMuted))),
-                    Text(cart.subtotal.format(localeName), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                  ],
-                ),
+              CheckoutSummary(
+                subtotal: cart.subtotal,
+                quote: quote,
+                hasAddress: ref.watch(selectedAddressProvider).valueOrNull != null,
+                localeName: localeName,
+                onRetry: () => ref.invalidate(checkoutQuoteProvider),
               ),
             ],
           ),
         ),
+        const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
+        const CheckoutNoteRow(),
       ],
     );
   }

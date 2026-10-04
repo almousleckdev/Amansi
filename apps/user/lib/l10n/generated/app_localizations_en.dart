@@ -771,9 +771,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutAction => 'Order';
 
   @override
-  String get checkoutComingSoonMessage => 'Ordering is coming soon';
-
-  @override
   String get cartLineUnavailable => 'No longer available';
 
   @override
@@ -1147,4 +1144,115 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookingErrorPassed => 'The time of this booking has passed.';
+
+  @override
+  String get checkoutDeliveryFeeLabel => 'Delivery fee';
+
+  @override
+  String get checkoutServiceFeeLabel => 'Service fee';
+
+  @override
+  String get checkoutTotalLabel => 'Total';
+
+  @override
+  String get checkoutNoteLabel => 'Note';
+
+  @override
+  String get checkoutNoteEmpty => 'Add a note';
+
+  @override
+  String get checkoutNoteTitle => 'Add a note';
+
+  @override
+  String get checkoutNoteDone => 'Done';
+
+  @override
+  String get checkoutNotePlaceholder =>
+      'Contactless delivery, leave it at the door, call me when you arrive';
+
+  @override
+  String get checkoutNoteTagsTitle => 'Quick tags';
+
+  @override
+  String get checkoutNoteTagNoSpice => 'No spice';
+
+  @override
+  String get checkoutNoteTagLeaveAtDoor => 'Leave it at the door';
+
+  @override
+  String get checkoutNoteTagCallMe => 'Call me when you arrive';
+
+  @override
+  String get checkoutNoteTagNoCutlery => 'No cutlery needed';
+
+  @override
+  String get checkoutChooseAddress =>
+      'Choose a delivery address to see the total';
+
+  @override
+  String get checkoutTotalChanged =>
+      'The prices have changed. Please check the new total.';
+
+  @override
+  String get checkoutQuoteFailed => 'We could not calculate the total.';
+
+  @override
+  String get paymentTitle => 'Payment';
+
+  @override
+  String get paymentOrderDetails => 'Order details';
+
+  @override
+  String paymentTimeLeft(String time) {
+    return 'Time left to pay $time';
+  }
+
+  @override
+  String get paymentMethodsTitle => 'Payment method';
+
+  @override
+  String get paymentMethodCard => 'Bank card';
+
+  @override
+  String get paymentMethodCardHint => 'Visa, Mastercard';
+
+  @override
+  String get paymentMethodOrangeMoney => 'Orange Money';
+
+  @override
+  String get paymentMethodMoovMoney => 'Moov Money';
+
+  @override
+  String get paymentMethodComingSoon => 'Coming soon';
+
+  @override
+  String get paymentConfirm => 'Confirm payment';
+
+  @override
+  String get paymentExpired =>
+      'The time to pay is over and the order was cancelled.';
+
+  @override
+  String get paymentFailed =>
+      'The payment did not go through. Please try again.';
+
+  @override
+  String get paymentUnavailable => 'Card payment is not available right now.';
+
+  @override
+  String get paymentSuccessTitle => 'Payment successful';
+
+  @override
+  String get paymentSuccessMessage =>
+      'The restaurant has been notified of your order.';
+
+  @override
+  String get paymentSuccessAction => 'Follow my order';
+
+  @override
+  String get paymentPending =>
+      'Your payment is being confirmed. This can take a few seconds.';
+
+  @override
+  String get paymentCardMerchantName => 'Amansi';
 }

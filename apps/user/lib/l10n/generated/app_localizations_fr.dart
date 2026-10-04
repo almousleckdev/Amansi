@@ -791,9 +791,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get checkoutAction => 'Commander';
 
   @override
-  String get checkoutComingSoonMessage => 'La commande arrive bientôt';
-
-  @override
   String get cartLineUnavailable => 'N\'est plus disponible';
 
   @override
@@ -1161,4 +1158,116 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bookingErrorPassed => 'L\'heure de cette réservation est passée.';
+
+  @override
+  String get checkoutDeliveryFeeLabel => 'Frais de livraison';
+
+  @override
+  String get checkoutServiceFeeLabel => 'Frais de service';
+
+  @override
+  String get checkoutTotalLabel => 'Total';
+
+  @override
+  String get checkoutNoteLabel => 'Note';
+
+  @override
+  String get checkoutNoteEmpty => 'Ajouter une note';
+
+  @override
+  String get checkoutNoteTitle => 'Ajouter une note';
+
+  @override
+  String get checkoutNoteDone => 'Terminé';
+
+  @override
+  String get checkoutNotePlaceholder =>
+      'Livraison sans contact, laissez-le à la porte, appelez-moi à votre arrivée';
+
+  @override
+  String get checkoutNoteTagsTitle => 'Raccourcis';
+
+  @override
+  String get checkoutNoteTagNoSpice => 'Sans piment';
+
+  @override
+  String get checkoutNoteTagLeaveAtDoor => 'Laisser à la porte';
+
+  @override
+  String get checkoutNoteTagCallMe => 'M\'appeler à l\'arrivée';
+
+  @override
+  String get checkoutNoteTagNoCutlery => 'Pas de couverts';
+
+  @override
+  String get checkoutChooseAddress =>
+      'Choisissez une adresse de livraison pour voir le total';
+
+  @override
+  String get checkoutTotalChanged =>
+      'Les prix ont changé. Vérifiez le nouveau total.';
+
+  @override
+  String get checkoutQuoteFailed => 'Nous n\'avons pas pu calculer le total.';
+
+  @override
+  String get paymentTitle => 'Paiement';
+
+  @override
+  String get paymentOrderDetails => 'Détails de la commande';
+
+  @override
+  String paymentTimeLeft(String time) {
+    return 'Temps restant pour payer $time';
+  }
+
+  @override
+  String get paymentMethodsTitle => 'Mode de paiement';
+
+  @override
+  String get paymentMethodCard => 'Carte bancaire';
+
+  @override
+  String get paymentMethodCardHint => 'Visa, Mastercard';
+
+  @override
+  String get paymentMethodOrangeMoney => 'Orange Money';
+
+  @override
+  String get paymentMethodMoovMoney => 'Moov Money';
+
+  @override
+  String get paymentMethodComingSoon => 'Bientôt';
+
+  @override
+  String get paymentConfirm => 'Confirmer le paiement';
+
+  @override
+  String get paymentExpired =>
+      'Le temps pour payer est écoulé et la commande a été annulée.';
+
+  @override
+  String get paymentFailed =>
+      'Le paiement n\'a pas abouti. Veuillez réessayer.';
+
+  @override
+  String get paymentUnavailable =>
+      'Le paiement par carte n\'est pas disponible pour le moment.';
+
+  @override
+  String get paymentSuccessTitle => 'Paiement réussi';
+
+  @override
+  String get paymentSuccessMessage =>
+      'Le restaurant a été prévenu de votre commande.';
+
+  @override
+  String get paymentSuccessAction => 'Suivre ma commande';
+
+  @override
+  String get paymentPending =>
+      'Votre paiement est en cours de confirmation. Cela peut prendre quelques secondes.';
+
+  @override
+  String get paymentCardMerchantName => 'Amansi';
 }

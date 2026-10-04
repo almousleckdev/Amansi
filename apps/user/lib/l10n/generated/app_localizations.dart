@@ -1532,12 +1532,6 @@ abstract class AppLocalizations {
   /// **'Commander'**
   String get checkoutAction;
 
-  /// No description provided for @checkoutComingSoonMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'La commande arrive bientôt'**
-  String get checkoutComingSoonMessage;
-
   /// No description provided for @cartLineUnavailable.
   ///
   /// In fr, this message translates to:
@@ -2131,6 +2125,210 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'L\'heure de cette réservation est passée.'**
   String get bookingErrorPassed;
+
+  /// No description provided for @checkoutDeliveryFeeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Frais de livraison'**
+  String get checkoutDeliveryFeeLabel;
+
+  /// No description provided for @checkoutServiceFeeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Frais de service'**
+  String get checkoutServiceFeeLabel;
+
+  /// No description provided for @checkoutTotalLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total'**
+  String get checkoutTotalLabel;
+
+  /// No description provided for @checkoutNoteLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note'**
+  String get checkoutNoteLabel;
+
+  /// No description provided for @checkoutNoteEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une note'**
+  String get checkoutNoteEmpty;
+
+  /// No description provided for @checkoutNoteTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une note'**
+  String get checkoutNoteTitle;
+
+  /// No description provided for @checkoutNoteDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get checkoutNoteDone;
+
+  /// No description provided for @checkoutNotePlaceholder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison sans contact, laissez-le à la porte, appelez-moi à votre arrivée'**
+  String get checkoutNotePlaceholder;
+
+  /// No description provided for @checkoutNoteTagsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Raccourcis'**
+  String get checkoutNoteTagsTitle;
+
+  /// No description provided for @checkoutNoteTagNoSpice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans piment'**
+  String get checkoutNoteTagNoSpice;
+
+  /// No description provided for @checkoutNoteTagLeaveAtDoor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Laisser à la porte'**
+  String get checkoutNoteTagLeaveAtDoor;
+
+  /// No description provided for @checkoutNoteTagCallMe.
+  ///
+  /// In fr, this message translates to:
+  /// **'M\'appeler à l\'arrivée'**
+  String get checkoutNoteTagCallMe;
+
+  /// No description provided for @checkoutNoteTagNoCutlery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de couverts'**
+  String get checkoutNoteTagNoCutlery;
+
+  /// No description provided for @checkoutChooseAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez une adresse de livraison pour voir le total'**
+  String get checkoutChooseAddress;
+
+  /// No description provided for @checkoutTotalChanged.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les prix ont changé. Vérifiez le nouveau total.'**
+  String get checkoutTotalChanged;
+
+  /// No description provided for @checkoutQuoteFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous n\'avons pas pu calculer le total.'**
+  String get checkoutQuoteFailed;
+
+  /// No description provided for @paymentTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement'**
+  String get paymentTitle;
+
+  /// No description provided for @paymentOrderDetails.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détails de la commande'**
+  String get paymentOrderDetails;
+
+  /// No description provided for @paymentTimeLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Temps restant pour payer {time}'**
+  String paymentTimeLeft(String time);
+
+  /// No description provided for @paymentMethodsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode de paiement'**
+  String get paymentMethodsTitle;
+
+  /// No description provided for @paymentMethodCard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte bancaire'**
+  String get paymentMethodCard;
+
+  /// No description provided for @paymentMethodCardHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visa, Mastercard'**
+  String get paymentMethodCardHint;
+
+  /// No description provided for @paymentMethodOrangeMoney.
+  ///
+  /// In fr, this message translates to:
+  /// **'Orange Money'**
+  String get paymentMethodOrangeMoney;
+
+  /// No description provided for @paymentMethodMoovMoney.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moov Money'**
+  String get paymentMethodMoovMoney;
+
+  /// No description provided for @paymentMethodComingSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bientôt'**
+  String get paymentMethodComingSoon;
+
+  /// No description provided for @paymentConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer le paiement'**
+  String get paymentConfirm;
+
+  /// No description provided for @paymentExpired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le temps pour payer est écoulé et la commande a été annulée.'**
+  String get paymentExpired;
+
+  /// No description provided for @paymentFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement n\'a pas abouti. Veuillez réessayer.'**
+  String get paymentFailed;
+
+  /// No description provided for @paymentUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement par carte n\'est pas disponible pour le moment.'**
+  String get paymentUnavailable;
+
+  /// No description provided for @paymentSuccessTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement réussi'**
+  String get paymentSuccessTitle;
+
+  /// No description provided for @paymentSuccessMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le restaurant a été prévenu de votre commande.'**
+  String get paymentSuccessMessage;
+
+  /// No description provided for @paymentSuccessAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivre ma commande'**
+  String get paymentSuccessAction;
+
+  /// No description provided for @paymentPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre paiement est en cours de confirmation. Cela peut prendre quelques secondes.'**
+  String get paymentPending;
+
+  /// No description provided for @paymentCardMerchantName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Amansi'**
+  String get paymentCardMerchantName;
 }
 
 class _AppLocalizationsDelegate

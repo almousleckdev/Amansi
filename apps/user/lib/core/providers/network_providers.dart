@@ -4,8 +4,11 @@ import '../../features/addresses/data/location_service.dart';
 import '../../features/addresses/data/place_autocomplete_service.dart';
 import '../../features/booking/data/booking_repository.dart';
 import '../../features/cart/data/cart_repository.dart';
+import '../../features/checkout/data/checkout_repository.dart';
 import '../../features/home/data/category_repository.dart';
 import '../../features/home/data/storefront_repository.dart';
+import '../../features/orders/data/order_repository.dart';
+import '../../features/payment/data/payment_repository.dart';
 import '../../features/profile/data/customer_profile_repository.dart';
 import '../../features/reviews/data/review_repository.dart';
 import '../../features/user_auth/data/user_auth_repository.dart';
@@ -71,4 +74,16 @@ final reviewRepositoryProvider = Provider<ReviewRepository>((ref) {
 
 final bookingRepositoryProvider = Provider<BookingRepository>((ref) {
   return BookingRepository(ref.watch(apiClientProvider));
+});
+
+final checkoutRepositoryProvider = Provider<CheckoutRepository>((ref) {
+  return CheckoutRepository(ref.watch(apiClientProvider));
+});
+
+final orderRepositoryProvider = Provider<OrderRepository>((ref) {
+  return OrderRepository(ref.watch(apiClientProvider));
+});
+
+final paymentRepositoryProvider = Provider<PaymentRepository>((ref) {
+  return PaymentRepository(ref.watch(apiClientProvider));
 });

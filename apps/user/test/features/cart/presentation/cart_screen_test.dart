@@ -10,9 +10,13 @@ import 'package:user_app/features/addresses/presentation/providers/selected_addr
 import 'package:user_app/features/addresses/presentation/screens/address_list_screen.dart';
 import 'package:user_app/features/cart/data/cart_dto.dart';
 import 'package:user_app/features/cart/presentation/screens/cart_screen.dart';
+import 'package:user_app/features/checkout/presentation/screens/checkout_note_screen.dart';
+import 'package:user_app/features/payment/presentation/providers/payment_providers.dart';
+import 'package:user_app/features/payment/presentation/screens/payment_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../../addresses/support/fakes.dart';
+import '../../checkout/support/fakes.dart';
 import '../support/fakes.dart';
 import 'package:user_app/features/cart/presentation/widgets/cart_checkout_bar.dart';
 
@@ -20,6 +24,7 @@ Future<FakeCartRepository> _pump(
   WidgetTester tester, {
   CartDto? cart,
   AddressDto? address,
+  FakeCheckoutRepository? checkout,
   TargetPlatform platform = TargetPlatform.android,
 }) async {
   final repository = FakeCartRepository()..cart = cart ?? buildCart(lines: [buildLine(id: 'l1', quantity: 2), buildLine(id: 'l2')]);
@@ -28,6 +33,9 @@ Future<FakeCartRepository> _pump(
     ProviderScope(
       overrides: [
         cartRepositoryProvider.overrideWithValue(repository),
+        checkoutRepositoryProvider.overrideWithValue(checkout ?? FakeCheckoutRepository()),
+        paymentRepositoryProvider.overrideWithValue(FakePaymentRepository()),
+        cardPaymentLauncherProvider.overrideWithValue(FakeCardPaymentLauncher()),
         addressRepositoryProvider.overrideWithValue(addresses),
         selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
       ],
@@ -42,6 +50,14 @@ Future<FakeCartRepository> _pump(
   );
   await tester.pumpAndSettle();
   return repository;
+}
+
+Future<void> _openNote(WidgetTester tester) async {
+  final row = find.text(_l10n(tester).checkoutNoteEmpty);
+  await tester.ensureVisible(row);
+  await tester.pumpAndSettle();
+  await tester.tap(row);
+  await tester.pumpAndSettle();
 }
 
 AppLocalizations _l10n(WidgetTester tester) => AppLocalizations.of(tester.element(find.byType(CartScreen)));
@@ -155,14 +171,116 @@ void main() {
     expect(find.text('Cheeseburger'), findsNWidgets(2));
   });
 
-  testWidgets('the order button says ordering is coming soon', (tester) async {
-    await _pump(tester);
+  testWidgets('placing the order sends the address, the note and the quoted total, then opens the payment', (tester) async {
+    final checkout = FakeCheckoutRepository();
+    await _pump(tester, address: buildAddress(isDefault: true), checkout: checkout);
+    final l10n = _l10n(tester);
+
+    await _openNote(tester);
+    await tester.enterText(find.byType(TextField), 'No spice');
+    await tester.tap(find.text(l10n.checkoutNoteDone));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.checkoutAction));
+    await tester.pumpAndSettle();
+
+    expect(checkout.placedRequests.single.address.id, 'addr-1');
+    expect(checkout.placedRequests.single.note, 'No spice');
+    expect(checkout.expectedTotals.single, xof(9425));
+    expect(find.byType(PaymentScreen), findsOneWidget);
+  });
+
+  testWidgets('shows the delivery fee and the service fee, and the total of the quote in the bar', (tester) async {
+    await _pump(tester, address: buildAddress(isDefault: true));
+    final l10n = _l10n(tester);
+
+    expect(find.text(l10n.checkoutDeliveryFeeLabel), findsOneWidget);
+    expect(find.text('800 FCFA'), findsOneWidget);
+    expect(find.text(l10n.checkoutServiceFeeLabel), findsOneWidget);
+    expect(find.text('1,125 FCFA'), findsOneWidget);
+    expect(find.descendant(of: find.byType(CartCheckoutBar), matching: find.text('9,425 FCFA')), findsOneWidget);
+  });
+
+  testWidgets('asks for an address before showing the total, and cannot be ordered without one', (tester) async {
+    final checkout = FakeCheckoutRepository();
+    await _pump(tester, checkout: checkout);
+    final l10n = _l10n(tester);
+
+    expect(find.text(l10n.checkoutChooseAddress), findsOneWidget);
+    expect(find.text(l10n.checkoutDeliveryFeeLabel), findsNothing);
+    await tester.tap(find.text(l10n.checkoutAction));
+    await tester.pumpAndSettle();
+    expect(checkout.placedRequests, isEmpty);
+    expect(checkout.quoteRequests, isEmpty);
+  });
+
+  testWidgets('offers to retry when the total cannot be calculated', (tester) async {
+    final checkout = FakeCheckoutRepository()..quoteError = const ApiException(kind: ApiErrorKind.network);
+    await _pump(tester, address: buildAddress(isDefault: true), checkout: checkout);
+    final l10n = _l10n(tester);
+
+    expect(find.text(l10n.checkoutQuoteFailed), findsOneWidget);
+    checkout.quoteError = null;
+    await tester.tap(find.text(l10n.checkoutQuoteFailed));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.checkoutDeliveryFeeLabel), findsOneWidget);
+  });
+
+  testWidgets('explains why the quote cannot be ordered, for example a delivery address too far', (tester) async {
+    final checkout = FakeCheckoutRepository()
+      ..quoteResult = buildQuote(canOrder: false, cannotOrderReason: 'OUTSIDE_DELIVERY_AREA');
+    await _pump(tester, address: buildAddress(isDefault: true), checkout: checkout);
+    final l10n = _l10n(tester);
+
+    expect(find.text(l10n.reasonOutsideDeliveryAreaMessage), findsOneWidget);
+    await tester.tap(find.text(l10n.checkoutAction));
+    await tester.pumpAndSettle();
+    expect(checkout.placedRequests, isEmpty);
+  });
+
+  testWidgets('tells the customer when the prices changed and asks again for the total', (tester) async {
+    final checkout = FakeCheckoutRepository()
+      ..placeError = const ApiException(kind: ApiErrorKind.domainRuleViolated, code: 'TOTAL_CHANGED');
+    await _pump(tester, address: buildAddress(isDefault: true), checkout: checkout);
     final l10n = _l10n(tester);
 
     await tester.tap(find.text(l10n.checkoutAction));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(find.text(l10n.checkoutComingSoonMessage), findsOneWidget);
+    expect(find.text(l10n.checkoutTotalChanged), findsOneWidget);
+    expect(find.byType(PaymentScreen), findsNothing);
+    expect(checkout.quoteRequests.length, 2);
+  });
+
+  testWidgets('the note row shows the saved note and the note screen limits it to 200 characters', (tester) async {
+    await _pump(tester, address: buildAddress(isDefault: true));
+    final l10n = _l10n(tester);
+
+    await _openNote(tester);
+    expect(find.byType(CheckoutNoteScreen), findsOneWidget);
+    expect(find.text('0/200'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'x' * 250);
+    await tester.pump();
+    expect(find.text('200/200'), findsOneWidget);
+
+    await tester.tap(find.text(l10n.checkoutNoteTagNoSpice));
+    await tester.pump();
+    expect(find.text('200/200'), findsOneWidget);
+  });
+
+  testWidgets('a quick tag is added to the note and the note is kept when done', (tester) async {
+    await _pump(tester, address: buildAddress(isDefault: true));
+    final l10n = _l10n(tester);
+
+    await _openNote(tester);
+    await tester.tap(find.text(l10n.checkoutNoteTagNoSpice));
+    await tester.tap(find.text(l10n.checkoutNoteTagLeaveAtDoor));
+    await tester.pump();
+    await tester.tap(find.text(l10n.checkoutNoteDone));
+    await tester.pumpAndSettle();
+
+    expect(find.text('${l10n.checkoutNoteTagNoSpice}, ${l10n.checkoutNoteTagLeaveAtDoor}'), findsOneWidget);
   });
 
   testWidgets('warns about a dish that is no longer available or whose price changed', (tester) async {
@@ -207,8 +325,8 @@ void main() {
 
     expect(find.text(l10n.reasonLocationClosedMessage), findsOneWidget);
     await tester.tap(find.text(l10n.checkoutAction));
-    await tester.pump();
-    expect(find.text(l10n.checkoutComingSoonMessage), findsNothing);
+    await tester.pumpAndSettle();
+    expect(find.byType(PaymentScreen), findsNothing);
   });
 
   group('delivery address', () {
@@ -281,7 +399,7 @@ void main() {
   });
 
   testWidgets('the total sits in a dark pill and the order button is a green segment flush with its end', (tester) async {
-    await _pump(tester);
+    await _pump(tester, address: buildAddress(isDefault: true));
 
     final pill = tester.widget<Container>(find.descendant(of: find.byType(CartCheckoutBar), matching: find.byType(Container)).first);
     expect(pill.color, AmansiColors.primary);

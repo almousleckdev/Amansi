@@ -1,0 +1,23 @@
+import '../../../core/money/money_dto.dart';
+import '../../../core/network/api_client.dart';
+import '../../orders/data/order_dto.dart';
+import 'checkout_dto.dart';
+
+class CheckoutRepository {
+  CheckoutRepository(this._client);
+
+  final ApiClient _client;
+
+  Future<CheckoutQuoteDto> quote(CheckoutRequestDto request) async {
+    final response = await _client.post('/api/v1/customer/checkout/quote', data: request.toJson());
+    return CheckoutQuoteDto.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  Future<OrderDto> placeOrder(CheckoutRequestDto request, MoneyDto expectedTotal) async {
+    final response = await _client.post(
+      '/api/v1/customer/orders',
+      data: request.toJson(expectedTotal: expectedTotal),
+    );
+    return OrderDto.fromJson(response.data as Map<String, dynamic>);
+  }
+}
