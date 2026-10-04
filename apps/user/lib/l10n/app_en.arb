@@ -244,5 +244,60 @@
   "infoAddressLabel": "Address",
   "infoStatusLabel": "Status",
   "infoDistanceLabel": "Distance",
-  "viewCartAction": "View cart"
+  "viewCartAction": "View cart",
+  "restaurantTabReviewsCount": "Reviews ({count})",
+  "@restaurantTabReviewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewCountLabel": "{count, plural, =0{No reviews} one{1 review} other{{count} reviews}}",
+  "@reviewCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewFilterAll": "All",
+  "reviewFilterRecent": "Recent",
+  "reviewFilterPositive": "Positive",
+  "reviewFilterNegative": "Negative",
+  "recentReviewsTitle": "Recent reviews",
+  "relativeToday": "Today",
+  "relativeDaysAgo": "{count, plural, one{1 day ago} other{{count} days ago}}",
+  "@relativeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeWeeksAgo": "{count, plural, one{1 week ago} other{{count} weeks ago}}",
+  "@relativeWeeksAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeMonthsAgo": "{count, plural, one{1 month ago} other{{count} months ago}}",
+  "@relativeMonthsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeYearsAgo": "{count, plural, one{1 year ago} other{{count} years ago}}",
+  "@relativeYearsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingStatCaption": "Reviews"
 }

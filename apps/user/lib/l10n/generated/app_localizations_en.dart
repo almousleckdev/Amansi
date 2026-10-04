@@ -627,4 +627,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewCartAction => 'View cart';
+
+  @override
+  String restaurantTabReviewsCount(int count) {
+    return 'Reviews ($count)';
+  }
+
+  @override
+  String reviewCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews',
+      one: '1 review',
+      zero: 'No reviews',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewFilterAll => 'All';
+
+  @override
+  String get reviewFilterRecent => 'Recent';
+
+  @override
+  String get reviewFilterPositive => 'Positive';
+
+  @override
+  String get reviewFilterNegative => 'Negative';
+
+  @override
+  String get recentReviewsTitle => 'Recent reviews';
+
+  @override
+  String get relativeToday => 'Today';
+
+  @override
+  String relativeDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String relativeWeeksAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks ago',
+      one: '1 week ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String relativeMonthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months ago',
+      one: '1 month ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String relativeYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years ago',
+      one: '1 year ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ratingStatCaption => 'Reviews';
 }

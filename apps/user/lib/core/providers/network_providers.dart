@@ -6,6 +6,7 @@ import '../../features/cart/data/cart_repository.dart';
 import '../../features/home/data/category_repository.dart';
 import '../../features/home/data/storefront_repository.dart';
 import '../../features/profile/data/customer_profile_repository.dart';
+import '../../features/reviews/data/review_repository.dart';
 import '../../features/user_auth/data/user_auth_repository.dart';
 import '../../features/user_auth/data/social_sign_in_service.dart';
 import '../network/api_client.dart';
@@ -61,4 +62,8 @@ final customerProfileRepositoryProvider = Provider<CustomerProfileRepository>((r
 
 final cartRepositoryProvider = Provider<CartRepository>((ref) {
   return CartRepository(ref.watch(apiClientProvider));
+});
+
+final reviewRepositoryProvider = Provider<ReviewRepository>((ref) {
+  return ReviewRepository(ref.watch(apiClientProvider));
 });

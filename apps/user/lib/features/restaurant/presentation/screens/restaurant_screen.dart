@@ -8,6 +8,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../cart/presentation/providers/cart_provider.dart';
 import '../../../home/data/storefront_location_dto.dart';
 import '../../../home/data/storefront_status.dart';
+import '../../../reviews/presentation/widgets/reviews_view.dart';
 import '../../data/restaurant_menu_dto.dart';
 import '../providers/restaurant_menu_provider.dart';
 import '../widgets/cart_summary_bar.dart';
@@ -85,22 +86,34 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> {
     return ListView(
       padding: EdgeInsets.zero,
       children: [
-        RestaurantHero(card: RestaurantHeader(location: menu.location)),
+        RestaurantHero(
+          coverImageUrl: menu.location.businessCoverImageUrl,
+          card: RestaurantHeader(location: menu.location),
+        ),
         Padding(
           padding: const EdgeInsets.all(AmansiSpacing.m),
           child: AmansiTabBar(
-            labels: [l10n.restaurantTabMenu, l10n.restaurantTabReviews, l10n.restaurantTabInfo],
+            labels: [
+              l10n.restaurantTabMenu,
+              _reviewsLabel(l10n, menu.location),
+              l10n.restaurantTabInfo,
+            ],
             selectedIndex: _tab.index,
             onChanged: (index) => setState(() => _tab = _RestaurantTab.values[index]),
           ),
         ),
         ...switch (_tab) {
           _RestaurantTab.menu => _menuTab(context, l10n, menu.location, sections),
-          _RestaurantTab.reviews => [_emptyMessage(l10n.reviewsEmptyMessage)],
+          _RestaurantTab.reviews => [ReviewsView(locationId: widget.locationId)],
           _RestaurantTab.info => [_infoTab(l10n, menu.location)],
         },
       ],
     );
+  }
+
+  String _reviewsLabel(AppLocalizations l10n, StorefrontLocationDto location) {
+    final rating = location.rating;
+    return rating == null ? l10n.restaurantTabReviews : l10n.restaurantTabReviewsCount(rating.count);
   }
 
   List<Widget> _menuTab(

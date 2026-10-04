@@ -1261,6 +1261,84 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Voir le panier'**
   String get viewCartAction;
+
+  /// No description provided for @restaurantTabReviewsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avis ({count})'**
+  String restaurantTabReviewsCount(int count);
+
+  /// No description provided for @reviewCountLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun avis} one{1 avis} other{{count} avis}}'**
+  String reviewCountLabel(int count);
+
+  /// No description provided for @reviewFilterAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get reviewFilterAll;
+
+  /// No description provided for @reviewFilterRecent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récents'**
+  String get reviewFilterRecent;
+
+  /// No description provided for @reviewFilterPositive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Positifs'**
+  String get reviewFilterPositive;
+
+  /// No description provided for @reviewFilterNegative.
+  ///
+  /// In fr, this message translates to:
+  /// **'Négatifs'**
+  String get reviewFilterNegative;
+
+  /// No description provided for @recentReviewsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avis récents'**
+  String get recentReviewsTitle;
+
+  /// No description provided for @relativeToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd\'hui'**
+  String get relativeToday;
+
+  /// No description provided for @relativeDaysAgo.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{Il y a 1 jour} other{Il y a {count} jours}}'**
+  String relativeDaysAgo(int count);
+
+  /// No description provided for @relativeWeeksAgo.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{Il y a 1 semaine} other{Il y a {count} semaines}}'**
+  String relativeWeeksAgo(int count);
+
+  /// No description provided for @relativeMonthsAgo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il y a {count} mois'**
+  String relativeMonthsAgo(int count);
+
+  /// No description provided for @relativeYearsAgo.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{Il y a 1 an} other{Il y a {count} ans}}'**
+  String relativeYearsAgo(int count);
+
+  /// No description provided for @ratingStatCaption.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avis'**
+  String get ratingStatCaption;
 }
 
 class _AppLocalizationsDelegate

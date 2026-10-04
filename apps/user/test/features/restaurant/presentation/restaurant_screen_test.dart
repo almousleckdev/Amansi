@@ -10,21 +10,25 @@ import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/core/widgets/error_retry_view.dart';
 import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
 import 'package:user_app/features/restaurant/presentation/screens/restaurant_screen.dart';
+import 'package:user_app/features/reviews/data/review_dtos.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/cart_summary_bar.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../../addresses/support/fakes.dart';
+import '../../reviews/support/fakes.dart';
 import '../../cart/support/fakes.dart';
 import '../../home/support/fakes.dart';
 import '../support/fakes.dart';
 
 class _Setup {
-  _Setup({FakeStorefrontRepository? storefront, FakeCartRepository? cart})
+  _Setup({FakeStorefrontRepository? storefront, FakeCartRepository? cart, FakeReviewRepository? reviews})
       : storefront = storefront ?? (FakeStorefrontRepository()..menu = buildMenu()),
-        cart = cart ?? FakeCartRepository();
+        cart = cart ?? FakeCartRepository(),
+        reviews = reviews ?? FakeReviewRepository();
 
   final FakeStorefrontRepository storefront;
   final FakeCartRepository cart;
+  final FakeReviewRepository reviews;
 }
 
 Future<void> _pump(
@@ -45,6 +49,7 @@ Future<void> _pump(
         selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
         storefrontRepositoryProvider.overrideWithValue(setup.storefront),
         cartRepositoryProvider.overrideWithValue(setup.cart),
+        reviewRepositoryProvider.overrideWithValue(setup.reviews),
       ],
       child: MaterialApp(
         theme: ThemeData(platform: platform),
@@ -223,14 +228,68 @@ void main() {
     expect(find.byType(AmansiSelectionTile), findsWidgets);
   });
 
-  testWidgets('shows an honest empty state on the reviews tab, never invented reviews', (tester) async {
-    await _pump(tester, _Setup());
+  testWidgets('the reviews tab loads the real reviews of the restaurant', (tester) async {
+    final setup = _Setup();
+    await _pump(tester, setup);
+
+    await tester.tap(find.text(_l10n(tester).restaurantTabReviews));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Awa T.'), findsOneWidget);
+    expect(find.text('Très bon repas.'), findsOneWidget);
+    expect(find.text('Cheeseburger'), findsNothing);
+  });
+
+  testWidgets('the reviews tab is honest when nobody has reviewed yet', (tester) async {
+    final reviews = FakeReviewRepository()
+      ..reviews = buildReviews(items: const [], summary: const RatingSummaryDto(average: 0, count: 0));
+    await _pump(tester, _Setup(reviews: reviews));
 
     await tester.tap(find.text(_l10n(tester).restaurantTabReviews));
     await tester.pumpAndSettle();
 
     expect(find.text(_l10n(tester).reviewsEmptyMessage), findsOneWidget);
-    expect(find.text('Cheeseburger'), findsNothing);
+  });
+
+  testWidgets('the reviews tab shows the review count once there are reviews', (tester) async {
+    final storefront = FakeStorefrontRepository()
+      ..menu = buildMenu(location: buildLocation(rating: const RatingSummaryDto(average: 4.5, count: 2)));
+    await _pump(tester, _Setup(storefront: storefront));
+
+    expect(find.text('Reviews (2)'), findsOneWidget);
+  });
+
+  testWidgets('the info card shows the average rating and the distance', (tester) async {
+    final storefront = FakeStorefrontRepository()
+      ..menu = buildMenu(
+        location: buildLocation(rating: const RatingSummaryDto(average: 4.5, count: 2), distanceMeters: 1250),
+      );
+    await _pump(tester, _Setup(storefront: storefront));
+
+    expect(find.text('4.5'), findsOneWidget);
+    expect(find.text('1.3 km'), findsOneWidget);
+  });
+
+  testWidgets('the info card has no rating until a restaurant has reviews', (tester) async {
+    await _pump(tester, _Setup());
+
+    expect(find.byType(AmansiStarRating), findsNothing);
+  });
+
+  testWidgets('shows the restaurant cover image at the top when it has one', (tester) async {
+    final storefront = FakeStorefrontRepository()
+      ..menu = buildMenu(location: buildLocation(coverImageUrl: 'https://cdn/cover.jpg'));
+    await _pump(tester, _Setup(storefront: storefront));
+
+    final cover = tester.widgetList<Image>(find.byType(Image)).single;
+    expect((cover.image as NetworkImage).url, 'https://cdn/cover.jpg');
+    expect(cover.fit, BoxFit.cover);
+  });
+
+  testWidgets('shows the brand color instead of an image when there is no cover image', (tester) async {
+    await _pump(tester, _Setup());
+
+    expect(find.byType(Image), findsNothing);
   });
 
   testWidgets('the info tab shows the address and the status', (tester) async {

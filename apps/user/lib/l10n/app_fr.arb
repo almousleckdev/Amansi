@@ -244,5 +244,60 @@
   "infoAddressLabel": "Adresse",
   "infoStatusLabel": "Statut",
   "infoDistanceLabel": "Distance",
-  "viewCartAction": "Voir le panier"
+  "viewCartAction": "Voir le panier",
+  "restaurantTabReviewsCount": "Avis ({count})",
+  "@restaurantTabReviewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewCountLabel": "{count, plural, =0{Aucun avis} one{1 avis} other{{count} avis}}",
+  "@reviewCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewFilterAll": "Tous",
+  "reviewFilterRecent": "Récents",
+  "reviewFilterPositive": "Positifs",
+  "reviewFilterNegative": "Négatifs",
+  "recentReviewsTitle": "Avis récents",
+  "relativeToday": "Aujourd'hui",
+  "relativeDaysAgo": "{count, plural, one{Il y a 1 jour} other{Il y a {count} jours}}",
+  "@relativeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeWeeksAgo": "{count, plural, one{Il y a 1 semaine} other{Il y a {count} semaines}}",
+  "@relativeWeeksAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeMonthsAgo": "Il y a {count} mois",
+  "@relativeMonthsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeYearsAgo": "{count, plural, one{Il y a 1 an} other{Il y a {count} ans}}",
+  "@relativeYearsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingStatCaption": "Avis"
 }

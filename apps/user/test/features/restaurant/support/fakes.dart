@@ -1,5 +1,6 @@
 import 'package:user_app/core/money/money_dto.dart';
 import 'package:user_app/features/home/data/storefront_location_dto.dart';
+import 'package:user_app/features/reviews/data/review_dtos.dart';
 import 'package:user_app/features/restaurant/data/restaurant_menu_dto.dart';
 
 MoneyDto xof(int amount) => MoneyDto(amountMinorUnits: amount, currency: 'XOF');
@@ -9,6 +10,9 @@ StorefrontLocationDto buildLocation({
   bool canOrder = true,
   String? cannotOrderReason,
   String availability = 'OPEN',
+  String? coverImageUrl,
+  RatingSummaryDto? rating,
+  double? distanceMeters,
 }) =>
     StorefrontLocationDto(
       id: id,
@@ -16,6 +20,9 @@ StorefrontLocationDto buildLocation({
       address: 'ACI 2000, Bamako',
       businessDisplayName: 'Chez Fatou',
       availability: availability,
+      businessCoverImageUrl: coverImageUrl,
+      rating: rating,
+      distanceMeters: distanceMeters,
       canOrder: canOrder,
       cannotOrderReason: cannotOrderReason,
     );

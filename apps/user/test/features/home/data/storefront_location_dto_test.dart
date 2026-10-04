@@ -50,4 +50,49 @@ void main() {
     expect(dto.canOrder, isFalse);
     expect(dto.cannotOrderReason, 'Outside delivery radius');
   });
+
+  test('parses the cover image and the rating when present', () {
+    final dto = StorefrontLocationDto.fromJson({
+      'id': 'loc-3',
+      'name': 'Sky Buffet',
+      'address': 'ACI 2000',
+      'city': 'Bamako',
+      'province': 'District',
+      'business': {
+        'id': 'biz-3',
+        'displayName': 'Sky Buffet',
+        'logoUrl': null,
+        'coverImageUrl': 'https://x/cover.jpg',
+        'type': 'RESTAURANT',
+      },
+      'availability': 'OPEN',
+      'nextOpensAt': null,
+      'distanceMeters': null,
+      'deliverable': null,
+      'canOrder': true,
+      'cannotOrderReason': null,
+      'rating': {'average': 4.5, 'count': 2},
+    });
+
+    expect(dto.businessCoverImageUrl, 'https://x/cover.jpg');
+    expect(dto.rating?.average, 4.5);
+    expect(dto.rating?.count, 2);
+  });
+
+  test('a location without a cover image or reviews has neither', () {
+    final dto = StorefrontLocationDto.fromJson({
+      'id': 'loc-4',
+      'name': 'Plain',
+      'address': 'Rue 1',
+      'city': 'Bamako',
+      'province': 'District',
+      'business': {'id': 'biz-4', 'displayName': 'Plain', 'logoUrl': null, 'coverImageUrl': null, 'type': 'RESTAURANT'},
+      'availability': 'OPEN',
+      'canOrder': true,
+      'rating': null,
+    });
+
+    expect(dto.businessCoverImageUrl, isNull);
+    expect(dto.rating, isNull);
+  });
 }
