@@ -110,4 +110,18 @@ void main() {
       expect(decoration.color, Colors.white);
     });
   }
+
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+    testWidgets('tints the arrow with the given icon color on $platform', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(platform: platform),
+          home: const Scaffold(body: AmansiBackButton(iconColor: Colors.white)),
+        ),
+      );
+
+      final icon = tester.widget<Icon>(find.byType(Icon));
+      expect(icon.color, Colors.white);
+    });
+  }
 }

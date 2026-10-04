@@ -4,12 +4,13 @@ import '../tokens/amansi_colors.dart';
 import 'amansi_platform.dart';
 
 class AmansiBackButton extends StatelessWidget {
-  const AmansiBackButton({super.key, this.onPressed, this.backgroundColor});
+  const AmansiBackButton({super.key, this.onPressed, this.backgroundColor, this.iconColor = AmansiColors.primary});
 
   static const circleKey = Key('amansi_back_button_circle');
 
   final VoidCallback? onPressed;
   final Color? backgroundColor;
+  final Color iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -18,10 +19,10 @@ class AmansiBackButton extends StatelessWidget {
         ? CupertinoButton(
             padding: EdgeInsets.zero,
             onPressed: handlePressed,
-            child: const Icon(CupertinoIcons.back, color: AmansiColors.primary, size: 28),
+            child: Icon(CupertinoIcons.back, color: iconColor, size: 28),
           )
         : IconButton(
-            icon: const Icon(Icons.arrow_back, color: AmansiColors.primary),
+            icon: Icon(Icons.arrow_back, color: iconColor),
             onPressed: handlePressed,
           );
     if (backgroundColor == null) return button;

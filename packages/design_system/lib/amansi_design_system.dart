@@ -32,3 +32,5 @@ export 'src/cards/amansi_category_tile.dart';
 export 'src/cards/amansi_restaurant_card.dart';
 export 'src/cards/amansi_image_tile.dart';
 export 'src/cards/amansi_status_pill.dart';
+export 'src/cards/amansi_star_rating.dart';
+export 'src/cards/amansi_distribution_bar.dart';
