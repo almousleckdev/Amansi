@@ -48,4 +48,32 @@ void main() {
     expect(find.byType(InkWell), findsNothing);
     expect(find.byType(CircleAvatar), findsNothing);
   });
+
+  testWidgets('fits in a paged-grid cell without overflowing', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AmansiPagedGrid(
+            children: [
+              for (var i = 0; i < 10; i++) AmansiCategoryTile(icon: AmansiIcons.dessert, label: 'Desserts $i'),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('draws the icon on a soft rounded square in the primary color', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: AmansiCategoryTile(icon: AmansiIcons.dessert, label: 'Desserts'))),
+    );
+
+    final tile = tester.widget<Container>(find.byType(Container).first);
+    final decoration = tile.decoration as BoxDecoration;
+    expect(decoration.shape, BoxShape.rectangle);
+    expect(decoration.borderRadius, isNotNull);
+    expect(tester.widget<Icon>(find.byType(Icon)).color, AmansiColors.primary);
+  });
 }

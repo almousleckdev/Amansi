@@ -16,21 +16,24 @@ class AmansiCategoryTile extends StatelessWidget {
     return AmansiTappable(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s),
+        padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.xs),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 56,
-              height: 56,
+              width: 62,
+              height: 62,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(color: AmansiColors.surfaceMuted, shape: BoxShape.circle),
-              child: AmansiIcon(icon, color: AmansiColors.primary),
+              decoration: BoxDecoration(
+                color: AmansiColors.primary.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: AmansiIcon(icon, color: AmansiColors.primary, size: 28),
             ),
-            const SizedBox(height: AmansiSpacing.xs),
+            const SizedBox(height: 6),
             Text(
               label,
-              style: const TextStyle(fontSize: 12),
+              style: const TextStyle(fontSize: 13),
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

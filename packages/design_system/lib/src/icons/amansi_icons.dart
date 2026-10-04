@@ -71,6 +71,7 @@ class AmansiIcons {
   static const guests = AmansiIconData(material: Icons.groups_outlined, cupertino: CupertinoIcons.person_3);
   static const note = AmansiIconData(material: Icons.notes_outlined, cupertino: CupertinoIcons.text_alignleft);
   static const info = AmansiIconData(material: Icons.info_outline, cupertino: CupertinoIcons.info);
+  static const cart = AmansiIconData(material: Icons.shopping_cart_outlined, cupertino: CupertinoIcons.cart);
   static const star = AmansiIconData(material: Icons.star, cupertino: CupertinoIcons.star_fill);
   static const starOutline = AmansiIconData(material: Icons.star_border, cupertino: CupertinoIcons.star);
 
@@ -78,7 +79,7 @@ class AmansiIcons {
     home, explore, orders, profile, settings, chevronRight, error, close, add, back, search, edit, help, history,
     favorite, chat, gift, language, support, review, place, locationOn, locationOff, myLocation, camera,
     photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, dinner, grill, sandwich, dessert, drink,
-    breakfast, fastFood, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, partner, delete, share, phone, directions, calendar, time, guests, note, info, star, starOutline,
+    breakfast, fastFood, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, partner, delete, share, phone, directions, calendar, time, guests, note, info, cart, star, starOutline,
   ];
 }
 
