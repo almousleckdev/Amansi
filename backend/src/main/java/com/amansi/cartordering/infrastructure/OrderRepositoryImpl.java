@@ -30,11 +30,11 @@ class OrderRepositoryImpl implements OrderRepository {
         var delivery = order.delivery();
         var inserted = jdbc.update("""
             insert into cartordering.orders (%s)
-            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             on conflict (reference) do nothing
             """.formatted(OrderRows.COLUMNS),
             order.id(), order.customerId(), order.businessId(), order.locationId(), order.businessDisplayName(),
-            order.locationName(), order.reference(), order.status().name(), delivery.pin().latitude(),
+            order.locationName(), order.businessLogoUrl(), order.reference(), order.status().name(), delivery.pin().latitude(),
             delivery.pin().longitude(), delivery.landmark(), delivery.label(), delivery.note(),
             delivery.recipientName(), delivery.recipientPhone(), delivery.street(), delivery.neighborhood(),
             delivery.city(), delivery.buildingDetails(),
@@ -53,11 +53,12 @@ class OrderRepositoryImpl implements OrderRepository {
             jdbc.update("""
                 insert into cartordering.order_line
                     (id, order_id, business_id, product_id, product_name, unit_price_minor_units, quantity,
-                     line_total_minor_units, position)
-                values (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     line_total_minor_units, position, image_url)
+                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 line.id(), order.id(), order.businessId(), line.productId(), line.productName(),
-                line.unitPrice().amountMinorUnits(), line.quantity(), line.lineTotal().amountMinorUnits(), position++);
+                line.unitPrice().amountMinorUnits(), line.quantity(), line.lineTotal().amountMinorUnits(), position++,
+                line.imageUrl());
             for (var option : line.options()) {
                 jdbc.update("""
                     insert into cartordering.order_line_option

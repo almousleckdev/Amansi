@@ -84,7 +84,7 @@ public class OrderService {
         var location = priced.location().orElseThrow();
         var draft = new OrderDraft(
             customerId, priced.cart().businessId(), priced.cart().locationId(), location.businessDisplayName(),
-            location.name(), delivery, quote, orderLinesOf(priced.lines()));
+            location.name(), delivery, quote, orderLinesOf(priced.lines()), location.businessLogoUrl());
         return transactions.place(customerId, priced.cart().id(), priced.cart().updatedAt(), draft);
     }
 
@@ -104,14 +104,15 @@ public class OrderService {
         requireContact(choice);
         if (choice.addressId() != null) {
             if (choice.latitude() != null || choice.longitude() != null || choice.landmark() != null
-                    || choice.label() != null || choice.deliveryNote() != null || choice.street() != null
+                    || choice.label() != null || choice.street() != null
                     || choice.neighborhood() != null || choice.city() != null || choice.buildingDetails() != null) {
                 throw new IllegalArgumentException("give either a saved address or a delivery pin, not both");
             }
             var saved = addresses.find(customerId, choice.addressId())
                 .orElseThrow(() -> new ResourceNotFoundException("address not found"));
             return new DeliveryAddress(
-                GeoPoint.of(saved.latitude(), saved.longitude()), saved.landmark(), saved.label(), saved.deliveryNote(),
+                GeoPoint.of(saved.latitude(), saved.longitude()), saved.landmark(), saved.label(),
+                choice.deliveryNote() != null ? choice.deliveryNote() : saved.deliveryNote(),
                 choice.recipientName(), choice.recipientPhone(), saved.street(), saved.neighborhood(), saved.city(),
                 saved.buildingDetails());
         }
@@ -159,7 +160,8 @@ public class OrderService {
                 line.productId(), line.productName(), line.currentUnitPrice(), line.quantity(),
                 line.options().stream()
                     .map(option -> new OrderLineOption(option.id(), option.name(), option.priceDelta()))
-                    .toList()))
+                    .toList(),
+                line.imageUrl()))
             .toList();
     }
 }

@@ -453,4 +453,63 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
             .andExpect(jsonPath("$.rejectedAt").doesNotExist())
             .andExpect(jsonPath("$.statusReason").doesNotExist());
     }
+
+    @Test
+    void anOrderCarriesTheDishPictureAndTheRestaurantLogoItWasPlacedWith() throws Exception {
+        seed.image(business, riz, "https://img.test/riz.png", 0);
+        fillCart(customerToken, 1);
+
+        var placed = place(customerToken, quotedTotal(customerToken));
+        var id = orderId(placed);
+        seed.image(business, riz, "https://img.test/changed.png", 0);
+
+        mockMvc.perform(get(ORDERS + "/" + id).header("Authorization", customerToken))
+            .andExpect(jsonPath("$.business.logoUrl").value("https://img.test/logo.png"))
+            .andExpect(jsonPath("$.lines[0].imageUrl").value("https://img.test/riz.png"));
+    }
+
+    @Test
+    void aDishWithoutPicturesHasNoImageOnTheOrder() throws Exception {
+        fillCart(customerToken, 1);
+
+        mockMvc.perform(post(ORDERS).header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content(placeBody(ONE_OFF, quotedTotal(customerToken))))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.lines[0].imageUrl").doesNotExist());
+    }
+
+    @Test
+    void anUnpaidOrderSaysWhenPaymentMustBeDoneAndAPaidOneDoesNot() throws Exception {
+        fillCart(customerToken, 1);
+        var id = orderId(place(customerToken, quotedTotal(customerToken)));
+
+        mockMvc.perform(get(ORDERS + "/" + id).header("Authorization", customerToken))
+            .andExpect(jsonPath("$.paymentDeadline").value("2026-09-26T12:15:00Z"));
+
+        seed.markOrderPaid(UUID.fromString(id), Instant.parse("2026-09-26T12:01:00Z"));
+
+        mockMvc.perform(get(ORDERS + "/" + id).header("Authorization", customerToken))
+            .andExpect(jsonPath("$.paymentDeadline").doesNotExist());
+    }
+
+    @Test
+    void aCancelledUnpaidOrderHasNoPaymentDeadline() throws Exception {
+        fillCart(customerToken, 1);
+        var id = orderId(place(customerToken, quotedTotal(customerToken)));
+
+        mockMvc.perform(post(ORDERS + "/" + id + "/cancel").header("Authorization", customerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.paymentDeadline").doesNotExist());
+    }
+
+    @Test
+    void theOrderNoteIsKeptOnTheOrder() throws Exception {
+        fillCart(customerToken, 1);
+        var withNote = ONE_OFF + ",\"deliveryNote\":\"Sans piment, merci\"";
+
+        mockMvc.perform(post(ORDERS).header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content(placeBody(withNote, quotedTotal(customerToken))))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.delivery.note").value("Sans piment, merci"));
+    }
 }

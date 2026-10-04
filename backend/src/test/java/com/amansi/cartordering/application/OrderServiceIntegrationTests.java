@@ -523,4 +523,76 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
         }
         throw new AssertionError("expected an exception");
     }
+
+    private com.amansi.addressesgeo.domain.Address savedAddress(UUID customer, String note) {
+        return addresses.create(
+            customer, "Home", GeoPoint.of(NEAR_LATITUDE, LONGITUDE), "blue gate near Total", note, RECIPIENT_NAME,
+            RECIPIENT_PHONE, null, null, null, null, null);
+    }
+
+    private static DeliveryChoice savedChoice(UUID addressId, String orderNote) {
+        return new DeliveryChoice(
+            addressId, null, null, null, null, orderNote, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null);
+    }
+
+    @Test
+    void aNoteOnTheOrderReplacesTheNoteOfTheSavedAddress() {
+        var customer = UUID.randomUUID();
+        fillCart(customer, regular, 1);
+        var saved = savedAddress(customer, "Sonner deux fois");
+        var total = quote(customer, savedChoice(saved.id(), null)).total();
+
+        var order = place(customer, savedChoice(saved.id(), "Laisser à la porte"), total);
+
+        assertThat(order.delivery().note()).isEqualTo("Laisser à la porte");
+    }
+
+    @Test
+    void withoutANoteOnTheOrderTheNoteOfTheSavedAddressIsUsed() {
+        var customer = UUID.randomUUID();
+        fillCart(customer, regular, 1);
+        var saved = savedAddress(customer, "Sonner deux fois");
+        var total = quote(customer, savedChoice(saved.id(), null)).total();
+
+        var order = place(customer, savedChoice(saved.id(), null), total);
+
+        assertThat(order.delivery().note()).isEqualTo("Sonner deux fois");
+    }
+
+    @Test
+    void anOrderNoteDoesNotChangeTheSavedAddress() {
+        var customer = UUID.randomUUID();
+        fillCart(customer, regular, 1);
+        var saved = savedAddress(customer, "Sonner deux fois");
+        var total = quote(customer, savedChoice(saved.id(), null)).total();
+
+        place(customer, savedChoice(saved.id(), "Laisser à la porte"), total);
+
+        assertThat(addresses.get(customer, saved.id()).deliveryNote()).isEqualTo("Sonner deux fois");
+    }
+
+    @Test
+    void aSavedAddressStillCannotBeMixedWithAPinOrOtherAddressFields() {
+        var customer = UUID.randomUUID();
+        fillCart(customer, regular, 1);
+        var saved = savedAddress(customer, null);
+
+        assertThatThrownBy(() -> quote(customer, new DeliveryChoice(
+                saved.id(), null, null, null, null, "note", RECIPIENT_NAME, RECIPIENT_PHONE, "rue 1", null, null, null)))
+            .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void theOrderKeepsTheDishPictureAndTheLogoWhateverHappensToTheCatalogLater() {
+        seed.image(business, riz, "https://img.test/riz.png", 0);
+        var customer = UUID.randomUUID();
+        fillCart(customer, regular, 1);
+        var order = place(customer, near(), quote(customer, near()).total());
+
+        seed.image(business, riz, "https://img.test/other.png", 0);
+        var reloaded = asCustomer(customer, () -> orders.get(customer, order.id()));
+
+        assertThat(reloaded.lines().get(0).imageUrl()).isEqualTo("https://img.test/riz.png");
+        assertThat(reloaded.businessLogoUrl()).isEqualTo("https://img.test/logo.png");
+    }
 }

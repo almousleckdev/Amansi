@@ -2,6 +2,8 @@ package com.amansi.paymentscommission.interfaces;
 
 import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
 import com.amansi.paymentscommission.application.PaymentService;
+import org.jspecify.annotations.Nullable;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,13 +18,18 @@ public class PaymentController {
 
     private final PaymentService service;
 
-    public PaymentController(PaymentService service) {
+    private final @Nullable String publishableKey;
+
+    public PaymentController(
+            PaymentService service,
+            @Value("${amansi.payments.stripe.publishable-key:}") String publishableKey) {
         this.service = service;
+        this.publishableKey = publishableKey.isBlank() ? null : publishableKey;
     }
 
     @PostMapping
     public StartPaymentResponse start(@PathVariable UUID orderId) {
-        return StartPaymentResponse.from(service.startPayment(currentCustomerId(), orderId));
+        return StartPaymentResponse.from(service.startPayment(currentCustomerId(), orderId), publishableKey);
     }
 
     @GetMapping

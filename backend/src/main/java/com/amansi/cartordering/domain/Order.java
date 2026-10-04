@@ -3,6 +3,7 @@ package com.amansi.cartordering.domain;
 import com.amansi.platform.api.ConflictException;
 import org.jspecify.annotations.Nullable;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
@@ -18,6 +19,7 @@ public class Order {
     private final UUID locationId;
     private final String businessDisplayName;
     private final String locationName;
+    private final @Nullable String businessLogoUrl;
     private final String reference;
     private OrderStatus status;
     private final DeliveryAddress delivery;
@@ -36,17 +38,18 @@ public class Order {
 
     private Order(
             UUID id, UUID customerId, UUID businessId, UUID locationId, String businessDisplayName,
-            String locationName, String reference, OrderStatus status, DeliveryAddress delivery, OrderQuote quote,
-            List<OrderLine> lines, Instant placedAt, @Nullable Instant paidAt, @Nullable Instant acceptedAt,
-            @Nullable Instant preparingAt, @Nullable Instant readyAt, @Nullable Instant rejectedAt,
-            @Nullable Instant cancelledAt, @Nullable CancelReason cancelReason, @Nullable String statusReason,
-            Instant updatedAt) {
+            String locationName, @Nullable String businessLogoUrl, String reference, OrderStatus status,
+            DeliveryAddress delivery, OrderQuote quote, List<OrderLine> lines, Instant placedAt,
+            @Nullable Instant paidAt, @Nullable Instant acceptedAt, @Nullable Instant preparingAt,
+            @Nullable Instant readyAt, @Nullable Instant rejectedAt, @Nullable Instant cancelledAt,
+            @Nullable CancelReason cancelReason, @Nullable String statusReason, Instant updatedAt) {
         this.id = id;
         this.customerId = customerId;
         this.businessId = businessId;
         this.locationId = locationId;
         this.businessDisplayName = businessDisplayName;
         this.locationName = locationName;
+        this.businessLogoUrl = businessLogoUrl;
         this.reference = reference;
         this.status = status;
         this.delivery = delivery;
@@ -67,7 +70,8 @@ public class Order {
     public static Order place(OrderDraft draft, String reference, Instant now) {
         return new Order(
             UUID.randomUUID(), draft.customerId(), draft.businessId(), draft.locationId(),
-            draft.businessDisplayName(), draft.locationName(), reference, OrderStatus.PENDING_PAYMENT,
+            draft.businessDisplayName(), draft.locationName(), draft.businessLogoUrl(), reference,
+            OrderStatus.PENDING_PAYMENT,
             draft.delivery(), draft.quote(), draft.lines(), now, null, null, null, null, null, null, null, null, now);
     }
 
@@ -78,10 +82,27 @@ public class Order {
             @Nullable Instant preparingAt, @Nullable Instant readyAt, @Nullable Instant rejectedAt,
             @Nullable Instant cancelledAt, @Nullable CancelReason cancelReason, @Nullable String statusReason,
             Instant updatedAt) {
+        return reconstitute(
+            id, customerId, businessId, locationId, businessDisplayName, locationName, null, reference, status,
+            delivery, quote, lines, placedAt, paidAt, acceptedAt, preparingAt, readyAt, rejectedAt, cancelledAt,
+            cancelReason, statusReason, updatedAt);
+    }
+
+    public static Order reconstitute(
+            UUID id, UUID customerId, UUID businessId, UUID locationId, String businessDisplayName,
+            String locationName, @Nullable String businessLogoUrl, String reference, OrderStatus status,
+            DeliveryAddress delivery, OrderQuote quote, List<OrderLine> lines, Instant placedAt,
+            @Nullable Instant paidAt, @Nullable Instant acceptedAt, @Nullable Instant preparingAt,
+            @Nullable Instant readyAt, @Nullable Instant rejectedAt, @Nullable Instant cancelledAt,
+            @Nullable CancelReason cancelReason, @Nullable String statusReason, Instant updatedAt) {
         return new Order(
-            id, customerId, businessId, locationId, businessDisplayName, locationName, reference, status, delivery,
-            quote, lines, placedAt, paidAt, acceptedAt, preparingAt, readyAt, rejectedAt, cancelledAt, cancelReason,
-            statusReason, updatedAt);
+            id, customerId, businessId, locationId, businessDisplayName, locationName, businessLogoUrl, reference,
+            status, delivery, quote, lines, placedAt, paidAt, acceptedAt, preparingAt, readyAt, rejectedAt,
+            cancelledAt, cancelReason, statusReason, updatedAt);
+    }
+
+    public @Nullable Instant paymentDeadline(Duration window) {
+        return status == OrderStatus.PENDING_PAYMENT ? placedAt.plus(window) : null;
     }
 
     public void markPaid(Instant now) {
@@ -175,6 +196,10 @@ public class Order {
 
     public String businessDisplayName() {
         return businessDisplayName;
+    }
+
+    public @Nullable String businessLogoUrl() {
+        return businessLogoUrl;
     }
 
     public String locationName() {

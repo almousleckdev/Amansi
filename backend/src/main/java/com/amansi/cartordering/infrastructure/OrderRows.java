@@ -28,7 +28,8 @@ import java.util.UUID;
 final class OrderRows {
 
     static final String COLUMNS = """
-        id, customer_id, business_id, location_id, business_display_name, location_name, reference, status,
+        id, customer_id, business_id, location_id, business_display_name, location_name, business_logo_url, reference,
+        status,
         delivery_latitude, delivery_longitude, delivery_landmark, delivery_label, delivery_note,
         delivery_recipient_name, delivery_recipient_phone, delivery_street, delivery_neighborhood, delivery_city,
         delivery_building_details, distance_meters,
@@ -39,7 +40,7 @@ final class OrderRows {
 
     record OrderRow(
         UUID id, UUID customerId, UUID businessId, UUID locationId, String businessDisplayName, String locationName,
-        String reference, OrderStatus status, DeliveryAddress delivery, OrderQuote quote, CurrencyCode currency,
+        @Nullable String businessLogoUrl, String reference, OrderStatus status, DeliveryAddress delivery, OrderQuote quote, CurrencyCode currency,
         Instant placedAt, @Nullable Instant paidAt, @Nullable Instant acceptedAt, @Nullable Instant preparingAt,
         @Nullable Instant readyAt, @Nullable Instant rejectedAt, @Nullable Instant cancelledAt,
         @Nullable CancelReason cancelReason, @Nullable String statusReason, Instant updatedAt) {
@@ -81,7 +82,7 @@ final class OrderRows {
         return new OrderRow(
             (UUID) rs.getObject("id"), (UUID) rs.getObject("customer_id"), (UUID) rs.getObject("business_id"),
             (UUID) rs.getObject("location_id"), rs.getString("business_display_name"), rs.getString("location_name"),
-            rs.getString("reference"), OrderStatus.valueOf(rs.getString("status")), delivery, quote, currency,
+            rs.getString("business_logo_url"), rs.getString("reference"), OrderStatus.valueOf(rs.getString("status")), delivery, quote, currency,
             rs.getTimestamp("placed_at").toInstant(), instantOf(paid), instantOf(rs.getTimestamp("accepted_at")),
             instantOf(rs.getTimestamp("preparing_at")), instantOf(rs.getTimestamp("ready_at")),
             instantOf(rs.getTimestamp("rejected_at")), instantOf(cancelled),
@@ -120,7 +121,8 @@ final class OrderRows {
                     Money.of(rs.getLong("price_delta_minor_units"), lineCurrency.get(lineId))));
             });
         named.query("""
-            select id, order_id, product_id, product_name, unit_price_minor_units, quantity, line_total_minor_units
+            select id, order_id, product_id, product_name, unit_price_minor_units, quantity, line_total_minor_units,
+                   image_url
             from cartordering.order_line
             where order_id in (:ids)
             order by position, id
@@ -134,13 +136,13 @@ final class OrderRows {
                     lineId, (UUID) rs.getObject("product_id"), rs.getString("product_name"),
                     Money.of(rs.getLong("unit_price_minor_units"), currency), rs.getInt("quantity"),
                     Money.of(rs.getLong("line_total_minor_units"), currency),
-                    optionsByLine.getOrDefault(lineId, List.of())));
+                    optionsByLine.getOrDefault(lineId, List.of()), rs.getString("image_url")));
             });
         Map<UUID, List<OrderLine>> lines = linesByOrder;
         return rows.stream()
             .map(row -> Order.reconstitute(
                 row.id(), row.customerId(), row.businessId(), row.locationId(), row.businessDisplayName(),
-                row.locationName(), row.reference(), row.status(), row.delivery(), row.quote(),
+                row.locationName(), row.businessLogoUrl(), row.reference(), row.status(), row.delivery(), row.quote(),
                 lines.getOrDefault(row.id(), List.of()), row.placedAt(), row.paidAt(), row.acceptedAt(), row.preparingAt(),
                 row.readyAt(), row.rejectedAt(), row.cancelledAt(), row.cancelReason(), row.statusReason(),
                 row.updatedAt()))

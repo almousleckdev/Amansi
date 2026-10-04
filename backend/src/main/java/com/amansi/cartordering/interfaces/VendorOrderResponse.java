@@ -31,13 +31,16 @@ public record VendorOrderResponse(
 
     public record Delivery(
         @Nullable String recipientName, @Nullable String recipientPhone, String landmark, @Nullable String street,
-        @Nullable String neighborhood, @Nullable String city, @Nullable String buildingDetails) {
+        @Nullable String neighborhood, @Nullable String city, @Nullable String buildingDetails,
+        @Nullable String note) {
     }
 
     public record Option(String name) {
     }
 
-    public record Line(String productName, List<Option> options, int quantity, Price unitPrice, Price lineTotal) {
+    public record Line(
+        String productName, @Nullable String imageUrl, List<Option> options, int quantity, Price unitPrice,
+        Price lineTotal) {
     }
 
     static VendorOrderResponse from(VendorOrderDetail detail) {
@@ -48,11 +51,11 @@ public record VendorOrderResponse(
             new Location(order.locationId(), order.locationName()),
             new Delivery(
                 delivery.recipientName(), delivery.recipientPhone(), delivery.landmark(), delivery.street(),
-                delivery.neighborhood(), delivery.city(), delivery.buildingDetails()),
+                delivery.neighborhood(), delivery.city(), delivery.buildingDetails(), delivery.note()),
             order.lines().stream()
                 .map(line -> new Line(
-                    line.productName(), line.options().stream().map(option -> new Option(option.optionName())).toList(),
-                    line.quantity(), Price.from(line.unitPrice()), Price.from(line.lineTotal())))
+                    line.productName(), line.imageUrl(),
+                    line.options().stream().map(option -> new Option(option.optionName())).toList(), line.quantity(), Price.from(line.unitPrice()), Price.from(line.lineTotal())))
                 .toList(),
             Price.from(order.quote().subtotal()), order.placedAt(), order.paidAt(), order.acceptedAt(),
             order.preparingAt(), order.readyAt(), order.rejectedAt(), order.cancelledAt(), detail.respondBy());

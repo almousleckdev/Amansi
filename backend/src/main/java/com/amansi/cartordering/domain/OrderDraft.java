@@ -1,6 +1,7 @@
 package com.amansi.cartordering.domain;
 
 import com.amansi.sharedkernel.Money;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.UUID;
@@ -13,7 +14,14 @@ public record OrderDraft(
     String locationName,
     DeliveryAddress delivery,
     OrderQuote quote,
-    List<OrderLine> lines) {
+    List<OrderLine> lines,
+    @Nullable String businessLogoUrl) {
+
+    public OrderDraft(
+            UUID customerId, UUID businessId, UUID locationId, String businessDisplayName, String locationName,
+            DeliveryAddress delivery, OrderQuote quote, List<OrderLine> lines) {
+        this(customerId, businessId, locationId, businessDisplayName, locationName, delivery, quote, lines, null);
+    }
 
     public OrderDraft {
         lines = List.copyOf(lines);

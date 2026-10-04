@@ -17,6 +17,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.nio.charset.StandardCharsets;
@@ -38,6 +39,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@TestPropertySource(properties = "amansi.payments.stripe.publishable-key=pk_test_example")
 class PaymentControllerIntegrationTests extends PostgresRedisIntegrationTest {
 
     @TestConfiguration
@@ -265,5 +267,25 @@ class PaymentControllerIntegrationTests extends PostgresRedisIntegrationTest {
             .andExpect(status().isOk());
 
         assertThat(seed.orderStatus(orderId)).isEqualTo("PLACED");
+    }
+
+    @Test
+    void startingAPaymentGivesTheAppTheStripePublishableKey() throws Exception {
+        var orderId = pendingOrder(customer, "AMS-PUBKEY01");
+
+        mockMvc.perform(post(paymentUrl(orderId)).header("Authorization", customerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.publishableKey").value("pk_test_example"));
+    }
+
+    @Test
+    void theStatusNeverCarriesTheKeyOrTheSecret() throws Exception {
+        var orderId = pendingOrder(customer, "AMS-PUBKEY02");
+        start(orderId);
+
+        mockMvc.perform(get(paymentUrl(orderId)).header("Authorization", customerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.publishableKey").doesNotExist())
+            .andExpect(jsonPath("$.clientSecret").doesNotExist());
     }
 }

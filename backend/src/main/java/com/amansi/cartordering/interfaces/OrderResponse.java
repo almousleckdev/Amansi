@@ -4,6 +4,7 @@ import com.amansi.cartordering.domain.Order;
 import com.amansi.cartordering.interfaces.CartResponse.Price;
 import org.jspecify.annotations.Nullable;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -28,9 +29,10 @@ public record OrderResponse(
     @Nullable Instant readyAt,
     @Nullable Instant rejectedAt,
     @Nullable Instant cancelledAt,
-    @Nullable String statusReason) {
+    @Nullable String statusReason,
+    @Nullable Instant paymentDeadline) {
 
-    public record Business(UUID id, String displayName) {
+    public record Business(UUID id, String displayName, @Nullable String logoUrl) {
     }
 
     public record Location(UUID id, String name) {
@@ -47,16 +49,16 @@ public record OrderResponse(
     }
 
     public record Line(
-        UUID id, UUID productId, String productName, List<Option> options, int quantity, Price unitPrice,
-        Price lineTotal) {
+        UUID id, UUID productId, String productName, @Nullable String imageUrl, List<Option> options, int quantity,
+        Price unitPrice, Price lineTotal) {
     }
 
-    public static OrderResponse from(Order order) {
+    public static OrderResponse from(Order order, Duration paymentWindow) {
         var quote = order.quote();
         var delivery = order.delivery();
         return new OrderResponse(
             order.id(), order.reference(), order.status().name(),
-            new Business(order.businessId(), order.businessDisplayName()),
+            new Business(order.businessId(), order.businessDisplayName(), order.businessLogoUrl()),
             new Location(order.locationId(), order.locationName()),
             new Delivery(
                 delivery.pin().latitude(), delivery.pin().longitude(), delivery.landmark(), delivery.label(),
@@ -64,7 +66,7 @@ public record OrderResponse(
                 delivery.street(), delivery.neighborhood(), delivery.city(), delivery.buildingDetails()),
             order.lines().stream()
                 .map(line -> new Line(
-                    line.id(), line.productId(), line.productName(),
+                    line.id(), line.productId(), line.productName(), line.imageUrl(),
                     line.options().stream()
                         .map(option -> new Option(option.optionId(), option.optionName(), Price.from(option.priceDelta())))
                         .toList(),
@@ -73,6 +75,6 @@ public record OrderResponse(
             Price.from(quote.subtotal()), Price.from(quote.deliveryFee()), Price.from(quote.commission()),
             quote.commissionRateBasisPoints(), Price.from(quote.total()), order.placedAt(), order.paidAt(),
             order.acceptedAt(), order.preparingAt(), order.readyAt(), order.rejectedAt(), order.cancelledAt(),
-            order.statusReason());
+            order.statusReason(), order.paymentDeadline(paymentWindow));
     }
 }

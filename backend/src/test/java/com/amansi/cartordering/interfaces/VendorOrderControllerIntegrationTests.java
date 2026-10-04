@@ -48,8 +48,8 @@ class VendorOrderControllerIntegrationTests extends PostgresRedisIntegrationTest
         "paidAt", "acceptedAt", "preparingAt", "readyAt", "rejectedAt", "cancelledAt", "respondBy");
     private static final Set<String> LOCATION_KEYS = Set.of("id", "name");
     private static final Set<String> DELIVERY_KEYS = Set.of(
-        "recipientName", "recipientPhone", "landmark", "street", "neighborhood", "city", "buildingDetails");
-    private static final Set<String> LINE_KEYS = Set.of("productName", "options", "quantity", "unitPrice", "lineTotal");
+        "recipientName", "recipientPhone", "landmark", "street", "neighborhood", "city", "buildingDetails", "note");
+    private static final Set<String> LINE_KEYS = Set.of("productName", "imageUrl", "options", "quantity", "unitPrice", "lineTotal");
     private static final Set<String> OPTION_KEYS = Set.of("name");
     private static final Set<String> MONEY_KEYS = Set.of("amountMinorUnits", "currency");
 
