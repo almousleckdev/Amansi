@@ -1,7 +1,6 @@
 package com.amansi.cartordering.interfaces;
 
 import com.amansi.cartordering.application.VendorOrderService;
-import com.amansi.cartordering.domain.OrderStatus;
 import com.amansi.cartordering.domain.VendorOrderSort;
 import com.amansi.platform.api.ReasonRequest;
 import com.amansi.sharedkernel.Page;
@@ -16,11 +15,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Arrays;
-import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 @RestController
@@ -41,7 +37,7 @@ public class VendorOrderController {
             @RequestParam(defaultValue = "newest") String sort,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return service.list(statusesOf(status), sortOf(sort), PageRequest.of(page, size, MAX_PAGE_SIZE))
+        return service.list(OrderStatusFilter.parse(status), sortOf(sort), PageRequest.of(page, size, MAX_PAGE_SIZE))
             .map(VendorOrderResponse::from);
     }
 
@@ -80,19 +76,6 @@ public class VendorOrderController {
     @PostMapping("/{orderId}/cancel")
     public VendorOrderResponse cancel(@PathVariable UUID orderId, @Valid @RequestBody ReasonRequest request) {
         return VendorOrderResponse.from(service.cancel(orderId, request.reason()));
-    }
-
-    private static Set<OrderStatus> statusesOf(@Nullable String status) {
-        if (status == null || status.isBlank()) {
-            return EnumSet.noneOf(OrderStatus.class);
-        }
-        try {
-            var statuses = EnumSet.noneOf(OrderStatus.class);
-            Arrays.stream(status.split(",")).map(String::trim).map(OrderStatus::valueOf).forEach(statuses::add);
-            return statuses;
-        } catch (IllegalArgumentException unknown) {
-            throw new IllegalArgumentException("unknown order status");
-        }
     }
 
     private static VendorOrderSort sortOf(String sort) {
