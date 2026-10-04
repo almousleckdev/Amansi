@@ -1,3 +1,4 @@
+import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/widgets/grouped_row.dart';
@@ -39,7 +40,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(Divider), findsNWidgets(2));
+    expect(find.byType(AmansiDivider), findsNWidgets(2));
   });
 
   testWidgets('renders no dividers for a single row', (tester) async {
@@ -49,6 +50,6 @@ void main() {
       ),
     );
 
-    expect(find.byType(Divider), findsNothing);
+    expect(find.byType(AmansiDivider), findsNothing);
   });
 }

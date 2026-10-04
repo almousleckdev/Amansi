@@ -58,15 +58,11 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
             email: _emailController.text.trim().isEmpty ? null : _emailController.text.trim(),
           );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.profileSaveSuccessMessage)),
-        );
+        showAmansiMessage(context, l10n.profileSaveSuccessMessage);
       }
     } on ApiException catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.errorGeneric)),
-        );
+        showAmansiMessage(context, l10n.errorGeneric);
       }
     }
   }
@@ -79,12 +75,8 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
   }) async {
     final l10n = AppLocalizations.of(context);
     final draftController = TextEditingController(text: controller.text);
-    final saved = await showModalBottomSheet<bool>(
+    final saved = await showAmansiModalSheet<bool>(
       context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
       builder: (sheetContext) => Padding(
         padding: EdgeInsets.only(
           left: AmansiSpacing.m,
@@ -134,15 +126,11 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
       if (mounted) setState(() => _avatarUrl = profile.avatarUrl);
     } on ApiException catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.avatarUpdateFailedMessage)),
-        );
+        showAmansiMessage(context, l10n.avatarUpdateFailedMessage);
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.errorGeneric)),
-        );
+        showAmansiMessage(context, l10n.errorGeneric);
       }
     } finally {
       _pickingAvatar = false;
@@ -190,9 +178,7 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
       );
     } on ApiException catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.errorGeneric)),
-        );
+        showAmansiMessage(context, l10n.errorGeneric);
       }
     }
   }
@@ -204,13 +190,7 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
 
     return Scaffold(
       backgroundColor: AmansiColors.surfaceMuted,
-      appBar: AppBar(
-        backgroundColor: AmansiColors.surface,
-        surfaceTintColor: Colors.transparent,
-        centerTitle: true,
-        leading: const AmansiBackButton(),
-        title: Text(l10n.myAccountTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
-      ),
+      appBar: AmansiAppBar(title: l10n.myAccountTitle),
       body: profileAsync.when(
         loading: () => const Center(child: CircularProgressIndicator.adaptive()),
         error: (_, _) => Center(
@@ -275,14 +255,7 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
                   height: 20,
                   child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                 )
-              : CircleAvatar(
-                  radius: 20,
-                  backgroundColor: AmansiColors.surfaceMuted,
-                  backgroundImage: _avatarUrl != null ? NetworkImage(_avatarUrl!) : null,
-                  child: _avatarUrl == null
-                      ? const Icon(Icons.person_outline, size: 20, color: AmansiColors.primary)
-                      : null,
-                ),
+              : AmansiAvatar(imageUrl: _avatarUrl, size: 40, backgroundColor: AmansiColors.surfaceMuted),
         ),
         GroupedRow(
           label: l10n.nameFieldLabel,

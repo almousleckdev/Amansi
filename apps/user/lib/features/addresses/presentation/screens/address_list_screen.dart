@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_error_localizer.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/network_providers.dart';
+import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../user_auth/presentation/screens/phone_entry_screen.dart';
 import '../providers/address_list_provider.dart';
 import '../providers/selected_address_provider.dart';
 import '../widgets/address_list_tile.dart';
@@ -34,9 +34,7 @@ class AddressListScreen extends ConsumerWidget {
       ref.invalidate(addressListProvider);
     } on ApiException catch (error) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(localizeApiError(context, error))),
-        );
+        showAmansiMessage(context, localizeApiError(context, error));
       }
     }
   }
@@ -51,20 +49,9 @@ class AddressListScreen extends ConsumerWidget {
       ref.invalidate(addressListProvider);
     } on ApiException catch (error) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(localizeApiError(context, error))),
-        );
+        showAmansiMessage(context, localizeApiError(context, error));
       }
     }
-  }
-
-  Future<void> _logInAgain(BuildContext context, WidgetRef ref) async {
-    await ref.read(authTokenStoreProvider).clear();
-    if (!context.mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const PhoneEntryScreen()),
-      (route) => false,
-    );
   }
 
   @override
@@ -73,62 +60,32 @@ class AddressListScreen extends ConsumerWidget {
     final addressesAsync = ref.watch(addressListProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AmansiColors.surface,
-        surfaceTintColor: Colors.transparent,
-        centerTitle: true,
-        leading: const AmansiBackButton(),
-        title: Text(
-          l10n.myAddressesTitle,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
+      appBar: AmansiAppBar(
+        title: l10n.myAddressesTitle,
         actions: [
-          TextButton(
+          AmansiTextButton(
+            label: l10n.addAddressAction,
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const AddressFormScreen()),
+              MaterialPageRoute<void>(
+                builder: (_) => const AddressFormScreen(),
+              ),
             ),
-            child: Text(l10n.addAddressAction),
           ),
         ],
       ),
       body: addressesAsync.when(
         loading: () => const ShimmerListView(itemCount: 4),
-        error: (error, _) {
-          final isApiException = error is ApiException;
-          final message = isApiException
-              ? localizeApiError(context, error)
-              : l10n.errorGeneric;
-          final isSessionExpired =
-              isApiException && error.kind == ApiErrorKind.sessionExpired;
-          return Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.error_outline, size: 40),
-                const SizedBox(height: 8),
-                Text(message),
-                const SizedBox(height: 12),
-                if (isSessionExpired)
-                  AmansiButton(
-                    label: l10n.logInAgainAction,
-                    onPressed: () => _logInAgain(context, ref),
-                  )
-                else
-                  AmansiButton(
-                    label: l10n.tryAgainAction,
-                    onPressed: () => ref.invalidate(addressListProvider),
-                  ),
-              ],
-            ),
-          );
-        },
+        error: (error, _) => ErrorRetryView(
+          error: error,
+          onRetry: () => ref.invalidate(addressListProvider),
+        ),
         data: (addresses) {
           if (addresses.isEmpty) {
             return Center(child: Text(l10n.noSavedAddressesYet));
           }
           return ListView.separated(
             itemCount: addresses.length,
-            separatorBuilder: (context, index) => const Divider(height: 1),
+            separatorBuilder: (context, index) => const AmansiDivider(),
             itemBuilder: (context, index) {
               final address = addresses[index];
               return AddressListTile(

@@ -17,7 +17,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
   bool _recordingProtection = true;
 
   void _showComingSoon(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    showAmansiMessage(context, message);
   }
 
   @override
@@ -25,13 +25,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AmansiColors.surfaceMuted,
-      appBar: AppBar(
-        backgroundColor: AmansiColors.surface,
-        surfaceTintColor: Colors.transparent,
-        centerTitle: true,
-        leading: const AmansiBackButton(),
-        title: Text(l10n.privacyTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
-      ),
+      appBar: AmansiAppBar(title: l10n.privacyTitle),
       body: ListView(
         padding: const EdgeInsets.all(AmansiSpacing.m),
         children: [

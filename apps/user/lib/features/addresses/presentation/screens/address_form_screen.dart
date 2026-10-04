@@ -134,7 +134,9 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
       _latitude = picked.latitude;
       _longitude = picked.longitude;
       if (picked.street != null) _streetController.text = picked.street!;
-      if (picked.neighborhood != null) _neighborhoodController.text = picked.neighborhood!;
+      if (picked.neighborhood != null) {
+        _neighborhoodController.text = picked.neighborhood!;
+      }
       if (picked.city != null) _cityController.text = picked.city!;
     });
   }
@@ -144,9 +146,13 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
     final result = await Navigator.of(context).push<PickedLocation>(
       MaterialPageRoute<PickedLocation>(
         builder: (_) => LocationSearchScreen(
-          title: widget.isEditing ? l10n.editAddressTitle : l10n.newAddressTitle,
+          title: widget.isEditing
+              ? l10n.editAddressTitle
+              : l10n.newAddressTitle,
           initial: LatLng(latitude: _latitude, longitude: _longitude),
-          autoLocate: !widget.isEditing && ref.read(envConfigProvider).useDeviceLocation,
+          autoLocate:
+              !widget.isEditing &&
+              ref.read(envConfigProvider).useDeviceLocation,
           locationService: ref.read(locationServiceProvider),
           placeService: ref.read(placeAutocompleteServiceProvider),
         ),
@@ -235,52 +241,44 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AmansiColors.surface,
-        surfaceTintColor: Colors.transparent,
-        centerTitle: true,
-        leading: const AmansiBackButton(),
-        title: Text(
-          widget.isEditing ? l10n.editAddressTitle : l10n.newAddressTitle,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
+      appBar: AmansiAppBar(
+        title: widget.isEditing ? l10n.editAddressTitle : l10n.newAddressTitle,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AmansiSpacing.m),
         child: Column(
           children: [
-            Material(
-              color: Colors.transparent,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(8),
-                onTap: _openLocationSearch,
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AmansiSpacing.m,
-                    vertical: AmansiSpacing.m,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AmansiColors.primary),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _locationChosen
-                              ? _locationSummary(l10n)
-                              : l10n.selectDeliveryAddressAction,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AmansiColors.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
+            AmansiTappable(
+              onTap: _openLocationSearch,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AmansiSpacing.m,
+                  vertical: AmansiSpacing.m,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AmansiColors.primary),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _locationChosen
+                            ? _locationSummary(l10n)
+                            : l10n.selectDeliveryAddressAction,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AmansiColors.primary,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const Icon(Icons.chevron_right, color: AmansiColors.primary),
-                    ],
-                  ),
+                    ),
+                    const AmansiIcon(
+                      AmansiIcons.chevronRight,
+                      color: AmansiColors.primary,
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -295,20 +293,23 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
             Wrap(
               spacing: AmansiSpacing.s,
               children: [
-                ChoiceChip(
-                  label: Text(l10n.labelHome),
+                AmansiChip(
+                  label: l10n.labelHome,
                   selected: _labelKind == AddressLabel.home,
-                  onSelected: (_) => setState(() => _labelKind = AddressLabel.home),
+                  onPressed: () =>
+                      setState(() => _labelKind = AddressLabel.home),
                 ),
-                ChoiceChip(
-                  label: Text(l10n.labelOffice),
+                AmansiChip(
+                  label: l10n.labelOffice,
                   selected: _labelKind == AddressLabel.office,
-                  onSelected: (_) => setState(() => _labelKind = AddressLabel.office),
+                  onPressed: () =>
+                      setState(() => _labelKind = AddressLabel.office),
                 ),
-                ChoiceChip(
-                  label: Text(l10n.labelCustom),
+                AmansiChip(
+                  label: l10n.labelCustom,
                   selected: _labelKind == AddressLabel.custom,
-                  onSelected: (_) => setState(() => _labelKind = AddressLabel.custom),
+                  onPressed: () =>
+                      setState(() => _labelKind = AddressLabel.custom),
                 ),
               ],
             ),

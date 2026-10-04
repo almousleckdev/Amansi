@@ -32,10 +32,10 @@ class _AppShellState extends State<AppShell> {
         currentIndex: _index,
         onTap: (index) => setState(() => _index = index),
         items: [
-          AmansiGlassNavItem(icon: Icons.home_outlined, label: l10n.homeTabLabel),
-          AmansiGlassNavItem(icon: Icons.explore_outlined, label: l10n.exploreTabLabel),
-          AmansiGlassNavItem(icon: Icons.receipt_long_outlined, label: l10n.ordersTabLabel),
-          AmansiGlassNavItem(icon: Icons.person_outline, label: l10n.profileTabLabel),
+          AmansiGlassNavItem(icon: AmansiIcons.home, label: l10n.homeTabLabel),
+          AmansiGlassNavItem(icon: AmansiIcons.explore, label: l10n.exploreTabLabel),
+          AmansiGlassNavItem(icon: AmansiIcons.orders, label: l10n.ordersTabLabel),
+          AmansiGlassNavItem(icon: AmansiIcons.profile, label: l10n.profileTabLabel),
         ],
       ),
     );

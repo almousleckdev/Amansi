@@ -23,7 +23,7 @@ class GroupedRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return AmansiTappable(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -62,7 +62,7 @@ class GroupedRow extends StatelessWidget {
             ],
             if (showChevron) ...[
               const SizedBox(width: 4),
-              const Icon(Icons.chevron_right, color: AmansiColors.textMuted),
+              const AmansiIcon(AmansiIcons.chevronRight, color: AmansiColors.textMuted),
             ],
           ],
         ),

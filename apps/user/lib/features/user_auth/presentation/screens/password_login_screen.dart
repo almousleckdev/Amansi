@@ -90,9 +90,7 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).errorGeneric)),
-        );
+        showAmansiMessage(context, AppLocalizations.of(context).errorGeneric);
       }
     } finally {
       if (mounted) setState(() => _isSocialSigningIn = false);
@@ -192,7 +190,7 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
                             onTap: () => Navigator.of(context).canPop()
                                 ? Navigator.of(context).pop()
                                 : null,
-                            child: const Icon(Icons.close, color: AmansiColors.primary, size: 32),
+                            child: const AmansiIcon(AmansiIcons.close, color: AmansiColors.primary, size: 32),
                           ),
                         ],
                       ),

@@ -9,7 +9,8 @@ class ExploreCategorySection {
   final List<CategoryDto> categories;
 }
 
-class ExploreCategoriesNotifier extends AutoDisposeAsyncNotifier<List<ExploreCategorySection>> {
+class ExploreCategoriesNotifier
+    extends AutoDisposeAsyncNotifier<List<ExploreCategorySection>> {
   static const _kinds = ['CUISINE', 'DIETARY', 'TAG'];
 
   @override
@@ -19,7 +20,9 @@ class ExploreCategoriesNotifier extends AutoDisposeAsyncNotifier<List<ExploreCat
     final sections = <ExploreCategorySection>[];
     for (var i = 0; i < _kinds.length; i++) {
       if (results[i].isNotEmpty) {
-        sections.add(ExploreCategorySection(kind: _kinds[i], categories: results[i]));
+        sections.add(
+          ExploreCategorySection(kind: _kinds[i], categories: results[i]),
+        );
       }
     }
     return sections;
@@ -27,6 +30,7 @@ class ExploreCategoriesNotifier extends AutoDisposeAsyncNotifier<List<ExploreCat
 }
 
 final exploreCategoriesProvider =
-    AsyncNotifierProvider.autoDispose<ExploreCategoriesNotifier, List<ExploreCategorySection>>(
-  ExploreCategoriesNotifier.new,
-);
+    AsyncNotifierProvider.autoDispose<
+      ExploreCategoriesNotifier,
+      List<ExploreCategorySection>
+    >(ExploreCategoriesNotifier.new);

@@ -29,6 +29,9 @@ class AmansiListTile extends StatelessWidget {
         onTap: onTap,
       );
     }
-    return ListTile(title: title, subtitle: subtitle, leading: leading, trailing: trailing, onTap: onTap);
+    return Material(
+      type: MaterialType.transparency,
+      child: ListTile(title: title, subtitle: subtitle, leading: leading, trailing: trailing, onTap: onTap),
+    );
   }
 }

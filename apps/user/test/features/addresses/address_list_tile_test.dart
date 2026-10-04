@@ -133,7 +133,9 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byIcon(Icons.edit_outlined));
+    expect(find.byIcon(Icons.edit_outlined), findsNothing);
+    expect(find.byType(IconButton), findsNothing);
+    await tester.tap(find.byIcon(CupertinoIcons.pencil));
     await tester.pumpAndSettle();
 
     expect(find.byType(CupertinoActionSheet), findsOneWidget);

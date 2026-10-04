@@ -71,7 +71,7 @@ class RestaurantHeader extends StatelessWidget {
             Text(statusText, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 12)),
           ],
           if (rating != null || distanceMeters != null) ...[
-            const Divider(height: AmansiSpacing.l),
+            const AmansiDivider(spacing: AmansiSpacing.l),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [

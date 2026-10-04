@@ -1,15 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:amansi_design_system/amansi_design_system.dart';
 
-const _categoryIcons = <String, IconData>{
-  'african cuisine': Icons.dinner_dining_outlined,
-  'grilled food': Icons.outdoor_grill_outlined,
-  'sandwiches': Icons.lunch_dining_outlined,
-  'desserts': Icons.icecream_outlined,
-  'drinks': Icons.local_drink_outlined,
-  'breakfast': Icons.free_breakfast_outlined,
-  'fast food': Icons.fastfood_outlined,
+const _categoryIcons = <String, AmansiIconData>{
+  'african cuisine': AmansiIcons.dinner,
+  'grilled food': AmansiIcons.grill,
+  'sandwiches': AmansiIcons.sandwich,
+  'desserts': AmansiIcons.dessert,
+  'drinks': AmansiIcons.drink,
+  'breakfast': AmansiIcons.breakfast,
+  'fast food': AmansiIcons.fastFood,
 };
 
-IconData categoryIconFor(String name) {
-  return _categoryIcons[name.trim().toLowerCase()] ?? Icons.restaurant_outlined;
+AmansiIconData categoryIconFor(String name) {
+  return _categoryIcons[name.trim().toLowerCase()] ?? AmansiIcons.restaurant;
 }

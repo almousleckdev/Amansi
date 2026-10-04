@@ -86,7 +86,7 @@ class AddressListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return InkWell(
+    return AmansiTappable(
       onTap: onDeliverHere,
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -146,8 +146,9 @@ class AddressListTile extends StatelessWidget {
                 ],
               ),
             ),
-            IconButton(
-              icon: const Icon(Icons.edit_outlined, color: AmansiColors.primary),
+            AmansiIconButton(
+              icon: AmansiIcons.edit,
+              color: AmansiColors.primary,
               onPressed: () => _showActions(context),
             ),
           ],

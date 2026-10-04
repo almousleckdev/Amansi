@@ -181,16 +181,7 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AmansiColors.surface,
-        surfaceTintColor: Colors.transparent,
-        centerTitle: true,
-        leading: const AmansiBackButton(),
-        title: Text(
-          widget.title,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-      ),
+      appBar: AmansiAppBar(title: widget.title),
       body: Column(
         children: [
           Padding(
@@ -214,17 +205,24 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
                 Positioned(
                   right: AmansiSpacing.m,
                   bottom: AmansiSpacing.m,
-                  child: Material(
-                    color: AmansiColors.surface,
-                    shape: const CircleBorder(),
-                    elevation: 3,
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      color: AmansiColors.surface,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Color(0x33000000),
+                          blurRadius: 6,
+                          offset: Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: AmansiTappable(
                       onTap: _useCurrentPosition,
                       child: const Padding(
                         padding: EdgeInsets.all(AmansiSpacing.s),
-                        child: Icon(
-                          Icons.my_location,
+                        child: AmansiIcon(
+                          AmansiIcons.myLocation,
                           color: AmansiColors.primary,
                         ),
                       ),
@@ -252,51 +250,51 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
           ),
         ],
       ),
-      child: Material(
-        color: AmansiColors.surface,
+      child: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-        clipBehavior: Clip.antiAlias,
-        child: SafeArea(
-          top: false,
-          child: _searchError != null
-              ? Padding(
-                  padding: const EdgeInsets.all(AmansiSpacing.m),
-                  child: Text(
-                    _searchError!,
-                    style: const TextStyle(color: AmansiColors.danger),
-                  ),
-                )
-              : _predictions.isNotEmpty
-              ? ListView.separated(
-                  shrinkWrap: true,
-                  padding: const EdgeInsets.symmetric(
-                    vertical: AmansiSpacing.s,
-                  ),
-                  itemCount: _predictions.length,
-                  separatorBuilder: (context, index) =>
-                      const Divider(height: 1),
-                  itemBuilder: (context, index) {
-                    final prediction = _predictions[index];
-                    return ListTile(
-                      leading: const Icon(
-                        Icons.place_outlined,
-                        color: AmansiColors.primary,
+        child: ColoredBox(
+          color: AmansiColors.surface,
+          child: SafeArea(
+            top: false,
+            child: _searchError != null
+                ? Padding(
+                    padding: const EdgeInsets.all(AmansiSpacing.m),
+                    child: Text(
+                      _searchError!,
+                      style: const TextStyle(color: AmansiColors.danger),
+                    ),
+                  )
+                : _predictions.isNotEmpty
+                ? ListView.separated(
+                    shrinkWrap: true,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AmansiSpacing.s,
+                    ),
+                    itemCount: _predictions.length,
+                    separatorBuilder: (context, index) => const AmansiDivider(),
+                    itemBuilder: (context, index) {
+                      final prediction = _predictions[index];
+                      return AmansiListTile(
+                        leading: const AmansiIcon(
+                          AmansiIcons.place,
+                          color: AmansiColors.primary,
+                        ),
+                        title: Text(prediction.description),
+                        onTap: () => _selectPrediction(prediction),
+                      );
+                    },
+                  )
+                : Padding(
+                    padding: const EdgeInsets.all(AmansiSpacing.m),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: AmansiButton(
+                        label: l10n.useThisLocationAction,
+                        onPressed: _confirmPinnedLocation,
                       ),
-                      title: Text(prediction.description),
-                      onTap: () => _selectPrediction(prediction),
-                    );
-                  },
-                )
-              : Padding(
-                  padding: const EdgeInsets.all(AmansiSpacing.m),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: AmansiButton(
-                      label: l10n.useThisLocationAction,
-                      onPressed: _confirmPinnedLocation,
                     ),
                   ),
-                ),
+          ),
         ),
       ),
     );
@@ -305,7 +303,7 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
   Widget? _statusBanner(AppLocalizations l10n) {
     if (!_serviceEnabled) {
       return _StatusBannerContent(
-        icon: Icons.location_off_outlined,
+        icon: AmansiIcons.locationOff,
         message: l10n.gpsDisabledMessage,
       );
     }
@@ -313,14 +311,14 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
       case LocationPermissionStatus.notRequested:
       case LocationPermissionStatus.denied:
         return _StatusBannerContent(
-          icon: Icons.location_on_outlined,
+          icon: AmansiIcons.locationOn,
           message: l10n.locationPermissionRationale,
           actionLabel: l10n.tryAgainAction,
           onAction: _requestPermission,
         );
       case LocationPermissionStatus.deniedForever:
         return _StatusBannerContent(
-          icon: Icons.location_off_outlined,
+          icon: AmansiIcons.locationOff,
           message: l10n.locationPermissionRationale,
           actionLabel: l10n.openSettingsAction,
           onAction: _locationService.openAppSettings,
@@ -331,7 +329,7 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
         }
         if (_locationUnavailable) {
           return _StatusBannerContent(
-            icon: Icons.error_outline,
+            icon: AmansiIcons.error,
             message: l10n.locationUnavailableMessage,
             actionLabel: l10n.tryAgainAction,
             onAction: _useCurrentPosition,
@@ -354,11 +352,18 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
           left: AmansiSpacing.m,
           right: AmansiSpacing.m,
           top: AmansiSpacing.m,
-          child: Material(
-            color: AmansiColors.surface,
-            elevation: 6,
-            shadowColor: Colors.black26,
-            borderRadius: BorderRadius.circular(16),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: AmansiColors.surface,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: const [
+                BoxShadow(
+                  color: Colors.black26,
+                  blurRadius: 12,
+                  offset: Offset(0, 4),
+                ),
+              ],
+            ),
             child: Padding(
               padding: const EdgeInsets.all(AmansiSpacing.l),
               child: banner,
@@ -400,7 +405,7 @@ class _StatusBannerContent extends StatelessWidget {
     this.onAction,
   });
 
-  final IconData icon;
+  final AmansiIconData icon;
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
@@ -410,7 +415,7 @@ class _StatusBannerContent extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, color: AmansiColors.primary, size: 32),
+        AmansiIcon(icon, color: AmansiColors.primary, size: 32),
         const SizedBox(height: AmansiSpacing.s),
         Text(
           message,

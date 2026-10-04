@@ -257,20 +257,16 @@ class _AmansiOtpInputState extends State<AmansiOtpInput> {
         Stack(
           alignment: Alignment.center,
           children: [
-            // Invisible TextField to handle native keyboard, autofill, etc.
             Opacity(
               opacity: 0,
-              child: TextField(
+              child: AmansiInput(
+                hintText: '',
                 controller: widget.controller._textController,
                 focusNode: _focusNode,
                 keyboardType: TextInputType.number,
                 maxLength: widget.length,
                 autofocus: true,
-                showCursor: false,
-                decoration: const InputDecoration(
-                  counterText: '',
-                  border: InputBorder.none,
-                ),
+                style: AmansiInputStyle.plain,
               ),
             ),
             // Visible Custom UI

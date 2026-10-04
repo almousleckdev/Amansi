@@ -33,11 +33,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _clearCache(BuildContext context) {
     widget.clearCache();
     final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.cacheClearedMessage)));
+    showAmansiMessage(context, l10n.cacheClearedMessage);
   }
 
   void _showComingSoon(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    showAmansiMessage(context, message);
   }
 
   @override
@@ -45,13 +45,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AmansiColors.surfaceMuted,
-      appBar: AppBar(
-        backgroundColor: AmansiColors.surface,
-        surfaceTintColor: Colors.transparent,
-        centerTitle: true,
-        leading: const AmansiBackButton(),
-        title: Text(l10n.settingsTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
-      ),
+      appBar: AmansiAppBar(title: l10n.settingsTitle),
       body: ListView(
         padding: const EdgeInsets.all(AmansiSpacing.m),
         children: [

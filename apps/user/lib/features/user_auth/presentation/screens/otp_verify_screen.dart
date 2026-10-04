@@ -125,7 +125,7 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
             const SizedBox(height: AmansiSpacing.l),
             SizedBox(
               height: 24.0,
-              child: authState.isLoading ? const Center(child: CircularProgressIndicator()) : null,
+              child: authState.isLoading ? const Center(child: CircularProgressIndicator.adaptive()) : null,
             ),
             Center(
               child: AmansiCountdownLink(

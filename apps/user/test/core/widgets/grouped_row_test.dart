@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/widgets/grouped_row.dart';
@@ -63,5 +64,30 @@ void main() {
     await tester.pump();
 
     expect(tapped, isTrue);
+  });
+
+  testWidgets('uses a Cupertino chevron and no ripple on iOS', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.iOS),
+        home: const Scaffold(body: GroupedRow(label: 'Settings')),
+      ),
+    );
+
+    expect(find.byIcon(CupertinoIcons.chevron_right), findsOneWidget);
+    expect(find.byIcon(Icons.chevron_right), findsNothing);
+    expect(find.byType(InkWell), findsNothing);
+  });
+
+  testWidgets('uses a Material chevron and a ripple on Android', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.android),
+        home: const Scaffold(body: GroupedRow(label: 'Settings')),
+      ),
+    );
+
+    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+    expect(find.byType(InkWell), findsOneWidget);
   });
 }
