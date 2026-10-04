@@ -36,11 +36,12 @@ public record BookingResponse(
     }
 
     public record Item(
-        UUID productId, String productName, List<Option> options, int quantity, Price unitPrice, Price lineTotal) {
+        UUID productId, String productName, @Nullable String imageUrl, List<Option> options, int quantity,
+        Price unitPrice, Price lineTotal) {
 
         static Item from(BookingItem item) {
             return new Item(
-                item.productId(), item.productName(),
+                item.productId(), item.productName(), item.imageUrl(),
                 item.options().stream().map(option -> new Option(option.optionId(), option.name())).toList(),
                 item.quantity(), Price.of(item.unitPrice()), Price.of(item.lineTotal()));
         }

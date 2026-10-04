@@ -312,4 +312,48 @@ class BookingTests {
         assertThat(BookingStatus.DECLINED.isOpen()).isFalse();
         assertThat(BookingStatus.CANCELLED.isOpen()).isFalse();
     }
+
+    @Test
+    void aBookingIsFinishedOnceItIsDeclinedCancelledOrItsTimeHasPassed() {
+        var declined = pending();
+        declined.decline(NOW, "Complet");
+        var cancelled = pending();
+        cancelled.cancelByCustomer(NOW, "Imprévu");
+        var late = STARTS_AT.plus(Duration.ofMinutes(1));
+
+        assertThat(declined.isFinished(NOW)).isTrue();
+        assertThat(cancelled.isFinished(NOW)).isTrue();
+        assertThat(pending().isFinished(late)).isTrue();
+        assertThat(pending().isFinished(NOW)).isFalse();
+    }
+
+    @Test
+    void aFinishedBookingCanBeHiddenFromTheCustomerWithoutChangingItsStatus() {
+        var accepted = pending();
+        accepted.accept(NOW);
+        var late = STARTS_AT.plus(Duration.ofHours(3));
+
+        accepted.hideFromCustomer(late);
+
+        assertThat(accepted.hiddenByCustomer()).isTrue();
+        assertThat(accepted.status()).isEqualTo(BookingStatus.ACCEPTED);
+        assertThat(pending().hiddenByCustomer()).isFalse();
+    }
+
+    @Test
+    void aBookingThatIsStillOpenCannotBeHidden() {
+        var accepted = pending();
+        accepted.accept(NOW);
+
+        assertThatThrownBy(() -> pending().hideFromCustomer(NOW)).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> accepted.hideFromCustomer(NOW)).isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    void aDishKeepsTheImageItWasBookedWith() {
+        var withImage = new BookingItem(UUID.randomUUID(), "Poulet", xof(2000), 1, List.of(), "https://img/p.png");
+
+        assertThat(withImage.imageUrl()).isEqualTo("https://img/p.png");
+        assertThat(item(1, 1000).imageUrl()).isNull();
+    }
 }

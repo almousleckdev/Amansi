@@ -26,6 +26,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -385,5 +386,56 @@ class BookingControllerIntegrationTests extends PostgresRedisIntegrationTest {
                 .param("date", "2026-10-10").param("partySize", "8").param("excludingBookingId", id)
                 .header("Authorization", moussa))
             .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void aCustomerDeletesAFinishedBookingAndItDisappearsFromTheirList() throws Exception {
+        var id = createdId(awa, bookingJson(19, 2, "[]"));
+        cancel(awa, id, "Imprévu").andExpect(status().isOk());
+
+        mockMvc.perform(delete("/api/v1/customer/bookings/" + id).header("Authorization", awa))
+            .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/v1/customer/bookings").header("Authorization", awa))
+            .andExpect(jsonPath("$.total").value(0));
+        mockMvc.perform(get("/api/v1/customer/bookings/" + id).header("Authorization", awa))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void anOpenBookingCannotBeDeletedAndAStrangerGetsNotFound() throws Exception {
+        var id = createdId(awa, bookingJson(19, 2, "[]"));
+
+        mockMvc.perform(delete("/api/v1/customer/bookings/" + id).header("Authorization", awa))
+            .andExpect(status().isConflict());
+        mockMvc.perform(delete("/api/v1/customer/bookings/" + id).header("Authorization", moussa))
+            .andExpect(status().isNotFound());
+        mockMvc.perform(delete("/api/v1/customer/bookings/" + id))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void theRestaurantStillSeesABookingTheCustomerDeleted() throws Exception {
+        var id = createdId(awa, bookingJson(19, 2, "[]"));
+        cancel(awa, id, "Imprévu").andExpect(status().isOk());
+        mockMvc.perform(delete("/api/v1/customer/bookings/" + id).header("Authorization", awa))
+            .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/v1/vendor/bookings/" + id).header("Authorization", ownerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("CANCELLED"))
+            .andExpect(jsonPath("$.reason").value("Imprévu"));
+    }
+
+    @Test
+    void bothSidesSeeTheImageOfAPreOrderedDish() throws Exception {
+        seed.image(business, riz, "https://img.test/riz.png", 0);
+        var dishes = "[{\"productId\":\"%s\",\"optionIds\":[\"%s\"],\"quantity\":1}]".formatted(riz, large);
+        var id = createdId(awa, bookingJson(19, 2, dishes));
+
+        mockMvc.perform(get("/api/v1/customer/bookings/" + id).header("Authorization", awa))
+            .andExpect(jsonPath("$.items[0].imageUrl").value("https://img.test/riz.png"));
+        mockMvc.perform(get("/api/v1/vendor/bookings/" + id).header("Authorization", ownerToken))
+            .andExpect(jsonPath("$.items[0].imageUrl").value("https://img.test/riz.png"));
     }
 }

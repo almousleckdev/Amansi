@@ -332,4 +332,15 @@ class VendorBookingServiceIntegrationTests extends PostgresIntegrationTest {
         assertThat(seen.partySize()).isEqualTo(4);
         assertThat(seen.startsAt()).isEqualTo(EVENING);
     }
+
+    @Test
+    void aBookingTheCustomerDeletedIsStillInTheRestaurantsHistory() {
+        var id = seed.booking(UUID.randomUUID(), businessA, locationA, NOW.minusSeconds(86_400), 2, "ACCEPTED");
+        seed.hideBookingFromCustomer(id);
+
+        var history = owner(businessA, () -> vendor.list(VendorBookingView.HISTORY, PageRequest.of(0, 20, 50)));
+
+        assertThat(history.items()).extracting(Booking::id).contains(id);
+        assertThat(owner(businessA, () -> vendor.get(id)).hiddenByCustomer()).isTrue();
+    }
 }

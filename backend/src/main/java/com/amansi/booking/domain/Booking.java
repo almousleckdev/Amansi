@@ -33,13 +33,14 @@ public final class Booking {
     private BookingStatus status;
     private @Nullable String reason;
     private @Nullable Instant respondedAt;
+    private boolean hiddenByCustomer;
     private Instant updatedAt;
 
     private Booking(
             UUID id, UUID customerId, UUID businessId, UUID locationId, String locationName,
             String businessDisplayName, Instant startsAt, int partySize, Occasion occasion, @Nullable String note,
             PhoneNumber contactPhone, List<BookingItem> items, BookingStatus status, @Nullable String reason,
-            @Nullable Instant respondedAt, Instant createdAt, Instant updatedAt) {
+            @Nullable Instant respondedAt, boolean hiddenByCustomer, Instant createdAt, Instant updatedAt) {
         this.id = id;
         this.customerId = customerId;
         this.businessId = businessId;
@@ -55,6 +56,7 @@ public final class Booking {
         this.status = status;
         this.reason = reason;
         this.respondedAt = respondedAt;
+        this.hiddenByCustomer = hiddenByCustomer;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -66,18 +68,18 @@ public final class Booking {
         requireValidDetails(partySize, items);
         return new Booking(
             UUID.randomUUID(), customerId, businessId, locationId, locationName, businessDisplayName, startsAt,
-            partySize, occasion, normalizedNote(note), contactPhone, items, BookingStatus.PENDING, null, null, now,
-            now);
+            partySize, occasion, normalizedNote(note), contactPhone, items, BookingStatus.PENDING, null, null, false,
+            now, now);
     }
 
     public static Booking reconstitute(
             UUID id, UUID customerId, UUID businessId, UUID locationId, String locationName,
             String businessDisplayName, Instant startsAt, int partySize, Occasion occasion, @Nullable String note,
             PhoneNumber contactPhone, List<BookingItem> items, BookingStatus status, @Nullable String reason,
-            @Nullable Instant respondedAt, Instant createdAt, Instant updatedAt) {
+            @Nullable Instant respondedAt, boolean hiddenByCustomer, Instant createdAt, Instant updatedAt) {
         return new Booking(
             id, customerId, businessId, locationId, locationName, businessDisplayName, startsAt, partySize, occasion,
-            note, contactPhone, items, status, reason, respondedAt, createdAt, updatedAt);
+            note, contactPhone, items, status, reason, respondedAt, hiddenByCustomer, createdAt, updatedAt);
     }
 
     public void accept(Instant now) {
@@ -134,6 +136,18 @@ public final class Booking {
         if (items.size() > MAX_ITEMS) {
             throw new IllegalArgumentException("a booking holds at most " + MAX_ITEMS + " dishes");
         }
+    }
+
+    public boolean isFinished(Instant now) {
+        return !status.isOpen() || now.isAfter(startsAt);
+    }
+
+    public void hideFromCustomer(Instant now) {
+        if (!isFinished(now)) {
+            throw new ConflictException("only a completed, declined or cancelled booking can be deleted");
+        }
+        this.hiddenByCustomer = true;
+        this.updatedAt = now;
     }
 
     public void cancelByRestaurant(Instant now, String reason) {
@@ -241,6 +255,10 @@ public final class Booking {
 
     public @Nullable Instant respondedAt() {
         return respondedAt;
+    }
+
+    public boolean hiddenByCustomer() {
+        return hiddenByCustomer;
     }
 
     public Instant createdAt() {

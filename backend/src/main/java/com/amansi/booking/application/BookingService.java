@@ -78,6 +78,10 @@ public class BookingService {
         return transactions.get(bookingId);
     }
 
+    public void delete(UUID bookingId) {
+        transactions.delete(bookingId);
+    }
+
     public Booking cancel(UUID bookingId, String reason) {
         return transactions.cancel(bookingId, reason);
     }
@@ -137,7 +141,9 @@ public class BookingService {
                 .filter(option -> optionIds.contains(option.id()))
                 .map(option -> new ChosenOption(option.id(), option.name(), option.priceDelta()))
                 .toList();
-            return new BookingItem(product.id(), product.name(), unitPrice, requested.quantity(), chosen);
+            return new BookingItem(
+                product.id(), product.name(), unitPrice, requested.quantity(), chosen,
+                product.imageUrls().isEmpty() ? null : product.imageUrls().get(0));
         } catch (IllegalArgumentException invalid) {
             throw new BookingRuleViolation(
                 Reason.INVALID_OPTIONS, "the chosen options are not valid for " + product.name());

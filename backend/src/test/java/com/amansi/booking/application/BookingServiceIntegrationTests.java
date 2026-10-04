@@ -454,4 +454,87 @@ class BookingServiceIntegrationTests extends PostgresIntegrationTest {
         assertThatThrownBy(() -> asCustomer(UUID.randomUUID(), () -> slots.slotsFor(location, DAY, 2, booking.id())))
             .isInstanceOf(ResourceNotFoundException.class);
     }
+
+    @Test
+    void aDishPreOrderedWithAnImageKeepsTheFirstImage() {
+        seed.image(business, riz, "https://img.test/riz-1.png", 0);
+        seed.image(business, riz, "https://img.test/riz-2.png", 1);
+        var customer = UUID.randomUUID();
+
+        var booking = asCustomer(customer, () -> service.request(
+            customer, request(19, 2, List.of(new RequestedItem(riz, List.of(regular), 1)))));
+
+        assertThat(booking.items().get(0).imageUrl()).isEqualTo("https://img.test/riz-1.png");
+        assertThat(asCustomer(customer, () -> service.get(booking.id())).items().get(0).imageUrl())
+            .isEqualTo("https://img.test/riz-1.png");
+    }
+
+    @Test
+    void aDishWithoutImagesHasNoImage() {
+        var customer = UUID.randomUUID();
+
+        var booking = asCustomer(customer, () -> service.request(
+            customer, request(19, 2, List.of(new RequestedItem(riz, List.of(regular), 1)))));
+
+        assertThat(booking.items().get(0).imageUrl()).isNull();
+    }
+
+    @Test
+    void aCustomerDeletesACancelledDeclinedOrCompletedBooking() {
+        var customer = UUID.randomUUID();
+        var cancelled = book(customer, 12, 2);
+        asCustomer(customer, () -> service.cancel(cancelled.id(), "Imprévu"));
+        var declined = seed.booking(customer, business, location, Instant.parse("2026-10-12T19:00:00Z"), 2, "DECLINED");
+        var completed = seed.booking(customer, business, location, NOW.minusSeconds(86_400), 2, "ACCEPTED");
+
+        asCustomer(customer, () -> {
+            service.delete(cancelled.id());
+            service.delete(declined);
+            service.delete(completed);
+            return null;
+        });
+
+        assertThat(asCustomer(customer, () -> service.list(null, PageRequest.of(0, 20, 50))).items()).isEmpty();
+        assertThat(asCustomer(customer, () -> service.list(null, PageRequest.of(0, 20, 50))).total()).isZero();
+        assertThatThrownBy(() -> asCustomer(customer, () -> service.get(cancelled.id())))
+            .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    void aBookingStillWaitingOrAcceptedInTheFutureCannotBeDeleted() {
+        var customer = UUID.randomUUID();
+        var pending = book(customer, 19, 2);
+        var accepted = book(customer, 20, 2);
+        seed.setBookingStatus(accepted.id(), "ACCEPTED");
+
+        assertThatThrownBy(() -> asCustomer(customer, () -> { service.delete(pending.id()); return null; }))
+            .isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> asCustomer(customer, () -> { service.delete(accepted.id()); return null; }))
+            .isInstanceOf(ConflictException.class);
+        assertThat(asCustomer(customer, () -> service.list(null, PageRequest.of(0, 20, 50))).total()).isEqualTo(2);
+    }
+
+    @Test
+    void aCustomerCannotDeleteSomeoneElsesBookingOrDeleteTwice() {
+        var owner = UUID.randomUUID();
+        var booking = book(owner, 19, 2);
+        asCustomer(owner, () -> service.cancel(booking.id(), "Imprévu"));
+
+        assertThatThrownBy(() -> asCustomer(UUID.randomUUID(), () -> { service.delete(booking.id()); return null; }))
+            .isInstanceOf(ResourceNotFoundException.class);
+
+        asCustomer(owner, () -> { service.delete(booking.id()); return null; });
+
+        assertThatThrownBy(() -> asCustomer(owner, () -> { service.delete(booking.id()); return null; }))
+            .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    void deletingABookingOnlyHidesItFromTheCustomerAndKeepsItsStatus() {
+        var customer = UUID.randomUUID();
+        var past = seed.booking(customer, business, location, NOW.minusSeconds(86_400), 5, "ACCEPTED");
+        asCustomer(customer, () -> { service.delete(past); return null; });
+
+        assertThat(seed.bookingStatus(past)).isEqualTo("ACCEPTED");
+    }
 }

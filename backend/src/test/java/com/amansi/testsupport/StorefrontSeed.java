@@ -203,6 +203,10 @@ public class StorefrontSeed {
         jdbc.update("update booking.booking set status = ? where id = ?", status, bookingId);
     }
 
+    public void hideBookingFromCustomer(UUID bookingId) {
+        jdbc.update("update booking.booking set hidden_by_customer = true where id = ?", bookingId);
+    }
+
     public String bookingStatus(UUID bookingId) {
         return jdbc.queryForObject("select status from booking.booking where id = ?", String.class, bookingId);
     }

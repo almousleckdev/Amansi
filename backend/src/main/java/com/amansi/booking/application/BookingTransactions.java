@@ -66,7 +66,22 @@ public class BookingTransactions {
     @Transactional(readOnly = true)
     @CustomerScoped
     public Booking get(UUID bookingId) {
-        return repository.findById(bookingId).orElseThrow(() -> new ResourceNotFoundException("booking not found"));
+        return repository.findById(bookingId)
+            .filter(booking -> !booking.hiddenByCustomer())
+            .orElseThrow(() -> new ResourceNotFoundException("booking not found"));
+    }
+
+    @Transactional
+    @CustomerScoped
+    public void delete(UUID bookingId) {
+        var booking = repository.findById(bookingId)
+            .filter(found -> !found.hiddenByCustomer())
+            .orElseThrow(() -> new ResourceNotFoundException("booking not found"));
+        var previous = booking.status();
+        booking.hideFromCustomer(clock.instant());
+        if (!repository.update(booking, previous)) {
+            throw changedMeanwhile();
+        }
     }
 
     @Transactional

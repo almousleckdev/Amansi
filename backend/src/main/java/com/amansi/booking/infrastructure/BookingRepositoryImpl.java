@@ -37,15 +37,16 @@ class BookingRepositoryImpl implements BookingRepository {
 
     private static final String SELECT = """
         select id, customer_id, business_id, location_id, business_display_name, location_name, starts_at, party_size,
-               occasion, note, contact_phone, status, reason, responded_at, created_at, updated_at
+               occasion, note, contact_phone, status, reason, responded_at, hidden_by_customer, created_at,
+               updated_at
         from booking.booking
         """;
 
     private record BookingRow(
         UUID id, UUID customerId, UUID businessId, UUID locationId, String businessDisplayName, String locationName,
         Instant startsAt, int partySize, Occasion occasion, @Nullable String note, PhoneNumber contactPhone,
-        BookingStatus status, @Nullable String reason, @Nullable Instant respondedAt, Instant createdAt,
-        Instant updatedAt) {
+        BookingStatus status, @Nullable String reason, @Nullable Instant respondedAt, boolean hiddenByCustomer,
+        Instant createdAt, Instant updatedAt) {
     }
 
     private final JdbcTemplate jdbc;
@@ -83,11 +84,11 @@ class BookingRepositoryImpl implements BookingRepository {
             """
             insert into booking.booking_item
                 (id, booking_id, business_id, product_id, product_name, unit_price_minor_units, currency, quantity,
-                 position)
-            values (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 position, image_url)
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             itemId, booking.id(), booking.businessId(), item.productId(), item.productName(),
-            item.unitPrice().amountMinorUnits(), item.unitPrice().currency().name(), item.quantity(), position);
+            item.unitPrice().amountMinorUnits(), item.unitPrice().currency().name(), item.quantity(), position, item.imageUrl());
         for (var option : item.options()) {
             jdbc.update(
                 """
@@ -111,11 +112,11 @@ class BookingRepositoryImpl implements BookingRepository {
         return jdbc.update(
             """
             update booking.booking
-            set status = ?, reason = ?, responded_at = ?, updated_at = ?
+            set status = ?, reason = ?, responded_at = ?, hidden_by_customer = ?, updated_at = ?
             where id = ? and status = ?
             """,
             booking.status().name(), booking.reason(), timestampOf(booking.respondedAt()),
-            Timestamp.from(booking.updatedAt()), booking.id(), previousStatus.name()) == 1;
+            booking.hiddenByCustomer(), Timestamp.from(booking.updatedAt()), booking.id(), previousStatus.name()) == 1;
     }
 
     @Override
@@ -151,7 +152,9 @@ class BookingRepositoryImpl implements BookingRepository {
             .addValue("locationId", locationId)
             .addValue("limit", pageRequest.size())
             .addValue("offset", pageRequest.offset());
-        var filter = locationId == null ? "" : " where location_id = :locationId";
+        var filter = locationId == null
+            ? " where not hidden_by_customer"
+            : " where not hidden_by_customer and location_id = :locationId";
         var rows = named.query(
             SELECT + filter + " order by starts_at desc, id limit :limit offset :offset", params,
             BookingRepositoryImpl::mapRow);
@@ -229,7 +232,7 @@ class BookingRepositoryImpl implements BookingRepository {
         var itemsByBooking = new HashMap<UUID, List<BookingItem>>();
         named.query(
             """
-            select id, booking_id, product_id, product_name, unit_price_minor_units, currency, quantity
+            select id, booking_id, product_id, product_name, unit_price_minor_units, currency, quantity, image_url
             from booking.booking_item
             where booking_id in (:ids)
             order by position
@@ -242,7 +245,7 @@ class BookingRepositoryImpl implements BookingRepository {
                     .add(new BookingItem(
                         (UUID) rs.getObject("product_id"), rs.getString("product_name"),
                         Money.of(rs.getLong("unit_price_minor_units"), CurrencyCode.valueOf(rs.getString("currency"))),
-                        rs.getInt("quantity"), optionsByItem.getOrDefault(itemId, List.of())));
+                        rs.getInt("quantity"), optionsByItem.getOrDefault(itemId, List.of()), rs.getString("image_url")));
             });
         return itemsByBooking;
     }
@@ -255,7 +258,7 @@ class BookingRepositoryImpl implements BookingRepository {
             rs.getTimestamp("starts_at").toInstant(), rs.getInt("party_size"),
             Occasion.valueOf(rs.getString("occasion")), rs.getString("note"),
             PhoneNumber.of(rs.getString("contact_phone")), BookingStatus.valueOf(rs.getString("status")),
-            rs.getString("reason"), responded == null ? null : responded.toInstant(),
+            rs.getString("reason"), responded == null ? null : responded.toInstant(), rs.getBoolean("hidden_by_customer"),
             rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("updated_at").toInstant());
     }
 
@@ -263,7 +266,7 @@ class BookingRepositoryImpl implements BookingRepository {
         return Booking.reconstitute(
             row.id(), row.customerId(), row.businessId(), row.locationId(), row.locationName(),
             row.businessDisplayName(), row.startsAt(), row.partySize(), row.occasion(), row.note(), row.contactPhone(),
-            items, row.status(), row.reason(), row.respondedAt(), row.createdAt(), row.updatedAt());
+            items, row.status(), row.reason(), row.respondedAt(), row.hiddenByCustomer(), row.createdAt(), row.updatedAt());
     }
 
     private static @Nullable Timestamp timestampOf(@Nullable Instant instant) {
