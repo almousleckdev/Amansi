@@ -5,6 +5,7 @@ import 'package:user_app/core/config/env_config.dart';
 import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
+import 'package:user_app/features/addresses/data/address_dto.dart';
 import 'package:user_app/features/addresses/data/location_service.dart';
 import 'package:user_app/features/addresses/data/place_autocomplete_service.dart';
 import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
@@ -345,5 +346,101 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(location.positionReads, 0);
+  });
+
+  Future<void> save(WidgetTester tester) async {
+    await tester.ensureVisible(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the form shows the phone without the country code and saves it with the code', (tester) async {
+    final repository = FakeAddressRepository();
+    await tester.pumpWidget(_wrap(repository));
+    await tester.pumpAndSettle();
+
+    expect(find.text('+223'), findsNothing);
+
+    await _fillRequiredFields(tester);
+    await save(tester);
+
+    expect(repository.addresses.single.recipientPhone, '+22370000000');
+  });
+
+  testWidgets('editing shows the saved number without the country code', (tester) async {
+    final existing = buildAddress(recipientPhone: '+22371111111');
+    await tester.pumpWidget(_wrap(FakeAddressRepository(), screen: AddressFormScreen(existing: existing)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('71111111'), findsOneWidget);
+    expect(find.textContaining('+223'), findsNothing);
+  });
+
+  testWidgets('the title is optional: nothing is chosen by default and nothing is saved', (tester) async {
+    final repository = FakeAddressRepository();
+    await tester.pumpWidget(_wrap(repository));
+    await tester.pumpAndSettle();
+
+    await _fillRequiredFields(tester);
+    await save(tester);
+
+    expect(repository.addresses.single.recipientGender, isNull);
+  });
+
+  testWidgets('choosing Mrs. saves it with the address', (tester) async {
+    final repository = FakeAddressRepository();
+    await tester.pumpWidget(_wrap(repository));
+    await tester.pumpAndSettle();
+    await _fillRequiredFields(tester);
+
+    await tester.ensureVisible(find.text('Mrs.'));
+    await tester.tap(find.text('Mrs.'));
+    await tester.pump();
+    await save(tester);
+
+    expect(repository.addresses.single.recipientGender, RecipientGender.female);
+  });
+
+  testWidgets('tapping the chosen title again clears it', (tester) async {
+    final repository = FakeAddressRepository();
+    await tester.pumpWidget(_wrap(repository));
+    await tester.pumpAndSettle();
+    await _fillRequiredFields(tester);
+
+    await tester.ensureVisible(find.text('Mr.'));
+    await tester.tap(find.text('Mr.'));
+    await tester.pump();
+    await tester.tap(find.text('Mr.'));
+    await tester.pump();
+    await save(tester);
+
+    expect(repository.addresses.single.recipientGender, isNull);
+  });
+
+  testWidgets('editing an address keeps its title and saves a changed one', (tester) async {
+    final repository = FakeAddressRepository();
+    final existing = buildAddress(recipientGender: RecipientGender.male);
+    repository.addresses = [existing];
+    await tester.pumpWidget(_wrap(repository, screen: AddressFormScreen(existing: existing)));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Mrs.'));
+    await tester.tap(find.text('Mrs.'));
+    await tester.pump();
+    await save(tester);
+
+    expect(repository.addresses.single.recipientGender, RecipientGender.female);
+  });
+
+  testWidgets('saving an edit without touching the title keeps it', (tester) async {
+    final repository = FakeAddressRepository();
+    final existing = buildAddress(recipientGender: RecipientGender.male);
+    repository.addresses = [existing];
+    await tester.pumpWidget(_wrap(repository, screen: AddressFormScreen(existing: existing)));
+    await tester.pumpAndSettle();
+
+    await save(tester);
+
+    expect(repository.addresses.single.recipientGender, RecipientGender.male);
   });
 }

@@ -36,6 +36,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get defaultAddressBadge => 'Default';
 
   @override
+  String get genderMr => 'Mr.';
+
+  @override
+  String get genderMrs => 'Mrs.';
+
+  @override
+  String get recipientGenderLabel => 'Title (optional)';
+
+  @override
   String get editAction => 'Edit';
 
   @override

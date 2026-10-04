@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/address_dto.dart';
+import '../recipient_gender_label.dart';
 import 'address_label_badge.dart';
 
 class AddressListTile extends StatelessWidget {
@@ -89,9 +90,11 @@ class AddressListTile extends StatelessWidget {
     return AmansiTappable(
       onTap: onDeliverHere,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AmansiSpacing.m,
-          vertical: AmansiSpacing.m,
+        padding: const EdgeInsets.fromLTRB(
+          AmansiSpacing.m,
+          AmansiSpacing.m,
+          AmansiSpacing.s,
+          AmansiSpacing.m,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,59 +103,56 @@ class AddressListTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  Wrap(
+                    spacing: AmansiSpacing.s,
+                    runSpacing: AmansiSpacing.xs,
                     children: [
                       AddressLabelBadge(label: address.label),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          address.landmark,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
-                          ),
-                        ),
-                      ),
+                      if (address.isDefault) _DefaultBadge(label: l10n.defaultAddressBadge),
                     ],
                   ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          address.recipientName,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: AmansiColors.textMuted),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Text(
-                        address.recipientPhone,
-                        style: const TextStyle(color: AmansiColors.textMuted),
-                      ),
-                      if (address.isDefault) ...[
-                        const SizedBox(width: 8),
-                        Text(
-                          l10n.defaultAddressBadge,
-                          style: const TextStyle(
-                            color: AmansiColors.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ],
+                  const SizedBox(height: AmansiSpacing.s),
+                  Text(
+                    address.fullAddress,
+                    style: const TextStyle(fontSize: 17, height: 1.35, color: AmansiColors.textPrimary),
+                  ),
+                  const SizedBox(height: AmansiSpacing.s),
+                  Text(
+                    '${recipientDisplayName(l10n, address.recipientName, address.recipientGender)}   '
+                    '${maskedLocalDigits(address.recipientPhone)}',
+                    style: const TextStyle(color: AmansiColors.textMuted, fontSize: 15),
                   ),
                 ],
               ),
             ),
             AmansiIconButton(
               icon: AmansiIcons.edit,
-              color: AmansiColors.primary,
+              color: AmansiColors.textMuted,
               onPressed: () => _showActions(context),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _DefaultBadge extends StatelessWidget {
+  const _DefaultBadge({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: AmansiColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(color: AmansiColors.textMuted, fontWeight: FontWeight.w600, fontSize: 12),
       ),
     );
   }

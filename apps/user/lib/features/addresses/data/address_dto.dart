@@ -1,3 +1,17 @@
+enum RecipientGender {
+  male('MALE'),
+  female('FEMALE');
+
+  const RecipientGender(this.apiValue);
+
+  final String apiValue;
+
+  static RecipientGender? parse(String? value) {
+    if (value == null) return null;
+    return values.firstWhere((gender) => gender.apiValue == value);
+  }
+}
+
 class AddressDto {
   const AddressDto({
     required this.id,
@@ -8,6 +22,7 @@ class AddressDto {
     this.deliveryNote,
     required this.recipientName,
     required this.recipientPhone,
+    this.recipientGender,
     this.street,
     this.neighborhood,
     this.city,
@@ -25,6 +40,7 @@ class AddressDto {
   final String? deliveryNote;
   final String recipientName;
   final String recipientPhone;
+  final RecipientGender? recipientGender;
   final String? street;
   final String? neighborhood;
   final String? city;
@@ -32,6 +48,12 @@ class AddressDto {
   final bool isDefault;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  String get fullAddress => [landmark, buildingDetails, street, neighborhood, city]
+      .whereType<String>()
+      .map((part) => part.trim())
+      .where((part) => part.isNotEmpty)
+      .join(', ');
 
   factory AddressDto.fromJson(Map<String, dynamic> json) => AddressDto(
         id: json['id'] as String,
@@ -42,6 +64,7 @@ class AddressDto {
         deliveryNote: json['deliveryNote'] as String?,
         recipientName: json['recipientName'] as String,
         recipientPhone: json['recipientPhone'] as String,
+        recipientGender: RecipientGender.parse(json['recipientGender'] as String?),
         street: json['street'] as String?,
         neighborhood: json['neighborhood'] as String?,
         city: json['city'] as String?,

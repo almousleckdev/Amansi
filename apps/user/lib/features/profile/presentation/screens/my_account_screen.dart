@@ -46,7 +46,7 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
     _prefilled = true;
     _nameController.text = profile.name ?? '';
     _emailController.text = profile.email ?? '';
-    _phoneNumber = profile.phoneNumber;
+    _phoneNumber = profile.phoneNumber == null ? null : localDigitsOf(profile.phoneNumber);
     _avatarUrl = profile.avatarUrl;
   }
 

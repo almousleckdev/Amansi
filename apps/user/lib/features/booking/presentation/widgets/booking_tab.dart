@@ -7,7 +7,6 @@ import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../profile/presentation/providers/customer_profile_provider.dart';
 import '../../../restaurant/data/restaurant_menu_dto.dart';
-import '../../application/booking_draft.dart';
 import '../../data/booking_dtos.dart';
 import '../booking_error_message.dart';
 import '../providers/booking_providers.dart';
@@ -27,7 +26,7 @@ class BookingTab extends ConsumerWidget {
     WidgetRef ref, {
     BookingDto? existing,
   }) async {
-    final phone = BookingDraft.localDigits(ref.read(customerProfileProvider).valueOrNull?.phoneNumber);
+    final phone = localDigitsOf(ref.read(customerProfileProvider).valueOrNull?.phoneNumber);
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (_) => BookingFormScreen(locationId: locationId, menu: menu, initialPhone: phone, existing: existing),

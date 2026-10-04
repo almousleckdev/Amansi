@@ -146,6 +146,24 @@ abstract class AppLocalizations {
   /// **'Par défaut'**
   String get defaultAddressBadge;
 
+  /// No description provided for @genderMr.
+  ///
+  /// In fr, this message translates to:
+  /// **'M.'**
+  String get genderMr;
+
+  /// No description provided for @genderMrs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mme'**
+  String get genderMrs;
+
+  /// No description provided for @recipientGenderLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Civilité (facultatif)'**
+  String get recipientGenderLabel;
+
   /// No description provided for @editAction.
   ///
   /// In fr, this message translates to:

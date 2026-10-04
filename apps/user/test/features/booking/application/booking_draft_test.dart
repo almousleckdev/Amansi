@@ -234,12 +234,6 @@ void main() {
     });
   });
 
-  test('reads the local digits of a Mali number and nothing for other numbers', () {
-    expect(BookingDraft.localDigits('+22370000001'), '70000001');
-    expect(BookingDraft.localDigits('+33612345678'), '');
-    expect(BookingDraft.localDigits(null), '');
-  });
-
   test('turns a chosen dish selection into a draft dish with its option names and price', () {
     const money = MoneyDto(amountMinorUnits: 2000, currency: 'XOF');
     final product = MenuProductDto(

@@ -184,7 +184,7 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
                 AmansiSectionCard(
                   title: l10n.bookingPhoneLabel,
                   trailing: const BookingFieldTag(isRequired: true),
-                  child: PhoneNumberField(controller: _phone, placeholder: l10n.bookingPhoneHint),
+                  child: PhoneNumberField(controller: _phone, placeholder: l10n.bookingPhoneHint, showCountryCode: false),
                 ),
                 const SizedBox(height: AmansiSpacing.m),
               ],

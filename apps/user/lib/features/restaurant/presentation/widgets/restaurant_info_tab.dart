@@ -64,7 +64,7 @@ class RestaurantInfoTab extends ConsumerWidget {
                 AmansiDetailRow(
                   icon: AmansiIcons.phone,
                   label: l10n.infoPhoneLabel,
-                  value: location.phoneNumber,
+                  value: localDigitsOf(location.phoneNumber),
                   onTap: call,
                   trailing: AmansiIconButton(
                     icon: AmansiIcons.phone,

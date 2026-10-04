@@ -44,7 +44,7 @@ class ProfileScreen extends ConsumerWidget {
                     Expanded(
                       child: profileAsync.maybeWhen(
                         data: (profile) => Text(
-                          profile.phoneNumber ?? l10n.myAccountTitle,
+                          profile.phoneNumber == null ? l10n.myAccountTitle : localDigitsOf(profile.phoneNumber),
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
                         ),

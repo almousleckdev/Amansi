@@ -39,7 +39,8 @@ void main() {
 
     expect(find.text('Existing Name'), findsOneWidget);
     expect(find.text('existing@example.com'), findsOneWidget);
-    expect(find.text('+22370000000'), findsOneWidget);
+    expect(find.text('70000000'), findsOneWidget);
+    expect(find.textContaining('+223'), findsNothing);
   });
 
   testWidgets('shows an error with retry when the profile fails to load', (tester) async {
@@ -197,7 +198,7 @@ void main() {
 
     final name = tester.getTopRight(find.text('Existing Name')).dx;
     final email = tester.getTopRight(find.text('existing@example.com')).dx;
-    final phone = tester.getTopRight(find.text('+22370000000')).dx;
+    final phone = tester.getTopRight(find.text('70000000')).dx;
 
     expect(email, closeTo(name, 0.5));
     expect(phone, closeTo(name, 0.5));

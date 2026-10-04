@@ -54,7 +54,8 @@ void main() {
     expect(find.text(l10n.infoAddressLabel), findsOneWidget);
     expect(find.text('ACI 2000, Bamako'), findsOneWidget);
     expect(find.text(l10n.infoPhoneLabel), findsOneWidget);
-    expect(find.text('+22370000000'), findsOneWidget);
+    expect(find.text('70000000'), findsOneWidget);
+    expect(find.textContaining('+223'), findsNothing);
     expect(find.text(l10n.infoStatusLabel), findsOneWidget);
     expect(find.text(l10n.openStatusLabel), findsOneWidget);
   });
@@ -79,7 +80,7 @@ void main() {
     final actions = FakeExternalActions();
     await _pump(tester, buildLocation(), actions: actions);
 
-    await tester.tap(find.text('+22370000000'));
+    await tester.tap(find.text('70000000'));
     await tester.pump();
 
     expect(actions.calls, ['+22370000000']);
@@ -128,7 +129,7 @@ void main() {
     final actions = FakeExternalActions(canOpen: false);
     final l10n = await _pump(tester, buildLocation(), actions: actions);
 
-    await tester.tap(find.text('+22370000000'));
+    await tester.tap(find.text('70000000'));
     await tester.pump();
 
     expect(find.text(l10n.couldNotOpenMessage), findsOneWidget);

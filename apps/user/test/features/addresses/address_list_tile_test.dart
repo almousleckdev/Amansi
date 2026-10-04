@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:user_app/features/addresses/data/address_dto.dart';
 import 'package:user_app/features/addresses/presentation/widgets/address_list_tile.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
@@ -45,32 +46,77 @@ void main() {
     },
   );
 
-  testWidgets(
-    'shows the recipient name, landmark and a default badge when default',
-    (tester) async {
-      final address = buildAddress(
-        recipientName: 'Awa Traore',
-        landmark: 'blue gate',
-        isDefault: true,
-      );
-
-      await tester.pumpWidget(
-        _wrap(
-          AddressListTile(
-            address: address,
-            onEdit: () {},
-            onDelete: () {},
-            onMakeDefault: null,
-            onDeliverHere: () {},
-          ),
+  Widget tile(AddressDto address, {Locale locale = const Locale('en'), TargetPlatform? platform}) => _wrap(
+        AddressListTile(
+          address: address,
+          onEdit: () {},
+          onDelete: () {},
+          onMakeDefault: null,
+          onDeliverHere: () {},
         ),
+        locale: locale,
+        platform: platform,
       );
 
-      expect(find.text('Awa Traore'), findsOneWidget);
-      expect(find.textContaining('blue gate'), findsOneWidget);
-      expect(find.text('Default'), findsOneWidget);
-    },
-  );
+  testWidgets('the title is the whole address and a default badge shows when default', (tester) async {
+    final address = buildAddress(
+      landmark: 'blue gate',
+      buildingDetails: 'Floor 2, door B',
+      street: 'Rue 12',
+      neighborhood: 'ACI 2000',
+      city: 'Bamako',
+      isDefault: true,
+    );
+
+    await tester.pumpWidget(tile(address));
+
+    expect(find.text('blue gate, Floor 2, door B, Rue 12, ACI 2000, Bamako'), findsOneWidget);
+    expect(find.text('Default'), findsOneWidget);
+  });
+
+  testWidgets('the title leaves out the parts of the address that were not given', (tester) async {
+    await tester.pumpWidget(tile(buildAddress(landmark: 'blue gate', city: 'Bamako')));
+
+    expect(find.text('blue gate, Bamako'), findsOneWidget);
+  });
+
+  testWidgets('the subtitle has the recipient name, their title and the number with only 2 digits at each end', (tester) async {
+    final address = buildAddress(
+      recipientName: 'Honey',
+      recipientPhone: '+22370000001',
+      recipientGender: RecipientGender.male,
+    );
+
+    await tester.pumpWidget(tile(address));
+
+    expect(find.textContaining('Honey (Mr.)'), findsOneWidget);
+    expect(find.textContaining('70****01'), findsOneWidget);
+  });
+
+  testWidgets('the number never shows the country code or the middle digits', (tester) async {
+    await tester.pumpWidget(tile(buildAddress(recipientPhone: '+22370000001')));
+
+    expect(find.textContaining('+223'), findsNothing);
+    expect(find.textContaining('70000001'), findsNothing);
+  });
+
+  testWidgets('a woman is shown as Mrs. in English and Mme in French', (tester) async {
+    final address = buildAddress(recipientName: 'Awa', recipientGender: RecipientGender.female);
+
+    await tester.pumpWidget(tile(address));
+    expect(find.textContaining('Awa (Mrs.)'), findsOneWidget);
+
+    await tester.pumpWidget(tile(address, locale: const Locale('fr')));
+    await tester.pump();
+    expect(find.textContaining('Awa (Mme)'), findsOneWidget);
+  });
+
+  testWidgets('without a title the name is shown on its own', (tester) async {
+    await tester.pumpWidget(tile(buildAddress(recipientName: 'Atali')));
+
+    expect(find.textContaining('Atali   '), findsOneWidget);
+    expect(find.textContaining('('), findsNothing);
+  });
 
   testWidgets(
     'tapping edit, delete, make default and deliver here call their callbacks',

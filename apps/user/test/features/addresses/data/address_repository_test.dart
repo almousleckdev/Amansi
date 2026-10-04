@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/network/api_client.dart';
+import 'package:user_app/features/addresses/data/address_dto.dart';
 import 'package:user_app/features/addresses/data/address_repository.dart';
 
 class _RecordingAdapter implements HttpClientAdapter {
@@ -96,7 +97,33 @@ void main() {
     expect(body['label'], 'Home');
     expect(body['recipientName'], 'Awa Traore');
     expect(body.containsKey('deliveryNote'), isFalse);
+    expect(body.containsKey('recipientGender'), isFalse);
     expect(result.id, 'addr-1');
+    expect(result.recipientGender, isNull);
+  });
+
+  test('create sends the recipient title and the response brings it back', () async {
+    final adapter = _RecordingAdapter()..nextResponse = {..._address(), 'recipientGender': 'FEMALE'};
+    final client = ApiClient(baseUrl: 'http://unused.invalid')..dio.httpClientAdapter = adapter;
+
+    final result = await AddressRepository(client).create(
+      label: 'Home',
+      latitude: 12.6392,
+      longitude: -8.0029,
+      landmark: 'blue gate near Total station',
+      recipientName: 'Awa Traore',
+      recipientPhone: '+22370000000',
+      recipientGender: RecipientGender.female,
+    );
+
+    expect((adapter.data as Map<String, dynamic>)['recipientGender'], 'FEMALE');
+    expect(result.recipientGender, RecipientGender.female);
+  });
+
+  test('the full address joins the parts that were given', () {
+    final dto = AddressDto.fromJson({..._address(), 'street': ' Rue 12 ', 'city': 'Bamako', 'neighborhood': '  '});
+
+    expect(dto.fullAddress, 'blue gate near Total station, Rue 12, Bamako');
   });
 
   test('update PUTs to the address id path', () async {

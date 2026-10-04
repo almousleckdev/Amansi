@@ -9,6 +9,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/address_dto.dart';
 import '../../data/location_service.dart';
 import '../providers/address_list_provider.dart';
+import '../recipient_gender_label.dart';
 import '../providers/selected_address_provider.dart';
 import '../widgets/address_label_badge.dart';
 import 'location_search_screen.dart';
@@ -31,9 +32,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
     text: widget.existing?.recipientName ?? '',
   );
   late final _recipientPhoneController = TextEditingController(
-    text: widget.existing != null
-        ? widget.existing!.recipientPhone.replaceFirst(maliCountryCode, '')
-        : '',
+    text: localDigitsOf(widget.existing?.recipientPhone),
   );
   late final _landmarkController = TextEditingController(
     text: widget.existing?.landmark ?? '',
@@ -59,6 +58,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
     text: widget.existing?.deliveryNote ?? '',
   );
   late AddressLabel _labelKind = _initialLabelKind;
+  late RecipientGender? _recipientGender = widget.existing?.recipientGender;
   late bool _locationChosen = widget.existing != null;
   bool _saving = false;
   String? _errorText;
@@ -191,6 +191,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
           deliveryNote: _orNull(_deliveryNoteController),
           recipientName: _recipientNameController.text.trim(),
           recipientPhone: toE164(_recipientPhoneController.text.trim()),
+          recipientGender: _recipientGender,
           street: _orNull(_streetController),
           neighborhood: _orNull(_neighborhoodController),
           city: _orNull(_cityController),
@@ -205,6 +206,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
           deliveryNote: _orNull(_deliveryNoteController),
           recipientName: _recipientNameController.text.trim(),
           recipientPhone: toE164(_recipientPhoneController.text.trim()),
+          recipientGender: _recipientGender,
           street: _orNull(_streetController),
           neighborhood: _orNull(_neighborhoodController),
           city: _orNull(_cityController),
@@ -332,6 +334,26 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
             PhoneNumberField(
               controller: _recipientPhoneController,
               placeholder: l10n.recipientPhoneHint,
+              showCountryCode: false,
+            ),
+            const SizedBox(height: AmansiSpacing.m),
+            Text(
+              l10n.recipientGenderLabel,
+              style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13),
+            ),
+            const SizedBox(height: AmansiSpacing.s),
+            Wrap(
+              spacing: AmansiSpacing.s,
+              children: [
+                for (final gender in RecipientGender.values)
+                  AmansiChip(
+                    label: recipientGenderLabel(l10n, gender),
+                    selected: _recipientGender == gender,
+                    onPressed: () => setState(
+                      () => _recipientGender = _recipientGender == gender ? null : gender,
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(height: AmansiSpacing.m),
             AmansiTextField(

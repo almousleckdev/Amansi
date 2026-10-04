@@ -61,7 +61,7 @@ class BookingDraft {
 
   factory BookingDraft.fromBooking(BookingDto booking) {
     final start = operatingTime(booking.startsAt);
-    final draft = BookingDraft(contactPhone: localDigits(booking.contactPhone))
+    final draft = BookingDraft(contactPhone: localDigitsOf(booking.contactPhone))
       ..date = DateTime(start.year, start.month, start.day)
       ..slot = SlotDto(startsAt: booking.startsAt, available: true, remainingSeats: 0)
       ..partySize = booking.partySize
@@ -81,9 +81,6 @@ class BookingDraft {
     }
     return draft;
   }
-
-  static String localDigits(String? e164) =>
-      e164 != null && e164.startsWith(maliCountryCode) ? e164.substring(maliCountryCode.length) : '';
 
   static const maxPartySize = 20;
   static const maxDaysAhead = 60;

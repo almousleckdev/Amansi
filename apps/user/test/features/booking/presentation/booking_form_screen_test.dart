@@ -121,6 +121,13 @@ void main() {
     expect(find.text(l10n.optionalLabel), findsNWidgets(2));
   });
 
+  testWidgets('does not show the country code on the contact phone', (tester) async {
+    await _pump(tester, FakeBookingRepository());
+
+    expect(find.text('+223'), findsNothing);
+    expect(find.textContaining('+223'), findsNothing);
+  });
+
   testWidgets('fills the phone in from the profile', (tester) async {
     await _pump(tester, FakeBookingRepository());
 

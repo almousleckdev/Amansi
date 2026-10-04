@@ -50,13 +50,14 @@ void main() {
   testWidgets('shows the phone number in the header', (tester) async {
     await _pumpProfile(tester);
 
-    expect(find.text('+22370000000'), findsOneWidget);
+    expect(find.text('70000000'), findsOneWidget);
+    expect(find.textContaining('+223'), findsNothing);
   });
 
   testWidgets('tapping the header opens the account screen', (tester) async {
     await _pumpProfile(tester);
 
-    await tester.tap(find.text('+22370000000'));
+    await tester.tap(find.text('70000000'));
     await tester.pumpAndSettle();
 
     expect(find.byType(MyAccountScreen), findsOneWidget);
