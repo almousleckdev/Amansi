@@ -13,6 +13,8 @@ class CartLineTile extends StatelessWidget {
     required this.onRemove,
   });
 
+  static const imageSize = 56.0;
+
   final CartLineDto line;
   final String localeName;
   final bool busy;
@@ -29,15 +31,17 @@ class CartLineTile extends StatelessWidget {
             ? l10n.cartLinePriceChanged
             : null;
     return Padding(
-      padding: const EdgeInsets.all(AmansiSpacing.m - 2),
+      padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s + AmansiSpacing.xs),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          AmansiImageTile(url: line.imageUrl, size: imageSize, placeholder: AmansiIcons.restaurant),
+          const SizedBox(width: AmansiSpacing.s + AmansiSpacing.xs),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(line.productName ?? '', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                Text(line.productName ?? '', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                 if (line.options.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
@@ -51,20 +55,31 @@ class CartLineTile extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(warning, style: const TextStyle(color: AmansiColors.danger, fontSize: 12)),
                   ),
-                const SizedBox(height: AmansiSpacing.s),
-                Text(total.format(localeName), style: const TextStyle(color: AmansiColors.primary, fontWeight: FontWeight.w700)),
+                AmansiTappable(
+                  onTap: busy ? null : onRemove,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s),
+                    child: Text(
+                      l10n.cartRemoveLine,
+                      style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13, decoration: TextDecoration.underline),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
+          const SizedBox(width: AmansiSpacing.s),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
+              Text(total.format(localeName), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              const SizedBox(height: AmansiSpacing.xs),
               AmansiQuantityStepper(
+                compact: true,
                 quantity: line.quantity,
                 onIncrement: busy ? null : () => onQuantityChanged(line.quantity + 1),
                 onDecrement: busy || line.quantity <= 1 ? null : () => onQuantityChanged(line.quantity - 1),
               ),
-              AmansiTextButton(label: l10n.deleteAction, color: AmansiColors.danger, onPressed: busy ? null : onRemove),
             ],
           ),
         ],

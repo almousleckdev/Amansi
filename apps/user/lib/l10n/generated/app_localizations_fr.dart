@@ -803,6 +803,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cartFromRestaurant => 'De';
 
   @override
+  String get cartSubmitTitle => 'Passer la commande';
+
+  @override
+  String get cartAddDeliveryAddress => 'Ajouter une adresse de livraison';
+
+  @override
+  String get cartDeliverNow => 'Livrer maintenant';
+
+  @override
+  String get cartDeliverNowHint => 'Dès que le restaurant l\'a préparé';
+
+  @override
+  String get cartRemoveLine => 'Retirer';
+
+  @override
   String restaurantTabReviewsCount(int count) {
     return 'Avis ($count)';
   }

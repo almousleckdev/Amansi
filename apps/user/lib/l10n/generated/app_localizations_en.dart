@@ -783,6 +783,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cartFromRestaurant => 'From';
 
   @override
+  String get cartSubmitTitle => 'Place order';
+
+  @override
+  String get cartAddDeliveryAddress => 'Add a delivery address';
+
+  @override
+  String get cartDeliverNow => 'Deliver now';
+
+  @override
+  String get cartDeliverNowHint => 'As soon as the restaurant has prepared it';
+
+  @override
+  String get cartRemoveLine => 'Remove';
+
+  @override
   String restaurantTabReviewsCount(int count) {
     return 'Reviews ($count)';
   }

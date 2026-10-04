@@ -1556,6 +1556,36 @@ abstract class AppLocalizations {
   /// **'De'**
   String get cartFromRestaurant;
 
+  /// No description provided for @cartSubmitTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer la commande'**
+  String get cartSubmitTitle;
+
+  /// No description provided for @cartAddDeliveryAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une adresse de livraison'**
+  String get cartAddDeliveryAddress;
+
+  /// No description provided for @cartDeliverNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrer maintenant'**
+  String get cartDeliverNow;
+
+  /// No description provided for @cartDeliverNowHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dès que le restaurant l\'a préparé'**
+  String get cartDeliverNowHint;
+
+  /// No description provided for @cartRemoveLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get cartRemoveLine;
+
   /// No description provided for @restaurantTabReviewsCount.
   ///
   /// In fr, this message translates to:

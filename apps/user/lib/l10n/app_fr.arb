@@ -312,6 +312,11 @@
   "cartLineUnavailable": "N'est plus disponible",
   "cartLinePriceChanged": "Le prix a changé",
   "cartFromRestaurant": "De",
+  "cartSubmitTitle": "Passer la commande",
+  "cartAddDeliveryAddress": "Ajouter une adresse de livraison",
+  "cartDeliverNow": "Livrer maintenant",
+  "cartDeliverNowHint": "Dès que le restaurant l'a préparé",
+  "cartRemoveLine": "Retirer",
   "restaurantTabReviewsCount": "Avis ({count})",
   "@restaurantTabReviewsCount": {
     "placeholders": {

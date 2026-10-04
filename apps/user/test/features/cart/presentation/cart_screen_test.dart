@@ -5,21 +5,32 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/network_providers.dart';
+import 'package:user_app/features/addresses/data/address_dto.dart';
+import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
+import 'package:user_app/features/addresses/presentation/screens/address_list_screen.dart';
 import 'package:user_app/features/cart/data/cart_dto.dart';
 import 'package:user_app/features/cart/presentation/screens/cart_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
+import '../../addresses/support/fakes.dart';
 import '../support/fakes.dart';
+import 'package:user_app/features/cart/presentation/widgets/cart_checkout_bar.dart';
 
 Future<FakeCartRepository> _pump(
   WidgetTester tester, {
   CartDto? cart,
+  AddressDto? address,
   TargetPlatform platform = TargetPlatform.android,
 }) async {
   final repository = FakeCartRepository()..cart = cart ?? buildCart(lines: [buildLine(id: 'l1', quantity: 2), buildLine(id: 'l2')]);
+  final addresses = FakeAddressRepository()..addresses = [?address];
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [cartRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        cartRepositoryProvider.overrideWithValue(repository),
+        addressRepositoryProvider.overrideWithValue(addresses),
+        selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
+      ],
       child: MaterialApp(
         theme: ThemeData(platform: platform),
         locale: const Locale('en'),
@@ -40,7 +51,7 @@ void main() {
     await _pump(tester);
     final l10n = _l10n(tester);
 
-    expect(find.text(l10n.cartTitle), findsOneWidget);
+    expect(find.text(l10n.cartSubmitTitle), findsOneWidget);
     expect(find.text('Cheeseburger'), findsNWidgets(2));
     expect(find.text('2'), findsOneWidget);
     expect(find.textContaining('Chez Fatou'), findsOneWidget);
@@ -51,8 +62,8 @@ void main() {
     final l10n = _l10n(tester);
 
     expect(find.text(l10n.cartSubtotalLabel), findsOneWidget);
-    expect(find.textContaining(l10n.checkoutAction), findsOneWidget);
-    expect(find.textContaining('7,500'), findsWidgets);
+    expect(find.text(l10n.checkoutAction), findsOneWidget);
+    expect(find.descendant(of: find.byType(CartCheckoutBar), matching: find.textContaining('7,500')), findsOneWidget);
   });
 
   testWidgets('says the cart is empty when there is nothing in it', (tester) async {
@@ -86,7 +97,7 @@ void main() {
     final repository = await _pump(tester);
     final l10n = _l10n(tester);
 
-    await tester.tap(find.text(l10n.deleteAction).first);
+    await tester.tap(find.text(l10n.cartRemoveLine).first);
     await tester.pumpAndSettle();
 
     expect(repository.removedLines, ['l1']);
@@ -97,7 +108,7 @@ void main() {
     await _pump(tester, cart: buildCart(lines: [buildLine(id: 'l1')]));
     final l10n = _l10n(tester);
 
-    await tester.tap(find.text(l10n.deleteAction));
+    await tester.tap(find.text(l10n.cartRemoveLine));
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.cartEmptyMessage), findsOneWidget);
@@ -148,7 +159,7 @@ void main() {
     await _pump(tester);
     final l10n = _l10n(tester);
 
-    await tester.tap(find.textContaining(l10n.checkoutAction));
+    await tester.tap(find.text(l10n.checkoutAction));
     await tester.pump();
 
     expect(find.text(l10n.checkoutComingSoonMessage), findsOneWidget);
@@ -195,8 +206,86 @@ void main() {
     final l10n = _l10n(tester);
 
     expect(find.text(l10n.reasonLocationClosedMessage), findsOneWidget);
-    final button = tester.widget<AmansiButton>(find.widgetWithText(AmansiButton, '${l10n.checkoutAction} · 2,500 FCFA'));
-    expect(button.onPressed, isNull);
+    await tester.tap(find.text(l10n.checkoutAction));
+    await tester.pump();
+    expect(find.text(l10n.checkoutComingSoonMessage), findsNothing);
+  });
+
+  group('delivery address', () {
+    testWidgets('asks for an address when none is saved, and opens the addresses to add one', (tester) async {
+      await _pump(tester);
+      final l10n = _l10n(tester);
+
+      await tester.tap(find.text(l10n.cartAddDeliveryAddress));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AddressListScreen), findsOneWidget);
+    });
+
+    testWidgets('shows the selected address, the recipient with their title and the masked number', (tester) async {
+      await _pump(
+        tester,
+        address: buildAddress(
+          landmark: 'blue gate',
+          city: 'Bamako',
+          recipientName: 'Awa',
+          recipientGender: RecipientGender.female,
+          recipientPhone: '+22370000001',
+          isDefault: true,
+        ),
+      );
+      final l10n = _l10n(tester);
+
+      expect(find.text('blue gate, Bamako'), findsOneWidget);
+      expect(find.textContaining('Awa (Mrs.)'), findsOneWidget);
+      expect(find.textContaining('70****01'), findsOneWidget);
+      expect(find.text(l10n.cartAddDeliveryAddress), findsNothing);
+      expect(find.textContaining('+223'), findsNothing);
+    });
+
+    testWidgets('tapping the address opens the saved addresses to change it', (tester) async {
+      await _pump(tester, address: buildAddress(isDefault: true));
+
+      await tester.tap(find.text('blue gate near Total station'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AddressListScreen), findsOneWidget);
+    });
+
+    testWidgets('says the order is delivered now', (tester) async {
+      await _pump(tester);
+      final l10n = _l10n(tester);
+
+      expect(find.text(l10n.cartDeliverNow), findsOneWidget);
+      expect(find.text(l10n.cartDeliverNowHint), findsOneWidget);
+    });
+  });
+
+  testWidgets('each dish shows its picture, or a placeholder when it has none', (tester) async {
+    final withImage = CartLineDto(
+      id: 'l1',
+      productId: 'p-1',
+      productName: 'Cheeseburger',
+      imageUrl: 'https://img.test/burger.png',
+      options: const [],
+      quantity: 1,
+      unitPrice: buildLine().unitPrice,
+      priceChanged: false,
+      lineTotal: buildLine().unitPrice,
+      available: true,
+    );
+    await _pump(tester, cart: buildCart(lines: [withImage, buildLine(id: 'l2')]));
+
+    final tiles = tester.widgetList<AmansiImageTile>(find.byType(AmansiImageTile)).toList();
+    expect(tiles.map((tile) => tile.url), ['https://img.test/burger.png', null]);
+  });
+
+  testWidgets('the total sits in a dark pill with the order button at its end', (tester) async {
+    await _pump(tester);
+
+    final bar = tester.widget<Container>(find.descendant(of: find.byType(CartCheckoutBar), matching: find.byType(Container)).first);
+    expect((bar.decoration as BoxDecoration).color, AmansiColors.primary);
+    expect(tester.getSize(find.byType(CartCheckoutBar)).height, CartCheckoutBar.height);
   });
 
   testWidgets('uses Material controls on Android', (tester) async {

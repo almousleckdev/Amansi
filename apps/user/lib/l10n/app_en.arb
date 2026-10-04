@@ -295,6 +295,11 @@
   "cartLineUnavailable": "No longer available",
   "cartLinePriceChanged": "The price has changed",
   "cartFromRestaurant": "From",
+  "cartSubmitTitle": "Place order",
+  "cartAddDeliveryAddress": "Add a delivery address",
+  "cartDeliverNow": "Deliver now",
+  "cartDeliverNowHint": "As soon as the restaurant has prepared it",
+  "cartRemoveLine": "Remove",
   "restaurantTabReviewsCount": "Reviews ({count})",
   "@restaurantTabReviewsCount": {
     "placeholders": {
