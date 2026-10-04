@@ -1,6 +1,7 @@
 package com.amansi.storefront.interfaces;
 
-import com.amansi.vendormanagement.application.StorefrontLocationQueryService.PublicLocation;
+import com.amansi.reviews.domain.RatingSummary;
+import com.amansi.storefront.application.StorefrontService.StorefrontLocation;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
@@ -18,17 +19,27 @@ public record StorefrontLocationResponse(
     @Nullable Double distanceMeters,
     @Nullable Boolean deliverable,
     boolean canOrder,
-    @Nullable String cannotOrderReason) {
+    @Nullable String cannotOrderReason,
+    @Nullable Rating rating) {
 
-    public record Business(UUID id, String displayName, @Nullable String logoUrl, String type) {
+    public record Business(
+        UUID id, String displayName, @Nullable String logoUrl, @Nullable String coverImageUrl, String type) {
     }
 
-    public static StorefrontLocationResponse from(PublicLocation location) {
+    public record Rating(double average, long count) {
+
+        static @Nullable Rating of(RatingSummary summary) {
+            return summary.hasReviews() ? new Rating(summary.average(), summary.count()) : null;
+        }
+    }
+
+    public static StorefrontLocationResponse from(StorefrontLocation storefrontLocation) {
+        var location = storefrontLocation.location();
         return new StorefrontLocationResponse(
             location.id(), location.name(), location.address(), location.city(), location.province(),
             new Business(location.businessId(), location.businessDisplayName(), location.businessLogoUrl(),
-                location.businessType().name()),
+                location.businessCoverImageUrl(), location.businessType().name()),
             location.availability(), location.nextOpensAt(), location.distanceMeters(), location.deliverable(),
-            location.canOrder(), location.cannotOrderReason());
+            location.canOrder(), location.cannotOrderReason(), Rating.of(storefrontLocation.rating()));
     }
 }

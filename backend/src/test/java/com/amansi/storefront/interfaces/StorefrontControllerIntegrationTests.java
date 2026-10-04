@@ -5,6 +5,9 @@ import tools.jackson.databind.ObjectMapper;
 import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
+import com.amansi.reviews.domain.Rating;
+import com.amansi.reviews.domain.Review;
+import com.amansi.reviews.domain.ReviewRepository;
 import com.amansi.testsupport.PostgresRedisIntegrationTest;
 import com.amansi.testsupport.StorefrontSeed;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,6 +54,9 @@ class StorefrontControllerIntegrationTests extends PostgresRedisIntegrationTest 
 
     @Autowired
     TokenService tokenService;
+
+    @Autowired
+    ReviewRepository reviewRepository;
 
     StorefrontSeed seed;
     String customerToken;
@@ -224,5 +230,102 @@ class StorefrontControllerIntegrationTests extends PostgresRedisIntegrationTest 
     void menuRequiresACustomerToken() throws Exception {
         mockMvc.perform(get("/api/v1/customer/storefront/locations/{id}/menu", location))
             .andExpect(status().isUnauthorized());
+    }
+
+    private void review(int rating, String comment, Duration age) {
+        reviewRepository.save(Review.write(
+            UUID.randomUUID(), UUID.randomUUID(), business, location, "Awa T.", new Rating(rating), comment, null,
+            Instant.parse("2026-09-25T12:00:00Z").minus(age)));
+    }
+
+    @Test
+    void aLocationWithoutReviewsHasNoRating() throws Exception {
+        mockMvc.perform(get("/api/v1/customer/storefront/locations").header("Authorization", customerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.items[0].rating").doesNotExist());
+    }
+
+    @Test
+    void theListAndTheMenuCarryTheAverageRatingAndTheReviewCount() throws Exception {
+        review(5, "Top", Duration.ofDays(1));
+        review(4, "Bien", Duration.ofDays(2));
+        review(4, "Bon", Duration.ofDays(3));
+
+        mockMvc.perform(get("/api/v1/customer/storefront/locations").header("Authorization", customerToken))
+            .andExpect(jsonPath("$.items[0].rating.average").value(4.3))
+            .andExpect(jsonPath("$.items[0].rating.count").value(3));
+        mockMvc.perform(get("/api/v1/customer/storefront/locations/" + location + "/menu")
+                .header("Authorization", customerToken))
+            .andExpect(jsonPath("$.location.rating.average").value(4.3))
+            .andExpect(jsonPath("$.location.rating.count").value(3));
+    }
+
+    @Test
+    void theBusinessCoverImageIsOnTheListAndTheMenu() throws Exception {
+        seed.coverImage(business, "https://cdn/cover.jpg");
+
+        mockMvc.perform(get("/api/v1/customer/storefront/locations").header("Authorization", customerToken))
+            .andExpect(jsonPath("$.items[0].business.coverImageUrl").value("https://cdn/cover.jpg"));
+        mockMvc.perform(get("/api/v1/customer/storefront/locations/" + location + "/menu")
+                .header("Authorization", customerToken))
+            .andExpect(jsonPath("$.location.business.coverImageUrl").value("https://cdn/cover.jpg"));
+    }
+
+    @Test
+    void reviewsReturnTheSummaryWithTheDistributionAndTheNewestReviewsFirst() throws Exception {
+        review(5, "older", Duration.ofDays(5));
+        review(2, "newer", Duration.ofDays(1));
+
+        mockMvc.perform(get("/api/v1/customer/storefront/locations/" + location + "/reviews")
+                .header("Authorization", customerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.summary.count").value(2))
+            .andExpect(jsonPath("$.summary.average").value(3.5))
+            .andExpect(jsonPath("$.summary.distribution.5").value(1))
+            .andExpect(jsonPath("$.summary.distribution.2").value(1))
+            .andExpect(jsonPath("$.summary.distribution.3").value(0))
+            .andExpect(jsonPath("$.reviews.total").value(2))
+            .andExpect(jsonPath("$.reviews.items[0].comment").value("newer"))
+            .andExpect(jsonPath("$.reviews.items[0].reviewerName").value("Awa T."))
+            .andExpect(jsonPath("$.reviews.items[0].rating").value(2))
+            .andExpect(jsonPath("$.reviews.items[1].comment").value("older"));
+    }
+
+    @Test
+    void reviewsCanBeFilteredByTone() throws Exception {
+        review(5, "loved it", Duration.ofDays(1));
+        review(1, "awful", Duration.ofDays(1));
+
+        mockMvc.perform(get("/api/v1/customer/storefront/locations/" + location + "/reviews")
+                .param("filter", "negative").header("Authorization", customerToken))
+            .andExpect(jsonPath("$.reviews.total").value(1))
+            .andExpect(jsonPath("$.reviews.items[0].comment").value("awful"))
+            .andExpect(jsonPath("$.summary.count").value(2));
+    }
+
+    @Test
+    void reviewsRequireACustomerToken() throws Exception {
+        mockMvc.perform(get("/api/v1/customer/storefront/locations/" + location + "/reviews"))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void reviewsOfAnUnknownOrSuspendedLocationLookTheSame() throws Exception {
+        var suspended = seed.business("Chez Bakary", "SUSPENDED");
+        var hiddenLocation = seed.location(suspended, "Bakary ACI", 12.64, -8.0, "OPEN", 5000);
+
+        mockMvc.perform(get("/api/v1/customer/storefront/locations/" + UUID.randomUUID() + "/reviews")
+                .header("Authorization", customerToken))
+            .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/v1/customer/storefront/locations/" + hiddenLocation + "/reviews")
+                .header("Authorization", customerToken))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void anUnknownReviewFilterIsABadRequest() throws Exception {
+        mockMvc.perform(get("/api/v1/customer/storefront/locations/" + location + "/reviews")
+                .param("filter", "bogus").header("Authorization", customerToken))
+            .andExpect(status().isBadRequest());
     }
 }

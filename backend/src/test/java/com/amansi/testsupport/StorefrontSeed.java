@@ -25,7 +25,7 @@ public class StorefrontSeed {
                 vendormanagement.location_opening_hours, vendormanagement.location,
                 vendormanagement.vendor_staff_account, vendormanagement.business,
                 catalog.option, catalog.option_group, catalog.product_image,
-                catalog.menu_group_product, catalog.menu_group, catalog.product
+                catalog.menu_group_product, catalog.menu_group, catalog.product, reviews.review
             """);
     }
 
@@ -179,6 +179,10 @@ public class StorefrontSeed {
                     'https://img.test/logo.png')
             """, id, displayName + " Ltd", displayName, status);
         return id;
+    }
+
+    public void coverImage(UUID businessId, String url) {
+        jdbc.update("update vendormanagement.business set cover_image_url = ? where id = ?", url, businessId);
     }
 
     public UUID location(UUID businessId, String name, double latitude, double longitude, String status, int radiusMeters) {

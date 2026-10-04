@@ -52,6 +52,8 @@ amansi:
     max-per-customer: 10
   storefront:
     enforce-delivery-area: ${AMANSI_ENFORCE_DELIVERY_AREA:true}
+  dev-seed:
+    reviews: ${AMANSI_DEV_SEED_REVIEWS:false}
   cart:
     max-quantity-per-line: 20
     max-lines: 30

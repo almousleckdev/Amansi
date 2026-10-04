@@ -17,6 +17,8 @@ public abstract class PostgresIntegrationTest {
         registry.add("spring.flyway.url", postgres::getJdbcUrl);
         registry.add("spring.flyway.user", () -> "postgres");
         registry.add("spring.flyway.password", () -> "postgres");
+        registry.add("amansi.storefront.enforce-delivery-area", () -> "true");
+        registry.add("amansi.dev-seed.reviews", () -> "false");
     }
 
     @BeforeAll
