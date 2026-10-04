@@ -1197,7 +1197,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutQuoteFailed => 'We could not calculate the total.';
 
   @override
-  String get paymentTitle => 'Payment';
+  String get paymentTitle => 'Order';
 
   @override
   String get paymentOrderDetails => 'Order details';
@@ -1223,9 +1223,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentMethodMoovMoney => 'Moov Money';
 
   @override
-  String get paymentMethodComingSoon => 'Coming soon';
-
-  @override
   String get paymentConfirm => 'Confirm payment';
 
   @override
@@ -1247,12 +1244,35 @@ class AppLocalizationsEn extends AppLocalizations {
       'The restaurant has been notified of your order.';
 
   @override
-  String get paymentSuccessAction => 'Follow my order';
-
-  @override
   String get paymentPending =>
       'Your payment is being confirmed. This can take a few seconds.';
 
   @override
   String get paymentCardMerchantName => 'Amansi';
+
+  @override
+  String get paymentDoneAction => 'Done';
+
+  @override
+  String paymentMethodComingSoonMessage(String method) {
+    return '$method is coming soon';
+  }
+
+  @override
+  String get orderPreparingTitle => 'The restaurant is preparing your meal';
+
+  @override
+  String get orderViewDetailsAction => 'View order details';
+
+  @override
+  String get orderPreparingMoreRestaurants => 'Still hungry?';
+
+  @override
+  String get orderDetailsDeliveryAddress => 'Delivery address';
+
+  @override
+  String get orderDetailsAmounts => 'Amounts';
+
+  @override
+  String get orderDetailsNote => 'Note';
 }

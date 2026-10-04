@@ -25,42 +25,67 @@ class CheckoutSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final quoted = quote.valueOrNull;
+    return Column(
+      children: [
+        if (quoted != null) ...[
+          _SummaryRow(label: l10n.checkoutDeliveryFeeLabel, value: quoted.deliveryFee.format(localeName)),
+          _SummaryRow(label: l10n.checkoutServiceFeeLabel, value: quoted.serviceFee.format(localeName)),
+        ] else if (!hasAddress)
+          _Hint(text: l10n.checkoutChooseAddress)
+        else if (quote.hasError)
+          AmansiTappable(onTap: onRetry, child: _Hint(text: l10n.checkoutQuoteFailed, color: AmansiColors.danger))
+        else
+          const Padding(padding: EdgeInsets.only(top: AmansiSpacing.s), child: ShimmerLine(width: 160)),
+        const Padding(padding: EdgeInsets.only(top: AmansiSpacing.s), child: AmansiDivider()),
+        _TotalRow(
+          label: quoted == null ? l10n.cartSubtotalLabel : l10n.checkoutTotalLabel,
+          value: (quoted?.total ?? subtotal).format(localeName),
+        ),
+      ],
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s),
-      child: Column(
+      child: Row(
         children: [
-          _SummaryRow(label: l10n.cartSubtotalLabel, value: subtotal.format(localeName), strong: true),
-          if (quoted != null) ...[
-            _SummaryRow(label: l10n.checkoutDeliveryFeeLabel, value: quoted.deliveryFee.format(localeName)),
-            _SummaryRow(label: l10n.checkoutServiceFeeLabel, value: quoted.serviceFee.format(localeName)),
-          ] else if (!hasAddress)
-            _Hint(text: l10n.checkoutChooseAddress)
-          else if (quote.hasError)
-            AmansiTappable(onTap: onRetry, child: _Hint(text: l10n.checkoutQuoteFailed, color: AmansiColors.danger))
-          else
-            const Padding(padding: EdgeInsets.only(top: AmansiSpacing.s), child: ShimmerLine(width: 160)),
+          Expanded(child: Text(label, style: const TextStyle(fontSize: 16))),
+          Text(value, style: const TextStyle(fontSize: 16)),
         ],
       ),
     );
   }
 }
 
-class _SummaryRow extends StatelessWidget {
-  const _SummaryRow({required this.label, required this.value, this.strong = false});
+class _TotalRow extends StatelessWidget {
+  const _TotalRow({required this.label, required this.value});
 
   final String label;
   final String value;
-  final bool strong;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: const TextStyle(color: AmansiColors.textMuted))),
-          Text(value, style: TextStyle(fontSize: strong ? 18 : 15, fontWeight: strong ? FontWeight.w800 : FontWeight.w600)),
-        ],
+      padding: const EdgeInsets.only(top: AmansiSpacing.s + AmansiSpacing.xs, bottom: AmansiSpacing.xs),
+      child: Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(text: '$label  ', style: const TextStyle(color: AmansiColors.textMuted, fontSize: 16)),
+              TextSpan(text: value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+            ],
+          ),
+        ),
       ),
     );
   }

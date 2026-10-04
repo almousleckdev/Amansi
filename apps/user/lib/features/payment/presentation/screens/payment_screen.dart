@@ -6,12 +6,15 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/network_providers.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../orders/data/order_dto.dart';
-import '../../../orders/presentation/widgets/order_details_sheet.dart';
+import '../../../orders/presentation/screens/order_preparing_screen.dart';
+import '../../../orders/presentation/widgets/order_details_dialog.dart';
 import '../../data/card_payment_launcher.dart';
 import '../../data/payment_dto.dart';
+import '../../data/payment_method.dart';
 import '../providers/payment_providers.dart';
 import '../widgets/payment_countdown.dart';
-import '../widgets/payment_method_tile.dart';
+import '../widgets/payment_amount.dart';
+import '../widgets/payment_methods_card.dart';
 import '../widgets/payment_success_sheet.dart';
 
 class PaymentScreen extends ConsumerStatefulWidget {
@@ -27,6 +30,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   static const _confirmationAttempts = 15;
   static const _confirmationInterval = Duration(seconds: 1);
 
+  PaymentMethod _method = PaymentMethod.card;
   bool _paying = false;
   String? _errorText;
 
@@ -67,7 +71,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       if (!mounted) return;
       if (status.status == PaymentStatus.captured) {
         _stop();
-        await showPaymentSuccessSheet(context, widget.order);
+        await _showSuccess(l10n);
         return;
       }
       if (status.status == PaymentStatus.failed) {
@@ -77,6 +81,23 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       await Future<void>.delayed(_confirmationInterval);
     }
     if (mounted) _fail(l10n.paymentPending);
+  }
+
+  Future<void> _showSuccess(AppLocalizations l10n) async {
+    await showPaymentSuccessSheet(context, order: widget.order, methodName: methodName(l10n, _method));
+    if (!mounted) return;
+    await Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(builder: (_) => OrderPreparingScreen(order: widget.order)),
+    );
+  }
+
+  void _select(PaymentMethod method) {
+    if (method.isAvailable) {
+      setState(() => _method = method);
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    showAmansiMessage(context, l10n.paymentMethodComingSoonMessage(methodName(l10n, method)));
   }
 
   void _stop() {
@@ -110,7 +131,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         actions: [
           AmansiTextButton(
             label: l10n.paymentOrderDetails,
-            onPressed: () => showOrderDetailsSheet(context, widget.order),
+            color: AmansiColors.textPrimary,
+            onPressed: () => showOrderDetailsDialog(context, widget.order),
           ),
         ],
       ),
@@ -123,41 +145,14 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                 const SizedBox(height: AmansiSpacing.s),
                 if (deadline != null) Center(child: PaymentCountdown(deadline: deadline, onExpired: _expired)),
                 const SizedBox(height: AmansiSpacing.xs),
-                Center(
-                  child: Text(
-                    widget.order.total.format(localeName),
-                    style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w800),
-                  ),
-                ),
+                PaymentAmount(money: widget.order.total, localeName: localeName),
                 const SizedBox(height: AmansiSpacing.l),
                 Text(
                   l10n.paymentMethodsTitle,
                   style: const TextStyle(color: AmansiColors.textMuted, fontSize: 15),
                 ),
                 const SizedBox(height: AmansiSpacing.s),
-                PaymentMethodTile(
-                  icon: AmansiIcons.card,
-                  title: l10n.paymentMethodCard,
-                  subtitle: l10n.paymentMethodCardHint,
-                  selected: true,
-                  enabled: true,
-                ),
-                const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
-                PaymentMethodTile(
-                  icon: AmansiIcons.mobileMoney,
-                  title: l10n.paymentMethodOrangeMoney,
-                  selected: false,
-                  enabled: false,
-                  badge: l10n.paymentMethodComingSoon,
-                ),
-                const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
-                PaymentMethodTile(
-                  icon: AmansiIcons.mobileMoney,
-                  title: l10n.paymentMethodMoovMoney,
-                  selected: false,
-                  enabled: false,
-                  badge: l10n.paymentMethodComingSoon,
-                ),
+                PaymentMethodsCard(selected: _method, onTap: _select),
               ],
             ),
           ),
@@ -176,6 +171,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                     width: double.infinity,
                     child: AmansiButton(
                       label: l10n.paymentConfirm,
+                      pill: true,
                       loading: _paying,
                       onPressed: _paying ? null : _confirm,
                     ),

@@ -23,12 +23,11 @@ class MoneyDto {
   MoneyDto operator *(int factor) =>
       MoneyDto(amountMinorUnits: amountMinorUnits * factor, currency: currency);
 
-  String format(String localeName) {
-    final grouped = NumberFormat.decimalPattern(localeName).format(amountMinorUnits);
-    return '$grouped $_symbol';
-  }
+  String format(String localeName) => '${formatAmount(localeName)} $symbol';
 
-  String get _symbol => currency == 'XOF' ? 'FCFA' : currency;
+  String formatAmount(String localeName) => NumberFormat.decimalPattern(localeName).format(amountMinorUnits);
+
+  String get symbol => currency == 'XOF' ? 'FCFA' : currency;
 
   @override
   bool operator ==(Object other) =>

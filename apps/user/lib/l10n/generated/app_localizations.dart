@@ -2225,7 +2225,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Paiement'**
+  /// **'Commande'**
   String get paymentTitle;
 
   /// No description provided for @paymentOrderDetails.
@@ -2270,12 +2270,6 @@ abstract class AppLocalizations {
   /// **'Moov Money'**
   String get paymentMethodMoovMoney;
 
-  /// No description provided for @paymentMethodComingSoon.
-  ///
-  /// In fr, this message translates to:
-  /// **'Bientôt'**
-  String get paymentMethodComingSoon;
-
   /// No description provided for @paymentConfirm.
   ///
   /// In fr, this message translates to:
@@ -2312,12 +2306,6 @@ abstract class AppLocalizations {
   /// **'Le restaurant a été prévenu de votre commande.'**
   String get paymentSuccessMessage;
 
-  /// No description provided for @paymentSuccessAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'Suivre ma commande'**
-  String get paymentSuccessAction;
-
   /// No description provided for @paymentPending.
   ///
   /// In fr, this message translates to:
@@ -2329,6 +2317,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Amansi'**
   String get paymentCardMerchantName;
+
+  /// No description provided for @paymentDoneAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get paymentDoneAction;
+
+  /// No description provided for @paymentMethodComingSoonMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'{method} arrive bientôt'**
+  String paymentMethodComingSoonMessage(String method);
+
+  /// No description provided for @orderPreparingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le restaurant prépare votre repas'**
+  String get orderPreparingTitle;
+
+  /// No description provided for @orderViewDetailsAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les détails de la commande'**
+  String get orderViewDetailsAction;
+
+  /// No description provided for @orderPreparingMoreRestaurants.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une petite faim ?'**
+  String get orderPreparingMoreRestaurants;
+
+  /// No description provided for @orderDetailsDeliveryAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse de livraison'**
+  String get orderDetailsDeliveryAddress;
+
+  /// No description provided for @orderDetailsAmounts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montants'**
+  String get orderDetailsAmounts;
+
+  /// No description provided for @orderDetailsNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note'**
+  String get orderDetailsNote;
 }
 
 class _AppLocalizationsDelegate

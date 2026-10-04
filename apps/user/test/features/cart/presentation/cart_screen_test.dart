@@ -77,7 +77,7 @@ void main() {
     await _pump(tester);
     final l10n = _l10n(tester);
 
-    expect(find.text(l10n.cartSubtotalLabel), findsOneWidget);
+    expect(find.textContaining(l10n.cartSubtotalLabel), findsOneWidget);
     expect(find.text(l10n.checkoutAction), findsOneWidget);
     expect(find.descendant(of: find.byType(CartCheckoutBar), matching: find.textContaining('7,500')), findsOneWidget);
   });
@@ -198,6 +198,18 @@ void main() {
     expect(find.text(l10n.checkoutServiceFeeLabel), findsOneWidget);
     expect(find.text('1,125 FCFA'), findsOneWidget);
     expect(find.descendant(of: find.byType(CartCheckoutBar), matching: find.text('9,425 FCFA')), findsOneWidget);
+  });
+
+  testWidgets('ends with a divider and the total, right aligned, once the quote is known', (tester) async {
+    await _pump(tester, address: buildAddress(landmark: 'blue gate near Shell', isDefault: true));
+    final l10n = _l10n(tester);
+
+    expect(find.textContaining(l10n.checkoutTotalLabel), findsOneWidget);
+    expect(find.textContaining(l10n.cartSubtotalLabel), findsNothing);
+    final total = tester.getRect(find.textContaining(l10n.checkoutTotalLabel));
+    final fee = tester.getRect(find.text(l10n.checkoutServiceFeeLabel));
+    expect(total.top, greaterThan(fee.bottom));
+    expect(total.right, greaterThan(tester.getSize(find.byType(CartScreen)).width / 2));
   });
 
   testWidgets('asks for an address before showing the total, and cannot be ordered without one', (tester) async {

@@ -36,4 +36,16 @@ void main() {
 
     expect(money.format('en'), '0 FCFA');
   });
+
+  test('splits the grouped amount from the currency symbol', () {
+    const price = MoneyDto(amountMinorUnits: 9425, currency: 'XOF');
+
+    expect(price.formatAmount('en'), '9,425');
+    expect(price.symbol, 'FCFA');
+    expect(price.format('en'), '9,425 FCFA');
+  });
+
+  test('keeps an unknown currency code as its symbol', () {
+    expect(const MoneyDto(amountMinorUnits: 5, currency: 'EUR').symbol, 'EUR');
+  });
 }

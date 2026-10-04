@@ -466,7 +466,7 @@
   "checkoutChooseAddress": "Choose a delivery address to see the total",
   "checkoutTotalChanged": "The prices have changed. Please check the new total.",
   "checkoutQuoteFailed": "We could not calculate the total.",
-  "paymentTitle": "Payment",
+  "paymentTitle": "Order",
   "paymentOrderDetails": "Order details",
   "paymentTimeLeft": "Time left to pay {time}",
   "@paymentTimeLeft": {
@@ -481,14 +481,27 @@
   "paymentMethodCardHint": "Visa, Mastercard",
   "paymentMethodOrangeMoney": "Orange Money",
   "paymentMethodMoovMoney": "Moov Money",
-  "paymentMethodComingSoon": "Coming soon",
   "paymentConfirm": "Confirm payment",
   "paymentExpired": "The time to pay is over and the order was cancelled.",
   "paymentFailed": "The payment did not go through. Please try again.",
   "paymentUnavailable": "Card payment is not available right now.",
   "paymentSuccessTitle": "Payment successful",
   "paymentSuccessMessage": "The restaurant has been notified of your order.",
-  "paymentSuccessAction": "Follow my order",
   "paymentPending": "Your payment is being confirmed. This can take a few seconds.",
-  "paymentCardMerchantName": "Amansi"
+  "paymentCardMerchantName": "Amansi",
+  "paymentDoneAction": "Done",
+  "paymentMethodComingSoonMessage": "{method} is coming soon",
+  "orderPreparingTitle": "The restaurant is preparing your meal",
+  "orderViewDetailsAction": "View order details",
+  "orderPreparingMoreRestaurants": "Still hungry?",
+  "orderDetailsDeliveryAddress": "Delivery address",
+  "orderDetailsAmounts": "Amounts",
+  "orderDetailsNote": "Note",
+  "@paymentMethodComingSoonMessage": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  }
 }

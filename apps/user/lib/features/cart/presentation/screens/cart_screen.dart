@@ -217,7 +217,6 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                   onQuantityChanged: (quantity) => _run(() => notifier.changeQuantity(cart.lines[index].id, quantity)),
                   onRemove: () => _run(() => notifier.removeLine(cart.lines[index].id)),
                 ),
-              const AmansiDivider(),
               CheckoutSummary(
                 subtotal: cart.subtotal,
                 quote: quote,

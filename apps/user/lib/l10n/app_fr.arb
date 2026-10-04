@@ -483,7 +483,7 @@
   "checkoutChooseAddress": "Choisissez une adresse de livraison pour voir le total",
   "checkoutTotalChanged": "Les prix ont changé. Vérifiez le nouveau total.",
   "checkoutQuoteFailed": "Nous n'avons pas pu calculer le total.",
-  "paymentTitle": "Paiement",
+  "paymentTitle": "Commande",
   "paymentOrderDetails": "Détails de la commande",
   "paymentTimeLeft": "Temps restant pour payer {time}",
   "@paymentTimeLeft": {
@@ -498,14 +498,27 @@
   "paymentMethodCardHint": "Visa, Mastercard",
   "paymentMethodOrangeMoney": "Orange Money",
   "paymentMethodMoovMoney": "Moov Money",
-  "paymentMethodComingSoon": "Bientôt",
   "paymentConfirm": "Confirmer le paiement",
   "paymentExpired": "Le temps pour payer est écoulé et la commande a été annulée.",
   "paymentFailed": "Le paiement n'a pas abouti. Veuillez réessayer.",
   "paymentUnavailable": "Le paiement par carte n'est pas disponible pour le moment.",
   "paymentSuccessTitle": "Paiement réussi",
   "paymentSuccessMessage": "Le restaurant a été prévenu de votre commande.",
-  "paymentSuccessAction": "Suivre ma commande",
   "paymentPending": "Votre paiement est en cours de confirmation. Cela peut prendre quelques secondes.",
-  "paymentCardMerchantName": "Amansi"
+  "paymentCardMerchantName": "Amansi",
+  "paymentDoneAction": "Terminé",
+  "paymentMethodComingSoonMessage": "{method} arrive bientôt",
+  "orderPreparingTitle": "Le restaurant prépare votre repas",
+  "orderViewDetailsAction": "Voir les détails de la commande",
+  "orderPreparingMoreRestaurants": "Une petite faim ?",
+  "orderDetailsDeliveryAddress": "Adresse de livraison",
+  "orderDetailsAmounts": "Montants",
+  "orderDetailsNote": "Note",
+  "@paymentMethodComingSoonMessage": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  }
 }

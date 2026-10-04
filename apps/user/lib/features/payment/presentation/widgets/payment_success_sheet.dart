@@ -3,47 +3,69 @@ import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../orders/data/order_dto.dart';
 
-Future<void> showPaymentSuccessSheet(BuildContext context, OrderDto order) async {
-  await showAmansiModalSheet<void>(context: context, builder: (_) => PaymentSuccessSheet(order: order));
-  if (context.mounted) Navigator.of(context).popUntil((route) => route.isFirst);
+Future<void> showPaymentSuccessSheet(BuildContext context, {required OrderDto order, required String methodName}) {
+  return showAmansiModalSheet<void>(
+    context: context,
+    backgroundColor: AmansiColors.surfaceMuted,
+    topRadius: PaymentSuccessSheet.topRadius,
+    builder: (_) => PaymentSuccessSheet(order: order, methodName: methodName),
+  );
 }
 
 class PaymentSuccessSheet extends StatelessWidget {
-  const PaymentSuccessSheet({super.key, required this.order});
+  const PaymentSuccessSheet({super.key, required this.order, required this.methodName});
+
+  static const topRadius = 28.0;
+  static const _heightFactor = 0.6;
 
   final OrderDto order;
+  final String methodName;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final localeName = Localizations.localeOf(context).languageCode;
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(AmansiSpacing.l),
-        child: DefaultTextStyle.merge(
-          style: const TextStyle(decoration: TextDecoration.none),
+    return SizedBox(
+      height: MediaQuery.sizeOf(context).height * _heightFactor,
+      child: DefaultTextStyle.merge(
+        style: const TextStyle(decoration: TextDecoration.none, fontWeight: FontWeight.w400),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.xl, AmansiSpacing.m, AmansiSpacing.m),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
             children: [
-              const AmansiIconBadge(icon: AmansiIcons.done, size: 72, color: AmansiColors.success),
-              const SizedBox(height: AmansiSpacing.m),
-              Text(l10n.paymentSuccessTitle, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-              const SizedBox(height: AmansiSpacing.xs),
-              Text(
-                order.total.format(localeName),
-                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '${l10n.paymentSuccessTitle} ${order.total.format(localeName)}',
+                  maxLines: 1,
+                  style: const TextStyle(color: AmansiColors.textPrimary, fontSize: 28, fontWeight: FontWeight.w700),
+                ),
               ),
               const SizedBox(height: AmansiSpacing.s),
-              Text(
-                l10n.paymentSuccessMessage,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AmansiColors.textMuted),
-              ),
+              Text(methodName, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 16)),
               const SizedBox(height: AmansiSpacing.l),
+              Container(
+                padding: const EdgeInsets.all(AmansiSpacing.m),
+                decoration: BoxDecoration(color: AmansiColors.surface, borderRadius: BorderRadius.circular(20)),
+                child: Row(
+                  children: [
+                    const AmansiIconBadge(icon: AmansiIcons.done, size: 44, color: AmansiColors.success),
+                    const SizedBox(width: AmansiSpacing.s + AmansiSpacing.xs),
+                    Expanded(
+                      child: Text(
+                        l10n.paymentSuccessMessage,
+                        style: const TextStyle(color: AmansiColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Spacer(),
               SizedBox(
                 width: double.infinity,
                 child: AmansiButton(
-                  label: l10n.paymentSuccessAction,
+                  label: l10n.paymentDoneAction,
+                  pill: true,
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ),
