@@ -1,4 +1,4 @@
-package com.amansi.cartordering.interfaces;
+package com.amansi.platform.api;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

@@ -3,7 +3,6 @@ package com.amansi.cartordering.application;
 import com.amansi.cartordering.application.CartView.LineView;
 import com.amansi.cartordering.application.CartView.OptionView;
 import com.amansi.cartordering.domain.CartLine;
-import com.amansi.catalog.application.StorefrontMenuQueryService.PublicMenu;
 import com.amansi.catalog.application.StorefrontMenuQueryService.PublicOption;
 import com.amansi.catalog.application.StorefrontMenuQueryService.PublicProduct;
 import com.amansi.sharedkernel.Money;
@@ -16,20 +15,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Stream;
 
 public final class CartPricing {
 
     private CartPricing() {
-    }
-
-    public static Map<UUID, PublicProduct> productsOf(PublicMenu menu) {
-        var products = new HashMap<UUID, PublicProduct>();
-        Stream.concat(
-                menu.menuGroups().stream().flatMap(group -> group.products().stream()),
-                menu.uncategorized().stream())
-            .forEach(product -> products.put(product.id(), product));
-        return products;
     }
 
     public static @Nullable String reasonFor(

@@ -35,7 +35,7 @@ public class CartService {
         if (!location.canOrder()) {
             throw new DomainException("the restaurant cannot take orders now: " + location.cannotOrderReason());
         }
-        var product = CartPricing.productsOf(menus.menuOf(location.businessId())).get(productId);
+        var product = menus.menuOf(location.businessId()).productsById().get(productId);
         if (product == null) {
             throw new ResourceNotFoundException("product not found");
         }
@@ -63,7 +63,7 @@ public class CartService {
 
     private CartView assemble(Cart cart) {
         var location = locations.find(cart.locationId(), null);
-        var products = CartPricing.productsOf(menus.menuOf(cart.businessId()));
+        var products = menus.menuOf(cart.businessId()).productsById();
         var lines = cart.lines().stream().map(line -> CartPricing.lineView(line, products)).toList();
         var subtotal = lines.stream()
             .filter(LineView::available)

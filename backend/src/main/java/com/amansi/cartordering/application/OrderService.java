@@ -136,7 +136,7 @@ public class OrderService {
     private Optional<Priced> price(UUID customerId, DeliveryAddress delivery) {
         return cartTransactions.findActive(customerId).map(cart -> {
             var location = locations.find(cart.locationId(), delivery.pin());
-            var products = CartPricing.productsOf(menus.menuOf(cart.businessId()));
+            var products = menus.menuOf(cart.businessId()).productsById();
             var lines = cart.lines().stream().map(line -> CartPricing.lineView(line, products)).toList();
             var subtotal = lines.stream()
                 .filter(LineView::available)

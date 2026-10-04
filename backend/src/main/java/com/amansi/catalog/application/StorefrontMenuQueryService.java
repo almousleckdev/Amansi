@@ -19,6 +19,7 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.HashMap;
 
 @NamedInterface
 @Service
@@ -72,6 +73,13 @@ public class StorefrontMenuQueryService {
     }
 
     public record PublicMenu(List<PublicMenuGroup> menuGroups, List<PublicProduct> uncategorized) {
+
+        public Map<UUID, PublicProduct> productsById() {
+            var products = new HashMap<UUID, PublicProduct>();
+            Stream.concat(menuGroups.stream().flatMap(group -> group.products().stream()), uncategorized.stream())
+                .forEach(product -> products.put(product.id(), product));
+            return products;
+        }
     }
 
     public record PublicMenuGroup(UUID id, String name, List<PublicProduct> products) {
