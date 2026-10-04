@@ -34,10 +34,12 @@ function buildOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
       neighborhood: "ACI 2000",
       city: "Bamako",
       buildingDetails: "Gate 1",
+      note: null,
     },
     lines: [
       {
         productName: "Jollof Rice",
+        imageUrl: null,
         options: [{ name: "Extra spicy" }],
         quantity: 2,
         unitPrice: { amountMinorUnits: 2500, currency: "XOF" },
@@ -104,5 +106,41 @@ describe("OrderDetailSheet", () => {
     expect(text).not.toMatch(/customerid/);
     expect(text).not.toMatch(/latitude/);
     expect(text).not.toMatch(/longitude/);
+  });
+
+  it("shows the note the customer left for the order", async () => {
+    mockedFetchOrder.mockResolvedValue(
+      buildOrder({ delivery: { ...buildOrder().delivery, note: "No spice, leave it at the door" } }),
+    );
+    renderWithClient(<OrderDetailSheet orderId="order-1" onClose={() => {}} />);
+
+    expect(await screen.findByText("Customer note")).toBeInTheDocument();
+    expect(screen.getByText("No spice, leave it at the door")).toBeInTheDocument();
+  });
+
+  it("shows no note section when the customer left none", async () => {
+    mockedFetchOrder.mockResolvedValue(buildOrder());
+    renderWithClient(<OrderDetailSheet orderId="order-1" onClose={() => {}} />);
+
+    await screen.findByText("ORD-1001");
+    expect(screen.queryByText("Customer note")).not.toBeInTheDocument();
+  });
+
+  it("shows the picture of each dish, or a placeholder when it has none", async () => {
+    const [line] = buildOrder().lines;
+    mockedFetchOrder.mockResolvedValue(
+      buildOrder({
+        lines: [
+          { ...line, imageUrl: "https://img.test/jollof.png" },
+          { ...line, productName: "Water", imageUrl: null },
+        ],
+      }),
+    );
+    renderWithClient(<OrderDetailSheet orderId="order-1" onClose={() => {}} />);
+
+    await screen.findByText("ORD-1001");
+    const pictures = document.querySelectorAll("img");
+    expect(pictures).toHaveLength(1);
+    expect(pictures[0]).toHaveAttribute("src", "https://img.test/jollof.png");
   });
 });

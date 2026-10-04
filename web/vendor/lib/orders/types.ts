@@ -8,6 +8,7 @@ export type OrderSort = "newest" | "oldest";
 
 export type OrderLine = {
   productName: string;
+  imageUrl: string | null;
   options: { name: string }[];
   quantity: number;
   unitPrice: Money;
@@ -22,6 +23,7 @@ export type OrderDelivery = {
   neighborhood: string | null;
   city: string | null;
   buildingDetails: string | null;
+  note: string | null;
 };
 
 export type VendorOrder = {

@@ -18,10 +18,12 @@ function buildOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
       neighborhood: null,
       city: null,
       buildingDetails: null,
+      note: null,
     },
     lines: [
       {
         productName: "Jollof Rice",
+        imageUrl: null,
         options: [],
         quantity: 2,
         unitPrice: { amountMinorUnits: 2500, currency: "XOF" },

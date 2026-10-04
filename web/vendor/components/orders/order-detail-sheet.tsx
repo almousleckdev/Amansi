@@ -5,6 +5,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/feedback/error-state";
 import { OrderActions } from "@/components/orders/order-actions";
+import { ProductThumbnail } from "@/components/menu/product-thumbnail";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { formatMoney } from "@/lib/menu/format";
 import { ORDERS_KEY, ORDERS_REFETCH_INTERVAL_MS, fetchOrder } from "@/lib/orders/queries";
@@ -92,6 +93,13 @@ export function OrderDetailSheet({ orderId, onClose }: OrderDetailSheetProps) {
                 <p className="text-sm text-muted-foreground">{deliveryAddressLine(order.delivery)}</p>
               </div>
 
+              {order.delivery.note ? (
+                <div className="rounded-lg border border-primary/40 bg-primary/5 p-3">
+                  <p className="text-xs font-medium text-muted-foreground">Customer note</p>
+                  <p className="text-sm">{order.delivery.note}</p>
+                </div>
+              ) : null}
+
               <div className="flex flex-col gap-1">
                 {timestamps(order).map(({ label, value }) => (
                   <p key={label} className="text-sm text-muted-foreground">
@@ -102,8 +110,9 @@ export function OrderDetailSheet({ orderId, onClose }: OrderDetailSheetProps) {
 
               <div className="flex flex-col gap-3">
                 {order.lines.map((line, index) => (
-                  <div key={index} className="flex items-start justify-between gap-3 rounded-lg border p-3">
-                    <div>
+                  <div key={index} className="flex items-start gap-3 rounded-lg border p-3">
+                    <ProductThumbnail url={line.imageUrl} className="size-12" />
+                    <div className="flex-1">
                       <p className="text-sm font-medium">{line.productName}</p>
                       {line.options.length > 0 ? (
                         <p className="text-xs text-muted-foreground">{line.options.map((option) => option.name).join(", ")}</p>

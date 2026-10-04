@@ -32,6 +32,7 @@ function buildOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
       neighborhood: null,
       city: null,
       buildingDetails: null,
+      note: null,
     },
     lines: [],
     subtotal: { amountMinorUnits: 5000, currency: "XOF" },
