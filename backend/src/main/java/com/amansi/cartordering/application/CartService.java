@@ -39,7 +39,7 @@ public class CartService {
         if (product == null) {
             throw new ResourceNotFoundException("product not found");
         }
-        transactions.add(customerId, location.businessId(), locationId, CartPricing.specOf(product), optionIds, quantity);
+        transactions.add(customerId, location.businessId(), locationId, product.spec(), optionIds, quantity);
         return view(customerId);
     }
 

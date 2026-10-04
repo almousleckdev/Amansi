@@ -1,6 +1,4 @@
-package com.amansi.cartordering.domain;
-
-import com.amansi.sharedkernel.Money;
+package com.amansi.sharedkernel;
 
 import java.util.List;
 import java.util.Set;

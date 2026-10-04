@@ -3,9 +3,6 @@ package com.amansi.cartordering.application;
 import com.amansi.cartordering.application.CartView.LineView;
 import com.amansi.cartordering.application.CartView.OptionView;
 import com.amansi.cartordering.domain.CartLine;
-import com.amansi.cartordering.domain.ProductSpec;
-import com.amansi.cartordering.domain.ProductSpec.OptionGroupSpec;
-import com.amansi.cartordering.domain.ProductSpec.OptionSpec;
 import com.amansi.catalog.application.StorefrontMenuQueryService.PublicMenu;
 import com.amansi.catalog.application.StorefrontMenuQueryService.PublicOption;
 import com.amansi.catalog.application.StorefrontMenuQueryService.PublicProduct;
@@ -35,16 +32,6 @@ public final class CartPricing {
         return products;
     }
 
-    public static ProductSpec specOf(PublicProduct product) {
-        return new ProductSpec(
-            product.id(), product.price(),
-            product.optionGroups().stream()
-                .map(group -> new OptionGroupSpec(
-                    group.id(), group.required(), group.minSelections(), group.maxSelections(),
-                    group.options().stream().map(option -> new OptionSpec(option.id(), option.priceDelta())).toList()))
-                .toList());
-    }
-
     public static @Nullable String reasonFor(
             Optional<PublicLocation> location, List<LineView> lines, Map<UUID, PublicProduct> products) {
         if (location.isEmpty()) {
@@ -58,7 +45,7 @@ public final class CartPricing {
         }
         for (var line : lines) {
             try {
-                specOf(products.get(line.productId())).unitPriceFor(
+                products.get(line.productId()).spec().unitPriceFor(
                     new LinkedHashSet<>(line.options().stream().map(OptionView::id).toList()));
             } catch (IllegalArgumentException invalid) {
                 return "INVALID_OPTIONS";

@@ -6,6 +6,7 @@ import com.amansi.catalog.domain.PublicMenuSnapshot.PublicProductSnapshot;
 import com.amansi.platform.tenancy.StorefrontRead;
 import com.amansi.platformadmin.application.CategoryService;
 import com.amansi.sharedkernel.Money;
+import com.amansi.sharedkernel.ProductSpec;
 import com.amansi.sharedkernel.TenantId;
 import org.jspecify.annotations.Nullable;
 import org.springframework.modulith.NamedInterface;
@@ -79,6 +80,18 @@ public class StorefrontMenuQueryService {
     public record PublicProduct(
         UUID id, String name, @Nullable String description, Money price, UUID categoryId, String categoryName,
         List<String> imageUrls, List<PublicOptionGroup> optionGroups) {
+
+        public ProductSpec spec() {
+            return new ProductSpec(
+                id, price,
+                optionGroups.stream()
+                    .map(group -> new ProductSpec.OptionGroupSpec(
+                        group.id(), group.required(), group.minSelections(), group.maxSelections(),
+                        group.options().stream()
+                            .map(option -> new ProductSpec.OptionSpec(option.id(), option.priceDelta()))
+                            .toList()))
+                    .toList());
+        }
     }
 
     public record PublicOptionGroup(

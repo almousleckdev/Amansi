@@ -1,9 +1,7 @@
-package com.amansi.cartordering.domain;
+package com.amansi.sharedkernel;
 
-import com.amansi.cartordering.domain.ProductSpec.OptionGroupSpec;
-import com.amansi.cartordering.domain.ProductSpec.OptionSpec;
-import com.amansi.sharedkernel.CurrencyCode;
-import com.amansi.sharedkernel.Money;
+import com.amansi.sharedkernel.ProductSpec.OptionGroupSpec;
+import com.amansi.sharedkernel.ProductSpec.OptionSpec;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

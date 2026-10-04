@@ -3,6 +3,7 @@ package com.amansi.cartordering.domain;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
+import com.amansi.sharedkernel.ProductSpec;
 
 import java.time.Instant;
 import java.util.ArrayList;
