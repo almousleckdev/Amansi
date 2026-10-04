@@ -1,8 +1,10 @@
 package com.amansi.addressesgeo.infrastructure;
 
 import com.amansi.addressesgeo.domain.Address;
+import com.amansi.addressesgeo.domain.Gender;
 import com.amansi.addressesgeo.domain.AddressRepository;
 import com.amansi.sharedkernel.GeoPoint;
+import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.jdbc.core.RowMapper;
@@ -18,8 +20,12 @@ class AddressRepositoryImpl implements AddressRepository {
 
     private static final String COLUMNS = """
         id, customer_id, label, latitude, longitude, landmark, delivery_note, recipient_name, recipient_phone,
-        street, neighborhood, city, building_details, is_default, created_at, updated_at
+        recipient_gender, street, neighborhood, city, building_details, is_default, created_at, updated_at
         """;
+
+    private static @Nullable Gender genderOf(@Nullable String value) {
+        return value == null ? null : Gender.valueOf(value);
+    }
 
     private static final RowMapper<Address> ROW_MAPPER = (rs, rowNum) -> Address.reconstitute(
         (UUID) rs.getObject("id"),
@@ -30,6 +36,7 @@ class AddressRepositoryImpl implements AddressRepository {
         rs.getString("delivery_note"),
         rs.getString("recipient_name"),
         rs.getString("recipient_phone"),
+        genderOf(rs.getString("recipient_gender")),
         rs.getString("street"),
         rs.getString("neighborhood"),
         rs.getString("city"),
@@ -72,8 +79,9 @@ class AddressRepositoryImpl implements AddressRepository {
         var affected = jdbc.update("""
             insert into addressesgeo.customer_address
                 (id, customer_id, label, latitude, longitude, landmark, delivery_note, recipient_name,
-                 recipient_phone, street, neighborhood, city, building_details, is_default, created_at, updated_at)
-            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 recipient_phone, recipient_gender, street, neighborhood, city, building_details, is_default,
+                 created_at, updated_at)
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             on conflict (id) do update set
                 label = excluded.label,
                 latitude = excluded.latitude,
@@ -82,6 +90,7 @@ class AddressRepositoryImpl implements AddressRepository {
                 delivery_note = excluded.delivery_note,
                 recipient_name = excluded.recipient_name,
                 recipient_phone = excluded.recipient_phone,
+                recipient_gender = excluded.recipient_gender,
                 street = excluded.street,
                 neighborhood = excluded.neighborhood,
                 city = excluded.city,
@@ -92,7 +101,7 @@ class AddressRepositoryImpl implements AddressRepository {
             """,
             address.id(), address.customerId(), address.label(), address.pin().latitude(), address.pin().longitude(),
             address.landmark(), address.deliveryNote(), address.recipientName(), address.recipientPhone(),
-            address.street(), address.neighborhood(), address.city(), address.buildingDetails(), address.isDefault(),
+            address.recipientGender() == null ? null : address.recipientGender().name(), address.street(), address.neighborhood(), address.city(), address.buildingDetails(), address.isDefault(),
             Timestamp.from(address.createdAt()), Timestamp.from(address.updatedAt()));
         if (affected != 1) {
             throw new IllegalStateException("address was not saved because it belongs to another customer");

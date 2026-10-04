@@ -27,7 +27,7 @@ class AddressQueryServiceIntegrationTests extends PostgresIntegrationTest {
         var customer = UUID.randomUUID();
         var saved = addresses.create(
             customer, "Home", GeoPoint.of(12.6392, -8.0029), "blue gate near Total", "call on arrival",
-            RECIPIENT_NAME, RECIPIENT_PHONE, "rue 1", "ACI 2000", "Bamako", "gate 1");
+            RECIPIENT_NAME, RECIPIENT_PHONE, null, "rue 1", "ACI 2000", "Bamako", "gate 1");
 
         var snapshot = query.find(customer, saved.id()).orElseThrow();
 
@@ -46,7 +46,7 @@ class AddressQueryServiceIntegrationTests extends PostgresIntegrationTest {
     void anAddressWithoutANoteHasANullNote() {
         var customer = UUID.randomUUID();
         var saved = addresses.create(
-            customer, "Work", GeoPoint.of(12.6, -8.0), "green door", null, RECIPIENT_NAME, RECIPIENT_PHONE, null,
+            customer, "Work", GeoPoint.of(12.6, -8.0), "green door", null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null,
             null, null, null);
 
         assertThat(query.find(customer, saved.id()).orElseThrow().deliveryNote()).isNull();
@@ -58,7 +58,7 @@ class AddressQueryServiceIntegrationTests extends PostgresIntegrationTest {
         var owner = UUID.randomUUID();
         var stranger = UUID.randomUUID();
         var saved = addresses.create(
-            owner, "Home", GeoPoint.of(12.6392, -8.0029), "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE, null,
+            owner, "Home", GeoPoint.of(12.6392, -8.0029), "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null,
             null, null, null);
 
         assertThat(query.find(stranger, saved.id())).isEmpty();

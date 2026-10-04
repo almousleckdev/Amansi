@@ -166,7 +166,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
         fillCart(customer, regular, 1);
         var saved = addresses.create(
             customer, "Home", GeoPoint.of(NEAR_LATITUDE, LONGITUDE), "blue gate near Total", null, RECIPIENT_NAME,
-            RECIPIENT_PHONE, null, null, null, null);
+            RECIPIENT_PHONE, null, null, null, null, null);
 
         var fromSaved = quote(customer, new DeliveryChoice(
             saved.id(), null, null, null, null, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null));
@@ -343,7 +343,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
         fillCart(customer, regular, 1);
         var foreign = addresses.create(
             stranger, "Elsewhere", GeoPoint.of(NEAR_LATITUDE, LONGITUDE), "green door", null, RECIPIENT_NAME,
-            RECIPIENT_PHONE, null, null, null, null);
+            RECIPIENT_PHONE, null, null, null, null, null);
 
         assertThatThrownBy(() -> quote(customer, new DeliveryChoice(
                 foreign.id(), null, null, null, null, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null)))
@@ -388,7 +388,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
         fillCart(customer, large, 1);
         var saved = addresses.create(
             customer, "Home", GeoPoint.of(NEAR_LATITUDE, LONGITUDE), "blue gate near Total", "call on arrival",
-            RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null);
+            RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null, null);
         var choice = new DeliveryChoice(
             saved.id(), null, null, null, null, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null);
         var quote = quote(customer, choice);
@@ -398,7 +398,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
         seed.setProductStatus(riz, "INACTIVE");
         addresses.update(
             customer, saved.id(), "Work", GeoPoint.of(12.9, -8.5), "somewhere else", null, RECIPIENT_NAME,
-            RECIPIENT_PHONE, null, null, null, null);
+            RECIPIENT_PHONE, null, null, null, null, null);
         addresses.delete(customer, saved.id());
 
         var reloaded = asCustomer(customer, () -> orders.get(customer, order.id()));

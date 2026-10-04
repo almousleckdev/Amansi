@@ -2,6 +2,7 @@ package com.amansi.addressesgeo.infrastructure;
 
 import com.amansi.addressesgeo.domain.Address;
 import com.amansi.addressesgeo.domain.AddressRepository;
+import com.amansi.addressesgeo.domain.Gender;
 import com.amansi.sharedkernel.GeoPoint;
 import com.amansi.testsupport.PostgresIntegrationTest;
 import org.junit.jupiter.api.Test;
@@ -28,7 +29,7 @@ class AddressRepositoryIntegrationTests extends PostgresIntegrationTest {
 
     private Address address(UUID customer, String label, boolean isDefault, Instant at) {
         return Address.create(
-            customer, label, PIN, "blue gate near Total station", "call on arrival", RECIPIENT_NAME, RECIPIENT_PHONE,
+            customer, label, PIN, "blue gate near Total station", "call on arrival", RECIPIENT_NAME, RECIPIENT_PHONE, null,
             "rue 1", "ACI 2000", "Bamako", "gate 1", isDefault, at);
     }
 
@@ -61,7 +62,7 @@ class AddressRepositoryIntegrationTests extends PostgresIntegrationTest {
     void anAbsentDeliveryNoteRoundTripsAsNull() {
         var customer = UUID.randomUUID();
         var saved = Address.create(
-            customer, "Home", PIN, "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null, false,
+            customer, "Home", PIN, "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null, null, false,
             NOON);
         repository.save(saved);
 
@@ -76,7 +77,7 @@ class AddressRepositoryIntegrationTests extends PostgresIntegrationTest {
         repository.save(saved);
 
         saved.edit(
-            "Work", GeoPoint.of(12.7, -8.1), "green door", null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null,
+            "Work", GeoPoint.of(12.7, -8.1), "green door", null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null,
             null, NOON.plusSeconds(60));
         repository.save(saved);
 
@@ -153,7 +154,7 @@ class AddressRepositoryIntegrationTests extends PostgresIntegrationTest {
         repository.save(original);
         var hijack = Address.reconstitute(
             original.id(), stranger, "Hijacked", GeoPoint.of(1.0, 2.0), "elsewhere", "changed note", RECIPIENT_NAME,
-            RECIPIENT_PHONE, null, null, null, null, false, NOON, NOON.plusSeconds(600));
+            RECIPIENT_PHONE, null, null, null, null, null, false, NOON, NOON.plusSeconds(600));
 
         assertThatThrownBy(() -> repository.save(hijack)).hasRootCauseInstanceOf(IllegalStateException.class);
 
@@ -172,5 +173,22 @@ class AddressRepositoryIntegrationTests extends PostgresIntegrationTest {
     void twoCustomersMayEachHaveADefault() {
         repository.save(address(UUID.randomUUID(), "Home", true, NOON));
         repository.save(address(UUID.randomUUID(), "Home", true, NOON));
+    }
+
+    @Test
+    void theRecipientGenderIsSavedAndLoaded() {
+        var customer = UUID.randomUUID();
+        var saved = Address.create(
+            customer, "Home", PIN, "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE, Gender.MALE, null, null, null,
+            null, false, NOON);
+        repository.save(saved);
+
+        assertThat(repository.findByIdAndCustomerId(saved.id(), customer).orElseThrow().recipientGender())
+            .isEqualTo(Gender.MALE);
+
+        saved.edit("Home", PIN, "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null, null, NOON);
+        repository.save(saved);
+
+        assertThat(repository.findByIdAndCustomerId(saved.id(), customer).orElseThrow().recipientGender()).isNull();
     }
 }

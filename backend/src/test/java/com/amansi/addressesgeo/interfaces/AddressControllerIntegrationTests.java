@@ -304,4 +304,27 @@ class AddressControllerIntegrationTests extends PostgresRedisIntegrationTest {
         mockMvc.perform(get(BASE).header("Authorization", customerToken))
             .andExpect(jsonPath("$.length()").value(10));
     }
+
+    @Test
+    void theRecipientGenderIsOptionalAndComesBackInTheAddress() throws Exception {
+        var withGender = valid("Home").replace("\"recipientPhone\"", "\"recipientGender\":\"FEMALE\",\"recipientPhone\"");
+
+        mockMvc.perform(post(BASE).header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content(withGender))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.recipientGender").value("FEMALE"));
+        mockMvc.perform(post(BASE).header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content(valid("Work")))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.recipientGender").doesNotExist());
+    }
+
+    @Test
+    void anUnknownGenderIsABadRequest() throws Exception {
+        var unknown = valid("Home").replace("\"recipientPhone\"", "\"recipientGender\":\"OTHER\",\"recipientPhone\"");
+
+        mockMvc.perform(post(BASE).header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content(unknown))
+            .andExpect(status().isBadRequest());
+    }
 }

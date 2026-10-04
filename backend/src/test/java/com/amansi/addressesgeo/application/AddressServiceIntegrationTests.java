@@ -52,7 +52,7 @@ class AddressServiceIntegrationTests extends PostgresIntegrationTest {
 
     private Address add(UUID customer, String label) {
         clock.advance(Duration.ofSeconds(1));
-        return service.create(customer, label, PIN, LANDMARK, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null);
+        return service.create(customer, label, PIN, LANDMARK, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null, null);
     }
 
     private static List<String> labels(List<Address> addresses) {
@@ -103,7 +103,7 @@ class AddressServiceIntegrationTests extends PostgresIntegrationTest {
 
         var edited = service.update(
             customer, work.id(), "Office", GeoPoint.of(12.7, -8.1), "green door", "ring twice", RECIPIENT_NAME,
-            RECIPIENT_PHONE, null, null, null, null);
+            RECIPIENT_PHONE, null, null, null, null, null);
 
         assertThat(edited.label()).isEqualTo("Office");
         assertThat(edited.pin()).isEqualTo(GeoPoint.of(12.7, -8.1));
@@ -119,7 +119,7 @@ class AddressServiceIntegrationTests extends PostgresIntegrationTest {
         var home = add(customer, "Home");
 
         assertThatThrownBy(() -> service.update(
-                customer, home.id(), "", PIN, LANDMARK, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null))
+                customer, home.id(), "", PIN, LANDMARK, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null, null))
             .isInstanceOf(IllegalArgumentException.class);
 
         assertThat(service.get(customer, home.id()).label()).isEqualTo("Home");
@@ -148,10 +148,10 @@ class AddressServiceIntegrationTests extends PostgresIntegrationTest {
             var gym = add(customer, "Gym");
             clock.advance(Duration.ofMinutes(1));
             service.update(
-                customer, work.id(), "Work", PIN, LANDMARK, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null,
+                customer, work.id(), "Work", PIN, LANDMARK, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null,
                 null);
             service.update(
-                customer, gym.id(), "Gym", PIN, LANDMARK, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null,
+                customer, gym.id(), "Gym", PIN, LANDMARK, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null,
                 null);
             var expected = service.list(customer).stream()
                 .filter(address -> !address.id().equals(home.id()))
@@ -171,7 +171,7 @@ class AddressServiceIntegrationTests extends PostgresIntegrationTest {
         clock.advance(Duration.ofNanos(123_456_789));
 
         var created = service.create(
-            customer, "Home", PIN, LANDMARK, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null);
+            customer, "Home", PIN, LANDMARK, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null, null);
         var reloaded = service.get(customer, created.id());
 
         assertThat(created.createdAt()).isEqualTo(reloaded.createdAt());
@@ -245,7 +245,7 @@ class AddressServiceIntegrationTests extends PostgresIntegrationTest {
 
         assertThatThrownBy(() -> service.get(stranger, home.id())).isInstanceOf(ResourceNotFoundException.class);
         assertThatThrownBy(() -> service.update(
-                stranger, home.id(), "Mine", PIN, LANDMARK, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null,
+                stranger, home.id(), "Mine", PIN, LANDMARK, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null,
                 null))
             .isInstanceOf(ResourceNotFoundException.class);
         assertThatThrownBy(() -> service.makeDefault(stranger, work.id())).isInstanceOf(ResourceNotFoundException.class);
@@ -292,7 +292,7 @@ class AddressServiceIntegrationTests extends PostgresIntegrationTest {
                 start.await();
                 try {
                     service.create(
-                        customer, label, PIN, LANDMARK, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null);
+                        customer, label, PIN, LANDMARK, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null, null);
                     return true;
                 } catch (ConflictException e) {
                     return false;

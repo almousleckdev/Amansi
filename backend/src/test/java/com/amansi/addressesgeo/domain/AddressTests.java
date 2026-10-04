@@ -20,14 +20,14 @@ class AddressTests {
 
     private static Address address(String label, String landmark, String note) {
         return Address.create(
-            CUSTOMER, label, PIN, landmark, note, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null, false, NOW);
+            CUSTOMER, label, PIN, landmark, note, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null, null, false, NOW);
     }
 
     @Test
     void createTrimsTextAndRecordsOwnerPinAndTimestamps() {
         var created = Address.create(
             CUSTOMER, "  Home  ", PIN, "  blue gate near Total station  ", "  call on arrival  ",
-            "  " + RECIPIENT_NAME + "  ", RECIPIENT_PHONE, "  rue 123  ", "  ACI 2000  ", "  Bamako  ",
+            "  " + RECIPIENT_NAME + "  ", RECIPIENT_PHONE, null, "  rue 123  ", "  ACI 2000  ", "  Bamako  ",
             "  floor 2, door B  ", true, NOW);
 
         assertThat(created.customerId()).isEqualTo(CUSTOMER);
@@ -83,14 +83,14 @@ class AddressTests {
     @Test
     void recipientNameIsRequiredAndAtMostOneHundredCharacters() {
         assertThatThrownBy(() -> Address.create(
-                CUSTOMER, "Home", PIN, "blue gate", null, "", RECIPIENT_PHONE, null, null, null, null, false, NOW))
+                CUSTOMER, "Home", PIN, "blue gate", null, "", RECIPIENT_PHONE, null, null, null, null, null, false, NOW))
             .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> Address.create(
-                CUSTOMER, "Home", PIN, "blue gate", null, "x".repeat(101), RECIPIENT_PHONE, null, null, null, null,
+                CUSTOMER, "Home", PIN, "blue gate", null, "x".repeat(101), RECIPIENT_PHONE, null, null, null, null, null,
                 false, NOW))
             .isInstanceOf(IllegalArgumentException.class);
         assertThat(Address.create(
-                CUSTOMER, "Home", PIN, "blue gate", null, "x".repeat(100), RECIPIENT_PHONE, null, null, null, null,
+                CUSTOMER, "Home", PIN, "blue gate", null, "x".repeat(100), RECIPIENT_PHONE, null, null, null, null, null,
                 false, NOW).recipientName())
             .hasSize(100);
     }
@@ -98,7 +98,7 @@ class AddressTests {
     @Test
     void recipientPhoneMustBeAValidPhoneNumber() {
         assertThatThrownBy(() -> Address.create(
-                CUSTOMER, "Home", PIN, "blue gate", null, RECIPIENT_NAME, "not-a-phone", null, null, null, null,
+                CUSTOMER, "Home", PIN, "blue gate", null, RECIPIENT_NAME, "not-a-phone", null, null, null, null, null,
                 false, NOW))
             .isInstanceOf(IllegalArgumentException.class);
         assertThat(address("Home", "blue gate", null).recipientPhone()).isEqualTo(RECIPIENT_PHONE);
@@ -113,7 +113,7 @@ class AddressTests {
         assertThat(created.city()).isNull();
         assertThat(created.buildingDetails()).isNull();
         assertThatThrownBy(() -> Address.create(
-                CUSTOMER, "Home", PIN, "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE, "x".repeat(201), null, null,
+                CUSTOMER, "Home", PIN, "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE, null, "x".repeat(201), null, null,
                 null, false, NOW))
             .isInstanceOf(IllegalArgumentException.class);
     }
@@ -121,11 +121,11 @@ class AddressTests {
     @Test
     void nonFiniteCoordinatesAreRejected() {
         assertThatThrownBy(() -> Address.create(
-                CUSTOMER, "Home", GeoPoint.of(Double.NaN, -8.0), "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE,
+                CUSTOMER, "Home", GeoPoint.of(Double.NaN, -8.0), "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE, null,
                 null, null, null, null, false, NOW))
             .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> Address.create(
-                CUSTOMER, "Home", GeoPoint.of(12.0, Double.NaN), "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE,
+                CUSTOMER, "Home", GeoPoint.of(12.0, Double.NaN), "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE, null,
                 null, null, null, null, false, NOW))
             .isInstanceOf(IllegalArgumentException.class);
     }
@@ -133,12 +133,12 @@ class AddressTests {
     @Test
     void editReplacesTheDetailsKeepsOwnerAndDefaultAndBumpsUpdatedAt() {
         var created = Address.create(
-            CUSTOMER, "Home", PIN, "blue gate", "note", RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null,
+            CUSTOMER, "Home", PIN, "blue gate", "note", RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null, null,
             true, NOW);
         var later = NOW.plus(Duration.ofHours(1));
 
         created.edit(
-            "Work", GeoPoint.of(12.65, -8.01), "green door", null, "Bakary Coulibaly", "+22371111111", "rue 45",
+            "Work", GeoPoint.of(12.65, -8.01), "green door", null, "Bakary Coulibaly", "+22371111111", null, "rue 45",
             "Hamdallaye", "Bamako", "gate 3", later);
 
         assertThat(created.label()).isEqualTo("Work");
@@ -162,20 +162,20 @@ class AddressTests {
         var created = address("Home", "blue gate", null);
 
         assertThatThrownBy(() -> created.edit(
-                "", PIN, "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null, NOW))
+                "", PIN, "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null, null, NOW))
             .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> created.edit(
-                "Home", PIN, "ab", null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null, NOW))
+                "Home", PIN, "ab", null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null, null, NOW))
             .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> created.edit(
-                "Home", GeoPoint.of(Double.POSITIVE_INFINITY, 0), "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE,
+                "Home", GeoPoint.of(Double.POSITIVE_INFINITY, 0), "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE, null,
                 null, null, null, null, NOW))
             .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> created.edit(
-                "Home", PIN, "blue gate", null, "", RECIPIENT_PHONE, null, null, null, null, NOW))
+                "Home", PIN, "blue gate", null, "", RECIPIENT_PHONE, null, null, null, null, null, NOW))
             .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> created.edit(
-                "Home", PIN, "blue gate", null, RECIPIENT_NAME, "not-a-phone", null, null, null, null, NOW))
+                "Home", PIN, "blue gate", null, RECIPIENT_NAME, "not-a-phone", null, null, null, null, null, NOW))
             .isInstanceOf(IllegalArgumentException.class);
         assertThat(created.label()).isEqualTo("Home");
     }
@@ -198,7 +198,7 @@ class AddressTests {
     void reconstituteRestoresEveryFieldWithoutValidatingAgainstNow() {
         var id = UUID.randomUUID();
         var restored = Address.reconstitute(
-            id, CUSTOMER, "Home", PIN, "blue gate", "note", RECIPIENT_NAME, RECIPIENT_PHONE, "rue 1", "ACI 2000",
+            id, CUSTOMER, "Home", PIN, "blue gate", "note", RECIPIENT_NAME, RECIPIENT_PHONE, null, "rue 1", "ACI 2000",
             "Bamako", "gate 1", true, NOW, NOW.plusSeconds(60));
 
         assertThat(restored.id()).isEqualTo(id);
@@ -213,10 +213,33 @@ class AddressTests {
     @Test
     void reconstituteToleratesMissingRecipientDetailsFromBeforeTheyExisted() {
         var restored = Address.reconstitute(
-            UUID.randomUUID(), CUSTOMER, "Home", PIN, "blue gate", null, null, null, null, null, null, null, false,
+            UUID.randomUUID(), CUSTOMER, "Home", PIN, "blue gate", null, null, null, null, null, null, null, null, false,
             NOW, NOW);
 
         assertThat(restored.recipientName()).isNull();
         assertThat(restored.recipientPhone()).isNull();
+    }
+
+    @Test
+    void theRecipientGenderIsOptionalAndKept() {
+        var withGender = Address.create(
+            CUSTOMER, "Home", PIN, "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE, Gender.FEMALE, null, null, null,
+            null, false, NOW);
+
+        assertThat(withGender.recipientGender()).isEqualTo(Gender.FEMALE);
+        assertThat(address("Home", "blue gate", null).recipientGender()).isNull();
+    }
+
+    @Test
+    void editingCanChangeOrClearTheRecipientGender() {
+        var created = Address.create(
+            CUSTOMER, "Home", PIN, "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE, Gender.MALE, null, null, null,
+            null, false, NOW);
+
+        created.edit("Home", PIN, "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE, Gender.FEMALE, null, null, null, null, NOW);
+        assertThat(created.recipientGender()).isEqualTo(Gender.FEMALE);
+
+        created.edit("Home", PIN, "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null, null, NOW);
+        assertThat(created.recipientGender()).isNull();
     }
 }

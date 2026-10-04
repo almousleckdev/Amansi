@@ -16,6 +16,7 @@ public record AddressResponse(
     @Nullable String deliveryNote,
     @Nullable String recipientName,
     @Nullable String recipientPhone,
+    @Nullable String recipientGender,
     @Nullable String street,
     @Nullable String neighborhood,
     @Nullable String city,
@@ -28,6 +29,7 @@ public record AddressResponse(
         return new AddressResponse(
             address.id(), address.label(), address.pin().latitude(), address.pin().longitude(),
             address.landmark(), address.deliveryNote(), address.recipientName(), address.recipientPhone(),
+            address.recipientGender() == null ? null : address.recipientGender().name(),
             address.street(), address.neighborhood(), address.city(), address.buildingDetails(),
             address.isDefault(), address.createdAt(), address.updatedAt());
     }

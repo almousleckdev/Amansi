@@ -27,6 +27,7 @@ public class Address {
     private @Nullable String deliveryNote;
     private @Nullable String recipientName;
     private @Nullable String recipientPhone;
+    private @Nullable Gender recipientGender;
     private @Nullable String street;
     private @Nullable String neighborhood;
     private @Nullable String city;
@@ -37,9 +38,9 @@ public class Address {
 
     private Address(
             UUID id, UUID customerId, String label, GeoPoint pin, String landmark, @Nullable String deliveryNote,
-            @Nullable String recipientName, @Nullable String recipientPhone, @Nullable String street,
-            @Nullable String neighborhood, @Nullable String city, @Nullable String buildingDetails,
-            boolean isDefault, Instant createdAt, Instant updatedAt) {
+            @Nullable String recipientName, @Nullable String recipientPhone, @Nullable Gender recipientGender,
+            @Nullable String street, @Nullable String neighborhood, @Nullable String city,
+            @Nullable String buildingDetails, boolean isDefault, Instant createdAt, Instant updatedAt) {
         this.id = id;
         this.customerId = customerId;
         this.label = label;
@@ -48,6 +49,7 @@ public class Address {
         this.deliveryNote = deliveryNote;
         this.recipientName = recipientName;
         this.recipientPhone = recipientPhone;
+        this.recipientGender = recipientGender;
         this.street = street;
         this.neighborhood = neighborhood;
         this.city = city;
@@ -59,29 +61,30 @@ public class Address {
 
     public static Address create(
             UUID customerId, String label, GeoPoint pin, String landmark, @Nullable String deliveryNote,
-            String recipientName, String recipientPhone, @Nullable String street, @Nullable String neighborhood,
-            @Nullable String city, @Nullable String buildingDetails, boolean isDefault, Instant now) {
+            String recipientName, String recipientPhone, @Nullable Gender recipientGender, @Nullable String street,
+            @Nullable String neighborhood, @Nullable String city, @Nullable String buildingDetails, boolean isDefault,
+            Instant now) {
         return new Address(
             UUID.randomUUID(), customerId, requireLabel(label), requireFinite(pin), requireLandmark(landmark),
             normalizeNote(deliveryNote), requireRecipientName(recipientName), requireRecipientPhone(recipientPhone),
-            optionalStreet(street), optionalNeighborhood(neighborhood), optionalCity(city),
+            recipientGender, optionalStreet(street), optionalNeighborhood(neighborhood), optionalCity(city),
             optionalBuildingDetails(buildingDetails), isDefault, now, now);
     }
 
     public static Address reconstitute(
             UUID id, UUID customerId, String label, GeoPoint pin, String landmark, @Nullable String deliveryNote,
-            @Nullable String recipientName, @Nullable String recipientPhone, @Nullable String street,
-            @Nullable String neighborhood, @Nullable String city, @Nullable String buildingDetails,
-            boolean isDefault, Instant createdAt, Instant updatedAt) {
+            @Nullable String recipientName, @Nullable String recipientPhone, @Nullable Gender recipientGender,
+            @Nullable String street, @Nullable String neighborhood, @Nullable String city,
+            @Nullable String buildingDetails, boolean isDefault, Instant createdAt, Instant updatedAt) {
         return new Address(
-            id, customerId, label, pin, landmark, deliveryNote, recipientName, recipientPhone, street, neighborhood,
-            city, buildingDetails, isDefault, createdAt, updatedAt);
+            id, customerId, label, pin, landmark, deliveryNote, recipientName, recipientPhone, recipientGender, street,
+            neighborhood, city, buildingDetails, isDefault, createdAt, updatedAt);
     }
 
     public void edit(
             String label, GeoPoint pin, String landmark, @Nullable String deliveryNote, String recipientName,
-            String recipientPhone, @Nullable String street, @Nullable String neighborhood, @Nullable String city,
-            @Nullable String buildingDetails, Instant now) {
+            String recipientPhone, @Nullable Gender recipientGender, @Nullable String street,
+            @Nullable String neighborhood, @Nullable String city, @Nullable String buildingDetails, Instant now) {
         var checkedLabel = requireLabel(label);
         var checkedPin = requireFinite(pin);
         var checkedLandmark = requireLandmark(landmark);
@@ -98,6 +101,7 @@ public class Address {
         this.deliveryNote = checkedNote;
         this.recipientName = checkedRecipientName;
         this.recipientPhone = checkedRecipientPhone;
+        this.recipientGender = recipientGender;
         this.street = checkedStreet;
         this.neighborhood = checkedNeighborhood;
         this.city = checkedCity;
@@ -144,6 +148,10 @@ public class Address {
 
     public @Nullable String recipientPhone() {
         return recipientPhone;
+    }
+
+    public @Nullable Gender recipientGender() {
+        return recipientGender;
     }
 
     public @Nullable String street() {

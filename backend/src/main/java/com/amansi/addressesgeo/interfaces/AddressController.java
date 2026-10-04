@@ -38,7 +38,8 @@ public class AddressController {
     public AddressResponse create(@Valid @RequestBody SaveAddressRequest request) {
         return AddressResponse.from(service.create(
             currentCustomerId(), request.label(), pinOf(request), request.landmark(), request.deliveryNote(),
-            request.recipientName(), request.recipientPhone(), request.street(), request.neighborhood(),
+            request.recipientName(), request.recipientPhone(), request.recipientGender(), request.street(),
+            request.neighborhood(),
             request.city(), request.buildingDetails()));
     }
 
@@ -51,7 +52,8 @@ public class AddressController {
     public AddressResponse update(@PathVariable UUID addressId, @Valid @RequestBody SaveAddressRequest request) {
         return AddressResponse.from(service.update(
             currentCustomerId(), addressId, request.label(), pinOf(request), request.landmark(), request.deliveryNote(),
-            request.recipientName(), request.recipientPhone(), request.street(), request.neighborhood(),
+            request.recipientName(), request.recipientPhone(), request.recipientGender(), request.street(),
+            request.neighborhood(),
             request.city(), request.buildingDetails()));
     }
 
