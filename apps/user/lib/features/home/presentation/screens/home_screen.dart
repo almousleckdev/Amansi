@@ -23,7 +23,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  static const _panelRadius = Radius.circular(28);
+  static const _panelRadius = Radius.circular(24);
 
   RestaurantFilter _filter = const RestaurantFilter();
 
@@ -46,8 +46,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Widget _locationText(String text) => Text(
         text,
+        maxLines: 1,
+        softWrap: false,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
+        style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700),
       );
 
   @override
@@ -63,11 +65,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             onLocationTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const AddressListScreen()),
             ),
+            onChatTap: () => showAmansiMessage(context, l10n.featureComingSoonMessage),
             onSearchTap: _openSearch,
             locationLabel: selectedAddress.when(
               loading: () => const ShimmerLine(width: 120),
               error: (_, _) => _locationText(l10n.errorGeneric),
-              data: (address) => _locationText(address?.landmark ?? l10n.noSavedAddressesYet),
+              data: (address) => _locationText(address?.fullAddress ?? l10n.noSavedAddressesYet),
             ),
           ),
           Expanded(
@@ -77,7 +80,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ColoredBox(
                   color: AmansiColors.primarySoft,
                   child: Container(
-                    padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.m, AmansiSpacing.m, AmansiSpacing.m),
+                    padding: const EdgeInsets.fromLTRB(AmansiSpacing.m - 4, AmansiSpacing.m - 4, AmansiSpacing.m - 4, AmansiSpacing.m - 4),
                     decoration: const BoxDecoration(
                       color: AmansiColors.surface,
                       borderRadius: BorderRadius.vertical(top: _panelRadius),
@@ -85,14 +88,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     child: _Categories(),
                   ),
                 ),
-                const SizedBox(height: AmansiSpacing.m),
+                const SizedBox(height: AmansiSpacing.m - 4),
                 RestaurantFilterBar(filter: _filter, onChanged: (filter) => setState(() => _filter = filter)),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.l, AmansiSpacing.m, AmansiSpacing.s),
-                  child: Text(l10n.nearbyRestaurantsTitle, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 20)),
+                  padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.m, AmansiSpacing.m, AmansiSpacing.s),
+                  child: Text(l10n.nearbyRestaurantsTitle, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, 0, AmansiSpacing.m, 96),
+                  padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, 0, AmansiSpacing.m, 80),
                   child: RestaurantResults(
                     filter: _filter,
                     onClearFilters: () => setState(() => _filter = const RestaurantFilter()),
@@ -114,11 +117,11 @@ class _Categories extends ConsumerWidget {
     return ref.watch(categoryListProvider).when(
           loading: () => const Row(
             children: [
-              ShimmerBox(width: 62, height: 62, borderRadius: 20),
+              ShimmerBox(width: 48, height: 48, borderRadius: 14),
               SizedBox(width: AmansiSpacing.m),
-              ShimmerBox(width: 62, height: 62, borderRadius: 20),
+              ShimmerBox(width: 48, height: 48, borderRadius: 14),
               SizedBox(width: AmansiSpacing.m),
-              ShimmerBox(width: 62, height: 62, borderRadius: 20),
+              ShimmerBox(width: 48, height: 48, borderRadius: 14),
             ],
           ),
           error: (error, _) => ErrorRetryView(error: error, onRetry: () => ref.invalidate(categoryListProvider)),
@@ -128,7 +131,7 @@ class _Categories extends ConsumerWidget {
                   children: [
                     for (final category in items)
                       AmansiCategoryTile(
-                        icon: categoryIconFor(category.name),
+                        glyph: categoryIconFor(category.name),
                         label: category.name,
                         onTap: () => showAmansiMessage(context, l10n.categoryComingSoonMessage),
                       ),

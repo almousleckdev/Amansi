@@ -32,7 +32,7 @@ class RestaurantResults extends ConsumerWidget {
               children: [
                 for (final location in shown)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: AmansiSpacing.m),
+                    padding: const EdgeInsets.only(bottom: AmansiSpacing.m - 4),
                     child: StorefrontRestaurantCard(location: location),
                   ),
               ],

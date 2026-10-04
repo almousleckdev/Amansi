@@ -66,4 +66,34 @@ void main() {
     expect(container.read(cartProvider).requireValue.isEmpty, isTrue);
     expect(repository.clearCalls, 1);
   });
+
+  test('changing a quantity replaces the state with the cart the backend returns', () async {
+    repository.cart = buildCart(lines: [buildLine(id: 'l1'), buildLine(id: 'l2')]);
+    await container.read(cartProvider.future);
+
+    await container.read(cartProvider.notifier).changeQuantity('l1', 4);
+
+    expect(repository.quantityChanges, {'l1': 4});
+    expect(container.read(cartProvider).requireValue.itemCount, 5);
+  });
+
+  test('removing a line leaves the others', () async {
+    repository.cart = buildCart(lines: [buildLine(id: 'l1'), buildLine(id: 'l2')]);
+    await container.read(cartProvider.future);
+
+    await container.read(cartProvider.notifier).removeLine('l1');
+
+    expect(repository.removedLines, ['l1']);
+    expect(container.read(cartProvider).requireValue.lines.map((line) => line.id), ['l2']);
+  });
+
+  test('a failed change rethrows and keeps the previous cart', () async {
+    repository.cart = buildCart(lines: [buildLine(id: 'l1')]);
+    await container.read(cartProvider.future);
+    repository.changeError = Exception('boom');
+
+    await expectLater(container.read(cartProvider.notifier).changeQuantity('l1', 2), throwsException);
+
+    expect(container.read(cartProvider).requireValue.itemCount, 1);
+  });
 }

@@ -113,4 +113,25 @@ void main() {
     expect(adapter.method, 'DELETE');
     expect(adapter.path, '/api/v1/customer/cart');
   });
+
+  test('changes the quantity of a line with a PUT to that line', () async {
+    adapter.nextResponse = _cartJson();
+
+    final cart = await repository.changeQuantity('line-1', 3);
+
+    expect(adapter.method, 'PUT');
+    expect(adapter.path, '/api/v1/customer/cart/items/line-1');
+    expect(adapter.body, {'quantity': 3});
+    expect(cart.lineCount, 1);
+  });
+
+  test('removes a line with a DELETE on that line and returns the cart', () async {
+    adapter.nextResponse = _cartJson();
+
+    final cart = await repository.removeLine('line-1');
+
+    expect(adapter.method, 'DELETE');
+    expect(adapter.path, '/api/v1/customer/cart/items/line-1');
+    expect(cart.subtotal.amountMinorUnits, 6400);
+  });
 }

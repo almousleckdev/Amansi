@@ -42,7 +42,7 @@ export 'src/progress/amansi_progress.dart';
 export 'src/adaptive/amansi_dialog.dart';
 export 'src/adaptive/amansi_action_sheet.dart';
 export 'src/adaptive/amansi_choice_sheet.dart';
-export 'src/adaptive/amansi_glass_nav_bar.dart';
+export 'src/adaptive/amansi_nav_bar.dart';
 export 'src/cards/amansi_category_tile.dart';
 export 'src/cards/amansi_restaurant_card.dart';
 export 'src/cards/amansi_image_tile.dart';

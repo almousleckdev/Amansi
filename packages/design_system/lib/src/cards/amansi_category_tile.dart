@@ -1,13 +1,13 @@
 import 'package:flutter/widgets.dart';
 import '../adaptive/amansi_tappable.dart';
-import '../icons/amansi_icons.dart';
 import '../tokens/amansi_colors.dart';
-import '../tokens/amansi_spacing.dart';
 
 class AmansiCategoryTile extends StatelessWidget {
-  const AmansiCategoryTile({super.key, required this.icon, required this.label, this.onTap});
+  const AmansiCategoryTile({super.key, required this.glyph, required this.label, this.onTap});
 
-  final AmansiIconData icon;
+  static const tileSize = 48.0;
+
+  final IconData glyph;
   final String label;
   final VoidCallback? onTap;
 
@@ -16,24 +16,24 @@ class AmansiCategoryTile extends StatelessWidget {
     return AmansiTappable(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.xs),
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 62,
-              height: 62,
+              width: tileSize,
+              height: tileSize,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: AmansiColors.primary.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(14),
               ),
-              child: AmansiIcon(icon, color: AmansiColors.primary, size: 28),
+              child: Icon(glyph, color: AmansiColors.primary, size: 26),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 5),
             Text(
               label,
-              style: const TextStyle(fontSize: 13),
+              style: const TextStyle(fontSize: 12),
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

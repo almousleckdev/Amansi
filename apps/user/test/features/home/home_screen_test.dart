@@ -2,6 +2,7 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:user_app/app/shell_providers.dart';
 import 'package:user_app/core/config/env_config.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
@@ -74,7 +75,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Desserts'), findsOneWidget);
-    expect(find.byIcon(Icons.icecream_outlined), findsOneWidget);
+    expect(find.byIcon(LucideIcons.iceCreamCone), findsOneWidget);
   });
 
   testWidgets('shows an empty-categories message when none exist', (tester) async {
@@ -192,7 +193,7 @@ void main() {
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(tester.element(find.byType(HomeScreen)));
 
-    await tester.tap(find.byType(AmansiTextField), warnIfMissed: false);
+    await tester.tap(find.byType(TextField), warnIfMissed: false);
     await tester.pump();
 
     expect(container.read(shellTabProvider), ShellTab.explore);
@@ -321,5 +322,64 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(RestaurantScreen), findsOneWidget);
+  });
+
+  testWidgets('the header shows the whole saved address on one line, never the name of the customer', (tester) async {
+    final addressRepository = FakeAddressRepository()
+      ..addresses = [
+        buildAddress(
+          landmark: 'Immeuble Kanté, près de la grande mosquée de Hamdallaye',
+          street: 'Rue 120',
+          city: 'Bamako',
+          recipientName: 'Awa Traoré',
+          isDefault: true,
+        ),
+      ];
+    await tester.pumpWidget(_harness(addressRepository: addressRepository));
+    await tester.pumpAndSettle();
+
+    final label = tester.widget<Text>(find.textContaining('Immeuble Kanté'));
+    expect(label.data, 'Immeuble Kanté, près de la grande mosquée de Hamdallaye, Rue 120, Bamako');
+    expect(label.maxLines, 1);
+    expect(label.overflow, TextOverflow.ellipsis);
+    expect(find.text('Awa Traoré'), findsNothing);
+  });
+
+  testWidgets('a long address is cut with an ellipsis instead of wrapping or pushing the chat button away', (tester) async {
+    final addressRepository = FakeAddressRepository()
+      ..addresses = [buildAddress(landmark: 'A very long address ' * 12, isDefault: true)];
+    await tester.pumpWidget(_harness(addressRepository: addressRepository));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final chat = tester.getTopRight(find.byType(AmansiCircleButton));
+    expect(chat.dx, lessThanOrEqualTo(tester.view.physicalSize.width / tester.view.devicePixelRatio));
+  });
+
+  testWidgets('keeps the chat button in the header and says chat is coming soon', (tester) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.byType(AmansiCircleButton));
+    await tester.pump();
+
+    expect(find.text(l10n.featureComingSoonMessage), findsOneWidget);
+  });
+
+  testWidgets('the chat button is a 36 point circle and the search bar is 44 points tall', (tester) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    expect(tester.getSize(find.byType(AmansiCircleButton)), const Size(36, 36));
+    expect(tester.getSize(find.byType(AmansiSearchBar)).height, 44);
+  });
+
+  testWidgets('the Search button text is small', (tester) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    expect(tester.widget<Text>(find.text(l10n.searchAction)).style?.fontSize, lessThanOrEqualTo(13));
   });
 }

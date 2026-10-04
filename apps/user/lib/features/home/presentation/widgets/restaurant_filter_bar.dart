@@ -24,7 +24,7 @@ class RestaurantFilterBar extends StatelessWidget {
       (l10n.filterTableBooking, filter.tableBooking, () => onChanged(filter.copyWith(tableBooking: !filter.tableBooking))),
     ];
     return SizedBox(
-      height: 44,
+      height: 32,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m),

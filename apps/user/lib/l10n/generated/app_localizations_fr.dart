@@ -350,17 +350,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tableBookingTag => 'Réservation';
 
   @override
-  String get exploreBannerTag => 'RÉSERVATION DE TABLE';
+  String get exploreBannerTag => 'RÉSERVATION';
 
   @override
-  String get exploreBannerTitle => 'Dîner, anniversaire, une fête ?';
+  String get exploreBannerTitle => 'Réservez une table';
 
   @override
-  String get exploreBannerSubtitle =>
-      'Choisissez un jour et une heure. Le restaurant confirme.';
+  String get exploreBannerSubtitle => 'Dîner, anniversaire ou fête';
 
   @override
-  String get exploreBannerAction => 'Voir les restaurants';
+  String get exploreBannerAction => 'Voir';
 
   @override
   String get noRestaurantsMatchMessage =>
@@ -764,6 +763,44 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get viewCartAction => 'Voir le panier';
+
+  @override
+  String get cartTitle => 'Mon panier';
+
+  @override
+  String get cartEmptyMessage => 'Votre panier est vide';
+
+  @override
+  String get cartEmptyHint =>
+      'Ajoutez des plats d\'un restaurant pour les retrouver ici.';
+
+  @override
+  String get cartClearAction => 'Vider';
+
+  @override
+  String get cartClearTitle => 'Vider votre panier ?';
+
+  @override
+  String get cartClearMessage =>
+      'Tous les plats seront retirés de votre panier.';
+
+  @override
+  String get cartSubtotalLabel => 'Sous-total';
+
+  @override
+  String get checkoutAction => 'Commander';
+
+  @override
+  String get checkoutComingSoonMessage => 'La commande arrive bientôt';
+
+  @override
+  String get cartLineUnavailable => 'N\'est plus disponible';
+
+  @override
+  String get cartLinePriceChanged => 'Le prix a changé';
+
+  @override
+  String get cartFromRestaurant => 'De';
 
   @override
   String restaurantTabReviewsCount(int count) {

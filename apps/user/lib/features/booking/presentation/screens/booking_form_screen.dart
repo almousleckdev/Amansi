@@ -14,7 +14,7 @@ import '../widgets/booking_dishes_section.dart';
 import '../widgets/booking_field_tag.dart';
 import '../widgets/booking_guests_section.dart';
 import '../widgets/booking_occasion_section.dart';
-import '../widgets/booking_summary_bar.dart';
+import '../../../../core/widgets/bottom_action_bar.dart';
 import '../widgets/booking_when_section.dart';
 import '../widgets/dish_picker_sheet.dart';
 
@@ -190,7 +190,7 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
               ],
             ),
           ),
-          BookingSummaryBar(
+          BottomActionBar(
             actionLabel: _editing ? l10n.bookingSaveChangesAction : l10n.bookingSendAction,
             loading: _sending,
             onPressed: _draft.isReady ? _submit : null,

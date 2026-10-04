@@ -33,14 +33,14 @@ class AppShell extends ConsumerWidget {
             const Positioned(right: AmansiSpacing.m, bottom: AmansiSpacing.m, child: FloatingCart()),
         ],
       ),
-      bottomNavigationBar: AmansiGlassNavBar(
+      bottomNavigationBar: AmansiNavBar(
         currentIndex: tab.index,
         onTap: (index) => ref.read(shellTabProvider.notifier).state = ShellTab.values[index],
         items: [
-          AmansiGlassNavItem(icon: AmansiIcons.home, label: l10n.homeTabLabel),
-          AmansiGlassNavItem(icon: AmansiIcons.explore, label: l10n.exploreTabLabel),
-          AmansiGlassNavItem(icon: AmansiIcons.orders, label: l10n.ordersTabLabel),
-          AmansiGlassNavItem(icon: AmansiIcons.profile, label: l10n.profileTabLabel),
+          AmansiNavItem(icon: AmansiIcons.home, label: l10n.homeTabLabel),
+          AmansiNavItem(icon: AmansiIcons.explore, label: l10n.exploreTabLabel),
+          AmansiNavItem(icon: AmansiIcons.orders, label: l10n.ordersTabLabel),
+          AmansiNavItem(icon: AmansiIcons.profile, label: l10n.profileTabLabel),
         ],
       ),
     );

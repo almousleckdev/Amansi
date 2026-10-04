@@ -46,13 +46,6 @@ class AmansiIcons {
   static const eyeOff = AmansiIconData(material: Icons.visibility_off_outlined, cupertino: CupertinoIcons.eye_slash);
   static const restaurant = AmansiIconData(material: Icons.restaurant_outlined, cupertino: CupertinoIcons.tag);
   static const storefront = AmansiIconData(material: Icons.storefront_outlined, cupertino: CupertinoIcons.building_2_fill);
-  static const dinner = AmansiIconData(material: Icons.dinner_dining_outlined, cupertino: CupertinoIcons.flame);
-  static const grill = AmansiIconData(material: Icons.outdoor_grill_outlined, cupertino: CupertinoIcons.flame_fill);
-  static const sandwich = AmansiIconData(material: Icons.lunch_dining_outlined, cupertino: CupertinoIcons.rectangle_stack);
-  static const dessert = AmansiIconData(material: Icons.icecream_outlined, cupertino: CupertinoIcons.gift_fill);
-  static const drink = AmansiIconData(material: Icons.local_drink_outlined, cupertino: CupertinoIcons.drop);
-  static const breakfast = AmansiIconData(material: Icons.free_breakfast_outlined, cupertino: CupertinoIcons.sun_max);
-  static const fastFood = AmansiIconData(material: Icons.fastfood_outlined, cupertino: CupertinoIcons.bolt);
   static const cancelled = AmansiIconData(material: Icons.cancel_outlined, cupertino: CupertinoIcons.xmark_circle);
   static const paused = AmansiIconData(material: Icons.pause_circle_outline, cupertino: CupertinoIcons.pause_circle);
   static const blocked = AmansiIconData(material: Icons.block, cupertino: CupertinoIcons.nosign);
@@ -78,8 +71,7 @@ class AmansiIcons {
   static const all = <AmansiIconData>[
     home, explore, orders, profile, settings, chevronRight, error, close, add, back, search, edit, help, history,
     favorite, chat, gift, language, support, review, place, locationOn, locationOff, myLocation, camera,
-    photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, dinner, grill, sandwich, dessert, drink,
-    breakfast, fastFood, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, partner, delete, share, phone, directions, calendar, time, guests, note, info, cart, star, starOutline,
+    photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, partner, delete, share, phone, directions, calendar, time, guests, note, info, cart, star, starOutline,
   ];
 }
 

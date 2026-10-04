@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import '../tokens/amansi_colors.dart';
 import 'amansi_platform.dart';
 
 class AmansiButton extends StatelessWidget {
@@ -36,9 +37,9 @@ class AmansiButton extends StatelessWidget {
         height: 20,
         child: CircularProgressIndicator.adaptive(
           strokeWidth: 2,
-          valueColor: foregroundColor == null
-              ? null
-              : AlwaysStoppedAnimation<Color>(foregroundColor!),
+          valueColor: AlwaysStoppedAnimation<Color>(
+            foregroundColor ?? (secondary ? AmansiColors.primary : AmansiColors.surface),
+          ),
         ),
       );
     }
@@ -78,12 +79,15 @@ class AmansiButton extends StatelessWidget {
       );
     }
     return ElevatedButton(
-      style: _hasColorOverride
-          ? ElevatedButton.styleFrom(
-              backgroundColor: backgroundColor,
-              foregroundColor: foregroundColor,
-            )
-          : null,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: backgroundColor ?? AmansiColors.primary,
+        foregroundColor: foregroundColor ?? AmansiColors.surface,
+        disabledBackgroundColor: AmansiColors.shimmerBase,
+        disabledForegroundColor: AmansiColors.textMuted,
+        elevation: 0,
+        minimumSize: const Size(64, 48),
+        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+      ),
       onPressed: _effectiveOnPressed,
       child: _buildContent(),
     );

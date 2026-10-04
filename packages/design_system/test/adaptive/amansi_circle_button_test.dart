@@ -52,4 +52,27 @@ void main() {
 
     expect(taps, 1);
   });
+
+  testWidgets('with a diameter it is a compact circle of exactly that size', (tester) async {
+    await tester.pumpWidget(
+      _harness(TargetPlatform.android, AmansiCircleButton(circleKey: const Key('c'), icon: AmansiIcons.chat, diameter: 36, iconSize: 20, onPressed: () {})),
+    );
+
+    expect(tester.getSize(find.byKey(const Key('c'))), const Size(36, 36));
+    expect(find.byType(IconButton), findsNothing);
+    expect(tester.widget<Icon>(find.byType(Icon)).size, 20);
+  });
+
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    testWidgets('a compact circle reacts to a tap on $platform', (tester) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        _harness(platform, AmansiCircleButton(icon: AmansiIcons.chat, diameter: 36, onPressed: () => taps++)),
+      );
+
+      await tester.tap(find.byType(AmansiCircleButton));
+
+      expect(taps, 1);
+    });
+  }
 }

@@ -731,25 +731,25 @@ abstract class AppLocalizations {
   /// No description provided for @exploreBannerTag.
   ///
   /// In fr, this message translates to:
-  /// **'RÉSERVATION DE TABLE'**
+  /// **'RÉSERVATION'**
   String get exploreBannerTag;
 
   /// No description provided for @exploreBannerTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Dîner, anniversaire, une fête ?'**
+  /// **'Réservez une table'**
   String get exploreBannerTitle;
 
   /// No description provided for @exploreBannerSubtitle.
   ///
   /// In fr, this message translates to:
-  /// **'Choisissez un jour et une heure. Le restaurant confirme.'**
+  /// **'Dîner, anniversaire ou fête'**
   String get exploreBannerSubtitle;
 
   /// No description provided for @exploreBannerAction.
   ///
   /// In fr, this message translates to:
-  /// **'Voir les restaurants'**
+  /// **'Voir'**
   String get exploreBannerAction;
 
   /// No description provided for @noRestaurantsMatchMessage.
@@ -1483,6 +1483,78 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Voir le panier'**
   String get viewCartAction;
+
+  /// No description provided for @cartTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon panier'**
+  String get cartTitle;
+
+  /// No description provided for @cartEmptyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre panier est vide'**
+  String get cartEmptyMessage;
+
+  /// No description provided for @cartEmptyHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez des plats d\'un restaurant pour les retrouver ici.'**
+  String get cartEmptyHint;
+
+  /// No description provided for @cartClearAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vider'**
+  String get cartClearAction;
+
+  /// No description provided for @cartClearTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vider votre panier ?'**
+  String get cartClearTitle;
+
+  /// No description provided for @cartClearMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les plats seront retirés de votre panier.'**
+  String get cartClearMessage;
+
+  /// No description provided for @cartSubtotalLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous-total'**
+  String get cartSubtotalLabel;
+
+  /// No description provided for @checkoutAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commander'**
+  String get checkoutAction;
+
+  /// No description provided for @checkoutComingSoonMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'La commande arrive bientôt'**
+  String get checkoutComingSoonMessage;
+
+  /// No description provided for @cartLineUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'N\'est plus disponible'**
+  String get cartLineUnavailable;
+
+  /// No description provided for @cartLinePriceChanged.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le prix a changé'**
+  String get cartLinePriceChanged;
+
+  /// No description provided for @cartFromRestaurant.
+  ///
+  /// In fr, this message translates to:
+  /// **'De'**
+  String get cartFromRestaurant;
 
   /// No description provided for @restaurantTabReviewsCount.
   ///

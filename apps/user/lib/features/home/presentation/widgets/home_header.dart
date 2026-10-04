@@ -7,11 +7,13 @@ class HomeHeader extends StatelessWidget {
     super.key,
     required this.locationLabel,
     required this.onLocationTap,
+    required this.onChatTap,
     required this.onSearchTap,
   });
 
   final Widget locationLabel;
   final VoidCallback onLocationTap;
+  final VoidCallback onChatTap;
   final VoidCallback onSearchTap;
 
   @override
@@ -28,27 +30,40 @@ class HomeHeader extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.s, AmansiSpacing.m, AmansiSpacing.l),
+          padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.xs, AmansiSpacing.m, AmansiSpacing.m),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AmansiTappable(
-                onTap: onLocationTap,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const AmansiIcon(AmansiIcons.locationOn, color: Colors.white, size: 24),
-                      const SizedBox(width: AmansiSpacing.s),
-                      Flexible(child: locationLabel),
-                      const SizedBox(width: AmansiSpacing.xs),
-                      const AmansiIcon(AmansiIcons.chevronRight, color: Colors.white, size: 20),
-                    ],
+              Row(
+                children: [
+                  Expanded(
+                    child: AmansiTappable(
+                      onTap: onLocationTap,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s),
+                        child: Row(
+                          children: [
+                            const AmansiIcon(AmansiIcons.locationOn, color: Colors.white, size: 20),
+                            const SizedBox(width: AmansiSpacing.xs),
+                            Flexible(child: locationLabel),
+                            const SizedBox(width: 2),
+                            const AmansiIcon(AmansiIcons.chevronRight, color: Colors.white, size: 18),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                  const SizedBox(width: AmansiSpacing.s),
+                  AmansiCircleButton(
+                    icon: AmansiIcons.chat,
+                    diameter: 36,
+                    iconSize: 20,
+                    tooltip: l10n.chatAction,
+                    backgroundColor: Colors.white.withValues(alpha: 0.18),
+                    onPressed: onChatTap,
+                  ),
+                ],
               ),
-              const SizedBox(height: AmansiSpacing.s),
+              const SizedBox(height: AmansiSpacing.xs),
               AmansiSearchBar(
                 hintText: l10n.searchRestaurantHint,
                 readOnly: true,

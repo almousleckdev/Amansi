@@ -3,7 +3,7 @@ import '../adaptive/amansi_tappable.dart';
 import '../icons/amansi_icons.dart';
 import '../tokens/amansi_colors.dart';
 import '../tokens/amansi_spacing.dart';
-import 'amansi_forms.dart';
+import 'amansi_input.dart';
 
 class AmansiSearchBar extends StatelessWidget {
   const AmansiSearchBar({
@@ -22,6 +22,7 @@ class AmansiSearchBar extends StatelessWidget {
   });
 
   static const actionKey = Key('amansi_search_bar_action');
+  static const height = 44.0;
 
   final String hintText;
   final TextEditingController? controller;
@@ -39,25 +40,28 @@ class AmansiSearchBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = actionLabel;
     return Container(
+      height: height,
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(28),
-        border: outlined ? Border.all(color: AmansiColors.primary, width: 1.5) : null,
+        borderRadius: BorderRadius.circular(height / 2),
+        border: outlined ? Border.all(color: AmansiColors.primary, width: 1.2) : null,
       ),
-      padding: EdgeInsets.only(left: AmansiSpacing.m, right: label == null ? AmansiSpacing.m : AmansiSpacing.xs),
+      padding: EdgeInsets.only(left: AmansiSpacing.m - 2, right: label == null ? AmansiSpacing.m : 5),
       child: Row(
         children: [
           Expanded(
-            child: AmansiTextField(
-              hintText: hintText,
-              controller: controller,
-              onChanged: onChanged,
-              onTap: onTap,
-              readOnly: readOnly,
-              autofocus: autofocus,
-              focusNode: focusNode,
-              prefixIcon: AmansiIcon(AmansiIcons.search, color: Colors.grey.shade500, size: 20),
-              dense: true,
+            child: Align(
+              child: AmansiInput(
+                hintText: hintText,
+                controller: controller,
+                onChanged: onChanged,
+                onTap: onTap,
+                readOnly: readOnly,
+                autofocus: autofocus,
+                focusNode: focusNode,
+                style: AmansiInputStyle.plain,
+                prefix: AmansiIcon(AmansiIcons.search, color: Colors.grey.shade500, size: 18),
+              ),
             ),
           ),
           if (label != null)
@@ -65,11 +69,11 @@ class AmansiSearchBar extends StatelessWidget {
               key: actionKey,
               onTap: onAction,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: AmansiSpacing.s + AmansiSpacing.xs),
-                decoration: BoxDecoration(color: AmansiColors.primary, borderRadius: BorderRadius.circular(22)),
+                padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m - 2, vertical: 7),
+                decoration: BoxDecoration(color: AmansiColors.primary, borderRadius: BorderRadius.circular(16)),
                 child: Text(
                   label,
-                  style: const TextStyle(color: AmansiColors.surface, fontWeight: FontWeight.w700, fontSize: 15),
+                  style: const TextStyle(color: AmansiColors.surface, fontWeight: FontWeight.w700, fontSize: 13),
                 ),
               ),
             ),

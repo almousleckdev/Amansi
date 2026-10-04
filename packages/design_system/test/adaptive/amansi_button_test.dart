@@ -75,16 +75,54 @@ void main() {
     expect(button.style?.side?.resolve({})?.color, Colors.red);
   });
 
-  testWidgets('leaves the default style untouched when no colors are given', (tester) async {
+  Future<ButtonStyle> androidStyle(WidgetTester tester, Widget button) async {
+    await tester.pumpWidget(MaterialApp(theme: ThemeData(platform: TargetPlatform.android), home: Scaffold(body: button)));
+    return tester.widget<ElevatedButton>(find.byType(ElevatedButton)).style!;
+  }
+
+  testWidgets('is a solid primary button with white text on Android by default', (tester) async {
+    final style = await androidStyle(tester, AmansiButton(label: 'Continue', onPressed: () {}));
+
+    expect(style.backgroundColor?.resolve({}), AmansiColors.primary);
+    expect(style.foregroundColor?.resolve({}), AmansiColors.surface);
+    expect(style.elevation?.resolve({}), 0);
+    expect(style.minimumSize?.resolve({})?.height, 48);
+  });
+
+  testWidgets('turns grey when it cannot be pressed', (tester) async {
+    final style = await androidStyle(tester, const AmansiButton(label: 'Continue', onPressed: null));
+
+    expect(style.backgroundColor?.resolve({WidgetState.disabled}), AmansiColors.shimmerBase);
+    expect(style.foregroundColor?.resolve({WidgetState.disabled}), AmansiColors.textMuted);
+  });
+
+  testWidgets('takes the colors it is given instead of the defaults', (tester) async {
+    final style = await androidStyle(
+      tester,
+      AmansiButton(label: 'Delete', backgroundColor: AmansiColors.danger, foregroundColor: Colors.white, onPressed: () {}),
+    );
+
+    expect(style.backgroundColor?.resolve({}), AmansiColors.danger);
+  });
+
+  testWidgets('the loading spinner is white on a solid button and green on an outlined one', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(platform: TargetPlatform.android),
-        home: AmansiButton(label: 'Continue', onPressed: () {}),
+        home: Scaffold(body: AmansiButton(label: 'Continue', loading: true, onPressed: () {})),
       ),
     );
+    var indicator = tester.widget<CircularProgressIndicator>(find.byType(CircularProgressIndicator));
+    expect(indicator.valueColor?.value, AmansiColors.surface);
 
-    final button = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
-    expect(button.style, isNull);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.android),
+        home: Scaffold(body: AmansiButton(label: 'Continue', loading: true, secondary: true, onPressed: () {})),
+      ),
+    );
+    indicator = tester.widget<CircularProgressIndicator>(find.byType(CircularProgressIndicator));
+    expect(indicator.valueColor?.value, AmansiColors.primary);
   });
 
   testWidgets('applies a custom fill color to the filled Cupertino button', (tester) async {

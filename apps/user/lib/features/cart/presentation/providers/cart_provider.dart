@@ -21,6 +21,14 @@ class CartNotifier extends AsyncNotifier<CartDto> {
     state = AsyncData(cart);
   }
 
+  Future<void> changeQuantity(String lineId, int quantity) async {
+    state = AsyncData(await ref.read(cartRepositoryProvider).changeQuantity(lineId, quantity));
+  }
+
+  Future<void> removeLine(String lineId) async {
+    state = AsyncData(await ref.read(cartRepositoryProvider).removeLine(lineId));
+  }
+
   Future<void> clear() async {
     await ref.read(cartRepositoryProvider).clear();
     ref.invalidateSelf();

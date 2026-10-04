@@ -6,7 +6,7 @@ import 'amansi_tappable.dart';
 class AmansiFloatingCartButton extends StatelessWidget {
   const AmansiFloatingCartButton({super.key, required this.count, required this.onPressed, this.tooltip});
 
-  static const size = 60.0;
+  static const size = 52.0;
   static const badgeKey = Key('amansi_floating_cart_badge');
 
   final int count;
@@ -32,15 +32,15 @@ class AmansiFloatingCartButton extends StatelessWidget {
                   boxShadow: [
                     BoxShadow(
                       color: AmansiColors.textPrimary.withValues(alpha: 0.18),
-                      blurRadius: 14,
-                      offset: const Offset(0, 4),
+                      blurRadius: 12,
+                      offset: const Offset(0, 3),
                     ),
                   ],
                 ),
                 child: ClipOval(
                   child: AmansiTappable(
                     onTap: onPressed,
-                    child: const Center(child: AmansiIcon(AmansiIcons.cart, color: AmansiColors.primary, size: 28)),
+                    child: const Center(child: AmansiIcon(AmansiIcons.cart, color: AmansiColors.primary, size: 24)),
                   ),
                 ),
               ),
@@ -51,13 +51,13 @@ class AmansiFloatingCartButton extends StatelessWidget {
                 right: -2,
                 child: Container(
                   key: badgeKey,
-                  constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(color: AmansiColors.danger, borderRadius: BorderRadius.all(Radius.circular(11))),
+                  decoration: const BoxDecoration(color: AmansiColors.danger, borderRadius: BorderRadius.all(Radius.circular(9))),
                   child: Text(
                     count > 99 ? '99+' : '$count',
-                    style: const TextStyle(color: AmansiColors.surface, fontSize: 12, fontWeight: FontWeight.w700),
+                    style: const TextStyle(color: AmansiColors.surface, fontSize: 11, fontWeight: FontWeight.w700),
                   ),
                 ),
               ),

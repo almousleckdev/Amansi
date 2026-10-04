@@ -30,6 +30,16 @@ class CartRepository {
     return CartDto.fromJson(response.data as Map<String, dynamic>);
   }
 
+  Future<CartDto> changeQuantity(String lineId, int quantity) async {
+    final response = await _client.put('$_basePath/items/$lineId', data: {'quantity': quantity});
+    return CartDto.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  Future<CartDto> removeLine(String lineId) async {
+    final response = await _client.delete('$_basePath/items/$lineId');
+    return CartDto.fromJson(response.data as Map<String, dynamic>);
+  }
+
   Future<void> clear() async {
     await _client.delete(_basePath);
   }

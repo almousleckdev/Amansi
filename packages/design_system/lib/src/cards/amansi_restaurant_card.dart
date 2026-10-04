@@ -24,7 +24,7 @@ class AmansiRestaurantCard extends StatelessWidget {
     this.onTap,
   });
 
-  static const imageSize = 96.0;
+  static const imageSize = 80.0;
 
   final String name;
   final String? imageUrl;
@@ -50,7 +50,7 @@ class AmansiRestaurantCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: AmansiColors.surface,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(color: AmansiColors.textPrimary.withValues(alpha: 0.05), blurRadius: 12, offset: const Offset(0, 3)),
           ],
@@ -58,12 +58,12 @@ class AmansiRestaurantCard extends StatelessWidget {
         child: AmansiTappable(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(AmansiSpacing.m),
+            padding: const EdgeInsets.all(AmansiSpacing.m - 4),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AmansiImageTile(url: imageUrl, size: imageSize),
-                const SizedBox(width: AmansiSpacing.m),
+                const SizedBox(width: AmansiSpacing.m - 4),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,7 +75,7 @@ class AmansiRestaurantCard extends StatelessWidget {
                               name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                             ),
                           ),
                           const SizedBox(width: AmansiSpacing.s),
@@ -93,7 +93,7 @@ class AmansiRestaurantCard extends StatelessWidget {
                           street,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13),
+                          style: const TextStyle(color: AmansiColors.textMuted, fontSize: 12),
                         ),
                       ],
                       if (detail != null) ...[
@@ -143,18 +143,18 @@ class _MetaRow extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const AmansiIcon(AmansiIcons.star, color: AmansiColors.primary, size: 15),
+              const AmansiIcon(AmansiIcons.star, color: AmansiColors.primary, size: 13),
               const SizedBox(width: 2),
               Text(
                 average.toStringAsFixed(1),
-                style: const TextStyle(color: AmansiColors.primary, fontWeight: FontWeight.w700, fontSize: 14),
+                style: const TextStyle(color: AmansiColors.primary, fontWeight: FontWeight.w700, fontSize: 12),
               ),
               if (ratingCount > 0)
-                Text(' ($ratingCount)', style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13)),
+                Text(' ($ratingCount)', style: const TextStyle(color: AmansiColors.textMuted, fontSize: 12)),
             ],
           ),
         if (distance != null)
-          Text('${distance.toStringAsFixed(1)} km', style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13)),
+          Text('${distance.toStringAsFixed(1)} km', style: const TextStyle(color: AmansiColors.textMuted, fontSize: 12)),
       ],
     );
   }
@@ -168,13 +168,13 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.s, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: AmansiColors.primary.withValues(alpha: 0.07),
         borderRadius: BorderRadius.circular(6),
         border: Border.all(color: AmansiColors.primary.withValues(alpha: 0.25)),
       ),
-      child: Text(label, style: const TextStyle(color: AmansiColors.primary, fontSize: 12, fontWeight: FontWeight.w600)),
+      child: Text(label, style: const TextStyle(color: AmansiColors.primary, fontSize: 11, fontWeight: FontWeight.w600)),
     );
   }
 }

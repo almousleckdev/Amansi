@@ -3,7 +3,7 @@ import '../tokens/amansi_colors.dart';
 import '../tokens/amansi_spacing.dart';
 
 class AmansiPagedGrid extends StatefulWidget {
-  const AmansiPagedGrid({super.key, required this.children, this.columns = 5, this.rows = 2, this.itemHeight = 100});
+  const AmansiPagedGrid({super.key, required this.children, this.columns = 5, this.rows = 2, this.itemHeight = 84});
 
   static const dotsKey = Key('amansi_paged_grid_dots');
 

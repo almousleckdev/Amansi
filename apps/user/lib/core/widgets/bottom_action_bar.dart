@@ -1,8 +1,8 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
-class BookingSummaryBar extends StatelessWidget {
-  const BookingSummaryBar({
+class BottomActionBar extends StatelessWidget {
+  const BottomActionBar({
     super.key,
     required this.actionLabel,
     required this.onPressed,

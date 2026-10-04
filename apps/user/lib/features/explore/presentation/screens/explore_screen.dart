@@ -49,7 +49,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             child: SafeArea(
               bottom: false,
               child: Padding(
-                padding: const EdgeInsets.only(top: AmansiSpacing.s, bottom: AmansiSpacing.m),
+                padding: const EdgeInsets.only(top: AmansiSpacing.s, bottom: AmansiSpacing.s + AmansiSpacing.xs),
                 child: Column(
                   children: [
                     Padding(
@@ -65,7 +65,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                         onAction: _searchFocus.unfocus,
                       ),
                     ),
-                    const SizedBox(height: AmansiSpacing.s),
+                    const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
                     RestaurantFilterBar(
                       filter: _filter,
                       chipBackground: AmansiColors.surfaceMuted,
@@ -84,12 +84,12 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   await ref.read(nearbyStorefrontListProvider.future);
                 } catch (_) {}
               },
-              padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.m, AmansiSpacing.m, 96),
+              padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.m - 4, AmansiSpacing.m, 80),
               children: [
                 ExploreBanner(onAction: _showTableBooking),
-                const SizedBox(height: AmansiSpacing.l),
-                Text(l10n.exploreTitle, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 20)),
                 const SizedBox(height: AmansiSpacing.m),
+                Text(l10n.exploreTitle, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+                const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
                 RestaurantResults(filter: _filter, onClearFilters: _clearFilters),
               ],
             ),

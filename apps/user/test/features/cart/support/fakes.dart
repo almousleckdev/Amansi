@@ -57,6 +57,9 @@ class FakeCartRepository implements CartRepository {
   Exception? addError;
   final List<AddItemCall> addCalls = [];
   int clearCalls = 0;
+  Exception? changeError;
+  final Map<String, int> quantityChanges = {};
+  final List<String> removedLines = [];
 
   @override
   Future<CartDto> fetch() async {
@@ -83,6 +86,27 @@ class FakeCartRepository implements CartRepository {
       lines: [buildLine(quantity: quantity)],
       locationId: locationId,
     );
+    return cart;
+  }
+
+  @override
+  Future<CartDto> changeQuantity(String lineId, int quantity) async {
+    if (changeError != null) throw changeError!;
+    quantityChanges[lineId] = quantity;
+    cart = buildCart(
+      lines: [
+        for (final line in cart.lines)
+          line.id == lineId ? buildLine(id: line.id, quantity: quantity, unitPrice: line.unitPrice.amountMinorUnits) : line,
+      ],
+    );
+    return cart;
+  }
+
+  @override
+  Future<CartDto> removeLine(String lineId) async {
+    if (changeError != null) throw changeError!;
+    removedLines.add(lineId);
+    cart = buildCart(lines: cart.lines.where((line) => line.id != lineId).toList());
     return cart;
   }
 

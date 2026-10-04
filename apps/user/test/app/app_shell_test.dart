@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/app/app_shell.dart';
 import 'package:user_app/app/shell_providers.dart';
+import 'package:user_app/features/cart/presentation/screens/cart_screen.dart';
 import 'package:user_app/features/restaurant/presentation/screens/restaurant_screen.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:user_app/core/config/env_config.dart';
@@ -104,14 +105,15 @@ void main() {
       expect(find.byType(AmansiFloatingCartButton), findsNothing);
     });
 
-    testWidgets('opens the restaurant the cart belongs to', (tester) async {
+    testWidgets('opens the cart', (tester) async {
       await tester.pumpWidget(_harness(cart: filledCart()));
       await tester.pumpAndSettle();
 
       await tester.tap(find.byIcon(Icons.shopping_cart_outlined));
       await tester.pumpAndSettle();
 
-      expect(find.byType(RestaurantScreen), findsOneWidget);
+      expect(find.byType(CartScreen), findsOneWidget);
+      expect(find.byType(RestaurantScreen), findsNothing);
     });
   });
 

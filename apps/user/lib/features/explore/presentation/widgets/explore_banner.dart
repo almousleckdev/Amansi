@@ -12,48 +12,54 @@ class ExploreBanner extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AmansiSpacing.l),
+      padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: AmansiSpacing.m - 2),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(16),
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [AmansiColors.primary, AmansiColors.primarySoft],
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.s, vertical: AmansiSpacing.xs),
-            decoration: BoxDecoration(
-              color: AmansiColors.surface.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(6),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: AmansiColors.surface.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Text(
+                    l10n.exploreBannerTag,
+                    style: const TextStyle(color: AmansiColors.surface, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.5),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  l10n.exploreBannerTitle,
+                  style: const TextStyle(color: AmansiColors.surface, fontSize: 17, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  l10n.exploreBannerSubtitle,
+                  style: TextStyle(color: AmansiColors.surface.withValues(alpha: 0.85), fontSize: 12),
+                ),
+              ],
             ),
-            child: Text(
-              l10n.exploreBannerTag,
-              style: const TextStyle(color: AmansiColors.surface, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 0.6),
-            ),
           ),
-          const SizedBox(height: AmansiSpacing.s),
-          Text(
-            l10n.exploreBannerTitle,
-            style: const TextStyle(color: AmansiColors.surface, fontSize: 22, fontWeight: FontWeight.w800, height: 1.2),
-          ),
-          const SizedBox(height: AmansiSpacing.xs),
-          Text(
-            l10n.exploreBannerSubtitle,
-            style: TextStyle(color: AmansiColors.surface.withValues(alpha: 0.85), fontSize: 14),
-          ),
-          const SizedBox(height: AmansiSpacing.m),
+          const SizedBox(width: AmansiSpacing.m),
           AmansiTappable(
             onTap: onAction,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.l, vertical: AmansiSpacing.s + AmansiSpacing.xs),
-              decoration: BoxDecoration(color: AmansiColors.surface, borderRadius: BorderRadius.circular(22)),
+              padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: 8),
+              decoration: BoxDecoration(color: AmansiColors.surface, borderRadius: BorderRadius.circular(16)),
               child: Text(
                 l10n.exploreBannerAction,
-                style: const TextStyle(color: AmansiColors.primary, fontWeight: FontWeight.w800, fontSize: 14),
+                style: const TextStyle(color: AmansiColors.primary, fontWeight: FontWeight.w800, fontSize: 13),
               ),
             ),
           ),

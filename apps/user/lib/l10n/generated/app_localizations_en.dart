@@ -342,14 +342,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exploreBannerTag => 'TABLE BOOKING';
 
   @override
-  String get exploreBannerTitle => 'Dinner, birthday, a celebration?';
+  String get exploreBannerTitle => 'Book a table';
 
   @override
-  String get exploreBannerSubtitle =>
-      'Choose a day and a time. The restaurant confirms.';
+  String get exploreBannerSubtitle => 'Dinner, birthday or a celebration';
 
   @override
-  String get exploreBannerAction => 'See restaurants';
+  String get exploreBannerAction => 'See';
 
   @override
   String get noRestaurantsMatchMessage => 'No restaurant matches your search.';
@@ -745,6 +744,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewCartAction => 'View cart';
+
+  @override
+  String get cartTitle => 'My cart';
+
+  @override
+  String get cartEmptyMessage => 'Your cart is empty';
+
+  @override
+  String get cartEmptyHint => 'Add dishes from a restaurant to see them here.';
+
+  @override
+  String get cartClearAction => 'Clear';
+
+  @override
+  String get cartClearTitle => 'Clear your cart?';
+
+  @override
+  String get cartClearMessage =>
+      'All the dishes will be removed from your cart.';
+
+  @override
+  String get cartSubtotalLabel => 'Subtotal';
+
+  @override
+  String get checkoutAction => 'Order';
+
+  @override
+  String get checkoutComingSoonMessage => 'Ordering is coming soon';
+
+  @override
+  String get cartLineUnavailable => 'No longer available';
+
+  @override
+  String get cartLinePriceChanged => 'The price has changed';
+
+  @override
+  String get cartFromRestaurant => 'From';
 
   @override
   String restaurantTabReviewsCount(int count) {
