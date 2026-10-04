@@ -8,6 +8,7 @@ export type BusinessProfile = {
   businessType: string;
   status: string;
   logoUrl: string | null;
+  coverImageUrl: string | null;
 };
 
 export type LocationStatus = "OPEN" | "CLOSED" | "TEMPORARILY_UNAVAILABLE";
