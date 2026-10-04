@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../tokens/amansi_spacing.dart';
 import '../tokens/amansi_colors.dart';
+import '../adaptive/amansi_text_button.dart';
 import 'amansi_input.dart';
 
 class AmansiTextField extends StatelessWidget {
@@ -149,7 +150,7 @@ class _AmansiConsentCheckboxState extends State<AmansiConsentCheckbox> {
       children: [
         Row(
           children: [
-            Checkbox(
+            Checkbox.adaptive(
               value: widget.value,
               onChanged: (val) {
                 if (val == true && _showError) {
@@ -409,22 +410,11 @@ class _AmansiCountdownLinkState extends State<AmansiCountdownLink> {
   Widget build(BuildContext context) {
     final isCountingDown = _remainingSeconds > 0;
     if (isCountingDown) {
-      return TextButton(
-        onPressed: null,
-        child: Text(
-          widget.countdownLabelBuilder(_remainingSeconds),
-          style: const TextStyle(color: AmansiColors.textMuted),
-        ),
-      );
+      return AmansiTextButton(label: widget.countdownLabelBuilder(_remainingSeconds), onPressed: null);
     }
-    return TextButton(
+    return AmansiTextButton(
+      label: widget.label,
       onPressed: widget.onPressed == null ? null : _handlePressed,
-      child: Text(
-        widget.label,
-        style: TextStyle(
-          color: widget.onPressed == null ? AmansiColors.textMuted : AmansiColors.primary,
-        ),
-      ),
     );
   }
 }

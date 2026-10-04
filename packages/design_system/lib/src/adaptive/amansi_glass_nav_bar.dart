@@ -2,13 +2,14 @@ import 'dart:ui';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import '../icons/amansi_icons.dart';
 import '../tokens/amansi_colors.dart';
 import 'amansi_platform.dart';
 
 class AmansiGlassNavItem {
   const AmansiGlassNavItem({required this.icon, required this.label});
 
-  final IconData icon;
+  final AmansiIconData icon;
   final String label;
 }
 
@@ -53,7 +54,7 @@ class AmansiGlassNavBar extends StatelessWidget {
       currentIndex: currentIndex,
       onTap: onTap,
       items: items
-          .map((item) => BottomNavigationBarItem(icon: Icon(item.icon), label: item.label))
+          .map((item) => BottomNavigationBarItem(icon: Icon(item.icon.cupertino), label: item.label))
           .toList(),
     );
   }
@@ -77,8 +78,8 @@ class AmansiGlassNavBar extends StatelessWidget {
         destinations: items
             .map(
               (item) => NavigationDestination(
-                icon: Icon(item.icon, color: Colors.white70),
-                selectedIcon: Icon(item.icon, color: Colors.white),
+                icon: Icon(item.icon.material, color: Colors.white70),
+                selectedIcon: Icon(item.icon.material, color: Colors.white),
                 label: item.label,
               ),
             )

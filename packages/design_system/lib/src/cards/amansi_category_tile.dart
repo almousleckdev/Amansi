@@ -1,28 +1,31 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+import '../adaptive/amansi_tappable.dart';
+import '../icons/amansi_icons.dart';
 import '../tokens/amansi_colors.dart';
 import '../tokens/amansi_spacing.dart';
 
 class AmansiCategoryTile extends StatelessWidget {
   const AmansiCategoryTile({super.key, required this.icon, required this.label, this.onTap});
 
-  final IconData icon;
+  final AmansiIconData icon;
   final String label;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return AmansiTappable(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircleAvatar(
-              radius: 28,
-              backgroundColor: AmansiColors.surfaceMuted,
-              child: Icon(icon, color: AmansiColors.primary),
+            Container(
+              width: 56,
+              height: 56,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(color: AmansiColors.surfaceMuted, shape: BoxShape.circle),
+              child: AmansiIcon(icon, color: AmansiColors.primary),
             ),
             const SizedBox(height: AmansiSpacing.xs),
             Text(

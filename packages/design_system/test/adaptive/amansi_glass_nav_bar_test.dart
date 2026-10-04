@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   const items = [
-    AmansiGlassNavItem(icon: Icons.home_outlined, label: 'Home'),
-    AmansiGlassNavItem(icon: Icons.explore_outlined, label: 'Explore'),
+    AmansiGlassNavItem(icon: AmansiIcons.home, label: 'Home'),
+    AmansiGlassNavItem(icon: AmansiIcons.explore, label: 'Explore'),
   ];
 
   testWidgets('renders a CupertinoTabBar on iOS', (tester) async {

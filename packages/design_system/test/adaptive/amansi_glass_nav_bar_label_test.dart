@@ -12,8 +12,8 @@ void main() {
             currentIndex: 0,
             onTap: (_) {},
             items: const [
-              AmansiGlassNavItem(icon: Icons.home_outlined, label: 'Home'),
-              AmansiGlassNavItem(icon: Icons.explore_outlined, label: 'Explore'),
+              AmansiGlassNavItem(icon: AmansiIcons.home, label: 'Home'),
+              AmansiGlassNavItem(icon: AmansiIcons.explore, label: 'Explore'),
             ],
           ),
         ),

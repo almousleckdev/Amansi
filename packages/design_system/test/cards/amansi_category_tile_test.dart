@@ -1,4 +1,5 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -7,7 +8,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
-          body: AmansiCategoryTile(icon: Icons.icecream_outlined, label: 'Desserts'),
+          body: AmansiCategoryTile(icon: AmansiIcons.dessert, label: 'Desserts'),
         ),
       ),
     );
@@ -22,7 +23,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: AmansiCategoryTile(
-            icon: Icons.icecream_outlined,
+            icon: AmansiIcons.dessert,
             label: 'Desserts',
             onTap: () => tapped = true,
           ),
@@ -32,5 +33,19 @@ void main() {
 
     await tester.tap(find.byType(AmansiCategoryTile));
     expect(tapped, isTrue);
+  });
+
+  testWidgets('shows a Cupertino icon on iOS and no ripple widget', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.iOS),
+        home: const Scaffold(body: AmansiCategoryTile(icon: AmansiIcons.dessert, label: 'Desserts')),
+      ),
+    );
+
+    expect(find.byIcon(CupertinoIcons.gift_fill), findsOneWidget);
+    expect(find.byIcon(Icons.icecream_outlined), findsNothing);
+    expect(find.byType(InkWell), findsNothing);
+    expect(find.byType(CircleAvatar), findsNothing);
   });
 }
