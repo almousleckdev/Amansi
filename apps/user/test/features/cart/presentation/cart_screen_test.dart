@@ -280,12 +280,32 @@ void main() {
     expect(tiles.map((tile) => tile.url), ['https://img.test/burger.png', null]);
   });
 
-  testWidgets('the total sits in a dark pill with the order button at its end', (tester) async {
+  testWidgets('the total sits in a dark pill and the order button is a green segment flush with its end', (tester) async {
     await _pump(tester);
 
-    final bar = tester.widget<Container>(find.descendant(of: find.byType(CartCheckoutBar), matching: find.byType(Container)).first);
-    expect((bar.decoration as BoxDecoration).color, AmansiColors.primary);
+    final pill = tester.widget<Container>(find.descendant(of: find.byType(CartCheckoutBar), matching: find.byType(Container)).first);
+    expect(pill.color, AmansiColors.primary);
+    final segment = tester.widget<Container>(find.descendant(of: find.byKey(CartCheckoutBar.actionKey), matching: find.byType(Container)).first);
+    expect(segment.color, AmansiColors.success);
     expect(tester.getSize(find.byType(CartCheckoutBar)).height, CartCheckoutBar.height);
+    final bar = tester.getRect(find.byType(CartCheckoutBar));
+    final action = tester.getRect(find.byKey(CartCheckoutBar.actionKey));
+    expect(action.right, bar.right);
+    expect(action.height, bar.height);
+  });
+
+  testWidgets('the order button is dimmed when the cart cannot be ordered', (tester) async {
+    final cart = CartDto(
+      location: buildCart(lines: [buildLine()]).location,
+      lines: [buildLine()],
+      subtotal: buildLine().unitPrice,
+      canOrder: false,
+      cannotOrderReason: 'LOCATION_CLOSED',
+    );
+    await _pump(tester, cart: cart);
+
+    final segment = tester.widget<Container>(find.descendant(of: find.byKey(CartCheckoutBar.actionKey), matching: find.byType(Container)).first);
+    expect(segment.color, AmansiColors.primarySoft);
   });
 
   testWidgets('uses Material controls on Android', (tester) async {
