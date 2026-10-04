@@ -222,7 +222,7 @@ class BookingServiceIntegrationTests extends PostgresIntegrationTest {
     void aCancelledBookingFreesTheSlotForTheSameCustomer() {
         var customer = UUID.randomUUID();
         var first = book(customer, 19, 2);
-        asCustomer(customer, () -> service.cancel(first.id()));
+        asCustomer(customer, () -> service.cancel(first.id(), "Imprévu"));
 
         assertThat(book(customer, 19, 2).status()).isEqualTo(BookingStatus.PENDING);
     }
@@ -239,7 +239,7 @@ class BookingServiceIntegrationTests extends PostgresIntegrationTest {
         assertThat(awaList.items()).extracting(Booking::id).containsExactly(awaBooking.id());
         assertThatThrownBy(() -> asCustomer(moussa, () -> service.get(awaBooking.id())))
             .isInstanceOf(ResourceNotFoundException.class);
-        assertThatThrownBy(() -> asCustomer(moussa, () -> service.cancel(awaBooking.id())))
+        assertThatThrownBy(() -> asCustomer(moussa, () -> service.cancel(awaBooking.id(), "Imprévu")))
             .isInstanceOf(ResourceNotFoundException.class);
         assertThat(asCustomer(awa, () -> service.get(awaBooking.id())).status()).isEqualTo(BookingStatus.PENDING);
     }
@@ -306,6 +306,152 @@ class BookingServiceIntegrationTests extends PostgresIntegrationTest {
 
         assertThatThrownBy(() -> asCustomer(customer, () -> service.request(customer, new NewBooking(
                 hidden, DAY, LocalTime.of(19, 0), 2, Occasion.DINNER, null, PHONE, List.of()))))
+            .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    private BookingRevision revision(int hour, int partySize, String note, List<RequestedItem> items) {
+        return new BookingRevision(DAY, LocalTime.of(hour, 0), partySize, Occasion.ANNIVERSARY, note, PHONE, items);
+    }
+
+    private Booking revise(UUID customer, UUID bookingId, BookingRevision revision) {
+        return asCustomer(customer, () -> service.revise(bookingId, revision));
+    }
+
+    @Test
+    void aCustomerChangesTheTimeGuestsNoteAndDishesOfTheirRequest() {
+        var customer = UUID.randomUUID();
+        var booking = asCustomer(customer, () -> service.request(
+            customer, request(19, 4, List.of(new RequestedItem(riz, List.of(regular), 1)))));
+
+        revise(customer, booking.id(), revision(20, 6, "Près de la fenêtre", List.of(new RequestedItem(riz, List.of(large), 2))));
+
+        var stored = asCustomer(customer, () -> service.get(booking.id()));
+        assertThat(stored.id()).isEqualTo(booking.id());
+        assertThat(stored.startsAt()).isEqualTo(Instant.parse("2026-10-10T20:00:00Z"));
+        assertThat(stored.partySize()).isEqualTo(6);
+        assertThat(stored.occasion()).isEqualTo(Occasion.ANNIVERSARY);
+        assertThat(stored.note()).isEqualTo("Près de la fenêtre");
+        assertThat(stored.status()).isEqualTo(BookingStatus.PENDING);
+        assertThat(stored.items()).singleElement().satisfies(item -> {
+            assertThat(item.quantity()).isEqualTo(2);
+            assertThat(item.options()).singleElement().satisfies(option -> assertThat(option.name()).isEqualTo("Large"));
+        });
+        assertThat(stored.estimatedTotal()).isEqualTo(xof(6000));
+    }
+
+    @Test
+    void revisingAnAcceptedBookingReleasesItsSeatsAndAsksTheRestaurantAgain() {
+        var customer = UUID.randomUUID();
+        var booking = book(customer, 19, 20);
+        seed.setBookingStatus(booking.id(), "ACCEPTED");
+        assertThat(slots.slotsFor(location, DAY, 4).get(11).remainingSeats()).isEqualTo(20);
+
+        revise(customer, booking.id(), revision(19, 18, null, List.of()));
+
+        assertThat(seed.bookingStatus(booking.id())).isEqualTo("PENDING");
+        assertThat(slots.slotsFor(location, DAY, 4).get(11).remainingSeats()).isEqualTo(40);
+    }
+
+    @Test
+    void aRevisionIsCheckedAgainstTheSeatsOthersHaveAlreadyBeenPromised() {
+        var other = UUID.randomUUID();
+        seed.booking(other, business, location, Instant.parse("2026-10-10T20:00:00Z"), 30, "ACCEPTED");
+        var customer = UUID.randomUUID();
+        var booking = book(customer, 19, 5);
+
+        assertThatThrownBy(() -> revise(customer, booking.id(), revision(20, 11, null, List.of())))
+            .isInstanceOf(BookingRuleViolation.class)
+            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(Reason.SLOT_FULL);
+        assertThat(revise(customer, booking.id(), revision(20, 10, null, List.of())).partySize()).isEqualTo(10);
+    }
+
+    @Test
+    void aRevisionMustRespectOpeningHoursLeadTimeAndPartySize() {
+        var customer = UUID.randomUUID();
+        var booking = book(customer, 19, 2);
+
+        assertThatThrownBy(() -> revise(customer, booking.id(), revision(23, 2, null, List.of())))
+            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(Reason.CLOSED);
+        assertThatThrownBy(() -> revise(customer, booking.id(), revision(19, 21, null, List.of())))
+            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(Reason.PARTY_SIZE);
+        var tooSoon = new BookingRevision(
+            LocalDate.of(2026, 10, 4), LocalTime.of(11, 0), 2, Occasion.DINNER, null, PHONE, List.of());
+        assertThatThrownBy(() -> revise(customer, booking.id(), tooSoon))
+            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(Reason.TOO_SOON);
+    }
+
+    @Test
+    void movingARequestOntoAnotherOpenBookingOfTheSameCustomerIsAConflict() {
+        var customer = UUID.randomUUID();
+        book(customer, 19, 2);
+        var second = book(customer, 20, 2);
+
+        assertThatThrownBy(() -> revise(customer, second.id(), revision(19, 2, null, List.of())))
+            .isInstanceOf(ConflictException.class);
+        assertThat(asCustomer(customer, () -> service.get(second.id())).startsAt())
+            .isEqualTo(Instant.parse("2026-10-10T20:00:00Z"));
+    }
+
+    @Test
+    void aFailedRevisionKeepsTheOriginalDishes() {
+        var customer = UUID.randomUUID();
+        var booking = asCustomer(customer, () -> service.request(
+            customer, request(19, 4, List.of(new RequestedItem(riz, List.of(regular), 1)))));
+
+        assertThatThrownBy(() -> revise(customer, booking.id(), revision(19, 4, null, List.of(new RequestedItem(riz, List.of(), 1)))))
+            .isInstanceOf(BookingRuleViolation.class);
+
+        assertThat(asCustomer(customer, () -> service.get(booking.id())).items()).hasSize(1);
+    }
+
+    @Test
+    void onlyTheOwnerCanReviseAndOnlyWhileTheBookingIsOpen() {
+        var owner = UUID.randomUUID();
+        var booking = book(owner, 19, 2);
+
+        assertThatThrownBy(() -> revise(UUID.randomUUID(), booking.id(), revision(20, 2, null, List.of())))
+            .isInstanceOf(ResourceNotFoundException.class);
+
+        asCustomer(owner, () -> service.cancel(booking.id(), "Imprévu"));
+
+        assertThatThrownBy(() -> revise(owner, booking.id(), revision(20, 2, null, List.of())))
+            .isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    void cancellingKeepsTheReasonTheCustomerGave() {
+        var customer = UUID.randomUUID();
+        var booking = book(customer, 19, 2);
+
+        var cancelled = asCustomer(customer, () -> service.cancel(booking.id(), "Un imprévu"));
+
+        assertThat(cancelled.status()).isEqualTo(BookingStatus.CANCELLED);
+        assertThat(asCustomer(customer, () -> service.get(booking.id())).reason()).isEqualTo("Un imprévu");
+    }
+
+    @Test
+    void whileEditingAnAcceptedBookingItsOwnSeatsAreNotCountedAgainstIt() {
+        var customer = UUID.randomUUID();
+        var booking = book(customer, 19, 20);
+        seed.setBookingStatus(booking.id(), "ACCEPTED");
+        seed.bookingCapacity(location, 25);
+        var evening = 11;
+
+        var others = slots.slotsFor(location, DAY, 20);
+        var mine = asCustomer(customer, () -> slots.slotsFor(location, DAY, 20, booking.id()));
+
+        assertThat(others.get(evening).remainingSeats()).isEqualTo(5);
+        assertThat(others.get(evening).available()).isFalse();
+        assertThat(mine.get(evening).remainingSeats()).isEqualTo(25);
+        assertThat(mine.get(evening).available()).isTrue();
+    }
+
+    @Test
+    void anotherCustomersBookingCannotBeUsedToChangeTheSeatsShown() {
+        var owner = UUID.randomUUID();
+        var booking = book(owner, 19, 2);
+
+        assertThatThrownBy(() -> asCustomer(UUID.randomUUID(), () -> slots.slotsFor(location, DAY, 2, booking.id())))
             .isInstanceOf(ResourceNotFoundException.class);
     }
 }

@@ -54,8 +54,8 @@ class DevelopmentReviewSeederTests {
 
     private static PublicLocationSnapshot snapshot(UUID id) {
         return new PublicLocationSnapshot(
-            id, UUID.randomUUID(), "Branch " + id, "Rue 1", "Bamako", "District", LocationStatus.OPEN, 3000, 0, null,
-            "Restaurant", null, null, BusinessType.RESTAURANT, BusinessStatus.ACTIVE, null);
+            id, UUID.randomUUID(), "Branch " + id, "Rue 1", "Bamako", "District", 12.6392, -8.0029,
+            LocationStatus.OPEN, 3000, 0, null, "Restaurant", "+22370000000", null, null, BusinessType.RESTAURANT, BusinessStatus.ACTIVE, null);
     }
 
     private static StorefrontLocationQueryService locationsOf(List<UUID> ids) {

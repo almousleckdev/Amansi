@@ -130,7 +130,7 @@ class BookingTests {
 
         assertThatThrownBy(() -> pending().accept(late)).isInstanceOf(BookingRuleViolation.class);
         assertThatThrownBy(() -> pending().decline(late, "Complet")).isInstanceOf(BookingRuleViolation.class);
-        assertThatThrownBy(() -> pending().cancelByCustomer(late))
+        assertThatThrownBy(() -> pending().cancelByCustomer(late, "Imprévu"))
             .isInstanceOf(BookingRuleViolation.class)
             .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolation.Reason.PASSED);
     }
@@ -165,16 +165,29 @@ class BookingTests {
     }
 
     @Test
-    void theCustomerCancelsAPendingOrAnAcceptedBooking() {
+    void theCustomerCancelsAPendingOrAnAcceptedBookingAndSaysWhy() {
         var pendingBooking = pending();
-        pendingBooking.cancelByCustomer(NOW);
+        pendingBooking.cancelByCustomer(NOW, "  Un imprévu  ");
         var accepted = pending();
         accepted.accept(NOW);
-        accepted.cancelByCustomer(NOW.plusSeconds(5));
+        accepted.cancelByCustomer(NOW.plusSeconds(5), "Changement de plans");
 
         assertThat(pendingBooking.status()).isEqualTo(BookingStatus.CANCELLED);
+        assertThat(pendingBooking.reason()).isEqualTo("Un imprévu");
         assertThat(accepted.status()).isEqualTo(BookingStatus.CANCELLED);
-        assertThat(accepted.reason()).isNull();
+        assertThat(accepted.reason()).isEqualTo("Changement de plans");
+    }
+
+    @Test
+    void aCustomerCancellationNeedsAReasonOfAtMostTwoHundredCharacters() {
+        assertThatThrownBy(() -> pending().cancelByCustomer(NOW, "  ")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> pending().cancelByCustomer(NOW, "r".repeat(Booking.MAX_REASON_LENGTH + 1)))
+            .isInstanceOf(IllegalArgumentException.class);
+        var booking = pending();
+
+        booking.cancelByCustomer(NOW, "r".repeat(Booking.MAX_REASON_LENGTH));
+
+        assertThat(booking.status()).isEqualTo(BookingStatus.CANCELLED);
     }
 
     @Test
@@ -182,10 +195,96 @@ class BookingTests {
         var declined = pending();
         declined.decline(NOW, "Complet");
         var cancelled = pending();
-        cancelled.cancelByCustomer(NOW);
+        cancelled.cancelByCustomer(NOW, "Imprévu");
 
-        assertThatThrownBy(() -> declined.cancelByCustomer(NOW)).isInstanceOf(ConflictException.class);
-        assertThatThrownBy(() -> cancelled.cancelByCustomer(NOW)).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> declined.cancelByCustomer(NOW, "Imprévu")).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> cancelled.cancelByCustomer(NOW, "Imprévu")).isInstanceOf(ConflictException.class);
+    }
+
+    private static void revise(Booking booking, Instant now, Instant startsAt, int partySize, String note, List<BookingItem> items) {
+        booking.revise(now, startsAt, partySize, Occasion.ANNIVERSARY, note, PhoneNumber.of("+22370000002"), items);
+    }
+
+    @Test
+    void revisingReplacesTheDetailsAndKeepsTheIdentity() {
+        var booking = request(4, "Un gâteau", List.of(item(1, 4500)));
+        var newStart = Instant.parse("2026-10-11T20:00:00Z");
+
+        revise(booking, NOW.plusSeconds(60), newStart, 6, "  Près de la fenêtre  ", List.of(item(3, 2000)));
+
+        assertThat(booking.startsAt()).isEqualTo(newStart);
+        assertThat(booking.partySize()).isEqualTo(6);
+        assertThat(booking.occasion()).isEqualTo(Occasion.ANNIVERSARY);
+        assertThat(booking.note()).isEqualTo("Près de la fenêtre");
+        assertThat(booking.contactPhone()).isEqualTo(PhoneNumber.of("+22370000002"));
+        assertThat(booking.items()).singleElement().satisfies(each -> assertThat(each.quantity()).isEqualTo(3));
+        assertThat(booking.estimatedTotal()).isEqualTo(xof(6000));
+        assertThat(booking.createdAt()).isEqualTo(NOW);
+        assertThat(booking.updatedAt()).isEqualTo(NOW.plusSeconds(60));
+    }
+
+    @Test
+    void revisingAnAcceptedBookingSendsItBackToTheRestaurantForConfirmation() {
+        var booking = pending();
+        booking.accept(NOW);
+
+        revise(booking, NOW.plusSeconds(60), STARTS_AT, 4, null, List.of());
+
+        assertThat(booking.status()).isEqualTo(BookingStatus.PENDING);
+        assertThat(booking.respondedAt()).isNull();
+        assertThat(booking.reason()).isNull();
+    }
+
+    @Test
+    void revisingAPendingBookingKeepsItPending() {
+        var booking = pending();
+
+        revise(booking, NOW.plusSeconds(60), STARTS_AT, 5, null, List.of());
+
+        assertThat(booking.status()).isEqualTo(BookingStatus.PENDING);
+    }
+
+    @Test
+    void aDeclinedOrCancelledBookingCannotBeRevised() {
+        var declined = pending();
+        declined.decline(NOW, "Complet");
+        var cancelled = pending();
+        cancelled.cancelByCustomer(NOW, "Imprévu");
+
+        assertThatThrownBy(() -> revise(declined, NOW, STARTS_AT, 4, null, List.of())).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> revise(cancelled, NOW, STARTS_AT, 4, null, List.of())).isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    void aBookingWhoseTimeHasPassedCannotBeRevised() {
+        var late = STARTS_AT.plus(Duration.ofMinutes(1));
+
+        assertThatThrownBy(() -> revise(pending(), late, STARTS_AT, 4, null, List.of()))
+            .isInstanceOf(BookingRuleViolation.class)
+            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolation.Reason.PASSED);
+    }
+
+    @Test
+    void aRevisionIsHeldToTheSameLimitsAsARequest() {
+        assertThatThrownBy(() -> revise(pending(), NOW, STARTS_AT, 0, null, List.of()))
+            .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> revise(pending(), NOW, STARTS_AT, 2, "n".repeat(Booking.MAX_NOTE_LENGTH + 1), List.of()))
+            .isInstanceOf(IllegalArgumentException.class);
+        var tooMany = java.util.stream.IntStream.range(0, Booking.MAX_ITEMS + 1).mapToObj(i -> item(1, 1000)).toList();
+        assertThatThrownBy(() -> revise(pending(), NOW, STARTS_AT, 2, null, tooMany))
+            .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void aRejectedRevisionLeavesTheBookingUntouched() {
+        var booking = request(4, "Un gâteau", List.of(item(1, 4500)));
+
+        assertThatThrownBy(() -> revise(booking, NOW, Instant.parse("2026-10-11T20:00:00Z"), 0, "Autre", List.of()))
+            .isInstanceOf(IllegalArgumentException.class);
+
+        assertThat(booking.partySize()).isEqualTo(4);
+        assertThat(booking.startsAt()).isEqualTo(STARTS_AT);
+        assertThat(booking.note()).isEqualTo("Un gâteau");
     }
 
     @Test

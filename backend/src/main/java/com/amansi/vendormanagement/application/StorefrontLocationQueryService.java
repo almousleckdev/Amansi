@@ -7,6 +7,7 @@ import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
 import com.amansi.vendormanagement.domain.DeliveryAreaPolicy;
 import com.amansi.vendormanagement.domain.LocationAvailability;
+import com.amansi.vendormanagement.domain.OpeningHours;
 import com.amansi.vendormanagement.domain.OperatingZone;
 import com.amansi.vendormanagement.domain.OrderingEligibility;
 import com.amansi.vendormanagement.domain.PublicLocationReader;
@@ -17,7 +18,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.time.DayOfWeek;
 import java.time.Instant;
+import java.time.LocalTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -62,10 +66,19 @@ public class StorefrontLocationQueryService {
             : hours.nextOpeningAfter(now, OperatingZone.MALI);
         return new PublicLocation(
             snapshot.id(), snapshot.businessId(), snapshot.name(), snapshot.address(), snapshot.city(),
-            snapshot.province(), snapshot.businessDisplayName(), snapshot.businessLogoUrl(), snapshot.businessCoverImageUrl(),
-            snapshot.businessType(), snapshot.bookingCapacityPerSlot() > 0, availability.name(), nextOpensAt, distance,
+            snapshot.province(), snapshot.latitude(), snapshot.longitude(), snapshot.businessDisplayName(),
+            snapshot.businessPhoneNumber(), snapshot.businessLogoUrl(), snapshot.businessCoverImageUrl(),
+            snapshot.businessType(), dayHoursOf(hours), snapshot.bookingCapacityPerSlot() > 0, availability.name(), nextOpensAt, distance,
             distance == null ? null : isDeliverable(snapshot, distance),
             blockedBy == null, blockedBy == null ? null : blockedBy.name());
+    }
+
+    private static List<DayHours> dayHoursOf(@Nullable OpeningHours hours) {
+        return hours == null
+            ? List.of()
+            : hours.days().stream()
+                .map(schedule -> new DayHours(schedule.day(), schedule.opensAt(), schedule.closesAt()))
+                .toList();
     }
 
     private boolean isDeliverable(PublicLocationSnapshot snapshot, double distance) {
@@ -80,10 +93,14 @@ public class StorefrontLocationQueryService {
         String address,
         String city,
         String province,
+        double latitude,
+        double longitude,
         String businessDisplayName,
+        String businessPhoneNumber,
         @Nullable String businessLogoUrl,
         @Nullable String businessCoverImageUrl,
         BusinessType businessType,
+        List<DayHours> openingHours,
         boolean acceptsBookings,
         String availability,
         @Nullable Instant nextOpensAt,
@@ -91,5 +108,8 @@ public class StorefrontLocationQueryService {
         @Nullable Boolean deliverable,
         boolean canOrder,
         @Nullable String cannotOrderReason) {
+    }
+
+    public record DayHours(DayOfWeek day, LocalTime opensAt, LocalTime closesAt) {
     }
 }

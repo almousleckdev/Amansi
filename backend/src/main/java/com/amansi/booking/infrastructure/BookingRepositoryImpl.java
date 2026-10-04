@@ -119,6 +119,33 @@ class BookingRepositoryImpl implements BookingRepository {
     }
 
     @Override
+    public boolean revise(Booking booking, BookingStatus previousStatus, Instant slotStart) {
+        var changed = jdbc.update(
+            """
+            update booking.booking
+            set starts_at = ?, slot_start = ?, party_size = ?, occasion = ?, note = ?, contact_phone = ?, status = ?,
+                reason = ?, responded_at = ?, updated_at = ?
+            where id = ? and status = ?
+            """,
+            Timestamp.from(booking.startsAt()), Timestamp.from(slotStart), booking.partySize(),
+            booking.occasion().name(), booking.note(), booking.contactPhone().value(), booking.status().name(),
+            booking.reason(), timestampOf(booking.respondedAt()), Timestamp.from(booking.updatedAt()), booking.id(),
+            previousStatus.name()) == 1;
+        if (!changed) {
+            return false;
+        }
+        jdbc.update(
+            "delete from booking.booking_item_option where booking_item_id in "
+                + "(select id from booking.booking_item where booking_id = ?)", booking.id());
+        jdbc.update("delete from booking.booking_item where booking_id = ?", booking.id());
+        var position = 0;
+        for (var item : booking.items()) {
+            insertItem(booking, item, position++);
+        }
+        return true;
+    }
+
+    @Override
     public Page<Booking> listForCustomer(@Nullable UUID locationId, PageRequest pageRequest) {
         var params = new MapSqlParameterSource()
             .addValue("locationId", locationId)

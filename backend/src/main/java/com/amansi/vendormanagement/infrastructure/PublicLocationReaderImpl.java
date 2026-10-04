@@ -39,8 +39,8 @@ class PublicLocationReaderImpl implements PublicLocationReader {
     private static final String NO_DISTANCE = "cast(null as double precision)";
 
     private static final String SELECT = """
-        select l.id, l.business_id, l.name, l.address, l.city, l.province, l.status,
-               l.delivery_radius_meters, l.booking_capacity_per_slot, b.display_name, b.logo_url, b.cover_image_url, b.business_type,
+        select l.id, l.business_id, l.name, l.address, l.city, l.province, l.latitude, l.longitude, l.status,
+               l.delivery_radius_meters, l.booking_capacity_per_slot, b.display_name, b.business_phone_number, b.logo_url, b.cover_image_url, b.business_type,
                b.status as business_status, %s as distance_meters
         from vendormanagement.location l
         join vendormanagement.business b on b.id = l.business_id
@@ -59,8 +59,9 @@ class PublicLocationReaderImpl implements PublicLocationReader {
         """;
 
     private record LocationRow(
-        UUID id, UUID businessId, String name, String address, String city, String province,
-        LocationStatus status, int deliveryRadiusMeters, int bookingCapacityPerSlot, String businessDisplayName,
+        UUID id, UUID businessId, String name, String address, String city, String province, double latitude,
+        double longitude, LocationStatus status, int deliveryRadiusMeters, int bookingCapacityPerSlot,
+        String businessDisplayName, String businessPhoneNumber,
         @Nullable String businessLogoUrl, @Nullable String businessCoverImageUrl, BusinessType businessType, BusinessStatus businessStatus,
         @Nullable Double distanceMeters) {
     }
@@ -112,10 +113,13 @@ class PublicLocationReaderImpl implements PublicLocationReader {
             rs.getString("address"),
             rs.getString("city"),
             rs.getString("province"),
+            rs.getDouble("latitude"),
+            rs.getDouble("longitude"),
             LocationStatus.valueOf(rs.getString("status")),
             rs.getInt("delivery_radius_meters"),
             rs.getInt("booking_capacity_per_slot"),
             rs.getString("display_name"),
+            rs.getString("business_phone_number"),
             rs.getString("logo_url"),
             rs.getString("cover_image_url"),
             BusinessType.valueOf(rs.getString("business_type")),
@@ -127,9 +131,9 @@ class PublicLocationReaderImpl implements PublicLocationReader {
         var hours = hoursOf(rows.stream().map(LocationRow::id).toList());
         return rows.stream()
             .map(row -> new PublicLocationSnapshot(
-                row.id(), row.businessId(), row.name(), row.address(), row.city(), row.province(),
-                row.status(), row.deliveryRadiusMeters(), row.bookingCapacityPerSlot(), hours.get(row.id()), row.businessDisplayName(),
-                row.businessLogoUrl(), row.businessCoverImageUrl(), row.businessType(), row.businessStatus(),
+                row.id(), row.businessId(), row.name(), row.address(), row.city(), row.province(), row.latitude(),
+                row.longitude(), row.status(), row.deliveryRadiusMeters(), row.bookingCapacityPerSlot(),
+                hours.get(row.id()), row.businessDisplayName(), row.businessPhoneNumber(), row.businessLogoUrl(), row.businessCoverImageUrl(), row.businessType(), row.businessStatus(),
                 row.distanceMeters()))
             .toList();
     }

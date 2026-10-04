@@ -33,14 +33,18 @@ public record CreateBookingRequest(
         @Min(1) @Max(com.amansi.booking.domain.BookingItem.MAX_QUANTITY) int quantity) {
     }
 
-    NewBooking toNewBooking() {
-        var requested = items == null
-            ? List.<RequestedItem>of()
+    static List<RequestedItem> requestedItems(@Nullable List<Item> items) {
+        return items == null
+            ? List.of()
             : items.stream()
                 .map(item -> new RequestedItem(
                     item.productId(), item.optionIds() == null ? List.of() : item.optionIds(), item.quantity()))
                 .toList();
+    }
+
+    NewBooking toNewBooking() {
         return new NewBooking(
-            locationId, date, time, partySize, occasion, note, PhoneNumber.of(contactPhone.trim()), requested);
+            locationId, date, time, partySize, occasion, note, PhoneNumber.of(contactPhone.trim()),
+            requestedItems(items));
     }
 }

@@ -3,6 +3,7 @@ package com.amansi.booking.interfaces;
 import com.amansi.booking.application.BookingService;
 import com.amansi.booking.application.BookingSlotService;
 import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
+import com.amansi.platform.api.ReasonRequest;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
 import jakarta.validation.Valid;
@@ -11,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -37,8 +39,9 @@ public class BookingController {
 
     @GetMapping("/storefront/locations/{locationId}/booking-slots")
     public List<SlotResponse> slots(
-            @PathVariable UUID locationId, @RequestParam LocalDate date, @RequestParam int partySize) {
-        return slots.slotsFor(locationId, date, partySize).stream().map(SlotResponse::from).toList();
+            @PathVariable UUID locationId, @RequestParam LocalDate date, @RequestParam int partySize,
+            @RequestParam(required = false) @Nullable UUID excludingBookingId) {
+        return slots.slotsFor(locationId, date, partySize, excludingBookingId).stream().map(SlotResponse::from).toList();
     }
 
     @PostMapping("/bookings")
@@ -60,9 +63,14 @@ public class BookingController {
         return BookingResponse.from(bookings.get(bookingId));
     }
 
+    @PutMapping("/bookings/{bookingId}")
+    public BookingResponse revise(@PathVariable UUID bookingId, @Valid @RequestBody ReviseBookingRequest request) {
+        return BookingResponse.from(bookings.revise(bookingId, request.toRevision()));
+    }
+
     @PostMapping("/bookings/{bookingId}/cancel")
-    public BookingResponse cancel(@PathVariable UUID bookingId) {
-        return BookingResponse.from(bookings.cancel(bookingId));
+    public BookingResponse cancel(@PathVariable UUID bookingId, @Valid @RequestBody ReasonRequest request) {
+        return BookingResponse.from(bookings.cancel(bookingId, request.reason()));
     }
 
     private static UUID currentCustomerId() {

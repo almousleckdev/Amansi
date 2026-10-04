@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 @Service
 public class BookingTransactions {
@@ -34,8 +35,24 @@ public class BookingTransactions {
         try {
             repository.insert(booking, slot.start());
         } catch (DuplicateKeyException duplicate) {
-            throw new ConflictException(
-                "you already have a booking at this restaurant for that time", "BOOKING_ALREADY_BOOKED", Map.of());
+            throw alreadyBooked();
+        }
+        return booking;
+    }
+
+    @Transactional
+    @CustomerScoped
+    public Booking revise(UUID bookingId, BookingSlot slot, Consumer<Booking> change) {
+        var booking = repository.findById(bookingId)
+            .orElseThrow(() -> new ResourceNotFoundException("booking not found"));
+        var previous = booking.status();
+        change.accept(booking);
+        try {
+            if (!repository.revise(booking, previous, slot.start())) {
+                throw changedMeanwhile();
+            }
+        } catch (DuplicateKeyException duplicate) {
+            throw alreadyBooked();
         }
         return booking;
     }
@@ -54,14 +71,23 @@ public class BookingTransactions {
 
     @Transactional
     @CustomerScoped
-    public Booking cancel(UUID bookingId) {
+    public Booking cancel(UUID bookingId, String reason) {
         var booking = repository.findById(bookingId)
             .orElseThrow(() -> new ResourceNotFoundException("booking not found"));
         var previous = booking.status();
-        booking.cancelByCustomer(clock.instant());
+        booking.cancelByCustomer(clock.instant(), reason);
         if (!repository.update(booking, previous)) {
-            throw new ConflictException("the booking changed while it was being updated, please refresh");
+            throw changedMeanwhile();
         }
         return booking;
+    }
+
+    private static ConflictException alreadyBooked() {
+        return new ConflictException(
+            "you already have a booking at this restaurant for that time", "BOOKING_ALREADY_BOOKED", Map.of());
+    }
+
+    private static ConflictException changedMeanwhile() {
+        return new ConflictException("the booking changed while it was being updated, please refresh");
     }
 }

@@ -66,7 +66,7 @@ public class VendorBookingService {
         return apply(bookingId, booking -> {
             var slot = booking.slot(BookingLocationQueryService.operatingZone());
             repository.lockSlot(booking.locationId(), slot);
-            var accepted = capacity.acceptedGuests(booking.locationId(), slot);
+            var accepted = capacity.acceptedGuests(booking.locationId(), slot, null);
             if (accepted + booking.partySize() > locations.capacityOfOwnLocation(booking.locationId())) {
                 throw new BookingRuleViolation(
                     BookingRuleViolation.Reason.SLOT_FULL, "accepting this booking would exceed the seats for that time slot");

@@ -17,6 +17,8 @@ public interface BookingRepository {
 
     boolean update(Booking booking, BookingStatus previousStatus);
 
+    boolean revise(Booking booking, BookingStatus previousStatus, Instant slotStart);
+
     Page<Booking> listForCustomer(@Nullable UUID locationId, PageRequest pageRequest);
 
     Page<Booking> listForBusiness(VendorBookingView view, Instant now, PageRequest pageRequest);

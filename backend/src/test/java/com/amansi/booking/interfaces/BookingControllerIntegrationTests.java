@@ -28,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -194,13 +195,86 @@ class BookingControllerIntegrationTests extends PostgresRedisIntegrationTest {
             .andExpect(jsonPath("$.total").value(0));
         mockMvc.perform(get("/api/v1/customer/bookings/" + id).header("Authorization", moussa))
             .andExpect(status().isNotFound());
-        mockMvc.perform(post("/api/v1/customer/bookings/" + id + "/cancel").header("Authorization", moussa))
-            .andExpect(status().isNotFound());
-        mockMvc.perform(post("/api/v1/customer/bookings/" + id + "/cancel").header("Authorization", awa))
+        cancel(moussa, id, "Imprévu").andExpect(status().isNotFound());
+        cancel(awa, id, "Imprévu")
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.status").value("CANCELLED"));
+            .andExpect(jsonPath("$.status").value("CANCELLED"))
+            .andExpect(jsonPath("$.reason").value("Imprévu"));
+        cancel(awa, id, "Imprévu").andExpect(status().isConflict());
+    }
+
+    private ResultActions cancel(String token, String id, String reason) throws Exception {
+        return mockMvc.perform(post("/api/v1/customer/bookings/" + id + "/cancel")
+            .header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+            .content("{\"reason\":\"" + reason + "\"}"));
+    }
+
+    private ResultActions revise(String token, String id, String body) throws Exception {
+        return mockMvc.perform(put("/api/v1/customer/bookings/" + id)
+            .header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    private String revisionJson(int hour, int partySize, String items) {
+        return """
+            {"date":"2026-10-10","time":"%02d:00","partySize":%d,"occasion":"ANNIVERSARY",
+             "note":"Près de la fenêtre","contactPhone":"+22370000002","items":%s}
+            """.formatted(hour, partySize, items);
+    }
+
+    @Test
+    void cancellingNeedsAReason() throws Exception {
+        var id = createdId(awa, bookingJson(19, 2, "[]"));
+
         mockMvc.perform(post("/api/v1/customer/bookings/" + id + "/cancel").header("Authorization", awa))
-            .andExpect(status().isConflict());
+            .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/api/v1/customer/bookings/" + id + "/cancel")
+                .header("Authorization", awa).contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"  \"}"))
+            .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/v1/customer/bookings/" + id).header("Authorization", awa))
+            .andExpect(jsonPath("$.status").value("PENDING"));
+    }
+
+    @Test
+    void aCustomerRevisesTheirBookingAndSeesTheNewDetails() throws Exception {
+        var id = createdId(awa, bookingJson(19, 2, "[]"));
+        var dishes = "[{\"productId\":\"%s\",\"optionIds\":[\"%s\"],\"quantity\":2}]".formatted(riz, large);
+
+        revise(awa, id, revisionJson(20, 6, dishes))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(id))
+            .andExpect(jsonPath("$.startsAt").value("2026-10-10T20:00:00Z"))
+            .andExpect(jsonPath("$.partySize").value(6))
+            .andExpect(jsonPath("$.occasion").value("ANNIVERSARY"))
+            .andExpect(jsonPath("$.note").value("Près de la fenêtre"))
+            .andExpect(jsonPath("$.status").value("PENDING"))
+            .andExpect(jsonPath("$.items", hasSize(1)))
+            .andExpect(jsonPath("$.items[0].quantity").value(2))
+            .andExpect(jsonPath("$.estimatedTotal.amountMinorUnits").value(6000));
+        mockMvc.perform(get("/api/v1/customer/bookings/" + id).header("Authorization", awa))
+            .andExpect(jsonPath("$.partySize").value(6));
+    }
+
+    @Test
+    void revisingIsRefusedForAnotherCustomerAndForMalformedOrRuleBreakingRequests() throws Exception {
+        var id = createdId(awa, bookingJson(19, 2, "[]"));
+
+        revise(moussa, id, revisionJson(20, 2, "[]")).andExpect(status().isNotFound());
+        revise(awa, id, "{}").andExpect(status().isBadRequest());
+        revise(awa, id, revisionJson(20, 2, "[]").replace("+22370000002", "not-a-phone")).andExpect(status().isBadRequest());
+        revise(awa, id, revisionJson(23, 2, "[]"))
+            .andExpect(status().isUnprocessableContent())
+            .andExpect(jsonPath("$.code").value("BOOKING_CLOSED"));
+        mockMvc.perform(put("/api/v1/customer/bookings/" + id).contentType(MediaType.APPLICATION_JSON)
+                .content(revisionJson(20, 2, "[]")))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void aCancelledBookingCannotBeRevised() throws Exception {
+        var id = createdId(awa, bookingJson(19, 2, "[]"));
+        cancel(awa, id, "Imprévu").andExpect(status().isOk());
+
+        revise(awa, id, revisionJson(20, 2, "[]")).andExpect(status().isConflict());
     }
 
     @Test
@@ -291,5 +365,25 @@ class BookingControllerIntegrationTests extends PostgresRedisIntegrationTest {
                 .header("Authorization", ownerToken).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"capacityPerSlot\":501}"))
             .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void theSlotsCanIgnoreTheCustomersOwnBookingWhileTheyEditIt() throws Exception {
+        var id = createdId(awa, bookingJson(19, 8, "[]"));
+        seed.setBookingStatus(java.util.UUID.fromString(id), "ACCEPTED");
+
+        mockMvc.perform(get("/api/v1/customer/storefront/locations/" + location + "/booking-slots")
+                .param("date", "2026-10-10").param("partySize", "8").header("Authorization", awa))
+            .andExpect(jsonPath("$[11].remainingSeats").value(2))
+            .andExpect(jsonPath("$[11].available").value(false));
+        mockMvc.perform(get("/api/v1/customer/storefront/locations/" + location + "/booking-slots")
+                .param("date", "2026-10-10").param("partySize", "8").param("excludingBookingId", id)
+                .header("Authorization", awa))
+            .andExpect(jsonPath("$[11].remainingSeats").value(10))
+            .andExpect(jsonPath("$[11].available").value(true));
+        mockMvc.perform(get("/api/v1/customer/storefront/locations/" + location + "/booking-slots")
+                .param("date", "2026-10-10").param("partySize", "8").param("excludingBookingId", id)
+                .header("Authorization", moussa))
+            .andExpect(status().isNotFound());
     }
 }

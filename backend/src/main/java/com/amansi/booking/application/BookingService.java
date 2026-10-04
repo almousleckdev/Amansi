@@ -20,6 +20,9 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -47,25 +50,24 @@ public class BookingService {
     }
 
     public Booking request(UUID customerId, NewBooking request) {
-        var location = locations.find(request.locationId())
-            .orElseThrow(() -> new ResourceNotFoundException("location not found: " + request.locationId()));
-        if (!location.takesBookings()) {
-            throw new BookingRuleViolation(Reason.NOT_ACCEPTING, "this restaurant does not take bookings");
-        }
-        var zone = location.zone();
-        var now = clock.instant();
-        var startsAt = request.date().atTime(request.time()).atZone(zone).toInstant();
-        policy.requireBookable(now, startsAt, request.partySize(), zone);
-        if (!location.isOpenAt(startsAt)) {
-            throw new BookingRuleViolation(Reason.CLOSED, "the restaurant is closed at that time");
-        }
-        var slot = BookingSlot.containing(startsAt, zone);
-        requireRoom(location, slot, request.partySize());
-        var items = itemsOf(location, request.items());
+        var location = bookableLocation(request.locationId());
+        var plan = plan(location, request.date(), request.time(), request.partySize(), request.items(), null);
         var booking = Booking.request(
-            customerId, location.businessId(), location.id(), location.name(), location.businessDisplayName(), startsAt,
-            request.partySize(), request.occasion(), request.note(), request.contactPhone(), items, now);
-        return transactions.insert(booking, slot);
+            customerId, location.businessId(), location.id(), location.name(), location.businessDisplayName(),
+            plan.startsAt(), request.partySize(), request.occasion(), request.note(), request.contactPhone(),
+            plan.items(), plan.now());
+        return transactions.insert(booking, plan.slot());
+    }
+
+    public Booking revise(UUID bookingId, BookingRevision revision) {
+        var existing = transactions.get(bookingId);
+        var location = bookableLocation(existing.locationId());
+        var plan = plan(location, revision.date(), revision.time(), revision.partySize(), revision.items(), existing.id());
+        return transactions.revise(
+            bookingId, plan.slot(),
+            booking -> booking.revise(
+                plan.now(), plan.startsAt(), revision.partySize(), revision.occasion(), revision.note(),
+                revision.contactPhone(), plan.items()));
     }
 
     public Page<Booking> list(@Nullable UUID locationId, PageRequest pageRequest) {
@@ -76,12 +78,39 @@ public class BookingService {
         return transactions.get(bookingId);
     }
 
-    public Booking cancel(UUID bookingId) {
-        return transactions.cancel(bookingId);
+    public Booking cancel(UUID bookingId, String reason) {
+        return transactions.cancel(bookingId, reason);
     }
 
-    private void requireRoom(BookableLocation location, BookingSlot slot, int partySize) {
-        var accepted = capacity.acceptedGuests(location.id(), slot);
+    private record Plan(Instant now, Instant startsAt, BookingSlot slot, List<BookingItem> items) {
+    }
+
+    private BookableLocation bookableLocation(UUID locationId) {
+        var location = locations.find(locationId)
+            .orElseThrow(() -> new ResourceNotFoundException("location not found: " + locationId));
+        if (!location.takesBookings()) {
+            throw new BookingRuleViolation(Reason.NOT_ACCEPTING, "this restaurant does not take bookings");
+        }
+        return location;
+    }
+
+    private Plan plan(
+            BookableLocation location, LocalDate date, LocalTime time, int partySize, List<RequestedItem> requested,
+            @Nullable UUID ownBookingId) {
+        var zone = location.zone();
+        var now = clock.instant();
+        var startsAt = date.atTime(time).atZone(zone).toInstant();
+        policy.requireBookable(now, startsAt, partySize, zone);
+        if (!location.isOpenAt(startsAt)) {
+            throw new BookingRuleViolation(Reason.CLOSED, "the restaurant is closed at that time");
+        }
+        var slot = BookingSlot.containing(startsAt, zone);
+        requireRoom(location, slot, partySize, ownBookingId);
+        return new Plan(now, startsAt, slot, itemsOf(location, requested));
+    }
+
+    private void requireRoom(BookableLocation location, BookingSlot slot, int partySize, @Nullable UUID ownBookingId) {
+        var accepted = capacity.acceptedGuests(location.id(), slot, ownBookingId);
         if (accepted + partySize > location.capacityPerSlot()) {
             throw new BookingRuleViolation(Reason.SLOT_FULL, "this time slot is full");
         }

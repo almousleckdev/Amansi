@@ -342,4 +342,29 @@ class StorefrontControllerIntegrationTests extends PostgresRedisIntegrationTest 
                 .header("Authorization", customerToken))
             .andExpect(jsonPath("$.location.acceptsBookings").value(true));
     }
+
+    @Test
+    void aLocationCarriesItsCoordinatesPhoneAndWeeklyOpeningHours() throws Exception {
+        mockMvc.perform(get("/api/v1/customer/storefront/locations/" + location + "/menu")
+                .header("Authorization", customerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.location.latitude").value(12.6392))
+            .andExpect(jsonPath("$.location.longitude").value(-8.0029))
+            .andExpect(jsonPath("$.location.phoneNumber").value("+22370000000"))
+            .andExpect(jsonPath("$.location.openingHours.length()").value(7))
+            .andExpect(jsonPath("$.location.openingHours[?(@.day == 'MONDAY')].opensAt").value("08:00:00"))
+            .andExpect(jsonPath("$.location.openingHours[?(@.day == 'MONDAY')].closesAt").value("22:00:00"));
+        mockMvc.perform(get("/api/v1/customer/storefront/locations").header("Authorization", customerToken))
+            .andExpect(jsonPath("$.items[0].latitude").value(12.6392))
+            .andExpect(jsonPath("$.items[0].phoneNumber").value("+22370000000"));
+    }
+
+    @Test
+    void aLocationWithoutOpeningHoursListsNone() throws Exception {
+        var noHours = seed.location(business, "Awa ACI", 12.64, -8.0, "OPEN", 5000);
+
+        mockMvc.perform(get("/api/v1/customer/storefront/locations/" + noHours + "/menu")
+                .header("Authorization", customerToken))
+            .andExpect(jsonPath("$.location.openingHours.length()").value(0));
+    }
 }

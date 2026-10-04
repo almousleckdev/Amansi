@@ -27,8 +27,8 @@ class BookingLocationQueryServiceTests {
 
     private static BookingLocationQueryService serviceFor(int capacity, @Nullable OpeningHours hours) {
         var snapshot = new PublicLocationSnapshot(
-            LOCATION_ID, BUSINESS_ID, "ACI 2000", "Rue 1", "Bamako", "District", LocationStatus.CLOSED, 3000, capacity,
-            hours, "Chez Fatou", null, null, BusinessType.RESTAURANT, BusinessStatus.ACTIVE, null);
+            LOCATION_ID, BUSINESS_ID, "ACI 2000", "Rue 1", "Bamako", "District", 12.6392, -8.0029,
+            LocationStatus.CLOSED, 3000, capacity, hours, "Chez Fatou", "+22370000000", null, null, BusinessType.RESTAURANT, BusinessStatus.ACTIVE, null);
         PublicLocationReader reader = new PublicLocationReader() {
             @Override
             public Page<PublicLocationSnapshot> findPage(@Nullable GeoPoint pin, PageRequest pageRequest) {

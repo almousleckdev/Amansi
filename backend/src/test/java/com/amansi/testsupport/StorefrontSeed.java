@@ -199,6 +199,10 @@ public class StorefrontSeed {
         return id;
     }
 
+    public void setBookingStatus(UUID bookingId, String status) {
+        jdbc.update("update booking.booking set status = ? where id = ?", status, bookingId);
+    }
+
     public String bookingStatus(UUID bookingId) {
         return jdbc.queryForObject("select status from booking.booking where id = ?", String.class, bookingId);
     }

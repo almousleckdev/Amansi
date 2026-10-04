@@ -23,12 +23,12 @@ public final class Booking {
     private final UUID locationId;
     private final String locationName;
     private final String businessDisplayName;
-    private final Instant startsAt;
-    private final int partySize;
-    private final Occasion occasion;
-    private final @Nullable String note;
-    private final PhoneNumber contactPhone;
-    private final List<BookingItem> items;
+    private Instant startsAt;
+    private int partySize;
+    private Occasion occasion;
+    private @Nullable String note;
+    private PhoneNumber contactPhone;
+    private List<BookingItem> items;
     private final Instant createdAt;
     private BookingStatus status;
     private @Nullable String reason;
@@ -63,12 +63,7 @@ public final class Booking {
             UUID customerId, UUID businessId, UUID locationId, String locationName, String businessDisplayName,
             Instant startsAt, int partySize, Occasion occasion, @Nullable String note, PhoneNumber contactPhone,
             List<BookingItem> items, Instant now) {
-        if (partySize < 1) {
-            throw new IllegalArgumentException("a booking is for at least one guest");
-        }
-        if (items.size() > MAX_ITEMS) {
-            throw new IllegalArgumentException("a booking holds at most " + MAX_ITEMS + " dishes");
-        }
+        requireValidDetails(partySize, items);
         return new Booking(
             UUID.randomUUID(), customerId, businessId, locationId, locationName, businessDisplayName, startsAt,
             partySize, occasion, normalizedNote(note), contactPhone, items, BookingStatus.PENDING, null, null, now,
@@ -100,13 +95,45 @@ public final class Booking {
         this.updatedAt = now;
     }
 
-    public void cancelByCustomer(Instant now) {
+    public void cancelByCustomer(Instant now, String reason) {
         requireNotStarted(now);
-        if (!status.isOpen()) {
-            throw new ConflictException("this booking can no longer be cancelled");
-        }
+        requireOpen("cancelled");
+        this.reason = requiredReason(reason);
         this.status = BookingStatus.CANCELLED;
         this.updatedAt = now;
+    }
+
+    public void revise(
+            Instant now, Instant startsAt, int partySize, Occasion occasion, @Nullable String note,
+            PhoneNumber contactPhone, List<BookingItem> items) {
+        requireNotStarted(now);
+        requireOpen("changed");
+        requireValidDetails(partySize, items);
+        this.startsAt = startsAt;
+        this.partySize = partySize;
+        this.occasion = occasion;
+        this.note = normalizedNote(note);
+        this.contactPhone = contactPhone;
+        this.items = List.copyOf(items);
+        this.status = BookingStatus.PENDING;
+        this.reason = null;
+        this.respondedAt = null;
+        this.updatedAt = now;
+    }
+
+    private void requireOpen(String action) {
+        if (!status.isOpen()) {
+            throw new ConflictException("this booking can no longer be " + action);
+        }
+    }
+
+    private static void requireValidDetails(int partySize, List<BookingItem> items) {
+        if (partySize < 1) {
+            throw new IllegalArgumentException("a booking is for at least one guest");
+        }
+        if (items.size() > MAX_ITEMS) {
+            throw new IllegalArgumentException("a booking holds at most " + MAX_ITEMS + " dishes");
+        }
     }
 
     public void cancelByRestaurant(Instant now, String reason) {
