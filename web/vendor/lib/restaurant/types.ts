@@ -25,6 +25,7 @@ export type RestaurantLocation = {
   longitude: number;
   status: LocationStatus;
   deliveryRadiusMeters: number;
+  bookingCapacityPerSlot: number;
   openingHours: ApiDayHours[];
 };
 

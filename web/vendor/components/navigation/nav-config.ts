@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import type { VendorPermission } from "@/lib/auth/types";
 import {
   Bell,
+  CalendarCheck,
   Boxes,
   Clock,
   History,
@@ -63,6 +64,10 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Active Orders", href: "/orders/active", icon: Clock, permission: "ORDER_READ" },
       { label: "Order History", href: "/orders/history", icon: History, permission: "ORDER_READ" },
     ],
+  },
+  {
+    label: "Bookings",
+    items: [{ label: "Table Bookings", href: "/bookings", icon: CalendarCheck, permission: "BOOKING_READ" }],
   },
   {
     label: "Restaurant",

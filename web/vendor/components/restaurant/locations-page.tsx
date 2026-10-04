@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
+import { BookingCapacityControl } from "@/components/restaurant/booking-capacity-control";
 import { LocationFormSheet } from "@/components/restaurant/location-form-sheet";
 import { useAuth } from "@/components/providers/auth-provider";
 import { clientFetch } from "@/lib/api/client";
@@ -105,7 +106,8 @@ export function LocationsPage() {
 
       <ul className="flex flex-col gap-3">
         {(locations.data ?? []).map((location) => (
-          <li key={location.id} className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between">
+          <li key={location.id} className="flex flex-col gap-3 rounded-lg border p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <div className="flex items-center gap-2">
                 <p className="font-medium">{location.name}</p>
@@ -141,6 +143,8 @@ export function LocationsPage() {
                 </Button>
               </div>
             ) : null}
+            </div>
+            <BookingCapacityControl location={location} canManage={canManage} />
           </li>
         ))}
       </ul>

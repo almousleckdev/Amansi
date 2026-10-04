@@ -20,6 +20,13 @@ describe("getBreadcrumbs", () => {
     ]);
   });
 
+  it("has a crumb for the bookings page", () => {
+    expect(getBreadcrumbs("/bookings")).toEqual([
+      { label: "Bookings", href: "/bookings" },
+      { label: "Table Bookings", href: "/bookings" },
+    ]);
+  });
+
   it("falls back to Dashboard for an unknown path", () => {
     expect(getBreadcrumbs("/unknown-route")).toEqual([{ label: "Dashboard", href: "/dashboard" }]);
   });
