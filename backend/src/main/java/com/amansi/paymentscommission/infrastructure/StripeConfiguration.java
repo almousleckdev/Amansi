@@ -14,7 +14,9 @@ class StripeConfiguration {
     PaymentProvider stripePaymentProvider(
             @Value("${amansi.payments.stripe.secret-key:}") String secretKey,
             @Value("${amansi.payments.stripe.webhook-secret:}") String webhookSecret,
+            @Value("${amansi.payments.stripe.publishable-key:}") String publishableKey,
             @Value("${amansi.payments.stripe.api-base:}") String apiBase) {
+        StripeKeyModes.requireSameMode(secretKey, publishableKey);
         return new StripePaymentProvider(secretKey, webhookSecret, apiBase.isBlank() ? null : apiBase);
     }
 }
