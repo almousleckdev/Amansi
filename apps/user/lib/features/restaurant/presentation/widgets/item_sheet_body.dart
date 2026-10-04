@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../application/item_selection.dart';
 import '../../data/restaurant_menu_dto.dart';
+import 'option_group_card.dart';
 
 class ItemSubmission {
   const ItemSubmission.added()
@@ -64,7 +65,6 @@ class _ItemSheetBodyState extends State<ItemSheetBody> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final localeName = Localizations.localeOf(context).languageCode;
-    final imageUrl = widget.product.firstImageUrl;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AmansiSpacing.m),
@@ -72,12 +72,8 @@ class _ItemSheetBodyState extends State<ItemSheetBody> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (imageUrl != null)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.network(imageUrl, height: 180, width: double.infinity, fit: BoxFit.cover),
-            ),
-          const SizedBox(height: AmansiSpacing.m),
+          AmansiImageGallery(urls: widget.product.images, height: 220),
+          if (widget.product.images.isNotEmpty) const SizedBox(height: AmansiSpacing.m),
           Text(widget.product.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
           if (widget.product.description != null) ...[
             const SizedBox(height: AmansiSpacing.xs),
@@ -85,17 +81,12 @@ class _ItemSheetBodyState extends State<ItemSheetBody> {
           ],
           for (final group in widget.product.optionGroups) ...[
             const SizedBox(height: AmansiSpacing.m),
-            _OptionGroupHeader(group: group),
-            for (final option in group.options)
-              AmansiSelectionTile(
-                title: option.name,
-                trailingText: option.priceDelta.amountMinorUnits > 0
-                    ? l10n.priceDeltaLabel(option.priceDelta.format(localeName))
-                    : null,
-                selected: _selection.isSelected(option.id),
-                multiple: !group.isSingleChoice,
-                onChanged: _submitting ? null : () => setState(() => _selection.toggle(group, option.id)),
-              ),
+            OptionGroupCard(
+              group: group,
+              selection: _selection,
+              localeName: localeName,
+              onToggle: _submitting ? null : (option) => setState(() => _selection.toggle(group, option.id)),
+            ),
           ],
           const SizedBox(height: AmansiSpacing.m),
           Center(
@@ -120,28 +111,6 @@ class _ItemSheetBodyState extends State<ItemSheetBody> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _OptionGroupHeader extends StatelessWidget {
-  const _OptionGroupHeader({required this.group});
-
-  final OptionGroupDto group;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final hints = [
-      group.required ? l10n.requiredOptionLabel : l10n.optionalOptionLabel,
-      if (group.maxSelections > 1) l10n.chooseUpToLabel(group.maxSelections),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(group.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-        Text(hints.join(' · '), style: const TextStyle(color: AmansiColors.textMuted, fontSize: 12)),
-      ],
     );
   }
 }

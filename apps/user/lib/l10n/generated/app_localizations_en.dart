@@ -611,6 +611,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get optionalOptionLabel => 'Optional';
 
   @override
+  String get chooseOneLabel => 'Choose 1';
+
+  @override
+  String chooseExactlyLabel(int count) {
+    return 'Choose $count';
+  }
+
+  @override
+  String chooseBetweenLabel(int min, int max) {
+    return 'Choose $min to $max';
+  }
+
+  @override
   String chooseUpToLabel(int count) {
     return 'Choose up to $count';
   }
@@ -1028,6 +1041,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookingCancelledMessage => 'Booking cancelled';
+
+  @override
+  String get bookingDeleteAction => 'Delete';
+
+  @override
+  String get bookingDeleteTitle => 'Delete this booking?';
+
+  @override
+  String get bookingDeleteMessage =>
+      'It will disappear from your list. The restaurant keeps its own record of it.';
+
+  @override
+  String get bookingDeletedMessage => 'Booking deleted';
 
   @override
   String bookingDishesCount(int count) {

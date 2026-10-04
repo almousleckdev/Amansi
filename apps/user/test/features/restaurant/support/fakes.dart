@@ -55,13 +55,14 @@ MenuProductDto buildProduct({
   String name = 'Cheeseburger',
   int price = 2500,
   List<OptionGroupDto> optionGroups = const [],
+  List<String> images = const [],
 }) =>
     MenuProductDto(
       id: id,
       name: name,
       description: 'Beef and cheese',
       price: xof(price),
-      images: const [],
+      images: images,
       optionGroups: optionGroups,
     );
 

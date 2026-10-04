@@ -45,6 +45,10 @@ class BookingRepository {
     return BookingDto.fromJson(response.data as Map<String, dynamic>);
   }
 
+  Future<void> delete(String bookingId) async {
+    await _client.delete('/api/v1/customer/bookings/$bookingId');
+  }
+
   Future<BookingDto> cancel(String bookingId, String reason) async {
     final response = await _client.post('/api/v1/customer/bookings/$bookingId/cancel', data: {'reason': reason});
     return BookingDto.fromJson(response.data as Map<String, dynamic>);

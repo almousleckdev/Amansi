@@ -220,6 +220,26 @@
   "uncategorizedGroupTitle": "Autres",
   "requiredOptionLabel": "Obligatoire",
   "optionalOptionLabel": "Facultatif",
+  "chooseOneLabel": "Choisissez 1",
+  "chooseExactlyLabel": "Choisissez {count}",
+  "chooseBetweenLabel": "Choisissez de {min} à {max}",
+  "@chooseExactlyLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@chooseBetweenLabel": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "chooseUpToLabel": "Choisissez jusqu'à {count}",
   "@chooseUpToLabel": {
     "placeholders": {
@@ -411,6 +431,10 @@
   "bookingReasonFoundAnotherPlace": "J'ai trouvé un autre endroit",
   "bookingReasonSomethingCameUp": "Un imprévu",
   "bookingCancelledMessage": "Réservation annulée",
+  "bookingDeleteAction": "Supprimer",
+  "bookingDeleteTitle": "Supprimer cette réservation ?",
+  "bookingDeleteMessage": "Elle disparaîtra de votre liste. Le restaurant conserve sa propre trace.",
+  "bookingDeletedMessage": "Réservation supprimée",
   "bookingDishesCount": "{count, plural, one{1 plat} other{{count} plats}}",
   "@bookingDishesCount": {
     "placeholders": {

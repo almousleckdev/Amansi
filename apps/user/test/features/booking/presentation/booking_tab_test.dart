@@ -286,4 +286,115 @@ void main() {
       expect(find.byType(ElevatedButton), findsNothing);
     });
   });
+
+  group('deleting', () {
+    BookingDto past(String id, BookingStatus status) =>
+        buildBooking(id: id, status: status, startsAt: DateTime.now().toUtc().subtract(const Duration(days: 2)));
+
+    testWidgets('a completed, cancelled or declined booking can be deleted', (tester) async {
+      final repository = FakeBookingRepository()
+        ..bookings = [
+          past('b-1', BookingStatus.accepted),
+          buildBooking(id: 'b-2', status: BookingStatus.cancelled),
+          buildBooking(id: 'b-3', status: BookingStatus.declined, reason: 'Complet'),
+        ];
+      await _pump(tester, repository);
+
+      expect(find.text(_l10n(tester).bookingDeleteAction), findsNWidgets(3));
+    });
+
+    testWidgets('a booking that is still open and in the future cannot be deleted', (tester) async {
+      final repository = FakeBookingRepository()
+        ..bookings = [
+          buildBooking(id: 'b-1', status: BookingStatus.pending),
+          buildBooking(id: 'b-2', status: BookingStatus.accepted),
+        ];
+      await _pump(tester, repository);
+
+      expect(find.text(_l10n(tester).bookingDeleteAction), findsNothing);
+    });
+
+    testWidgets('asks first, then deletes the booking and removes it from the list', (tester) async {
+      final repository = FakeBookingRepository()..bookings = [buildBooking(id: 'b-1', status: BookingStatus.cancelled)];
+      await _pump(tester, repository);
+      final l10n = _l10n(tester);
+
+      await tester.tap(find.text(l10n.bookingDeleteAction));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.bookingDeleteTitle), findsOneWidget);
+      expect(repository.deleted, isEmpty);
+
+      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text(l10n.bookingDeleteAction)));
+      await tester.pumpAndSettle();
+
+      expect(repository.deleted, ['b-1']);
+      expect(find.text(l10n.bookingStatusCancelled), findsNothing);
+      expect(find.text(l10n.bookingDeletedMessage), findsOneWidget);
+    });
+
+    testWidgets('declining the confirmation keeps the booking', (tester) async {
+      final repository = FakeBookingRepository()..bookings = [buildBooking(id: 'b-1', status: BookingStatus.cancelled)];
+      await _pump(tester, repository);
+      final l10n = _l10n(tester);
+
+      await tester.tap(find.text(l10n.bookingDeleteAction));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.cancelAction));
+      await tester.pumpAndSettle();
+
+      expect(repository.deleted, isEmpty);
+      expect(find.text(l10n.bookingStatusCancelled), findsOneWidget);
+    });
+
+    testWidgets('shows a message when the booking can no longer be deleted', (tester) async {
+      final repository = FakeBookingRepository()
+        ..bookings = [buildBooking(id: 'b-1', status: BookingStatus.cancelled)]
+        ..deleteError = const ApiException(kind: ApiErrorKind.network);
+      await _pump(tester, repository);
+      final l10n = _l10n(tester);
+
+      await tester.tap(find.text(l10n.bookingDeleteAction));
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text(l10n.bookingDeleteAction)));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.bookingDeletedMessage), findsNothing);
+      expect(find.text(l10n.bookingStatusCancelled), findsOneWidget);
+    });
+
+    testWidgets('uses a Cupertino dialog on iOS', (tester) async {
+      final repository = FakeBookingRepository()..bookings = [buildBooking(id: 'b-1', status: BookingStatus.cancelled)];
+      await _pump(tester, repository, platform: TargetPlatform.iOS);
+
+      await tester.tap(find.text(_l10n(tester).bookingDeleteAction));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CupertinoAlertDialog), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+    });
+  });
+
+  testWidgets('shows the pictures of the dishes ordered in advance on a booking', (tester) async {
+    final repository = FakeBookingRepository()
+      ..bookings = [
+        buildBooking(
+          items: [
+            for (final name in ['A', 'B', 'C', 'D'])
+              BookingItemDto(
+                productId: name,
+                productName: name,
+                imageUrl: 'https://img.test/$name.png',
+                optionIds: const [],
+                optionNames: const [],
+                quantity: 1,
+                unitPrice: xof(1000),
+                lineTotal: xof(1000),
+              ),
+          ],
+        ),
+      ];
+    await _pump(tester, repository);
+
+    expect(find.byType(AmansiImageTile), findsNWidgets(3));
+  });
 }

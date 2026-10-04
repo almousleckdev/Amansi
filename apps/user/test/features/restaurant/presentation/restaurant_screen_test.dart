@@ -11,6 +11,7 @@ import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/core/widgets/error_retry_view.dart';
 import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
 import 'package:user_app/features/restaurant/presentation/screens/restaurant_screen.dart';
+import 'package:user_app/features/restaurant/data/restaurant_menu_dto.dart';
 import 'package:user_app/features/reviews/data/review_dtos.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/cart_summary_bar.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
@@ -418,5 +419,84 @@ void main() {
     expect(find.byIcon(CupertinoIcons.share), findsOneWidget);
     expect(find.byIcon(CupertinoIcons.chat_bubble), findsOneWidget);
     expect(find.byIcon(Icons.share_outlined), findsNothing);
+  });
+
+  testWidgets('the item sheet shows every picture of the product and lets them be swiped', (tester) async {
+    final storefront = FakeStorefrontRepository()
+      ..menu = buildMenu(
+        menuGroups: [
+          MenuGroupDto(
+            id: 'g-1',
+            name: 'Burgers',
+            products: [
+              buildProduct(images: [for (var i = 1; i <= 6; i++) 'https://img.test/$i.png']),
+            ],
+          ),
+        ],
+      );
+    await _pump(tester, _Setup(storefront: storefront));
+
+    await _openBurger(tester);
+
+    expect(find.text('1/6'), findsOneWidget);
+    await tester.fling(find.byKey(AmansiImageGallery.pageViewKey), const Offset(-400, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('2/6'), findsOneWidget);
+  });
+
+  testWidgets('the item sheet has no gallery for a product without pictures', (tester) async {
+    await _pump(tester, _Setup());
+
+    await _openBurger(tester);
+
+    expect(find.byKey(AmansiImageGallery.pageViewKey), findsNothing);
+  });
+
+  testWidgets('each option group is a card with its rule, whether it is required, and the price of each option', (tester) async {
+    await _pump(tester, _Setup());
+
+    await _openBurger(tester);
+
+    final l10n = _l10n(tester);
+    expect(find.text('Size'), findsOneWidget);
+    expect(find.text(l10n.chooseOneLabel), findsOneWidget);
+    expect(find.byType(AmansiStatusPill), findsWidgets);
+    expect(find.text(l10n.requiredOptionLabel), findsOneWidget);
+    expect(find.text('Regular'), findsOneWidget);
+    expect(find.text(l10n.priceDeltaLabel('500 FCFA')), findsOneWidget);
+  });
+
+  testWidgets('an optional group says it is optional', (tester) async {
+    final storefront = FakeStorefrontRepository()
+      ..menu = buildMenu(
+        menuGroups: [
+          MenuGroupDto(
+            id: 'g-1',
+            name: 'Burgers',
+            products: [
+              buildProduct(
+                optionGroups: [
+                  OptionGroupDto(
+                    id: 'extras',
+                    name: 'Extras',
+                    required: false,
+                    minSelections: 0,
+                    maxSelections: 3,
+                    options: [OptionDto(id: 'egg', name: 'Egg', priceDelta: xof(250))],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      );
+    await _pump(tester, _Setup(storefront: storefront));
+
+    await _openBurger(tester);
+
+    final l10n = _l10n(tester);
+    expect(find.text(l10n.optionalOptionLabel), findsOneWidget);
+    expect(find.text(l10n.chooseUpToLabel(3)), findsOneWidget);
+    expect(find.text(l10n.requiredOptionLabel), findsNothing);
   });
 }

@@ -51,6 +51,26 @@ class BookingTab extends ConsumerWidget {
     ref.invalidate(locationBookingsProvider(locationId));
   }
 
+  Future<void> _delete(BuildContext context, WidgetRef ref, BookingDto booking) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showAmansiConfirmationDialog(
+      context: context,
+      title: l10n.bookingDeleteTitle,
+      content: l10n.bookingDeleteMessage,
+      confirmText: l10n.bookingDeleteAction,
+      cancelText: l10n.cancelAction,
+      isDestructive: true,
+    );
+    if (!confirmed || !context.mounted) return;
+    try {
+      await ref.read(bookingRepositoryProvider).delete(booking.id);
+      if (context.mounted) showAmansiMessage(context, l10n.bookingDeletedMessage);
+    } on ApiException catch (error) {
+      if (context.mounted) showAmansiMessage(context, describeBookingError(context, error));
+    }
+    ref.invalidate(locationBookingsProvider(locationId));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -117,6 +137,7 @@ class BookingTab extends ConsumerWidget {
                 now: now,
                 onChange: () => _openForm(context, ref, existing: booking),
                 onCancel: () => _cancel(context, ref, booking),
+                onDelete: () => _delete(context, ref, booking),
               ),
             ),
         ],

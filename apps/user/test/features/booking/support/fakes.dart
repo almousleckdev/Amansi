@@ -49,6 +49,8 @@ class FakeBookingRepository implements BookingRepository {
   final List<int> requestedPartySizes = [];
   final List<String?> requestedExclusions = [];
   final Map<String, String> cancelled = {};
+  final List<String> deleted = [];
+  Exception? deleteError;
 
   @override
   Future<List<SlotDto>> fetchSlots(
@@ -71,6 +73,13 @@ class FakeBookingRepository implements BookingRepository {
 
   @override
   Future<List<BookingDto>> list(String locationId) async => bookings;
+
+  @override
+  Future<void> delete(String bookingId) async {
+    if (deleteError != null) throw deleteError!;
+    deleted.add(bookingId);
+    bookings = bookings.where((booking) => booking.id != bookingId).toList();
+  }
 
   @override
   Future<BookingDto> revise(String bookingId, BookingDetails details) async {

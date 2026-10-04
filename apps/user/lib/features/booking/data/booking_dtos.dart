@@ -48,6 +48,7 @@ class BookingItemDto {
   const BookingItemDto({
     required this.productId,
     required this.productName,
+    this.imageUrl,
     required this.optionIds,
     required this.optionNames,
     required this.quantity,
@@ -58,6 +59,7 @@ class BookingItemDto {
   factory BookingItemDto.fromJson(Map<String, dynamic> json) => BookingItemDto(
         productId: json['productId'] as String,
         productName: json['productName'] as String,
+        imageUrl: json['imageUrl'] as String?,
         optionIds: _optionField(json, 'id'),
         optionNames: _optionField(json, 'name'),
         quantity: (json['quantity'] as num).toInt(),
@@ -70,6 +72,7 @@ class BookingItemDto {
 
   final String productId;
   final String productName;
+  final String? imageUrl;
   final List<String> optionIds;
   final List<String> optionNames;
   final int quantity;

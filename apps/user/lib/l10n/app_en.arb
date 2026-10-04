@@ -220,6 +220,9 @@
   "uncategorizedGroupTitle": "Other",
   "requiredOptionLabel": "Required",
   "optionalOptionLabel": "Optional",
+  "chooseOneLabel": "Choose 1",
+  "chooseExactlyLabel": "Choose {count}",
+  "chooseBetweenLabel": "Choose {min} to {max}",
   "chooseUpToLabel": "Choose up to {count}",
   "@chooseUpToLabel": {
     "placeholders": {
@@ -411,6 +414,10 @@
   "bookingReasonFoundAnotherPlace": "Found another place",
   "bookingReasonSomethingCameUp": "Something came up",
   "bookingCancelledMessage": "Booking cancelled",
+  "bookingDeleteAction": "Delete",
+  "bookingDeleteTitle": "Delete this booking?",
+  "bookingDeleteMessage": "It will disappear from your list. The restaurant keeps its own record of it.",
+  "bookingDeletedMessage": "Booking deleted",
   "bookingDishesCount": "{count, plural, one{1 dish} other{{count} dishes}}",
   "@bookingDishesCount": {
     "placeholders": {

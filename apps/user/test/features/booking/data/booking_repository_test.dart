@@ -157,4 +157,14 @@ void main() {
       throwsA(isA<ApiException>().having((error) => error.code, 'code', 'BOOKING_SLOT_FULL')),
     );
   });
+
+  test('deletes a booking', () async {
+    adapter.statusCode = 204;
+    adapter.nextResponse = null;
+
+    await repository.delete('b-1');
+
+    expect(adapter.method, 'DELETE');
+    expect(adapter.path, '/api/v1/customer/bookings/b-1');
+  });
 }

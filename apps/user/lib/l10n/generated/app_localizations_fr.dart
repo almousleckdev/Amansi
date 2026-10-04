@@ -628,6 +628,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get optionalOptionLabel => 'Facultatif';
 
   @override
+  String get chooseOneLabel => 'Choisissez 1';
+
+  @override
+  String chooseExactlyLabel(int count) {
+    return 'Choisissez $count';
+  }
+
+  @override
+  String chooseBetweenLabel(int min, int max) {
+    return 'Choisissez de $min à $max';
+  }
+
+  @override
   String chooseUpToLabel(int count) {
     return 'Choisissez jusqu\'à $count';
   }
@@ -1040,6 +1053,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bookingCancelledMessage => 'Réservation annulée';
+
+  @override
+  String get bookingDeleteAction => 'Supprimer';
+
+  @override
+  String get bookingDeleteTitle => 'Supprimer cette réservation ?';
+
+  @override
+  String get bookingDeleteMessage =>
+      'Elle disparaîtra de votre liste. Le restaurant conserve sa propre trace.';
+
+  @override
+  String get bookingDeletedMessage => 'Réservation supprimée';
 
   @override
   String bookingDishesCount(int count) {

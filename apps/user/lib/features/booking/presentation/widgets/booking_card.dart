@@ -13,12 +13,16 @@ class BookingCard extends StatelessWidget {
     required this.now,
     required this.onChange,
     required this.onCancel,
+    required this.onDelete,
   });
 
   final BookingDto booking;
   final DateTime now;
   final VoidCallback onChange;
   final VoidCallback onCancel;
+  final VoidCallback onDelete;
+
+  static const _visibleDishImages = 3;
 
   bool get _canChange => booking.status.isOpen && booking.startsAt.isAfter(now);
 
@@ -63,11 +67,17 @@ class BookingCard extends StatelessWidget {
             const SizedBox(height: AmansiSpacing.m),
             Row(
               children: [
-                const AmansiIcon(AmansiIcons.restaurant, color: AmansiColors.textMuted, size: 18),
-                const SizedBox(width: AmansiSpacing.s),
-                Text(
-                  '${l10n.bookingDishesCount(dishCount)} · ${booking.estimatedTotal.format(localeName)}',
-                  style: const TextStyle(color: AmansiColors.textMuted),
+                for (final item in booking.items.take(_visibleDishImages))
+                  Padding(
+                    padding: const EdgeInsets.only(right: AmansiSpacing.xs),
+                    child: AmansiImageTile(url: item.imageUrl, size: 36, placeholder: AmansiIcons.restaurant),
+                  ),
+                const SizedBox(width: AmansiSpacing.xs),
+                Expanded(
+                  child: Text(
+                    '${l10n.bookingDishesCount(dishCount)} · ${booking.estimatedTotal.format(localeName)}',
+                    style: const TextStyle(color: AmansiColors.textMuted),
+                  ),
                 ),
               ],
             ),
@@ -75,6 +85,18 @@ class BookingCard extends StatelessWidget {
           if (reason != null) ...[
             const SizedBox(height: AmansiSpacing.s),
             Text(l10n.bookingReasonLabel(reason), style: const TextStyle(color: AmansiColors.danger, fontSize: 13)),
+          ],
+          if (!_canChange) ...[
+            const SizedBox(height: AmansiSpacing.s),
+            const AmansiDivider(),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: AmansiTextButton(
+                label: l10n.bookingDeleteAction,
+                color: AmansiColors.danger,
+                onPressed: onDelete,
+              ),
+            ),
           ],
           if (_canChange) ...[
             const SizedBox(height: AmansiSpacing.m),

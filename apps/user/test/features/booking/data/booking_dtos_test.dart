@@ -17,6 +17,7 @@ Map<String, dynamic> _bookingJson({String status = 'PENDING', String? reason}) =
         {
           'productId': 'p-1',
           'productName': 'Poulet braisé',
+          'imageUrl': 'https://img.test/poulet.png',
           'options': [
             {'id': 'o-1', 'name': 'Large'},
           ],
@@ -46,6 +47,7 @@ void main() {
     expect(booking.reason, isNull);
     expect(booking.items.single.productName, 'Poulet braisé');
     expect(booking.items.single.productId, 'p-1');
+    expect(booking.items.single.imageUrl, 'https://img.test/poulet.png');
     expect(booking.items.single.optionIds, ['o-1']);
     expect(booking.items.single.optionNames, ['Large']);
     expect(booking.items.single.quantity, 2);

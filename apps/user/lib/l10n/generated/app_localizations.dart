@@ -1238,6 +1238,24 @@ abstract class AppLocalizations {
   /// **'Facultatif'**
   String get optionalOptionLabel;
 
+  /// No description provided for @chooseOneLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez 1'**
+  String get chooseOneLabel;
+
+  /// No description provided for @chooseExactlyLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez {count}'**
+  String chooseExactlyLabel(int count);
+
+  /// No description provided for @chooseBetweenLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez de {min} à {max}'**
+  String chooseBetweenLabel(int min, int max);
+
   /// No description provided for @chooseUpToLabel.
   ///
   /// In fr, this message translates to:
@@ -1921,6 +1939,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Réservation annulée'**
   String get bookingCancelledMessage;
+
+  /// No description provided for @bookingDeleteAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get bookingDeleteAction;
+
+  /// No description provided for @bookingDeleteTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer cette réservation ?'**
+  String get bookingDeleteTitle;
+
+  /// No description provided for @bookingDeleteMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Elle disparaîtra de votre liste. Le restaurant conserve sa propre trace.'**
+  String get bookingDeleteMessage;
+
+  /// No description provided for @bookingDeletedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservation supprimée'**
+  String get bookingDeletedMessage;
 
   /// No description provided for @bookingDishesCount.
   ///
