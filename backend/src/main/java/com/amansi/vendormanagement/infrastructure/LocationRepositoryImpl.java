@@ -40,6 +40,7 @@ class LocationRepositoryImpl implements LocationRepository {
         if (existingOpt.isPresent()) {
             entity = existingOpt.get();
             entity.setStatus(location.status().name());
+            entity.setBookingCapacityPerSlot(location.bookingCapacityPerSlot());
             entity.updateDetails(
                 location.name(), location.address(), location.city(), location.province(),
                 location.geoPoint().latitude(), location.geoPoint().longitude(), location.deliveryRadiusMeters());
@@ -48,7 +49,8 @@ class LocationRepositoryImpl implements LocationRepository {
             entity = new LocationJpaEntity(
                 location.id(), location.businessId().value(), location.name(), location.address(), location.city(),
                 location.province(), location.geoPoint().latitude(), location.geoPoint().longitude(),
-                location.status().name(), location.deliveryRadiusMeters(), entriesOf(location), location.createdAt());
+                location.status().name(), location.deliveryRadiusMeters(), entriesOf(location),
+                location.bookingCapacityPerSlot(), location.createdAt());
         }
         jpaRepository.save(entity);
     }
@@ -68,7 +70,7 @@ class LocationRepositoryImpl implements LocationRepository {
                 .map(entry -> new DaySchedule(
                     DayOfWeek.valueOf(entry.getDayOfWeek()), entry.getOpensAt(), entry.getClosesAt()))
                 .toList()),
-            entity.getCreatedAt());
+            entity.getBookingCapacityPerSlot(), entity.getCreatedAt());
     }
 
     private List<OpeningHoursEntry> entriesOf(Location location) {

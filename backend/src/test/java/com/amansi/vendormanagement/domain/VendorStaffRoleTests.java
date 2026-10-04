@@ -20,9 +20,17 @@ class VendorStaffRoleTests {
     }
 
     @Test
-    void aStaffMemberIsReadOnlyPlusOrderHandling() {
+    void aStaffMemberIsReadOnlyPlusOrderAndBookingHandling() {
         assertThat(VendorStaffRole.STAFF.permissions()).containsExactlyInAnyOrder(
             VendorPermission.LOCATION_READ, VendorPermission.MENU_READ, VendorPermission.ORDER_READ,
-            VendorPermission.ORDER_UPDATE);
+            VendorPermission.ORDER_UPDATE, VendorPermission.BOOKING_READ, VendorPermission.BOOKING_UPDATE);
+    }
+
+    @Test
+    void ownersAndManagersCanHandleBookings() {
+        assertThat(VendorStaffRole.OWNER.permissions())
+            .contains(VendorPermission.BOOKING_READ, VendorPermission.BOOKING_UPDATE);
+        assertThat(VendorStaffRole.MANAGER.permissions())
+            .contains(VendorPermission.BOOKING_READ, VendorPermission.BOOKING_UPDATE);
     }
 }

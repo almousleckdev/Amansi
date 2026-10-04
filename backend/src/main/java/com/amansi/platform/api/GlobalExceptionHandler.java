@@ -33,7 +33,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DomainException.class)
     public ProblemDetail handleDomainException(DomainException exception, HttpServletRequest request) {
-        return problemDetail(request, HttpStatus.UNPROCESSABLE_ENTITY, "Domain Rule Violated", "DOMAIN_RULE_VIOLATED", exception.getMessage());
+        return problemDetail(request, HttpStatus.UNPROCESSABLE_ENTITY, "Domain Rule Violated", exception.code(), exception.getMessage());
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)

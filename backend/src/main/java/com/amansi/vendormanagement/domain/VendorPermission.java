@@ -11,5 +11,7 @@ public enum VendorPermission {
     MENU_UPDATE,
     ORDER_READ,
     ORDER_UPDATE,
+    BOOKING_READ,
+    BOOKING_UPDATE,
     FINANCE_READ
 }

@@ -25,7 +25,8 @@ public class StorefrontSeed {
                 vendormanagement.location_opening_hours, vendormanagement.location,
                 vendormanagement.vendor_staff_account, vendormanagement.business,
                 catalog.option, catalog.option_group, catalog.product_image,
-                catalog.menu_group_product, catalog.menu_group, catalog.product, reviews.review
+                catalog.menu_group_product, catalog.menu_group, catalog.product, reviews.review,
+                booking.booking_item_option, booking.booking_item, booking.booking
             """);
     }
 
@@ -179,6 +180,27 @@ public class StorefrontSeed {
                     'https://img.test/logo.png')
             """, id, displayName + " Ltd", displayName, status);
         return id;
+    }
+
+    public void bookingCapacity(UUID locationId, int capacityPerSlot) {
+        jdbc.update("update vendormanagement.location set booking_capacity_per_slot = ? where id = ?", capacityPerSlot, locationId);
+    }
+
+    public UUID booking(
+            UUID customerId, UUID businessId, UUID locationId, Instant startsAt, int partySize, String status) {
+        var id = UUID.randomUUID();
+        jdbc.update("""
+            insert into booking.booking
+                (id, customer_id, business_id, location_id, business_display_name, location_name, starts_at, slot_start,
+                 party_size, occasion, contact_phone, status, created_at, updated_at)
+            values (?, ?, ?, ?, 'Seeded Restaurant', 'Seeded Location', ?, ?, ?, 'DINNER', '+22370000009', ?, now(), now())
+            """, id, customerId, businessId, locationId, java.sql.Timestamp.from(startsAt),
+            java.sql.Timestamp.from(startsAt.truncatedTo(java.time.temporal.ChronoUnit.HOURS)), partySize, status);
+        return id;
+    }
+
+    public String bookingStatus(UUID bookingId) {
+        return jdbc.queryForObject("select status from booking.booking where id = ?", String.class, bookingId);
     }
 
     public void coverImage(UUID businessId, String url) {

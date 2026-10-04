@@ -20,7 +20,8 @@ public record StorefrontLocationResponse(
     @Nullable Boolean deliverable,
     boolean canOrder,
     @Nullable String cannotOrderReason,
-    @Nullable Rating rating) {
+    @Nullable Rating rating,
+    boolean acceptsBookings) {
 
     public record Business(
         UUID id, String displayName, @Nullable String logoUrl, @Nullable String coverImageUrl, String type) {
@@ -40,6 +41,7 @@ public record StorefrontLocationResponse(
             new Business(location.businessId(), location.businessDisplayName(), location.businessLogoUrl(),
                 location.businessCoverImageUrl(), location.businessType().name()),
             location.availability(), location.nextOpensAt(), location.distanceMeters(), location.deliverable(),
-            location.canOrder(), location.cannotOrderReason(), Rating.of(storefrontLocation.rating()));
+            location.canOrder(), location.cannotOrderReason(), Rating.of(storefrontLocation.rating()),
+            location.acceptsBookings());
     }
 }

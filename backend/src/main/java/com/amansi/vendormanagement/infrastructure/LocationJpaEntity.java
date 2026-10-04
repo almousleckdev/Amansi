@@ -48,6 +48,9 @@ public class LocationJpaEntity {
     @Column(name = "delivery_radius_meters", nullable = false)
     private int deliveryRadiusMeters;
 
+    @Column(name = "booking_capacity_per_slot", nullable = false)
+    private int bookingCapacityPerSlot;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -63,7 +66,7 @@ public class LocationJpaEntity {
     public LocationJpaEntity(
             UUID id, UUID businessId, String name, String address, String city, String province, double latitude,
             double longitude, String status, int deliveryRadiusMeters, List<OpeningHoursEntry> openingHours,
-            Instant createdAt) {
+            int bookingCapacityPerSlot, Instant createdAt) {
         this.id = id;
         this.businessId = businessId;
         this.name = name;
@@ -75,6 +78,7 @@ public class LocationJpaEntity {
         this.status = status;
         this.deliveryRadiusMeters = deliveryRadiusMeters;
         this.openingHours = new ArrayList<>(openingHours);
+        this.bookingCapacityPerSlot = bookingCapacityPerSlot;
         this.createdAt = createdAt;
     }
 
@@ -89,9 +93,11 @@ public class LocationJpaEntity {
     public double getLongitude() { return longitude; }
     public String getStatus() { return status; }
     public int getDeliveryRadiusMeters() { return deliveryRadiusMeters; }
+    public int getBookingCapacityPerSlot() { return bookingCapacityPerSlot; }
     public Instant getCreatedAt() { return createdAt; }
 
     public void setStatus(String status) { this.status = status; }
+    public void setBookingCapacityPerSlot(int capacity) { this.bookingCapacityPerSlot = capacity; }
 
     public void updateDetails(
             String name, String address, String city, String province, double latitude, double longitude,

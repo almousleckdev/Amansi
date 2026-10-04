@@ -18,6 +18,7 @@ public record LocationResponse(
     double longitude,
     String status,
     int deliveryRadiusMeters,
+    int bookingCapacityPerSlot,
     List<DayHours> openingHours) {
 
     public record DayHours(DayOfWeek dayOfWeek, LocalTime opensAt, LocalTime closesAt) {
@@ -34,6 +35,7 @@ public record LocationResponse(
             location.geoPoint().longitude(),
             location.status().name(),
             location.deliveryRadiusMeters(),
+            location.bookingCapacityPerSlot(),
             location.openingHours().days().stream()
                 .sorted(Comparator.comparing(schedule -> schedule.day()))
                 .map(schedule -> new DayHours(schedule.day(), schedule.opensAt(), schedule.closesAt()))

@@ -30,7 +30,7 @@ class StorefrontCoverImageTests {
 
     private static StorefrontLocationQueryService serviceWithCover(@Nullable String coverImageUrl) {
         var snapshot = new PublicLocationSnapshot(
-            LOCATION_ID, UUID.randomUUID(), "Sky Buffet", "ACI 2000", "Bamako", "District", LocationStatus.OPEN, 3000,
+            LOCATION_ID, UUID.randomUUID(), "Sky Buffet", "ACI 2000", "Bamako", "District", LocationStatus.OPEN, 3000, 0,
             OpeningHours.everyDay(LocalTime.of(8, 0), LocalTime.of(22, 0)), "Sky Buffet", null, coverImageUrl,
             BusinessType.RESTAURANT, BusinessStatus.ACTIVE, null);
         PublicLocationReader reader = new PublicLocationReader() {

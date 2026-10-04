@@ -1,0 +1,66 @@
+package com.amansi.booking.domain;
+
+import org.junit.jupiter.api.Test;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class BookingPolicyTests {
+
+    private static final ZoneId BAMAKO = ZoneId.of("Africa/Bamako");
+    private static final Instant NOW = Instant.parse("2026-10-04T10:00:00Z");
+    private static final BookingPolicy POLICY = new BookingPolicy(Duration.ofHours(2), Duration.ofDays(60), 20);
+
+    private static void check(Instant startsAt, int partySize) {
+        POLICY.requireBookable(NOW, startsAt, partySize, BAMAKO);
+    }
+
+    @Test
+    void aSlotOnTheHourWithinTheWindowIsBookable() {
+        assertThatCode(() -> check(Instant.parse("2026-10-10T19:00:00Z"), 4)).doesNotThrowAnyException();
+    }
+
+    @Test
+    void theEarliestAndLatestAllowedSlotsAreBookable() {
+        assertThatCode(() -> check(Instant.parse("2026-10-04T12:00:00Z"), 2)).doesNotThrowAnyException();
+        assertThatCode(() -> check(Instant.parse("2026-12-03T10:00:00Z"), 2)).doesNotThrowAnyException();
+    }
+
+    @Test
+    void aSlotLessThanTheLeadTimeAwayIsRefused() {
+        assertThatThrownBy(() -> check(Instant.parse("2026-10-04T11:00:00Z"), 2))
+            .isInstanceOf(BookingRuleViolation.class)
+            .hasMessageContaining("2 hours")
+            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolation.Reason.TOO_SOON);
+    }
+
+    @Test
+    void aSlotBeyondTheFarthestDayIsRefused() {
+        assertThatThrownBy(() -> check(Instant.parse("2026-12-04T10:00:00Z"), 2))
+            .isInstanceOf(BookingRuleViolation.class)
+            .hasMessageContaining("60 days")
+            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolation.Reason.TOO_FAR);
+    }
+
+    @Test
+    void aTimeOffTheHourIsRefused() {
+        assertThatThrownBy(() -> check(Instant.parse("2026-10-10T19:30:00Z"), 2))
+            .isInstanceOf(BookingRuleViolation.class)
+            .hasMessageContaining("on the hour")
+            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolation.Reason.NOT_ON_THE_HOUR);
+    }
+
+    @Test
+    void thePartyMustHaveBetweenOneAndTheMaximumGuests() {
+        assertThatThrownBy(() -> check(Instant.parse("2026-10-10T19:00:00Z"), 0)).isInstanceOf(BookingRuleViolation.class);
+        assertThatThrownBy(() -> check(Instant.parse("2026-10-10T19:00:00Z"), 21))
+            .isInstanceOf(BookingRuleViolation.class)
+            .hasMessageContaining("20");
+        assertThatCode(() -> check(Instant.parse("2026-10-10T19:00:00Z"), 20)).doesNotThrowAnyException();
+        assertThatCode(() -> check(Instant.parse("2026-10-10T19:00:00Z"), 1)).doesNotThrowAnyException();
+    }
+}

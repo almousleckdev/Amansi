@@ -328,4 +328,18 @@ class StorefrontControllerIntegrationTests extends PostgresRedisIntegrationTest 
                 .param("filter", "bogus").header("Authorization", customerToken))
             .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void theListAndTheMenuSayWhetherTheRestaurantTakesTableBookings() throws Exception {
+        mockMvc.perform(get("/api/v1/customer/storefront/locations").header("Authorization", customerToken))
+            .andExpect(jsonPath("$.items[0].acceptsBookings").value(false));
+
+        seed.bookingCapacity(location, 30);
+
+        mockMvc.perform(get("/api/v1/customer/storefront/locations").header("Authorization", customerToken))
+            .andExpect(jsonPath("$.items[0].acceptsBookings").value(true));
+        mockMvc.perform(get("/api/v1/customer/storefront/locations/" + location + "/menu")
+                .header("Authorization", customerToken))
+            .andExpect(jsonPath("$.location.acceptsBookings").value(true));
+    }
 }

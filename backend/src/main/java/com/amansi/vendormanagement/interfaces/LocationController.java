@@ -51,6 +51,12 @@ public class LocationController {
         return LocationResponse.from(service.changeOpeningHours(locationId, request.toOpeningHours()));
     }
 
+    @PutMapping("/{locationId}/booking-capacity")
+    public LocationResponse changeBookingCapacity(
+            @PathVariable UUID locationId, @Valid @RequestBody UpdateBookingCapacityRequest request) {
+        return LocationResponse.from(service.changeBookingCapacity(locationId, request.capacityPerSlot()));
+    }
+
     @PostMapping("/{locationId}/open")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void open(@PathVariable UUID locationId) {

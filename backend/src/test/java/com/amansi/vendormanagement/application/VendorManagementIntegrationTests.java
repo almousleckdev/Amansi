@@ -641,6 +641,49 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
     }
 
     @Test
+    void aManagerSetsTheBookingCapacityOfALocationAndOnlyThatOne() {
+        var business = businessAdminService.registerPendingReview("Seats SARL", "Seats Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.MANAGER);
+        var hours = OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0));
+        var first = locationService.create(business.id(), "Main", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6, -8.0), 3000, hours);
+        var second = locationService.create(business.id(), "Annex", "Rue 2", "Bamako", "Bamako", GeoPoint.of(12.7, -8.0), 3000, hours);
+        assertThat(first.bookingCapacityPerSlot()).isZero();
+
+        var changed = locationService.changeBookingCapacity(first.id(), 30);
+
+        assertThat(changed.bookingCapacityPerSlot()).isEqualTo(30);
+        var stored = locationService.listForBusiness(business.id());
+        assertThat(stored).filteredOn(location -> location.id().equals(first.id()))
+            .singleElement().satisfies(location -> assertThat(location.bookingCapacityPerSlot()).isEqualTo(30));
+        assertThat(stored).filteredOn(location -> location.id().equals(second.id()))
+            .singleElement().satisfies(location -> assertThat(location.bookingCapacityPerSlot()).isZero());
+    }
+
+    @Test
+    void aStaffMemberCannotChangeTheBookingCapacity() {
+        var business = businessAdminService.registerPendingReview("Denied Seats SARL", "Denied Seats", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.OWNER);
+        var location = locationService.create(business.id(), "Main", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6, -8.0), 3000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)));
+        actAs(VendorStaffRole.STAFF);
+
+        assertThatThrownBy(() -> locationService.changeBookingCapacity(location.id(), 30))
+            .isInstanceOf(AuthorizationDeniedException.class);
+    }
+
+    @Test
+    void theBookingCapacityMustStayWithinTheLimits() {
+        var business = businessAdminService.registerPendingReview("Limit SARL", "Limit Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.OWNER);
+        var location = locationService.create(business.id(), "Main", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6, -8.0), 3000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)));
+
+        assertThatThrownBy(() -> locationService.changeBookingCapacity(location.id(), -1)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> locationService.changeBookingCapacity(location.id(), 501)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     void aStaffMemberCannotUpdateTheProfileOrLocations() {
         var business = businessAdminService.registerPendingReview("Denied Profile SARL", "Denied Profile", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
         TenantContext.set(business.id());

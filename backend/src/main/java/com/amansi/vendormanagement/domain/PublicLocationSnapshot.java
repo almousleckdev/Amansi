@@ -14,6 +14,7 @@ public record PublicLocationSnapshot(
     String province,
     LocationStatus status,
     int deliveryRadiusMeters,
+    int bookingCapacityPerSlot,
     @Nullable OpeningHours openingHours,
     String businessDisplayName,
     @Nullable String businessLogoUrl,

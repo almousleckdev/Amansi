@@ -8,7 +8,7 @@ import static com.amansi.vendormanagement.domain.VendorPermission.*;
 public enum VendorStaffRole {
     OWNER(EnumSet.allOf(VendorPermission.class)),
     MANAGER(EnumSet.complementOf(EnumSet.of(STAFF_ROLE_ASSIGN))),
-    STAFF(EnumSet.of(LOCATION_READ, MENU_READ, ORDER_READ, ORDER_UPDATE));
+    STAFF(EnumSet.of(LOCATION_READ, MENU_READ, ORDER_READ, ORDER_UPDATE, BOOKING_READ, BOOKING_UPDATE));
 
     private final Set<VendorPermission> permissions;
 
