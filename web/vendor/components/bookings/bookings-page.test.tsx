@@ -95,7 +95,9 @@ describe("BookingsPage", () => {
         buildBooking({
           items: [
             {
+              productId: "p-1",
               productName: "Poulet braisé",
+              imageUrl: "https://img.test/poulet.png",
               options: [{ id: "o-1", name: "Large" }],
               quantity: 2,
               unitPrice: { amountMinorUnits: 4500, currency: "XOF" },
@@ -115,6 +117,7 @@ describe("BookingsPage", () => {
     expect(screen.getByText("Poulet braisé")).toBeInTheDocument();
     expect(screen.getByText("Large")).toBeInTheDocument();
     expect(screen.getByText("Nothing is paid in advance.", { selector: "p" })).toBeInTheDocument();
+    expect(document.querySelectorAll('img[src="https://img.test/poulet.png"]').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByRole("button", { name: "Accept" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Decline" })).toBeInTheDocument();
   });
@@ -128,5 +131,39 @@ describe("BookingsPage", () => {
 
     await waitFor(() => expect(screen.getByText("Complet")).toBeInTheDocument());
     expect(screen.queryByRole("button", { name: "Accept" })).not.toBeInTheDocument();
+  });
+
+  it("shows the dish pictures in the list and a placeholder for a dish without a picture", async () => {
+    const dish = (name: string, imageUrl: string | null) => ({
+      productId: name,
+      productName: name,
+      imageUrl,
+      options: [],
+      quantity: 1,
+      unitPrice: { amountMinorUnits: 1000, currency: "XOF" },
+      lineTotal: { amountMinorUnits: 1000, currency: "XOF" },
+    });
+    mockedFetchBookings.mockResolvedValue(
+      pageOf(
+        buildBooking({
+          items: [dish("A", "https://img.test/a.png"), dish("B", null), dish("C", "https://img.test/c.png"), dish("D", "https://img.test/d.png")],
+        }),
+      ),
+    );
+    renderPage();
+    await waitFor(() => expect(screen.getByText("+22370000001")).toBeInTheDocument());
+
+    expect(document.querySelector('img[src="https://img.test/a.png"]')).not.toBeNull();
+    expect(document.querySelector('img[src="https://img.test/c.png"]')).not.toBeNull();
+    expect(document.querySelector('img[src="https://img.test/d.png"]')).toBeNull();
+    expect(screen.getByText("+1")).toBeInTheDocument();
+  });
+
+  it("shows a dash in the dishes column when nothing was chosen in advance", async () => {
+    mockedFetchBookings.mockResolvedValue(pageOf(buildBooking()));
+    renderPage();
+    await waitFor(() => expect(screen.getByText("+22370000001")).toBeInTheDocument());
+
+    expect(screen.getByText("—")).toBeInTheDocument();
   });
 });

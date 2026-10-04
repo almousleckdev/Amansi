@@ -9,7 +9,9 @@ export type BookingAction = "accept" | "decline" | "cancel";
 export type Occasion = "DINNER" | "LUNCH" | "BIRTHDAY" | "ANNIVERSARY" | "BUSINESS" | "OTHER";
 
 export type BookingItem = {
+  productId: string;
   productName: string;
+  imageUrl: string | null;
   options: { id: string; name: string }[];
   quantity: number;
   unitPrice: Money;

@@ -3,6 +3,7 @@
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { BookingActions } from "@/components/bookings/booking-actions";
 import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
+import { ProductThumbnail } from "@/components/menu/product-thumbnail";
 import { formatMoney } from "@/lib/menu/format";
 import { OCCASION_LABELS, formatBookingTime } from "@/lib/bookings/status";
 import type { VendorBooking } from "@/lib/bookings/types";
@@ -63,13 +64,16 @@ export function BookingDetailSheet({ booking, onClose }: BookingDetailSheetProps
             <div className="flex flex-col gap-3">
               <p className="text-xs font-medium text-muted-foreground">Dishes chosen in advance</p>
               {booking.items.map((item, index) => (
-                <div key={index} className="flex items-start justify-between gap-3 rounded-lg border p-3">
-                  <div>
+                <div key={index} className="flex items-center gap-3 rounded-lg border p-3">
+                  <ProductThumbnail url={item.imageUrl} className="size-16 rounded-lg" />
+                  <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium">{item.productName}</p>
                     {item.options.length > 0 ? (
                       <p className="text-xs text-muted-foreground">{item.options.map((option) => option.name).join(", ")}</p>
                     ) : null}
-                    <p className="text-xs text-muted-foreground">Qty {item.quantity}</p>
+                    <p className="text-xs text-muted-foreground">
+                      Qty {item.quantity} · {formatMoney(item.unitPrice)} each
+                    </p>
                   </div>
                   <p className="text-sm font-medium">{formatMoney(item.lineTotal)}</p>
                 </div>

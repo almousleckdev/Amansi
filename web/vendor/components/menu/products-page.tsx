@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Loader2, Plus, Search, ShoppingBag } from "lucide-react";
+import { Images, Loader2, Plus, Search, ShoppingBag } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,7 +22,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { EmptyState } from "@/components/feedback/empty-state";
 import { useAuth } from "@/components/providers/auth-provider";
 import { ErrorState } from "@/components/feedback/error-state";
+import { ProductDetailSheet } from "@/components/menu/product-detail-sheet";
 import { ProductFormSheet } from "@/components/menu/product-form-sheet";
+import { ProductThumbnail } from "@/components/menu/product-thumbnail";
 import { clientFetch } from "@/lib/api/client";
 import { formatMoney } from "@/lib/menu/format";
 import { MENU_CATEGORIES_KEY, PRODUCTS_KEY, fetchMenuCategories, fetchProducts } from "@/lib/menu/queries";
@@ -37,6 +39,7 @@ export function ProductsPage() {
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<Editing>({ kind: "closed" });
   const [toggling, setToggling] = useState<Product | null>(null);
+  const [viewingId, setViewingId] = useState<string | null>(null);
 
   const products = useQuery({ queryKey: PRODUCTS_KEY, queryFn: fetchProducts });
   const categories = useQuery({ queryKey: MENU_CATEGORIES_KEY, queryFn: fetchMenuCategories });
@@ -50,6 +53,8 @@ export function ProductsPage() {
     const term = search.trim().toLowerCase();
     return (products.data ?? []).filter((product) => term === "" || product.name.toLowerCase().includes(term));
   }, [products.data, search]);
+
+  const viewedProduct = (products.data ?? []).find((product) => product.id === viewingId) ?? null;
 
   const editedProduct =
     editing.kind === "edit" ? (products.data ?? []).find((product) => product.id === editing.productId) ?? null : null;
@@ -119,26 +124,29 @@ export function ProductsPage() {
                 <TableHead>Category</TableHead>
                 <TableHead>Price</TableHead>
                 <TableHead>Status</TableHead>
-                {canUpdate ? <TableHead className="text-right">Actions</TableHead> : null}
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {visible.map((product) => (
-                <TableRow key={product.id}>
+                <TableRow key={product.id} className="cursor-pointer" onClick={() => setViewingId(product.id)}>
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      {product.images.length > 0 ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={product.images[0].url} alt="" className="size-10 rounded-md border object-cover" />
-                      ) : (
-                        <span className="flex size-10 items-center justify-center rounded-md border bg-muted text-muted-foreground">
-                          <ShoppingBag className="size-4" />
-                        </span>
-                      )}
+                      <div className="relative">
+                        <ProductThumbnail url={product.images[0]?.url} />
+                        {product.images.length > 1 ? (
+                          <span className="absolute -right-1.5 -bottom-1.5 flex items-center gap-0.5 rounded-full bg-primary px-1.5 text-[10px] font-medium text-primary-foreground">
+                            <Images className="size-2.5" />
+                            {product.images.length}
+                          </span>
+                        ) : null}
+                      </div>
                       <div>
                         <div className="font-medium">{product.name}</div>
                         {product.optionGroups.length > 0 ? (
-                          <div className="text-xs text-muted-foreground">{product.optionGroups.length} option group(s)</div>
+                          <div className="text-xs text-muted-foreground">
+                            {product.optionGroups.length === 1 ? "1 choice" : `${product.optionGroups.length} choices`}
+                          </div>
                         ) : null}
                       </div>
                     </div>
@@ -150,24 +158,40 @@ export function ProductsPage() {
                       {product.status === "ACTIVE" ? "Available" : "Disabled"}
                     </Badge>
                   </TableCell>
-                  {canUpdate ? (
-                    <TableCell>
-                      <div className="flex justify-end gap-2">
-                        <Button size="sm" variant="outline" onClick={() => setEditing({ kind: "edit", productId: product.id })}>
-                          Edit
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={() => setToggling(product)}>
-                          {product.status === "ACTIVE" ? "Disable" : "Enable"}
-                        </Button>
-                      </div>
-                    </TableCell>
-                  ) : null}
+                  <TableCell onClick={(event) => event.stopPropagation()}>
+                    <div className="flex justify-end gap-2">
+                      <Button size="sm" variant="outline" onClick={() => setViewingId(product.id)}>
+                        View
+                      </Button>
+                      {canUpdate ? (
+                        <>
+                          <Button size="sm" variant="outline" onClick={() => setEditing({ kind: "edit", productId: product.id })}>
+                            Edit
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={() => setToggling(product)}>
+                            {product.status === "ACTIVE" ? "Disable" : "Enable"}
+                          </Button>
+                        </>
+                      ) : null}
+                    </div>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         </div>
       ) : null}
+
+      <ProductDetailSheet
+        product={viewedProduct}
+        categoryName={viewedProduct ? categoryNames.get(viewedProduct.categoryId) : undefined}
+        canEdit={canUpdate}
+        onEdit={(product) => {
+          setViewingId(null);
+          setEditing({ kind: "edit", productId: product.id });
+        }}
+        onClose={() => setViewingId(null)}
+      />
 
       <ProductFormSheet
         open={editing.kind === "new" || (editing.kind === "edit" && editedProduct !== null)}
