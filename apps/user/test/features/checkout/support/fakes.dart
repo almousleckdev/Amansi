@@ -167,15 +167,16 @@ class FakePaymentRepository implements PaymentRepository {
 
 class FakeCardPaymentLauncher implements CardPaymentLauncher {
   CardPaymentOutcome outcome = CardPaymentOutcome.succeeded;
+  String? failureMessage;
   final List<({String publishableKey, String clientSecret})> calls = [];
 
   @override
-  Future<CardPaymentOutcome> pay({
+  Future<CardPaymentResult> pay({
     required String publishableKey,
     required String clientSecret,
     required String merchantName,
   }) async {
     calls.add((publishableKey: publishableKey, clientSecret: clientSecret));
-    return outcome;
+    return CardPaymentResult(outcome, failureMessage: failureMessage);
   }
 }

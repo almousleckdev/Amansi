@@ -4,8 +4,15 @@ import 'package:flutter_stripe/flutter_stripe.dart';
 
 enum CardPaymentOutcome { succeeded, cancelled, failed }
 
+class CardPaymentResult {
+  const CardPaymentResult(this.outcome, {this.failureMessage});
+
+  final CardPaymentOutcome outcome;
+  final String? failureMessage;
+}
+
 abstract interface class CardPaymentLauncher {
-  Future<CardPaymentOutcome> pay({
+  Future<CardPaymentResult> pay({
     required String publishableKey,
     required String clientSecret,
     required String merchantName,
@@ -16,7 +23,7 @@ class StripeCardPaymentLauncher implements CardPaymentLauncher {
   const StripeCardPaymentLauncher();
 
   @override
-  Future<CardPaymentOutcome> pay({
+  Future<CardPaymentResult> pay({
     required String publishableKey,
     required String clientSecret,
     required String merchantName,
@@ -35,11 +42,16 @@ class StripeCardPaymentLauncher implements CardPaymentLauncher {
         ),
       );
       await Stripe.instance.presentPaymentSheet();
-      return CardPaymentOutcome.succeeded;
+      return const CardPaymentResult(CardPaymentOutcome.succeeded);
     } on StripeException catch (error) {
-      return error.error.code == FailureCode.Canceled ? CardPaymentOutcome.cancelled : CardPaymentOutcome.failed;
-    } on Object {
-      return CardPaymentOutcome.failed;
+      if (error.error.code == FailureCode.Canceled) {
+        return const CardPaymentResult(CardPaymentOutcome.cancelled);
+      }
+      debugPrint('Stripe payment sheet failed: ${error.error.code} ${error.error.message}');
+      return CardPaymentResult(CardPaymentOutcome.failed, failureMessage: error.error.localizedMessage ?? error.error.message);
+    } on Object catch (error) {
+      debugPrint('Card payment failed: $error');
+      return CardPaymentResult(CardPaymentOutcome.failed, failureMessage: error.toString());
     }
   }
 }

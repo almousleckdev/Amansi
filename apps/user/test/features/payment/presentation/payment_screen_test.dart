@@ -250,6 +250,20 @@ void main() {
     expect(find.byType(PaymentSuccessSheet), findsOneWidget);
   });
 
+  testWidgets('shows the reason Stripe gives when the card sheet cannot start', (tester) async {
+    final launcher = FakeCardPaymentLauncher()
+      ..outcome = CardPaymentOutcome.failed
+      ..failureMessage = 'The Stripe sheet could not start';
+    await _pump(tester, launcher: launcher);
+    final l10n = _l10n(tester);
+
+    await tester.tap(find.text(l10n.paymentConfirm));
+    await tester.pumpAndSettle();
+
+    expect(find.text('The Stripe sheet could not start'), findsOneWidget);
+    expect(find.text(l10n.paymentFailed), findsNothing);
+  });
+
   testWidgets('closing the card sheet is not an error', (tester) async {
     final launcher = FakeCardPaymentLauncher()..outcome = CardPaymentOutcome.cancelled;
     await _pump(tester, launcher: launcher);

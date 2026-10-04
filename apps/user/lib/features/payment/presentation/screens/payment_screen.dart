@@ -47,16 +47,16 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         _fail(l10n.paymentUnavailable);
         return;
       }
-      final outcome = await ref.read(cardPaymentLauncherProvider).pay(
+      final result = await ref.read(cardPaymentLauncherProvider).pay(
             publishableKey: publishableKey,
             clientSecret: started.clientSecret,
             merchantName: l10n.paymentCardMerchantName,
           );
-      switch (outcome) {
+      switch (result.outcome) {
         case CardPaymentOutcome.cancelled:
           _stop();
         case CardPaymentOutcome.failed:
-          _fail(l10n.paymentFailed);
+          _fail(result.failureMessage ?? l10n.paymentFailed);
         case CardPaymentOutcome.succeeded:
           await _awaitConfirmation(l10n);
       }
