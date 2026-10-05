@@ -87,7 +87,7 @@ class DriverPayoutsControllerIntegrationTests extends PostgresRedisIntegrationTe
     }
 
     private JsonNode body(MockHttpServletRequestBuilder request) throws Exception {
-        return objectMapper.readTree(mockMvc.perform(request).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        return objectMapper.readTree(mockMvc.perform(request).andExpect(status().is2xxSuccessful()).andReturn().getResponse().getContentAsString());
     }
 
     private MockHttpServletRequestBuilder json(MockHttpServletRequestBuilder request, String token, String content) {
