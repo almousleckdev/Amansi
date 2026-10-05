@@ -10,6 +10,7 @@ import 'package:rider_app/features/dispatch/data/presence_dto.dart';
 import 'package:rider_app/features/home/presentation/screens/home_screen.dart';
 
 import '../../support/dispatch_json.dart';
+import '../../support/fake_driver_map.dart';
 import '../../support/rider_test_app.dart';
 import '../../support/test_formats.dart';
 
@@ -115,7 +116,7 @@ void main() {
 
       expect(find.text('En ligne'), findsOneWidget);
       expect(find.text('Aucune demande pour le moment'), findsNothing);
-      expect(find.byKey(const Key('fake_driver_map')), findsNothing);
+      expect(find.byKey(const Key('fake_driver_map')), findsOneWidget);
     });
 
     testWidgets('going offline from the pill', (tester) async {
@@ -143,6 +144,14 @@ void main() {
       expect(find.text(frenchAmount(1850)), findsOneWidget);
       expect(find.text('Accepter'), findsOneWidget);
       expect(find.text('Refuser'), findsOneWidget);
+    });
+
+    testWidgets('the map shows the restaurant pin of the offer', (tester) async {
+      app.repository.offer = OfferDto.fromJson(offerJson());
+      await app.pump(tester, const HomeScreen());
+      await settle(tester);
+
+      expect(renderedMaps.last.pins.single.latitude, 12.6392);
     });
 
     testWidgets('declining the offer tells the server and clears the card', (tester) async {

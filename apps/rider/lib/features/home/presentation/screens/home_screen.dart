@@ -15,6 +15,7 @@ import '../../../dispatch/presentation/providers/day_summary_provider.dart';
 import '../../../dispatch/presentation/providers/dispatch_actions.dart';
 import '../../../dispatch/presentation/providers/go_online_outcome.dart';
 import '../../../dispatch/presentation/providers/presence_controller.dart';
+import '../widgets/home_map.dart';
 import '../widgets/online_status_pill.dart';
 import '../widgets/home_offer_section.dart';
 import '../widgets/rider_header.dart';
@@ -118,29 +119,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   data: (current) => Column(
                     children: [
                       Expanded(
-                        child: ListView(
-                          padding: const EdgeInsets.all(AmansiSpacing.m),
+                        child: Stack(
                           children: [
-                            Align(
-                              alignment: AlignmentDirectional.centerStart,
+                            Positioned.fill(
+                              child: HomeMap(presence: current, offer: offer),
+                            ),
+                            Positioned(
+                              left: AmansiSpacing.m,
+                              top: AmansiSpacing.m,
                               child: OnlineStatusPill(online: current.isOnline, busy: _busy, onPressed: _toggleOnline),
                             ),
-                            const SizedBox(height: AmansiSpacing.m),
-                            HomeOfferSection(
-                              presence: current,
-                              offer: offer,
-                              delivery: delivery,
-                              busy: _busy,
-                              onAccept: _accept,
-                              onDecline: _decline,
-                              onOpenOffer: _openOffer,
-                              onOpenDelivery: _openDelivery,
+                            Positioned(
+                              left: AmansiSpacing.m,
+                              right: AmansiSpacing.m,
+                              bottom: AmansiSpacing.m,
+                              child: HomeOfferSection(
+                                presence: current,
+                                offer: offer,
+                                delivery: delivery,
+                                busy: _busy,
+                                onAccept: _accept,
+                                onDecline: _decline,
+                                onOpenOffer: _openOffer,
+                                onOpenDelivery: _openDelivery,
+                              ),
                             ),
                           ],
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, 0, AmansiSpacing.m, AmansiSpacing.m),
+                        padding: const EdgeInsets.all(AmansiSpacing.m),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
