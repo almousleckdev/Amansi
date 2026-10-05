@@ -346,7 +346,7 @@ class DispatchFlowIntegrationTests extends PostgresRedisIntegrationTest {
         assertThat(deliveries.currentDelivery(driver)).isEmpty();
         var history = deliveries.history(driver, Set.of(AssignmentOutcome.DELIVERED), new PageRequest(0, 10));
         assertThat(history.total()).isEqualTo(1);
-        assertThat(history.items().getFirst().task().id()).isEqualTo(task.id());
+        assertThat(history.items().getFirst().entry().task().id()).isEqualTo(task.id());
     }
 
     @Test
@@ -396,7 +396,7 @@ class DispatchFlowIntegrationTests extends PostgresRedisIntegrationTest {
         assertThat(offerOf(second).task().id()).isEqualTo(task.id());
         var released = deliveries.history(first, Set.of(AssignmentOutcome.RELEASED), new PageRequest(0, 10));
         assertThat(released.items()).hasSize(1);
-        assertThat(released.items().getFirst().releaseReason()).isEqualTo("Flat tyre");
+        assertThat(released.items().getFirst().entry().releaseReason()).isEqualTo("Flat tyre");
     }
 
     @Test

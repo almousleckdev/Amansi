@@ -279,7 +279,9 @@ class DeliveryControllersIntegrationTests extends PostgresRedisIntegrationTest {
             .andExpect(jsonPath("$.deliveredAt").value(notNullValue()));
         mockMvc.perform(get(DRIVER + "/deliveries/history").param("outcome", "DELIVERED").header("Authorization", driver))
             .andExpect(jsonPath("$.items", hasSize(1)))
-            .andExpect(jsonPath("$.items[0].orderReference").value("AMS-E2E00001"));
+            .andExpect(jsonPath("$.items[0].orderReference").value("AMS-E2E00001"))
+            .andExpect(jsonPath("$.items[0].delivery.distanceMeters").value(notNullValue()))
+            .andExpect(jsonPath("$.items[0].delivery.minutes").value(notNullValue()));
         mockMvc.perform(get(DRIVER + "/presence").header("Authorization", driver))
             .andExpect(jsonPath("$.availability").value("ONLINE_AVAILABLE"));
         mockMvc.perform(get("/api/v1/customer/orders/" + orderId + "/delivery").header("Authorization", bearer(UUID.randomUUID(), ActorType.CUSTOMER)))

@@ -9,7 +9,6 @@ import com.amansi.deliverydispatch.domain.DeliveryStatus;
 import com.amansi.deliverydispatch.domain.DeliveryTask;
 import com.amansi.deliverydispatch.domain.DeliveryTaskRepository;
 import com.amansi.deliverydispatch.domain.DispatchPolicy;
-import com.amansi.deliverydispatch.domain.DriverHistoryEntry;
 import com.amansi.deliverydispatch.domain.DriverLocationStore;
 import com.amansi.deliverydispatch.domain.DriverPosition;
 import com.amansi.driveridentity.application.DriverAvailabilityService;
@@ -115,8 +114,9 @@ public class DriverDeliveryService {
     }
 
     @Transactional(readOnly = true)
-    public Page<DriverHistoryEntry> history(UUID driverId, Set<AssignmentOutcome> outcomes, PageRequest pageRequest) {
-        return assignments.historyOf(driverId, outcomes, pageRequest);
+    public Page<DriverHistoryView> history(UUID driverId, Set<AssignmentOutcome> outcomes, PageRequest pageRequest) {
+        return assignments.historyOf(driverId, outcomes, pageRequest)
+            .map(entry -> new DriverHistoryView(entry, estimator.legOf(entry.task().deliveryDistanceMeters())));
     }
 
     private DriverDeliveryView viewFor(DeliveryTask task) {
