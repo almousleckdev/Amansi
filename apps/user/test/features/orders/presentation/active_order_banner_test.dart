@@ -40,6 +40,13 @@ void main() {
     expect(find.text('Chez Fatou'), findsOneWidget);
   });
 
+  testWidgets('stays hidden until the restaurant has accepted the order', (tester) async {
+    await pump(tester, [buildTrackedOrder(status: OrderStatus.placed)]);
+
+    expect(find.text('Chez Fatou'), findsNothing);
+    expect(find.text('En attente du restaurant'), findsNothing);
+  });
+
   testWidgets('shows nothing when no order is ongoing', (tester) async {
     await pump(tester, [buildTrackedOrder(status: OrderStatus.delivered)]);
 

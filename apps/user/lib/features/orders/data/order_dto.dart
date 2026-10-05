@@ -20,7 +20,7 @@ enum OrderStatus {
 
   bool get isInProgress => !isClosed && this != delivered;
 
-  bool get isActive => this == placed || this == accepted || this == preparing || this == readyForPickup;
+  bool get isActive => this == accepted || this == preparing || this == readyForPickup;
 
   bool get canBeCancelledByCustomer => this == pendingPayment || this == placed;
 }
