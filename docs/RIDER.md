@@ -879,24 +879,27 @@ The driver should be able to understand the current task immediately.
 
 # 32. Implementation status (2026-10-05)
 
-Built on the Delivery & Dispatch backend slice, against the design in `apps/ui-design/rider/img.png`:
+Built on the Delivery & Dispatch, payouts, notifications and support backend slices, against the design in
+`apps/ui-design/rider/img.png`: Home, Delivery Offer, Active Delivery, Navigation, Orders, Earnings,
+Withdrawal, Payout account, Profile, Notifications, Support (with issue reports), FAQ, Terms, Language and
+Emergency.
 
-* Home (online status, map, offer card, today's deliveries, earnings and time online), Delivery
-  Offer with its countdown, Active Delivery with the step button and the customer code, Navigation,
-  and Orders (active, completed, cancelled).
-* French is the default language, English the second. There is no Chinese.
-* Offers are polled every few seconds while online, and the driver location is sent about every
-  30 seconds (8 seconds during a delivery) while the app is open. Background location and push are
-  not built yet.
+* French is the default language, English the second. There is no Chinese. The choice is remembered.
+* Offers are polled every few seconds while online, and the driver location is sent about every 30 seconds
+  (8 seconds during a delivery) while the app is open. Background location and push are not built yet.
+* Amounts (earning, fee, balance) come from the backend and not from the design's sample numbers.
 
 Where the design and the backend differ, the app follows the backend:
 
-* Amounts (earning, fee, totals) come from the backend and not from the design's sample numbers.
-* The offer shows the restaurant name and addresses only. The design's cuisine type, rating and
-  photo are not provided by the backend yet.
+* The offer shows the restaurant name and addresses only. The design's cuisine type, rating and photo are
+  not provided by the backend yet.
 * The route on the maps is a straight line, not a road route.
 * The Chat button of the design is left out until the chat decisions are made.
-* "Signaler un problème" is, for now, "Abandonner la livraison" and is offered only before pickup.
-* The Earnings, Profile, Notifications, Support, Withdrawal, Payout method, Language, FAQ, Terms
-  and Emergency screens are not built yet (`PRODUCT_REQUIREMENTS.md` question 45).
+* "Signaler un problème" on the active delivery is "Abandonner la livraison" and is offered only before
+  pickup. Other problems go through Profile > Aide et support.
+* The Earnings screen has no bonus line and the profile has no "work preferences" line (no model).
+* The payout account is a free-text account reference for Stripe in test mode only.
+* The FAQ and the terms are draft texts; the support and emergency numbers come from configuration.
+* The vehicle and documents rows of the profile are information only (no detail screens yet).
 
+Open questions are numbered 38 to 49 in `PRODUCT_REQUIREMENTS.md`.

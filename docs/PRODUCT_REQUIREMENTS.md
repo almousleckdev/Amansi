@@ -162,7 +162,7 @@ distinct records, not a shared identity.
 | Dispatch offer model (confirmed 2026-09-25, supersedes the 2026-09-24 30-45 second range) | An offer to a driver expires after **30 seconds**, treated as a rejection. A `DeliveryTask` is offered at most **3 times**. Both the offer timeout and the no-driver timeout are configurable. Implemented 2026-10-05 with the defaults in question 22. |
 | Dispatch eligibility (confirmed 2026-09-25) | Distance-based. A driver only receives or sees offers within a configured radius of their current location. Initial radius options are 5 km and 10 km. The radius is configurable. Geographic filtering uses PostGIS. Implemented 2026-10-05 with Redis geospatial search, as `IMPLEMENTATION_BLUEPRINT.md` §7.2 specifies (driver locations are not stored in Postgres); the radius default is in question 25. |
 | Driver claim invariant (confirmed 2026-09-25) | Two drivers must never be able to accept or claim the same `DeliveryTask`, including under concurrent requests. The backend enforces this transactionally. When one driver claims a task, every other offer for it becomes invalid. Implemented 2026-10-05: row locks on the offer, the task and the driver, plus a unique index allowing one in-progress delivery per driver; covered by concurrent tests. |
-| Dispatch failure (confirmed 2026-09-25) | When a `DeliveryTask` reaches `DISPATCH_FAILED` the Order stays `READY_FOR_PICKUP` and is **not** cancelled automatically. It enters a Platform Admin resolution queue, the customer is notified, and it needs manual resolution. For now the admin can re-dispatch or assign a driver manually. Cancelling from the queue involves a refund and is not offered until payments exist. The queue shows how long each item has been waiting and raises age alerts. Implemented 2026-10-05 for the task, the admin list, re-dispatch and manual assignment (audited); the customer notification and the Deliveries page of the admin panel are not built yet (question 45). |
+| Dispatch failure (confirmed 2026-09-25) | When a `DeliveryTask` reaches `DISPATCH_FAILED` the Order stays `READY_FOR_PICKUP` and is **not** cancelled automatically. It enters a Platform Admin resolution queue, the customer is notified, and it needs manual resolution. For now the admin can re-dispatch or assign a driver manually. Cancelling from the queue involves a refund and is not offered until payments exist. The queue shows how long each item has been waiting and raises age alerts. Implemented 2026-10-05 for the task, the admin list, re-dispatch and manual assignment (audited); the customer notification and the Deliveries page of the admin panel are not built yet (question 49). |
 | Driver availability (confirmed 2026-09-25) | A separate availability value (`OFFLINE`, `ONLINE_AVAILABLE`, `ON_DELIVERY`), distinct from the account lifecycle status. Only an `APPROVED` driver can be online. `ON_DELIVERY` is set by the system when a task is claimed, never by the driver. Implemented 2026-10-05. |
 | Driver heartbeat (confirmed 2026-09-25) | A driver whose location heartbeat stops for longer than a configurable timeout is treated as unavailable for new dispatches. Implemented 2026-10-05; the timeout value is in question 25. |
 | Driver suspension during a delivery (confirmed 2026-09-25) | Suspension normally takes effect after the driver's current delivery finishes. An admin can force immediate suspension explicitly. Implemented 2026-10-05 for the normal case (suspension takes effect when the delivery ends); the forced immediate suspension is not built (question 22). |
@@ -335,14 +335,36 @@ These are **not implemented and not assumed**. Each blocks the directly related 
     only, never for production money. The driver design shows a Stripe payout account; the real payout
     provider and rule for drivers are undecided (see questions 1 and 34), so the payout screens are built
     provider-agnostic and run on test mode.
-45. **Not built yet in the driver experience** — Driver earnings, balance, transactions, bonuses,
-    withdrawal and the payout account (the driver design shows Stripe), driver notifications,
-    support tickets, the emergency number, the FAQ and terms content, delivery issue reporting
-    ("Signaler un problème"), in-delivery chat, the customer notification when a delivery fails,
-    and the admin Deliveries page. Each needs a decision or content from the Owner. The rider app builds the
-    Home, Offer, Active Delivery, Navigation and Orders screens (2026-10-05); the Earnings, Profile, Notifications,
-    Support, Withdrawal, Payout method, Language, FAQ, Terms and Emergency screens wait on the items above. The design's
-    "Préférences de travail" (full time) and bonus lines have no model.
+45. **Driver earnings, balance and withdrawals** — Built 2026-10-05 as defaults, awaiting confirmation.
+    Each completed delivery adds the driver's earning (the delivery fee less the 150 XOF driver fee) to a
+    ledger once. Available balance is earnings minus withdrawals that are requested or paid. A withdrawal is
+    a request for a chosen amount, never below `amansi.payouts.minimum-withdrawal` (default 1 000 XOF) and
+    never above the available balance; it needs a payout account and is held as "pending" until a Platform
+    Admin marks it paid or rejects it with a reason (the amount then returns to the balance). Two requests
+    at once cannot spend more than the balance. There is no automatic payout, no payout schedule, no fee on
+    withdrawals and no bonus or incentive system (the design's "Bonus / Incitations" line is left out).
+    Open: the real minimum, whether payouts are automatic or on request, a payout schedule, bonuses, and
+    who bears the payout provider's fees. The admin panel has no page for withdrawals yet; the endpoints
+    (`/api/v1/admin/driver-withdrawals`, permissions `PAYOUT_READ` and `PAYOUT_MANAGE`) exist.
+46. **Driver payout account** — Built 2026-10-05: one account per driver with a free-text reference
+    (for now an email or identifier) and the provider `STRIPE_TEST`, which is test mode only (question 44).
+    Orange Money and Moov Money are not offered because they are not integrated. Open: the real providers,
+    what an account holds for each, and any verification of the account.
+47. **Driver notifications** — Built 2026-10-05: stored notifications for a new delivery offer, an earning
+    added, a withdrawal paid and a withdrawal rejected, listed in the app and marked read when opened. There
+    is no push notification, no document-status notification, no announcement tool and no notification
+    preferences. Open: which other events notify, push delivery, and announcements.
+48. **Driver support** — Built 2026-10-05: the driver sends a typed report (delivery, customer, restaurant,
+    lost order, accident, other) with a message and optionally a delivery; the Platform Admin can list and
+    resolve reports through the API (`SUPPORT_READ`, `SUPPORT_MANAGE`). The support and emergency phone
+    numbers are configuration (`amansi.support.phone`, `amansi.support.emergency-phone`) and are empty
+    until the Owner gives the real numbers; the app says so instead of calling. There is no chat with the
+    support and no admin page yet. The FAQ and the terms of use are draft texts written in the app, to be
+    replaced by approved ones. Open: the real numbers, the approved FAQ and terms, answer times, chat.
+49. **Not built yet in the driver experience** — Bonuses and incentives, push notifications, the "work
+    preferences" line of the profile, document details and renewal, editing the profile, in-delivery chat,
+    the customer notification when a delivery fails, and the admin pages for deliveries, withdrawals and
+    support requests. The rider app screens of the design are all built except these.
 
 ## 9. Risks
 

@@ -50,5 +50,8 @@ public enum Permission {
     PAYOUT_READ,
     PAYOUT_MANAGE,
 
+    SUPPORT_READ,
+    SUPPORT_MANAGE,
+
     PAYMENT_REFUND
 }

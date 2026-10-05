@@ -18,11 +18,11 @@ admin driver-application review with a required rejection reason), `identityinfr
 hours, VendorStaff, self-service vendor registration, admin vendor-application review),
 `platformadmin` (admin auth, roles/permissions, the Category taxonomy and category suggestions,
 audit log), `reviews` (restaurant reviews with an optional driver dimension, public reads and summaries, a development seed; writing a review waits for Delivery & Dispatch), `booking` (table bookings: customer requests, restaurant accepts or declines, guests-per-slot capacity), `catalog` (Product, OptionGroup/Option, MenuGroup — no Location-level
-price/availability overrides yet, see PRQ-5), `deliverydispatch` (driver presence and location heartbeat, delivery tasks created when an order is ready, one-at-a-time offers, exclusive claim, the driver delivery steps with a customer code, admin re-dispatch and manual assignment; polling only, no push), `platform` (cross-cutting: exceptions, tenancy,
+price/availability overrides yet, see PRQ-5), `deliverydispatch` (driver presence and location heartbeat, delivery tasks created when an order is ready, one-at-a-time offers, exclusive claim, the driver delivery steps with a customer code, admin re-dispatch and manual assignment; polling only, no push), `notifications` (driver notifications only), driver earnings, payout account and withdrawals inside `paymentscommission`, driver support requests inside `driveridentity`, `platform` (cross-cutting: exceptions, tenancy,
 storage), `sharedkernel`, and the customer-facing slice: `addressesgeo`, `storefront`,
 `cartordering` (cart, order placement, vendor order handling) and `paymentscommission` (Stripe Test
 Mode). Everything else described in the governing documents — promotions,
-wishlist, notifications, chat, and review writing and moderation — is domain-design-only: scaffolded
+wishlist, customer and vendor notifications, chat, and review writing and moderation — is domain-design-only: scaffolded
 module packages with no implementation. Nothing in those areas should be treated as built until code
 exists that matches it.
 

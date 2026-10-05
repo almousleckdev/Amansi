@@ -63,6 +63,11 @@ amansi:
     delivery-max-fee: 3000
     service-fee: 750
     driver-fee: 150
+  support:
+    phone: ${AMANSI_SUPPORT_PHONE:}
+    emergency-phone: ${AMANSI_SUPPORT_EMERGENCY_PHONE:}
+  payouts:
+    minimum-withdrawal: 1000
   jobs:
     enabled: true
   orders:
