@@ -7,9 +7,10 @@ import { ErrorState } from "@/components/feedback/error-state";
 import { OrderActions } from "@/components/orders/order-actions";
 import { ProductThumbnail } from "@/components/menu/product-thumbnail";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
+import { OrderTimeline } from "@/components/orders/order-timeline";
 import { formatMoney } from "@/lib/menu/format";
 import { ORDERS_KEY, ORDERS_REFETCH_INTERVAL_MS, fetchOrder } from "@/lib/orders/queries";
-import type { OrderDelivery, VendorOrder } from "@/lib/orders/types";
+import type { OrderDelivery } from "@/lib/orders/types";
 import { ApiError } from "@/types/api";
 
 type OrderDetailSheetProps = {
@@ -21,18 +22,6 @@ function deliveryAddressLine(delivery: OrderDelivery): string {
   return [delivery.street, delivery.neighborhood, delivery.city, delivery.buildingDetails, delivery.landmark]
     .filter((part): part is string => Boolean(part))
     .join(", ");
-}
-
-function timestamps(order: VendorOrder): { label: string; value: string }[] {
-  return [
-    { label: "Placed", value: order.placedAt },
-    { label: "Paid", value: order.paidAt },
-    { label: "Accepted", value: order.acceptedAt },
-    { label: "Preparing", value: order.preparingAt },
-    { label: "Ready", value: order.readyAt },
-    { label: "Rejected", value: order.rejectedAt },
-    { label: "Cancelled", value: order.cancelledAt },
-  ].filter((entry): entry is { label: string; value: string } => entry.value !== null);
 }
 
 export function OrderDetailSheet({ orderId, onClose }: OrderDetailSheetProps) {
@@ -100,13 +89,10 @@ export function OrderDetailSheet({ orderId, onClose }: OrderDetailSheetProps) {
                 </div>
               ) : null}
 
-              <div className="flex flex-col gap-1">
-                {timestamps(order).map(({ label, value }) => (
-                  <p key={label} className="text-sm text-muted-foreground">
-                    {label}: {new Date(value).toLocaleString()}
-                  </p>
-                ))}
-              </div>
+              <section className="rounded-lg border p-3">
+                <p className="mb-3 text-xs font-medium text-muted-foreground">Progress</p>
+                <OrderTimeline order={order} />
+              </section>
 
               <div className="flex flex-col gap-3">
                 {order.lines.map((line, index) => (

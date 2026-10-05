@@ -5,6 +5,7 @@ export default function Page() {
   return (
     <OrdersPage
       title="All Orders"
+      description="Every paid order your restaurant has received."
       statuses={ALL_STATUSES}
       defaultSort="newest"
       showStatusFilter

@@ -5,6 +5,7 @@ export default function Page() {
   return (
     <OrdersPage
       title="Active Orders"
+      description="Orders to answer, prepare and hand over."
       statuses={ACTIVE_STATUSES}
       defaultSort="oldest"
       tabs={[

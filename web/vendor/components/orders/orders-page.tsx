@@ -23,6 +23,7 @@ type OrdersPageTab = { label: string; statuses: OrderStatus[]; sort: OrderSort }
 
 type OrdersPageProps = {
   title: string;
+  description: string;
   statuses: OrderStatus[];
   tabs?: OrdersPageTab[];
   defaultSort: OrderSort;
@@ -36,7 +37,7 @@ function tabCount(counts: OrderCounts | undefined, statuses: OrderStatus[]): num
   return statuses.reduce((sum, status) => sum + counts[status], 0);
 }
 
-export function OrdersPage({ title, statuses, tabs, defaultSort, showStatusFilter, emptyTitle, emptyDescription }: OrdersPageProps) {
+export function OrdersPage({ title, description, statuses, tabs, defaultSort, showStatusFilter, emptyTitle, emptyDescription }: OrdersPageProps) {
   const [activeTab, setActiveTab] = useState(0);
   const [statusFilter, setStatusFilter] = useState<OrderStatus | "ALL">("ALL");
   const [page, setPage] = useState(0);
@@ -93,8 +94,9 @@ export function OrdersPage({ title, statuses, tabs, defaultSort, showStatusFilte
   return (
     <div className="flex flex-1 flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          <p className="text-sm text-muted-foreground">{description}</p>
         </div>
         <Button variant="outline" size="sm" onClick={handleRefresh}>
           <RefreshCw className="size-4" />

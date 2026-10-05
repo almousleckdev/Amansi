@@ -84,4 +84,45 @@ describe("OrderList", () => {
     expect(screen.queryByRole("row")).toBeInTheDocument();
     expect(screen.getAllByRole("row")).toHaveLength(1);
   });
+
+  it("shows how long ago the order was paid", () => {
+    const paidAt = new Date(Date.now() - 12 * 60_000).toISOString();
+    render(<OrderList orders={[buildOrder({ paidAt })]} onSelect={() => {}} />);
+
+    expect(screen.getByText("12 min ago")).toBeInTheDocument();
+  });
+
+  it("marks an order whose customer left a note", () => {
+    const { rerender } = render(<OrderList orders={[buildOrder()]} onSelect={() => {}} />);
+    expect(screen.queryByLabelText("The customer left a note")).not.toBeInTheDocument();
+
+    rerender(
+      <OrderList
+        orders={[buildOrder({ delivery: { ...buildOrder().delivery, note: "No spice" } })]}
+        onSelect={() => {}}
+      />,
+    );
+    expect(screen.getByLabelText("The customer left a note")).toBeInTheDocument();
+  });
+
+  it("shows the pictures of up to three dishes and counts the others", () => {
+    const [line] = buildOrder().lines;
+    const lines = ["a", "b", "c", "d", "e"].map((name) => ({ ...line, productName: name, imageUrl: `https://img.test/${name}.png` }));
+    render(<OrderList orders={[buildOrder({ lines })]} onSelect={() => {}} />);
+
+    expect(document.querySelectorAll("img")).toHaveLength(3);
+    expect(screen.getByText("+2")).toBeInTheDocument();
+  });
+
+  it("highlights the orders that wait for an answer", () => {
+    render(
+      <OrderList
+        orders={[buildOrder(), buildOrder({ id: "order-2", reference: "ORD-1002", status: "ACCEPTED", respondBy: null })]}
+        onSelect={() => {}}
+      />,
+    );
+
+    expect(screen.getByText("ORD-1001").closest("tr")).toHaveClass("bg-primary/5");
+    expect(screen.getByText("ORD-1002").closest("tr")).not.toHaveClass("bg-primary/5");
+  });
 });

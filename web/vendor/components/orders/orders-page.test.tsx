@@ -100,6 +100,7 @@ describe("OrdersPage (Active variant)", () => {
       { label: "Preparing", statuses: ["ACCEPTED", "PREPARING"] as OrderStatus[], sort: "newest" as const },
       { label: "Ready", statuses: ["READY_FOR_PICKUP"] as OrderStatus[], sort: "newest" as const },
     ],
+    description: "Orders for the test.",
     emptyTitle: "No active orders",
     emptyDescription: "Your new orders will appear here.",
   };
@@ -196,7 +197,7 @@ describe("OrdersPage (History variant)", () => {
   it("queries the history statuses, newest first, with no tabs", async () => {
     renderWithClient(
       <OrdersPage
-        title="Order History"
+        title="Order History" description="Orders for the test."
         statuses={["REJECTED", "CANCELLED"]}
         defaultSort="newest"
         emptyTitle="No past orders"
@@ -229,7 +230,7 @@ describe("OrdersPage (All variant)", () => {
   it("shows a status filter and queries with the chosen status", async () => {
     renderWithClient(
       <OrdersPage
-        title="All Orders"
+        title="All Orders" description="Orders for the test."
         statuses={allStatuses}
         defaultSort="newest"
         showStatusFilter
