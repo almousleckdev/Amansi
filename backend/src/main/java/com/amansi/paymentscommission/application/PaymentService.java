@@ -18,15 +18,18 @@ public class PaymentService {
     private final OrderPaymentQuery orderPaymentQuery;
     private final PaymentTransactions transactions;
     private final PaymentProvider provider;
+    private final PaymentSettlement settlement;
     private final Clock clock;
     private final String providerName;
 
     public PaymentService(
-            OrderPaymentQuery orderPaymentQuery, PaymentTransactions transactions, PaymentProvider provider, Clock clock,
+            OrderPaymentQuery orderPaymentQuery, PaymentTransactions transactions, PaymentProvider provider,
+            PaymentSettlement settlement, Clock clock,
             @Value("${amansi.payments.provider:stripe}") String providerName) {
         this.orderPaymentQuery = orderPaymentQuery;
         this.transactions = transactions;
         this.provider = provider;
+        this.settlement = settlement;
         this.clock = clock;
         this.providerName = providerName.toUpperCase(Locale.ROOT);
     }
@@ -36,6 +39,9 @@ public class PaymentService {
             .orElseThrow(() -> new ResourceNotFoundException("order not found"));
         if (!order.payable()) {
             throw new ConflictException("this order cannot be paid");
+        }
+        if (!order.restaurantOpen()) {
+            throw new ConflictException("the restaurant is closed now, so this order cannot be paid");
         }
         var existing = transactions.find(customerId, orderId);
         if (existing.isPresent()) {
@@ -56,6 +62,11 @@ public class PaymentService {
     public Payment get(UUID customerId, UUID orderId) {
         return transactions.find(customerId, orderId)
             .orElseThrow(() -> new ResourceNotFoundException("payment not found"));
+    }
+
+    public Payment confirm(UUID customerId, UUID orderId) {
+        var payment = get(customerId, orderId);
+        return settlement.settle(payment.id());
     }
 
     private StartedPayment started(Payment payment) {

@@ -6,6 +6,7 @@ import com.amansi.paymentscommission.domain.PaymentEvent;
 import com.amansi.paymentscommission.domain.PaymentEventType;
 import com.amansi.paymentscommission.domain.PaymentProvider;
 import com.amansi.paymentscommission.domain.ProviderPayment;
+import com.amansi.paymentscommission.domain.ProviderPaymentState;
 import com.amansi.paymentscommission.domain.ProviderRefund;
 import com.amansi.platform.api.ProviderUnavailableException;
 import com.amansi.sharedkernel.Money;
@@ -29,7 +30,10 @@ public class FakePaymentProvider implements PaymentProvider {
     private final List<String> refundKeys = new CopyOnWriteArrayList<>();
     private final List<String> attemptedRefundKeys = new CopyOnWriteArrayList<>();
     private final List<String> cancelledReferences = new CopyOnWriteArrayList<>();
+    private final Map<String, ProviderPaymentState> statesByReference = new ConcurrentHashMap<>();
     private final AtomicInteger createCalls = new AtomicInteger();
+    private final AtomicInteger retrieveCalls = new AtomicInteger();
+    private final Set<String> failingRetrievals = ConcurrentHashMap.newKeySet();
     private volatile CancelResult nextCancelResult = CancelResult.CANCELLED;
     private volatile boolean refundsSucceedImmediately = true;
     private volatile boolean failRefunds;
@@ -47,6 +51,9 @@ public class FakePaymentProvider implements PaymentProvider {
         attemptedRefundKeys.clear();
         cancelledReferences.clear();
         createCalls.set(0);
+        retrieveCalls.set(0);
+        statesByReference.clear();
+        failingRetrievals.clear();
         nextCancelResult = CancelResult.CANCELLED;
         refundsSucceedImmediately = true;
         failRefunds = false;
@@ -94,6 +101,18 @@ public class FakePaymentProvider implements PaymentProvider {
         this.failCreates = value;
     }
 
+    public void providerSays(String reference, ProviderPaymentState state) {
+        statesByReference.put(reference, state);
+    }
+
+    public void failRetrievalsFor(String reference) {
+        failingRetrievals.add(reference);
+    }
+
+    public int retrieveCalls() {
+        return retrieveCalls.get();
+    }
+
     public int createCalls() {
         return createCalls.get();
     }
@@ -125,6 +144,16 @@ public class FakePaymentProvider implements PaymentProvider {
     @Override
     public String clientSecretOf(String providerReference) {
         return "secret_" + providerReference;
+    }
+
+    @Override
+    public ProviderPaymentState retrieve(String providerReference) {
+        retrieveCalls.incrementAndGet();
+        if (failingRetrievals.contains(providerReference)) {
+            throw new ProviderUnavailableException("payment provider is unavailable");
+        }
+        return statesByReference.getOrDefault(
+            providerReference, new ProviderPaymentState(ProviderPaymentState.Status.PENDING, 0, "XOF"));
     }
 
     @Override

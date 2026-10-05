@@ -5,7 +5,6 @@ import com.amansi.sharedkernel.Money;
 public final class OrderPricing {
 
     private static final long METRES_PER_KILOMETRE = 1000L;
-    private static final long BASIS_POINTS_DENOMINATOR = 10_000L;
 
     private OrderPricing() {
     }
@@ -20,13 +19,9 @@ public final class OrderPricing {
             Math.multiplyExact(config.deliveryFeePerKm(), metres), METRES_PER_KILOMETRE / 2) / METRES_PER_KILOMETRE;
         var deliveryFee = Money.of(
             Math.min(config.deliveryMaxFee(), Math.addExact(config.deliveryBaseFee(), distanceFee)), currency);
-        var commission = Money.of(
-            Math.addExact(
-                Math.multiplyExact(subtotal.amountMinorUnits(), (long) config.commissionRateBasisPoints()),
-                BASIS_POINTS_DENOMINATOR / 2) / BASIS_POINTS_DENOMINATOR,
-            currency);
+        var commission = Money.of(config.serviceFee(), currency);
         return new OrderQuote(
-            subtotal, deliveryFee, commission, subtotal.add(deliveryFee).add(commission),
-            config.commissionRateBasisPoints(), metres);
+            subtotal, deliveryFee, commission, Money.of(config.driverFee(), currency),
+            subtotal.add(deliveryFee).add(commission), metres);
     }
 }

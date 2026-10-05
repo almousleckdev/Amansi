@@ -32,6 +32,11 @@ public class PaymentController {
         return StartPaymentResponse.from(service.startPayment(currentCustomerId(), orderId), publishableKey);
     }
 
+    @PostMapping("/confirm")
+    public PaymentStatusResponse confirm(@PathVariable UUID orderId) {
+        return PaymentStatusResponse.from(service.confirm(currentCustomerId(), orderId));
+    }
+
     @GetMapping
     public PaymentStatusResponse status(@PathVariable UUID orderId) {
         return PaymentStatusResponse.from(service.get(currentCustomerId(), orderId));

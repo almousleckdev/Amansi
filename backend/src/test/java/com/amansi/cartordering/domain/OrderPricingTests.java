@@ -9,7 +9,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class OrderPricingTests {
 
-    private static final PricingConfig DEFAULTS = new PricingConfig(500, 100, 3000, 1500);
+    private static final PricingConfig DEFAULTS = new PricingConfig(500, 100, 3000, 750, 150);
 
     private static Money xof(long amount) {
         return Money.of(amount, CurrencyCode.XOF);
@@ -22,22 +22,32 @@ class OrderPricingTests {
         assertThat(quote.subtotal()).isEqualTo(xof(5000));
         assertThat(quote.deliveryFee()).isEqualTo(xof(1140));
         assertThat(quote.commission()).isEqualTo(xof(750));
+        assertThat(quote.driverFee()).isEqualTo(xof(150));
         assertThat(quote.total()).isEqualTo(xof(6890));
-        assertThat(quote.commissionRateBasisPoints()).isEqualTo(1500);
         assertThat(quote.distanceMeters()).isEqualTo(6400);
     }
 
     @Test
-    void commissionRoundsHalvesUp() {
-        assertThat(OrderPricing.quote(xof(5010), 0, DEFAULTS).commission()).isEqualTo(xof(752));
-        assertThat(OrderPricing.quote(xof(5030), 0, DEFAULTS).commission()).isEqualTo(xof(755));
-        assertThat(OrderPricing.quote(xof(5003), 0, DEFAULTS).commission()).isEqualTo(xof(750));
-        assertThat(OrderPricing.quote(xof(5004), 0, DEFAULTS).commission()).isEqualTo(xof(751));
+    void theServiceFeeIsTheSameWhateverIsOrdered() {
+        for (long subtotal : new long[] {0, 1, 999, 2500, 5000, 10000, 50000, 123457}) {
+            assertThat(OrderPricing.quote(xof(subtotal), 1000, DEFAULTS).commission()).isEqualTo(xof(750));
+        }
     }
 
     @Test
-    void aZeroSubtotalHasNoCommission() {
-        assertThat(OrderPricing.quote(xof(0), 1000, DEFAULTS).commission()).isEqualTo(xof(0));
+    void twoDishesCostTheSameServiceFeeAsOne() {
+        var oneDish = OrderPricing.quote(xof(5000), 3000, DEFAULTS);
+        var twoDishes = OrderPricing.quote(xof(10000), 3000, DEFAULTS);
+
+        assertThat(twoDishes.commission()).isEqualTo(oneDish.commission());
+        assertThat(twoDishes.total()).isEqualTo(oneDish.total().add(xof(5000)));
+    }
+
+    @Test
+    void theDriverFeeIsNeverAddedToWhatTheCustomerPays() {
+        var quote = OrderPricing.quote(xof(5000), 6400, DEFAULTS);
+
+        assertThat(quote.total()).isEqualTo(quote.subtotal().add(quote.deliveryFee()).add(quote.commission()));
     }
 
     @Test
@@ -84,13 +94,13 @@ class OrderPricingTests {
 
     @Test
     void theConfigurationValuesAreHonored() {
-        var custom = new PricingConfig(1000, 200, 5000, 500);
+        var custom = new PricingConfig(1000, 200, 5000, 500, 100);
 
         var quote = OrderPricing.quote(xof(10000), 2500, custom);
 
         assertThat(quote.deliveryFee()).isEqualTo(xof(1500));
         assertThat(quote.commission()).isEqualTo(xof(500));
-        assertThat(quote.commissionRateBasisPoints()).isEqualTo(500);
+        assertThat(quote.driverFee()).isEqualTo(xof(100));
         assertThat(quote.total()).isEqualTo(xof(12000));
     }
 
@@ -104,10 +114,10 @@ class OrderPricingTests {
 
     @Test
     void invalidConfigurationIsRejected() {
-        assertThatThrownBy(() -> new PricingConfig(-1, 100, 3000, 1500)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new PricingConfig(500, -1, 3000, 1500)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new PricingConfig(500, 100, 400, 1500)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new PricingConfig(500, 100, 3000, -1)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new PricingConfig(500, 100, 3000, 10001)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new PricingConfig(-1, 100, 3000, 750, 150)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new PricingConfig(500, -1, 3000, 750, 150)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new PricingConfig(500, 100, 400, 750, 150)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new PricingConfig(500, 100, 3000, -1, 150)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new PricingConfig(500, 100, 3000, 750, -1)).isInstanceOf(IllegalArgumentException.class);
     }
 }

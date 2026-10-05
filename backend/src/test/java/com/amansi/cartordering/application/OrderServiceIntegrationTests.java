@@ -60,7 +60,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
         }
     }
 
-    private static final PricingConfig CONFIG = new PricingConfig(500, 100, 3000, 1500);
+    private static final PricingConfig CONFIG = new PricingConfig(500, 100, 3000, 750, 150);
     private static final double NEAR_LATITUDE = 12.6968;
     private static final double LONGITUDE = -8.0029;
     private static final String RECIPIENT_NAME = "Awa Traore";
@@ -154,7 +154,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
         assertThat(quote.distanceMeters()).isBetween(6300L, 6500L);
         assertThat(quote.subtotal()).isEqualTo(xof(6000));
         assertThat(quote.deliveryFee()).isEqualTo(expected.deliveryFee());
-        assertThat(quote.commission()).isEqualTo(xof(900));
+        assertThat(quote.commission()).isEqualTo(xof(750));
         assertThat(quote.total()).isEqualTo(expected.total());
         assertThat(quote.canOrder()).isTrue();
         assertThat(quote.cannotOrderReason()).isNull();
@@ -254,7 +254,8 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
         assertThat(order.delivery().note()).isEqualTo("call on arrival");
         assertThat(order.quote().total()).isEqualTo(quote.total());
         assertThat(order.quote().subtotal()).isEqualTo(xof(6000));
-        assertThat(order.quote().commission()).isEqualTo(xof(900));
+        assertThat(order.quote().commission()).isEqualTo(xof(750));
+        assertThat(order.quote().driverFee()).isEqualTo(xof(150));
         assertThat(order.lines()).hasSize(1);
         var line = order.lines().get(0);
         assertThat(line.productName()).isEqualTo("Riz gras");

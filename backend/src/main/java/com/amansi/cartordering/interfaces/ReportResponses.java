@@ -43,26 +43,26 @@ public final class ReportResponses {
     }
 
     public record Figures(
-        long orders, long foodSales, long total, long deliveryFees, long serviceFees, long averageOrder,
-        long refundedOrders, long refundedFoodSales, long grossFoodSales) {
+        long orders, long foodSales, long total, long deliveryFees, long serviceFees, long driverFees,
+        long averageOrder, long refundedOrders, long refundedFoodSales, long grossFoodSales) {
 
         static Figures of(SalesFigures figures) {
             return new Figures(
                 figures.orders(), figures.foodSales(), figures.total(), figures.deliveryFees(), figures.serviceFees(),
-                figures.averageOrder(), figures.refundedOrders(), figures.refundedFoodSales(),
+                figures.driverFees(), figures.averageOrder(), figures.refundedOrders(), figures.refundedFoodSales(),
                 figures.grossFoodSales());
         }
     }
 
     public record Day(
         LocalDate date, long orders, long foodSales, long total, long refundedFoodSales, long deliveryFees,
-        long serviceFees) {
+        long serviceFees, long driverFees) {
 
         static List<Day> of(List<DailyPoint> points) {
             return points.stream()
                 .map(point -> new Day(
                     point.date(), point.orders(), point.foodSales(), point.total(), point.refundedFoodSales(),
-                    point.deliveryFees(), point.serviceFees()))
+                    point.deliveryFees(), point.serviceFees(), point.driverFees()))
                 .toList();
         }
     }
@@ -88,11 +88,13 @@ public final class ReportResponses {
         }
     }
 
-    public record Business(UUID id, String name, long orders, long foodSales, long serviceFees, long total) {
+    public record Business(
+        UUID id, String name, long orders, long foodSales, long serviceFees, long driverFees, long total) {
 
         static List<Business> of(List<BusinessSales> businesses) {
             return businesses.stream()
-                .map(b -> new Business(b.id(), b.name(), b.orders(), b.foodSales(), b.serviceFees(), b.total()))
+                .map(b -> new Business(
+                    b.id(), b.name(), b.orders(), b.foodSales(), b.serviceFees(), b.driverFees(), b.total()))
                 .toList();
         }
     }

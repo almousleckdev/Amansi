@@ -2,6 +2,8 @@ package com.amansi.cartordering.application;
 
 import com.amansi.cartordering.domain.OrderStatus;
 import com.amansi.cartordering.domain.OrderSystemRepository;
+import com.amansi.vendormanagement.application.StorefrontLocationQueryService;
+import com.amansi.vendormanagement.application.StorefrontLocationQueryService.PublicLocation;
 import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Service;
 
@@ -15,17 +17,24 @@ public class OrderPaymentQuery {
 
     private final OrderTransactions transactions;
     private final OrderSystemRepository system;
+    private final StorefrontLocationQueryService locations;
 
-    public OrderPaymentQuery(OrderTransactions transactions, OrderSystemRepository system) {
+    public OrderPaymentQuery(
+            OrderTransactions transactions, OrderSystemRepository system, StorefrontLocationQueryService locations) {
         this.transactions = transactions;
         this.system = system;
+        this.locations = locations;
     }
 
     public Optional<PayableOrder> findPayable(UUID customerId, UUID orderId) {
         return transactions.find(customerId, orderId)
             .map(order -> new PayableOrder(
                 order.id(), order.customerId(), order.businessId(), order.quote().total(),
-                order.status() == OrderStatus.PENDING_PAYMENT));
+                order.status() == OrderStatus.PENDING_PAYMENT, restaurantCanTakeOrders(order.locationId())));
+    }
+
+    private boolean restaurantCanTakeOrders(UUID locationId) {
+        return locations.find(locationId, null).map(PublicLocation::canOrder).orElse(false);
     }
 
     public Set<UUID> closedWithoutFulfilmentAmong(Set<UUID> orderIds) {

@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
@@ -25,31 +26,42 @@ public class PaymentReconciler {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PaymentReconciler.class);
     private static final int BATCH_SIZE = 100;
+    private static final Duration UNCONFIRMED_AGE = Duration.ofSeconds(20);
 
     private final PaymentSystemRepository payments;
     private final OrderPaymentQuery orderPaymentQuery;
     private final PaymentProvider provider;
     private final RefundService refundService;
+    private final PaymentSettlement settlement;
     private final TransactionTemplate transaction;
     private final Clock clock;
 
     public PaymentReconciler(
             PaymentSystemRepository payments, OrderPaymentQuery orderPaymentQuery, PaymentProvider provider,
-            RefundService refundService, @Qualifier("adminTransactionTemplate") TransactionTemplate transaction,
-            Clock clock) {
+            RefundService refundService, PaymentSettlement settlement,
+            @Qualifier("adminTransactionTemplate") TransactionTemplate transaction, Clock clock) {
         this.payments = payments;
         this.orderPaymentQuery = orderPaymentQuery;
         this.provider = provider;
         this.refundService = refundService;
+        this.settlement = settlement;
         this.transaction = transaction;
         this.clock = clock;
     }
 
     public void runOnce() {
+        settleUnconfirmedPayments();
         sweepCancelledOrders(PaymentStatus.PENDING, this::cancelAtProvider);
         sweepCancelledOrders(PaymentStatus.CAPTURED, captured -> refundService.refund(captured.id()));
         payments.findStuckRefunds(clock.instant().minus(RefundService.STUCK_REFUND_AGE), BATCH_SIZE).forEach(
             payment -> isolated(payment, stuck -> refundService.refund(stuck.id())));
+    }
+
+    private void settleUnconfirmedPayments() {
+        var waitingSince = clock.instant().minus(UNCONFIRMED_AGE);
+        payments.findByStatus(PaymentStatus.PENDING, BATCH_SIZE).stream()
+            .filter(payment -> payment.createdAt().isBefore(waitingSince))
+            .forEach(payment -> isolated(payment, unconfirmed -> settlement.settle(unconfirmed.id())));
     }
 
     private void sweepCancelledOrders(PaymentStatus status, Consumer<Payment> action) {

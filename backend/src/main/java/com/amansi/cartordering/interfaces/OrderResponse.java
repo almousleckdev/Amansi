@@ -20,7 +20,6 @@ public record OrderResponse(
     Price subtotal,
     Price deliveryFee,
     Price commission,
-    int commissionRateBasisPoints,
     Price total,
     Instant placedAt,
     @Nullable Instant paidAt,
@@ -73,7 +72,7 @@ public record OrderResponse(
                     line.quantity(), Price.from(line.unitPrice()), Price.from(line.lineTotal())))
                 .toList(),
             Price.from(quote.subtotal()), Price.from(quote.deliveryFee()), Price.from(quote.commission()),
-            quote.commissionRateBasisPoints(), Price.from(quote.total()), order.placedAt(), order.paidAt(),
+            Price.from(quote.total()), order.placedAt(), order.paidAt(),
             order.acceptedAt(), order.preparingAt(), order.readyAt(), order.rejectedAt(), order.cancelledAt(),
             order.statusReason(), order.paymentDeadline(paymentWindow));
     }

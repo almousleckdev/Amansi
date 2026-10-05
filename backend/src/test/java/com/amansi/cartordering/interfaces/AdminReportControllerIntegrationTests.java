@@ -103,6 +103,7 @@ class AdminReportControllerIntegrationTests extends PostgresRedisIntegrationTest
             .andExpect(jsonPath("$.current.orders").value(5))
             .andExpect(jsonPath("$.current.foodSales").value(24999))
             .andExpect(jsonPath("$.current.serviceFees").value(3750))
+            .andExpect(jsonPath("$.current.driverFees").value(750))
             .andExpect(jsonPath("$.activeBusinesses").value(2))
             .andExpect(jsonPath("$.customers.unique").value(4))
             .andExpect(jsonPath("$.topBusinesses", hasSize(2)))
@@ -137,11 +138,15 @@ class AdminReportControllerIntegrationTests extends PostgresRedisIntegrationTest
                 .header("Authorization", accountant))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.current.serviceFees").value(3750))
+            .andExpect(jsonPath("$.current.driverFees").value(750))
             .andExpect(jsonPath("$.businesses[0].serviceFees").value(3000))
+            .andExpect(jsonPath("$.businesses[0].driverFees").value(600))
             .andExpect(jsonPath("$.businesses[1].serviceFees").value(750))
             .andExpect(jsonPath("$.daily", hasSize(3)))
             .andExpect(jsonPath("$.daily[0].serviceFees").value(750))
+            .andExpect(jsonPath("$.daily[0].driverFees").value(150))
             .andExpect(jsonPath("$.daily[1].serviceFees").value(1500))
+            .andExpect(jsonPath("$.daily[1].driverFees").value(300))
             .andExpect(jsonPath("$.daily[2].serviceFees").value(1500))
             .andExpect(jsonPath("$.daily[1].deliveryFees").value(1600));
     }

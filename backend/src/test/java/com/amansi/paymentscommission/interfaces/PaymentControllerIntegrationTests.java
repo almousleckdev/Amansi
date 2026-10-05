@@ -4,6 +4,7 @@ import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
 import com.amansi.paymentscommission.domain.PaymentEventType;
+import com.amansi.paymentscommission.domain.ProviderPaymentState;
 import com.amansi.testsupport.FakePaymentProvider;
 import com.amansi.testsupport.PostgresRedisIntegrationTest;
 import com.amansi.testsupport.StorefrontSeed;
@@ -95,6 +96,7 @@ class PaymentControllerIntegrationTests extends PostgresRedisIntegrationTest {
         customerToken = tokenFor(customer, ActorType.CUSTOMER);
         business = seed.business("Chez Awa", "ACTIVE");
         location = seed.location(business, "Awa Hamdallaye", 12.6392, -8.0029, "OPEN", 10000);
+        seed.hoursEveryDay(location, business, "00:00", "23:59");
     }
 
     private UUID pendingOrder(UUID owner, String reference) {
@@ -287,5 +289,51 @@ class PaymentControllerIntegrationTests extends PostgresRedisIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.publishableKey").doesNotExist())
             .andExpect(jsonPath("$.clientSecret").doesNotExist());
+    }
+
+    @Test
+    void confirmingAsksTheProviderAndReturnsThePaymentStatus() throws Exception {
+        var orderId = pendingOrder(customer, "AMS-CONFIRM1");
+        var reference = referenceOf(start(orderId));
+        mockMvc.perform(post(paymentUrl(orderId) + "/confirm").header("Authorization", customerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("PENDING"));
+
+        provider.providerSays(reference, new ProviderPaymentState(ProviderPaymentState.Status.SUCCEEDED, 6890, "XOF"));
+
+        mockMvc.perform(post(paymentUrl(orderId) + "/confirm").header("Authorization", customerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("CAPTURED"))
+            .andExpect(jsonPath("$.clientSecret").doesNotExist());
+        assertThat(seed.orderStatus(orderId)).isEqualTo("PLACED");
+    }
+
+    @Test
+    void confirmingIsOnlyForTheCustomerWhoOwnsTheOrder() throws Exception {
+        var orderId = pendingOrder(customer, "AMS-CONFIRM2");
+        start(orderId);
+        var stranger = tokenFor(UUID.randomUUID(), ActorType.CUSTOMER);
+
+        mockMvc.perform(post(paymentUrl(orderId) + "/confirm")).andExpect(status().isUnauthorized());
+        mockMvc.perform(post(paymentUrl(orderId) + "/confirm").header("Authorization", stranger))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void confirmingBeforeAnyPaymentWasStartedIsNotFound() throws Exception {
+        var orderId = pendingOrder(customer, "AMS-CONFIRM3");
+
+        mockMvc.perform(post(paymentUrl(orderId) + "/confirm").header("Authorization", customerToken))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void startingAPaymentForAClosedRestaurantIsAConflictWithTheReason() throws Exception {
+        var orderId = pendingOrder(customer, "AMS-CLOSED01");
+        seed.setLocationStatus(location, "CLOSED");
+
+        mockMvc.perform(post(paymentUrl(orderId)).header("Authorization", customerToken))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.detail").value("the restaurant is closed now, so this order cannot be paid"));
     }
 }

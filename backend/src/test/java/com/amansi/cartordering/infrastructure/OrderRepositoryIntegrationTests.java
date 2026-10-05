@@ -55,7 +55,7 @@ class OrderRepositoryIntegrationTests extends PostgresIntegrationTest {
     }
 
     private static final Instant NOON = Instant.parse("2026-09-26T12:00:00Z");
-    private static final PricingConfig CONFIG = new PricingConfig(500, 100, 3000, 1500);
+    private static final PricingConfig CONFIG = new PricingConfig(500, 100, 3000, 750, 150);
 
     @Autowired
     OrderRepository repository;
@@ -144,6 +144,7 @@ class OrderRepositoryIntegrationTests extends PostgresIntegrationTest {
         assertThat(loaded.delivery().label()).isEqualTo("Home");
         assertThat(loaded.delivery().note()).isEqualTo("call on arrival");
         assertThat(loaded.quote()).isEqualTo(order.quote());
+        assertThat(loaded.quote().driverFee()).isEqualTo(xof(150));
         assertThat(loaded.placedAt()).isEqualTo(NOON);
         assertThat(loaded.cancelledAt()).isNull();
         assertThat(loaded.lines()).hasSize(1);

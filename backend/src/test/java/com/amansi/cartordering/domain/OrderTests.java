@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class OrderTests {
 
     private static final Instant NOW = Instant.parse("2026-09-26T12:00:00Z");
-    private static final PricingConfig CONFIG = new PricingConfig(500, 100, 3000, 1500);
+    private static final PricingConfig CONFIG = new PricingConfig(500, 100, 3000, 750, 150);
     private static final UUID CUSTOMER = UUID.randomUUID();
     private static final UUID BUSINESS = UUID.randomUUID();
     private static final UUID LOCATION = UUID.randomUUID();
@@ -53,7 +53,7 @@ class OrderTests {
         assertThat(order.businessDisplayName()).isEqualTo("Chez Awa");
         assertThat(order.locationName()).isEqualTo("Awa Hamdallaye");
         assertThat(order.delivery().landmark()).isEqualTo("blue gate");
-        assertThat(order.quote().total()).isEqualTo(xof(6000 + 1140 + 900));
+        assertThat(order.quote().total()).isEqualTo(xof(6000 + 1140 + 750));
         assertThat(order.lines()).hasSize(1);
         assertThat(order.lines().get(0).lineTotal()).isEqualTo(xof(6000));
         assertThat(order.placedAt()).isEqualTo(NOW);

@@ -29,7 +29,7 @@ class PlatformOrderReportsImpl extends JdbcOrderReports implements PlatformOrder
         return jdbc.query("""
             select o.business_id, min(o.business_display_name) as name, count(*) as orders,
                    sum(o.subtotal_minor_units) as food_sales, sum(o.commission_minor_units) as service_fees,
-                   sum(o.total_minor_units) as total
+                   sum(o.driver_fee_minor_units) as driver_fees, sum(o.total_minor_units) as total
             from cartordering.orders o
             where %s and %s
             group by o.business_id
@@ -39,7 +39,8 @@ class PlatformOrderReportsImpl extends JdbcOrderReports implements PlatformOrder
             window(period).addValue("limit", limit),
             (rs, rowNum) -> new BusinessSales(
                 (UUID) rs.getObject("business_id"), rs.getString("name"), rs.getLong("orders"),
-                rs.getLong("food_sales"), rs.getLong("service_fees"), rs.getLong("total")));
+                rs.getLong("food_sales"), rs.getLong("service_fees"), rs.getLong("driver_fees"),
+                rs.getLong("total")));
     }
 
     @Override

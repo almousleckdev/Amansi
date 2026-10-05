@@ -16,8 +16,9 @@ class PricingConfiguration {
             @Value("${amansi.pricing.delivery-base-fee:500}") long deliveryBaseFee,
             @Value("${amansi.pricing.delivery-fee-per-km:100}") long deliveryFeePerKm,
             @Value("${amansi.pricing.delivery-max-fee:3000}") long deliveryMaxFee,
-            @Value("${amansi.pricing.commission-rate-basis-points:1500}") int commissionRateBasisPoints) {
-        return new PricingConfig(deliveryBaseFee, deliveryFeePerKm, deliveryMaxFee, commissionRateBasisPoints);
+            @Value("${amansi.pricing.service-fee:750}") long serviceFee,
+            @Value("${amansi.pricing.driver-fee:150}") long driverFee) {
+        return new PricingConfig(deliveryBaseFee, deliveryFeePerKm, deliveryMaxFee, serviceFee, driverFee);
     }
 
     @Bean

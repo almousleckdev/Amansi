@@ -22,7 +22,7 @@ class OrderTransitionTests {
 
     private static final Instant NOW = Instant.parse("2026-09-26T12:00:00Z");
     private static final Instant LATER = NOW.plusSeconds(60);
-    private static final PricingConfig CONFIG = new PricingConfig(500, 100, 3000, 1500);
+    private static final PricingConfig CONFIG = new PricingConfig(500, 100, 3000, 750, 150);
 
     private static Order orderIn(OrderStatus status) {
         var line = OrderLine.of(UUID.randomUUID(), "Riz gras", Money.of(3000, CurrencyCode.XOF), 2, List.of());

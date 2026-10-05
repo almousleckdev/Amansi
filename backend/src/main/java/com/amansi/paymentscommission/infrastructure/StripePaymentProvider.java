@@ -6,6 +6,7 @@ import com.amansi.paymentscommission.domain.PaymentEvent;
 import com.amansi.paymentscommission.domain.PaymentEventType;
 import com.amansi.paymentscommission.domain.PaymentProvider;
 import com.amansi.paymentscommission.domain.ProviderPayment;
+import com.amansi.paymentscommission.domain.ProviderPaymentState;
 import com.amansi.paymentscommission.domain.ProviderRefund;
 import com.amansi.platform.api.ProviderUnavailableException;
 import com.amansi.sharedkernel.Money;
@@ -70,6 +71,25 @@ public class StripePaymentProvider implements PaymentProvider {
         } catch (StripeException e) {
             throw unavailable(e);
         }
+    }
+
+    @Override
+    public ProviderPaymentState retrieve(String providerReference) {
+        try {
+            var intent = PaymentIntent.retrieve(providerReference, options(null));
+            return new ProviderPaymentState(
+                statusOf(intent.getStatus()), intent.getAmount(), intent.getCurrency().toUpperCase(Locale.ROOT));
+        } catch (StripeException e) {
+            throw unavailable(e);
+        }
+    }
+
+    private static ProviderPaymentState.Status statusOf(String stripeStatus) {
+        return switch (stripeStatus) {
+            case SUCCEEDED -> ProviderPaymentState.Status.SUCCEEDED;
+            case CANCELED -> ProviderPaymentState.Status.CANCELLED;
+            default -> ProviderPaymentState.Status.PENDING;
+        };
     }
 
     @Override

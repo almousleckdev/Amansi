@@ -14,6 +14,7 @@ import com.amansi.paymentscommission.domain.Payment;
 import com.amansi.paymentscommission.domain.PaymentEventType;
 import com.amansi.paymentscommission.domain.PaymentStatus;
 import com.amansi.paymentscommission.domain.PaymentSystemRepository;
+import com.amansi.paymentscommission.domain.ProviderPaymentState;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.ProviderUnavailableException;
 import com.amansi.platform.api.ResourceNotFoundException;
@@ -61,6 +62,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 @SpringBootTest
 class PaymentFlowIntegrationTests extends PostgresIntegrationTest {
@@ -126,6 +129,7 @@ class PaymentFlowIntegrationTests extends PostgresIntegrationTest {
         provider.reset();
         business = seed.business("Chez Awa", "ACTIVE");
         location = seed.location(business, "Awa Hamdallaye", 12.6392, -8.0029, "OPEN", 10000);
+        seed.hoursEveryDay(location, business, "00:00", "23:59");
     }
 
     @AfterEach
@@ -276,6 +280,205 @@ class PaymentFlowIntegrationTests extends PostgresIntegrationTest {
         assertThat(seed.orderStatus(orderId)).isEqualTo("PLACED");
         assertThat(system.findByProviderReferenceForUpdate(reference).orElseThrow().status()).isEqualTo(PaymentStatus.CAPTURED);
         assertThat(seed.webhookEventOutcome("evt_1")).isEqualTo("APPLIED");
+    }
+
+    private void providerSaysPaid(String reference, long amount) {
+        provider.providerSays(reference, new ProviderPaymentState(ProviderPaymentState.Status.SUCCEEDED, amount, "XOF"));
+    }
+
+    @Test
+    void confirmingAsksTheProviderAndPlacesTheOrderWithoutAnyWebhook() {
+        var customer = UUID.randomUUID();
+        var orderId = pendingOrder(customer);
+        var reference = startAndGetReference(customer, orderId);
+        providerSaysPaid(reference, 6890);
+
+        var confirmed = asCustomer(customer, () -> payments.confirm(customer, orderId));
+
+        assertThat(confirmed.status()).isEqualTo(PaymentStatus.CAPTURED);
+        assertThat(seed.orderStatus(orderId)).isEqualTo("PLACED");
+        assertThat(seed.orderPaidAt(orderId)).isNotNull();
+    }
+
+    @Test
+    void confirmingChangesNothingWhileTheProviderStillWaitsForTheCustomer() {
+        var customer = UUID.randomUUID();
+        var orderId = pendingOrder(customer);
+        startAndGetReference(customer, orderId);
+
+        var confirmed = asCustomer(customer, () -> payments.confirm(customer, orderId));
+
+        assertThat(confirmed.status()).isEqualTo(PaymentStatus.PENDING);
+        assertThat(seed.orderStatus(orderId)).isEqualTo("PENDING_PAYMENT");
+    }
+
+    @Test
+    void confirmingRefusesAnAmountThatIsNotTheOrderTotal() {
+        var customer = UUID.randomUUID();
+        var orderId = pendingOrder(customer);
+        var reference = startAndGetReference(customer, orderId);
+        providerSaysPaid(reference, 100);
+
+        var confirmed = asCustomer(customer, () -> payments.confirm(customer, orderId));
+
+        assertThat(confirmed.status()).isEqualTo(PaymentStatus.PENDING);
+        assertThat(seed.orderStatus(orderId)).isEqualTo("PENDING_PAYMENT");
+    }
+
+    @Test
+    void confirmingTwiceOrAfterTheWebhookPlacesTheOrderOnlyOnce() {
+        var customer = UUID.randomUUID();
+        var orderId = pendingOrder(customer);
+        var reference = startAndGetReference(customer, orderId);
+        providerSaysPaid(reference, 6890);
+
+        asCustomer(customer, () -> payments.confirm(customer, orderId));
+        asCustomer(customer, () -> payments.confirm(customer, orderId));
+        webhook("evt_late", PaymentEventType.PAYMENT_SUCCEEDED, reference, 6890);
+
+        verify(orderPaymentService, times(1)).markPaid(orderId);
+        assertThat(seed.orderStatus(orderId)).isEqualTo("PLACED");
+    }
+
+    @Test
+    void anotherCustomerCannotConfirmAnOrdersPayment() {
+        var customer = UUID.randomUUID();
+        var orderId = pendingOrder(customer);
+        var reference = startAndGetReference(customer, orderId);
+        providerSaysPaid(reference, 6890);
+        var stranger = UUID.randomUUID();
+
+        assertThatThrownBy(() -> asCustomer(stranger, () -> payments.confirm(stranger, orderId)))
+            .isInstanceOf(com.amansi.platform.api.ResourceNotFoundException.class);
+        assertThat(seed.orderStatus(orderId)).isEqualTo("PENDING_PAYMENT");
+    }
+
+    @Test
+    void confirmingMarksAPaymentTheProviderCancelledAsFailed() {
+        var customer = UUID.randomUUID();
+        var orderId = pendingOrder(customer);
+        var reference = startAndGetReference(customer, orderId);
+        provider.providerSays(reference, new ProviderPaymentState(ProviderPaymentState.Status.CANCELLED, 6890, "XOF"));
+
+        var confirmed = asCustomer(customer, () -> payments.confirm(customer, orderId));
+
+        assertThat(confirmed.status()).isEqualTo(PaymentStatus.FAILED);
+        assertThat(seed.orderStatus(orderId)).isEqualTo("PENDING_PAYMENT");
+    }
+
+    @Test
+    void theReconcilerSettlesAPaymentTheWebhookNeverReported() {
+        var customer = UUID.randomUUID();
+        var orderId = pendingOrder(customer);
+        var reference = startAndGetReference(customer, orderId);
+        seed.setPaymentCreatedAt(system.findByProviderReferenceForUpdate(reference).orElseThrow().id(), NOON.minusSeconds(60));
+        providerSaysPaid(reference, 6890);
+
+        reconciler.runOnce();
+
+        assertThat(seed.orderStatus(orderId)).isEqualTo("PLACED");
+        assertThat(system.findByProviderReferenceForUpdate(reference).orElseThrow().status()).isEqualTo(PaymentStatus.CAPTURED);
+    }
+
+    @Test
+    void theReconcilerLeavesAFreshPaymentToTheWebhookAndTheApp() {
+        var customer = UUID.randomUUID();
+        var orderId = pendingOrder(customer);
+        var reference = startAndGetReference(customer, orderId);
+        providerSaysPaid(reference, 6890);
+
+        reconciler.runOnce();
+
+        assertThat(provider.retrieveCalls()).isZero();
+        assertThat(seed.orderStatus(orderId)).isEqualTo("PENDING_PAYMENT");
+    }
+
+    @Test
+    void aPaymentThatSucceededAfterTheOrderExpiredIsRefundedByTheReconciler() {
+        var customer = UUID.randomUUID();
+        var orderId = pendingOrder(customer);
+        var reference = startAndGetReference(customer, orderId);
+        seed.setPaymentCreatedAt(system.findByProviderReferenceForUpdate(reference).orElseThrow().id(), NOON.minusSeconds(60));
+        asCustomer(customer, () -> orders.cancel(customer, orderId));
+        provider.cancelResult(CancelResult.ALREADY_SUCCEEDED);
+        providerSaysPaid(reference, 6890);
+
+        reconciler.runOnce();
+        reconciler.runOnce();
+
+        assertThat(system.findByProviderReferenceForUpdate(reference).orElseThrow().status()).isEqualTo(PaymentStatus.REFUNDED);
+        assertThat(seed.orderStatus(orderId)).isEqualTo("CANCELLED");
+    }
+
+    @Test
+    void onePaymentTheProviderCannotAnswerForDoesNotStopTheOthersFromBeingSettled() {
+        var first = UUID.randomUUID();
+        var second = UUID.randomUUID();
+        var firstOrder = pendingOrder(first);
+        var secondOrder = pendingOrder(second);
+        var firstReference = startAndGetReference(first, firstOrder);
+        var secondReference = startAndGetReference(second, secondOrder);
+        for (var reference : new String[] {firstReference, secondReference}) {
+            seed.setPaymentCreatedAt(system.findByProviderReferenceForUpdate(reference).orElseThrow().id(), NOON.minusSeconds(60));
+        }
+        provider.failRetrievalsFor(firstReference);
+        providerSaysPaid(secondReference, 6890);
+
+        reconciler.runOnce();
+
+        assertThat(seed.orderStatus(firstOrder)).isEqualTo("PENDING_PAYMENT");
+        assertThat(seed.orderStatus(secondOrder)).isEqualTo("PLACED");
+    }
+
+    @Test
+    void anOrderCannotBePaidForOnceTheRestaurantIsClosed() {
+        var customer = UUID.randomUUID();
+        var orderId = pendingOrder(customer);
+        seed.setLocationStatus(location, "CLOSED");
+
+        assertThatThrownBy(() -> asCustomer(customer, () -> payments.startPayment(customer, orderId)))
+            .isInstanceOf(com.amansi.platform.api.ConflictException.class)
+            .hasMessageContaining("closed");
+        assertThat(provider.createCalls()).isZero();
+    }
+
+    @Test
+    void anOrderCannotBePaidForOutsideOpeningHours() {
+        var customer = UUID.randomUUID();
+        var orderId = pendingOrder(customer);
+        seed.reset();
+        business = seed.business("Chez Awa", "ACTIVE");
+        location = seed.location(business, "Awa Hamdallaye", 12.6392, -8.0029, "OPEN", 10000);
+        seed.hoursEveryDay(location, business, "06:00", "11:00");
+        var lateOrder = seed.orderWithTotal(customer, business, location, "AMS-LATE", "PENDING_PAYMENT", 6890, NOON);
+
+        assertThatThrownBy(() -> asCustomer(customer, () -> payments.startPayment(customer, lateOrder)))
+            .isInstanceOf(com.amansi.platform.api.ConflictException.class);
+        assertThat(orderId).isNotNull();
+    }
+
+    @Test
+    void aPaymentAlreadyStartedCannotBeRestartedAfterTheRestaurantCloses() {
+        var customer = UUID.randomUUID();
+        var orderId = pendingOrder(customer);
+        asCustomer(customer, () -> payments.startPayment(customer, orderId));
+        seed.setLocationStatus(location, "TEMPORARILY_UNAVAILABLE");
+
+        assertThatThrownBy(() -> asCustomer(customer, () -> payments.startPayment(customer, orderId)))
+            .isInstanceOf(com.amansi.platform.api.ConflictException.class);
+    }
+
+    @Test
+    void aPaymentThatWasAlreadyTakenIsStillSettledWhenTheRestaurantClosedMeanwhile() {
+        var customer = UUID.randomUUID();
+        var orderId = pendingOrder(customer);
+        var reference = startAndGetReference(customer, orderId);
+        seed.setLocationStatus(location, "CLOSED");
+        providerSaysPaid(reference, 6890);
+
+        var confirmed = asCustomer(customer, () -> payments.confirm(customer, orderId));
+
+        assertThat(confirmed.status()).isEqualTo(PaymentStatus.CAPTURED);
     }
 
     @Test

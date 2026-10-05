@@ -33,7 +33,7 @@ final class OrderRows {
         delivery_latitude, delivery_longitude, delivery_landmark, delivery_label, delivery_note,
         delivery_recipient_name, delivery_recipient_phone, delivery_street, delivery_neighborhood, delivery_city,
         delivery_building_details, distance_meters,
-        subtotal_minor_units, delivery_fee_minor_units, commission_minor_units, commission_rate_basis_points,
+        subtotal_minor_units, delivery_fee_minor_units, commission_minor_units, driver_fee_minor_units,
         total_minor_units, currency, placed_at, paid_at, accepted_at, preparing_at, ready_at, rejected_at,
         cancelled_at, cancel_reason, status_reason, updated_at
         """;
@@ -67,8 +67,8 @@ final class OrderRows {
             Money.of(rs.getLong("subtotal_minor_units"), currency),
             Money.of(rs.getLong("delivery_fee_minor_units"), currency),
             Money.of(rs.getLong("commission_minor_units"), currency),
+            Money.of(rs.getLong("driver_fee_minor_units"), currency),
             Money.of(rs.getLong("total_minor_units"), currency),
-            rs.getInt("commission_rate_basis_points"),
             rs.getLong("distance_meters"));
         var delivery = new DeliveryAddress(
             GeoPoint.of(rs.getDouble("delivery_latitude"), rs.getDouble("delivery_longitude")),

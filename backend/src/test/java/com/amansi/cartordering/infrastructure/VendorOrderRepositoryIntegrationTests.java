@@ -47,7 +47,7 @@ class VendorOrderRepositoryIntegrationTests extends PostgresIntegrationTest {
 
     private static final Instant NOON = Instant.parse("2026-09-26T12:00:00Z");
     private static final Set<OrderStatus> ALL_PAID = EnumSet.complementOf(EnumSet.of(OrderStatus.PENDING_PAYMENT));
-    private static final PricingConfig CONFIG = new PricingConfig(500, 100, 3000, 1500);
+    private static final PricingConfig CONFIG = new PricingConfig(500, 100, 3000, 750, 150);
 
     @Autowired
     VendorOrderRepository repository;

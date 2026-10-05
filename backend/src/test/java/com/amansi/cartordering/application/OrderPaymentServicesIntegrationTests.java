@@ -65,6 +65,7 @@ class OrderPaymentServicesIntegrationTests extends PostgresIntegrationTest {
         seed.reset();
         business = seed.business("Chez Awa", "ACTIVE");
         location = seed.location(business, "Awa Hamdallaye", 12.6392, -8.0029, "OPEN", 10000);
+        seed.hoursEveryDay(location, business, "00:00", "23:59");
     }
 
     @AfterEach

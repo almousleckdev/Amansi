@@ -39,7 +39,7 @@ class OrderRepositoryImpl implements OrderRepository {
             delivery.recipientName(), delivery.recipientPhone(), delivery.street(), delivery.neighborhood(),
             delivery.city(), delivery.buildingDetails(),
             quote.distanceMeters(), quote.subtotal().amountMinorUnits(), quote.deliveryFee().amountMinorUnits(),
-            quote.commission().amountMinorUnits(), quote.commissionRateBasisPoints(), quote.total().amountMinorUnits(),
+            quote.commission().amountMinorUnits(), quote.driverFee().amountMinorUnits(), quote.total().amountMinorUnits(),
             quote.subtotal().currency().name(), Timestamp.from(order.placedAt()), OrderRows.timestampOf(order.paidAt()),
             OrderRows.timestampOf(order.acceptedAt()), OrderRows.timestampOf(order.preparingAt()),
             OrderRows.timestampOf(order.readyAt()), OrderRows.timestampOf(order.rejectedAt()),

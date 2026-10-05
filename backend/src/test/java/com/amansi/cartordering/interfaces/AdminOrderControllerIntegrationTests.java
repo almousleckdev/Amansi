@@ -198,7 +198,9 @@ class AdminOrderControllerIntegrationTests extends PostgresRedisIntegrationTest 
             .andExpect(jsonPath("$.order.lines[0].quantity").value(2))
             .andExpect(jsonPath("$.order.total.amountMinorUnits").value(6890))
             .andExpect(jsonPath("$.order.delivery.recipientName").value("Awa Traore"))
-            .andExpect(jsonPath("$.customerId").value(customer.toString()));
+            .andExpect(jsonPath("$.customerId").value(customer.toString()))
+            .andExpect(jsonPath("$.driverFee").value(150))
+            .andExpect(jsonPath("$.order.driverFee").doesNotExist());
     }
 
     @Test

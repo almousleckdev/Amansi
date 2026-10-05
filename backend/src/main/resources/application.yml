@@ -61,7 +61,8 @@ amansi:
     delivery-base-fee: 500
     delivery-fee-per-km: 100
     delivery-max-fee: 3000
-    commission-rate-basis-points: 1500
+    service-fee: 750
+    driver-fee: 150
   jobs:
     enabled: true
   orders:

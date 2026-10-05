@@ -30,6 +30,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -171,6 +172,42 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
     }
 
     @Test
+    void theServiceFeeStaysTheSameWhateverTheCustomerOrders() throws Exception {
+        long feeForTwo = serviceFeeFor(2);
+        long feeForTen = serviceFeeFor(10);
+
+        assertThat(feeForTwo).isEqualTo(750);
+        assertThat(feeForTen).isEqualTo(750);
+    }
+
+    private long serviceFeeFor(int quantity) throws Exception {
+        mockMvc.perform(delete(CART)
+            .header("Authorization", customerToken));
+        fillCart(customerToken, quantity);
+        var body = mockMvc.perform(post(QUOTE).header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content("{" + ONE_OFF + "}"))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        var matcher = java.util.regex.Pattern.compile("\"commission\":\\{\"amountMinorUnits\":(\\d+)").matcher(body);
+        assertThat(matcher.find()).isTrue();
+        return Long.parseLong(matcher.group(1));
+    }
+
+    @Test
+    void theDriverFeeIsNeverShownToTheCustomer() throws Exception {
+        fillCart(customerToken, 2);
+        var total = quotedTotal(customerToken);
+
+        mockMvc.perform(post(ORDERS).header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content(placeBody(ONE_OFF, total)))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.driverFee").doesNotExist());
+
+        mockMvc.perform(post(QUOTE).header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content("{" + ONE_OFF + "}"))
+            .andExpect(jsonPath("$.driverFee").doesNotExist());
+    }
+
+    @Test
     void aQuoteForAnEmptyCartCannotBeOrdered() throws Exception {
         mockMvc.perform(post(QUOTE).header("Authorization", customerToken)
                 .contentType(MediaType.APPLICATION_JSON).content("{" + ONE_OFF + "}"))
@@ -199,7 +236,6 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
             .andExpect(jsonPath("$.lines[0].lineTotal.amountMinorUnits").value(5000))
             .andExpect(jsonPath("$.subtotal.amountMinorUnits").value(5000))
             .andExpect(jsonPath("$.commission.amountMinorUnits").value(750))
-            .andExpect(jsonPath("$.commissionRateBasisPoints").value(1500))
             .andExpect(jsonPath("$.total.amountMinorUnits").value(total))
             .andExpect(jsonPath("$.placedAt").exists())
             .andExpect(jsonPath("$.paidAt").doesNotExist())

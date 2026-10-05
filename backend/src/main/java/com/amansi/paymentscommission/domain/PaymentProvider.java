@@ -10,6 +10,8 @@ public interface PaymentProvider {
 
     String clientSecretOf(String providerReference);
 
+    ProviderPaymentState retrieve(String providerReference);
+
     CancelResult cancelPayment(String providerReference);
 
     ProviderRefund refund(String providerReference, Money amount, String idempotencyKey);

@@ -11,10 +11,10 @@ public final class OrderReports {
     }
 
     public record SalesFigures(
-        long orders, long foodSales, long total, long deliveryFees, long serviceFees, long refundedOrders,
-        long refundedFoodSales) {
+        long orders, long foodSales, long total, long deliveryFees, long serviceFees, long driverFees,
+        long refundedOrders, long refundedFoodSales) {
 
-        public static final SalesFigures NONE = new SalesFigures(0, 0, 0, 0, 0, 0, 0);
+        public static final SalesFigures NONE = new SalesFigures(0, 0, 0, 0, 0, 0, 0, 0);
 
         public long averageOrder() {
             return orders == 0 ? 0 : Math.round((double) foodSales / orders);
@@ -27,7 +27,7 @@ public final class OrderReports {
 
     public record DailyPoint(
         LocalDate date, long orders, long foodSales, long total, long refundedFoodSales, long deliveryFees,
-        long serviceFees) {
+        long serviceFees, long driverFees) {
     }
 
     public record ProductSales(String name, long quantity, long foodSales) {
@@ -52,7 +52,8 @@ public final class OrderReports {
     public record FrequencyBucket(String label, long customers) {
     }
 
-    public record BusinessSales(UUID id, String name, long orders, long foodSales, long serviceFees, long total) {
+    public record BusinessSales(
+        UUID id, String name, long orders, long foodSales, long serviceFees, long driverFees, long total) {
     }
 
     public record BusinessBalance(

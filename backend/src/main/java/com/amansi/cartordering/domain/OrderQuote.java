@@ -6,7 +6,7 @@ public record OrderQuote(
     Money subtotal,
     Money deliveryFee,
     Money commission,
+    Money driverFee,
     Money total,
-    int commissionRateBasisPoints,
     long distanceMeters) {
 }

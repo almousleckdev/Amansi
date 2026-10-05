@@ -1,6 +1,5 @@
 package com.amansi.paymentscommission.application;
 
-import com.amansi.cartordering.application.OrderPaymentService;
 import com.amansi.paymentscommission.domain.Payment;
 import com.amansi.paymentscommission.domain.PaymentEvent;
 import com.amansi.paymentscommission.domain.PaymentEventType;
@@ -18,25 +17,24 @@ import java.time.Instant;
 @Service
 public class WebhookService {
 
-    private static final String OUTCOME_APPLIED = "APPLIED";
-    private static final String OUTCOME_IGNORED = "IGNORED";
-    private static final String OUTCOME_REJECTED = "REJECTED";
+    private static final String OUTCOME_APPLIED = PaymentCapture.APPLIED;
+    private static final String OUTCOME_IGNORED = PaymentCapture.IGNORED;
 
     private final PaymentProvider provider;
     private final PaymentSystemRepository payments;
     private final WebhookEventRepository events;
-    private final OrderPaymentService orderPaymentService;
+    private final PaymentCapture capture;
     private final TransactionTemplate transaction;
     private final Clock clock;
 
     public WebhookService(
             PaymentProvider provider, PaymentSystemRepository payments, WebhookEventRepository events,
-            OrderPaymentService orderPaymentService,
+            PaymentCapture capture,
             @Qualifier("adminTransactionTemplate") TransactionTemplate transaction, Clock clock) {
         this.provider = provider;
         this.payments = payments;
         this.events = events;
-        this.orderPaymentService = orderPaymentService;
+        this.capture = capture;
         this.transaction = transaction;
         this.clock = clock;
     }
@@ -63,7 +61,7 @@ public class WebhookService {
         }
         var payment = found.get();
         var outcome = switch (event.type()) {
-            case PAYMENT_SUCCEEDED -> capture(payment, event, now);
+            case PAYMENT_SUCCEEDED -> capture.capture(payment, event.amountMinorUnits(), event.currency(), now);
             case PAYMENT_FAILED -> OUTCOME_APPLIED;
             case PAYMENT_CANCELLED -> failIfPending(payment, now);
             case REFUND_SUCCEEDED -> completeRefund(payment, event, now);
@@ -71,25 +69,6 @@ public class WebhookService {
             case IGNORED -> OUTCOME_IGNORED;
         };
         events.recordOutcome(event.providerEventId(), payment.id(), outcome);
-    }
-
-    private String capture(Payment payment, PaymentEvent event, Instant now) {
-        if (!matchesAmount(payment, event)) {
-            return OUTCOME_REJECTED;
-        }
-        if (payment.status() != PaymentStatus.PENDING && payment.status() != PaymentStatus.FAILED) {
-            return OUTCOME_IGNORED;
-        }
-        payment.capture(now);
-        payments.save(payment);
-        orderPaymentService.markPaid(payment.orderId());
-        return OUTCOME_APPLIED;
-    }
-
-    private boolean matchesAmount(Payment payment, PaymentEvent event) {
-        return payment.amount().amountMinorUnits() == event.amountMinorUnits()
-            && event.currency() != null
-            && payment.amount().currency().name().equalsIgnoreCase(event.currency());
     }
 
     private String failIfPending(Payment payment, Instant now) {
