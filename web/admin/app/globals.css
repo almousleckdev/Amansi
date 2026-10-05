@@ -16,6 +16,10 @@
     --color-sidebar-primary: var(--sidebar-primary);
     --color-sidebar-foreground: var(--sidebar-foreground);
     --color-sidebar: var(--sidebar);
+    --color-viz-1: var(--viz-1);
+    --color-viz-2: var(--viz-2);
+    --color-viz-previous: var(--viz-previous);
+    --color-viz-negative: var(--viz-negative);
     --color-chart-5: var(--chart-5);
     --color-chart-4: var(--chart-4);
     --color-chart-3: var(--chart-3);
@@ -76,6 +80,11 @@
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
+    --viz-1: #168f68;
+    --viz-2: #3b6fd9;
+    --viz-previous: #a3a39b;
+    --viz-negative: #c93b3b;
+    --viz-grid: oklch(0.92 0 0);
     --radius: 0.625rem;
     --sidebar: oklch(0.985 0 0);
     --sidebar-foreground: oklch(0.145 0 0);
@@ -113,6 +122,11 @@
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
+    --viz-1: #1f9a74;
+    --viz-2: #3987e5;
+    --viz-previous: #77776f;
+    --viz-negative: #e66767;
+    --viz-grid: oklch(1 0 0 / 10%);
     --sidebar: oklch(0.205 0 0);
     --sidebar-foreground: oklch(0.985 0 0);
     --sidebar-primary: oklch(0.6 0.07 174.8);

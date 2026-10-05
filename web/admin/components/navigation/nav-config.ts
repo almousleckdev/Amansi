@@ -51,17 +51,17 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Analytics",
     items: [
-      { label: "Overview", href: "/analytics/overview", icon: BarChart3 },
-      { label: "Sales", href: "/analytics/sales", icon: BarChart3 },
+      { label: "Overview", href: "/analytics/overview", icon: BarChart3, permission: "ANALYTICS_READ" },
+      { label: "Sales", href: "/analytics/sales", icon: BarChart3, permission: "ANALYTICS_READ" },
     ],
   },
   {
     label: "Finance",
     items: [
-      { label: "Transactions", href: "/finance/transactions", icon: Receipt },
-      { label: "Commissions", href: "/finance/commissions", icon: Percent },
-      { label: "Refunds", href: "/finance/refunds", icon: RotateCcw },
-      { label: "Payouts", href: "/finance/payouts", icon: Wallet },
+      { label: "Transactions", href: "/finance/transactions", icon: Receipt, permission: "FINANCE_READ" },
+      { label: "Commissions", href: "/finance/commissions", icon: Percent, permission: "FINANCE_READ" },
+      { label: "Refunds", href: "/finance/refunds", icon: RotateCcw, permission: "FINANCE_READ" },
+      { label: "Payouts", href: "/finance/payouts", icon: Wallet, permission: "FINANCE_READ" },
     ],
   },
   {

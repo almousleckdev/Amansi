@@ -32,6 +32,9 @@ export const PERMISSIONS = [
   "ROLE_ASSIGN",
   "AUDIT_LOG_READ",
   "ORDER_READ",
+  "ANALYTICS_READ",
+  "FINANCE_READ",
+  "PAYMENT_REFUND",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
