@@ -26,6 +26,7 @@ public record OrderResponse(
     @Nullable Instant acceptedAt,
     @Nullable Instant preparingAt,
     @Nullable Instant readyAt,
+    @Nullable Instant deliveredAt,
     @Nullable Instant rejectedAt,
     @Nullable Instant cancelledAt,
     @Nullable String statusReason,
@@ -73,7 +74,7 @@ public record OrderResponse(
                 .toList(),
             Price.from(quote.subtotal()), Price.from(quote.deliveryFee()), Price.from(quote.commission()),
             Price.from(quote.total()), order.placedAt(), order.paidAt(),
-            order.acceptedAt(), order.preparingAt(), order.readyAt(), order.rejectedAt(), order.cancelledAt(),
+            order.acceptedAt(), order.preparingAt(), order.readyAt(), order.deliveredAt(), order.rejectedAt(), order.cancelledAt(),
             order.statusReason(), order.paymentDeadline(paymentWindow));
     }
 }

@@ -1,6 +1,6 @@
 import type { Money } from "@/lib/menu/types";
 
-export type OrderStatus = "PLACED" | "ACCEPTED" | "PREPARING" | "READY_FOR_PICKUP" | "REJECTED" | "CANCELLED";
+export type OrderStatus = "PLACED" | "ACCEPTED" | "PREPARING" | "READY_FOR_PICKUP" | "DELIVERED" | "REJECTED" | "CANCELLED";
 
 export type OrderAction = "accept" | "reject" | "prepare" | "ready" | "cancel";
 
@@ -40,6 +40,7 @@ export type VendorOrder = {
   acceptedAt: string | null;
   preparingAt: string | null;
   readyAt: string | null;
+  deliveredAt: string | null;
   rejectedAt: string | null;
   cancelledAt: string | null;
   respondBy: string | null;

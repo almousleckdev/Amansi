@@ -30,7 +30,7 @@ class OrderRepositoryImpl implements OrderRepository {
         var delivery = order.delivery();
         var inserted = jdbc.update("""
             insert into cartordering.orders (%s)
-            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             on conflict (reference) do nothing
             """.formatted(OrderRows.COLUMNS),
             order.id(), order.customerId(), order.businessId(), order.locationId(), order.businessDisplayName(),
@@ -42,9 +42,9 @@ class OrderRepositoryImpl implements OrderRepository {
             quote.commission().amountMinorUnits(), quote.driverFee().amountMinorUnits(), quote.total().amountMinorUnits(),
             quote.subtotal().currency().name(), Timestamp.from(order.placedAt()), OrderRows.timestampOf(order.paidAt()),
             OrderRows.timestampOf(order.acceptedAt()), OrderRows.timestampOf(order.preparingAt()),
-            OrderRows.timestampOf(order.readyAt()), OrderRows.timestampOf(order.rejectedAt()),
-            OrderRows.timestampOf(order.cancelledAt()), OrderRows.cancelReasonName(order.cancelReason()),
-            order.statusReason(), Timestamp.from(order.updatedAt()));
+            OrderRows.timestampOf(order.readyAt()), OrderRows.timestampOf(order.deliveredAt()),
+            OrderRows.timestampOf(order.rejectedAt()), OrderRows.timestampOf(order.cancelledAt()),
+            OrderRows.cancelReasonName(order.cancelReason()), order.statusReason(), Timestamp.from(order.updatedAt()));
         if (inserted == 0) {
             return false;
         }
@@ -76,15 +76,16 @@ class OrderRepositoryImpl implements OrderRepository {
     public boolean update(Order order, OrderStatus expectedStatus) {
         var affected = jdbc.update("""
             update cartordering.orders
-            set status = ?, paid_at = ?, accepted_at = ?, preparing_at = ?, ready_at = ?, rejected_at = ?,
-                cancelled_at = ?, cancel_reason = ?, status_reason = ?, updated_at = ?
+            set status = ?, paid_at = ?, accepted_at = ?, preparing_at = ?, ready_at = ?, delivered_at = ?,
+                rejected_at = ?, cancelled_at = ?, cancel_reason = ?, status_reason = ?, updated_at = ?
             where id = ? and customer_id = ? and status = ?
             """,
             order.status().name(), OrderRows.timestampOf(order.paidAt()), OrderRows.timestampOf(order.acceptedAt()),
             OrderRows.timestampOf(order.preparingAt()), OrderRows.timestampOf(order.readyAt()),
-            OrderRows.timestampOf(order.rejectedAt()), OrderRows.timestampOf(order.cancelledAt()),
-            OrderRows.cancelReasonName(order.cancelReason()), order.statusReason(),
-            Timestamp.from(order.updatedAt()), order.id(), order.customerId(), expectedStatus.name());
+            OrderRows.timestampOf(order.deliveredAt()), OrderRows.timestampOf(order.rejectedAt()),
+            OrderRows.timestampOf(order.cancelledAt()), OrderRows.cancelReasonName(order.cancelReason()),
+            order.statusReason(), Timestamp.from(order.updatedAt()), order.id(), order.customerId(),
+            expectedStatus.name());
         return affected == 1;
     }
 

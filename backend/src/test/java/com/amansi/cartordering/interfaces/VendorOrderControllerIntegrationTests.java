@@ -45,7 +45,7 @@ class VendorOrderControllerIntegrationTests extends PostgresRedisIntegrationTest
     private static final String BASE = "/api/v1/vendor/orders";
     private static final Set<String> ORDER_KEYS = Set.of(
         "id", "reference", "status", "statusReason", "location", "delivery", "lines", "subtotal", "placedAt",
-        "paidAt", "acceptedAt", "preparingAt", "readyAt", "rejectedAt", "cancelledAt", "respondBy");
+        "paidAt", "acceptedAt", "preparingAt", "readyAt", "deliveredAt", "rejectedAt", "cancelledAt", "respondBy");
     private static final Set<String> LOCATION_KEYS = Set.of("id", "name");
     private static final Set<String> DELIVERY_KEYS = Set.of(
         "recipientName", "recipientPhone", "landmark", "street", "neighborhood", "city", "buildingDetails", "note");
@@ -93,6 +93,8 @@ class VendorOrderControllerIntegrationTests extends PostgresRedisIntegrationTest
         businessB = seed.business("Chez Bakary", "ACTIVE");
         locationA = seed.location(businessA, "Awa Hamdallaye", 12.64, -8.0, "OPEN", 5000);
         locationB = seed.location(businessB, "Bakary ACI", 12.64, -8.0, "OPEN", 5000);
+        seed.hoursEveryDay(locationA, businessA, "08:00", "22:00");
+        seed.hoursEveryDay(locationB, businessB, "08:00", "22:00");
         var category = seed.category("Mains", "ACTIVE");
         productA = seed.product(businessA, category, "Riz gras", 2500, "ACTIVE");
         productB = seed.product(businessB, category, "Riz gras", 2500, "ACTIVE");
@@ -277,7 +279,8 @@ class VendorOrderControllerIntegrationTests extends PostgresRedisIntegrationTest
 
         mockMvc.perform(get(BASE + "/counts").header("Authorization", tokenA))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.length()").value(6))
+            .andExpect(jsonPath("$.length()").value(7))
+            .andExpect(jsonPath("$.DELIVERED").value(0))
             .andExpect(jsonPath("$.PLACED").value(2))
             .andExpect(jsonPath("$.ACCEPTED").value(1))
             .andExpect(jsonPath("$.PREPARING").value(0))

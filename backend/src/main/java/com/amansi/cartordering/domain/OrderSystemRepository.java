@@ -9,6 +9,8 @@ public interface OrderSystemRepository {
 
     boolean markPaid(UUID orderId, Instant now);
 
+    boolean markDelivered(UUID orderId, Instant now);
+
     Optional<OrderStatus> statusOf(UUID orderId);
 
     int expireUnpaid(Instant placedBefore, Instant now);

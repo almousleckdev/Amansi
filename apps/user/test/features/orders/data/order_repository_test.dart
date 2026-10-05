@@ -148,5 +148,9 @@ void main() {
     expect(OrderStatus.cancelled.isClosed, isTrue);
     expect(OrderStatus.rejected.isClosed, isTrue);
     expect(OrderStatus.preparing.isInProgress, isTrue);
+    expect(OrderStatus.delivered.isInProgress, isFalse);
+    expect(OrderStatus.delivered.isClosed, isFalse);
+    expect(OrderStatus.delivered.canBeCancelledByCustomer, isFalse);
+    expect(OrderStatus.parse('DELIVERED'), OrderStatus.delivered);
   });
 }

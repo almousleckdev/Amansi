@@ -44,5 +44,8 @@ public enum Permission {
     ANALYTICS_READ,
     FINANCE_READ,
 
+    DELIVERY_READ,
+    DELIVERY_MANAGE,
+
     PAYMENT_REFUND
 }

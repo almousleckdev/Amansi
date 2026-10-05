@@ -34,16 +34,17 @@ final class OrderRows {
         delivery_recipient_name, delivery_recipient_phone, delivery_street, delivery_neighborhood, delivery_city,
         delivery_building_details, distance_meters,
         subtotal_minor_units, delivery_fee_minor_units, commission_minor_units, driver_fee_minor_units,
-        total_minor_units, currency, placed_at, paid_at, accepted_at, preparing_at, ready_at, rejected_at,
-        cancelled_at, cancel_reason, status_reason, updated_at
+        total_minor_units, currency, placed_at, paid_at, accepted_at, preparing_at, ready_at, delivered_at,
+        rejected_at, cancelled_at, cancel_reason, status_reason, updated_at
         """;
 
     record OrderRow(
         UUID id, UUID customerId, UUID businessId, UUID locationId, String businessDisplayName, String locationName,
         @Nullable String businessLogoUrl, String reference, OrderStatus status, DeliveryAddress delivery, OrderQuote quote, CurrencyCode currency,
         Instant placedAt, @Nullable Instant paidAt, @Nullable Instant acceptedAt, @Nullable Instant preparingAt,
-        @Nullable Instant readyAt, @Nullable Instant rejectedAt, @Nullable Instant cancelledAt,
-        @Nullable CancelReason cancelReason, @Nullable String statusReason, Instant updatedAt) {
+        @Nullable Instant readyAt, @Nullable Instant deliveredAt, @Nullable Instant rejectedAt,
+        @Nullable Instant cancelledAt, @Nullable CancelReason cancelReason, @Nullable String statusReason,
+        Instant updatedAt) {
     }
 
     private OrderRows() {
@@ -85,6 +86,7 @@ final class OrderRows {
             rs.getString("business_logo_url"), rs.getString("reference"), OrderStatus.valueOf(rs.getString("status")), delivery, quote, currency,
             rs.getTimestamp("placed_at").toInstant(), instantOf(paid), instantOf(rs.getTimestamp("accepted_at")),
             instantOf(rs.getTimestamp("preparing_at")), instantOf(rs.getTimestamp("ready_at")),
+            instantOf(rs.getTimestamp("delivered_at")),
             instantOf(rs.getTimestamp("rejected_at")), instantOf(cancelled),
             cancelReason == null ? null : CancelReason.valueOf(cancelReason), rs.getString("status_reason"),
             rs.getTimestamp("updated_at").toInstant());
@@ -144,7 +146,8 @@ final class OrderRows {
                 row.id(), row.customerId(), row.businessId(), row.locationId(), row.businessDisplayName(),
                 row.locationName(), row.businessLogoUrl(), row.reference(), row.status(), row.delivery(), row.quote(),
                 lines.getOrDefault(row.id(), List.of()), row.placedAt(), row.paidAt(), row.acceptedAt(), row.preparingAt(),
-                row.readyAt(), row.rejectedAt(), row.cancelledAt(), row.cancelReason(), row.statusReason(),
+                row.readyAt(), row.deliveredAt(), row.rejectedAt(), row.cancelledAt(), row.cancelReason(),
+                row.statusReason(),
                 row.updatedAt()))
             .toList();
     }

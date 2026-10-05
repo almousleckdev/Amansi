@@ -27,6 +27,7 @@ function buildOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
     acceptedAt: null,
     preparingAt: null,
     readyAt: null,
+    deliveredAt: null,
     rejectedAt: null,
     cancelledAt: null,
     respondBy: null,
@@ -44,6 +45,28 @@ describe("timelineSteps", () => {
       ["Accepted", "done"],
       ["Preparing", "next"],
       ["Ready for pickup", "next"],
+      ["Delivered", "next"],
+    ]);
+  });
+
+  it("completes every step for a delivered order", () => {
+    const steps = timelineSteps(
+      buildOrder({
+        status: "DELIVERED",
+        acceptedAt: "2026-09-26T12:02:00Z",
+        preparingAt: "2026-09-26T12:05:00Z",
+        readyAt: "2026-09-26T12:20:00Z",
+        deliveredAt: "2026-09-26T12:45:00Z",
+      }),
+    );
+
+    expect(steps.map((step) => [step.label, step.tone])).toEqual([
+      ["Order placed", "done"],
+      ["Paid", "done"],
+      ["Accepted", "done"],
+      ["Preparing", "done"],
+      ["Ready for pickup", "done"],
+      ["Delivered", "done"],
     ]);
   });
 
@@ -69,6 +92,6 @@ describe("OrderTimeline", () => {
 
     expect(screen.getByRole("list", { name: "Order progress" })).toBeInTheDocument();
     expect(screen.getByText("Accepted")).toBeInTheDocument();
-    expect(screen.getAllByText("Not yet")).toHaveLength(2);
+    expect(screen.getAllByText("Not yet")).toHaveLength(3);
   });
 });

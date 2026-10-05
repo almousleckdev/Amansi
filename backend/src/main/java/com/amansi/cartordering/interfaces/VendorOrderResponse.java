@@ -22,6 +22,7 @@ public record VendorOrderResponse(
     @Nullable Instant acceptedAt,
     @Nullable Instant preparingAt,
     @Nullable Instant readyAt,
+    @Nullable Instant deliveredAt,
     @Nullable Instant rejectedAt,
     @Nullable Instant cancelledAt,
     @Nullable Instant respondBy) {
@@ -58,6 +59,6 @@ public record VendorOrderResponse(
                     line.options().stream().map(option -> new Option(option.optionName())).toList(), line.quantity(), Price.from(line.unitPrice()), Price.from(line.lineTotal())))
                 .toList(),
             Price.from(order.quote().subtotal()), order.placedAt(), order.paidAt(), order.acceptedAt(),
-            order.preparingAt(), order.readyAt(), order.rejectedAt(), order.cancelledAt(), detail.respondBy());
+            order.preparingAt(), order.readyAt(), order.deliveredAt(), order.rejectedAt(), order.cancelledAt(), detail.respondBy());
     }
 }

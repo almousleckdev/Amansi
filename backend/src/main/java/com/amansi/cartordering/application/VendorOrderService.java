@@ -9,8 +9,10 @@ import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platform.tenancy.TenantScoped;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
+import com.amansi.vendormanagement.application.PickupLocationQueryService;
 import com.amansi.vendormanagement.application.RequiresVendorPermission;
 import com.amansi.vendormanagement.domain.VendorPermission;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,11 +32,17 @@ public class VendorOrderService {
     private final VendorOrderRepository repository;
     private final VendorResponseWindow window;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
+    private final PickupLocationQueryService pickups;
 
-    public VendorOrderService(VendorOrderRepository repository, VendorResponseWindow window, Clock clock) {
+    public VendorOrderService(
+            VendorOrderRepository repository, VendorResponseWindow window, Clock clock,
+            ApplicationEventPublisher events, PickupLocationQueryService pickups) {
         this.repository = repository;
         this.window = window;
         this.clock = clock;
+        this.events = events;
+        this.pickups = pickups;
     }
 
     @Transactional(readOnly = true)
@@ -90,7 +98,10 @@ public class VendorOrderService {
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.ORDER_UPDATE)
     public VendorOrderDetail markReady(UUID orderId) {
-        return apply(orderId, order -> order.markReady(clock.instant()));
+        var detail = apply(orderId, order -> order.markReady(clock.instant()));
+        var pickup = pickups.ofOwnLocation(detail.order().locationId());
+        events.publishEvent(OrderReadyForPickup.of(detail.order(), pickup));
+        return detail;
     }
 
     @Transactional

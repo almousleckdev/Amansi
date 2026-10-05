@@ -437,6 +437,17 @@ and raises age alerts, since the food is prepared and waiting at the vendor.
 **Completion (confirmed 2026-09-24):** completing a delivery (`ARRIVED_AT_CUSTOMER` to
 `DELIVERED`) requires the customer's OTP.
 
+**Implementation notes (2026-10-05).** The order publishes `OrderReadyForPickup` when the vendor
+marks it ready, and the dispatch module turns it into a `DeliveryTask` keyed by `order_id` (so a
+repeated event never makes a second task). Offers go to one driver at a time, nearest first;
+`DispatchJob` expires offers and offers waiting tasks every few seconds. Every driver step has one
+successor and the driver asks for it with the status they expect, so a stale tap is refused. When
+the driver completes the delivery the Order moves to `DELIVERED` through the order module's
+published service. Each time a driver takes a task the module records a delivery assignment
+(`IN_PROGRESS`, `DELIVERED` or `RELEASED` with a reason) which feeds the driver's history. The
+delivery code is stored with the task and shown only to its customer while the delivery is in
+progress. Driver positions live in Redis and expire with the heartbeat timeout.
+
 **Location reporting.** Driver location is ephemeral and never stored as a domain record. It is
 reported only while online, about every 5-10 seconds during a delivery and about every 30 seconds
 while idle, with background location required during an active delivery. The heartbeat timeout

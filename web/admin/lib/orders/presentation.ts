@@ -8,6 +8,7 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   ACCEPTED: "Accepted",
   PREPARING: "Preparing",
   READY_FOR_PICKUP: "Ready for pickup",
+  DELIVERED: "Delivered",
   REJECTED: "Rejected",
   CANCELLED: "Cancelled",
 };
@@ -19,6 +20,7 @@ export const ORDER_STATUS_FILTERS: { value: OrderStatus | "ALL"; label: string }
   { value: "ACCEPTED", label: "Accepted" },
   { value: "PREPARING", label: "Preparing" },
   { value: "READY_FOR_PICKUP", label: "Ready" },
+  { value: "DELIVERED", label: "Delivered" },
   { value: "REJECTED", label: "Rejected" },
   { value: "CANCELLED", label: "Cancelled" },
 ];
@@ -39,6 +41,7 @@ export function orderStatusVariant(status: OrderStatus): "default" | "secondary"
     case "PREPARING":
       return "secondary";
     case "READY_FOR_PICKUP":
+    case "DELIVERED":
       return "outline";
     case "REJECTED":
     case "CANCELLED":

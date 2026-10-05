@@ -30,6 +30,7 @@ public class Order {
     private @Nullable Instant acceptedAt;
     private @Nullable Instant preparingAt;
     private @Nullable Instant readyAt;
+    private @Nullable Instant deliveredAt;
     private @Nullable Instant rejectedAt;
     private @Nullable Instant cancelledAt;
     private @Nullable CancelReason cancelReason;
@@ -41,8 +42,9 @@ public class Order {
             String locationName, @Nullable String businessLogoUrl, String reference, OrderStatus status,
             DeliveryAddress delivery, OrderQuote quote, List<OrderLine> lines, Instant placedAt,
             @Nullable Instant paidAt, @Nullable Instant acceptedAt, @Nullable Instant preparingAt,
-            @Nullable Instant readyAt, @Nullable Instant rejectedAt, @Nullable Instant cancelledAt,
-            @Nullable CancelReason cancelReason, @Nullable String statusReason, Instant updatedAt) {
+            @Nullable Instant readyAt, @Nullable Instant deliveredAt, @Nullable Instant rejectedAt,
+            @Nullable Instant cancelledAt, @Nullable CancelReason cancelReason, @Nullable String statusReason,
+            Instant updatedAt) {
         this.id = id;
         this.customerId = customerId;
         this.businessId = businessId;
@@ -60,6 +62,7 @@ public class Order {
         this.acceptedAt = acceptedAt;
         this.preparingAt = preparingAt;
         this.readyAt = readyAt;
+        this.deliveredAt = deliveredAt;
         this.rejectedAt = rejectedAt;
         this.cancelledAt = cancelledAt;
         this.cancelReason = cancelReason;
@@ -72,7 +75,7 @@ public class Order {
             UUID.randomUUID(), draft.customerId(), draft.businessId(), draft.locationId(),
             draft.businessDisplayName(), draft.locationName(), draft.businessLogoUrl(), reference,
             OrderStatus.PENDING_PAYMENT,
-            draft.delivery(), draft.quote(), draft.lines(), now, null, null, null, null, null, null, null, null, now);
+            draft.delivery(), draft.quote(), draft.lines(), now, null, null, null, null, null, null, null, null, null, now);
     }
 
     public static Order reconstitute(
@@ -84,8 +87,8 @@ public class Order {
             Instant updatedAt) {
         return reconstitute(
             id, customerId, businessId, locationId, businessDisplayName, locationName, null, reference, status,
-            delivery, quote, lines, placedAt, paidAt, acceptedAt, preparingAt, readyAt, rejectedAt, cancelledAt,
-            cancelReason, statusReason, updatedAt);
+            delivery, quote, lines, placedAt, paidAt, acceptedAt, preparingAt, readyAt, null, rejectedAt,
+            cancelledAt, cancelReason, statusReason, updatedAt);
     }
 
     public static Order reconstitute(
@@ -93,12 +96,13 @@ public class Order {
             String locationName, @Nullable String businessLogoUrl, String reference, OrderStatus status,
             DeliveryAddress delivery, OrderQuote quote, List<OrderLine> lines, Instant placedAt,
             @Nullable Instant paidAt, @Nullable Instant acceptedAt, @Nullable Instant preparingAt,
-            @Nullable Instant readyAt, @Nullable Instant rejectedAt, @Nullable Instant cancelledAt,
-            @Nullable CancelReason cancelReason, @Nullable String statusReason, Instant updatedAt) {
+            @Nullable Instant readyAt, @Nullable Instant deliveredAt, @Nullable Instant rejectedAt,
+            @Nullable Instant cancelledAt, @Nullable CancelReason cancelReason, @Nullable String statusReason,
+            Instant updatedAt) {
         return new Order(
             id, customerId, businessId, locationId, businessDisplayName, locationName, businessLogoUrl, reference,
-            status, delivery, quote, lines, placedAt, paidAt, acceptedAt, preparingAt, readyAt, rejectedAt,
-            cancelledAt, cancelReason, statusReason, updatedAt);
+            status, delivery, quote, lines, placedAt, paidAt, acceptedAt, preparingAt, readyAt, deliveredAt,
+            rejectedAt, cancelledAt, cancelReason, statusReason, updatedAt);
     }
 
     public @Nullable Instant paymentDeadline(Duration window) {
@@ -151,6 +155,13 @@ public class Order {
         requireStatus(OrderStatus.PREPARING, "marked ready");
         this.status = OrderStatus.READY_FOR_PICKUP;
         this.readyAt = now;
+        this.updatedAt = now;
+    }
+
+    public void markDelivered(Instant now) {
+        requireStatus(OrderStatus.READY_FOR_PICKUP, "marked delivered");
+        this.status = OrderStatus.DELIVERED;
+        this.deliveredAt = now;
         this.updatedAt = now;
     }
 
@@ -252,6 +263,10 @@ public class Order {
 
     public @Nullable Instant readyAt() {
         return readyAt;
+    }
+
+    public @Nullable Instant deliveredAt() {
+        return deliveredAt;
     }
 
     public @Nullable Instant rejectedAt() {

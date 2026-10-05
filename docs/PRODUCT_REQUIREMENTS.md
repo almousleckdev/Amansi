@@ -158,17 +158,18 @@ distinct records, not a shared identity.
 | Wishlist scope | Products only (not vendors/locations), customer-private, own module (`docs/DOMAIN_MODEL.md` §22) |
 | Business type and category recommendation | A `Business` has a business type (`BusinessType`). Cuisine categories are recommended per business type (a restaurant sees Fast Food, Breakfast & Bakery, Coffee & Tea, etc.); type `OTHER` sees all. Vendors may suggest a new category, which Platform Admin approves, rejects, or merges into an existing one. |
 | Driver rejection | Rejecting a driver application requires a reason. It is stored and shown to the driver. |
-| Proof of delivery (confirmed 2026-09-24) | Customer OTP: the customer reads a short code to the driver to complete delivery. Photo proof may be added later. Not yet implemented. |
-| Dispatch offer model (confirmed 2026-09-25, supersedes the 2026-09-24 30-45 second range) | An offer to a driver expires after **30 seconds**, treated as a rejection. A `DeliveryTask` is offered at most **3 times**. Both the offer timeout and the no-driver timeout are configurable. Not yet implemented. |
-| Dispatch eligibility (confirmed 2026-09-25) | Distance-based. A driver only receives or sees offers within a configured radius of their current location. Initial radius options are 5 km and 10 km. The radius is configurable. Geographic filtering uses PostGIS. Not yet implemented. |
-| Driver claim invariant (confirmed 2026-09-25) | Two drivers must never be able to accept or claim the same `DeliveryTask`, including under concurrent requests. The backend enforces this transactionally. When one driver claims a task, every other offer for it becomes invalid. Not yet implemented. |
-| Dispatch failure (confirmed 2026-09-25) | When a `DeliveryTask` reaches `DISPATCH_FAILED` the Order stays `READY_FOR_PICKUP` and is **not** cancelled automatically. It enters a Platform Admin resolution queue, the customer is notified, and it needs manual resolution. For now the admin can re-dispatch or assign a driver manually. Cancelling from the queue involves a refund and is not offered until payments exist. The queue shows how long each item has been waiting and raises age alerts. Not yet implemented. |
-| Driver availability (confirmed 2026-09-25) | A separate availability value (`OFFLINE`, `ONLINE_AVAILABLE`, `ON_DELIVERY`), distinct from the account lifecycle status. Only an `APPROVED` driver can be online. `ON_DELIVERY` is set by the system when a task is claimed, never by the driver. Not yet implemented. |
-| Driver heartbeat (confirmed 2026-09-25) | A driver whose location heartbeat stops for longer than a configurable timeout is treated as unavailable for new dispatches. Not yet implemented. |
-| Driver suspension during a delivery (confirmed 2026-09-25) | Suspension normally takes effect after the driver's current delivery finishes. An admin can force immediate suspension explicitly. Not yet implemented. |
+| Proof of delivery (confirmed 2026-09-24) | Customer OTP: the customer reads a short code to the driver to complete delivery. Photo proof may be added later. Implemented 2026-10-05: a 4-digit code generated per delivery, shown to the customer once a driver is assigned, hidden after delivery, and checked by the backend; 5 wrong attempts lock the delivery (see question 39). |
+| Dispatch offer model (confirmed 2026-09-25, supersedes the 2026-09-24 30-45 second range) | An offer to a driver expires after **30 seconds**, treated as a rejection. A `DeliveryTask` is offered at most **3 times**. Both the offer timeout and the no-driver timeout are configurable. Implemented 2026-10-05 with the defaults in question 22. |
+| Dispatch eligibility (confirmed 2026-09-25) | Distance-based. A driver only receives or sees offers within a configured radius of their current location. Initial radius options are 5 km and 10 km. The radius is configurable. Geographic filtering uses PostGIS. Implemented 2026-10-05 with Redis geospatial search, as `IMPLEMENTATION_BLUEPRINT.md` §7.2 specifies (driver locations are not stored in Postgres); the radius default is in question 25. |
+| Driver claim invariant (confirmed 2026-09-25) | Two drivers must never be able to accept or claim the same `DeliveryTask`, including under concurrent requests. The backend enforces this transactionally. When one driver claims a task, every other offer for it becomes invalid. Implemented 2026-10-05: row locks on the offer, the task and the driver, plus a unique index allowing one in-progress delivery per driver; covered by concurrent tests. |
+| Dispatch failure (confirmed 2026-09-25) | When a `DeliveryTask` reaches `DISPATCH_FAILED` the Order stays `READY_FOR_PICKUP` and is **not** cancelled automatically. It enters a Platform Admin resolution queue, the customer is notified, and it needs manual resolution. For now the admin can re-dispatch or assign a driver manually. Cancelling from the queue involves a refund and is not offered until payments exist. The queue shows how long each item has been waiting and raises age alerts. Implemented 2026-10-05 for the task, the admin list, re-dispatch and manual assignment (audited); the customer notification and the Deliveries page of the admin panel are not built yet (question 44). |
+| Driver availability (confirmed 2026-09-25) | A separate availability value (`OFFLINE`, `ONLINE_AVAILABLE`, `ON_DELIVERY`), distinct from the account lifecycle status. Only an `APPROVED` driver can be online. `ON_DELIVERY` is set by the system when a task is claimed, never by the driver. Implemented 2026-10-05. |
+| Driver heartbeat (confirmed 2026-09-25) | A driver whose location heartbeat stops for longer than a configurable timeout is treated as unavailable for new dispatches. Implemented 2026-10-05; the timeout value is in question 25. |
+| Driver suspension during a delivery (confirmed 2026-09-25) | Suspension normally takes effect after the driver's current delivery finishes. An admin can force immediate suspension explicitly. Implemented 2026-10-05 for the normal case (suspension takes effect when the delivery ends); the forced immediate suspension is not built (question 22). |
 | Driver delivery state machine (confirmed 2026-09-24, updated 2026-09-25) | `docs/DOMAIN_MODEL.md` §11 is authoritative and `docs/RIDER.md` follows its terminology. `ARRIVED_AT_CUSTOMER` was added to the domain model on 2026-09-25. |
 | Implementation order (confirmed 2026-09-25, revised the same day) | Cart & Ordering first, including a **Stripe Test Mode payment of the order total** at checkout using the existing test keys, then Delivery & Dispatch. The commission and delivery fee rules are decided (§8, PRQ-23, PRQ-24) and applied at checkout; earnings records, vendor and driver earnings dashboards and payouts follow in a later payments slice. The Stripe integration sits behind the provider-agnostic payment port and is development and testing only. Not yet implemented. |
-| Driver location reporting (confirmed 2026-09-24) | Only while online. About every 5-10 seconds during a delivery and about 30 seconds while idle. Background location is required while a delivery is active. Not yet implemented. |
+| Driver location reporting (confirmed 2026-09-24) | Only while online. About every 5-10 seconds during a delivery and about 30 seconds while idle. Background location is required while a delivery is active. Implemented 2026-10-05 on the server: a heartbeat endpoint that keeps the position for the heartbeat timeout; the app side comes with the rider app. |
+| Driver app languages (confirmed 2026-10-05) | French is the default language and English is the second. The app has no Chinese. |
 | Vendor rejection (confirmed 2026-09-24) | A vendor application can be rejected with a required reason shown to the vendor, mirroring the driver flow. Implemented: `BusinessStatus.REJECTED`, `BUSINESS_REJECT` permission, reason shown to the vendor. A rejected vendor cannot resubmit yet; that flow is not decided. |
 | Business logo (confirmed 2026-09-24) | Optional at registration. Can be added later from the vendor dashboard. |
 | Overnight opening hours (confirmed 2026-09-24) | A location may close after midnight (for example 18:00 to 02:00). Implemented: a closing time earlier than the opening time means the next day; identical times are invalid. |
@@ -275,6 +276,11 @@ These are **not implemented and not assumed**. Each blocks the directly related 
     counts as one of the 3 offers, and whether a driver who declined or timed out may be offered
     the same task again. Also open: what happens to an active `DeliveryTask` when an admin forces
     a driver's suspension mid-delivery, especially after pickup.
+    Implemented 2026-10-05 as defaults, awaiting confirmation: an offer goes to one driver at a
+    time, nearest first, with 30 seconds to answer; a driver who declined, timed out or gave the
+    task up is never offered that task again; giving the task up before pickup counts as one of the
+    3 offers; a driver already holding an open offer or a delivery is skipped; after pickup a driver
+    cannot give the task up; a forced suspension mid-delivery is not built.
 23. **Delivery fee formula** — Resolved 2026-09-26 (§7): 500 XOF plus 100 XOF per kilometre in a
     straight line between the restaurant pin and the delivery pin, whole XOF (halves up), capped at
     3,000 XOF, all configurable.
@@ -287,6 +293,9 @@ These are **not implemented and not assumed**. Each blocks the directly related 
     looking when no driver is online before it becomes `DISPATCH_FAILED`), the heartbeat timeout
     after which a driver is treated as unavailable, and which of the 5 km and 10 km radii is the
     default.
+    Implemented 2026-10-05 as defaults, awaiting confirmation: radius 10 km, no-driver timeout 10
+    minutes, heartbeat timeout 90 seconds (three missed idle pings), all configurable under
+    `amansi.dispatch`.
 26. **Payment method during Cart & Ordering** — Resolved for development 2026-09-25: orders are
     paid with a Stripe Test Mode payment at checkout. Not decided: whether another method such as
     cash on delivery is ever supported, and if so whether the driver handles cash. No other method
@@ -298,6 +307,36 @@ These are **not implemented and not assumed**. Each blocks the directly related 
 28. **Location-scoped vendor staff for orders** — Vendor order handling is business-level access
     only; staff scoped to specific Locations are not modelled for orders, and whether they should
     be is not decided.
+
+38. **Driver pay per delivery** — Implemented as a default on 2026-10-05, awaiting confirmation: the
+    driver earns the delivery fee less the 150 XOF driver fee, never below zero, stored on the
+    delivery when it is created. The driver design shows other figures (a gain of 2 500 XOF on the
+    home card and 3 000 XOF with a 500 XOF delivery fee on the offer screen) that do not follow
+    this rule, so the amounts in the app come from the backend and not from the design. Open: the
+    real rule, and how tips, waiting time or long distances change it.
+39. **Delivery code attempts** — Implemented as a default on 2026-10-05: a driver gets 5 wrong
+    codes, after which the delivery is locked and needs support. There is no admin tool yet to
+    unlock or complete a locked delivery. Open: the limit, and what support does when the customer
+    cannot give the code.
+40. **Arrival checks** — The driver's arrival at the restaurant and at the customer is not checked
+    against their position; the driver taps the button. Open: whether the backend should refuse the
+    arrival when the driver is far from the stop, and how far counts as near.
+41. **Distance and time estimates** — Shown figures are straight-line distances and a time computed
+    at an average of 20 km/h (`amansi.dispatch.average-speed-kmh`), not a road route. Open: use a
+    routing service for real road distance and time.
+42. **Driver offers are polled, not pushed** — The backend has no WebSocket or push channel, so
+    the driver app asks for offers every few seconds while online. Open: when to add push
+    notifications and a real-time channel, which also unblocks customer notifications.
+43. **Who can read delivery data** — Delivery tasks belong to a business but are read by drivers,
+    customers and platform admins, who are not tenants, so the delivery tables have no row-level
+    security yet. Vendor access to their own deliveries (a Delivery History page) will need a
+    policy on `business_id` before it is built.
+44. **Not built yet in the driver experience** — Driver earnings, balance, transactions, bonuses,
+    withdrawal and the payout account (the driver design shows Stripe), driver notifications,
+    support tickets, the emergency number, the FAQ and terms content, delivery issue reporting
+    ("Signaler un problème"), in-delivery chat, the customer notification when a delivery fails,
+    and the admin Deliveries page. Each needs a decision or content from the Owner. The design's
+    "Préférences de travail" (full time) and bonus lines have no model.
 
 ## 9. Risks
 
@@ -346,7 +385,7 @@ Product-level risks:
     payment custody, question 1), and whether bookings should notify by SMS or push (the
     notifications module is not built).
 30. **Review submission** — Writing a review needs a `DELIVERED` order, which does not exist until
-    Delivery & Dispatch is built, so only reading, summaries and the development seed exist.
+    Delivery & Dispatch is built, so only reading, summaries and the development seed exist. Orders now reach `DELIVERED` when the driver completes the delivery, so the way is clear to build review writing; it is not built yet.
     Open: whether a customer may rate only the driver, how long after delivery a review stays
     editable, and the moderation workflow for hiding a review.
 31. **Restaurant page figures** — The design shows delivery time, minimum order, delivery fee and

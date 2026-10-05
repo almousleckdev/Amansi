@@ -97,6 +97,8 @@ class VendorOrderServiceIntegrationTests extends PostgresIntegrationTest {
         businessB = seed.business("Chez Bakary", "ACTIVE");
         locationA = seed.location(businessA, "Awa Hamdallaye", 12.64, -8.0, "OPEN", 5000);
         var locationB = seed.location(businessB, "Bakary ACI", 12.64, -8.0, "OPEN", 5000);
+        seed.hoursEveryDay(locationA, businessA, "08:00", "22:00");
+        seed.hoursEveryDay(locationB, businessB, "08:00", "22:00");
         var category = seed.category("Mains", "ACTIVE");
         var productA = seed.product(businessA, category, "Riz gras", 2500, "ACTIVE");
         var productB = seed.product(businessB, category, "Riz gras", 2500, "ACTIVE");

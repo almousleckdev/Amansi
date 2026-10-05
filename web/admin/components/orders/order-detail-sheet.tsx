@@ -119,6 +119,7 @@ export function OrderDetailSheet({ orderId, onClose }: { orderId: string | null;
                 <DetailField label="Accepted" value={formatTime(order.acceptedAt)} />
                 <DetailField label="Preparing" value={formatTime(order.preparingAt)} />
                 <DetailField label="Ready" value={formatTime(order.readyAt)} />
+                <DetailField label="Delivered" value={formatTime(order.deliveredAt)} />
                 <DetailField label="Rejected" value={formatTime(order.rejectedAt)} />
                 <DetailField label="Cancelled" value={formatTime(order.cancelledAt)} />
               </DetailSection>

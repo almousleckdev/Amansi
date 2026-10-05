@@ -36,6 +36,7 @@ function buildOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
     acceptedAt: null,
     preparingAt: null,
     readyAt: null,
+    deliveredAt: null,
     rejectedAt: null,
     cancelledAt: null,
     respondBy: new Date(Date.now() + 12 * 60_000 + 40_000).toISOString(),

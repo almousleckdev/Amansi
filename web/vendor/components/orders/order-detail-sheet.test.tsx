@@ -52,6 +52,7 @@ function buildOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
     acceptedAt: null,
     preparingAt: null,
     readyAt: null,
+    deliveredAt: null,
     rejectedAt: "2026-09-26T12:05:00Z",
     cancelledAt: null,
     respondBy: null,

@@ -18,10 +18,10 @@ admin driver-application review with a required rejection reason), `identityinfr
 hours, VendorStaff, self-service vendor registration, admin vendor-application review),
 `platformadmin` (admin auth, roles/permissions, the Category taxonomy and category suggestions,
 audit log), `reviews` (restaurant reviews with an optional driver dimension, public reads and summaries, a development seed; writing a review waits for Delivery & Dispatch), `booking` (table bookings: customer requests, restaurant accepts or declines, guests-per-slot capacity), `catalog` (Product, OptionGroup/Option, MenuGroup — no Location-level
-price/availability overrides yet, see PRQ-5), `platform` (cross-cutting: exceptions, tenancy,
+price/availability overrides yet, see PRQ-5), `deliverydispatch` (driver presence and location heartbeat, delivery tasks created when an order is ready, one-at-a-time offers, exclusive claim, the driver delivery steps with a customer code, admin re-dispatch and manual assignment; polling only, no push), `platform` (cross-cutting: exceptions, tenancy,
 storage), `sharedkernel`, and the customer-facing slice: `addressesgeo`, `storefront`,
 `cartordering` (cart, order placement, vendor order handling) and `paymentscommission` (Stripe Test
-Mode). Everything else described in the governing documents — delivery dispatch, promotions,
+Mode). Everything else described in the governing documents — promotions,
 wishlist, notifications, chat, and review writing and moderation — is domain-design-only: scaffolded
 module packages with no implementation. Nothing in those areas should be treated as built until code
 exists that matches it.
@@ -36,8 +36,9 @@ dashboard shell with working Menu pages (products with image and options, menu g
 categories, options), and the Restaurant section (business profile, locations, opening hours,
 staff with a fixed role-to-permission matrix, see PRQ-18); its other feature pages are still empty.
 
-The rider app's post-registration experience (`docs/RIDER.md`) depends on Delivery & Dispatch,
-which is domain-design-only. It must not be built ahead of that backend slice.
+The rider app's post-registration experience (`docs/RIDER.md`) depends on Delivery & Dispatch.
+The first backend slice exists; the app may only be built on endpoints that exist (presence, offers,
+deliveries, history), and earnings, payouts, notifications and support wait for their backend slices.
 
 Do not begin implementing a new bounded context (any of the domain-design-only modules above)
 until the governing documents for it are reviewed and the Project Owner has explicitly signed
@@ -84,6 +85,12 @@ or app.
   If a comment feels necessary, restructure or rename instead.
 - No hacks, no temporary workarounds, no speculative abstractions, no prototype-quality code.
   Build it right once.
+- **One type per file, always.** Every class, record, enum and interface lives in its own file named
+  after it. Never nest a type inside another type, and never create a holder file that groups several
+  types (no `XxxResponses`, `Dtos`, `Models` or `Types` containers). This applies to every layer, every
+  language (Java, Dart, TypeScript) and to tests. A response, request, view, row, event or value object
+  is its own top-level file. Existing nested types are legacy: new code never adds one, and they are
+  migrated out in dedicated cleanups. Enterprise-grade, long-lived code is the bar, not a demo.
 - No duplication. If logic is needed in two modules, extract it deliberately into the Shared
   Kernel or a named shared package — never copy-paste.
 - Domain entities never cross a module or API boundary directly. Boundaries speak in DTOs.

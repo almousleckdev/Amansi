@@ -7,6 +7,7 @@ enum OrderStatus {
   rejected('REJECTED'),
   preparing('PREPARING'),
   readyForPickup('READY_FOR_PICKUP'),
+  delivered('DELIVERED'),
   cancelled('CANCELLED');
 
   const OrderStatus(this.apiValue);
@@ -17,7 +18,7 @@ enum OrderStatus {
 
   bool get isClosed => this == rejected || this == cancelled;
 
-  bool get isInProgress => !isClosed;
+  bool get isInProgress => !isClosed && this != delivered;
 
   bool get canBeCancelledByCustomer => this == pendingPayment || this == placed;
 }

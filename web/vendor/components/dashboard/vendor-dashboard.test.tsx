@@ -33,7 +33,7 @@ const fetchOrders = vi.mocked(orders.fetchOrders);
 const fetchOrderCounts = vi.mocked(orders.fetchOrderCounts);
 
 function counts(overrides: Partial<OrderCounts> = {}): OrderCounts {
-  return { PLACED: 2, ACCEPTED: 1, PREPARING: 1, READY_FOR_PICKUP: 3, REJECTED: 0, CANCELLED: 0, ...overrides };
+  return { PLACED: 2, ACCEPTED: 1, PREPARING: 1, READY_FOR_PICKUP: 3, DELIVERED: 0, REJECTED: 0, CANCELLED: 0, ...overrides };
 }
 
 function placedOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
@@ -69,6 +69,7 @@ function placedOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
     acceptedAt: null,
     preparingAt: null,
     readyAt: null,
+    deliveredAt: null,
     rejectedAt: null,
     cancelledAt: null,
     respondBy: new Date(Date.now() + 10 * 60_000).toISOString(),

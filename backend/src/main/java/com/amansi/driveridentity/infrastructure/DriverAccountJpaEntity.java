@@ -21,6 +21,9 @@ public class DriverAccountJpaEntity {
     @Column(name = "status", nullable = false)
     private String status;
 
+    @Column(name = "availability", nullable = false)
+    private String availability;
+
     @Column(name = "password_hash")
     private String passwordHash;
 
@@ -33,10 +36,12 @@ public class DriverAccountJpaEntity {
     protected DriverAccountJpaEntity() {
     }
 
-    public DriverAccountJpaEntity(UUID id, String phoneNumber, String status, String passwordHash, Instant createdAt) {
+    public DriverAccountJpaEntity(
+            UUID id, String phoneNumber, String status, String availability, String passwordHash, Instant createdAt) {
         this.id = id;
         this.phoneNumber = phoneNumber;
         this.status = status;
+        this.availability = availability;
         this.passwordHash = passwordHash;
         this.createdAt = createdAt;
     }
@@ -44,11 +49,13 @@ public class DriverAccountJpaEntity {
     public UUID getId() { return id; }
     public String getPhoneNumber() { return phoneNumber; }
     public String getStatus() { return status; }
+    public String getAvailability() { return availability; }
     public String getPasswordHash() { return passwordHash; }
     public String getStatusReason() { return statusReason; }
     public Instant getCreatedAt() { return createdAt; }
 
     public void setStatus(String status) { this.status = status; }
+    public void setAvailability(String availability) { this.availability = availability; }
     public void setStatusReason(String statusReason) { this.statusReason = statusReason; }
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
 }

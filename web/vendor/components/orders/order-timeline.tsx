@@ -11,6 +11,7 @@ const FORWARD: { status: OrderStatus; label: string; read: (order: VendorOrder) 
   { status: "ACCEPTED", label: "Accepted", read: (order) => order.acceptedAt },
   { status: "PREPARING", label: "Preparing", read: (order) => order.preparingAt },
   { status: "READY_FOR_PICKUP", label: "Ready for pickup", read: (order) => order.readyAt },
+  { status: "DELIVERED", label: "Delivered", read: (order) => order.deliveredAt },
 ];
 
 export function timelineSteps(order: VendorOrder): Step[] {

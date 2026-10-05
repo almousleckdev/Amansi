@@ -13,6 +13,7 @@ describe("order status helpers", () => {
     expect(availableActions("ACCEPTED")).toEqual(["prepare", "cancel"]);
     expect(availableActions("PREPARING")).toEqual(["ready"]);
     expect(availableActions("READY_FOR_PICKUP")).toEqual([]);
+    expect(availableActions("DELIVERED")).toEqual([]);
     expect(availableActions("REJECTED")).toEqual([]);
     expect(availableActions("CANCELLED")).toEqual([]);
   });
@@ -27,7 +28,7 @@ describe("order status helpers", () => {
 
   it("groups the statuses into active and history without overlap", () => {
     expect(ACTIVE_STATUSES).toEqual(["PLACED", "ACCEPTED", "PREPARING", "READY_FOR_PICKUP"]);
-    expect(HISTORY_STATUSES).toEqual(["REJECTED", "CANCELLED"]);
+    expect(HISTORY_STATUSES).toEqual(["DELIVERED", "REJECTED", "CANCELLED"]);
     expect(ACTIVE_STATUSES.filter((status) => HISTORY_STATUSES.includes(status))).toEqual([]);
   });
 

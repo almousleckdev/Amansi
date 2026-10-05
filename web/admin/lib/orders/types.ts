@@ -6,6 +6,7 @@ export type OrderStatus =
   | "ACCEPTED"
   | "PREPARING"
   | "READY_FOR_PICKUP"
+  | "DELIVERED"
   | "REJECTED"
   | "CANCELLED";
 
@@ -54,6 +55,7 @@ export type Order = {
   acceptedAt: string | null;
   preparingAt: string | null;
   readyAt: string | null;
+  deliveredAt: string | null;
   rejectedAt: string | null;
   cancelledAt: string | null;
   statusReason: string | null;

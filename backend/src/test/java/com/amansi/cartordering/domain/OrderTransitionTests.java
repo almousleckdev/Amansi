@@ -79,6 +79,23 @@ class OrderTransitionTests {
 
     @ParameterizedTest
     @EnumSource(OrderStatus.class)
+    void markDeliveredIsOnlyAllowedFromReadyForPickup(OrderStatus status) {
+        assertMatrix(
+            EnumSet.of(OrderStatus.READY_FOR_PICKUP), status, Order::markDelivered, OrderStatus.DELIVERED);
+    }
+
+    @Test
+    void markingDeliveredRecordsWhenItHappened() {
+        var order = orderIn(OrderStatus.READY_FOR_PICKUP);
+
+        order.markDelivered(LATER);
+
+        assertThat(order.deliveredAt()).isEqualTo(LATER);
+        assertThat(order.updatedAt()).isEqualTo(LATER);
+    }
+
+    @ParameterizedTest
+    @EnumSource(OrderStatus.class)
     void rejectIsOnlyAllowedFromPlaced(OrderStatus status) {
         assertMatrix(EnumSet.of(OrderStatus.PLACED), status, (order, now) -> order.reject(now, "closed early"),
             OrderStatus.REJECTED);

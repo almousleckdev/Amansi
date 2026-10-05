@@ -1,0 +1,31 @@
+package com.amansi.deliverydispatch.interfaces;
+
+import com.amansi.deliverydispatch.application.DriverDeliveryView;
+import com.amansi.sharedkernel.Money;
+import org.jspecify.annotations.Nullable;
+
+import java.time.Instant;
+import java.util.Map;
+import java.util.UUID;
+
+public record DeliveryResponse(
+    UUID id,
+    String orderReference,
+    String status,
+    int itemCount,
+    PickupResponse pickup,
+    DropoffResponse dropoff,
+    Money deliveryFee,
+    Money driverEarning,
+    @Nullable LegResponse remaining,
+    LegResponse delivery,
+    Map<String, Instant> reachedAt) {
+
+    static DeliveryResponse from(DriverDeliveryView view) {
+        var task = view.task();
+        return new DeliveryResponse(
+            task.id(), task.orderReference(), task.status().name(), task.itemCount(), PickupResponse.from(task),
+            DropoffResponse.from(task), task.deliveryFee(), task.driverEarning(), LegResponse.from(view.remaining()),
+            LegResponse.from(view.delivery()), DeliveryTimeline.of(task));
+    }
+}

@@ -26,7 +26,8 @@ public class StorefrontSeed {
                 vendormanagement.vendor_staff_account, vendormanagement.business,
                 catalog.option, catalog.option_group, catalog.product_image,
                 catalog.menu_group_product, catalog.menu_group, catalog.product, reviews.review,
-                booking.booking_item_option, booking.booking_item, booking.booking
+                booking.booking_item_option, booking.booking_item, booking.booking,
+                deliverydispatch.delivery_assignment, deliverydispatch.delivery_offer, deliverydispatch.delivery_task
             """);
     }
 
@@ -135,6 +136,12 @@ public class StorefrontSeed {
     public Instant orderPaidAt(UUID orderId) {
         var paidAt = jdbc.queryForObject("select paid_at from cartordering.orders where id = ?", Timestamp.class, orderId);
         return paidAt == null ? null : paidAt.toInstant();
+    }
+
+    public Instant orderDeliveredAt(UUID orderId) {
+        var timestamp = jdbc.queryForObject(
+            "select delivered_at from cartordering.orders where id = ?", Timestamp.class, orderId);
+        return timestamp == null ? null : timestamp.toInstant();
     }
 
     public int paymentRefundAttempt(UUID paymentId) {

@@ -1,7 +1,7 @@
 import type { OrderAction, OrderStatus } from "./types";
 
 export const ACTIVE_STATUSES: OrderStatus[] = ["PLACED", "ACCEPTED", "PREPARING", "READY_FOR_PICKUP"];
-export const HISTORY_STATUSES: OrderStatus[] = ["REJECTED", "CANCELLED"];
+export const HISTORY_STATUSES: OrderStatus[] = ["DELIVERED", "REJECTED", "CANCELLED"];
 export const ALL_STATUSES: OrderStatus[] = [...ACTIVE_STATUSES, ...HISTORY_STATUSES];
 export const NEW_STATUSES: OrderStatus[] = ["PLACED"];
 export const PREPARING_STATUSES: OrderStatus[] = ["ACCEPTED", "PREPARING"];
@@ -12,6 +12,7 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   ACCEPTED: "Accepted",
   PREPARING: "Preparing",
   READY_FOR_PICKUP: "Ready for pickup",
+  DELIVERED: "Delivered",
   REJECTED: "Rejected",
   CANCELLED: "Cancelled",
 };
@@ -32,6 +33,7 @@ export function orderStatusVariant(status: OrderStatus): "default" | "secondary"
     case "PREPARING":
       return "secondary";
     case "READY_FOR_PICKUP":
+    case "DELIVERED":
       return "outline";
     case "REJECTED":
     case "CANCELLED":

@@ -65,6 +65,7 @@ function buildOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
     acceptedAt: null,
     preparingAt: null,
     readyAt: null,
+    deliveredAt: null,
     rejectedAt: null,
     cancelledAt: null,
     respondBy: "2026-09-26T12:15:00Z",
@@ -81,6 +82,7 @@ const COUNTS: OrderCounts = {
   ACCEPTED: 2,
   PREPARING: 1,
   READY_FOR_PICKUP: 4,
+  DELIVERED: 0,
   REJECTED: 0,
   CANCELLED: 0,
 };

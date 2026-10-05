@@ -35,6 +35,14 @@ class OrderSystemRepositoryImpl implements OrderSystemRepository {
     }
 
     @Override
+    public boolean markDelivered(UUID orderId, Instant now) {
+        return adminJdbc.update("""
+            update cartordering.orders set status = 'DELIVERED', delivered_at = ?, updated_at = ?
+            where id = ? and status = 'READY_FOR_PICKUP'
+            """, Timestamp.from(now), Timestamp.from(now), orderId) == 1;
+    }
+
+    @Override
     public Optional<OrderStatus> statusOf(UUID orderId) {
         return adminJdbc.query(
                 "select status from cartordering.orders where id = ?",

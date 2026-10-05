@@ -7,5 +7,6 @@ public enum OrderStatus {
     REJECTED,
     PREPARING,
     READY_FOR_PICKUP,
+    DELIVERED,
     CANCELLED
 }
