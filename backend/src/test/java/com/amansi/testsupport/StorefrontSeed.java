@@ -352,4 +352,30 @@ public class StorefrontSeed {
             "select count(*) from cartordering.cart where customer_id = ? and status = 'ACTIVE'", Integer.class, customerId);
         return count == null ? 0 : count;
     }
+
+    public UUID paidOrder(
+            UUID customerId, UUID businessId, UUID locationId, String businessName, String reference, String status,
+            Instant paidAt, long subtotal, long deliveryFee, long commission) {
+        var id = orderWithTotal(
+            customerId, businessId, locationId, reference, status, subtotal + deliveryFee + commission,
+            paidAt.minusSeconds(60));
+        jdbc.update("""
+            update cartordering.orders
+            set business_display_name = ?, subtotal_minor_units = ?, delivery_fee_minor_units = ?,
+                commission_minor_units = ?, paid_at = ?
+            where id = ?
+            """, businessName, subtotal, deliveryFee, commission, Timestamp.from(paidAt), id);
+        return id;
+    }
+
+    public UUID capturedPayment(
+            UUID orderId, UUID customerId, UUID businessId, String status, String providerReference, long amount,
+            Instant capturedAt, Instant refundedAt) {
+        var id = payment(orderId, customerId, businessId, status, providerReference);
+        jdbc.update("""
+            update paymentscommission.payment set amount_minor_units = ?, captured_at = ?, refunded_at = ?
+            where id = ?
+            """, amount, Timestamp.from(capturedAt), refundedAt == null ? null : Timestamp.from(refundedAt), id);
+        return id;
+    }
 }

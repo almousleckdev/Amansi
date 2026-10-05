@@ -41,6 +41,8 @@ public enum Permission {
     AUDIT_LOG_READ,
 
     ORDER_READ,
+    ANALYTICS_READ,
+    FINANCE_READ,
 
     PAYMENT_REFUND
 }
