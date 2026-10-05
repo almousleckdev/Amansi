@@ -55,4 +55,14 @@ void main() {
     expect(adapter.path, '/api/v1/customer/orders/order-1/payment');
     expect(status.status, PaymentStatus.captured);
   });
+
+  test('asks the server to confirm the payment with the provider', () async {
+    adapter.nextResponse = {'paymentId': 'pay-1', 'status': 'CAPTURED', 'amount': _price(7700)};
+
+    final status = await repository.confirm('order-1');
+
+    expect(adapter.method, 'POST');
+    expect(adapter.path, '/api/v1/customer/orders/order-1/payment/confirm');
+    expect(status.status, PaymentStatus.captured);
+  });
 }

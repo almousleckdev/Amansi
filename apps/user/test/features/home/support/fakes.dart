@@ -25,9 +25,12 @@ class FakeStorefrontRepository implements StorefrontRepository {
   Exception? listError;
   double? lastLatitude;
   double? lastLongitude;
+  int listCalls = 0;
+  int menuCalls = 0;
 
   @override
   Future<List<StorefrontLocationDto>> listNearby({double? latitude, double? longitude}) async {
+    listCalls++;
     lastLatitude = latitude;
     lastLongitude = longitude;
     if (listError != null) throw listError!;
@@ -40,6 +43,7 @@ class FakeStorefrontRepository implements StorefrontRepository {
 
   @override
   Future<RestaurantMenuDto> fetchMenu(String locationId, {double? latitude, double? longitude}) async {
+    menuCalls++;
     lastMenuLocationId = locationId;
     lastLatitude = latitude;
     lastLongitude = longitude;

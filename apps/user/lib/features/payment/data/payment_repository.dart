@@ -13,6 +13,11 @@ class PaymentRepository {
     return StartedPaymentDto.fromJson(response.data as Map<String, dynamic>);
   }
 
+  Future<PaymentStatusDto> confirm(String orderId) async {
+    final response = await _client.post('${_path(orderId)}/confirm');
+    return PaymentStatusDto.fromJson(response.data as Map<String, dynamic>);
+  }
+
   Future<PaymentStatusDto> status(String orderId) async {
     final response = await _client.get(_path(orderId));
     return PaymentStatusDto.fromJson(response.data as Map<String, dynamic>);

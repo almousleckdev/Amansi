@@ -67,7 +67,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
 
   Future<void> _awaitConfirmation(AppLocalizations l10n) async {
     for (var attempt = 0; attempt < _confirmationAttempts; attempt++) {
-      final status = await ref.read(paymentRepositoryProvider).status(widget.order.id);
+      final status = await ref.read(paymentRepositoryProvider).confirm(widget.order.id);
       if (!mounted) return;
       if (status.status == PaymentStatus.captured) {
         _stop();

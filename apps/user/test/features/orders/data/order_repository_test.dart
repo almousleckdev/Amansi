@@ -44,7 +44,6 @@ Map<String, dynamic> orderJson({String status = 'PENDING_PAYMENT', String? payme
       'subtotal': _price(6000),
       'deliveryFee': _price(800),
       'commission': _price(900),
-      'commissionRateBasisPoints': 1500,
       'total': _price(7700),
       'placedAt': '2026-09-26T12:00:00Z',
       'paidAt': null,

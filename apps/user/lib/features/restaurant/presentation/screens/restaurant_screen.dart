@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../core/providers/external_actions_provider.dart';
+import '../../../../core/time/periodic_refresh.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../cart/presentation/providers/cart_provider.dart';
 import '../../../home/data/storefront_location_dto.dart';
@@ -30,12 +31,15 @@ class RestaurantScreen extends ConsumerStatefulWidget {
   ConsumerState<RestaurantScreen> createState() => _RestaurantScreenState();
 }
 
-class _RestaurantScreenState extends ConsumerState<RestaurantScreen> {
+class _RestaurantScreenState extends ConsumerState<RestaurantScreen> with PeriodicRefresh<RestaurantScreen> {
   static const _uncategorizedId = 'uncategorized';
 
   final Map<String, GlobalKey> _sectionKeys = {};
   _RestaurantTab _tab = _RestaurantTab.menu;
   String? _selectedSectionId;
+
+  @override
+  void refreshFromServer() => ref.invalidate(restaurantMenuProvider(widget.locationId));
 
   GlobalKey _keyFor(String sectionId) => _sectionKeys.putIfAbsent(sectionId, GlobalKey.new);
 
@@ -72,6 +76,7 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> {
       backgroundColor: AmansiColors.surface,
       bottomNavigationBar: showCartBar ? CartSummaryBar(cart: cart) : null,
       body: menu.when(
+        skipLoadingOnReload: true,
         loading: () => ListView(
           padding: EdgeInsets.zero,
           children: const [RestaurantHero(card: ShimmerCard())],

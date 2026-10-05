@@ -171,6 +171,7 @@ void main() {
 
     await tester.pumpAndSettle();
     expect(payments.statusCalls, 3);
+    expect(payments.confirmCalls, 3);
     expect(find.byType(PaymentSuccessSheet), findsOneWidget);
   });
 

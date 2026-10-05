@@ -20,8 +20,9 @@ import '../features/addresses/support/fakes.dart';
 import '../features/cart/support/fakes.dart';
 import '../features/home/support/fakes.dart';
 import '../features/profile/support/fakes.dart';
+import '../features/restaurant/support/fakes.dart';
 
-Widget _harness({FakeCartRepository? cart}) {
+Widget _harness({FakeCartRepository? cart, FakeStorefrontRepository? storefront}) {
   return ProviderScope(
     overrides: [
       envConfigProvider.overrideWithValue(
@@ -30,7 +31,7 @@ Widget _harness({FakeCartRepository? cart}) {
       addressRepositoryProvider.overrideWithValue(FakeAddressRepository()),
       selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
       categoryRepositoryProvider.overrideWithValue(FakeCategoryRepository()),
-      storefrontRepositoryProvider.overrideWithValue(FakeStorefrontRepository()),
+      storefrontRepositoryProvider.overrideWithValue(storefront ?? FakeStorefrontRepository()),
       customerProfileRepositoryProvider.overrideWithValue(FakeCustomerProfileRepository()),
       cartRepositoryProvider.overrideWithValue(cart ?? FakeCartRepository()),
     ],
@@ -126,5 +127,91 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ExploreScreen), findsOneWidget);
+  });
+
+  testWidgets('asks for the restaurants again every minute so a card never keeps a stale Closed', (tester) async {
+    final storefront = FakeStorefrontRepository();
+    await tester.pumpWidget(_harness(storefront: storefront));
+    await tester.pumpAndSettle();
+    expect(storefront.listCalls, 1);
+
+    await tester.pump(const Duration(seconds: 59));
+    expect(storefront.listCalls, 1);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+
+    expect(storefront.listCalls, 2);
+  });
+
+  testWidgets('shows the restaurant as open once the refresh says it opened', (tester) async {
+    final storefront = FakeStorefrontRepository()
+      ..locations = [buildLocation(availability: 'CLOSED', canOrder: false, cannotOrderReason: 'LOCATION_CLOSED')];
+    await tester.pumpWidget(_harness(storefront: storefront));
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(tester.element(find.byType(AppShell)));
+    expect(find.text(l10n.openStatusLabel), findsNothing);
+
+    storefront.locations = [buildLocation()];
+    await tester.pump(const Duration(minutes: 1, seconds: 1));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.openStatusLabel), findsWidgets);
+  });
+
+  testWidgets('keeps the cards on screen while the refresh is running', (tester) async {
+    final storefront = FakeStorefrontRepository()..locations = [buildLocation()];
+    await tester.pumpWidget(_harness(storefront: storefront));
+    await tester.pumpAndSettle();
+
+    await tester.pump(const Duration(minutes: 1, seconds: 1));
+
+    expect(find.byType(ShimmerCard), findsNothing);
+    expect(find.text('Chez Fatou'), findsWidgets);
+  });
+
+  testWidgets('asks again when the app comes back to the foreground', (tester) async {
+    final storefront = FakeStorefrontRepository();
+    await tester.pumpWidget(_harness(storefront: storefront));
+    await tester.pumpAndSettle();
+
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+
+    expect(storefront.listCalls, 2);
+  });
+
+  testWidgets('asks again when the customer comes back to the Home tab', (tester) async {
+    final storefront = FakeStorefrontRepository();
+    await tester.pumpWidget(_harness(storefront: storefront));
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(tester.element(find.byType(AppShell)));
+
+    await tester.tap(find.text(l10n.ordersTabLabel));
+    await tester.pumpAndSettle();
+    expect(storefront.listCalls, 1);
+    await tester.tap(find.text(l10n.homeTabLabel));
+    await tester.pumpAndSettle();
+
+    expect(storefront.listCalls, 2);
+  });
+
+  testWidgets('stops refreshing when the shell is gone', (tester) async {
+    final storefront = FakeStorefrontRepository();
+    await tester.pumpWidget(_harness(storefront: storefront));
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(minutes: 3));
+
+    expect(storefront.listCalls, 1);
   });
 }

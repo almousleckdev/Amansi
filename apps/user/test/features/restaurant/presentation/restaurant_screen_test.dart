@@ -499,4 +499,34 @@ void main() {
     expect(find.text(l10n.chooseUpToLabel(3)), findsOneWidget);
     expect(find.text(l10n.requiredOptionLabel), findsNothing);
   });
+
+  testWidgets('asks for the restaurant again every minute so its opening state never goes stale', (tester) async {
+    final setup = _Setup(
+      storefront: FakeStorefrontRepository()
+        ..menu = buildMenu(
+          location: buildLocation(availability: 'CLOSED', canOrder: false, cannotOrderReason: 'LOCATION_CLOSED'),
+        ),
+    );
+    await _pump(tester, setup);
+    final l10n = _l10n(tester);
+    expect(setup.storefront.menuCalls, 1);
+    expect(find.text(l10n.openStatusLabel), findsNothing);
+
+    setup.storefront.menu = buildMenu();
+    await tester.pump(const Duration(minutes: 1, seconds: 1));
+    await tester.pumpAndSettle();
+
+    expect(setup.storefront.menuCalls, 2);
+    expect(find.text(l10n.openStatusLabel), findsWidgets);
+  });
+
+  testWidgets('does not flash a loader when the restaurant refreshes in the background', (tester) async {
+    final setup = _Setup();
+    await _pump(tester, setup);
+
+    await tester.pump(const Duration(minutes: 1, seconds: 1));
+
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('Cheeseburger'), findsWidgets);
+  });
 }

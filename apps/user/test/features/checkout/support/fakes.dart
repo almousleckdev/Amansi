@@ -143,6 +143,7 @@ class FakePaymentRepository implements PaymentRepository {
   ApiException? startError;
   final List<String> started = [];
   int statusCalls = 0;
+  int confirmCalls = 0;
 
   @override
   Future<StartedPaymentDto> start(String orderId) async {
@@ -158,7 +159,15 @@ class FakePaymentRepository implements PaymentRepository {
   }
 
   @override
-  Future<PaymentStatusDto> status(String orderId) async {
+  Future<PaymentStatusDto> confirm(String orderId) async {
+    confirmCalls++;
+    return _nextStatus();
+  }
+
+  @override
+  Future<PaymentStatusDto> status(String orderId) async => _nextStatus();
+
+  PaymentStatusDto _nextStatus() {
     final index = statusCalls < statuses.length ? statusCalls : statuses.length - 1;
     statusCalls++;
     return PaymentStatusDto(paymentId: 'pay-1', status: statuses[index], amount: xof(9425));
