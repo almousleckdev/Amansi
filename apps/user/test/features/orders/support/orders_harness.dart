@@ -17,11 +17,10 @@ class OrdersHarness {
     FakeOrderRepository? orders,
     FakeDeliveryTrackingRepository? tracking,
     FakeCartRepository? cart,
-    ExternalActions? actions,
+    this.actions,
   }) : orders = orders ?? FakeOrderRepository(),
        tracking = tracking ?? FakeDeliveryTrackingRepository(),
-       cart = cart ?? FakeCartRepository(),
-       actions = actions;
+       cart = cart ?? FakeCartRepository();
 
   final FakeOrderRepository orders;
   final FakeDeliveryTrackingRepository tracking;
