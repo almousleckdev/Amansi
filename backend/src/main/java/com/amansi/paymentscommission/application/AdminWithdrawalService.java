@@ -4,10 +4,8 @@ import com.amansi.paymentscommission.domain.DriverWithdrawal;
 import com.amansi.paymentscommission.domain.DriverWithdrawalRepository;
 import com.amansi.paymentscommission.domain.WithdrawalStatus;
 import com.amansi.platform.api.ResourceNotFoundException;
-import com.amansi.platformadmin.application.AdminActorContext;
 import com.amansi.platformadmin.application.AuditLogService;
 import com.amansi.platformadmin.application.RequiresPermission;
-import com.amansi.platformadmin.application.ResolvedAdminActor;
 import com.amansi.platformadmin.domain.Permission;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
@@ -48,7 +46,7 @@ public class AdminWithdrawalService {
     @RequiresPermission(Permission.PAYOUT_MANAGE)
     public DriverWithdrawal markPaid(UUID withdrawalId) {
         var withdrawal = lock(withdrawalId);
-        withdrawal.markPaid(currentAdminId(), clock.instant());
+        withdrawal.markPaid(auditLog.currentAdminId(), clock.instant());
         return resolved(withdrawal, "DRIVER_WITHDRAWAL_PAID", null);
     }
 
@@ -56,7 +54,7 @@ public class AdminWithdrawalService {
     @RequiresPermission(Permission.PAYOUT_MANAGE)
     public DriverWithdrawal reject(UUID withdrawalId, String reason) {
         var withdrawal = lock(withdrawalId);
-        withdrawal.reject(currentAdminId(), reason, clock.instant());
+        withdrawal.reject(auditLog.currentAdminId(), reason, clock.instant());
         return resolved(withdrawal, "DRIVER_WITHDRAWAL_REJECTED", withdrawal.rejectReason());
     }
 
@@ -71,10 +69,5 @@ public class AdminWithdrawalService {
     private DriverWithdrawal lock(UUID withdrawalId) {
         return withdrawals.findByIdForUpdate(withdrawalId)
             .orElseThrow(() -> new ResourceNotFoundException("withdrawal not found"));
-    }
-
-    private UUID currentAdminId() {
-        return AdminActorContext.current().map(ResolvedAdminActor::adminId)
-            .orElseThrow(() -> new IllegalStateException("no admin actor is authenticated for this action"));
     }
 }
