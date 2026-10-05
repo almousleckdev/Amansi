@@ -88,3 +88,75 @@ Map<String, dynamic> daySummaryJson({int deliveries = 3, int earning = 7500, int
   'earning': moneyJson(earning),
   'onlineSeconds': onlineSeconds,
 };
+
+Map<String, dynamic> earningsSummaryJson({
+  int deliveries = 3,
+  int earning = 7500,
+  int available = 12350,
+  int pending = 3850,
+  int paidOut = 0,
+  int minimum = 1000,
+}) => {
+  'deliveries': deliveries,
+  'earning': moneyJson(earning),
+  'available': moneyJson(available),
+  'pending': moneyJson(pending),
+  'paidOut': moneyJson(paidOut),
+  'minimumWithdrawal': moneyJson(minimum),
+};
+
+Map<String, dynamic> transactionJson({
+  String kind = 'EARNING',
+  String reference = 'AMS-4586EFGH',
+  int amount = 2000,
+  String? status,
+  String at = '2026-09-26T12:10:00Z',
+}) => {
+  'id': 'tx-$reference-$kind',
+  'kind': kind,
+  'reference': reference,
+  'amount': moneyJson(amount),
+  'withdrawalStatus': status,
+  'occurredAt': at,
+};
+
+Map<String, dynamic> transactionPageJson(List<Map<String, dynamic>> items, {int page = 0, int size = 20, int? total}) =>
+    {'items': items, 'page': page, 'size': size, 'total': total ?? items.length};
+
+Map<String, dynamic> payoutAccountJson({String reference = 'moussa.diarra@email.com'}) => {
+  'provider': 'STRIPE_TEST',
+  'accountReference': reference,
+  'updatedAt': '2026-09-26T11:00:00Z',
+};
+
+Map<String, dynamic> driverMeJson({
+  String status = 'APPROVED',
+  String availability = 'ONLINE_AVAILABLE',
+  bool withVehicle = true,
+}) => {
+  'id': 'driver-1',
+  'phoneNumber': '+22376123456',
+  'firstName': 'Moussa',
+  'lastName': 'Diarra',
+  'status': status,
+  'availability': availability,
+  'vehicleType': withVehicle ? 'CAR' : null,
+  'plateNumber': withVehicle ? 'BL 1234 MD' : null,
+  'vehicleColor': null,
+  'profilePhotoUrl': null,
+};
+
+Map<String, dynamic> notificationJson({
+  String type = 'NEW_DELIVERY_OFFER',
+  Map<String, String> params = const {'pickupName': 'Le Jardin', 'distanceMeters': '2400'},
+  bool read = false,
+  String at = '2026-09-26T11:55:00Z',
+  String id = 'n-1',
+}) => {'id': id, 'type': type, 'params': params, 'createdAt': at, 'read': read};
+
+Map<String, dynamic> notificationPageJson(
+  List<Map<String, dynamic>> items, {
+  int page = 0,
+  int size = 20,
+  int? total,
+}) => {'items': items, 'page': page, 'size': size, 'total': total ?? items.length};

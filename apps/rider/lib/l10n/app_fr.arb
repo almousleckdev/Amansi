@@ -189,5 +189,213 @@
   "noActiveDeliveriesHint": "Restez en ligne pour recevoir de nouvelles livraisons.",
   "noCompletedDeliveries": "Aucune livraison terminée pour le moment.",
   "noCancelledDeliveries": "Aucune livraison annulée.",
-  "loadMoreFailed": "Impossible de charger la suite."
+  "loadMoreFailed": "Impossible de charger la suite.",
+  "earningsTitle": "Gains",
+  "earningsToday": "Gains aujourd'hui",
+  "earningsWeek": "Gains cette semaine",
+  "earningsMonth": "Gains ce mois",
+  "deliveriesCount": "{count, plural, one{{count} livraison} other{{count} livraisons}}",
+  "periodToday": "Aujourd'hui",
+  "periodWeek": "Cette semaine",
+  "periodMonth": "Ce mois",
+  "availableBalance": "Solde disponible",
+  "withdrawAction": "Retirer",
+  "deliveryEarnings": "Gains de livraison",
+  "pendingBalance": "Solde en attente",
+  "transactionHistory": "Historique des transactions",
+  "transactionDelivery": "Livraison #{reference}",
+  "transactionWithdrawal": "Retrait",
+  "withdrawalRequested": "En attente",
+  "withdrawalPaid": "Payé",
+  "withdrawalRejected": "Refusé",
+  "noEarningsTitle": "Pas encore de gains.",
+  "noEarningsMessage": "Terminez votre première livraison pour commencer à gagner.",
+  "withdrawalTitle": "Retrait des gains",
+  "amountToWithdraw": "Montant à retirer",
+  "otherAmount": "Autre montant",
+  "requestWithdrawalAction": "Demander un retrait",
+  "paidViaProvider": "Le paiement sera effectué via {provider}",
+  "withdrawalSentMessage": "Demande de retrait envoyée.",
+  "withdrawalMinimum": "Montant minimum : {amount}",
+  "errorWithdrawalBelowMinimum": "Le montant est inférieur au minimum de retrait.",
+  "errorInsufficientBalance": "Le montant dépasse votre solde disponible.",
+  "errorPayoutAccountRequired": "Ajoutez d'abord un compte de paiement.",
+  "payoutAccountTitle": "Compte de paiement",
+  "connectedStatus": "Connecté",
+  "accountLabel": "Compte",
+  "editAction": "Modifier",
+  "addPayoutAccountAction": "Ajouter un compte",
+  "payoutAccountHint": "E-mail ou identifiant du compte",
+  "saveAction": "Enregistrer",
+  "payoutTestModeNote": "Mode test : aucun vrai paiement n'est effectué.",
+  "noPayoutAccount": "Aucun compte de paiement",
+  "profileTitle": "Mon profil",
+  "myVehicle": "Mon véhicule",
+  "vehicleSummary": "{type} • Plaque {plate}",
+  "vehicleBicycle": "Vélo",
+  "vehicleMotorcycle": "Moto",
+  "vehicleCar": "Voiture",
+  "documentsTitle": "Documents",
+  "documentsVerified": "Vérifiés",
+  "documentsPending": "En vérification",
+  "availabilityTitle": "Disponibilité",
+  "notificationsTitle": "Notifications",
+  "languageTitle": "Langue",
+  "helpAndSupport": "Aide et support",
+  "termsTitle": "Conditions d'utilisation",
+  "logoutAction": "Se déconnecter",
+  "logoutConfirmTitle": "Se déconnecter ?",
+  "logoutConfirmMessage": "Voulez-vous vraiment vous déconnecter ?",
+  "languageFrench": "Français",
+  "languageEnglish": "English",
+  "notificationNewDeliveryTitle": "Nouvelle livraison disponible",
+  "notificationNewDeliveryBody": "Restaurant {pickup} • {distance} km",
+  "notificationEarningTitle": "Gain ajouté",
+  "notificationEarningBody": "Livraison #{reference} • {amount}",
+  "notificationPaidTitle": "Paiement reçu",
+  "notificationPaidBody": "{amount} envoyé sur votre compte",
+  "notificationRejectedTitle": "Retrait refusé",
+  "notificationRejectedBody": "{reason}",
+  "notificationUnknownTitle": "Notification",
+  "timeAgoNow": "À l'instant",
+  "timeAgoMinutes": "Il y a {count} min",
+  "timeAgoHours": "Il y a {count} h",
+  "timeAgoDays": "{count, plural, one{Il y a {count} jour} other{Il y a {count} jours}}",
+  "noNotifications": "Vous êtes à jour.",
+  "supportTitle": "Support",
+  "faqTitle": "FAQ",
+  "faqSubtitle": "Questions fréquentes",
+  "contactSupportTitle": "Contacter le support",
+  "contactSupportSubtitle": "Nous répondons sous 24h",
+  "issueDeliveryTitle": "Problème de livraison",
+  "issueDeliverySubtitle": "Retard, erreur, etc.",
+  "issueCustomerTitle": "Problème client",
+  "issueCustomerSubtitle": "Le client ne répond pas",
+  "issueRestaurantTitle": "Problème restaurant",
+  "issueRestaurantSubtitle": "Restaurant fermé, etc.",
+  "accidentTitle": "Accident / Urgence",
+  "accidentSubtitle": "Besoin d'assistance immédiate",
+  "lostOrderTitle": "Commande perdue",
+  "lostOrderSubtitle": "Aucun article reçu",
+  "reportIssueHint": "Décrivez le problème",
+  "sendAction": "Envoyer",
+  "reportSentMessage": "Votre message a été envoyé au support.",
+  "supportPhoneUnavailable": "Le numéro du support n'est pas disponible.",
+  "faqQuestion1": "Comment recevoir une livraison ?",
+  "faqAnswer1": "Passez en ligne depuis l'accueil. Dès qu'une livraison près de vous est disponible, une offre s'affiche : vous avez quelques secondes pour l'accepter.",
+  "faqQuestion2": "Quand vais-je être payé ?",
+  "faqAnswer2": "Vos gains s'ajoutent à votre solde dès la livraison terminée. Demandez un retrait depuis l'onglet Gains ; l'équipe Amansi le traite ensuite.",
+  "faqQuestion3": "Quels sont les frais de livraison ?",
+  "faqAnswer3": "Le client paie des frais de livraison selon la distance. Amansi retient 150 XOF par livraison ; le reste est pour vous.",
+  "faqQuestion4": "Comment contacter le support ?",
+  "faqAnswer4": "Ouvrez Profil > Aide et support, puis appelez-nous ou décrivez votre problème.",
+  "termsSection1": "1. Acceptation des conditions",
+  "termsSection2": "2. Règles de sécurité",
+  "termsSection3": "3. Responsabilités du conducteur",
+  "termsSection4": "4. Paiements et commissions",
+  "termsSection5": "5. Résiliation",
+  "termsBody1": "En utilisant l'application Amansi Livreur, vous acceptez les présentes conditions.",
+  "termsBody2": "Respectez le code de la route et les règles de sécurité à chaque livraison.",
+  "termsBody3": "Vous livrez les commandes complètes, dans les délais, et traitez les clients et les restaurants avec respect.",
+  "termsBody4": "Vos gains correspondent aux frais de livraison moins la commission Amansi indiquée dans l'application.",
+  "termsBody5": "Amansi peut suspendre ou clore un compte en cas de non-respect des conditions.",
+  "termsDraftNote": "Texte provisoire, en attente de validation.",
+  "emergencyTitle": "Urgence",
+  "emergencyMessage": "En cas d'accident ou de danger immédiat, contactez-nous.",
+  "callNowAction": "Appeler maintenant",
+  "emergencyUnavailable": "Le numéro d'urgence n'est pas encore configuré.",
+  "viewAllAction": "Tout voir",
+  "@deliveriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@transactionDelivery": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "@paidViaProvider": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "@withdrawalMinimum": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@vehicleSummary": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "plate": {
+        "type": "String"
+      }
+    }
+  },
+  "@notificationNewDeliveryBody": {
+    "placeholders": {
+      "pickup": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "@notificationEarningBody": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@notificationPaidBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@notificationRejectedBody": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "@timeAgoMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@timeAgoHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@timeAgoDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

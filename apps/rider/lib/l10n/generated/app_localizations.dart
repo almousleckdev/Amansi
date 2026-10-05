@@ -907,6 +907,696 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Impossible de charger la suite.'**
   String get loadMoreFailed;
+
+  /// No description provided for @earningsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gains'**
+  String get earningsTitle;
+
+  /// No description provided for @earningsToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gains aujourd\'hui'**
+  String get earningsToday;
+
+  /// No description provided for @earningsWeek.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gains cette semaine'**
+  String get earningsWeek;
+
+  /// No description provided for @earningsMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gains ce mois'**
+  String get earningsMonth;
+
+  /// No description provided for @deliveriesCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} livraison} other{{count} livraisons}}'**
+  String deliveriesCount(int count);
+
+  /// No description provided for @periodToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd\'hui'**
+  String get periodToday;
+
+  /// No description provided for @periodWeek.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette semaine'**
+  String get periodWeek;
+
+  /// No description provided for @periodMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce mois'**
+  String get periodMonth;
+
+  /// No description provided for @availableBalance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde disponible'**
+  String get availableBalance;
+
+  /// No description provided for @withdrawAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get withdrawAction;
+
+  /// No description provided for @deliveryEarnings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gains de livraison'**
+  String get deliveryEarnings;
+
+  /// No description provided for @pendingBalance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde en attente'**
+  String get pendingBalance;
+
+  /// No description provided for @transactionHistory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique des transactions'**
+  String get transactionHistory;
+
+  /// No description provided for @transactionDelivery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison #{reference}'**
+  String transactionDelivery(String reference);
+
+  /// No description provided for @transactionWithdrawal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retrait'**
+  String get transactionWithdrawal;
+
+  /// No description provided for @withdrawalRequested.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get withdrawalRequested;
+
+  /// No description provided for @withdrawalPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé'**
+  String get withdrawalPaid;
+
+  /// No description provided for @withdrawalRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusé'**
+  String get withdrawalRejected;
+
+  /// No description provided for @noEarningsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de gains.'**
+  String get noEarningsTitle;
+
+  /// No description provided for @noEarningsMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminez votre première livraison pour commencer à gagner.'**
+  String get noEarningsMessage;
+
+  /// No description provided for @withdrawalTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retrait des gains'**
+  String get withdrawalTitle;
+
+  /// No description provided for @amountToWithdraw.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant à retirer'**
+  String get amountToWithdraw;
+
+  /// No description provided for @otherAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre montant'**
+  String get otherAmount;
+
+  /// No description provided for @requestWithdrawalAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demander un retrait'**
+  String get requestWithdrawalAction;
+
+  /// No description provided for @paidViaProvider.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement sera effectué via {provider}'**
+  String paidViaProvider(String provider);
+
+  /// No description provided for @withdrawalSentMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande de retrait envoyée.'**
+  String get withdrawalSentMessage;
+
+  /// No description provided for @withdrawalMinimum.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant minimum : {amount}'**
+  String withdrawalMinimum(String amount);
+
+  /// No description provided for @errorWithdrawalBelowMinimum.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le montant est inférieur au minimum de retrait.'**
+  String get errorWithdrawalBelowMinimum;
+
+  /// No description provided for @errorInsufficientBalance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le montant dépasse votre solde disponible.'**
+  String get errorInsufficientBalance;
+
+  /// No description provided for @errorPayoutAccountRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez d\'abord un compte de paiement.'**
+  String get errorPayoutAccountRequired;
+
+  /// No description provided for @payoutAccountTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte de paiement'**
+  String get payoutAccountTitle;
+
+  /// No description provided for @connectedStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connecté'**
+  String get connectedStatus;
+
+  /// No description provided for @accountLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte'**
+  String get accountLabel;
+
+  /// No description provided for @editAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get editAction;
+
+  /// No description provided for @addPayoutAccountAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un compte'**
+  String get addPayoutAccountAction;
+
+  /// No description provided for @payoutAccountHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'E-mail ou identifiant du compte'**
+  String get payoutAccountHint;
+
+  /// No description provided for @saveAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get saveAction;
+
+  /// No description provided for @payoutTestModeNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode test : aucun vrai paiement n\'est effectué.'**
+  String get payoutTestModeNote;
+
+  /// No description provided for @noPayoutAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun compte de paiement'**
+  String get noPayoutAccount;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon profil'**
+  String get profileTitle;
+
+  /// No description provided for @myVehicle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon véhicule'**
+  String get myVehicle;
+
+  /// No description provided for @vehicleSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'{type} • Plaque {plate}'**
+  String vehicleSummary(String type, String plate);
+
+  /// No description provided for @vehicleBicycle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vélo'**
+  String get vehicleBicycle;
+
+  /// No description provided for @vehicleMotorcycle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moto'**
+  String get vehicleMotorcycle;
+
+  /// No description provided for @vehicleCar.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voiture'**
+  String get vehicleCar;
+
+  /// No description provided for @documentsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Documents'**
+  String get documentsTitle;
+
+  /// No description provided for @documentsVerified.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiés'**
+  String get documentsVerified;
+
+  /// No description provided for @documentsPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'En vérification'**
+  String get documentsPending;
+
+  /// No description provided for @availabilityTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponibilité'**
+  String get availabilityTitle;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @languageTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue'**
+  String get languageTitle;
+
+  /// No description provided for @helpAndSupport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aide et support'**
+  String get helpAndSupport;
+
+  /// No description provided for @termsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditions d\'utilisation'**
+  String get termsTitle;
+
+  /// No description provided for @logoutAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se déconnecter'**
+  String get logoutAction;
+
+  /// No description provided for @logoutConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se déconnecter ?'**
+  String get logoutConfirmTitle;
+
+  /// No description provided for @logoutConfirmMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voulez-vous vraiment vous déconnecter ?'**
+  String get logoutConfirmMessage;
+
+  /// No description provided for @languageFrench.
+  ///
+  /// In fr, this message translates to:
+  /// **'Français'**
+  String get languageFrench;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In fr, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @notificationNewDeliveryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle livraison disponible'**
+  String get notificationNewDeliveryTitle;
+
+  /// No description provided for @notificationNewDeliveryBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurant {pickup} • {distance} km'**
+  String notificationNewDeliveryBody(String pickup, String distance);
+
+  /// No description provided for @notificationEarningTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gain ajouté'**
+  String get notificationEarningTitle;
+
+  /// No description provided for @notificationEarningBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison #{reference} • {amount}'**
+  String notificationEarningBody(String reference, String amount);
+
+  /// No description provided for @notificationPaidTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement reçu'**
+  String get notificationPaidTitle;
+
+  /// No description provided for @notificationPaidBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} envoyé sur votre compte'**
+  String notificationPaidBody(String amount);
+
+  /// No description provided for @notificationRejectedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retrait refusé'**
+  String get notificationRejectedTitle;
+
+  /// No description provided for @notificationRejectedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{reason}'**
+  String notificationRejectedBody(String reason);
+
+  /// No description provided for @notificationUnknownTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notification'**
+  String get notificationUnknownTitle;
+
+  /// No description provided for @timeAgoNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'À l\'instant'**
+  String get timeAgoNow;
+
+  /// No description provided for @timeAgoMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il y a {count} min'**
+  String timeAgoMinutes(int count);
+
+  /// No description provided for @timeAgoHours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il y a {count} h'**
+  String timeAgoHours(int count);
+
+  /// No description provided for @timeAgoDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{Il y a {count} jour} other{Il y a {count} jours}}'**
+  String timeAgoDays(int count);
+
+  /// No description provided for @noNotifications.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes à jour.'**
+  String get noNotifications;
+
+  /// No description provided for @supportTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Support'**
+  String get supportTitle;
+
+  /// No description provided for @faqTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'FAQ'**
+  String get faqTitle;
+
+  /// No description provided for @faqSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Questions fréquentes'**
+  String get faqSubtitle;
+
+  /// No description provided for @contactSupportTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contacter le support'**
+  String get contactSupportTitle;
+
+  /// No description provided for @contactSupportSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous répondons sous 24h'**
+  String get contactSupportSubtitle;
+
+  /// No description provided for @issueDeliveryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème de livraison'**
+  String get issueDeliveryTitle;
+
+  /// No description provided for @issueDeliverySubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retard, erreur, etc.'**
+  String get issueDeliverySubtitle;
+
+  /// No description provided for @issueCustomerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème client'**
+  String get issueCustomerTitle;
+
+  /// No description provided for @issueCustomerSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client ne répond pas'**
+  String get issueCustomerSubtitle;
+
+  /// No description provided for @issueRestaurantTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème restaurant'**
+  String get issueRestaurantTitle;
+
+  /// No description provided for @issueRestaurantSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurant fermé, etc.'**
+  String get issueRestaurantSubtitle;
+
+  /// No description provided for @accidentTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accident / Urgence'**
+  String get accidentTitle;
+
+  /// No description provided for @accidentSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Besoin d\'assistance immédiate'**
+  String get accidentSubtitle;
+
+  /// No description provided for @lostOrderTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande perdue'**
+  String get lostOrderTitle;
+
+  /// No description provided for @lostOrderSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun article reçu'**
+  String get lostOrderSubtitle;
+
+  /// No description provided for @reportIssueHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décrivez le problème'**
+  String get reportIssueHint;
+
+  /// No description provided for @sendAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get sendAction;
+
+  /// No description provided for @reportSentMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre message a été envoyé au support.'**
+  String get reportSentMessage;
+
+  /// No description provided for @supportPhoneUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le numéro du support n\'est pas disponible.'**
+  String get supportPhoneUnavailable;
+
+  /// No description provided for @faqQuestion1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment recevoir une livraison ?'**
+  String get faqQuestion1;
+
+  /// No description provided for @faqAnswer1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passez en ligne depuis l\'accueil. Dès qu\'une livraison près de vous est disponible, une offre s\'affiche : vous avez quelques secondes pour l\'accepter.'**
+  String get faqAnswer1;
+
+  /// No description provided for @faqQuestion2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand vais-je être payé ?'**
+  String get faqQuestion2;
+
+  /// No description provided for @faqAnswer2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos gains s\'ajoutent à votre solde dès la livraison terminée. Demandez un retrait depuis l\'onglet Gains ; l\'équipe Amansi le traite ensuite.'**
+  String get faqAnswer2;
+
+  /// No description provided for @faqQuestion3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quels sont les frais de livraison ?'**
+  String get faqQuestion3;
+
+  /// No description provided for @faqAnswer3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client paie des frais de livraison selon la distance. Amansi retient 150 XOF par livraison ; le reste est pour vous.'**
+  String get faqAnswer3;
+
+  /// No description provided for @faqQuestion4.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment contacter le support ?'**
+  String get faqQuestion4;
+
+  /// No description provided for @faqAnswer4.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrez Profil > Aide et support, puis appelez-nous ou décrivez votre problème.'**
+  String get faqAnswer4;
+
+  /// No description provided for @termsSection1.
+  ///
+  /// In fr, this message translates to:
+  /// **'1. Acceptation des conditions'**
+  String get termsSection1;
+
+  /// No description provided for @termsSection2.
+  ///
+  /// In fr, this message translates to:
+  /// **'2. Règles de sécurité'**
+  String get termsSection2;
+
+  /// No description provided for @termsSection3.
+  ///
+  /// In fr, this message translates to:
+  /// **'3. Responsabilités du conducteur'**
+  String get termsSection3;
+
+  /// No description provided for @termsSection4.
+  ///
+  /// In fr, this message translates to:
+  /// **'4. Paiements et commissions'**
+  String get termsSection4;
+
+  /// No description provided for @termsSection5.
+  ///
+  /// In fr, this message translates to:
+  /// **'5. Résiliation'**
+  String get termsSection5;
+
+  /// No description provided for @termsBody1.
+  ///
+  /// In fr, this message translates to:
+  /// **'En utilisant l\'application Amansi Livreur, vous acceptez les présentes conditions.'**
+  String get termsBody1;
+
+  /// No description provided for @termsBody2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Respectez le code de la route et les règles de sécurité à chaque livraison.'**
+  String get termsBody2;
+
+  /// No description provided for @termsBody3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous livrez les commandes complètes, dans les délais, et traitez les clients et les restaurants avec respect.'**
+  String get termsBody3;
+
+  /// No description provided for @termsBody4.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos gains correspondent aux frais de livraison moins la commission Amansi indiquée dans l\'application.'**
+  String get termsBody4;
+
+  /// No description provided for @termsBody5.
+  ///
+  /// In fr, this message translates to:
+  /// **'Amansi peut suspendre ou clore un compte en cas de non-respect des conditions.'**
+  String get termsBody5;
+
+  /// No description provided for @termsDraftNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Texte provisoire, en attente de validation.'**
+  String get termsDraftNote;
+
+  /// No description provided for @emergencyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Urgence'**
+  String get emergencyTitle;
+
+  /// No description provided for @emergencyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cas d\'accident ou de danger immédiat, contactez-nous.'**
+  String get emergencyMessage;
+
+  /// No description provided for @callNowAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler maintenant'**
+  String get callNowAction;
+
+  /// No description provided for @emergencyUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le numéro d\'urgence n\'est pas encore configuré.'**
+  String get emergencyUnavailable;
+
+  /// No description provided for @viewAllAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout voir'**
+  String get viewAllAction;
 }
 
 class _AppLocalizationsDelegate

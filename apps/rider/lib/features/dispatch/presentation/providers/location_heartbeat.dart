@@ -9,7 +9,7 @@ import '../../data/driver_availability.dart';
 import 'dispatch_timing.dart';
 import 'presence_controller.dart';
 
-class LocationHeartbeat extends Notifier<void> {
+class LocationHeartbeat extends AutoDisposeNotifier<void> {
   Timer? _timer;
   DriverAvailability? _scheduledFor;
 
@@ -50,4 +50,4 @@ class LocationHeartbeat extends Notifier<void> {
   }
 }
 
-final locationHeartbeatProvider = NotifierProvider<LocationHeartbeat, void>(LocationHeartbeat.new);
+final locationHeartbeatProvider = NotifierProvider.autoDispose<LocationHeartbeat, void>(LocationHeartbeat.new);

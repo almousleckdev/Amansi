@@ -1,6 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/dispatch/data/api_dispatch_repository.dart';
+import '../../features/earnings/data/api_earnings_repository.dart';
+import '../../features/earnings/data/earnings_repository.dart';
+import '../../features/notifications/data/api_notifications_repository.dart';
+import '../../features/notifications/data/notifications_repository.dart';
+import '../../features/profile/data/api_profile_repository.dart';
+import '../../features/profile/data/profile_repository.dart';
+import '../../features/support/data/api_support_repository.dart';
+import '../../features/support/data/support_repository.dart';
 import '../../features/dispatch/data/dispatch_repository.dart';
 import '../../features/rider_onboarding/data/driver_auth_repository.dart';
 import '../network/api_client.dart';
@@ -31,3 +39,19 @@ final driverAuthRepositoryProvider = Provider<DriverAuthRepository>((ref) {
 final dispatchRepositoryProvider = Provider<DispatchRepository>((ref) {
   return ApiDispatchRepository(ref.watch(apiClientProvider));
 });
+
+final profileRepositoryProvider = Provider<ProfileRepository>(
+  (ref) => ApiProfileRepository(ref.watch(apiClientProvider)),
+);
+
+final earningsRepositoryProvider = Provider<EarningsRepository>(
+  (ref) => ApiEarningsRepository(ref.watch(apiClientProvider)),
+);
+
+final notificationsRepositoryProvider = Provider<NotificationsRepository>(
+  (ref) => ApiNotificationsRepository(ref.watch(apiClientProvider)),
+);
+
+final supportRepositoryProvider = Provider<SupportRepository>(
+  (ref) => ApiSupportRepository(ref.watch(apiClientProvider)),
+);

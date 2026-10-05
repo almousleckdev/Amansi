@@ -1,8 +1,8 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
-class OrdersTabs extends StatelessWidget {
-  const OrdersTabs({super.key, required this.labels, required this.selectedIndex, required this.onChanged});
+class PillTabs extends StatelessWidget {
+  const PillTabs({super.key, required this.labels, required this.selectedIndex, required this.onChanged});
 
   static const _height = 52.0;
 

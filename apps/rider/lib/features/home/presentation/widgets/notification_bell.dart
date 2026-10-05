@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 
 class NotificationBell extends StatelessWidget {
+  static const unreadDotKey = Key('notification_unread_dot');
+
   const NotificationBell({super.key, required this.hasUnread, required this.onPressed});
 
   static const _size = 44.0;
@@ -31,6 +33,7 @@ class NotificationBell extends StatelessWidget {
             top: 6,
             right: 6,
             child: Container(
+              key: unreadDotKey,
               width: _dotSize,
               height: _dotSize,
               decoration: BoxDecoration(

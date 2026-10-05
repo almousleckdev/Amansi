@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/dispatch/presentation/providers/location_heartbeat.dart';
+import '../features/earnings/presentation/screens/earnings_screen.dart';
 import '../features/home/presentation/screens/home_screen.dart';
 import '../features/orders/presentation/screens/orders_screen.dart';
+import '../features/profile/presentation/screens/profile_screen.dart';
 import '../l10n/generated/app_localizations.dart';
-import 'coming_soon_tab.dart';
 import 'rider_tab.dart';
 import 'rider_tab_provider.dart';
 
@@ -21,12 +22,7 @@ class RiderShell extends ConsumerWidget {
     return Scaffold(
       body: IndexedStack(
         index: tab.index,
-        children: [
-          HomeScreen(onOpenNotifications: () => showAmansiMessage(context, l10n.featureComingSoonMessage)),
-          const OrdersScreen(),
-          ComingSoonTab(title: l10n.earningsTabLabel),
-          ComingSoonTab(title: l10n.profileTabLabel),
-        ],
+        children: [const HomeScreen(), const OrdersScreen(), const EarningsScreen(), const ProfileScreen()],
       ),
       bottomNavigationBar: AmansiNavBar(
         currentIndex: tab.index,

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/session/session_controller.dart';
 import '../core/session/session_state.dart';
 import '../core/widgets/error_retry_view.dart';
+import '../features/notifications/presentation/providers/unread_count_provider.dart';
 import '../features/rider_onboarding/presentation/screens/rider_onboarding_flow.dart';
 import 'rider_shell.dart';
 
@@ -13,6 +14,11 @@ class SessionGate extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(sessionProvider, (_, next) {
+      if (next.valueOrNull == SessionState.signedOut) {
+        ref.invalidate(unreadCountProvider);
+      }
+    });
     return ref
         .watch(sessionProvider)
         .when(

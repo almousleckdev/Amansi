@@ -8,6 +8,8 @@ import '../../../../core/providers/location_service_provider.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../dispatch/data/delivery_dto.dart';
+import '../../../notifications/presentation/providers/unread_count_provider.dart';
+import '../../../notifications/presentation/screens/notifications_screen.dart';
 import '../../../dispatch/data/offer_dto.dart';
 import '../../../dispatch/presentation/providers/current_delivery_controller.dart';
 import '../../../dispatch/presentation/providers/current_offer_provider.dart';
@@ -26,9 +28,7 @@ import '../../../dispatch/presentation/screens/active_delivery_screen.dart';
 import '../../../dispatch/presentation/screens/offer_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
-  const HomeScreen({super.key, this.onOpenNotifications});
-
-  final VoidCallback? onOpenNotifications;
+  const HomeScreen({super.key});
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
@@ -89,6 +89,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Future<void> _decline(OfferDto offer) => _guarded(() => ref.read(dispatchActionsProvider).declineOffer(offer.id));
 
+  void _openNotifications() {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotificationsScreen()));
+    ref.invalidate(unreadCountProvider);
+  }
+
   void _openOffer(OfferDto offer) {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => OfferScreen(offerId: offer.id)));
   }
@@ -104,11 +109,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final offer = ref.watch(currentOfferProvider).valueOrNull;
     final delivery = ref.watch(currentDeliveryProvider).valueOrNull;
     final summary = ref.watch(daySummaryProvider);
+    final unread = (ref.watch(unreadCountProvider).valueOrNull ?? 0) > 0;
     return Scaffold(
       backgroundColor: AmansiColors.primary,
       body: Column(
         children: [
-          RiderHeader(onOpenNotifications: widget.onOpenNotifications ?? () {}),
+          RiderHeader(onOpenNotifications: _openNotifications, hasUnreadNotifications: unread),
           Expanded(
             child: ClipRRect(
               borderRadius: const BorderRadius.vertical(top: Radius.circular(_sheetRadius)),

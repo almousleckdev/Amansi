@@ -39,21 +39,26 @@ void main() {
 
     await tester.tap(find.descendant(of: find.byType(AmansiNavBar), matching: find.text('Gains')));
     await settle(tester);
-    expect(find.text('Cette fonctionnalité arrive bientôt'), findsWidgets);
+    expect(find.text('Gains aujourd\'hui'), findsOneWidget);
+
+    await tester.tap(find.descendant(of: find.byType(AmansiNavBar), matching: find.text('Profil')));
+    await settle(tester);
+    expect(find.text('Mon profil'), findsOneWidget);
+    expect(find.text('Moussa Diarra'), findsOneWidget);
 
     await tester.tap(find.descendant(of: find.byType(AmansiNavBar), matching: find.text('Accueil')));
     await settle(tester);
     expect(find.text('Aujourd\'hui'), findsOneWidget);
   });
 
-  testWidgets('the bell says the notifications are not ready yet', (tester) async {
+  testWidgets('the bell in the header opens the notifications', (tester) async {
     await app.pump(tester, const RiderShell());
     await settle(tester);
 
     await tester.tap(find.descendant(of: find.byType(NotificationBell), matching: find.byType(AmansiCircleButton)));
     await settle(tester);
 
-    expect(find.text('Cette fonctionnalité arrive bientôt'), findsOneWidget);
+    expect(find.text('Vous êtes à jour.'), findsOneWidget);
   });
 
   testWidgets('keeps the driver location flowing while online', (tester) async {

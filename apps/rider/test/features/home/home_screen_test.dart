@@ -8,6 +8,7 @@ import 'package:rider_app/features/dispatch/data/delivery_dto.dart';
 import 'package:rider_app/features/dispatch/data/offer_dto.dart';
 import 'package:rider_app/features/dispatch/data/presence_dto.dart';
 import 'package:rider_app/features/home/presentation/screens/home_screen.dart';
+import 'package:rider_app/features/home/presentation/widgets/notification_bell.dart';
 
 import '../../support/dispatch_json.dart';
 import '../../support/fake_driver_map.dart';
@@ -225,6 +226,25 @@ void main() {
 
     expect(statsTop, greaterThan(pillBottom + 100));
     expect(tester.getBottomLeft(find.text('Heures en ligne')).dy, greaterThan(screenHeight * 0.8));
+  });
+
+  testWidgets('the bell shows a dot only when there are unread notifications and opens them', (tester) async {
+    await app.pump(tester, const HomeScreen());
+    await settle(tester);
+    expect(find.byKey(NotificationBell.unreadDotKey), findsNothing);
+
+    final unread = RiderTestApp();
+    unread.notifications.unread = 2;
+    await unread.pump(tester, const HomeScreen());
+    await settle(tester);
+    expect(find.byKey(NotificationBell.unreadDotKey), findsOneWidget);
+
+    await tester.tap(find.byType(NotificationBell));
+    await settle(tester);
+    await settle(tester);
+
+    expect(find.text('Vous êtes à jour.'), findsOneWidget);
+    expect(unread.notifications.calls, contains('markAllRead'));
   });
 
   testWidgets('the header shows the brand and the tagline', (tester) async {

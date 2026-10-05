@@ -11,6 +11,8 @@ class MoneyDto {
 
   String format(String localeName) => '${formatAmount(localeName)} $currency';
 
+  String formatSigned(String localeName, {required bool credit}) => '${credit ? '+' : '−'}${format(localeName)}';
+
   String formatAmount(String localeName) => NumberFormat.decimalPattern(localeName).format(amountMinorUnits);
 
   @override

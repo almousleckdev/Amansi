@@ -455,4 +455,402 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get loadMoreFailed => 'Impossible de charger la suite.';
+
+  @override
+  String get earningsTitle => 'Gains';
+
+  @override
+  String get earningsToday => 'Gains aujourd\'hui';
+
+  @override
+  String get earningsWeek => 'Gains cette semaine';
+
+  @override
+  String get earningsMonth => 'Gains ce mois';
+
+  @override
+  String deliveriesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count livraisons',
+      one: '$count livraison',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get periodToday => 'Aujourd\'hui';
+
+  @override
+  String get periodWeek => 'Cette semaine';
+
+  @override
+  String get periodMonth => 'Ce mois';
+
+  @override
+  String get availableBalance => 'Solde disponible';
+
+  @override
+  String get withdrawAction => 'Retirer';
+
+  @override
+  String get deliveryEarnings => 'Gains de livraison';
+
+  @override
+  String get pendingBalance => 'Solde en attente';
+
+  @override
+  String get transactionHistory => 'Historique des transactions';
+
+  @override
+  String transactionDelivery(String reference) {
+    return 'Livraison #$reference';
+  }
+
+  @override
+  String get transactionWithdrawal => 'Retrait';
+
+  @override
+  String get withdrawalRequested => 'En attente';
+
+  @override
+  String get withdrawalPaid => 'Payé';
+
+  @override
+  String get withdrawalRejected => 'Refusé';
+
+  @override
+  String get noEarningsTitle => 'Pas encore de gains.';
+
+  @override
+  String get noEarningsMessage =>
+      'Terminez votre première livraison pour commencer à gagner.';
+
+  @override
+  String get withdrawalTitle => 'Retrait des gains';
+
+  @override
+  String get amountToWithdraw => 'Montant à retirer';
+
+  @override
+  String get otherAmount => 'Autre montant';
+
+  @override
+  String get requestWithdrawalAction => 'Demander un retrait';
+
+  @override
+  String paidViaProvider(String provider) {
+    return 'Le paiement sera effectué via $provider';
+  }
+
+  @override
+  String get withdrawalSentMessage => 'Demande de retrait envoyée.';
+
+  @override
+  String withdrawalMinimum(String amount) {
+    return 'Montant minimum : $amount';
+  }
+
+  @override
+  String get errorWithdrawalBelowMinimum =>
+      'Le montant est inférieur au minimum de retrait.';
+
+  @override
+  String get errorInsufficientBalance =>
+      'Le montant dépasse votre solde disponible.';
+
+  @override
+  String get errorPayoutAccountRequired =>
+      'Ajoutez d\'abord un compte de paiement.';
+
+  @override
+  String get payoutAccountTitle => 'Compte de paiement';
+
+  @override
+  String get connectedStatus => 'Connecté';
+
+  @override
+  String get accountLabel => 'Compte';
+
+  @override
+  String get editAction => 'Modifier';
+
+  @override
+  String get addPayoutAccountAction => 'Ajouter un compte';
+
+  @override
+  String get payoutAccountHint => 'E-mail ou identifiant du compte';
+
+  @override
+  String get saveAction => 'Enregistrer';
+
+  @override
+  String get payoutTestModeNote =>
+      'Mode test : aucun vrai paiement n\'est effectué.';
+
+  @override
+  String get noPayoutAccount => 'Aucun compte de paiement';
+
+  @override
+  String get profileTitle => 'Mon profil';
+
+  @override
+  String get myVehicle => 'Mon véhicule';
+
+  @override
+  String vehicleSummary(String type, String plate) {
+    return '$type • Plaque $plate';
+  }
+
+  @override
+  String get vehicleBicycle => 'Vélo';
+
+  @override
+  String get vehicleMotorcycle => 'Moto';
+
+  @override
+  String get vehicleCar => 'Voiture';
+
+  @override
+  String get documentsTitle => 'Documents';
+
+  @override
+  String get documentsVerified => 'Vérifiés';
+
+  @override
+  String get documentsPending => 'En vérification';
+
+  @override
+  String get availabilityTitle => 'Disponibilité';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get languageTitle => 'Langue';
+
+  @override
+  String get helpAndSupport => 'Aide et support';
+
+  @override
+  String get termsTitle => 'Conditions d\'utilisation';
+
+  @override
+  String get logoutAction => 'Se déconnecter';
+
+  @override
+  String get logoutConfirmTitle => 'Se déconnecter ?';
+
+  @override
+  String get logoutConfirmMessage => 'Voulez-vous vraiment vous déconnecter ?';
+
+  @override
+  String get languageFrench => 'Français';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get notificationNewDeliveryTitle => 'Nouvelle livraison disponible';
+
+  @override
+  String notificationNewDeliveryBody(String pickup, String distance) {
+    return 'Restaurant $pickup • $distance km';
+  }
+
+  @override
+  String get notificationEarningTitle => 'Gain ajouté';
+
+  @override
+  String notificationEarningBody(String reference, String amount) {
+    return 'Livraison #$reference • $amount';
+  }
+
+  @override
+  String get notificationPaidTitle => 'Paiement reçu';
+
+  @override
+  String notificationPaidBody(String amount) {
+    return '$amount envoyé sur votre compte';
+  }
+
+  @override
+  String get notificationRejectedTitle => 'Retrait refusé';
+
+  @override
+  String notificationRejectedBody(String reason) {
+    return '$reason';
+  }
+
+  @override
+  String get notificationUnknownTitle => 'Notification';
+
+  @override
+  String get timeAgoNow => 'À l\'instant';
+
+  @override
+  String timeAgoMinutes(int count) {
+    return 'Il y a $count min';
+  }
+
+  @override
+  String timeAgoHours(int count) {
+    return 'Il y a $count h';
+  }
+
+  @override
+  String timeAgoDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Il y a $count jours',
+      one: 'Il y a $count jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noNotifications => 'Vous êtes à jour.';
+
+  @override
+  String get supportTitle => 'Support';
+
+  @override
+  String get faqTitle => 'FAQ';
+
+  @override
+  String get faqSubtitle => 'Questions fréquentes';
+
+  @override
+  String get contactSupportTitle => 'Contacter le support';
+
+  @override
+  String get contactSupportSubtitle => 'Nous répondons sous 24h';
+
+  @override
+  String get issueDeliveryTitle => 'Problème de livraison';
+
+  @override
+  String get issueDeliverySubtitle => 'Retard, erreur, etc.';
+
+  @override
+  String get issueCustomerTitle => 'Problème client';
+
+  @override
+  String get issueCustomerSubtitle => 'Le client ne répond pas';
+
+  @override
+  String get issueRestaurantTitle => 'Problème restaurant';
+
+  @override
+  String get issueRestaurantSubtitle => 'Restaurant fermé, etc.';
+
+  @override
+  String get accidentTitle => 'Accident / Urgence';
+
+  @override
+  String get accidentSubtitle => 'Besoin d\'assistance immédiate';
+
+  @override
+  String get lostOrderTitle => 'Commande perdue';
+
+  @override
+  String get lostOrderSubtitle => 'Aucun article reçu';
+
+  @override
+  String get reportIssueHint => 'Décrivez le problème';
+
+  @override
+  String get sendAction => 'Envoyer';
+
+  @override
+  String get reportSentMessage => 'Votre message a été envoyé au support.';
+
+  @override
+  String get supportPhoneUnavailable =>
+      'Le numéro du support n\'est pas disponible.';
+
+  @override
+  String get faqQuestion1 => 'Comment recevoir une livraison ?';
+
+  @override
+  String get faqAnswer1 =>
+      'Passez en ligne depuis l\'accueil. Dès qu\'une livraison près de vous est disponible, une offre s\'affiche : vous avez quelques secondes pour l\'accepter.';
+
+  @override
+  String get faqQuestion2 => 'Quand vais-je être payé ?';
+
+  @override
+  String get faqAnswer2 =>
+      'Vos gains s\'ajoutent à votre solde dès la livraison terminée. Demandez un retrait depuis l\'onglet Gains ; l\'équipe Amansi le traite ensuite.';
+
+  @override
+  String get faqQuestion3 => 'Quels sont les frais de livraison ?';
+
+  @override
+  String get faqAnswer3 =>
+      'Le client paie des frais de livraison selon la distance. Amansi retient 150 XOF par livraison ; le reste est pour vous.';
+
+  @override
+  String get faqQuestion4 => 'Comment contacter le support ?';
+
+  @override
+  String get faqAnswer4 =>
+      'Ouvrez Profil > Aide et support, puis appelez-nous ou décrivez votre problème.';
+
+  @override
+  String get termsSection1 => '1. Acceptation des conditions';
+
+  @override
+  String get termsSection2 => '2. Règles de sécurité';
+
+  @override
+  String get termsSection3 => '3. Responsabilités du conducteur';
+
+  @override
+  String get termsSection4 => '4. Paiements et commissions';
+
+  @override
+  String get termsSection5 => '5. Résiliation';
+
+  @override
+  String get termsBody1 =>
+      'En utilisant l\'application Amansi Livreur, vous acceptez les présentes conditions.';
+
+  @override
+  String get termsBody2 =>
+      'Respectez le code de la route et les règles de sécurité à chaque livraison.';
+
+  @override
+  String get termsBody3 =>
+      'Vous livrez les commandes complètes, dans les délais, et traitez les clients et les restaurants avec respect.';
+
+  @override
+  String get termsBody4 =>
+      'Vos gains correspondent aux frais de livraison moins la commission Amansi indiquée dans l\'application.';
+
+  @override
+  String get termsBody5 =>
+      'Amansi peut suspendre ou clore un compte en cas de non-respect des conditions.';
+
+  @override
+  String get termsDraftNote => 'Texte provisoire, en attente de validation.';
+
+  @override
+  String get emergencyTitle => 'Urgence';
+
+  @override
+  String get emergencyMessage =>
+      'En cas d\'accident ou de danger immédiat, contactez-nous.';
+
+  @override
+  String get callNowAction => 'Appeler maintenant';
+
+  @override
+  String get emergencyUnavailable =>
+      'Le numéro d\'urgence n\'est pas encore configuré.';
+
+  @override
+  String get viewAllAction => 'Tout voir';
 }

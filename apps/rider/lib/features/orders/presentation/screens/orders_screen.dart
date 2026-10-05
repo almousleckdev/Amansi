@@ -6,7 +6,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../dispatch/data/history_outcome.dart';
 import '../widgets/active_orders_tab.dart';
 import '../widgets/history_tab.dart';
-import '../widgets/orders_tabs.dart';
+import '../../../../core/widgets/pill_tabs.dart';
 
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
@@ -56,7 +56,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                     children: [
                       Padding(
                         padding: const EdgeInsets.all(AmansiSpacing.m),
-                        child: OrdersTabs(
+                        child: PillTabs(
                           labels: [l10n.tabActive, l10n.tabCompleted, l10n.tabCancelled],
                           selectedIndex: _tab,
                           onChanged: (index) => setState(() => _tab = index),

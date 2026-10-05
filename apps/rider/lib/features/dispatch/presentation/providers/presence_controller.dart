@@ -6,7 +6,7 @@ import '../../../../core/providers/network_providers.dart';
 import '../../data/presence_dto.dart';
 import 'go_online_outcome.dart';
 
-class PresenceController extends AsyncNotifier<PresenceDto> {
+class PresenceController extends AutoDisposeAsyncNotifier<PresenceDto> {
   @override
   Future<PresenceDto> build() => ref.read(dispatchRepositoryProvider).presence();
 
@@ -41,4 +41,4 @@ class PresenceController extends AsyncNotifier<PresenceDto> {
   }
 }
 
-final presenceProvider = AsyncNotifierProvider<PresenceController, PresenceDto>(PresenceController.new);
+final presenceProvider = AsyncNotifierProvider.autoDispose<PresenceController, PresenceDto>(PresenceController.new);
