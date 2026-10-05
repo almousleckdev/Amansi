@@ -197,7 +197,7 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
                       const SizedBox(height: 60),
                       Text(
                         l10n.passwordLoginTitle,
-                        style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w400, color: Colors.black),
+                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w400, color: Colors.black),
                       ),
                       const SizedBox(height: 60),
                       PhoneNumberField(

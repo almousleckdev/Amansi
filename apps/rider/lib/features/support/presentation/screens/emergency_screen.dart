@@ -50,7 +50,7 @@ class EmergencyScreen extends ConsumerWidget {
               const SizedBox(height: AmansiSpacing.m),
               Text(
                 l10n.emergencyTitle,
-                style: const TextStyle(color: AmansiColors.surface, fontSize: 28, fontWeight: FontWeight.w800),
+                style: const TextStyle(color: AmansiColors.surface, fontSize: 22, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: AmansiSpacing.s),
               Padding(

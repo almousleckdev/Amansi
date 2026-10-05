@@ -17,11 +17,7 @@ class RiderApp extends ConsumerWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       locale: ref.watch(localeProvider).valueOrNull,
       supportedLocales: AppLocalizations.supportedLocales,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: AmansiColors.primary, primary: AmansiColors.primary),
-        useMaterial3: true,
-        scaffoldBackgroundColor: AmansiColors.surface,
-      ),
+      theme: AmansiTheme.material(),
       home: const SessionGate(),
     );
   }

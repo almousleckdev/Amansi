@@ -25,7 +25,7 @@ class ReviewSummaryCard extends StatelessWidget {
             children: [
               Text(
                 summary.average.toStringAsFixed(1),
-                style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w800),
+                style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800),
               ),
               AmansiStarRating(value: summary.average.round()),
               const SizedBox(height: AmansiSpacing.xs),

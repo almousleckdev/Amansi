@@ -46,7 +46,7 @@ class ProfileScreen extends ConsumerWidget {
                         data: (profile) => Text(
                           profile.phoneNumber == null ? l10n.myAccountTitle : localDigitsOf(profile.phoneNumber),
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
+                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
                         ),
                         orElse: () => const ShimmerLine(width: 140),
                       ),

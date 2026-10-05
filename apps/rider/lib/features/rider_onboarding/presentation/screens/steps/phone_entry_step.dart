@@ -103,7 +103,7 @@ class _PhoneEntryStepState extends ConsumerState<PhoneEntryStep> {
                       Text(
                         l10n.authWelcomeTitle,
                         style: const TextStyle(
-                          fontSize: 26,
+                          fontSize: 20,
                           fontWeight: FontWeight.w400,
                           color: Colors.black,
                         ),

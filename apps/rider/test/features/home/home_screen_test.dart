@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/core/location/location_permission_status.dart';
 import 'package:rider_app/core/network/api_exception.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rider_app/app/rider_tab.dart';
+import 'package:rider_app/app/rider_tab_provider.dart';
 import 'package:rider_app/features/dispatch/data/day_summary_dto.dart';
 import 'package:rider_app/features/dispatch/data/delivery_dto.dart';
 import 'package:rider_app/features/dispatch/data/offer_dto.dart';
@@ -247,12 +250,27 @@ void main() {
     expect(unread.notifications.calls, contains('markAllRead'));
   });
 
-  testWidgets('the header shows the brand and the tagline', (tester) async {
+  testWidgets('the driver profile sits at the top left and opens the profile tab', (tester) async {
     await app.pump(tester, const HomeScreen());
     await settle(tester);
 
-    expect(find.text('Amansi'), findsOneWidget);
-    expect(find.text('Livraison • Rapide • Fiable'), findsOneWidget);
+    expect(find.text('Moussa Diarra'), findsOneWidget);
+    expect(find.text('Amansi'), findsNothing);
+    expect(find.text('Livraison • Rapide • Fiable'), findsNothing);
+    final container = ProviderScope.containerOf(tester.element(find.byType(HomeScreen)));
+    expect(container.read(riderTabProvider), RiderTab.home);
+
+    await tester.tap(find.text('Moussa Diarra'));
+    await settle(tester);
+
+    expect(container.read(riderTabProvider), RiderTab.profile);
+  });
+
+  testWidgets('the map starts at the very top of the screen', (tester) async {
+    await app.pump(tester, const HomeScreen());
+    await settle(tester);
+
+    expect(tester.getTopLeft(find.byKey(const Key('fake_driver_map'))).dy, 0);
   });
 
   testWidgets('English is available', (tester) async {
@@ -264,7 +282,6 @@ void main() {
 
     expect(find.text('Offline'), findsOneWidget);
     expect(find.text('Today'), findsOneWidget);
-    expect(find.text('Delivery • Fast • Reliable'), findsOneWidget);
   });
 
   group('on iOS', () {

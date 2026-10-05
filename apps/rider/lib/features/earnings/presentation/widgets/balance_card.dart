@@ -45,7 +45,7 @@ class BalanceCard extends StatelessWidget {
                       alignment: AlignmentDirectional.centerStart,
                       child: Text(
                         available.format(localeName),
-                        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AmansiColors.primary),
+                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AmansiColors.primary),
                       ),
                     ),
                   ],

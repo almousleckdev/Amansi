@@ -82,7 +82,7 @@ class _TotalRow extends StatelessWidget {
           TextSpan(
             children: [
               TextSpan(text: '$label  ', style: const TextStyle(color: AmansiColors.textMuted, fontSize: 16)),
-              TextSpan(text: value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+              TextSpan(text: value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
             ],
           ),
         ),

@@ -23,9 +23,11 @@ class AmansiButton extends StatelessWidget {
   final Color? backgroundColor;
   final Color? foregroundColor;
 
-  bool get _hasColorOverride => backgroundColor != null || foregroundColor != null;
+  bool get _hasColorOverride =>
+      backgroundColor != null || foregroundColor != null;
 
-  static const _pillHeight = 48.0;
+  static const _buttonHeight = 44.0;
+  static const _pillHeight = 46.0;
   static const _pillRadius = _pillHeight / 2;
 
   VoidCallback? get _effectiveOnPressed => loading ? null : onPressed;
@@ -43,7 +45,8 @@ class AmansiButton extends StatelessWidget {
         child: CircularProgressIndicator.adaptive(
           strokeWidth: 2,
           valueColor: AlwaysStoppedAnimation<Color>(
-            foregroundColor ?? (secondary ? AmansiColors.primary : AmansiColors.surface),
+            foregroundColor ??
+                (secondary ? AmansiColors.primary : AmansiColors.surface),
           ),
         ),
       );
@@ -52,7 +55,7 @@ class AmansiButton extends StatelessWidget {
       label,
       style: TextStyle(
         color: foregroundColor,
-        fontSize: pill ? 16 : null,
+        fontSize: pill ? 15 : null,
         fontWeight: pill ? FontWeight.w700 : null,
       ),
     );
@@ -63,7 +66,8 @@ class AmansiButton extends StatelessWidget {
       final button = CupertinoButton(
         color: backgroundColor,
         borderRadius: pill ? BorderRadius.circular(_pillRadius) : null,
-        minimumSize: pill ? const Size(0, _pillHeight) : null,
+        minimumSize: Size(0, pill ? _pillHeight : _buttonHeight),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
         onPressed: _effectiveOnPressed,
         child: _buildContent(),
       );
@@ -71,7 +75,9 @@ class AmansiButton extends StatelessWidget {
       return DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(_pillRadius),
-          border: Border.all(color: foregroundColor ?? AmansiColors.shimmerBase),
+          border: Border.all(
+            color: foregroundColor ?? AmansiColors.shimmerBase,
+          ),
         ),
         child: button,
       );
@@ -79,7 +85,8 @@ class AmansiButton extends StatelessWidget {
     return CupertinoButton.filled(
       color: backgroundColor,
       borderRadius: pill ? BorderRadius.circular(_pillRadius) : null,
-      minimumSize: pill ? const Size(0, _pillHeight) : null,
+      minimumSize: Size(0, pill ? _pillHeight : _buttonHeight),
+      padding: const EdgeInsets.symmetric(horizontal: 18),
       onPressed: _effectiveOnPressed,
       child: _buildContent(),
     );
@@ -92,9 +99,12 @@ class AmansiButton extends StatelessWidget {
             ? OutlinedButton.styleFrom(
                 backgroundColor: backgroundColor,
                 foregroundColor: foregroundColor,
-                side: foregroundColor == null ? null : BorderSide(color: foregroundColor!),
+                side: foregroundColor == null
+                    ? null
+                    : BorderSide(color: foregroundColor!),
                 shape: pill ? const StadiumBorder() : null,
-                minimumSize: pill ? const Size(64, _pillHeight) : null,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                minimumSize: Size(64, pill ? _pillHeight : _buttonHeight),
               )
             : null,
         onPressed: _effectiveOnPressed,
@@ -108,9 +118,10 @@ class AmansiButton extends StatelessWidget {
         disabledBackgroundColor: AmansiColors.shimmerBase,
         disabledForegroundColor: AmansiColors.textMuted,
         elevation: 0,
-        minimumSize: Size(64, pill ? _pillHeight : 48),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        minimumSize: Size(64, pill ? _pillHeight : _buttonHeight),
         shape: pill ? const StadiumBorder() : null,
-        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
       ),
       onPressed: _effectiveOnPressed,
       child: _buildContent(),

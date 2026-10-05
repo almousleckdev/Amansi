@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/rider_page.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../widgets/faq_item.dart';
+import '../widgets/expandable_text_item.dart';
 
 class FaqScreen extends StatelessWidget {
   const FaqScreen({super.key});
@@ -24,7 +24,7 @@ class FaqScreen extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m),
         itemCount: entries.length,
         separatorBuilder: (_, _) => const AmansiDivider(),
-        itemBuilder: (context, index) => FaqItem(question: entries[index].$1, answer: entries[index].$2),
+        itemBuilder: (context, index) => ExpandableTextItem(question: entries[index].$1, answer: entries[index].$2),
       ),
     );
   }

@@ -105,7 +105,7 @@ class _PersonalInfoStepState extends ConsumerState<PersonalInfoStep> {
                       const Text(
                         'Personal Information',
                         style: TextStyle(
-                          fontSize: 26,
+                          fontSize: 20,
                           fontWeight: FontWeight.w400,
                           color: Colors.black,
                         ),
@@ -149,7 +149,7 @@ class _PersonalInfoStepState extends ConsumerState<PersonalInfoStep> {
                       const Text(
                         'Emergency Contact',
                         style: TextStyle(
-                          fontSize: 20,
+                          fontSize: 17,
                           fontWeight: FontWeight.w400,
                           color: Colors.black,
                         ),

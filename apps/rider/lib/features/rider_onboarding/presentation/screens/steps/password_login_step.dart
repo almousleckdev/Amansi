@@ -113,7 +113,7 @@ class _PasswordLoginStepState extends ConsumerState<PasswordLoginStep> {
                       Text(
                         l10n.passwordLoginTitle,
                         style: const TextStyle(
-                          fontSize: 26,
+                          fontSize: 20,
                           fontWeight: FontWeight.w400,
                           color: Colors.black,
                         ),

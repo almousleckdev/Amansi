@@ -29,7 +29,7 @@ class BookingHeroCard extends StatelessWidget {
           const SizedBox(height: AmansiSpacing.m),
           Text(
             l10n.bookingHeroTitle,
-            style: const TextStyle(color: AmansiColors.surface, fontSize: 22, fontWeight: FontWeight.w800),
+            style: const TextStyle(color: AmansiColors.surface, fontSize: 18, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: AmansiSpacing.xs),
           Text(

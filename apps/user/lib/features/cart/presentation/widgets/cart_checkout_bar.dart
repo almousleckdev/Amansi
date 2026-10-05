@@ -28,7 +28,7 @@ class CartCheckoutBar extends StatelessWidget {
                   total,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: AmansiColors.surface, fontSize: 20, fontWeight: FontWeight.w800),
+                  style: const TextStyle(color: AmansiColors.surface, fontSize: 17, fontWeight: FontWeight.w800),
                 ),
               ),
             ),

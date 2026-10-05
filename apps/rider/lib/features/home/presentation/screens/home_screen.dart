@@ -2,6 +2,8 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/rider_tab.dart';
+import '../../../../app/rider_tab_provider.dart';
 import '../../../../core/network/api_error_localizer.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/location_service_provider.dart';
@@ -21,7 +23,8 @@ import '../../../../core/widgets/glass_panel.dart';
 import '../widgets/home_map.dart';
 import '../widgets/online_status_pill.dart';
 import '../widgets/home_offer_section.dart';
-import '../widgets/rider_header.dart';
+import '../widgets/driver_profile_chip.dart';
+import '../widgets/notification_bell.dart';
 import '../widgets/today_stats.dart';
 import '../widgets/today_stats_skeleton.dart';
 import '../../../dispatch/presentation/screens/active_delivery_screen.dart';
@@ -35,8 +38,6 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  static const _sheetRadius = 24.0;
-
   bool _busy = false;
 
   Future<void> _guarded(Future<void> Function() action) async {
@@ -89,6 +90,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Future<void> _decline(OfferDto offer) => _guarded(() => ref.read(dispatchActionsProvider).declineOffer(offer.id));
 
+  void _openProfile() {
+    ref.read(riderTabProvider.notifier).state = RiderTab.profile;
+  }
+
   void _openNotifications() {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotificationsScreen()));
     ref.invalidate(unreadCountProvider);
@@ -111,78 +116,87 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final summary = ref.watch(daySummaryProvider);
     final unread = (ref.watch(unreadCountProvider).valueOrNull ?? 0) > 0;
     return Scaffold(
-      backgroundColor: AmansiColors.primary,
-      body: Column(
-        children: [
-          RiderHeader(onOpenNotifications: _openNotifications, hasUnreadNotifications: unread),
-          Expanded(
-            child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(_sheetRadius)),
-              child: ColoredBox(
-                color: AmansiColors.surfaceMuted,
-                child: presence.when(
-                  loading: () => const Padding(padding: EdgeInsets.all(AmansiSpacing.m), child: ShimmerCard()),
-                  error: (error, _) => ErrorRetryView(error: error, onRetry: () => ref.invalidate(presenceProvider)),
-                  data: (current) => Stack(
+      backgroundColor: AmansiColors.surfaceMuted,
+      body: presence.when(
+        loading: () => const SafeArea(
+          child: Padding(padding: EdgeInsets.all(AmansiSpacing.m), child: ShimmerCard()),
+        ),
+        error: (error, _) => ErrorRetryView(error: error, onRetry: () => ref.invalidate(presenceProvider)),
+        data: (current) => Stack(
+          children: [
+            Positioned.fill(
+              child: HomeMap(presence: current, offer: offer),
+            ),
+            Positioned(
+              left: AmansiSpacing.m,
+              right: AmansiSpacing.m,
+              top: 0,
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: AmansiSpacing.s),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Positioned.fill(
-                        child: HomeMap(presence: current, offer: offer),
-                      ),
-                      Positioned(
-                        left: AmansiSpacing.m,
-                        top: AmansiSpacing.m,
-                        child: OnlineStatusPill(online: current.isOnline, busy: _busy, onPressed: _toggleOnline),
-                      ),
-                      Positioned(
-                        left: AmansiSpacing.m,
-                        right: AmansiSpacing.m,
-                        bottom: AmansiSpacing.m,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            HomeOfferSection(
-                              presence: current,
-                              offer: offer,
-                              delivery: delivery,
-                              busy: _busy,
-                              onAccept: _accept,
-                              onDecline: _decline,
-                              onOpenOffer: _openOffer,
-                              onOpenDelivery: _openDelivery,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: DriverProfileChip(onPressed: _openProfile),
                             ),
-                            const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
-                            GlassPanel(
-                              radius: 16,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AmansiSpacing.s + AmansiSpacing.xs,
-                                vertical: AmansiSpacing.xs + 2,
-                              ),
-                              child: Text(
-                                l10n.todayTitle,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                  color: AmansiColors.primary,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: AmansiSpacing.s),
-                            summary.when(
-                              loading: () => const TodayStatsSkeleton(),
-                              error: (_, _) => const TodayStatsSkeleton(),
-                              data: (value) => TodayStats(summary: value),
-                            ),
-                          ],
-                        ),
+                          ),
+                          NotificationBell(hasUnread: unread, onPressed: _openNotifications),
+                        ],
                       ),
+                      const SizedBox(height: AmansiSpacing.s),
+                      OnlineStatusPill(online: current.isOnline, busy: _busy, onPressed: _toggleOnline),
                     ],
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+            Positioned(
+              left: AmansiSpacing.m,
+              right: AmansiSpacing.m,
+              bottom: AmansiSpacing.m,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  HomeOfferSection(
+                    presence: current,
+                    offer: offer,
+                    delivery: delivery,
+                    busy: _busy,
+                    onAccept: _accept,
+                    onDecline: _decline,
+                    onOpenOffer: _openOffer,
+                    onOpenDelivery: _openDelivery,
+                  ),
+                  const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
+                  GlassPanel(
+                    radius: 16,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AmansiSpacing.s + AmansiSpacing.xs,
+                      vertical: AmansiSpacing.xs + 2,
+                    ),
+                    child: Text(
+                      l10n.todayTitle,
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AmansiColors.primary),
+                    ),
+                  ),
+                  const SizedBox(height: AmansiSpacing.s),
+                  summary.when(
+                    loading: () => const TodayStatsSkeleton(),
+                    error: (_, _) => const TodayStatsSkeleton(),
+                    data: (value) => TodayStats(summary: value),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

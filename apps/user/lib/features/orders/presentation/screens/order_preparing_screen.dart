@@ -36,7 +36,7 @@ class OrderPreparingScreen extends ConsumerWidget {
             Text(
               l10n.orderPreparingTitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, height: 1.25),
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, height: 1.25),
             ),
             const SizedBox(height: AmansiSpacing.m),
             Center(

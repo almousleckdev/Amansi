@@ -42,7 +42,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   ),
                   child: Text(
                     l10n.ordersTitle,
-                    style: const TextStyle(color: AmansiColors.surface, fontSize: 30, fontWeight: FontWeight.w800),
+                    style: const TextStyle(color: AmansiColors.surface, fontSize: 22, fontWeight: FontWeight.w800),
                   ),
                 ),
               ),

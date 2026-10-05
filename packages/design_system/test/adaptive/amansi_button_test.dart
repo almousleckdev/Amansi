@@ -86,7 +86,7 @@ void main() {
     expect(style.backgroundColor?.resolve({}), AmansiColors.primary);
     expect(style.foregroundColor?.resolve({}), AmansiColors.surface);
     expect(style.elevation?.resolve({}), 0);
-    expect(style.minimumSize?.resolve({})?.height, 48);
+    expect(style.minimumSize?.resolve({})?.height, 44);
   });
 
   testWidgets('turns grey when it cannot be pressed', (tester) async {
@@ -151,8 +151,8 @@ void main() {
 
     final style = tester.widget<ElevatedButton>(find.byType(ElevatedButton)).style!;
     expect(style.shape?.resolve({}), isA<StadiumBorder>());
-    expect(style.minimumSize?.resolve({})?.height, 48);
-    expect(tester.getSize(find.byType(ElevatedButton)).height, 48);
+    expect(style.minimumSize?.resolve({})?.height, 46);
+    expect(tester.getSize(find.byType(ElevatedButton)).height, 46);
   });
 
   testWidgets('a pill button is rounded all the way on iOS', (tester) async {
@@ -164,8 +164,8 @@ void main() {
     );
 
     final button = tester.widget<CupertinoButton>(find.byType(CupertinoButton));
-    expect(button.borderRadius, BorderRadius.circular(24));
-    expect(button.minimumSize?.height, 48);
+    expect(button.borderRadius, BorderRadius.circular(23));
+    expect(button.minimumSize?.height, 46);
   });
 
   testWidgets('a secondary pill button is an outlined stadium on Android', (tester) async {

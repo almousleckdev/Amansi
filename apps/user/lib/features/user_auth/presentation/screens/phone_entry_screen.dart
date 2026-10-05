@@ -228,7 +228,7 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
                             ? l10n.linkPhoneTitle
                             : l10n.authWelcomeTitle,
                         style: const TextStyle(
-                          fontSize: 26,
+                          fontSize: 20,
                           fontWeight: FontWeight.w400,
                           color: Colors.black,
                         ),

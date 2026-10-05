@@ -281,7 +281,7 @@ class _AmansiOtpInputState extends State<AmansiOtpInput> {
                   
                   return Container(
                     width: 50,
-                    height: 60,
+                    height: 52,
                     decoration: BoxDecoration(
                       border: Border(
                         bottom: BorderSide(
@@ -296,7 +296,7 @@ class _AmansiOtpInputState extends State<AmansiOtpInput> {
                           : Text(
                               char,
                               style: const TextStyle(
-                                fontSize: 32,
+                                fontSize: 24,
                                 fontWeight: FontWeight.w400,
                               ),
                             ),

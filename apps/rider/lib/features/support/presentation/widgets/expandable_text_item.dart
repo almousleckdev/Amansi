@@ -1,17 +1,17 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
-class FaqItem extends StatefulWidget {
-  const FaqItem({super.key, required this.question, required this.answer});
+class ExpandableTextItem extends StatefulWidget {
+  const ExpandableTextItem({super.key, required this.question, required this.answer});
 
   final String question;
   final String answer;
 
   @override
-  State<FaqItem> createState() => _FaqItemState();
+  State<ExpandableTextItem> createState() => _ExpandableTextItemState();
 }
 
-class _FaqItemState extends State<FaqItem> {
+class _ExpandableTextItemState extends State<ExpandableTextItem> {
   bool _open = false;
 
   @override

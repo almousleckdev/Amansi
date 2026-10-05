@@ -33,7 +33,7 @@ class PayoutAccountCard extends StatelessWidget {
               const Expanded(
                 child: Text(
                   'Stripe',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AmansiColors.primary),
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AmansiColors.primary),
                 ),
               ),
               if (current != null) AmansiStatusPill(label: l10n.connectedStatus, tone: AmansiStatusTone.positive),

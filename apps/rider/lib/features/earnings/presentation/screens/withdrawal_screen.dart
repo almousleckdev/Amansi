@@ -96,7 +96,7 @@ class _WithdrawalScreenState extends ConsumerState<WithdrawalScreen> {
                           Text(
                             value.available.format(localeName),
                             style: const TextStyle(
-                              fontSize: 24,
+                              fontSize: 20,
                               fontWeight: FontWeight.w800,
                               color: AmansiColors.primary,
                             ),

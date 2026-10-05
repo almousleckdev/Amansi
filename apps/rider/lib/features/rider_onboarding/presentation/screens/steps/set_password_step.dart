@@ -92,7 +92,7 @@ class _SetPasswordStepState extends ConsumerState<SetPasswordStep> {
                       const Text(
                         'Create Password',
                         style: TextStyle(
-                          fontSize: 26,
+                          fontSize: 20,
                           fontWeight: FontWeight.w400,
                           color: Colors.black,
                         ),
@@ -127,7 +127,7 @@ class _SetPasswordStepState extends ConsumerState<SetPasswordStep> {
                       const Text(
                         'Agreements & Consents',
                         style: TextStyle(
-                          fontSize: 20,
+                          fontSize: 17,
                           fontWeight: FontWeight.w400,
                           color: Colors.black,
                         ),

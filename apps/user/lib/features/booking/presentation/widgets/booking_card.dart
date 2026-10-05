@@ -157,7 +157,7 @@ class _DateBadge extends StatelessWidget {
             month,
             style: const TextStyle(color: AmansiColors.primary, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5),
           ),
-          Text(day, style: const TextStyle(color: AmansiColors.primary, fontSize: 22, fontWeight: FontWeight.w800)),
+          Text(day, style: const TextStyle(color: AmansiColors.primary, fontSize: 18, fontWeight: FontWeight.w800)),
         ],
       ),
     );

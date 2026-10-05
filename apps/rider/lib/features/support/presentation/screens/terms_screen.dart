@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/rider_page.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import 'terms_section_screen.dart';
+import '../widgets/expandable_text_item.dart';
 
 class TermsScreen extends StatelessWidget {
   const TermsScreen({super.key});
@@ -22,30 +22,16 @@ class TermsScreen extends StatelessWidget {
       title: l10n.termsTitle,
       showBack: true,
       body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: AmansiSpacing.s),
+        padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m),
         children: [
-          for (final section in sections)
-            AmansiTappable(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => TermsSectionScreen(title: section.$1, body: section.$2),
-                ),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.m),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        section.$1,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AmansiColors.primary),
-                      ),
-                    ),
-                    const AmansiIcon(AmansiIcons.chevronRight, size: 20, color: AmansiColors.textMuted),
-                  ],
-                ),
-              ),
-            ),
+          for (final section in sections) ...[
+            ExpandableTextItem(question: section.$1, answer: section.$2),
+            const AmansiDivider(),
+          ],
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.m),
+            child: Text(l10n.termsDraftNote, style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted)),
+          ),
         ],
       ),
     );

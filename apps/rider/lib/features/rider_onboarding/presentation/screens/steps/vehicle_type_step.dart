@@ -93,7 +93,7 @@ class _VehicleTypeStepState extends ConsumerState<VehicleTypeStep> {
                       const Text(
                         'Vehicle & ID Information',
                         style: TextStyle(
-                          fontSize: 26,
+                          fontSize: 20,
                           fontWeight: FontWeight.w400,
                           color: Colors.black,
                         ),

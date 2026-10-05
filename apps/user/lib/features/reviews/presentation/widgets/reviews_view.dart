@@ -63,7 +63,7 @@ class _ReviewsViewState extends ConsumerState<ReviewsView> {
               ),
             ),
             const SizedBox(height: AmansiSpacing.m),
-            Text(l10n.recentReviewsTitle, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            Text(l10n.recentReviewsTitle, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
             const SizedBox(height: AmansiSpacing.s),
             if (data.items.isEmpty)
               Padding(

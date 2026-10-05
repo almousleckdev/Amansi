@@ -13,8 +13,8 @@ class PaymentAmount extends StatelessWidget {
     return Text.rich(
       TextSpan(
         children: [
-          TextSpan(text: money.formatAmount(localeName), style: const TextStyle(fontSize: 52, fontWeight: FontWeight.w800)),
-          TextSpan(text: ' ${money.symbol}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+          TextSpan(text: money.formatAmount(localeName), style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w800)),
+          TextSpan(text: ' ${money.symbol}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
         ],
       ),
       style: const TextStyle(color: AmansiColors.textPrimary),

@@ -98,7 +98,7 @@ class _OtpVerifyStepState extends ConsumerState<OtpVerifyStep> {
               Text(
                 l10n.otpTitle,
                 style: const TextStyle(
-                  fontSize: 26,
+                  fontSize: 20,
                   fontWeight: FontWeight.w400,
                   color: Colors.black,
                 ),

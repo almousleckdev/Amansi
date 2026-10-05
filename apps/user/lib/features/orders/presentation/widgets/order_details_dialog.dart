@@ -36,7 +36,7 @@ class OrderDetailsDialog extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Center(
-                    child: Text(l10n.paymentOrderDetails, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                    child: Text(l10n.paymentOrderDetails, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
                   ),
                   const SizedBox(height: AmansiSpacing.m),
                   _Heading(l10n.orderDetailsDeliveryAddress),
@@ -91,7 +91,7 @@ class _Heading extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(text, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800));
+  Widget build(BuildContext context) => Text(text, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800));
 }
 
 class _Separator extends StatelessWidget {

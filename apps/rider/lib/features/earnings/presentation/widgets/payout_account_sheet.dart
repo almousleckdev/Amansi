@@ -61,7 +61,7 @@ class _PayoutAccountSheetState extends ConsumerState<PayoutAccountSheet> {
         children: [
           Text(
             l10n.payoutAccountTitle,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AmansiColors.primary),
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AmansiColors.primary),
           ),
           const SizedBox(height: AmansiSpacing.m),
           AmansiInput(

@@ -147,7 +147,7 @@ void main() {
   });
 
   group('terms', () {
-    testWidgets('lists the five sections and opens one', (tester) async {
+    testWidgets('lists the five sections and opens and closes one in place', (tester) async {
       await app.pump(tester, const TermsScreen());
       await settle(tester);
 
@@ -160,12 +160,16 @@ void main() {
       ]) {
         expect(find.text(section), findsOneWidget);
       }
+      expect(find.textContaining('commission Amansi'), findsNothing);
 
       await tester.tap(find.text('4. Paiements et commissions'));
       await settle(tester);
-      await settle(tester);
-
       expect(find.textContaining('commission Amansi'), findsOneWidget);
+      expect(find.text('Conditions d\'utilisation'), findsOneWidget);
+
+      await tester.tap(find.text('4. Paiements et commissions'));
+      await settle(tester);
+      expect(find.textContaining('commission Amansi'), findsNothing);
       expect(find.text('Texte provisoire, en attente de validation.'), findsOneWidget);
     });
   });

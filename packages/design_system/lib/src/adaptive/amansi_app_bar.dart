@@ -26,10 +26,10 @@ class AmansiAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool centerTitle;
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => const Size.fromHeight(48);
 
   Widget _titleContent() =>
-      titleWidget ?? Text(title ?? '', style: const TextStyle(fontWeight: FontWeight.w700));
+      titleWidget ?? Text(title ?? '', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700));
 
   Widget? _leading(BuildContext context) =>
       leading ?? (Navigator.of(context).canPop() ? const AmansiBackButton() : null);

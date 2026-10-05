@@ -14,14 +14,7 @@ class CustomerApp extends ConsumerWidget {
     return MaterialApp(
       title: 'Amansi',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AmansiColors.primary,
-          primary: AmansiColors.primary,
-        ),
-        useMaterial3: true,
-        scaffoldBackgroundColor: AmansiColors.surface,
-      ),
+      theme: AmansiTheme.material(),
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

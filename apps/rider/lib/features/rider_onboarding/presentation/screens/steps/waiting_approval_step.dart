@@ -112,7 +112,7 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
               Text(
                 restriction?.title ?? 'Waiting for Approval',
                 style: const TextStyle(
-                  fontSize: 26,
+                  fontSize: 20,
                   fontWeight: FontWeight.w600,
                   color: Colors.black,
                 ),

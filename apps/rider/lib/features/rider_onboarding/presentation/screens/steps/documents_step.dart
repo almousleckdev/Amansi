@@ -112,7 +112,7 @@ class _DocumentsStepState extends ConsumerState<DocumentsStep> {
                   const Text(
                     'Upload Documents',
                     style: TextStyle(
-                      fontSize: 26,
+                      fontSize: 20,
                       fontWeight: FontWeight.w400,
                       color: Colors.black,
                     ),
