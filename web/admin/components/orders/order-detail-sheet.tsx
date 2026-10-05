@@ -86,11 +86,23 @@ export function OrderDetailSheet({ orderId, onClose }: { orderId: string | null;
               <DetailSection title="Amounts">
                 <DetailField label="Subtotal (paid to the restaurant)" value={formatMoney(order.subtotal)} />
                 <DetailField label="Delivery fee" value={formatMoney(order.deliveryFee)} />
-                <DetailField
-                  label={`Service fee (${order.commissionRateBasisPoints / 100}%)`}
-                  value={formatMoney(order.commission)}
-                />
+                <DetailField label="Service fee" value={formatMoney(order.commission)} />
                 <DetailField label="Total paid by the customer" value={formatMoney(order.total)} />
+              </DetailSection>
+
+              <DetailSection title="Platform earnings">
+                <DetailField label="Service fee, paid by the customer" value={formatMoney(order.commission)} />
+                <DetailField
+                  label="Driver fee, kept from the driver"
+                  value={formatMoney({ amountMinorUnits: data.driverFee, currency: order.total.currency })}
+                />
+                <DetailField
+                  label="Earned once the customer has paid"
+                  value={formatMoney({
+                    amountMinorUnits: order.commission.amountMinorUnits + data.driverFee,
+                    currency: order.total.currency,
+                  })}
+                />
               </DetailSection>
 
               <DetailSection title="Delivery">

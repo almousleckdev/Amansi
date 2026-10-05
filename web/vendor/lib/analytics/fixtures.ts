@@ -7,6 +7,7 @@ export function figures(overrides: Partial<Figures> = {}): Figures {
     total: 20000,
     deliveryFees: 3200,
     serviceFees: 3000,
+    driverFees: 600,
     averageOrder: 3750,
     refundedOrders: 1,
     refundedFoodSales: 4000,
@@ -22,9 +23,9 @@ export function salesReport(overrides: Partial<SalesReport> = {}): SalesReport {
     current: figures(),
     previous: figures({ orders: 2, foodSales: 10000, averageOrder: 5000, refundedFoodSales: 0, grossFoodSales: 10000 }),
     daily: [
-      { date: "2026-09-24", orders: 1, foodSales: 5000, total: 6550, refundedFoodSales: 0, deliveryFees: 0, serviceFees: 0 },
-      { date: "2026-09-25", orders: 1, foodSales: 3000, total: 4550, refundedFoodSales: 4000, deliveryFees: 0, serviceFees: 0 },
-      { date: "2026-09-26", orders: 2, foodSales: 7000, total: 9100, refundedFoodSales: 0, deliveryFees: 0, serviceFees: 0 },
+      { date: "2026-09-24", orders: 1, foodSales: 5000, total: 6550, refundedFoodSales: 0, deliveryFees: 0, serviceFees: 0, driverFees: 0 },
+      { date: "2026-09-25", orders: 1, foodSales: 3000, total: 4550, refundedFoodSales: 4000, deliveryFees: 0, serviceFees: 0, driverFees: 0 },
+      { date: "2026-09-26", orders: 2, foodSales: 7000, total: 9100, refundedFoodSales: 0, deliveryFees: 0, serviceFees: 0, driverFees: 0 },
     ],
     topProducts: [
       { name: "Riz gras", quantity: 7, foodSales: 15000 },

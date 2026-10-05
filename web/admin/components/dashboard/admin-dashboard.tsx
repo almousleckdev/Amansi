@@ -19,6 +19,7 @@ import { REPORTS_KEY, useOverviewWithPrevious } from "@/lib/analytics/hooks";
 import { presetPeriod } from "@/lib/analytics/period";
 import { REPORT_REFETCH_INTERVAL_MS, fetchTransactions } from "@/lib/analytics/queries";
 import { sparkValues, trendPoints } from "@/lib/analytics/series";
+import { platformEarnings } from "@/lib/analytics/types";
 
 const TOP_RESTAURANTS = 5;
 
@@ -65,11 +66,11 @@ export function AdminDashboard() {
               caption="What customers paid, fees included"
             />
             <KpiTile
-              label="Service fees, 7 days"
-              value={formatFranc(report.current.serviceFees)}
-              delta={deltaBetween(report.current.serviceFees, report.previous.serviceFees)}
-              trend={sparkValues(report.daily, (day) => day.serviceFees)}
-              caption="Amansi's share of each order"
+              label="Platform earnings, 7 days"
+              value={formatFranc(platformEarnings(report.current))}
+              delta={deltaBetween(platformEarnings(report.current), platformEarnings(report.previous))}
+              trend={sparkValues(report.daily, (day) => day.serviceFees + day.driverFees)}
+              caption="Service fees and driver fees"
             />
             <KpiTile
               label="Orders, 7 days"

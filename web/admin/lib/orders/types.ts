@@ -48,7 +48,6 @@ export type Order = {
   subtotal: Money;
   deliveryFee: Money;
   commission: Money;
-  commissionRateBasisPoints: number;
   total: Money;
   placedAt: string;
   paidAt: string | null;
@@ -63,6 +62,7 @@ export type Order = {
 export type AdminOrder = {
   customerId: string;
   cancelReason: string | null;
+  driverFee: number;
   order: Order;
 };
 

@@ -15,14 +15,14 @@ import { deltaBetween, formatAxisFranc, formatFranc, formatNumber } from "@/lib/
 import { useOverviewWithPrevious } from "@/lib/analytics/hooks";
 import { presetPeriod } from "@/lib/analytics/period";
 import { sparkValues, trendPoints } from "@/lib/analytics/series";
-import type { Day } from "@/lib/analytics/types";
+import { platformEarnings, type Day } from "@/lib/analytics/types";
 
 type Metric = { id: string; label: string; pick: (day: Day) => number; format: (value: number) => string; axis: (value: number) => string };
 
 const METRICS: Metric[] = [
   { id: "value", label: "Order value", pick: (day) => day.total, format: formatFranc, axis: formatAxisFranc },
   { id: "orders", label: "Orders", pick: (day) => day.orders, format: formatNumber, axis: formatNumber },
-  { id: "fees", label: "Service fees", pick: (day) => day.serviceFees, format: formatFranc, axis: formatAxisFranc },
+  { id: "fees", label: "Platform earnings", pick: (day) => day.serviceFees + day.driverFees, format: formatFranc, axis: formatAxisFranc },
 ];
 
 export function OverviewPage() {
@@ -53,11 +53,11 @@ export function OverviewPage() {
               caption="What customers paid, fees included"
             />
             <KpiTile
-              label="Service fees earned"
-              value={formatFranc(report.current.serviceFees)}
-              delta={deltaBetween(report.current.serviceFees, report.previous.serviceFees)}
-              trend={sparkValues(report.daily, (day) => day.serviceFees)}
-              caption="Amansi's share of each order"
+              label="Platform earnings"
+              value={formatFranc(platformEarnings(report.current))}
+              delta={deltaBetween(platformEarnings(report.current), platformEarnings(report.previous))}
+              trend={sparkValues(report.daily, (day) => day.serviceFees + day.driverFees)}
+              caption="Service fees and driver fees, earned when the customer pays"
             />
             <KpiTile
               label="Orders"
@@ -144,7 +144,7 @@ export function OverviewPage() {
                   label: business.name,
                   value: business.foodSales,
                   valueLabel: formatFranc(business.foodSales),
-                  detail: `${formatNumber(business.orders)} ${business.orders === 1 ? "order" : "orders"} · ${formatFranc(business.serviceFees)} in service fees`,
+                  detail: `${formatNumber(business.orders)} ${business.orders === 1 ? "order" : "orders"} · ${formatFranc(business.serviceFees + business.driverFees)} earned by Amansi`,
                 }))}
               />
             </ChartCard>

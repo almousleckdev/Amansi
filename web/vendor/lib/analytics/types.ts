@@ -6,6 +6,7 @@ export type Figures = {
   total: number;
   deliveryFees: number;
   serviceFees: number;
+  driverFees: number;
   averageOrder: number;
   refundedOrders: number;
   refundedFoodSales: number;
@@ -20,6 +21,7 @@ export type Day = {
   refundedFoodSales: number;
   deliveryFees: number;
   serviceFees: number;
+  driverFees: number;
 };
 
 export type Product = { name: string; quantity: number; foodSales: number };

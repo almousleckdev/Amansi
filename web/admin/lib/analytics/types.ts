@@ -6,6 +6,7 @@ export type Figures = {
   total: number;
   deliveryFees: number;
   serviceFees: number;
+  driverFees: number;
   averageOrder: number;
   refundedOrders: number;
   refundedFoodSales: number;
@@ -20,13 +21,22 @@ export type Day = {
   refundedFoodSales: number;
   deliveryFees: number;
   serviceFees: number;
+  driverFees: number;
 };
 
 export type Product = { name: string; quantity: number; foodSales: number };
 
 export type HourCell = { weekday: number; hour: number; orders: number };
 
-export type BusinessSales = { id: string; name: string; orders: number; foodSales: number; serviceFees: number; total: number };
+export type BusinessSales = {
+  id: string;
+  name: string;
+  orders: number;
+  foodSales: number;
+  serviceFees: number;
+  driverFees: number;
+  total: number;
+};
 
 export type CustomerCounts = { unique: number; newCustomers: number; returning: number };
 
@@ -119,3 +129,7 @@ export type AdminLedger = {
   size: number;
   total: number;
 };
+
+export function platformEarnings(figures: { serviceFees: number; driverFees: number }): number {
+  return figures.serviceFees + figures.driverFees;
+}

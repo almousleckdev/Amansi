@@ -87,7 +87,7 @@ describe("AdminDashboard", () => {
     renderDashboard();
 
     expect(await screen.findByText("Order value, 7 days")).toBeInTheDocument();
-    expect(screen.getByText("Service fees, 7 days")).toBeInTheDocument();
+    expect(screen.getByText("Platform earnings, 7 days")).toBeInTheDocument();
     expect(screen.getByText("New customers, 7 days")).toBeInTheDocument();
     expect(screen.getByText("Chez Awa")).toBeInTheDocument();
     expect(screen.getByText("Orders in progress right now")).toBeInTheDocument();

@@ -3,7 +3,7 @@ import { busiestInsight, sparkValues, trendPoints } from "./series";
 import type { Day } from "./types";
 
 function day(date: string, foodSales: number): Day {
-  return { date, orders: 1, foodSales, total: foodSales, refundedFoodSales: 0, deliveryFees: 0, serviceFees: 0 };
+  return { date, orders: 1, foodSales, total: foodSales, refundedFoodSales: 0, deliveryFees: 0, serviceFees: 0, driverFees: 0 };
 }
 
 describe("trendPoints", () => {

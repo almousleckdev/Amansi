@@ -73,8 +73,9 @@ describe("OverviewPage", () => {
     expect(await screen.findByText("Average order")).toBeInTheDocument();
     expect(screen.getAllByText("Order value").length).toBeGreaterThan(0);
     expect(screen.getAllByText(text("33 000 FCFA")).length).toBeGreaterThan(0);
-    expect(screen.getByText("Service fees earned")).toBeInTheDocument();
-    expect(screen.getAllByText(text("3 750 FCFA")).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Platform earnings").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(text("4 500 FCFA")).length).toBeGreaterThan(0);
+    expect(screen.getByText("Service fees and driver fees, earned when the customer pays")).toBeInTheDocument();
     expect(screen.getByText("Active restaurants")).toBeInTheDocument();
   });
 
@@ -90,7 +91,7 @@ describe("OverviewPage", () => {
     renderPage(<OverviewPage />);
 
     expect(await screen.findByText("Chez Bakary")).toBeInTheDocument();
-    expect(screen.getByText(/4 orders · 3 000 FCFA in service fees/)).toBeInTheDocument();
+    expect(screen.getByText(/4 orders · 3 600 FCFA earned by Amansi/)).toBeInTheDocument();
   });
 
   it("switches the chart between order value, orders and fees", async () => {
@@ -99,8 +100,8 @@ describe("OverviewPage", () => {
     await screen.findByText("Order value over time");
     fireEvent.click(screen.getByRole("button", { name: "Orders" }));
     expect(screen.getByText("Orders over time")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Service fees" }));
-    expect(screen.getByText("Service fees over time")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Platform earnings" }));
+    expect(screen.getByText("Platform earnings over time")).toBeInTheDocument();
   });
 
   it("asks for the period and for the period before it", async () => {
@@ -138,23 +139,33 @@ describe("CommissionsPage", () => {
     fetchCommissions.mockResolvedValue(commissionsReport());
   });
 
-  it("shows the service fees, the average rate and the delivery fees collected", async () => {
+  it("shows what Amansi earned, split into service fees and driver fees", async () => {
     renderPage(<CommissionsPage />);
 
-    expect(await screen.findByText("Service fees earned")).toBeInTheDocument();
-    expect(screen.getByText("15,0%")).toBeInTheDocument();
-    expect(screen.getByText("Delivery fees collected")).toBeInTheDocument();
-    expect(screen.getByText("Paid by customers, not counted as earnings")).toBeInTheDocument();
+    expect(await screen.findByText("Kept from drivers, the same for every order")).toBeInTheDocument();
+    expect(screen.getAllByText("Platform earnings").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(text("4 500 FCFA")).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Service fees").length).toBeGreaterThan(0);
+    expect(screen.getByText("Paid by customers, the same for every order")).toBeInTheDocument();
+    expect(screen.getAllByText("Driver fees").length).toBeGreaterThan(0);
+    expect(screen.getByText("Kept from drivers, the same for every order")).toBeInTheDocument();
   });
 
-  it("lists restaurants by the fees they generate", async () => {
+  it("explains that delivery fees are not earnings", async () => {
+    renderPage(<CommissionsPage />);
+
+    expect(await screen.findByText(/Delivery fees collected in this period: 4 000 FCFA/)).toBeInTheDocument();
+  });
+
+  it("lists restaurants by what they earn Amansi", async () => {
     renderPage(<CommissionsPage />);
 
     await screen.findByText("By restaurant");
     const rows = screen.getAllByRole("row").slice(1);
     expect(rows[0]).toHaveTextContent("Chez Awa");
+    expect(rows[0]).toHaveTextContent("3 600 FCFA");
     expect(rows[1]).toHaveTextContent("Chez Bakary");
-    expect(rows[1]).toHaveTextContent("7,5%");
+    expect(rows[1]).toHaveTextContent("900 FCFA");
   });
 });
 

@@ -16,6 +16,7 @@ export function figures(overrides: Partial<Figures> = {}): Figures {
     total: 33000,
     deliveryFees: 4000,
     serviceFees: 3750,
+    driverFees: 750,
     averageOrder: 5000,
     refundedOrders: 1,
     refundedFoodSales: 4000,
@@ -25,10 +26,10 @@ export function figures(overrides: Partial<Figures> = {}): Figures {
 }
 
 export function day(date: string, overrides: Partial<Day> = {}): Day {
-  return { date, orders: 1, foodSales: 5000, total: 6550, refundedFoodSales: 0, deliveryFees: 800, serviceFees: 750, ...overrides };
+  return { date, orders: 1, foodSales: 5000, total: 6550, refundedFoodSales: 0, deliveryFees: 800, serviceFees: 750, driverFees: 150, ...overrides };
 }
 
-const DAYS = [day("2026-09-24"), day("2026-09-25", { orders: 2, total: 13100, serviceFees: 1500 }), day("2026-09-26", { orders: 2, total: 13100, serviceFees: 1500 })];
+const DAYS = [day("2026-09-24"), day("2026-09-25", { orders: 2, total: 13100, serviceFees: 1500, driverFees: 300 }), day("2026-09-26", { orders: 2, total: 13100, serviceFees: 1500, driverFees: 300 })];
 
 export function overviewReport(overrides: Partial<OverviewReport> = {}): OverviewReport {
   return {
@@ -42,8 +43,8 @@ export function overviewReport(overrides: Partial<OverviewReport> = {}): Overvie
     previousActiveBusinesses: 1,
     daily: DAYS,
     topBusinesses: [
-      { id: "b-1", name: "Chez Awa", orders: 4, foodSales: 15000, serviceFees: 3000, total: 20000 },
-      { id: "b-2", name: "Chez Bakary", orders: 1, foodSales: 9999, serviceFees: 750, total: 11549 },
+      { id: "b-1", name: "Chez Awa", orders: 4, foodSales: 15000, serviceFees: 3000, driverFees: 600, total: 20000 },
+      { id: "b-2", name: "Chez Bakary", orders: 1, foodSales: 9999, serviceFees: 750, driverFees: 150, total: 11549 },
     ],
     pipeline: { PENDING_PAYMENT: 1, PLACED: 5, ACCEPTED: 1, PREPARING: 0, READY_FOR_PICKUP: 0 },
     ...overrides,
@@ -74,8 +75,8 @@ export function commissionsReport(overrides: Partial<CommissionsReport> = {}): C
     previous: overview.previous,
     daily: DAYS,
     businesses: [
-      { id: "b-2", name: "Chez Bakary", orders: 1, foodSales: 9999, serviceFees: 750, total: 11549 },
-      { id: "b-1", name: "Chez Awa", orders: 4, foodSales: 15000, serviceFees: 3000, total: 20000 },
+      { id: "b-2", name: "Chez Bakary", orders: 1, foodSales: 9999, serviceFees: 750, driverFees: 150, total: 11549 },
+      { id: "b-1", name: "Chez Awa", orders: 4, foodSales: 15000, serviceFees: 3000, driverFees: 600, total: 20000 },
     ],
     ...overrides,
   };
