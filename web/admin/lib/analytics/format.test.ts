@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deltaBetween, formatCompactFranc, formatDecimal, formatDelta, formatFranc, formatNumber, formatPercent } from "./format";
+import { deltaBetween, formatAxisFranc, formatDecimal, formatDelta, formatFranc, formatNumber, formatPercent } from "./format";
 
 describe("money and numbers", () => {
   it("groups thousands with a plain space and ends with FCFA", () => {
@@ -8,10 +8,11 @@ describe("money and numbers", () => {
     expect(formatFranc(0)).toBe("0 FCFA");
   });
 
-  it("shortens big amounts", () => {
-    expect(formatCompactFranc(950)).toBe("950 FCFA");
-    expect(formatCompactFranc(24500)).toBe("25 k FCFA");
-    expect(formatCompactFranc(2_400_000)).toBe("2,4 M FCFA");
+  it("shortens axis amounts without a currency", () => {
+    expect(formatAxisFranc(0)).toBe("0");
+    expect(formatAxisFranc(950)).toBe("950");
+    expect(formatAxisFranc(24500)).toBe("25 k");
+    expect(formatAxisFranc(2_400_000)).toBe("2,4 M");
   });
 
   it("writes decimals with a comma", () => {

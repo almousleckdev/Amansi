@@ -16,11 +16,11 @@ export function formatFranc(value: number): string {
   return `${formatNumber(value)} ${FRANC}`;
 }
 
-export function formatCompactFranc(value: number): string {
+export function formatAxisFranc(value: number): string {
   const absolute = Math.abs(value);
-  if (absolute >= 1_000_000) return `${formatDecimal(value / 1_000_000, 1)} M ${FRANC}`;
-  if (absolute >= 10_000) return `${formatNumber(Math.round(value / 1_000))} k ${FRANC}`;
-  return formatFranc(value);
+  if (absolute >= 1_000_000) return `${formatDecimal(value / 1_000_000, 1)} M`;
+  if (absolute >= 1_000) return `${formatNumber(Math.round(value / 1_000))} k`;
+  return formatNumber(value);
 }
 
 export function formatPercent(ratio: number, digits = 0): string {

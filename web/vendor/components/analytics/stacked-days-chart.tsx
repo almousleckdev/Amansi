@@ -34,6 +34,11 @@ function DayTooltip({ active, payload }: TooltipProps) {
   );
 }
 
+function evenTicks(days: CustomerDay[]): string[] {
+  const step = Math.max(1, Math.ceil(days.length / 7));
+  return days.filter((_, index) => index % step === 0).map((day) => day.date);
+}
+
 export function StackedDaysChart({ days, height = 260 }: { days: CustomerDay[]; height?: number }) {
   return (
     <div className="flex flex-col gap-3">
@@ -45,15 +50,16 @@ export function StackedDaysChart({ days, height = 260 }: { days: CustomerDay[]; 
       />
       <div style={{ height }} role="img" aria-label="New and returning customers by day">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={days} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap="22%">
+          <BarChart data={days} margin={{ top: 8, right: 24, bottom: 0, left: 0 }} barCategoryGap="22%">
             <CartesianGrid vertical={false} stroke="var(--viz-grid)" />
             <XAxis
               dataKey="date"
+              ticks={evenTicks(days)}
+              interval={0}
               tickFormatter={formatShortDate}
               tickLine={false}
               axisLine={false}
               tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
-              minTickGap={32}
               tickMargin={8}
             />
             <YAxis

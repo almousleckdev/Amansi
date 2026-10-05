@@ -8,7 +8,7 @@ import { PeriodPicker } from "@/components/analytics/period-picker";
 import { ReportHeader } from "@/components/analytics/report-header";
 import { ReportError, ReportLoading } from "@/components/analytics/report-state";
 import { TrendChart } from "@/components/analytics/trend-chart";
-import { deltaBetween, formatCompactFranc, formatFranc, formatNumber, formatPercent } from "@/lib/analytics/format";
+import { deltaBetween, formatAxisFranc, formatFranc, formatNumber, formatPercent } from "@/lib/analytics/format";
 import { useCommissions } from "@/lib/analytics/hooks";
 import { presetPeriod } from "@/lib/analytics/period";
 import { sparkValues } from "@/lib/analytics/series";
@@ -68,7 +68,7 @@ export function CommissionsPage() {
               points={report.daily.map((day) => ({ date: day.date, value: day.serviceFees }))}
               valueLabel="Service fees"
               formatValue={formatFranc}
-              formatAxis={formatCompactFranc}
+              formatAxis={formatAxisFranc}
             />
           </ChartCard>
 

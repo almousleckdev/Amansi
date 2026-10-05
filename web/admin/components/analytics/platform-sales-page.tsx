@@ -10,7 +10,7 @@ import { PeriodPicker } from "@/components/analytics/period-picker";
 import { ReportHeader } from "@/components/analytics/report-header";
 import { ReportError, ReportLoading } from "@/components/analytics/report-state";
 import { TrendChart } from "@/components/analytics/trend-chart";
-import { deltaBetween, formatCompactFranc, formatFranc, formatNumber, formatPercent } from "@/lib/analytics/format";
+import { deltaBetween, formatAxisFranc, formatFranc, formatNumber, formatPercent } from "@/lib/analytics/format";
 import { usePlatformSalesWithPrevious } from "@/lib/analytics/hooks";
 import { presetPeriod } from "@/lib/analytics/period";
 import { busiestInsight, sparkValues, trendPoints } from "@/lib/analytics/series";
@@ -87,7 +87,7 @@ export function PlatformSalesPage() {
               points={trendPoints(report.daily, previous.data?.daily, (day) => (metric === "sales" ? day.foodSales : day.orders))}
               valueLabel={metric === "sales" ? "Food sales" : "Orders"}
               formatValue={metric === "sales" ? formatFranc : formatNumber}
-              formatAxis={metric === "sales" ? formatCompactFranc : formatNumber}
+              formatAxis={metric === "sales" ? formatAxisFranc : formatNumber}
             />
           </ChartCard>
 

@@ -46,6 +46,13 @@ function TrendTooltip({ active, payload, valueLabel, previousLabel, formatValue 
   );
 }
 
+const TARGET_TICKS = 7;
+
+export function evenTicks(points: TrendPoint[]): string[] {
+  const step = Math.max(1, Math.ceil(points.length / TARGET_TICKS));
+  return points.filter((_, index) => index % step === 0).map((point) => point.date);
+}
+
 export function TrendChart({
   points,
   valueLabel,
@@ -63,7 +70,7 @@ export function TrendChart({
       <Legend items={legend} />
       <div style={{ height }} role="img" aria-label={`${valueLabel} by day`}>
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+          <ComposedChart data={points} margin={{ top: 8, right: 24, bottom: 0, left: 0 }}>
             <defs>
               <linearGradient id="trend-fill" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="var(--viz-1)" stopOpacity={0.22} />
@@ -73,11 +80,12 @@ export function TrendChart({
             <CartesianGrid vertical={false} stroke="var(--viz-grid)" />
             <XAxis
               dataKey="date"
+              ticks={evenTicks(points)}
+              interval={0}
               tickFormatter={formatShortDate}
               tickLine={false}
               axisLine={false}
               tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
-              minTickGap={32}
               tickMargin={8}
             />
             <YAxis

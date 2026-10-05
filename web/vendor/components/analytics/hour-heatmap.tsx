@@ -44,7 +44,7 @@ export function HourHeatmap({ cells }: { cells: HourCell[] }) {
         {focus ?? "Hover a square to see the orders for that hour."}
       </p>
       <div className="overflow-x-auto pb-1">
-        <div className="grid min-w-[640px] gap-[3px]" style={{ gridTemplateColumns: "3rem repeat(24, minmax(0, 1fr))" }}>
+        <div className="grid max-w-5xl min-w-[640px] gap-[3px]" style={{ gridTemplateColumns: "3rem repeat(24, minmax(0, 1fr))" }}>
           <span aria-hidden />
           {HOURS.map((hour) => (
             <span key={hour} className="text-center text-[10px] text-muted-foreground tabular-nums">

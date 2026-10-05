@@ -11,7 +11,7 @@ import { PipelineStrip } from "@/components/analytics/pipeline-strip";
 import { ReportHeader } from "@/components/analytics/report-header";
 import { ReportError, ReportLoading } from "@/components/analytics/report-state";
 import { TrendChart } from "@/components/analytics/trend-chart";
-import { deltaBetween, formatCompactFranc, formatFranc, formatNumber } from "@/lib/analytics/format";
+import { deltaBetween, formatAxisFranc, formatFranc, formatNumber } from "@/lib/analytics/format";
 import { useOverviewWithPrevious } from "@/lib/analytics/hooks";
 import { presetPeriod } from "@/lib/analytics/period";
 import { sparkValues, trendPoints } from "@/lib/analytics/series";
@@ -20,9 +20,9 @@ import type { Day } from "@/lib/analytics/types";
 type Metric = { id: string; label: string; pick: (day: Day) => number; format: (value: number) => string; axis: (value: number) => string };
 
 const METRICS: Metric[] = [
-  { id: "value", label: "Order value", pick: (day) => day.total, format: formatFranc, axis: formatCompactFranc },
+  { id: "value", label: "Order value", pick: (day) => day.total, format: formatFranc, axis: formatAxisFranc },
   { id: "orders", label: "Orders", pick: (day) => day.orders, format: formatNumber, axis: formatNumber },
-  { id: "fees", label: "Service fees", pick: (day) => day.serviceFees, format: formatFranc, axis: formatCompactFranc },
+  { id: "fees", label: "Service fees", pick: (day) => day.serviceFees, format: formatFranc, axis: formatAxisFranc },
 ];
 
 export function OverviewPage() {

@@ -14,7 +14,7 @@ import { TrendChart } from "@/components/analytics/trend-chart";
 import { AdminHero } from "@/components/dashboard/admin-hero";
 import { LatestOrders } from "@/components/dashboard/latest-orders";
 import { useAuth } from "@/components/providers/auth-provider";
-import { deltaBetween, formatCompactFranc, formatFranc, formatNumber } from "@/lib/analytics/format";
+import { deltaBetween, formatAxisFranc, formatFranc, formatNumber } from "@/lib/analytics/format";
 import { REPORTS_KEY, useOverviewWithPrevious } from "@/lib/analytics/hooks";
 import { presetPeriod } from "@/lib/analytics/period";
 import { REPORT_REFETCH_INTERVAL_MS, fetchTransactions } from "@/lib/analytics/queries";
@@ -102,8 +102,8 @@ export function AdminDashboard() {
                 points={trendPoints(report.daily, previous.data?.daily, (day) => day.total)}
                 valueLabel="Order value"
                 formatValue={formatFranc}
-                formatAxis={formatCompactFranc}
-                height={240}
+                formatAxis={formatAxisFranc}
+                height={300}
               />
             </ChartCard>
             <ChartCard title="Top restaurants this week" description="Ranked by food sales." className="lg:col-span-4">

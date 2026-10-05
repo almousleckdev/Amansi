@@ -16,7 +16,7 @@ import { OrdersToAnswer } from "@/components/dashboard/orders-to-answer";
 import { RecentOrders } from "@/components/dashboard/recent-orders";
 import { OrderDetailSheet } from "@/components/orders/order-detail-sheet";
 import { useAuth } from "@/components/providers/auth-provider";
-import { deltaBetween, formatCompactFranc, formatFranc, formatNumber } from "@/lib/analytics/format";
+import { deltaBetween, formatAxisFranc, formatFranc, formatNumber } from "@/lib/analytics/format";
 import { useCustomers, useSalesWithPrevious } from "@/lib/analytics/hooks";
 import { presetPeriod } from "@/lib/analytics/period";
 import { busiestInsight, sparkValues, trendPoints } from "@/lib/analytics/series";
@@ -112,8 +112,8 @@ export function VendorDashboard() {
                 points={trendPoints(sales.daily, previous.data?.daily, (day) => day.foodSales)}
                 valueLabel="Food sales"
                 formatValue={formatFranc}
-                formatAxis={formatCompactFranc}
-                height={240}
+                formatAxis={formatAxisFranc}
+                height={300}
               />
             </ChartCard>
             <ChartCard title="Best sellers this week" description="Ranked by food sales." className="lg:col-span-4">
