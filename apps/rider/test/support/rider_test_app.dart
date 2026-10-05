@@ -1,0 +1,65 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rider_app/core/network/auth_token_store.dart';
+import 'package:rider_app/core/providers/driver_map_builder_provider.dart';
+import 'package:rider_app/core/providers/external_actions_provider.dart';
+import 'package:rider_app/core/providers/location_service_provider.dart';
+import 'package:rider_app/core/providers/network_providers.dart';
+import 'package:rider_app/core/time/clock_provider.dart';
+import 'package:rider_app/l10n/generated/app_localizations.dart';
+
+import 'fake_auth_token_store.dart';
+import 'fake_dispatch_repository.dart';
+import 'fake_driver_map.dart';
+import 'fake_external_actions.dart';
+import 'fake_location_service.dart';
+
+final DateTime testNow = DateTime.utc(2026, 9, 26, 12);
+
+class RiderTestApp {
+  RiderTestApp({this.platform = TargetPlatform.android, this.locale = const Locale('fr')});
+
+  final TargetPlatform platform;
+  final Locale locale;
+  final FakeDispatchRepository repository = FakeDispatchRepository();
+  final FakeLocationService location = FakeLocationService();
+  final FakeExternalActions external = FakeExternalActions();
+  final AuthTokenStore tokenStore = FakeAuthTokenStore(accessToken: 'access', refreshToken: 'refresh');
+
+  List<Override> get overrides => [
+    dispatchRepositoryProvider.overrideWithValue(repository),
+    locationServiceProvider.overrideWithValue(location),
+    externalActionsProvider.overrideWithValue(external),
+    driverMapBuilderProvider.overrideWithValue(fakeDriverMap),
+    authTokenStoreProvider.overrideWithValue(tokenStore),
+    clockProvider.overrideWithValue(() => testNow),
+  ];
+
+  ProviderContainer container() {
+    final container = ProviderContainer(overrides: overrides);
+    addTearDown(container.dispose);
+    return container;
+  }
+
+  Future<void> pump(WidgetTester tester, Widget home, {Size surface = const Size(1170, 3600)}) async {
+    renderedMaps.clear();
+    tester.view.physicalSize = surface;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: overrides,
+        child: MaterialApp(
+          theme: ThemeData(platform: platform),
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: home,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+  }
+}

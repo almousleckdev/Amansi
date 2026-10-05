@@ -5,7 +5,6 @@
   "accountRemoved": "Ce compte a été supprimé. Veuillez contacter le support.",
   "networkError": "Impossible de se connecter. Vérifiez votre connexion internet.",
   "rateLimited": "Trop de tentatives. Réessayez dans quelques minutes.",
-
   "authWelcomeTitle": "Bienvenue, Rider !",
   "phoneNumberHint": "Entrez votre numéro de téléphone",
   "phoneAutoCreateHint": "Un compte Amansi sera créé automatiquement si ce numéro n'est pas déjà enregistré.",
@@ -23,29 +22,30 @@
   "continueWithGoogle": "Continuer avec Google",
   "continueWithApple": "Continuer avec Apple",
   "invalidPhoneNumber": "Veuillez entrer un numéro de téléphone valide",
-
   "otpTitle": "Entrez le code de vérification",
   "otpSentTo": "Code envoyé au {phone}",
   "@otpSentTo": {
     "placeholders": {
-      "phone": { "type": "String" }
+      "phone": {
+        "type": "String"
+      }
     }
   },
   "resendCode": "Renvoyer le code",
   "resendCodeCountdown": "Renvoyer dans {seconds} s",
   "@resendCodeCountdown": {
     "placeholders": {
-      "seconds": { "type": "int" }
+      "seconds": {
+        "type": "int"
+      }
     }
   },
   "otpIncorrect": "Code incorrect",
   "otpExpired": "Code expiré. Veuillez en demander un nouveau.",
-
   "passwordLoginTitle": "Connexion par mot de passe",
   "passwordHint": "Entrez votre mot de passe",
   "loginButton": "Se connecter",
   "incorrectPhoneOrPassword": "Numéro de téléphone ou mot de passe incorrect",
-
   "setPasswordTitle": "Créer un mot de passe",
   "setPasswordDescription": "Ajoutez un mot de passe pour vous connecter plus rapidement la prochaine fois. Vous pouvez aussi ignorer cette étape.",
   "newPasswordHint": "Nouveau mot de passe",
@@ -54,8 +54,140 @@
   "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères",
   "savePasswordButton": "Enregistrer",
   "skipForNow": "Plus tard",
-
   "linkPhoneTitle": "Vérifiez votre numéro",
   "linkPhoneDescription": "Pour continuer, veuillez vérifier votre numéro de téléphone.",
-  "featureComingSoonMessage": "Cette fonctionnalité arrive bientôt"
+  "featureComingSoonMessage": "Cette fonctionnalité arrive bientôt",
+  "homeTabLabel": "Accueil",
+  "ordersTabLabel": "Commandes",
+  "earningsTabLabel": "Gains",
+  "profileTabLabel": "Profil",
+  "riderTagline": "Livraison • Rapide • Fiable",
+  "statusOnline": "En ligne",
+  "statusOffline": "Hors ligne",
+  "goOnlineAction": "Passer en ligne",
+  "goOfflineAction": "Passer hors ligne",
+  "notificationsTooltip": "Notifications",
+  "newDeliveryOffer": "Nouvelle offre de livraison",
+  "acceptAction": "Accepter",
+  "declineAction": "Refuser",
+  "estimatedEarning": "Gain estimé",
+  "todayTitle": "Aujourd'hui",
+  "deliveriesStat": "Livraisons",
+  "earningsStat": "Gains",
+  "hoursOnlineStat": "Heures en ligne",
+  "onlineDuration": "{hours}h {minutes}",
+  "@onlineDuration": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceAndMinutes": "{distance} km • {minutes} min",
+  "@distanceAndMinutes": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "noOffersTitle": "Aucune demande pour le moment",
+  "noOffersMessage": "Restez en ligne pour recevoir de nouvelles livraisons.",
+  "offlineTitle": "Vous êtes hors ligne",
+  "offlineMessage": "Passez en ligne pour recevoir des livraisons.",
+  "activeDeliveryTitle": "Livraison en cours",
+  "activeDeliveryReference": "#{reference}",
+  "@activeDeliveryReference": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "viewAction": "Voir",
+  "locationPermissionDenied": "Autorisez la localisation pour passer en ligne.",
+  "locationPermissionBlocked": "La localisation est désactivée pour Amansi. Activez-la dans les réglages.",
+  "locationServiceOff": "Activez la localisation de votre téléphone pour passer en ligne.",
+  "openSettingsAction": "Réglages",
+  "errorDriverNotApproved": "Votre compte n'est pas encore approuvé.",
+  "errorDriverOnDelivery": "Terminez la livraison en cours avant de passer hors ligne.",
+  "errorOfferUnavailable": "Cette demande n'est plus disponible.",
+  "errorDriverNotAvailable": "Vous n'êtes pas disponible pour cette livraison.",
+  "errorDeliveryStateConflict": "Cette livraison a changé. Elle a été actualisée.",
+  "errorWrongDeliveryCode": "Le code est incorrect. Demandez-le de nouveau au client.",
+  "errorDeliveryCodeLocked": "Trop de codes incorrects. Contactez le support pour terminer cette livraison.",
+  "errorDeliveryNotReleasable": "Cette livraison ne peut plus être abandonnée.",
+  "errorSessionExpired": "Votre session a expiré. Reconnectez-vous.",
+  "errorForbidden": "Vous n'avez pas accès à cette action.",
+  "retryAction": "Réessayer",
+  "cancelAction": "Annuler",
+  "timeRemaining": "Temps restant",
+  "clientLabel": "Client",
+  "deliveryFeeLabel": "Frais de livraison",
+  "totalEarningLabel": "Gain total estimé",
+  "offerExpiredMessage": "Cette demande a expiré.",
+  "closeTooltip": "Fermer",
+  "backTooltip": "Retour",
+  "deliveryInProgressStatus": "En cours",
+  "stepEnRoute": "En route",
+  "stepPickup": "Ramassage",
+  "stepDelivering": "En livraison",
+  "stepDone": "Terminé",
+  "restaurantLabel": "Restaurant",
+  "callAction": "Appeler",
+  "callFailed": "Impossible de lancer l'appel.",
+  "deliveryInstructionsTitle": "Instructions de livraison",
+  "startToRestaurantAction": "Aller au restaurant",
+  "arrivedAtRestaurantAction": "Arrivé au restaurant",
+  "orderPickedUpAction": "Commande récupérée",
+  "startToCustomerAction": "Partir chez le client",
+  "arrivedAtCustomerAction": "Arrivé chez le client",
+  "completeDeliveryAction": "Terminer la livraison",
+  "deliveryCodeTitle": "Code de livraison",
+  "deliveryCodeMessage": "Demandez le code à 4 chiffres au client.",
+  "deliveryCodeHint": "Code",
+  "confirmAction": "Confirmer",
+  "deliveryCompletedTitle": "Livraison terminée",
+  "deliveryCompletedMessage": "Vous avez gagné {amount}.",
+  "okAction": "OK",
+  "giveUpDeliveryAction": "Abandonner la livraison",
+  "giveUpReasonTitle": "Pourquoi abandonnez-vous ?",
+  "giveUpReasonHint": "Motif",
+  "navigationAction": "Navigation",
+  "enRouteToCustomerTitle": "En route vers le client",
+  "enRouteToRestaurantTitle": "En route vers le restaurant",
+  "orderDetailsTitle": "Détails de la commande",
+  "itemsCount": "{count, plural, one{{count} article} other{{count} articles}}",
+  "locateAction": "Ma position",
+  "@deliveryCompletedMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ordersTitle": "Commandes",
+  "tabActive": "Active",
+  "tabCompleted": "Terminées",
+  "tabCancelled": "Annulées",
+  "statusDelivered": "Livré",
+  "statusCancelled": "Annulé",
+  "noActiveDeliveries": "Aucune livraison en cours.",
+  "noActiveDeliveriesHint": "Restez en ligne pour recevoir de nouvelles livraisons.",
+  "noCompletedDeliveries": "Aucune livraison terminée pour le moment.",
+  "noCancelledDeliveries": "Aucune livraison annulée.",
+  "loadMoreFailed": "Impossible de charger la suite."
 }

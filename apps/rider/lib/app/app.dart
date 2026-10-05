@@ -2,7 +2,7 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../features/rider_onboarding/presentation/screens/rider_onboarding_flow.dart';
+import 'session_gate.dart';
 import '../l10n/generated/app_localizations.dart';
 
 class RiderApp extends ConsumerWidget {
@@ -16,16 +16,11 @@ class RiderApp extends ConsumerWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AmansiColors.primary,
-          primary: AmansiColors.primary,
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: AmansiColors.primary, primary: AmansiColors.primary),
         useMaterial3: true,
         scaffoldBackgroundColor: AmansiColors.surface,
       ),
-      home: RiderOnboardingFlow(
-        onApproved: () {},
-      ),
+      home: const SessionGate(),
     );
   }
 }

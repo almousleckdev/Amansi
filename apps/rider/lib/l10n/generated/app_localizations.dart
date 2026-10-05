@@ -355,6 +355,558 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Cette fonctionnalité arrive bientôt'**
   String get featureComingSoonMessage;
+
+  /// No description provided for @homeTabLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accueil'**
+  String get homeTabLabel;
+
+  /// No description provided for @ordersTabLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes'**
+  String get ordersTabLabel;
+
+  /// No description provided for @earningsTabLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gains'**
+  String get earningsTabLabel;
+
+  /// No description provided for @profileTabLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil'**
+  String get profileTabLabel;
+
+  /// No description provided for @riderTagline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison • Rapide • Fiable'**
+  String get riderTagline;
+
+  /// No description provided for @statusOnline.
+  ///
+  /// In fr, this message translates to:
+  /// **'En ligne'**
+  String get statusOnline;
+
+  /// No description provided for @statusOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors ligne'**
+  String get statusOffline;
+
+  /// No description provided for @goOnlineAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer en ligne'**
+  String get goOnlineAction;
+
+  /// No description provided for @goOfflineAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer hors ligne'**
+  String get goOfflineAction;
+
+  /// No description provided for @notificationsTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTooltip;
+
+  /// No description provided for @newDeliveryOffer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle offre de livraison'**
+  String get newDeliveryOffer;
+
+  /// No description provided for @acceptAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter'**
+  String get acceptAction;
+
+  /// No description provided for @declineAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get declineAction;
+
+  /// No description provided for @estimatedEarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gain estimé'**
+  String get estimatedEarning;
+
+  /// No description provided for @todayTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd\'hui'**
+  String get todayTitle;
+
+  /// No description provided for @deliveriesStat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraisons'**
+  String get deliveriesStat;
+
+  /// No description provided for @earningsStat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gains'**
+  String get earningsStat;
+
+  /// No description provided for @hoursOnlineStat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heures en ligne'**
+  String get hoursOnlineStat;
+
+  /// No description provided for @onlineDuration.
+  ///
+  /// In fr, this message translates to:
+  /// **'{hours}h {minutes}'**
+  String onlineDuration(int hours, String minutes);
+
+  /// No description provided for @distanceAndMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{distance} km • {minutes} min'**
+  String distanceAndMinutes(String distance, int minutes);
+
+  /// No description provided for @noOffersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune demande pour le moment'**
+  String get noOffersTitle;
+
+  /// No description provided for @noOffersMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restez en ligne pour recevoir de nouvelles livraisons.'**
+  String get noOffersMessage;
+
+  /// No description provided for @offlineTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes hors ligne'**
+  String get offlineTitle;
+
+  /// No description provided for @offlineMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passez en ligne pour recevoir des livraisons.'**
+  String get offlineMessage;
+
+  /// No description provided for @activeDeliveryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison en cours'**
+  String get activeDeliveryTitle;
+
+  /// No description provided for @activeDeliveryReference.
+  ///
+  /// In fr, this message translates to:
+  /// **'#{reference}'**
+  String activeDeliveryReference(String reference);
+
+  /// No description provided for @viewAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir'**
+  String get viewAction;
+
+  /// No description provided for @locationPermissionDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisez la localisation pour passer en ligne.'**
+  String get locationPermissionDenied;
+
+  /// No description provided for @locationPermissionBlocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'La localisation est désactivée pour Amansi. Activez-la dans les réglages.'**
+  String get locationPermissionBlocked;
+
+  /// No description provided for @locationServiceOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activez la localisation de votre téléphone pour passer en ligne.'**
+  String get locationServiceOff;
+
+  /// No description provided for @openSettingsAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages'**
+  String get openSettingsAction;
+
+  /// No description provided for @errorDriverNotApproved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte n\'est pas encore approuvé.'**
+  String get errorDriverNotApproved;
+
+  /// No description provided for @errorDriverOnDelivery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminez la livraison en cours avant de passer hors ligne.'**
+  String get errorDriverOnDelivery;
+
+  /// No description provided for @errorOfferUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette demande n\'est plus disponible.'**
+  String get errorOfferUnavailable;
+
+  /// No description provided for @errorDriverNotAvailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n\'êtes pas disponible pour cette livraison.'**
+  String get errorDriverNotAvailable;
+
+  /// No description provided for @errorDeliveryStateConflict.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette livraison a changé. Elle a été actualisée.'**
+  String get errorDeliveryStateConflict;
+
+  /// No description provided for @errorWrongDeliveryCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le code est incorrect. Demandez-le de nouveau au client.'**
+  String get errorWrongDeliveryCode;
+
+  /// No description provided for @errorDeliveryCodeLocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de codes incorrects. Contactez le support pour terminer cette livraison.'**
+  String get errorDeliveryCodeLocked;
+
+  /// No description provided for @errorDeliveryNotReleasable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette livraison ne peut plus être abandonnée.'**
+  String get errorDeliveryNotReleasable;
+
+  /// No description provided for @errorSessionExpired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre session a expiré. Reconnectez-vous.'**
+  String get errorSessionExpired;
+
+  /// No description provided for @errorForbidden.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n\'avez pas accès à cette action.'**
+  String get errorForbidden;
+
+  /// No description provided for @retryAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get retryAction;
+
+  /// No description provided for @cancelAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get cancelAction;
+
+  /// No description provided for @timeRemaining.
+  ///
+  /// In fr, this message translates to:
+  /// **'Temps restant'**
+  String get timeRemaining;
+
+  /// No description provided for @clientLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client'**
+  String get clientLabel;
+
+  /// No description provided for @deliveryFeeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Frais de livraison'**
+  String get deliveryFeeLabel;
+
+  /// No description provided for @totalEarningLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gain total estimé'**
+  String get totalEarningLabel;
+
+  /// No description provided for @offerExpiredMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette demande a expiré.'**
+  String get offerExpiredMessage;
+
+  /// No description provided for @closeTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get closeTooltip;
+
+  /// No description provided for @backTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour'**
+  String get backTooltip;
+
+  /// No description provided for @deliveryInProgressStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get deliveryInProgressStatus;
+
+  /// No description provided for @stepEnRoute.
+  ///
+  /// In fr, this message translates to:
+  /// **'En route'**
+  String get stepEnRoute;
+
+  /// No description provided for @stepPickup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ramassage'**
+  String get stepPickup;
+
+  /// No description provided for @stepDelivering.
+  ///
+  /// In fr, this message translates to:
+  /// **'En livraison'**
+  String get stepDelivering;
+
+  /// No description provided for @stepDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get stepDone;
+
+  /// No description provided for @restaurantLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurant'**
+  String get restaurantLabel;
+
+  /// No description provided for @callAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler'**
+  String get callAction;
+
+  /// No description provided for @callFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de lancer l\'appel.'**
+  String get callFailed;
+
+  /// No description provided for @deliveryInstructionsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Instructions de livraison'**
+  String get deliveryInstructionsTitle;
+
+  /// No description provided for @startToRestaurantAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aller au restaurant'**
+  String get startToRestaurantAction;
+
+  /// No description provided for @arrivedAtRestaurantAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivé au restaurant'**
+  String get arrivedAtRestaurantAction;
+
+  /// No description provided for @orderPickedUpAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande récupérée'**
+  String get orderPickedUpAction;
+
+  /// No description provided for @startToCustomerAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partir chez le client'**
+  String get startToCustomerAction;
+
+  /// No description provided for @arrivedAtCustomerAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivé chez le client'**
+  String get arrivedAtCustomerAction;
+
+  /// No description provided for @completeDeliveryAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer la livraison'**
+  String get completeDeliveryAction;
+
+  /// No description provided for @deliveryCodeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code de livraison'**
+  String get deliveryCodeTitle;
+
+  /// No description provided for @deliveryCodeMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandez le code à 4 chiffres au client.'**
+  String get deliveryCodeMessage;
+
+  /// No description provided for @deliveryCodeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code'**
+  String get deliveryCodeHint;
+
+  /// No description provided for @confirmAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer'**
+  String get confirmAction;
+
+  /// No description provided for @deliveryCompletedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison terminée'**
+  String get deliveryCompletedTitle;
+
+  /// No description provided for @deliveryCompletedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez gagné {amount}.'**
+  String deliveryCompletedMessage(String amount);
+
+  /// No description provided for @okAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'OK'**
+  String get okAction;
+
+  /// No description provided for @giveUpDeliveryAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abandonner la livraison'**
+  String get giveUpDeliveryAction;
+
+  /// No description provided for @giveUpReasonTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi abandonnez-vous ?'**
+  String get giveUpReasonTitle;
+
+  /// No description provided for @giveUpReasonHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif'**
+  String get giveUpReasonHint;
+
+  /// No description provided for @navigationAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Navigation'**
+  String get navigationAction;
+
+  /// No description provided for @enRouteToCustomerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'En route vers le client'**
+  String get enRouteToCustomerTitle;
+
+  /// No description provided for @enRouteToRestaurantTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'En route vers le restaurant'**
+  String get enRouteToRestaurantTitle;
+
+  /// No description provided for @orderDetailsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détails de la commande'**
+  String get orderDetailsTitle;
+
+  /// No description provided for @itemsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} article} other{{count} articles}}'**
+  String itemsCount(int count);
+
+  /// No description provided for @locateAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma position'**
+  String get locateAction;
+
+  /// No description provided for @ordersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes'**
+  String get ordersTitle;
+
+  /// No description provided for @tabActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Active'**
+  String get tabActive;
+
+  /// No description provided for @tabCompleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminées'**
+  String get tabCompleted;
+
+  /// No description provided for @tabCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulées'**
+  String get tabCancelled;
+
+  /// No description provided for @statusDelivered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livré'**
+  String get statusDelivered;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulé'**
+  String get statusCancelled;
+
+  /// No description provided for @noActiveDeliveries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune livraison en cours.'**
+  String get noActiveDeliveries;
+
+  /// No description provided for @noActiveDeliveriesHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restez en ligne pour recevoir de nouvelles livraisons.'**
+  String get noActiveDeliveriesHint;
+
+  /// No description provided for @noCompletedDeliveries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune livraison terminée pour le moment.'**
+  String get noCompletedDeliveries;
+
+  /// No description provided for @noCancelledDeliveries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune livraison annulée.'**
+  String get noCancelledDeliveries;
+
+  /// No description provided for @loadMoreFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger la suite.'**
+  String get loadMoreFailed;
 }
 
 class _AppLocalizationsDelegate

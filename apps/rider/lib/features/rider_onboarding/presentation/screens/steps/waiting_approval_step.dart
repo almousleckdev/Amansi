@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/providers/network_providers.dart';
 import '../../providers/rider_onboarding_provider.dart';
-import 'phone_entry_step.dart';
+import '../../../../../app/session_gate.dart';
 
 class WaitingApprovalStep extends ConsumerStatefulWidget {
   const WaitingApprovalStep({super.key});
@@ -42,7 +42,7 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
     await ref.read(authTokenStoreProvider).clear();
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (context) => const PhoneEntryStep()),
+      MaterialPageRoute<void>(builder: (context) => const SessionGate()),
       (route) => false,
     );
   }

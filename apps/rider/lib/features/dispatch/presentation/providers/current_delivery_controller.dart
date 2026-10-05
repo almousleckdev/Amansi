@@ -1,0 +1,53 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/network/api_exception.dart';
+import '../../../../core/providers/network_providers.dart';
+import '../../data/delivery_dto.dart';
+import 'day_summary_provider.dart';
+import 'presence_controller.dart';
+
+class CurrentDeliveryController extends AutoDisposeAsyncNotifier<DeliveryDto?> {
+  @override
+  Future<DeliveryDto?> build() => ref.read(dispatchRepositoryProvider).currentDelivery();
+
+  Future<void> advance() async {
+    final delivery = state.valueOrNull;
+    if (delivery == null) return;
+    await _refreshingOnConflict(() async {
+      state = AsyncData(await ref.read(dispatchRepositoryProvider).advance(delivery.id, delivery.status));
+    });
+  }
+
+  Future<DeliveryDto> complete(String code) async {
+    final delivery = state.requireValue!;
+    final completed = await _refreshingOnConflict(
+      () => ref.read(dispatchRepositoryProvider).complete(delivery.id, code),
+    );
+    state = const AsyncData(null);
+    ref.invalidate(daySummaryProvider);
+    await ref.read(presenceProvider.notifier).refresh();
+    return completed;
+  }
+
+  Future<void> release(String reason) async {
+    final delivery = state.requireValue!;
+    await _refreshingOnConflict(() => ref.read(dispatchRepositoryProvider).release(delivery.id, reason));
+    state = const AsyncData(null);
+    await ref.read(presenceProvider.notifier).refresh();
+  }
+
+  Future<T> _refreshingOnConflict<T>(Future<T> Function() action) async {
+    try {
+      return await action();
+    } on ApiException catch (error) {
+      if (error.kind == ApiErrorKind.conflict && error.code == 'DELIVERY_STATE_CONFLICT') {
+        state = AsyncData(await ref.read(dispatchRepositoryProvider).currentDelivery());
+      }
+      rethrow;
+    }
+  }
+}
+
+final currentDeliveryProvider = AsyncNotifierProvider.autoDispose<CurrentDeliveryController, DeliveryDto?>(
+  CurrentDeliveryController.new,
+);

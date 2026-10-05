@@ -4,7 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../l10n/generated/app_localizations.dart';
 import '../../../../../core/network/api_error_localizer.dart';
-import '../../../../home/presentation/screens/home_screen.dart';
+import '../../../../../app/session_gate.dart';
+import '../../../../../core/session/session_controller.dart';
 import '../../providers/rider_onboarding_provider.dart';
 import '../../widgets/legal_consent_row.dart';
 
@@ -57,8 +58,9 @@ class _PasswordLoginStepState extends ConsumerState<PasswordLoginStep> {
         ref.read(riderOnboardingProvider.notifier).clearSuccess();
         
         if (next.hasAccessToken) {
+          ref.read(sessionProvider.notifier).signIn();
           Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (_) => const HomeScreen()),
+            MaterialPageRoute<void>(builder: (_) => const SessionGate()),
             (route) => false,
           );
         } else if (next.onboardingToken != null) {

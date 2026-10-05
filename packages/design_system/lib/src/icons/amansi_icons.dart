@@ -69,12 +69,15 @@ class AmansiIcons {
   static const info = AmansiIconData(material: Icons.info_outline, cupertino: CupertinoIcons.info);
   static const cart = AmansiIconData(material: Icons.shopping_cart_outlined, cupertino: CupertinoIcons.cart);
   static const star = AmansiIconData(material: Icons.star, cupertino: CupertinoIcons.star_fill);
+  static const notifications = AmansiIconData(material: Icons.notifications_none_outlined, cupertino: CupertinoIcons.bell);
+  static const deliveries = AmansiIconData(material: Icons.work_outline, cupertino: CupertinoIcons.briefcase);
+  static const wallet = AmansiIconData(material: Icons.account_balance_wallet_outlined, cupertino: CupertinoIcons.creditcard);
   static const starOutline = AmansiIconData(material: Icons.star_border, cupertino: CupertinoIcons.star);
 
   static const all = <AmansiIconData>[
     home, explore, orders, profile, settings, chevronRight, error, close, add, back, search, edit, help, history,
     favorite, chat, gift, language, support, review, place, locationOn, locationOff, myLocation, camera,
-    photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, partner, delete, share, phone, directions, calendar, time, guests, check, card, mobileMoney, note, info, cart, star, starOutline,
+    photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, partner, delete, share, phone, directions, calendar, time, guests, check, card, mobileMoney, note, info, cart, star, starOutline, notifications, deliveries, wallet,
   ];
 }
 

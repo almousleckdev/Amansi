@@ -1,4 +1,3 @@
-
 class EnvConfig {
   const EnvConfig({required this.apiBaseUrl, required this.environment, required this.placesApiKey});
 
