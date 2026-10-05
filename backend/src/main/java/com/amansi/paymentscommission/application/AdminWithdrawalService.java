@@ -47,7 +47,7 @@ public class AdminWithdrawalService {
     public DriverWithdrawal markPaid(UUID withdrawalId) {
         var withdrawal = lock(withdrawalId);
         withdrawal.markPaid(auditLog.currentAdminId(), clock.instant());
-        return resolved(withdrawal, "DRIVER_WITHDRAWAL_PAID", null);
+        return resolved(withdrawal, "DRIVER_WITHDRAWAL_PAID", WithdrawalOutcome.PAID, null);
     }
 
     @Transactional
@@ -55,14 +55,15 @@ public class AdminWithdrawalService {
     public DriverWithdrawal reject(UUID withdrawalId, String reason) {
         var withdrawal = lock(withdrawalId);
         withdrawal.reject(auditLog.currentAdminId(), reason, clock.instant());
-        return resolved(withdrawal, "DRIVER_WITHDRAWAL_REJECTED", withdrawal.rejectReason());
+        return resolved(withdrawal, "DRIVER_WITHDRAWAL_REJECTED", WithdrawalOutcome.REJECTED, withdrawal.rejectReason());
     }
 
-    private DriverWithdrawal resolved(DriverWithdrawal withdrawal, String action, String reason) {
+    private DriverWithdrawal resolved(
+            DriverWithdrawal withdrawal, String action, WithdrawalOutcome outcome, String reason) {
         withdrawals.save(withdrawal);
         auditLog.recordAdminAction(action, RESOURCE_TYPE, withdrawal.id().toString(), withdrawal.driverId().toString());
         events.publishEvent(new WithdrawalResolved(
-            withdrawal.id(), withdrawal.driverId(), withdrawal.status(), withdrawal.amount(), reason));
+            withdrawal.id(), withdrawal.driverId(), outcome, withdrawal.amount(), reason));
         return withdrawal;
     }
 
