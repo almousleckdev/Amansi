@@ -17,6 +17,7 @@ import com.amansi.driveridentity.application.DriverAvailabilityService;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.sharedkernel.GeoPoint;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,12 +41,13 @@ public class DispatchService {
     private final DriverAvailabilityService availability;
     private final DispatchPolicy policy;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
     private final RandomGenerator random = new SecureRandom();
 
     public DispatchService(
             DeliveryTaskRepository tasks, DeliveryOfferRepository offers, DeliveryAssignmentRepository assignments,
             DriverLocationStore locations, DriverAvailabilityService availability, DispatchPolicy policy,
-            Clock clock) {
+            Clock clock, ApplicationEventPublisher events) {
         this.tasks = tasks;
         this.offers = offers;
         this.assignments = assignments;
@@ -53,6 +55,7 @@ public class DispatchService {
         this.availability = availability;
         this.policy = policy;
         this.clock = clock;
+        this.events = events;
     }
 
     @Transactional
@@ -125,8 +128,11 @@ public class DispatchService {
             return;
         }
         nextCandidate(task).ifPresentOrElse(candidate -> {
-            offers.insert(DeliveryOffer.make(
-                task.id(), candidate.driverId(), candidate.distanceMeters(), now, policy.offerLifetime()));
+            var offer = DeliveryOffer.make(
+                task.id(), candidate.driverId(), candidate.distanceMeters(), now, policy.offerLifetime());
+            offers.insert(offer);
+            events.publishEvent(new DeliveryOfferMade(
+                offer.id(), offer.driverId(), task.pickup().name(), offer.pickupDistanceMeters(), offer.expiresAt()));
             task.recordOffer(now);
             saveTask(task);
         }, () -> {

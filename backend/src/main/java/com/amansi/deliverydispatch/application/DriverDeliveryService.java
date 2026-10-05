@@ -16,6 +16,7 @@ import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,11 +40,13 @@ public class DriverDeliveryService {
     private final TravelEstimator estimator;
     private final DispatchPolicy policy;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     public DriverDeliveryService(
             DeliveryTaskRepository tasks, DeliveryOfferRepository offers, DeliveryAssignmentRepository assignments,
             DriverLocationStore locations, DriverAvailabilityService availability, OrderDeliveryService orders,
-            DispatchService dispatch, TravelEstimator estimator, DispatchPolicy policy, Clock clock) {
+            DispatchService dispatch, TravelEstimator estimator, DispatchPolicy policy, Clock clock,
+            ApplicationEventPublisher events) {
         this.tasks = tasks;
         this.offers = offers;
         this.assignments = assignments;
@@ -54,6 +57,7 @@ public class DriverDeliveryService {
         this.estimator = estimator;
         this.policy = policy;
         this.clock = clock;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -94,6 +98,7 @@ public class DriverDeliveryService {
             assignments.close(task.id(), AssignmentOutcome.DELIVERED, null, now);
             availability.release(driverId);
             orders.markDelivered(task.orderId());
+            events.publishEvent(new DeliveryCompleted(task.id(), driverId, task.orderReference(), task.driverEarning(), now));
         }
         return result;
     }

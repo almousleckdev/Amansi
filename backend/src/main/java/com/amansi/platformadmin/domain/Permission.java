@@ -47,5 +47,8 @@ public enum Permission {
     DELIVERY_READ,
     DELIVERY_MANAGE,
 
+    PAYOUT_READ,
+    PAYOUT_MANAGE,
+
     PAYMENT_REFUND
 }
