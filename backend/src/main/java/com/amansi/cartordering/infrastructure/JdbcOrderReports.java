@@ -77,14 +77,17 @@ abstract class JdbcOrderReports implements OrderReportRepository {
         return jdbc.query("""
             select g.day::date as day,
                    coalesce(x.orders, 0) as orders, coalesce(x.food_sales, 0) as food_sales,
-                   coalesce(x.total, 0) as total, coalesce(x.refunded, 0) as refunded
+                   coalesce(x.total, 0) as total, coalesce(x.refunded, 0) as refunded,
+                   coalesce(x.delivery_fees, 0) as delivery_fees, coalesce(x.service_fees, 0) as service_fees
             from generate_series(cast(:from as date), cast(:to as date), interval '1 day') as g(day)
             left join (
                 select %4$s as day,
                        count(*) filter (where %1$s) as orders,
                        coalesce(sum(o.subtotal_minor_units) filter (where %1$s), 0) as food_sales,
                        coalesce(sum(o.total_minor_units) filter (where %1$s), 0) as total,
-                       coalesce(sum(o.subtotal_minor_units) filter (where %2$s), 0) as refunded
+                       coalesce(sum(o.subtotal_minor_units) filter (where %2$s), 0) as refunded,
+                       coalesce(sum(o.delivery_fee_minor_units) filter (where %1$s), 0) as delivery_fees,
+                       coalesce(sum(o.commission_minor_units) filter (where %1$s), 0) as service_fees
                 from cartordering.orders o
                 where %3$s
                 group by 1
@@ -94,7 +97,7 @@ abstract class JdbcOrderReports implements OrderReportRepository {
             window(period),
             (rs, rowNum) -> new DailyPoint(
                 rs.getDate("day").toLocalDate(), rs.getLong("orders"), rs.getLong("food_sales"), rs.getLong("total"),
-                rs.getLong("refunded")));
+                rs.getLong("refunded"), rs.getLong("delivery_fees"), rs.getLong("service_fees")));
     }
 
     @Override

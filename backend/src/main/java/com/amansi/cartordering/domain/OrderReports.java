@@ -25,7 +25,9 @@ public final class OrderReports {
         }
     }
 
-    public record DailyPoint(LocalDate date, long orders, long foodSales, long total, long refundedFoodSales) {
+    public record DailyPoint(
+        LocalDate date, long orders, long foodSales, long total, long refundedFoodSales, long deliveryFees,
+        long serviceFees) {
     }
 
     public record ProductSales(String name, long quantity, long foodSales) {
@@ -61,6 +63,6 @@ public final class OrderReports {
         }
     }
 
-    public record BalancePage(List<BusinessBalance> items, int page, int size, long total) {
+    public record BalancePage(List<BusinessBalance> items, int page, int size, long total, long awaitingPayoutTotal) {
     }
 }

@@ -91,6 +91,13 @@ class PlatformOrderReportsImpl extends JdbcOrderReports implements PlatformOrder
         var total = jdbc.queryForObject(
             "select count(distinct o.business_id) from cartordering.orders o where o.paid_at is not null",
             new MapSqlParameterSource(), Long.class);
-        return new BalancePage(items, pageRequest.page(), pageRequest.size(), total == null ? 0 : total);
+        var awaiting = jdbc.queryForObject("""
+            select coalesce(sum(o.subtotal_minor_units) filter (where %s), 0)
+            from cartordering.orders o
+            where o.paid_at is not null
+            """.formatted(OPEN),
+            new MapSqlParameterSource(), Long.class);
+        return new BalancePage(
+            items, pageRequest.page(), pageRequest.size(), total == null ? 0 : total, awaiting == null ? 0 : awaiting);
     }
 }

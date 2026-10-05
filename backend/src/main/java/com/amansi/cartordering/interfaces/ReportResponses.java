@@ -54,12 +54,15 @@ public final class ReportResponses {
         }
     }
 
-    public record Day(LocalDate date, long orders, long foodSales, long total, long refundedFoodSales) {
+    public record Day(
+        LocalDate date, long orders, long foodSales, long total, long refundedFoodSales, long deliveryFees,
+        long serviceFees) {
 
         static List<Day> of(List<DailyPoint> points) {
             return points.stream()
                 .map(point -> new Day(
-                    point.date(), point.orders(), point.foodSales(), point.total(), point.refundedFoodSales()))
+                    point.date(), point.orders(), point.foodSales(), point.total(), point.refundedFoodSales(),
+                    point.deliveryFees(), point.serviceFees()))
                 .toList();
         }
     }
@@ -208,11 +211,13 @@ public final class ReportResponses {
         }
     }
 
-    public record BalancesResponse(String currency, List<Balance> items, int page, int size, long total) {
+    public record BalancesResponse(
+        String currency, List<Balance> items, int page, int size, long total, long awaitingPayoutTotal) {
 
         public static BalancesResponse of(BalancePage page) {
             return new BalancesResponse(
-                CURRENCY, page.items().stream().map(Balance::of).toList(), page.page(), page.size(), page.total());
+                CURRENCY, page.items().stream().map(Balance::of).toList(), page.page(), page.size(), page.total(),
+                page.awaitingPayoutTotal());
         }
     }
 }

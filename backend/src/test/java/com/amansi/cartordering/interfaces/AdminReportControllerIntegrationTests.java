@@ -138,7 +138,12 @@ class AdminReportControllerIntegrationTests extends PostgresRedisIntegrationTest
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.current.serviceFees").value(3750))
             .andExpect(jsonPath("$.businesses[0].serviceFees").value(3000))
-            .andExpect(jsonPath("$.businesses[1].serviceFees").value(750));
+            .andExpect(jsonPath("$.businesses[1].serviceFees").value(750))
+            .andExpect(jsonPath("$.daily", hasSize(3)))
+            .andExpect(jsonPath("$.daily[0].serviceFees").value(750))
+            .andExpect(jsonPath("$.daily[1].serviceFees").value(1500))
+            .andExpect(jsonPath("$.daily[2].serviceFees").value(1500))
+            .andExpect(jsonPath("$.daily[1].deliveryFees").value(1600));
     }
 
     @Test
@@ -151,7 +156,8 @@ class AdminReportControllerIntegrationTests extends PostgresRedisIntegrationTest
             .andExpect(jsonPath("$.items[0].refundedFoodSales").value(4000))
             .andExpect(jsonPath("$.items[0].awaitingPayout").value(17000))
             .andExpect(jsonPath("$.items[0].orders").value(5))
-            .andExpect(jsonPath("$.items[1].awaitingPayout").value(9999));
+            .andExpect(jsonPath("$.items[1].awaitingPayout").value(9999))
+            .andExpect(jsonPath("$.awaitingPayoutTotal").value(26999));
     }
 
     @Test
