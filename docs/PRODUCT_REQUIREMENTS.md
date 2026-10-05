@@ -358,3 +358,23 @@ Product-level risks:
     dashboard. An automatic "Popular" section needs a ranking rule that does not exist yet (most
     ordered over which period, and whether a vendor may pin dishes). Until the Project Owner defines
     it, "Popular" is only a group the restaurant creates itself.
+33. **Sales, earnings and payout definitions** — Built as a working proposal on 2026-10-05, not
+    confirmed. Reports count an order on the day it is **paid** (not delivered, since Delivery &
+    Dispatch does not exist). *Sales* are the dish prices of paid orders that were not cancelled or
+    rejected; *refunded* is the same measure for paid orders that were later cancelled or
+    rejected; *earnings* are sales after refunds. The restaurant keeps 100% of dish prices; the
+    service fee is the platform's. Delivery fees are shown as *collected*, not as anyone's revenue.
+    Time is bucketed in UTC, which is Mali's time. Customers are counted, never named, and a
+    *new* customer is one whose first paid order with that restaurant (or on the platform) falls in
+    the period. Not decided: when revenue should be recognised once delivery exists, who bears
+    the payment provider's fees and refund costs, and whether refunded service fees are returned.
+34. **Payouts** — No payout rule exists. The vendor and admin Payouts pages only show the balance
+    each restaurant is owed (dish prices of paid orders minus refunds) and say that nothing has
+    been paid out. Not decided: the payout schedule and minimum, the payout method (bank, Orange
+    Money, Moov Money), who triggers a payout, how a payout is reconciled with refunds that
+    arrive later, and the currency and fee treatment. No payout data model or action is built.
+35. **Reports access** — Vendor analytics and finance require the `FINANCE_READ` permission, held
+    by the Owner and Manager roles and not by Staff. Admin reports use two new permissions,
+    `ANALYTICS_READ` and `FINANCE_READ`, plus `ORDER_READ` for orders; the Super Admin role gets
+    them automatically when the backend starts, other roles need them added. Whether Manager
+    should see finance is not confirmed.
