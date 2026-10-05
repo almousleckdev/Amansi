@@ -60,7 +60,8 @@ class DeliveryControllersIntegrationTests extends PostgresRedisIntegrationTest {
     private static final Set<String> DROPOFF_KEYS = Set.of(
         "landmark", "address", "note", "recipientName", "recipientPhone", "latitude", "longitude");
     private static final Set<String> TRACKING_KEYS = Set.of(
-        "id", "status", "deliveryCode", "driver", "driverPosition", "pickup", "dropoff", "reachedAt");
+        "id", "status", "deliveryCode", "driver", "driverPosition", "remaining", "arrival", "pickup", "dropoff",
+        "reachedAt");
 
     @Autowired MockMvc mockMvc;
     @Autowired ObjectMapper objectMapper;

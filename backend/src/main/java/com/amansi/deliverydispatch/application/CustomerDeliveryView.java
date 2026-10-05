@@ -9,5 +9,7 @@ public record CustomerDeliveryView(
     DeliveryTask task,
     @Nullable String deliveryCode,
     @Nullable DriverCard driver,
-    @Nullable DriverPosition driverPosition) {
+    @Nullable DriverPosition driverPosition,
+    @Nullable TravelLeg remainingLeg,
+    @Nullable ArrivalWindow arrival) {
 }

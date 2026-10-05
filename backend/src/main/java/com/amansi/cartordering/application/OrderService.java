@@ -96,6 +96,10 @@ public class OrderService {
         return transactions.get(customerId, orderId);
     }
 
+    public Optional<PublicLocation> restaurantOf(Order order) {
+        return locations.find(order.locationId(), null);
+    }
+
     public Order cancel(UUID customerId, UUID orderId) {
         return transactions.cancel(customerId, orderId);
     }

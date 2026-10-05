@@ -13,6 +13,8 @@ public record TrackingResponse(
     @Nullable String deliveryCode,
     @Nullable DriverSummaryResponse driver,
     @Nullable PositionResponse driverPosition,
+    @Nullable LegResponse remaining,
+    @Nullable ArrivalWindowResponse arrival,
     PickupResponse pickup,
     DropoffResponse dropoff,
     Map<String, Instant> reachedAt) {
@@ -21,7 +23,8 @@ public record TrackingResponse(
         var task = view.task();
         return new TrackingResponse(
             task.id(), task.status().name(), view.deliveryCode(), DriverSummaryResponse.from(view.driver()),
-            PositionResponse.from(view.driverPosition()), PickupResponse.from(task), DropoffResponse.from(task),
+            PositionResponse.from(view.driverPosition()), LegResponse.from(view.remainingLeg()),
+            ArrivalWindowResponse.from(view.arrival()), PickupResponse.from(task), DropoffResponse.from(task),
             DeliveryTimeline.of(task));
     }
 }

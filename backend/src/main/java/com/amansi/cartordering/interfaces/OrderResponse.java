@@ -2,6 +2,7 @@ package com.amansi.cartordering.interfaces;
 
 import com.amansi.cartordering.domain.Order;
 import com.amansi.cartordering.interfaces.CartResponse.Price;
+import com.amansi.vendormanagement.application.StorefrontLocationQueryService.PublicLocation;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
@@ -35,7 +36,8 @@ public record OrderResponse(
     public record Business(UUID id, String displayName, @Nullable String logoUrl) {
     }
 
-    public record Location(UUID id, String name) {
+    public record Location(
+        UUID id, String name, @Nullable Double latitude, @Nullable Double longitude, @Nullable String phoneNumber) {
     }
 
     public record Delivery(
@@ -54,12 +56,19 @@ public record OrderResponse(
     }
 
     public static OrderResponse from(Order order, Duration paymentWindow) {
+        return from(order, paymentWindow, null);
+    }
+
+    public static OrderResponse from(Order order, Duration paymentWindow, @Nullable PublicLocation restaurant) {
         var quote = order.quote();
         var delivery = order.delivery();
         return new OrderResponse(
             order.id(), order.reference(), order.status().name(),
             new Business(order.businessId(), order.businessDisplayName(), order.businessLogoUrl()),
-            new Location(order.locationId(), order.locationName()),
+            new Location(
+                order.locationId(), order.locationName(), restaurant == null ? null : restaurant.latitude(),
+                restaurant == null ? null : restaurant.longitude(),
+                restaurant == null ? null : restaurant.businessPhoneNumber()),
             new Delivery(
                 delivery.pin().latitude(), delivery.pin().longitude(), delivery.landmark(), delivery.label(),
                 delivery.note(), quote.distanceMeters(), delivery.recipientName(), delivery.recipientPhone(),

@@ -53,7 +53,8 @@ public class OrderController {
 
     @GetMapping("/{orderId}")
     public OrderResponse get(@PathVariable UUID orderId) {
-        return respond(service.get(currentCustomerId(), orderId));
+        var order = service.get(currentCustomerId(), orderId);
+        return OrderResponse.from(order, paymentWindow, service.restaurantOf(order).orElse(null));
     }
 
     @PostMapping("/{orderId}/cancel")
