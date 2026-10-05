@@ -76,12 +76,13 @@ class AmansiIcons {
   static const shield = AmansiIconData(material: Icons.shield_outlined, cupertino: CupertinoIcons.shield);
   static const chevronDown = AmansiIconData(material: Icons.expand_more, cupertino: CupertinoIcons.chevron_down);
   static const chart = AmansiIconData(material: Icons.bar_chart, cupertino: CupertinoIcons.chart_bar);
+  static const refresh = AmansiIconData(material: Icons.refresh, cupertino: CupertinoIcons.refresh);
   static const starOutline = AmansiIconData(material: Icons.star_border, cupertino: CupertinoIcons.star);
 
   static const all = <AmansiIconData>[
     home, explore, orders, profile, settings, chevronRight, error, close, add, back, search, edit, help, history,
     favorite, chat, gift, language, support, review, place, locationOn, locationOff, myLocation, camera,
-    photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, partner, delete, share, phone, directions, calendar, time, guests, check, card, mobileMoney, note, info, cart, star, starOutline, notifications, deliveries, wallet, logout, shield, chevronDown, chart,
+    photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, partner, delete, share, phone, directions, calendar, time, guests, check, card, mobileMoney, note, info, cart, star, starOutline, notifications, deliveries, wallet, logout, shield, chevronDown, chart, refresh,
   ];
 }
 

@@ -1275,4 +1275,174 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderDetailsNote => 'Note';
+
+  @override
+  String get ordersTabAll => 'All orders';
+
+  @override
+  String get ordersTabToReview => 'To review';
+
+  @override
+  String get ordersTabRefunds => 'Refunds';
+
+  @override
+  String get ordersEmptyTitle => 'No orders yet';
+
+  @override
+  String get ordersEmptyMessage => 'Place your first order and follow it here';
+
+  @override
+  String get ordersEmptyAction => 'Discover restaurants';
+
+  @override
+  String get ordersToReviewEmpty => 'No orders to review';
+
+  @override
+  String get ordersRefundsEmpty => 'No refunds';
+
+  @override
+  String get ordersLoadError => 'Could not load your orders';
+
+  @override
+  String get orderAgainAction => 'Order again';
+
+  @override
+  String get orderReorderPartial =>
+      'Some items are no longer available and were not added';
+
+  @override
+  String get orderReorderUnavailable =>
+      'None of the items in this order are available right now';
+
+  @override
+  String orderItemsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '$count item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stagePendingPayment => 'Payment pending';
+
+  @override
+  String get stageAwaitingRestaurant => 'Waiting for the restaurant';
+
+  @override
+  String get stagePreparing => 'The restaurant is preparing your order';
+
+  @override
+  String get stageFindingRider => 'Finding a rider';
+
+  @override
+  String get stageRiderToRestaurant => 'The rider is heading to the restaurant';
+
+  @override
+  String get stageRiderAtRestaurant => 'The rider is at the restaurant';
+
+  @override
+  String get stageRiderOnTheWay => 'The rider is on the way';
+
+  @override
+  String get stageRiderArrived => 'The rider has arrived';
+
+  @override
+  String get stageDelivered => 'Order delivered';
+
+  @override
+  String get stageRejected => 'Order declined by the restaurant';
+
+  @override
+  String get stageCancelled => 'Order cancelled';
+
+  @override
+  String get trackingEstimatedArrival => 'Estimated arrival';
+
+  @override
+  String get trackingNoEstimate =>
+      'The estimate appears once a rider is assigned';
+
+  @override
+  String trackingDeliveredAt(String time) {
+    return 'Delivered at $time';
+  }
+
+  @override
+  String trackingDistanceFromRestaurant(String distance) {
+    return '$distance from the restaurant';
+  }
+
+  @override
+  String trackingDistanceFromYou(String distance) {
+    return '$distance from you';
+  }
+
+  @override
+  String trackingMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get trackingCallRestaurant => 'Call restaurant';
+
+  @override
+  String get trackingContactRider => 'Contact rider';
+
+  @override
+  String get trackingCallFailed => 'Could not start the call';
+
+  @override
+  String get trackingRefreshTooltip => 'Refresh';
+
+  @override
+  String get trackingDeliveryCodeTitle => 'Delivery code';
+
+  @override
+  String get trackingDeliveryCodeHint =>
+      'Give this code to the rider when they reach you';
+
+  @override
+  String get trackingRiderTitle => 'Your rider';
+
+  @override
+  String trackingRiderVehicle(String vehicle, String plate) {
+    return '$vehicle · $plate';
+  }
+
+  @override
+  String get trackingDeliveryInfoTitle => 'Delivery details';
+
+  @override
+  String get trackingAddressLabel => 'Address';
+
+  @override
+  String get trackingRecipientLabel => 'Recipient';
+
+  @override
+  String get trackingReferenceLabel => 'Order number';
+
+  @override
+  String get trackingPlacedAtLabel => 'Order placed';
+
+  @override
+  String get trackingNoteLabel => 'Note';
+
+  @override
+  String trackingStatusReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get trackingLoadError => 'Could not load the order tracking';
+
+  @override
+  String activeOrderBannerSubtitleArrival(String from, String to) {
+    return 'Arrival $from – $to';
+  }
+
+  @override
+  String get statusInDelivery => 'Out for delivery';
 }

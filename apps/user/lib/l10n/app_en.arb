@@ -503,5 +503,115 @@
         "type": "String"
       }
     }
-  }
+  },
+  "ordersTabAll": "All orders",
+  "ordersTabToReview": "To review",
+  "ordersTabRefunds": "Refunds",
+  "ordersEmptyTitle": "No orders yet",
+  "ordersEmptyMessage": "Place your first order and follow it here",
+  "ordersEmptyAction": "Discover restaurants",
+  "ordersToReviewEmpty": "No orders to review",
+  "ordersRefundsEmpty": "No refunds",
+  "ordersLoadError": "Could not load your orders",
+  "orderAgainAction": "Order again",
+  "orderReorderPartial": "Some items are no longer available and were not added",
+  "orderReorderUnavailable": "None of the items in this order are available right now",
+  "orderItemsSummary": "{count, plural, one{{count} item} other{{count} items}}",
+  "@orderItemsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stagePendingPayment": "Payment pending",
+  "stageAwaitingRestaurant": "Waiting for the restaurant",
+  "stagePreparing": "The restaurant is preparing your order",
+  "stageFindingRider": "Finding a rider",
+  "stageRiderToRestaurant": "The rider is heading to the restaurant",
+  "stageRiderAtRestaurant": "The rider is at the restaurant",
+  "stageRiderOnTheWay": "The rider is on the way",
+  "stageRiderArrived": "The rider has arrived",
+  "stageDelivered": "Order delivered",
+  "stageRejected": "Order declined by the restaurant",
+  "stageCancelled": "Order cancelled",
+  "trackingEstimatedArrival": "Estimated arrival",
+  "trackingNoEstimate": "The estimate appears once a rider is assigned",
+  "trackingDeliveredAt": "Delivered at {time}",
+  "@trackingDeliveredAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingDistanceFromRestaurant": "{distance} from the restaurant",
+  "@trackingDistanceFromRestaurant": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingDistanceFromYou": "{distance} from you",
+  "@trackingDistanceFromYou": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingMinutes": "{minutes} min",
+  "@trackingMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "trackingCallRestaurant": "Call restaurant",
+  "trackingContactRider": "Contact rider",
+  "trackingCallFailed": "Could not start the call",
+  "trackingRefreshTooltip": "Refresh",
+  "trackingDeliveryCodeTitle": "Delivery code",
+  "trackingDeliveryCodeHint": "Give this code to the rider when they reach you",
+  "trackingRiderTitle": "Your rider",
+  "trackingRiderVehicle": "{vehicle} · {plate}",
+  "@trackingRiderVehicle": {
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      },
+      "plate": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingDeliveryInfoTitle": "Delivery details",
+  "trackingAddressLabel": "Address",
+  "trackingRecipientLabel": "Recipient",
+  "trackingReferenceLabel": "Order number",
+  "trackingPlacedAtLabel": "Order placed",
+  "trackingNoteLabel": "Note",
+  "trackingStatusReason": "Reason: {reason}",
+  "@trackingStatusReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingLoadError": "Could not load the order tracking",
+  "activeOrderBannerSubtitleArrival": "Arrival {from} – {to}",
+  "@activeOrderBannerSubtitleArrival": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "statusInDelivery": "Out for delivery"
 }

@@ -1290,4 +1290,176 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get orderDetailsNote => 'Note';
+
+  @override
+  String get ordersTabAll => 'Toutes les commandes';
+
+  @override
+  String get ordersTabToReview => 'À évaluer';
+
+  @override
+  String get ordersTabRefunds => 'Remboursements';
+
+  @override
+  String get ordersEmptyTitle => 'Aucune commande pour le moment';
+
+  @override
+  String get ordersEmptyMessage =>
+      'Passez votre première commande et suivez-la ici';
+
+  @override
+  String get ordersEmptyAction => 'Découvrir les restaurants';
+
+  @override
+  String get ordersToReviewEmpty => 'Aucune commande à évaluer';
+
+  @override
+  String get ordersRefundsEmpty => 'Aucun remboursement';
+
+  @override
+  String get ordersLoadError => 'Impossible de charger vos commandes';
+
+  @override
+  String get orderAgainAction => 'Commander à nouveau';
+
+  @override
+  String get orderReorderPartial =>
+      'Certains articles ne sont plus disponibles et n\'ont pas été ajoutés';
+
+  @override
+  String get orderReorderUnavailable =>
+      'Aucun article de cette commande n\'est disponible actuellement';
+
+  @override
+  String orderItemsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count articles',
+      one: '$count article',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stagePendingPayment => 'Paiement en attente';
+
+  @override
+  String get stageAwaitingRestaurant => 'En attente du restaurant';
+
+  @override
+  String get stagePreparing => 'Le restaurant prépare votre commande';
+
+  @override
+  String get stageFindingRider => 'Recherche d\'un livreur';
+
+  @override
+  String get stageRiderToRestaurant => 'Le livreur se rend au restaurant';
+
+  @override
+  String get stageRiderAtRestaurant => 'Le livreur est au restaurant';
+
+  @override
+  String get stageRiderOnTheWay => 'Le livreur est en route';
+
+  @override
+  String get stageRiderArrived => 'Le livreur est arrivé';
+
+  @override
+  String get stageDelivered => 'Commande livrée';
+
+  @override
+  String get stageRejected => 'Commande refusée par le restaurant';
+
+  @override
+  String get stageCancelled => 'Commande annulée';
+
+  @override
+  String get trackingEstimatedArrival => 'Arrivée estimée';
+
+  @override
+  String get trackingNoEstimate =>
+      'L\'estimation s\'affichera dès qu\'un livreur sera assigné';
+
+  @override
+  String trackingDeliveredAt(String time) {
+    return 'Livrée à $time';
+  }
+
+  @override
+  String trackingDistanceFromRestaurant(String distance) {
+    return 'À $distance du restaurant';
+  }
+
+  @override
+  String trackingDistanceFromYou(String distance) {
+    return 'À $distance de vous';
+  }
+
+  @override
+  String trackingMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get trackingCallRestaurant => 'Appeler le restaurant';
+
+  @override
+  String get trackingContactRider => 'Contacter le livreur';
+
+  @override
+  String get trackingCallFailed => 'Impossible de lancer l\'appel';
+
+  @override
+  String get trackingRefreshTooltip => 'Actualiser';
+
+  @override
+  String get trackingDeliveryCodeTitle => 'Code de livraison';
+
+  @override
+  String get trackingDeliveryCodeHint =>
+      'Donnez ce code au livreur quand il arrive chez vous';
+
+  @override
+  String get trackingRiderTitle => 'Votre livreur';
+
+  @override
+  String trackingRiderVehicle(String vehicle, String plate) {
+    return '$vehicle · $plate';
+  }
+
+  @override
+  String get trackingDeliveryInfoTitle => 'Informations de livraison';
+
+  @override
+  String get trackingAddressLabel => 'Adresse';
+
+  @override
+  String get trackingRecipientLabel => 'Destinataire';
+
+  @override
+  String get trackingReferenceLabel => 'Numéro de commande';
+
+  @override
+  String get trackingPlacedAtLabel => 'Commande passée';
+
+  @override
+  String get trackingNoteLabel => 'Note';
+
+  @override
+  String trackingStatusReason(String reason) {
+    return 'Motif : $reason';
+  }
+
+  @override
+  String get trackingLoadError =>
+      'Impossible de charger le suivi de la commande';
+
+  @override
+  String activeOrderBannerSubtitleArrival(String from, String to) {
+    return 'Arrivée $from – $to';
+  }
+
+  @override
+  String get statusInDelivery => 'Livraison en cours';
 }

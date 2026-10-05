@@ -7,7 +7,8 @@ import '../../../support/recording_http_adapter.dart';
 
 Map<String, dynamic> _price(int amount) => {'amountMinorUnits': amount, 'currency': 'XOF'};
 
-Map<String, dynamic> orderJson({String status = 'PENDING_PAYMENT', String? paymentDeadline = '2026-09-26T12:15:00Z'}) => {
+Map<String, dynamic> orderJson({String status = 'PENDING_PAYMENT', String? paymentDeadline = '2026-09-26T12:15:00Z'}) =>
+    {
       'id': 'order-1',
       'reference': 'AMS-0001',
       'status': status,
@@ -115,7 +116,12 @@ void main() {
   });
 
   test('knows when it is the last page', () async {
-    adapter.nextResponse = {'items': [orderJson()], 'page': 1, 'size': 20, 'total': 21};
+    adapter.nextResponse = {
+      'items': [orderJson()],
+      'page': 1,
+      'size': 20,
+      'total': 21,
+    };
 
     expect((await repository.list(page: 1)).hasMore, isFalse);
   });

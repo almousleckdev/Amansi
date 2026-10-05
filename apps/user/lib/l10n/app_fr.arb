@@ -520,5 +520,115 @@
         "type": "String"
       }
     }
-  }
+  },
+  "ordersTabAll": "Toutes les commandes",
+  "ordersTabToReview": "À évaluer",
+  "ordersTabRefunds": "Remboursements",
+  "ordersEmptyTitle": "Aucune commande pour le moment",
+  "ordersEmptyMessage": "Passez votre première commande et suivez-la ici",
+  "ordersEmptyAction": "Découvrir les restaurants",
+  "ordersToReviewEmpty": "Aucune commande à évaluer",
+  "ordersRefundsEmpty": "Aucun remboursement",
+  "ordersLoadError": "Impossible de charger vos commandes",
+  "orderAgainAction": "Commander à nouveau",
+  "orderReorderPartial": "Certains articles ne sont plus disponibles et n'ont pas été ajoutés",
+  "orderReorderUnavailable": "Aucun article de cette commande n'est disponible actuellement",
+  "orderItemsSummary": "{count, plural, one{{count} article} other{{count} articles}}",
+  "@orderItemsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stagePendingPayment": "Paiement en attente",
+  "stageAwaitingRestaurant": "En attente du restaurant",
+  "stagePreparing": "Le restaurant prépare votre commande",
+  "stageFindingRider": "Recherche d'un livreur",
+  "stageRiderToRestaurant": "Le livreur se rend au restaurant",
+  "stageRiderAtRestaurant": "Le livreur est au restaurant",
+  "stageRiderOnTheWay": "Le livreur est en route",
+  "stageRiderArrived": "Le livreur est arrivé",
+  "stageDelivered": "Commande livrée",
+  "stageRejected": "Commande refusée par le restaurant",
+  "stageCancelled": "Commande annulée",
+  "trackingEstimatedArrival": "Arrivée estimée",
+  "trackingNoEstimate": "L'estimation s'affichera dès qu'un livreur sera assigné",
+  "trackingDeliveredAt": "Livrée à {time}",
+  "@trackingDeliveredAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingDistanceFromRestaurant": "À {distance} du restaurant",
+  "@trackingDistanceFromRestaurant": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingDistanceFromYou": "À {distance} de vous",
+  "@trackingDistanceFromYou": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingMinutes": "{minutes} min",
+  "@trackingMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "trackingCallRestaurant": "Appeler le restaurant",
+  "trackingContactRider": "Contacter le livreur",
+  "trackingCallFailed": "Impossible de lancer l'appel",
+  "trackingRefreshTooltip": "Actualiser",
+  "trackingDeliveryCodeTitle": "Code de livraison",
+  "trackingDeliveryCodeHint": "Donnez ce code au livreur quand il arrive chez vous",
+  "trackingRiderTitle": "Votre livreur",
+  "trackingRiderVehicle": "{vehicle} · {plate}",
+  "@trackingRiderVehicle": {
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      },
+      "plate": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingDeliveryInfoTitle": "Informations de livraison",
+  "trackingAddressLabel": "Adresse",
+  "trackingRecipientLabel": "Destinataire",
+  "trackingReferenceLabel": "Numéro de commande",
+  "trackingPlacedAtLabel": "Commande passée",
+  "trackingNoteLabel": "Note",
+  "trackingStatusReason": "Motif : {reason}",
+  "@trackingStatusReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingLoadError": "Impossible de charger le suivi de la commande",
+  "activeOrderBannerSubtitleArrival": "Arrivée {from} – {to}",
+  "@activeOrderBannerSubtitleArrival": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "statusInDelivery": "Livraison en cours"
 }

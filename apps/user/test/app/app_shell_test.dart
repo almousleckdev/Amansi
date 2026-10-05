@@ -18,6 +18,8 @@ import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../features/addresses/support/fakes.dart';
 import '../features/cart/support/fakes.dart';
+import '../features/checkout/support/fakes.dart';
+import '../features/orders/support/order_fakes.dart';
 import '../features/home/support/fakes.dart';
 import '../features/profile/support/fakes.dart';
 import '../features/restaurant/support/fakes.dart';
@@ -34,6 +36,8 @@ Widget _harness({FakeCartRepository? cart, FakeStorefrontRepository? storefront}
       storefrontRepositoryProvider.overrideWithValue(storefront ?? FakeStorefrontRepository()),
       customerProfileRepositoryProvider.overrideWithValue(FakeCustomerProfileRepository()),
       cartRepositoryProvider.overrideWithValue(cart ?? FakeCartRepository()),
+      orderRepositoryProvider.overrideWithValue(FakeOrderRepository()),
+      deliveryTrackingRepositoryProvider.overrideWithValue(FakeDeliveryTrackingRepository()),
     ],
     child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,

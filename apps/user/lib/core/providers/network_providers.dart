@@ -7,6 +7,8 @@ import '../../features/cart/data/cart_repository.dart';
 import '../../features/checkout/data/checkout_repository.dart';
 import '../../features/home/data/category_repository.dart';
 import '../../features/home/data/storefront_repository.dart';
+import '../../features/orders/application/order_reorder_service.dart';
+import '../../features/orders/data/delivery_tracking_repository.dart';
 import '../../features/orders/data/order_repository.dart';
 import '../../features/payment/data/payment_repository.dart';
 import '../../features/profile/data/customer_profile_repository.dart';
@@ -21,9 +23,7 @@ import 'env_config_provider.dart';
 final apiClientProvider = Provider<ApiClient>((ref) {
   final env = ref.watch(envConfigProvider);
   final client = ApiClient(baseUrl: env.apiBaseUrl);
-  client.dio.interceptors.add(
-    AuthInterceptor(dio: client.dio, tokenStore: ref.watch(authTokenStoreProvider)),
-  );
+  client.dio.interceptors.add(AuthInterceptor(dio: client.dio, tokenStore: ref.watch(authTokenStoreProvider)));
   return client;
 });
 
@@ -86,4 +86,12 @@ final orderRepositoryProvider = Provider<OrderRepository>((ref) {
 
 final paymentRepositoryProvider = Provider<PaymentRepository>((ref) {
   return PaymentRepository(ref.watch(apiClientProvider));
+});
+
+final deliveryTrackingRepositoryProvider = Provider<DeliveryTrackingRepository>((ref) {
+  return DeliveryTrackingRepository(ref.watch(apiClientProvider));
+});
+
+final orderReorderServiceProvider = Provider<OrderReorderService>((ref) {
+  return OrderReorderService(ref.watch(cartRepositoryProvider));
 });

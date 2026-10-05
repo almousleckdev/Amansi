@@ -2365,6 +2365,294 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Note'**
   String get orderDetailsNote;
+
+  /// No description provided for @ordersTabAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les commandes'**
+  String get ordersTabAll;
+
+  /// No description provided for @ordersTabToReview.
+  ///
+  /// In fr, this message translates to:
+  /// **'À évaluer'**
+  String get ordersTabToReview;
+
+  /// No description provided for @ordersTabRefunds.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursements'**
+  String get ordersTabRefunds;
+
+  /// No description provided for @ordersEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune commande pour le moment'**
+  String get ordersEmptyTitle;
+
+  /// No description provided for @ordersEmptyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passez votre première commande et suivez-la ici'**
+  String get ordersEmptyMessage;
+
+  /// No description provided for @ordersEmptyAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Découvrir les restaurants'**
+  String get ordersEmptyAction;
+
+  /// No description provided for @ordersToReviewEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune commande à évaluer'**
+  String get ordersToReviewEmpty;
+
+  /// No description provided for @ordersRefundsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun remboursement'**
+  String get ordersRefundsEmpty;
+
+  /// No description provided for @ordersLoadError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger vos commandes'**
+  String get ordersLoadError;
+
+  /// No description provided for @orderAgainAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commander à nouveau'**
+  String get orderAgainAction;
+
+  /// No description provided for @orderReorderPartial.
+  ///
+  /// In fr, this message translates to:
+  /// **'Certains articles ne sont plus disponibles et n\'ont pas été ajoutés'**
+  String get orderReorderPartial;
+
+  /// No description provided for @orderReorderUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun article de cette commande n\'est disponible actuellement'**
+  String get orderReorderUnavailable;
+
+  /// No description provided for @orderItemsSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} article} other{{count} articles}}'**
+  String orderItemsSummary(int count);
+
+  /// No description provided for @stagePendingPayment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement en attente'**
+  String get stagePendingPayment;
+
+  /// No description provided for @stageAwaitingRestaurant.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente du restaurant'**
+  String get stageAwaitingRestaurant;
+
+  /// No description provided for @stagePreparing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le restaurant prépare votre commande'**
+  String get stagePreparing;
+
+  /// No description provided for @stageFindingRider.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche d\'un livreur'**
+  String get stageFindingRider;
+
+  /// No description provided for @stageRiderToRestaurant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le livreur se rend au restaurant'**
+  String get stageRiderToRestaurant;
+
+  /// No description provided for @stageRiderAtRestaurant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le livreur est au restaurant'**
+  String get stageRiderAtRestaurant;
+
+  /// No description provided for @stageRiderOnTheWay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le livreur est en route'**
+  String get stageRiderOnTheWay;
+
+  /// No description provided for @stageRiderArrived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le livreur est arrivé'**
+  String get stageRiderArrived;
+
+  /// No description provided for @stageDelivered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande livrée'**
+  String get stageDelivered;
+
+  /// No description provided for @stageRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande refusée par le restaurant'**
+  String get stageRejected;
+
+  /// No description provided for @stageCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande annulée'**
+  String get stageCancelled;
+
+  /// No description provided for @trackingEstimatedArrival.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivée estimée'**
+  String get trackingEstimatedArrival;
+
+  /// No description provided for @trackingNoEstimate.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'estimation s\'affichera dès qu\'un livreur sera assigné'**
+  String get trackingNoEstimate;
+
+  /// No description provided for @trackingDeliveredAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrée à {time}'**
+  String trackingDeliveredAt(String time);
+
+  /// No description provided for @trackingDistanceFromRestaurant.
+  ///
+  /// In fr, this message translates to:
+  /// **'À {distance} du restaurant'**
+  String trackingDistanceFromRestaurant(String distance);
+
+  /// No description provided for @trackingDistanceFromYou.
+  ///
+  /// In fr, this message translates to:
+  /// **'À {distance} de vous'**
+  String trackingDistanceFromYou(String distance);
+
+  /// No description provided for @trackingMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{minutes} min'**
+  String trackingMinutes(int minutes);
+
+  /// No description provided for @trackingCallRestaurant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler le restaurant'**
+  String get trackingCallRestaurant;
+
+  /// No description provided for @trackingContactRider.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contacter le livreur'**
+  String get trackingContactRider;
+
+  /// No description provided for @trackingCallFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de lancer l\'appel'**
+  String get trackingCallFailed;
+
+  /// No description provided for @trackingRefreshTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actualiser'**
+  String get trackingRefreshTooltip;
+
+  /// No description provided for @trackingDeliveryCodeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code de livraison'**
+  String get trackingDeliveryCodeTitle;
+
+  /// No description provided for @trackingDeliveryCodeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donnez ce code au livreur quand il arrive chez vous'**
+  String get trackingDeliveryCodeHint;
+
+  /// No description provided for @trackingRiderTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre livreur'**
+  String get trackingRiderTitle;
+
+  /// No description provided for @trackingRiderVehicle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{vehicle} · {plate}'**
+  String trackingRiderVehicle(String vehicle, String plate);
+
+  /// No description provided for @trackingDeliveryInfoTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations de livraison'**
+  String get trackingDeliveryInfoTitle;
+
+  /// No description provided for @trackingAddressLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse'**
+  String get trackingAddressLabel;
+
+  /// No description provided for @trackingRecipientLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Destinataire'**
+  String get trackingRecipientLabel;
+
+  /// No description provided for @trackingReferenceLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de commande'**
+  String get trackingReferenceLabel;
+
+  /// No description provided for @trackingPlacedAtLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande passée'**
+  String get trackingPlacedAtLabel;
+
+  /// No description provided for @trackingNoteLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note'**
+  String get trackingNoteLabel;
+
+  /// No description provided for @trackingStatusReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif : {reason}'**
+  String trackingStatusReason(String reason);
+
+  /// No description provided for @trackingLoadError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger le suivi de la commande'**
+  String get trackingLoadError;
+
+  /// No description provided for @activeOrderBannerSubtitleArrival.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivée {from} – {to}'**
+  String activeOrderBannerSubtitleArrival(String from, String to);
+
+  /// No description provided for @statusInDelivery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison en cours'**
+  String get statusInDelivery;
 }
 
 class _AppLocalizationsDelegate

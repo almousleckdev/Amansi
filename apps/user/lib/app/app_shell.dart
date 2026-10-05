@@ -5,6 +5,8 @@ import '../core/time/periodic_refresh.dart';
 import '../features/explore/presentation/screens/explore_screen.dart';
 import '../features/home/presentation/providers/nearby_storefront_list_provider.dart';
 import '../features/home/presentation/screens/home_screen.dart';
+import '../features/orders/presentation/providers/active_order_id_provider.dart';
+import '../features/orders/presentation/widgets/active_order_banner.dart';
 import '../features/orders/presentation/screens/orders_screen.dart';
 import '../features/profile/presentation/screens/profile_screen.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -19,18 +21,17 @@ class AppShell extends ConsumerStatefulWidget {
 }
 
 class _AppShellState extends ConsumerState<AppShell> with PeriodicRefresh<AppShell> {
-  static const _screens = [
-    HomeScreen(),
-    ExploreScreen(),
-    OrdersScreen(),
-    ProfileScreen(),
-  ];
+  static const _screens = [HomeScreen(), ExploreScreen(), OrdersScreen(), ProfileScreen()];
 
   static const _tabsWithCart = {ShellTab.home, ShellTab.explore};
   static const _tabsWithRestaurants = {ShellTab.home, ShellTab.explore};
+  static const _tabsWithActiveOrder = {ShellTab.home, ShellTab.explore, ShellTab.orders};
 
   @override
-  void refreshFromServer() => ref.invalidate(nearbyStorefrontListProvider);
+  void refreshFromServer() {
+    ref.invalidate(nearbyStorefrontListProvider);
+    ref.invalidate(activeOrderIdProvider);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,8 +44,22 @@ class _AppShellState extends ConsumerState<AppShell> with PeriodicRefresh<AppShe
       body: Stack(
         children: [
           IndexedStack(index: tab.index, children: _screens),
-          if (_tabsWithCart.contains(tab))
-            const Positioned(right: AmansiSpacing.m, bottom: AmansiSpacing.m, child: FloatingCart()),
+          Positioned(
+            left: AmansiSpacing.m,
+            right: AmansiSpacing.m,
+            bottom: AmansiSpacing.m,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                if (_tabsWithCart.contains(tab)) const FloatingCart(),
+                if (_tabsWithActiveOrder.contains(tab)) ...[
+                  const SizedBox(height: AmansiSpacing.s),
+                  const ActiveOrderBanner(),
+                ],
+              ],
+            ),
+          ),
         ],
       ),
       bottomNavigationBar: AmansiNavBar(

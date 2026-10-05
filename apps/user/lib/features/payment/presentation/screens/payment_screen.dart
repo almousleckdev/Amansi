@@ -6,6 +6,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/network_providers.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../orders/data/order_dto.dart';
+import '../../../orders/presentation/providers/active_order_id_provider.dart';
 import '../../../orders/presentation/screens/order_preparing_screen.dart';
 import '../../../orders/presentation/widgets/order_details_dialog.dart';
 import '../../data/card_payment_launcher.dart';
@@ -86,6 +87,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   Future<void> _showSuccess(AppLocalizations l10n) async {
     await showPaymentSuccessSheet(context, order: widget.order, methodName: methodName(l10n, _method));
     if (!mounted) return;
+    ref.invalidate(activeOrderIdProvider);
     await Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(builder: (_) => OrderPreparingScreen(order: widget.order)),
     );

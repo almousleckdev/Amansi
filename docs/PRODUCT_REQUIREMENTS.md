@@ -365,6 +365,17 @@ These are **not implemented and not assumed**. Each blocks the directly related 
     preferences" line of the profile, document details and renewal, editing the profile, in-delivery chat,
     the customer notification when a delivery fails, and the admin pages for deliveries, withdrawals and
     support requests. The rider app screens of the design are all built except these.
+50. **Customer order tracking** — The customer app follows an order from payment to delivery: a floating
+    banner for the ongoing order, a tracking screen with a map, the steps (waiting for the restaurant,
+    preparing, finding a rider, rider heading to the restaurant, rider on the way, arrived, delivered), an
+    arrival window, the 4-digit delivery code once a rider is assigned, calls to the restaurant and the rider,
+    the order summary and "order again". **Open:** the arrival window is the rider's straight-line travel
+    time at the average speed plus a fixed 15-minute width, and shows nothing before a rider is assigned;
+    the real rule (restaurant preparation time, traffic) is not decided. The design's "change delivery
+    details", "rush the order" and "request after-sales" actions are not built because they need business
+    rules (can the address change after payment, what a rush does, refund and after-sales flow). A customer
+    support contact and in-order chat with the rider are not built. The "to review" and "refunds" tabs of
+    the orders list stay empty until review writing and refunds exist.
 
 ## 9. Risks
 
