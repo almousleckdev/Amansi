@@ -206,6 +206,18 @@ void main() {
     });
   });
 
+  testWidgets('the stats stay at the bottom of the screen, below the status pill', (tester) async {
+    await app.pump(tester, const HomeScreen());
+    await settle(tester);
+
+    final screenHeight = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    final pillBottom = tester.getBottomLeft(find.text('En ligne')).dy;
+    final statsTop = tester.getTopLeft(find.text('Aujourd\'hui')).dy;
+
+    expect(statsTop, greaterThan(pillBottom + 100));
+    expect(tester.getBottomLeft(find.text('Heures en ligne')).dy, greaterThan(screenHeight * 0.8));
+  });
+
   testWidgets('the header shows the brand and the tagline', (tester) async {
     await app.pump(tester, const HomeScreen());
     await settle(tester);

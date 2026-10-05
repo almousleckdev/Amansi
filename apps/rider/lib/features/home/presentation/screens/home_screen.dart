@@ -115,15 +115,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: presence.when(
                   loading: () => const Padding(padding: EdgeInsets.all(AmansiSpacing.m), child: ShimmerCard()),
                   error: (error, _) => ErrorRetryView(error: error, onRetry: () => ref.invalidate(presenceProvider)),
-                  data: (current) => ListView(
-                    padding: EdgeInsets.zero,
+                  data: (current) => Column(
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.all(AmansiSpacing.m),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      Expanded(
+                        child: ListView(
+                          padding: const EdgeInsets.all(AmansiSpacing.m),
                           children: [
-                            OnlineStatusPill(online: current.isOnline, busy: _busy, onPressed: _toggleOnline),
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: OnlineStatusPill(online: current.isOnline, busy: _busy, onPressed: _toggleOnline),
+                            ),
                             const SizedBox(height: AmansiSpacing.m),
                             HomeOfferSection(
                               presence: current,
@@ -135,7 +136,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               onOpenOffer: _openOffer,
                               onOpenDelivery: _openDelivery,
                             ),
-                            const SizedBox(height: AmansiSpacing.l),
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, 0, AmansiSpacing.m, AmansiSpacing.m),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                             Text(
                               l10n.todayTitle,
                               style: const TextStyle(
