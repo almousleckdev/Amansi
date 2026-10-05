@@ -15,6 +15,7 @@ import '../../../dispatch/presentation/providers/day_summary_provider.dart';
 import '../../../dispatch/presentation/providers/dispatch_actions.dart';
 import '../../../dispatch/presentation/providers/go_online_outcome.dart';
 import '../../../dispatch/presentation/providers/presence_controller.dart';
+import '../../../../core/widgets/glass_panel.dart';
 import '../widgets/home_map.dart';
 import '../widgets/online_status_pill.dart';
 import '../widgets/home_offer_section.dart';
@@ -116,51 +117,51 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: presence.when(
                   loading: () => const Padding(padding: EdgeInsets.all(AmansiSpacing.m), child: ShimmerCard()),
                   error: (error, _) => ErrorRetryView(error: error, onRetry: () => ref.invalidate(presenceProvider)),
-                  data: (current) => Column(
+                  data: (current) => Stack(
                     children: [
-                      Expanded(
-                        child: Stack(
-                          children: [
-                            Positioned.fill(
-                              child: HomeMap(presence: current, offer: offer),
-                            ),
-                            Positioned(
-                              left: AmansiSpacing.m,
-                              top: AmansiSpacing.m,
-                              child: OnlineStatusPill(online: current.isOnline, busy: _busy, onPressed: _toggleOnline),
-                            ),
-                            Positioned(
-                              left: AmansiSpacing.m,
-                              right: AmansiSpacing.m,
-                              bottom: AmansiSpacing.m,
-                              child: HomeOfferSection(
-                                presence: current,
-                                offer: offer,
-                                delivery: delivery,
-                                busy: _busy,
-                                onAccept: _accept,
-                                onDecline: _decline,
-                                onOpenOffer: _openOffer,
-                                onOpenDelivery: _openDelivery,
-                              ),
-                            ),
-                          ],
-                        ),
+                      Positioned.fill(
+                        child: HomeMap(presence: current, offer: offer),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.all(AmansiSpacing.m),
+                      Positioned(
+                        left: AmansiSpacing.m,
+                        top: AmansiSpacing.m,
+                        child: OnlineStatusPill(online: current.isOnline, busy: _busy, onPressed: _toggleOnline),
+                      ),
+                      Positioned(
+                        left: AmansiSpacing.m,
+                        right: AmansiSpacing.m,
+                        bottom: AmansiSpacing.m,
                         child: Column(
+                          mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              l10n.todayTitle,
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                color: AmansiColors.primary,
-                              ),
+                            HomeOfferSection(
+                              presence: current,
+                              offer: offer,
+                              delivery: delivery,
+                              busy: _busy,
+                              onAccept: _accept,
+                              onDecline: _decline,
+                              onOpenOffer: _openOffer,
+                              onOpenDelivery: _openDelivery,
                             ),
                             const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
+                            GlassPanel(
+                              radius: 16,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AmansiSpacing.s + AmansiSpacing.xs,
+                                vertical: AmansiSpacing.xs + 2,
+                              ),
+                              child: Text(
+                                l10n.todayTitle,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                  color: AmansiColors.primary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: AmansiSpacing.s),
                             summary.when(
                               loading: () => const TodayStatsSkeleton(),
                               error: (_, _) => const TodayStatsSkeleton(),

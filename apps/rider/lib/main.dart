@@ -6,10 +6,5 @@ import 'core/providers/env_config_provider.dart';
 
 void main() {
   final envConfig = EnvConfig.fromDartDefines();
-  runApp(
-    ProviderScope(
-      overrides: [envConfigProvider.overrideWithValue(envConfig)],
-      child: const RiderApp(),
-    ),
-  );
+  runApp(ProviderScope(overrides: [envConfigProvider.overrideWithValue(envConfig)], child: const RiderApp()));
 }
