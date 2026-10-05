@@ -333,17 +333,19 @@ provider reference is re-claimed only after it has been untouched for a minute.
 
 The Stripe webhook endpoint must be subscribed to `payment_intent.succeeded`,
 `payment_intent.payment_failed`, `payment_intent.canceled`, `refund.updated` and `refund.failed`
-(not `charge.refunded`). The reconciler runs about every 10 seconds and never polls Stripe: a
-payment that succeeds late is only learned through the webhook.
+(not `charge.refunded`). The reconciler runs about every 10 seconds and also asks Stripe about any
+payment still pending after 20 seconds, so a payment is settled even when its webhook never arrives;
+the customer app additionally asks the backend to confirm right after the card sheet succeeds.
 
-**CommissionRule** attributes: id, `business_id`, percentage, effective date range. The platform
-default rate for V1 is **15% of the menu subtotal** (never of the delivery fee) and is
-configuration, not a constant in code. The commission is **charged to the customer on top** of the
-food and the delivery fee, rounded to the nearest whole XOF with halves up (751.5 becomes 752). An
-Order's commission is computed using the CommissionRule effective **at order placement time** —
-later rate changes never retroactively alter historical orders (mirrors the Catalog-snapshot
-invariant in §9). **[OPEN]** How promotions affect the commission base is not decided (no
-promotions exist yet).
+**Service fee and driver fee (confirmed 2026-10-05).** The customer pays a **flat service fee of
+750 XOF per order**, charged on top of the food and the delivery fee, whatever the order contains
+(two dishes or ten cost the same fee). Amansi also keeps a fixed **driver fee of 150 XOF** per
+order from the driver's earnings; it is never charged to the customer. Both amounts are
+configuration, not constants in code, and both are snapshots on the Order: later changes never
+alter historical orders (mirrors the Catalog-snapshot invariant in §9). Amansi's earnings, the
+service fee plus the driver fee, are counted **when the customer pays**; an order that is refunded
+earns nothing. The earlier 15% percentage of the menu subtotal and the per-vendor CommissionRule
+are retired. **[OPEN]** How promotions affect the fees is not decided (no promotions exist yet).
 
 **Separated earnings concepts (confirmed 2026-09-25).** Money owed to each party is recorded as
 its own concept and never derived from another party's record at read time:
@@ -361,9 +363,9 @@ financial activity across all parties.
 **distance-based**: 500 XOF plus 100 XOF per kilometre, measured in a straight line between the
 Location's pin and the delivery pin, in whole XOF (halves up), never above 3,000 XOF. Its
 parameters are configuration. The customer pays the **menu subtotal + the delivery fee + the
-commission**. Worked example: food 5,000 XOF, 6.4 km gives a delivery fee of 1,140 XOF, the 15%
-commission is 750 XOF, and the customer pays 6,890 XOF; the restaurant earns 5,000, the driver
-1,140 and Amansi 750. The fee and the commission are snapshots on the Order and never change after
+commission**. Worked example: food 5,000 XOF, 6.4 km gives a delivery fee of 1,140 XOF, the flat
+service fee is 750 XOF, and the customer pays 6,890 XOF; the restaurant earns 5,000, the driver
+1,140 less 150, and Amansi 750 plus 150. With 10,000 XOF of food the service fee is still 750. The fee and the commission are snapshots on the Order and never change after
 placement.
 
 **Payout** (vendor-facing aggregation of what a Business is owed): id, `business_id`, period,
