@@ -3,13 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
+import 'notification_bell.dart';
 
 class RiderHeader extends StatelessWidget {
-  const RiderHeader({super.key});
+  const RiderHeader({super.key, required this.onOpenNotifications, this.hasUnreadNotifications = false});
 
   static const logoAsset = 'assets/logo/elephant.png';
   static const _logoHeight = 64.0;
   static const _bottomRoom = 28.0;
+
+  final VoidCallback onOpenNotifications;
+  final bool hasUnreadNotifications;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +57,7 @@ class RiderHeader extends StatelessWidget {
                     ],
                   ),
                 ),
+                NotificationBell(hasUnread: hasUnreadNotifications, onPressed: onOpenNotifications),
               ],
             ),
           ),

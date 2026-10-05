@@ -360,6 +360,6 @@ void main() {
     expect(find.byType(ElevatedButton), findsNothing);
     expect(find.byType(AmansiButton), findsOneWidget);
     final confirm = find.ancestor(of: find.text(_l10n(tester).paymentConfirm), matching: find.byType(CupertinoButton));
-    expect(tester.widget<CupertinoButton>(confirm).borderRadius, BorderRadius.circular(28));
+    expect(tester.widget<CupertinoButton>(confirm).borderRadius, BorderRadius.circular(24));
   });
 }

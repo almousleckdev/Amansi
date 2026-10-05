@@ -15,7 +15,7 @@ import '../../../dispatch/presentation/providers/day_summary_provider.dart';
 import '../../../dispatch/presentation/providers/dispatch_actions.dart';
 import '../../../dispatch/presentation/providers/go_online_outcome.dart';
 import '../../../dispatch/presentation/providers/presence_controller.dart';
-import '../widgets/home_map_panel.dart';
+import '../widgets/online_status_pill.dart';
 import '../widgets/home_offer_section.dart';
 import '../widgets/rider_header.dart';
 import '../widgets/today_stats.dart';
@@ -106,7 +106,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       backgroundColor: AmansiColors.primary,
       body: Column(
         children: [
-          const RiderHeader(),
+          RiderHeader(onOpenNotifications: widget.onOpenNotifications ?? () {}),
           Expanded(
             child: ClipRRect(
               borderRadius: const BorderRadius.vertical(top: Radius.circular(_sheetRadius)),
@@ -118,24 +118,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   data: (current) => ListView(
                     padding: EdgeInsets.zero,
                     children: [
-                      HomeMapPanel(
-                        presence: current,
-                        offer: offer,
-                        togglingOnline: _busy,
-                        onToggleOnline: _toggleOnline,
-                        onOpenNotifications: widget.onOpenNotifications ?? () {},
-                      ),
                       Padding(
                         padding: const EdgeInsets.all(AmansiSpacing.m),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            OnlineStatusPill(online: current.isOnline, busy: _busy, onPressed: _toggleOnline),
+                            const SizedBox(height: AmansiSpacing.m),
                             HomeOfferSection(
                               presence: current,
                               offer: offer,
                               delivery: delivery,
                               busy: _busy,
-                              onGoOnline: _toggleOnline,
                               onAccept: _accept,
                               onDecline: _decline,
                               onOpenOffer: _openOffer,

@@ -21,8 +21,8 @@ class NotificationBell extends StatelessWidget {
         AmansiCircleButton(
           icon: AmansiIcons.notifications,
           tooltip: AppLocalizations.of(context).notificationsTooltip,
-          backgroundColor: AmansiColors.surface,
-          iconColor: AmansiColors.primary,
+          backgroundColor: AmansiColors.surface.withValues(alpha: 0.16),
+          iconColor: AmansiColors.surface,
           diameter: _size,
           onPressed: onPressed,
         ),
@@ -36,7 +36,7 @@ class NotificationBell extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: _unreadDot,
-                border: Border.all(color: AmansiColors.surface, width: 1.5),
+                border: Border.all(color: AmansiColors.primary, width: 1.5),
               ),
             ),
           ),

@@ -151,8 +151,8 @@ void main() {
 
     final style = tester.widget<ElevatedButton>(find.byType(ElevatedButton)).style!;
     expect(style.shape?.resolve({}), isA<StadiumBorder>());
-    expect(style.minimumSize?.resolve({})?.height, 56);
-    expect(tester.getSize(find.byType(ElevatedButton)).height, 56);
+    expect(style.minimumSize?.resolve({})?.height, 48);
+    expect(tester.getSize(find.byType(ElevatedButton)).height, 48);
   });
 
   testWidgets('a pill button is rounded all the way on iOS', (tester) async {
@@ -164,8 +164,8 @@ void main() {
     );
 
     final button = tester.widget<CupertinoButton>(find.byType(CupertinoButton));
-    expect(button.borderRadius, BorderRadius.circular(28));
-    expect(button.minimumSize?.height, 56);
+    expect(button.borderRadius, BorderRadius.circular(24));
+    expect(button.minimumSize?.height, 48);
   });
 
   testWidgets('a secondary pill button is an outlined stadium on Android', (tester) async {

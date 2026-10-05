@@ -25,7 +25,7 @@ class AmansiButton extends StatelessWidget {
 
   bool get _hasColorOverride => backgroundColor != null || foregroundColor != null;
 
-  static const _pillHeight = 56.0;
+  static const _pillHeight = 48.0;
   static const _pillRadius = _pillHeight / 2;
 
   VoidCallback? get _effectiveOnPressed => loading ? null : onPressed;
@@ -52,8 +52,8 @@ class AmansiButton extends StatelessWidget {
       label,
       style: TextStyle(
         color: foregroundColor,
-        fontSize: pill ? 18 : null,
-        fontWeight: pill ? FontWeight.w800 : null,
+        fontSize: pill ? 16 : null,
+        fontWeight: pill ? FontWeight.w700 : null,
       ),
     );
   }

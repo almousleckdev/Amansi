@@ -1,4 +1,3 @@
-import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,7 +10,6 @@ import 'package:rider_app/features/dispatch/data/presence_dto.dart';
 import 'package:rider_app/features/home/presentation/screens/home_screen.dart';
 
 import '../../support/dispatch_json.dart';
-import '../../support/fake_driver_map.dart';
 import '../../support/rider_test_app.dart';
 import '../../support/test_formats.dart';
 
@@ -35,13 +33,12 @@ void main() {
   group('offline', () {
     setUp(goOffline);
 
-    testWidgets('shows the offline pill, the message and the go online action', (tester) async {
+    testWidgets('shows only the offline pill', (tester) async {
       await app.pump(tester, const HomeScreen());
       await settle(tester);
 
       expect(find.text('Hors ligne'), findsOneWidget);
-      expect(find.text('Vous êtes hors ligne'), findsOneWidget);
-      expect(find.widgetWithText(AmansiButton, 'Passer en ligne'), findsOneWidget);
+      expect(find.text('Vous êtes hors ligne'), findsNothing);
       expect(find.text('Nouvelle offre de livraison'), findsNothing);
     });
 
@@ -49,22 +46,12 @@ void main() {
       await app.pump(tester, const HomeScreen());
       await settle(tester);
 
-      await tester.tap(find.text('Passer en ligne'));
+      await tester.tap(find.text('Hors ligne'));
       await settle(tester);
 
       expect(app.repository.calls, contains('goOnline:12.64,-8.0'));
       expect(find.text('En ligne'), findsOneWidget);
-      expect(find.text('Aucune demande pour le moment'), findsOneWidget);
-    });
-
-    testWidgets('the status pill goes online too', (tester) async {
-      await app.pump(tester, const HomeScreen());
-      await settle(tester);
-
-      await tester.tap(find.text('Hors ligne'));
-      await settle(tester);
-
-      expect(find.text('En ligne'), findsOneWidget);
+      expect(find.text('Aucune demande pour le moment'), findsNothing);
     });
 
     testWidgets('a refused permission keeps the driver offline and explains why', (tester) async {
@@ -74,7 +61,7 @@ void main() {
       await app.pump(tester, const HomeScreen());
       await settle(tester);
 
-      await tester.tap(find.text('Passer en ligne'));
+      await tester.tap(find.text('Hors ligne'));
       await settle(tester);
 
       expect(find.text('Autorisez la localisation pour passer en ligne.'), findsOneWidget);
@@ -88,7 +75,7 @@ void main() {
       await app.pump(tester, const HomeScreen());
       await settle(tester);
 
-      await tester.tap(find.text('Passer en ligne'));
+      await tester.tap(find.text('Hors ligne'));
       await settle(tester);
       expect(find.text('La localisation est désactivée pour Amansi. Activez-la dans les réglages.'), findsOneWidget);
       await tester.tap(find.text('Réglages'));
@@ -102,7 +89,7 @@ void main() {
       await app.pump(tester, const HomeScreen());
       await settle(tester);
 
-      await tester.tap(find.text('Passer en ligne'));
+      await tester.tap(find.text('Hors ligne'));
       await settle(tester);
 
       expect(find.text('Activez la localisation de votre téléphone pour passer en ligne.'), findsOneWidget);
@@ -114,7 +101,7 @@ void main() {
       await settle(tester);
       app.repository.failNextWith = const ApiException(kind: ApiErrorKind.conflict, code: 'DRIVER_NOT_APPROVED');
 
-      await tester.tap(find.text('Passer en ligne'));
+      await tester.tap(find.text('Hors ligne'));
       await settle(tester);
 
       expect(find.text('Votre compte n\'est pas encore approuvé.'), findsOneWidget);
@@ -122,13 +109,13 @@ void main() {
   });
 
   group('online', () {
-    testWidgets('without an offer it invites the driver to stay online', (tester) async {
+    testWidgets('without an offer it shows only the online pill', (tester) async {
       await app.pump(tester, const HomeScreen());
       await settle(tester);
 
       expect(find.text('En ligne'), findsOneWidget);
-      expect(find.text('Aucune demande pour le moment'), findsOneWidget);
-      expect(find.text('Restez en ligne pour recevoir de nouvelles livraisons.'), findsOneWidget);
+      expect(find.text('Aucune demande pour le moment'), findsNothing);
+      expect(find.byKey(const Key('fake_driver_map')), findsNothing);
     });
 
     testWidgets('going offline from the pill', (tester) async {
@@ -156,14 +143,6 @@ void main() {
       expect(find.text(frenchAmount(1850)), findsOneWidget);
       expect(find.text('Accepter'), findsOneWidget);
       expect(find.text('Refuser'), findsOneWidget);
-    });
-
-    testWidgets('the map shows the restaurant pin of the offer', (tester) async {
-      app.repository.offer = OfferDto.fromJson(offerJson());
-      await app.pump(tester, const HomeScreen());
-      await settle(tester);
-
-      expect(renderedMaps.last.pins.single.latitude, 12.6392);
     });
 
     testWidgets('declining the offer tells the server and clears the card', (tester) async {
@@ -243,7 +222,6 @@ void main() {
     await settle(tester);
 
     expect(find.text('Offline'), findsOneWidget);
-    expect(find.text('Go online'), findsOneWidget);
     expect(find.text('Today'), findsOneWidget);
     expect(find.text('Delivery • Fast • Reliable'), findsOneWidget);
   });
