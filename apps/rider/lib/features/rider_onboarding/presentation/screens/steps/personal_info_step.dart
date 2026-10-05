@@ -149,7 +149,7 @@ class _PersonalInfoStepState extends ConsumerState<PersonalInfoStep> {
                       const Text(
                         'Emergency Contact',
                         style: TextStyle(
-                          fontSize: 17,
+                          fontSize: 15,
                           fontWeight: FontWeight.w400,
                           color: Colors.black,
                         ),

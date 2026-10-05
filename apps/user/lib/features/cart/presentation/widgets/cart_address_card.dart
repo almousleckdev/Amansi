@@ -29,7 +29,7 @@ class CartAddressCard extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           l10n.cartAddDeliveryAddress,
-                          style: const TextStyle(color: AmansiColors.primary, fontSize: 16, fontWeight: FontWeight.w700),
+                          style: const TextStyle(color: AmansiColors.primary, fontSize: 14, fontWeight: FontWeight.w700),
                         ),
                       ),
                     ],
@@ -44,7 +44,7 @@ class CartAddressCard extends ConsumerWidget {
                               address.fullAddress,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                             ),
                             const SizedBox(height: 2),
                             Text(
@@ -60,7 +60,7 @@ class CartAddressCard extends ConsumerWidget {
                   ),
           ),
           const SizedBox(height: AmansiSpacing.m - 4),
-          Text(l10n.cartDeliverNow, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+          Text(l10n.cartDeliverNow, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
           const SizedBox(height: 2),
           Text(l10n.cartDeliverNowHint, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 12)),
         ],

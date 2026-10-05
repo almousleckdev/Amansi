@@ -29,7 +29,7 @@ class NavigationStartPill extends StatelessWidget {
             const SizedBox(width: AmansiSpacing.s),
             Text(
               AppLocalizations.of(context).navigationAction,
-              style: const TextStyle(color: AmansiColors.surface, fontSize: 18, fontWeight: FontWeight.w700),
+              style: const TextStyle(color: AmansiColors.surface, fontSize: 16, fontWeight: FontWeight.w700),
             ),
           ],
         ),

@@ -71,7 +71,7 @@ class _Initial extends StatelessWidget {
       ),
       child: Text(
         name.characters.first.toUpperCase(),
-        style: const TextStyle(color: AmansiColors.primary, fontWeight: FontWeight.w700, fontSize: 18),
+        style: const TextStyle(color: AmansiColors.primary, fontWeight: FontWeight.w700, fontSize: 16),
       ),
     );
   }

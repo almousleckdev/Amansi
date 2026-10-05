@@ -84,7 +84,7 @@ class _PaymentMethodRow extends StatelessWidget {
                 child: Center(child: AmansiIcon(icon, color: AmansiColors.primary, size: 22)),
               ),
               const SizedBox(width: AmansiSpacing.s + AmansiSpacing.xs),
-              Expanded(child: Text(title, style: const TextStyle(fontSize: 17))),
+              Expanded(child: Text(title, style: const TextStyle(fontSize: 15))),
               if (hint != null) ...[
                 Text(hint!, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13)),
                 const SizedBox(width: AmansiSpacing.s),

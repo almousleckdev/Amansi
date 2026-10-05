@@ -49,7 +49,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         maxLines: 1,
         softWrap: false,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700),
+        style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700),
       );
 
   @override
@@ -92,7 +92,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 RestaurantFilterBar(filter: _filter, onChanged: (filter) => setState(() => _filter = filter)),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.m, AmansiSpacing.m, AmansiSpacing.s),
-                  child: Text(l10n.nearbyRestaurantsTitle, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+                  child: Text(l10n.nearbyRestaurantsTitle, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, 0, AmansiSpacing.m, 80),

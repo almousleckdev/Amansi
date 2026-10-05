@@ -80,7 +80,7 @@ class _SectionTitle extends StatelessWidget {
         const Expanded(child: AmansiDivider()),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m),
-          child: Text(text, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 16)),
+          child: Text(text, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14)),
         ),
         const Expanded(child: AmansiDivider()),
       ],

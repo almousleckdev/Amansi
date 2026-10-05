@@ -30,11 +30,11 @@ class ActiveDeliveryHeader extends StatelessWidget {
                     children: [
                       Text(
                         l10n.activeDeliveryTitle,
-                        style: const TextStyle(color: AmansiColors.surface, fontSize: 18, fontWeight: FontWeight.w800),
+                        style: const TextStyle(color: AmansiColors.surface, fontSize: 16, fontWeight: FontWeight.w800),
                       ),
                       Text(
                         l10n.activeDeliveryReference(orderReference),
-                        style: const TextStyle(color: AmansiColors.surface, fontSize: 16, fontWeight: FontWeight.w600),
+                        style: const TextStyle(color: AmansiColors.surface, fontSize: 14, fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),

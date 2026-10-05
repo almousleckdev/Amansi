@@ -11,6 +11,7 @@ class AmansiButton extends StatelessWidget {
     this.loading = false,
     this.secondary = false,
     this.pill = false,
+    this.compact = false,
     this.backgroundColor,
     this.foregroundColor,
   });
@@ -20,13 +21,17 @@ class AmansiButton extends StatelessWidget {
   final bool loading;
   final bool secondary;
   final bool pill;
+  final bool compact;
   final Color? backgroundColor;
   final Color? foregroundColor;
+
+  double get _height => compact ? _compactHeight : (pill ? _pillHeight : _buttonHeight);
 
   bool get _hasColorOverride =>
       backgroundColor != null || foregroundColor != null;
 
   static const _buttonHeight = 44.0;
+  static const _compactHeight = 36.0;
   static const _pillHeight = 46.0;
   static const _pillRadius = _pillHeight / 2;
 
@@ -55,7 +60,7 @@ class AmansiButton extends StatelessWidget {
       label,
       style: TextStyle(
         color: foregroundColor,
-        fontSize: pill ? 15 : null,
+        fontSize: compact ? 13 : (pill ? 15 : null),
         fontWeight: pill ? FontWeight.w700 : null,
       ),
     );
@@ -66,8 +71,8 @@ class AmansiButton extends StatelessWidget {
       final button = CupertinoButton(
         color: backgroundColor,
         borderRadius: pill ? BorderRadius.circular(_pillRadius) : null,
-        minimumSize: Size(0, pill ? _pillHeight : _buttonHeight),
-        padding: const EdgeInsets.symmetric(horizontal: 18),
+        minimumSize: Size(0, _height),
+        padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 18),
         onPressed: _effectiveOnPressed,
         child: _buildContent(),
       );
@@ -85,8 +90,8 @@ class AmansiButton extends StatelessWidget {
     return CupertinoButton.filled(
       color: backgroundColor,
       borderRadius: pill ? BorderRadius.circular(_pillRadius) : null,
-      minimumSize: Size(0, pill ? _pillHeight : _buttonHeight),
-      padding: const EdgeInsets.symmetric(horizontal: 18),
+      minimumSize: Size(0, _height),
+      padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 18),
       onPressed: _effectiveOnPressed,
       child: _buildContent(),
     );
@@ -104,7 +109,7 @@ class AmansiButton extends StatelessWidget {
                     : BorderSide(color: foregroundColor!),
                 shape: pill ? const StadiumBorder() : null,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                minimumSize: Size(64, pill ? _pillHeight : _buttonHeight),
+                minimumSize: Size(64, _height),
               )
             : null,
         onPressed: _effectiveOnPressed,
@@ -118,8 +123,9 @@ class AmansiButton extends StatelessWidget {
         disabledBackgroundColor: AmansiColors.shimmerBase,
         disabledForegroundColor: AmansiColors.textMuted,
         elevation: 0,
+        padding: compact ? const EdgeInsets.symmetric(horizontal: 14) : null,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        minimumSize: Size(64, pill ? _pillHeight : _buttonHeight),
+        minimumSize: Size(64, _height),
         shape: pill ? const StadiumBorder() : null,
         textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
       ),

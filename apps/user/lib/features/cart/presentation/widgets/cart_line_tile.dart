@@ -41,7 +41,7 @@ class CartLineTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(line.productName ?? '', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                Text(line.productName ?? '', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 if (line.options.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
@@ -72,7 +72,7 @@ class CartLineTile extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(total.format(localeName), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              Text(total.format(localeName), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
               const SizedBox(height: AmansiSpacing.xs),
               AmansiQuantityStepper(
                 compact: true,

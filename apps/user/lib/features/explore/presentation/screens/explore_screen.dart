@@ -88,7 +88,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               children: [
                 ExploreBanner(onAction: _showTableBooking),
                 const SizedBox(height: AmansiSpacing.m),
-                Text(l10n.exploreTitle, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+                Text(l10n.exploreTitle, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                 const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
                 RestaurantResults(filter: _filter, onClearFilters: _clearFilters),
               ],

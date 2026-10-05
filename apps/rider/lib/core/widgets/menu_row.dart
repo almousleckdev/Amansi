@@ -41,7 +41,7 @@ class MenuRow extends StatelessWidget {
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: destructive ? color : AmansiColors.textPrimary,
                     ),

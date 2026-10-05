@@ -12,12 +12,12 @@ class BalanceRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(label, style: const TextStyle(fontSize: 15, color: AmansiColors.textMuted)),
+          child: Text(label, style: const TextStyle(fontSize: 14, color: AmansiColors.textMuted)),
         ),
         const SizedBox(width: AmansiSpacing.s),
         Text(
           amount,
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AmansiColors.primary),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AmansiColors.primary),
         ),
       ],
     );

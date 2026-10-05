@@ -183,7 +183,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                     child: Text(
                       l10n.todayTitle,
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AmansiColors.primary),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AmansiColors.primary),
                     ),
                   ),
                   const SizedBox(height: AmansiSpacing.s),

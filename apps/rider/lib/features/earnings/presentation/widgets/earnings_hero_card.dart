@@ -38,7 +38,7 @@ class EarningsHeroCard extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AmansiColors.primary),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AmansiColors.primary),
                 ),
                 const SizedBox(height: AmansiSpacing.xs),
                 FittedBox(

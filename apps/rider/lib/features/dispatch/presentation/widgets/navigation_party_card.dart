@@ -50,7 +50,7 @@ class NavigationPartyCard extends StatelessWidget {
                               ? delivery.dropoff.recipientName ?? delivery.dropoff.landmark
                               : delivery.pickup.name,
                           style: const TextStyle(
-                            fontSize: 18,
+                            fontSize: 16,
                             fontWeight: FontWeight.w800,
                             color: AmansiColors.primary,
                           ),
@@ -82,12 +82,12 @@ class NavigationPartyCard extends StatelessWidget {
                   children: [
                     Text(
                       l10n.orderDetailsTitle,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AmansiColors.primary),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AmansiColors.primary),
                     ),
                     const SizedBox(height: AmansiSpacing.xs),
                     Text(
                       l10n.activeDeliveryReference(delivery.orderReference),
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: AmansiSpacing.xs),
                     Text(

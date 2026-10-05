@@ -49,7 +49,7 @@ class BookingCard extends StatelessWidget {
                     Text(
                       '${toBeginningOfSentenceCase(DateFormat.EEEE(localeName).format(when), localeName)} · '
                       '${formatOperatingTime(booking.startsAt)}',
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -157,7 +157,7 @@ class _DateBadge extends StatelessWidget {
             month,
             style: const TextStyle(color: AmansiColors.primary, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5),
           ),
-          Text(day, style: const TextStyle(color: AmansiColors.primary, fontSize: 18, fontWeight: FontWeight.w800)),
+          Text(day, style: const TextStyle(color: AmansiColors.primary, fontSize: 16, fontWeight: FontWeight.w800)),
         ],
       ),
     );

@@ -33,7 +33,7 @@ class PayoutAccountCard extends StatelessWidget {
               const Expanded(
                 child: Text(
                   'Stripe',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AmansiColors.primary),
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AmansiColors.primary),
                 ),
               ),
               if (current != null) AmansiStatusPill(label: l10n.connectedStatus, tone: AmansiStatusTone.positive),
@@ -46,7 +46,7 @@ class PayoutAccountCard extends StatelessWidget {
             Text(l10n.accountLabel, style: const TextStyle(color: AmansiColors.textMuted)),
             Text(
               current.accountReference,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AmansiColors.textPrimary),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AmansiColors.textPrimary),
             ),
           ],
           const SizedBox(height: AmansiSpacing.m),

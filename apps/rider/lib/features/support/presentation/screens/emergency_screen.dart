@@ -58,7 +58,7 @@ class EmergencyScreen extends ConsumerWidget {
                 child: Text(
                   l10n.emergencyMessage,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AmansiColors.surface.withValues(alpha: 0.9), fontSize: 16, height: 1.4),
+                  style: TextStyle(color: AmansiColors.surface.withValues(alpha: 0.9), fontSize: 14, height: 1.4),
                 ),
               ),
               const SizedBox(height: AmansiSpacing.l),

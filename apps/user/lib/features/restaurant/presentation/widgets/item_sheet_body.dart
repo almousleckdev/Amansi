@@ -74,7 +74,7 @@ class _ItemSheetBodyState extends State<ItemSheetBody> {
         children: [
           AmansiImageGallery(urls: widget.product.images, height: 220),
           if (widget.product.images.isNotEmpty) const SizedBox(height: AmansiSpacing.m),
-          Text(widget.product.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+          Text(widget.product.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
           if (widget.product.description != null) ...[
             const SizedBox(height: AmansiSpacing.xs),
             Text(widget.product.description!, style: const TextStyle(color: AmansiColors.textMuted)),

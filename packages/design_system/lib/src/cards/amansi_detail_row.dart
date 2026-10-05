@@ -39,7 +39,7 @@ class AmansiDetailRow extends StatelessWidget {
                 children: [
                   Text(label, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 12)),
                   const SizedBox(height: 2),
-                  Text(value, style: TextStyle(color: valueColor, fontSize: 15, fontWeight: FontWeight.w600)),
+                  Text(value, style: TextStyle(color: valueColor, fontSize: 14, fontWeight: FontWeight.w600)),
                 ],
               ),
             ),

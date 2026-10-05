@@ -41,7 +41,7 @@ class ExploreBanner extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   l10n.exploreBannerTitle,
-                  style: const TextStyle(color: AmansiColors.surface, fontSize: 17, fontWeight: FontWeight.w800),
+                  style: const TextStyle(color: AmansiColors.surface, fontSize: 15, fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 2),
                 Text(

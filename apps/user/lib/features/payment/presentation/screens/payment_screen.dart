@@ -149,7 +149,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                 const SizedBox(height: AmansiSpacing.l),
                 Text(
                   l10n.paymentMethodsTitle,
-                  style: const TextStyle(color: AmansiColors.textMuted, fontSize: 15),
+                  style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14),
                 ),
                 const SizedBox(height: AmansiSpacing.s),
                 PaymentMethodsCard(selected: _method, onTap: _select),

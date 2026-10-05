@@ -57,7 +57,7 @@ class _PaymentCountdownState extends ConsumerState<PaymentCountdown> {
   Widget build(BuildContext context) {
     return Text(
       AppLocalizations.of(context).paymentTimeLeft(_formatted),
-      style: const TextStyle(color: AmansiColors.textMuted, fontSize: 15, letterSpacing: 1),
+      style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14, letterSpacing: 1),
     );
   }
 }

@@ -55,7 +55,7 @@ class _DeliveryCodeSheetState extends State<DeliveryCodeSheet> {
         children: [
           Text(
             l10n.deliveryCodeTitle,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AmansiColors.primary),
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AmansiColors.primary),
           ),
           const SizedBox(height: AmansiSpacing.xs),
           Text(l10n.deliveryCodeMessage, style: const TextStyle(color: AmansiColors.textMuted)),

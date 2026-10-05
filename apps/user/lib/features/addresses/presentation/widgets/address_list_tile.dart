@@ -114,13 +114,13 @@ class AddressListTile extends StatelessWidget {
                   const SizedBox(height: AmansiSpacing.s),
                   Text(
                     address.fullAddress,
-                    style: const TextStyle(fontSize: 17, height: 1.35, color: AmansiColors.textPrimary),
+                    style: const TextStyle(fontSize: 15, height: 1.35, color: AmansiColors.textPrimary),
                   ),
                   const SizedBox(height: AmansiSpacing.s),
                   Text(
                     '${recipientDisplayName(l10n, address.recipientName, address.recipientGender)}   '
                     '${maskedLocalDigits(address.recipientPhone)}',
-                    style: const TextStyle(color: AmansiColors.textMuted, fontSize: 15),
+                    style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14),
                   ),
                 ],
               ),

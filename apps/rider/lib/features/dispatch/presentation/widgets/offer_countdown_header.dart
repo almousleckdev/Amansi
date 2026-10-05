@@ -87,7 +87,7 @@ class _OfferCountdownHeaderState extends ConsumerState<OfferCountdownHeader> {
                     ),
                     Text(
                       l10n.timeRemaining,
-                      style: const TextStyle(color: AmansiColors.surface, fontSize: 16, fontWeight: FontWeight.w600),
+                      style: const TextStyle(color: AmansiColors.surface, fontSize: 14, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),

@@ -40,7 +40,7 @@ class OptionGroupCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(group.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                      Text(group.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
                       const SizedBox(height: 2),
                       Text(
                         optionGroupRule(l10n, group),

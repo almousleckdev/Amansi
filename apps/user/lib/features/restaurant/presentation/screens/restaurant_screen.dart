@@ -170,7 +170,7 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> with Period
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.m, AmansiSpacing.m, AmansiSpacing.xs),
-              child: Text(section.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+              child: Text(section.title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
             ),
             for (final product in section.products)
               MenuProductTile(

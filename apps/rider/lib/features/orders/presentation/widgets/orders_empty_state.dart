@@ -21,7 +21,7 @@ class OrdersEmptyState extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AmansiColors.primary),
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AmansiColors.primary),
             ),
             if (hint != null) ...[
               const SizedBox(height: AmansiSpacing.xs),

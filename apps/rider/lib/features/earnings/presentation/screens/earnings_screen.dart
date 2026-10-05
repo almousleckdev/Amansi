@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/error_retry_view.dart';
-import '../../../../core/widgets/pill_tabs.dart';
 import '../../../../core/widgets/rider_page.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/earnings_period.dart';
@@ -51,7 +50,7 @@ class EarningsScreen extends ConsumerWidget {
             children: [
               EarningsHeroCard(period: period, earning: value.earning, deliveries: value.deliveries),
               const SizedBox(height: AmansiSpacing.m),
-              PillTabs(
+              AmansiTabBar(
                 labels: [l10n.periodToday, l10n.periodWeek, l10n.periodMonth],
                 selectedIndex: period.index,
                 onChanged: (index) => ref.read(earningsPeriodProvider.notifier).state = EarningsPeriod.values[index],
@@ -67,7 +66,7 @@ class EarningsScreen extends ConsumerWidget {
               const SizedBox(height: AmansiSpacing.l),
               Text(
                 l10n.transactionHistory,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AmansiColors.primary),
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AmansiColors.primary),
               ),
               const SizedBox(height: AmansiSpacing.xs),
               ...transactions.when(
@@ -84,7 +83,7 @@ class EarningsScreen extends ConsumerWidget {
                               Text(
                                 l10n.noEarningsTitle,
                                 style: const TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.w800,
                                   color: AmansiColors.primary,
                                 ),

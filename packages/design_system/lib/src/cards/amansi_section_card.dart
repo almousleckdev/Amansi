@@ -34,7 +34,7 @@ class AmansiSectionCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (title != null)
-                        Text(title!, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                        Text(title!, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                       if (subtitle != null)
                         Padding(
                           padding: const EdgeInsets.only(top: 2),

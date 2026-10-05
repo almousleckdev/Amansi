@@ -123,7 +123,7 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
                 restriction != null
                     ? _restrictionMessage(restriction, statusReason)
                     : 'Your registration has been submitted and your documents are being reviewed.\n\nYou will be notified when your account is approved. You cannot access delivery operations until approved.',
-                style: const TextStyle(color: AmansiColors.textMuted, fontSize: 16, height: 1.5),
+                style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14, height: 1.5),
                 textAlign: TextAlign.center,
               ),
               const Spacer(),

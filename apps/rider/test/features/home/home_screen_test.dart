@@ -1,3 +1,4 @@
+import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -250,17 +251,17 @@ void main() {
     expect(unread.notifications.calls, contains('markAllRead'));
   });
 
-  testWidgets('the driver profile sits at the top left and opens the profile tab', (tester) async {
+  testWidgets('the driver photo sits at the top left without a name and opens the profile tab', (tester) async {
     await app.pump(tester, const HomeScreen());
     await settle(tester);
 
-    expect(find.text('Moussa Diarra'), findsOneWidget);
+    expect(find.text('Moussa Diarra'), findsNothing);
     expect(find.text('Amansi'), findsNothing);
     expect(find.text('Livraison • Rapide • Fiable'), findsNothing);
     final container = ProviderScope.containerOf(tester.element(find.byType(HomeScreen)));
     expect(container.read(riderTabProvider), RiderTab.home);
 
-    await tester.tap(find.text('Moussa Diarra'));
+    await tester.tap(find.byType(AmansiAvatar));
     await settle(tester);
 
     expect(container.read(riderTabProvider), RiderTab.profile);

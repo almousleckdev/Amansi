@@ -36,16 +36,16 @@ class OrderDetailsDialog extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Center(
-                    child: Text(l10n.paymentOrderDetails, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                    child: Text(l10n.paymentOrderDetails, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
                   ),
                   const SizedBox(height: AmansiSpacing.m),
                   _Heading(l10n.orderDetailsDeliveryAddress),
                   const SizedBox(height: AmansiSpacing.s),
-                  Text(order.delivery.fullAddress, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 16)),
+                  Text(order.delivery.fullAddress, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14)),
                   if (recipient.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
-                      child: Text(recipient, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 16)),
+                      child: Text(recipient, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14)),
                     ),
                   const _Separator(),
                   _Heading(order.business.displayName),
@@ -62,7 +62,7 @@ class OrderDetailsDialog extends StatelessWidget {
                     const _Separator(),
                     _Heading(l10n.orderDetailsNote),
                     const SizedBox(height: AmansiSpacing.s),
-                    Text(note, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 16)),
+                    Text(note, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14)),
                   ],
                 ],
               ),
@@ -91,7 +91,7 @@ class _Heading extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(text, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800));
+  Widget build(BuildContext context) => Text(text, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800));
 }
 
 class _Separator extends StatelessWidget {
@@ -117,9 +117,9 @@ class _LineRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: Text(name, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 16))),
+          Expanded(child: Text(name, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14))),
           const SizedBox(width: AmansiSpacing.s),
-          Text('x ${line.quantity}', style: const TextStyle(color: AmansiColors.textMuted, fontSize: 16)),
+          Text('x ${line.quantity}', style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14)),
         ],
       ),
     );
@@ -138,7 +138,7 @@ class _AmountRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = TextStyle(
       color: strong ? AmansiColors.textPrimary : AmansiColors.textMuted,
-      fontSize: 16,
+      fontSize: 14,
       fontWeight: strong ? FontWeight.w800 : FontWeight.w400,
     );
     return Padding(

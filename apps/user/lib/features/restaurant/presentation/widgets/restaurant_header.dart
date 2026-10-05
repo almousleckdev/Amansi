@@ -52,7 +52,7 @@ class RestaurantHeader extends StatelessWidget {
                   children: [
                     Text(
                       location.businessDisplayName,
-                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: AmansiSpacing.xs),
                     Text(location.address, style: const TextStyle(color: AmansiColors.textMuted)),
@@ -107,7 +107,7 @@ class _Stat extends StatelessWidget {
           children: [
             ?leading,
             if (leading != null) const SizedBox(width: AmansiSpacing.xs),
-            Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           ],
         ),
         Text(

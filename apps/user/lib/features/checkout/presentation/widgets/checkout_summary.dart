@@ -58,8 +58,8 @@ class _SummaryRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: const TextStyle(fontSize: 16))),
-          Text(value, style: const TextStyle(fontSize: 16)),
+          Expanded(child: Text(label, style: const TextStyle(fontSize: 14))),
+          Text(value, style: const TextStyle(fontSize: 14)),
         ],
       ),
     );
@@ -81,7 +81,7 @@ class _TotalRow extends StatelessWidget {
         child: Text.rich(
           TextSpan(
             children: [
-              TextSpan(text: '$label  ', style: const TextStyle(color: AmansiColors.textMuted, fontSize: 16)),
+              TextSpan(text: '$label  ', style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14)),
               TextSpan(text: value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
             ],
           ),

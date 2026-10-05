@@ -69,7 +69,7 @@ class _CountryCodePrefix extends StatelessWidget {
         children: [
           const Text(
             maliCountryCode,
-            style: TextStyle(color: AmansiColors.primary, fontSize: 18, fontWeight: FontWeight.w500),
+            style: TextStyle(color: AmansiColors.primary, fontSize: 16, fontWeight: FontWeight.w500),
           ),
           const SizedBox(width: AmansiSpacing.xs),
           AmansiIcon(AmansiIcons.chevronRight, color: Colors.grey.shade400, size: 24),

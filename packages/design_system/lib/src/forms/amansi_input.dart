@@ -55,11 +55,11 @@ class AmansiInput extends StatelessWidget {
 
   TextStyle get _textStyle => _plain
       ? const TextStyle(fontSize: 14, fontWeight: FontWeight.w400)
-      : const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, letterSpacing: 0.8);
+      : const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, letterSpacing: 0.8);
 
   TextStyle get _hintStyle => _plain
       ? TextStyle(color: Colors.grey.shade500, fontSize: 14, fontWeight: FontWeight.normal)
-      : const TextStyle(color: Color(0xFFCCCCCC), fontSize: 15, fontWeight: FontWeight.normal);
+      : const TextStyle(color: Color(0xFFCCCCCC), fontSize: 14, fontWeight: FontWeight.normal);
 
   EdgeInsets get _padding => EdgeInsets.symmetric(vertical: _plain ? AmansiSpacing.s : AmansiSpacing.m);
 

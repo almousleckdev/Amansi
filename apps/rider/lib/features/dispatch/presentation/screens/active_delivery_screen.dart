@@ -159,7 +159,7 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
                           Text(
                             l10n.deliveryInstructionsTitle,
                             style: const TextStyle(
-                              fontSize: 16,
+                              fontSize: 14,
                               fontWeight: FontWeight.w800,
                               color: AmansiColors.primary,
                             ),

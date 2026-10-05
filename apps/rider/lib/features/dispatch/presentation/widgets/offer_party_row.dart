@@ -35,7 +35,7 @@ class OfferPartyRow extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AmansiColors.primary),
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AmansiColors.primary),
               ),
               const SizedBox(height: 2),
               Text(subtitle, style: const TextStyle(fontSize: 14, color: AmansiColors.textMuted)),

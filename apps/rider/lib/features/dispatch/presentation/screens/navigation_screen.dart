@@ -83,7 +83,7 @@ class NavigationScreen extends ConsumerWidget {
                           title,
                           style: const TextStyle(
                             color: AmansiColors.surface,
-                            fontSize: 18,
+                            fontSize: 16,
                             fontWeight: FontWeight.w700,
                           ),
                         ),

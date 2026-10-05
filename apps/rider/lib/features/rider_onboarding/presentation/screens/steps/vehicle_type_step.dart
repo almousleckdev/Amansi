@@ -115,7 +115,7 @@ class _VehicleTypeStepState extends ConsumerState<VehicleTypeStep> {
                       ),
                       const SizedBox(height: 24),
                       
-                      const Text('Vehicle Type', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+                      const Text('Vehicle Type', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                       const SizedBox(height: 12),
                       _buildRadioOption('BICYCLE', 'Bicycle'),
                       _buildRadioOption('MOTORCYCLE', 'Motorcycle / Bike'),

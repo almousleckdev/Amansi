@@ -33,7 +33,7 @@ class CartSummaryBar extends StatelessWidget {
             ),
             const SizedBox(width: AmansiSpacing.s),
             Expanded(child: Text(l10n.viewCartAction.toUpperCase(), style: textStyle)),
-            Text(cart.subtotal.format(localeName), style: textStyle.copyWith(fontSize: 16)),
+            Text(cart.subtotal.format(localeName), style: textStyle.copyWith(fontSize: 14)),
           ],
         ),
       ),

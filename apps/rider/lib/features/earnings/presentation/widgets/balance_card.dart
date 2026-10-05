@@ -52,7 +52,7 @@ class BalanceCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AmansiSpacing.m),
-              AmansiButton(label: l10n.withdrawAction, onPressed: onWithdraw),
+              AmansiButton(label: l10n.withdrawAction, compact: true, onPressed: onWithdraw),
             ],
           ),
           const AmansiDivider(spacing: AmansiSpacing.m),

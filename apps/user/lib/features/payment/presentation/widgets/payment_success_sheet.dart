@@ -42,7 +42,7 @@ class PaymentSuccessSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AmansiSpacing.s),
-              Text(methodName, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 16)),
+              Text(methodName, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14)),
               const SizedBox(height: AmansiSpacing.l),
               Container(
                 padding: const EdgeInsets.all(AmansiSpacing.m),
@@ -54,7 +54,7 @@ class PaymentSuccessSheet extends StatelessWidget {
                     Expanded(
                       child: Text(
                         l10n.paymentSuccessMessage,
-                        style: const TextStyle(color: AmansiColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
+                        style: const TextStyle(color: AmansiColors.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],

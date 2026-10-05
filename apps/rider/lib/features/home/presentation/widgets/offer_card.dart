@@ -57,11 +57,11 @@ class OfferCard extends StatelessWidget {
                     children: [
                       Text(
                         l10n.newDeliveryOffer,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AmansiColors.primary),
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AmansiColors.primary),
                       ),
                       Text(
                         offer.pickup.name,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AmansiColors.primary),
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AmansiColors.primary),
                       ),
                       const SizedBox(height: AmansiSpacing.xs),
                       Text(
@@ -91,7 +91,7 @@ class OfferCard extends StatelessWidget {
               const SizedBox(width: AmansiSpacing.m),
               Text(
                 offer.driverEarning.format(localeName),
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AmansiColors.success),
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AmansiColors.success),
               ),
             ],
           ),

@@ -119,7 +119,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                   children: [
                     Text(
                       l10n.cartSubmitTitle,
-                      style: const TextStyle(color: AmansiColors.surface, fontSize: 17, fontWeight: FontWeight.w700),
+                      style: const TextStyle(color: AmansiColors.surface, fontSize: 15, fontWeight: FontWeight.w700),
                     ),
                     const Align(
                       alignment: AlignmentDirectional.centerStart,
@@ -204,7 +204,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
               if (cart.location != null) ...[
                 Text(
                   '${cart.location!.businessDisplayName} · ${cart.location!.name}',
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: AmansiSpacing.s),
                 const AmansiDivider(),
@@ -248,7 +248,7 @@ class _EmptyCart extends StatelessWidget {
           children: [
             const AmansiIconBadge(icon: AmansiIcons.cart, size: 64),
             const SizedBox(height: AmansiSpacing.m),
-            Text(l10n.cartEmptyMessage, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            Text(l10n.cartEmptyMessage, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
             const SizedBox(height: AmansiSpacing.xs),
             Text(l10n.cartEmptyHint, textAlign: TextAlign.center, style: const TextStyle(color: AmansiColors.textMuted)),
           ],

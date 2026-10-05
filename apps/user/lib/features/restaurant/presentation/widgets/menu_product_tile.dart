@@ -37,7 +37,7 @@ class MenuProductTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(product.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                      Text(product.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                       if (product.description != null) ...[
                         const SizedBox(height: AmansiSpacing.xs),
                         Text(
@@ -52,7 +52,7 @@ class MenuProductTile extends StatelessWidget {
                         product.price.format(localeName),
                         style: const TextStyle(
                           color: AmansiColors.primary,
-                          fontSize: 16,
+                          fontSize: 14,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

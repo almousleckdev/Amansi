@@ -73,7 +73,7 @@ class NotificationTile extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 14,
                     fontWeight: notification.read ? FontWeight.w600 : FontWeight.w800,
                     color: AmansiColors.textPrimary,
                   ),

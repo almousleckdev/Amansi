@@ -110,7 +110,7 @@ class _WithdrawalScreenState extends ConsumerState<WithdrawalScreen> {
               const SizedBox(height: AmansiSpacing.l),
               Text(
                 l10n.amountToWithdraw,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AmansiColors.primary),
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AmansiColors.primary),
               ),
               const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
               Row(

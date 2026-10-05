@@ -46,7 +46,7 @@ class ProfileScreen extends ConsumerWidget {
                         data: (profile) => Text(
                           profile.phoneNumber == null ? l10n.myAccountTitle : localDigitsOf(profile.phoneNumber),
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
+                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
                         ),
                         orElse: () => const ShimmerLine(width: 140),
                       ),
@@ -176,7 +176,7 @@ class _ProfileSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
           const SizedBox(height: AmansiSpacing.m),
           GridView.count(
             crossAxisCount: 4,

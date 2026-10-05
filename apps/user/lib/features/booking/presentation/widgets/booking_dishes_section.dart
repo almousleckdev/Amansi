@@ -46,7 +46,7 @@ class BookingDishesSection extends StatelessWidget {
                 Expanded(
                   child: Text(l10n.bookingEstimatedTotal, style: const TextStyle(color: AmansiColors.textMuted)),
                 ),
-                Text(total.format(localeName), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                Text(total.format(localeName), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
               ],
             ),
           ],

@@ -127,7 +127,7 @@ class _SetPasswordStepState extends ConsumerState<SetPasswordStep> {
                       const Text(
                         'Agreements & Consents',
                         style: TextStyle(
-                          fontSize: 17,
+                          fontSize: 15,
                           fontWeight: FontWeight.w400,
                           color: Colors.black,
                         ),

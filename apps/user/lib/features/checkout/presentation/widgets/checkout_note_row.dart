@@ -21,7 +21,7 @@ class CheckoutNoteRow extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s),
           child: Row(
             children: [
-              Text(l10n.checkoutNoteLabel, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+              Text(l10n.checkoutNoteLabel, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
               const SizedBox(width: AmansiSpacing.m),
               Expanded(
                 child: Text(
@@ -29,7 +29,7 @@ class CheckoutNoteRow extends ConsumerWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.end,
-                  style: TextStyle(color: note.isEmpty ? AmansiColors.textMuted : AmansiColors.textPrimary, fontSize: 15),
+                  style: TextStyle(color: note.isEmpty ? AmansiColors.textMuted : AmansiColors.textPrimary, fontSize: 14),
                 ),
               ),
               const SizedBox(width: AmansiSpacing.xs),

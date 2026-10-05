@@ -88,7 +88,7 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
             const SizedBox(height: AmansiSpacing.m),
             AmansiTextField(
               hintText: hintText,

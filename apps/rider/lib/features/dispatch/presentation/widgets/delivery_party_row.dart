@@ -41,7 +41,7 @@ class DeliveryPartyRow extends StatelessWidget {
               ),
               Text(
                 name,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AmansiColors.textPrimary),
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AmansiColors.textPrimary),
               ),
               if (legToShow != null) ...[
                 const SizedBox(height: AmansiSpacing.xs),
