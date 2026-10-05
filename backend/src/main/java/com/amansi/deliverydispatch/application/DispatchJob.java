@@ -11,14 +11,17 @@ public class DispatchJob {
     private static final Logger log = LoggerFactory.getLogger(DispatchJob.class);
 
     private final DispatchService dispatch;
+    private final DriverPresenceService presence;
 
-    public DispatchJob(DispatchService dispatch) {
+    public DispatchJob(DispatchService dispatch, DriverPresenceService presence) {
         this.dispatch = dispatch;
+        this.presence = presence;
     }
 
     @Scheduled(fixedDelayString = "${amansi.dispatch.scan-interval:PT5S}")
     public void runOnce() {
         dispatch.expireOffers();
+        presence.closeLapsedSessions();
         for (var taskId : dispatch.unassignedTaskIds()) {
             try {
                 dispatch.dispatch(taskId);

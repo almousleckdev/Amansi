@@ -14,5 +14,7 @@ public interface DeliveryAssignmentRepository {
 
     void close(UUID deliveryTaskId, AssignmentOutcome outcome, @Nullable String releaseReason, Instant now);
 
+    DeliveredTotals deliveredBetween(UUID driverId, Instant from, Instant to);
+
     Page<DriverHistoryEntry> historyOf(UUID driverId, Set<AssignmentOutcome> outcomes, PageRequest pageRequest);
 }

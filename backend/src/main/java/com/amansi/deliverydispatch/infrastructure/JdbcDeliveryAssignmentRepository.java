@@ -2,6 +2,7 @@ package com.amansi.deliverydispatch.infrastructure;
 
 import com.amansi.deliverydispatch.domain.AssignmentOutcome;
 import com.amansi.deliverydispatch.domain.DeliveryAssignmentRepository;
+import com.amansi.deliverydispatch.domain.DeliveredTotals;
 import com.amansi.deliverydispatch.domain.DeliveryTask;
 import com.amansi.deliverydispatch.domain.DriverHistoryEntry;
 import com.amansi.sharedkernel.Page;
@@ -43,6 +44,18 @@ class JdbcDeliveryAssignmentRepository implements DeliveryAssignmentRepository {
             update deliverydispatch.delivery_assignment set outcome = ?, release_reason = ?, ended_at = ?
             where delivery_task_id = ? and outcome = 'IN_PROGRESS'
             """, outcome.name(), releaseReason, Timestamp.from(now), deliveryTaskId);
+    }
+
+    @Override
+    public DeliveredTotals deliveredBetween(UUID driverId, Instant from, Instant to) {
+        return jdbc.queryForObject("""
+            select count(*) as deliveries, coalesce(sum(t.driver_earning_minor_units), 0) as earning
+            from deliverydispatch.delivery_assignment a
+            join deliverydispatch.delivery_task t on t.id = a.delivery_task_id
+            where a.driver_id = ? and a.outcome = 'DELIVERED' and a.ended_at >= ? and a.ended_at < ?
+            """,
+            (rs, rowNum) -> new DeliveredTotals(rs.getInt("deliveries"), rs.getLong("earning")),
+            driverId, Timestamp.from(from), Timestamp.from(to));
     }
 
     @Override

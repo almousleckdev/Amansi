@@ -27,7 +27,8 @@ public class StorefrontSeed {
                 catalog.option, catalog.option_group, catalog.product_image,
                 catalog.menu_group_product, catalog.menu_group, catalog.product, reviews.review,
                 booking.booking_item_option, booking.booking_item, booking.booking,
-                deliverydispatch.delivery_assignment, deliverydispatch.delivery_offer, deliverydispatch.delivery_task
+                deliverydispatch.driver_online_session, deliverydispatch.delivery_assignment, deliverydispatch.delivery_offer,
+                deliverydispatch.delivery_task
             """);
     }
 

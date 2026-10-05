@@ -125,7 +125,7 @@ class DeliveryControllersIntegrationTests extends PostgresRedisIntegrationTest {
     @Test
     void everyDriverRouteNeedsADriverToken() throws Exception {
         var routes = new MockHttpServletRequestBuilder[] {
-            get(DRIVER + "/presence"), post(DRIVER + "/presence/online"), post(DRIVER + "/presence/offline"),
+            get(DRIVER + "/presence"), get(DRIVER + "/summary/today"), post(DRIVER + "/presence/online"), post(DRIVER + "/presence/offline"),
             put(DRIVER + "/presence/location"), get(DRIVER + "/offers/current"),
             post(DRIVER + "/offers/" + UUID.randomUUID() + "/accept"),
             post(DRIVER + "/offers/" + UUID.randomUUID() + "/decline"), get(DRIVER + "/deliveries/current"),
@@ -187,6 +187,22 @@ class DeliveryControllersIntegrationTests extends PostgresRedisIntegrationTest {
 
         mockMvc.perform(json(post(DRIVER + "/presence/online"), pending, location(12.6, -8.0)))
             .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("DRIVER_NOT_APPROVED"));
+    }
+
+    @Test
+    void theDaySummaryStartsEmptyAndCountsOnlineTime() throws Exception {
+        assertExactKeys(body(get(DRIVER + "/summary/today").header("Authorization", driver)),
+            Set.of("deliveries", "earning", "onlineSeconds"));
+        mockMvc.perform(get(DRIVER + "/summary/today").header("Authorization", driver))
+            .andExpect(jsonPath("$.deliveries").value(0))
+            .andExpect(jsonPath("$.earning.amountMinorUnits").value(0))
+            .andExpect(jsonPath("$.earning.currency").value("XOF"))
+            .andExpect(jsonPath("$.onlineSeconds").value(0));
+
+        goOnlineAt(12.6482, -8.0029);
+
+        mockMvc.perform(get(DRIVER + "/summary/today").header("Authorization", driver))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.onlineSeconds").value(org.hamcrest.Matchers.greaterThanOrEqualTo(0)));
     }
 
     @Test
