@@ -14,10 +14,10 @@ import { ReportError } from "@/components/analytics/report-state";
 import { PaginationBar } from "@/components/navigation/pagination-bar";
 import { OrderDetailSheet } from "@/components/orders/order-detail-sheet";
 import { formatFranc, formatNumber } from "@/lib/analytics/format";
-import { presetPeriod } from "@/lib/analytics/period";
+import { presetPeriod } from "@/lib/analytics/period-dates";
 import { REPORT_REFETCH_INTERVAL_MS, fetchTransactions } from "@/lib/analytics/queries";
 import { REPORTS_KEY } from "@/lib/analytics/hooks";
-import type { PaymentStatus } from "@/lib/analytics/types";
+import type { PaymentStatus } from "@/lib/analytics/payment-status";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 20;
@@ -149,7 +149,7 @@ export function TransactionsPage() {
       {ledger && ledger.total > 0 ? <PaginationBar page={page} size={PAGE_SIZE} total={ledger.total} onPageChange={setPage} /> : null}
 
       <p className="text-xs text-muted-foreground">
-        &ldquo;Customer paid&rdquo; includes delivery and service fees. &ldquo;Your share&rdquo; is the price of your dishes.
+        &ldquo;Customer paid&rdquo; includes the delivery fee and Amansi&rsquo;s commission. &ldquo;Your share&rdquo; is the price of your dishes.
       </p>
 
       <OrderDetailSheet orderId={selectedOrderId} onClose={() => setSelectedOrderId(null)} />

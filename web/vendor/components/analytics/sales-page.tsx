@@ -15,7 +15,7 @@ import { ReportError, ReportLoading } from "@/components/analytics/report-state"
 import { TrendChart } from "@/components/analytics/trend-chart";
 import { deltaBetween, formatAxisFranc, formatFranc, formatNumber, formatPercent } from "@/lib/analytics/format";
 import { useSalesWithPrevious } from "@/lib/analytics/hooks";
-import { presetPeriod } from "@/lib/analytics/period";
+import { presetPeriod } from "@/lib/analytics/period-dates";
 import { busiestInsight, sparkValues, trendPoints } from "@/lib/analytics/series";
 
 type Metric = "sales" | "orders";
@@ -135,7 +135,7 @@ export function SalesPage() {
 
           <Card className="border-dashed bg-transparent p-4 text-sm text-muted-foreground shadow-none">
             Food sales count the dishes of paid orders that were not cancelled or rejected, at the moment they were paid.
-            Delivery and service fees are not part of your sales.
+            Delivery fees and Amansi&rsquo;s commission are not part of your sales.
           </Card>
         </>
       ) : null}

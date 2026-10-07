@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { customersReport, earningsReport, ledger, salesReport } from "@/lib/analytics/fixtures";
 import * as queries from "@/lib/analytics/queries";
-import { ApiError } from "@/types/api";
+import { ApiError } from "@/types/api-error";
 import { CustomersPage } from "./customers-page";
 import { EarningsPage } from "./earnings-page";
 import { PayoutsPage } from "./payouts-page";

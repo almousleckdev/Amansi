@@ -13,7 +13,7 @@ import { ReportError, ReportLoading } from "@/components/analytics/report-state"
 import { StackedDaysChart } from "@/components/analytics/stacked-days-chart";
 import { deltaBetween, formatDecimal, formatNumber, formatPercent } from "@/lib/analytics/format";
 import { useCustomers } from "@/lib/analytics/hooks";
-import { presetPeriod } from "@/lib/analytics/period";
+import { presetPeriod } from "@/lib/analytics/period-dates";
 
 const FREQUENCY_TITLES: Record<string, string> = {
   "1": "Ordered once",

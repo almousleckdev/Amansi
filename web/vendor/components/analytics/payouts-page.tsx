@@ -9,7 +9,7 @@ import { ReportHeader } from "@/components/analytics/report-header";
 import { ReportError, ReportLoading } from "@/components/analytics/report-state";
 import { formatFranc, formatNumber } from "@/lib/analytics/format";
 import { useEarnings } from "@/lib/analytics/hooks";
-import { presetPeriod } from "@/lib/analytics/period";
+import { presetPeriod } from "@/lib/analytics/period-dates";
 
 export function PayoutsPage() {
   const [period] = useState(() => presetPeriod("7d"));

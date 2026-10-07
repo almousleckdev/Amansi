@@ -1,4 +1,8 @@
-import type { CustomersReport, EarningsReport, Figures, SalesReport, VendorLedger } from "./types";
+import type { CustomersReport } from "./customers-report";
+import type { EarningsReport } from "./earnings-report";
+import type { Figures } from "./figures";
+import type { SalesReport } from "./sales-report";
+import type { VendorLedger } from "./vendor-ledger";
 
 export function figures(overrides: Partial<Figures> = {}): Figures {
   return {

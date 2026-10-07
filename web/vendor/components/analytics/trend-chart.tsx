@@ -2,7 +2,7 @@
 
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Legend, type LegendItem } from "@/components/analytics/chart-card";
-import { formatShortDate } from "@/lib/analytics/period";
+import { formatShortDate } from "@/lib/analytics/period-dates";
 
 export type TrendPoint = { date: string; value: number; previous?: number | null };
 

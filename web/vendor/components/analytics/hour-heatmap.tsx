@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { HourCell } from "@/lib/analytics/types";
+import type { HourCell } from "@/lib/analytics/hour-cell";
 import { formatNumber } from "@/lib/analytics/format";
 
 const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];

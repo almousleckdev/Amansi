@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { busiestInsight, sparkValues, trendPoints } from "./series";
-import type { Day } from "./types";
+import type { Day } from "./day";
 
 function day(date: string, foodSales: number): Day {
   return { date, orders: 1, foodSales, total: foodSales, refundedFoodSales: 0, deliveryFees: 0, serviceFees: 0, driverFees: 0 };

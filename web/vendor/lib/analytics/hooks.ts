@@ -2,7 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { fetchCustomers, fetchEarnings, fetchSales, REPORT_REFETCH_INTERVAL_MS } from "./queries";
-import { previousPeriod, type Period } from "./period";
+import { previousPeriod } from "./period-dates";
+import { type Period } from "./period";
 
 export const REPORTS_KEY = ["reports"] as const;
 

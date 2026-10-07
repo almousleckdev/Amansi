@@ -2,8 +2,8 @@
 
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Legend } from "@/components/analytics/chart-card";
-import { formatShortDate } from "@/lib/analytics/period";
-import type { CustomerDay } from "@/lib/analytics/types";
+import { formatShortDate } from "@/lib/analytics/period-dates";
+import type { CustomerDay } from "@/lib/analytics/customer-day";
 
 type TooltipProps = {
   active?: boolean;

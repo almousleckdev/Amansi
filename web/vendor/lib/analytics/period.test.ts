@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, formatPeriod, isValidPeriod, matchingPreset, periodDays, periodQuery, presetPeriod, previousPeriod } from "./period";
+import { addDays, formatPeriod, isValidPeriod, matchingPreset, periodDays, periodQuery, presetPeriod, previousPeriod } from "./period-dates";
 
 const NOW = new Date("2026-09-26T15:30:00Z");
 
