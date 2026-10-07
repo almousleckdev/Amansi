@@ -17,7 +17,7 @@ class ReviewTests {
     private static Review review(int rating, String reviewerName, String comment) {
         return Review.write(
             UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), reviewerName,
-            new Rating(rating), comment, null, NOW);
+            new Rating(rating), comment, null, java.util.List.of(), NOW);
     }
 
     @ParameterizedTest
@@ -46,7 +46,7 @@ class ReviewTests {
     void writingAReviewKeepsItsFields() {
         var orderId = UUID.randomUUID();
         var customerId = UUID.randomUUID();
-        var review = Review.write(orderId, customerId, UUID.randomUUID(), UUID.randomUUID(), "Awa T.", new Rating(5), "Délicieux", null, NOW);
+        var review = Review.write(orderId, customerId, UUID.randomUUID(), UUID.randomUUID(), "Awa T.", new Rating(5), "Délicieux", null, java.util.List.of(), NOW);
 
         assertThat(review.orderId()).isEqualTo(orderId);
         assertThat(review.customerId()).isEqualTo(customerId);
@@ -89,7 +89,7 @@ class ReviewTests {
         var driver = UUID.randomUUID();
         var review = Review.write(
             UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "Awa T.", new Rating(5),
-            "Super repas", new DriverFeedback(driver, new Rating(2), "  Livreur en retard  "), NOW);
+            "Super repas", new DriverFeedback(driver, new Rating(2), "  Livreur en retard  "), java.util.List.of(), NOW);
 
         assertThat(review.rating().value()).isEqualTo(5);
         assertThat(review.comment()).isEqualTo("Super repas");

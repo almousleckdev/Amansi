@@ -5,7 +5,7 @@ import com.amansi.reviews.domain.Review;
 import com.amansi.reviews.domain.ReviewRepository;
 import com.amansi.sharedkernel.PageRequest;
 import com.amansi.vendormanagement.application.StorefrontLocationQueryService;
-import com.amansi.vendormanagement.application.StorefrontLocationQueryService.PublicLocation;
+import com.amansi.vendormanagement.application.PublicLocation;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -53,10 +53,8 @@ public class DevelopmentReviewSeeder {
         for (var sample : SAMPLES) {
             reviews.save(Review.write(
                 UUID.randomUUID(), UUID.randomUUID(), location.businessId(), location.id(), sample.reviewerName(),
-                new Rating(sample.rating()), sample.comment(), null, now.minus(sample.age())));
+                new Rating(sample.rating()), sample.comment(), null, java.util.List.of(), now.minus(sample.age())));
         }
     }
 
-    private record SampleReview(String reviewerName, int rating, String comment, Duration age) {
-    }
 }

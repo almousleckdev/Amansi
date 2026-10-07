@@ -3,6 +3,7 @@ package com.amansi.reviews.domain;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 public final class Review {
@@ -19,11 +20,13 @@ public final class Review {
     private final Rating rating;
     private final @Nullable String comment;
     private final @Nullable DriverFeedback driverFeedback;
+    private final List<String> imageUrls;
     private final Instant createdAt;
 
     private Review(
             UUID id, UUID orderId, UUID customerId, UUID businessId, UUID locationId, String reviewerName,
-            Rating rating, @Nullable String comment, @Nullable DriverFeedback driverFeedback, Instant createdAt) {
+            Rating rating, @Nullable String comment, @Nullable DriverFeedback driverFeedback, List<String> imageUrls,
+            Instant createdAt) {
         this.id = id;
         this.orderId = orderId;
         this.customerId = customerId;
@@ -33,15 +36,25 @@ public final class Review {
         this.rating = rating;
         this.comment = comment;
         this.driverFeedback = driverFeedback;
+        this.imageUrls = List.copyOf(imageUrls);
         this.createdAt = createdAt;
     }
 
     public static Review write(
             UUID orderId, UUID customerId, UUID businessId, UUID locationId, String reviewerName, Rating rating,
-            @Nullable String comment, @Nullable DriverFeedback driverFeedback, Instant now) {
+            @Nullable String comment, @Nullable DriverFeedback driverFeedback, List<String> imageUrls, Instant now) {
         return new Review(
             UUID.randomUUID(), orderId, customerId, businessId, locationId, requireReviewerName(reviewerName), rating,
-            ReviewComment.normalize(comment), driverFeedback, now);
+            ReviewComment.normalize(comment), driverFeedback, ReviewImages.ownedBy(customerId, imageUrls), now);
+    }
+
+    public static Review reconstitute(
+            UUID id, UUID orderId, UUID customerId, UUID businessId, UUID locationId, String reviewerName,
+            Rating rating, @Nullable String comment, @Nullable DriverFeedback driverFeedback, List<String> imageUrls,
+            Instant createdAt) {
+        return new Review(
+            id, orderId, customerId, businessId, locationId, reviewerName, rating, comment, driverFeedback, imageUrls,
+            createdAt);
     }
 
     private static String requireReviewerName(String reviewerName) {
@@ -87,6 +100,10 @@ public final class Review {
 
     public @Nullable DriverFeedback driverFeedback() {
         return driverFeedback;
+    }
+
+    public List<String> imageUrls() {
+        return imageUrls;
     }
 
     public Instant createdAt() {

@@ -1,5 +1,6 @@
 package com.amansi.reviews.application;
 
+import com.amansi.vendormanagement.application.SubscriptionService;
 import com.amansi.reviews.domain.Review;
 import com.amansi.reviews.domain.ReviewRepository;
 import com.amansi.sharedkernel.BusinessType;
@@ -25,6 +26,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
+import static org.mockito.Mockito.mock;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class DevelopmentReviewSeederTests {
@@ -47,6 +49,16 @@ class DevelopmentReviewSeederTests {
         }
 
         @Override
+        public java.util.List<Review> findByCustomer(UUID customerId) {
+            return java.util.List.of();
+        }
+
+        @Override
+        public java.util.Optional<Review> findByOrderAndCustomer(UUID orderId, UUID customerId) {
+            return java.util.Optional.empty();
+        }
+
+        @Override
         public com.amansi.reviews.domain.RatingSummary driverSummaryOf(UUID driverId) {
             return com.amansi.reviews.domain.RatingSummary.empty();
         }
@@ -62,7 +74,7 @@ class DevelopmentReviewSeederTests {
         var snapshots = ids.stream().map(DevelopmentReviewSeederTests::snapshot).toList();
         PublicLocationReader reader = new PublicLocationReader() {
             @Override
-            public Page<PublicLocationSnapshot> findPage(@Nullable GeoPoint pin, PageRequest pageRequest) {
+            public Page<PublicLocationSnapshot> findPage(@Nullable GeoPoint pin, PageRequest pageRequest, @Nullable Set<UUID> categoryIds) {
                 var from = (int) Math.min(pageRequest.offset(), snapshots.size());
                 var to = Math.min(from + pageRequest.size(), snapshots.size());
                 return new Page<>(snapshots.subList(from, to), pageRequest.page(), pageRequest.size(), snapshots.size());
@@ -74,7 +86,7 @@ class DevelopmentReviewSeederTests {
             }
         };
         return new StorefrontLocationQueryService(
-            reader, Clock.fixed(NOW, ZoneOffset.UTC), DeliveryAreaPolicy.enforcing());
+            reader, Clock.fixed(NOW, ZoneOffset.UTC), DeliveryAreaPolicy.enforcing(), mock(SubscriptionService.class), mock(com.amansi.platformadmin.application.CategoryQueryService.class));
     }
 
     private static DevelopmentReviewSeeder seeder(List<UUID> locations, InMemoryReviews reviews) {

@@ -65,7 +65,7 @@ class ReviewQueryIntegrationTests extends PostgresIntegrationTest {
 
     private void review(UUID business, UUID location, int rating, String comment, Duration age) {
         repository.save(Review.write(
-            UUID.randomUUID(), UUID.randomUUID(), business, location, "Awa T.", new Rating(rating), comment, null,
+            UUID.randomUUID(), UUID.randomUUID(), business, location, "Awa T.", new Rating(rating), comment, null, java.util.List.of(),
             NOW.minus(age)));
     }
 
@@ -84,6 +84,23 @@ class ReviewQueryIntegrationTests extends PostgresIntegrationTest {
         assertThat(summary.distribution()).containsExactly(
             java.util.Map.entry(5, 2L), java.util.Map.entry(4, 1L), java.util.Map.entry(3, 0L),
             java.util.Map.entry(2, 0L), java.util.Map.entry(1, 0L));
+    }
+
+    @Test
+    void thePhotosOfAReviewComeBackWithItOnTheLocationsReviews() {
+        var business = seed.business("Chez Awa", "ACTIVE");
+        var location = openLocation(business, "Awa ACI");
+        var customer = UUID.randomUUID();
+        var photo = "https://res.cloudinary.com/amansi/image/upload/v1/amansi/driver/" + customer + "/review_image_1.jpg";
+        repository.save(Review.write(
+            UUID.randomUUID(), customer, business, location, "Awa T.", new Rating(5), "Délicieux", null,
+            java.util.List.of(photo), NOW.minus(Duration.ofDays(1))));
+        review(business, location, 4, "Bien", Duration.ofDays(2));
+
+        var items = service.reviewsOf(location, ReviewFilter.ALL, FIRST_PAGE).reviews().items();
+
+        assertThat(items.get(0).imageUrls()).containsExactly(photo);
+        assertThat(items.get(1).imageUrls()).isEmpty();
     }
 
     @Test
@@ -189,7 +206,7 @@ class ReviewQueryIntegrationTests extends PostgresIntegrationTest {
         var location = openLocation(business, "Awa ACI");
         repository.save(Review.write(
             UUID.randomUUID(), UUID.randomUUID(), business, location, "Awa T.", new Rating(5), "Food was great",
-            new DriverFeedback(UUID.randomUUID(), new Rating(1), "Driver was late"), NOW.minus(Duration.ofDays(1))));
+            new DriverFeedback(UUID.randomUUID(), new Rating(1), "Driver was late"), java.util.List.of(), NOW.minus(Duration.ofDays(1))));
 
         var view = service.reviewsOf(location, ReviewFilter.ALL, FIRST_PAGE);
 
@@ -223,7 +240,7 @@ class ReviewQueryIntegrationTests extends PostgresIntegrationTest {
     private void driverReview(UUID business, UUID location, UUID driver, int driverRating) {
         repository.save(Review.write(
             UUID.randomUUID(), UUID.randomUUID(), business, location, "Awa T.", new Rating(5), "ok",
-            new DriverFeedback(driver, new Rating(driverRating), null), NOW.minus(Duration.ofDays(1))));
+            new DriverFeedback(driver, new Rating(driverRating), null), java.util.List.of(), NOW.minus(Duration.ofDays(1))));
     }
 
     private List<String> commentsOf(UUID location, ReviewFilter filter) {
