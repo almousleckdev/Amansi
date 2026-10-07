@@ -1,23 +1,4 @@
-export type CategorySuggestion = {
-  id: string;
-  kind: string;
-  suggestedName: string;
-  businessId: string;
-  status: string;
-  createdAt: string;
-};
-
-export type CuisineCategory = {
-  id: string;
-  name: string;
-  displayOrder: number;
-};
-
 export const KIND_LABELS: Record<string, string> = {
-  CUISINE: "Cuisine type",
-  MENU: "Menu category",
-  DIETARY: "Dietary tag",
-  TAG: "Tag",
+  BUSINESS: "Business category",
+  PRODUCT: "Product category",
 };
-
-export type SuggestionAction = "approve" | "reject" | "merge";

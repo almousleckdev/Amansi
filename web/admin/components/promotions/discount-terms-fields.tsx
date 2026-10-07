@@ -1,0 +1,83 @@
+"use client";
+
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { TermsForm } from "@/lib/promotions/terms-form";
+import { KIND_LABELS, TARGET_LABELS } from "@/lib/promotions/presentation";
+import type { DiscountKind } from "@/lib/promotions/discount-kind";
+import type { DiscountTarget } from "@/lib/promotions/discount-target";
+
+type DiscountTermsFieldsProps = {
+  form: TermsForm;
+  idPrefix: string;
+  onChange: (patch: Partial<TermsForm>) => void;
+  lockedTarget?: DiscountTarget;
+};
+
+export function DiscountTermsFields({ form, idPrefix, onChange, lockedTarget }: DiscountTermsFieldsProps) {
+  const percentage = form.kind === "PERCENTAGE";
+
+  return (
+    <>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${idPrefix}-target`}>The discount applies to</Label>
+          <Select value={lockedTarget ?? form.target} onValueChange={(value) => onChange({ target: value as DiscountTarget })} disabled={lockedTarget !== undefined}>
+            <SelectTrigger id={`${idPrefix}-target`} className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {(Object.keys(TARGET_LABELS) as DiscountTarget[]).map((target) => (
+                <SelectItem key={target} value={target}>
+                  {TARGET_LABELS[target]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${idPrefix}-kind`}>The discount is</Label>
+          <Select value={form.kind} onValueChange={(value) => onChange({ kind: value as DiscountKind })}>
+            <SelectTrigger id={`${idPrefix}-kind`} className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {(Object.keys(KIND_LABELS) as DiscountKind[]).map((kind) => (
+                <SelectItem key={kind} value={kind}>
+                  {KIND_LABELS[kind]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${idPrefix}-value`}>{percentage ? "Percentage" : "Amount (FCFA)"}</Label>
+          <Input id={`${idPrefix}-value`} inputMode="decimal" value={form.value} onChange={(event) => onChange({ value: event.target.value })} />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${idPrefix}-max`}>Largest discount (FCFA)</Label>
+          <Input id={`${idPrefix}-max`} inputMode="numeric" placeholder="No limit" value={form.maxDiscount} onChange={(event) => onChange({ maxDiscount: event.target.value })} />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${idPrefix}-minimum`}>Minimum food (FCFA)</Label>
+          <Input id={`${idPrefix}-minimum`} inputMode="numeric" placeholder="None" value={form.minimumOrder} onChange={(event) => onChange({ minimumOrder: event.target.value })} />
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${idPrefix}-from`}>Starts</Label>
+          <Input id={`${idPrefix}-from`} type="datetime-local" value={form.validFrom} onChange={(event) => onChange({ validFrom: event.target.value })} />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${idPrefix}-until`}>Ends</Label>
+          <Input id={`${idPrefix}-until`} type="datetime-local" value={form.validUntil} onChange={(event) => onChange({ validUntil: event.target.value })} />
+        </div>
+      </div>
+    </>
+  );
+}

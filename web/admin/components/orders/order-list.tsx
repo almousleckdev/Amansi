@@ -2,16 +2,21 @@
 
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Search, ShoppingCart } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { StatusFilterChips } from "@/components/detail/status-filter-chips";
+import { DateRangeFilter } from "@/components/filters/date-range-filter";
+import { FilterBar } from "@/components/filters/filter-bar";
+import { ALL_OPTIONS, FilterSelect } from "@/components/filters/filter-select";
+import { SearchField } from "@/components/filters/search-field";
+import { PageHeader } from "@/components/layout/page-header";
+import { PaginationBar } from "@/components/navigation/pagination-bar";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { clientFetch } from "@/lib/api/client";
+import { EMPTY_DATE_RANGE, isDateRangeActive, isDateRangeValid } from "@/lib/filters/date-range";
 import {
   ORDERS_PAGE_SIZE,
   ORDER_STATUS_FILTERS,
@@ -19,66 +24,91 @@ import {
   formatMoney,
   orderStatusVariant,
 } from "@/lib/orders/presentation";
-import type { AdminOrderPage, OrderStatus } from "@/lib/orders/types";
-import { ApiError } from "@/types/api";
+import type { AdminOrderPage } from "@/lib/orders/admin-order-page";
+import type { OrderStatus } from "@/lib/orders/order-status";
+import { ApiError } from "@/types/api-error";
 import { OrderDetailSheet } from "./order-detail-sheet";
 
 export function OrderList() {
-  const [status, setStatus] = useState<OrderStatus | "ALL">("ALL");
+  const [status, setStatus] = useState<OrderStatus | typeof ALL_OPTIONS>(ALL_OPTIONS);
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search);
+  const [placed, setPlaced] = useState(EMPTY_DATE_RANGE);
   const [page, setPage] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const { data, isLoading, isError, error, refetch } = useQuery({
-    queryKey: ["orders", status, search, page],
+    queryKey: ["orders", status, debouncedSearch, placed, page],
     queryFn: () => {
       const params = new URLSearchParams({ page: String(page), size: String(ORDERS_PAGE_SIZE) });
-      if (search.trim()) params.set("search", search.trim());
+      if (debouncedSearch.trim()) params.set("search", debouncedSearch.trim());
+      if (placed.from) params.set("from", placed.from);
+      if (placed.to) params.set("to", placed.to);
       if (status !== "ALL") params.set("status", status);
       return clientFetch<AdminOrderPage>(`/api/orders?${params.toString()}`);
     },
     placeholderData: keepPreviousData,
+    enabled: isDateRangeValid(placed),
     refetchInterval: 15_000,
   });
 
-  const totalPages = data ? Math.max(1, Math.ceil(data.total / data.size)) : 1;
+  const activeCount = (status !== ALL_OPTIONS ? 1 : 0) + (isDateRangeActive(placed) ? 1 : 0) + (search.trim() !== "" ? 1 : 0);
+
+  function clearFilters() {
+    setStatus(ALL_OPTIONS);
+    setPlaced(EMPTY_DATE_RANGE);
+    setSearch("");
+    setPage(0);
+  }
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">Orders</h1>
-        <p className="text-sm text-muted-foreground">Every order placed on Amansi, across all restaurants.</p>
-      </div>
+    <div className="flex flex-1 flex-col gap-5">
+      <PageHeader title="Orders" description="Every order placed on Amansi, across all restaurants." />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <StatusFilterChips
-          options={ORDER_STATUS_FILTERS}
-          selected={status}
-          counts={{}}
-          onSelect={(value) => {
+      <FilterBar
+        search={
+          <SearchField
+            value={search}
+            onChange={(value) => {
+              setSearch(value);
+              setPage(0);
+            }}
+            placeholder="Reference or restaurant"
+            label="Search orders"
+          />
+        }
+        activeCount={activeCount}
+        onClear={clearFilters}
+        summary={data ? `${data.total} orders` : undefined}
+      >
+        <FilterSelect
+          label="Status"
+          allLabel="All statuses"
+          value={status}
+          options={ORDER_STATUS_FILTERS.filter((option) => option.value !== "ALL").map((option) => ({
+            value: option.value as OrderStatus,
+            label: option.label,
+          }))}
+          onChange={(value) => {
             setStatus(value);
             setPage(0);
           }}
         />
-        <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setPage(0);
-            }}
-            placeholder="Search by reference or restaurant"
-            className="pl-8"
-          />
-        </div>
-      </div>
+        <DateRangeFilter
+          label="Placed"
+          value={placed}
+          onChange={(value) => {
+            setPlaced(value);
+            setPage(0);
+          }}
+        />
+      </FilterBar>
 
       {isLoading ? (
         <div className="flex flex-col gap-2">
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full rounded-xl" />
+          <Skeleton className="h-10 w-full rounded-xl" />
+          <Skeleton className="h-10 w-full rounded-xl" />
         </div>
       ) : null}
 
@@ -91,7 +121,7 @@ export function OrderList() {
       ) : null}
 
       {data && data.items.length > 0 ? (
-        <div className="rounded-lg border">
+        <div className="overflow-hidden rounded-2xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -125,21 +155,7 @@ export function OrderList() {
       ) : null}
 
       {data && data.total > data.size ? (
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>
-            Page {page + 1} of {totalPages} · {data.total} orders
-          </span>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage((current) => current - 1)}>
-              <ChevronLeft className="size-4" />
-              Previous
-            </Button>
-            <Button variant="outline" size="sm" disabled={page + 1 >= totalPages} onClick={() => setPage((current) => current + 1)}>
-              Next
-              <ChevronRight className="size-4" />
-            </Button>
-          </div>
-        </div>
+        <PaginationBar page={page} size={data.size} total={data.total} onPageChange={setPage} />
       ) : null}
 
       <OrderDetailSheet orderId={selectedId} onClose={() => setSelectedId(null)} />

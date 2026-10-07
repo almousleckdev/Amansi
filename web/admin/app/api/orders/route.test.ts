@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError } from "@/types/api";
+import { ApiError } from "@/types/api-error";
 
 const apiFetch = vi.fn();
 

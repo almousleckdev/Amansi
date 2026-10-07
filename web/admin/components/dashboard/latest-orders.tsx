@@ -15,7 +15,7 @@ import { OrderDetailSheet } from "@/components/orders/order-detail-sheet";
 import { clientFetch } from "@/lib/api/client";
 import { formatFranc } from "@/lib/analytics/format";
 import { ORDER_STATUS_LABELS, orderStatusVariant } from "@/lib/orders/presentation";
-import type { AdminOrderPage } from "@/lib/orders/types";
+import type { AdminOrderPage } from "@/lib/orders/admin-order-page";
 
 const LATEST_COUNT = 6;
 const REFRESH_MS = 30_000;

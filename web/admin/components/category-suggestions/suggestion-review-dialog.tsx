@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
@@ -10,9 +10,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { clientFetch } from "@/lib/api/client";
-import type { CategorySuggestion, CuisineCategory, SuggestionAction } from "@/lib/category-suggestions/types";
-import { ApiError } from "@/types/api";
+import { CATEGORIES_QUERY_KEY } from "@/components/categories/category-query-key";
+import { ImageUploadField } from "@/components/categories/image-upload-field";
+import { PRODUCT_CATEGORIES_QUERY_KEY } from "@/components/product-categories/product-category-dialog";
+import { clientFetch, clientUpload } from "@/lib/api/client";
+import { buildCategoryTree } from "@/lib/categories/build-category-tree";
+import { imageProblem } from "@/lib/categories/image-problem";
+import { logoProblem } from "@/lib/categories/logo";
+import { parentOptions } from "@/lib/categories/parent-options";
+import type { CategorySuggestion } from "@/lib/category-suggestions/category-suggestion";
+import type { SuggestionAction } from "@/lib/category-suggestions/suggestion-action";
+import { ApiError } from "@/types/api-error";
+import { useBusinessCategories, useProductCategories } from "./use-merge-targets";
+
+const TOP_LEVEL = "__top_level__";
 
 const COPY: Record<SuggestionAction, { title: string; confirm: string }> = {
   approve: { title: "Approve as a new category", confirm: "Approve" },
@@ -23,35 +34,51 @@ const COPY: Record<SuggestionAction, { title: string; confirm: string }> = {
 export function SuggestionReviewDialog({
   suggestion,
   action,
-  categories,
   onClose,
 }: {
   suggestion: CategorySuggestion;
   action: SuggestionAction;
-  categories: CuisineCategory[];
   onClose: () => void;
 }) {
   const queryClient = useQueryClient();
-  const [displayOrder, setDisplayOrder] = useState(() => String(Math.max(0, ...categories.map((c) => c.displayOrder)) + 1));
+  const isBusiness = suggestion.kind === "BUSINESS";
+  const businessCategories = useBusinessCategories(isBusiness);
+  const productCategories = useProductCategories(!isBusiness);
+
+  const [parentId, setParentId] = useState(TOP_LEVEL);
+  const [displayOrder, setDisplayOrder] = useState("");
   const [existingCategoryId, setExistingCategoryId] = useState("");
   const [note, setNote] = useState("");
+  const [image, setImage] = useState<File | null>(null);
+
+  const tree = useMemo(() => buildCategoryTree(businessCategories.data ?? []), [businessCategories.data]);
+  const parents = useMemo(() => parentOptions(tree, null, null), [tree]);
+  const mergeTargets = isBusiness
+    ? (businessCategories.data ?? []).filter((category) => category.status === "ACTIVE").map((category) => ({ id: category.id, name: category.name }))
+    : (productCategories.data ?? []).filter((category) => category.status === "ACTIVE").map((category) => ({ id: category.id, name: category.name }));
+  const defaultDisplayOrder = String(Math.max(0, ...(productCategories.data ?? []).map((category) => category.displayOrder)) + 1);
 
   const mutation = useMutation({
     mutationFn: () => {
-      const body =
-        action === "approve"
-          ? { displayOrder: Number(displayOrder) }
-          : action === "merge"
-            ? { existingCategoryId }
-            : { note: note.trim() || null };
-      return clientFetch(`/api/category-suggestions/${suggestion.id}/${action}`, { method: "POST", body });
+      const path = `/api/category-suggestions/${suggestion.id}/${action}`;
+      if (action === "approve") {
+        const form = new FormData();
+        if (isBusiness) {
+          if (parentId !== TOP_LEVEL) form.set("parentId", parentId);
+        } else {
+          form.set("displayOrder", displayOrder || defaultDisplayOrder);
+        }
+        if (image) form.set("logo", image);
+        return clientUpload(path, form);
+      }
+      const body = action === "merge" ? { existingCategoryId } : { note: note.trim() || null };
+      return clientFetch(path, { method: "POST", body });
     },
     onSuccess: async () => {
       toast.success("Suggestion updated.");
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["category-suggestions"] }),
-        queryClient.invalidateQueries({ queryKey: ["categories", suggestion.kind] }),
-        queryClient.invalidateQueries({ queryKey: ["admin-categories", suggestion.kind] }),
+        queryClient.invalidateQueries({ queryKey: isBusiness ? CATEGORIES_QUERY_KEY : PRODUCT_CATEGORIES_QUERY_KEY }),
       ]);
       onClose();
     },
@@ -60,8 +87,9 @@ export function SuggestionReviewDialog({
     },
   });
 
-  const isValid =
-    action === "approve" ? displayOrder !== "" && Number(displayOrder) >= 0 : action === "merge" ? existingCategoryId !== "" : true;
+  const imageError = image ? imageProblem(image, isBusiness ? "icon" : "logo") : null;
+  const approveValid = isBusiness ? imageError === null : logoProblem(image) === null && Number(displayOrder || defaultDisplayOrder) >= 0;
+  const isValid = action === "approve" ? approveValid : action === "merge" ? existingCategoryId !== "" : true;
 
   return (
     <Dialog open onOpenChange={(open) => !open && !mutation.isPending && onClose()}>
@@ -73,14 +101,45 @@ export function SuggestionReviewDialog({
           </DialogDescription>
         </DialogHeader>
 
+        {action === "approve" && isBusiness ? (
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="suggestion-parent">Parent category</Label>
+            <Select value={parentId} onValueChange={setParentId}>
+              <SelectTrigger id="suggestion-parent" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={TOP_LEVEL}>None (top-level category)</SelectItem>
+                {parents.map((option) => (
+                  <SelectItem key={option.id} value={option.id}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        ) : null}
+
         {action === "approve" ? (
+          <ImageUploadField
+            id="suggestion-image"
+            label={isBusiness ? "Icon" : "Logo"}
+            hint={isBusiness ? "Optional. JPG, PNG or WebP, up to 5 MB." : "Required. JPG, PNG or WebP, up to 5 MB."}
+            file={image}
+            existingUrl={null}
+            error={imageError}
+            onChange={setImage}
+          />
+        ) : null}
+
+        {action === "approve" && !isBusiness ? (
           <div className="flex flex-col gap-2">
             <Label htmlFor="suggestion-display-order">Display order</Label>
             <Input
               id="suggestion-display-order"
               type="number"
               min={0}
-              value={displayOrder}
+              value={displayOrder || defaultDisplayOrder}
               onChange={(event) => setDisplayOrder(event.target.value)}
             />
           </div>
@@ -94,7 +153,7 @@ export function SuggestionReviewDialog({
                 <SelectValue placeholder="Choose a category" />
               </SelectTrigger>
               <SelectContent>
-                {categories.map((category) => (
+                {mergeTargets.map((category) => (
                   <SelectItem key={category.id} value={category.id}>
                     {category.name}
                   </SelectItem>

@@ -8,7 +8,7 @@ import {
   formatMoney,
   orderStatusVariant,
 } from "./presentation";
-import type { OrderStatus } from "./types";
+import type { OrderStatus } from "./order-status";
 
 describe("order presentation", () => {
   it("labels every status the backend can send", () => {

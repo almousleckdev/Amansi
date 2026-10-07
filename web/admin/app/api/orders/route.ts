@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { apiFetch } from "@/lib/api/server";
 import { apiErrorResponse } from "@/lib/api/route-helpers";
 
-const FORWARDED_PARAMS = ["status", "search", "page", "size"];
+const FORWARDED_PARAMS = ["status", "search", "from", "to", "page", "size"];
 
 export async function GET(request: Request) {
   const incoming = new URL(request.url).searchParams;

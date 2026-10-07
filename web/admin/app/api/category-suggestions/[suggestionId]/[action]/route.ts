@@ -14,7 +14,7 @@ export async function POST(
   }
 
   try {
-    const body = await request.json().catch(() => undefined);
+    const body = action === "approve" ? await request.formData() : await request.json().catch(() => undefined);
     const result = await apiFetch(
       `/api/v1/admin/category-suggestions/${encodeURIComponent(suggestionId)}/${action}`,
       { method: "POST", body },

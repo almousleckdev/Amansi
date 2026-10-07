@@ -1,4 +1,5 @@
-import type { Money, OrderStatus } from "./types";
+import type { Money } from "./money";
+import type { OrderStatus } from "./order-status";
 
 export const ORDERS_PAGE_SIZE = 20;
 

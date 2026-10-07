@@ -15,8 +15,8 @@ import {
   formatMoney,
   orderStatusVariant,
 } from "@/lib/orders/presentation";
-import type { AdminOrder } from "@/lib/orders/types";
-import { ApiError } from "@/types/api";
+import type { AdminOrder } from "@/lib/orders/admin-order";
+import { ApiError } from "@/types/api-error";
 
 function formatTime(value: string | null): string | null {
   return value ? new Date(value).toLocaleString() : null;
@@ -86,12 +86,12 @@ export function OrderDetailSheet({ orderId, onClose }: { orderId: string | null;
               <DetailSection title="Amounts">
                 <DetailField label="Subtotal (paid to the restaurant)" value={formatMoney(order.subtotal)} />
                 <DetailField label="Delivery fee" value={formatMoney(order.deliveryFee)} />
-                <DetailField label="Service fee" value={formatMoney(order.commission)} />
+                <DetailField label="Commission" value={formatMoney(order.commission)} />
                 <DetailField label="Total paid by the customer" value={formatMoney(order.total)} />
               </DetailSection>
 
               <DetailSection title="Platform earnings">
-                <DetailField label="Service fee, paid by the customer" value={formatMoney(order.commission)} />
+                <DetailField label="Commission, paid by the customer" value={formatMoney(order.commission)} />
                 <DetailField
                   label="Driver fee, kept from the driver"
                   value={formatMoney({ amountMinorUnits: data.driverFee, currency: order.total.currency })}

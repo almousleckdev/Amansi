@@ -1,0 +1,1 @@
+export type SupportCategory = "DELIVERY_ISSUE" | "CUSTOMER_ISSUE" | "RESTAURANT_ISSUE" | "ACCIDENT" | "LOST_ORDER" | "OTHER";
