@@ -2,8 +2,6 @@ package com.amansi.vendormanagement.interfaces;
 
 import com.amansi.vendormanagement.domain.Location;
 
-import java.time.DayOfWeek;
-import java.time.LocalTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
@@ -20,9 +18,6 @@ public record LocationResponse(
     int deliveryRadiusMeters,
     int bookingCapacityPerSlot,
     List<DayHours> openingHours) {
-
-    public record DayHours(DayOfWeek dayOfWeek, LocalTime opensAt, LocalTime closesAt) {
-    }
 
     public static LocationResponse from(Location location) {
         return new LocationResponse(

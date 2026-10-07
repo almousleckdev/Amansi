@@ -1,6 +1,6 @@
 package com.amansi.vendormanagement.interfaces;
 
-import com.amansi.vendormanagement.application.VendorRegistrationService.VendorRegistrationResult;
+import com.amansi.vendormanagement.application.VendorRegistrationResult;
 
 import java.util.UUID;
 

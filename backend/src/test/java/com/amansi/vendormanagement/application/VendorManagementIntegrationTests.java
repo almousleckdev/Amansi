@@ -28,6 +28,8 @@ import com.amansi.vendormanagement.domain.VendorStaffRegistrationPending;
 import com.amansi.vendormanagement.domain.VendorStaffRole;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import com.amansi.platformadmin.application.CategoryQueryService;
+import com.amansi.vendormanagement.domain.BusinessRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -63,6 +65,12 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Autowired
     VendorRegistrationService vendorRegistrationService;
+
+    @Autowired
+    CategoryQueryService categoryQueryService;
+
+    @Autowired
+    BusinessRepository businessRepository;
 
     @Autowired
     VendorApplicationReviewService reviewService;
@@ -196,6 +204,9 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
         assertThat(result).isInstanceOf(VendorStaffRegistrationPending.class);
         var staffAccountId = ((VendorStaffRegistrationPending) result).staffAccountId();
 
+        var primaryCategoryId = categoryQueryService.activeTopLevel().get(0).id();
+        var additionalCategoryId = categoryQueryService.activeTopLevel().get(1).id();
+
         var registrationResult = vendorRegistrationService.submitRegistration(
             staffAccountId, "Secret-Pass-1", "Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT,
             new MockMultipartFile("certificate", "certificate.pdf", "application/pdf", "certificate-bytes".getBytes()),
@@ -203,16 +214,35 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
             new MockMultipartFile("idFront", "id-front.jpg", "image/jpeg", "front-bytes".getBytes()),
             new MockMultipartFile("idBack", "id-back.jpg", "image/jpeg", "back-bytes".getBytes()),
             new MockMultipartFile("logo", "logo.png", "image/png", "logo-bytes".getBytes()),
-            List.of(), List.of("Malian cuisine", "Street food"));
+            primaryCategoryId, List.of(additionalCategoryId, primaryCategoryId), List.of("Malian cuisine", "Street food"));
         var business = registrationResult.business();
 
         assertThat(business.status()).isEqualTo(BusinessStatus.PENDING_REVIEW);
         assertThat(business.certificateDocumentUrl()).isNotNull();
         assertThat(business.ownerStaffAccountId()).isEqualTo(staffAccountId);
         assertThat(business.logoUrl()).isNotNull();
+        assertThat(businessRepository.findCategoryIds(business.id())).containsExactly(primaryCategoryId, additionalCategoryId);
         assertThat(vendorStaffAuthenticationService.loginWithPassword(phone, "Secret-Pass-1")).isInstanceOf(com.amansi.vendormanagement.domain.VendorStaffAuthenticated.class);
         assertThat(registrationResult.tokenPair().accessToken()).isNotBlank();
         assertThat(registrationResult.tokenPair().refreshToken()).isNotBlank();
+    }
+
+    @Test
+    void registrationRejectsAPrimaryCategoryThatIsNotAnActivePlatformCategory() {
+        var phone = PhoneNumber.of("+22370000061");
+        vendorStaffAuthenticationService.requestPhoneOtp(phone);
+        var result = vendorStaffAuthenticationService.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22370000061"));
+        var staffAccountId = ((VendorStaffRegistrationPending) result).staffAccountId();
+
+        assertThatThrownBy(() -> vendorRegistrationService.submitRegistration(
+                staffAccountId, "Secret-Pass-1", "Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL,
+                BusinessType.RESTAURANT,
+                new MockMultipartFile("certificate", "certificate.pdf", "application/pdf", "certificate-bytes".getBytes()),
+                "Ibrahim Traore", IdDocumentType.PASSPORT,
+                new MockMultipartFile("idFront", "id-front.jpg", "image/jpeg", "front-bytes".getBytes()),
+                new MockMultipartFile("idBack", "id-back.jpg", "image/jpeg", "back-bytes".getBytes()),
+                null, UUID.randomUUID(), List.of(), List.of()))
+            .isInstanceOf(com.amansi.platform.api.ResourceNotFoundException.class);
     }
 
     @Test
@@ -419,15 +449,17 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
         reviewService.approve(business.id().value());
         reviewService.suspend(business.id().value(), "Under investigation.");
 
-        assertThat(vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234"))
-            .isInstanceOf(com.amansi.vendormanagement.domain.VendorStaffAuthenticated.class);
+        var stillSignedIn = vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234");
+        assertThat(stillSignedIn).isInstanceOf(com.amansi.vendormanagement.domain.VendorStaffAuthenticated.class);
 
         reviewService.delete(business.id().value(), "Removed from the platform.");
 
         assertThatThrownBy(() -> vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234"))
             .isInstanceOf(AccountLockedException.class);
-        assertThatThrownBy(() -> vendorStaffAuthenticationService.refresh(authenticated.tokenPair().refreshToken()))
+        var currentRefreshToken = ((com.amansi.vendormanagement.domain.VendorStaffAuthenticated) stillSignedIn).tokenPair().refreshToken();
+        assertThatThrownBy(() -> vendorStaffAuthenticationService.refresh(currentRefreshToken))
             .isInstanceOf(AccountLockedException.class);
+        assertThat(authenticated).isNotNull();
         assertThat(staff.id()).isNotNull();
     }
 

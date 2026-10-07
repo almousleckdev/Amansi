@@ -1,26 +1,24 @@
 package com.amansi.vendormanagement.application;
 
+import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platform.api.StateTransitions;
 import com.amansi.platformadmin.application.AdminActionAuditor;
-import com.amansi.platformadmin.application.CategoryService;
+import com.amansi.platformadmin.application.CategoryQueryService;
+import com.amansi.platformadmin.application.CategoryRef;
 import com.amansi.platformadmin.application.RequiresPermission;
 import com.amansi.platformadmin.domain.Permission;
-import com.amansi.sharedkernel.BusinessType;
 import com.amansi.sharedkernel.TenantId;
 import com.amansi.vendormanagement.domain.Business;
 import com.amansi.vendormanagement.domain.BusinessRepository;
 import com.amansi.vendormanagement.domain.BusinessStatus;
 import com.amansi.vendormanagement.domain.LocationAdminRepository;
 import com.amansi.vendormanagement.domain.VendorStaffAccountAuthRepository;
-import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
-import java.time.DayOfWeek;
-import java.time.Instant;
-import java.time.LocalTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -32,18 +30,20 @@ public class VendorApplicationReviewService {
     private final VendorStaffAccountAuthRepository staffAccountRepository;
     private final LocationAdminRepository locationAdminRepository;
     private final BusinessAdminService businessAdminService;
-    private final CategoryService categoryService;
+    private final CategoryQueryService categoryQueryService;
     private final AdminActionAuditor auditor;
+    private final SubscriptionService subscriptionService;
 
     public VendorApplicationReviewService(
             BusinessRepository businessRepository, VendorStaffAccountAuthRepository staffAccountRepository,
-            LocationAdminRepository locationAdminRepository, BusinessAdminService businessAdminService, CategoryService categoryService,
-            AdminActionAuditor auditor) {
+            LocationAdminRepository locationAdminRepository, BusinessAdminService businessAdminService, CategoryQueryService categoryQueryService,
+            AdminActionAuditor auditor, SubscriptionService subscriptionService) {
+        this.subscriptionService = subscriptionService;
         this.businessRepository = businessRepository;
         this.staffAccountRepository = staffAccountRepository;
         this.locationAdminRepository = locationAdminRepository;
         this.businessAdminService = businessAdminService;
-        this.categoryService = categoryService;
+        this.categoryQueryService = categoryQueryService;
         this.auditor = auditor;
     }
 
@@ -76,7 +76,9 @@ public class VendorApplicationReviewService {
                 .orElse(null);
         }
 
-        var categoryNames = categoryService.namesOf(businessRepository.findCategoryIds(business.id()));
+        var categoryNames = categoryQueryService.refsOf(businessRepository.findCategoryIds(business.id())).stream()
+            .map(CategoryRef::name)
+            .toList();
 
         var locations = locationAdminRepository.findByBusinessId(business.id()).stream()
             .map(location -> new VendorApplicationLocation(
@@ -96,11 +98,22 @@ public class VendorApplicationReviewService {
     @RequiresPermission(Permission.BUSINESS_APPROVE)
     public void approve(UUID businessId) {
         StateTransitions.run(() -> businessAdminService.approve(TenantId.of(businessId)));
+        subscriptionService.start(businessId);
     }
 
     @RequiresPermission(Permission.BUSINESS_REJECT)
     public void reject(UUID businessId, String reason) {
-        StateTransitions.run(() -> businessAdminService.reject(TenantId.of(businessId), reason));
+        rejectApplication(businessId, reason, true);
+    }
+
+    @RequiresPermission(Permission.BUSINESS_REJECT)
+    public void reject(UUID businessId, String reason, boolean allowResubmission) {
+        rejectApplication(businessId, reason, allowResubmission);
+    }
+
+    private void rejectApplication(UUID businessId, String reason, boolean allowResubmission) {
+        StateTransitions.run(() -> businessAdminService.reject(TenantId.of(businessId), reason, allowResubmission));
+        auditor.record("BUSINESS_REJECTED", BUSINESS_RESOURCE, businessId.toString(), reason);
     }
 
     @RequiresPermission(Permission.BUSINESS_SUSPEND)
@@ -111,6 +124,10 @@ public class VendorApplicationReviewService {
 
     @RequiresPermission(Permission.BUSINESS_REACTIVATE)
     public void reactivate(UUID businessId) {
+        if (subscriptionService.lapsedAmong(List.of(businessId)).contains(businessId)) {
+            throw new ConflictException(
+                "the restaurant's subscription is unpaid, record the payment to reactivate it", "SUBSCRIPTION_UNPAID", Map.of());
+        }
         StateTransitions.run(() -> businessAdminService.reactivate(TenantId.of(businessId)));
     }
 
@@ -129,29 +146,8 @@ public class VendorApplicationReviewService {
     private static VendorApplicationSummary summaryOf(Business business) {
         return new VendorApplicationSummary(
             business.id().value(), business.legalName(), business.displayName(), business.businessType(),
-            business.status(), business.rejectionReason(), business.statusReason(), business.createdAt());
+            business.status(), business.rejectionReason(), business.statusReason(), business.resubmissionCount(),
+            business.resubmissionAllowed(), business.createdAt());
     }
 
-    public record VendorApplicationSummary(
-        UUID id, String legalName, String displayName, BusinessType businessType, BusinessStatus status,
-        @Nullable String rejectionReason, @Nullable String statusReason, Instant submittedAt) {
-    }
-
-    public record VendorApplicationOwner(
-        String phoneNumber, String fullName, String idDocumentType, String idFrontUrl, String idBackUrl) {
-    }
-
-    public record VendorApplicationDayHours(DayOfWeek dayOfWeek, LocalTime opensAt, LocalTime closesAt) {
-    }
-
-    public record VendorApplicationLocation(
-        String name, String address, String city, String province, double latitude, double longitude,
-        int deliveryRadiusMeters, List<VendorApplicationDayHours> openingHours) {
-    }
-
-    public record VendorApplicationDetail(
-        VendorApplicationSummary summary, String businessPhoneNumber, String businessEmail,
-        String certificateDocumentUrl, String logoUrl, VendorApplicationOwner owner, List<String> categories,
-        List<VendorApplicationLocation> locations) {
-    }
 }

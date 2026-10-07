@@ -27,6 +27,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -52,19 +53,17 @@ class PublicLocationReaderImpl implements PublicLocationReader {
         join vendormanagement.business b on b.id = l.business_id
         """;
 
+    private static final String IN_CATEGORIES = """
+        where exists (
+            select 1 from vendormanagement.business_category bc
+            where bc.business_id = l.business_id and bc.category_id in (:categoryIds))
+        """;
+
     private static final String HOURS = """
         select location_id, day_of_week, opens_at, closes_at
         from vendormanagement.location_opening_hours
         where location_id in (:ids)
         """;
-
-    private record LocationRow(
-        UUID id, UUID businessId, String name, String address, String city, String province, double latitude,
-        double longitude, LocationStatus status, int deliveryRadiusMeters, int bookingCapacityPerSlot,
-        String businessDisplayName, String businessPhoneNumber,
-        @Nullable String businessLogoUrl, @Nullable String businessCoverImageUrl, BusinessType businessType, BusinessStatus businessStatus,
-        @Nullable Double distanceMeters) {
-    }
 
     private final NamedParameterJdbcTemplate jdbc;
 
@@ -73,14 +72,20 @@ class PublicLocationReaderImpl implements PublicLocationReader {
     }
 
     @Override
-    public Page<PublicLocationSnapshot> findPage(@Nullable GeoPoint pin, PageRequest pageRequest) {
+    public Page<PublicLocationSnapshot> findPage(
+            @Nullable GeoPoint pin, PageRequest pageRequest, @Nullable Set<UUID> categoryIds) {
         var params = parametersFor(pin)
             .addValue("limit", pageRequest.size())
             .addValue("offset", pageRequest.offset());
+        var filter = "";
+        if (categoryIds != null) {
+            params.addValue("categoryIds", categoryIds);
+            filter = IN_CATEGORIES;
+        }
         var order = pin == null ? "l.name, l.id" : "distance_meters, l.id";
-        var rows = jdbc.query(selectFor(pin) + " order by " + order + " limit :limit offset :offset", params,
+        var rows = jdbc.query(selectFor(pin) + filter + " order by " + order + " limit :limit offset :offset", params,
             PublicLocationReaderImpl::mapRow);
-        var total = jdbc.queryForObject(COUNT, Map.of(), Long.class);
+        var total = jdbc.queryForObject(COUNT + filter, params, Long.class);
         return new Page<>(snapshotsOf(rows), pageRequest.page(), pageRequest.size(), total == null ? 0 : total);
     }
 

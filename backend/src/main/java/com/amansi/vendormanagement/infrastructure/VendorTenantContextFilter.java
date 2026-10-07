@@ -36,9 +36,11 @@ public class VendorTenantContextFilter extends OncePerRequestFilter {
 
     private static final String AUTH_PATH_PREFIX = "/api/v1/vendor/auth/";
     private static final String SELF_PATH = "/api/v1/vendor/staff/me";
+    private static final String APPLICATION_PATH = "/api/v1/vendor/application";
     private static final String SELF_PASSWORD_PATH = "/api/v1/vendor/staff/me/password";
 
     private static final String LOCATIONS_PATH = "/api/v1/vendor/locations";
+    private static final String SUBSCRIPTION_PATH = "/api/v1/vendor/subscription";
 
     private final VendorStaffAccountAuthRepository accountRepository;
     private final BusinessRepository businessRepository;
@@ -94,6 +96,12 @@ public class VendorTenantContextFilter extends OncePerRequestFilter {
         var path = request.getRequestURI();
         if (path.startsWith(AUTH_PATH_PREFIX) || (path.equals(SELF_PATH) && HttpMethod.GET.matches(request.getMethod()))) {
             return true;
+        }
+        if (status == BusinessStatus.SUSPENDED && path.equals(SUBSCRIPTION_PATH) && HttpMethod.GET.matches(request.getMethod())) {
+            return true;
+        }
+        if (status == BusinessStatus.REJECTED && path.equals(APPLICATION_PATH)) {
+            return HttpMethod.GET.matches(request.getMethod()) || HttpMethod.PUT.matches(request.getMethod());
         }
         return status == BusinessStatus.PENDING_REVIEW
             && path.equals(LOCATIONS_PATH)

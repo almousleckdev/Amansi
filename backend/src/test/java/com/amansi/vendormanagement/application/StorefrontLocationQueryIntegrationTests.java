@@ -1,10 +1,14 @@
 package com.amansi.vendormanagement.application;
 
+import com.amansi.platform.api.ResourceNotFoundException;
+import com.amansi.platformadmin.application.CategoryQueryService;
+import com.amansi.platformadmin.application.CategoryRef;
+import com.amansi.platformadmin.domain.CategoryTreeNode;
 import com.amansi.sharedkernel.GeoPoint;
 import com.amansi.sharedkernel.PageRequest;
 import com.amansi.testsupport.PostgresIntegrationTest;
 import com.amansi.testsupport.StorefrontSeed;
-import com.amansi.vendormanagement.application.StorefrontLocationQueryService.PublicLocation;
+import com.amansi.vendormanagement.application.PublicLocation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +25,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 @SpringBootTest
@@ -41,6 +46,9 @@ class StorefrontLocationQueryIntegrationTests extends PostgresIntegrationTest {
 
     @Autowired
     StorefrontLocationQueryService service;
+
+    @Autowired
+    CategoryQueryService categories;
 
     StorefrontSeed seed;
 
@@ -226,5 +234,71 @@ class StorefrontLocationQueryIntegrationTests extends PostgresIntegrationTest {
 
         assertThat(view.distanceMeters()).isCloseTo(1000.0, within(15.0));
         assertThat(view.deliverable()).isTrue();
+    }
+
+    private UUID categoryNamed(String name) {
+        return find(categories.activeTree(), name).orElseThrow().category().id();
+    }
+
+    private java.util.Optional<CategoryTreeNode> find(List<CategoryTreeNode> nodes, String name) {
+        for (var node : nodes) {
+            if (node.category().name().equals(name)) {
+                return java.util.Optional.of(node);
+            }
+            var inner = find(node.children(), name);
+            if (inner.isPresent()) {
+                return inner;
+            }
+        }
+        return java.util.Optional.empty();
+    }
+
+    private List<String> namesIn(UUID categoryId) {
+        return service.list(null, FIRST_PAGE, categoryId).items().stream().map(PublicLocation::name).toList();
+    }
+
+    @Test
+    void browsingACategoryListsBusinessesInThatCategoryAndAllOfItsSubcategories() {
+        var pizzeria = seed.business("Chez Pizza", "ACTIVE");
+        var cafe = seed.business("Chez Cafe", "ACTIVE");
+        var untagged = seed.business("Chez Nobody", "ACTIVE");
+        openLocation(pizzeria, "Pizza ACI", 12.64, -8.0, 5000);
+        openLocation(cafe, "Cafe ACI", 12.64, -8.0, 5000);
+        openLocation(untagged, "Nobody ACI", 12.64, -8.0, 5000);
+        seed.linkCategory(pizzeria, categoryNamed("Pizza"));
+        seed.linkCategory(cafe, categoryNamed("Coffee"));
+
+        assertThat(namesIn(categoryNamed("Food & Dining"))).containsExactly("Pizza ACI");
+        assertThat(namesIn(categoryNamed("Pizza"))).containsExactly("Pizza ACI");
+        assertThat(namesIn(categoryNamed("Coffee & Tea"))).containsExactly("Cafe ACI");
+        assertThat(namesIn(categoryNamed("Groceries"))).isEmpty();
+    }
+
+    @Test
+    void aBusinessInTwoCategoriesAppearsUnderEachAndTheCountMatches() {
+        var both = seed.business("Chez Both", "ACTIVE");
+        openLocation(both, "Both ACI", 12.64, -8.0, 5000);
+        seed.linkCategory(both, categoryNamed("Pizza"));
+        seed.linkCategory(both, categoryNamed("Burgers"));
+
+        var page = service.list(null, FIRST_PAGE, categoryNamed("Food & Dining"));
+
+        assertThat(page.items()).extracting(PublicLocation::name).containsExactly("Both ACI");
+        assertThat(page.total()).isEqualTo(1);
+    }
+
+    @Test
+    void businessesThatAreNotActiveAreNotListedUnderTheirCategory() {
+        var suspended = seed.business("Chez Suspended", "SUSPENDED");
+        openLocation(suspended, "Suspended ACI", 12.64, -8.0, 5000);
+        seed.linkCategory(suspended, categoryNamed("Pizza"));
+
+        assertThat(namesIn(categoryNamed("Pizza"))).isEmpty();
+    }
+
+    @Test
+    void anUnknownCategoryCannotBeBrowsed() {
+        assertThatThrownBy(() -> service.list(null, FIRST_PAGE, UUID.randomUUID()))
+            .isInstanceOf(ResourceNotFoundException.class);
     }
 }

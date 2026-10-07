@@ -2,14 +2,13 @@ package com.amansi.vendormanagement.application;
 
 import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.domain.ActorType;
-import com.amansi.identityinfrastructure.domain.TokenPair;
 import com.amansi.platform.api.AccountNotFoundException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platform.storage.DocumentStorageService;
-import com.amansi.platformadmin.application.CategoryService;
+import com.amansi.platformadmin.application.CategoryQueryService;
 import com.amansi.platformadmin.application.CategorySuggestionService;
-import com.amansi.platformadmin.domain.CategoryKind;
+import com.amansi.platformadmin.domain.CategorySuggestionKind;
 import com.amansi.sharedkernel.RawPassword;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import com.amansi.sharedkernel.Email;
@@ -29,13 +28,14 @@ import org.springframework.web.multipart.MultipartFile;
 import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 @Service
 public class VendorRegistrationService {
 
     private final VendorStaffAccountAuthRepository staffAccountRepository;
     private final BusinessRepository businessRepository;
-    private final CategoryService categoryService;
+    private final BusinessCategorySelector categorySelector;
     private final CategorySuggestionService categorySuggestionService;
     private final DocumentStorageService storageService;
     private final TokenService tokenService;
@@ -44,12 +44,12 @@ public class VendorRegistrationService {
 
     public VendorRegistrationService(
             VendorStaffAccountAuthRepository staffAccountRepository, BusinessRepository businessRepository,
-            CategoryService categoryService, CategorySuggestionService categorySuggestionService,
+            BusinessCategorySelector categorySelector, CategorySuggestionService categorySuggestionService,
             DocumentStorageService storageService,
             TokenService tokenService, PasswordEncoder passwordEncoder, Clock clock) {
         this.staffAccountRepository = staffAccountRepository;
         this.businessRepository = businessRepository;
-        this.categoryService = categoryService;
+        this.categorySelector = categorySelector;
         this.categorySuggestionService = categorySuggestionService;
         this.storageService = storageService;
         this.tokenService = tokenService;
@@ -63,7 +63,8 @@ public class VendorRegistrationService {
             Email businessEmail, BusinessType businessType, MultipartFile certificateFile,
             String ownerFullName, IdDocumentType ownerIdDocumentType,
             MultipartFile ownerIdFrontFile, MultipartFile ownerIdBackFile,
-            @Nullable MultipartFile logoFile, List<UUID> categoryIds, List<String> suggestedCategories) {
+            @Nullable MultipartFile logoFile, UUID primaryCategoryId, List<UUID> additionalCategoryIds,
+            List<String> suggestedCategories) {
 
         var staffAccount = staffAccountRepository.findById(staffAccountId)
             .orElseThrow(() -> new AccountNotFoundException(staffAccountId.toString()));
@@ -73,10 +74,7 @@ public class VendorRegistrationService {
 
         var rawPassword = RawPassword.of(password);
 
-        for (UUID categoryId : categoryIds) {
-            categoryService.findActiveCuisineCategory(categoryId)
-                .orElseThrow(() -> new ResourceNotFoundException("category not found: " + categoryId));
-        }
+        var additionalIds = categorySelector.additionalOf(primaryCategoryId, additionalCategoryIds);
 
         var now = clock.instant();
         var business = Business.registerPendingReview(legalName, displayName, businessPhoneNumber, businessEmail, businessType, now);
@@ -103,16 +101,14 @@ public class VendorRegistrationService {
         businessRepository.save(business);
         staffAccountRepository.save(staffAccount);
 
-        businessRepository.saveCategories(business.id(), categoryIds);
+        businessRepository.saveCategories(business.id(), primaryCategoryId, additionalIds);
 
         for (String suggestion : suggestedCategories) {
-            categorySuggestionService.submit(CategoryKind.CUISINE, suggestion, business.id().value());
+            categorySuggestionService.submit(CategorySuggestionKind.BUSINESS, suggestion, business.id().value());
         }
 
         var tokenPair = tokenService.issueTokenPair(staffAccount.id(), ActorType.VENDOR_STAFF);
         return new VendorRegistrationResult(business, tokenPair);
     }
 
-    public record VendorRegistrationResult(Business business, TokenPair tokenPair) {
-    }
 }

@@ -17,10 +17,12 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
+import java.util.Set;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import static org.mockito.Mockito.mock;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class StorefrontCoverImageTests {
@@ -36,7 +38,7 @@ class StorefrontCoverImageTests {
             BusinessType.RESTAURANT, BusinessStatus.ACTIVE, null);
         PublicLocationReader reader = new PublicLocationReader() {
             @Override
-            public Page<PublicLocationSnapshot> findPage(@Nullable GeoPoint pin, PageRequest pageRequest) {
+            public Page<PublicLocationSnapshot> findPage(@Nullable GeoPoint pin, PageRequest pageRequest, @Nullable Set<UUID> categoryIds) {
                 return new Page<>(List.of(snapshot), 0, 20, 1);
             }
 
@@ -45,7 +47,7 @@ class StorefrontCoverImageTests {
                 return Optional.of(snapshot);
             }
         };
-        return new StorefrontLocationQueryService(reader, NOON, DeliveryAreaPolicy.enforcing());
+        return new StorefrontLocationQueryService(reader, NOON, DeliveryAreaPolicy.enforcing(), mock(SubscriptionService.class), mock(com.amansi.platformadmin.application.CategoryQueryService.class));
     }
 
     @Test

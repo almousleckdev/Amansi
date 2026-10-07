@@ -1,10 +1,11 @@
 package com.amansi.vendormanagement.application;
 
 import com.amansi.platform.tenancy.StorefrontRead;
-import com.amansi.sharedkernel.BusinessType;
+import com.amansi.platformadmin.application.CategoryQueryService;
 import com.amansi.sharedkernel.GeoPoint;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
+import com.amansi.vendormanagement.domain.BusinessStatus;
 import com.amansi.vendormanagement.domain.DeliveryAreaPolicy;
 import com.amansi.vendormanagement.domain.LocationAvailability;
 import com.amansi.vendormanagement.domain.OpeningHours;
@@ -18,9 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
-import java.time.DayOfWeek;
 import java.time.Instant;
-import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -32,9 +31,14 @@ public class StorefrontLocationQueryService {
     private final PublicLocationReader reader;
     private final Clock clock;
     private final DeliveryAreaPolicy deliveryAreaPolicy;
+    private final SubscriptionService subscriptions;
+    private final CategoryQueryService categories;
 
     public StorefrontLocationQueryService(
-            PublicLocationReader reader, Clock clock, DeliveryAreaPolicy deliveryAreaPolicy) {
+            PublicLocationReader reader, Clock clock, DeliveryAreaPolicy deliveryAreaPolicy,
+            SubscriptionService subscriptions, CategoryQueryService categories) {
+        this.categories = categories;
+        this.subscriptions = subscriptions;
         this.reader = reader;
         this.clock = clock;
         this.deliveryAreaPolicy = deliveryAreaPolicy;
@@ -43,24 +47,35 @@ public class StorefrontLocationQueryService {
     @Transactional(readOnly = true)
     @StorefrontRead
     public Page<PublicLocation> list(@Nullable GeoPoint pin, PageRequest pageRequest) {
+        return list(pin, pageRequest, null);
+    }
+
+    @Transactional(readOnly = true)
+    @StorefrontRead
+    public Page<PublicLocation> list(@Nullable GeoPoint pin, PageRequest pageRequest, @Nullable UUID categoryId) {
         var now = clock.instant();
-        return reader.findPage(pin, pageRequest).map(snapshot -> viewOf(snapshot, now));
+        var categoryIds = categoryId == null ? null : categories.activeSubtreeIdsOf(categoryId);
+        var page = reader.findPage(pin, pageRequest, categoryIds);
+        var lapsed = subscriptions.lapsedAmong(page.items().stream().map(PublicLocationSnapshot::businessId).toList());
+        return page.map(snapshot -> viewOf(snapshot, now, lapsed.contains(snapshot.businessId())));
     }
 
     @Transactional(readOnly = true)
     @StorefrontRead
     public Optional<PublicLocation> find(UUID locationId, @Nullable GeoPoint pin) {
         var now = clock.instant();
-        return reader.findById(locationId, pin).map(snapshot -> viewOf(snapshot, now));
+        return reader.findById(locationId, pin)
+            .map(snapshot -> viewOf(snapshot, now, !subscriptions.lapsedAmong(List.of(snapshot.businessId())).isEmpty()));
     }
 
-    private PublicLocation viewOf(PublicLocationSnapshot snapshot, Instant now) {
+    private PublicLocation viewOf(PublicLocationSnapshot snapshot, Instant now, boolean subscriptionLapsed) {
         var hours = snapshot.openingHours();
         var availability = LocationAvailability.of(snapshot.status(), hours, now, OperatingZone.MALI);
         var distance = snapshot.distanceMeters();
         var distanceToEnforce = deliveryAreaPolicy.enforced() ? distance : null;
+        var businessStatus = subscriptionLapsed ? BusinessStatus.SUSPENDED : snapshot.businessStatus();
         var blockedBy = OrderingEligibility.blockedBy(
-            snapshot.businessStatus(), availability, snapshot.deliveryRadiusMeters(), distanceToEnforce);
+            businessStatus, availability, snapshot.deliveryRadiusMeters(), distanceToEnforce);
         var nextOpensAt = availability == LocationAvailability.OPEN || hours == null
             ? null
             : hours.nextOpeningAfter(now, OperatingZone.MALI);
@@ -86,30 +101,4 @@ public class StorefrontLocationQueryService {
             || OrderingEligibility.isDeliverable(snapshot.deliveryRadiusMeters(), distance);
     }
 
-    public record PublicLocation(
-        UUID id,
-        UUID businessId,
-        String name,
-        String address,
-        String city,
-        String province,
-        double latitude,
-        double longitude,
-        String businessDisplayName,
-        String businessPhoneNumber,
-        @Nullable String businessLogoUrl,
-        @Nullable String businessCoverImageUrl,
-        BusinessType businessType,
-        List<DayHours> openingHours,
-        boolean acceptsBookings,
-        String availability,
-        @Nullable Instant nextOpensAt,
-        @Nullable Double distanceMeters,
-        @Nullable Boolean deliverable,
-        boolean canOrder,
-        @Nullable String cannotOrderReason) {
-    }
-
-    public record DayHours(DayOfWeek day, LocalTime opensAt, LocalTime closesAt) {
-    }
 }
