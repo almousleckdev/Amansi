@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/providers/external_actions_provider.dart';
+import 'package:user_app/features/home/data/day_hours_dto.dart';
 import 'package:user_app/features/home/data/storefront_location_dto.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/opening_hours_card.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/restaurant_info_tab.dart';

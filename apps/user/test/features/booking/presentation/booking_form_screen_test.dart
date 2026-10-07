@@ -3,10 +3,14 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:user_app/core/network/api_error_kind.dart';
 import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/network_providers.dart';
-import 'package:user_app/features/booking/data/booking_dtos.dart';
+import 'package:user_app/features/booking/data/occasion.dart';
+import 'package:user_app/features/booking/data/booking_status.dart';
+import 'package:user_app/features/booking/data/booking_dto.dart';
 import 'package:user_app/features/booking/presentation/screens/booking_form_screen.dart';
+import 'package:user_app/features/booking/presentation/widgets/booking_time_slot_chip.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../../restaurant/support/fakes.dart';
@@ -95,6 +99,9 @@ Future<void> _addWater(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+bool _selected(WidgetTester tester, String time) =>
+    tester.widget<BookingTimeSlotChip>(find.widgetWithText(BookingTimeSlotChip, time)).selected;
+
 void main() {
   testWidgets('has a section for when, guests, occasion, dishes, special request and contact phone', (tester) async {
     await _pump(tester, FakeBookingRepository());
@@ -179,8 +186,8 @@ void main() {
 
     expect(find.text('12:00'), findsOneWidget);
     expect(find.text('19:00'), findsOneWidget);
-    expect(tester.widget<ActionChip>(find.widgetWithText(ActionChip, '19:00')).onPressed, isNotNull);
-    expect(tester.widget<ActionChip>(find.widgetWithText(ActionChip, '20:00')).onPressed, isNull);
+    expect(tester.widget<BookingTimeSlotChip>(find.widgetWithText(BookingTimeSlotChip, '19:00')).onTap, isNotNull);
+    expect(tester.widget<BookingTimeSlotChip>(find.widgetWithText(BookingTimeSlotChip, '20:00')).onTap, isNull);
   });
 
   testWidgets('says so when no table is open that day', (tester) async {
@@ -191,7 +198,7 @@ void main() {
     expect(find.text(_l10n(tester).bookingNoSlotsMessage), findsOneWidget);
   });
 
-  testWidgets('changing the guests asks for the times again with that number and forgets the chosen time', (tester) async {
+  testWidgets('changing the guests asks for the times again and keeps the chosen time when it is still open', (tester) async {
     final repository = FakeBookingRepository();
     await _pump(tester, repository);
     await _chooseDateAndSlot(tester);
@@ -200,8 +207,65 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.requestedPartySizes.last, 3);
+    expect(_selected(tester, '19:00'), isTrue);
+    expect(_enabled(tester, _sendButton(tester)), isTrue);
+    expect(find.text(_l10n(tester).bookingMissingTime), findsNothing);
+  });
+
+  testWidgets('adding guests drops the chosen time and says why when that time is full for the bigger party', (tester) async {
+    final repository = FakeBookingRepository()
+      ..slotsForParty = (party) => [
+            buildSlot(hour: 12),
+            buildSlot(hour: 19, available: party <= 2),
+          ];
+    await _pump(tester, repository);
+    await _chooseDateAndSlot(tester);
+    expect(_selected(tester, '19:00'), isTrue);
+
+    await tester.tap(find.byKey(AmansiQuantityStepper.incrementKey));
+    await tester.pumpAndSettle();
+
+    final l10n = _l10n(tester);
+    expect(find.text(l10n.bookingTimeUnavailableForGuests(3)), findsOneWidget);
+    expect(_selected(tester, '19:00'), isFalse);
     expect(_enabled(tester, _sendButton(tester)), isFalse);
-    expect(find.text(_l10n(tester).bookingMissingTime), findsOneWidget);
+    expect(find.text(l10n.bookingMissingTime), findsOneWidget);
+
+    await tester.tap(find.text('12:00'));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.bookingTimeUnavailableForGuests(3)), findsNothing);
+    expect(_enabled(tester, _sendButton(tester)), isTrue);
+  });
+
+  testWidgets('a failed availability lookup does not leave the request blocked on checking', (tester) async {
+    final repository = FakeBookingRepository()
+      ..slotsForParty = (party) {
+        if (party > 2) throw Exception('offline');
+        return [buildSlot(hour: 19)];
+      };
+    await _pump(tester, repository);
+    await _chooseDateAndSlot(tester);
+
+    await tester.tap(find.byKey(AmansiQuantityStepper.incrementKey));
+    await tester.pumpAndSettle();
+
+    final l10n = _l10n(tester);
+    expect(find.text(l10n.bookingCheckingAvailability), findsNothing);
+    expect(_enabled(tester, _sendButton(tester)), isTrue);
+  });
+
+  testWidgets('going to a party and back keeps the time without asking for a new check', (tester) async {
+    final repository = FakeBookingRepository();
+    await _pump(tester, repository);
+    await _chooseDateAndSlot(tester);
+
+    await tester.tap(find.byKey(AmansiQuantityStepper.incrementKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AmansiQuantityStepper.decrementKey));
+    await tester.pumpAndSettle();
+
+    expect(_selected(tester, '19:00'), isTrue);
+    expect(_enabled(tester, _sendButton(tester)), isTrue);
   });
 
   testWidgets('sends the request with the occasion, the note and the phone, then closes with success', (tester) async {

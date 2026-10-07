@@ -3,10 +3,15 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:user_app/core/network/api_error_kind.dart';
 import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/core/widgets/error_retry_view.dart';
-import 'package:user_app/features/reviews/data/review_dtos.dart';
+import 'package:user_app/features/reviews/data/review_filter.dart';
+import 'package:user_app/features/reviews/data/rating_summary_dto.dart';
+import 'package:user_app/features/reviews/data/review_dto.dart';
+import 'package:user_app/features/reviews/data/review_report_reason.dart';
+import 'package:user_app/features/reviews/data/review_reply_dto.dart';
 import 'package:user_app/features/reviews/presentation/widgets/reviews_view.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
@@ -115,5 +120,70 @@ void main() {
     expect(find.byIcon(Icons.star), findsWidgets);
     expect(find.byType(ActionChip), findsNWidgets(4));
     expect(find.byType(CupertinoButton), findsNothing);
+  });
+
+  testWidgets('shows the restaurant reply under the review it answers', (tester) async {
+    final repository = FakeReviewRepository()
+      ..reviews = buildReviews(items: [
+        buildReview(id: 'r-1', comment: 'Trop long'),
+      ].map((review) => ReviewDto(
+            id: review.id,
+            reviewerName: review.reviewerName,
+            rating: review.rating,
+            comment: review.comment,
+            createdAt: review.createdAt,
+            reply: ReviewReplyDto(body: 'Désolé, nous renforçons l\'équipe.', repliedAt: DateTime.now()),
+          )).toList());
+    await _pump(tester, repository);
+
+    expect(find.text('Réponse du restaurant'), findsOneWidget);
+    expect(find.text('Désolé, nous renforçons l\'équipe.'), findsOneWidget);
+  });
+
+  testWidgets('a review without a reply shows no reply block', (tester) async {
+    await _pump(tester, FakeReviewRepository());
+
+    expect(find.text('Réponse du restaurant'), findsNothing);
+  });
+
+  testWidgets('reporting a review asks for a reason and sends it', (tester) async {
+    final repository = FakeReviewRepository();
+    await _pump(tester, repository, platform: TargetPlatform.iOS);
+
+    await tester.tap(find.text('Signaler').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Pourquoi signalez-vous cet avis ?'), findsOneWidget);
+    await tester.tap(find.text('Offensant ou abusif'));
+    await tester.pumpAndSettle();
+
+    expect(repository.reports, [('r-1', ReviewReportReason.offensive)]);
+    expect(find.text('Merci. Nous allons examiner cet avis.'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
+
+  testWidgets('closing the reason sheet reports nothing', (tester) async {
+    final repository = FakeReviewRepository();
+    await _pump(tester, repository, platform: TargetPlatform.iOS);
+
+    await tester.tap(find.text('Signaler').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+
+    expect(repository.reports, isEmpty);
+  });
+
+  testWidgets('tells the customer when the report is refused, for example already sent', (tester) async {
+    final repository = FakeReviewRepository()
+      ..reportError = const ApiException(kind: ApiErrorKind.domainRuleViolated, code: 'ALREADY_REPORTED');
+    await _pump(tester, repository);
+
+    await tester.tap(find.text('Signaler').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Spam ou publicité'));
+    await tester.pumpAndSettle();
+
+    expect(repository.reports, isEmpty);
+    expect(find.text('Merci. Nous allons examiner cet avis.'), findsNothing);
   });
 }

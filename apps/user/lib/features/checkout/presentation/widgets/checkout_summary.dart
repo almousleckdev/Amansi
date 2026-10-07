@@ -1,9 +1,10 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import '../../../../core/money/money_dto.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../data/checkout_dto.dart';
+import '../../data/checkout_quote_dto.dart';
 
 class CheckoutSummary extends StatelessWidget {
   const CheckoutSummary({
@@ -28,8 +29,19 @@ class CheckoutSummary extends StatelessWidget {
     return Column(
       children: [
         if (quoted != null) ...[
-          _SummaryRow(label: l10n.checkoutDeliveryFeeLabel, value: quoted.deliveryFee.format(localeName)),
+          _SummaryRow(
+            label: quoted.distanceMeters > 0
+                ? l10n.checkoutDeliveryFeeAt(_kilometers(quoted.distanceMeters, localeName))
+                : l10n.checkoutDeliveryFeeLabel,
+            value: quoted.deliveryFee.format(localeName),
+          ),
           _SummaryRow(label: l10n.checkoutServiceFeeLabel, value: quoted.serviceFee.format(localeName)),
+          for (final line in quoted.discounts)
+            _SummaryRow(
+              label: line.isCoupon ? l10n.checkoutCouponLine(line.label) : line.label,
+              value: '-${line.amount.format(localeName)}',
+              color: AmansiColors.success,
+            ),
         ] else if (!hasAddress)
           _Hint(text: l10n.checkoutChooseAddress)
         else if (quote.hasError)
@@ -46,11 +58,15 @@ class CheckoutSummary extends StatelessWidget {
   }
 }
 
+String _kilometers(int meters, String localeName) =>
+    '${NumberFormat('0.0', localeName).format(meters / 1000)} km';
+
 class _SummaryRow extends StatelessWidget {
-  const _SummaryRow({required this.label, required this.value});
+  const _SummaryRow({required this.label, required this.value, this.color = AmansiColors.textPrimary});
 
   final String label;
   final String value;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -58,8 +74,8 @@ class _SummaryRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: const TextStyle(fontSize: 14))),
-          Text(value, style: const TextStyle(fontSize: 14)),
+          Expanded(child: Text(label, style: TextStyle(fontSize: 14, color: color))),
+          Text(value, style: TextStyle(fontSize: 14, color: color)),
         ],
       ),
     );
@@ -82,7 +98,7 @@ class _TotalRow extends StatelessWidget {
           TextSpan(
             children: [
               TextSpan(text: '$label  ', style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14)),
-              TextSpan(text: value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+              TextSpan(text: value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
             ],
           ),
         ),

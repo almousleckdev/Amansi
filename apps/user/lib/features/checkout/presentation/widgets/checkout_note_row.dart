@@ -21,7 +21,7 @@ class CheckoutNoteRow extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s),
           child: Row(
             children: [
-              Text(l10n.checkoutNoteLabel, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+              Text(l10n.checkoutNoteLabel, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               const SizedBox(width: AmansiSpacing.m),
               Expanded(
                 child: Text(

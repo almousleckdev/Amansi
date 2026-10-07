@@ -1,7 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../data/booking_dtos.dart';
+import '../../data/occasion.dart';
 import '../occasion_label.dart';
 
 class BookingOccasionSection extends StatelessWidget {

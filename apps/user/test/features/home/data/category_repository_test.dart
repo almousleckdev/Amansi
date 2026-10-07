@@ -35,20 +35,29 @@ class _RecordingAdapter implements HttpClientAdapter {
 }
 
 void main() {
-  test('lists cuisine categories from the categories endpoint', () async {
+  test('lists the top-level categories from the categories endpoint', () async {
     final adapter = _RecordingAdapter()
       ..nextResponse = [
-        {'id': 'cat-1', 'kind': 'CUISINE', 'name': 'African cuisine', 'displayOrder': 0, 'status': 'ACTIVE'},
-        {'id': 'cat-2', 'kind': 'CUISINE', 'name': 'Desserts', 'displayOrder': 1, 'status': 'ACTIVE'},
+        {
+          'id': 'cat-1',
+          'parentId': null,
+          'name': 'Food & Dining',
+          'slug': 'food-and-dining',
+          'iconUrl': 'https://files.example/food.png',
+          'imageUrl': null,
+        },
+        {'id': 'cat-2', 'parentId': null, 'name': 'Groceries', 'slug': 'groceries'},
       ];
     final client = ApiClient(baseUrl: 'http://unused.invalid')..dio.httpClientAdapter = adapter;
     final repository = CategoryRepository(client);
 
-    final categories = await repository.listCuisineCategories();
+    final categories = await repository.listTopLevelCategories();
 
     expect(adapter.method, 'GET');
     expect(adapter.path, '/api/v1/categories');
-    expect(adapter.queryParameters, {'kind': 'CUISINE'});
-    expect(categories.map((c) => c.name), ['African cuisine', 'Desserts']);
+    expect(adapter.queryParameters, isEmpty);
+    expect(categories.map((c) => c.name), ['Food & Dining', 'Groceries']);
+    expect(categories.first.iconUrl, 'https://files.example/food.png');
+    expect(categories.last.iconUrl, isNull);
   });
 }

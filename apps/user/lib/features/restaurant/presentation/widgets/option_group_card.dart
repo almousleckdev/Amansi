@@ -2,7 +2,8 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../application/item_selection.dart';
-import '../../data/restaurant_menu_dto.dart';
+import '../../data/option_group_dto.dart';
+import '../../data/option_dto.dart';
 import '../option_group_rule.dart';
 
 class OptionGroupCard extends StatelessWidget {
@@ -40,7 +41,7 @@ class OptionGroupCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(group.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                      Text(group.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                       const SizedBox(height: 2),
                       Text(
                         optionGroupRule(l10n, group),

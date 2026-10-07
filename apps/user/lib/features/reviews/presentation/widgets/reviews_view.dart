@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../data/review_dtos.dart';
+import '../../data/review_filter.dart';
+import '../actions/report_review_action.dart';
 import '../providers/location_reviews_provider.dart';
 import 'review_card.dart';
 import 'review_summary_card.dart';
@@ -63,7 +64,7 @@ class _ReviewsViewState extends ConsumerState<ReviewsView> {
               ),
             ),
             const SizedBox(height: AmansiSpacing.m),
-            Text(l10n.recentReviewsTitle, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            Text(l10n.recentReviewsTitle, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: AmansiSpacing.s),
             if (data.items.isEmpty)
               Padding(
@@ -75,7 +76,11 @@ class _ReviewsViewState extends ConsumerState<ReviewsView> {
             for (final review in data.items)
               Padding(
                 padding: const EdgeInsets.only(bottom: AmansiSpacing.s),
-                child: ReviewCard(review: review, now: DateTime.now()),
+                child: ReviewCard(
+                  review: review,
+                  now: DateTime.now(),
+                  onReport: () => reportReview(context, ref, review.id),
+                ),
               ),
           ],
         ),

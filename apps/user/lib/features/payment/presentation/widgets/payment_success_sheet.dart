@@ -38,7 +38,7 @@ class PaymentSuccessSheet extends StatelessWidget {
                 child: Text(
                   '${l10n.paymentSuccessTitle} ${order.total.format(localeName)}',
                   maxLines: 1,
-                  style: const TextStyle(color: AmansiColors.textPrimary, fontSize: 22, fontWeight: FontWeight.w700),
+                  style: const TextStyle(color: AmansiColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w600),
                 ),
               ),
               const SizedBox(height: AmansiSpacing.s),

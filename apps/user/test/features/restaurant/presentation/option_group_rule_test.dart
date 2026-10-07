@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/features/restaurant/data/restaurant_menu_dto.dart';
+import 'package:user_app/features/restaurant/data/option_group_dto.dart';
+import 'package:user_app/features/restaurant/data/option_dto.dart';
 import 'package:user_app/features/restaurant/presentation/option_group_rule.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 

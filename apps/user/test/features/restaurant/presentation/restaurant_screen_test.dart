@@ -4,22 +4,32 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/config/env_config.dart';
+import 'package:user_app/core/network/api_error_kind.dart';
 import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/external_actions_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/core/widgets/error_retry_view.dart';
 import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
+import 'package:user_app/features/cart/presentation/screens/cart_screen.dart';
 import 'package:user_app/features/restaurant/presentation/screens/restaurant_screen.dart';
-import 'package:user_app/features/restaurant/data/restaurant_menu_dto.dart';
-import 'package:user_app/features/reviews/data/review_dtos.dart';
+import 'package:user_app/features/restaurant/data/menu_group_dto.dart';
+import 'package:user_app/features/restaurant/data/option_group_dto.dart';
+import 'package:user_app/features/restaurant/data/option_dto.dart';
+import 'package:user_app/features/payment/presentation/providers/payment_providers.dart';
+import 'package:user_app/features/reviews/data/rating_summary_dto.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/cart_summary_bar.dart';
+import 'package:user_app/features/restaurant/presentation/widgets/item_sheet_body.dart';
+import 'package:user_app/features/restaurant/presentation/widgets/item_sheet_hero_gallery.dart';
+import 'package:user_app/features/restaurant/presentation/widgets/menu_category_rail.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../../../core/platform/support/fake_external_actions.dart';
 import '../../addresses/support/fakes.dart';
 import '../../reviews/support/fakes.dart';
 import '../../cart/support/fakes.dart';
+import '../../checkout/support/fakes.dart' show FakeCheckoutRepository, FakePaymentRepository, FakeCardPaymentLauncher;
+import '../../promotions/support/fake_promotions_repository.dart';
 import '../../home/support/fakes.dart';
 import '../support/fakes.dart';
 
@@ -44,6 +54,7 @@ Future<void> _pump(
   WidgetTester tester,
   _Setup setup, {
   TargetPlatform platform = TargetPlatform.android,
+  List<Override> extraOverrides = const [],
 }) async {
   tester.view.physicalSize = const Size(800, 2000);
   tester.view.devicePixelRatio = 1;
@@ -60,6 +71,8 @@ Future<void> _pump(
         cartRepositoryProvider.overrideWithValue(setup.cart),
         reviewRepositoryProvider.overrideWithValue(setup.reviews),
         externalActionsProvider.overrideWithValue(setup.actions),
+        promotionsRepositoryProvider.overrideWithValue(FakePromotionsRepository()),
+        ...extraOverrides,
       ],
       child: MaterialApp(
         theme: ThemeData(platform: platform),
@@ -315,14 +328,28 @@ void main() {
     expect(find.text(l10n.openStatusLabel), findsWidgets);
   });
 
-  testWidgets('tapping a group chip selects it', (tester) async {
+  testWidgets('the menu groups are a rail beside the products and tapping one selects it', (tester) async {
     await _pump(tester, _Setup());
+    final rail = find.byType(MenuCategoryRail);
 
-    await tester.tap(find.widgetWithText(ActionChip, 'Drinks'));
+    Color? railColorOf(String group) {
+      final item = find.ancestor(
+        of: find.descendant(of: rail, matching: find.text(group)),
+        matching: find.byType(AnimatedContainer),
+      );
+      return ((tester.widget<AnimatedContainer>(item).decoration) as BoxDecoration).color;
+    }
+
+    bool selected(String group) => (railColorOf(group)?.a ?? 0) > 0;
+
+    expect(selected('Burgers'), isTrue);
+    expect(selected('Drinks'), isFalse);
+
+    await tester.tap(find.descendant(of: rail, matching: find.text('Drinks')));
     await tester.pumpAndSettle();
 
-    expect(tester.widget<ActionChip>(find.widgetWithText(ActionChip, 'Drinks')).backgroundColor, AmansiColors.primary);
-    expect(tester.widget<ActionChip>(find.widgetWithText(ActionChip, 'Burgers')).backgroundColor, AmansiColors.surfaceMuted);
+    expect(selected('Drinks'), isTrue);
+    expect(selected('Burgers'), isFalse);
   });
 
   testWidgets('shows the open pill for an open restaurant', (tester) async {
@@ -352,7 +379,7 @@ void main() {
     await _pump(tester, _Setup());
 
     expect(find.byKey(AmansiTabBar.underlineKey), findsOneWidget);
-    expect(find.byType(ActionChip), findsWidgets);
+    expect(find.byType(MenuCategoryRail), findsOneWidget);
     expect(find.byType(CupertinoSlidingSegmentedControl<int>), findsNothing);
     expect(find.byType(CupertinoButton), findsNothing);
 
@@ -444,6 +471,44 @@ void main() {
     expect(find.text('2/6'), findsOneWidget);
   });
 
+  testWidgets('the item sheet photo spans the whole width of the sheet and is tall enough to be appreciated', (tester) async {
+    final storefront = FakeStorefrontRepository()
+      ..menu = buildMenu(
+        menuGroups: [
+          MenuGroupDto(id: 'g-1', name: 'Burgers', products: [buildProduct(images: ['https://img.test/1.png'])]),
+        ],
+      );
+    await _pump(tester, _Setup(storefront: storefront));
+
+    await _openBurger(tester);
+
+    final sheet = tester.getRect(find.byType(ItemSheetBody));
+    final gallery = tester.getRect(find.byType(AmansiImageGallery));
+    expect(gallery.left, sheet.left);
+    expect(gallery.right, sheet.right);
+    expect(gallery.top, sheet.top);
+    expect(gallery.height, greaterThanOrEqualTo(240));
+  });
+
+  testWidgets('the item sheet shows the name and the price together and can be closed from the photo', (tester) async {
+    final storefront = FakeStorefrontRepository()
+      ..menu = buildMenu(
+        menuGroups: [
+          MenuGroupDto(id: 'g-1', name: 'Burgers', products: [buildProduct(images: ['https://img.test/1.png'])]),
+        ],
+      );
+    await _pump(tester, _Setup(storefront: storefront));
+
+    await _openBurger(tester);
+
+    final sheet = find.byType(BottomSheet);
+    expect(find.descendant(of: sheet, matching: find.text('Cheeseburger')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.textContaining('2')), findsWidgets);
+    await tester.tap(find.descendant(of: find.byType(ItemSheetHeroGallery), matching: find.byType(AmansiCircleButton)));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
+  });
+
   testWidgets('the item sheet has no gallery for a product without pictures', (tester) async {
     await _pump(tester, _Setup());
 
@@ -528,5 +593,29 @@ void main() {
 
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.text('Cheeseburger'), findsWidgets);
+  });
+
+  testWidgets('the cart bar opens the cart when it is tapped', (tester) async {
+    final setup = _Setup();
+    setup.cart.cart = buildCart(lines: [buildLine(id: 'l1', quantity: 2)], locationId: 'loc-1');
+    await _pump(tester, setup, extraOverrides: [
+      checkoutRepositoryProvider.overrideWithValue(FakeCheckoutRepository()),
+      paymentRepositoryProvider.overrideWithValue(FakePaymentRepository()),
+      cardPaymentLauncherProvider.overrideWithValue(FakeCardPaymentLauncher()),
+    ]);
+
+    await tester.tap(find.byType(CartSummaryBar));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CartScreen), findsOneWidget);
+  });
+
+  testWidgets('the cart bar is also shown for a cart from another restaurant and names it', (tester) async {
+    final setup = _Setup();
+    setup.cart.cart = buildCart(lines: [buildLine(id: 'l1')], locationId: 'loc-2', businessDisplayName: 'Chez Bakary');
+    await _pump(tester, setup);
+
+    expect(find.byType(CartSummaryBar), findsOneWidget);
+    expect(find.text(_l10n(tester).viewCartOfRestaurant('Chez Bakary')), findsOneWidget);
   });
 }

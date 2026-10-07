@@ -8,11 +8,15 @@ import '../../../../core/time/operating_time.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../restaurant/data/restaurant_menu_dto.dart';
 import '../../application/booking_draft.dart';
-import '../../data/booking_dtos.dart';
+import '../../data/booking_status.dart';
+import '../../data/booking_dto.dart';
+import '../../data/slot_dto.dart';
 import '../booking_error_message.dart';
+import '../providers/booking_providers.dart';
 import '../widgets/booking_dishes_section.dart';
 import '../widgets/booking_field_tag.dart';
 import '../widgets/booking_guests_section.dart';
+import '../widgets/booking_restaurant_card.dart';
 import '../widgets/booking_occasion_section.dart';
 import '../../../../core/widgets/bottom_action_bar.dart';
 import '../widgets/booking_when_section.dart';
@@ -70,6 +74,33 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
         _errorMessage = null;
       });
 
+  SlotsQuery? get _slotsQuery {
+    final day = _draft.date;
+    if (day == null) return null;
+    return (
+      locationId: widget.locationId,
+      day: day,
+      partySize: _draft.partySize,
+      excludingBookingId: widget.existing?.id,
+    );
+  }
+
+  void _settleSlotCheck(AsyncValue<List<SlotDto>> slots) {
+    if (!_draft.slotNeedsCheck) return;
+    slots.whenOrNull(
+      data: (offered) => _afterFrame(() => _draft.confirmSlotAgainst(offered)),
+      error: (_, _) => _afterFrame(_draft.skipSlotCheck),
+    );
+  }
+
+  void _afterFrame(VoidCallback change) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _draft.slotNeedsCheck) setState(change);
+    });
+  }
+
+  void _changeGuests(int guests) => _edit(() => _draft.changePartySize(guests));
+
   Future<void> _pickDate() async {
     final picked = await showAmansiDatePicker(
       context: context,
@@ -105,6 +136,12 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
         _sending = false;
         _errorMessage = describeBookingError(context, error);
       });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _sending = false;
+        _errorMessage = AppLocalizations.of(context).errorGeneric;
+      });
     }
   }
 
@@ -121,6 +158,7 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
 
   String? _missing(AppLocalizations l10n) {
     if (_draft.date == null) return l10n.bookingMissingDate;
+    if (_draft.slotNeedsCheck) return l10n.bookingCheckingAvailability;
     if (!_draft.hasAvailableSlot) return l10n.bookingMissingTime;
     if (!isValidLocalPhoneDigits(_draft.contactPhone)) return l10n.bookingMissingPhone;
     return null;
@@ -130,6 +168,10 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final localeName = Localizations.localeOf(context).languageCode;
+    final slotsQuery = _slotsQuery;
+    if (slotsQuery != null && _draft.slotNeedsCheck) {
+      _settleSlotCheck(ref.watch(bookingSlotsProvider(slotsQuery)));
+    }
     return Scaffold(
       backgroundColor: AmansiColors.surfaceMuted,
       appBar: AmansiAppBar(title: _editing ? l10n.editBookingTitle : l10n.newBookingTitle),
@@ -143,17 +185,19 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
                   _EditNotice(message: l10n.bookingEditNotice),
                   const SizedBox(height: AmansiSpacing.m),
                 ],
+                BookingRestaurantCard(location: widget.menu.location),
+                const SizedBox(height: AmansiSpacing.m),
+                BookingGuestsSection(
+                  partySize: _draft.partySize,
+                  onChanged: _changeGuests,
+                ),
+                const SizedBox(height: AmansiSpacing.m),
                 BookingWhenSection(
                   locationId: widget.locationId,
                   draft: _draft,
                   excludingBookingId: widget.existing?.id,
                   onPickDate: _pickDate,
                   onChooseSlot: (slot) => _edit(() => _draft.chooseSlot(slot)),
-                ),
-                const SizedBox(height: AmansiSpacing.m),
-                BookingGuestsSection(
-                  partySize: _draft.partySize,
-                  onChanged: (guests) => _edit(() => _draft.changePartySize(guests)),
                 ),
                 const SizedBox(height: AmansiSpacing.m),
                 BookingOccasionSection(

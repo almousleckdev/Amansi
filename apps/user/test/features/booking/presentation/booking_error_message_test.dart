@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:user_app/core/network/api_error_kind.dart';
 import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/features/booking/presentation/booking_error_message.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';

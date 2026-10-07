@@ -1,7 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../application/booking_draft.dart';
+import '../../application/draft_dish.dart';
 import 'booking_field_tag.dart';
 
 class BookingDishesSection extends StatelessWidget {
@@ -46,7 +46,7 @@ class BookingDishesSection extends StatelessWidget {
                 Expanded(
                   child: Text(l10n.bookingEstimatedTotal, style: const TextStyle(color: AmansiColors.textMuted)),
                 ),
-                Text(total.format(localeName), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                Text(total.format(localeName), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               ],
             ),
           ],

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/features/reviews/data/review_dtos.dart';
+import 'package:user_app/features/reviews/data/review_filter.dart';
 import 'package:user_app/features/reviews/data/review_repository.dart';
 
 import '../../../support/recording_http_adapter.dart';

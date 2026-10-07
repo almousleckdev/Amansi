@@ -1,5 +1,6 @@
+import '../../../core/money/discount_line_dto.dart';
 import '../../../core/money/money_dto.dart';
-import '../../addresses/data/address_dto.dart';
+import 'rejected_code_dto.dart';
 
 class CheckoutQuoteDto {
   const CheckoutQuoteDto({
@@ -10,6 +11,10 @@ class CheckoutQuoteDto {
     required this.distanceMeters,
     required this.canOrder,
     this.cannotOrderReason,
+    this.minimumOrder,
+    this.discount = const MoneyDto(amountMinorUnits: 0, currency: 'XOF'),
+    this.discounts = const [],
+    this.rejectedCodes = const [],
   });
 
   factory CheckoutQuoteDto.fromJson(Map<String, dynamic> json) => CheckoutQuoteDto(
@@ -20,6 +25,16 @@ class CheckoutQuoteDto {
         distanceMeters: (json['distanceMeters'] as num).toInt(),
         canOrder: json['canOrder'] as bool,
         cannotOrderReason: json['cannotOrderReason'] as String?,
+        minimumOrder: json['minimumOrder'] == null ? null : MoneyDto.fromJson(json['minimumOrder'] as Map<String, dynamic>),
+        discount: json['discount'] == null
+            ? MoneyDto.zero('XOF')
+            : MoneyDto.fromJson(json['discount'] as Map<String, dynamic>),
+        discounts: ((json['discounts'] as List?) ?? const [])
+            .map((line) => DiscountLineDto.fromJson(line as Map<String, dynamic>))
+            .toList(),
+        rejectedCodes: ((json['rejectedCodes'] as List?) ?? const [])
+            .map((code) => RejectedCodeDto.fromJson(code as Map<String, dynamic>))
+            .toList(),
       );
 
   final MoneyDto subtotal;
@@ -29,23 +44,8 @@ class CheckoutQuoteDto {
   final int distanceMeters;
   final bool canOrder;
   final String? cannotOrderReason;
-}
-
-class CheckoutRequestDto {
-  const CheckoutRequestDto({required this.address, this.note});
-
-  final AddressDto address;
-  final String? note;
-
-  Map<String, dynamic> toJson({MoneyDto? expectedTotal}) {
-    final trimmedNote = note?.trim();
-    return {
-      'addressId': address.id,
-      'recipientName': address.recipientName,
-      'recipientPhone': address.recipientPhone,
-      if (trimmedNote != null && trimmedNote.isNotEmpty) 'deliveryNote': trimmedNote,
-      if (expectedTotal != null)
-        'expectedTotal': {'amountMinorUnits': expectedTotal.amountMinorUnits, 'currency': expectedTotal.currency},
-    };
-  }
+  final MoneyDto? minimumOrder;
+  final MoneyDto discount;
+  final List<DiscountLineDto> discounts;
+  final List<RejectedCodeDto> rejectedCodes;
 }

@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/features/booking/data/booking_dtos.dart';
+import 'package:user_app/features/booking/data/occasion.dart';
+import 'package:user_app/features/booking/data/booking_status.dart';
+import 'package:user_app/features/booking/data/slot_dto.dart';
+import 'package:user_app/features/booking/data/booking_dto.dart';
 
 Map<String, dynamic> _bookingJson({String status = 'PENDING', String? reason}) => {
       'id': 'b-1',

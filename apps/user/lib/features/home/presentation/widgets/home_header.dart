@@ -1,6 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import 'notifications_button.dart';
 
 class HomeHeader extends StatelessWidget {
   const HomeHeader({
@@ -8,12 +9,18 @@ class HomeHeader extends StatelessWidget {
     required this.locationLabel,
     required this.onLocationTap,
     required this.onChatTap,
+    required this.onNotificationsTap,
+    required this.unreadCount,
     required this.onSearchTap,
   });
+
+  static const _locationMaxWidth = 170.0;
 
   final Widget locationLabel;
   final VoidCallback onLocationTap;
   final VoidCallback onChatTap;
+  final VoidCallback onNotificationsTap;
+  final int unreadCount;
   final VoidCallback onSearchTap;
 
   @override
@@ -44,7 +51,12 @@ class HomeHeader extends StatelessWidget {
                           children: [
                             const AmansiIcon(AmansiIcons.locationOn, color: Colors.white, size: 20),
                             const SizedBox(width: AmansiSpacing.xs),
-                            Flexible(child: locationLabel),
+                            Flexible(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: _locationMaxWidth),
+                                child: locationLabel,
+                              ),
+                            ),
                             const SizedBox(width: 2),
                             const AmansiIcon(AmansiIcons.chevronRight, color: Colors.white, size: 18),
                           ],
@@ -52,6 +64,8 @@ class HomeHeader extends StatelessWidget {
                       ),
                     ),
                   ),
+                  const SizedBox(width: AmansiSpacing.s),
+                  NotificationsButton(unreadCount: unreadCount, onPressed: onNotificationsTap, tooltip: l10n.notificationsTitle),
                   const SizedBox(width: AmansiSpacing.s),
                   AmansiCircleButton(
                     icon: AmansiIcons.chat,
@@ -63,7 +77,7 @@ class HomeHeader extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: AmansiSpacing.xs),
+              const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
               AmansiSearchBar(
                 hintText: l10n.searchRestaurantHint,
                 readOnly: true,

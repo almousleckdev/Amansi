@@ -1,6 +1,11 @@
 import 'package:user_app/core/money/money_dto.dart';
-import 'package:user_app/features/booking/data/booking_dtos.dart';
+import 'package:user_app/features/booking/data/occasion.dart';
+import 'package:user_app/features/booking/data/booking_status.dart';
+import 'package:user_app/features/booking/data/slot_dto.dart';
+import 'package:user_app/features/booking/data/booking_item_dto.dart';
+import 'package:user_app/features/booking/data/booking_dto.dart';
 import 'package:user_app/features/booking/data/booking_repository.dart';
+import 'package:user_app/features/booking/data/booking_details.dart';
 import 'package:user_app/features/booking/data/new_booking_request.dart';
 
 SlotDto buildSlot({int hour = 19, bool available = true}) => SlotDto(
@@ -40,6 +45,7 @@ BookingDto buildBooking({
 
 class FakeBookingRepository implements BookingRepository {
   List<SlotDto> slots = [buildSlot(hour: 12), buildSlot(hour: 19), buildSlot(hour: 20, available: false)];
+  List<SlotDto> Function(int partySize)? slotsForParty;
   List<BookingDto> bookings = [];
   Exception? createError;
   Exception? reviseError;
@@ -61,7 +67,7 @@ class FakeBookingRepository implements BookingRepository {
   }) async {
     requestedPartySizes.add(partySize);
     requestedExclusions.add(excludingBookingId);
-    return slots;
+    return slotsForParty?.call(partySize) ?? slots;
   }
 
   @override

@@ -3,11 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/shell_providers.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../checkout/presentation/providers/checkout_providers.dart';
 import '../../../home/application/restaurant_filter.dart';
+import '../../../promotions/application/featured_offer.dart';
+import '../../../promotions/presentation/providers/active_promotions_provider.dart';
 import '../../../home/presentation/providers/nearby_storefront_list_provider.dart';
 import '../../../home/presentation/widgets/restaurant_filter_bar.dart';
 import '../../../home/presentation/widgets/restaurant_results.dart';
 import '../widgets/explore_banner.dart';
+import '../widgets/explore_coupon_banner.dart';
 
 class ExploreScreen extends ConsumerStatefulWidget {
   const ExploreScreen({super.key});
@@ -39,6 +43,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     ref.listen<int>(exploreSearchRequestProvider, (_, _) => _searchFocus.requestFocus());
+    ref.listen<int>(exploreOffersRequestProvider, (_, _) => setState(() => _filter = _filter.copyWith(withOffers: true)));
+    final coupon = bestListedCoupon(ref.watch(nearbyOffersProvider).valueOrNull ?? const {});
 
     return Scaffold(
       backgroundColor: AmansiColors.surfaceMuted,
@@ -79,6 +85,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           Expanded(
             child: AmansiRefreshableList(
               onRefresh: () async {
+                ref.invalidate(nearbyOffersProvider);
                 ref.invalidate(nearbyStorefrontListProvider);
                 try {
                   await ref.read(nearbyStorefrontListProvider.future);
@@ -86,9 +93,18 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               },
               padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.m - 4, AmansiSpacing.m, 80),
               children: [
-                ExploreBanner(onAction: _showTableBooking),
+                if (coupon != null)
+                  ExploreCouponBanner(
+                    coupon: coupon,
+                    onAction: () {
+                      ref.read(checkoutCouponProvider.notifier).state = coupon.code;
+                      showAmansiMessage(context, l10n.couponAppliedMessage(coupon.code));
+                    },
+                  )
+                else
+                  ExploreBanner(onAction: _showTableBooking),
                 const SizedBox(height: AmansiSpacing.m),
-                Text(l10n.exploreTitle, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                Text(l10n.exploreTitle, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
                 const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
                 RestaurantResults(filter: _filter, onClearFilters: _clearFilters),
               ],

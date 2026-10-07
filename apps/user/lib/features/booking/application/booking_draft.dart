@@ -1,60 +1,13 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import '../../../core/money/money_dto.dart';
 import '../../../core/time/operating_time.dart';
-import '../data/booking_dtos.dart';
-import '../../restaurant/application/item_selection.dart';
+import '../data/occasion.dart';
+import '../data/slot_dto.dart';
+import '../data/booking_dto.dart';
+import '../data/new_booking_item.dart';
+import '../data/booking_details.dart';
 import '../data/new_booking_request.dart';
-
-class DraftDish {
-  const DraftDish({
-    required this.productId,
-    required this.productName,
-    required this.optionIds,
-    required this.optionNames,
-    required this.quantity,
-    required this.unitPrice,
-  });
-
-  factory DraftDish.fromSelection(ItemSelection selection) {
-    final chosen = selection.product.optionGroups
-        .expand((group) => group.options)
-        .where((option) => selection.isSelected(option.id));
-    return DraftDish(
-      productId: selection.product.id,
-      productName: selection.product.name,
-      optionIds: chosen.map((option) => option.id).toList(),
-      optionNames: chosen.map((option) => option.name).toList(),
-      quantity: selection.quantity,
-      unitPrice: selection.unitPrice,
-    );
-  }
-
-  static const maxQuantity = 20;
-
-  final String productId;
-  final String productName;
-  final List<String> optionIds;
-  final List<String> optionNames;
-  final int quantity;
-  final MoneyDto unitPrice;
-
-  MoneyDto get lineTotal => unitPrice * quantity;
-
-  bool sameChoiceAs(DraftDish other) =>
-      productId == other.productId && _sameOptions(optionIds, other.optionIds);
-
-  DraftDish withQuantity(int newQuantity) => DraftDish(
-        productId: productId,
-        productName: productName,
-        optionIds: optionIds,
-        optionNames: optionNames,
-        quantity: newQuantity.clamp(1, maxQuantity),
-        unitPrice: unitPrice,
-      );
-
-  static bool _sameOptions(List<String> a, List<String> b) =>
-      a.length == b.length && a.toSet().containsAll(b);
-}
+import 'draft_dish.dart';
 
 class BookingDraft {
   BookingDraft({required this.contactPhone});
@@ -94,12 +47,19 @@ class BookingDraft {
   String note = '';
   String contactPhone;
   final List<DraftDish> _dishes = [];
+  bool _slotNeedsCheck = false;
+  bool _slotWasDropped = false;
+
+  bool get slotNeedsCheck => _slotNeedsCheck;
+
+  bool get slotWasDropped => _slotWasDropped;
 
   List<DraftDish> get dishes => List.unmodifiable(_dishes);
 
   bool get hasAvailableSlot => slot != null && slot!.available;
 
-  bool get isReady => date != null && hasAvailableSlot && isValidLocalPhoneDigits(contactPhone);
+  bool get isReady =>
+      date != null && hasAvailableSlot && !_slotNeedsCheck && isValidLocalPhoneDigits(contactPhone);
 
   MoneyDto? get estimatedTotal => _dishes.isEmpty
       ? null
@@ -108,13 +68,37 @@ class BookingDraft {
   void changeDate(DateTime day) {
     date = day;
     slot = null;
+    _slotNeedsCheck = false;
+    _slotWasDropped = false;
   }
 
-  void chooseSlot(SlotDto chosen) => slot = chosen;
+  void chooseSlot(SlotDto chosen) {
+    slot = chosen;
+    _slotNeedsCheck = false;
+    _slotWasDropped = false;
+  }
 
   void changePartySize(int guests) {
-    partySize = guests.clamp(1, maxPartySize);
-    slot = null;
+    final clamped = guests.clamp(1, maxPartySize);
+    if (clamped == partySize) return;
+    partySize = clamped;
+    _slotWasDropped = false;
+    _slotNeedsCheck = slot != null;
+  }
+
+  void skipSlotCheck() => _slotNeedsCheck = false;
+
+  void confirmSlotAgainst(List<SlotDto> slotsForCurrentGuests) {
+    final chosen = slot;
+    if (chosen == null || !_slotNeedsCheck) return;
+    _slotNeedsCheck = false;
+    final stillOpen = slotsForCurrentGuests.where((offered) => offered.startsAt == chosen.startsAt && offered.available);
+    if (stillOpen.isEmpty) {
+      slot = null;
+      _slotWasDropped = true;
+    } else {
+      slot = stillOpen.first;
+    }
   }
 
   void addDish(DraftDish dish) {

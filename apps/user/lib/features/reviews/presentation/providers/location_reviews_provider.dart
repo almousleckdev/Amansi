@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/network_providers.dart';
-import '../../data/review_dtos.dart';
+import '../../data/review_filter.dart';
+import '../../data/location_reviews_dto.dart';
 
 typedef ReviewsQuery = ({String locationId, ReviewFilter filter});
 

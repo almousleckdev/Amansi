@@ -1,5 +1,6 @@
 import '../../../core/money/money_dto.dart';
-import '../data/restaurant_menu_dto.dart';
+import '../data/menu_product_dto.dart';
+import '../data/option_group_dto.dart';
 
 class ItemSelection {
   ItemSelection(this.product);
@@ -16,14 +17,12 @@ class ItemSelection {
 
   bool isSelected(String optionId) => _selectedOptionIds.contains(optionId);
 
-  int selectedCount(OptionGroupDto group) =>
-      group.options.where((option) => isSelected(option.id)).length;
+  int selectedCount(OptionGroupDto group) => group.options.where((option) => isSelected(option.id)).length;
 
   bool canSelectMore(OptionGroupDto group) => selectedCount(group) < group.maxSelections;
 
-  List<OptionGroupDto> get missingRequiredGroups => product.optionGroups
-      .where((group) => group.required && selectedCount(group) < group.minSelections)
-      .toList();
+  List<OptionGroupDto> get missingRequiredGroups =>
+      product.optionGroups.where((group) => group.required && selectedCount(group) < group.minSelections).toList();
 
   bool get isValid => missingRequiredGroups.isEmpty;
 

@@ -7,7 +7,7 @@ import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../profile/presentation/providers/customer_profile_provider.dart';
 import '../../../restaurant/data/restaurant_menu_dto.dart';
-import '../../data/booking_dtos.dart';
+import '../../data/booking_dto.dart';
 import '../booking_error_message.dart';
 import '../providers/booking_providers.dart';
 import '../screens/booking_form_screen.dart';
@@ -127,7 +127,7 @@ class BookingTab extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
           const SizedBox(height: AmansiSpacing.s),
           for (final booking in items)
             Padding(

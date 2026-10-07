@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/features/reviews/data/review_dtos.dart';
+import 'package:user_app/features/reviews/data/review_filter.dart';
+import 'package:user_app/features/reviews/data/rating_summary_dto.dart';
+import 'package:user_app/features/reviews/data/location_reviews_dto.dart';
 
 void main() {
   test('parses a rating summary with its distribution', () {

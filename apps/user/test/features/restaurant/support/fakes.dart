@@ -1,7 +1,12 @@
 import 'package:user_app/core/money/money_dto.dart';
+import 'package:user_app/features/home/data/day_hours_dto.dart';
 import 'package:user_app/features/home/data/storefront_location_dto.dart';
-import 'package:user_app/features/reviews/data/review_dtos.dart';
+import 'package:user_app/features/reviews/data/rating_summary_dto.dart';
 import 'package:user_app/features/restaurant/data/restaurant_menu_dto.dart';
+import 'package:user_app/features/restaurant/data/menu_group_dto.dart';
+import 'package:user_app/features/restaurant/data/menu_product_dto.dart';
+import 'package:user_app/features/restaurant/data/option_group_dto.dart';
+import 'package:user_app/features/restaurant/data/option_dto.dart';
 
 MoneyDto xof(int amount) => MoneyDto(amountMinorUnits: amount, currency: 'XOF');
 

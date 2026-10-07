@@ -1,14 +1,16 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../data/review_dtos.dart';
+import '../../data/review_dto.dart';
 import '../relative_time.dart';
+import 'review_photo_strip.dart';
 
 class ReviewCard extends StatelessWidget {
-  const ReviewCard({super.key, required this.review, required this.now});
+  const ReviewCard({super.key, required this.review, required this.now, this.onReport});
 
   final ReviewDto review;
   final DateTime now;
+  final VoidCallback? onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -26,13 +28,13 @@ class ReviewCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              _Initial(name: review.reviewerName),
+              _Reviewer(name: review.reviewerName, avatarUrl: review.reviewerAvatarUrl),
               const SizedBox(width: AmansiSpacing.m),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(review.reviewerName, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    Text(review.reviewerName, style: const TextStyle(fontWeight: FontWeight.w600)),
                     const SizedBox(height: AmansiSpacing.xs),
                     AmansiStarRating(value: review.rating, size: 14),
                   ],
@@ -48,19 +50,54 @@ class ReviewCard extends StatelessWidget {
             const SizedBox(height: AmansiSpacing.s),
             Text(comment),
           ],
+          if (review.imageUrls.isNotEmpty) ...[
+            const SizedBox(height: AmansiSpacing.s),
+            ReviewPhotoStrip(urls: review.imageUrls),
+          ],
+          if (review.reply != null) ...[
+            const SizedBox(height: AmansiSpacing.s),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(AmansiSpacing.s + AmansiSpacing.xs),
+              decoration: BoxDecoration(
+                color: AmansiColors.surfaceMuted,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.reviewReplyTitle,
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AmansiColors.textMuted),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(review.reply!.body, style: const TextStyle(fontSize: 13)),
+                ],
+              ),
+            ),
+          ],
+          if (onReport != null) ...[
+            const SizedBox(height: AmansiSpacing.xs),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: AmansiTextButton(label: l10n.reviewReportAction, onPressed: onReport!),
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
-class _Initial extends StatelessWidget {
-  const _Initial({required this.name});
+class _Reviewer extends StatelessWidget {
+  const _Reviewer({required this.name, required this.avatarUrl});
 
   final String name;
+  final String? avatarUrl;
 
   @override
   Widget build(BuildContext context) {
+    if (avatarUrl != null) return AmansiAvatar(imageUrl: avatarUrl, size: 44, backgroundColor: AmansiColors.surfaceMuted);
     return Container(
       width: 44,
       height: 44,
@@ -71,7 +108,7 @@ class _Initial extends StatelessWidget {
       ),
       child: Text(
         name.characters.first.toUpperCase(),
-        style: const TextStyle(color: AmansiColors.primary, fontWeight: FontWeight.w700, fontSize: 16),
+        style: const TextStyle(color: AmansiColors.primary, fontWeight: FontWeight.w600, fontSize: 15),
       ),
     );
   }

@@ -35,13 +35,13 @@ class ExploreBanner extends StatelessWidget {
                   ),
                   child: Text(
                     l10n.exploreBannerTag,
-                    style: const TextStyle(color: AmansiColors.surface, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.5),
+                    style: const TextStyle(color: AmansiColors.surface, fontSize: 10, fontWeight: FontWeight.w600, letterSpacing: 0.5),
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   l10n.exploreBannerTitle,
-                  style: const TextStyle(color: AmansiColors.surface, fontSize: 15, fontWeight: FontWeight.w800),
+                  style: const TextStyle(color: AmansiColors.surface, fontSize: 14, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -59,7 +59,7 @@ class ExploreBanner extends StatelessWidget {
               decoration: BoxDecoration(color: AmansiColors.surface, borderRadius: BorderRadius.circular(16)),
               child: Text(
                 l10n.exploreBannerAction,
-                style: const TextStyle(color: AmansiColors.primary, fontWeight: FontWeight.w800, fontSize: 13),
+                style: const TextStyle(color: AmansiColors.primary, fontWeight: FontWeight.w600, fontSize: 13),
               ),
             ),
           ),

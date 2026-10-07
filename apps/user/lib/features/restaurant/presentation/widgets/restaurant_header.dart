@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../home/data/storefront_location_dto.dart';
 import '../../../home/data/storefront_status.dart';
-import '../../../reviews/data/review_dtos.dart';
+import '../../../reviews/data/rating_summary_dto.dart';
 
 class RestaurantHeader extends StatelessWidget {
   const RestaurantHeader({super.key, required this.location});
@@ -52,7 +52,7 @@ class RestaurantHeader extends StatelessWidget {
                   children: [
                     Text(
                       location.businessDisplayName,
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: AmansiSpacing.xs),
                     Text(location.address, style: const TextStyle(color: AmansiColors.textMuted)),
@@ -60,10 +60,7 @@ class RestaurantHeader extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AmansiSpacing.s),
-              AmansiStatusPill(
-                label: pillLabel,
-                tone: _isOpen ? AmansiStatusTone.positive : AmansiStatusTone.negative,
-              ),
+              AmansiStatusPill(label: pillLabel, tone: _isOpen ? AmansiStatusTone.positive : AmansiStatusTone.negative),
             ],
           ),
           if (statusText != pillLabel && !_isOpen) ...[
@@ -81,10 +78,7 @@ class RestaurantHeader extends StatelessWidget {
               ],
             ),
           ],
-          if (showBanner) ...[
-            const SizedBox(height: AmansiSpacing.m),
-            _StatusBanner(message: cannotOrderText),
-          ],
+          if (showBanner) ...[const SizedBox(height: AmansiSpacing.m), _StatusBanner(message: cannotOrderText)],
         ],
       ),
     );
@@ -107,7 +101,7 @@ class _Stat extends StatelessWidget {
           children: [
             ?leading,
             if (leading != null) const SizedBox(width: AmansiSpacing.xs),
-            Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            Text(value, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
           ],
         ),
         Text(

@@ -2,13 +2,14 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import '../../../../core/time/operating_time.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../application/booking_draft.dart';
-import '../../data/booking_dtos.dart';
+import '../../data/slot_dto.dart';
 import '../providers/booking_providers.dart';
 import 'booking_field_tag.dart';
+import 'booking_time_slot_grid.dart';
+import 'booking_time_notice.dart';
 
 class BookingWhenSection extends ConsumerWidget {
   const BookingWhenSection({
@@ -49,6 +50,10 @@ class BookingWhenSection extends ConsumerWidget {
           const SizedBox(height: AmansiSpacing.s),
           Text(l10n.bookingTimeLabel, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 12)),
           const SizedBox(height: AmansiSpacing.s),
+          if (draft.slotWasDropped) ...[
+            BookingTimeNotice(message: l10n.bookingTimeUnavailableForGuests(draft.partySize)),
+            const SizedBox(height: AmansiSpacing.s),
+          ],
           _slots(context, ref, l10n, day),
         ],
       ),
@@ -70,17 +75,10 @@ class BookingWhenSection extends ConsumerWidget {
           error: (error, _) => ErrorRetryView(error: error, onRetry: () => ref.invalidate(bookingSlotsProvider(query))),
           data: (slots) => slots.isEmpty
               ? Text(l10n.bookingNoSlotsMessage, style: const TextStyle(color: AmansiColors.textMuted))
-              : Wrap(
-                  spacing: AmansiSpacing.s,
-                  runSpacing: AmansiSpacing.s,
-                  children: [
-                    for (final slot in slots)
-                      AmansiChip(
-                        label: formatOperatingTime(slot.startsAt),
-                        selected: draft.slot?.startsAt == slot.startsAt,
-                        onPressed: slot.available ? () => onChooseSlot(slot) : null,
-                      ),
-                  ],
+              : BookingTimeSlotGrid(
+                  slots: slots,
+                  selectedStart: draft.slot?.startsAt,
+                  onChoose: onChooseSlot,
                 ),
         );
   }

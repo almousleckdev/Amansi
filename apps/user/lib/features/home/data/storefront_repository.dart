@@ -8,12 +8,13 @@ class StorefrontRepository {
   final ApiClient _client;
   static const _basePath = '/api/v1/customer/storefront/locations';
 
-  Future<List<StorefrontLocationDto>> listNearby({double? latitude, double? longitude}) async {
+  Future<List<StorefrontLocationDto>> listNearby({double? latitude, double? longitude, String? categoryId}) async {
     final response = await _client.get(
       _basePath,
       queryParameters: {
         'lat': ?latitude,
         'lng': ?longitude,
+        'categoryId': ?categoryId,
       },
     );
     final items = (response.data as Map<String, dynamic>)['items'] as List;

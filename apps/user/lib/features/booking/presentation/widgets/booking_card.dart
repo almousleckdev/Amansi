@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/time/operating_time.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../data/booking_dtos.dart';
+import '../../data/booking_status.dart';
+import '../../data/booking_dto.dart';
 import '../occasion_label.dart';
 
 class BookingCard extends StatelessWidget {
@@ -49,37 +50,41 @@ class BookingCard extends StatelessWidget {
                     Text(
                       '${toBeginningOfSentenceCase(DateFormat.EEEE(localeName).format(when), localeName)} · '
                       '${formatOperatingTime(booking.startsAt)}',
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '${l10n.bookingGuestsCount(booking.partySize)} · ${occasionLabel(l10n, booking.occasion)}',
                       style: const TextStyle(color: AmansiColors.textMuted),
                     ),
-                    const SizedBox(height: AmansiSpacing.s),
-                    AmansiStatusPill(label: _statusLabel(l10n), tone: _tone),
                   ],
                 ),
               ),
+              const SizedBox(width: AmansiSpacing.s),
+              AmansiStatusPill(label: _statusLabel(l10n), tone: _tone),
             ],
           ),
           if (dishCount > 0) ...[
             const SizedBox(height: AmansiSpacing.m),
-            Row(
-              children: [
-                for (final item in booking.items.take(_visibleDishImages))
-                  Padding(
-                    padding: const EdgeInsets.only(right: AmansiSpacing.xs),
-                    child: AmansiImageTile(url: item.imageUrl, size: 36, placeholder: AmansiIcons.restaurant),
+            Container(
+              padding: const EdgeInsets.all(AmansiSpacing.s),
+              decoration: BoxDecoration(color: AmansiColors.surfaceMuted, borderRadius: BorderRadius.circular(12)),
+              child: Row(
+                children: [
+                  for (final item in booking.items.take(_visibleDishImages))
+                    Padding(
+                      padding: const EdgeInsets.only(right: AmansiSpacing.xs),
+                      child: AmansiImageTile(url: item.imageUrl, size: 36, placeholder: AmansiIcons.restaurant),
+                    ),
+                  const SizedBox(width: AmansiSpacing.xs),
+                  Expanded(
+                    child: Text(
+                      '${l10n.bookingDishesCount(dishCount)} · ${booking.estimatedTotal.format(localeName)}',
+                      style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13),
+                    ),
                   ),
-                const SizedBox(width: AmansiSpacing.xs),
-                Expanded(
-                  child: Text(
-                    '${l10n.bookingDishesCount(dishCount)} · ${booking.estimatedTotal.format(localeName)}',
-                    style: const TextStyle(color: AmansiColors.textMuted),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
           if (reason != null) ...[
@@ -155,9 +160,9 @@ class _DateBadge extends StatelessWidget {
         children: [
           Text(
             month,
-            style: const TextStyle(color: AmansiColors.primary, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5),
+            style: const TextStyle(color: AmansiColors.primary, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.5),
           ),
-          Text(day, style: const TextStyle(color: AmansiColors.primary, fontSize: 16, fontWeight: FontWeight.w800)),
+          Text(day, style: const TextStyle(color: AmansiColors.primary, fontSize: 15, fontWeight: FontWeight.w600)),
         ],
       ),
     );

@@ -8,6 +8,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../addresses/presentation/providers/selected_address_provider.dart';
 import '../../../checkout/presentation/providers/checkout_actions.dart';
 import '../../../checkout/presentation/providers/checkout_providers.dart';
+import '../../../checkout/presentation/widgets/checkout_coupon_row.dart';
 import '../../../checkout/presentation/widgets/checkout_note_row.dart';
 import '../../../checkout/presentation/widgets/checkout_summary.dart';
 import '../../../home/data/storefront_status.dart';
@@ -119,7 +120,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                   children: [
                     Text(
                       l10n.cartSubmitTitle,
-                      style: const TextStyle(color: AmansiColors.surface, fontSize: 15, fontWeight: FontWeight.w700),
+                      style: const TextStyle(color: AmansiColors.surface, fontSize: 14, fontWeight: FontWeight.w600),
                     ),
                     const Align(
                       alignment: AlignmentDirectional.centerStart,
@@ -174,7 +175,11 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     final notifier = ref.read(cartProvider.notifier);
     final quote = ref.watch(checkoutQuoteProvider);
     final reasonCode = cart.canOrder ? quote.valueOrNull?.cannotOrderReason : cart.cannotOrderReason;
-    final reason = describeCannotOrderReason(l10n, reasonCode);
+    final reason = describeCannotOrderReason(
+      l10n,
+      reasonCode,
+      minimumOrder: quote.valueOrNull?.minimumOrder?.format(localeName),
+    );
     return ListView(
       padding: EdgeInsets.fromLTRB(
         AmansiSpacing.m,
@@ -204,7 +209,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
               if (cart.location != null) ...[
                 Text(
                   '${cart.location!.businessDisplayName} · ${cart.location!.name}',
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: AmansiSpacing.s),
                 const AmansiDivider(),
@@ -228,6 +233,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
           ),
         ),
         const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
+        const CheckoutCouponRow(),
+        const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
         const CheckoutNoteRow(),
       ],
     );
@@ -248,7 +255,7 @@ class _EmptyCart extends StatelessWidget {
           children: [
             const AmansiIconBadge(icon: AmansiIcons.cart, size: 64),
             const SizedBox(height: AmansiSpacing.m),
-            Text(l10n.cartEmptyMessage, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            Text(l10n.cartEmptyMessage, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: AmansiSpacing.xs),
             Text(l10n.cartEmptyHint, textAlign: TextAlign.center, style: const TextStyle(color: AmansiColors.textMuted)),
           ],

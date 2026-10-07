@@ -3,13 +3,20 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:user_app/core/network/api_error_kind.dart';
 import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/network_providers.dart';
+import 'package:user_app/features/addresses/data/recipient_gender.dart';
 import 'package:user_app/features/addresses/data/address_dto.dart';
 import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
 import 'package:user_app/features/addresses/presentation/screens/address_list_screen.dart';
 import 'package:user_app/features/cart/data/cart_dto.dart';
+import 'package:user_app/features/cart/data/cart_line_dto.dart';
 import 'package:user_app/features/cart/presentation/screens/cart_screen.dart';
+import 'package:user_app/core/money/discount_line_dto.dart';
+import 'package:user_app/features/promotions/data/location_offers_dto.dart';
+import 'package:user_app/core/money/money_dto.dart';
+import 'package:user_app/features/checkout/data/rejected_code_dto.dart';
 import 'package:user_app/features/checkout/presentation/screens/checkout_note_screen.dart';
 import 'package:user_app/features/payment/presentation/providers/payment_providers.dart';
 import 'package:user_app/features/payment/presentation/screens/payment_screen.dart';
@@ -17,6 +24,7 @@ import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../../addresses/support/fakes.dart';
 import '../../checkout/support/fakes.dart';
+import '../../promotions/support/fake_promotions_repository.dart';
 import '../support/fakes.dart';
 import 'package:user_app/features/cart/presentation/widgets/cart_checkout_bar.dart';
 
@@ -25,6 +33,7 @@ Future<FakeCartRepository> _pump(
   CartDto? cart,
   AddressDto? address,
   FakeCheckoutRepository? checkout,
+  FakePromotionsRepository? promotions,
   TargetPlatform platform = TargetPlatform.android,
 }) async {
   final repository = FakeCartRepository()..cart = cart ?? buildCart(lines: [buildLine(id: 'l1', quantity: 2), buildLine(id: 'l2')]);
@@ -34,6 +43,7 @@ Future<FakeCartRepository> _pump(
       overrides: [
         cartRepositoryProvider.overrideWithValue(repository),
         checkoutRepositoryProvider.overrideWithValue(checkout ?? FakeCheckoutRepository()),
+        promotionsRepositoryProvider.overrideWithValue(promotions ?? FakePromotionsRepository()),
         paymentRepositoryProvider.overrideWithValue(FakePaymentRepository()),
         cardPaymentLauncherProvider.overrideWithValue(FakeCardPaymentLauncher()),
         addressRepositoryProvider.overrideWithValue(addresses),
@@ -54,7 +64,7 @@ Future<FakeCartRepository> _pump(
 
 Future<void> _openNote(WidgetTester tester) async {
   final row = find.text(_l10n(tester).checkoutNoteEmpty);
-  await tester.ensureVisible(row);
+  await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
   await tester.pumpAndSettle();
   await tester.tap(row);
   await tester.pumpAndSettle();
@@ -193,7 +203,7 @@ void main() {
     await _pump(tester, address: buildAddress(isDefault: true));
     final l10n = _l10n(tester);
 
-    expect(find.text(l10n.checkoutDeliveryFeeLabel), findsOneWidget);
+    expect(find.text(l10n.checkoutDeliveryFeeAt('3.0 km')), findsOneWidget);
     expect(find.text('800 FCFA'), findsOneWidget);
     expect(find.text(l10n.checkoutServiceFeeLabel), findsOneWidget);
     expect(find.text('1,125 FCFA'), findsOneWidget);
@@ -218,7 +228,7 @@ void main() {
     final l10n = _l10n(tester);
 
     expect(find.text(l10n.checkoutChooseAddress), findsOneWidget);
-    expect(find.text(l10n.checkoutDeliveryFeeLabel), findsNothing);
+    expect(find.textContaining(l10n.checkoutDeliveryFeeLabel), findsNothing);
     await tester.tap(find.text(l10n.checkoutAction));
     await tester.pumpAndSettle();
     expect(checkout.placedRequests, isEmpty);
@@ -235,7 +245,7 @@ void main() {
     await tester.tap(find.text(l10n.checkoutQuoteFailed));
     await tester.pumpAndSettle();
 
-    expect(find.text(l10n.checkoutDeliveryFeeLabel), findsOneWidget);
+    expect(find.text(l10n.checkoutDeliveryFeeAt('3.0 km')), findsOneWidget);
   });
 
   testWidgets('explains why the quote cannot be ordered, for example a delivery address too far', (tester) async {
@@ -245,6 +255,18 @@ void main() {
     final l10n = _l10n(tester);
 
     expect(find.text(l10n.reasonOutsideDeliveryAreaMessage), findsOneWidget);
+    await tester.tap(find.text(l10n.checkoutAction));
+    await tester.pumpAndSettle();
+    expect(checkout.placedRequests, isEmpty);
+  });
+
+  testWidgets('tells the customer the minimum order, taken from the server, when the cart is too small', (tester) async {
+    final checkout = FakeCheckoutRepository()
+      ..quoteResult = buildQuote(canOrder: false, cannotOrderReason: 'BELOW_MINIMUM_ORDER', minimumOrder: 6000);
+    await _pump(tester, address: buildAddress(isDefault: true), checkout: checkout);
+    final l10n = _l10n(tester);
+
+    expect(find.text(l10n.reasonBelowMinimumOrderMessage(xof(6000).format('en'))), findsOneWidget);
     await tester.tap(find.text(l10n.checkoutAction));
     await tester.pumpAndSettle();
     expect(checkout.placedRequests, isEmpty);
@@ -452,5 +474,140 @@ void main() {
 
     expect(find.byType(CupertinoAlertDialog), findsOneWidget);
     expect(find.byType(AlertDialog), findsNothing);
+  });
+
+  testWidgets('a promo code is sent with the quote, shown as a discount line and lowers the total', (tester) async {
+    final checkout = FakeCheckoutRepository();
+    await _pump(tester, address: buildAddress(isDefault: true), checkout: checkout);
+    final l10n = _l10n(tester);
+    checkout.quoteResult = buildQuote(
+      discount: xof(500),
+      discounts: const [DiscountLineDto(label: 'SAVE500', target: 'FOOD', amount: MoneyDto(amountMinorUnits: 500, currency: 'XOF'))],
+    );
+
+    final row = find.text(l10n.checkoutCouponEmpty);
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(tester.widget<AmansiButton>(find.widgetWithText(AmansiButton, l10n.checkoutCouponApply)).onPressed, isNull);
+    await tester.enterText(find.byType(TextField), 'save500');
+    await tester.pump();
+    await tester.tap(find.text(l10n.checkoutCouponApply));
+    await tester.pumpAndSettle();
+
+    expect(checkout.quoteRequests.last.couponCodes, ['SAVE500']);
+    expect(find.text('SAVE500'), findsNWidgets(2));
+    expect(find.text('-500 FCFA'), findsOneWidget);
+    expect(find.descendant(of: find.byType(CartCheckoutBar), matching: find.text('8,925 FCFA')), findsOneWidget);
+  });
+
+  testWidgets('says why a code was refused', (tester) async {
+    final checkout = FakeCheckoutRepository();
+    await _pump(tester, address: buildAddress(isDefault: true), checkout: checkout);
+    final l10n = _l10n(tester);
+    checkout.quoteResult = buildQuote(rejectedCodes: const [RejectedCodeDto(code: 'OLDCODE1', reason: 'EXPIRED')]);
+
+    final row = find.text(l10n.checkoutCouponEmpty);
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'OLDCODE1');
+    await tester.pump();
+    await tester.tap(find.text(l10n.checkoutCouponApply));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.couponRejectedLine('OLDCODE1', l10n.couponExpired)), findsOneWidget);
+  });
+
+  testWidgets('placing the order sends the code, and the code is forgotten afterwards', (tester) async {
+    final checkout = FakeCheckoutRepository();
+    await _pump(tester, address: buildAddress(isDefault: true), checkout: checkout);
+    final l10n = _l10n(tester);
+
+    final row = find.text(l10n.checkoutCouponEmpty);
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'SAVE500');
+    await tester.pump();
+    await tester.tap(find.text(l10n.checkoutCouponApply));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.checkoutAction));
+    await tester.pumpAndSettle();
+
+    expect(checkout.placedRequests.single.couponCodes, ['SAVE500']);
+    expect(find.byType(PaymentScreen), findsOneWidget);
+  });
+
+  testWidgets('a code can be removed again', (tester) async {
+    final checkout = FakeCheckoutRepository();
+    await _pump(tester, address: buildAddress(isDefault: true), checkout: checkout);
+    final l10n = _l10n(tester);
+
+    final row = find.text(l10n.checkoutCouponEmpty);
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'SAVE500');
+    await tester.pump();
+    await tester.tap(find.text(l10n.checkoutCouponApply));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SAVE500'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.checkoutCouponRemove));
+    await tester.pumpAndSettle();
+
+    expect(checkout.quoteRequests.last.couponCodes, isEmpty);
+    expect(find.text(l10n.checkoutCouponEmpty), findsOneWidget);
+  });
+
+  testWidgets('the code screen lists the codes of the restaurant and applies the one that is tapped', (tester) async {
+    final checkout = FakeCheckoutRepository();
+    final promotions = FakePromotionsRepository()
+      ..offers = {
+        'loc-1': LocationOffersDto(locationId: 'loc-1', promotions: const [], coupons: [buildCouponOffer(code: 'AWA10', description: null)]),
+      };
+    await _pump(tester, address: buildAddress(isDefault: true), checkout: checkout, promotions: promotions);
+    final l10n = _l10n(tester);
+
+    final row = find.text(l10n.checkoutCouponEmpty);
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.checkoutAvailableCodes), findsOneWidget);
+    await tester.tap(find.byKey(const Key('available-AWA10')));
+    await tester.pumpAndSettle();
+
+    expect(checkout.quoteRequests.last.couponCodes, ['AWA10']);
+  });
+
+  testWidgets('a refused code says the restaurant promotion still applies when there is one', (tester) async {
+    final checkout = FakeCheckoutRepository();
+    await _pump(tester, address: buildAddress(isDefault: true), checkout: checkout);
+    final l10n = _l10n(tester);
+    checkout.quoteResult = buildQuote(
+      discount: xof(1500),
+      discounts: const [DiscountLineDto(label: 'Testing promotion', target: 'FOOD', amount: MoneyDto(amountMinorUnits: 1500, currency: 'XOF'))],
+      rejectedCodes: const [RejectedCodeDto(code: '1234', reason: 'UNKNOWN_CODE')],
+    );
+
+    final row = find.text(l10n.checkoutCouponEmpty);
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '1234');
+    await tester.pump();
+    await tester.tap(find.text(l10n.checkoutCouponApply));
+    await tester.pumpAndSettle();
+
+    expect(find.text('${l10n.couponRejectedLine('1234', l10n.couponUnknown)} ${l10n.couponStillPromotion}'), findsOneWidget);
+    expect(find.text('Testing promotion'), findsOneWidget);
+    expect(find.text('-1,500 FCFA'), findsOneWidget);
   });
 }

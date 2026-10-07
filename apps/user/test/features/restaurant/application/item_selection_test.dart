@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/money/money_dto.dart';
 import 'package:user_app/features/restaurant/application/item_selection.dart';
-import 'package:user_app/features/restaurant/data/restaurant_menu_dto.dart';
+import 'package:user_app/features/restaurant/data/menu_product_dto.dart';
+import 'package:user_app/features/restaurant/data/option_group_dto.dart';
+import 'package:user_app/features/restaurant/data/option_dto.dart';
 
 MoneyDto _xof(int amount) => MoneyDto(amountMinorUnits: amount, currency: 'XOF');
 

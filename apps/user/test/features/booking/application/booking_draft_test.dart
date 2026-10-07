@@ -1,9 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/money/money_dto.dart';
+import 'package:user_app/features/booking/application/draft_dish.dart';
 import 'package:user_app/features/booking/application/booking_draft.dart';
-import 'package:user_app/features/booking/data/booking_dtos.dart';
+import 'package:user_app/features/booking/data/occasion.dart';
+import 'package:user_app/features/booking/data/booking_status.dart';
+import 'package:user_app/features/booking/data/slot_dto.dart';
+import 'package:user_app/features/booking/data/booking_item_dto.dart';
+import 'package:user_app/features/booking/data/booking_dto.dart';
 import 'package:user_app/features/restaurant/application/item_selection.dart';
-import 'package:user_app/features/restaurant/data/restaurant_menu_dto.dart';
+import 'package:user_app/features/restaurant/data/menu_product_dto.dart';
+import 'package:user_app/features/restaurant/data/option_group_dto.dart';
+import 'package:user_app/features/restaurant/data/option_dto.dart';
 
 SlotDto _slot({bool available = true, String at = '2026-10-10T19:00:00Z'}) =>
     SlotDto(startsAt: DateTime.parse(at), available: available, remainingSeats: available ? 10 : 0);
@@ -63,13 +70,82 @@ void main() {
     expect(draft.isReady, isFalse);
   });
 
-  test('changing the number of guests forgets the chosen slot because room may differ', () {
-    final draft = _readyDraft();
+  group('changing the number of guests', () {
+    test('keeps the chosen time but waits until it is checked for the new party', () {
+      final draft = _readyDraft();
 
-    draft.changePartySize(6);
+      draft.changePartySize(6);
 
-    expect(draft.partySize, 6);
-    expect(draft.slot, isNull);
+      expect(draft.partySize, 6);
+      expect(draft.slot?.startsAt, _slot().startsAt);
+      expect(draft.slotNeedsCheck, isTrue);
+      expect(draft.isReady, isFalse);
+    });
+
+    test('keeps the time when it is still open for the new party and becomes ready again', () {
+      final draft = _readyDraft();
+      draft.changePartySize(6);
+
+      draft.confirmSlotAgainst([_slot(at: '2026-10-10T18:00:00Z'), _slot()]);
+
+      expect(draft.slot?.startsAt, _slot().startsAt);
+      expect(draft.slotNeedsCheck, isFalse);
+      expect(draft.slotWasDropped, isFalse);
+      expect(draft.isReady, isTrue);
+    });
+
+    test('drops the time and says so when it is full for the new party', () {
+      final draft = _readyDraft();
+      draft.changePartySize(12);
+
+      draft.confirmSlotAgainst([_slot(available: false)]);
+
+      expect(draft.slot, isNull);
+      expect(draft.slotWasDropped, isTrue);
+      expect(draft.slotNeedsCheck, isFalse);
+      expect(draft.isReady, isFalse);
+    });
+
+    test('drops the time when the restaurant no longer offers it at all', () {
+      final draft = _readyDraft();
+      draft.changePartySize(3);
+
+      draft.confirmSlotAgainst([_slot(at: '2026-10-10T20:00:00Z')]);
+
+      expect(draft.slot, isNull);
+      expect(draft.slotWasDropped, isTrue);
+    });
+
+    test('does nothing when no time was chosen yet', () {
+      final draft = BookingDraft(contactPhone: '70000001')..changeDate(DateTime(2026, 10, 10));
+
+      draft.changePartySize(5);
+
+      expect(draft.slotNeedsCheck, isFalse);
+      draft.confirmSlotAgainst([_slot()]);
+      expect(draft.slot, isNull);
+      expect(draft.slotWasDropped, isFalse);
+    });
+
+    test('going back to the same number of guests does not ask for a new check', () {
+      final draft = _readyDraft();
+
+      draft.changePartySize(draft.partySize);
+
+      expect(draft.slotNeedsCheck, isFalse);
+      expect(draft.isReady, isTrue);
+    });
+
+    test('choosing a time again clears the warning', () {
+      final draft = _readyDraft();
+      draft.changePartySize(12);
+      draft.confirmSlotAgainst([_slot(available: false)]);
+
+      draft.chooseSlot(_slot(at: '2026-10-10T20:00:00Z'));
+
+      expect(draft.slotWasDropped, isFalse);
+      expect(draft.isReady, isTrue);
+    });
   });
 
   test('the party stays between one and the maximum', () {
@@ -226,10 +302,11 @@ void main() {
       expect(BookingDraft.fromBooking(booking(note: null)).note, '');
     });
 
-    test('forgets the time when the guests change, as for a new request', () {
+    test('keeps the time when the guests change, until it is checked, as for a new request', () {
       final draft = BookingDraft.fromBooking(booking())..changePartySize(7);
 
-      expect(draft.slot, isNull);
+      expect(draft.slot, isNotNull);
+      expect(draft.slotNeedsCheck, isTrue);
       expect(draft.isReady, isFalse);
     });
   });

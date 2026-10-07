@@ -19,12 +19,14 @@ class RestaurantFilterBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final chips = [
+      (l10n.filterPromotions, filter.withOffers, () => onChanged(filter.copyWith(withOffers: !filter.withOffers))),
+      (l10n.filterFreeDelivery, filter.freeDelivery, () => onChanged(filter.copyWith(freeDelivery: !filter.freeDelivery))),
       (l10n.filterOpenNow, filter.openNow, () => onChanged(filter.copyWith(openNow: !filter.openNow))),
       (l10n.filterTopRated, filter.topRated, () => onChanged(filter.copyWith(topRated: !filter.topRated))),
       (l10n.filterTableBooking, filter.tableBooking, () => onChanged(filter.copyWith(tableBooking: !filter.tableBooking))),
     ];
     return SizedBox(
-      height: 32,
+      height: 38,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m),

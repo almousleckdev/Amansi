@@ -7,7 +7,7 @@ import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/core/widgets/error_retry_view.dart';
 import 'package:user_app/features/explore/presentation/screens/explore_screen.dart';
 import 'package:user_app/features/home/data/storefront_location_dto.dart';
-import 'package:user_app/features/reviews/data/review_dtos.dart';
+import 'package:user_app/features/reviews/data/rating_summary_dto.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../addresses/support/fakes.dart';
@@ -191,6 +191,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(TextField), findsNothing);
-    expect(find.byType(AmansiFilterChip), findsNWidgets(3));
+    expect(find.byType(AmansiFilterChip), findsNWidgets(5));
   });
 }

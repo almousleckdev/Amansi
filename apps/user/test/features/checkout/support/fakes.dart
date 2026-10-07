@@ -1,11 +1,25 @@
+import 'package:user_app/core/money/discount_line_dto.dart';
 import 'package:user_app/core/money/money_dto.dart';
+import 'package:user_app/features/checkout/data/rejected_code_dto.dart';
 import 'package:user_app/core/network/api_exception.dart';
-import 'package:user_app/features/checkout/data/checkout_dto.dart';
+import 'package:user_app/features/checkout/data/checkout_quote_dto.dart';
+import 'package:user_app/features/checkout/data/checkout_request_dto.dart';
 import 'package:user_app/features/checkout/data/checkout_repository.dart';
+import 'package:user_app/features/orders/data/delivery_details_change.dart';
+import 'package:user_app/features/orders/data/order_status.dart';
 import 'package:user_app/features/orders/data/order_dto.dart';
+import 'package:user_app/features/orders/data/order_business_dto.dart';
+import 'package:user_app/features/orders/data/order_location_dto.dart';
+import 'package:user_app/features/orders/data/order_delivery_dto.dart';
+import 'package:user_app/features/orders/data/order_line_dto.dart';
+import 'package:user_app/features/orders/data/order_page.dart';
 import 'package:user_app/features/orders/data/order_repository.dart';
+import 'package:user_app/features/payment/data/card_payment_outcome.dart';
+import 'package:user_app/features/payment/data/card_payment_result.dart';
 import 'package:user_app/features/payment/data/card_payment_launcher.dart';
-import 'package:user_app/features/payment/data/payment_dto.dart';
+import 'package:user_app/features/payment/data/payment_status.dart';
+import 'package:user_app/features/payment/data/started_payment_dto.dart';
+import 'package:user_app/features/payment/data/payment_status_dto.dart';
 import 'package:user_app/features/payment/data/payment_repository.dart';
 
 MoneyDto xof(int amount) => MoneyDto(amountMinorUnits: amount, currency: 'XOF');
@@ -16,15 +30,23 @@ CheckoutQuoteDto buildQuote({
   int serviceFee = 1125,
   bool canOrder = true,
   String? cannotOrderReason,
+  int minimumOrder = 5000,
+  MoneyDto? discount,
+  List<DiscountLineDto> discounts = const [],
+  List<RejectedCodeDto> rejectedCodes = const [],
 }) =>
     CheckoutQuoteDto(
       subtotal: xof(subtotal),
       deliveryFee: xof(deliveryFee),
       serviceFee: xof(serviceFee),
-      total: xof(subtotal + deliveryFee + serviceFee),
+      discount: discount ?? xof(0),
+      discounts: discounts,
+      rejectedCodes: rejectedCodes,
+      total: xof(subtotal + deliveryFee + serviceFee - (discount?.amountMinorUnits ?? 0)),
       distanceMeters: 3000,
       canOrder: canOrder,
       cannotOrderReason: cannotOrderReason,
+      minimumOrder: xof(minimumOrder),
     );
 
 OrderLineDto buildOrderLine({String name = 'Cheeseburger', int quantity = 2, String? imageUrl}) => OrderLineDto(
@@ -111,12 +133,20 @@ class FakeOrderRepository implements OrderRepository {
   ApiException? listError;
   ApiException? cancelError;
   final List<String> cancelled = [];
+  final List<String> cancelReasons = [];
+  final List<String> expedited = [];
+  final List<String> removed = [];
+  final List<bool> includedRemoved = [];
+  ApiException? removeError;
+  final List<DeliveryDetailsChange> detailChanges = [];
+  ApiException? requestError;
   int listCalls = 0;
   int pageSize = 20;
 
   @override
-  Future<OrderPage> list({int page = 0, int size = 20}) async {
+  Future<OrderPage> list({int page = 0, int size = 20, bool includeRemoved = false}) async {
     listCalls++;
+    includedRemoved.add(includeRemoved);
     if (listError != null) throw listError!;
     final start = page * size;
     final items = orders.skip(start).take(size).toList();
@@ -124,12 +154,34 @@ class FakeOrderRepository implements OrderRepository {
   }
 
   @override
+  Future<void> removeFromHistory(String orderId) async {
+    if (removeError != null) throw removeError!;
+    removed.add(orderId);
+    orders.removeWhere((order) => order.id == orderId);
+  }
+
+  @override
   Future<OrderDto> get(String orderId) async => orders.firstWhere((order) => order.id == orderId);
 
   @override
-  Future<OrderDto> cancel(String orderId) async {
+  Future<OrderDto> requestExpedite(String orderId) async {
+    if (requestError != null) throw requestError!;
+    expedited.add(orderId);
+    return orders.firstWhere((order) => order.id == orderId);
+  }
+
+  @override
+  Future<OrderDto> changeDeliveryDetails(String orderId, DeliveryDetailsChange change) async {
+    if (requestError != null) throw requestError!;
+    detailChanges.add(change);
+    return orders.firstWhere((order) => order.id == orderId);
+  }
+
+  @override
+  Future<OrderDto> cancel(String orderId, String reason) async {
     if (cancelError != null) throw cancelError!;
     cancelled.add(orderId);
+    cancelReasons.add(reason);
     final index = orders.indexWhere((order) => order.id == orderId);
     final current = orders[index];
     orders[index] = buildOrder(id: current.id, reference: current.reference, status: OrderStatus.cancelled);

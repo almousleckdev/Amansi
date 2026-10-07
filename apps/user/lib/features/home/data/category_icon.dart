@@ -35,6 +35,13 @@ const _categoryGlyphs = <String, IconData>{
   'poulet': LucideIcons.drumstick,
   'juices': LucideIcons.citrus,
   'jus': LucideIcons.citrus,
+  'food & dining': LucideIcons.utensils,
+  'coffee & tea': LucideIcons.coffee,
+  'groceries': LucideIcons.shoppingBasket,
+  'fresh food': LucideIcons.apple,
+  'bakery & pastries': LucideIcons.croissant,
+  'flowers & gifts': LucideIcons.gift,
+  'convenience': LucideIcons.store,
   'dinner': LucideIcons.utensils,
   'lunch': LucideIcons.utensils,
 };

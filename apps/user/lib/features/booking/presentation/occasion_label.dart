@@ -1,5 +1,5 @@
 import '../../../l10n/generated/app_localizations.dart';
-import '../data/booking_dtos.dart';
+import '../data/occasion.dart';
 
 String occasionLabel(AppLocalizations l10n, Occasion occasion) => switch (occasion) {
       Occasion.dinner => l10n.occasionDinner,

@@ -5,7 +5,7 @@ import '../../data/category_dto.dart';
 class CategoryListNotifier extends AutoDisposeAsyncNotifier<List<CategoryDto>> {
   @override
   Future<List<CategoryDto>> build() {
-    return ref.read(categoryRepositoryProvider).listCuisineCategories();
+    return ref.read(categoryRepositoryProvider).listTopLevelCategories();
   }
 }
 

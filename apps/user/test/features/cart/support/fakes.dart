@@ -1,5 +1,7 @@
 import 'package:user_app/core/money/money_dto.dart';
 import 'package:user_app/features/cart/data/cart_dto.dart';
+import 'package:user_app/features/cart/data/cart_location_dto.dart';
+import 'package:user_app/features/cart/data/cart_line_dto.dart';
 import 'package:user_app/features/cart/data/cart_repository.dart';
 
 CartDto buildCart({

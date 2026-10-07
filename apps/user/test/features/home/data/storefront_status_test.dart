@@ -58,6 +58,14 @@ void main() {
     expect(describeCannotOrderReason(l10n, 'OUTSIDE_DELIVERY_AREA'), l10n.reasonOutsideDeliveryAreaMessage);
   });
 
+  testWidgets('names the minimum order only when the server gave its amount', (tester) async {
+    final l10n = await _l10n(tester);
+
+    expect(describeCannotOrderReason(l10n, 'BELOW_MINIMUM_ORDER', minimumOrder: '5 000 FCFA'),
+        l10n.reasonBelowMinimumOrderMessage('5 000 FCFA'));
+    expect(describeCannotOrderReason(l10n, 'BELOW_MINIMUM_ORDER'), isNull);
+  });
+
   testWidgets('returns null for a null or unrecognized reason code', (tester) async {
     final l10n = await _l10n(tester);
 

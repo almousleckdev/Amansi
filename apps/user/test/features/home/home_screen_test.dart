@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:user_app/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:user_app/app/shell_providers.dart';
 import 'package:user_app/core/config/env_config.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
@@ -13,11 +14,14 @@ import 'package:user_app/features/home/data/category_dto.dart';
 import 'package:user_app/features/home/data/storefront_location_dto.dart';
 import 'package:user_app/features/home/presentation/screens/home_screen.dart';
 import 'package:user_app/features/home/presentation/widgets/home_header.dart';
-import 'package:user_app/features/reviews/data/review_dtos.dart';
+import 'package:user_app/features/home/presentation/widgets/home_panel_corner_band.dart';
+import 'package:user_app/features/reviews/data/rating_summary_dto.dart';
 import 'package:user_app/features/restaurant/presentation/screens/restaurant_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../addresses/support/fakes.dart';
+import '../notifications/support/fake_notifications_repository.dart';
+import '../promotions/support/fake_promotions_repository.dart';
 import '../cart/support/fakes.dart';
 import '../restaurant/support/fakes.dart';
 import 'support/fakes.dart';
@@ -28,6 +32,7 @@ Widget _harness({
   FakeAddressRepository? addressRepository,
   FakeCategoryRepository? categoryRepository,
   FakeStorefrontRepository? storefrontRepository,
+  FakeNotificationsRepository? notifications,
 }) {
   final categoryRepo = categoryRepository ?? (FakeCategoryRepository()..categories = categories);
   final storefrontRepo = storefrontRepository ?? (FakeStorefrontRepository()..locations = restaurants);
@@ -41,6 +46,8 @@ Widget _harness({
       categoryRepositoryProvider.overrideWithValue(categoryRepo),
       storefrontRepositoryProvider.overrideWithValue(storefrontRepo),
       cartRepositoryProvider.overrideWithValue(FakeCartRepository()),
+      promotionsRepositoryProvider.overrideWithValue(FakePromotionsRepository()),
+      notificationsRepositoryProvider.overrideWithValue(notifications ?? (FakeNotificationsRepository()..unread = 0)),
     ],
     child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -70,7 +77,7 @@ void main() {
 
   testWidgets('renders each category with its icon', (tester) async {
     await tester.pumpWidget(
-      _harness(categories: const [CategoryDto(id: 'c1', name: 'Desserts')]),
+      _harness(categories: const [CategoryDto(id: 'c1', name: 'Desserts', slug: 'desserts')]),
     );
     await tester.pumpAndSettle();
 
@@ -153,7 +160,7 @@ void main() {
     expect(find.byType(ErrorRetryView), findsOneWidget);
 
     categoryRepo.listError = null;
-    categoryRepo.categories = [const CategoryDto(id: 'c1', name: 'Desserts')];
+    categoryRepo.categories = [const CategoryDto(id: 'c1', name: 'Desserts', slug: 'desserts')];
     await tester.tap(find.text(l10n.tryAgainAction));
     await tester.pumpAndSettle();
 
@@ -226,7 +233,7 @@ void main() {
 
   testWidgets('categories are shown ten at a time in two rows, with dots when there are more', (tester) async {
     await tester.pumpWidget(
-      _harness(categories: [for (var i = 1; i <= 12; i++) CategoryDto(id: 'c$i', name: 'Cat $i')]),
+      _harness(categories: [for (var i = 1; i <= 12; i++) CategoryDto(id: 'c$i', name: 'Cat $i', slug: 'cat-$i')]),
     );
     await tester.pumpAndSettle();
 
@@ -255,6 +262,8 @@ void main() {
     await tester.pumpAndSettle();
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
 
+    await tester.drag(find.text(l10n.filterOpenNow), const Offset(-300, 0));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.filterTableBooking));
     await tester.pumpAndSettle();
     expect(find.text(l10n.noRestaurantsMatchMessage), findsOneWidget);
@@ -324,7 +333,7 @@ void main() {
     expect(find.byType(RestaurantScreen), findsOneWidget);
   });
 
-  testWidgets('the header shows the whole saved address on one line, never the name of the customer', (tester) async {
+  testWidgets('the header shows only the short address on one line, never the name of the customer', (tester) async {
     final addressRepository = FakeAddressRepository()
       ..addresses = [
         buildAddress(
@@ -338,8 +347,8 @@ void main() {
     await tester.pumpWidget(_harness(addressRepository: addressRepository));
     await tester.pumpAndSettle();
 
-    final label = tester.widget<Text>(find.textContaining('Immeuble Kanté'));
-    expect(label.data, 'Immeuble Kanté, près de la grande mosquée de Hamdallaye, Rue 120, Bamako');
+    final label = tester.widget<Text>(find.text('Rue 120'));
+    expect(find.textContaining('Immeuble Kanté'), findsNothing);
     expect(label.maxLines, 1);
     expect(label.overflow, TextOverflow.ellipsis);
     expect(find.text('Awa Traoré'), findsNothing);
@@ -352,7 +361,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    final chat = tester.getTopRight(find.byType(AmansiCircleButton));
+    final chat = tester.getTopRight(find.byType(AmansiCircleButton).last);
     expect(chat.dx, lessThanOrEqualTo(tester.view.physicalSize.width / tester.view.devicePixelRatio));
   });
 
@@ -361,18 +370,48 @@ void main() {
     await tester.pumpAndSettle();
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
 
-    await tester.tap(find.byType(AmansiCircleButton));
+    await tester.tap(find.byType(AmansiCircleButton).last);
     await tester.pump();
 
     expect(find.text(l10n.featureComingSoonMessage), findsOneWidget);
   });
 
-  testWidgets('the chat button is a 36 point circle and the search bar is 44 points tall', (tester) async {
+  testWidgets('the bell opens the notifications and shows how many are unread', (tester) async {
+    final notifications = FakeNotificationsRepository()..unread = 120;
+    await tester.pumpWidget(_harness(notifications: notifications));
+    await tester.pumpAndSettle();
+
+    expect(find.text('99+'), findsOneWidget);
+    await tester.tap(find.byType(AmansiCircleButton).first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NotificationsScreen), findsOneWidget);
+  });
+
+  testWidgets('no badge is drawn when everything was read', (tester) async {
+    final notifications = FakeNotificationsRepository()..unread = 0;
+    await tester.pumpWidget(_harness(notifications: notifications));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('unread-badge')), findsNothing);
+  });
+
+  testWidgets('the chat button is a 36 point circle and the search bar is a compact 36 points tall', (tester) async {
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
 
-    expect(tester.getSize(find.byType(AmansiCircleButton)), const Size(36, 36));
-    expect(tester.getSize(find.byType(AmansiSearchBar)).height, 44);
+    expect(tester.getSize(find.byType(AmansiCircleButton).last), const Size(36, 36));
+    expect(tester.getSize(find.byType(AmansiSearchBar)).height, 36);
+  });
+
+  testWidgets('leaves a little room between the bell and chat buttons and the search bar', (tester) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    final buttonsBottom = tester.getBottomLeft(find.byType(AmansiCircleButton).last).dy;
+    final searchTop = tester.getTopLeft(find.byType(AmansiSearchBar)).dy;
+
+    expect(searchTop - buttonsBottom, greaterThanOrEqualTo(10));
   });
 
   testWidgets('the Search button text is small', (tester) async {
@@ -380,6 +419,24 @@ void main() {
     await tester.pumpAndSettle();
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
 
-    expect(tester.widget<Text>(find.text(l10n.searchAction)).style?.fontSize, lessThanOrEqualTo(13));
+    expect(tester.widget<Text>(find.text(l10n.searchAction)).style?.fontSize, lessThanOrEqualTo(14));
+  });
+
+  group('the green strip behind the categories panel', () {
+    Finder bandBox() => find.descendant(of: find.byType(HomePanelCornerBand), matching: find.byType(SizedBox));
+
+    testWidgets('is not part of the scrolling content, so nothing green moves while refreshing', (tester) async {
+      await tester.pumpWidget(_harness());
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.byType(AmansiRefreshableList),
+          matching: find.byWidgetPredicate((widget) => widget is ColoredBox && widget.color == AmansiColors.primarySoft),
+        ),
+        findsNothing,
+      );
+      expect(tester.getSize(bandBox()).height, 24);
+    });
   });
 }

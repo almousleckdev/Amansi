@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/features/payment/data/payment_dto.dart';
+import 'package:user_app/features/payment/data/payment_status.dart';
 import 'package:user_app/features/payment/data/payment_repository.dart';
 
 import '../../../support/recording_http_adapter.dart';

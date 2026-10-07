@@ -38,11 +38,7 @@ class RestaurantHero extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: EdgeInsets.only(
-            top: bandHeight - _cardOverlap,
-            left: AmansiSpacing.m,
-            right: AmansiSpacing.m,
-          ),
+          padding: EdgeInsets.only(top: bandHeight - _cardOverlap, left: AmansiSpacing.m, right: AmansiSpacing.m),
           child: card,
         ),
       ],

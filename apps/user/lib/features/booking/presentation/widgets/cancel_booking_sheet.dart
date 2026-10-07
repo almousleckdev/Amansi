@@ -51,11 +51,11 @@ class _CancelBookingSheetState extends State<_CancelBookingSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.bookingCancelTitle, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            Text(l10n.bookingCancelTitle, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: AmansiSpacing.xs),
             Text(l10n.bookingCancelMessage, style: const TextStyle(color: AmansiColors.textMuted)),
             const SizedBox(height: AmansiSpacing.m),
-            Text(l10n.bookingCancelReasonTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(l10n.bookingCancelReasonTitle, style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: AmansiSpacing.s),
             Wrap(
               spacing: AmansiSpacing.s,

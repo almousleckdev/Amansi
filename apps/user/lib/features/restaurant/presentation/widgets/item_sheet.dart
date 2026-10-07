@@ -6,8 +6,9 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../cart/presentation/providers/cart_provider.dart';
 import '../../application/item_selection.dart';
-import '../../data/restaurant_menu_dto.dart';
+import '../../data/menu_product_dto.dart';
 import 'item_sheet_body.dart';
+import 'item_submission.dart';
 
 Future<void> showItemSheet({
   required BuildContext context,

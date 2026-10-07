@@ -13,7 +13,7 @@ String describeAvailability(
   return l10n.closedStatusLabel;
 }
 
-String? describeCannotOrderReason(AppLocalizations l10n, String? reasonCode) {
+String? describeCannotOrderReason(AppLocalizations l10n, String? reasonCode, {String? minimumOrder}) {
   switch (reasonCode) {
     case 'BUSINESS_NOT_ACTIVE':
       return l10n.reasonBusinessNotActiveMessage;
@@ -25,6 +25,8 @@ String? describeCannotOrderReason(AppLocalizations l10n, String? reasonCode) {
       return l10n.reasonOutsideOpeningHoursMessage;
     case 'OUTSIDE_DELIVERY_AREA':
       return l10n.reasonOutsideDeliveryAreaMessage;
+    case 'BELOW_MINIMUM_ORDER':
+      return minimumOrder == null ? null : l10n.reasonBelowMinimumOrderMessage(minimumOrder);
     default:
       return null;
   }

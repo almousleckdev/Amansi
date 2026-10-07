@@ -1,7 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../data/cart_dto.dart';
+import '../../data/cart_line_dto.dart';
 
 class CartLineTile extends StatelessWidget {
   const CartLineTile({
@@ -72,7 +72,7 @@ class CartLineTile extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(total.format(localeName), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+              Text(total.format(localeName), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               const SizedBox(height: AmansiSpacing.xs),
               AmansiQuantityStepper(
                 compact: true,

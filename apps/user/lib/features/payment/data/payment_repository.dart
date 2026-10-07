@@ -1,5 +1,6 @@
 import '../../../core/network/api_client.dart';
-import 'payment_dto.dart';
+import 'started_payment_dto.dart';
+import 'payment_status_dto.dart';
 
 class PaymentRepository {
   PaymentRepository(this._client);

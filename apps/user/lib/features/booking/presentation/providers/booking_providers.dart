@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/network_providers.dart';
-import '../../data/booking_dtos.dart';
+import '../../data/slot_dto.dart';
+import '../../data/booking_dto.dart';
 
 typedef SlotsQuery = ({String locationId, DateTime day, int partySize, String? excludingBookingId});
 

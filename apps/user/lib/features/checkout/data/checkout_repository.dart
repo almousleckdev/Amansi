@@ -1,7 +1,8 @@
 import '../../../core/money/money_dto.dart';
 import '../../../core/network/api_client.dart';
 import '../../orders/data/order_dto.dart';
-import 'checkout_dto.dart';
+import 'checkout_quote_dto.dart';
+import 'checkout_request_dto.dart';
 
 class CheckoutRepository {
   CheckoutRepository(this._client);

@@ -1,5 +1,9 @@
-import 'package:user_app/features/reviews/data/review_dtos.dart';
+import 'package:user_app/features/reviews/data/review_filter.dart';
+import 'package:user_app/features/reviews/data/rating_summary_dto.dart';
+import 'package:user_app/features/reviews/data/review_dto.dart';
+import 'package:user_app/features/reviews/data/location_reviews_dto.dart';
 import 'package:user_app/features/reviews/data/review_repository.dart';
+import 'package:user_app/features/reviews/data/review_report_reason.dart';
 
 ReviewDto buildReview({
   String id = 'r-1',
@@ -36,5 +40,14 @@ class FakeReviewRepository implements ReviewRepository {
     requestedFilters.add(filter);
     if (error != null) throw error!;
     return reviews;
+  }
+
+  final List<(String, ReviewReportReason)> reports = [];
+  Exception? reportError;
+
+  @override
+  Future<void> report(String reviewId, ReviewReportReason reason) async {
+    if (reportError != null) throw reportError!;
+    reports.add((reviewId, reason));
   }
 }

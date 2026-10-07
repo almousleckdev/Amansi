@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/money/money_dto.dart';
 import 'package:user_app/core/network/api_exception.dart';
-import 'package:user_app/features/checkout/data/checkout_dto.dart';
+import 'package:user_app/features/checkout/data/checkout_request_dto.dart';
 import 'package:user_app/features/checkout/data/checkout_repository.dart';
 
 import '../../../support/recording_http_adapter.dart';
@@ -101,5 +101,37 @@ void main() {
       repository.placeOrder(CheckoutRequestDto(address: address), const MoneyDto(amountMinorUnits: 1, currency: 'XOF')),
       throwsA(isA<ApiException>().having((error) => error.code, 'code', 'TOTAL_CHANGED')),
     );
+  });
+
+  test('sends the promo code with the quote and reads the discount lines and the refused codes', () async {
+    adapter.nextResponse = {
+      'subtotal': _price(6000),
+      'deliveryFee': _price(800),
+      'commission': _price(900),
+      'discount': _price(500),
+      'discounts': [
+        {'label': 'SAVE500', 'target': 'FOOD', 'amount': _price(500)},
+      ],
+      'rejectedCodes': [
+        {'code': 'OLDCODE1', 'reason': 'EXPIRED'},
+      ],
+      'total': _price(7200),
+      'distanceMeters': 3000,
+      'canOrder': true,
+      'cannotOrderReason': null,
+    };
+
+    final quote = await repository.quote(CheckoutRequestDto(address: address, couponCodes: const ['SAVE500']));
+
+    expect(adapter.body, containsPair('couponCodes', ['SAVE500']));
+    expect(quote.discount.amountMinorUnits, 500);
+    expect(quote.discounts.single.label, 'SAVE500');
+    expect(quote.discounts.single.amount.amountMinorUnits, 500);
+    expect(quote.rejectedCodes.single.reason, 'EXPIRED');
+    expect(quote.total.amountMinorUnits, 7200);
+  });
+
+  test('sends no code field when no code was entered', () {
+    expect(CheckoutRequestDto(address: address).toJson().containsKey('couponCodes'), isFalse);
   });
 }

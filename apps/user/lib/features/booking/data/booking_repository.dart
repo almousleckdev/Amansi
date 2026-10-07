@@ -1,6 +1,8 @@
 import '../../../core/network/api_client.dart';
 import '../../../core/time/operating_time.dart';
-import 'booking_dtos.dart';
+import 'slot_dto.dart';
+import 'booking_dto.dart';
+import 'booking_details.dart';
 import 'new_booking_request.dart';
 
 class BookingRepository {

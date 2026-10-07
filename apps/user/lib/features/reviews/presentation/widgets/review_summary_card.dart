@@ -1,7 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../data/review_dtos.dart';
+import '../../data/rating_summary_dto.dart';
 
 class ReviewSummaryCard extends StatelessWidget {
   const ReviewSummaryCard({super.key, required this.summary});
@@ -25,7 +25,7 @@ class ReviewSummaryCard extends StatelessWidget {
             children: [
               Text(
                 summary.average.toStringAsFixed(1),
-                style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800),
+                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600),
               ),
               AmansiStarRating(value: summary.average.round()),
               const SizedBox(height: AmansiSpacing.xs),

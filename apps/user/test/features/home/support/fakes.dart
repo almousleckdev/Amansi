@@ -6,18 +6,18 @@ import 'package:user_app/features/restaurant/data/restaurant_menu_dto.dart';
 
 class FakeCategoryRepository implements CategoryRepository {
   List<CategoryDto> categories = [];
-  Map<String, List<CategoryDto>> categoriesByKind = const {};
   Exception? listError;
 
-  @override
-  Future<List<CategoryDto>> listCuisineCategories() => listByKind('CUISINE');
+  Map<String, List<CategoryDto>> childrenByParent = const {};
 
   @override
-  Future<List<CategoryDto>> listByKind(String kind) async {
+  Future<List<CategoryDto>> listTopLevelCategories() async {
     if (listError != null) throw listError!;
-    if (kind == 'CUISINE' && categoriesByKind.isEmpty) return categories;
-    return categoriesByKind[kind] ?? const [];
+    return categories;
   }
+
+  @override
+  Future<List<CategoryDto>> listChildren(String parentId) async => childrenByParent[parentId] ?? const [];
 }
 
 class FakeStorefrontRepository implements StorefrontRepository {
@@ -27,13 +27,17 @@ class FakeStorefrontRepository implements StorefrontRepository {
   double? lastLongitude;
   int listCalls = 0;
   int menuCalls = 0;
+  final categoryIdsRequested = <String>[];
+  Map<String, List<StorefrontLocationDto>> locationsByCategory = const {};
 
   @override
-  Future<List<StorefrontLocationDto>> listNearby({double? latitude, double? longitude}) async {
+  Future<List<StorefrontLocationDto>> listNearby({double? latitude, double? longitude, String? categoryId}) async {
     listCalls++;
     lastLatitude = latitude;
     lastLongitude = longitude;
+    if (categoryId != null) categoryIdsRequested.add(categoryId);
     if (listError != null) throw listError!;
+    if (categoryId != null) return locationsByCategory[categoryId] ?? const [];
     return locations;
   }
 
