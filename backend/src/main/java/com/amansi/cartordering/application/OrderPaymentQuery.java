@@ -3,7 +3,7 @@ package com.amansi.cartordering.application;
 import com.amansi.cartordering.domain.OrderStatus;
 import com.amansi.cartordering.domain.OrderSystemRepository;
 import com.amansi.vendormanagement.application.StorefrontLocationQueryService;
-import com.amansi.vendormanagement.application.StorefrontLocationQueryService.PublicLocation;
+import com.amansi.vendormanagement.application.PublicLocation;
 import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Service;
 

@@ -72,12 +72,13 @@ class VendorOrderRepositoryImpl implements VendorOrderRepository {
         return jdbc.update("""
             update cartordering.orders
             set status = ?, accepted_at = ?, preparing_at = ?, ready_at = ?, rejected_at = ?, cancelled_at = ?,
-                cancel_reason = ?, status_reason = ?, updated_at = ?
+                cancel_reason = ?, status_reason = ?, preparation_minutes = ?, updated_at = ?
             where id = ? and status = ? and status <> 'PENDING_PAYMENT'
             """,
             order.status().name(), OrderRows.timestampOf(order.acceptedAt()), OrderRows.timestampOf(order.preparingAt()),
             OrderRows.timestampOf(order.readyAt()), OrderRows.timestampOf(order.rejectedAt()),
             OrderRows.timestampOf(order.cancelledAt()), OrderRows.cancelReasonName(order.cancelReason()),
-            order.statusReason(), Timestamp.from(order.updatedAt()), order.id(), expectedStatus.name()) == 1;
+            order.statusReason(), order.preparationMinutes(), Timestamp.from(order.updatedAt()), order.id(),
+            expectedStatus.name()) == 1;
     }
 }

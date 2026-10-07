@@ -22,7 +22,7 @@ public class CheckoutController {
 
     @PostMapping("/quote")
     public CheckoutQuoteResponse quote(@Valid @RequestBody CheckoutRequest request) {
-        return CheckoutQuoteResponse.from(service.quote(currentCustomerId(), request.toChoice()));
+        return CheckoutQuoteResponse.from(service.quote(currentCustomerId(), request.toChoice(), request.codes()));
     }
 
     private static UUID currentCustomerId() {

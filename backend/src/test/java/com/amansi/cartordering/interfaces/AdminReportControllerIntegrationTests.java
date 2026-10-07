@@ -11,6 +11,7 @@ import com.amansi.platformadmin.domain.RoleRepository;
 import com.amansi.testsupport.PostgresRedisIntegrationTest;
 import com.amansi.testsupport.ReportScenario;
 import com.amansi.testsupport.StorefrontSeed;
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,11 +25,13 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.Clock;
+import java.util.List;
 import java.time.Duration;
 import java.time.ZoneOffset;
 import java.util.Set;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -163,6 +166,60 @@ class AdminReportControllerIntegrationTests extends PostgresRedisIntegrationTest
             .andExpect(jsonPath("$.items[0].orders").value(5))
             .andExpect(jsonPath("$.items[1].awaitingPayout").value(9999))
             .andExpect(jsonPath("$.awaitingPayoutTotal").value(26999));
+    }
+
+    @Test
+    void aRestaurantPayoutShowsTheSameBalanceAsTheListAndSplitsItByLocation() throws Exception {
+        var body = mockMvc.perform(get(BASE + "/finance/payouts/" + scenario.businessA).header("Authorization", accountant))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.currency").value("XOF"))
+            .andExpect(jsonPath("$.balance.id").value(scenario.businessA.toString()))
+            .andExpect(jsonPath("$.balance.grossFoodSales").value(21000))
+            .andExpect(jsonPath("$.balance.refundedFoodSales").value(4000))
+            .andExpect(jsonPath("$.balance.awaitingPayout").value(17000))
+            .andExpect(jsonPath("$.balance.orders").value(5))
+            .andReturn().getResponse().getContentAsString();
+
+        List<Integer> awaiting = JsonPath.read(body, "$.locations[*].awaitingPayout");
+        assertThat(awaiting.stream().mapToInt(Integer::intValue).sum()).isEqualTo(17000);
+    }
+
+    @Test
+    void theOrdersBehindAPayoutMarkTheRefundedOnes() throws Exception {
+        var body = mockMvc.perform(
+                get(BASE + "/finance/payouts/" + scenario.businessA + "/orders").param("size", "100")
+                    .header("Authorization", accountant))
+            .andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString();
+
+        List<Integer> foodSales = JsonPath.read(body, "$.items[?(@.refunded == false)].foodSales");
+        List<Integer> refunded = JsonPath.read(body, "$.items[?(@.refunded == true)].foodSales");
+        assertThat(foodSales.stream().mapToInt(Integer::intValue).sum()).isEqualTo(17000);
+        assertThat(refunded.stream().mapToInt(Integer::intValue).sum()).isEqualTo(4000);
+        assertThat((Integer) JsonPath.read(body, "$.total")).isEqualTo(foodSales.size() + refunded.size());
+    }
+
+    @Test
+    void aPayoutOrderPageIsPaged() throws Exception {
+        mockMvc.perform(
+                get(BASE + "/finance/payouts/" + scenario.businessA + "/orders").param("size", "2")
+                    .header("Authorization", accountant))
+            .andExpect(jsonPath("$.items", hasSize(2)))
+            .andExpect(jsonPath("$.size").value(2));
+    }
+
+    @Test
+    void aRestaurantWithoutPaidOrdersHasNoPayout() throws Exception {
+        mockMvc.perform(get(BASE + "/finance/payouts/" + java.util.UUID.randomUUID()).header("Authorization", accountant))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void payoutDetailsNeedTheFinancePermissionToo() throws Exception {
+        mockMvc.perform(get(BASE + "/finance/payouts/" + scenario.businessA).header("Authorization", analyst))
+            .andExpect(status().isForbidden());
+        mockMvc.perform(get(BASE + "/finance/payouts/" + scenario.businessA + "/orders").header("Authorization", analyst))
+            .andExpect(status().isForbidden());
     }
 
     @Test

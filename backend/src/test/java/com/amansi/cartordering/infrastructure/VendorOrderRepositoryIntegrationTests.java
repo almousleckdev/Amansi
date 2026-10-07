@@ -1,5 +1,6 @@
 package com.amansi.cartordering.infrastructure;
 
+import com.amansi.testsupport.PricingFixture;
 import com.amansi.cartordering.domain.DeliveryAddress;
 import com.amansi.cartordering.domain.Order;
 import com.amansi.cartordering.domain.OrderLine;
@@ -47,7 +48,7 @@ class VendorOrderRepositoryIntegrationTests extends PostgresIntegrationTest {
 
     private static final Instant NOON = Instant.parse("2026-09-26T12:00:00Z");
     private static final Set<OrderStatus> ALL_PAID = EnumSet.complementOf(EnumSet.of(OrderStatus.PENDING_PAYMENT));
-    private static final PricingConfig CONFIG = new PricingConfig(500, 100, 3000, 750, 150);
+    private static final PricingConfig CONFIG = PricingFixture.defaults();
 
     @Autowired
     VendorOrderRepository repository;
@@ -110,7 +111,7 @@ class VendorOrderRepositoryIntegrationTests extends PostgresIntegrationTest {
     }
 
     private static OrderQuote quote() {
-        return OrderPricing.quote(xof(6000), 6400, CONFIG);
+        return OrderPricing.quote(xof(6000), 6400, CONFIG).orElseThrow();
     }
 
     private static OrderLine line() {

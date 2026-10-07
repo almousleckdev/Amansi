@@ -43,12 +43,16 @@ class VendorOrderControllerIntegrationTests extends PostgresRedisIntegrationTest
 
     private static final Instant NOON = Instant.parse("2026-09-26T12:00:00Z");
     private static final String BASE = "/api/v1/vendor/orders";
+    private static final String ACCEPT_BODY = "{\"preparationMinutes\":20}";
     private static final Set<String> ORDER_KEYS = Set.of(
-        "id", "reference", "status", "statusReason", "location", "delivery", "lines", "subtotal", "placedAt",
-        "paidAt", "acceptedAt", "preparingAt", "readyAt", "deliveredAt", "rejectedAt", "cancelledAt", "respondBy");
+        "id", "reference", "status", "statusReason", "location", "delivery", "lines", "subtotal", "discount", "vendorFundedDiscount",
+        "discounts", "placedAt",
+        "paidAt", "acceptedAt", "preparingAt", "readyAt", "deliveredAt", "rejectedAt", "cancelledAt", "respondBy",
+        "preparationMinutes", "expediteRequestedAt", "customer");
     private static final Set<String> LOCATION_KEYS = Set.of("id", "name");
     private static final Set<String> DELIVERY_KEYS = Set.of(
-        "recipientName", "recipientPhone", "landmark", "street", "neighborhood", "city", "buildingDetails", "note");
+        "label", "recipientName", "recipientPhone", "landmark", "street", "neighborhood", "city",
+        "buildingDetails", "note");
     private static final Set<String> LINE_KEYS = Set.of("productName", "imageUrl", "options", "quantity", "unitPrice", "lineTotal");
     private static final Set<String> OPTION_KEYS = Set.of("name");
     private static final Set<String> MONEY_KEYS = Set.of("amountMinorUnits", "currency");
@@ -212,7 +216,8 @@ class VendorOrderControllerIntegrationTests extends PostgresRedisIntegrationTest
         assertVendorOrderShape(new ObjectMapper().readTree(detail));
         assertShowsContactAndAddressButNoRawLocationOrCommission(detail);
 
-        var accepted = mockMvc.perform(post(BASE + "/" + id + "/accept").header("Authorization", tokenA))
+        var accepted = mockMvc.perform(post(BASE + "/" + id + "/accept").header("Authorization", tokenA)
+                .contentType(MediaType.APPLICATION_JSON).content(ACCEPT_BODY))
             .andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString();
         assertVendorOrderShape(new ObjectMapper().readTree(accepted));
@@ -321,7 +326,8 @@ class VendorOrderControllerIntegrationTests extends PostgresRedisIntegrationTest
             var current = new ObjectMapper().readTree(body).get("detail").asString();
             detail = detail == null ? current : detail;
             assertThat(current).isEqualTo(detail);
-            mockMvc.perform(post(BASE + "/" + id + "/accept").header("Authorization", tokenA))
+            mockMvc.perform(post(BASE + "/" + id + "/accept").header("Authorization", tokenA)
+                .contentType(MediaType.APPLICATION_JSON).content(ACCEPT_BODY))
                 .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("RESOURCE_NOT_FOUND"));
             mockMvc.perform(post(BASE + "/" + id + "/reject").header("Authorization", tokenA)
                     .contentType(MediaType.APPLICATION_JSON).content(reasonBody("closed")))
@@ -331,13 +337,27 @@ class VendorOrderControllerIntegrationTests extends PostgresRedisIntegrationTest
     }
 
     @Test
+    void acceptingNeedsAPreparationTimeInsideTheAllowedRange() throws Exception {
+        var id = paidOrder(businessA, "AMS-CCCCCCCC", "PLACED");
+
+        for (var body : List.of("{}", "{\"preparationMinutes\":4}", "{\"preparationMinutes\":121}")) {
+            mockMvc.perform(post(BASE + "/" + id + "/accept").header("Authorization", tokenA)
+                    .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest());
+        }
+        assertThat(seed.orderStatus(id)).isEqualTo("PLACED");
+    }
+
+    @Test
     void theActionsMoveTheOrderAndReturnIt() throws Exception {
         var id = paidOrder(businessA, "AMS-AAAAAAAA", "PLACED");
 
-        mockMvc.perform(post(BASE + "/" + id + "/accept").header("Authorization", tokenA))
+        mockMvc.perform(post(BASE + "/" + id + "/accept").header("Authorization", tokenA)
+                .contentType(MediaType.APPLICATION_JSON).content(ACCEPT_BODY))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("ACCEPTED"))
             .andExpect(jsonPath("$.acceptedAt").value(notNullValue()))
+            .andExpect(jsonPath("$.preparationMinutes").value(20))
             .andExpect(jsonPath("$.respondBy").value(nullValue()));
         mockMvc.perform(post(BASE + "/" + id + "/prepare").header("Authorization", tokenA))
             .andExpect(status().isOk())
@@ -394,10 +414,13 @@ class VendorOrderControllerIntegrationTests extends PostgresRedisIntegrationTest
         mockMvc.perform(post(BASE + "/" + placed + "/cancel").header("Authorization", tokenA)
                 .contentType(MediaType.APPLICATION_JSON).content(reasonBody("closed")))
             .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CONFLICT"));
-        mockMvc.perform(post(BASE + "/" + accepted + "/accept").header("Authorization", tokenA))
+        mockMvc.perform(post(BASE + "/" + accepted + "/accept").header("Authorization", tokenA)
+                .contentType(MediaType.APPLICATION_JSON).content(ACCEPT_BODY))
             .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CONFLICT"));
-        mockMvc.perform(post(BASE + "/" + placed + "/accept").header("Authorization", tokenA)).andExpect(status().isOk());
-        mockMvc.perform(post(BASE + "/" + placed + "/accept").header("Authorization", tokenA))
+        mockMvc.perform(post(BASE + "/" + placed + "/accept").header("Authorization", tokenA)
+                .contentType(MediaType.APPLICATION_JSON).content(ACCEPT_BODY)).andExpect(status().isOk());
+        mockMvc.perform(post(BASE + "/" + placed + "/accept").header("Authorization", tokenA)
+                .contentType(MediaType.APPLICATION_JSON).content(ACCEPT_BODY))
             .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CONFLICT"));
     }
 
@@ -407,7 +430,8 @@ class VendorOrderControllerIntegrationTests extends PostgresRedisIntegrationTest
         for (var token : tokens) {
             var id = paidOrder(businessA, "AMS-" + tokens.indexOf(token) + "AAAAAAA", "PLACED");
 
-            mockMvc.perform(post(BASE + "/" + id + "/accept").header("Authorization", token))
+            mockMvc.perform(post(BASE + "/" + id + "/accept").header("Authorization", token)
+                .contentType(MediaType.APPLICATION_JSON).content(ACCEPT_BODY))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("ACCEPTED"));
         }

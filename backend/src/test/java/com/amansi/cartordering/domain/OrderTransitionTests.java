@@ -1,5 +1,6 @@
 package com.amansi.cartordering.domain;
 
+import com.amansi.testsupport.PricingFixture;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.sharedkernel.CurrencyCode;
 import com.amansi.sharedkernel.GeoPoint;
@@ -7,6 +8,7 @@ import com.amansi.sharedkernel.Money;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.Instant;
 import java.util.EnumSet;
@@ -22,11 +24,11 @@ class OrderTransitionTests {
 
     private static final Instant NOW = Instant.parse("2026-09-26T12:00:00Z");
     private static final Instant LATER = NOW.plusSeconds(60);
-    private static final PricingConfig CONFIG = new PricingConfig(500, 100, 3000, 750, 150);
+    private static final PricingConfig CONFIG = PricingFixture.defaults();
 
     private static Order orderIn(OrderStatus status) {
         var line = OrderLine.of(UUID.randomUUID(), "Riz gras", Money.of(3000, CurrencyCode.XOF), 2, List.of());
-        var quote = OrderPricing.quote(Money.of(6000, CurrencyCode.XOF), 6400, CONFIG);
+        var quote = OrderPricing.quote(Money.of(6000, CurrencyCode.XOF), 6400, CONFIG).orElseThrow();
         return Order.reconstitute(
             UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "Chez Awa", "Awa Hamdallaye",
             "AMS-ABCDEFGH", status, new DeliveryAddress(GeoPoint.of(12.6968, -8.0029), "blue gate", null, null),
@@ -62,7 +64,7 @@ class OrderTransitionTests {
     @ParameterizedTest
     @EnumSource(OrderStatus.class)
     void acceptIsOnlyAllowedFromPlaced(OrderStatus status) {
-        assertMatrix(EnumSet.of(OrderStatus.PLACED), status, Order::accept, OrderStatus.ACCEPTED);
+        assertMatrix(EnumSet.of(OrderStatus.PLACED), status, (order, now) -> order.accept(now, 15), OrderStatus.ACCEPTED);
     }
 
     @ParameterizedTest
@@ -110,8 +112,12 @@ class OrderTransitionTests {
 
     @ParameterizedTest
     @EnumSource(OrderStatus.class)
-    void customerCancelIsOnlyAllowedBeforeAcceptance(OrderStatus status) {
-        assertMatrix(EnumSet.of(OrderStatus.PENDING_PAYMENT, OrderStatus.PLACED), status,
+    void customerCancelIsOnlyAllowedUntilTheOrderIsHandedOver(OrderStatus status) {
+        assertMatrix(
+            EnumSet.of(
+                OrderStatus.PENDING_PAYMENT, OrderStatus.PLACED, OrderStatus.ACCEPTED, OrderStatus.PREPARING,
+                OrderStatus.READY_FOR_PICKUP),
+            status,
             (order, now) -> order.cancel(now, CancelReason.CUSTOMER_REQUEST), OrderStatus.CANCELLED);
     }
 
@@ -125,7 +131,7 @@ class OrderTransitionTests {
     void theHappyPathRecordsEveryTimestamp() {
         var order = orderIn(OrderStatus.PLACED);
 
-        order.accept(NOW.plusSeconds(10));
+        order.accept(NOW.plusSeconds(10), 15);
         order.startPreparing(NOW.plusSeconds(20));
         order.markReady(NOW.plusSeconds(30));
 
@@ -182,7 +188,7 @@ class OrderTransitionTests {
         var restored = Order.reconstitute(
             UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "Chez Awa", "Awa Hamdallaye",
             "AMS-ABCDEFGH", OrderStatus.CANCELLED, new DeliveryAddress(GeoPoint.of(12.6, -8.0), "blue gate", null, null),
-            OrderPricing.quote(Money.of(6000, CurrencyCode.XOF), 0, CONFIG), List.of(
+            OrderPricing.quote(Money.of(6000, CurrencyCode.XOF), 0, CONFIG).orElseThrow(), List.of(
                 OrderLine.of(UUID.randomUUID(), "Riz", Money.of(3000, CurrencyCode.XOF), 2, List.of())),
             NOW, NOW, NOW.plusSeconds(1), NOW.plusSeconds(2), NOW.plusSeconds(3), null, NOW.plusSeconds(4),
             CancelReason.VENDOR_CANCELLED, "out of rice", NOW.plusSeconds(4));
@@ -193,5 +199,78 @@ class OrderTransitionTests {
         assertThat(restored.rejectedAt()).isNull();
         assertThat(restored.cancelReason()).isEqualTo(CancelReason.VENDOR_CANCELLED);
         assertThat(restored.statusReason()).isEqualTo("out of rice");
+    }
+
+    @Test
+    void acceptingRecordsThePreparationTimeAndTheEstimatedReadyTime() {
+        var order = orderIn(OrderStatus.PLACED);
+
+        order.accept(LATER, 20);
+
+        assertThat(order.preparationMinutes()).isEqualTo(20);
+        assertThat(order.estimatedReadyAt()).isEqualTo(LATER.plusSeconds(20 * 60));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 0, 4, 121, 1000})
+    void acceptingRefusesAPreparationTimeOutsideTheAllowedRange(int minutes) {
+        var order = orderIn(OrderStatus.PLACED);
+
+        assertThatThrownBy(() -> order.accept(LATER, minutes)).isInstanceOf(IllegalArgumentException.class);
+        assertUnchanged(order, OrderStatus.PLACED);
+    }
+
+    @Test
+    void anOrderNotYetAcceptedHasNoEstimatedReadyTime() {
+        assertThat(orderIn(OrderStatus.PLACED).estimatedReadyAt()).isNull();
+    }
+
+    @ParameterizedTest
+    @EnumSource(OrderStatus.class)
+    void expeditingIsOnlyAllowedWhileTheRestaurantIsWorkingOnTheOrder(OrderStatus status) {
+        assertMatrix(
+            EnumSet.of(OrderStatus.ACCEPTED, OrderStatus.PREPARING), status, Order::requestExpedite,
+            status);
+    }
+
+    @Test
+    void expeditingTwiceKeepsTheFirstRequest() {
+        var order = orderIn(OrderStatus.ACCEPTED);
+
+        order.requestExpedite(NOW.plusSeconds(10));
+        order.requestExpedite(NOW.plusSeconds(99));
+
+        assertThat(order.expediteRequestedAt()).isEqualTo(NOW.plusSeconds(10));
+    }
+
+    @ParameterizedTest
+    @EnumSource(OrderStatus.class)
+    void deliveryDetailsCanBeChangedUntilTheOrderIsHandedOver(OrderStatus status) {
+        var order = orderIn(status);
+        var details = new DeliveryDetails("red gate", "Rue 12", null, null, "Floor 2", "Ring twice", "Awa", "+22370000001");
+
+        var allowed = EnumSet.of(
+            OrderStatus.PLACED, OrderStatus.ACCEPTED, OrderStatus.PREPARING, OrderStatus.READY_FOR_PICKUP)
+            .contains(status);
+        if (allowed) {
+            order.changeDeliveryDetails(details, LATER);
+            assertThat(order.delivery().landmark()).isEqualTo("red gate");
+            assertThat(order.delivery().buildingDetails()).isEqualTo("Floor 2");
+            assertThat(order.delivery().recipientPhone()).isEqualTo("+22370000001");
+            assertThat(order.updatedAt()).isEqualTo(LATER);
+        } else {
+            assertThatThrownBy(() -> order.changeDeliveryDetails(details, LATER)).isInstanceOf(ConflictException.class);
+            assertThat(order.delivery().landmark()).isEqualTo("blue gate");
+        }
+    }
+
+    @Test
+    void changingTheDeliveryDetailsNeverMovesThePin() {
+        var order = orderIn(OrderStatus.PLACED);
+        var before = order.delivery().pin();
+
+        order.changeDeliveryDetails(new DeliveryDetails("red gate", null, null, null, null, null, null, null), LATER);
+
+        assertThat(order.delivery().pin()).isEqualTo(before);
     }
 }

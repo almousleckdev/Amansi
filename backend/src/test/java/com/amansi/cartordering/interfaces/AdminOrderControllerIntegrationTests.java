@@ -147,6 +147,27 @@ class AdminOrderControllerIntegrationTests extends PostgresRedisIntegrationTest 
     }
 
     @Test
+    void filtersByTheDayTheOrderWasPlacedIncludingTheLastDay() throws Exception {
+        order(businessA, locationA, "AMS-DAYONE01", "PLACED", Instant.parse("2026-09-01T08:00:00Z"));
+        order(businessA, locationA, "AMS-DAYTWO01", "PLACED", Instant.parse("2026-09-02T23:30:00Z"));
+        order(businessA, locationA, "AMS-DAYTHR01", "PLACED", Instant.parse("2026-09-03T00:10:00Z"));
+
+        mockMvc.perform(get(ORDERS).param("from", "2026-09-02").param("to", "2026-09-02").header("Authorization", reader))
+            .andExpect(jsonPath("$.items", hasSize(1)))
+            .andExpect(jsonPath("$.items[0].order.reference").value("AMS-DAYTWO01"));
+        mockMvc.perform(get(ORDERS).param("from", "2026-09-02").header("Authorization", reader))
+            .andExpect(jsonPath("$.total").value(2));
+        mockMvc.perform(get(ORDERS).param("to", "2026-09-01").header("Authorization", reader))
+            .andExpect(jsonPath("$.total").value(1));
+    }
+
+    @Test
+    void aDateRangeThatEndsBeforeItStartsIsRejected() throws Exception {
+        mockMvc.perform(get(ORDERS).param("from", "2026-09-05").param("to", "2026-09-01").header("Authorization", reader))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void anUnknownStatusIsRejected() throws Exception {
         mockMvc.perform(get(ORDERS).param("status", "SHIPPED").header("Authorization", reader))
             .andExpect(status().isBadRequest());

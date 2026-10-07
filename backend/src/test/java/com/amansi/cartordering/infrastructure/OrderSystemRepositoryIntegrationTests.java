@@ -73,7 +73,7 @@ class OrderSystemRepositoryIntegrationTests extends PostgresIntegrationTest {
 
         var expired = system.expireUnpaid(NOON.minusSeconds(900), NOON);
 
-        assertThat(expired).isEqualTo(1);
+        assertThat(expired).hasSize(1);
         assertThat(seed.orderStatus(old)).isEqualTo("CANCELLED");
         assertThat(seed.orderStatus(fresh)).isEqualTo("PENDING_PAYMENT");
         assertThat(seed.orderStatus(paid)).isEqualTo("PLACED");
@@ -98,7 +98,7 @@ class OrderSystemRepositoryIntegrationTests extends PostgresIntegrationTest {
 
         var cancelled = system.expireUnansweredPaid(NOON.minusSeconds(900), NOON);
 
-        assertThat(cancelled).isEqualTo(1);
+        assertThat(cancelled).hasSize(1);
         assertThat(seed.orderStatus(stale)).isEqualTo("CANCELLED");
         assertThat(seed.orderCancelReason(stale)).isEqualTo("VENDOR_NO_RESPONSE");
         assertThat(seed.orderStatus(fresh)).isEqualTo("PLACED");
@@ -113,7 +113,7 @@ class OrderSystemRepositoryIntegrationTests extends PostgresIntegrationTest {
 
         var cancelled = system.expireUnansweredPaid(NOON.minusSeconds(900), NOON);
 
-        assertThat(cancelled).isZero();
+        assertThat(cancelled).isEmpty();
         assertThat(seed.orderStatus(boundary)).isEqualTo("PLACED");
     }
 

@@ -1,5 +1,6 @@
 package com.amansi.cartordering.domain;
 
+import com.amansi.testsupport.PricingFixture;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.sharedkernel.CurrencyCode;
 import com.amansi.sharedkernel.GeoPoint;
@@ -16,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class OrderTests {
 
     private static final Instant NOW = Instant.parse("2026-09-26T12:00:00Z");
-    private static final PricingConfig CONFIG = new PricingConfig(500, 100, 3000, 750, 150);
+    private static final PricingConfig CONFIG = PricingFixture.defaults();
     private static final UUID CUSTOMER = UUID.randomUUID();
     private static final UUID BUSINESS = UUID.randomUUID();
     private static final UUID LOCATION = UUID.randomUUID();
@@ -34,7 +35,7 @@ class OrderTests {
         return new OrderDraft(
             CUSTOMER, BUSINESS, LOCATION, "Chez Awa", "Awa Hamdallaye",
             new DeliveryAddress(GeoPoint.of(12.6968, -8.0029), "blue gate", "Home", "call on arrival"),
-            OrderPricing.quote(subtotal, 6400, CONFIG), lines);
+            OrderPricing.quote(subtotal, 6400, CONFIG).orElseThrow(), lines);
     }
 
     private static OrderDraft validDraft() {
@@ -53,7 +54,7 @@ class OrderTests {
         assertThat(order.businessDisplayName()).isEqualTo("Chez Awa");
         assertThat(order.locationName()).isEqualTo("Awa Hamdallaye");
         assertThat(order.delivery().landmark()).isEqualTo("blue gate");
-        assertThat(order.quote().total()).isEqualTo(xof(6000 + 1140 + 750));
+        assertThat(order.quote().total()).isEqualTo(xof(6000 + 1500 + 900));
         assertThat(order.lines()).hasSize(1);
         assertThat(order.lines().get(0).lineTotal()).isEqualTo(xof(6000));
         assertThat(order.placedAt()).isEqualTo(NOW);
@@ -92,6 +93,25 @@ class OrderTests {
 
         assertThatThrownBy(() -> placed.markPaid(NOW)).isInstanceOf(ConflictException.class);
         assertThatThrownBy(() -> cancelled.markPaid(NOW)).isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    void aCustomerCancellationKeepsTheReasonTheCustomerGave() {
+        var order = Order.place(validDraft(), "AMS-ABCDEFGH", NOW);
+
+        order.cancelByCustomer(NOW.plusSeconds(1), "  ordered by mistake  ");
+
+        assertThat(order.status()).isEqualTo(OrderStatus.CANCELLED);
+        assertThat(order.cancelReason()).isEqualTo(CancelReason.CUSTOMER_REQUEST);
+        assertThat(order.statusReason()).isEqualTo("ordered by mistake");
+    }
+
+    @Test
+    void aCustomerCancellationWithoutAReasonIsRefused() {
+        var order = Order.place(validDraft(), "AMS-ABCDEFGH", NOW);
+
+        assertThatThrownBy(() -> order.cancelByCustomer(NOW, "   ")).isInstanceOf(IllegalArgumentException.class);
+        assertThat(order.status()).isNotEqualTo(OrderStatus.CANCELLED);
     }
 
     @Test

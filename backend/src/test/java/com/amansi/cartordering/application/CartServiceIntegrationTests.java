@@ -1,6 +1,6 @@
 package com.amansi.cartordering.application;
 
-import com.amansi.cartordering.application.CartView.LineView;
+import com.amansi.cartordering.application.LineView;
 import com.amansi.cartordering.domain.Cart;
 import com.amansi.cartordering.domain.CartRepository;
 import com.amansi.identityinfrastructure.domain.ActorType;
@@ -171,7 +171,7 @@ class CartServiceIntegrationTests extends PostgresIntegrationTest {
         var line = cart.lines().get(0);
         assertThat(line.unitPrice()).isEqualTo(xof(3200));
         assertThat(line.lineTotal()).isEqualTo(xof(6400));
-        assertThat(line.options()).extracting(CartView.OptionView::name).containsExactlyInAnyOrder("Large", "Egg");
+        assertThat(line.options()).extracting(OptionView::name).containsExactlyInAnyOrder("Large", "Egg");
         assertThat(cart.subtotal()).isEqualTo(xof(6400));
     }
 

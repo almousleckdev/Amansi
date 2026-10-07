@@ -172,12 +172,9 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
     }
 
     @Test
-    void theServiceFeeStaysTheSameWhateverTheCustomerOrders() throws Exception {
-        long feeForTwo = serviceFeeFor(2);
-        long feeForTen = serviceFeeFor(10);
-
-        assertThat(feeForTwo).isEqualTo(750);
-        assertThat(feeForTen).isEqualTo(750);
+    void theCommissionIsFifteenPercentOfTheFoodWhateverTheCustomerOrders() throws Exception {
+        assertThat(serviceFeeFor(2)).isEqualTo(750);
+        assertThat(serviceFeeFor(10)).isEqualTo(3750);
     }
 
     private long serviceFeeFor(int quantity) throws Exception {
@@ -248,7 +245,7 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void aStaleTotalIsAConflictWithTheFreshAmounts() throws Exception {
-        fillCart(customerToken, 1);
+        fillCart(customerToken, 2);
         var total = quotedTotal(customerToken);
         seed.setProductPrice(riz, 3000);
 
@@ -256,7 +253,7 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON).content(placeBody(ONE_OFF, total)))
             .andExpect(status().isConflict())
             .andExpect(jsonPath("$.code").value("TOTAL_CHANGED"))
-            .andExpect(jsonPath("$.subtotal").value(3000))
+            .andExpect(jsonPath("$.subtotal").value(6000))
             .andExpect(jsonPath("$.total").isNumber())
             .andExpect(jsonPath("$.currency").value("XOF"));
         mockMvc.perform(get(CART).header("Authorization", customerToken))
@@ -273,7 +270,7 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
             .andExpect(jsonPath("$.code").value("DOMAIN_RULE_VIOLATED"))
             .andExpect(jsonPath("$.detail").value(containsString("EMPTY_CART")));
 
-        fillCart(customerToken, 1);
+        fillCart(customerToken, 2);
         var total = quotedTotal(customerToken);
         seed.setLocationStatus(location, "CLOSED");
         mockMvc.perform(post(ORDERS).header("Authorization", customerToken)
@@ -284,7 +281,7 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void anAddressOutsideTheRadiusIsUnprocessable() throws Exception {
-        fillCart(customerToken, 1);
+        fillCart(customerToken, 2);
 
         mockMvc.perform(post(ORDERS).header("Authorization", customerToken)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -298,7 +295,7 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void invalidRequestBodiesAreBadRequests() throws Exception {
-        fillCart(customerToken, 1);
+        fillCart(customerToken, 2);
         var bad = new String[] {
             "{\"latitude\":12.6968,\"longitude\":-8.0029,\"landmark\":\"ab\",\"expectedTotal\":{\"amountMinorUnits\":1000,\"currency\":\"XOF\"}}",
             "{\"latitude\":91,\"longitude\":-8.0029,\"landmark\":\"blue gate\",\"expectedTotal\":{\"amountMinorUnits\":1000,\"currency\":\"XOF\"}}",
@@ -334,7 +331,7 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void aForeignOrMissingSavedAddressIsNotFound() throws Exception {
-        fillCart(customerToken, 1);
+        fillCart(customerToken, 2);
 
         mockMvc.perform(post(QUOTE).header("Authorization", customerToken)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -346,7 +343,7 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void bodyFieldsThatAreNotPartOfTheRequestAreIgnored() throws Exception {
-        fillCart(customerToken, 1);
+        fillCart(customerToken, 2);
         var total = quotedTotal(customerToken);
         var json = "{%s,\"expectedTotal\":{\"amountMinorUnits\":%d,\"currency\":\"XOF\"},\"customerId\":\"%s\",\"status\":\"CANCELLED\",\"total\":{\"amountMinorUnits\":1,\"currency\":\"XOF\"}}"
             .formatted(ONE_OFF, total, UUID.randomUUID());
@@ -362,10 +359,10 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void ordersAreListedReadAndCancelledByTheirOwner() throws Exception {
-        fillCart(customerToken, 1);
+        fillCart(customerToken, 2);
         var first = orderId(place(customerToken, quotedTotal(customerToken)));
         seed.setOrderPlacedAt(UUID.fromString(first), Instant.parse("2026-09-26T11:00:00Z"));
-        fillCart(customerToken, 1);
+        fillCart(customerToken, 2);
         var second = orderId(place(customerToken, quotedTotal(customerToken)));
 
         mockMvc.perform(get(ORDERS).header("Authorization", customerToken))
@@ -385,18 +382,20 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
             .andExpect(jsonPath("$.id").value(first))
             .andExpect(jsonPath("$.lines.length()").value(1));
 
-        mockMvc.perform(post(ORDERS + "/" + first + "/cancel").header("Authorization", customerToken))
+        mockMvc.perform(post(ORDERS + "/" + first + "/cancel").header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"changed my mind\"}"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("CANCELLED"))
             .andExpect(jsonPath("$.cancelledAt").exists());
-        mockMvc.perform(post(ORDERS + "/" + first + "/cancel").header("Authorization", customerToken))
+        mockMvc.perform(post(ORDERS + "/" + first + "/cancel").header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"changed my mind\"}"))
             .andExpect(status().isConflict())
             .andExpect(jsonPath("$.code").value("CONFLICT"));
     }
 
     @Test
     void aPaidOrderShowsWhenItWasPaid() throws Exception {
-        fillCart(customerToken, 1);
+        fillCart(customerToken, 2);
         var id = orderId(place(customerToken, quotedTotal(customerToken)));
         seed.markOrderPaid(UUID.fromString(id), Instant.parse("2026-09-26T12:00:00Z"));
 
@@ -414,14 +413,15 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void aForeignOrderAndAMissingOrderGetTheSameNotFound() throws Exception {
-        fillCart(customerToken, 1);
+        fillCart(customerToken, 2);
         var mine = orderId(place(customerToken, quotedTotal(customerToken)));
         var missing = UUID.randomUUID().toString();
 
         for (var id : new String[] {mine, missing}) {
             mockMvc.perform(get(ORDERS + "/" + id).header("Authorization", otherCustomerToken))
                 .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("RESOURCE_NOT_FOUND"));
-            mockMvc.perform(post(ORDERS + "/" + id + "/cancel").header("Authorization", otherCustomerToken))
+            mockMvc.perform(post(ORDERS + "/" + id + "/cancel").header("Authorization", otherCustomerToken)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"changed my mind\"}"))
                 .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("RESOURCE_NOT_FOUND"));
         }
         mockMvc.perform(get(ORDERS + "/" + mine).header("Authorization", customerToken))
@@ -435,6 +435,52 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
         seed.markOrderPaid(id, Instant.now());
         seed.setOrderStatus(id, status);
         return id;
+    }
+
+    @Test
+    void aFinishedOrderCanBeRemovedFromTheCustomersListButStillComesWithInvoices() throws Exception {
+        var delivered = seedOrderFor(customerId, "DELIVERED");
+        var cancelled = seedOrderFor(customerId, "CANCELLED");
+        var rejected = seedOrderFor(customerId, "REJECTED");
+
+        for (var id : new UUID[] {delivered, cancelled}) {
+            mockMvc.perform(delete(ORDERS + "/" + id).header("Authorization", customerToken))
+                .andExpect(status().isNoContent());
+        }
+        mockMvc.perform(delete(ORDERS + "/" + delivered).header("Authorization", customerToken))
+            .andExpect(status().isNoContent());
+
+        mockMvc.perform(get(ORDERS).header("Authorization", customerToken))
+            .andExpect(jsonPath("$.total").value(1))
+            .andExpect(jsonPath("$.items[0].id").value(rejected.toString()));
+        mockMvc.perform(get(ORDERS).param("includeRemoved", "true").header("Authorization", customerToken))
+            .andExpect(jsonPath("$.total").value(3));
+        mockMvc.perform(get(ORDERS + "/" + delivered).header("Authorization", customerToken))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    void anOrderStillInProgressCannotBeRemoved() throws Exception {
+        for (var status : new String[] {"PENDING_PAYMENT", "PLACED", "ACCEPTED", "PREPARING", "READY_FOR_PICKUP"}) {
+            var id = seedOrderFor(customerId, status);
+
+            mockMvc.perform(delete(ORDERS + "/" + id).header("Authorization", customerToken))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ORDER_NOT_REMOVABLE"))
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.currentStatus").value(status));
+        }
+    }
+
+    @Test
+    void nobodyCanRemoveAnotherCustomersOrderAndAMissingOrderIsNotFound() throws Exception {
+        var foreign = seedOrderFor(UUID.randomUUID(), "DELIVERED");
+
+        mockMvc.perform(delete(ORDERS + "/" + foreign).header("Authorization", customerToken))
+            .andExpect(status().isNotFound());
+        mockMvc.perform(delete(ORDERS + "/" + UUID.randomUUID()).header("Authorization", customerToken))
+            .andExpect(status().isNotFound());
+        mockMvc.perform(delete(ORDERS + "/" + foreign)).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -459,11 +505,12 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
     }
 
     @Test
-    void theCustomerCannotCancelAfterTheVendorAccepted() throws Exception {
-        for (var status : List.of("ACCEPTED", "PREPARING", "READY_FOR_PICKUP", "REJECTED")) {
+    void theCustomerCannotCancelAnOrderThatIsClosedOrDelivered() throws Exception {
+        for (var status : List.of("REJECTED", "CANCELLED", "DELIVERED")) {
             var id = seedOrderFor(customerId, status);
 
-            mockMvc.perform(post(ORDERS + "/" + id + "/cancel").header("Authorization", customerToken))
+            mockMvc.perform(post(ORDERS + "/" + id + "/cancel").header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"changed my mind\"}"))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CONFLICT"));
             assertThat(seed.orderStatus(id)).isEqualTo(status);
         }
@@ -473,7 +520,8 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
     void thePlacedOrderCanStillBeCancelledByTheCustomer() throws Exception {
         var id = seedOrderFor(customerId, "PLACED");
 
-        mockMvc.perform(post(ORDERS + "/" + id + "/cancel").header("Authorization", customerToken))
+        mockMvc.perform(post(ORDERS + "/" + id + "/cancel").header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"changed my mind\"}"))
             .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CANCELLED"));
     }
 
@@ -493,7 +541,7 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
     @Test
     void anOrderCarriesTheDishPictureAndTheRestaurantLogoItWasPlacedWith() throws Exception {
         seed.image(business, riz, "https://img.test/riz.png", 0);
-        fillCart(customerToken, 1);
+        fillCart(customerToken, 2);
 
         var placed = place(customerToken, quotedTotal(customerToken));
         var id = orderId(placed);
@@ -506,7 +554,7 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void aDishWithoutPicturesHasNoImageOnTheOrder() throws Exception {
-        fillCart(customerToken, 1);
+        fillCart(customerToken, 2);
 
         mockMvc.perform(post(ORDERS).header("Authorization", customerToken)
                 .contentType(MediaType.APPLICATION_JSON).content(placeBody(ONE_OFF, quotedTotal(customerToken))))
@@ -516,7 +564,7 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void anUnpaidOrderSaysWhenPaymentMustBeDoneAndAPaidOneDoesNot() throws Exception {
-        fillCart(customerToken, 1);
+        fillCart(customerToken, 2);
         var id = orderId(place(customerToken, quotedTotal(customerToken)));
 
         mockMvc.perform(get(ORDERS + "/" + id).header("Authorization", customerToken))
@@ -530,17 +578,18 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void aCancelledUnpaidOrderHasNoPaymentDeadline() throws Exception {
-        fillCart(customerToken, 1);
+        fillCart(customerToken, 2);
         var id = orderId(place(customerToken, quotedTotal(customerToken)));
 
-        mockMvc.perform(post(ORDERS + "/" + id + "/cancel").header("Authorization", customerToken))
+        mockMvc.perform(post(ORDERS + "/" + id + "/cancel").header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"changed my mind\"}"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.paymentDeadline").doesNotExist());
     }
 
     @Test
     void theOrderNoteIsKeptOnTheOrder() throws Exception {
-        fillCart(customerToken, 1);
+        fillCart(customerToken, 2);
         var withNote = ONE_OFF + ",\"deliveryNote\":\"Sans piment, merci\"";
 
         mockMvc.perform(post(ORDERS).header("Authorization", customerToken)

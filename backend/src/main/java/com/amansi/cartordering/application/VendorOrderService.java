@@ -4,6 +4,9 @@ import com.amansi.cartordering.domain.Order;
 import com.amansi.cartordering.domain.OrderStatus;
 import com.amansi.cartordering.domain.VendorOrderRepository;
 import com.amansi.cartordering.domain.VendorOrderSort;
+import com.amansi.customeridentity.application.CustomerProfileService;
+import com.amansi.promotions.application.PromotionUsageService;
+import com.amansi.customeridentity.application.CustomerSummary;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platform.tenancy.TenantScoped;
@@ -12,6 +15,7 @@ import com.amansi.sharedkernel.PageRequest;
 import com.amansi.vendormanagement.application.PickupLocationQueryService;
 import com.amansi.vendormanagement.application.RequiresVendorPermission;
 import com.amansi.vendormanagement.domain.VendorPermission;
+import org.jspecify.annotations.Nullable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -34,15 +39,20 @@ public class VendorOrderService {
     private final Clock clock;
     private final ApplicationEventPublisher events;
     private final PickupLocationQueryService pickups;
+    private final CustomerProfileService customers;
+    private final PromotionUsageService usage;
 
     public VendorOrderService(
             VendorOrderRepository repository, VendorResponseWindow window, Clock clock,
-            ApplicationEventPublisher events, PickupLocationQueryService pickups) {
+            ApplicationEventPublisher events, PickupLocationQueryService pickups,
+            CustomerProfileService customers, PromotionUsageService usage) {
+        this.usage = usage;
         this.repository = repository;
         this.window = window;
         this.clock = clock;
         this.events = events;
         this.pickups = pickups;
+        this.customers = customers;
     }
 
     @Transactional(readOnly = true)
@@ -53,7 +63,9 @@ public class VendorOrderService {
             throw new IllegalArgumentException("unpaid orders are not available to vendors");
         }
         var wanted = statuses.isEmpty() ? PAID_STATUSES : statuses;
-        return repository.list(wanted, sort, pageRequest).map(this::detailOf);
+        var page = repository.list(wanted, sort, pageRequest);
+        var summaries = customers.summariesOf(page.items().stream().map(Order::customerId).toList());
+        return page.map(order -> detailOf(order, summaries.get(order.customerId())));
     }
 
     @Transactional(readOnly = true)
@@ -76,8 +88,8 @@ public class VendorOrderService {
     @Transactional
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.ORDER_UPDATE)
-    public VendorOrderDetail accept(UUID orderId) {
-        return apply(orderId, order -> order.accept(clock.instant()));
+    public VendorOrderDetail accept(UUID orderId, int preparationMinutes) {
+        return apply(orderId, order -> order.accept(clock.instant(), preparationMinutes));
     }
 
     @Transactional
@@ -122,12 +134,22 @@ public class VendorOrderService {
         if (!repository.update(order, previous)) {
             throw new ConflictException("the order changed while it was being updated, please refresh");
         }
+        if (order.status() == OrderStatus.REJECTED || order.status() == OrderStatus.CANCELLED) {
+            usage.release(order.id());
+        }
+        events.publishEvent(new OrderStatusChanged(
+            order.customerId(), order.reference(), order.businessDisplayName(), order.status(), order.statusReason()));
         return detailOf(order);
     }
 
     private VendorOrderDetail detailOf(Order order) {
+        var summary = customers.summariesOf(List.of(order.customerId())).get(order.customerId());
+        return detailOf(order, summary);
+    }
+
+    private VendorOrderDetail detailOf(Order order, @Nullable CustomerSummary customer) {
         var respondBy = order.status() == OrderStatus.PLACED && order.paidAt() != null
             ? order.paidAt().plus(window.duration()) : null;
-        return new VendorOrderDetail(order, respondBy);
+        return new VendorOrderDetail(order, respondBy, customer);
     }
 }

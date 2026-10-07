@@ -1,10 +1,12 @@
 package com.amansi.cartordering.interfaces;
 
 import com.amansi.cartordering.application.AdminOrderService;
+import com.amansi.cartordering.domain.AdminOrderFilter;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -12,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.UUID;
 
 @RestController
@@ -33,9 +37,14 @@ public class AdminOrderController {
     public Page<AdminOrderResponse> list(
             @RequestParam(required = false) @Nullable String status,
             @RequestParam(required = false) @Nullable String search,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) @Nullable LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) @Nullable LocalDate to,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return service.search(OrderStatusFilter.parse(status), search, PageRequest.of(page, size, MAX_PAGE_SIZE))
+        var filter = new AdminOrderFilter(
+            OrderStatusFilter.parse(status), search, from == null ? null : from.atStartOfDay(ZoneOffset.UTC).toInstant(),
+            to == null ? null : to.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant());
+        return service.search(filter, PageRequest.of(page, size, MAX_PAGE_SIZE))
             .map(order -> AdminOrderResponse.from(order, paymentWindow));
     }
 

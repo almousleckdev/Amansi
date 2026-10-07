@@ -12,7 +12,10 @@ import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platform.tenancy.TenantContext;
 import com.amansi.platform.tenancy.TenantScoped;
+import com.amansi.customeridentity.domain.CustomerAccount;
+import com.amansi.customeridentity.domain.CustomerAccountRepository;
 import com.amansi.sharedkernel.PageRequest;
+import com.amansi.sharedkernel.PhoneNumber;
 import com.amansi.sharedkernel.TenantId;
 import com.amansi.testsupport.PostgresIntegrationTest;
 import com.amansi.testsupport.StorefrontSeed;
@@ -74,6 +77,9 @@ class VendorOrderServiceIntegrationTests extends PostgresIntegrationTest {
 
     @Autowired
     OrderService customerOrders;
+
+    @Autowired
+    CustomerAccountRepository customerAccounts;
 
     @Autowired
     VendorResponseTimeoutService timeout;
@@ -148,10 +154,29 @@ class VendorOrderServiceIntegrationTests extends PostgresIntegrationTest {
     }
 
     @Test
+    void theVendorSeesWhoOrderedWithTheirNameAndPhoto() {
+        var account = CustomerAccount.registerViaPhone(PhoneNumber.of("+22376004444"), NOON);
+        account.updateProfile("Awa Traoré", null);
+        account.attachAvatar("https://files.example/awa.jpg");
+        var customer = customerAccounts.save(account).id();
+        var id = seed.orderWithTotal(customer, businessA, locationA, "AMS-FFFFFFFF", "PENDING_PAYMENT", 6890, NOON);
+        seed.orderLine(id, businessA, products.get(businessA), 1, 3000);
+        seed.markOrderPaid(id, PAID_AT);
+        var strangerOrder = paidOrder(businessA, "AMS-GGGGGGGG", "PLACED");
+
+        var known = asVendor(businessA, STAFF, () -> service.get(id));
+        var unknown = asVendor(businessA, STAFF, () -> service.get(strangerOrder));
+
+        assertThat(known.customer().name()).isEqualTo("Awa Traoré");
+        assertThat(known.customer().avatarUrl()).isEqualTo("https://files.example/awa.jpg");
+        assertThat(unknown.customer()).isNull();
+    }
+
+    @Test
     void theHappyPathRecordsEachStepAndTheStatuses() {
         var id = paidOrder(businessA, "AMS-AAAAAAAA", "PLACED");
 
-        var accepted = asVendor(businessA, OWNER, () -> service.accept(id));
+        var accepted = asVendor(businessA, OWNER, () -> service.accept(id, 15));
         var preparing = asVendor(businessA, OWNER, () -> service.startPreparing(id));
         var ready = asVendor(businessA, OWNER, () -> service.markReady(id));
 
@@ -209,7 +234,7 @@ class VendorOrderServiceIntegrationTests extends PostgresIntegrationTest {
         for (var id : List.of(foreign, unpaid, missing)) {
             assertThatThrownBy(() -> asVendor(businessA, OWNER, () -> service.get(id)))
                 .isInstanceOf(ResourceNotFoundException.class).hasMessage("order not found");
-            assertThatThrownBy(() -> asVendor(businessA, OWNER, () -> service.accept(id))).isInstanceOf(ResourceNotFoundException.class);
+            assertThatThrownBy(() -> asVendor(businessA, OWNER, () -> service.accept(id, 15))).isInstanceOf(ResourceNotFoundException.class);
             assertThatThrownBy(() -> asVendor(businessA, OWNER, () -> service.reject(id, "no"))).isInstanceOf(ResourceNotFoundException.class);
             assertThatThrownBy(() -> asVendor(businessA, OWNER, () -> service.startPreparing(id))).isInstanceOf(ResourceNotFoundException.class);
             assertThatThrownBy(() -> asVendor(businessA, OWNER, () -> service.markReady(id))).isInstanceOf(ResourceNotFoundException.class);
@@ -253,7 +278,7 @@ class VendorOrderServiceIntegrationTests extends PostgresIntegrationTest {
             var id = paidOrder(businessA, "AMS-R" + role.ordinal() + "AAAAAAA", "PLACED");
 
             var page = asVendor(businessA, role, () -> service.list(Set.of(OrderStatus.PLACED), VendorOrderSort.OLDEST, PageRequest.of(0, 20, 50)));
-            var accepted = asVendor(businessA, role, () -> service.accept(id));
+            var accepted = asVendor(businessA, role, () -> service.accept(id, 15));
 
             assertThat(page.items()).isNotEmpty();
             assertThat(accepted.order().status()).isEqualTo(OrderStatus.ACCEPTED);
@@ -266,7 +291,7 @@ class VendorOrderServiceIntegrationTests extends PostgresIntegrationTest {
         TenantContext.set(TenantId.of(businessA));
         try {
             assertThatThrownBy(() -> service.get(id)).isInstanceOf(AuthorizationDeniedException.class);
-            assertThatThrownBy(() -> service.accept(id)).isInstanceOf(AuthorizationDeniedException.class);
+            assertThatThrownBy(() -> service.accept(id, 15)).isInstanceOf(AuthorizationDeniedException.class);
         } finally {
             TenantContext.clear();
         }
@@ -298,7 +323,7 @@ class VendorOrderServiceIntegrationTests extends PostgresIntegrationTest {
             futures.add(pool.submit(() -> {
                 start.await();
                 try {
-                    asVendor(businessA, OWNER, () -> service.accept(id));
+                    asVendor(businessA, OWNER, () -> service.accept(id, 15));
                     return true;
                 } catch (ConflictException lost) {
                     return false;
@@ -330,7 +355,7 @@ class VendorOrderServiceIntegrationTests extends PostgresIntegrationTest {
             Callable<Boolean> accept = () -> {
                 start.await();
                 try {
-                    asVendor(businessA, OWNER, () -> service.accept(id));
+                    asVendor(businessA, OWNER, () -> service.accept(id, 15));
                     return true;
                 } catch (ConflictException lost) {
                     return false;
@@ -339,7 +364,7 @@ class VendorOrderServiceIntegrationTests extends PostgresIntegrationTest {
             Callable<Boolean> cancel = () -> {
                 start.await();
                 try {
-                    asCustomer(customer, () -> customerOrders.cancel(customer, id));
+                    asCustomer(customer, () -> customerOrders.cancel(customer, id, "changed my mind"));
                     return true;
                 } catch (ConflictException lost) {
                     return false;
@@ -367,7 +392,7 @@ class VendorOrderServiceIntegrationTests extends PostgresIntegrationTest {
             Callable<Boolean> accept = () -> {
                 start.await();
                 try {
-                    asVendor(businessA, OWNER, () -> service.accept(id));
+                    asVendor(businessA, OWNER, () -> service.accept(id, 15));
                     return true;
                 } catch (ConflictException lost) {
                     return false;

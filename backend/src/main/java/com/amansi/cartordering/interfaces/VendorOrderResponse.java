@@ -1,7 +1,7 @@
 package com.amansi.cartordering.interfaces;
 
 import com.amansi.cartordering.application.VendorOrderDetail;
-import com.amansi.cartordering.interfaces.CartResponse.Price;
+import com.amansi.cartordering.interfaces.CartPriceResponse;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
@@ -13,10 +13,14 @@ public record VendorOrderResponse(
     String reference,
     String status,
     @Nullable String statusReason,
-    Location location,
-    Delivery delivery,
-    List<Line> lines,
-    Price subtotal,
+    VendorOrderLocationResponse location,
+    @Nullable VendorOrderCustomerResponse customer,
+    VendorOrderDeliveryResponse delivery,
+    List<VendorOrderLineResponse> lines,
+    CartPriceResponse subtotal,
+    CartPriceResponse discount,
+    CartPriceResponse vendorFundedDiscount,
+    List<OrderDiscountResponse> discounts,
     Instant placedAt,
     @Nullable Instant paidAt,
     @Nullable Instant acceptedAt,
@@ -25,23 +29,14 @@ public record VendorOrderResponse(
     @Nullable Instant deliveredAt,
     @Nullable Instant rejectedAt,
     @Nullable Instant cancelledAt,
-    @Nullable Instant respondBy) {
+    @Nullable Instant respondBy,
+    @Nullable Integer preparationMinutes,
+    @Nullable Instant expediteRequestedAt) {
 
-    public record Location(UUID id, String name) {
-    }
-
-    public record Delivery(
-        @Nullable String recipientName, @Nullable String recipientPhone, String landmark, @Nullable String street,
-        @Nullable String neighborhood, @Nullable String city, @Nullable String buildingDetails,
-        @Nullable String note) {
-    }
-
-    public record Option(String name) {
-    }
-
-    public record Line(
-        String productName, @Nullable String imageUrl, List<Option> options, int quantity, Price unitPrice,
-        Price lineTotal) {
+    private static com.amansi.sharedkernel.Money vendorFunded(com.amansi.cartordering.domain.Order order) {
+        return order.discounts().stream()
+            .map(discount -> discount.vendorFunded())
+            .reduce(com.amansi.sharedkernel.Money.zero(order.quote().subtotal().currency()), com.amansi.sharedkernel.Money::add);
     }
 
     static VendorOrderResponse from(VendorOrderDetail detail) {
@@ -49,16 +44,19 @@ public record VendorOrderResponse(
         var delivery = order.delivery();
         return new VendorOrderResponse(
             order.id(), order.reference(), order.status().name(), order.statusReason(),
-            new Location(order.locationId(), order.locationName()),
-            new Delivery(
-                delivery.recipientName(), delivery.recipientPhone(), delivery.landmark(), delivery.street(),
+            new VendorOrderLocationResponse(order.locationId(), order.locationName()),
+            detail.customer() == null ? null : new VendorOrderCustomerResponse(detail.customer().name(), detail.customer().avatarUrl()),
+            new VendorOrderDeliveryResponse(
+                delivery.label(), delivery.recipientName(), delivery.recipientPhone(), delivery.landmark(), delivery.street(),
                 delivery.neighborhood(), delivery.city(), delivery.buildingDetails(), delivery.note()),
             order.lines().stream()
-                .map(line -> new Line(
+                .map(line -> new VendorOrderLineResponse(
                     line.productName(), line.imageUrl(),
-                    line.options().stream().map(option -> new Option(option.optionName())).toList(), line.quantity(), Price.from(line.unitPrice()), Price.from(line.lineTotal())))
+                    line.options().stream().map(option -> new VendorOrderOptionResponse(option.optionName())).toList(), line.quantity(), CartPriceResponse.from(line.unitPrice()), CartPriceResponse.from(line.lineTotal())))
                 .toList(),
-            Price.from(order.quote().subtotal()), order.placedAt(), order.paidAt(), order.acceptedAt(),
-            order.preparingAt(), order.readyAt(), order.deliveredAt(), order.rejectedAt(), order.cancelledAt(), detail.respondBy());
+            CartPriceResponse.from(order.quote().subtotal()), CartPriceResponse.from(order.quote().discount()),
+            CartPriceResponse.from(vendorFunded(order)), order.discounts().stream().map(OrderDiscountResponse::from).toList(), order.placedAt(), order.paidAt(), order.acceptedAt(),
+            order.preparingAt(), order.readyAt(), order.deliveredAt(), order.rejectedAt(), order.cancelledAt(), detail.respondBy(),
+            order.preparationMinutes(), order.expediteRequestedAt());
     }
 }

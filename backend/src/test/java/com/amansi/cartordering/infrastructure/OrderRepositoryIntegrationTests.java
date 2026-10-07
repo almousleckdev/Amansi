@@ -1,5 +1,6 @@
 package com.amansi.cartordering.infrastructure;
 
+import com.amansi.testsupport.PricingFixture;
 import com.amansi.cartordering.domain.CancelReason;
 import com.amansi.cartordering.domain.DeliveryAddress;
 import com.amansi.cartordering.domain.Order;
@@ -55,7 +56,7 @@ class OrderRepositoryIntegrationTests extends PostgresIntegrationTest {
     }
 
     private static final Instant NOON = Instant.parse("2026-09-26T12:00:00Z");
-    private static final PricingConfig CONFIG = new PricingConfig(500, 100, 3000, 750, 150);
+    private static final PricingConfig CONFIG = PricingFixture.defaults();
 
     @Autowired
     OrderRepository repository;
@@ -113,7 +114,7 @@ class OrderRepositoryIntegrationTests extends PostgresIntegrationTest {
         var draft = new OrderDraft(
             customer, business, location, "Chez Awa", "Awa Hamdallaye",
             new DeliveryAddress(GeoPoint.of(12.6968, -8.0029), "blue gate near Total", "Home", "call on arrival"),
-            OrderPricing.quote(xof(6000), 6400, CONFIG), List.of(line));
+            OrderPricing.quote(xof(6000), 6400, CONFIG).orElseThrow(), List.of(line));
         return Order.place(draft, reference, placedAt);
     }
 
@@ -144,7 +145,7 @@ class OrderRepositoryIntegrationTests extends PostgresIntegrationTest {
         assertThat(loaded.delivery().label()).isEqualTo("Home");
         assertThat(loaded.delivery().note()).isEqualTo("call on arrival");
         assertThat(loaded.quote()).isEqualTo(order.quote());
-        assertThat(loaded.quote().driverFee()).isEqualTo(xof(150));
+        assertThat(loaded.quote().driverFee()).isEqualTo(xof(0));
         assertThat(loaded.placedAt()).isEqualTo(NOON);
         assertThat(loaded.cancelledAt()).isNull();
         assertThat(loaded.lines()).hasSize(1);
@@ -164,7 +165,7 @@ class OrderRepositoryIntegrationTests extends PostgresIntegrationTest {
         var draft = new OrderDraft(
             customer, businessA, locationA, "Chez Awa", "Awa Hamdallaye",
             new DeliveryAddress(GeoPoint.of(12.6968, -8.0029), "blue gate", null, null),
-            OrderPricing.quote(xof(3000), 0, CONFIG), List.of(line));
+            OrderPricing.quote(xof(3000), 0, CONFIG).orElseThrow(), List.of(line));
         var order = Order.place(draft, "AMS-ABCDEFGH", NOON);
 
         asCustomer(customer, () -> repository.insert(order));
@@ -186,7 +187,7 @@ class OrderRepositoryIntegrationTests extends PostgresIntegrationTest {
 
         assertThat(inserted).isFalse();
         assertThat(asCustomer(second, () -> repository.findByIdAndCustomerId(clash.id(), second))).isEmpty();
-        assertThat(asCustomer(second, () -> repository.findByCustomerId(second, PageRequest.of(0, 20, 50)).items())).isEmpty();
+        assertThat(asCustomer(second, () -> repository.findByCustomerId(second, false, PageRequest.of(0, 20, 50)).items())).isEmpty();
     }
 
     @Test
@@ -306,9 +307,9 @@ class OrderRepositoryIntegrationTests extends PostgresIntegrationTest {
             asCustomer(customer, () -> repository.insert(order));
         }
 
-        var firstPage = asCustomer(customer, () -> repository.findByCustomerId(customer, PageRequest.of(0, 2, 50)));
-        var secondPage = asCustomer(customer, () -> repository.findByCustomerId(customer, PageRequest.of(1, 2, 50)));
-        var beyond = asCustomer(customer, () -> repository.findByCustomerId(customer, PageRequest.of(5, 2, 50)));
+        var firstPage = asCustomer(customer, () -> repository.findByCustomerId(customer, false, PageRequest.of(0, 2, 50)));
+        var secondPage = asCustomer(customer, () -> repository.findByCustomerId(customer, false, PageRequest.of(1, 2, 50)));
+        var beyond = asCustomer(customer, () -> repository.findByCustomerId(customer, false, PageRequest.of(5, 2, 50)));
 
         assertThat(firstPage.items()).extracting(Order::reference).containsExactly("AMS-CCCCCCCC", "AMS-BBBBBBBB");
         assertThat(secondPage.items()).extracting(Order::reference).containsExactly("AMS-AAAAAAAA");
@@ -329,7 +330,7 @@ class OrderRepositoryIntegrationTests extends PostgresIntegrationTest {
 
         assertThat(asCustomer(stranger, () -> repository.findByIdAndCustomerId(order.id(), stranger))).isEmpty();
         assertThat(asCustomer(stranger, () -> repository.findByIdAndCustomerId(order.id(), owner))).isEmpty();
-        assertThat(asCustomer(stranger, () -> repository.findByCustomerId(owner, PageRequest.of(0, 20, 50)).items())).isEmpty();
+        assertThat(asCustomer(stranger, () -> repository.findByCustomerId(owner, false, PageRequest.of(0, 20, 50)).items())).isEmpty();
         assertThat(asCustomer(owner, () -> repository.findByIdAndCustomerId(order.id(), owner))).isPresent();
     }
 

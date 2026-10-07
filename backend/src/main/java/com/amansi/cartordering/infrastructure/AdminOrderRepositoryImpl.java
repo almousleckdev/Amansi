@@ -1,19 +1,18 @@
 package com.amansi.cartordering.infrastructure;
 
+import com.amansi.cartordering.domain.AdminOrderFilter;
 import com.amansi.cartordering.domain.AdminOrderRepository;
 import com.amansi.cartordering.domain.Order;
-import com.amansi.cartordering.domain.OrderStatus;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
-import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.sql.Timestamp;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
 @Repository
@@ -28,14 +27,23 @@ class AdminOrderRepositoryImpl implements AdminOrderRepository {
     }
 
     @Override
-    public Page<Order> search(Set<OrderStatus> statuses, @Nullable String text, PageRequest pageRequest) {
+    public Page<Order> search(AdminOrderFilter filter, PageRequest pageRequest) {
         var conditions = new StringBuilder("true");
         var parameters = new MapSqlParameterSource()
             .addValue("limit", pageRequest.size()).addValue("offset", pageRequest.offset());
-        if (!statuses.isEmpty()) {
+        if (!filter.statuses().isEmpty()) {
             conditions.append(" and status in (:statuses)");
-            parameters.addValue("statuses", statuses.stream().map(Enum::name).toList());
+            parameters.addValue("statuses", filter.statuses().stream().map(Enum::name).toList());
         }
+        if (filter.placedFrom() != null) {
+            conditions.append(" and placed_at >= :placedFrom");
+            parameters.addValue("placedFrom", Timestamp.from(filter.placedFrom()));
+        }
+        if (filter.placedBefore() != null) {
+            conditions.append(" and placed_at < :placedBefore");
+            parameters.addValue("placedBefore", Timestamp.from(filter.placedBefore()));
+        }
+        var text = filter.text();
         if (text != null && !text.isBlank()) {
             conditions.append(" and (reference ilike :text escape '\\' or business_display_name ilike :text escape '\\')");
             parameters.addValue("text", "%" + escapeLike(text.trim()) + "%");

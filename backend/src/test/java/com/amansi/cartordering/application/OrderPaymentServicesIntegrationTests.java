@@ -155,7 +155,7 @@ class OrderPaymentServicesIntegrationTests extends PostgresIntegrationTest {
             Callable<String> cancel = () -> {
                 start.await();
                 try {
-                    asCustomer(customer, () -> orders.cancel(customer, id));
+                    asCustomer(customer, () -> orders.cancel(customer, id, "changed my mind"));
                     return "CANCELLED_BY_CUSTOMER";
                 } catch (ConflictException lost) {
                     return "CANCEL_LOST";

@@ -3,6 +3,9 @@ package com.amansi.cartordering.infrastructure;
 import com.amansi.cartordering.domain.CancelReason;
 import com.amansi.cartordering.domain.DeliveryAddress;
 import com.amansi.cartordering.domain.Order;
+import com.amansi.cartordering.domain.OrderDiscount;
+import com.amansi.cartordering.domain.OrderDiscountSource;
+import com.amansi.cartordering.domain.OrderDiscountTarget;
 import com.amansi.cartordering.domain.OrderLine;
 import com.amansi.cartordering.domain.OrderLineOption;
 import com.amansi.cartordering.domain.OrderQuote;
@@ -35,17 +38,9 @@ final class OrderRows {
         delivery_building_details, distance_meters,
         subtotal_minor_units, delivery_fee_minor_units, commission_minor_units, driver_fee_minor_units,
         total_minor_units, currency, placed_at, paid_at, accepted_at, preparing_at, ready_at, delivered_at,
-        rejected_at, cancelled_at, cancel_reason, status_reason, updated_at
+        rejected_at, cancelled_at, cancel_reason, status_reason, preparation_minutes, expedite_requested_at, updated_at,
+        discount_minor_units, platform_funded_discount_minor_units, vendor_funded_discount_minor_units
         """;
-
-    record OrderRow(
-        UUID id, UUID customerId, UUID businessId, UUID locationId, String businessDisplayName, String locationName,
-        @Nullable String businessLogoUrl, String reference, OrderStatus status, DeliveryAddress delivery, OrderQuote quote, CurrencyCode currency,
-        Instant placedAt, @Nullable Instant paidAt, @Nullable Instant acceptedAt, @Nullable Instant preparingAt,
-        @Nullable Instant readyAt, @Nullable Instant deliveredAt, @Nullable Instant rejectedAt,
-        @Nullable Instant cancelledAt, @Nullable CancelReason cancelReason, @Nullable String statusReason,
-        Instant updatedAt) {
-    }
 
     private OrderRows() {
     }
@@ -69,6 +64,7 @@ final class OrderRows {
             Money.of(rs.getLong("delivery_fee_minor_units"), currency),
             Money.of(rs.getLong("commission_minor_units"), currency),
             Money.of(rs.getLong("driver_fee_minor_units"), currency),
+            Money.of(rs.getLong("discount_minor_units"), currency),
             Money.of(rs.getLong("total_minor_units"), currency),
             rs.getLong("distance_meters"));
         var delivery = new DeliveryAddress(
@@ -80,6 +76,7 @@ final class OrderRows {
         var paid = rs.getTimestamp("paid_at");
         var cancelled = rs.getTimestamp("cancelled_at");
         var cancelReason = rs.getString("cancel_reason");
+        var preparationMinutes = rs.getObject("preparation_minutes", Integer.class);
         return new OrderRow(
             (UUID) rs.getObject("id"), (UUID) rs.getObject("customer_id"), (UUID) rs.getObject("business_id"),
             (UUID) rs.getObject("location_id"), rs.getString("business_display_name"), rs.getString("location_name"),
@@ -89,7 +86,7 @@ final class OrderRows {
             instantOf(rs.getTimestamp("delivered_at")),
             instantOf(rs.getTimestamp("rejected_at")), instantOf(cancelled),
             cancelReason == null ? null : CancelReason.valueOf(cancelReason), rs.getString("status_reason"),
-            rs.getTimestamp("updated_at").toInstant());
+            preparationMinutes, instantOf(rs.getTimestamp("expedite_requested_at")), rs.getTimestamp("updated_at").toInstant());
     }
 
     static List<Order> hydrate(NamedParameterJdbcTemplate named, List<OrderRow> rows) {
@@ -140,6 +137,25 @@ final class OrderRows {
                     Money.of(rs.getLong("line_total_minor_units"), currency),
                     optionsByLine.getOrDefault(lineId, List.of()), rs.getString("image_url")));
             });
+        var discountsByOrder = new HashMap<UUID, List<OrderDiscount>>();
+        named.query("""
+            select order_id, source_type, source_id, source_label, target, amount_minor_units,
+                   platform_funded_minor_units, vendor_funded_minor_units
+            from cartordering.order_discount
+            where order_id in (:ids)
+            order by target, source_type, id
+            """,
+            new MapSqlParameterSource("ids", ids),
+            (RowCallbackHandler) rs -> {
+                var orderId = (UUID) rs.getObject("order_id");
+                var currency = currencies.get(orderId);
+                discountsByOrder.computeIfAbsent(orderId, key -> new ArrayList<>()).add(new OrderDiscount(
+                    OrderDiscountSource.valueOf(rs.getString("source_type")), (UUID) rs.getObject("source_id"),
+                    rs.getString("source_label"), OrderDiscountTarget.valueOf(rs.getString("target")),
+                    Money.of(rs.getLong("amount_minor_units"), currency),
+                    Money.of(rs.getLong("platform_funded_minor_units"), currency),
+                    Money.of(rs.getLong("vendor_funded_minor_units"), currency)));
+            });
         Map<UUID, List<OrderLine>> lines = linesByOrder;
         return rows.stream()
             .map(row -> Order.reconstitute(
@@ -147,8 +163,8 @@ final class OrderRows {
                 row.locationName(), row.businessLogoUrl(), row.reference(), row.status(), row.delivery(), row.quote(),
                 lines.getOrDefault(row.id(), List.of()), row.placedAt(), row.paidAt(), row.acceptedAt(), row.preparingAt(),
                 row.readyAt(), row.deliveredAt(), row.rejectedAt(), row.cancelledAt(), row.cancelReason(),
-                row.statusReason(),
-                row.updatedAt()))
+                row.statusReason(), row.preparationMinutes(), row.expediteRequestedAt(), row.updatedAt(),
+                discountsByOrder.getOrDefault(row.id(), List.of())))
             .toList();
     }
 }

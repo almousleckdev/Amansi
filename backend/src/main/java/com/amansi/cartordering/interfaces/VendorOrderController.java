@@ -54,8 +54,8 @@ public class VendorOrderController {
     }
 
     @PostMapping("/{orderId}/accept")
-    public VendorOrderResponse accept(@PathVariable UUID orderId) {
-        return VendorOrderResponse.from(service.accept(orderId));
+    public VendorOrderResponse accept(@PathVariable UUID orderId, @Valid @RequestBody AcceptOrderRequest request) {
+        return VendorOrderResponse.from(service.accept(orderId, request.preparationMinutes()));
     }
 
     @PostMapping("/{orderId}/reject")

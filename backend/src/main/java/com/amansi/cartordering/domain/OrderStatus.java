@@ -8,5 +8,22 @@ public enum OrderStatus {
     PREPARING,
     READY_FOR_PICKUP,
     DELIVERED,
-    CANCELLED
+    CANCELLED;
+
+    public boolean cancellableByCustomer() {
+        return this == PENDING_PAYMENT || this == PLACED || this == ACCEPTED || this == PREPARING
+            || this == READY_FOR_PICKUP;
+    }
+
+    public boolean allowsDeliveryDetailsChange() {
+        return this == PLACED || this == ACCEPTED || this == PREPARING || this == READY_FOR_PICKUP;
+    }
+
+    public boolean isFinal() {
+        return this == DELIVERED || this == REJECTED || this == CANCELLED;
+    }
+
+    public boolean awaitsRider() {
+        return this == ACCEPTED || this == PREPARING || this == READY_FOR_PICKUP;
+    }
 }

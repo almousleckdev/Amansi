@@ -1,14 +1,14 @@
 package com.amansi.cartordering.infrastructure;
 
 import com.amansi.cartordering.domain.OrderReportRepository;
-import com.amansi.cartordering.domain.OrderReports.CustomerFigures;
-import com.amansi.cartordering.domain.OrderReports.DailyCustomers;
-import com.amansi.cartordering.domain.OrderReports.DailyPoint;
-import com.amansi.cartordering.domain.OrderReports.FrequencyBucket;
-import com.amansi.cartordering.domain.OrderReports.HourlyCell;
-import com.amansi.cartordering.domain.OrderReports.LocationSales;
-import com.amansi.cartordering.domain.OrderReports.ProductSales;
-import com.amansi.cartordering.domain.OrderReports.SalesFigures;
+import com.amansi.cartordering.domain.CustomerFigures;
+import com.amansi.cartordering.domain.DailyCustomers;
+import com.amansi.cartordering.domain.DailyPoint;
+import com.amansi.cartordering.domain.FrequencyBucket;
+import com.amansi.cartordering.domain.HourlyCell;
+import com.amansi.cartordering.domain.LocationSales;
+import com.amansi.cartordering.domain.ProductSales;
+import com.amansi.cartordering.domain.SalesFigures;
 import com.amansi.sharedkernel.ReportPeriod;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;

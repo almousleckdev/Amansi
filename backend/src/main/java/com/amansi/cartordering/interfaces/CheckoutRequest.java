@@ -1,13 +1,13 @@
 package com.amansi.cartordering.interfaces;
 
 import com.amansi.cartordering.application.DeliveryChoice;
-import com.amansi.sharedkernel.CurrencyCode;
 import com.amansi.sharedkernel.Money;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.UUID;
 
 public record CheckoutRequest(
@@ -23,23 +23,17 @@ public record CheckoutRequest(
     @Nullable String neighborhood,
     @Nullable String city,
     @Nullable String buildingDetails,
-    @Nullable @Valid ExpectedTotal expectedTotal) {
-
-    public record ExpectedTotal(@NotNull Long amountMinorUnits, @NotBlank String currency) {
-
-        Money toMoney() {
-            try {
-                return Money.of(amountMinorUnits, CurrencyCode.valueOf(currency));
-            } catch (IllegalArgumentException unknown) {
-                throw new IllegalArgumentException("unsupported currency");
-            }
-        }
-    }
+    @Nullable @Valid ExpectedTotal expectedTotal,
+    @Nullable @Size(max = 3) List<@Size(max = 20) String> couponCodes) {
 
     DeliveryChoice toChoice() {
         return new DeliveryChoice(
             addressId, latitude, longitude, landmark, label, deliveryNote, recipientName, recipientPhone, street,
             neighborhood, city, buildingDetails);
+    }
+
+    List<String> codes() {
+        return couponCodes == null ? List.of() : couponCodes;
     }
 
     Money requiredExpectedTotal() {

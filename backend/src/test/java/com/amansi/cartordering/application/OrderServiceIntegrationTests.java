@@ -1,5 +1,6 @@
 package com.amansi.cartordering.application;
 
+import com.amansi.testsupport.PricingFixture;
 import com.amansi.addressesgeo.application.AddressService;
 import com.amansi.cartordering.domain.Cart;
 import com.amansi.cartordering.domain.DeliveryAddress;
@@ -60,7 +61,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
         }
     }
 
-    private static final PricingConfig CONFIG = new PricingConfig(500, 100, 3000, 750, 150);
+    private static final PricingConfig CONFIG = PricingFixture.defaults();
     private static final double NEAR_LATITUDE = 12.6968;
     private static final double LONGITUDE = -8.0029;
     private static final String RECIPIENT_NAME = "Awa Traore";
@@ -150,11 +151,11 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
 
         var quote = quote(customer, near());
 
-        var expected = OrderPricing.quote(xof(6000), quote.distanceMeters(), CONFIG);
+        var expected = OrderPricing.quote(xof(6000), quote.distanceMeters(), CONFIG).orElseThrow();
         assertThat(quote.distanceMeters()).isBetween(6300L, 6500L);
         assertThat(quote.subtotal()).isEqualTo(xof(6000));
         assertThat(quote.deliveryFee()).isEqualTo(expected.deliveryFee());
-        assertThat(quote.commission()).isEqualTo(xof(750));
+        assertThat(quote.commission()).isEqualTo(xof(900));
         assertThat(quote.total()).isEqualTo(expected.total());
         assertThat(quote.canOrder()).isTrue();
         assertThat(quote.cannotOrderReason()).isNull();
@@ -163,7 +164,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     @Test
     void aSavedAddressGivesTheSameQuoteAsTheSamePinTypedIn() {
         var customer = UUID.randomUUID();
-        fillCart(customer, regular, 1);
+        fillCart(customer, regular, 2);
         var saved = addresses.create(
             customer, "Home", GeoPoint.of(NEAR_LATITUDE, LONGITUDE), "blue gate near Total", null, RECIPIENT_NAME,
             RECIPIENT_PHONE, null, null, null, null, null);
@@ -188,19 +189,92 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     @Test
     void anAddressOutsideTheDeliveryRadiusCannotBeOrdered() {
         var customer = UUID.randomUUID();
-        fillCart(customer, regular, 1);
+        fillCart(customer, regular, 2);
 
         var quote = quote(customer, oneOff(13.2));
 
         assertThat(quote.canOrder()).isFalse();
         assertThat(quote.cannotOrderReason()).isEqualTo("OUTSIDE_DELIVERY_AREA");
-        assertThat(quote.deliveryFee()).isEqualTo(xof(3000));
+        assertThat(quote.deliveryFee()).isEqualTo(xof(0));
+    }
+
+    @Test
+    void anOrderBelowTheMinimumCannotBePlacedAndTheQuoteSaysSo() {
+        var customer = UUID.randomUUID();
+        asCustomer(customer, () -> carts.addItem(customer, location, riz, List.of(regular), 1));
+
+        var quote = quote(customer, near());
+
+        assertThat(quote.subtotal()).isEqualTo(xof(2500));
+        assertThat(quote.canOrder()).isFalse();
+        assertThat(quote.cannotOrderReason()).isEqualTo("BELOW_MINIMUM_ORDER");
+        assertThat(quote.minimumOrder()).isEqualTo(xof(5000));
+        assertThatThrownBy(() -> place(customer, near(), quote.total()))
+            .isInstanceOf(DomainException.class).hasMessageContaining("BELOW_MINIMUM_ORDER");
+        assertThat(asCustomer(customer, () -> orders.list(customer, PageRequest.of(0, 20, 50))).items()).isEmpty();
+    }
+
+    @Test
+    void anOrderExactlyAtTheMinimumCanBePlaced() {
+        var customer = UUID.randomUUID();
+        fillCart(customer, regular, 2);
+
+        var quote = quote(customer, near());
+        var order = place(customer, near(), quote.total());
+
+        assertThat(quote.subtotal()).isEqualTo(xof(5000));
+        assertThat(quote.canOrder()).isTrue();
+        assertThat(order.quote().commission()).isEqualTo(xof(750));
+        assertThat(order.quote().total()).isEqualTo(xof(5000).add(order.quote().deliveryFee()).add(xof(750)));
+    }
+
+    @Test
+    void theRestaurantKeepsTheFullFoodSubtotalAndTheCommissionIsAddedOnTop() {
+        var customer = UUID.randomUUID();
+        fillCart(customer, large, 2);
+
+        var order = place(customer, near(), quote(customer, near()).total());
+
+        assertThat(order.quote().subtotal()).isEqualTo(xof(6000));
+        assertThat(order.quote().commission()).isEqualTo(xof(900));
+        assertThat(order.quote().total()).isEqualTo(order.quote().subtotal().add(order.quote().deliveryFee()).add(order.quote().commission()));
+    }
+
+    @Test
+    void sixteenKilometresOrMoreIsOutsideTheDeliveryAreaEvenForARestaurantWithAWiderRadius() {
+        var wide = seed.location(business, "Awa Faladie", 12.6392, LONGITUDE, "OPEN", 50000);
+        seed.hoursEveryDay(wide, business, "08:00", "22:00");
+        var customer = UUID.randomUUID();
+        asCustomer(customer, () -> carts.addItem(customer, wide, riz, List.of(regular), 2));
+
+        var quote = quote(customer, oneOff(12.6392 + 0.1530));
+
+        assertThat(quote.distanceMeters()).isGreaterThanOrEqualTo(16000L);
+        assertThat(quote.canOrder()).isFalse();
+        assertThat(quote.cannotOrderReason()).isEqualTo("OUTSIDE_DELIVERY_AREA");
+        assertThat(quote.deliveryFee()).isEqualTo(xof(0));
+        assertThatThrownBy(() -> place(customer, oneOff(12.6392 + 0.1530), quote.total()))
+            .isInstanceOf(DomainException.class).hasMessageContaining("OUTSIDE_DELIVERY_AREA");
+    }
+
+    @Test
+    void justInsideSixteenKilometresIsDeliveredAtTheTopOfTheRamp() {
+        var wide = seed.location(business, "Awa Faladie", 12.6392, LONGITUDE, "OPEN", 50000);
+        seed.hoursEveryDay(wide, business, "08:00", "22:00");
+        var customer = UUID.randomUUID();
+        asCustomer(customer, () -> carts.addItem(customer, wide, riz, List.of(regular), 2));
+
+        var quote = quote(customer, oneOff(12.6392 + 0.1400));
+
+        assertThat(quote.distanceMeters()).isBetween(15000L, 15999L);
+        assertThat(quote.canOrder()).isTrue();
+        assertThat(quote.deliveryFee().amountMinorUnits()).isBetween(1900L, 2000L);
     }
 
     @Test
     void anUnavailableLineBlocksTheQuote() {
         var customer = UUID.randomUUID();
-        fillCart(customer, regular, 1);
+        fillCart(customer, regular, 2);
         seed.setProductStatus(riz, "INACTIVE");
 
         var quote = quote(customer, near());
@@ -212,7 +286,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     @Test
     void anOptionSelectionThatBecameInvalidBlocksTheQuote() {
         var customer = UUID.randomUUID();
-        fillCart(customer, regular, 1);
+        fillCart(customer, regular, 2);
         var spice = seed.optionGroup(business, riz, "Spice", true, 1, 1, 3);
         seed.option(business, spice, "Mild", 0, 1);
 
@@ -225,7 +299,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     @Test
     void aSuspendedBusinessCannotBeOrdered() {
         var customer = UUID.randomUUID();
-        fillCart(customer, regular, 1);
+        fillCart(customer, regular, 2);
         seed.setBusinessStatus(business, "SUSPENDED");
 
         var quote = quote(customer, near());
@@ -254,8 +328,8 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
         assertThat(order.delivery().note()).isEqualTo("call on arrival");
         assertThat(order.quote().total()).isEqualTo(quote.total());
         assertThat(order.quote().subtotal()).isEqualTo(xof(6000));
-        assertThat(order.quote().commission()).isEqualTo(xof(750));
-        assertThat(order.quote().driverFee()).isEqualTo(xof(150));
+        assertThat(order.quote().commission()).isEqualTo(xof(900));
+        assertThat(order.quote().driverFee()).isEqualTo(xof(0));
         assertThat(order.lines()).hasSize(1);
         var line = order.lines().get(0);
         assertThat(line.productName()).isEqualTo("Riz gras");
@@ -270,20 +344,20 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     @Test
     void theOrderUsesTheCurrentPriceNotTheStaleAddTimePrice() {
         var customer = UUID.randomUUID();
-        fillCart(customer, regular, 1);
+        fillCart(customer, regular, 2);
         seed.setProductPrice(riz, 3000);
         var quote = quote(customer, near());
 
         var order = place(customer, near(), quote.total());
 
         assertThat(order.lines().get(0).unitPrice()).isEqualTo(xof(3000));
-        assertThat(order.quote().subtotal()).isEqualTo(xof(3000));
+        assertThat(order.quote().subtotal()).isEqualTo(xof(6000));
     }
 
     @Test
     void aStaleTotalCreatesNothingAndCarriesTheFreshAmounts() {
         var customer = UUID.randomUUID();
-        fillCart(customer, regular, 1);
+        fillCart(customer, regular, 2);
         var quote = quote(customer, near());
         seed.setProductPrice(riz, 3000);
 
@@ -293,7 +367,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
         var conflict = (ConflictException) thrown;
         assertThat(conflict.code()).isEqualTo("TOTAL_CHANGED");
         assertThat(conflict.properties()).containsKeys("subtotal", "deliveryFee", "commission", "total", "currency");
-        assertThat(conflict.properties().get("subtotal")).isEqualTo(3000L);
+        assertThat(conflict.properties().get("subtotal")).isEqualTo(6000L);
         assertThat(seed.activeCartCount(customer)).isEqualTo(1);
         assertThat(asCustomer(customer, () -> orders.list(customer, PageRequest.of(0, 20, 50))).items()).isEmpty();
     }
@@ -308,7 +382,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     @Test
     void placingIsRefusedWhenTheRestaurantCannotTakeTheOrder() {
         var customer = UUID.randomUUID();
-        fillCart(customer, regular, 1);
+        fillCart(customer, regular, 2);
         var quote = quote(customer, near());
         seed.setLocationStatus(location, "CLOSED");
 
@@ -319,7 +393,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     @Test
     void placingIsRefusedForAnAddressOutsideTheRadius() {
         var customer = UUID.randomUUID();
-        fillCart(customer, regular, 1);
+        fillCart(customer, regular, 2);
 
         assertThatThrownBy(() -> place(customer, oneOff(13.2), xof(1000))).isInstanceOf(DomainException.class);
         assertThat(seed.activeCartCount(customer)).isEqualTo(1);
@@ -328,7 +402,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     @Test
     void placingIsRefusedWhenALinesOptionSelectionBecameInvalid() {
         var customer = UUID.randomUUID();
-        fillCart(customer, regular, 1);
+        fillCart(customer, regular, 2);
         var quote = quote(customer, near());
         var spice = seed.optionGroup(business, riz, "Spice", true, 1, 1, 3);
         seed.option(business, spice, "Mild", 0, 1);
@@ -341,7 +415,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     void aForeignOrMissingSavedAddressIsNotFoundAndTheFormsCannotBeMixedOrOmitted() {
         var customer = UUID.randomUUID();
         var stranger = UUID.randomUUID();
-        fillCart(customer, regular, 1);
+        fillCart(customer, regular, 2);
         var foreign = addresses.create(
             stranger, "Elsewhere", GeoPoint.of(NEAR_LATITUDE, LONGITUDE), "green door", null, RECIPIENT_NAME,
             RECIPIENT_PHONE, null, null, null, null, null);
@@ -369,7 +443,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     @Test
     void aCartThatChangedWhilePlacingIsAConflictAndLeavesNoOrder() {
         var customer = UUID.randomUUID();
-        fillCart(customer, regular, 1);
+        fillCart(customer, regular, 2);
         var cart = asCustomer(customer, () -> transactionsFindActive(customer));
         var quote = quote(customer, near());
         var draft = draftFor(customer, cart.locationId(), quote);
@@ -386,7 +460,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     @Test
     void thePlacedOrderNeverChangesWhenTheCatalogOrTheSavedAddressChangesLater() {
         var customer = UUID.randomUUID();
-        fillCart(customer, large, 1);
+        fillCart(customer, large, 2);
         var saved = addresses.create(
             customer, "Home", GeoPoint.of(NEAR_LATITUDE, LONGITUDE), "blue gate near Total", "call on arrival",
             RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null, null);
@@ -415,15 +489,15 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     void aPlacedOrderCanBeCancelledOnceAndSomeoneElseCannotCancelIt() {
         var customer = UUID.randomUUID();
         var stranger = UUID.randomUUID();
-        fillCart(customer, regular, 1);
+        fillCart(customer, regular, 2);
         var order = place(customer, near(), quote(customer, near()).total());
 
-        assertThatThrownBy(() -> asCustomer(stranger, () -> orders.cancel(stranger, order.id())))
+        assertThatThrownBy(() -> asCustomer(stranger, () -> orders.cancel(stranger, order.id(), "changed my mind")))
             .isInstanceOf(ResourceNotFoundException.class);
-        var cancelled = asCustomer(customer, () -> orders.cancel(customer, order.id()));
+        var cancelled = asCustomer(customer, () -> orders.cancel(customer, order.id(), "changed my mind"));
         assertThat(cancelled.status()).isEqualTo(OrderStatus.CANCELLED);
         assertThat(cancelled.cancelledAt()).isNotNull();
-        assertThatThrownBy(() -> asCustomer(customer, () -> orders.cancel(customer, order.id())))
+        assertThatThrownBy(() -> asCustomer(customer, () -> orders.cancel(customer, order.id(), "changed my mind")))
             .isInstanceOf(ConflictException.class);
         assertThat(asCustomer(customer, () -> orders.get(customer, order.id())).status()).isEqualTo(OrderStatus.CANCELLED);
     }
@@ -434,7 +508,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
         var stranger = UUID.randomUUID();
         var references = new ArrayList<String>();
         for (int i = 0; i < 3; i++) {
-            fillCart(customer, regular, 1);
+            fillCart(customer, regular, 2);
             references.add(place(customer, near(), quote(customer, near()).total()).reference());
         }
 
@@ -452,7 +526,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     void aMissingOrderAndAForeignOrderAreTheSameNotFound() {
         var owner = UUID.randomUUID();
         var stranger = UUID.randomUUID();
-        fillCart(owner, regular, 1);
+        fillCart(owner, regular, 2);
         var order = place(owner, near(), quote(owner, near()).total());
 
         Throwable missing = catchThrowableOf(() -> asCustomer(stranger, () -> orders.get(stranger, UUID.randomUUID())));
@@ -466,7 +540,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     @Test
     void parallelPlacementsOfTheSameCartCreateExactlyOneOrder() throws Exception {
         var customer = UUID.randomUUID();
-        fillCart(customer, regular, 1);
+        fillCart(customer, regular, 2);
         var total = quote(customer, near()).total();
         var pool = Executors.newFixedThreadPool(8);
         var start = new CountDownLatch(1);
@@ -513,7 +587,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
         return new OrderDraft(
             customer, business, locationId, "Chez Awa", "Awa Hamdallaye",
             new DeliveryAddress(GeoPoint.of(NEAR_LATITUDE, LONGITUDE), "blue gate", null, null),
-            OrderPricing.quote(xof(2500), quote.distanceMeters(), CONFIG), List.of(line));
+            OrderPricing.quote(xof(2500), quote.distanceMeters(), CONFIG).orElseThrow(), List.of(line));
     }
 
     private static Throwable catchThrowableOf(Runnable action) {
@@ -539,7 +613,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     @Test
     void aNoteOnTheOrderReplacesTheNoteOfTheSavedAddress() {
         var customer = UUID.randomUUID();
-        fillCart(customer, regular, 1);
+        fillCart(customer, regular, 2);
         var saved = savedAddress(customer, "Sonner deux fois");
         var total = quote(customer, savedChoice(saved.id(), null)).total();
 
@@ -551,7 +625,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     @Test
     void withoutANoteOnTheOrderTheNoteOfTheSavedAddressIsUsed() {
         var customer = UUID.randomUUID();
-        fillCart(customer, regular, 1);
+        fillCart(customer, regular, 2);
         var saved = savedAddress(customer, "Sonner deux fois");
         var total = quote(customer, savedChoice(saved.id(), null)).total();
 
@@ -563,7 +637,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     @Test
     void anOrderNoteDoesNotChangeTheSavedAddress() {
         var customer = UUID.randomUUID();
-        fillCart(customer, regular, 1);
+        fillCart(customer, regular, 2);
         var saved = savedAddress(customer, "Sonner deux fois");
         var total = quote(customer, savedChoice(saved.id(), null)).total();
 
@@ -575,7 +649,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     @Test
     void aSavedAddressStillCannotBeMixedWithAPinOrOtherAddressFields() {
         var customer = UUID.randomUUID();
-        fillCart(customer, regular, 1);
+        fillCart(customer, regular, 2);
         var saved = savedAddress(customer, null);
 
         assertThatThrownBy(() -> quote(customer, new DeliveryChoice(
@@ -587,7 +661,7 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     void theOrderKeepsTheDishPictureAndTheLogoWhateverHappensToTheCatalogLater() {
         seed.image(business, riz, "https://img.test/riz.png", 0);
         var customer = UUID.randomUUID();
-        fillCart(customer, regular, 1);
+        fillCart(customer, regular, 2);
         var order = place(customer, near(), quote(customer, near()).total());
 
         seed.image(business, riz, "https://img.test/other.png", 0);

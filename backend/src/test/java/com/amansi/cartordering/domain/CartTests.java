@@ -1,8 +1,8 @@
 package com.amansi.cartordering.domain;
 
 import com.amansi.sharedkernel.ProductSpec;
-import com.amansi.sharedkernel.ProductSpec.OptionGroupSpec;
-import com.amansi.sharedkernel.ProductSpec.OptionSpec;
+import com.amansi.sharedkernel.OptionGroupSpec;
+import com.amansi.sharedkernel.OptionSpec;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;

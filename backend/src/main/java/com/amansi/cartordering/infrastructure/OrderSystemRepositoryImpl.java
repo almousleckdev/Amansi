@@ -1,6 +1,7 @@
 package com.amansi.cartordering.infrastructure;
 
 import com.amansi.cartordering.domain.OrderStatus;
+import com.amansi.cartordering.domain.PlacedOrderIdentity;
 import com.amansi.cartordering.domain.OrderSystemRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Repository;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -51,21 +53,33 @@ class OrderSystemRepositoryImpl implements OrderSystemRepository {
     }
 
     @Override
-    public int expireUnpaid(Instant placedBefore, Instant now) {
-        return adminJdbc.update("""
-            update cartordering.orders
-            set status = 'CANCELLED', cancelled_at = ?, cancel_reason = 'PAYMENT_EXPIRED', updated_at = ?
-            where status = 'PENDING_PAYMENT' and placed_at < ?
-            """, Timestamp.from(now), Timestamp.from(now), Timestamp.from(placedBefore));
+    public Optional<PlacedOrderIdentity> identityOf(UUID orderId) {
+        return adminJdbc.query(
+                "select business_id, customer_id, business_display_name, reference from cartordering.orders where id = ?",
+                (rs, rowNum) -> new PlacedOrderIdentity(
+                    (UUID) rs.getObject("business_id"), (UUID) rs.getObject("customer_id"),
+                    rs.getString("business_display_name"), rs.getString("reference")), orderId)
+            .stream().findFirst();
     }
 
     @Override
-    public int expireUnansweredPaid(Instant paidBefore, Instant now) {
-        return adminJdbc.update("""
+    public List<UUID> expireUnpaid(Instant placedBefore, Instant now) {
+        return adminJdbc.queryForList("""
+            update cartordering.orders
+            set status = 'CANCELLED', cancelled_at = ?, cancel_reason = 'PAYMENT_EXPIRED', updated_at = ?
+            where status = 'PENDING_PAYMENT' and placed_at < ?
+            returning id
+            """, UUID.class, Timestamp.from(now), Timestamp.from(now), Timestamp.from(placedBefore));
+    }
+
+    @Override
+    public List<UUID> expireUnansweredPaid(Instant paidBefore, Instant now) {
+        return adminJdbc.queryForList("""
             update cartordering.orders
             set status = 'CANCELLED', cancelled_at = ?, cancel_reason = 'VENDOR_NO_RESPONSE', updated_at = ?
             where status = 'PLACED' and paid_at < ?
-            """, Timestamp.from(now), Timestamp.from(now), Timestamp.from(paidBefore));
+            returning id
+            """, UUID.class, Timestamp.from(now), Timestamp.from(now), Timestamp.from(paidBefore));
     }
 
     @Override

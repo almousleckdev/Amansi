@@ -1,7 +1,7 @@
 package com.amansi.cartordering.application;
 
-import com.amansi.cartordering.application.CartView.LineView;
-import com.amansi.cartordering.application.CartView.LocationSummary;
+import com.amansi.cartordering.application.LineView;
+import com.amansi.cartordering.application.LocationSummary;
 import com.amansi.cartordering.domain.Cart;
 import com.amansi.catalog.application.StorefrontMenuQueryService;
 import com.amansi.platform.api.DomainException;
@@ -9,7 +9,7 @@ import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.sharedkernel.CurrencyCode;
 import com.amansi.sharedkernel.Money;
 import com.amansi.vendormanagement.application.StorefrontLocationQueryService;
-import com.amansi.vendormanagement.application.StorefrontLocationQueryService.PublicLocation;
+import com.amansi.vendormanagement.application.PublicLocation;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

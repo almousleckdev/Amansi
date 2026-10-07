@@ -1,12 +1,12 @@
 package com.amansi.cartordering.application;
 
-import com.amansi.cartordering.application.CartView.LineView;
-import com.amansi.cartordering.application.CartView.OptionView;
+import com.amansi.cartordering.application.LineView;
+import com.amansi.cartordering.application.OptionView;
 import com.amansi.cartordering.domain.CartLine;
-import com.amansi.catalog.application.StorefrontMenuQueryService.PublicOption;
-import com.amansi.catalog.application.StorefrontMenuQueryService.PublicProduct;
+import com.amansi.catalog.application.PublicOption;
+import com.amansi.catalog.application.PublicProduct;
 import com.amansi.sharedkernel.Money;
-import com.amansi.vendormanagement.application.StorefrontLocationQueryService.PublicLocation;
+import com.amansi.vendormanagement.application.PublicLocation;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;

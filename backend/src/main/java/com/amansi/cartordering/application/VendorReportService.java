@@ -1,8 +1,8 @@
 package com.amansi.cartordering.application;
 
-import com.amansi.cartordering.application.SalesReports.Customers;
-import com.amansi.cartordering.application.SalesReports.Earnings;
-import com.amansi.cartordering.application.SalesReports.Sales;
+import com.amansi.cartordering.application.SalesReportsCustomers;
+import com.amansi.cartordering.application.SalesReportsEarnings;
+import com.amansi.cartordering.application.SalesReportsSales;
 import com.amansi.sharedkernel.ReportPeriod;
 import com.amansi.cartordering.domain.TenantOrderReports;
 import com.amansi.platform.tenancy.TenantScoped;
@@ -28,9 +28,9 @@ public class VendorReportService {
     @Transactional(readOnly = true)
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.FINANCE_READ)
-    public Sales sales(ReportPeriod period) {
+    public SalesReportsSales sales(ReportPeriod period) {
         var previous = period.previous();
-        return new Sales(
+        return new SalesReportsSales(
             period, reports.figures(period.start(), period.endExclusive()),
             reports.figures(previous.start(), previous.endExclusive()), reports.daily(period),
             reports.topProducts(period, TOP_PRODUCTS), reports.hourly(period), reports.locations(period));
@@ -39,9 +39,9 @@ public class VendorReportService {
     @Transactional(readOnly = true)
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.FINANCE_READ)
-    public Customers customers(ReportPeriod period) {
+    public SalesReportsCustomers customers(ReportPeriod period) {
         var previous = period.previous();
-        return new Customers(
+        return new SalesReportsCustomers(
             period, reports.customers(period), reports.customers(previous),
             reports.figures(period.start(), period.endExclusive()).orders(),
             reports.figures(previous.start(), previous.endExclusive()).orders(),
@@ -51,9 +51,9 @@ public class VendorReportService {
     @Transactional(readOnly = true)
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.FINANCE_READ)
-    public Earnings earnings(ReportPeriod period, Instant now) {
+    public SalesReportsEarnings earnings(ReportPeriod period, Instant now) {
         var previous = period.previous();
-        return new Earnings(
+        return new SalesReportsEarnings(
             period, reports.figures(period.start(), period.endExclusive()),
             reports.figures(previous.start(), previous.endExclusive()), reports.figures(BEGINNING, now.plusSeconds(1)),
             reports.daily(period), reports.locations(period));

@@ -1,9 +1,13 @@
 package com.amansi.cartordering.infrastructure;
 
-import com.amansi.cartordering.domain.OrderReports.BalancePage;
-import com.amansi.cartordering.domain.OrderReports.BusinessBalance;
-import com.amansi.cartordering.domain.OrderReports.BusinessSales;
+import com.amansi.cartordering.domain.BalancePage;
+import com.amansi.cartordering.domain.BusinessBalance;
+import com.amansi.cartordering.domain.BusinessSales;
+import com.amansi.cartordering.domain.BusinessPayoutDetail;
+import com.amansi.cartordering.domain.LocationBalance;
 import com.amansi.cartordering.domain.OrderStatus;
+import com.amansi.cartordering.domain.PayoutOrder;
+import com.amansi.cartordering.domain.PayoutOrderPage;
 import com.amansi.cartordering.domain.PlatformOrderReports;
 import com.amansi.sharedkernel.ReportPeriod;
 import com.amansi.sharedkernel.PageRequest;
@@ -15,6 +19,7 @@ import org.springframework.stereotype.Repository;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -75,14 +80,14 @@ class PlatformOrderReportsImpl extends JdbcOrderReports implements PlatformOrder
         var items = jdbc.query("""
             select o.business_id, min(o.business_display_name) as name,
                    count(*) filter (where %1$s) as orders,
-                   coalesce(sum(o.subtotal_minor_units), 0) as gross,
-                   coalesce(sum(o.subtotal_minor_units) filter (where %2$s), 0) as refunded,
+                   coalesce(sum((o.subtotal_minor_units - o.vendor_funded_discount_minor_units)), 0) as gross,
+                   coalesce(sum((o.subtotal_minor_units - o.vendor_funded_discount_minor_units)) filter (where %2$s), 0) as refunded,
                    max(o.paid_at) as last_sale_at
             from cartordering.orders o
             where o.paid_at is not null
             group by o.business_id
-            order by (coalesce(sum(o.subtotal_minor_units), 0)
-                      - coalesce(sum(o.subtotal_minor_units) filter (where %2$s), 0)) desc, name
+            order by (coalesce(sum((o.subtotal_minor_units - o.vendor_funded_discount_minor_units)), 0)
+                      - coalesce(sum((o.subtotal_minor_units - o.vendor_funded_discount_minor_units)) filter (where %2$s), 0)) desc, name
             limit :limit offset :offset
             """.formatted(OPEN, CLOSED),
             parameters,
@@ -93,12 +98,73 @@ class PlatformOrderReportsImpl extends JdbcOrderReports implements PlatformOrder
             "select count(distinct o.business_id) from cartordering.orders o where o.paid_at is not null",
             new MapSqlParameterSource(), Long.class);
         var awaiting = jdbc.queryForObject("""
-            select coalesce(sum(o.subtotal_minor_units) filter (where %s), 0)
+            select coalesce(sum((o.subtotal_minor_units - o.vendor_funded_discount_minor_units)) filter (where %s), 0)
             from cartordering.orders o
             where o.paid_at is not null
             """.formatted(OPEN),
             new MapSqlParameterSource(), Long.class);
         return new BalancePage(
             items, pageRequest.page(), pageRequest.size(), total == null ? 0 : total, awaiting == null ? 0 : awaiting);
+    }
+
+    @Override
+    public Optional<BusinessPayoutDetail> payoutDetail(UUID businessId) {
+        var parameters = new MapSqlParameterSource().addValue("businessId", businessId);
+        var balance = jdbc.query("""
+            select o.business_id, min(o.business_display_name) as name,
+                   count(*) filter (where %1$s) as orders,
+                   coalesce(sum((o.subtotal_minor_units - o.vendor_funded_discount_minor_units)), 0) as gross,
+                   coalesce(sum((o.subtotal_minor_units - o.vendor_funded_discount_minor_units)) filter (where %2$s), 0) as refunded,
+                   max(o.paid_at) as last_sale_at
+            from cartordering.orders o
+            where o.paid_at is not null and o.business_id = :businessId
+            group by o.business_id
+            """.formatted(OPEN, CLOSED),
+            parameters,
+            (rs, rowNum) -> new BusinessBalance(
+                (UUID) rs.getObject("business_id"), rs.getString("name"), rs.getLong("orders"), rs.getLong("gross"),
+                rs.getLong("refunded"), rs.getTimestamp("last_sale_at").toInstant()));
+        if (balance.isEmpty()) {
+            return Optional.empty();
+        }
+        var locations = jdbc.query("""
+            select o.location_id, min(o.location_name) as name,
+                   count(*) filter (where %1$s) as orders,
+                   coalesce(sum((o.subtotal_minor_units - o.vendor_funded_discount_minor_units)), 0) as gross,
+                   coalesce(sum((o.subtotal_minor_units - o.vendor_funded_discount_minor_units)) filter (where %2$s), 0) as refunded
+            from cartordering.orders o
+            where o.paid_at is not null and o.business_id = :businessId
+            group by o.location_id
+            order by (coalesce(sum((o.subtotal_minor_units - o.vendor_funded_discount_minor_units)), 0)
+                      - coalesce(sum((o.subtotal_minor_units - o.vendor_funded_discount_minor_units)) filter (where %2$s), 0)) desc, name
+            """.formatted(OPEN, CLOSED),
+            parameters,
+            (rs, rowNum) -> new LocationBalance(
+                (UUID) rs.getObject("location_id"), rs.getString("name"), rs.getLong("orders"), rs.getLong("gross"),
+                rs.getLong("refunded")));
+        return Optional.of(new BusinessPayoutDetail(balance.getFirst(), locations));
+    }
+
+    @Override
+    public PayoutOrderPage payoutOrders(UUID businessId, PageRequest pageRequest) {
+        var parameters = new MapSqlParameterSource()
+            .addValue("businessId", businessId)
+            .addValue("limit", pageRequest.size()).addValue("offset", pageRequest.offset());
+        var items = jdbc.query("""
+            select o.id, o.reference, o.location_name, o.status, (o.subtotal_minor_units - o.vendor_funded_discount_minor_units) as earned, o.paid_at
+            from cartordering.orders o
+            where o.paid_at is not null and o.business_id = :businessId
+            order by o.paid_at desc, o.id
+            limit :limit offset :offset
+            """,
+            parameters,
+            (rs, rowNum) -> new PayoutOrder(
+                (UUID) rs.getObject("id"), rs.getString("reference"), rs.getString("location_name"),
+                OrderStatus.valueOf(rs.getString("status")), rs.getLong("earned"),
+                rs.getTimestamp("paid_at").toInstant()));
+        var total = jdbc.queryForObject(
+            "select count(*) from cartordering.orders o where o.paid_at is not null and o.business_id = :businessId",
+            parameters, Long.class);
+        return new PayoutOrderPage(items, pageRequest.page(), pageRequest.size(), total == null ? 0 : total);
     }
 }
