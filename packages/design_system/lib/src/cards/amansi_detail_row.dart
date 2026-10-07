@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../adaptive/amansi_tappable.dart';
-import '../icons/amansi_icons.dart';
+import '../icons/amansi_icon_data.dart';
 import '../tokens/amansi_colors.dart';
 import '../tokens/amansi_spacing.dart';
 import 'amansi_icon_badge.dart';

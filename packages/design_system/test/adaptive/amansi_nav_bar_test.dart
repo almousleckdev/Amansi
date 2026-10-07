@@ -33,16 +33,16 @@ void main() {
     expect(decoration.color, AmansiColors.surface);
   });
 
-  testWidgets('the selected item sits in a filled circle with a white icon and a bold label', (tester) async {
+  testWidgets('the selected item sits in a gold circle with a dark icon and a bold label', (tester) async {
     await tester.pumpWidget(_bar(index: 1));
 
     expect(find.byKey(AmansiNavBar.indicatorKey), findsOneWidget);
     final circle = tester.widget<Container>(find.byKey(AmansiNavBar.indicatorKey)).decoration as BoxDecoration;
-    expect(circle.color, AmansiColors.primary);
+    expect(circle.color, AmansiColors.accent);
     expect(circle.shape, BoxShape.circle);
     final label = tester.widget<Text>(find.text('Explore'));
     expect(label.style?.fontWeight, FontWeight.w700);
-    expect(label.style?.color, AmansiColors.primary);
+    expect(label.style?.color, AmansiColors.textPrimary);
     expect(tester.widget<Text>(find.text('Home')).style?.color, AmansiColors.textMuted);
   });
 

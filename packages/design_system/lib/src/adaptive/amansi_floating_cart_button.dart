@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../icons/amansi_icons.dart';
+import '../icons/amansi_icon.dart';
 import '../tokens/amansi_colors.dart';
 import 'amansi_tappable.dart';
 
@@ -57,7 +58,7 @@ class AmansiFloatingCartButton extends StatelessWidget {
                   decoration: const BoxDecoration(color: AmansiColors.danger, borderRadius: BorderRadius.all(Radius.circular(9))),
                   child: Text(
                     count > 99 ? '99+' : '$count',
-                    style: const TextStyle(color: AmansiColors.surface, fontSize: 11, fontWeight: FontWeight.w700),
+                    style: const TextStyle(color: AmansiColors.surface, fontSize: 11, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),

@@ -1,4 +1,5 @@
 import '../icons/amansi_icons.dart';
+import '../icons/amansi_icon.dart';
 import '../tokens/amansi_colors.dart';
 import '../tokens/amansi_spacing.dart';
 import 'amansi_input.dart';
@@ -69,7 +70,7 @@ class _CountryCodePrefix extends StatelessWidget {
         children: [
           const Text(
             maliCountryCode,
-            style: TextStyle(color: AmansiColors.primary, fontSize: 16, fontWeight: FontWeight.w500),
+            style: TextStyle(color: AmansiColors.primary, fontSize: 15, fontWeight: FontWeight.w500),
           ),
           const SizedBox(width: AmansiSpacing.xs),
           AmansiIcon(AmansiIcons.chevronRight, color: Colors.grey.shade400, size: 24),

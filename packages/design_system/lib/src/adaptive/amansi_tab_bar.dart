@@ -70,7 +70,7 @@ class _UnderlinedTab extends StatelessWidget {
           label,
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
             color: selected ? AmansiColors.primary : AmansiColors.textMuted,
           ),
         ),

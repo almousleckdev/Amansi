@@ -73,4 +73,31 @@ void main() {
     expect(taps, 1);
     await tester.pump(const Duration(seconds: 4));
   });
+
+  testWidgets('the Android message is a light, small card instead of the dark default', (tester) async {
+    await tester.pumpWidget(_harness(TargetPlatform.android));
+
+    await tester.tap(find.text('Go'));
+    await tester.pump();
+
+    final bar = tester.widget<SnackBar>(find.byType(SnackBar));
+    expect(bar.backgroundColor, AmansiColors.surface);
+    expect(bar.behavior, SnackBarBehavior.floating);
+    final text = tester.widget<Text>(find.text('Saved'));
+    expect(text.style?.color, AmansiColors.textPrimary);
+    expect(text.style?.fontSize, lessThanOrEqualTo(14));
+  });
+
+  testWidgets('the iOS banner is a light card with dark text', (tester) async {
+    await tester.pumpWidget(_harness(TargetPlatform.iOS));
+
+    await tester.tap(find.text('Go'));
+    await tester.pump();
+
+    final banner = tester.widget<DecoratedBox>(find.ancestor(of: find.text('Saved'), matching: find.byType(DecoratedBox)).first);
+    expect((banner.decoration as BoxDecoration).color, AmansiColors.surface);
+    expect(DefaultTextStyle.of(tester.element(find.text('Saved'))).style.color, AmansiColors.textPrimary);
+
+    await tester.pump(const Duration(seconds: 4));
+  });
 }

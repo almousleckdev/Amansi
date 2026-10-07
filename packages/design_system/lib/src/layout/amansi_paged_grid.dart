@@ -78,7 +78,7 @@ class _AmansiPagedGridState extends State<AmansiPagedGrid> {
                   width: page == _page ? 20 : 7,
                   height: 7,
                   decoration: BoxDecoration(
-                    color: page == _page ? AmansiColors.primary : AmansiColors.shimmerBase,
+                    color: page == _page ? AmansiColors.accent : AmansiColors.shimmerBase,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),

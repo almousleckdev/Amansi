@@ -1,21 +1,6 @@
 import 'package:flutter/widgets.dart';
 import '../adaptive/amansi_list_tile.dart';
-
-enum AmansiProgressStepState { done, error, current, pending }
-
-class AmansiProgressStep {
-  const AmansiProgressStep({
-    required this.title,
-    this.subtitle,
-    required this.state,
-    this.onTap,
-  });
-
-  final String title;
-  final String? subtitle;
-  final AmansiProgressStepState state;
-  final VoidCallback? onTap;
-}
+import 'amansi_progress_step.dart';
 
 class AmansiProgressTracker extends StatelessWidget {
   const AmansiProgressTracker({super.key, required this.steps});

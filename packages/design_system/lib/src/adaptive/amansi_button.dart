@@ -61,7 +61,7 @@ class AmansiButton extends StatelessWidget {
       style: TextStyle(
         color: foregroundColor,
         fontSize: compact ? 13 : (pill ? 15 : null),
-        fontWeight: pill ? FontWeight.w700 : null,
+        fontWeight: pill ? FontWeight.w600 : null,
       ),
     );
   }
@@ -127,7 +127,7 @@ class AmansiButton extends StatelessWidget {
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         minimumSize: Size(64, _height),
         shape: pill ? const StadiumBorder() : null,
-        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
       ),
       onPressed: _effectiveOnPressed,
       child: _buildContent(),

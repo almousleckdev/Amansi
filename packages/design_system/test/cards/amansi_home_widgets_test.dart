@@ -160,11 +160,11 @@ void main() {
       expect(find.byKey(AmansiSearchBar.actionKey), findsNothing);
     });
 
-    testWidgets('can be framed in the primary color', (tester) async {
+    testWidgets('can be framed in gold', (tester) async {
       await tester.pumpWidget(_harness(const AmansiSearchBar(hintText: 'Find', outlined: true)));
 
       final container = tester.widget<Container>(find.byType(Container).first);
-      expect(((container.decoration as BoxDecoration).border as Border).top.color, AmansiColors.primary);
+      expect(((container.decoration as BoxDecoration).border as Border).top.color, AmansiColors.accent);
     });
   });
 }

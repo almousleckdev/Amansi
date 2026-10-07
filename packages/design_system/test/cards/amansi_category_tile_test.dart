@@ -75,6 +75,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: AmansiPagedGrid(
+            itemHeight: 100,
             children: [
               for (var i = 0; i < 10; i++) AmansiCategoryTile(glyph: Icons.icecream, label: 'Desserts $i'),
             ],

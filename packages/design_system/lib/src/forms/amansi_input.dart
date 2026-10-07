@@ -4,8 +4,7 @@ import 'package:flutter/services.dart';
 import '../adaptive/amansi_platform.dart';
 import '../tokens/amansi_colors.dart';
 import '../tokens/amansi_spacing.dart';
-
-enum AmansiInputStyle { underline, plain }
+import 'amansi_input_style.dart';
 
 class AmansiInput extends StatelessWidget {
   const AmansiInput({
@@ -51,21 +50,34 @@ class AmansiInput extends StatelessWidget {
   final Widget? suffix;
   final AmansiInputStyle style;
 
-  bool get _plain => style == AmansiInputStyle.plain;
+  bool get _plain => style != AmansiInputStyle.underline;
 
-  TextStyle get _textStyle => _plain
+  bool get _search => style == AmansiInputStyle.search;
+
+  TextStyle get _textStyle => _search
+      ? const TextStyle(fontSize: 13, height: 1.2, fontWeight: FontWeight.w400)
+      : _plain
       ? const TextStyle(fontSize: 14, fontWeight: FontWeight.w400)
       : const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, letterSpacing: 0.8);
 
   TextStyle get _hintStyle => _plain
-      ? TextStyle(color: Colors.grey.shade500, fontSize: 14, fontWeight: FontWeight.normal)
+      ? TextStyle(
+          color: Colors.grey.shade500,
+          fontSize: _search ? 13 : 14,
+          height: _search ? 1.2 : null,
+          fontWeight: FontWeight.normal,
+        )
       : const TextStyle(color: Color(0xFFCCCCCC), fontSize: 14, fontWeight: FontWeight.normal);
 
-  EdgeInsets get _padding => EdgeInsets.symmetric(vertical: _plain ? AmansiSpacing.s : AmansiSpacing.m);
+  EdgeInsets get _padding =>
+      _search ? EdgeInsets.zero : EdgeInsets.symmetric(vertical: _plain ? AmansiSpacing.s : AmansiSpacing.m);
+
+  static const _searchLineHeight = 18.0;
 
   @override
   Widget build(BuildContext context) {
-    return isCupertinoPlatform(context) ? _cupertino() : _material();
+    final field = isCupertinoPlatform(context) ? _cupertino() : _material();
+    return _search ? SizedBox(height: _searchLineHeight, child: Center(child: field)) : field;
   }
 
   Widget _cupertino() {
@@ -91,6 +103,7 @@ class AmansiInput extends StatelessWidget {
           maxLines: obscureText ? 1 : maxLines,
           maxLength: maxLength,
           padding: _padding,
+          textAlignVertical: TextAlignVertical.center,
           prefix: prefix,
           suffix: suffix,
           decoration: _plain
@@ -128,11 +141,13 @@ class AmansiInput extends StatelessWidget {
       maxLength: maxLength,
       maxLengthEnforcement: MaxLengthEnforcement.enforced,
       style: _textStyle,
+      textAlignVertical: TextAlignVertical.center,
       decoration: InputDecoration(
         hintText: hintText,
         hintStyle: _hintStyle,
         errorText: errorText,
         isDense: _plain,
+        isCollapsed: _search,
         contentPadding: _padding,
         prefixIconConstraints: prefix != null ? const BoxConstraints(minWidth: 0, minHeight: 0) : null,
         prefixIcon: prefix != null ? Padding(padding: const EdgeInsets.only(right: AmansiSpacing.s), child: prefix) : null,

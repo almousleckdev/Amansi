@@ -1,14 +1,8 @@
 import 'package:flutter/material.dart';
-import '../icons/amansi_icons.dart';
+import '../icons/amansi_icon.dart';
 import '../tokens/amansi_colors.dart';
 import 'amansi_tappable.dart';
-
-class AmansiNavItem {
-  const AmansiNavItem({required this.icon, required this.label});
-
-  final AmansiIconData icon;
-  final String label;
-}
+import 'amansi_nav_item.dart';
 
 class AmansiNavBar extends StatelessWidget {
   const AmansiNavBar({super.key, required this.currentIndex, required this.onTap, required this.items});
@@ -70,21 +64,21 @@ class _NavButton extends StatelessWidget {
           children: [
             Container(
               key: selected ? AmansiNavBar.indicatorKey : null,
-              width: 40,
-              height: 40,
+              width: 44,
+              height: 44,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: selected ? AmansiColors.primary : Colors.transparent,
+                color: selected ? AmansiColors.accent : Colors.transparent,
               ),
-              child: AmansiIcon(item.icon, size: 22, color: selected ? AmansiColors.surface : color),
+              child: AmansiIcon(item.icon, size: 22, color: selected ? AmansiColors.textPrimary : color),
             ),
             const SizedBox(height: 2),
             Text(
               item.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11, fontWeight: selected ? FontWeight.w700 : FontWeight.w500, color: color),
+              style: TextStyle(fontSize: 12, fontWeight: selected ? FontWeight.w700 : FontWeight.w500, color: selected ? AmansiColors.textPrimary : color),
             ),
           ],
         ),

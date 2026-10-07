@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
+import '../icons/amansi_icon_data.dart';
 import '../icons/amansi_icons.dart';
+import '../icons/amansi_icon.dart';
 import '../tokens/amansi_colors.dart';
 
 class AmansiAvatar extends StatelessWidget {

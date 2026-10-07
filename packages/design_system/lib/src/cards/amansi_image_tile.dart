@@ -1,13 +1,22 @@
 import 'package:flutter/material.dart';
+import '../icons/amansi_icon_data.dart';
 import '../icons/amansi_icons.dart';
+import '../icons/amansi_icon.dart';
 import '../tokens/amansi_colors.dart';
 
 class AmansiImageTile extends StatelessWidget {
-  const AmansiImageTile({super.key, required this.url, required this.size, this.placeholder = AmansiIcons.storefront});
+  const AmansiImageTile({
+    super.key,
+    required this.url,
+    required this.size,
+    this.placeholder = AmansiIcons.storefront,
+    this.borderRadius = 8,
+  });
 
   final String? url;
   final double size;
   final AmansiIconData placeholder;
+  final double borderRadius;
 
   @override
   Widget build(BuildContext context) {
@@ -19,10 +28,18 @@ class AmansiImageTile extends StatelessWidget {
     );
     final source = url;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(borderRadius),
       child: source == null
           ? fallback
-          : Image.network(source, width: size, height: size, fit: BoxFit.cover, errorBuilder: (_, _, _) => fallback),
+          : Image.network(
+              source,
+              width: size,
+              height: size,
+              cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
+              fit: BoxFit.cover,
+              gaplessPlayback: true,
+              errorBuilder: (_, _, _) => fallback,
+            ),
     );
   }
 }

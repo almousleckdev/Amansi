@@ -3,7 +3,13 @@ import '../tokens/amansi_colors.dart';
 import '../tokens/amansi_spacing.dart';
 
 class AmansiImageGallery extends StatefulWidget {
-  const AmansiImageGallery({super.key, required this.urls, this.height = 220, this.borderRadius = 12});
+  const AmansiImageGallery({
+    super.key,
+    required this.urls,
+    this.height = 220,
+    this.borderRadius = 12,
+    this.initialPage = 0,
+  });
 
   static const pageViewKey = Key('amansi_image_gallery_pages');
   static const dotsKey = Key('amansi_image_gallery_dots');
@@ -11,13 +17,21 @@ class AmansiImageGallery extends StatefulWidget {
   final List<String> urls;
   final double height;
   final double borderRadius;
+  final int initialPage;
 
   @override
   State<AmansiImageGallery> createState() => _AmansiImageGalleryState();
 }
 
 class _AmansiImageGalleryState extends State<AmansiImageGallery> {
-  int _page = 0;
+  late int _page = widget.initialPage.clamp(0, widget.urls.isEmpty ? 0 : widget.urls.length - 1);
+  late final PageController _controller = PageController(initialPage: _page);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   bool get _hasSeveral => widget.urls.length > 1;
 
@@ -34,6 +48,7 @@ class _AmansiImageGalleryState extends State<AmansiImageGallery> {
           children: [
             PageView.builder(
               key: AmansiImageGallery.pageViewKey,
+              controller: _controller,
               itemCount: widget.urls.length,
               onPageChanged: (page) => setState(() => _page = page),
               itemBuilder: (_, index) => Image.network(

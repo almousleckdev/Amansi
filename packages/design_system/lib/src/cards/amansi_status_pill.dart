@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import '../tokens/amansi_colors.dart';
 import '../tokens/amansi_spacing.dart';
-
-enum AmansiStatusTone { positive, negative, neutral }
+import 'amansi_status_tone.dart';
 
 class AmansiStatusPill extends StatelessWidget {
   const AmansiStatusPill({super.key, required this.label, required this.tone});
@@ -26,7 +25,7 @@ class AmansiStatusPill extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(color: _color, fontWeight: FontWeight.w700, fontSize: 12, letterSpacing: 0.5),
+        style: TextStyle(color: _color, fontWeight: FontWeight.w600, fontSize: 12, letterSpacing: 0.5),
       ),
     );
   }

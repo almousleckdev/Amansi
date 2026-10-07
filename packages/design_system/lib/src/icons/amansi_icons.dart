@@ -1,15 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import '../adaptive/amansi_platform.dart';
-
-class AmansiIconData {
-  const AmansiIconData({required this.material, required this.cupertino});
-
-  final IconData material;
-  final IconData cupertino;
-
-  IconData resolve(BuildContext context) => isCupertinoPlatform(context) ? cupertino : material;
-}
+import 'amansi_icon_data.dart';
 
 class AmansiIcons {
   const AmansiIcons._();
@@ -76,6 +67,7 @@ class AmansiIcons {
   static const shield = AmansiIconData(material: Icons.shield_outlined, cupertino: CupertinoIcons.shield);
   static const chevronDown = AmansiIconData(material: Icons.expand_more, cupertino: CupertinoIcons.chevron_down);
   static const chart = AmansiIconData(material: Icons.bar_chart, cupertino: CupertinoIcons.chart_bar);
+  static const speed = AmansiIconData(material: Icons.bolt, cupertino: CupertinoIcons.bolt_fill);
   static const refresh = AmansiIconData(material: Icons.refresh, cupertino: CupertinoIcons.refresh);
   static const starOutline = AmansiIconData(material: Icons.star_border, cupertino: CupertinoIcons.star);
 
@@ -84,15 +76,4 @@ class AmansiIcons {
     favorite, chat, gift, language, support, review, place, locationOn, locationOff, myLocation, camera,
     photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, partner, delete, share, phone, directions, calendar, time, guests, check, card, mobileMoney, note, info, cart, star, starOutline, notifications, deliveries, wallet, logout, shield, chevronDown, chart, refresh,
   ];
-}
-
-class AmansiIcon extends StatelessWidget {
-  const AmansiIcon(this.data, {super.key, this.size, this.color});
-
-  final AmansiIconData data;
-  final double? size;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) => Icon(data.resolve(context), size: size, color: color);
 }

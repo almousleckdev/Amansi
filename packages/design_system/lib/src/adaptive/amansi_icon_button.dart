@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import '../icons/amansi_icons.dart';
+import '../icons/amansi_icon_data.dart';
+import '../icons/amansi_icon.dart';
 import '../tokens/amansi_colors.dart';
 import 'amansi_platform.dart';
 

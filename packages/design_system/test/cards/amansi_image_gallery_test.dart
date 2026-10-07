@@ -61,4 +61,28 @@ void main() {
 
     expect(widths, [16, 6, 6]);
   });
+
+  testWidgets('can open on a chosen photo', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AmansiImageGallery(urls: const ['https://a/1.png', 'https://a/2.png', 'https://a/3.png'], initialPage: 2),
+        ),
+      ),
+    );
+
+    expect(find.text('3/3'), findsOneWidget);
+  });
+
+  testWidgets('an out of range start falls back to the nearest photo', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AmansiImageGallery(urls: const ['https://a/1.png', 'https://a/2.png'], initialPage: 9),
+        ),
+      ),
+    );
+
+    expect(find.text('2/2'), findsOneWidget);
+  });
 }
