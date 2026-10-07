@@ -4,8 +4,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toast } from "sonner";
 import { OrderActions } from "./order-actions";
 import { runOrderAction } from "@/lib/orders/actions";
-import type { OrderStatus, VendorOrder } from "@/lib/orders/types";
-import { ApiError } from "@/types/api";
+import type { OrderStatus } from "@/lib/orders/order-status";
+import type { VendorOrder } from "@/lib/orders/vendor-order";
+import { ApiError } from "@/types/api-error";
 
 vi.mock("@/lib/orders/actions", () => ({ runOrderAction: vi.fn() }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -24,7 +25,9 @@ function buildOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
     status: "PLACED",
     statusReason: null,
     location: { id: "loc-1", name: "Bamako Center" },
+    customer: null,
     delivery: {
+      label: null,
       recipientName: "Awa Traore",
       recipientPhone: "+22370000000",
       landmark: "blue gate near Total",
@@ -45,6 +48,8 @@ function buildOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
     rejectedAt: null,
     cancelledAt: null,
     respondBy: null,
+    preparationMinutes: null,
+    expediteRequestedAt: null,
     ...overrides,
   };
 }
@@ -95,16 +100,29 @@ describe("OrderActions", () => {
     expect(screen.getByText("You can view orders but not change them.")).toBeInTheDocument();
   });
 
-  it("calls runOrderAction and shows a success toast when Accept is clicked", async () => {
+  it("asks for the preparation time on Accept and sends the default once confirmed", async () => {
     mockedRunOrderAction.mockResolvedValue(buildOrder({ status: "ACCEPTED" }));
     const onDone = vi.fn();
     renderWithClient(<OrderActions order={buildOrder()} onDone={onDone} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Accept" }));
+    expect(mockedRunOrderAction).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Accept order" }));
 
-    await waitFor(() => expect(mockedRunOrderAction).toHaveBeenCalledWith("order-1", "accept", undefined));
+    await waitFor(() => expect(mockedRunOrderAction).toHaveBeenCalledWith("order-1", "accept", undefined, 15));
     await waitFor(() => expect(toast.success).toHaveBeenCalled());
     await waitFor(() => expect(onDone).toHaveBeenCalled());
+  });
+
+  it("sends the preparation time the restaurant picked", async () => {
+    mockedRunOrderAction.mockResolvedValue(buildOrder({ status: "ACCEPTED" }));
+    renderWithClient(<OrderActions order={buildOrder()} onDone={() => {}} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Accept" }));
+    fireEvent.click(screen.getByRole("radio", { name: "30 min" }));
+    fireEvent.click(screen.getByRole("button", { name: "Accept order" }));
+
+    await waitFor(() => expect(mockedRunOrderAction).toHaveBeenCalledWith("order-1", "accept", undefined, 30));
   });
 
   it("opens the reason dialog for Reject and calls runOrderAction only after a valid reason", async () => {
@@ -117,7 +135,7 @@ describe("OrderActions", () => {
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "closed early" } });
     fireEvent.click(screen.getByRole("button", { name: "Reject order" }));
 
-    await waitFor(() => expect(mockedRunOrderAction).toHaveBeenCalledWith("order-1", "reject", "closed early"));
+    await waitFor(() => expect(mockedRunOrderAction).toHaveBeenCalledWith("order-1", "reject", "closed early", undefined));
   });
 
   it("shows a friendly toast and does not throw on a 409 conflict", async () => {
@@ -125,6 +143,7 @@ describe("OrderActions", () => {
     renderWithClient(<OrderActions order={buildOrder()} onDone={() => {}} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Accept" }));
+    fireEvent.click(screen.getByRole("button", { name: "Accept order" }));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("This order was just changed, refreshed."));
   });
@@ -153,6 +172,7 @@ describe("OrderActions", () => {
     renderWithClient(<OrderActions order={buildOrder()} onDone={() => {}} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Accept" }));
+    fireEvent.click(screen.getByRole("button", { name: "Accept order" }));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Cannot accept"));
   });

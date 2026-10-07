@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const CATEGORY_REQUEST_KINDS = ["MENU", "CUISINE"] as const;
+export const CATEGORY_REQUEST_KINDS = ["PRODUCT", "BUSINESS"] as const;
 
 export const categoryRequestSchema = z.object({
   kind: z.enum(CATEGORY_REQUEST_KINDS),

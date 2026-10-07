@@ -37,9 +37,9 @@ const EXAMPLES = [
 
 export function OptionsGuide() {
   return (
-    <details className="group rounded-lg border bg-muted/20 p-4" open>
+    <details className="group rounded-2xl border border-attention/40 bg-attention-soft/50 p-4" open>
       <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium">
-        <Lightbulb className="size-4 text-amber-500" />
+        <Lightbulb className="size-4 text-attention-foreground" />
         How options work
         <span className="ml-auto text-xs font-normal text-muted-foreground group-open:hidden">Show</span>
         <span className="ml-auto hidden text-xs font-normal text-muted-foreground group-open:inline">Hide</span>
@@ -52,7 +52,7 @@ export function OptionsGuide() {
         </ol>
         <div className="grid gap-4 md:grid-cols-2">
           {EXAMPLES.map((example) => (
-            <div key={example.title} className="flex flex-col gap-2 rounded-lg border bg-background p-3">
+            <div key={example.title} className="flex flex-col gap-2 rounded-xl border bg-card p-3">
               <div>
                 <p className="text-sm font-semibold">{example.title}</p>
                 <p className="text-xs text-muted-foreground">{example.caption}</p>

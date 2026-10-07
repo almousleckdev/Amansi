@@ -1,0 +1,3 @@
+export const PREPARATION_MINUTE_OPTIONS = [10, 15, 20, 30, 45, 60] as const;
+
+export const DEFAULT_PREPARATION_MINUTES = 15;

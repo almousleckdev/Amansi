@@ -2,7 +2,7 @@ import { Circle, Square } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { formatMoney } from "@/lib/menu/format";
 import { choiceKindOf, describeRequirement, describeRule } from "@/lib/menu/option-rules";
-import type { OptionGroup } from "@/lib/menu/types";
+import type { OptionGroup } from "@/lib/menu/option-group";
 
 type SummaryGroup = Pick<OptionGroup, "name" | "required" | "minSelections" | "maxSelections"> & {
   options: { name: string; priceDelta: { amountMinorUnits: number; currency: string } }[];

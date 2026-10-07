@@ -1,4 +1,5 @@
-import type { OrderAction, OrderStatus } from "./types";
+import type { OrderAction } from "./order-action";
+import type { OrderStatus } from "./order-status";
 
 export const ACTIVE_STATUSES: OrderStatus[] = ["PLACED", "ACCEPTED", "PREPARING", "READY_FOR_PICKUP"];
 export const HISTORY_STATUSES: OrderStatus[] = ["DELIVERED", "REJECTED", "CANCELLED"];

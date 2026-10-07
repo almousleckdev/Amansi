@@ -4,18 +4,23 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/feedback/empty-state";
-import { CountTabs } from "@/components/navigation/count-tabs";
+import { FilterBar } from "@/components/filters/filter-bar";
+import { ALL_OPTIONS, FilterSelect } from "@/components/filters/filter-select";
+import { ViewSelect } from "@/components/filters/view-select";
 import { PaginationBar } from "@/components/navigation/pagination-bar";
 import { ErrorState } from "@/components/feedback/error-state";
 import { OrderDetailSheet } from "@/components/orders/order-detail-sheet";
+import { OrderTicketBoard } from "@/components/orders/order-ticket-board";
+import { PageHeader } from "@/components/layout/page-header";
 import { OrderList } from "@/components/orders/order-list";
 import { ORDERS_KEY, ORDERS_REFETCH_INTERVAL_MS, ORDER_COUNTS_KEY, fetchOrderCounts, fetchOrders } from "@/lib/orders/queries";
 import { ORDER_STATUS_LABELS } from "@/lib/orders/status";
-import type { OrderCounts, OrderSort, OrderStatus } from "@/lib/orders/types";
-import { ApiError } from "@/types/api";
+import type { OrderCounts } from "@/lib/orders/order-counts";
+import type { OrderSort } from "@/lib/orders/order-sort";
+import type { OrderStatus } from "@/lib/orders/order-status";
+import { ApiError } from "@/types/api-error";
 
 const PAGE_SIZE = 20;
 
@@ -39,11 +44,11 @@ function tabCount(counts: OrderCounts | undefined, statuses: OrderStatus[]): num
 
 export function OrdersPage({ title, description, statuses, tabs, defaultSort, showStatusFilter, emptyTitle, emptyDescription }: OrdersPageProps) {
   const [activeTab, setActiveTab] = useState(0);
-  const [statusFilter, setStatusFilter] = useState<OrderStatus | "ALL">("ALL");
+  const [statusFilter, setStatusFilter] = useState<OrderStatus | typeof ALL_OPTIONS>(ALL_OPTIONS);
   const [page, setPage] = useState(0);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
 
-  const activeStatuses = tabs ? tabs[activeTab].statuses : showStatusFilter && statusFilter !== "ALL" ? [statusFilter] : statuses;
+  const activeStatuses = tabs ? tabs[activeTab].statuses : showStatusFilter && statusFilter !== ALL_OPTIONS ? [statusFilter] : statuses;
   const activeSort = tabs ? tabs[activeTab].sort : defaultSort;
 
   const ordersQuery = useQuery({
@@ -86,53 +91,56 @@ export function OrdersPage({ title, description, statuses, tabs, defaultSort, sh
     setPage(0);
   }
 
-  function handleStatusFilterChange(value: string) {
-    setStatusFilter(value as OrderStatus | "ALL");
+  function handleStatusFilterChange(value: OrderStatus | typeof ALL_OPTIONS) {
+    setStatusFilter(value);
     setPage(0);
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-          <p className="text-sm text-muted-foreground">{description}</p>
-        </div>
-        <Button variant="outline" size="sm" onClick={handleRefresh}>
-          <RefreshCw className="size-4" />
-          Refresh
-        </Button>
-      </div>
+    <div className="flex flex-1 flex-col gap-5">
+      <PageHeader
+        title={title}
+        description={description}
+        actions={
+          <Button variant="outline" size="sm" onClick={handleRefresh}>
+            <RefreshCw className="size-4" />
+            Refresh
+          </Button>
+        }
+      />
 
       {tabs ? (
-        <CountTabs
-          tabs={tabs.map((tab) => ({ label: tab.label, count: tabCount(countsQuery.data, tab.statuses) }))}
-          activeIndex={activeTab}
-          onChange={handleTabChange}
-        />
+        <FilterBar activeCount={0} onClear={() => undefined}>
+          <ViewSelect
+            label="Stage"
+            value={String(activeTab)}
+            options={tabs.map((tab, index) => ({
+              value: String(index),
+              label: tab.label,
+              count: tabCount(countsQuery.data, tab.statuses),
+            }))}
+            onChange={(value) => handleTabChange(Number(value))}
+          />
+        </FilterBar>
       ) : null}
 
       {showStatusFilter ? (
-        <Select value={statusFilter} onValueChange={handleStatusFilterChange}>
-          <SelectTrigger className="w-56">
-            <SelectValue placeholder="All statuses" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="ALL">All statuses</SelectItem>
-            {statuses.map((status) => (
-              <SelectItem key={status} value={status}>
-                {ORDER_STATUS_LABELS[status]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <FilterBar activeCount={statusFilter !== ALL_OPTIONS ? 1 : 0} onClear={() => handleStatusFilterChange(ALL_OPTIONS)}>
+          <FilterSelect
+            label="Status"
+            allLabel="All statuses"
+            value={statusFilter}
+            options={statuses.map((status) => ({ value: status, label: ORDER_STATUS_LABELS[status] }))}
+            onChange={handleStatusFilterChange}
+          />
+        </FilterBar>
       ) : null}
 
       {ordersQuery.isLoading ? (
         <div className="flex flex-col gap-2">
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-14 w-full" />
+          <Skeleton className="h-14 w-full rounded-xl" />
+          <Skeleton className="h-14 w-full rounded-xl" />
+          <Skeleton className="h-14 w-full rounded-xl" />
         </div>
       ) : null}
 
@@ -142,7 +150,11 @@ export function OrdersPage({ title, description, statuses, tabs, defaultSort, sh
 
       {ordersQuery.isSuccess && orders.length > 0 ? (
         <>
-          <OrderList orders={orders} onSelect={(order) => setSelectedOrderId(order.id)} />
+          {tabs ? (
+            <OrderTicketBoard orders={orders} onSelect={(order) => setSelectedOrderId(order.id)} />
+          ) : (
+            <OrderList orders={orders} onSelect={(order) => setSelectedOrderId(order.id)} />
+          )}
           <PaginationBar page={page} size={PAGE_SIZE} total={total} onPageChange={setPage} />
         </>
       ) : null}

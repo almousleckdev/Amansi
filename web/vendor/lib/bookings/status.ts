@@ -1,4 +1,7 @@
-import type { BookingAction, BookingStatus, BookingView, Occasion } from "./types";
+import type { BookingAction } from "./booking-action";
+import type { BookingStatus } from "./booking-status";
+import type { BookingView } from "./booking-view";
+import type { Occasion } from "./occasion";
 
 export const BOOKING_VIEWS: BookingView[] = ["REQUESTS", "UPCOMING", "HISTORY"];
 

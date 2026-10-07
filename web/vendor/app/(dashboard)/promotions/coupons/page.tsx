@@ -1,5 +1,10 @@
-import { ComingSoon } from "@/components/feedback/coming-soon";
+import { RequirePermission } from "@/components/navigation/require-permission";
+import { CouponsPage } from "@/components/promotions/coupons-page";
 
 export default function Page() {
-  return <ComingSoon title="Coupons" />;
+  return (
+    <RequirePermission permission="PROMOTION_READ">
+      <CouponsPage />
+    </RequirePermission>
+  );
 }

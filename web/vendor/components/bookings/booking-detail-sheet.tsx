@@ -6,7 +6,7 @@ import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
 import { ProductThumbnail } from "@/components/menu/product-thumbnail";
 import { formatMoney } from "@/lib/menu/format";
 import { OCCASION_LABELS, formatBookingTime } from "@/lib/bookings/status";
-import type { VendorBooking } from "@/lib/bookings/types";
+import type { VendorBooking } from "@/lib/bookings/vendor-booking";
 
 type BookingDetailSheetProps = {
   booking: VendorBooking | null;

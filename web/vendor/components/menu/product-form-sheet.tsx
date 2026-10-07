@@ -16,9 +16,10 @@ import { ProductImagesField } from "@/components/menu/product-images-field";
 import { OptionGroupsEditor } from "@/components/menu/option-groups-editor";
 import { clientFetch } from "@/lib/api/client";
 import { MENU_CATEGORIES_KEY, PRODUCTS_KEY, fetchMenuCategories } from "@/lib/menu/queries";
-import type { Product } from "@/lib/menu/types";
-import { productSchema, type ProductFormValues } from "@/lib/validation/product-schema";
-import { ApiError } from "@/types/api";
+import type { Product } from "@/lib/menu/product";
+import { productSchema } from "@/lib/validation/product-schema";
+import { type ProductFormValues } from "@/lib/validation/product-form-values";
+import { ApiError } from "@/types/api-error";
 
 const CURRENCY = "XOF";
 

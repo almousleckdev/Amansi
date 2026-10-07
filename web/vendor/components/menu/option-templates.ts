@@ -1,4 +1,4 @@
-import type { OptionGroupFormValues } from "@/lib/validation/product-schema";
+import type { OptionGroupFormValues } from "@/lib/validation/option-group-form-values";
 
 export type OptionTemplate = {
   id: string;

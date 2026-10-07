@@ -1,10 +1,22 @@
 import { clientFetch } from "@/lib/api/client";
 import { actionRequiresReason } from "./status";
-import type { OrderAction, VendorOrder } from "./types";
+import type { OrderAction } from "./order-action";
+import type { VendorOrder } from "./vendor-order";
 
-export function runOrderAction(orderId: string, action: OrderAction, reason?: string): Promise<VendorOrder> {
+function bodyOf(action: OrderAction, reason?: string, preparationMinutes?: number) {
+  if (actionRequiresReason(action)) return { reason };
+  if (action === "accept") return { preparationMinutes };
+  return undefined;
+}
+
+export function runOrderAction(
+  orderId: string,
+  action: OrderAction,
+  reason?: string,
+  preparationMinutes?: number,
+): Promise<VendorOrder> {
   return clientFetch<VendorOrder>(`/api/orders/${orderId}/${action}`, {
     method: "POST",
-    body: actionRequiresReason(action) ? { reason } : undefined,
+    body: bodyOf(action, reason, preparationMinutes),
   });
 }

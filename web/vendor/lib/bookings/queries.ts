@@ -1,5 +1,7 @@
 import { clientFetch } from "@/lib/api/client";
-import type { BookingCounts, BookingPage, BookingView } from "./types";
+import type { BookingCounts } from "./booking-counts";
+import type { BookingPage } from "./booking-page";
+import type { BookingView } from "./booking-view";
 
 export const BOOKINGS_KEY = ["bookings"] as const;
 export const BOOKING_COUNTS_KEY = ["bookings", "counts"] as const;

@@ -3,13 +3,15 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarCheck, RefreshCw } from "lucide-react";
+import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { BookingDetailSheet } from "@/components/bookings/booking-detail-sheet";
 import { BookingList } from "@/components/bookings/booking-list";
-import { CountTabs } from "@/components/navigation/count-tabs";
+import { FilterBar } from "@/components/filters/filter-bar";
+import { ViewSelect } from "@/components/filters/view-select";
 import { PaginationBar } from "@/components/navigation/pagination-bar";
 import {
   BOOKINGS_KEY,
@@ -19,8 +21,8 @@ import {
   fetchBookings,
 } from "@/lib/bookings/queries";
 import { BOOKING_VIEWS, BOOKING_VIEW_LABELS } from "@/lib/bookings/status";
-import type { VendorBooking } from "@/lib/bookings/types";
-import { ApiError } from "@/types/api";
+import type { VendorBooking } from "@/lib/bookings/vendor-booking";
+import { ApiError } from "@/types/api-error";
 
 const PAGE_SIZE = 20;
 
@@ -68,29 +70,36 @@ export function BookingsPage() {
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Bookings</h1>
-          <p className="text-sm text-muted-foreground">Table requests from customers. Nothing is paid in advance.</p>
-        </div>
-        <Button variant="outline" size="sm" onClick={handleRefresh}>
-          <RefreshCw className="size-4" />
-          Refresh
-        </Button>
-      </div>
-
-      <CountTabs
-        tabs={BOOKING_VIEWS.map((each) => ({ label: BOOKING_VIEW_LABELS[each], count: countsQuery.data?.[each] ?? 0 }))}
-        activeIndex={activeView}
-        onChange={handleViewChange}
+    <div className="flex flex-1 flex-col gap-5">
+      <PageHeader
+        title="Bookings"
+        description="Table requests from customers. Nothing is paid in advance."
+        actions={
+          <Button variant="outline" size="sm" onClick={handleRefresh}>
+            <RefreshCw className="size-4" />
+            Refresh
+          </Button>
+        }
       />
+
+      <FilterBar activeCount={0} onClear={() => undefined}>
+        <ViewSelect
+          label="Show"
+          value={view}
+          options={BOOKING_VIEWS.map((each) => ({
+            value: each,
+            label: BOOKING_VIEW_LABELS[each],
+            count: countsQuery.data?.[each] ?? 0,
+          }))}
+          onChange={(value) => handleViewChange(BOOKING_VIEWS.indexOf(value))}
+        />
+      </FilterBar>
 
       {bookingsQuery.isLoading ? (
         <div className="flex flex-col gap-2">
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-14 w-full" />
+          <Skeleton className="h-14 w-full rounded-xl" />
+          <Skeleton className="h-14 w-full rounded-xl" />
+          <Skeleton className="h-14 w-full rounded-xl" />
         </div>
       ) : null}
 

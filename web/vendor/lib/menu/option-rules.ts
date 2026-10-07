@@ -1,8 +1,6 @@
-import type { OptionGroup } from "./types";
-
-export type ChoiceKind = "ONE" | "MANY";
-
-export type SelectionLimits = { min: number; max: number };
+import type { OptionGroup } from "./option-group";
+import type { ChoiceKind } from "./choice-kind";
+import type { SelectionLimits } from "./selection-limits";
 
 export function choiceKindOf(group: Pick<OptionGroup, "maxSelections">): ChoiceKind {
   return group.maxSelections > 1 ? "MANY" : "ONE";

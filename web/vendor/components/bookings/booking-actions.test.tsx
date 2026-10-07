@@ -5,8 +5,8 @@ import { toast } from "sonner";
 import { BookingActions } from "./booking-actions";
 import { buildBooking } from "./booking-fixtures";
 import { runBookingAction } from "@/lib/bookings/actions";
-import type { BookingStatus } from "@/lib/bookings/types";
-import { ApiError } from "@/types/api";
+import type { BookingStatus } from "@/lib/bookings/booking-status";
+import { ApiError } from "@/types/api-error";
 
 vi.mock("@/lib/bookings/actions", () => ({ runBookingAction: vi.fn() }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));

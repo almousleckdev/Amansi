@@ -3,12 +3,14 @@
 import { StickyNote } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ProductThumbnail } from "@/components/menu/product-thumbnail";
+import { OrderCustomerCell } from "@/components/orders/order-customer-cell";
+import { ExpediteBadge } from "@/components/orders/expedite-badge";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { RespondCountdown } from "@/components/orders/respond-countdown";
 import { useNow } from "@/hooks/use-now";
 import { formatMoney } from "@/lib/menu/format";
 import { formatTimeAgo } from "@/lib/orders/time";
-import type { VendorOrder } from "@/lib/orders/types";
+import type { VendorOrder } from "@/lib/orders/vendor-order";
 import { cn } from "@/lib/utils";
 
 const THUMBNAILS = 3;
@@ -52,6 +54,7 @@ export function OrderList({ orders, onSelect }: OrderListProps) {
         <TableHeader>
           <TableRow>
             <TableHead>Reference</TableHead>
+            <TableHead>Customer</TableHead>
             <TableHead>Location</TableHead>
             <TableHead>Items</TableHead>
             <TableHead>Subtotal</TableHead>
@@ -70,6 +73,9 @@ export function OrderList({ orders, onSelect }: OrderListProps) {
                 <span className="block font-medium">{order.reference}</span>
                 <span className="block text-xs text-muted-foreground">{formatTimeAgo(order.paidAt ?? order.placedAt, now)}</span>
               </TableCell>
+              <TableCell>
+                <OrderCustomerCell order={order} />
+              </TableCell>
               <TableCell>{order.location.name}</TableCell>
               <TableCell>
                 <span className="flex items-center gap-3">
@@ -83,6 +89,7 @@ export function OrderList({ orders, onSelect }: OrderListProps) {
               <TableCell className="font-medium tabular-nums">{formatMoney(order.subtotal)}</TableCell>
               <TableCell>
                 <OrderStatusBadge status={order.status} />
+                <ExpediteBadge order={order} />
               </TableCell>
               <TableCell>
                 {order.status === "PLACED" && order.respondBy ? <RespondCountdown respondBy={order.respondBy} /> : null}

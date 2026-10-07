@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { OrderTimeline, timelineSteps } from "./order-timeline";
-import type { VendorOrder } from "@/lib/orders/types";
+import type { VendorOrder } from "@/lib/orders/vendor-order";
 
 function buildOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
   return {
@@ -10,7 +10,9 @@ function buildOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
     status: "PLACED",
     statusReason: null,
     location: { id: "loc-1", name: "Bamako Center" },
+    customer: null,
     delivery: {
+      label: null,
       recipientName: "Awa",
       recipientPhone: null,
       landmark: "blue gate",
@@ -31,6 +33,8 @@ function buildOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
     rejectedAt: null,
     cancelledAt: null,
     respondBy: null,
+    preparationMinutes: null,
+    expediteRequestedAt: null,
     ...overrides,
   };
 }

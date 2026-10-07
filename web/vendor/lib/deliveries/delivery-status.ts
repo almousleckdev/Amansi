@@ -1,0 +1,10 @@
+export type DeliveryStatus =
+  | "UNASSIGNED"
+  | "ASSIGNED"
+  | "EN_ROUTE_TO_VENDOR"
+  | "ARRIVED_AT_VENDOR"
+  | "PICKED_UP"
+  | "EN_ROUTE_TO_CUSTOMER"
+  | "ARRIVED_AT_CUSTOMER"
+  | "DELIVERED"
+  | "DISPATCH_FAILED";

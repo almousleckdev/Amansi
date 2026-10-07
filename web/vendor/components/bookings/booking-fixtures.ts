@@ -1,4 +1,4 @@
-import type { VendorBooking } from "@/lib/bookings/types";
+import type { VendorBooking } from "@/lib/bookings/vendor-booking";
 
 export function buildBooking(overrides: Partial<VendorBooking> = {}): VendorBooking {
   return {

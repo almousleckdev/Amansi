@@ -1,4 +1,5 @@
-import type { OptionGroup, Product } from "@/lib/menu/types";
+import type { OptionGroup } from "@/lib/menu/option-group";
+import type { Product } from "@/lib/menu/product";
 
 const xof = (amountMinorUnits: number) => ({ amountMinorUnits, currency: "XOF" });
 

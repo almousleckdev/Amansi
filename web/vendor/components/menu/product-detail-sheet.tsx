@@ -7,7 +7,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { OptionGroupSummary } from "@/components/menu/option-group-summary";
 import { ProductGallery } from "@/components/menu/product-gallery";
 import { formatMoney } from "@/lib/menu/format";
-import type { Product } from "@/lib/menu/types";
+import type { Product } from "@/lib/menu/product";
 
 type ProductDetailSheetProps = {
   product: Product | null;

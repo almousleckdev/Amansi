@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Images, Loader2, Plus, Search, ShoppingBag } from "lucide-react";
+import { Loader2, Plus, Search, ShoppingBag } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,22 +14,20 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { useAuth } from "@/components/providers/auth-provider";
 import { ErrorState } from "@/components/feedback/error-state";
 import { ProductDetailSheet } from "@/components/menu/product-detail-sheet";
 import { ProductFormSheet } from "@/components/menu/product-form-sheet";
-import { ProductThumbnail } from "@/components/menu/product-thumbnail";
+import { ProductCard } from "@/components/menu/product-card";
 import { clientFetch } from "@/lib/api/client";
-import { formatMoney } from "@/lib/menu/format";
 import { MENU_CATEGORIES_KEY, PRODUCTS_KEY, fetchMenuCategories, fetchProducts } from "@/lib/menu/queries";
-import type { Product } from "@/lib/menu/types";
-import { ApiError } from "@/types/api";
+import type { Product } from "@/lib/menu/product";
+import { ApiError } from "@/types/api-error";
 
 type Editing = { kind: "closed" } | { kind: "new" } | { kind: "edit"; productId: string };
 
@@ -73,19 +71,17 @@ export function ProductsPage() {
   });
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Products</h1>
-          <p className="text-sm text-muted-foreground">Manage what customers can order from your menu.</p>
-        </div>
-        {canUpdate ? (
+    <div className="flex flex-1 flex-col gap-5">
+      <PageHeader
+        title="Products"
+        description="Manage what customers can order from your menu."
+        actions={canUpdate ? (
           <Button onClick={() => setEditing({ kind: "new" })}>
             <Plus className="size-4" />
             New product
           </Button>
         ) : null}
-      </div>
+      />
 
       <div className="relative w-full sm:w-72">
         <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -94,9 +90,9 @@ export function ProductsPage() {
 
       {products.isLoading ? (
         <div className="flex flex-col gap-2">
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-14 w-full" />
+          <Skeleton className="h-14 w-full rounded-xl" />
+          <Skeleton className="h-14 w-full rounded-xl" />
+          <Skeleton className="h-14 w-full rounded-xl" />
         </div>
       ) : null}
 
@@ -116,69 +112,18 @@ export function ProductsPage() {
       ) : null}
 
       {visible.length > 0 ? (
-        <div className="rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Product</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Price</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {visible.map((product) => (
-                <TableRow key={product.id} className="cursor-pointer" onClick={() => setViewingId(product.id)}>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <div className="relative">
-                        <ProductThumbnail url={product.images[0]?.url} />
-                        {product.images.length > 1 ? (
-                          <span className="absolute -right-1.5 -bottom-1.5 flex items-center gap-0.5 rounded-full bg-primary px-1.5 text-[10px] font-medium text-primary-foreground">
-                            <Images className="size-2.5" />
-                            {product.images.length}
-                          </span>
-                        ) : null}
-                      </div>
-                      <div>
-                        <div className="font-medium">{product.name}</div>
-                        {product.optionGroups.length > 0 ? (
-                          <div className="text-xs text-muted-foreground">
-                            {product.optionGroups.length === 1 ? "1 choice" : `${product.optionGroups.length} choices`}
-                          </div>
-                        ) : null}
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">{categoryNames.get(product.categoryId) ?? "—"}</TableCell>
-                  <TableCell>{formatMoney(product.basePrice)}</TableCell>
-                  <TableCell>
-                    <Badge variant={product.status === "ACTIVE" ? "default" : "secondary"}>
-                      {product.status === "ACTIVE" ? "Available" : "Disabled"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell onClick={(event) => event.stopPropagation()}>
-                    <div className="flex justify-end gap-2">
-                      <Button size="sm" variant="outline" onClick={() => setViewingId(product.id)}>
-                        View
-                      </Button>
-                      {canUpdate ? (
-                        <>
-                          <Button size="sm" variant="outline" onClick={() => setEditing({ kind: "edit", productId: product.id })}>
-                            Edit
-                          </Button>
-                          <Button size="sm" variant="outline" onClick={() => setToggling(product)}>
-                            {product.status === "ACTIVE" ? "Disable" : "Enable"}
-                          </Button>
-                        </>
-                      ) : null}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+          {visible.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              categoryName={categoryNames.get(product.categoryId)}
+              canUpdate={canUpdate}
+              onView={(chosen) => setViewingId(chosen.id)}
+              onEdit={(chosen) => setEditing({ kind: "edit", productId: chosen.id })}
+              onToggle={setToggling}
+            />
+          ))}
         </div>
       ) : null}
 

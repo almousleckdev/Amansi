@@ -5,7 +5,7 @@ import { ChartCard } from "@/components/analytics/chart-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RespondCountdown } from "@/components/orders/respond-countdown";
 import { formatFranc, formatNumber } from "@/lib/analytics/format";
-import type { VendorOrder } from "@/lib/orders/types";
+import type { VendorOrder } from "@/lib/orders/vendor-order";
 
 type OrdersToAnswerProps = {
   orders: VendorOrder[] | undefined;

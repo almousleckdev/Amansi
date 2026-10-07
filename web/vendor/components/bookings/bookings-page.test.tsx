@@ -1,11 +1,12 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { BookingsPage } from "./bookings-page";
 import { buildBooking } from "./booking-fixtures";
 import { fetchBookingCounts, fetchBookings } from "@/lib/bookings/queries";
-import type { BookingCounts, BookingPage } from "@/lib/bookings/types";
-import { ApiError } from "@/types/api";
+import type { BookingCounts } from "@/lib/bookings/booking-counts";
+import type { BookingPage } from "@/lib/bookings/booking-page";
+import { ApiError } from "@/types/api-error";
 
 vi.mock("@/lib/bookings/queries", async () => {
   const actual = await vi.importActual<typeof import("@/lib/bookings/queries")>("@/lib/bookings/queries");
@@ -33,6 +34,13 @@ function renderPage() {
   );
 }
 
+beforeAll(() => {
+  Element.prototype.hasPointerCapture ??= () => false;
+  Element.prototype.setPointerCapture ??= () => {};
+  Element.prototype.releasePointerCapture ??= () => {};
+  Element.prototype.scrollIntoView ??= () => {};
+});
+
 describe("BookingsPage", () => {
   beforeEach(() => {
     mockedFetchBookings.mockReset();
@@ -41,22 +49,24 @@ describe("BookingsPage", () => {
     mockedFetchBookings.mockResolvedValue(pageOf(buildBooking()));
   });
 
-  it("opens on the requests with a count on every tab", async () => {
+  it("opens on the requests with a count on every choice", async () => {
     renderPage();
 
-    await waitFor(() => expect(screen.getByText("Sat 10 Oct, 19:00")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("19:00")).toBeInTheDocument());
+    expect(screen.getByText("Sat")).toBeInTheDocument();
+    expect(screen.getByText("10")).toBeInTheDocument();
     expect(mockedFetchBookings).toHaveBeenCalledWith({ view: "REQUESTS", page: 0, size: 20 });
-    expect(screen.getByRole("button", { name: /Requests/ })).toHaveTextContent("2");
-    expect(screen.getByRole("button", { name: /Upcoming/ })).toHaveTextContent("1");
-    expect(screen.getByRole("button", { name: /History/ })).toHaveTextContent("5");
+    fireEvent.click(screen.getByRole("combobox", { name: "Show" }));
+    expect(await screen.findByRole("option", { name: /Requests/ })).toHaveTextContent("2");
+    expect(screen.getByRole("option", { name: /Upcoming/ })).toHaveTextContent("1");
+    expect(screen.getByRole("option", { name: /History/ })).toHaveTextContent("5");
   });
 
   it("lists the guest, occasion, contact and status of a booking", async () => {
     renderPage();
 
     await waitFor(() => expect(screen.getByText("+22370000001")).toBeInTheDocument());
-    expect(screen.getByText("ACI 2000")).toBeInTheDocument();
-    expect(screen.getByText("Birthday")).toBeInTheDocument();
+    expect(screen.getByText("Birthday · ACI 2000")).toBeInTheDocument();
     expect(screen.getByText("Awaiting answer")).toBeInTheDocument();
   });
 
@@ -64,7 +74,8 @@ describe("BookingsPage", () => {
     renderPage();
     await waitFor(() => expect(screen.getByText("+22370000001")).toBeInTheDocument());
 
-    fireEvent.click(screen.getByRole("button", { name: /Upcoming/ }));
+    fireEvent.click(screen.getByRole("combobox", { name: "Show" }));
+    fireEvent.click(await screen.findByRole("option", { name: /Upcoming/ }));
 
     await waitFor(() => expect(mockedFetchBookings).toHaveBeenCalledWith({ view: "UPCOMING", page: 0, size: 20 }));
   });

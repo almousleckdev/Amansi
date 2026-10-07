@@ -2,7 +2,10 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { OrdersPage } from "./orders-page";
-import type { OrderCounts, OrderPage, OrderStatus, VendorOrder } from "@/lib/orders/types";
+import type { OrderCounts } from "@/lib/orders/order-counts";
+import type { OrderPage } from "@/lib/orders/order-page";
+import type { OrderStatus } from "@/lib/orders/order-status";
+import type { VendorOrder } from "@/lib/orders/vendor-order";
 import { fetchOrderCounts, fetchOrders } from "@/lib/orders/queries";
 
 vi.mock("@/lib/orders/queries", async () => {
@@ -13,6 +16,11 @@ vi.mock("@/lib/orders/queries", async () => {
     fetchOrderCounts: vi.fn(),
   };
 });
+
+vi.mock("@/components/providers/auth-provider", () => ({
+  useAuth: () => ({ can: () => true }),
+}));
+vi.mock("@/lib/orders/actions", () => ({ runOrderAction: vi.fn() }));
 
 const mockedFetchOrders = vi.mocked(fetchOrders);
 const mockedFetchOrderCounts = vi.mocked(fetchOrderCounts);
@@ -39,7 +47,9 @@ function buildOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
     status: "PLACED",
     statusReason: null,
     location: { id: "loc-1", name: "Bamako Center" },
+    customer: null,
     delivery: {
+      label: null,
       recipientName: "Awa Traore",
       recipientPhone: "+22370000000",
       landmark: "blue gate near Total",
@@ -69,6 +79,8 @@ function buildOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
     rejectedAt: null,
     cancelledAt: null,
     respondBy: "2026-09-26T12:15:00Z",
+    preparationMinutes: null,
+    expediteRequestedAt: null,
     ...overrides,
   };
 }
@@ -114,12 +126,13 @@ describe("OrdersPage (Active variant)", () => {
     mockedFetchOrders.mockResolvedValue(buildPage([buildOrder()]));
   });
 
-  it("shows the tab buttons with counts and defaults to New, oldest", async () => {
+  it("shows the stage choices with counts and defaults to New, oldest", async () => {
     renderWithClient(<OrdersPage {...activeProps} />);
 
-    expect(await screen.findByRole("button", { name: /New\s*3/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Preparing\s*3/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Ready\s*4/ })).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("combobox", { name: "Stage" }));
+    expect(await screen.findByRole("option", { name: /New\s*3/ })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: /Preparing\s*3/ })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: /Ready\s*4/ })).toBeInTheDocument();
 
     await waitFor(() =>
       expect(mockedFetchOrders).toHaveBeenCalledWith({ statuses: ["PLACED"], sort: "oldest", page: 0, size: 20 }),
@@ -130,7 +143,8 @@ describe("OrdersPage (Active variant)", () => {
     renderWithClient(<OrdersPage {...activeProps} />);
     await waitFor(() => expect(mockedFetchOrders).toHaveBeenCalled());
 
-    fireEvent.click(await screen.findByRole("button", { name: /Preparing\s*3/ }));
+    fireEvent.click(await screen.findByRole("combobox", { name: "Stage" }));
+    fireEvent.click(await screen.findByRole("option", { name: /Preparing\s*3/ }));
 
     await waitFor(() =>
       expect(mockedFetchOrders).toHaveBeenCalledWith({
@@ -215,7 +229,7 @@ describe("OrdersPage (History variant)", () => {
         size: 20,
       }),
     );
-    expect(screen.queryByRole("button", { name: /New/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Stage" })).not.toBeInTheDocument();
   });
 });
 

@@ -5,24 +5,19 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/feedback/error-state";
 import { OrderActions } from "@/components/orders/order-actions";
+import { OrderCustomerCard } from "@/components/orders/order-customer-card";
 import { ProductThumbnail } from "@/components/menu/product-thumbnail";
+import { ExpediteBadge } from "@/components/orders/expedite-badge";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { OrderTimeline } from "@/components/orders/order-timeline";
 import { formatMoney } from "@/lib/menu/format";
 import { ORDERS_KEY, ORDERS_REFETCH_INTERVAL_MS, fetchOrder } from "@/lib/orders/queries";
-import type { OrderDelivery } from "@/lib/orders/types";
-import { ApiError } from "@/types/api";
+import { ApiError } from "@/types/api-error";
 
 type OrderDetailSheetProps = {
   orderId: string | null;
   onClose: () => void;
 };
-
-function deliveryAddressLine(delivery: OrderDelivery): string {
-  return [delivery.street, delivery.neighborhood, delivery.city, delivery.buildingDetails, delivery.landmark]
-    .filter((part): part is string => Boolean(part))
-    .join(", ");
-}
 
 export function OrderDetailSheet({ orderId, onClose }: OrderDetailSheetProps) {
   const query = useQuery({
@@ -66,6 +61,7 @@ export function OrderDetailSheet({ orderId, onClose }: OrderDetailSheetProps) {
             <>
               <div>
                 <OrderStatusBadge status={order.status} />
+                <ExpediteBadge order={order} />
               </div>
 
               {order.statusReason ? (
@@ -75,12 +71,7 @@ export function OrderDetailSheet({ orderId, onClose }: OrderDetailSheetProps) {
                 </div>
               ) : null}
 
-              <div className="rounded-lg border p-3">
-                <p className="text-xs font-medium text-muted-foreground">Delivery</p>
-                <p className="text-sm font-medium">{order.delivery.recipientName ?? "—"}</p>
-                {order.delivery.recipientPhone ? <p className="text-sm">{order.delivery.recipientPhone}</p> : null}
-                <p className="text-sm text-muted-foreground">{deliveryAddressLine(order.delivery)}</p>
-              </div>
+              <OrderCustomerCard order={order} />
 
               {order.delivery.note ? (
                 <div className="rounded-lg border border-primary/40 bg-primary/5 p-3">

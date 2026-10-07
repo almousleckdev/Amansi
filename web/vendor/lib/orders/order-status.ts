@@ -1,0 +1,1 @@
+export type OrderStatus = "PLACED" | "ACCEPTED" | "PREPARING" | "READY_FOR_PICKUP" | "DELIVERED" | "REJECTED" | "CANCELLED";

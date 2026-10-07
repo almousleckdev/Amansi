@@ -5,7 +5,8 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { runBookingAction } from "@/lib/bookings/actions";
 import { BOOKINGS_KEY } from "@/lib/bookings/queries";
 import { BOOKING_ACTION_LABELS, actionRequiresReason, availableActions } from "@/lib/bookings/status";
-import type { BookingAction, VendorBooking } from "@/lib/bookings/types";
+import type { BookingAction } from "@/lib/bookings/booking-action";
+import type { VendorBooking } from "@/lib/bookings/vendor-booking";
 
 const SUCCESS_MESSAGES: Record<BookingAction, string> = {
   accept: "Booking accepted.",

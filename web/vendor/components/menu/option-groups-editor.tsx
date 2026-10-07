@@ -26,9 +26,10 @@ import { OptionGroupSummary } from "@/components/menu/option-group-summary";
 import { OPTION_TEMPLATES } from "@/components/menu/option-templates";
 import { PRODUCTS_KEY } from "@/lib/menu/queries";
 import { choiceKindOf, selectionLimits } from "@/lib/menu/option-rules";
-import type { OptionGroup } from "@/lib/menu/types";
-import { optionGroupSchema, type OptionGroupFormValues } from "@/lib/validation/product-schema";
-import { ApiError } from "@/types/api";
+import type { OptionGroup } from "@/lib/menu/option-group";
+import { optionGroupSchema } from "@/lib/validation/product-schema";
+import { type OptionGroupFormValues } from "@/lib/validation/option-group-form-values";
+import { ApiError } from "@/types/api-error";
 
 const EMPTY_FORM: OptionGroupFormValues = {
   name: "",

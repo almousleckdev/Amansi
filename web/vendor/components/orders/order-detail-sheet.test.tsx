@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { OrderDetailSheet } from "./order-detail-sheet";
 import { fetchOrder } from "@/lib/orders/queries";
-import type { VendorOrder } from "@/lib/orders/types";
+import type { VendorOrder } from "@/lib/orders/vendor-order";
 
 vi.mock("@/lib/orders/queries", async () => {
   const actual = await vi.importActual<typeof import("@/lib/orders/queries")>("@/lib/orders/queries");
@@ -26,7 +26,9 @@ function buildOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
     status: "REJECTED",
     statusReason: "Out of stock",
     location: { id: "loc-1", name: "Bamako Center" },
+    customer: null,
     delivery: {
+      label: null,
       recipientName: "Awa Traore",
       recipientPhone: "+22370000000",
       landmark: "blue gate near Total",
@@ -56,6 +58,8 @@ function buildOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
     rejectedAt: "2026-09-26T12:05:00Z",
     cancelledAt: null,
     respondBy: null,
+    preparationMinutes: null,
+    expediteRequestedAt: null,
     ...overrides,
   };
 }
@@ -87,6 +91,33 @@ describe("OrderDetailSheet", () => {
     mockedFetchOrder.mockRejectedValue(new Error("boom"));
     renderWithClient(<OrderDetailSheet orderId="order-1" onClose={() => {}} />);
     expect(await screen.findByText(/Something went wrong/)).toBeInTheDocument();
+  });
+
+  it("shows who ordered with their name and photo, the receiver, a call link and a map link to the address", async () => {
+    mockedFetchOrder.mockResolvedValue(
+      buildOrder({
+        customer: { name: "Mariam Keita", avatarUrl: "https://files.example/mariam.jpg" },
+        delivery: { ...buildOrder().delivery, label: "Home" },
+      }),
+    );
+    renderWithClient(<OrderDetailSheet orderId="order-1" onClose={() => {}} />);
+
+    expect(await screen.findByText("Mariam Keita")).toBeInTheDocument();
+    expect(screen.getByText("Receiver: Awa Traore")).toBeInTheDocument();
+    expect(screen.getByText("Home")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "+22370000000" })).toHaveAttribute("href", "tel:+22370000000");
+    const mapLink = screen.getByRole("link", { name: "Open in Google Maps" });
+    expect(mapLink.getAttribute("href")).toContain("query=Rue%201%2C%20ACI%202000");
+    expect(mapLink.getAttribute("href")).not.toMatch(/\d+\.\d+,-?\d+\.\d+/);
+  });
+
+  it("falls back to the receiver's name and an initial when the customer has no account name or photo", async () => {
+    mockedFetchOrder.mockResolvedValue(buildOrder({ customer: null }));
+    renderWithClient(<OrderDetailSheet orderId="order-1" onClose={() => {}} />);
+
+    expect(await screen.findByText("Awa Traore")).toBeInTheDocument();
+    expect(screen.queryByText(/Receiver:/)).not.toBeInTheDocument();
+    expect(screen.getByText("A")).toBeInTheDocument();
   });
 
   it("shows the reference, items with options and quantity, the subtotal, the reason, and the customer's contact and delivery address", async () => {

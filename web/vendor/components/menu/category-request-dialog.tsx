@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { clientFetch } from "@/lib/api/client";
 import { CATEGORY_REQUESTS_KEY } from "@/lib/menu/queries";
 import { categoryRequestSchema, type CategoryRequestFormValues } from "@/lib/validation/category-request-schema";
-import { ApiError } from "@/types/api";
+import { ApiError } from "@/types/api-error";
 
 export function CategoryRequestDialog({ onClose }: { onClose: () => void }) {
   const queryClient = useQueryClient();
@@ -24,7 +24,7 @@ export function CategoryRequestDialog({ onClose }: { onClose: () => void }) {
     formState: { errors },
   } = useForm<CategoryRequestFormValues>({
     resolver: zodResolver(categoryRequestSchema),
-    defaultValues: { kind: "MENU", name: "" },
+    defaultValues: { kind: "PRODUCT", name: "" },
   });
 
   const mutation = useMutation({
@@ -59,8 +59,8 @@ export function CategoryRequestDialog({ onClose }: { onClose: () => void }) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="MENU">Product category (e.g. Wraps, Pizza)</SelectItem>
-                    <SelectItem value="CUISINE">Cuisine type (e.g. Ethiopian)</SelectItem>
+                    <SelectItem value="PRODUCT">Product category (e.g. Wraps, Pizza)</SelectItem>
+                    <SelectItem value="BUSINESS">Business category (e.g. Ethiopian)</SelectItem>
                   </SelectContent>
                 </Select>
               )}

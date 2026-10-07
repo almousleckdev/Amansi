@@ -1,5 +1,9 @@
 import { clientFetch } from "@/lib/api/client";
-import type { OrderCounts, OrderPage, OrderSort, OrderStatus, VendorOrder } from "./types";
+import type { OrderCounts } from "./order-counts";
+import type { OrderPage } from "./order-page";
+import type { OrderSort } from "./order-sort";
+import type { OrderStatus } from "./order-status";
+import type { VendorOrder } from "./vendor-order";
 
 export const ORDERS_KEY = ["orders"] as const;
 export const ORDER_COUNTS_KEY = ["orders", "counts"] as const;

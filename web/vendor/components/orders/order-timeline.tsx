@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { OrderStatus, VendorOrder } from "@/lib/orders/types";
+import type { OrderStatus } from "@/lib/orders/order-status";
+import type { VendorOrder } from "@/lib/orders/vendor-order";
 
 type Step = { key: string; label: string; at: string | null; tone: "done" | "stop" | "next" };
 

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, ImageOff } from "lucide-react";
 import { cn } from "cn";
-import type { ProductImage } from "@/lib/menu/types";
+import type { ProductImage } from "@/lib/menu/product-image";
 
 export function ProductGallery({ images, productName }: { images: ProductImage[]; productName: string }) {
   const [index, setIndex] = useState(0);
