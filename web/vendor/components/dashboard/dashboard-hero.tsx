@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { DeltaBadge } from "@/components/analytics/delta-badge";
 import { RespondCountdown } from "@/components/orders/respond-countdown";
 import { deltaBetween, formatFranc, formatNumber } from "@/lib/analytics/format";
-import type { Day } from "@/lib/analytics/types";
-import type { OrderCounts } from "@/lib/orders/types";
+import type { Day } from "@/lib/analytics/day";
+import type { OrderCounts } from "@/lib/orders/order-counts";
 
 type DashboardHeroProps = {
   businessName: string;

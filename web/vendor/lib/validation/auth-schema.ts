@@ -8,16 +8,13 @@ const phoneNumberSchema = z
 export const phoneRequestSchema = z.object({
   phoneNumber: phoneNumberSchema,
 });
-export type PhoneRequestValues = z.infer<typeof phoneRequestSchema>;
 
 export const otpVerifySchema = z.object({
   phoneNumber: phoneNumberSchema,
   code: z.string().regex(/^\d{4}$/, "Enter the 4-digit code"),
 });
-export type OtpVerifyValues = z.infer<typeof otpVerifySchema>;
 
 export const passwordLoginSchema = z.object({
   phoneNumber: phoneNumberSchema,
   password: z.string().min(1, "Password is required"),
 });
-export type PasswordLoginValues = z.infer<typeof passwordLoginSchema>;

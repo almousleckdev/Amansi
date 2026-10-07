@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { customersReport, salesReport } from "@/lib/analytics/fixtures";
 import * as analytics from "@/lib/analytics/queries";
 import * as orders from "@/lib/orders/queries";
-import type { OrderCounts, VendorOrder } from "@/lib/orders/types";
+import type { OrderCounts } from "@/lib/orders/order-counts";
+import type { VendorOrder } from "@/lib/orders/vendor-order";
 import { VendorDashboard } from "./vendor-dashboard";
 
 vi.mock("@/lib/analytics/queries", async () => {
@@ -43,7 +44,9 @@ function placedOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
     status: "PLACED",
     statusReason: null,
     location: { id: "loc-1", name: "Awa Hamdallaye" },
+    customer: null,
     delivery: {
+      label: null,
       recipientName: "Awa",
       recipientPhone: null,
       landmark: "blue gate",
@@ -73,6 +76,8 @@ function placedOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
     rejectedAt: null,
     cancelledAt: null,
     respondBy: new Date(Date.now() + 10 * 60_000).toISOString(),
+    preparationMinutes: null,
+    expediteRequestedAt: null,
     ...overrides,
   };
 }
@@ -100,6 +105,8 @@ beforeEach(() => {
   fetchOrderCounts.mockResolvedValue(counts());
   fetchOrders.mockResolvedValue({ items: [placedOrder()], page: 0, size: 5, total: 1 });
 });
+
+vi.mock("@/components/subscription/subscription-notice", () => ({ SubscriptionNotice: () => null }));
 
 describe("VendorDashboard", () => {
   it("leads with how many orders wait for an answer and a button to answer them", async () => {

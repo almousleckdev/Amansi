@@ -9,8 +9,6 @@ export const productSchema = z.object({
   price: wholeAmount,
 });
 
-export type ProductFormValues = z.infer<typeof productSchema>;
-
 export const optionGroupSchema = z
   .object({
     name: z.string().trim().min(1, "Group name is required").max(80, "Group name is too long"),
@@ -38,5 +36,3 @@ export const optionGroupSchema = z
       context.addIssue({ code: "custom", path: ["maxChoices"], message: "More choices than options added" });
     }
   });
-
-export type OptionGroupFormValues = z.infer<typeof optionGroupSchema>;

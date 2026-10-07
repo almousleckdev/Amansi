@@ -14,11 +14,12 @@ import { TrendChart } from "@/components/analytics/trend-chart";
 import { DashboardHero } from "@/components/dashboard/dashboard-hero";
 import { OrdersToAnswer } from "@/components/dashboard/orders-to-answer";
 import { RecentOrders } from "@/components/dashboard/recent-orders";
+import { SubscriptionNotice } from "@/components/subscription/subscription-notice";
 import { OrderDetailSheet } from "@/components/orders/order-detail-sheet";
 import { useAuth } from "@/components/providers/auth-provider";
 import { deltaBetween, formatAxisFranc, formatFranc, formatNumber } from "@/lib/analytics/format";
 import { useCustomers, useSalesWithPrevious } from "@/lib/analytics/hooks";
-import { presetPeriod } from "@/lib/analytics/period";
+import { presetPeriod } from "@/lib/analytics/period-dates";
 import { busiestInsight, sparkValues, trendPoints } from "@/lib/analytics/series";
 import { ORDERS_KEY, ORDERS_REFETCH_INTERVAL_MS, ORDER_COUNTS_KEY, fetchOrderCounts, fetchOrders } from "@/lib/orders/queries";
 
@@ -63,6 +64,8 @@ export function VendorDashboard() {
         canSeeOrders={canSeeOrders}
         canSeeSales={canSeeSales}
       />
+
+      {canSeeSales ? <SubscriptionNotice /> : null}
 
       {canSeeSales && current.isError ? <ReportError error={current.error} onRetry={() => void current.refetch()} /> : null}
 

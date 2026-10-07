@@ -22,6 +22,7 @@ export default async function RejectedPage() {
       <RejectedApplicationCard
         businessDisplayName={profile.businessDisplayName}
         rejectionReason={profile.businessRejectionReason}
+        canResubmit={profile.businessCanResubmit}
       />
     </AuthProvider>
   );

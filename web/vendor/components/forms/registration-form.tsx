@@ -12,7 +12,7 @@ import { PhoneNumberField } from "@/components/forms/phone-number-field";
 import { LocationMapPicker } from "@/components/forms/location-map-picker";
 import { DocumentUploadCard } from "@/components/forms/document-upload-card";
 import { OpeningHoursEditor } from "@/components/forms/opening-hours-editor";
-import { CuisineCategoryPicker } from "@/components/forms/cuisine-category-picker";
+import { BusinessCategoryPicker } from "@/components/forms/business-category-picker";
 import {
   Select,
   SelectContent,
@@ -21,21 +21,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DEFAULT_AUTHENTICATED_PATH } from "@/lib/auth/constants";
-import {
-  BUSINESS_TYPES,
-  BUSINESS_TYPE_LABELS,
-  DAY_LABELS,
-  DEFAULT_OPENING_HOURS,
-  INVALID_HOURS_MESSAGE,
-  closesNextDay,
-  NO_OPEN_DAY_MESSAGE,
-  PASSWORD_MISMATCH_MESSAGE,
-  openingHoursIssues,
-  passwordsMatch,
-  registrationSchema,
-  type RegistrationFormValues,
-} from "@/lib/validation/registration-schema";
-import { ApiError } from "@/types/api";
+import { BUSINESS_TYPES, BUSINESS_TYPE_LABELS, DAY_LABELS, DEFAULT_OPENING_HOURS, INVALID_HOURS_MESSAGE, closesNextDay, NO_OPEN_DAY_MESSAGE, PASSWORD_MISMATCH_MESSAGE, openingHoursIssues, passwordsMatch, registrationSchema } from "@/lib/validation/registration-schema";
+import { type RegistrationFormValues } from "@/lib/validation/registration-form-values";
+import { ApiError } from "@/types/api-error";
 import { cn } from "@/lib/utils";
 
 const STEPS = [
@@ -51,7 +39,7 @@ type StepKey = (typeof STEPS)[number]["key"];
 
 const STEP_FIELDS: Record<StepKey, FieldPath<RegistrationFormValues>[]> = {
   account: ["password", "confirmPassword"],
-  business: ["legalName", "displayName", "businessPhoneNumber", "businessEmail", "businessType"],
+  business: ["legalName", "displayName", "businessPhoneNumber", "businessEmail", "businessType", "primaryCategoryId"],
   location: ["locationName", "address", "city", "province", "latitude", "longitude", "deliveryRadiusMeters", "openingHours"],
   owner: ["ownerFullName", "ownerIdDocumentType"],
   documents: ["certificate", "ownerIdFront", "ownerIdBack", "logo"],
@@ -228,6 +216,7 @@ export function RegistrationForm() {
       formData.set("businessPhoneNumber", current.businessPhoneNumber);
       formData.set("businessEmail", current.businessEmail);
       formData.set("businessType", current.businessType);
+      formData.set("primaryCategoryId", current.primaryCategoryId);
       current.categoryIds.forEach((id) => formData.append("categoryIds", id));
       current.suggestedCategories.forEach((name) => formData.append("suggestedCategories", name));
       formData.set("certificate", current.certificate);
@@ -363,10 +352,7 @@ export function RegistrationForm() {
               render={({ field }) => (
                 <Select
                   value={field.value ?? ""}
-                  onValueChange={(value) => {
-                    field.onChange(value);
-                    setValue("categoryIds", []);
-                  }}
+                  onValueChange={field.onChange}
                 >
                   <SelectTrigger id="businessType" className="w-full data-[size=default]:h-11">
                     <SelectValue placeholder="Select your business type" />
@@ -385,11 +371,14 @@ export function RegistrationForm() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label>Food categories</Label>
-            <CuisineCategoryPicker
+            <BusinessCategoryPicker
               businessType={values.businessType}
-              selectedIds={values.categoryIds ?? []}
-              onSelectedIdsChange={(ids) => setValue("categoryIds", ids)}
+              businessTypeLabel={values.businessType ? BUSINESS_TYPE_LABELS[values.businessType] : undefined}
+              primaryCategoryId={values.primaryCategoryId}
+              onPrimaryCategoryChange={(id) => setValue("primaryCategoryId", id, { shouldValidate: true })}
+              primaryError={errors.primaryCategoryId?.message}
+              additionalIds={values.categoryIds ?? []}
+              onAdditionalIdsChange={(ids) => setValue("categoryIds", ids)}
               suggestions={values.suggestedCategories ?? []}
               onSuggestionsChange={(names) => setValue("suggestedCategories", names)}
             />
@@ -577,6 +566,7 @@ export function RegistrationForm() {
             <ReviewRow label="Phone" value={values.businessPhoneNumber} />
             <ReviewRow label="Email" value={values.businessEmail} />
             <ReviewRow label="Business type" value={values.businessType ? BUSINESS_TYPE_LABELS[values.businessType] : "—"} />
+            <ReviewRow label="Additional categories" value={String(values.categoryIds?.length ?? 0)} />
             <ReviewRow label="Suggested categories" value={values.suggestedCategories?.join(", ") || "—"} />
           </div>
           <div className="rounded-lg border p-4">

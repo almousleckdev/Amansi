@@ -1,43 +1,7 @@
-import type { LucideIcon } from "lucide-react";
-import type { VendorPermission } from "@/lib/auth/types";
-import {
-  Bell,
-  CalendarCheck,
-  Boxes,
-  Clock,
-  History,
-  LayoutDashboard,
-  LifeBuoy,
-  ListOrdered,
-  MapPin,
-  Percent,
-  Receipt,
-  Settings,
-  ShoppingBag,
-  ShoppingCart,
-  SlidersHorizontal,
-  Star,
-  Store,
-  Tag,
-  Ticket,
-  Truck,
-  UserCog,
-  Users,
-  Wallet,
-  BarChart3,
-} from "lucide-react";
-
-export type NavLeaf = {
-  label: string;
-  href: string;
-  icon: LucideIcon;
-  permission?: VendorPermission;
-};
-
-export type NavGroup = {
-  label: string;
-  items: NavLeaf[];
-};
+import { Bell, CalendarCheck, Boxes, Clock, History, LayoutDashboard, LifeBuoy, ListOrdered, MapPin, Megaphone, Percent, Receipt, Settings, ShoppingBag, ShoppingCart, SlidersHorizontal, Star, Store, Tag, Ticket, Truck, UserCog, Users, Wallet, BarChart3, CalendarClock } from "lucide-react";
+import type { NavLeaf } from "./nav-leaf";
+import type { NavGroup } from "./nav-group";
+import type { Breadcrumb } from "./breadcrumb";
 
 export const NAV_TOP: NavLeaf = { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard };
 
@@ -55,6 +19,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Transactions", href: "/finance/transactions", icon: Receipt, permission: "FINANCE_READ" },
       { label: "Earnings", href: "/finance/earnings", icon: Wallet, permission: "FINANCE_READ" },
       { label: "Payouts", href: "/finance/payouts", icon: ListOrdered, permission: "FINANCE_READ" },
+      { label: "Subscription", href: "/finance/subscription", icon: CalendarClock, permission: "FINANCE_READ" },
     ],
   },
   {
@@ -97,13 +62,14 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Promotions",
     items: [
-      { label: "Promotions", href: "/promotions/campaigns", icon: Percent },
-      { label: "Coupons", href: "/promotions/coupons", icon: Ticket },
+      { label: "Promotions", href: "/promotions/offers", icon: Percent, permission: "PROMOTION_READ" },
+      { label: "Coupons", href: "/promotions/coupons", icon: Ticket, permission: "PROMOTION_READ" },
+      { label: "Campaigns", href: "/promotions/campaigns", icon: Megaphone, permission: "PROMOTION_READ" },
     ],
   },
   {
     label: "Reviews",
-    items: [{ label: "Customer Reviews", href: "/reviews", icon: Star }],
+    items: [{ label: "Customer Reviews", href: "/reviews", icon: Star, permission: "REVIEW_READ" }],
   },
   {
     label: "General",
@@ -114,8 +80,6 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
 ];
-
-export type Breadcrumb = { label: string; href: string };
 
 export function getBreadcrumbs(pathname: string): Breadcrumb[] {
   if (pathname === NAV_TOP.href) {

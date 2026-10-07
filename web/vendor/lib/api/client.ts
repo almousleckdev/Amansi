@@ -1,4 +1,5 @@
-import { ApiError, type ProblemDetail } from "@/types/api";
+import { ApiError } from "@/types/api-error";
+import { type ProblemDetail } from "@/types/problem-detail";
 
 type ClientRequestOptions = Omit<RequestInit, "body"> & { body?: unknown };
 

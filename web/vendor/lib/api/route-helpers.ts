@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ApiError } from "@/types/api";
+import { ApiError } from "@/types/api-error";
 
 export function apiErrorResponse(error: unknown): NextResponse {
   if (error instanceof ApiError) {

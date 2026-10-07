@@ -9,7 +9,7 @@ import {
   REFRESH_TOKEN_COOKIE,
   REFRESH_TOKEN_MAX_AGE_SECONDS,
 } from "./constants";
-import type { TokenPair } from "./types";
+import type { TokenPair } from "./token-pair";
 
 function cookieOptions(maxAgeSeconds: number) {
   return {

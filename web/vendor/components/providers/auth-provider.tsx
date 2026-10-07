@@ -4,7 +4,9 @@ import { createContext, useCallback, useContext, useMemo, useState } from "react
 import { useRouter } from "next/navigation";
 import { clientFetch } from "@/lib/api/client";
 import { LOGIN_PATH } from "@/lib/auth/constants";
-import type { VendorPermission, VendorProfile, VendorStaffRole } from "@/lib/auth/types";
+import type { VendorPermission } from "@/lib/auth/vendor-permission";
+import type { VendorProfile } from "@/lib/auth/vendor-profile";
+import type { VendorStaffRole } from "@/lib/auth/vendor-staff-role";
 
 type AuthContextValue = {
   profile: VendorProfile;

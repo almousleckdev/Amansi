@@ -3,7 +3,7 @@
 import { Lock } from "lucide-react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { useAuth } from "@/components/providers/auth-provider";
-import type { VendorPermission } from "@/lib/auth/types";
+import type { VendorPermission } from "@/lib/auth/vendor-permission";
 
 type RequirePermissionProps = {
   permission: VendorPermission;

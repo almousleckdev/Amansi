@@ -5,19 +5,21 @@ import { useMutation, useQueryClient, type QueryKey } from "@tanstack/react-quer
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PreparationTimeDialog } from "@/components/orders/preparation-time-dialog";
 import { ReasonDialog } from "@/components/orders/reason-dialog";
-import { ApiError } from "@/types/api";
+import { ApiError } from "@/types/api-error";
 
 export type ActionSpec<A extends string> = {
   action: A;
   label: string;
   destructive?: boolean;
   reasonDialog?: { title: string; confirmLabel: string };
+  preparationDialog?: { title: string; confirmLabel: string };
 };
 
 type RespondActionsProps<A extends string> = {
   specs: ActionSpec<A>[];
-  run: (action: A, reason?: string) => Promise<unknown>;
+  run: (action: A, reason?: string, preparationMinutes?: number) => Promise<unknown>;
   successMessages: Record<A, string>;
   queryKey: QueryKey;
   canUpdate: boolean;
@@ -40,19 +42,23 @@ export function RespondActions<A extends string>({
 }: RespondActionsProps<A>) {
   const queryClient = useQueryClient();
   const [reasonSpec, setReasonSpec] = useState<ActionSpec<A> | null>(null);
+  const [preparationSpec, setPreparationSpec] = useState<ActionSpec<A> | null>(null);
 
   const mutation = useMutation({
-    mutationFn: ({ action, reason }: { action: A; reason?: string }) => run(action, reason),
+    mutationFn: ({ action, reason, preparationMinutes }: { action: A; reason?: string; preparationMinutes?: number }) =>
+      run(action, reason, preparationMinutes),
     onSuccess: async (_, variables) => {
       toast.success(successMessages[variables.action]);
       await queryClient.invalidateQueries({ queryKey });
       setReasonSpec(null);
+      setPreparationSpec(null);
       onDone();
     },
     onError: async (error) => {
       if (error instanceof ApiError && error.status === 409) {
         toast.error(changedMessage);
         setReasonSpec(null);
+        setPreparationSpec(null);
         await queryClient.invalidateQueries({ queryKey });
         return;
       }
@@ -75,6 +81,10 @@ export function RespondActions<A extends string>({
       setReasonSpec(spec);
       return;
     }
+    if (spec.preparationDialog) {
+      setPreparationSpec(spec);
+      return;
+    }
     mutation.mutate({ action: spec.action });
   }
 
@@ -82,6 +92,15 @@ export function RespondActions<A extends string>({
     if (!reasonSpec) return;
     try {
       await mutation.mutateAsync({ action: reasonSpec.action, reason });
+    } catch {
+      return;
+    }
+  }
+
+  async function handlePreparationConfirm(preparationMinutes: number) {
+    if (!preparationSpec) return;
+    try {
+      await mutation.mutateAsync({ action: preparationSpec.action, preparationMinutes });
     } catch {
       return;
     }
@@ -112,6 +131,17 @@ export function RespondActions<A extends string>({
           pending={mutation.isPending}
           onConfirm={handleReasonConfirm}
           onCancel={() => setReasonSpec(null)}
+        />
+      ) : null}
+
+      {preparationSpec?.preparationDialog ? (
+        <PreparationTimeDialog
+          open
+          title={preparationSpec.preparationDialog.title}
+          confirmLabel={preparationSpec.preparationDialog.confirmLabel}
+          pending={mutation.isPending}
+          onConfirm={handlePreparationConfirm}
+          onCancel={() => setPreparationSpec(null)}
         />
       ) : null}
     </>

@@ -2,7 +2,8 @@
 
 import { Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DAY_LABELS, closesNextDay, type DayHours } from "@/lib/validation/registration-schema";
+import { DAY_LABELS, closesNextDay } from "@/lib/validation/registration-schema";
+import { type DayHours } from "@/lib/validation/day-hours";
 import { cn } from "@/lib/utils";
 
 const TIME_INPUT_CLASS =
