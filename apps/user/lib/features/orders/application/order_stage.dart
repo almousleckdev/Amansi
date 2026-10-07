@@ -1,4 +1,5 @@
 import '../data/delivery_status.dart';
+import '../data/order_status.dart';
 import '../data/order_dto.dart';
 import '../data/tracking_dto.dart';
 
@@ -32,6 +33,7 @@ enum OrderStage {
     DeliveryStatus.pickedUp || DeliveryStatus.enRouteToCustomer => riderOnTheWay,
     DeliveryStatus.arrivedAtCustomer => riderArrived,
     DeliveryStatus.delivered => delivered,
+    DeliveryStatus.cancelled => cancelled,
   };
 
   bool get isRiderAssigned =>

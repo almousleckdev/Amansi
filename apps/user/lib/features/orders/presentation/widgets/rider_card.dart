@@ -20,14 +20,19 @@ class RiderCard extends StatelessWidget {
       decoration: BoxDecoration(color: AmansiColors.surface, borderRadius: BorderRadius.circular(16)),
       child: Row(
         children: [
-          const AmansiIconBadge(icon: AmansiIcons.rider),
+          AmansiAvatar(
+            imageUrl: driver.photoUrl,
+            size: 44,
+            backgroundColor: AmansiColors.surfaceMuted,
+            placeholder: AmansiIcons.rider,
+          ),
           const SizedBox(width: AmansiSpacing.m),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(l10n.trackingRiderTitle, style: const TextStyle(fontSize: 12, color: AmansiColors.textMuted)),
-                Text(driver.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+                Text(driver.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 if (details.isNotEmpty)
                   Text(details, style: const TextStyle(fontSize: 12, color: AmansiColors.textMuted)),
               ],

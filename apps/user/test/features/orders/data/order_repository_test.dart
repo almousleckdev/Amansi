@@ -1,13 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:user_app/core/network/api_error_kind.dart';
 import 'package:user_app/core/network/api_exception.dart';
-import 'package:user_app/features/orders/data/order_dto.dart';
+import 'package:user_app/features/orders/data/order_status.dart';
 import 'package:user_app/features/orders/data/order_repository.dart';
 
 import '../../../support/recording_http_adapter.dart';
 
 Map<String, dynamic> _price(int amount) => {'amountMinorUnits': amount, 'currency': 'XOF'};
 
-Map<String, dynamic> orderJson({String status = 'PENDING_PAYMENT', String? paymentDeadline = '2026-09-26T12:15:00Z'}) =>
+Map<String, dynamic> orderJson({
+  String status = 'PENDING_PAYMENT',
+  String? paymentDeadline = '2026-09-26T12:15:00Z',
+  Map<String, dynamic>? estimatedArrival,
+}) =>
     {
       'id': 'order-1',
       'reference': 'AMS-0001',
@@ -55,6 +60,8 @@ Map<String, dynamic> orderJson({String status = 'PENDING_PAYMENT', String? payme
       'cancelledAt': null,
       'statusReason': null,
       'paymentDeadline': paymentDeadline,
+      'preparationMinutes': null,
+      'estimatedArrival': estimatedArrival,
     };
 
 void main() {
@@ -86,6 +93,25 @@ void main() {
     expect(order.awaitsPayment, isTrue);
     expect(order.delivery.fullAddress, 'blue gate, Floor 2, Rue 12, ACI, Bamako');
     expect(order.delivery.note, 'No spice');
+  });
+
+  test('reads the estimated arrival built from the restaurant preparation time', () async {
+    adapter.nextResponse = orderJson(
+      status: 'ACCEPTED',
+      paymentDeadline: null,
+      estimatedArrival: {'earliest': '2026-09-26T12:40:00Z', 'latest': '2026-09-26T12:55:00Z'},
+    );
+
+    final order = await repository.get('order-1');
+
+    expect(order.estimatedArrival?.earliest, DateTime.utc(2026, 9, 26, 12, 40));
+    expect(order.estimatedArrival?.latest, DateTime.utc(2026, 9, 26, 12, 55));
+  });
+
+  test('an order without an estimate has none', () async {
+    adapter.nextResponse = orderJson(status: 'PLACED', paymentDeadline: null);
+
+    expect((await repository.get('order-1')).estimatedArrival, isNull);
   });
 
   test('a paid order has no payment deadline and does not await payment', () async {
@@ -129,7 +155,7 @@ void main() {
   test('cancels an order', () async {
     adapter.nextResponse = orderJson(status: 'CANCELLED', paymentDeadline: null);
 
-    final order = await repository.cancel('order-1');
+    final order = await repository.cancel('order-1', 'Changed my mind');
 
     expect(adapter.method, 'POST');
     expect(adapter.path, '/api/v1/customer/orders/order-1/cancel');
@@ -142,7 +168,7 @@ void main() {
       ..nextResponse = {'detail': 'cannot cancel', 'code': 'CONFLICT'};
 
     await expectLater(
-      repository.cancel('order-1'),
+      repository.cancel('order-1', 'Changed my mind'),
       throwsA(isA<ApiException>().having((error) => error.kind, 'kind', ApiErrorKind.domainRuleViolated)),
     );
   });

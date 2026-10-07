@@ -23,7 +23,7 @@ class DeliveryCodeCard extends StatelessWidget {
               children: [
                 Text(
                   l10n.trackingDeliveryCodeTitle,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white),
                 ),
                 const SizedBox(height: AmansiSpacing.xs),
                 Text(l10n.trackingDeliveryCodeHint, style: const TextStyle(fontSize: 12, color: Colors.white70)),
@@ -33,7 +33,7 @@ class DeliveryCodeCard extends StatelessWidget {
           const SizedBox(width: AmansiSpacing.m),
           Text(
             code.split('').join(' '),
-            style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: 2),
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: Colors.white, letterSpacing: 2),
           ),
         ],
       ),

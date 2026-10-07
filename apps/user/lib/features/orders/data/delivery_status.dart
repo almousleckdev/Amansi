@@ -7,7 +7,8 @@ enum DeliveryStatus {
   enRouteToCustomer('EN_ROUTE_TO_CUSTOMER'),
   arrivedAtCustomer('ARRIVED_AT_CUSTOMER'),
   delivered('DELIVERED'),
-  dispatchFailed('DISPATCH_FAILED');
+  dispatchFailed('DISPATCH_FAILED'),
+  cancelled('CANCELLED');
 
   const DeliveryStatus(this.apiValue);
 

@@ -1,29 +1,12 @@
+import '../../../core/json/json_time_reader.dart';
+import '../../../core/money/discount_line_dto.dart';
 import '../../../core/money/money_dto.dart';
-
-enum OrderStatus {
-  pendingPayment('PENDING_PAYMENT'),
-  placed('PLACED'),
-  accepted('ACCEPTED'),
-  rejected('REJECTED'),
-  preparing('PREPARING'),
-  readyForPickup('READY_FOR_PICKUP'),
-  delivered('DELIVERED'),
-  cancelled('CANCELLED');
-
-  const OrderStatus(this.apiValue);
-
-  final String apiValue;
-
-  static OrderStatus parse(String value) => values.firstWhere((status) => status.apiValue == value);
-
-  bool get isClosed => this == rejected || this == cancelled;
-
-  bool get isInProgress => !isClosed && this != delivered;
-
-  bool get isActive => this == accepted || this == preparing || this == readyForPickup;
-
-  bool get canBeCancelledByCustomer => this == pendingPayment || this == placed;
-}
+import 'arrival_window_dto.dart';
+import 'order_status.dart';
+import 'order_business_dto.dart';
+import 'order_location_dto.dart';
+import 'order_delivery_dto.dart';
+import 'order_line_dto.dart';
 
 class OrderDto {
   const OrderDto({
@@ -48,6 +31,9 @@ class OrderDto {
     this.cancelledAt,
     this.statusReason,
     this.paymentDeadline,
+    this.estimatedArrival,
+    this.expediteRequestedAt,
+    this.discounts = const [],
   });
 
   factory OrderDto.fromJson(Map<String, dynamic> json) => OrderDto(
@@ -63,15 +49,22 @@ class OrderDto {
     serviceFee: MoneyDto.fromJson(json['commission'] as Map<String, dynamic>),
     total: MoneyDto.fromJson(json['total'] as Map<String, dynamic>),
     placedAt: DateTime.parse(json['placedAt'] as String),
-    paidAt: _optionalTime(json['paidAt']),
-    acceptedAt: _optionalTime(json['acceptedAt']),
-    preparingAt: _optionalTime(json['preparingAt']),
-    readyAt: _optionalTime(json['readyAt']),
-    deliveredAt: _optionalTime(json['deliveredAt']),
-    rejectedAt: _optionalTime(json['rejectedAt']),
-    cancelledAt: _optionalTime(json['cancelledAt']),
+    paidAt: readOptionalTime(json['paidAt']),
+    acceptedAt: readOptionalTime(json['acceptedAt']),
+    preparingAt: readOptionalTime(json['preparingAt']),
+    readyAt: readOptionalTime(json['readyAt']),
+    deliveredAt: readOptionalTime(json['deliveredAt']),
+    rejectedAt: readOptionalTime(json['rejectedAt']),
+    cancelledAt: readOptionalTime(json['cancelledAt']),
     statusReason: json['statusReason'] as String?,
-    paymentDeadline: _optionalTime(json['paymentDeadline']),
+    paymentDeadline: readOptionalTime(json['paymentDeadline']),
+    estimatedArrival: json['estimatedArrival'] == null
+        ? null
+        : ArrivalWindowDto.fromJson(json['estimatedArrival'] as Map<String, dynamic>),
+    expediteRequestedAt: readOptionalTime(json['expediteRequestedAt']),
+    discounts: ((json['discounts'] as List?) ?? const [])
+        .map((line) => DiscountLineDto.fromJson(line as Map<String, dynamic>))
+        .toList(),
   );
 
   final String id;
@@ -95,131 +88,11 @@ class OrderDto {
   final DateTime? cancelledAt;
   final String? statusReason;
   final DateTime? paymentDeadline;
+  final ArrivalWindowDto? estimatedArrival;
+  final DateTime? expediteRequestedAt;
+  final List<DiscountLineDto> discounts;
 
   int get itemCount => lines.fold(0, (sum, line) => sum + line.quantity);
 
   bool get awaitsPayment => status == OrderStatus.pendingPayment && paymentDeadline != null;
 }
-
-class OrderBusinessDto {
-  const OrderBusinessDto({required this.id, required this.displayName, this.logoUrl});
-
-  factory OrderBusinessDto.fromJson(Map<String, dynamic> json) => OrderBusinessDto(
-    id: json['id'] as String,
-    displayName: json['displayName'] as String,
-    logoUrl: json['logoUrl'] as String?,
-  );
-
-  final String id;
-  final String displayName;
-  final String? logoUrl;
-}
-
-class OrderLocationDto {
-  const OrderLocationDto({required this.id, required this.name, this.latitude, this.longitude, this.phoneNumber});
-
-  factory OrderLocationDto.fromJson(Map<String, dynamic> json) => OrderLocationDto(
-    id: json['id'] as String,
-    name: json['name'] as String,
-    latitude: (json['latitude'] as num?)?.toDouble(),
-    longitude: (json['longitude'] as num?)?.toDouble(),
-    phoneNumber: json['phoneNumber'] as String?,
-  );
-
-  final String id;
-  final String name;
-  final double? latitude;
-  final double? longitude;
-  final String? phoneNumber;
-}
-
-class OrderDeliveryDto {
-  const OrderDeliveryDto({
-    required this.latitude,
-    required this.longitude,
-    required this.landmark,
-    this.label,
-    this.note,
-    required this.distanceMeters,
-    this.recipientName,
-    this.recipientPhone,
-    this.street,
-    this.neighborhood,
-    this.city,
-    this.buildingDetails,
-  });
-
-  factory OrderDeliveryDto.fromJson(Map<String, dynamic> json) => OrderDeliveryDto(
-    latitude: (json['latitude'] as num).toDouble(),
-    longitude: (json['longitude'] as num).toDouble(),
-    landmark: json['landmark'] as String,
-    label: json['label'] as String?,
-    note: json['note'] as String?,
-    distanceMeters: (json['distanceMeters'] as num).toInt(),
-    recipientName: json['recipientName'] as String?,
-    recipientPhone: json['recipientPhone'] as String?,
-    street: json['street'] as String?,
-    neighborhood: json['neighborhood'] as String?,
-    city: json['city'] as String?,
-    buildingDetails: json['buildingDetails'] as String?,
-  );
-
-  final double latitude;
-  final double longitude;
-  final String landmark;
-  final String? label;
-  final String? note;
-  final int distanceMeters;
-  final String? recipientName;
-  final String? recipientPhone;
-  final String? street;
-  final String? neighborhood;
-  final String? city;
-  final String? buildingDetails;
-
-  String get fullAddress => [
-    landmark,
-    buildingDetails,
-    street,
-    neighborhood,
-    city,
-  ].whereType<String>().map((part) => part.trim()).where((part) => part.isNotEmpty).join(', ');
-}
-
-class OrderLineDto {
-  const OrderLineDto({
-    required this.id,
-    required this.productId,
-    required this.productName,
-    this.imageUrl,
-    required this.options,
-    this.optionIds = const [],
-    required this.quantity,
-    required this.unitPrice,
-    required this.lineTotal,
-  });
-
-  factory OrderLineDto.fromJson(Map<String, dynamic> json) => OrderLineDto(
-    id: json['id'] as String,
-    productId: json['productId'] as String,
-    productName: json['productName'] as String,
-    imageUrl: json['imageUrl'] as String?,
-    options: (json['options'] as List).map((option) => (option as Map<String, dynamic>)['name'] as String).toList(),
-    optionIds: (json['options'] as List).map((option) => (option as Map<String, dynamic>)['id'] as String).toList(),
-    quantity: json['quantity'] as int,
-    unitPrice: MoneyDto.fromJson(json['unitPrice'] as Map<String, dynamic>),
-    lineTotal: MoneyDto.fromJson(json['lineTotal'] as Map<String, dynamic>),
-  );
-
-  final String id;
-  final String productId;
-  final String productName;
-  final String? imageUrl;
-  final List<String> options;
-  final List<String> optionIds;
-  final int quantity;
-  final MoneyDto unitPrice;
-  final MoneyDto lineTotal;
-}
-
-DateTime? _optionalTime(Object? value) => value == null ? null : DateTime.parse(value as String);

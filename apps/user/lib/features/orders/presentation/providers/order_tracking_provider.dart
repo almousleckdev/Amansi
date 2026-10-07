@@ -4,9 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/network_providers.dart';
 import '../../application/order_tracking.dart';
-import '../../data/order_dto.dart';
+import '../../data/order_status.dart';
 
-const _trackingRefreshInterval = Duration(seconds: 10);
+const _trackingRefreshInterval = Duration(seconds: 4);
 
 final orderTrackingProvider = FutureProvider.autoDispose.family<OrderTracking, String>((ref, orderId) async {
   final order = await ref.watch(orderRepositoryProvider).get(orderId);

@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 import '../widgets/order_history_list.dart';
-import '../widgets/orders_empty_view.dart';
+import '../widgets/order_refunds_list.dart';
+import '../widgets/orders_to_review_list.dart';
 
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
@@ -34,8 +35,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
           Expanded(
             child: switch (_tab) {
               0 => const OrderHistoryList(),
-              1 => Center(child: OrdersEmptyView(title: l10n.ordersToReviewEmpty)),
-              _ => Center(child: OrdersEmptyView(title: l10n.ordersRefundsEmpty)),
+              1 => const OrdersToReviewList(),
+              _ => const OrderRefundsList(),
             },
           ),
         ],

@@ -24,7 +24,7 @@ class DeliveryInfoCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.trackingDeliveryInfoTitle, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+          Text(l10n.trackingDeliveryInfoTitle, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
           const SizedBox(height: AmansiSpacing.s),
           DeliveryInfoRow(label: l10n.trackingAddressLabel, value: order.delivery.fullAddress),
           if (recipient.isNotEmpty) DeliveryInfoRow(label: l10n.trackingRecipientLabel, value: recipient),

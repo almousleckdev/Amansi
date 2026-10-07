@@ -2,7 +2,12 @@ import 'package:user_app/core/money/money_dto.dart';
 import 'package:user_app/features/orders/data/arrival_window_dto.dart';
 import 'package:user_app/features/orders/data/delivery_status.dart';
 import 'package:user_app/features/orders/data/geo_position_dto.dart';
+import 'package:user_app/features/orders/data/order_status.dart';
 import 'package:user_app/features/orders/data/order_dto.dart';
+import 'package:user_app/features/orders/data/order_business_dto.dart';
+import 'package:user_app/features/orders/data/order_location_dto.dart';
+import 'package:user_app/features/orders/data/order_delivery_dto.dart';
+import 'package:user_app/features/orders/data/order_line_dto.dart';
 import 'package:user_app/features/orders/data/tracking_dto.dart';
 import 'package:user_app/features/orders/data/tracking_driver_dto.dart';
 import 'package:user_app/features/orders/data/travel_leg_dto.dart';
@@ -15,6 +20,9 @@ OrderDto buildTrackedOrder({
   DateTime? deliveredAt,
   String? restaurantPhone = '+22370000009',
   List<OrderLineDto>? lines,
+  ArrivalWindowDto? estimatedArrival,
+  DateTime? expediteRequestedAt,
+  DateTime? paidAt,
 }) => OrderDto(
   id: id,
   reference: 'AMS-0001',
@@ -55,12 +63,17 @@ OrderDto buildTrackedOrder({
   total: _xof(6550),
   placedAt: DateTime.utc(2026, 10, 5, 12),
   deliveredAt: deliveredAt,
+  estimatedArrival: estimatedArrival,
+  expediteRequestedAt: expediteRequestedAt,
+  paidAt: paidAt,
 );
 
 TrackingDto buildTracking({
   DeliveryStatus status = DeliveryStatus.assigned,
   String? code = '4821',
   bool withArrival = true,
+  GeoPositionDto riderPosition = const GeoPositionDto(latitude: 12.66, longitude: -8.02),
+  List<GeoPositionDto> route = const [],
 }) => TrackingDto(
   status: status,
   deliveryCode: code,
@@ -70,7 +83,8 @@ TrackingDto buildTracking({
     vehicleType: 'MOTORCYCLE',
     plateNumber: 'AB-123',
   ),
-  driverPosition: const GeoPositionDto(latitude: 12.66, longitude: -8.02),
+  driverPosition: riderPosition,
+  route: route,
   remaining: const TravelLegDto(distanceMeters: 1400, minutes: 6),
   arrival: withArrival
       ? ArrivalWindowDto(earliest: DateTime.utc(2026, 10, 5, 12, 29), latest: DateTime.utc(2026, 10, 5, 12, 44))

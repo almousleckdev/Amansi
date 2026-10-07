@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 import '../formatting/clock_label.dart';
-import '../formatting/order_stage_label.dart';
+import '../formatting/order_stage_banner_label.dart';
 import '../providers/active_order_id_provider.dart';
 import '../providers/order_tracking_provider.dart';
 import '../screens/order_tracking_screen.dart';
@@ -22,7 +22,7 @@ class ActiveOrderBanner extends ConsumerWidget {
     if (tracking == null || tracking.stage.isClosed) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     final localeName = Localizations.localeOf(context).languageCode;
-    final arrival = tracking.delivery?.arrival;
+    final arrival = tracking.arrival;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: _maxWidth),
       child: AmansiTappable(
@@ -51,10 +51,10 @@ class ActiveOrderBanner extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      orderStageLabel(l10n, tracking.stage),
+                      orderStageBannerLabel(l10n, tracking.stage),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white),
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
                     ),
                     Text(
                       arrival == null

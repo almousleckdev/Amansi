@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../application/order_stage.dart';
 import '../../application/order_tracking.dart';
+import '../actions/cancel_order_action.dart';
 import '../formatting/arrival_window_label.dart';
 import '../formatting/order_stage_label.dart';
 import '../map/tracking_map_data.dart';
@@ -28,11 +29,12 @@ class OrderTrackingBody extends ConsumerWidget {
     final localeName = Localizations.localeOf(context).languageCode;
     final height = MediaQuery.sizeOf(context).height;
     final sheetSize = tracking.stage.isClosed ? _closedSheetSize : _openSheetSize;
-    final arrival = tracking.delivery?.arrival;
+    final arrival = tracking.arrival;
     final mapData = TrackingMapData(
       customer: tracking.customerPosition,
       restaurant: tracking.restaurantPosition,
       rider: tracking.riderPosition,
+      roadRoute: tracking.delivery?.route ?? const [],
       riderHeadsToCustomer: tracking.stage == OrderStage.riderOnTheWay || tracking.stage == OrderStage.riderArrived,
       bottomInset: height * sheetSize,
     );
@@ -53,6 +55,8 @@ class OrderTrackingBody extends ConsumerWidget {
                     onBack: () => Navigator.of(context).maybePop(),
                     onRefresh: onRefresh,
                     refreshTooltip: l10n.trackingRefreshTooltip,
+                    onCancel: tracking.canCancel ? () => cancelOrder(context, ref, tracking.order.id) : null,
+                    cancelTooltip: l10n.trackingCancelOrder,
                   ),
                   const SizedBox(height: AmansiSpacing.s),
                   TrackingStageBubble(

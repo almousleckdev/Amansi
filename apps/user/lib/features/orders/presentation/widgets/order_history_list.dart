@@ -5,11 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/shell_providers.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../data/order_dto.dart';
+import '../../data/order_status.dart';
 import '../actions/reorder_action.dart';
 import '../providers/order_history_provider.dart';
 import '../screens/order_tracking_screen.dart';
-import 'order_card.dart';
+import 'swipeable_order_card.dart';
 import 'orders_empty_view.dart';
 
 class OrderHistoryList extends ConsumerWidget {
@@ -44,12 +44,19 @@ class OrderHistoryList extends ConsumerWidget {
             for (final order in orders)
               Padding(
                 padding: const EdgeInsets.only(bottom: AmansiSpacing.s + AmansiSpacing.xs),
-                child: OrderCard(
+                child: SwipeableOrderCard(
                   order: order,
                   onOpen: () => Navigator.of(
                     context,
                   ).push(MaterialPageRoute<void>(builder: (_) => OrderTrackingScreen(orderId: order.id))),
-                  onOrderAgain: () => reorderOrder(context, ref, order),
+                  actions: [
+                    AmansiButton(
+                      label: l10n.orderAgainAction,
+                      onPressed: () => reorderOrder(context, ref, order),
+                      secondary: true,
+                      compact: true,
+                    ),
+                  ],
                 ),
               ),
           ],

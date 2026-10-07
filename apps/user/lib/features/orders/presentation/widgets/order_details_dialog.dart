@@ -1,11 +1,19 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
-import '../../../../core/money/money_dto.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/order_dto.dart';
+import 'order_amount_row.dart';
+import 'order_details_header.dart';
+import 'order_details_heading.dart';
+import 'order_details_separator.dart';
+import 'order_details_timeline.dart';
+import 'order_line_row.dart';
 
 Future<void> showOrderDetailsDialog(BuildContext context, OrderDto order) {
-  return showAmansiContentDialog(context: context, builder: (_) => OrderDetailsDialog(order: order));
+  return showAmansiContentDialog(
+    context: context,
+    builder: (_) => OrderDetailsDialog(order: order),
+  );
 }
 
 class OrderDetailsDialog extends StatelessWidget {
@@ -30,16 +38,29 @@ class OrderDetailsDialog extends StatelessWidget {
         child: Stack(
           children: [
             SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(AmansiSpacing.l - 8, AmansiSpacing.l - 8, AmansiSpacing.l - 8, AmansiSpacing.l),
+              padding: const EdgeInsets.fromLTRB(
+                AmansiSpacing.l - 8,
+                AmansiSpacing.l - 8,
+                AmansiSpacing.l - 8,
+                AmansiSpacing.l,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Center(
-                    child: Text(l10n.paymentOrderDetails, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                    child: Text(
+                      l10n.paymentOrderDetails,
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                    ),
                   ),
                   const SizedBox(height: AmansiSpacing.m),
-                  _Heading(l10n.orderDetailsDeliveryAddress),
+                  OrderDetailsHeader(order: order),
+                  const OrderDetailsSeparator(),
+                  OrderDetailsHeading(l10n.orderDetailsItems),
+                  for (final line in order.lines) OrderLineRow(line: line, localeName: localeName),
+                  const OrderDetailsSeparator(),
+                  OrderDetailsHeading(l10n.orderDetailsDeliveryAddress),
                   const SizedBox(height: AmansiSpacing.s),
                   Text(order.delivery.fullAddress, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14)),
                   if (recipient.isNotEmpty)
@@ -47,20 +68,41 @@ class OrderDetailsDialog extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(recipient, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14)),
                     ),
-                  const _Separator(),
-                  _Heading(order.business.displayName),
+                  const OrderDetailsSeparator(),
+                  OrderDetailsHeading(l10n.orderDetailsRestaurant),
                   const SizedBox(height: AmansiSpacing.s),
-                  for (final line in order.lines) _LineRow(line: line),
-                  const _Separator(),
-                  _Heading(l10n.orderDetailsAmounts),
+                  Text(
+                    [
+                      '${order.business.displayName} · ${order.location.name}',
+                      if (order.location.phoneNumber != null) order.location.phoneNumber!,
+                    ].join('\n'),
+                    style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14, height: 1.4),
+                  ),
+                  const OrderDetailsSeparator(),
+                  OrderDetailsHeading(l10n.orderDetailsTimeline),
                   const SizedBox(height: AmansiSpacing.s),
-                  _AmountRow(label: l10n.cartSubtotalLabel, money: order.subtotal, localeName: localeName),
-                  _AmountRow(label: l10n.checkoutDeliveryFeeLabel, money: order.deliveryFee, localeName: localeName),
-                  _AmountRow(label: l10n.checkoutServiceFeeLabel, money: order.serviceFee, localeName: localeName),
-                  _AmountRow(label: l10n.checkoutTotalLabel, money: order.total, localeName: localeName, strong: true),
+                  OrderDetailsTimeline(order: order),
+                  const OrderDetailsSeparator(),
+                  OrderDetailsHeading(l10n.orderDetailsAmounts),
+                  const SizedBox(height: AmansiSpacing.s),
+                  OrderAmountRow(label: l10n.cartSubtotalLabel, money: order.subtotal, localeName: localeName),
+                  OrderAmountRow(
+                    label: l10n.checkoutDeliveryFeeLabel,
+                    money: order.deliveryFee,
+                    localeName: localeName,
+                  ),
+                  OrderAmountRow(label: l10n.checkoutServiceFeeLabel, money: order.serviceFee, localeName: localeName),
+                  for (final discount in order.discounts)
+                    OrderAmountRow(label: discount.label, money: discount.amount * -1, localeName: localeName),
+                  OrderAmountRow(
+                    label: l10n.checkoutTotalLabel,
+                    money: order.total,
+                    localeName: localeName,
+                    strong: true,
+                  ),
                   if (note != null) ...[
-                    const _Separator(),
-                    _Heading(l10n.orderDetailsNote),
+                    const OrderDetailsSeparator(),
+                    OrderDetailsHeading(l10n.orderDetailsNote),
                     const SizedBox(height: AmansiSpacing.s),
                     Text(note, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14)),
                   ],
@@ -80,74 +122,6 @@ class OrderDetailsDialog extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _Heading extends StatelessWidget {
-  const _Heading(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Text(text, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800));
-}
-
-class _Separator extends StatelessWidget {
-  const _Separator();
-
-  @override
-  Widget build(BuildContext context) => const Padding(
-        padding: EdgeInsets.symmetric(vertical: AmansiSpacing.m),
-        child: AmansiDivider(),
-      );
-}
-
-class _LineRow extends StatelessWidget {
-  const _LineRow({required this.line});
-
-  final OrderLineDto line;
-
-  @override
-  Widget build(BuildContext context) {
-    final name = line.options.isEmpty ? line.productName : '${line.productName} (${line.options.join(', ')})';
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: Text(name, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14))),
-          const SizedBox(width: AmansiSpacing.s),
-          Text('x ${line.quantity}', style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14)),
-        ],
-      ),
-    );
-  }
-}
-
-class _AmountRow extends StatelessWidget {
-  const _AmountRow({required this.label, required this.money, required this.localeName, this.strong = false});
-
-  final String label;
-  final MoneyDto money;
-  final String localeName;
-  final bool strong;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = TextStyle(
-      color: strong ? AmansiColors.textPrimary : AmansiColors.textMuted,
-      fontSize: 14,
-      fontWeight: strong ? FontWeight.w800 : FontWeight.w400,
-    );
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: style)),
-          Text(money.format(localeName), style: style),
-        ],
       ),
     );
   }

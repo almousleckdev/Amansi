@@ -21,7 +21,7 @@ class OrderAmountRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = TextStyle(
       fontSize: strong ? 15 : 14,
-      fontWeight: strong ? FontWeight.w800 : FontWeight.w400,
+      fontWeight: strong ? FontWeight.w600 : FontWeight.w400,
       color: strong ? AmansiColors.textPrimary : AmansiColors.textMuted,
     );
     return Padding(

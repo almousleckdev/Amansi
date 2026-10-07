@@ -21,7 +21,7 @@ class OrderItemsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(order.business.displayName, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+          Text(order.business.displayName, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
           const SizedBox(height: AmansiSpacing.s),
           const AmansiDivider(),
           for (final line in order.lines) OrderLineRow(line: line, localeName: localeName),
@@ -30,6 +30,8 @@ class OrderItemsCard extends StatelessWidget {
           OrderAmountRow(label: l10n.cartSubtotalLabel, money: order.subtotal, localeName: localeName),
           OrderAmountRow(label: l10n.checkoutDeliveryFeeLabel, money: order.deliveryFee, localeName: localeName),
           OrderAmountRow(label: l10n.checkoutServiceFeeLabel, money: order.serviceFee, localeName: localeName),
+          for (final discount in order.discounts)
+            OrderAmountRow(label: discount.label, money: discount.amount * -1, localeName: localeName),
           OrderAmountRow(label: l10n.checkoutTotalLabel, money: order.total, localeName: localeName, strong: true),
         ],
       ),

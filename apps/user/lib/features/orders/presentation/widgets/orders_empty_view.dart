@@ -23,7 +23,7 @@ class OrdersEmptyView extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           ),
           if (detail != null) ...[
             const SizedBox(height: AmansiSpacing.xs),

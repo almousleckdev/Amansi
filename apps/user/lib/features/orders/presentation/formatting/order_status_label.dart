@@ -1,5 +1,5 @@
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../data/order_dto.dart';
+import '../../data/order_status.dart';
 
 String orderStatusLabel(AppLocalizations l10n, OrderStatus status) => switch (status) {
   OrderStatus.pendingPayment => l10n.stagePendingPayment,

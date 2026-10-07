@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/orders/data/delivery_status.dart';
+import 'package:user_app/features/orders/data/order_status.dart';
 import 'package:user_app/features/orders/data/order_dto.dart';
 import 'package:user_app/features/orders/presentation/screens/order_tracking_screen.dart';
 import 'package:user_app/features/orders/presentation/widgets/active_order_banner.dart';
@@ -29,14 +30,14 @@ void main() {
       buildTrackedOrder(status: OrderStatus.readyForPickup),
     ], delivery: DeliveryStatus.enRouteToCustomer);
 
-    expect(find.text('Le livreur est en route'), findsOneWidget);
+    expect(find.text('Livraison en cours'), findsOneWidget);
     expect(find.text('Arrivée 13:29 – 13:44'), findsOneWidget);
   });
 
   testWidgets('falls back to the restaurant name while there is no estimate', (tester) async {
     await pump(tester, [buildTrackedOrder(status: OrderStatus.preparing)]);
 
-    expect(find.text('Le restaurant prépare votre commande'), findsOneWidget);
+    expect(find.text('Commande en préparation'), findsOneWidget);
     expect(find.text('Chez Fatou'), findsOneWidget);
   });
 
@@ -57,7 +58,7 @@ void main() {
   testWidgets('opens the tracking screen when tapped', (tester) async {
     await pump(tester, [buildTrackedOrder(status: OrderStatus.preparing)]);
 
-    await tester.tap(find.text('Le restaurant prépare votre commande'));
+    await tester.tap(find.text('Commande en préparation'));
     await tester.pumpAndSettle();
 
     expect(find.byType(OrderTrackingScreen), findsOneWidget);

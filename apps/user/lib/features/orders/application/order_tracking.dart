@@ -1,3 +1,4 @@
+import '../data/arrival_window_dto.dart';
 import '../data/geo_position_dto.dart';
 import '../data/order_dto.dart';
 import '../data/tracking_dto.dart';
@@ -19,7 +20,19 @@ class OrderTracking {
   GeoPositionDto get customerPosition =>
       GeoPositionDto(latitude: order.delivery.latitude, longitude: order.delivery.longitude);
 
+  ArrivalWindowDto? get arrival => delivery?.arrival ?? order.estimatedArrival;
+
   GeoPositionDto? get riderPosition => delivery?.driverPosition;
+
+  bool get hasBeenPickedUp => delivery?.status.hasBeenPickedUp ?? false;
+
+  bool get canCancel => _beforeHandOver(order.status.canBeCancelledAfterPayment);
+
+  bool get canEditAddress => _beforeHandOver(order.status.canChangeDeliveryDetails);
+
+  bool get canExpedite => order.status.isBeingPrepared && order.expediteRequestedAt == null;
+
+  bool _beforeHandOver(bool statusAllows) => statusAllows && !hasBeenPickedUp;
 
   bool get showsDeliveryCode => stage.isRiderAssigned && delivery?.deliveryCode != null;
 }

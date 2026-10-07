@@ -2,15 +2,18 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../data/order_status.dart';
 import '../../data/order_dto.dart';
 import '../formatting/order_status_label.dart';
+import 'order_item_thumbnails.dart';
 
 class OrderCard extends StatelessWidget {
-  const OrderCard({super.key, required this.order, required this.onOpen, required this.onOrderAgain});
+  const OrderCard({super.key, required this.order, required this.onOpen, this.actions = const [], this.footer});
 
   final OrderDto order;
   final VoidCallback onOpen;
-  final VoidCallback onOrderAgain;
+  final List<Widget> actions;
+  final Widget? footer;
 
   Color get _statusColor => switch (order.status) {
     OrderStatus.rejected || OrderStatus.cancelled => AmansiColors.danger,
@@ -44,7 +47,7 @@ class OrderCard extends StatelessWidget {
                     order.business.displayName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                 ),
                 const SizedBox(width: AmansiSpacing.s),
@@ -52,12 +55,14 @@ class OrderCard extends StatelessWidget {
                   child: Text(
                     orderStatusLabel(l10n, order.status),
                     textAlign: TextAlign.end,
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _statusColor),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _statusColor),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
+            OrderItemThumbnails(lines: order.lines),
+            const SizedBox(height: AmansiSpacing.s),
             Text(
               order.lines.map((line) => line.productName).join(', '),
               maxLines: 2,
@@ -70,12 +75,16 @@ class OrderCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     '${order.total.format(localeName)} · ${l10n.orderItemsSummary(order.itemCount)}',
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                   ),
                 ),
-                AmansiButton(label: l10n.orderAgainAction, onPressed: onOrderAgain, secondary: true, compact: true),
+                for (final (index, action) in actions.indexed) ...[
+                  if (index > 0) const SizedBox(width: AmansiSpacing.s),
+                  action,
+                ],
               ],
             ),
+            if (footer != null) ...[const SizedBox(height: AmansiSpacing.s), footer!],
           ],
         ),
       ),
