@@ -11,7 +11,7 @@ class DispatchPolicyTests {
 
     private static DispatchPolicy policy(double radius, int maxOffers, Duration offerLifetime, double speed) {
         return new DispatchPolicy(
-            radius, offerLifetime, maxOffers, Duration.ofMinutes(10), Duration.ofSeconds(90), 5, speed);
+            radius, offerLifetime, maxOffers, Duration.ofMinutes(10), Duration.ofSeconds(90), 5, speed, 200);
     }
 
     @Test

@@ -37,7 +37,7 @@ class RedisDriverLocationStoreIntegrationTests extends PostgresRedisIntegrationT
 
     private RedisDriverLocationStore storeWithHeartbeat(Duration heartbeat) {
         return new RedisDriverLocationStore(redis, new DispatchPolicy(
-            10_000, Duration.ofSeconds(30), 3, Duration.ofMinutes(10), heartbeat, 5, 20));
+            10_000, Duration.ofSeconds(30), 3, Duration.ofMinutes(10), heartbeat, 5, 20, 200));
     }
 
     @Test

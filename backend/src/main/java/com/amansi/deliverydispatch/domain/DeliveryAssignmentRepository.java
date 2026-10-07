@@ -16,5 +16,9 @@ public interface DeliveryAssignmentRepository {
 
     DeliveredTotals deliveredBetween(UUID driverId, Instant from, Instant to);
 
+    int removeFromHistory(UUID deliveryTaskId, UUID driverId, Instant now);
+
+    boolean hasOpenAssignment(UUID deliveryTaskId, UUID driverId);
+
     Page<DriverHistoryEntry> historyOf(UUID driverId, Set<AssignmentOutcome> outcomes, PageRequest pageRequest);
 }

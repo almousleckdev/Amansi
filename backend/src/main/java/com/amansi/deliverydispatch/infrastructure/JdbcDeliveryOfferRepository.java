@@ -115,4 +115,12 @@ class JdbcDeliveryOfferRepository implements DeliveryOfferRepository {
             where delivery_task_id = ? and id <> ? and status = 'PENDING'
             """, Timestamp.from(now), deliveryTaskId, acceptedOfferId);
     }
+
+    @Override
+    public void withdrawAll(UUID deliveryTaskId, Instant now) {
+        jdbc.update("""
+            update deliverydispatch.delivery_offer set status = 'WITHDRAWN', responded_at = ?
+            where delivery_task_id = ? and status = 'PENDING'
+            """, Timestamp.from(now), deliveryTaskId);
+    }
 }

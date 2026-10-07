@@ -74,7 +74,7 @@ public class DeliveryOffer {
     private void requireOpen(Instant now) {
         if (!isOpenAt(now)) {
             throw new ConflictException(
-                "this delivery request is no longer available", UNAVAILABLE_CODE, Map.of("status", status.name()));
+                "this delivery request is no longer available", UNAVAILABLE_CODE, Map.of("currentStatus", status.name()));
         }
     }
 

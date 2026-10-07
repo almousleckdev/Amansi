@@ -25,4 +25,6 @@ public interface DeliveryOfferRepository {
     int expireDue(Instant now);
 
     void withdrawOthers(UUID deliveryTaskId, UUID acceptedOfferId, Instant now);
+
+    void withdrawAll(UUID deliveryTaskId, Instant now);
 }

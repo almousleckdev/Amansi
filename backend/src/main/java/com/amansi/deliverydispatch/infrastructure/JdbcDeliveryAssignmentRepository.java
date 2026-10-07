@@ -47,6 +47,24 @@ class JdbcDeliveryAssignmentRepository implements DeliveryAssignmentRepository {
     }
 
     @Override
+    public int removeFromHistory(UUID deliveryTaskId, UUID driverId, Instant now) {
+        return jdbc.update("""
+            update deliverydispatch.delivery_assignment
+            set removed_by_driver_at = coalesce(removed_by_driver_at, ?)
+            where delivery_task_id = ? and driver_id = ? and outcome <> 'IN_PROGRESS'
+            """, Timestamp.from(now), deliveryTaskId, driverId);
+    }
+
+    @Override
+    public boolean hasOpenAssignment(UUID deliveryTaskId, UUID driverId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+            select exists (
+                select 1 from deliverydispatch.delivery_assignment
+                where delivery_task_id = ? and driver_id = ? and outcome = 'IN_PROGRESS')
+            """, Boolean.class, deliveryTaskId, driverId));
+    }
+
+    @Override
     public DeliveredTotals deliveredBetween(UUID driverId, Instant from, Instant to) {
         return jdbc.queryForObject("""
             select count(*) as deliveries, coalesce(sum(t.driver_earning_minor_units), 0) as earning
@@ -66,12 +84,12 @@ class JdbcDeliveryAssignmentRepository implements DeliveryAssignmentRepository {
             .addValue("offset", pageRequest.offset());
         var total = named.queryForObject("""
             select count(*) from deliverydispatch.delivery_assignment
-            where driver_id = :driver and outcome in (:outcomes)
+            where driver_id = :driver and outcome in (:outcomes) and removed_by_driver_at is null
             """, parameters, Long.class);
         var rows = named.query("""
             select delivery_task_id, outcome, release_reason, assigned_at, ended_at
             from deliverydispatch.delivery_assignment
-            where driver_id = :driver and outcome in (:outcomes)
+            where driver_id = :driver and outcome in (:outcomes) and removed_by_driver_at is null
             order by assigned_at desc limit :limit offset :offset
             """, parameters, (rs, rowNum) -> new AssignmentRow(
                 rs.getObject("delivery_task_id", UUID.class), AssignmentOutcome.valueOf(rs.getString("outcome")),

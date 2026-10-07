@@ -13,13 +13,17 @@ public enum DeliveryStatus {
     EN_ROUTE_TO_CUSTOMER,
     ARRIVED_AT_CUSTOMER,
     DELIVERED,
-    DISPATCH_FAILED;
+    DISPATCH_FAILED,
+    CANCELLED;
 
     public static final Set<DeliveryStatus> IN_PROGRESS = EnumSet.of(
         ASSIGNED, EN_ROUTE_TO_VENDOR, ARRIVED_AT_VENDOR, PICKED_UP, EN_ROUTE_TO_CUSTOMER, ARRIVED_AT_CUSTOMER);
 
     private static final Set<DeliveryStatus> PICKED_UP_OR_LATER = EnumSet.of(
         PICKED_UP, EN_ROUTE_TO_CUSTOMER, ARRIVED_AT_CUSTOMER, DELIVERED);
+
+    private static final Set<DeliveryStatus> CANCELLABLE = EnumSet.of(
+        UNASSIGNED, DISPATCH_FAILED, ASSIGNED, EN_ROUTE_TO_VENDOR, ARRIVED_AT_VENDOR);
 
     private static final Set<DeliveryStatus> RELEASABLE = EnumSet.of(ASSIGNED, EN_ROUTE_TO_VENDOR, ARRIVED_AT_VENDOR);
 
@@ -29,6 +33,10 @@ public enum DeliveryStatus {
 
     public boolean hasBeenPickedUp() {
         return PICKED_UP_OR_LATER.contains(this);
+    }
+
+    public boolean isCancellable() {
+        return CANCELLABLE.contains(this);
     }
 
     public boolean isReleasable() {

@@ -23,7 +23,7 @@ public class DeliveryTask {
     private int deliveryCodeFailures;
     private int offersMade;
     private final PickupPoint pickup;
-    private final DropoffPoint dropoff;
+    private DropoffPoint dropoff;
     private final int itemCount;
     private final long deliveryDistanceMeters;
     private final Money deliveryFee;
@@ -104,7 +104,7 @@ public class DeliveryTask {
     }
 
     public void assignManually(UUID driver, Instant now) {
-        requireStatus(DeliveryStatus.DISPATCH_FAILED, "assigned manually");
+        requireWaitingForDriver("assigned manually");
         reachedAt.clear();
         moveTo(DeliveryStatus.ASSIGNED, now);
         driverId = driver;
@@ -114,10 +114,10 @@ public class DeliveryTask {
         if (status != expected) {
             throw new ConflictException(
                 "the delivery is no longer at this step", "DELIVERY_STATE_CONFLICT",
-                Map.of("status", status.name()));
+                Map.of("currentStatus", status.name()));
         }
         var next = status.nextStep().orElseThrow(() -> new ConflictException(
-            "this step cannot be advanced", "DELIVERY_STATE_CONFLICT", Map.of("status", status.name())));
+            "this step cannot be advanced", "DELIVERY_STATE_CONFLICT", Map.of("currentStatus", status.name())));
         moveTo(next, now);
     }
 
@@ -135,14 +135,58 @@ public class DeliveryTask {
         return CompletionResult.DELIVERED;
     }
 
+    public boolean isCodeLocked(int maxFailures) {
+        return status == DeliveryStatus.ARRIVED_AT_CUSTOMER && deliveryCodeFailures >= maxFailures;
+    }
+
+    public void unlockDeliveryCode(int maxFailures, Instant now) {
+        requireStatus(DeliveryStatus.ARRIVED_AT_CUSTOMER, "unlocked");
+        if (deliveryCodeFailures < maxFailures) {
+            throw new ConflictException(
+                "the delivery code is not locked", "DELIVERY_CODE_NOT_LOCKED", Map.of("currentStatus", status.name()));
+        }
+        deliveryCodeFailures = 0;
+        updatedAt = now;
+    }
+
+    public void completeWithoutCode(Instant now) {
+        requireStatus(DeliveryStatus.ARRIVED_AT_CUSTOMER, "completed");
+        moveTo(DeliveryStatus.DELIVERED, now);
+    }
+
     public void release(Instant now) {
         if (!status.isReleasable()) {
             throw new ConflictException(
-                "the delivery can no longer be given up", "DELIVERY_NOT_RELEASABLE", Map.of("status", status.name()));
+                "the delivery can no longer be given up", "DELIVERY_NOT_RELEASABLE", Map.of("currentStatus", status.name()));
         }
         reachedAt.clear();
         status = DeliveryStatus.UNASSIGNED;
         driverId = null;
+        updatedAt = now;
+    }
+
+    public void cancel(Instant now) {
+        if (status == DeliveryStatus.CANCELLED) {
+            return;
+        }
+        if (!status.isCancellable()) {
+            throw new ConflictException(
+                "the order has already been picked up and can no longer be cancelled", "ORDER_ALREADY_PICKED_UP",
+                Map.of("currentStatus", status.name()));
+        }
+        driverId = null;
+        moveTo(DeliveryStatus.CANCELLED, now);
+    }
+
+    public void changeDropoffDetails(DropoffPoint updated, Instant now) {
+        if (status.hasBeenPickedUp() || status == DeliveryStatus.CANCELLED) {
+            throw new ConflictException(
+                "the order has already been picked up and its delivery details can no longer be changed",
+                "ORDER_ALREADY_PICKED_UP", Map.of("currentStatus", status.name()));
+        }
+        dropoff = new DropoffPoint(
+            dropoff.point(), updated.landmark(), updated.street(), updated.neighborhood(), updated.city(),
+            updated.buildingDetails(), updated.note(), updated.recipientName(), updated.recipientPhone());
         updatedAt = now;
     }
 
@@ -152,7 +196,7 @@ public class DeliveryTask {
     }
 
     public void redispatch(Instant now) {
-        requireStatus(DeliveryStatus.DISPATCH_FAILED, "dispatched again");
+        requireWaitingForDriver("dispatched again");
         reachedAt.remove(DeliveryStatus.DISPATCH_FAILED);
         status = DeliveryStatus.UNASSIGNED;
         offersMade = 0;
@@ -177,11 +221,19 @@ public class DeliveryTask {
         updatedAt = now;
     }
 
+    private void requireWaitingForDriver(String action) {
+        if (status != DeliveryStatus.UNASSIGNED && status != DeliveryStatus.DISPATCH_FAILED) {
+            throw new ConflictException(
+                "this delivery cannot be " + action + " from its current status", "DELIVERY_STATE_CONFLICT",
+                Map.of("currentStatus", status.name()));
+        }
+    }
+
     private void requireStatus(DeliveryStatus expected, String action) {
         if (status != expected) {
             throw new ConflictException(
                 "this delivery cannot be " + action + " from its current status", "DELIVERY_STATE_CONFLICT",
-                Map.of("status", status.name()));
+                Map.of("currentStatus", status.name()));
         }
     }
 

@@ -24,5 +24,7 @@ public interface DeliveryTaskRepository {
 
     Page<DeliveryTask> findByStatuses(Set<DeliveryStatus> statuses, PageRequest pageRequest);
 
+    Page<DeliveryTask> findByBusiness(UUID businessId, PageRequest pageRequest);
+
     boolean save(DeliveryTask task);
 }

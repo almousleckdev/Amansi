@@ -9,9 +9,13 @@ public record DispatchPolicy(
     Duration noDriverTimeout,
     Duration heartbeatTimeout,
     int maxCodeFailures,
-    double averageSpeedKmh) {
+    double averageSpeedKmh,
+    double arrivalRadiusMeters) {
 
     public DispatchPolicy {
+        if (arrivalRadiusMeters < 0) {
+            throw new IllegalArgumentException("the arrival radius cannot be negative");
+        }
         if (radiusMeters <= 0 || maxOffers < 1 || maxCodeFailures < 1 || averageSpeedKmh <= 0) {
             throw new IllegalArgumentException("dispatch limits must be positive");
         }
@@ -20,6 +24,10 @@ public record DispatchPolicy(
                 || heartbeatTimeout.isNegative() || heartbeatTimeout.isZero()) {
             throw new IllegalArgumentException("dispatch durations must be positive");
         }
+    }
+
+    public boolean checksArrivalLocation() {
+        return arrivalRadiusMeters > 0;
     }
 
     public int minutesFor(long distanceMeters) {

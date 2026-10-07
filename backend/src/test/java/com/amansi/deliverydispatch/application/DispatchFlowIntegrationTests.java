@@ -1,6 +1,7 @@
 package com.amansi.deliverydispatch.application;
 
 import com.amansi.deliverydispatch.domain.AssignmentOutcome;
+import com.amansi.deliverydispatch.domain.DeliveryAssignmentRepository;
 import com.amansi.deliverydispatch.domain.CompletionResult;
 import com.amansi.deliverydispatch.domain.DeliveryOffer;
 import com.amansi.deliverydispatch.domain.DeliveryOfferRepository;
@@ -69,6 +70,7 @@ class DispatchFlowIntegrationTests extends PostgresRedisIntegrationTest {
     @Autowired DriverLocationStore locations;
     @Autowired DeliveryTaskRepository tasks;
     @Autowired DeliveryOfferRepository offers;
+    @Autowired DeliveryAssignmentRepository assignmentRecords;
     @Autowired StringRedisTemplate redis;
 
     StorefrontSeed seed;
@@ -357,7 +359,7 @@ class DispatchFlowIntegrationTests extends PostgresRedisIntegrationTest {
         driveToCustomer(driver, task);
         var wrongCode = "0000".equals(task.deliveryCode()) ? "1111" : "0000";
 
-        for (var attempt = 1; attempt < 5; attempt++) {
+        for (var attempt = 1; attempt < 3; attempt++) {
             assertThat(deliveries.complete(driver, task.id(), wrongCode)).isEqualTo(CompletionResult.WRONG_CODE);
         }
         assertThat(deliveries.complete(driver, task.id(), wrongCode)).isEqualTo(CompletionResult.LOCKED);
@@ -365,6 +367,148 @@ class DispatchFlowIntegrationTests extends PostgresRedisIntegrationTest {
 
         assertThat(reload(task).status()).isEqualTo(DeliveryStatus.ARRIVED_AT_CUSTOMER);
         assertThat(seed.orderStatus(task.orderId())).isEqualTo("READY_FOR_PICKUP");
+    }
+
+    private DeliveryTask lockedAtCustomer(UUID driver) {
+        var task = readyTask();
+        accept(driver);
+        driveToCustomer(driver, task);
+        var wrongCode = "0000".equals(task.deliveryCode()) ? "1111" : "0000";
+        for (var attempt = 1; attempt < 3; attempt++) {
+            deliveries.complete(driver, task.id(), wrongCode);
+        }
+        assertThat(deliveries.complete(driver, task.id(), wrongCode)).isEqualTo(CompletionResult.LOCKED);
+        return reload(task);
+    }
+
+    @Test
+    void anAdminCanUnlockALockedDeliveryAndTheRiderCanThenFinishWithTheRightCode() {
+        var driver = onlineDriverAt(ONE_KM_AWAY);
+        var task = lockedAtCustomer(driver);
+        asAdmin(Permission.DELIVERY_READ, Permission.DELIVERY_MANAGE);
+
+        var unlocked = admin.unlockDeliveryCode(task.id(), "Customer confirmed the code by phone");
+
+        assertThat(unlocked.deliveryCodeFailures()).isZero();
+        assertThat(unlocked.status()).isEqualTo(DeliveryStatus.ARRIVED_AT_CUSTOMER);
+        assertThat(deliveries.complete(driver, task.id(), task.deliveryCode())).isEqualTo(CompletionResult.DELIVERED);
+    }
+
+    @Test
+    void anAdminCannotUnlockADeliveryThatIsNotLocked() {
+        var driver = onlineDriverAt(ONE_KM_AWAY);
+        var task = readyTask();
+        accept(driver);
+        driveToCustomer(driver, task);
+        asAdmin(Permission.DELIVERY_MANAGE);
+
+        assertThatThrownBy(() -> admin.unlockDeliveryCode(task.id(), "no reason"))
+            .isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    void anAdminCanForceCompleteALockedDeliveryWhichFreesTheRiderAndDeliversTheOrder() {
+        var driver = onlineDriverAt(ONE_KM_AWAY);
+        var task = lockedAtCustomer(driver);
+        asAdmin(Permission.DELIVERY_READ, Permission.DELIVERY_MANAGE);
+
+        var completed = admin.forceComplete(task.id(), "Customer confirmed receipt by phone");
+
+        assertThat(completed.status()).isEqualTo(DeliveryStatus.DELIVERED);
+        assertThat(availability.availabilityOf(driver)).isEqualTo(DriverAvailability.ONLINE_AVAILABLE);
+        assertThat(deliveries.currentDelivery(driver)).isEmpty();
+        assertThat(seed.orderStatus(task.orderId())).isEqualTo("DELIVERED");
+        var history = deliveries.history(driver, Set.of(AssignmentOutcome.DELIVERED), new PageRequest(0, 10));
+        assertThat(history.total()).isEqualTo(1);
+    }
+
+    @Test
+    void unlockingAndForceCompletingNeedTheDeliveryManagePermission() {
+        var driver = onlineDriverAt(ONE_KM_AWAY);
+        var task = lockedAtCustomer(driver);
+        asAdmin(Permission.DELIVERY_READ);
+
+        assertThatThrownBy(() -> admin.unlockDeliveryCode(task.id(), "reason"))
+            .isInstanceOf(AuthorizationDeniedException.class);
+        assertThatThrownBy(() -> admin.forceComplete(task.id(), "reason"))
+            .isInstanceOf(AuthorizationDeniedException.class);
+    }
+
+    @Test
+    void anAdminCanSendOffersAgainForADeliveryStillWaitingForARider() {
+        asAdmin(Permission.DELIVERY_READ, Permission.DELIVERY_MANAGE);
+        var task = readyTask();
+        clock.advance(Duration.ofMinutes(5));
+        var driver = onlineDriverAt(ONE_KM_AWAY);
+
+        var again = admin.redispatch(task.id());
+
+        assertThat(again.status()).isEqualTo(DeliveryStatus.UNASSIGNED);
+        assertThat(deliveries.currentOffer(driver)).isPresent();
+    }
+
+    @Test
+    void anAdminCanAssignARiderToADeliveryStillWaitingAndItsPendingOfferIsWithdrawn() {
+        asAdmin(Permission.DELIVERY_READ, Permission.DELIVERY_MANAGE);
+        var offered = onlineDriverAt(ONE_KM_AWAY);
+        var task = readyTask();
+        assertThat(deliveries.currentOffer(offered)).isPresent();
+        var chosen = onlineDriverAt(TWO_KM_AWAY);
+
+        var assigned = admin.assignManually(task.id(), chosen);
+
+        assertThat(assigned.status()).isEqualTo(DeliveryStatus.ASSIGNED);
+        assertThat(assigned.driverId()).isEqualTo(chosen);
+        assertThat(deliveries.currentOffer(offered)).isEmpty();
+        assertThat(deliveries.currentDelivery(chosen)).isPresent();
+    }
+
+    @Test
+    void aFinishedDeliveryCanBeRemovedFromTheRidersListWithoutTouchingTheirEarnings() {
+        var driver = onlineDriverAt(ONE_KM_AWAY);
+        var task = readyTask();
+        accept(driver);
+        driveToCustomer(driver, task);
+        deliveries.complete(driver, task.id(), task.deliveryCode());
+        var delivered = Set.of(AssignmentOutcome.DELIVERED);
+        assertThat(deliveries.history(driver, delivered, new PageRequest(0, 10)).total()).isEqualTo(1);
+
+        deliveries.removeFromHistory(driver, task.id());
+        deliveries.removeFromHistory(driver, task.id());
+
+        assertThat(deliveries.history(driver, delivered, new PageRequest(0, 10)).total()).isZero();
+        var totals = assignmentRecords.deliveredBetween(driver, clock.instant().minus(Duration.ofDays(1)), clock.instant().plus(Duration.ofHours(1)));
+        assertThat(totals.deliveries()).isEqualTo(1);
+    }
+
+    @Test
+    void aDeliveryTheRiderGaveUpCanAlsoBeRemoved() {
+        var driver = onlineDriverAt(ONE_KM_AWAY);
+        var task = readyTask();
+        accept(driver);
+        deliveries.release(driver, task.id(), "Flat tyre");
+        var released = Set.of(AssignmentOutcome.RELEASED);
+        assertThat(deliveries.history(driver, released, new PageRequest(0, 10)).total()).isEqualTo(1);
+
+        deliveries.removeFromHistory(driver, task.id());
+
+        assertThat(deliveries.history(driver, released, new PageRequest(0, 10)).total()).isZero();
+    }
+
+    @Test
+    void aDeliveryInProgressCannotBeRemovedAndSomeoneElsesOrMissingOnesAreNotFound() {
+        var driver = onlineDriverAt(ONE_KM_AWAY);
+        var stranger = scenario.approvedDriver();
+        var task = readyTask();
+        accept(driver);
+
+        assertThatThrownBy(() -> deliveries.removeFromHistory(driver, task.id()))
+            .isInstanceOfSatisfying(ConflictException.class,
+                conflict -> assertThat(conflict.code()).isEqualTo("DELIVERY_NOT_REMOVABLE"));
+        assertThatThrownBy(() -> deliveries.removeFromHistory(stranger, task.id()))
+            .isInstanceOf(ResourceNotFoundException.class);
+        assertThatThrownBy(() -> deliveries.removeFromHistory(driver, UUID.randomUUID()))
+            .isInstanceOf(ResourceNotFoundException.class);
     }
 
     @Test

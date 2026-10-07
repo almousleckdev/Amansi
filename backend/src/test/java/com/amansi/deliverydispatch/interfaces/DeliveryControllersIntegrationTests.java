@@ -37,6 +37,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -55,13 +56,13 @@ class DeliveryControllersIntegrationTests extends PostgresRedisIntegrationTest {
         "driverEarning", "toPickup", "delivery");
     private static final Set<String> DELIVERY_KEYS = Set.of(
         "id", "orderReference", "status", "itemCount", "pickup", "dropoff", "deliveryFee", "driverEarning",
-        "remaining", "delivery", "reachedAt");
+        "remaining", "delivery", "reachedAt", "route");
     private static final Set<String> PICKUP_KEYS = Set.of("name", "address", "phoneNumber", "latitude", "longitude");
     private static final Set<String> DROPOFF_KEYS = Set.of(
         "landmark", "address", "note", "recipientName", "recipientPhone", "latitude", "longitude");
     private static final Set<String> TRACKING_KEYS = Set.of(
         "id", "status", "deliveryCode", "driver", "driverPosition", "remaining", "arrival", "pickup", "dropoff",
-        "reachedAt");
+        "reachedAt", "route");
 
     @Autowired MockMvc mockMvc;
     @Autowired ObjectMapper objectMapper;
@@ -121,6 +122,14 @@ class DeliveryControllersIntegrationTests extends PostgresRedisIntegrationTest {
     private void goOnlineAt(double latitude, double longitude) throws Exception {
         mockMvc.perform(json(post(DRIVER + "/presence/online"), driver, location(latitude, longitude)))
             .andExpect(status().isOk());
+    }
+
+    @Test
+    void removingADeliveryFromTheHistoryNeedsTheDriverAndAnUnknownOneIsNotFound() throws Exception {
+        var path = DRIVER + "/deliveries/" + UUID.randomUUID() + "/history";
+
+        mockMvc.perform(delete(path)).andExpect(status().isUnauthorized());
+        mockMvc.perform(delete(path).header("Authorization", driver)).andExpect(status().isNotFound());
     }
 
     @Test
@@ -240,6 +249,10 @@ class DeliveryControllersIntegrationTests extends PostgresRedisIntegrationTest {
         assertExactKeys(offer, OFFER_KEYS);
         assertExactKeys(offer.get("pickup"), PICKUP_KEYS);
         assertExactKeys(offer.get("dropoff"), DROPOFF_KEYS);
+        assertThat(offer.get("dropoff").get("recipientName").isNull()).isTrue();
+        assertThat(offer.get("dropoff").get("recipientPhone").isNull()).isTrue();
+        assertThat(offer.get("dropoff").get("note").isNull()).isTrue();
+        assertThat(offer.get("dropoff").get("landmark").asString()).isEmpty();
         assertThat(offer.get("orderReference").asString()).isEqualTo("AMS-E2E00001");
         assertThat(offer.get("pickup").get("name").asString()).isEqualTo("Le Jardin");
         assertThat(offer.get("itemCount").asInt()).isEqualTo(2);

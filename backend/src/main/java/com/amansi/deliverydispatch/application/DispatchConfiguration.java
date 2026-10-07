@@ -17,10 +17,11 @@ class DispatchConfiguration {
             @Value("${amansi.dispatch.max-offers:3}") int maxOffers,
             @Value("${amansi.dispatch.no-driver-timeout:PT10M}") Duration noDriverTimeout,
             @Value("${amansi.dispatch.heartbeat-timeout:PT90S}") Duration heartbeatTimeout,
-            @Value("${amansi.dispatch.max-code-failures:5}") int maxCodeFailures,
-            @Value("${amansi.dispatch.average-speed-kmh:20}") double averageSpeedKmh) {
+            @Value("${amansi.dispatch.max-code-failures:3}") int maxCodeFailures,
+            @Value("${amansi.dispatch.average-speed-kmh:20}") double averageSpeedKmh,
+            @Value("${amansi.dispatch.arrival-radius-meters:200}") double arrivalRadiusMeters) {
         return new DispatchPolicy(
             radiusMeters, offerLifetime, maxOffers, noDriverTimeout, heartbeatTimeout, maxCodeFailures,
-            averageSpeedKmh);
+            averageSpeedKmh, arrivalRadiusMeters);
     }
 }

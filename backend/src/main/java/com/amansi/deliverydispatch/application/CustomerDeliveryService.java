@@ -4,9 +4,11 @@ import com.amansi.deliverydispatch.domain.DeliveryStatus;
 import com.amansi.deliverydispatch.domain.DeliveryTask;
 import com.amansi.deliverydispatch.domain.DeliveryTaskRepository;
 import com.amansi.deliverydispatch.domain.DriverLocationStore;
+import com.amansi.deliverydispatch.domain.RoadRoute;
 import com.amansi.driveridentity.application.DriverCardQueryService;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.sharedkernel.GeoPoint;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,19 +44,27 @@ public class CustomerDeliveryService {
             .orElseThrow(() -> new ResourceNotFoundException("delivery not found"));
         var driverId = task.driverId();
         if (driverId == null || !task.status().isInProgress()) {
-            return new CustomerDeliveryView(task, null, null, null, null, null);
+            return new CustomerDeliveryView(task, null, null, null, null, null, null);
         }
         var showCode = task.status() != DeliveryStatus.UNASSIGNED;
         var position = locations.positionOf(driverId).orElse(null);
-        var remaining = position == null ? null : remainingLegFrom(task, position.point());
+        var route = position == null ? null : routeFrom(task, position.point());
+        var remaining = position == null ? null : remainingLegFrom(task, position.point(), route);
         return new CustomerDeliveryView(
             task, showCode ? task.deliveryCode() : null, drivers.find(driverId).orElse(null), position,
-            remaining, remaining == null ? null : arrivalAfter(task, remaining));
+            remaining, remaining == null ? null : arrivalAfter(task, remaining), route);
     }
 
-    private TravelLeg remainingLegFrom(DeliveryTask task, GeoPoint from) {
-        var target = task.status().hasBeenPickedUp() ? task.dropoff().point() : task.pickup().point();
-        return estimator.legBetween(from, target);
+    private GeoPoint targetOf(DeliveryTask task) {
+        return task.status().hasBeenPickedUp() ? task.dropoff().point() : task.pickup().point();
+    }
+
+    private RoadRoute routeFrom(DeliveryTask task, GeoPoint from) {
+        return estimator.routeBetween(from, targetOf(task)).orElse(null);
+    }
+
+    private TravelLeg remainingLegFrom(DeliveryTask task, GeoPoint from, @Nullable RoadRoute route) {
+        return route == null ? estimator.legBetween(from, targetOf(task)) : estimator.legAlong(route);
     }
 
     private ArrivalWindow arrivalAfter(DeliveryTask task, TravelLeg remaining) {

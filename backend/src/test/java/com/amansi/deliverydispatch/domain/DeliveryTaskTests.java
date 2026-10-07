@@ -227,11 +227,33 @@ class DeliveryTaskTests {
     }
 
     @Test
-    void onlyAFailedTaskCanBeAssignedManuallyOrRedispatched() {
-        var unassigned = newTask();
+    void anAdminCanAlsoRedispatchOrAssignATaskThatIsStillWaitingForADriver() {
+        var waiting = newTask();
+        waiting.recordOffer(NOW);
+        waiting.recordOffer(NOW);
 
-        assertThatThrownBy(() -> unassigned.assignManually(driver, NOW)).isInstanceOf(ConflictException.class);
-        assertThatThrownBy(() -> unassigned.redispatch(NOW)).isInstanceOf(ConflictException.class);
+        waiting.redispatch(NOW.plusSeconds(30));
+
+        assertThat(waiting.status()).isEqualTo(DeliveryStatus.UNASSIGNED);
+        assertThat(waiting.offersMade()).isZero();
+
+        var assigned = newTask();
+        assigned.assignManually(driver, NOW.plusSeconds(30));
+        assertThat(assigned.status()).isEqualTo(DeliveryStatus.ASSIGNED);
+        assertThat(assigned.driverId()).isEqualTo(driver);
+    }
+
+    @Test
+    void aTaskAlreadyWithARiderCannotBeAssignedManuallyOrRedispatched() {
+        var onTheWay = assignedTask(driver);
+
+        assertThatThrownBy(() -> onTheWay.assignManually(driver, NOW))
+            .isInstanceOfSatisfying(ConflictException.class, conflict -> {
+                assertThat(conflict.code()).isEqualTo("DELIVERY_STATE_CONFLICT");
+                assertThat(conflict.properties()).containsEntry("currentStatus", "ASSIGNED");
+                assertThat(conflict.properties()).doesNotContainKey("status");
+            });
+        assertThatThrownBy(() -> onTheWay.redispatch(NOW)).isInstanceOf(ConflictException.class);
         assertThatThrownBy(() -> assignedTask(driver).failDispatch(NOW)).isInstanceOf(ConflictException.class);
     }
 
@@ -267,5 +289,75 @@ class DeliveryTaskTests {
             step = step.plusSeconds(10);
         }
         return task;
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = DeliveryStatus.class, names = {"UNASSIGNED", "DISPATCH_FAILED"})
+    void anUnassignedTaskCanBeCancelled(DeliveryStatus status) {
+        var task = newTask();
+        if (status == DeliveryStatus.DISPATCH_FAILED) {
+            task.failDispatch(NOW.plusSeconds(60));
+        }
+
+        task.cancel(NOW.plusSeconds(120));
+
+        assertThat(task.status()).isEqualTo(DeliveryStatus.CANCELLED);
+        assertThat(task.reachedAt(DeliveryStatus.CANCELLED)).isEqualTo(NOW.plusSeconds(120));
+    }
+
+    @Test
+    void cancellingAnAssignedTaskFreesTheDriver() {
+        var task = assignedTask(driver);
+
+        task.cancel(NOW.plusSeconds(120));
+
+        assertThat(task.status()).isEqualTo(DeliveryStatus.CANCELLED);
+        assertThat(task.driverId()).isNull();
+    }
+
+    @Test
+    void aTaskThatWasPickedUpCanNoLongerBeCancelled() {
+        var task = assignedTask(driver);
+        task.advance(DeliveryStatus.ASSIGNED, NOW.plusSeconds(10));
+        task.advance(DeliveryStatus.EN_ROUTE_TO_VENDOR, NOW.plusSeconds(20));
+        task.advance(DeliveryStatus.ARRIVED_AT_VENDOR, NOW.plusSeconds(30));
+
+        assertThatThrownBy(() -> task.cancel(NOW.plusSeconds(50)))
+            .isInstanceOfSatisfying(ConflictException.class, conflict -> assertThat(conflict.code()).isEqualTo("ORDER_ALREADY_PICKED_UP"));
+        assertThat(task.status()).isEqualTo(DeliveryStatus.PICKED_UP);
+        assertThat(task.driverId()).isEqualTo(driver);
+    }
+
+    @Test
+    void cancellingAnAlreadyCancelledTaskChangesNothing() {
+        var task = newTask();
+        task.cancel(NOW.plusSeconds(10));
+
+        task.cancel(NOW.plusSeconds(99));
+
+        assertThat(task.reachedAt(DeliveryStatus.CANCELLED)).isEqualTo(NOW.plusSeconds(10));
+    }
+
+    @Test
+    void theDropoffDetailsCanBeChangedBeforePickupWithoutMovingThePin() {
+        var task = assignedTask(driver);
+        var pin = task.dropoff().point();
+
+        task.changeDropoffDetails(
+            new DropoffPoint(pin, "red gate", "Rue 12", null, null, "Floor 2", "Ring twice", "Awa", "+22370000001"),
+            NOW.plusSeconds(30));
+
+        assertThat(task.dropoff().landmark()).isEqualTo("red gate");
+        assertThat(task.dropoff().buildingDetails()).isEqualTo("Floor 2");
+        assertThat(task.dropoff().point()).isEqualTo(pin);
+        assertThat(task.updatedAt()).isEqualTo(NOW.plusSeconds(30));
+    }
+
+    @Test
+    void theDropoffDetailsCanNoLongerBeChangedOnceTheOrderIsPickedUp() {
+        var task = arrivedAtCustomer(driver);
+
+        assertThatThrownBy(() -> task.changeDropoffDetails(task.dropoff(), NOW.plusSeconds(500)))
+            .isInstanceOfSatisfying(ConflictException.class, conflict -> assertThat(conflict.code()).isEqualTo("ORDER_ALREADY_PICKED_UP"));
     }
 }

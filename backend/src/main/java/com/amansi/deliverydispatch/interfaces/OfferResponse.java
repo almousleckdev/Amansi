@@ -23,7 +23,7 @@ public record OfferResponse(
         var task = view.task();
         return new OfferResponse(
             view.offer().id(), view.offer().expiresAt(), task.id(), task.orderReference(), PickupResponse.from(task),
-            DropoffResponse.from(task), task.itemCount(), task.deliveryFee(), task.driverEarning(),
+            DropoffResponse.coarseFrom(task), task.itemCount(), task.deliveryFee(), task.driverEarning(),
             LegResponse.from(view.toPickup()), LegResponse.from(view.delivery()));
     }
 }

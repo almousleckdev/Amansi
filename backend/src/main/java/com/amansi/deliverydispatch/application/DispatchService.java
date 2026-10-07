@@ -1,6 +1,8 @@
 package com.amansi.deliverydispatch.application;
 
 import com.amansi.cartordering.application.OrderReadyForPickup;
+import com.amansi.cartordering.application.DropoffDetailsChange;
+import com.amansi.deliverydispatch.domain.AssignmentOutcome;
 import com.amansi.deliverydispatch.domain.DeliveryAssignmentRepository;
 import com.amansi.deliverydispatch.domain.DeliveryCode;
 import com.amansi.deliverydispatch.domain.DeliveryOffer;
@@ -33,6 +35,7 @@ import java.util.random.RandomGenerator;
 public class DispatchService {
 
     private static final int CANDIDATE_LIMIT = 20;
+    private static final String ORDER_CANCELLED_REASON = "ORDER_CANCELLED";
 
     private final DeliveryTaskRepository tasks;
     private final DeliveryOfferRepository offers;
@@ -74,6 +77,37 @@ public class DispatchService {
         if (tasks.insertIfAbsent(task)) {
             offerTo(task);
         }
+    }
+
+    @Transactional
+    public void withdrawDeliveryOf(UUID orderId) {
+        tasks.findByOrderId(orderId).ifPresent(found -> {
+            var task = tasks.findByIdForUpdate(found.id()).orElseThrow();
+            var driverId = task.driverId();
+            var now = clock.instant();
+            task.cancel(now);
+            saveTask(task);
+            offers.withdrawAll(task.id(), now);
+            if (driverId != null) {
+                assignments.close(task.id(), AssignmentOutcome.RELEASED, ORDER_CANCELLED_REASON, now);
+                availability.release(driverId);
+                events.publishEvent(new DeliveryCancelled(driverId, task.orderReference()));
+            }
+        });
+    }
+
+    @Transactional
+    public void changeDropoffDetailsOf(UUID orderId, DropoffDetailsChange details) {
+        tasks.findByOrderId(orderId).ifPresent(found -> {
+            var task = tasks.findByIdForUpdate(found.id()).orElseThrow();
+            var current = task.dropoff();
+            task.changeDropoffDetails(
+                new DropoffPoint(
+                    current.point(), details.landmark(), details.street(), details.neighborhood(), details.city(),
+                    details.buildingDetails(), details.note(), details.recipientName(), details.recipientPhone()),
+                clock.instant());
+            saveTask(task);
+        });
     }
 
     @Transactional

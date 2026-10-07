@@ -101,6 +101,19 @@ class JdbcDeliveryTaskRepository implements DeliveryTaskRepository {
     }
 
     @Override
+    public Page<DeliveryTask> findByBusiness(UUID businessId, PageRequest pageRequest) {
+        var parameters = new MapSqlParameterSource("business", businessId)
+            .addValue("limit", pageRequest.size())
+            .addValue("offset", pageRequest.offset());
+        var total = named.queryForObject(
+            "select count(*) from deliverydispatch.delivery_task where business_id = :business", parameters, Long.class);
+        var items = named.query(
+            SELECT + "where t.business_id = :business order by t.created_at desc limit :limit offset :offset",
+            parameters, DeliveryTaskRows.MAPPER);
+        return new Page<>(items, pageRequest.page(), pageRequest.size(), total == null ? 0 : total);
+    }
+
+    @Override
     public boolean save(DeliveryTask task) {
         var timestamps = new StringBuilder();
         var parameters = new MapSqlParameterSource()
@@ -110,6 +123,14 @@ class JdbcDeliveryTaskRepository implements DeliveryTaskRepository {
             .addValue("driver", task.driverId())
             .addValue("failures", task.deliveryCodeFailures())
             .addValue("offers", task.offersMade())
+            .addValue("landmark", task.dropoff().landmark())
+            .addValue("street", task.dropoff().street())
+            .addValue("neighborhood", task.dropoff().neighborhood())
+            .addValue("city", task.dropoff().city())
+            .addValue("building", task.dropoff().buildingDetails())
+            .addValue("note", task.dropoff().note())
+            .addValue("recipientName", task.dropoff().recipientName())
+            .addValue("recipientPhone", task.dropoff().recipientPhone())
             .addValue("updatedAt", Timestamp.from(task.updatedAt()));
         for (var status : DeliveryTaskRows.TIMED_STATUSES) {
             var column = DeliveryTaskRows.column(status);
@@ -120,6 +141,9 @@ class JdbcDeliveryTaskRepository implements DeliveryTaskRepository {
         var saved = named.update("""
             update deliverydispatch.delivery_task
             set status = :status, driver_id = :driver, delivery_code_failures = :failures, offers_made = :offers,
+                dropoff_landmark = :landmark, dropoff_street = :street, dropoff_neighborhood = :neighborhood,
+                dropoff_city = :city, dropoff_building_details = :building, dropoff_note = :note,
+                recipient_name = :recipientName, recipient_phone = :recipientPhone,
                 updated_at = :updatedAt, version = version + 1
             """ + timestamps + " where id = :id and version = :version", parameters) == 1;
         if (saved) {

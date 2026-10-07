@@ -2,14 +2,13 @@ package com.amansi.deliverydispatch.interfaces;
 
 import com.amansi.deliverydispatch.application.DriverDeliveryService;
 import com.amansi.deliverydispatch.domain.AssignmentOutcome;
-import com.amansi.deliverydispatch.domain.CompletionResult;
 import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
-import com.amansi.platform.api.ConflictException;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,7 +18,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -30,9 +28,11 @@ public class DriverDeliveryController {
     private static final int MAX_PAGE_SIZE = 50;
 
     private final DriverDeliveryService service;
+    private final CompletionFailureTranslator completionFailures;
 
-    public DriverDeliveryController(DriverDeliveryService service) {
+    public DriverDeliveryController(DriverDeliveryService service, CompletionFailureTranslator completionFailures) {
         this.service = service;
+        this.completionFailures = completionFailures;
     }
 
     @GetMapping("/current")
@@ -55,6 +55,12 @@ public class DriverDeliveryController {
         return DeliveryResponse.from(service.delivery(currentDriverId(), deliveryId));
     }
 
+    @DeleteMapping("/{deliveryId}/history")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeFromHistory(@PathVariable UUID deliveryId) {
+        service.removeFromHistory(currentDriverId(), deliveryId);
+    }
+
     @PostMapping("/{deliveryId}/advance")
     public DeliveryResponse advance(@PathVariable UUID deliveryId, @Valid @RequestBody AdvanceDeliveryRequest request) {
         return DeliveryResponse.from(service.advance(currentDriverId(), deliveryId, request.expectedStatus()));
@@ -64,13 +70,7 @@ public class DriverDeliveryController {
     public DeliveryResponse complete(@PathVariable UUID deliveryId, @Valid @RequestBody CompleteDeliveryRequest request) {
         var driverId = currentDriverId();
         var result = service.complete(driverId, deliveryId, request.code());
-        if (result == CompletionResult.WRONG_CODE) {
-            throw new ConflictException("the delivery code is wrong", "WRONG_DELIVERY_CODE", Map.of());
-        }
-        if (result == CompletionResult.LOCKED) {
-            throw new ConflictException(
-                "too many wrong codes, contact support to finish this delivery", "DELIVERY_CODE_LOCKED", Map.of());
-        }
+        completionFailures.requireDelivered(result);
         return DeliveryResponse.from(service.delivery(driverId, deliveryId));
     }
 

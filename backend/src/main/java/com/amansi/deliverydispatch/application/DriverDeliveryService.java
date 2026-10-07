@@ -1,6 +1,5 @@
 package com.amansi.deliverydispatch.application;
 
-import com.amansi.cartordering.application.OrderDeliveryService;
 import com.amansi.deliverydispatch.domain.AssignmentOutcome;
 import com.amansi.deliverydispatch.domain.CompletionResult;
 import com.amansi.deliverydispatch.domain.DeliveryAssignmentRepository;
@@ -21,9 +20,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.time.Instant;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 public class DriverDeliveryService {
@@ -35,29 +38,32 @@ public class DriverDeliveryService {
     private final DeliveryAssignmentRepository assignments;
     private final DriverLocationStore locations;
     private final DriverAvailabilityService availability;
-    private final OrderDeliveryService orders;
     private final DispatchService dispatch;
     private final TravelEstimator estimator;
     private final DispatchPolicy policy;
     private final Clock clock;
     private final ApplicationEventPublisher events;
+    private final DeliveryCompletionRecorder completion;
+    private final ArrivalGeofence geofence;
 
     public DriverDeliveryService(
             DeliveryTaskRepository tasks, DeliveryOfferRepository offers, DeliveryAssignmentRepository assignments,
-            DriverLocationStore locations, DriverAvailabilityService availability, OrderDeliveryService orders,
+            DriverLocationStore locations, DriverAvailabilityService availability,
             DispatchService dispatch, TravelEstimator estimator, DispatchPolicy policy, Clock clock,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events, DeliveryCompletionRecorder completion,
+            ArrivalGeofence geofence) {
         this.tasks = tasks;
         this.offers = offers;
         this.assignments = assignments;
         this.locations = locations;
         this.availability = availability;
-        this.orders = orders;
         this.dispatch = dispatch;
         this.estimator = estimator;
         this.policy = policy;
         this.clock = clock;
         this.events = events;
+        this.completion = completion;
+        this.geofence = geofence;
     }
 
     @Transactional(readOnly = true)
@@ -83,6 +89,9 @@ public class DriverDeliveryService {
     @Transactional
     public DriverDeliveryView advance(UUID driverId, UUID taskId, DeliveryStatus expected) {
         var task = ownTask(driverId, tasks.findByIdForUpdate(taskId));
+        if (task.status() == expected) {
+            requireArrivalLocation(driverId, task, expected);
+        }
         task.advance(expected, clock.instant());
         save(task);
         return viewFor(task);
@@ -92,13 +101,14 @@ public class DriverDeliveryService {
     public CompletionResult complete(UUID driverId, UUID taskId, String code) {
         var task = ownTask(driverId, tasks.findByIdForUpdate(taskId));
         var now = clock.instant();
+        var failuresBefore = task.deliveryCodeFailures();
         var result = task.complete(code, policy.maxCodeFailures(), now);
         save(task);
+        if (result == CompletionResult.LOCKED && failuresBefore < policy.maxCodeFailures()) {
+            events.publishEvent(lockedEventOf(task, driverId, now));
+        }
         if (result == CompletionResult.DELIVERED) {
-            assignments.close(task.id(), AssignmentOutcome.DELIVERED, null, now);
-            availability.release(driverId);
-            orders.markDelivered(task.orderId());
-            events.publishEvent(new DeliveryCompleted(task.id(), driverId, task.orderReference(), task.driverEarning(), now));
+            completion.recordDelivered(task, now);
         }
         return result;
     }
@@ -124,6 +134,38 @@ public class DriverDeliveryService {
             .map(entry -> new DriverHistoryView(entry, estimator.legOf(entry.task().deliveryDistanceMeters())));
     }
 
+    private void requireArrivalLocation(UUID driverId, DeliveryTask task, DeliveryStatus expected) {
+        switch (expected) {
+            case EN_ROUTE_TO_VENDOR -> geofence.requireAtPickup(driverId, task);
+            case EN_ROUTE_TO_CUSTOMER -> geofence.requireAtDropoff(driverId, task);
+            default -> {
+            }
+        }
+    }
+
+    @Transactional
+    public void removeFromHistory(UUID driverId, UUID taskId) {
+        if (assignments.removeFromHistory(taskId, driverId, clock.instant()) > 0) {
+            return;
+        }
+        if (assignments.hasOpenAssignment(taskId, driverId)) {
+            throw new ConflictException(
+                "a delivery in progress cannot be removed", "DELIVERY_NOT_REMOVABLE", Map.of());
+        }
+        throw new ResourceNotFoundException("delivery not found");
+    }
+
+    private DeliveryCodeLocked lockedEventOf(DeliveryTask task, UUID driverId, Instant now) {
+        var dropoff = task.dropoff();
+        var dropoffAddress = Stream.of(dropoff.landmark(), dropoff.street(), dropoff.neighborhood(), dropoff.city())
+            .filter(part -> part != null && !part.isBlank())
+            .collect(Collectors.joining(", "));
+        return new DeliveryCodeLocked(
+            task.id(), task.orderId(), task.orderReference(), task.businessId(), task.pickup().name(),
+            task.pickup().address(), task.pickup().phoneNumber(), task.customerId(), dropoff.recipientName(),
+            dropoff.recipientPhone(), dropoffAddress, driverId, task.deliveryCodeFailures(), now);
+    }
+
     private DriverDeliveryView viewFor(DeliveryTask task) {
         var driverId = task.driverId();
         var position = driverId == null ? Optional.<DriverPosition>empty()
@@ -131,8 +173,11 @@ public class DriverDeliveryService {
         var target = task.status().hasBeenPickedUp()
             ? task.dropoff().point()
             : task.pickup().point();
-        var remaining = position.map(p -> estimator.legBetween(p.point(), target)).orElse(null);
-        return new DriverDeliveryView(task, remaining, estimator.legOf(task.deliveryDistanceMeters()));
+        var route = position.flatMap(p -> estimator.routeBetween(p.point(), target)).orElse(null);
+        var remaining = route != null
+            ? estimator.legAlong(route)
+            : position.map(p -> estimator.legBetween(p.point(), target)).orElse(null);
+        return new DriverDeliveryView(task, remaining, estimator.legOf(task.deliveryDistanceMeters()), route);
     }
 
     private DeliveryTask ownTask(UUID driverId, Optional<DeliveryTask> found) {

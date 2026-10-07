@@ -32,21 +32,38 @@ public class AdminDeliveryController {
     public Page<AdminDeliveryResponse> list(
             @RequestParam(required = false, defaultValue = "") Set<DeliveryStatus> status,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
-        return service.list(status, PageRequest.of(page, size, MAX_PAGE_SIZE)).map(AdminDeliveryResponse::from);
+        return service.list(status, PageRequest.of(page, size, MAX_PAGE_SIZE)).map(task -> AdminDeliveryResponse.from(task, service.maxCodeFailures()));
     }
 
     @GetMapping("/{deliveryId}")
     public AdminDeliveryResponse get(@PathVariable UUID deliveryId) {
-        return AdminDeliveryResponse.from(service.get(deliveryId));
+        return AdminDeliveryResponse.from(
+            service.get(deliveryId), service.maxCodeFailures());
     }
 
     @PostMapping("/{deliveryId}/redispatch")
     public AdminDeliveryResponse redispatch(@PathVariable UUID deliveryId) {
-        return AdminDeliveryResponse.from(service.redispatch(deliveryId));
+        return AdminDeliveryResponse.from(
+            service.redispatch(deliveryId), service.maxCodeFailures());
+    }
+
+    @PostMapping("/{deliveryId}/unlock-code")
+    public AdminDeliveryResponse unlockCode(
+            @PathVariable UUID deliveryId, @Valid @RequestBody AdminDeliveryActionRequest request) {
+        return AdminDeliveryResponse.from(
+            service.unlockDeliveryCode(deliveryId, request.reason().trim()), service.maxCodeFailures());
+    }
+
+    @PostMapping("/{deliveryId}/force-complete")
+    public AdminDeliveryResponse forceComplete(
+            @PathVariable UUID deliveryId, @Valid @RequestBody AdminDeliveryActionRequest request) {
+        return AdminDeliveryResponse.from(
+            service.forceComplete(deliveryId, request.reason().trim()), service.maxCodeFailures());
     }
 
     @PostMapping("/{deliveryId}/assign")
     public AdminDeliveryResponse assign(@PathVariable UUID deliveryId, @Valid @RequestBody AssignDriverRequest request) {
-        return AdminDeliveryResponse.from(service.assignManually(deliveryId, request.driverId()));
+        return AdminDeliveryResponse.from(
+            service.assignManually(deliveryId, request.driverId()), service.maxCodeFailures());
     }
 }
