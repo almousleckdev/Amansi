@@ -1,5 +1,6 @@
-import { DAYS_OF_WEEK, type DayHours } from "@/lib/validation/registration-schema";
-import type { ApiDayHours } from "./types";
+import { DAYS_OF_WEEK } from "@/lib/validation/registration-schema";
+import { type DayHours } from "@/lib/validation/day-hours";
+import type { ApiDayHours } from "./api-day-hours";
 
 const DEFAULT_OPENS_AT = "08:00";
 const DEFAULT_CLOSES_AT = "22:00";

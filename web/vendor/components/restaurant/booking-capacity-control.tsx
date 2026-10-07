@@ -9,8 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { clientFetch } from "@/lib/api/client";
 import { LOCATIONS_KEY } from "@/lib/restaurant/queries";
-import type { RestaurantLocation } from "@/lib/restaurant/types";
-import { ApiError } from "@/types/api";
+import type { RestaurantLocation } from "@/lib/restaurant/restaurant-location";
+import { ApiError } from "@/types/api-error";
 
 export const MAX_BOOKING_CAPACITY = 500;
 

@@ -9,8 +9,6 @@ export const businessProfileSchema = z.object({
   businessEmail: z.string().trim().email("Enter a valid email address"),
 });
 
-export type BusinessProfileFormValues = z.infer<typeof businessProfileSchema>;
-
 export const locationFormSchema = z.object({
   name: z.string().trim().min(1, "Location name is required"),
   address: z.string().trim().min(3, "Address is required"),
@@ -20,8 +18,6 @@ export const locationFormSchema = z.object({
   longitude: z.number({ message: "Choose the location on the map" }).min(-180).max(180),
   deliveryRadiusMeters: z.string().trim().regex(/^[1-9]\d*$/, "Enter a delivery radius in metres"),
 });
-
-export type LocationFormValues = z.infer<typeof locationFormSchema>;
 
 export const STAFF_INVITE_ROLES = ["STAFF", "MANAGER"] as const;
 
@@ -45,7 +41,3 @@ export const staffPasswordResetSchema = z
     path: ["confirmPassword"],
     message: "Passwords do not match",
   });
-
-export type StaffPasswordResetFormValues = z.infer<typeof staffPasswordResetSchema>;
-
-export type StaffInviteFormValues = z.infer<typeof staffInviteSchema>;

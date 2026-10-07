@@ -1,5 +1,10 @@
-import { ComingSoon } from "@/components/feedback/coming-soon";
+import { ReviewsPage } from "@/components/reviews/reviews-page";
+import { RequirePermission } from "@/components/navigation/require-permission";
 
 export default function Page() {
-  return <ComingSoon title="Customer Reviews" />;
+  return (
+    <RequirePermission permission="REVIEW_READ">
+      <ReviewsPage />
+    </RequirePermission>
+  );
 }

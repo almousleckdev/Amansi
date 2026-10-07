@@ -13,8 +13,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { PhoneNumberField } from "@/components/forms/phone-number-field";
 import { clientFetch } from "@/lib/api/client";
 import { STAFF_KEY } from "@/lib/restaurant/queries";
-import { staffInviteSchema, type StaffInviteFormValues } from "@/lib/validation/restaurant-schemas";
-import { ApiError } from "@/types/api";
+import { staffInviteSchema } from "@/lib/validation/restaurant-schemas";
+import { type StaffInviteFormValues } from "@/lib/validation/staff-invite-form-values";
+import { ApiError } from "@/types/api-error";
 
 export const ROLE_LABELS = { OWNER: "Owner", MANAGER: "Manager", STAFF: "Staff" } as const;
 

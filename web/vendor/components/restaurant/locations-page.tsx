@@ -15,6 +15,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/feedback/empty-state";
@@ -23,9 +24,12 @@ import { BookingCapacityControl } from "@/components/restaurant/booking-capacity
 import { LocationFormSheet } from "@/components/restaurant/location-form-sheet";
 import { useAuth } from "@/components/providers/auth-provider";
 import { clientFetch } from "@/lib/api/client";
+import { formatRadius } from "@/lib/restaurant/format-radius";
 import { LOCATIONS_KEY, fetchLocations } from "@/lib/restaurant/queries";
-import type { LocationStatus, RestaurantLocation } from "@/lib/restaurant/types";
-import { ApiError } from "@/types/api";
+import type { LocationStatus } from "@/lib/restaurant/location-status";
+import type { RestaurantLocation } from "@/lib/restaurant/restaurant-location";
+import { cn } from "@/lib/utils";
+import { ApiError } from "@/types/api-error";
 
 const STATUS_LABELS: Record<LocationStatus, string> = {
   OPEN: "Open",
@@ -72,24 +76,22 @@ export function LocationsPage() {
   });
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Locations</h1>
-          <p className="text-sm text-muted-foreground">Where you serve customers. Manage details and availability.</p>
-        </div>
-        {canManage ? (
+    <div className="flex flex-1 flex-col gap-5">
+      <PageHeader
+        title="Locations"
+        description="Where you serve customers. Manage details and availability."
+        actions={canManage ? (
           <Button onClick={() => setEditing({ kind: "new" })}>
             <Plus className="size-4" />
             New location
           </Button>
         ) : null}
-      </div>
+      />
 
       {locations.isLoading ? (
         <div className="flex flex-col gap-2">
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-24 w-full rounded-2xl" />
+          <Skeleton className="h-24 w-full rounded-2xl" />
         </div>
       ) : null}
 
@@ -106,17 +108,23 @@ export function LocationsPage() {
 
       <ul className="flex flex-col gap-3">
         {(locations.data ?? []).map((location) => (
-          <li key={location.id} className="flex flex-col gap-3 rounded-lg border p-4">
+          <li key={location.id} className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <p className="font-medium">{location.name}</p>
-                <Badge variant={location.status === "OPEN" ? "default" : "secondary"}>{STATUS_LABELS[location.status]}</Badge>
+            <div className="flex items-start gap-3">
+              <span
+                className={cn("mt-1.5 size-2.5 shrink-0 rounded-full", location.status === "OPEN" ? "bg-success" : "bg-muted-foreground/40")}
+                aria-hidden
+              />
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-display text-lg font-semibold">{location.name}</p>
+                  <Badge variant={location.status === "OPEN" ? "default" : "secondary"}>{STATUS_LABELS[location.status]}</Badge>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  {location.address}, {location.city}, {location.province}
+                </p>
+                <p className="text-xs text-muted-foreground">Delivers within {formatRadius(location.deliveryRadiusMeters)}</p>
               </div>
-              <p className="text-sm text-muted-foreground">
-                {location.address}, {location.city}, {location.province}
-              </p>
-              <p className="text-xs text-muted-foreground">Delivers within {location.deliveryRadiusMeters} m</p>
             </div>
             {canManage ? (
               <div className="flex flex-wrap gap-2">

@@ -4,8 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toast } from "sonner";
 import { BookingCapacityControl, describeBookingCapacity, isValidCapacity } from "./booking-capacity-control";
 import { clientFetch } from "@/lib/api/client";
-import type { RestaurantLocation } from "@/lib/restaurant/types";
-import { ApiError } from "@/types/api";
+import type { RestaurantLocation } from "@/lib/restaurant/restaurant-location";
+import { ApiError } from "@/types/api-error";
 
 vi.mock("@/lib/api/client", () => ({ clientFetch: vi.fn() }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));

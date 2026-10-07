@@ -7,6 +7,8 @@ import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { BusinessPreviewCard } from "@/components/restaurant/business-preview-card";
+import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,10 +20,11 @@ import { BusinessImageUploader } from "@/components/restaurant/business-image-up
 import { useAuth } from "@/components/providers/auth-provider";
 import { clientFetch } from "@/lib/api/client";
 import { BUSINESS_PROFILE_KEY, fetchBusinessProfile } from "@/lib/restaurant/queries";
-import type { BusinessProfile } from "@/lib/restaurant/types";
+import type { BusinessProfile } from "@/lib/restaurant/business-profile";
 import { BUSINESS_TYPE_LABELS } from "@/lib/validation/registration-schema";
-import { businessProfileSchema, type BusinessProfileFormValues } from "@/lib/validation/restaurant-schemas";
-import { ApiError } from "@/types/api";
+import { businessProfileSchema } from "@/lib/validation/restaurant-schemas";
+import { type BusinessProfileFormValues } from "@/lib/validation/business-profile-form-values";
+import { ApiError } from "@/types/api-error";
 
 const STATUS_LABELS: Record<string, string> = {
   PENDING_REVIEW: "Pending review",
@@ -212,15 +215,12 @@ export function BusinessProfilePage() {
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">Business profile</h1>
-        <p className="text-sm text-muted-foreground">How your restaurant appears to customers on Amansi.</p>
-      </div>
+      <PageHeader title="Business profile" description="How your restaurant appears to customers on Amansi." />
 
       {profile.isLoading ? (
         <div className="flex flex-col gap-3">
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-64 w-full" />
+          <Skeleton className="h-24 w-full rounded-2xl" />
+          <Skeleton className="h-64 w-full rounded-2xl" />
         </div>
       ) : null}
 
@@ -233,14 +233,16 @@ export function BusinessProfilePage() {
 
       {profile.data ? (
         <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-          <section className="flex flex-col gap-6 rounded-lg border p-4">
+          <section className="flex flex-col gap-6 rounded-2xl border bg-card p-4">
             <CoverImageUploader profile={profile.data} canEdit={canEdit} />
             <LogoUploader profile={profile.data} canEdit={canEdit} />
             <ProfileForm key={profile.data.displayName + (profile.data.description ?? "")} profile={profile.data} canEdit={canEdit} />
             {!canEdit ? <p className="text-sm text-muted-foreground">Only owners and managers can edit the profile.</p> : null}
           </section>
 
-          <aside className="h-fit rounded-lg border p-4">
+          <aside className="flex h-fit flex-col gap-4">
+            <BusinessPreviewCard profile={profile.data} />
+            <div className="rounded-2xl border bg-card p-4">
             <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Registration details</h2>
             <ReadOnlyRow label="Legal name" value={profile.data.legalName} />
             <ReadOnlyRow
@@ -256,6 +258,7 @@ export function BusinessProfilePage() {
             <p className="mt-2 text-xs text-muted-foreground">
               Legal details are verified by Amansi. Contact support to change them.
             </p>
+            </div>
           </aside>
         </div>
       ) : null}
