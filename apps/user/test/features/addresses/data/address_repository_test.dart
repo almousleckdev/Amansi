@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/network/api_client.dart';
+import 'package:user_app/features/addresses/data/recipient_gender.dart';
 import 'package:user_app/features/addresses/data/address_dto.dart';
 import 'package:user_app/features/addresses/data/address_repository.dart';
 
@@ -124,6 +125,16 @@ void main() {
     final dto = AddressDto.fromJson({..._address(), 'street': ' Rue 12 ', 'city': 'Bamako', 'neighborhood': '  '});
 
     expect(dto.fullAddress, 'blue gate near Total station, Rue 12, Bamako');
+  });
+
+  test('the short address leads with the street and falls back to the landmark and label', () {
+    final withStreet = AddressDto.fromJson({..._address(), 'street': ' Rue 12 ', 'city': 'Bamako'});
+    final landmarkOnly = AddressDto.fromJson(_address());
+    final blank = AddressDto.fromJson({..._address(), 'landmark': '  '});
+
+    expect(withStreet.shortAddress, 'Rue 12');
+    expect(landmarkOnly.shortAddress, 'blue gate near Total station');
+    expect(blank.shortAddress, blank.label);
   });
 
   test('update PUTs to the address id path', () async {

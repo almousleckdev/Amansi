@@ -1,16 +1,4 @@
-enum RecipientGender {
-  male('MALE'),
-  female('FEMALE');
-
-  const RecipientGender(this.apiValue);
-
-  final String apiValue;
-
-  static RecipientGender? parse(String? value) {
-    if (value == null) return null;
-    return values.firstWhere((gender) => gender.apiValue == value);
-  }
-}
+import 'recipient_gender.dart';
 
 class AddressDto {
   const AddressDto({
@@ -48,6 +36,11 @@ class AddressDto {
   final bool isDefault;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  String get shortAddress => [street, neighborhood, city, landmark]
+      .whereType<String>()
+      .map((part) => part.trim())
+      .firstWhere((part) => part.isNotEmpty, orElse: () => label);
 
   String get fullAddress => [landmark, buildingDetails, street, neighborhood, city]
       .whereType<String>()

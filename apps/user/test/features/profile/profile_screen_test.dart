@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
 import 'package:user_app/features/addresses/presentation/screens/address_list_screen.dart';
+import 'package:user_app/features/feedback/presentation/screens/feedback_screen.dart';
 import 'package:user_app/features/profile/presentation/screens/my_account_screen.dart';
 import 'package:user_app/features/profile/presentation/screens/profile_screen.dart';
 import 'package:user_app/features/profile/presentation/screens/settings_screen.dart';
@@ -127,9 +128,6 @@ void main() {
     for (final label in [
       l10n.footprintTitle,
       l10n.tipHistoryTitle,
-      l10n.myReviewsTitle,
-      l10n.invoicesTitle,
-      l10n.helpFeedbackTitle,
       l10n.customerSupportTitle,
       l10n.inviteTitle,
       l10n.openShopTitle,
@@ -140,6 +138,30 @@ void main() {
       await tester.pump();
       expect(find.text(l10n.featureComingSoonMessage), findsOneWidget, reason: label);
       await tester.pumpAndSettle(const Duration(seconds: 5));
+    }
+  });
+
+  testWidgets('the Help and feedback tile opens the feedback screen', (tester) async {
+    final l10n = await _pumpProfile(tester);
+
+    await tester.tap(find.text(l10n.helpFeedbackTitle));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(FeedbackScreen), findsOneWidget);
+  });
+
+  testWidgets('the My reviews and Invoices tiles open their own screens', (tester) async {
+    final l10n = await _pumpProfile(tester);
+
+    for (final label in [l10n.myReviewsTitle, l10n.invoicesTitle]) {
+      await tester.tap(find.text(label));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.byType(AmansiAppBar), findsOneWidget, reason: label);
+      expect(find.text(l10n.featureComingSoonMessage), findsNothing, reason: label);
+      Navigator.of(tester.element(find.byType(AmansiAppBar))).pop();
+      await tester.pumpAndSettle();
     }
   });
 

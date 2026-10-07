@@ -1,5 +1,5 @@
 import '../../../l10n/generated/app_localizations.dart';
-import '../data/address_dto.dart';
+import '../data/recipient_gender.dart';
 
 String recipientGenderLabel(AppLocalizations l10n, RecipientGender gender) => switch (gender) {
       RecipientGender.male => l10n.genderMr,

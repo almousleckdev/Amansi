@@ -114,7 +114,7 @@ class AddressListTile extends StatelessWidget {
                   const SizedBox(height: AmansiSpacing.s),
                   Text(
                     address.fullAddress,
-                    style: const TextStyle(fontSize: 15, height: 1.35, color: AmansiColors.textPrimary),
+                    style: const TextStyle(fontSize: 14, height: 1.35, color: AmansiColors.textPrimary),
                   ),
                   const SizedBox(height: AmansiSpacing.s),
                   Text(

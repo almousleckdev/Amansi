@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:user_app/features/addresses/data/location_service.dart';
+import 'package:user_app/features/addresses/data/location_permission_status.dart';
+import 'package:user_app/features/addresses/data/lat_lng.dart';
+import 'package:user_app/features/addresses/data/geolocator_location_service.dart';
 
 void main() {
   test('LatLng exposes the coordinates it was built with', () {

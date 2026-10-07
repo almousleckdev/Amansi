@@ -1,16 +1,12 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../../../core/network/api_error_localizer.dart';
 import '../providers/auth_notifier.dart';
+import '../providers/auth_state.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../app/app_shell.dart';
-
-enum OtpVerifyMode {
-  login,
-  linkAfterOAuth,
-}
+import 'otp_verify_mode.dart';
 
 class OtpVerifyScreen extends ConsumerStatefulWidget {
   const OtpVerifyScreen({

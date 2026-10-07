@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'fixed_app_identity_headers.dart';
+import 'package:user_app/features/addresses/data/place_lookup_exception.dart';
 import 'package:user_app/features/addresses/data/place_autocomplete_service.dart';
 
 class _FixedAdapter implements HttpClientAdapter {
@@ -45,7 +47,7 @@ void main() {
       final adapter = _FixedAdapter(const {'suggestions': []});
       final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))
         ..httpClientAdapter = adapter;
-      final service = PlaceAutocompleteService(apiKey: 'test-key', dio: dio);
+      final service = PlaceAutocompleteService(apiKey: 'test-key', identity: const FixedAppIdentityHeaders(), dio: dio);
 
       final results = await service.suggest(
         '   ',
@@ -71,7 +73,7 @@ void main() {
     });
     final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))
       ..httpClientAdapter = adapter;
-    final service = PlaceAutocompleteService(apiKey: 'test-key', dio: dio);
+    final service = PlaceAutocompleteService(apiKey: 'test-key', identity: const FixedAppIdentityHeaders(), dio: dio);
 
     final results = await service.suggest(
       'ACI',
@@ -106,7 +108,7 @@ void main() {
     });
     final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))
       ..httpClientAdapter = adapter;
-    final service = PlaceAutocompleteService(apiKey: 'test-key', dio: dio);
+    final service = PlaceAutocompleteService(apiKey: 'test-key', identity: const FixedAppIdentityHeaders(), dio: dio);
 
     final resolved = await service.details('place-1');
 
@@ -121,7 +123,7 @@ void main() {
     final adapter = _FixedAdapter(const {'suggestions': []});
     final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))
       ..httpClientAdapter = adapter;
-    final service = PlaceAutocompleteService(apiKey: 'test-key', dio: dio);
+    final service = PlaceAutocompleteService(apiKey: 'test-key', identity: const FixedAppIdentityHeaders(), dio: dio);
 
     await service.suggest('ACI', biasLatitude: 12.6, biasLongitude: -8.0);
 
@@ -136,7 +138,7 @@ void main() {
       final adapter = _FixedAdapter({'suggestions': []});
       final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))
         ..httpClientAdapter = adapter;
-      final service = PlaceAutocompleteService(apiKey: 'test-key', dio: dio);
+      final service = PlaceAutocompleteService(apiKey: 'test-key', identity: const FixedAppIdentityHeaders(), dio: dio);
 
       await service.suggest('ACI', biasLatitude: 12.6, biasLongitude: -8.0);
       final suggestToken =
@@ -164,11 +166,50 @@ void main() {
     final adapter = _FixedAdapter(const {'error': 'boom'}, statusCode: 500);
     final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))
       ..httpClientAdapter = adapter;
-    final service = PlaceAutocompleteService(apiKey: 'test-key', dio: dio);
+    final service = PlaceAutocompleteService(apiKey: 'test-key', identity: const FixedAppIdentityHeaders(), dio: dio);
 
     await expectLater(
       service.suggest('ACI', biasLatitude: 12.6, biasLongitude: -8.0),
       throwsA(isA<PlaceLookupException>()),
     );
+  });
+
+  test('identifies the app to Google so a key restricted to the Android app is accepted', () async {
+    final adapter = _FixedAdapter(const {'suggestions': []});
+    final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))..httpClientAdapter = adapter;
+    final service = PlaceAutocompleteService(apiKey: 'test-key', identity: const FixedAppIdentityHeaders(), dio: dio);
+
+    await service.suggest('Bamako', biasLatitude: 12.6, biasLongitude: -8.0);
+
+    expect(adapter.lastHeaders?['X-Goog-Api-Key'], 'test-key');
+    expect(adapter.lastHeaders?['X-Android-Package'], 'com.amansi.user');
+    expect(adapter.lastHeaders?['X-Android-Cert'], 'AB12');
+  });
+
+  test('sends the same identity together with the field mask when resolving a place', () async {
+    final adapter = _FixedAdapter(const {
+      'location': {'latitude': 12.6, 'longitude': -8.0},
+      'addressComponents': [],
+    });
+    final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))..httpClientAdapter = adapter;
+    final service = PlaceAutocompleteService(apiKey: 'test-key', identity: const FixedAppIdentityHeaders(), dio: dio);
+
+    await service.details('place-1');
+
+    expect(adapter.lastHeaders?['X-Android-Cert'], 'AB12');
+    expect(adapter.lastHeaders?['X-Goog-FieldMask'], 'location,addressComponents');
+  });
+
+  test('fails fast with a clear error, without calling Google, when no API key is configured', () async {
+    final adapter = _FixedAdapter(const {'suggestions': []});
+    final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))..httpClientAdapter = adapter;
+    final service = PlaceAutocompleteService(apiKey: '', identity: const FixedAppIdentityHeaders(), dio: dio);
+
+    await expectLater(
+      service.suggest('Bamako', biasLatitude: 12.6, biasLongitude: -8.0),
+      throwsA(isA<PlaceLookupException>()),
+    );
+    await expectLater(service.details('place-1'), throwsA(isA<PlaceLookupException>()));
+    expect(adapter.lastPath, isNull);
   });
 }

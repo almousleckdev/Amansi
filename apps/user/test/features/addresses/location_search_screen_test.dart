@@ -1,12 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:user_app/features/addresses/data/location_permission_status.dart';
+import 'package:user_app/features/addresses/data/lat_lng.dart';
 import 'package:user_app/features/addresses/data/location_service.dart';
+import 'package:user_app/features/addresses/data/place_prediction.dart';
+import 'package:user_app/features/addresses/data/resolved_place.dart';
+import 'package:user_app/features/addresses/data/place_lookup_exception.dart';
 import 'package:user_app/features/addresses/data/place_autocomplete_service.dart';
+import 'package:user_app/features/addresses/presentation/screens/picked_location.dart';
 import 'package:user_app/features/addresses/presentation/screens/location_search_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
 class _FakeLocationService implements LocationService {
   LocationPermissionStatus permission = LocationPermissionStatus.notRequested;
+  LocationPermissionStatus answerToRequest = LocationPermissionStatus.granted;
+  int requestPermissionCallCount = 0;
   bool serviceEnabled = true;
   bool positionThrows = false;
   LatLng position = const LatLng(latitude: 12.6392, longitude: -8.0029);
@@ -17,7 +25,8 @@ class _FakeLocationService implements LocationService {
 
   @override
   Future<LocationPermissionStatus> requestPermission() async {
-    permission = LocationPermissionStatus.granted;
+    requestPermissionCallCount++;
+    permission = answerToRequest;
     return permission;
   }
 
@@ -97,7 +106,7 @@ Widget _harness({
 }
 
 void main() {
-  testWidgets('shows the permission-not-requested prompt and requests on tap', (tester) async {
+  testWidgets('asks for location permission with the system dialog as soon as the screen opens', (tester) async {
     final locationService = _FakeLocationService();
     await tester.pumpWidget(
       _harness(locationService: locationService, placeService: _FakePlaceAutocompleteService()),
@@ -105,12 +114,41 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
+    expect(locationService.requestPermissionCallCount, 1);
+    expect(find.text('Amansi uses your location to find you faster.'), findsNothing);
+    expect(locationService.currentPositionCallCount, 1);
+  });
+
+  testWidgets('shows the prompt with Try again only after the system dialog was refused', (tester) async {
+    final locationService = _FakeLocationService()..answerToRequest = LocationPermissionStatus.denied;
+    await tester.pumpWidget(
+      _harness(locationService: locationService, placeService: _FakePlaceAutocompleteService()),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    expect(locationService.requestPermissionCallCount, 1);
     expect(find.text('Amansi uses your location to find you faster.'), findsOneWidget);
 
+    locationService.answerToRequest = LocationPermissionStatus.granted;
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
 
+    expect(locationService.requestPermissionCallCount, 2);
     expect(locationService.permission, LocationPermissionStatus.granted);
+  });
+
+  testWidgets('does not open the system dialog on its own when autoLocate is off', (tester) async {
+    final locationService = _FakeLocationService();
+    await tester.pumpWidget(
+      _harness(locationService: locationService, placeService: _FakePlaceAutocompleteService(), autoLocate: false),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    expect(locationService.requestPermissionCallCount, 0);
+    expect(find.text('Amansi uses your location to find you faster.'), findsNothing);
+    expect(find.text('Try again'), findsNothing);
   });
 
   testWidgets('shows the GPS-disabled message when location services are off', (tester) async {

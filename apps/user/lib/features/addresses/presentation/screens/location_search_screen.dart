@@ -1,27 +1,16 @@
 import 'dart:async';
-
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as maps;
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../data/location_permission_status.dart';
+import '../../data/lat_lng.dart';
 import '../../data/location_service.dart';
+import '../../data/geolocator_location_service.dart';
+import '../../data/place_prediction.dart';
+import '../../data/place_lookup_exception.dart';
 import '../../data/place_autocomplete_service.dart';
-
-class PickedLocation {
-  const PickedLocation({
-    required this.latitude,
-    required this.longitude,
-    this.street,
-    this.neighborhood,
-    this.city,
-  });
-
-  final double latitude;
-  final double longitude;
-  final String? street;
-  final String? neighborhood;
-  final String? city;
-}
+import 'picked_location.dart';
 
 class LocationSearchScreen extends StatefulWidget {
   const LocationSearchScreen({
@@ -52,6 +41,7 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
   bool _serviceEnabled = true;
   bool _resolvingGps = false;
   bool _locationUnavailable = false;
+  bool _askedForPermissionOnOpen = false;
   String? _searchError;
   List<PlacePrediction> _predictions = const [];
   Timer? _debounce;
@@ -81,12 +71,17 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
       _serviceEnabled = enabled;
       _permission = permission;
     });
-    if (widget.autoLocate &&
-        enabled &&
-        permission == LocationPermissionStatus.granted) {
+    if (!widget.autoLocate || !enabled) return;
+    if (permission == LocationPermissionStatus.granted) {
       await _useCurrentPosition();
+    } else if (_canAskForPermission(permission) && !_askedForPermissionOnOpen) {
+      _askedForPermissionOnOpen = true;
+      await _requestPermission();
     }
   }
+
+  bool _canAskForPermission(LocationPermissionStatus permission) =>
+      permission == LocationPermissionStatus.notRequested || permission == LocationPermissionStatus.denied;
 
   Future<void> _useCurrentPosition() async {
     setState(() {
@@ -301,6 +296,7 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
   }
 
   Widget? _statusBanner(AppLocalizations l10n) {
+    if (!widget.autoLocate) return null;
     if (!_serviceEnabled) {
       return _StatusBannerContent(
         icon: AmansiIcons.locationOff,

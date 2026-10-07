@@ -1,33 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/network/api_error_kind.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/network_providers.dart';
-
-
-class AuthState {
-  final bool isLoading;
-  final ApiException? error;
-  final String? successEvent;
-
-  const AuthState({
-    this.isLoading = false,
-    this.error,
-    this.successEvent,
-  });
-
-  AuthState copyWith({
-    bool? isLoading,
-    ApiException? error,
-    String? successEvent,
-    bool clearError = false,
-    bool clearSuccess = false,
-  }) {
-    return AuthState(
-      isLoading: isLoading ?? this.isLoading,
-      error: clearError ? null : (error ?? this.error),
-      successEvent: clearSuccess ? null : (successEvent ?? this.successEvent),
-    );
-  }
-}
+import 'auth_state.dart';
 
 class AuthNotifier extends AutoDisposeNotifier<AuthState> {
   @override
@@ -77,16 +52,6 @@ class AuthNotifier extends AutoDisposeNotifier<AuthState> {
     });
   }
 
-  Future<void> createInitialPassword(String phoneNumber, String password) async {
-    await _runAsync('createInitialPassword', () async {
-      final tokenPair = await ref.read(userAuthRepositoryProvider).createInitialPassword(phoneNumber, password);
-      await ref.read(authTokenStoreProvider).saveTokenPair(
-        accessToken: tokenPair.accessToken,
-        refreshToken: tokenPair.refreshToken,
-      );
-    });
-  }
-  
   Future<void> setPassword(String password) async {
     await _runAsync('setPassword', () async {
       

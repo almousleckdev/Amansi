@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/address_dto.dart';
 import '../../data/selected_address_store.dart';
+import '../../data/secure_selected_address_store.dart';
 import 'address_list_provider.dart';
 
 final selectedAddressStoreProvider = Provider<SelectedAddressStore>((ref) {

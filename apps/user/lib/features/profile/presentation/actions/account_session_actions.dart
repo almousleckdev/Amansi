@@ -24,9 +24,20 @@ Future<void> confirmAndLogOut(BuildContext context, WidgetRef ref) async {
     isDestructive: true,
   );
   if (!confirmed) return;
+  await _endServerSession(ref);
   await ref.read(authTokenStoreProvider).clear();
   if (!context.mounted) return;
   _returnToSignIn(context);
+}
+
+Future<void> _endServerSession(WidgetRef ref) async {
+  final accessToken = await ref.read(authTokenStoreProvider).readAccessToken();
+  if (accessToken == null) return;
+  try {
+    await ref.read(userAuthRepositoryProvider).logout(accessToken);
+  } on ApiException catch (_) {
+    return;
+  }
 }
 
 Future<void> confirmAndDeleteAccount(BuildContext context, WidgetRef ref) async {

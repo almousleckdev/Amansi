@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../addresses/presentation/screens/address_list_screen.dart';
+import '../../../feedback/presentation/screens/feedback_screen.dart';
+import '../../../invoices/presentation/screens/invoices_screen.dart';
+import '../../../reviews/presentation/screens/my_reviews_screen.dart';
 import '../actions/account_session_actions.dart';
 import '../providers/customer_profile_provider.dart';
 import 'my_account_screen.dart';
@@ -46,7 +49,7 @@ class ProfileScreen extends ConsumerWidget {
                         data: (profile) => Text(
                           profile.phoneNumber == null ? l10n.myAccountTitle : localDigitsOf(profile.phoneNumber),
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
                         ),
                         orElse: () => const ShimmerLine(width: 140),
                       ),
@@ -81,12 +84,12 @@ class ProfileScreen extends ConsumerWidget {
                 _ProfileFeatureTile(
                   icon: AmansiIcons.review,
                   label: l10n.myReviewsTitle,
-                  onTap: () => _showComingSoon(context),
+                  onTap: () => _open(context, const MyReviewsScreen()),
                 ),
                 _ProfileFeatureTile(
                   icon: AmansiIcons.orders,
                   label: l10n.invoicesTitle,
-                  onTap: () => _showComingSoon(context),
+                  onTap: () => _open(context, const InvoicesScreen()),
                 ),
               ],
             ),
@@ -97,7 +100,7 @@ class ProfileScreen extends ConsumerWidget {
                 _ProfileFeatureTile(
                   icon: AmansiIcons.help,
                   label: l10n.helpFeedbackTitle,
-                  onTap: () => _showComingSoon(context),
+                  onTap: () => _open(context, const FeedbackScreen()),
                 ),
                 _ProfileFeatureTile(
                   icon: AmansiIcons.support,
@@ -176,7 +179,7 @@ class _ProfileSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
           const SizedBox(height: AmansiSpacing.m),
           GridView.count(
             crossAxisCount: 4,

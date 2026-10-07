@@ -1,46 +1,18 @@
 import 'dart:math';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-
-class PlacePrediction {
-  const PlacePrediction({required this.placeId, required this.description});
-
-  final String placeId;
-  final String description;
-}
-
-class ResolvedPlace {
-  const ResolvedPlace({
-    required this.latitude,
-    required this.longitude,
-    this.street,
-    this.neighborhood,
-    this.city,
-  });
-
-  final double latitude;
-  final double longitude;
-  final String? street;
-  final String? neighborhood;
-  final String? city;
-}
-
-class PlaceLookupException implements Exception {
-  const PlaceLookupException(this.message);
-
-  final String message;
-
-  @override
-  String toString() => 'PlaceLookupException($message)';
-}
+import '../../../core/platform/app_identity_headers.dart';
+import 'place_prediction.dart';
+import 'resolved_place.dart';
+import 'place_lookup_exception.dart';
 
 class PlaceAutocompleteService {
-  PlaceAutocompleteService({required this._apiKey, Dio? dio})
+  PlaceAutocompleteService({required this._apiKey, required this._identity, Dio? dio})
     : _dio =
           dio ?? Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'));
 
   final String _apiKey;
+  final AppIdentityHeaders _identity;
   final Dio _dio;
   String? _sessionToken;
 
@@ -59,10 +31,11 @@ class PlaceAutocompleteService {
     if (query.trim().isEmpty) {
       return const [];
     }
+    _requireApiKey();
     try {
       final response = await _dio.post<dynamic>(
         '/places:autocomplete',
-        options: Options(headers: {'X-Goog-Api-Key': _apiKey}),
+        options: Options(headers: await _headers()),
         data: {
           'input': query,
           'sessionToken': _currentSessionToken(),
@@ -91,6 +64,18 @@ class PlaceAutocompleteService {
     }
   }
 
+  Future<Map<String, String>> _headers([Map<String, String> extra = const {}]) async => {
+        'X-Goog-Api-Key': _apiKey,
+        ...await _identity.load(),
+        ...extra,
+      };
+
+  void _requireApiKey() {
+    if (_apiKey.isNotEmpty) return;
+    debugPrint('PlaceAutocompleteService: PLACES_API_KEY is not set. Run with --dart-define-from-file=env/dev.json');
+    throw const PlaceLookupException('PLACES_API_KEY is not configured');
+  }
+
   void _logFailure(String operation, DioException error) {
     debugPrint(
       'PlaceAutocompleteService.$operation failed: '
@@ -100,15 +85,13 @@ class PlaceAutocompleteService {
   }
 
   Future<ResolvedPlace> details(String placeId) async {
+    _requireApiKey();
     try {
       final response = await _dio.get<dynamic>(
         '/places/$placeId',
         queryParameters: {'sessionToken': _currentSessionToken()},
         options: Options(
-          headers: {
-            'X-Goog-Api-Key': _apiKey,
-            'X-Goog-FieldMask': 'location,addressComponents',
-          },
+          headers: await _headers({'X-Goog-FieldMask': 'location,addressComponents'}),
         ),
       );
       _sessionToken = null;

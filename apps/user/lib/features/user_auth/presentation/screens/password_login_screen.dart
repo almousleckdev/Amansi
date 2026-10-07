@@ -6,16 +6,18 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../../../../core/network/api_error_localizer.dart';
-import '../../../../core/network/api_exception.dart';
+import '../../../../core/network/api_error_kind.dart';
 import '../../../../core/providers/network_providers.dart';
 import '../providers/auth_notifier.dart';
+import '../providers/auth_state.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/oauth_result.dart';
 
 import '../widgets/legal_consent_row.dart';
+import 'otp_verify_mode.dart';
 import 'otp_verify_screen.dart';
+import 'phone_entry_mode.dart';
 import 'phone_entry_screen.dart';
-import 'set_initial_password_screen.dart';
 import '../../../../app/app_shell.dart';
 
 
@@ -139,15 +141,7 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
           (route) => false,
         );
       } else if (next.error != null) {
-        if (next.error!.kind == ApiErrorKind.passwordNotSet) {
-          ref.read(authNotifierProvider.notifier).clearError();
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => SetInitialPasswordScreen(phoneNumber: phone),
-            ),
-          );
-        } else if (next.error!.kind == ApiErrorKind.accountNotFound) {
+        if (next.error!.kind == ApiErrorKind.passwordNotSet || next.error!.kind == ApiErrorKind.accountNotFound) {
           ref.read(authNotifierProvider.notifier).requestOtp(phone);
           Navigator.push(
             context,
@@ -197,7 +191,7 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
                       const SizedBox(height: 60),
                       Text(
                         l10n.passwordLoginTitle,
-                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w400, color: Colors.black),
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w400, color: Colors.black),
                       ),
                       const SizedBox(height: 60),
                       PhoneNumberField(

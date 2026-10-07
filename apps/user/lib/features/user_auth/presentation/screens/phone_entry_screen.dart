@@ -6,18 +6,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../../../core/network/api_error_localizer.dart';
 import '../providers/auth_notifier.dart';
+import '../providers/auth_state.dart';
 import '../../../../core/providers/network_providers.dart';
 import '../../data/oauth_result.dart';
-
 import '../../../../l10n/generated/app_localizations.dart';
-
 import '../widgets/legal_consent_row.dart';
-
+import 'otp_verify_mode.dart';
 import 'otp_verify_screen.dart';
 import 'password_login_screen.dart';
 import '../../../../app/app_shell.dart';
-
-enum PhoneEntryMode { initial, linkAfterOAuth }
+import 'phone_entry_mode.dart';
 
 class PhoneEntryScreen extends ConsumerStatefulWidget {
   const PhoneEntryScreen({
@@ -228,7 +226,7 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
                             ? l10n.linkPhoneTitle
                             : l10n.authWelcomeTitle,
                         style: const TextStyle(
-                          fontSize: 20,
+                          fontSize: 18,
                           fontWeight: FontWeight.w400,
                           color: Colors.black,
                         ),

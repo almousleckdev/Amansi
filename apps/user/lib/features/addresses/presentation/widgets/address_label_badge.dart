@@ -1,14 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-
-enum AddressLabel { home, office, custom }
-
-AddressLabel addressLabelOf(String label) {
-  if (label == 'Home') return AddressLabel.home;
-  if (label == 'Office') return AddressLabel.office;
-  return AddressLabel.custom;
-}
+import 'address_label.dart';
 
 class AddressLabelBadge extends StatelessWidget {
   const AddressLabelBadge({super.key, required this.label});
@@ -40,4 +33,10 @@ class AddressLabelBadge extends StatelessWidget {
       ),
     );
   }
+}
+
+AddressLabel addressLabelOf(String label) {
+  if (label == 'Home') return AddressLabel.home;
+  if (label == 'Office') return AddressLabel.office;
+  return AddressLabel.custom;
 }
