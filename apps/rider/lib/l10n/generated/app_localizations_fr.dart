@@ -182,6 +182,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notificationsTooltip => 'Notifications';
 
   @override
+  String get refreshTooltip => 'Actualiser';
+
+  @override
   String get newDeliveryOffer => 'Nouvelle offre de livraison';
 
   @override
@@ -282,6 +285,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Trop de codes incorrects. Contactez le support pour terminer cette livraison.';
 
   @override
+  String get errorNotAtPickup =>
+      'Vous n\'êtes pas encore au restaurant. Rapprochez-vous pour confirmer votre arrivée.';
+
+  @override
+  String get errorNotAtDropoff =>
+      'Vous n\'êtes pas encore à l\'adresse de livraison. Rapprochez-vous pour confirmer votre arrivée.';
+
+  @override
+  String get errorLocationUnavailable =>
+      'Votre position est indisponible. Vérifiez que le partage de position est activé.';
+
+  @override
   String get errorDeliveryNotReleasable =>
       'Cette livraison ne peut plus être abandonnée.';
 
@@ -293,6 +308,52 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get retryAction => 'Réessayer';
+
+  @override
+  String get ordersSwipeDetails => 'Détails';
+
+  @override
+  String get ordersSwipeDelete => 'Supprimer';
+
+  @override
+  String get historyRemoveTitle => 'Retirer cette livraison ?';
+
+  @override
+  String get historyRemoveMessage =>
+      'Elle disparaît de votre liste. Vos gains ne changent pas.';
+
+  @override
+  String get historyRemoveAction => 'Retirer';
+
+  @override
+  String get historyRemovedMessage => 'Livraison retirée';
+
+  @override
+  String get deliveryDetailsTitle => 'Détails de la livraison';
+
+  @override
+  String get deliveryDetailsItems => 'Articles';
+
+  @override
+  String get deliveryDetailsRestaurant => 'Restaurant';
+
+  @override
+  String get deliveryDetailsDropoff => 'Adresse de livraison';
+
+  @override
+  String get deliveryDetailsDistance => 'Distance';
+
+  @override
+  String get deliveryDetailsEarning => 'Votre gain';
+
+  @override
+  String get deliveryDetailsAccepted => 'Acceptée';
+
+  @override
+  String get deliveryDetailsEnded => 'Terminée';
+
+  @override
+  String get deliveryDetailsReason => 'Raison';
 
   @override
   String get cancelAction => 'Annuler';
@@ -583,6 +644,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get payoutAccountHint => 'E-mail ou identifiant du compte';
 
   @override
+  String get payoutCodeHint => 'Code à 4 chiffres';
+
+  @override
+  String get payoutSendCode => 'Envoyez-moi un code';
+
+  @override
+  String get payoutCodeSent => 'Un code vous a été envoyé par SMS.';
+
+  @override
+  String get errorPayoutAccountRecentlyChanged =>
+      'Votre compte de paiement a été modifié récemment. Les retraits vers ce compte s\'ouvrent après 24 heures.';
+
+  @override
   String get saveAction => 'Enregistrer';
 
   @override
@@ -684,6 +758,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get notificationDeliveryCancelledTitle => 'Livraison annulée';
+
+  @override
+  String notificationDeliveryCancelledBody(String orderReference) {
+    return 'Le client a annulé la commande $orderReference avant la récupération.';
+  }
+
+  @override
+  String get deliveryCancelledMessage => 'Le client a annulé cette livraison.';
+
+  @override
   String get notificationUnknownTitle => 'Notification';
 
   @override
@@ -763,6 +848,38 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sendAction => 'Envoyer';
+
+  @override
+  String get feedbackIssueTitle => 'Signaler un problème de l\'app';
+
+  @override
+  String get feedbackIssueSubtitle => 'Quelque chose ne fonctionne pas';
+
+  @override
+  String get feedbackIssueHint => 'Décrivez ce qui s\'est mal passé';
+
+  @override
+  String get feedbackImprovementTitle => 'Suggérer une amélioration';
+
+  @override
+  String get feedbackImprovementSubtitle => 'Une idée pour améliorer Amansi';
+
+  @override
+  String get feedbackImprovementHint => 'Décrivez votre idée';
+
+  @override
+  String get feedbackReviewTitle => 'Noter Amansi';
+
+  @override
+  String get feedbackReviewSubtitle =>
+      'Dites-nous ce que vous pensez de l\'app';
+
+  @override
+  String get feedbackReviewHint => 'Ajoutez un commentaire (facultatif)';
+
+  @override
+  String get feedbackSentMessage =>
+      'Merci. Votre message est arrivé à l\'équipe Amansi.';
 
   @override
   String get reportSentMessage => 'Votre message a été envoyé au support.';
@@ -853,4 +970,112 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get viewAllAction => 'Tout voir';
+
+  @override
+  String get resubmitFixApplicationAction => 'Corriger et renvoyer';
+
+  @override
+  String get resubmitScreenTitle => 'Corrigez votre dossier';
+
+  @override
+  String get resubmitReasonTitle => 'Motif du refus';
+
+  @override
+  String get resubmitIntro =>
+      'Vérifiez vos informations, remplacez les documents manquants ou illisibles, puis renvoyez votre dossier.';
+
+  @override
+  String get resubmitFinalDecisionNote =>
+      'Cette décision est définitive et le dossier ne peut pas être renvoyé. Contactez le support si vous pensez qu\'il s\'agit d\'une erreur.';
+
+  @override
+  String get resubmitPersonalSection => 'Informations personnelles';
+
+  @override
+  String get resubmitEmergencySection => 'Contact d\'urgence';
+
+  @override
+  String get resubmitVehicleSection => 'Véhicule et pièce d\'identité';
+
+  @override
+  String get resubmitDocumentsSection => 'Documents';
+
+  @override
+  String get resubmitFirstName => 'Prénom';
+
+  @override
+  String get resubmitLastName => 'Nom';
+
+  @override
+  String get resubmitProvince => 'Région';
+
+  @override
+  String get resubmitCity => 'Ville';
+
+  @override
+  String get resubmitContactName => 'Nom du contact';
+
+  @override
+  String get resubmitContactRelationship => 'Lien (ex. Frère)';
+
+  @override
+  String get resubmitContactPhone => 'Numéro du contact';
+
+  @override
+  String get resubmitNationalId => 'Numéro de pièce d\'identité';
+
+  @override
+  String get resubmitPlate => 'Numéro de plaque';
+
+  @override
+  String get resubmitColor => 'Couleur du véhicule';
+
+  @override
+  String get resubmitVehicleBicycle => 'Vélo';
+
+  @override
+  String get resubmitVehicleMotorcycle => 'Moto';
+
+  @override
+  String get resubmitVehicleCar => 'Voiture';
+
+  @override
+  String get resubmitSubmitAction => 'Renvoyer le dossier';
+
+  @override
+  String get resubmitDocumentUploaded => 'Envoyé';
+
+  @override
+  String get resubmitDocumentMissing => 'Manquant, veuillez l\'envoyer';
+
+  @override
+  String get resubmitDocumentReplace => 'Remplacer';
+
+  @override
+  String get resubmitDocumentUpload => 'Envoyer';
+
+  @override
+  String get resubmitDocProfilePhoto => 'Photo personnelle';
+
+  @override
+  String get resubmitDocIdFront => 'Pièce d\'identité, recto';
+
+  @override
+  String get resubmitDocIdBack => 'Pièce d\'identité, verso';
+
+  @override
+  String get resubmitDocLicenseFront => 'Permis de conduire, recto';
+
+  @override
+  String get resubmitDocLicenseBack => 'Permis de conduire, verso';
+
+  @override
+  String get resubmitDocVehicleRegistration => 'Carte grise';
+
+  @override
+  String get resubmitInReviewTitle => 'Dossier renvoyé';
+
+  @override
+  String get resubmitUploadFailed =>
+      'Le document n\'a pas pu être envoyé. Vérifiez votre connexion et réessayez.';
 }

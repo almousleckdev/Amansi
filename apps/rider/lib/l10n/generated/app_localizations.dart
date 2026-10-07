@@ -416,6 +416,12 @@ abstract class AppLocalizations {
   /// **'Notifications'**
   String get notificationsTooltip;
 
+  /// No description provided for @refreshTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actualiser'**
+  String get refreshTooltip;
+
   /// No description provided for @newDeliveryOffer.
   ///
   /// In fr, this message translates to:
@@ -584,6 +590,24 @@ abstract class AppLocalizations {
   /// **'Trop de codes incorrects. Contactez le support pour terminer cette livraison.'**
   String get errorDeliveryCodeLocked;
 
+  /// No description provided for @errorNotAtPickup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n\'êtes pas encore au restaurant. Rapprochez-vous pour confirmer votre arrivée.'**
+  String get errorNotAtPickup;
+
+  /// No description provided for @errorNotAtDropoff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n\'êtes pas encore à l\'adresse de livraison. Rapprochez-vous pour confirmer votre arrivée.'**
+  String get errorNotAtDropoff;
+
+  /// No description provided for @errorLocationUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre position est indisponible. Vérifiez que le partage de position est activé.'**
+  String get errorLocationUnavailable;
+
   /// No description provided for @errorDeliveryNotReleasable.
   ///
   /// In fr, this message translates to:
@@ -607,6 +631,96 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Réessayer'**
   String get retryAction;
+
+  /// No description provided for @ordersSwipeDetails.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détails'**
+  String get ordersSwipeDetails;
+
+  /// No description provided for @ordersSwipeDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get ordersSwipeDelete;
+
+  /// No description provided for @historyRemoveTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer cette livraison ?'**
+  String get historyRemoveTitle;
+
+  /// No description provided for @historyRemoveMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Elle disparaît de votre liste. Vos gains ne changent pas.'**
+  String get historyRemoveMessage;
+
+  /// No description provided for @historyRemoveAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get historyRemoveAction;
+
+  /// No description provided for @historyRemovedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison retirée'**
+  String get historyRemovedMessage;
+
+  /// No description provided for @deliveryDetailsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détails de la livraison'**
+  String get deliveryDetailsTitle;
+
+  /// No description provided for @deliveryDetailsItems.
+  ///
+  /// In fr, this message translates to:
+  /// **'Articles'**
+  String get deliveryDetailsItems;
+
+  /// No description provided for @deliveryDetailsRestaurant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurant'**
+  String get deliveryDetailsRestaurant;
+
+  /// No description provided for @deliveryDetailsDropoff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse de livraison'**
+  String get deliveryDetailsDropoff;
+
+  /// No description provided for @deliveryDetailsDistance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Distance'**
+  String get deliveryDetailsDistance;
+
+  /// No description provided for @deliveryDetailsEarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre gain'**
+  String get deliveryDetailsEarning;
+
+  /// No description provided for @deliveryDetailsAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acceptée'**
+  String get deliveryDetailsAccepted;
+
+  /// No description provided for @deliveryDetailsEnded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminée'**
+  String get deliveryDetailsEnded;
+
+  /// No description provided for @deliveryDetailsReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Raison'**
+  String get deliveryDetailsReason;
 
   /// No description provided for @cancelAction.
   ///
@@ -1124,6 +1238,30 @@ abstract class AppLocalizations {
   /// **'E-mail ou identifiant du compte'**
   String get payoutAccountHint;
 
+  /// No description provided for @payoutCodeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code à 4 chiffres'**
+  String get payoutCodeHint;
+
+  /// No description provided for @payoutSendCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyez-moi un code'**
+  String get payoutSendCode;
+
+  /// No description provided for @payoutCodeSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un code vous a été envoyé par SMS.'**
+  String get payoutCodeSent;
+
+  /// No description provided for @errorPayoutAccountRecentlyChanged.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte de paiement a été modifié récemment. Les retraits vers ce compte s\'ouvrent après 24 heures.'**
+  String get errorPayoutAccountRecentlyChanged;
+
   /// No description provided for @saveAction.
   ///
   /// In fr, this message translates to:
@@ -1304,6 +1442,24 @@ abstract class AppLocalizations {
   /// **'{reason}'**
   String notificationRejectedBody(String reason);
 
+  /// No description provided for @notificationDeliveryCancelledTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison annulée'**
+  String get notificationDeliveryCancelledTitle;
+
+  /// No description provided for @notificationDeliveryCancelledBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client a annulé la commande {orderReference} avant la récupération.'**
+  String notificationDeliveryCancelledBody(String orderReference);
+
+  /// No description provided for @deliveryCancelledMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client a annulé cette livraison.'**
+  String get deliveryCancelledMessage;
+
   /// No description provided for @notificationUnknownTitle.
   ///
   /// In fr, this message translates to:
@@ -1441,6 +1597,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Envoyer'**
   String get sendAction;
+
+  /// No description provided for @feedbackIssueTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler un problème de l\'app'**
+  String get feedbackIssueTitle;
+
+  /// No description provided for @feedbackIssueSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quelque chose ne fonctionne pas'**
+  String get feedbackIssueSubtitle;
+
+  /// No description provided for @feedbackIssueHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décrivez ce qui s\'est mal passé'**
+  String get feedbackIssueHint;
+
+  /// No description provided for @feedbackImprovementTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suggérer une amélioration'**
+  String get feedbackImprovementTitle;
+
+  /// No description provided for @feedbackImprovementSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une idée pour améliorer Amansi'**
+  String get feedbackImprovementSubtitle;
+
+  /// No description provided for @feedbackImprovementHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décrivez votre idée'**
+  String get feedbackImprovementHint;
+
+  /// No description provided for @feedbackReviewTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Noter Amansi'**
+  String get feedbackReviewTitle;
+
+  /// No description provided for @feedbackReviewSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dites-nous ce que vous pensez de l\'app'**
+  String get feedbackReviewSubtitle;
+
+  /// No description provided for @feedbackReviewHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez un commentaire (facultatif)'**
+  String get feedbackReviewHint;
+
+  /// No description provided for @feedbackSentMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci. Votre message est arrivé à l\'équipe Amansi.'**
+  String get feedbackSentMessage;
 
   /// No description provided for @reportSentMessage.
   ///
@@ -1597,6 +1813,216 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Tout voir'**
   String get viewAllAction;
+
+  /// No description provided for @resubmitFixApplicationAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corriger et renvoyer'**
+  String get resubmitFixApplicationAction;
+
+  /// No description provided for @resubmitScreenTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corrigez votre dossier'**
+  String get resubmitScreenTitle;
+
+  /// No description provided for @resubmitReasonTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif du refus'**
+  String get resubmitReasonTitle;
+
+  /// No description provided for @resubmitIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez vos informations, remplacez les documents manquants ou illisibles, puis renvoyez votre dossier.'**
+  String get resubmitIntro;
+
+  /// No description provided for @resubmitFinalDecisionNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette décision est définitive et le dossier ne peut pas être renvoyé. Contactez le support si vous pensez qu\'il s\'agit d\'une erreur.'**
+  String get resubmitFinalDecisionNote;
+
+  /// No description provided for @resubmitPersonalSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations personnelles'**
+  String get resubmitPersonalSection;
+
+  /// No description provided for @resubmitEmergencySection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contact d\'urgence'**
+  String get resubmitEmergencySection;
+
+  /// No description provided for @resubmitVehicleSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Véhicule et pièce d\'identité'**
+  String get resubmitVehicleSection;
+
+  /// No description provided for @resubmitDocumentsSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Documents'**
+  String get resubmitDocumentsSection;
+
+  /// No description provided for @resubmitFirstName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prénom'**
+  String get resubmitFirstName;
+
+  /// No description provided for @resubmitLastName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get resubmitLastName;
+
+  /// No description provided for @resubmitProvince.
+  ///
+  /// In fr, this message translates to:
+  /// **'Région'**
+  String get resubmitProvince;
+
+  /// No description provided for @resubmitCity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville'**
+  String get resubmitCity;
+
+  /// No description provided for @resubmitContactName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du contact'**
+  String get resubmitContactName;
+
+  /// No description provided for @resubmitContactRelationship.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien (ex. Frère)'**
+  String get resubmitContactRelationship;
+
+  /// No description provided for @resubmitContactPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro du contact'**
+  String get resubmitContactPhone;
+
+  /// No description provided for @resubmitNationalId.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de pièce d\'identité'**
+  String get resubmitNationalId;
+
+  /// No description provided for @resubmitPlate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de plaque'**
+  String get resubmitPlate;
+
+  /// No description provided for @resubmitColor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couleur du véhicule'**
+  String get resubmitColor;
+
+  /// No description provided for @resubmitVehicleBicycle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vélo'**
+  String get resubmitVehicleBicycle;
+
+  /// No description provided for @resubmitVehicleMotorcycle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moto'**
+  String get resubmitVehicleMotorcycle;
+
+  /// No description provided for @resubmitVehicleCar.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voiture'**
+  String get resubmitVehicleCar;
+
+  /// No description provided for @resubmitSubmitAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer le dossier'**
+  String get resubmitSubmitAction;
+
+  /// No description provided for @resubmitDocumentUploaded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyé'**
+  String get resubmitDocumentUploaded;
+
+  /// No description provided for @resubmitDocumentMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manquant, veuillez l\'envoyer'**
+  String get resubmitDocumentMissing;
+
+  /// No description provided for @resubmitDocumentReplace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remplacer'**
+  String get resubmitDocumentReplace;
+
+  /// No description provided for @resubmitDocumentUpload.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get resubmitDocumentUpload;
+
+  /// No description provided for @resubmitDocProfilePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo personnelle'**
+  String get resubmitDocProfilePhoto;
+
+  /// No description provided for @resubmitDocIdFront.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièce d\'identité, recto'**
+  String get resubmitDocIdFront;
+
+  /// No description provided for @resubmitDocIdBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièce d\'identité, verso'**
+  String get resubmitDocIdBack;
+
+  /// No description provided for @resubmitDocLicenseFront.
+  ///
+  /// In fr, this message translates to:
+  /// **'Permis de conduire, recto'**
+  String get resubmitDocLicenseFront;
+
+  /// No description provided for @resubmitDocLicenseBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Permis de conduire, verso'**
+  String get resubmitDocLicenseBack;
+
+  /// No description provided for @resubmitDocVehicleRegistration.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte grise'**
+  String get resubmitDocVehicleRegistration;
+
+  /// No description provided for @resubmitInReviewTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dossier renvoyé'**
+  String get resubmitInReviewTitle;
+
+  /// No description provided for @resubmitUploadFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le document n\'a pas pu être envoyé. Vérifiez votre connexion et réessayez.'**
+  String get resubmitUploadFailed;
 }
 
 class _AppLocalizationsDelegate

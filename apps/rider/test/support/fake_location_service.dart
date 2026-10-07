@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:rider_app/core/location/geo_position.dart';
 import 'package:rider_app/core/location/location_permission_status.dart';
 import 'package:rider_app/core/location/location_service.dart';
@@ -25,6 +27,11 @@ class FakeLocationService implements LocationService {
 
   @override
   Future<GeoPosition> currentPosition() async => position;
+
+  final StreamController<GeoPosition> positions = StreamController<GeoPosition>.broadcast();
+
+  @override
+  Stream<GeoPosition> positionStream() => positions.stream;
 
   @override
   Future<void> openAppSettings() async => settingsOpened++;

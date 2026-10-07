@@ -119,6 +119,11 @@ class FakeDispatchRepository implements DispatchRepository {
   }
 
   @override
+  Future<void> removeFromHistory(String deliveryId) async {
+    _record('removeFromHistory:$deliveryId');
+  }
+
+  @override
   Future<DaySummaryDto> daySummary() async {
     _record('daySummary');
     return summary;

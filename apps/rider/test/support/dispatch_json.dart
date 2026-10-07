@@ -63,7 +63,7 @@ Map<String, dynamic> historyEntryJson({
   String reference = 'AMS-4586EFGH',
   String? reason,
 }) => {
-  'deliveryId': 'delivery-2',
+  'deliveryId': 'delivery-$reference',
   'orderReference': reference,
   'outcome': outcome,
   'releaseReason': reason,

@@ -42,9 +42,13 @@ String? _messageForCode(AppLocalizations l10n, String? code) => switch (code) {
   'DELIVERY_STATE_CONFLICT' => l10n.errorDeliveryStateConflict,
   'WRONG_DELIVERY_CODE' => l10n.errorWrongDeliveryCode,
   'DELIVERY_CODE_LOCKED' => l10n.errorDeliveryCodeLocked,
+  'NOT_AT_PICKUP' => l10n.errorNotAtPickup,
+  'NOT_AT_DROPOFF' => l10n.errorNotAtDropoff,
+  'LOCATION_UNAVAILABLE' => l10n.errorLocationUnavailable,
   'DELIVERY_NOT_RELEASABLE' => l10n.errorDeliveryNotReleasable,
   'WITHDRAWAL_BELOW_MINIMUM' => l10n.errorWithdrawalBelowMinimum,
   'INSUFFICIENT_BALANCE' => l10n.errorInsufficientBalance,
+  'PAYOUT_ACCOUNT_RECENTLY_CHANGED' => l10n.errorPayoutAccountRecentlyChanged,
   'PAYOUT_ACCOUNT_REQUIRED' => l10n.errorPayoutAccountRequired,
   _ => null,
 };

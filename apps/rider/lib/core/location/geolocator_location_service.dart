@@ -7,6 +7,8 @@ import 'location_service.dart';
 class GeolocatorLocationService implements LocationService {
   const GeolocatorLocationService();
 
+  static const _distanceFilterMeters = 5;
+
   @override
   Future<LocationPermissionStatus> checkPermission() async => _map(await Geolocator.checkPermission());
 
@@ -21,6 +23,12 @@ class GeolocatorLocationService implements LocationService {
     final position = await Geolocator.getCurrentPosition();
     return GeoPosition(latitude: position.latitude, longitude: position.longitude);
   }
+
+  @override
+  Stream<GeoPosition> positionStream() =>
+      Geolocator.getPositionStream(
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: _distanceFilterMeters),
+      ).map((position) => GeoPosition(latitude: position.latitude, longitude: position.longitude));
 
   @override
   Future<void> openAppSettings() => Geolocator.openAppSettings();

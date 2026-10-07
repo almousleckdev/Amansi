@@ -18,6 +18,9 @@ class ApiClient {
   Future<Response<dynamic>> put(String path, {Object? data, String? bearerToken}) =>
       _send(() => dio.put<dynamic>(path, data: data, options: _optionsFor(bearerToken)));
 
+  Future<Response<dynamic>> delete(String path, {String? bearerToken}) =>
+      _send(() => dio.delete<dynamic>(path, options: _optionsFor(bearerToken)));
+
   ApiException mapError(DioException error) => _mapError(error);
 
   Options? _optionsFor(String? bearerToken) =>

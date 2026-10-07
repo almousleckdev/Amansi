@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../providers/auth_token_store_provider.dart';
+import '../network/api_exception.dart';
+import '../providers/network_providers.dart';
 import 'session_state.dart';
 
 class SessionController extends AsyncNotifier<SessionState> {
@@ -13,7 +14,16 @@ class SessionController extends AsyncNotifier<SessionState> {
   void signIn() => state = const AsyncData(SessionState.signedIn);
 
   Future<void> signOut() async {
-    await ref.read(authTokenStoreProvider).clear();
+    final store = ref.read(authTokenStoreProvider);
+    final accessToken = await store.readAccessToken();
+    if (accessToken != null) {
+      try {
+        await ref.read(driverAuthRepositoryProvider).logout(accessToken);
+      } on ApiException {
+        await store.clear();
+      }
+    }
+    await store.clear();
     state = const AsyncData(SessionState.signedOut);
   }
 

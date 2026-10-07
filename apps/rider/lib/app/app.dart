@@ -18,6 +18,7 @@ class RiderApp extends ConsumerWidget {
       locale: ref.watch(localeProvider).valueOrNull,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: AmansiTheme.material(),
+      builder: (context, child) => AmansiTextScaleGuard(child: child ?? const SizedBox.shrink()),
       home: const SessionGate(),
     );
   }

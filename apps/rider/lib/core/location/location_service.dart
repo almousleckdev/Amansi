@@ -10,5 +10,7 @@ abstract interface class LocationService {
 
   Future<GeoPosition> currentPosition();
 
+  Stream<GeoPosition> positionStream();
+
   Future<void> openAppSettings();
 }

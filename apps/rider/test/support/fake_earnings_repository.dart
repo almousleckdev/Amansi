@@ -48,8 +48,13 @@ class FakeEarningsRepository implements EarningsRepository {
   }
 
   @override
-  Future<PayoutAccountDto> savePayoutAccount(String accountReference) async {
-    _record('savePayoutAccount:$accountReference');
+  Future<void> sendPayoutAccountCode() async {
+    _record('sendPayoutAccountCode');
+  }
+
+  @override
+  Future<PayoutAccountDto> savePayoutAccount(String accountReference, String verificationCode) async {
+    _record('savePayoutAccount:$accountReference:$verificationCode');
     account = PayoutAccountDto.fromJson(payoutAccountJson(reference: accountReference));
     return account!;
   }
