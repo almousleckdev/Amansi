@@ -1,7 +1,7 @@
 package com.amansi.paymentscommission.interfaces;
 
 import com.amansi.paymentscommission.application.VendorFinanceService;
-import com.amansi.paymentscommission.interfaces.LedgerResponses.VendorLedgerResponse;
+import com.amansi.paymentscommission.interfaces.VendorLedgerResponse;
 import com.amansi.sharedkernel.PageRequest;
 import com.amansi.sharedkernel.ReportPeriod;
 import org.jspecify.annotations.Nullable;

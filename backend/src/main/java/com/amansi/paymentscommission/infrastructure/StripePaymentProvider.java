@@ -1,5 +1,6 @@
 package com.amansi.paymentscommission.infrastructure;
 
+import com.amansi.paymentscommission.domain.ProviderPaymentStateStatus;
 import com.amansi.paymentscommission.domain.CancelResult;
 import com.amansi.paymentscommission.domain.InvalidWebhookException;
 import com.amansi.paymentscommission.domain.PaymentEvent;
@@ -84,11 +85,11 @@ public class StripePaymentProvider implements PaymentProvider {
         }
     }
 
-    private static ProviderPaymentState.Status statusOf(String stripeStatus) {
+    private static ProviderPaymentStateStatus statusOf(String stripeStatus) {
         return switch (stripeStatus) {
-            case SUCCEEDED -> ProviderPaymentState.Status.SUCCEEDED;
-            case CANCELED -> ProviderPaymentState.Status.CANCELLED;
-            default -> ProviderPaymentState.Status.PENDING;
+            case SUCCEEDED -> ProviderPaymentStateStatus.SUCCEEDED;
+            case CANCELED -> ProviderPaymentStateStatus.CANCELLED;
+            default -> ProviderPaymentStateStatus.PENDING;
         };
     }
 

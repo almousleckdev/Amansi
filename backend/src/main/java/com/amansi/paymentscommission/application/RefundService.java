@@ -6,8 +6,6 @@ import com.amansi.paymentscommission.domain.PaymentStatus;
 import com.amansi.paymentscommission.domain.PaymentSystemRepository;
 import com.amansi.paymentscommission.domain.ProviderRefund;
 import com.amansi.platform.api.ProviderUnavailableException;
-import com.amansi.sharedkernel.Money;
-import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -66,10 +64,10 @@ public class RefundService {
         return RefundStart.STARTED;
     }
 
-    private Claim claim(UUID paymentId, boolean onlyFailed) {
+    private RefundServiceClaim claim(UUID paymentId, boolean onlyFailed) {
         var found = payments.findByIdForUpdate(paymentId);
         if (found.isEmpty()) {
-            return new Claim(RefundStart.NOT_FOUND, null);
+            return new RefundServiceClaim(RefundStart.NOT_FOUND, null);
         }
         var payment = found.get();
         var now = clock.instant();
@@ -79,10 +77,10 @@ public class RefundService {
         } else if (!onlyFailed && isStuck(payment, now)) {
             payment.reclaimRefund(now);
         } else {
-            return new Claim(RefundStart.NOT_CLAIMED, null);
+            return new RefundServiceClaim(RefundStart.NOT_CLAIMED, null);
         }
         payments.save(payment);
-        return new Claim(RefundStart.STARTED,
+        return new RefundServiceClaim(RefundStart.STARTED,
             new RefundRequest(payment.providerReference(), payment.amount(), payment.refundIdempotencyKey()));
     }
 
@@ -122,9 +120,4 @@ public class RefundService {
         }
     }
 
-    private record Claim(RefundStart outcome, @Nullable RefundRequest request) {
-    }
-
-    private record RefundRequest(String providerReference, Money amount, String idempotencyKey) {
-    }
 }

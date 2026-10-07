@@ -1,5 +1,6 @@
 package com.amansi.paymentscommission.interfaces;
 
+import com.amansi.paymentscommission.domain.ProviderPaymentStateStatus;
 import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
@@ -299,7 +300,7 @@ class PaymentControllerIntegrationTests extends PostgresRedisIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("PENDING"));
 
-        provider.providerSays(reference, new ProviderPaymentState(ProviderPaymentState.Status.SUCCEEDED, 6890, "XOF"));
+        provider.providerSays(reference, new ProviderPaymentState(ProviderPaymentStateStatus.SUCCEEDED, 6890, "XOF"));
 
         mockMvc.perform(post(paymentUrl(orderId) + "/confirm").header("Authorization", customerToken))
             .andExpect(status().isOk())

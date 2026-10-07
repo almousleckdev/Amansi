@@ -79,7 +79,7 @@ public class DriverWithdrawal {
     private void requireRequested() {
         if (status != WithdrawalStatus.REQUESTED) {
             throw new ConflictException(
-                "this withdrawal was already handled", "WITHDRAWAL_ALREADY_HANDLED", Map.of("status", status.name()));
+                "this withdrawal was already handled", "WITHDRAWAL_ALREADY_HANDLED", Map.of("currentStatus", status.name()));
         }
     }
 

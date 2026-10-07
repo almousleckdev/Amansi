@@ -1,5 +1,6 @@
 package com.amansi.paymentscommission.application;
 
+import com.amansi.paymentscommission.domain.ProviderPaymentStateStatus;
 import com.amansi.cartordering.application.OrderPaymentService;
 import com.amansi.cartordering.application.OrderService;
 import com.amansi.cartordering.application.VendorOrderService;
@@ -183,7 +184,7 @@ class PaymentFlowIntegrationTests extends PostgresIntegrationTest {
         var orderId = pendingOrder(customer);
         var reference = startAndGetReference(customer, orderId);
         webhook("evt_paid_" + orderId, PaymentEventType.PAYMENT_SUCCEEDED, reference, 6890);
-        asCustomer(customer, () -> orders.cancel(customer, orderId));
+        asCustomer(customer, () -> orders.cancel(customer, orderId, "changed my mind"));
         return system.findByProviderReferenceForUpdate(reference).orElseThrow();
     }
 
@@ -283,7 +284,7 @@ class PaymentFlowIntegrationTests extends PostgresIntegrationTest {
     }
 
     private void providerSaysPaid(String reference, long amount) {
-        provider.providerSays(reference, new ProviderPaymentState(ProviderPaymentState.Status.SUCCEEDED, amount, "XOF"));
+        provider.providerSays(reference, new ProviderPaymentState(ProviderPaymentStateStatus.SUCCEEDED, amount, "XOF"));
     }
 
     @Test
@@ -358,7 +359,7 @@ class PaymentFlowIntegrationTests extends PostgresIntegrationTest {
         var customer = UUID.randomUUID();
         var orderId = pendingOrder(customer);
         var reference = startAndGetReference(customer, orderId);
-        provider.providerSays(reference, new ProviderPaymentState(ProviderPaymentState.Status.CANCELLED, 6890, "XOF"));
+        provider.providerSays(reference, new ProviderPaymentState(ProviderPaymentStateStatus.CANCELLED, 6890, "XOF"));
 
         var confirmed = asCustomer(customer, () -> payments.confirm(customer, orderId));
 
@@ -399,7 +400,7 @@ class PaymentFlowIntegrationTests extends PostgresIntegrationTest {
         var orderId = pendingOrder(customer);
         var reference = startAndGetReference(customer, orderId);
         seed.setPaymentCreatedAt(system.findByProviderReferenceForUpdate(reference).orElseThrow().id(), NOON.minusSeconds(60));
-        asCustomer(customer, () -> orders.cancel(customer, orderId));
+        asCustomer(customer, () -> orders.cancel(customer, orderId, "changed my mind"));
         provider.cancelResult(CancelResult.ALREADY_SUCCEEDED);
         providerSaysPaid(reference, 6890);
 
@@ -581,7 +582,7 @@ class PaymentFlowIntegrationTests extends PostgresIntegrationTest {
         var reference = startAndGetReference(customer, orderId);
         webhook("evt_1", PaymentEventType.PAYMENT_SUCCEEDED, reference, 6890);
 
-        asCustomer(customer, () -> orders.cancel(customer, orderId));
+        asCustomer(customer, () -> orders.cancel(customer, orderId, "changed my mind"));
         reconciler.runOnce();
 
         assertThat(seed.orderStatus(orderId)).isEqualTo("CANCELLED");
@@ -594,7 +595,7 @@ class PaymentFlowIntegrationTests extends PostgresIntegrationTest {
         var orderId = pendingOrder(customer);
         var reference = startAndGetReference(customer, orderId);
 
-        asCustomer(customer, () -> orders.cancel(customer, orderId));
+        asCustomer(customer, () -> orders.cancel(customer, orderId, "changed my mind"));
         reconciler.runOnce();
 
         assertThat(provider.cancelledReferences()).containsExactly(reference);
@@ -606,7 +607,7 @@ class PaymentFlowIntegrationTests extends PostgresIntegrationTest {
         var customer = UUID.randomUUID();
         var orderId = pendingOrder(customer);
         var reference = startAndGetReference(customer, orderId);
-        asCustomer(customer, () -> orders.cancel(customer, orderId));
+        asCustomer(customer, () -> orders.cancel(customer, orderId, "changed my mind"));
         provider.cancelResult(CancelResult.ALREADY_SUCCEEDED);
 
         reconciler.runOnce();
@@ -637,7 +638,7 @@ class PaymentFlowIntegrationTests extends PostgresIntegrationTest {
         var reference = startAndGetReference(customer, orderId);
         webhook("evt_1", PaymentEventType.PAYMENT_SUCCEEDED, reference, 6890);
         provider.refundsSucceedImmediately(false);
-        asCustomer(customer, () -> orders.cancel(customer, orderId));
+        asCustomer(customer, () -> orders.cancel(customer, orderId, "changed my mind"));
 
         reconciler.runOnce();
 
@@ -655,7 +656,7 @@ class PaymentFlowIntegrationTests extends PostgresIntegrationTest {
         var reference = startAndGetReference(customer, orderId);
         webhook("evt_1", PaymentEventType.PAYMENT_SUCCEEDED, reference, 6890);
         provider.failRefunds(true);
-        asCustomer(customer, () -> orders.cancel(customer, orderId));
+        asCustomer(customer, () -> orders.cancel(customer, orderId, "changed my mind"));
 
         reconciler.runOnce();
 
@@ -692,8 +693,8 @@ class PaymentFlowIntegrationTests extends PostgresIntegrationTest {
         var secondRef = startAndGetReference(second, secondOrder);
         webhook("evt_1", PaymentEventType.PAYMENT_SUCCEEDED, firstRef, 6890);
         webhook("evt_2", PaymentEventType.PAYMENT_SUCCEEDED, secondRef, 6890);
-        asCustomer(first, () -> orders.cancel(first, firstOrder));
-        asCustomer(second, () -> orders.cancel(second, secondOrder));
+        asCustomer(first, () -> orders.cancel(first, firstOrder, "changed my mind"));
+        asCustomer(second, () -> orders.cancel(second, secondOrder, "changed my mind"));
         var captured = system.findByStatus(PaymentStatus.CAPTURED, 10);
         var crashing = captured.getFirst();
         var other = captured.getLast();
@@ -714,8 +715,8 @@ class PaymentFlowIntegrationTests extends PostgresIntegrationTest {
         var secondOrder = pendingOrder(second);
         startAndGetReference(first, firstOrder);
         startAndGetReference(second, secondOrder);
-        asCustomer(first, () -> orders.cancel(first, firstOrder));
-        asCustomer(second, () -> orders.cancel(second, secondOrder));
+        asCustomer(first, () -> orders.cancel(first, firstOrder, "changed my mind"));
+        asCustomer(second, () -> orders.cancel(second, secondOrder, "changed my mind"));
         var pending = system.findByStatus(PaymentStatus.PENDING, 10);
         var crashing = pending.getFirst();
         var other = pending.getLast();
@@ -739,7 +740,7 @@ class PaymentFlowIntegrationTests extends PostgresIntegrationTest {
         var orderId = pendingOrder(customer);
         var reference = startAndGetReference(customer, orderId);
         webhook("evt_1", PaymentEventType.PAYMENT_SUCCEEDED, reference, 6890);
-        asCustomer(customer, () -> orders.cancel(customer, orderId));
+        asCustomer(customer, () -> orders.cancel(customer, orderId, "changed my mind"));
 
         reconciler.runOnce();
         reconciler.runOnce();
@@ -949,7 +950,7 @@ class PaymentFlowIntegrationTests extends PostgresIntegrationTest {
         var orderId = pendingOrder(customer);
         var reference = startAndGetReference(customer, orderId);
         webhook("evt_1", PaymentEventType.PAYMENT_SUCCEEDED, reference, 6890);
-        asVendor(business, () -> vendorOrders.accept(orderId));
+        asVendor(business, () -> vendorOrders.accept(orderId, 15));
         asVendor(business, () -> vendorOrders.cancel(orderId, "out of rice"));
 
         reconciler.runOnce();

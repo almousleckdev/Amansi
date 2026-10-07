@@ -1,6 +1,7 @@
 package com.amansi.paymentscommission.application;
 
 import com.amansi.paymentscommission.domain.DriverBalanceRepository;
+import com.amansi.paymentscommission.domain.DriverPayoutAccount;
 import com.amansi.paymentscommission.domain.DriverPayoutAccountRepository;
 import com.amansi.paymentscommission.domain.DriverWithdrawal;
 import com.amansi.paymentscommission.domain.DriverWithdrawalRepository;
@@ -49,6 +50,7 @@ public class DriverWithdrawalService {
         }
         var account = accounts.find(driverId).orElseThrow(() -> new ConflictException(
             "add a payout account before withdrawing", "PAYOUT_ACCOUNT_REQUIRED", Map.of()));
+        requireCooledDown(account);
         balances.lockDriver(driverId);
         var available = balances.balanceOf(driverId).availableMinorUnits();
         if (amountMinorUnits > available) {
@@ -59,6 +61,15 @@ public class DriverWithdrawalService {
             driverId, Money.of(amountMinorUnits, CurrencyCode.XOF), account, clock.instant());
         withdrawals.insert(withdrawal);
         return withdrawal;
+    }
+
+    private void requireCooledDown(DriverPayoutAccount account) {
+        var availableAt = account.updatedAt().plus(policy.payoutAccountCooldown());
+        if (availableAt.isAfter(clock.instant())) {
+            throw new ConflictException(
+                "the payout account was changed recently, withdrawals to it open later",
+                "PAYOUT_ACCOUNT_RECENTLY_CHANGED", Map.of("availableAt", availableAt.toString()));
+        }
     }
 
     @Transactional(readOnly = true)

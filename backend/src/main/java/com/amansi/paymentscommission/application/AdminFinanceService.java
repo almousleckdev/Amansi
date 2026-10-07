@@ -1,7 +1,7 @@
 package com.amansi.paymentscommission.application;
 
 import com.amansi.cartordering.application.OrderLabelQuery;
-import com.amansi.paymentscommission.domain.PaymentLedger.Totals;
+import com.amansi.paymentscommission.domain.PaymentLedgerTotals;
 import com.amansi.paymentscommission.domain.PaymentStatus;
 import com.amansi.paymentscommission.domain.PlatformPaymentLedger;
 import com.amansi.platformadmin.application.RequiresPermission;
@@ -34,7 +34,7 @@ public class AdminFinanceService {
     }
 
     @RequiresPermission(Permission.FINANCE_READ)
-    public Totals totals(ReportPeriod period) {
+    public PaymentLedgerTotals totals(ReportPeriod period) {
         return ledger.totals(period);
     }
 }

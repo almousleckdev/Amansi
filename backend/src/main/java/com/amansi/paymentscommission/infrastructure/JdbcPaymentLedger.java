@@ -1,6 +1,8 @@
 package com.amansi.paymentscommission.infrastructure;
 
 import com.amansi.paymentscommission.domain.PaymentLedger;
+import com.amansi.paymentscommission.domain.PaymentLedgerEntry;
+import com.amansi.paymentscommission.domain.PaymentLedgerTotals;
 import com.amansi.paymentscommission.domain.PaymentStatus;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
@@ -30,7 +32,7 @@ abstract class JdbcPaymentLedger implements PaymentLedger {
     }
 
     @Override
-    public Page<Entry> page(Set<PaymentStatus> statuses, ReportPeriod period, PageRequest pageRequest) {
+    public Page<PaymentLedgerEntry> page(Set<PaymentStatus> statuses, ReportPeriod period, PageRequest pageRequest) {
         if (statuses.isEmpty()) {
             return new Page<>(java.util.List.of(), pageRequest.page(), pageRequest.size(), 0);
         }
@@ -47,7 +49,7 @@ abstract class JdbcPaymentLedger implements PaymentLedger {
             limit :limit offset :offset
             """.formatted(MOMENT, MOMENT, MOMENT),
             parameters,
-            (rs, rowNum) -> new Entry(
+            (rs, rowNum) -> new PaymentLedgerEntry(
                 (UUID) rs.getObject("id"), (UUID) rs.getObject("order_id"),
                 PaymentStatus.valueOf(rs.getString("status")), rs.getLong("amount_minor_units"),
                 rs.getString("currency"), rs.getString("provider"), rs.getString("provider_reference"),
@@ -62,7 +64,7 @@ abstract class JdbcPaymentLedger implements PaymentLedger {
     }
 
     @Override
-    public Totals totals(ReportPeriod period) {
+    public PaymentLedgerTotals totals(ReportPeriod period) {
         return jdbc.queryForObject("""
             select count(*) filter (where p.captured_at >= :start and p.captured_at < :end) as collected_count,
                    coalesce(sum(p.amount_minor_units) filter (where p.captured_at >= :start and p.captured_at < :end), 0) as collected_amount,
@@ -73,7 +75,7 @@ abstract class JdbcPaymentLedger implements PaymentLedger {
             from paymentscommission.payment p
             """,
             window(period),
-            (rs, rowNum) -> new Totals(
+            (rs, rowNum) -> new PaymentLedgerTotals(
                 rs.getLong("collected_count"), rs.getLong("collected_amount"), rs.getLong("refunded_count"),
                 rs.getLong("refunded_amount"), rs.getLong("refunds_pending"), rs.getLong("refunds_failed")));
     }

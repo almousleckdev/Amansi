@@ -1,6 +1,7 @@
 package com.amansi.paymentscommission.interfaces;
 
 import com.amansi.deliverydispatch.application.DeliveryCompleted;
+import com.amansi.driveridentity.domain.DriverAccountRepository;
 import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
@@ -10,6 +11,7 @@ import com.amansi.platformadmin.domain.Permission;
 import com.amansi.platformadmin.domain.RoleRepository;
 import com.amansi.sharedkernel.CurrencyCode;
 import com.amansi.sharedkernel.Money;
+import com.amansi.testsupport.DispatchScenario;
 import com.amansi.testsupport.AdminTokens;
 import com.amansi.testsupport.FixedNoonClockConfiguration;
 import com.amansi.testsupport.PostgresRedisIntegrationTest;
@@ -20,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
@@ -63,6 +66,8 @@ class DriverPayoutsControllerIntegrationTests extends PostgresRedisIntegrationTe
     @Autowired AdminUserRepository adminUserRepository;
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired Clock clock;
+    @Autowired DriverAccountRepository driverAccounts;
+    @Autowired StringRedisTemplate redis;
 
     AdminTokens adminTokens;
     UUID driverId;
@@ -70,9 +75,10 @@ class DriverPayoutsControllerIntegrationTests extends PostgresRedisIntegrationTe
 
     @BeforeEach
     void setUp() {
-        new StorefrontSeed(postgres.getJdbcUrl()).reset();
+        var seed = new StorefrontSeed(postgres.getJdbcUrl());
+        seed.reset();
         adminTokens = new AdminTokens(roleRepository, adminUserRepository, passwordEncoder, tokenService, clock);
-        driverId = UUID.randomUUID();
+        driverId = new DispatchScenario(driverAccounts, seed).approvedDriver();
         driver = bearer(driverId, ActorType.DRIVER);
     }
 
@@ -94,8 +100,17 @@ class DriverPayoutsControllerIntegrationTests extends PostgresRedisIntegrationTe
         return request.header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content(content);
     }
 
+    private String requestVerificationCode() throws Exception {
+        mockMvc.perform(post(DRIVER + "/payout-account/code").header("Authorization", driver))
+            .andExpect(status().isAccepted());
+        var phone = driverAccounts.findById(driverId).orElseThrow().phoneNumber().value();
+        return redis.<String, String>opsForHash().get("otp:DRIVER_PAYOUT_ACCOUNT_CHANGE:" + phone, "code");
+    }
+
     private void addAccount() throws Exception {
-        mockMvc.perform(json(put(DRIVER + "/payout-account"), driver, "{\"accountReference\":\"moussa@email.com\"}"))
+        var code = requestVerificationCode();
+        mockMvc.perform(json(put(DRIVER + "/payout-account"), driver,
+                "{\"accountReference\":\"moussa@email.com\",\"verificationCode\":\"" + code + "\"}"))
             .andExpect(status().isOk());
     }
 
@@ -167,8 +182,33 @@ class DriverPayoutsControllerIntegrationTests extends PostgresRedisIntegrationTe
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.provider").value("STRIPE_TEST"))
             .andExpect(jsonPath("$.accountReference").value("moussa@email.com"));
-        mockMvc.perform(json(put(DRIVER + "/payout-account"), driver, "{\"accountReference\":\"  \"}"))
+        mockMvc.perform(json(put(DRIVER + "/payout-account"), driver, "{\"accountReference\":\"  \",\"verificationCode\":\"1234\"}"))
             .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void thePayoutAccountCannotBeChangedWithoutTheCodeSentToTheRidersPhone() throws Exception {
+        mockMvc.perform(json(put(DRIVER + "/payout-account"), driver, "{\"accountReference\":\"thief@email.com\"}"))
+            .andExpect(status().isBadRequest());
+        mockMvc.perform(json(put(DRIVER + "/payout-account"), driver,
+                "{\"accountReference\":\"thief@email.com\",\"verificationCode\":\"1234\"}"))
+            .andExpect(status().isGone());
+
+        var code = requestVerificationCode();
+        var wrong = "0000".equals(code) ? "1111" : "0000";
+        mockMvc.perform(json(put(DRIVER + "/payout-account"), driver,
+                "{\"accountReference\":\"thief@email.com\",\"verificationCode\":\"" + wrong + "\"}"))
+            .andExpect(status().isUnauthorized());
+        mockMvc.perform(get(DRIVER + "/payout-account").header("Authorization", driver)).andExpect(status().isNoContent());
+    }
+
+    @Test
+    void aCodeChangesThePayoutAccountOnlyOnce() throws Exception {
+        var code = requestVerificationCode();
+        var request = "{\"accountReference\":\"moussa@email.com\",\"verificationCode\":\"" + code + "\"}";
+
+        mockMvc.perform(json(put(DRIVER + "/payout-account"), driver, request)).andExpect(status().isOk());
+        mockMvc.perform(json(put(DRIVER + "/payout-account"), driver, request)).andExpect(status().isGone());
     }
 
     @Test

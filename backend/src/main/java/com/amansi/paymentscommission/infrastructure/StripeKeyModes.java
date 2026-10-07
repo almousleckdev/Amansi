@@ -4,8 +4,6 @@ import java.util.Optional;
 
 final class StripeKeyModes {
 
-    private enum Mode { TEST, LIVE }
-
     private StripeKeyModes() {
     }
 
@@ -20,12 +18,12 @@ final class StripeKeyModes {
         }
     }
 
-    private static Optional<Mode> modeOf(String key) {
+    private static Optional<StripeKeyModesMode> modeOf(String key) {
         if (key.contains("_test_")) {
-            return Optional.of(Mode.TEST);
+            return Optional.of(StripeKeyModesMode.TEST);
         }
         if (key.contains("_live_")) {
-            return Optional.of(Mode.LIVE);
+            return Optional.of(StripeKeyModesMode.LIVE);
         }
         return Optional.empty();
     }

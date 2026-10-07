@@ -1,5 +1,6 @@
 package com.amansi.paymentscommission.application;
 
+import com.amansi.paymentscommission.domain.ProviderPaymentStateStatus;
 import com.amansi.paymentscommission.domain.Payment;
 import com.amansi.paymentscommission.domain.PaymentProvider;
 import com.amansi.paymentscommission.domain.PaymentStatus;
@@ -44,9 +45,9 @@ public class PaymentSettlement {
         }
         var state = provider.retrieve(payment.providerReference());
         var now = clock.instant();
-        if (state.status() == ProviderPaymentState.Status.SUCCEEDED) {
+        if (state.status() == ProviderPaymentStateStatus.SUCCEEDED) {
             capture.capture(payment, state.amountMinorUnits(), state.currency(), now);
-        } else if (state.status() == ProviderPaymentState.Status.CANCELLED && payment.status() == PaymentStatus.PENDING) {
+        } else if (state.status() == ProviderPaymentStateStatus.CANCELLED && payment.status() == PaymentStatus.PENDING) {
             payment.fail(now);
             payments.save(payment);
         }
