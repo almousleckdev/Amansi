@@ -27,7 +27,7 @@ class LegSummaryRow extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: emphasized ? 18 : 14,
-              fontWeight: emphasized ? FontWeight.w800 : FontWeight.w500,
+              fontWeight: emphasized ? FontWeight.w600 : FontWeight.w500,
               color: emphasized ? AmansiColors.primary : AmansiColors.textMuted,
             ),
           ),

@@ -30,7 +30,7 @@ class ActiveDeliveryHeader extends StatelessWidget {
                     children: [
                       Text(
                         l10n.activeDeliveryTitle,
-                        style: const TextStyle(color: AmansiColors.surface, fontSize: 16, fontWeight: FontWeight.w800),
+                        style: const TextStyle(color: AmansiColors.surface, fontSize: 15, fontWeight: FontWeight.w600),
                       ),
                       Text(
                         l10n.activeDeliveryReference(orderReference),
@@ -44,7 +44,7 @@ class ActiveDeliveryHeader extends StatelessWidget {
                   decoration: BoxDecoration(color: AmansiColors.success, borderRadius: BorderRadius.circular(20)),
                   child: Text(
                     l10n.deliveryInProgressStatus,
-                    style: const TextStyle(color: AmansiColors.surface, fontSize: 14, fontWeight: FontWeight.w700),
+                    style: const TextStyle(color: AmansiColors.surface, fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                 ),
               ],

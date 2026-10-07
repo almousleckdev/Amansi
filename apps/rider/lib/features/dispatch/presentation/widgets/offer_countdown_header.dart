@@ -80,8 +80,8 @@ class _OfferCountdownHeaderState extends ConsumerState<OfferCountdownHeader> {
                       formatCountdown(_remaining),
                       style: const TextStyle(
                         color: AmansiColors.surface,
-                        fontSize: 32,
-                        fontWeight: FontWeight.w800,
+                        fontSize: 28,
+                        fontWeight: FontWeight.w600,
                         fontFeatures: [FontFeature.tabularFigures()],
                       ),
                     ),

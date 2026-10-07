@@ -16,7 +16,7 @@ class OrderStatusTag extends StatelessWidget {
       decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(16)),
       child: Text(
         label,
-        style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w700),
+        style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w600),
       ),
     );
   }

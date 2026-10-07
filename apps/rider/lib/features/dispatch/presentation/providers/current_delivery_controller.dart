@@ -1,14 +1,30 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/network_providers.dart';
 import '../../data/delivery_dto.dart';
 import 'day_summary_provider.dart';
+import 'dispatch_timing.dart';
 import 'presence_controller.dart';
 
 class CurrentDeliveryController extends AutoDisposeAsyncNotifier<DeliveryDto?> {
   @override
-  Future<DeliveryDto?> build() => ref.read(dispatchRepositoryProvider).currentDelivery();
+  Future<DeliveryDto?> build() async {
+    final timer = Timer.periodic(DispatchTiming.deliveryRefresh, (_) => _refreshQuietly());
+    ref.onDispose(timer.cancel);
+    return ref.read(dispatchRepositoryProvider).currentDelivery();
+  }
+
+  Future<void> _refreshQuietly() async {
+    if (state.valueOrNull == null) return;
+    try {
+      state = AsyncData(await ref.read(dispatchRepositoryProvider).currentDelivery());
+    } on ApiException {
+      return;
+    }
+  }
 
   Future<void> advance() async {
     final delivery = state.valueOrNull;

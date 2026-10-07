@@ -33,7 +33,7 @@ class LabeledAmount extends StatelessWidget {
           alignment: fittedAlignment,
           child: Text(
             amount,
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: color),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: color),
           ),
         ),
       ],

@@ -3,6 +3,7 @@ import 'delivery_status.dart';
 import 'dropoff_dto.dart';
 import 'leg_dto.dart';
 import 'pickup_dto.dart';
+import 'route_point_dto.dart';
 
 class DeliveryDto {
   const DeliveryDto({
@@ -17,6 +18,7 @@ class DeliveryDto {
     required this.remaining,
     required this.delivery,
     required this.reachedAt,
+    this.route = const [],
   });
 
   factory DeliveryDto.fromJson(Map<String, dynamic> json) => DeliveryDto(
@@ -34,6 +36,10 @@ class DeliveryDto {
       for (final entry in (json['reachedAt'] as Map<String, dynamic>).entries)
         DeliveryStatus.parse(entry.key): DateTime.parse(entry.value as String),
     },
+    route: [
+      for (final point in (json['route'] as List<dynamic>? ?? const []))
+        RoutePointDto.fromJson(point as Map<String, dynamic>),
+    ],
   );
 
   final String id;
@@ -47,6 +53,7 @@ class DeliveryDto {
   final LegDto? remaining;
   final LegDto delivery;
   final Map<DeliveryStatus, DateTime> reachedAt;
+  final List<RoutePointDto> route;
 
   DateTime? get assignedAt => reachedAt[DeliveryStatus.assigned];
 }

@@ -31,5 +31,7 @@ abstract interface class DispatchRepository {
 
   Future<HistoryPageDto> history(HistoryOutcome outcome, {int page = 0, int size = 20});
 
+  Future<void> removeFromHistory(String deliveryId);
+
   Future<DaySummaryDto> daySummary();
 }

@@ -14,6 +14,18 @@ class HistoryListController extends AutoDisposeFamilyAsyncNotifier<HistoryListSt
     return HistoryListState(items: page.items, nextPage: 1, hasMore: page.hasMore);
   }
 
+  Future<void> remove(String deliveryId) async {
+    await ref.read(dispatchRepositoryProvider).removeFromHistory(deliveryId);
+    final current = state.valueOrNull;
+    if (current == null) return;
+    state = AsyncData(
+      current.copyWith(items: [
+        for (final entry in current.items)
+          if (entry.deliveryId != deliveryId) entry,
+      ]),
+    );
+  }
+
   Future<void> loadMore() async {
     final current = state.valueOrNull;
     if (current == null || !current.hasMore || current.loadingMore) return;

@@ -2,8 +2,10 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/map/map_route_point.dart';
 import '../../../../core/network/api_error_localizer.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/providers/driver_position_provider.dart';
 import '../../../../core/providers/external_actions_provider.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -12,13 +14,10 @@ import '../../data/delivery_status.dart';
 import '../providers/current_delivery_controller.dart';
 import '../providers/presence_controller.dart';
 import '../widgets/active_delivery_header.dart';
-import '../widgets/delivery_action_label.dart';
 import '../widgets/delivery_code_sheet.dart';
 import '../widgets/delivery_completed_content.dart';
-import '../widgets/delivery_party_row.dart';
+import '../widgets/delivery_details_sheet.dart';
 import '../widgets/delivery_route_map.dart';
-import '../widgets/delivery_step_index.dart';
-import '../widgets/delivery_stepper.dart';
 import '../widgets/give_up_reason_sheet.dart';
 import 'navigation_screen.dart';
 
@@ -31,8 +30,13 @@ class ActiveDeliveryScreen extends ConsumerStatefulWidget {
 
 class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
   static const _sheetRadius = 24.0;
+  static const _initialSheetFraction = 0.42;
+  static const _minSheetFraction = 0.2;
+  static const _maxSheetFraction = 0.9;
 
   bool _busy = false;
+  bool _finishing = false;
+  double _sheetFraction = _initialSheetFraction;
 
   Future<void> _call(String? phoneNumber) async {
     if (phoneNumber == null) return;
@@ -61,6 +65,7 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
       builder: (sheetContext) => DeliveryCodeSheet(
         onSubmit: (code) async {
           try {
+            _finishing = true;
             final completed = await ref.read(currentDeliveryProvider.notifier).complete(code);
             if (!sheetContext.mounted) return null;
             Navigator.of(sheetContext).pop();
@@ -89,6 +94,7 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
       builder: (sheetContext) => GiveUpReasonSheet(
         onSubmit: (reason) async {
           try {
+            _finishing = true;
             await ref.read(currentDeliveryProvider.notifier).release(reason);
             if (!sheetContext.mounted) return null;
             Navigator.of(sheetContext).pop();
@@ -110,7 +116,20 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final delivery = ref.watch(currentDeliveryProvider);
-    final presence = ref.watch(presenceProvider).valueOrNull;
+    final live = ref.watch(driverPositionProvider).valueOrNull;
+    final reported = ref.watch(presenceProvider).valueOrNull?.position;
+    final driver = live != null
+        ? MapRoutePoint(latitude: live.latitude, longitude: live.longitude)
+        : reported == null
+        ? null
+        : MapRoutePoint(latitude: reported.latitude, longitude: reported.longitude);
+    ref.listen(currentDeliveryProvider, (previous, next) {
+      final wasActive = previous?.valueOrNull != null;
+      if (wasActive && !next.isLoading && next.valueOrNull == null && !_finishing && mounted) {
+        showAmansiMessage(context, l10n.deliveryCancelledMessage);
+        Navigator.of(context).pop();
+      }
+    });
     return Scaffold(
       backgroundColor: AmansiColors.primary,
       body: delivery.when(
@@ -124,66 +143,48 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
               Expanded(
                 child: ClipRRect(
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(_sheetRadius)),
-                  child: ColoredBox(
-                    color: AmansiColors.surface,
-                    child: ListView(
-                      padding: const EdgeInsets.all(AmansiSpacing.m),
-                      children: [
-                        DeliveryStepper(currentStep: deliveryStepIndex(current.status)),
-                        const SizedBox(height: AmansiSpacing.m),
-                        DeliveryRouteMap(
-                          delivery: current,
-                          driverPosition: presence?.position,
-                          onNavigate: _openNavigation,
-                        ),
-                        const SizedBox(height: AmansiSpacing.m),
-                        DeliveryPartyRow(
-                          icon: AmansiIcons.restaurant,
-                          role: l10n.restaurantLabel,
-                          name: current.pickup.name,
-                          leg: current.status.headsToCustomer ? null : current.remaining,
-                          onCall: current.pickup.phoneNumber == null ? null : () => _call(current.pickup.phoneNumber),
-                        ),
-                        const AmansiDivider(spacing: AmansiSpacing.m),
-                        DeliveryPartyRow(
-                          icon: AmansiIcons.profile,
-                          role: l10n.clientLabel,
-                          name: current.dropoff.recipientName ?? current.dropoff.landmark,
-                          leg: current.status.headsToCustomer ? current.remaining : current.delivery,
-                          onCall: current.dropoff.recipientPhone == null
-                              ? null
-                              : () => _call(current.dropoff.recipientPhone),
-                        ),
-                        if (current.dropoff.note != null) ...[
-                          const AmansiDivider(spacing: AmansiSpacing.m),
-                          Text(
-                            l10n.deliveryInstructionsTitle,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: AmansiColors.primary,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final bottomInset = constraints.maxHeight * _sheetFraction;
+                      return NotificationListener<DraggableScrollableNotification>(
+                        onNotification: (notification) {
+                          setState(() => _sheetFraction = notification.extent);
+                          return false;
+                        },
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: DeliveryRouteMap(
+                                delivery: current,
+                                driverPosition: driver,
+                                bottomInset: bottomInset,
+                                onNavigate: _openNavigation,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: AmansiSpacing.xs),
-                          Text(current.dropoff.note!, style: const TextStyle(color: AmansiColors.textMuted)),
-                        ],
-                        const SizedBox(height: AmansiSpacing.l),
-                        AmansiButton(
-                          label: deliveryActionLabel(l10n, current.status),
-                          pill: true,
-                          loading: _busy,
-                          onPressed: () => _primaryAction(current),
-                        ),
-                        if (current.status.canBeGivenUp)
-                          Center(
-                            child: AmansiTextButton(
-                              label: l10n.giveUpDeliveryAction,
-                              color: AmansiColors.danger,
-                              onPressed: _giveUp,
+                            DraggableScrollableSheet(
+                              initialChildSize: _initialSheetFraction,
+                              minChildSize: _minSheetFraction,
+                              maxChildSize: _maxSheetFraction,
+                              snap: true,
+                              snapSizes: const [_initialSheetFraction],
+                              builder: (context, controller) => DeliveryDetailsSheet(
+                                controller: controller,
+                                delivery: current,
+                                busy: _busy,
+                                onPrimaryAction: () => _primaryAction(current),
+                                onGiveUp: _giveUp,
+                                onCallRestaurant: current.pickup.phoneNumber == null
+                                    ? null
+                                    : () => _call(current.pickup.phoneNumber),
+                                onCallCustomer: current.dropoff.recipientPhone == null
+                                    ? null
+                                    : () => _call(current.dropoff.recipientPhone),
+                              ),
                             ),
-                          ),
-                      ],
-                    ),
+                          ],
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),

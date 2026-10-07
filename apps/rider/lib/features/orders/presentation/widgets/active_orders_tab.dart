@@ -9,9 +9,14 @@ import '../../../dispatch/presentation/screens/active_delivery_screen.dart';
 import 'order_card.dart';
 import 'order_tag_tone.dart';
 import 'orders_empty_state.dart';
+import 'swipeable_order_card.dart';
 
 class ActiveOrdersTab extends ConsumerWidget {
   const ActiveOrdersTab({super.key});
+
+  void _openDetails(BuildContext context) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ActiveDeliveryScreen()));
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,16 +33,25 @@ class ActiveOrdersTab extends ConsumerWidget {
             return ListView(
               padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.s, AmansiSpacing.m, AmansiSpacing.l),
               children: [
-                OrderCard(
-                  reference: delivery.orderReference,
-                  statusLabel: l10n.deliveryInProgressStatus,
-                  tone: OrderTagTone.success,
-                  restaurantName: delivery.pickup.name,
-                  leg: delivery.delivery,
-                  earning: delivery.driverEarning,
-                  time: delivery.assignedAt,
-                  onTap: () =>
-                      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ActiveDeliveryScreen())),
+                SwipeableOrderCard(
+                  actions: [
+                    AmansiSwipeAction(
+                      label: l10n.ordersSwipeDetails,
+                      icon: AmansiIcons.info,
+                      color: AmansiColors.primary,
+                      onPressed: () => _openDetails(context),
+                    ),
+                  ],
+                  child: OrderCard(
+                    reference: delivery.orderReference,
+                    statusLabel: l10n.deliveryInProgressStatus,
+                    tone: OrderTagTone.success,
+                    restaurantName: delivery.pickup.name,
+                    leg: delivery.delivery,
+                    earning: delivery.driverEarning,
+                    time: delivery.assignedAt,
+                    onTap: () => _openDetails(context),
+                  ),
                 ),
               ],
             );

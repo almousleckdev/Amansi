@@ -8,5 +8,8 @@ String deliveryActionLabel(AppLocalizations l10n, DeliveryStatus status) => swit
   DeliveryStatus.pickedUp => l10n.startToCustomerAction,
   DeliveryStatus.enRouteToCustomer => l10n.arrivedAtCustomerAction,
   DeliveryStatus.arrivedAtCustomer => l10n.completeDeliveryAction,
-  DeliveryStatus.unassigned || DeliveryStatus.delivered || DeliveryStatus.dispatchFailed => '',
+  DeliveryStatus.unassigned ||
+  DeliveryStatus.delivered ||
+  DeliveryStatus.dispatchFailed ||
+  DeliveryStatus.cancelled => '',
 };

@@ -45,7 +45,7 @@ class DeliveryStepper extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
-                    fontWeight: index == currentStep ? FontWeight.w800 : FontWeight.w500,
+                    fontWeight: index == currentStep ? FontWeight.w600 : FontWeight.w500,
                     color: index <= currentStep ? AmansiColors.primary : AmansiColors.textMuted,
                   ),
                 ),

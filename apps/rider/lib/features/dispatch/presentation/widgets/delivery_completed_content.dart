@@ -23,7 +23,7 @@ class DeliveryCompletedContent extends StatelessWidget {
           Text(
             l10n.deliveryCompletedTitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AmansiColors.primary),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AmansiColors.primary),
           ),
           const SizedBox(height: AmansiSpacing.xs),
           Text(

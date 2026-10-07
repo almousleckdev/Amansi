@@ -7,7 +7,8 @@ enum DeliveryStatus {
   enRouteToCustomer('EN_ROUTE_TO_CUSTOMER'),
   arrivedAtCustomer('ARRIVED_AT_CUSTOMER'),
   delivered('DELIVERED'),
-  dispatchFailed('DISPATCH_FAILED');
+  dispatchFailed('DISPATCH_FAILED'),
+  cancelled('CANCELLED');
 
   const DeliveryStatus(this.apiValue);
 
@@ -15,7 +16,7 @@ enum DeliveryStatus {
 
   static DeliveryStatus parse(String value) => values.firstWhere((status) => status.apiValue == value);
 
-  bool get headsToCustomer => index >= pickedUp.index && this != dispatchFailed;
+  bool get headsToCustomer => index >= pickedUp.index && index <= delivered.index;
 
   bool get canBeGivenUp => this == assigned || this == enRouteToVendor || this == arrivedAtVendor;
 }

@@ -7,9 +7,8 @@ import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../dispatch/data/history_outcome.dart';
 import '../providers/history_list_controller.dart';
-import 'order_card.dart';
-import 'order_tag_tone.dart';
 import 'orders_empty_state.dart';
+import 'swipeable_history_card.dart';
 
 class HistoryTab extends ConsumerWidget {
   const HistoryTab({super.key, required this.outcome});
@@ -48,16 +47,7 @@ class HistoryTab extends ConsumerWidget {
             itemCount: state.items.length,
             separatorBuilder: (_, _) => const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
             itemBuilder: (context, index) {
-              final entry = state.items[index];
-              return OrderCard(
-                reference: entry.orderReference,
-                statusLabel: delivered ? l10n.statusDelivered : l10n.statusCancelled,
-                tone: delivered ? OrderTagTone.success : OrderTagTone.danger,
-                restaurantName: entry.pickupName,
-                leg: entry.delivery,
-                earning: entry.driverEarning,
-                time: entry.endedAt ?? entry.assignedAt,
-              );
+              return SwipeableHistoryCard(key: ValueKey(state.items[index].deliveryId), entry: state.items[index]);
             },
           ),
         );

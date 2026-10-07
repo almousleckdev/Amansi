@@ -37,7 +37,7 @@ class DeliveryPartyRow extends StatelessWidget {
             children: [
               Text(
                 role,
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AmansiColors.primary),
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AmansiColors.primary),
               ),
               Text(
                 name,

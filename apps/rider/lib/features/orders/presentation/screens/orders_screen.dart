@@ -1,24 +1,32 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/widgets/refresh_button.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../dispatch/presentation/providers/current_delivery_controller.dart';
 import '../../../dispatch/data/history_outcome.dart';
 import '../widgets/active_orders_tab.dart';
+import '../providers/history_list_controller.dart';
 import '../widgets/history_tab.dart';
-import '../../../../core/widgets/pill_tabs.dart';
 
-class OrdersScreen extends StatefulWidget {
+class OrdersScreen extends ConsumerStatefulWidget {
   const OrdersScreen({super.key});
 
   @override
-  State<OrdersScreen> createState() => _OrdersScreenState();
+  ConsumerState<OrdersScreen> createState() => _OrdersScreenState();
 }
 
-class _OrdersScreenState extends State<OrdersScreen> {
+class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   static const _sheetRadius = 24.0;
 
   int _tab = 0;
+
+  void _refresh() {
+    ref.invalidate(currentDeliveryProvider);
+    ref.invalidate(historyListProvider);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,19 +39,18 @@ class _OrdersScreenState extends State<OrdersScreen> {
           children: [
             SafeArea(
               bottom: false,
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AmansiSpacing.l,
-                    AmansiSpacing.l,
-                    AmansiSpacing.l,
-                    AmansiSpacing.l,
-                  ),
-                  child: Text(
-                    l10n.ordersTitle,
-                    style: const TextStyle(color: AmansiColors.surface, fontSize: 22, fontWeight: FontWeight.w800),
-                  ),
+              child: Padding(
+                padding: const EdgeInsets.all(AmansiSpacing.l),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.ordersTitle,
+                        style: const TextStyle(color: AmansiColors.surface, fontSize: 20, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    RefreshButton(onPrimary: true, onPressed: _refresh),
+                  ],
                 ),
               ),
             ),
@@ -56,7 +63,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                     children: [
                       Padding(
                         padding: const EdgeInsets.all(AmansiSpacing.m),
-                        child: PillTabs(
+                        child: AmansiTabBar(
                           labels: [l10n.tabActive, l10n.tabCompleted, l10n.tabCancelled],
                           selectedIndex: _tab,
                           onChanged: (index) => setState(() => _tab = index),

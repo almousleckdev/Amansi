@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/core/network/api_exception.dart';
+import 'package:rider_app/core/widgets/refresh_button.dart';
 import 'package:rider_app/features/dispatch/data/delivery_dto.dart';
 import 'package:rider_app/features/dispatch/data/history_outcome.dart';
 import 'package:rider_app/features/dispatch/data/history_page_dto.dart';
@@ -33,6 +34,16 @@ void main() {
     expect(find.text('Active'), findsOneWidget);
     expect(find.text('Terminées'), findsOneWidget);
     expect(find.text('Annulées'), findsOneWidget);
+  });
+
+  testWidgets('the refresh button reloads the delivery in progress', (tester) async {
+    await open(tester);
+    final before = app.repository.calls.where((call) => call == 'currentDelivery').length;
+
+    await tester.tap(find.byType(RefreshButton));
+    await settle(tester);
+
+    expect(app.repository.calls.where((call) => call == 'currentDelivery').length, before + 1);
   });
 
   group('active', () {
@@ -175,5 +186,105 @@ void main() {
     expect(find.text('Completed'), findsOneWidget);
     expect(find.text('Cancelled'), findsOneWidget);
     expect(find.text('No delivery in progress.'), findsOneWidget);
+  });
+
+  group('swiping a delivery to the left', () {
+    Future<void> swipeLeft(WidgetTester tester, String reference) async {
+      await tester.drag(find.text(reference), const Offset(-400, 0));
+      await settle(tester);
+      await settle(tester);
+    }
+
+    Future<void> openCompleted(WidgetTester tester, List<String> references) async {
+      app.repository.historyPages[HistoryOutcome.delivered] = [
+        HistoryPageDto.fromJson(
+          historyPageJson([for (final reference in references) historyEntryJson(reference: reference)]),
+        ),
+      ];
+      await open(tester);
+      await tester.tap(find.text('Terminées'));
+      await settle(tester);
+    }
+
+    testWidgets('a finished delivery offers details and delete', (tester) async {
+      await openCompleted(tester, ['AMS-A1']);
+
+      await swipeLeft(tester, '#AMS-A1');
+
+      expect(find.text('Détails'), findsOneWidget);
+      expect(find.text('Supprimer'), findsOneWidget);
+    });
+
+    testWidgets('the details action shows the whole delivery', (tester) async {
+      await openCompleted(tester, ['AMS-A1']);
+
+      await swipeLeft(tester, '#AMS-A1');
+      await tester.tap(find.text('Détails'));
+      await settle(tester);
+      await settle(tester);
+
+      expect(find.text('Détails de la livraison'), findsOneWidget);
+      expect(find.text('Chez Fatou – Café'), findsWidgets);
+      expect(find.text('blue gate'), findsOneWidget);
+      expect(find.text('Votre gain'), findsOneWidget);
+    });
+
+    testWidgets('deleting asks first and then removes only that delivery', (tester) async {
+      await openCompleted(tester, ['AMS-A1', 'AMS-A2']);
+
+      await swipeLeft(tester, '#AMS-A1');
+      await tester.tap(find.text('Supprimer').first);
+      await settle(tester);
+      await settle(tester);
+      expect(find.text('Retirer cette livraison ?'), findsOneWidget);
+      expect(app.repository.calls.where((call) => call.startsWith('removeFromHistory')), isEmpty);
+
+      await tester.tap(find.text('Retirer'));
+      await settle(tester);
+      await settle(tester);
+
+      expect(app.repository.calls, contains('removeFromHistory:delivery-AMS-A1'));
+      expect(find.text('#AMS-A1'), findsNothing);
+      expect(find.text('#AMS-A2'), findsOneWidget);
+      expect(find.text('Livraison retirée'), findsOneWidget);
+    });
+
+    testWidgets('cancelling the question keeps the delivery', (tester) async {
+      await openCompleted(tester, ['AMS-A1']);
+
+      await swipeLeft(tester, '#AMS-A1');
+      await tester.tap(find.text('Supprimer'));
+      await settle(tester);
+      await settle(tester);
+      await tester.tap(find.text('Annuler'));
+      await settle(tester);
+
+      expect(app.repository.calls.where((call) => call.startsWith('removeFromHistory')), isEmpty);
+      expect(find.text('#AMS-A1'), findsOneWidget);
+    });
+
+    testWidgets('a cancelled delivery can be removed too', (tester) async {
+      app.repository.historyPages[HistoryOutcome.released] = [
+        HistoryPageDto.fromJson(historyPageJson([historyEntryJson(outcome: 'RELEASED', reason: 'Crevaison')])),
+      ];
+      await open(tester);
+      await tester.tap(find.text('Annulées'));
+      await settle(tester);
+
+      await swipeLeft(tester, '#AMS-4586EFGH');
+
+      expect(find.text('Détails'), findsOneWidget);
+      expect(find.text('Supprimer'), findsOneWidget);
+    });
+
+    testWidgets('the delivery in progress can only show its details, never be deleted', (tester) async {
+      app.repository.delivery = DeliveryDto.fromJson(deliveryJson());
+      await open(tester);
+
+      await swipeLeft(tester, '#AMS-4587ABCD');
+
+      expect(find.text('Détails'), findsOneWidget);
+      expect(find.text('Supprimer'), findsNothing);
+    });
   });
 }

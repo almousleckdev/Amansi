@@ -3,17 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/map/map_pin.dart';
-import '../../../../core/map/map_pin_kind.dart';
 import '../../../../core/map/map_route_point.dart';
-import '../../../../core/map/map_view_data.dart';
 import '../../../../core/providers/driver_map_builder_provider.dart';
+import '../../../../core/providers/driver_position_provider.dart';
 import '../../../../core/platform/map_destination.dart';
 import '../../../../core/providers/external_actions_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../data/delivery_dto.dart';
 import '../providers/current_delivery_controller.dart';
 import '../providers/presence_controller.dart';
+import '../widgets/delivery_map_data_factory.dart';
 import '../widgets/navigation_party_card.dart';
 import '../widgets/navigation_start_pill.dart';
 
@@ -28,32 +26,18 @@ class NavigationScreen extends ConsumerWidget {
     if (!opened && context.mounted) showAmansiMessage(context, AppLocalizations.of(context).callFailed);
   }
 
-  MapViewData _mapData(DeliveryDto delivery, double? driverLatitude, double? driverLongitude) {
-    final target = delivery.status.headsToCustomer ? delivery.dropoff : null;
-    final targetLatitude = target?.latitude ?? delivery.pickup.latitude;
-    final targetLongitude = target?.longitude ?? delivery.pickup.longitude;
-    return MapViewData(
-      centerLatitude: driverLatitude ?? targetLatitude,
-      centerLongitude: driverLongitude ?? targetLongitude,
-      pins: [
-        if (target == null)
-          MapPin(kind: MapPinKind.restaurant, latitude: delivery.pickup.latitude, longitude: delivery.pickup.longitude),
-        if (target != null) MapPin(kind: MapPinKind.customer, latitude: target.latitude, longitude: target.longitude),
-      ],
-      route: [
-        if (driverLatitude != null && driverLongitude != null)
-          MapRoutePoint(latitude: driverLatitude, longitude: driverLongitude),
-        MapRoutePoint(latitude: targetLatitude, longitude: targetLongitude),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final delivery = ref.watch(currentDeliveryProvider).valueOrNull;
     if (delivery == null) return const Scaffold(backgroundColor: AmansiColors.surfaceMuted);
-    final position = ref.watch(presenceProvider).valueOrNull?.position;
+    final live = ref.watch(driverPositionProvider).valueOrNull;
+    final reported = ref.watch(presenceProvider).valueOrNull?.position;
+    final driver = live != null
+        ? MapRoutePoint(latitude: live.latitude, longitude: live.longitude)
+        : reported == null
+        ? null
+        : MapRoutePoint(latitude: reported.latitude, longitude: reported.longitude);
     final toCustomer = delivery.status.headsToCustomer;
     final title = toCustomer ? l10n.enRouteToCustomerTitle : l10n.enRouteToRestaurantTitle;
     final (destinationLatitude, destinationLongitude) = toCustomer
@@ -83,8 +67,8 @@ class NavigationScreen extends ConsumerWidget {
                           title,
                           style: const TextStyle(
                             color: AmansiColors.surface,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -98,7 +82,7 @@ class NavigationScreen extends ConsumerWidget {
                 children: [
                   Positioned.fill(
                     child: ref.watch(driverMapBuilderProvider)(
-                      _mapData(delivery, position?.latitude, position?.longitude),
+                      DeliveryMapDataFactory.build(delivery: delivery, driver: driver),
                     ),
                   ),
                   Positioned(

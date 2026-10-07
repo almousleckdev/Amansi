@@ -80,6 +80,11 @@ class ApiDispatchRepository implements DispatchRepository {
       );
 
   @override
+  Future<void> removeFromHistory(String deliveryId) async {
+    await _client.delete('$_deliveries/$deliveryId/history');
+  }
+
+  @override
   Future<DaySummaryDto> daySummary() async =>
       DaySummaryDto.fromJson(_json(await _client.get('/api/v1/driver/summary/today')));
 

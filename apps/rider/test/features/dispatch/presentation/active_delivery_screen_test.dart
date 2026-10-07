@@ -228,10 +228,23 @@ void main() {
     });
   });
 
+  testWidgets('closes and says so when the customer cancels the order', (tester) async {
+    await openScreen(tester);
+
+    app.repository.delivery = null;
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
+
+    expect(find.text('Le client a annulé cette livraison.'), findsOneWidget);
+    expect(find.text('open'), findsOneWidget);
+  });
+
   group('giving up', () {
     testWidgets('is offered before pickup and needs a reason', (tester) async {
       await openScreen(tester);
 
+      await tester.drag(find.byType(ListView), const Offset(0, -400));
+      await settle(tester);
       await tester.tap(find.text('Abandonner la livraison'));
       await settle(tester);
       expect(find.text('Pourquoi abandonnez-vous ?'), findsOneWidget);
@@ -255,6 +268,8 @@ void main() {
 
     testWidgets('a refusal from the server is shown in the sheet', (tester) async {
       await openScreen(tester);
+      await tester.drag(find.byType(ListView), const Offset(0, -400));
+      await settle(tester);
       await tester.tap(find.text('Abandonner la livraison'));
       await settle(tester);
       app.repository.failNextWith = const ApiException(kind: ApiErrorKind.conflict, code: 'DELIVERY_NOT_RELEASABLE');

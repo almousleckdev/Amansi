@@ -26,7 +26,7 @@ class CallPillButton extends StatelessWidget {
             const SizedBox(width: AmansiSpacing.xs),
             Text(
               AppLocalizations.of(context).callAction,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AmansiColors.primary),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AmansiColors.primary),
             ),
           ],
         ),
