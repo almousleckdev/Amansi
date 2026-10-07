@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DetailField, DetailSection, RejectionReasonField, RejectionReasonNotice } from "@/components/detail/detail-parts";
+import { ResubmissionOption } from "@/components/detail/resubmission-option";
 import { ErrorState } from "@/components/feedback/error-state";
 import { useAuth } from "@/components/providers/auth-provider";
 import { VendorDocument } from "@/components/vendors/vendor-documents";
@@ -32,8 +33,9 @@ import {
   DRIVER_STATUS_LABELS,
   VEHICLE_LABELS,
 } from "@/lib/drivers/presentation";
-import type { DriverAction, DriverApplicationDetail } from "@/lib/drivers/types";
-import { ApiError } from "@/types/api";
+import type { DriverAction } from "@/lib/drivers/driver-action";
+import type { DriverApplicationDetail } from "@/lib/drivers/driver-application-detail";
+import { ApiError } from "@/types/api-error";
 
 function formatDate(value: string | null | undefined): string {
   return value ? new Date(value).toLocaleString() : "Not accepted";
@@ -44,6 +46,7 @@ export function DriverDetailSheet({ driverId, onClose }: { driverId: string | nu
   const queryClient = useQueryClient();
   const [pendingAction, setPendingAction] = useState<DriverAction | null>(null);
   const [reason, setReason] = useState("");
+  const [allowResubmission, setAllowResubmission] = useState(true);
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["driver-application", driverId],
@@ -54,6 +57,7 @@ export function DriverDetailSheet({ driverId, onClose }: { driverId: string | nu
   function closeConfirmation() {
     setPendingAction(null);
     setReason("");
+    setAllowResubmission(true);
   }
 
   const mutation = useMutation({
@@ -61,7 +65,7 @@ export function DriverDetailSheet({ driverId, onClose }: { driverId: string | nu
       clientFetch(
         `/api/drivers/${driverId}/${action}`,
         DRIVER_ACTIONS_REQUIRING_REASON.has(action)
-          ? { method: "POST", body: { reason: reason.trim() } }
+          ? { method: "POST", body: action === "reject" ? { reason: reason.trim(), allowResubmission } : { reason: reason.trim() } }
           : { method: "POST" },
       ),
     onSuccess: async () => {
@@ -112,7 +116,15 @@ export function DriverDetailSheet({ driverId, onClose }: { driverId: string | nu
             {data && status ? (
               <>
                 <div className="flex items-center justify-between gap-3">
-                  <Badge variant={status === "APPROVED" ? "default" : "secondary"}>{DRIVER_STATUS_LABELS[status]}</Badge>
+                  <div className="flex items-center gap-2">
+                    <Badge variant={status === "APPROVED" ? "default" : "secondary"}>{DRIVER_STATUS_LABELS[status]}</Badge>
+                    {data.summary.resubmissionCount > 0 ? (
+                      <Badge variant="outline">
+                        Resubmitted{data.summary.resubmissionCount > 1 ? ` ×${data.summary.resubmissionCount}` : ""}
+                      </Badge>
+                    ) : null}
+                    {status === "REJECTED" && !data.summary.resubmissionAllowed ? <Badge variant="destructive">Final</Badge> : null}
+                  </div>
                   <div className="flex flex-wrap justify-end gap-2">
                     {availableActions.map((action) => {
                       const copy = DRIVER_ACTION_COPY[action];
@@ -212,6 +224,14 @@ export function DriverDetailSheet({ driverId, onClose }: { driverId: string | nu
               value={reason}
               placeholder={DRIVER_REASON_PLACEHOLDERS[pendingAction] ?? ""}
               onChange={setReason}
+            />
+          ) : null}
+          {pendingAction === "reject" ? (
+            <ResubmissionOption
+              id="driver-allow-resubmission"
+              audience="driver"
+              allow={allowResubmission}
+              onChange={setAllowResubmission}
             />
           ) : null}
           <AlertDialogFooter>

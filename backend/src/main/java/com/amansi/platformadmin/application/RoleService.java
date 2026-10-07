@@ -1,5 +1,6 @@
 package com.amansi.platformadmin.application;
 
+import com.amansi.platform.api.AuthorizationDeniedException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platformadmin.domain.AuditResult;
@@ -13,6 +14,7 @@ import java.time.Clock;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class RoleService {
@@ -44,6 +46,7 @@ public class RoleService {
     @Transactional
     public void grantPermission(UUID roleId, Permission permission) {
         var role = findEditableOrThrow(roleId);
+        requireActorHolds(Set.of(permission));
         role.grantPermission(permission);
         repository.save(role);
         audit("ROLE_PERMISSION_GRANTED", roleId);
@@ -62,6 +65,7 @@ public class RoleService {
     @Transactional
     public void replacePermissions(UUID roleId, Set<Permission> permissions) {
         var role = findEditableOrThrow(roleId);
+        requireActorHolds(addedBy(role, permissions));
         role.replacePermissions(permissions);
         repository.save(role);
         audit("ROLE_PERMISSIONS_REPLACED", roleId);
@@ -70,6 +74,20 @@ public class RoleService {
     @RequiresPermission(Permission.ROLE_READ)
     public List<Role> listRoles() {
         return repository.findAll();
+    }
+
+    private Set<Permission> addedBy(Role role, Set<Permission> replacement) {
+        return replacement.stream()
+            .filter(permission -> !role.permissions().contains(permission))
+            .collect(Collectors.toUnmodifiableSet());
+    }
+
+    private void requireActorHolds(Set<Permission> permissions) {
+        var actor = AdminActorContext.current().orElseThrow(() -> new AuthorizationDeniedException("not authenticated"));
+        var missing = permissions.stream().filter(permission -> !actor.hasPermission(permission)).toList();
+        if (!missing.isEmpty()) {
+            throw new AuthorizationDeniedException("you cannot grant permissions you do not hold yourself");
+        }
     }
 
     private Role findEditableOrThrow(UUID roleId) {

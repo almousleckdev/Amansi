@@ -3,7 +3,9 @@ package com.amansi.testsupport;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
+import java.sql.Timestamp;
 import java.time.DayOfWeek;
+import java.time.Instant;
 import java.time.LocalTime;
 import java.util.UUID;
 
@@ -17,11 +19,20 @@ public class StorefrontSeed {
 
     public void reset() {
         jdbc.execute("""
-            truncate cartordering.cart_line_option, cartordering.cart_line, cartordering.cart,
+            truncate paymentscommission.payment_webhook_event, paymentscommission.payment,
+                promotions.coupon_redemption, promotions.promotion_application, promotions.promotion_location,
+                promotions.coupon, promotions.promotion, promotions.campaign,
+                cartordering.order_discount, cartordering.order_line_option, cartordering.order_line, cartordering.orders,
+                cartordering.cart_line_option, cartordering.cart_line, cartordering.cart,
                 vendormanagement.location_opening_hours, vendormanagement.location,
+                vendormanagement.subscription_payment, vendormanagement.business_subscription,
                 vendormanagement.vendor_staff_account, vendormanagement.business,
                 catalog.option, catalog.option_group, catalog.product_image,
-                catalog.menu_group_product, catalog.menu_group, catalog.product
+                catalog.menu_group_product, catalog.menu_group, catalog.product, reviews.platform_feedback, reviews.review_report, reviews.review_reply, reviews.review,
+                booking.booking_item_option, booking.booking_item, booking.booking,
+                driveridentity.driver_support_request, notifications.notification, paymentscommission.driver_earning, paymentscommission.driver_payout_account, paymentscommission.driver_withdrawal,
+                deliverydispatch.driver_online_session, deliverydispatch.delivery_assignment, deliverydispatch.delivery_offer,
+                deliverydispatch.delivery_task
             """);
     }
 
@@ -52,6 +63,125 @@ public class StorefrontSeed {
             """, UUID.randomUUID(), cartLineId, businessId, optionId);
     }
 
+    public UUID order(UUID customerId, UUID businessId, UUID locationId, String reference, String status) {
+        return orderWithTotal(customerId, businessId, locationId, reference, status, 6890, Instant.now());
+    }
+
+    public UUID orderWithTotal(
+            UUID customerId, UUID businessId, UUID locationId, String reference, String status, long totalXof,
+            Instant placedAt) {
+        var id = UUID.randomUUID();
+        jdbc.update("""
+            insert into cartordering.orders
+                (id, customer_id, business_id, location_id, business_display_name, location_name, reference, status,
+                 delivery_latitude, delivery_longitude, delivery_landmark, delivery_recipient_name,
+                 delivery_recipient_phone, distance_meters, subtotal_minor_units, delivery_fee_minor_units,
+                 commission_minor_units, driver_fee_minor_units, total_minor_units, currency, placed_at,
+                 updated_at)
+            values (?, ?, ?, ?, 'Chez Awa', 'Awa Hamdallaye', ?, ?, 12.6968, -8.0029, 'blue gate', 'Awa Traore',
+                    '+22370000000', 6400, 5000, 1140, 750, 150, ?, 'XOF', ?, ?)
+            """, id, customerId, businessId, locationId, reference, status, totalXof, Timestamp.from(placedAt),
+            Timestamp.from(placedAt));
+        return id;
+    }
+
+    public String orderStatus(UUID orderId) {
+        return jdbc.queryForObject("select status from cartordering.orders where id = ?", String.class, orderId);
+    }
+
+    public String orderCancelReason(UUID orderId) {
+        return jdbc.queryForObject("select cancel_reason from cartordering.orders where id = ?", String.class, orderId);
+    }
+
+    public UUID orderLine(UUID orderId, UUID businessId, UUID productId, int quantity, long unitPriceXof) {
+        var id = UUID.randomUUID();
+        jdbc.update("""
+            insert into cartordering.order_line
+                (id, order_id, business_id, product_id, product_name, unit_price_minor_units, quantity,
+                 line_total_minor_units, position)
+            values (?, ?, ?, ?, 'Riz gras', ?, ?, ?, 0)
+            """, id, orderId, businessId, productId, unitPriceXof, quantity, unitPriceXof * quantity);
+        return id;
+    }
+
+    public void orderLineOption(UUID orderLineId, UUID businessId, UUID optionId) {
+        jdbc.update("""
+            insert into cartordering.order_line_option
+                (id, order_line_id, business_id, option_id, option_name, price_delta_minor_units)
+            values (?, ?, ?, ?, 'Large', 500)
+            """, UUID.randomUUID(), orderLineId, businessId, optionId);
+    }
+
+    public UUID payment(UUID orderId, UUID customerId, UUID businessId, String status, String providerReference) {
+        var id = UUID.randomUUID();
+        jdbc.update("""
+            insert into paymentscommission.payment
+                (id, order_id, customer_id, business_id, amount_minor_units, currency, status, provider,
+                 provider_reference, created_at, updated_at)
+            values (?, ?, ?, ?, 6890, 'XOF', ?, 'STRIPE', ?, now(), now())
+            """, id, orderId, customerId, businessId, status, providerReference);
+        return id;
+    }
+
+    public void setPaymentUpdatedAt(UUID paymentId, Instant updatedAt) {
+        jdbc.update("update paymentscommission.payment set updated_at = ? where id = ?",
+            Timestamp.from(updatedAt), paymentId);
+    }
+
+    public void setPaymentRefundReference(UUID paymentId, String refundReference) {
+        jdbc.update("update paymentscommission.payment set refund_reference = ? where id = ?",
+            refundReference, paymentId);
+    }
+
+    public void setPaymentCreatedAt(UUID paymentId, Instant createdAt) {
+        jdbc.update("update paymentscommission.payment set created_at = ? where id = ?",
+            Timestamp.from(createdAt), paymentId);
+    }
+
+    public Instant orderPaidAt(UUID orderId) {
+        var paidAt = jdbc.queryForObject("select paid_at from cartordering.orders where id = ?", Timestamp.class, orderId);
+        return paidAt == null ? null : paidAt.toInstant();
+    }
+
+    public Instant orderDeliveredAt(UUID orderId) {
+        var timestamp = jdbc.queryForObject(
+            "select delivered_at from cartordering.orders where id = ?", Timestamp.class, orderId);
+        return timestamp == null ? null : timestamp.toInstant();
+    }
+
+    public int paymentRefundAttempt(UUID paymentId) {
+        var attempt = jdbc.queryForObject(
+            "select refund_attempt from paymentscommission.payment where id = ?", Integer.class, paymentId);
+        return attempt == null ? 0 : attempt;
+    }
+
+    public void setPaymentStatus(UUID paymentId, String status) {
+        jdbc.update("update paymentscommission.payment set status = ? where id = ?", status, paymentId);
+    }
+
+    public void setOrderStatus(UUID orderId, String status) {
+        jdbc.update("update cartordering.orders set status = ? where id = ?", status, orderId);
+    }
+
+    public void setOrderStatusReason(UUID orderId, String reason) {
+        jdbc.update("update cartordering.orders set status_reason = ? where id = ?", reason, orderId);
+    }
+
+    public void setOrderAcceptedAt(UUID orderId, Instant acceptedAt) {
+        jdbc.update("update cartordering.orders set accepted_at = ? where id = ?", Timestamp.from(acceptedAt), orderId);
+    }
+
+    public int webhookEventCount() {
+        var count = jdbc.queryForObject("select count(*) from paymentscommission.payment_webhook_event", Integer.class);
+        return count == null ? 0 : count;
+    }
+
+    public String webhookEventOutcome(String providerEventId) {
+        return jdbc.queryForObject(
+            "select outcome from paymentscommission.payment_webhook_event where provider_event_id = ?",
+            String.class, providerEventId);
+    }
+
     public UUID business(String displayName, String status) {
         var id = UUID.randomUUID();
         jdbc.update("""
@@ -62,6 +192,61 @@ public class StorefrontSeed {
                     'https://img.test/logo.png')
             """, id, displayName + " Ltd", displayName, status);
         return id;
+    }
+
+    public void subscription(UUID businessId, Instant dueAt) {
+        jdbc.update("""
+            insert into vendormanagement.business_subscription
+                (business_id, monthly_fee_minor_units, currency, due_at, suspended_for_non_payment, created_at, updated_at)
+            values (?, 10000, 'XOF', ?, false, now(), now())
+            """, businessId, Timestamp.from(dueAt));
+    }
+
+    public String businessStatus(UUID businessId) {
+        return jdbc.queryForObject("select status from vendormanagement.business where id = ?", String.class, businessId);
+    }
+
+    public UUID review(UUID businessId, UUID locationId, UUID customerId, String reviewerName, int rating, String comment) {
+        var id = UUID.randomUUID();
+        jdbc.update("""
+            insert into reviews.review
+                (id, business_id, location_id, customer_id, order_id, reviewer_name, rating, comment, created_at)
+            values (?, ?, ?, ?, ?, ?, ?, ?, now())
+            """, id, businessId, locationId, customerId, UUID.randomUUID(), reviewerName, rating, comment);
+        return id;
+    }
+
+    public void bookingCapacity(UUID locationId, int capacityPerSlot) {
+        jdbc.update("update vendormanagement.location set booking_capacity_per_slot = ? where id = ?", capacityPerSlot, locationId);
+    }
+
+    public UUID booking(
+            UUID customerId, UUID businessId, UUID locationId, Instant startsAt, int partySize, String status) {
+        var id = UUID.randomUUID();
+        jdbc.update("""
+            insert into booking.booking
+                (id, customer_id, business_id, location_id, business_display_name, location_name, starts_at, slot_start,
+                 party_size, occasion, contact_phone, status, created_at, updated_at)
+            values (?, ?, ?, ?, 'Seeded Restaurant', 'Seeded Location', ?, ?, ?, 'DINNER', '+22370000009', ?, now(), now())
+            """, id, customerId, businessId, locationId, java.sql.Timestamp.from(startsAt),
+            java.sql.Timestamp.from(startsAt.truncatedTo(java.time.temporal.ChronoUnit.HOURS)), partySize, status);
+        return id;
+    }
+
+    public void setBookingStatus(UUID bookingId, String status) {
+        jdbc.update("update booking.booking set status = ? where id = ?", status, bookingId);
+    }
+
+    public void hideBookingFromCustomer(UUID bookingId) {
+        jdbc.update("update booking.booking set hidden_by_customer = true where id = ?", bookingId);
+    }
+
+    public String bookingStatus(UUID bookingId) {
+        return jdbc.queryForObject("select status from booking.booking where id = ?", String.class, bookingId);
+    }
+
+    public void coverImage(UUID businessId, String url) {
+        jdbc.update("update vendormanagement.business set cover_image_url = ? where id = ?", url, businessId);
     }
 
     public UUID location(UUID businessId, String name, double latitude, double longitude, String status, int radiusMeters) {
@@ -90,21 +275,31 @@ public class StorefrontSeed {
     }
 
     public UUID staffAccount(UUID businessId) {
+        return staffAccount(businessId, "OWNER");
+    }
+
+    public UUID staffAccount(UUID businessId, String role) {
         var id = UUID.randomUUID();
         jdbc.update("""
             insert into vendormanagement.vendor_staff_account
                 (id, business_id, phone_number, role, location_scope_type, created_at, active,
                  must_change_password, removed)
-            values (?, ?, ?, 'OWNER', 'ALL', now(), true, false, false)
-            """, id, businessId, "+2237" + Math.abs(id.getMostSignificantBits() % 10_000_000));
+            values (?, ?, ?, ?, 'ALL', now(), true, false, false)
+            """, id, businessId, "+2237" + Math.abs(id.getMostSignificantBits() % 10_000_000), role);
         return id;
+    }
+
+    public void linkCategory(UUID businessId, UUID categoryId) {
+        jdbc.update(
+            "insert into vendormanagement.business_category (business_id, category_id, is_primary) values (?, ?, false)",
+            businessId, categoryId);
     }
 
     public UUID category(String name, String status) {
         var id = UUID.randomUUID();
         jdbc.update("""
-            insert into platformadmin.category (id, kind, name, display_order, status, created_at)
-            values (?, 'MENU', ?, 1, ?, now())
+            insert into platformadmin.product_category (id, name, display_order, status, created_at)
+            values (?, ?, 1, ?, now())
             """, id, name + "-" + id, status);
         return id;
     }
@@ -179,9 +374,48 @@ public class StorefrontSeed {
         jdbc.update("update vendormanagement.business set status = ? where id = ?", status, businessId);
     }
 
+    public void setOrderPlacedAt(UUID orderId, Instant placedAt) {
+        jdbc.update("update cartordering.orders set placed_at = ? where id = ?", Timestamp.from(placedAt), orderId);
+    }
+
+    public UUID orderIdByReference(String reference) {
+        return jdbc.queryForObject("select id from cartordering.orders where reference = ?", UUID.class, reference);
+    }
+
+    public void markOrderPaid(UUID orderId, Instant paidAt) {
+        jdbc.update("update cartordering.orders set status = 'PLACED', paid_at = ? where id = ?",
+            Timestamp.from(paidAt), orderId);
+    }
+
     public int activeCartCount(UUID customerId) {
         var count = jdbc.queryForObject(
             "select count(*) from cartordering.cart where customer_id = ? and status = 'ACTIVE'", Integer.class, customerId);
         return count == null ? 0 : count;
+    }
+
+    public UUID paidOrder(
+            UUID customerId, UUID businessId, UUID locationId, String businessName, String reference, String status,
+            Instant paidAt, long subtotal, long deliveryFee, long commission) {
+        var id = orderWithTotal(
+            customerId, businessId, locationId, reference, status, subtotal + deliveryFee + commission,
+            paidAt.minusSeconds(60));
+        jdbc.update("""
+            update cartordering.orders
+            set business_display_name = ?, subtotal_minor_units = ?, delivery_fee_minor_units = ?,
+                commission_minor_units = ?, paid_at = ?
+            where id = ?
+            """, businessName, subtotal, deliveryFee, commission, Timestamp.from(paidAt), id);
+        return id;
+    }
+
+    public UUID capturedPayment(
+            UUID orderId, UUID customerId, UUID businessId, String status, String providerReference, long amount,
+            Instant capturedAt, Instant refundedAt) {
+        var id = payment(orderId, customerId, businessId, status, providerReference);
+        jdbc.update("""
+            update paymentscommission.payment set amount_minor_units = ?, captured_at = ?, refunded_at = ?
+            where id = ?
+            """, amount, Timestamp.from(capturedAt), refundedAt == null ? null : Timestamp.from(refundedAt), id);
+        return id;
     }
 }

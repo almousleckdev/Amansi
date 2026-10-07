@@ -1,0 +1,5 @@
+
+enum OtpVerifyMode {
+  login,
+  linkAfterOAuth,
+}

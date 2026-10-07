@@ -1,0 +1,621 @@
+import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:user_app/core/config/env_config.dart';
+import 'package:user_app/core/network/api_error_kind.dart';
+import 'package:user_app/core/network/api_exception.dart';
+import 'package:user_app/core/providers/env_config_provider.dart';
+import 'package:user_app/core/providers/external_actions_provider.dart';
+import 'package:user_app/core/providers/network_providers.dart';
+import 'package:user_app/core/widgets/error_retry_view.dart';
+import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
+import 'package:user_app/features/cart/presentation/screens/cart_screen.dart';
+import 'package:user_app/features/restaurant/presentation/screens/restaurant_screen.dart';
+import 'package:user_app/features/restaurant/data/menu_group_dto.dart';
+import 'package:user_app/features/restaurant/data/option_group_dto.dart';
+import 'package:user_app/features/restaurant/data/option_dto.dart';
+import 'package:user_app/features/payment/presentation/providers/payment_providers.dart';
+import 'package:user_app/features/reviews/data/rating_summary_dto.dart';
+import 'package:user_app/features/restaurant/presentation/widgets/cart_summary_bar.dart';
+import 'package:user_app/features/restaurant/presentation/widgets/item_sheet_body.dart';
+import 'package:user_app/features/restaurant/presentation/widgets/item_sheet_hero_gallery.dart';
+import 'package:user_app/features/restaurant/presentation/widgets/menu_category_rail.dart';
+import 'package:user_app/l10n/generated/app_localizations.dart';
+
+import '../../../core/platform/support/fake_external_actions.dart';
+import '../../addresses/support/fakes.dart';
+import '../../reviews/support/fakes.dart';
+import '../../cart/support/fakes.dart';
+import '../../checkout/support/fakes.dart' show FakeCheckoutRepository, FakePaymentRepository, FakeCardPaymentLauncher;
+import '../../promotions/support/fake_promotions_repository.dart';
+import '../../home/support/fakes.dart';
+import '../support/fakes.dart';
+
+class _Setup {
+  _Setup({
+    FakeStorefrontRepository? storefront,
+    FakeCartRepository? cart,
+    FakeReviewRepository? reviews,
+    FakeExternalActions? actions,
+  })  : storefront = storefront ?? (FakeStorefrontRepository()..menu = buildMenu()),
+        cart = cart ?? FakeCartRepository(),
+        reviews = reviews ?? FakeReviewRepository(),
+        actions = actions ?? FakeExternalActions();
+
+  final FakeStorefrontRepository storefront;
+  final FakeCartRepository cart;
+  final FakeReviewRepository reviews;
+  final FakeExternalActions actions;
+}
+
+Future<void> _pump(
+  WidgetTester tester,
+  _Setup setup, {
+  TargetPlatform platform = TargetPlatform.android,
+  List<Override> extraOverrides = const [],
+}) async {
+  tester.view.physicalSize = const Size(800, 2000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        envConfigProvider.overrideWithValue(
+          const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'k'),
+        ),
+        addressRepositoryProvider.overrideWithValue(FakeAddressRepository()),
+        selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
+        storefrontRepositoryProvider.overrideWithValue(setup.storefront),
+        cartRepositoryProvider.overrideWithValue(setup.cart),
+        reviewRepositoryProvider.overrideWithValue(setup.reviews),
+        externalActionsProvider.overrideWithValue(setup.actions),
+        promotionsRepositoryProvider.overrideWithValue(FakePromotionsRepository()),
+        ...extraOverrides,
+      ],
+      child: MaterialApp(
+        theme: ThemeData(platform: platform),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const RestaurantScreen(locationId: 'loc-1'),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+AppLocalizations _l10n(WidgetTester tester) =>
+    AppLocalizations.of(tester.element(find.byType(RestaurantScreen)));
+
+Future<void> _openBurger(WidgetTester tester) async {
+  await tester.tap(find.text('Cheeseburger'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _chooseLargeAndAdd(WidgetTester tester) async {
+  await tester.tap(find.text('Large'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byType(ElevatedButton));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
+void main() {
+  testWidgets('shows the restaurant, its groups and its products with formatted prices', (tester) async {
+    await _pump(tester, _Setup());
+
+    expect(find.text('ACI 2000, Bamako'), findsOneWidget);
+    expect(find.text('Burgers'), findsNWidgets(2));
+    expect(find.text('Cheeseburger'), findsOneWidget);
+    expect(find.text('2,500 FCFA'), findsOneWidget);
+    expect(find.text('300 FCFA'), findsOneWidget);
+  });
+
+  testWidgets('shows the uncategorized products under an Other section', (tester) async {
+    final storefront = FakeStorefrontRepository()
+      ..menu = buildMenu(menuGroups: const [], uncategorized: [buildProduct(name: 'Special')]);
+    await _pump(tester, _Setup(storefront: storefront));
+
+    expect(find.text(_l10n(tester).uncategorizedGroupTitle), findsOneWidget);
+    expect(find.text('Special'), findsOneWidget);
+  });
+
+  testWidgets('shows an empty message when the menu has no products', (tester) async {
+    final storefront = FakeStorefrontRepository()..menu = buildMenu(menuGroups: const []);
+    await _pump(tester, _Setup(storefront: storefront));
+
+    expect(find.text(_l10n(tester).menuEmptyMessage), findsOneWidget);
+  });
+
+  testWidgets('shows a retryable error when the menu fails to load', (tester) async {
+    final storefront = FakeStorefrontRepository()
+      ..menu = buildMenu()
+      ..menuError = const ApiException(kind: ApiErrorKind.network);
+    await _pump(tester, _Setup(storefront: storefront));
+
+    expect(find.byType(ErrorRetryView), findsOneWidget);
+
+    storefront.menuError = null;
+    await tester.tap(find.text(_l10n(tester).tryAgainAction));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cheeseburger'), findsOneWidget);
+  });
+
+  testWidgets('a closed restaurant shows a localized reason and does not open items', (tester) async {
+    final storefront = FakeStorefrontRepository()
+      ..menu = buildMenu(
+        location: buildLocation(canOrder: false, cannotOrderReason: 'LOCATION_CLOSED', availability: 'CLOSED'),
+      );
+    await _pump(tester, _Setup(storefront: storefront));
+
+    expect(find.text(_l10n(tester).reasonLocationClosedMessage), findsOneWidget);
+    expect(find.text('LOCATION_CLOSED'), findsNothing);
+
+    await _openBurger(tester);
+
+    expect(find.byType(AmansiSelectionTile), findsNothing);
+  });
+
+  testWidgets('the add button stays disabled until the required option is chosen', (tester) async {
+    await _pump(tester, _Setup());
+    await _openBurger(tester);
+
+    final l10n = _l10n(tester);
+    expect(find.text(l10n.requiredOptionLabel), findsOneWidget);
+    expect(tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed, isNull);
+
+    await tester.tap(find.text('Large'));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed, isNotNull);
+    expect(find.text(l10n.addToCartAction('3,000 FCFA')), findsOneWidget);
+  });
+
+  testWidgets('adding sends the selection, closes the sheet and shows the cart bar', (tester) async {
+    final setup = _Setup();
+    await _pump(tester, setup);
+    await _openBurger(tester);
+
+    await tester.tap(find.text('Large'));
+    await tester.tap(find.byKey(AmansiQuantityStepper.incrementKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(ElevatedButton));
+    await tester.pumpAndSettle();
+
+    final call = setup.cart.addCalls.single;
+    expect(call.locationId, 'loc-1');
+    expect(call.productId, 'p-1');
+    expect(call.optionIds, ['large']);
+    expect(call.quantity, 2);
+    expect(find.byType(AmansiSelectionTile), findsNothing);
+    expect(find.byType(CartSummaryBar), findsOneWidget);
+  });
+
+  testWidgets('adding from another restaurant asks before replacing the cart', (tester) async {
+    final setup = _Setup();
+    setup.cart.addError = const ApiException(kind: ApiErrorKind.domainRuleViolated, code: 'CONFLICT');
+    await _pump(tester, setup);
+    await _openBurger(tester);
+    await _chooseLargeAndAdd(tester);
+
+    final l10n = _l10n(tester);
+    expect(find.text(l10n.switchRestaurantTitle), findsOneWidget);
+
+    await tester.tap(find.text(l10n.switchRestaurantConfirm));
+    await tester.pumpAndSettle();
+
+    expect(setup.cart.clearCalls, 1);
+    expect(setup.cart.addCalls, hasLength(2));
+    expect(find.byType(AmansiSelectionTile), findsNothing);
+  });
+
+  testWidgets('declining the restaurant switch keeps the cart and the sheet', (tester) async {
+    final setup = _Setup();
+    setup.cart.addError = const ApiException(kind: ApiErrorKind.domainRuleViolated, code: 'CONFLICT');
+    await _pump(tester, setup);
+    await _openBurger(tester);
+    await _chooseLargeAndAdd(tester);
+
+    await tester.tap(find.text(_l10n(tester).cancelAction));
+    await tester.pumpAndSettle();
+
+    expect(setup.cart.clearCalls, 0);
+    expect(setup.cart.addCalls, hasLength(1));
+    expect(find.byType(AmansiSelectionTile), findsWidgets);
+  });
+
+  testWidgets('a rejected add shows a localized message and keeps the sheet open', (tester) async {
+    final setup = _Setup();
+    setup.cart.addError = const ApiException(
+      kind: ApiErrorKind.domainRuleViolated,
+      code: 'DOMAIN_RULE_VIOLATED',
+      detail: 'the restaurant cannot take orders now: LOCATION_CLOSED',
+    );
+    await _pump(tester, setup);
+    await _openBurger(tester);
+    await _chooseLargeAndAdd(tester);
+
+    expect(find.text(_l10n(tester).addToCartUnavailableMessage), findsOneWidget);
+    expect(find.textContaining('LOCATION_CLOSED'), findsNothing);
+    expect(find.byType(AmansiSelectionTile), findsWidgets);
+  });
+
+  testWidgets('opens the item sheet from the add button too', (tester) async {
+    await _pump(tester, _Setup());
+
+    await tester.tap(find.byKey(AmansiAddButton.buttonKey).first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AmansiSelectionTile), findsWidgets);
+  });
+
+  testWidgets('the reviews tab loads the real reviews of the restaurant', (tester) async {
+    final setup = _Setup();
+    await _pump(tester, setup);
+
+    await tester.tap(find.text(_l10n(tester).restaurantTabReviews));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Awa T.'), findsOneWidget);
+    expect(find.text('Très bon repas.'), findsOneWidget);
+    expect(find.text('Cheeseburger'), findsNothing);
+  });
+
+  testWidgets('the reviews tab is honest when nobody has reviewed yet', (tester) async {
+    final reviews = FakeReviewRepository()
+      ..reviews = buildReviews(items: const [], summary: const RatingSummaryDto(average: 0, count: 0));
+    await _pump(tester, _Setup(reviews: reviews));
+
+    await tester.tap(find.text(_l10n(tester).restaurantTabReviews));
+    await tester.pumpAndSettle();
+
+    expect(find.text(_l10n(tester).reviewsEmptyMessage), findsOneWidget);
+  });
+
+  testWidgets('the reviews tab shows the review count once there are reviews', (tester) async {
+    final storefront = FakeStorefrontRepository()
+      ..menu = buildMenu(location: buildLocation(rating: const RatingSummaryDto(average: 4.5, count: 2)));
+    await _pump(tester, _Setup(storefront: storefront));
+
+    expect(find.text('Reviews (2)'), findsOneWidget);
+  });
+
+  testWidgets('the info card shows the average rating and the distance', (tester) async {
+    final storefront = FakeStorefrontRepository()
+      ..menu = buildMenu(
+        location: buildLocation(rating: const RatingSummaryDto(average: 4.5, count: 2), distanceMeters: 1250),
+      );
+    await _pump(tester, _Setup(storefront: storefront));
+
+    expect(find.text('4.5'), findsOneWidget);
+    expect(find.text('1.3 km'), findsOneWidget);
+  });
+
+  testWidgets('the info card has no rating until a restaurant has reviews', (tester) async {
+    await _pump(tester, _Setup());
+
+    expect(find.byType(AmansiStarRating), findsNothing);
+  });
+
+  testWidgets('shows the restaurant cover image at the top when it has one', (tester) async {
+    final storefront = FakeStorefrontRepository()
+      ..menu = buildMenu(location: buildLocation(coverImageUrl: 'https://cdn/cover.jpg'));
+    await _pump(tester, _Setup(storefront: storefront));
+
+    final cover = tester.widgetList<Image>(find.byType(Image)).single;
+    expect((cover.image as NetworkImage).url, 'https://cdn/cover.jpg');
+    expect(cover.fit, BoxFit.cover);
+  });
+
+  testWidgets('shows the brand color instead of an image when there is no cover image', (tester) async {
+    await _pump(tester, _Setup());
+
+    expect(find.byType(Image), findsNothing);
+  });
+
+  testWidgets('the info tab shows the address and the status', (tester) async {
+    await _pump(tester, _Setup());
+
+    await tester.tap(find.text(_l10n(tester).restaurantTabInfo));
+    await tester.pumpAndSettle();
+
+    final l10n = _l10n(tester);
+    expect(find.text(l10n.infoAddressLabel), findsOneWidget);
+    expect(find.text('ACI 2000, Bamako'), findsWidgets);
+    expect(find.text(l10n.infoStatusLabel), findsOneWidget);
+    expect(find.text(l10n.openStatusLabel), findsWidgets);
+  });
+
+  testWidgets('the menu groups are a rail beside the products and tapping one selects it', (tester) async {
+    await _pump(tester, _Setup());
+    final rail = find.byType(MenuCategoryRail);
+
+    Color? railColorOf(String group) {
+      final item = find.ancestor(
+        of: find.descendant(of: rail, matching: find.text(group)),
+        matching: find.byType(AnimatedContainer),
+      );
+      return ((tester.widget<AnimatedContainer>(item).decoration) as BoxDecoration).color;
+    }
+
+    bool selected(String group) => (railColorOf(group)?.a ?? 0) > 0;
+
+    expect(selected('Burgers'), isTrue);
+    expect(selected('Drinks'), isFalse);
+
+    await tester.tap(find.descendant(of: rail, matching: find.text('Drinks')));
+    await tester.pumpAndSettle();
+
+    expect(selected('Drinks'), isTrue);
+    expect(selected('Burgers'), isFalse);
+  });
+
+  testWidgets('shows the open pill for an open restaurant', (tester) async {
+    await _pump(tester, _Setup());
+
+    expect(find.byType(AmansiStatusPill), findsOneWidget);
+    expect(find.text(_l10n(tester).openStatusLabel), findsOneWidget);
+  });
+
+  testWidgets('uses Cupertino controls and a popup on iOS only', (tester) async {
+    await _pump(tester, _Setup(), platform: TargetPlatform.iOS);
+
+    expect(find.byType(CupertinoSlidingSegmentedControl<int>), findsOneWidget);
+    expect(find.byType(ActionChip), findsNothing);
+    expect(find.byType(IconButton), findsNothing);
+    expect(find.byType(AppBar), findsNothing);
+
+    await _openBurger(tester);
+
+    expect(find.byType(CupertinoPopupSurface), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byType(CupertinoListTile), findsWidgets);
+    expect(find.byType(ListTile), findsNothing);
+  });
+
+  testWidgets('uses Material controls and a bottom sheet on Android only', (tester) async {
+    await _pump(tester, _Setup());
+
+    expect(find.byKey(AmansiTabBar.underlineKey), findsOneWidget);
+    expect(find.byType(MenuCategoryRail), findsOneWidget);
+    expect(find.byType(CupertinoSlidingSegmentedControl<int>), findsNothing);
+    expect(find.byType(CupertinoButton), findsNothing);
+
+    await _openBurger(tester);
+
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.byType(CupertinoPopupSurface), findsNothing);
+    expect(find.byType(ListTile), findsWidgets);
+    expect(find.byType(CupertinoListTile), findsNothing);
+  });
+
+  testWidgets('the cover shows a favorite, a chat and a share button next to the back button', (tester) async {
+    await _pump(tester, _Setup());
+    final l10n = _l10n(tester);
+
+    expect(find.byTooltip(l10n.favoriteAction), findsOneWidget);
+    expect(find.byTooltip(l10n.chatAction), findsOneWidget);
+    expect(find.byTooltip(l10n.shareAction), findsOneWidget);
+    final share = tester.getTopRight(find.byTooltip(l10n.shareAction)).dx;
+    final back = tester.getTopLeft(find.byKey(AmansiBackButton.circleKey)).dx;
+    expect(share, greaterThan(back));
+  });
+
+  testWidgets('sharing sends the restaurant name, address, phone and a map link', (tester) async {
+    final setup = _Setup();
+    await _pump(tester, setup);
+
+    await tester.tap(find.byTooltip(_l10n(tester).shareAction));
+    await tester.pump();
+
+    expect(setup.actions.shared, hasLength(1));
+    final text = setup.actions.shared.single;
+    expect(text, contains('Chez Fatou'));
+    expect(text, contains('ACI 2000, Bamako'));
+    expect(text, contains('+22370000000'));
+    expect(text, contains('https://www.google.com/maps/search/?api=1&query=12.6392%2C-8.0029'));
+  });
+
+  testWidgets('favorite and chat tell the customer they are coming soon', (tester) async {
+    await _pump(tester, _Setup());
+    final l10n = _l10n(tester);
+
+    await tester.tap(find.byTooltip(l10n.favoriteAction));
+    await tester.pump();
+    expect(find.text(l10n.featureComingSoonMessage), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+
+    await tester.tap(find.byTooltip(l10n.chatAction));
+    await tester.pump();
+    expect(find.text(l10n.featureComingSoonMessage), findsOneWidget);
+  });
+
+  testWidgets('the cover buttons use Material icons on Android', (tester) async {
+    await _pump(tester, _Setup());
+
+    expect(find.byIcon(Icons.share_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.chat_bubble_outline), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.share), findsNothing);
+  });
+
+  testWidgets('the cover buttons use Cupertino icons on iOS', (tester) async {
+    await _pump(tester, _Setup(), platform: TargetPlatform.iOS);
+
+    expect(find.byIcon(CupertinoIcons.share), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.chat_bubble), findsOneWidget);
+    expect(find.byIcon(Icons.share_outlined), findsNothing);
+  });
+
+  testWidgets('the item sheet shows every picture of the product and lets them be swiped', (tester) async {
+    final storefront = FakeStorefrontRepository()
+      ..menu = buildMenu(
+        menuGroups: [
+          MenuGroupDto(
+            id: 'g-1',
+            name: 'Burgers',
+            products: [
+              buildProduct(images: [for (var i = 1; i <= 6; i++) 'https://img.test/$i.png']),
+            ],
+          ),
+        ],
+      );
+    await _pump(tester, _Setup(storefront: storefront));
+
+    await _openBurger(tester);
+
+    expect(find.text('1/6'), findsOneWidget);
+    await tester.fling(find.byKey(AmansiImageGallery.pageViewKey), const Offset(-400, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('2/6'), findsOneWidget);
+  });
+
+  testWidgets('the item sheet photo spans the whole width of the sheet and is tall enough to be appreciated', (tester) async {
+    final storefront = FakeStorefrontRepository()
+      ..menu = buildMenu(
+        menuGroups: [
+          MenuGroupDto(id: 'g-1', name: 'Burgers', products: [buildProduct(images: ['https://img.test/1.png'])]),
+        ],
+      );
+    await _pump(tester, _Setup(storefront: storefront));
+
+    await _openBurger(tester);
+
+    final sheet = tester.getRect(find.byType(ItemSheetBody));
+    final gallery = tester.getRect(find.byType(AmansiImageGallery));
+    expect(gallery.left, sheet.left);
+    expect(gallery.right, sheet.right);
+    expect(gallery.top, sheet.top);
+    expect(gallery.height, greaterThanOrEqualTo(240));
+  });
+
+  testWidgets('the item sheet shows the name and the price together and can be closed from the photo', (tester) async {
+    final storefront = FakeStorefrontRepository()
+      ..menu = buildMenu(
+        menuGroups: [
+          MenuGroupDto(id: 'g-1', name: 'Burgers', products: [buildProduct(images: ['https://img.test/1.png'])]),
+        ],
+      );
+    await _pump(tester, _Setup(storefront: storefront));
+
+    await _openBurger(tester);
+
+    final sheet = find.byType(BottomSheet);
+    expect(find.descendant(of: sheet, matching: find.text('Cheeseburger')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.textContaining('2')), findsWidgets);
+    await tester.tap(find.descendant(of: find.byType(ItemSheetHeroGallery), matching: find.byType(AmansiCircleButton)));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
+  });
+
+  testWidgets('the item sheet has no gallery for a product without pictures', (tester) async {
+    await _pump(tester, _Setup());
+
+    await _openBurger(tester);
+
+    expect(find.byKey(AmansiImageGallery.pageViewKey), findsNothing);
+  });
+
+  testWidgets('each option group is a card with its rule, whether it is required, and the price of each option', (tester) async {
+    await _pump(tester, _Setup());
+
+    await _openBurger(tester);
+
+    final l10n = _l10n(tester);
+    expect(find.text('Size'), findsOneWidget);
+    expect(find.text(l10n.chooseOneLabel), findsOneWidget);
+    expect(find.byType(AmansiStatusPill), findsWidgets);
+    expect(find.text(l10n.requiredOptionLabel), findsOneWidget);
+    expect(find.text('Regular'), findsOneWidget);
+    expect(find.text(l10n.priceDeltaLabel('500 FCFA')), findsOneWidget);
+  });
+
+  testWidgets('an optional group says it is optional', (tester) async {
+    final storefront = FakeStorefrontRepository()
+      ..menu = buildMenu(
+        menuGroups: [
+          MenuGroupDto(
+            id: 'g-1',
+            name: 'Burgers',
+            products: [
+              buildProduct(
+                optionGroups: [
+                  OptionGroupDto(
+                    id: 'extras',
+                    name: 'Extras',
+                    required: false,
+                    minSelections: 0,
+                    maxSelections: 3,
+                    options: [OptionDto(id: 'egg', name: 'Egg', priceDelta: xof(250))],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      );
+    await _pump(tester, _Setup(storefront: storefront));
+
+    await _openBurger(tester);
+
+    final l10n = _l10n(tester);
+    expect(find.text(l10n.optionalOptionLabel), findsOneWidget);
+    expect(find.text(l10n.chooseUpToLabel(3)), findsOneWidget);
+    expect(find.text(l10n.requiredOptionLabel), findsNothing);
+  });
+
+  testWidgets('asks for the restaurant again every minute so its opening state never goes stale', (tester) async {
+    final setup = _Setup(
+      storefront: FakeStorefrontRepository()
+        ..menu = buildMenu(
+          location: buildLocation(availability: 'CLOSED', canOrder: false, cannotOrderReason: 'LOCATION_CLOSED'),
+        ),
+    );
+    await _pump(tester, setup);
+    final l10n = _l10n(tester);
+    expect(setup.storefront.menuCalls, 1);
+    expect(find.text(l10n.openStatusLabel), findsNothing);
+
+    setup.storefront.menu = buildMenu();
+    await tester.pump(const Duration(minutes: 1, seconds: 1));
+    await tester.pumpAndSettle();
+
+    expect(setup.storefront.menuCalls, 2);
+    expect(find.text(l10n.openStatusLabel), findsWidgets);
+  });
+
+  testWidgets('does not flash a loader when the restaurant refreshes in the background', (tester) async {
+    final setup = _Setup();
+    await _pump(tester, setup);
+
+    await tester.pump(const Duration(minutes: 1, seconds: 1));
+
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('Cheeseburger'), findsWidgets);
+  });
+
+  testWidgets('the cart bar opens the cart when it is tapped', (tester) async {
+    final setup = _Setup();
+    setup.cart.cart = buildCart(lines: [buildLine(id: 'l1', quantity: 2)], locationId: 'loc-1');
+    await _pump(tester, setup, extraOverrides: [
+      checkoutRepositoryProvider.overrideWithValue(FakeCheckoutRepository()),
+      paymentRepositoryProvider.overrideWithValue(FakePaymentRepository()),
+      cardPaymentLauncherProvider.overrideWithValue(FakeCardPaymentLauncher()),
+    ]);
+
+    await tester.tap(find.byType(CartSummaryBar));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CartScreen), findsOneWidget);
+  });
+
+  testWidgets('the cart bar is also shown for a cart from another restaurant and names it', (tester) async {
+    final setup = _Setup();
+    setup.cart.cart = buildCart(lines: [buildLine(id: 'l1')], locationId: 'loc-2', businessDisplayName: 'Chez Bakary');
+    await _pump(tester, setup);
+
+    expect(find.byType(CartSummaryBar), findsOneWidget);
+    expect(find.text(_l10n(tester).viewCartOfRestaurant('Chez Bakary')), findsOneWidget);
+  });
+}

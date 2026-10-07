@@ -4,6 +4,7 @@ import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
 import com.amansi.platform.api.InvalidCredentialsException;
+import com.amansi.platform.api.SessionReplacedException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -44,7 +45,7 @@ public class ActorTypeAuthenticationFilter extends OncePerRequestFilter {
 
             String authHeader = request.getHeader("Authorization");
             if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-                writeUnauthorized(response, "missing bearer token");
+                writeUnauthorized(response, new InvalidCredentialsException("missing bearer token"));
                 return;
             }
 
@@ -54,13 +55,13 @@ public class ActorTypeAuthenticationFilter extends OncePerRequestFilter {
 
             filterChain.doFilter(request, response);
         } catch (InvalidCredentialsException e) {
-            writeUnauthorized(response, e.getMessage());
+            writeUnauthorized(response, e);
         } finally {
             AuthenticatedActorContext.clear();
         }
     }
 
-    private Requirement resolveRequirement(String path) {
+    private ActorTypeAuthenticationFilterRequirement resolveRequirement(String path) {
         if (path.matches("/api/v1/customer/auth/otp/.*")
                 || path.equals("/api/v1/customer/auth/google")
                 || path.equals("/api/v1/customer/auth/apple")
@@ -79,31 +80,31 @@ public class ActorTypeAuthenticationFilter extends OncePerRequestFilter {
         if (path.equals("/api/v1/driver/auth/status")
                 || path.equals("/api/v1/driver/auth/password/set")
                 || path.startsWith("/api/v1/driver/profile")) {
-            return new Requirement(ActorType.DRIVER, TokenPurpose.ONBOARDING);
+            return new ActorTypeAuthenticationFilterRequirement(ActorType.DRIVER, TokenPurpose.ONBOARDING);
         }
         if (path.equals("/api/v1/vendor/auth/password/set")
                 || path.equals("/api/v1/vendor/registration")) {
-            return new Requirement(ActorType.VENDOR_STAFF, TokenPurpose.ONBOARDING);
+            return new ActorTypeAuthenticationFilterRequirement(ActorType.VENDOR_STAFF, TokenPurpose.ONBOARDING);
         }
         if (path.matches("/api/v1/customer/auth/verify-phone/.*")) {
-            return new Requirement(ActorType.CUSTOMER, TokenPurpose.PHONE_VERIFICATION);
+            return new ActorTypeAuthenticationFilterRequirement(ActorType.CUSTOMER, TokenPurpose.PHONE_VERIFICATION);
         }
         if (path.startsWith("/api/v1/customer/")) {
-            return new Requirement(ActorType.CUSTOMER, TokenPurpose.ACCESS);
+            return new ActorTypeAuthenticationFilterRequirement(ActorType.CUSTOMER, TokenPurpose.ACCESS);
         }
         if (path.startsWith("/api/v1/driver/")) {
-            return new Requirement(ActorType.DRIVER, TokenPurpose.ACCESS);
+            return new ActorTypeAuthenticationFilterRequirement(ActorType.DRIVER, TokenPurpose.ACCESS);
         }
         if (path.startsWith("/api/v1/vendor/")) {
-            return new Requirement(ActorType.VENDOR_STAFF, TokenPurpose.ACCESS);
+            return new ActorTypeAuthenticationFilterRequirement(ActorType.VENDOR_STAFF, TokenPurpose.ACCESS);
         }
         if (path.startsWith("/api/v1/admin/")) {
-            return new Requirement(ActorType.PLATFORM_ADMIN, TokenPurpose.ACCESS);
+            return new ActorTypeAuthenticationFilterRequirement(ActorType.PLATFORM_ADMIN, TokenPurpose.ACCESS);
         }
         return null;
     }
 
-    private void writeUnauthorized(HttpServletResponse response, String detail) throws IOException {
+    private void writeUnauthorized(HttpServletResponse response, InvalidCredentialsException failure) throws IOException {
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
 
@@ -111,11 +112,10 @@ public class ActorTypeAuthenticationFilter extends OncePerRequestFilter {
         body.put("type", "about:blank");
         body.put("title", "Invalid Credentials");
         body.put("status", 401);
-        body.put("detail", detail);
+        body.put("detail", failure.getMessage());
+        body.put("code", failure instanceof SessionReplacedException ? SessionReplacedException.CODE : "INVALID_CREDENTIALS");
 
         response.getWriter().write(objectMapper.writeValueAsString(body));
     }
 
-    private record Requirement(ActorType actorType, TokenPurpose purpose) {
-    }
 }

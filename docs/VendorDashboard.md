@@ -589,6 +589,13 @@ Never use fake statistics in production.
 
 # 19. Orders
 
+The first Orders slice is implemented as described in
+`docs/superpowers/specs/2026-09-26-vendor-order-handling-design.md`: lists (New, Preparing, Ready,
+History, All), order detail, accept, reject, prepare, ready and cancel with required reasons, and
+20-second polling. Not built yet: search, delivery status, timeline, a completed archive view and
+real-time updates. The vendor sees no customer information (privacy rule), so "Customer
+information allowed by policy" below is empty for now.
+
 Vendor order management is one of the most important areas.
 
 Support:

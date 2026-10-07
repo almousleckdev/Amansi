@@ -11,6 +11,8 @@ spring:
     url: jdbc:postgresql://localhost:5432/amansi
     username: amansi_app
     password: amansi_app
+    hikari:
+      keepalive-time: 30000
   jpa:
     hibernate:
       ddl-auto: validate
@@ -25,8 +27,16 @@ spring:
     redis:
       host: localhost
       port: 6379
+  modulith:
+    moments:
+      enabled: false
+    events:
+      republish-outstanding-events-on-restart: true
 
 amansi:
+  routing:
+    provider: ${AMANSI_ROUTING_PROVIDER:osrm}
+    google-api-key: ${AMANSI_GOOGLE_ROUTES_API_KEY:}
   admin-datasource:
     username: amansi_admin
     password: amansi_admin
@@ -47,9 +57,42 @@ amansi:
     api-secret: ${AMANSI_CLOUDINARY_API_SECRET:}
   addresses:
     max-per-customer: 10
+  storefront:
+    enforce-delivery-area: ${AMANSI_ENFORCE_DELIVERY_AREA:true}
+  dev-seed:
+    reviews: ${AMANSI_DEV_SEED_REVIEWS:false}
   cart:
     max-quantity-per-line: 20
     max-lines: 30
+  pricing:
+    delivery-tiers: 3000:500,6000:1000
+    delivery-ramp-from-meters: 6000
+    delivery-max-meters-exclusive: 16000
+    delivery-ramp-fee-at-start: 1500
+    delivery-ramp-fee-at-end: 2000
+    delivery-fee-rounding-step: 50
+    commission-basis-points: 1500
+    driver-fee: 0
+    minimum-order: 5000
+  support:
+    phone: ${AMANSI_SUPPORT_PHONE:}
+    emergency-phone: ${AMANSI_SUPPORT_EMERGENCY_PHONE:}
+  payouts:
+    minimum-withdrawal: 1000
+  jobs:
+    enabled: true
+  orders:
+    payment-expiry-minutes: 15
+    expiry-scan-interval: PT60S
+    vendor-response-minutes: 15
+    vendor-response-scan-interval: PT30S
+  payments:
+    provider: stripe
+    reconcile-interval: PT10S
+    stripe:
+      secret-key: ${STRIPE_SECRET_KEY:}
+      webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+      publishable-key: ${STRIPE_PUBLISHABLE_KEY:}
 
 management:
   endpoints:
@@ -60,4 +103,4 @@ management:
     health:
       probes:
         enabled: true
-      show-details: always
+      show-details: when-authorized

@@ -7,6 +7,10 @@ class UserAuthRepository {
 
   final ApiClient _client;
 
+  Future<void> logout(String accessToken) async {
+    await _client.post('/api/v1/customer/auth/logout', bearerToken: accessToken);
+  }
+
   Future<void> requestOtp(String phoneNumber) async {
     await _client.post('/api/v1/customer/auth/otp/request', data: {'phoneNumber': phoneNumber});
   }
@@ -54,12 +58,12 @@ class UserAuthRepository {
     return TokenPair.fromJson(response.data as Map<String, dynamic>);
   }
 
-  Future<TokenPair> createInitialPassword(String phoneNumber, String password) async {
-    final response = await _client.post(
-      '/api/v1/customer/auth/password/create-initial',
-      data: {'phoneNumber': phoneNumber, 'password': password},
+  Future<void> changePassword(String currentPassword, String newPassword, String accessToken) async {
+    await _client.post(
+      '/api/v1/customer/auth/password/change',
+      data: {'currentPassword': currentPassword, 'newPassword': newPassword},
+      bearerToken: accessToken,
     );
-    return TokenPair.fromJson(response.data as Map<String, dynamic>);
   }
 
   Future<void> setPassword(String password, String accessToken) async {

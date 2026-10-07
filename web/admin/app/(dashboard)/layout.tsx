@@ -5,16 +5,16 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import { apiFetch } from "@/lib/api/server";
-import { LOGIN_PATH } from "@/lib/auth/constants";
-import type { AdminProfile } from "@/lib/auth/types";
-import { ApiError } from "@/types/api";
+import { SESSION_EXPIRED_PATH } from "@/lib/auth/constants";
+import type { AdminProfile } from "@/lib/auth/admin-profile";
+import { ApiError } from "@/types/api-error";
 
 async function loadProfile(): Promise<AdminProfile> {
   try {
     return await apiFetch<AdminProfile>("/api/v1/admin/users/me");
   } catch (error) {
     if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
-      redirect(LOGIN_PATH);
+      redirect(SESSION_EXPIRED_PATH);
     }
     throw error;
   }

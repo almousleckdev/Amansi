@@ -10,9 +10,10 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { clientFetch } from "@/lib/api/client";
-import type { StaffMember } from "@/lib/restaurant/types";
-import { staffPasswordResetSchema, type StaffPasswordResetFormValues } from "@/lib/validation/restaurant-schemas";
-import { ApiError } from "@/types/api";
+import type { StaffMember } from "@/lib/restaurant/staff-member";
+import { staffPasswordResetSchema } from "@/lib/validation/restaurant-schemas";
+import { type StaffPasswordResetFormValues } from "@/lib/validation/staff-password-reset-form-values";
+import { ApiError } from "@/types/api-error";
 
 export function StaffPasswordResetDialog({ member, onClose }: { member: StaffMember; onClose: () => void }) {
   const {

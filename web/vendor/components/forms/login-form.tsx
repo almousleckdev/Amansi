@@ -11,15 +11,11 @@ import { Label } from "@/components/ui/label";
 import { PhoneNumberField } from "@/components/forms/phone-number-field";
 import { clientFetch } from "@/lib/api/client";
 import { REGISTER_PATH, DEFAULT_AUTHENTICATED_PATH } from "@/lib/auth/constants";
-import {
-  otpVerifySchema,
-  passwordLoginSchema,
-  phoneRequestSchema,
-  type OtpVerifyValues,
-  type PasswordLoginValues,
-  type PhoneRequestValues,
-} from "@/lib/validation/auth-schema";
-import { ApiError } from "@/types/api";
+import { otpVerifySchema, passwordLoginSchema, phoneRequestSchema } from "@/lib/validation/auth-schema";
+import { type OtpVerifyValues } from "@/lib/validation/otp-verify-values";
+import { type PasswordLoginValues } from "@/lib/validation/password-login-values";
+import { type PhoneRequestValues } from "@/lib/validation/phone-request-values";
+import { ApiError } from "@/types/api-error";
 
 type Mode = "otp" | "password";
 type OtpStep = "phone" | "code";

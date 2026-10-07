@@ -20,9 +20,32 @@ class VendorStaffRoleTests {
     }
 
     @Test
-    void aStaffMemberIsReadOnlyPlusOrderHandling() {
+    void aStaffMemberIsReadOnlyPlusOrderAndBookingHandling() {
         assertThat(VendorStaffRole.STAFF.permissions()).containsExactlyInAnyOrder(
             VendorPermission.LOCATION_READ, VendorPermission.MENU_READ, VendorPermission.ORDER_READ,
-            VendorPermission.ORDER_UPDATE);
+            VendorPermission.ORDER_UPDATE, VendorPermission.BOOKING_READ, VendorPermission.BOOKING_UPDATE,
+            VendorPermission.REVIEW_READ, VendorPermission.PROMOTION_READ);
+    }
+
+    @Test
+    void onlyOwnersAndManagersCanAnswerAndReportReviews() {
+        assertThat(VendorStaffRole.OWNER.permissions()).contains(VendorPermission.REVIEW_READ, VendorPermission.REVIEW_RESPOND);
+        assertThat(VendorStaffRole.MANAGER.permissions()).contains(VendorPermission.REVIEW_READ, VendorPermission.REVIEW_RESPOND);
+        assertThat(VendorStaffRole.STAFF.permissions()).doesNotContain(VendorPermission.REVIEW_RESPOND);
+    }
+
+    @Test
+    void onlyOwnersAndManagersManagePromotions() {
+        assertThat(VendorStaffRole.OWNER.permissions()).contains(VendorPermission.PROMOTION_READ, VendorPermission.PROMOTION_MANAGE);
+        assertThat(VendorStaffRole.MANAGER.permissions()).contains(VendorPermission.PROMOTION_READ, VendorPermission.PROMOTION_MANAGE);
+        assertThat(VendorStaffRole.STAFF.permissions()).doesNotContain(VendorPermission.PROMOTION_MANAGE);
+    }
+
+    @Test
+    void ownersAndManagersCanHandleBookings() {
+        assertThat(VendorStaffRole.OWNER.permissions())
+            .contains(VendorPermission.BOOKING_READ, VendorPermission.BOOKING_UPDATE);
+        assertThat(VendorStaffRole.MANAGER.permissions())
+            .contains(VendorPermission.BOOKING_READ, VendorPermission.BOOKING_UPDATE);
     }
 }

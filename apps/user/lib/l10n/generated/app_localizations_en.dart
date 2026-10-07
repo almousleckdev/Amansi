@@ -30,6 +30,147 @@ class AppLocalizationsEn extends AppLocalizations {
       'This account has been deleted. Contact support.';
 
   @override
+  String get sessionExpired => 'Your session expired. Please sign in again.';
+
+  @override
+  String get defaultAddressBadge => 'Default';
+
+  @override
+  String get genderMr => 'Mr.';
+
+  @override
+  String get genderMrs => 'Mrs.';
+
+  @override
+  String get recipientGenderLabel => 'Title (optional)';
+
+  @override
+  String get editAction => 'Edit';
+
+  @override
+  String get deleteAction => 'Delete';
+
+  @override
+  String get makeDefaultAction => 'Make default';
+
+  @override
+  String get deliverHereAction => 'Deliver here';
+
+  @override
+  String get labelHome => 'Home';
+
+  @override
+  String get labelOffice => 'Office';
+
+  @override
+  String get labelCustom => 'Custom';
+
+  @override
+  String get myAddressesTitle => 'My addresses';
+
+  @override
+  String get noSavedAddressesYet => 'No saved addresses yet';
+
+  @override
+  String get addAddressAction => 'Add address';
+
+  @override
+  String get deleteAddressConfirmTitle => 'Delete this address?';
+
+  @override
+  String get deleteAddressConfirmContent => 'This cannot be undone.';
+
+  @override
+  String get cancelAction => 'Cancel';
+
+  @override
+  String get locationPermissionRationale =>
+      'Amansi uses your location to find you faster.';
+
+  @override
+  String get tryAgainAction => 'Try again';
+
+  @override
+  String get openSettingsAction => 'Open settings';
+
+  @override
+  String get gpsDisabledMessage => 'GPS is turned off.';
+
+  @override
+  String get locationUnavailableMessage => 'Location unavailable.';
+
+  @override
+  String get searchAddressHint => 'Search for an address';
+
+  @override
+  String get searchUnavailableMessage => 'Search is unavailable right now.';
+
+  @override
+  String get selectDeliveryAddressAction => 'Select delivery address';
+
+  @override
+  String get locationPinnedLabel => 'Location pinned';
+
+  @override
+  String get useThisLocationAction => 'Use this location';
+
+  @override
+  String get newAddressTitle => 'New address';
+
+  @override
+  String get editAddressTitle => 'Edit address';
+
+  @override
+  String get recipientNameHint => 'Recipient name';
+
+  @override
+  String get recipientPhoneHint => 'Recipient phone';
+
+  @override
+  String get landmarkHint => 'Landmark';
+
+  @override
+  String get streetHint => 'Street';
+
+  @override
+  String get neighborhoodHint => 'Neighborhood';
+
+  @override
+  String get cityHint => 'City';
+
+  @override
+  String get buildingDetailsHint => 'Building, floor, door';
+
+  @override
+  String get deliveryNoteHint => 'Delivery instructions';
+
+  @override
+  String get customLabelHint => 'Address name';
+
+  @override
+  String get saveAction => 'Save';
+
+  @override
+  String get addressLimitReached =>
+      'You\'ve reached the 10 saved addresses limit. Delete one to add another.';
+
+  @override
+  String get setActiveAddressTitle => 'Set as active delivery address?';
+
+  @override
+  String get setActiveAddressContent =>
+      'Your next orders will be delivered to this address.';
+
+  @override
+  String get setActiveAddressConfirm => 'Yes';
+
+  @override
+  String get setActiveAddressCancel => 'Not now';
+
+  @override
+  String get logInAgainAction => 'Log in again';
+
+  @override
   String get authWelcomeTitle => 'Welcome to Amansi';
 
   @override
@@ -123,6 +264,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add a password to log in faster next time. You can also skip this step.';
 
   @override
+  String get createPasswordDescription =>
+      'Add a password to log in faster next time.';
+
+  @override
   String get newPasswordHint => 'New password';
 
   @override
@@ -138,6 +283,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savePasswordButton => 'Save';
 
   @override
+  String get changePasswordTitle => 'Change password';
+
+  @override
+  String get changePasswordDescription =>
+      'Enter your current password, then choose a new one.';
+
+  @override
+  String get currentPasswordHint => 'Current password';
+
+  @override
+  String get currentPasswordIncorrect => 'Your current password is incorrect';
+
+  @override
+  String get passwordSavedMessage => 'Password saved';
+
+  @override
   String get skipForNow => 'Skip for now';
 
   @override
@@ -146,4 +307,1817 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get linkPhoneDescription =>
       'To continue, please verify your phone number.';
+
+  @override
+  String get searchRestaurantOrDishHint => 'Search for a restaurant or dish';
+
+  @override
+  String get searchComingSoonMessage => 'Search is coming soon';
+
+  @override
+  String get categoryAllSubcategories => 'All';
+
+  @override
+  String get noRestaurantsInCategoryMessage =>
+      'No restaurants in this category yet';
+
+  @override
+  String get nearbyRestaurantsTitle => 'Nearby restaurants';
+
+  @override
+  String get searchAction => 'Search';
+
+  @override
+  String get searchRestaurantHint => 'Search for a restaurant';
+
+  @override
+  String get filterOpenNow => 'Open now';
+
+  @override
+  String get filterTopRated => 'Top rated';
+
+  @override
+  String get filterTableBooking => 'Table booking';
+
+  @override
+  String get tableBookingTag => 'Table booking';
+
+  @override
+  String get exploreBannerTag => 'TABLE BOOKING';
+
+  @override
+  String get exploreBannerTitle => 'Book a table';
+
+  @override
+  String get exploreBannerSubtitle => 'Dinner, birthday or a celebration';
+
+  @override
+  String get exploreBannerAction => 'See';
+
+  @override
+  String get noRestaurantsMatchMessage => 'No restaurant matches your search.';
+
+  @override
+  String get clearFiltersAction => 'Clear filters';
+
+  @override
+  String get exploreTitle => 'Explore';
+
+  @override
+  String get noNearbyRestaurantsMessage => 'No restaurants nearby yet';
+
+  @override
+  String get allCategoriesEmptyMessage => 'No categories yet';
+
+  @override
+  String get ordersComingSoonTitle => 'Orders';
+
+  @override
+  String get ordersComingSoonMessage =>
+      'Your orders will appear here once you place one';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get languageFeatureLabel => 'Language';
+
+  @override
+  String get languageScreenTitle => 'Language';
+
+  @override
+  String get frenchLanguageLabel => 'Français';
+
+  @override
+  String get englishLanguageLabel => 'English';
+
+  @override
+  String get myAccountTitle => 'My account';
+
+  @override
+  String get avatarFieldLabel => 'Avatar';
+
+  @override
+  String get phoneNumberFieldLabel => 'Phone number';
+
+  @override
+  String get nameFieldLabel => 'Name';
+
+  @override
+  String get nameFieldHint => 'Your name';
+
+  @override
+  String get emailFieldLabel => 'Email';
+
+  @override
+  String get emailFieldHint => 'you@example.com';
+
+  @override
+  String get changeAvatarAction => 'Change photo';
+
+  @override
+  String get deleteAccountAction => 'Delete account';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountConfirmContent =>
+      'This permanently deletes your account. This cannot be undone.';
+
+  @override
+  String get logOutAction => 'Log out';
+
+  @override
+  String get logOutConfirmTitle => 'Log out?';
+
+  @override
+  String get logOutConfirmContent =>
+      'You\'ll need to sign in again to place orders.';
+
+  @override
+  String get myFeaturesTitle => 'My features';
+
+  @override
+  String get myServicesTitle => 'My services';
+
+  @override
+  String get myReviewsTitle => 'My reviews';
+
+  @override
+  String get invoicesTitle => 'Invoices';
+
+  @override
+  String get myReviewsEmpty => 'You have not reviewed any order yet';
+
+  @override
+  String get myReviewsEmptyMessage =>
+      'Reviews you leave after a delivery show up here.';
+
+  @override
+  String get myReviewsRiderLabel => 'Rider';
+
+  @override
+  String get invoicesEmpty => 'No invoices yet';
+
+  @override
+  String get invoicesEmptyMessage =>
+      'An invoice is available once an order has been delivered.';
+
+  @override
+  String get invoiceTitle => 'Invoice';
+
+  @override
+  String invoiceNumber(String reference) {
+    return 'Invoice $reference';
+  }
+
+  @override
+  String get invoiceItemsTitle => 'Items';
+
+  @override
+  String get invoiceShareAction => 'Share invoice';
+
+  @override
+  String invoiceDeliveredOn(String date) {
+    return 'Delivered on $date';
+  }
+
+  @override
+  String get invoiceDeliveredTo => 'Delivered to';
+
+  @override
+  String get footprintTitle => 'Footprint';
+
+  @override
+  String get tipHistoryTitle => 'Tip history';
+
+  @override
+  String get recommendationsTitle => 'Recommendations';
+
+  @override
+  String get inviteTitle => 'Invite';
+
+  @override
+  String get openShopTitle => 'Open shop';
+
+  @override
+  String get joinRiderTitle => 'Join rider';
+
+  @override
+  String get partnerUpTitle => 'Partner up';
+
+  @override
+  String get feedbackSendAction => 'Send';
+
+  @override
+  String get feedbackIssueTitle => 'Report a problem';
+
+  @override
+  String get feedbackImprovementTitle => 'Suggest an improvement';
+
+  @override
+  String get feedbackReviewTitle => 'Rate Amansi';
+
+  @override
+  String get feedbackIssueHint => 'Describe what went wrong';
+
+  @override
+  String get feedbackImprovementHint => 'Describe your idea';
+
+  @override
+  String get feedbackReviewHint => 'Add a comment (optional)';
+
+  @override
+  String get feedbackSentMessage =>
+      'Thank you. Your message reached the Amansi team.';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get noNotifications => 'No notification yet';
+
+  @override
+  String get notificationUnknownTitle => 'Notification';
+
+  @override
+  String get notificationOrderAcceptedTitle => 'Order accepted';
+
+  @override
+  String notificationOrderAcceptedBody(Object restaurant, Object reference) {
+    return '$restaurant accepted order $reference.';
+  }
+
+  @override
+  String get notificationOrderRejectedTitle => 'Order refused';
+
+  @override
+  String notificationReasonBody(Object restaurant, Object reason) {
+    return '$restaurant: $reason';
+  }
+
+  @override
+  String get notificationOrderPreparingTitle => 'Your order is being prepared';
+
+  @override
+  String notificationOrderPreparingBody(Object restaurant, Object reference) {
+    return '$restaurant started order $reference.';
+  }
+
+  @override
+  String get notificationOrderReadyTitle => 'Your order is ready';
+
+  @override
+  String notificationOrderReadyBody(Object reference) {
+    return 'Order $reference is waiting for a rider.';
+  }
+
+  @override
+  String get notificationOrderDeliveredTitle => 'Order delivered';
+
+  @override
+  String notificationOrderDeliveredBody(Object reference) {
+    return 'Order $reference was delivered. Enjoy your meal!';
+  }
+
+  @override
+  String get notificationOrderCancelledTitle =>
+      'Order cancelled by the restaurant';
+
+  @override
+  String get notificationBookingAcceptedTitle => 'Table confirmed';
+
+  @override
+  String notificationBookingBody(Object restaurant, Object when) {
+    return '$restaurant, $when';
+  }
+
+  @override
+  String get notificationBookingDeclinedTitle => 'Table request declined';
+
+  @override
+  String get notificationBookingCancelledTitle =>
+      'Booking cancelled by the restaurant';
+
+  @override
+  String get notificationReviewReplyTitle =>
+      'The restaurant replied to your review';
+
+  @override
+  String get notificationReviewReplyBody =>
+      'Open the restaurant page to read it.';
+
+  @override
+  String get checkoutCouponLabel => 'Promo code';
+
+  @override
+  String get checkoutCouponEmpty => 'Add a code';
+
+  @override
+  String get checkoutCouponTitle => 'Promo code';
+
+  @override
+  String get checkoutCouponHint => 'Your code';
+
+  @override
+  String get checkoutCouponApply => 'Apply';
+
+  @override
+  String get checkoutCouponRemove => 'Remove the code';
+
+  @override
+  String get couponUnknown => 'This code does not exist.';
+
+  @override
+  String get couponNotActive => 'This code is not active.';
+
+  @override
+  String get couponNotYetValid => 'This code is not valid yet.';
+
+  @override
+  String get couponExpired => 'This code has expired.';
+
+  @override
+  String get couponMinimumOrder =>
+      'Your order is below the minimum for this code.';
+
+  @override
+  String get couponUsageLimit => 'This code can no longer be used.';
+
+  @override
+  String get couponWrongRestaurant => 'This code is for another restaurant.';
+
+  @override
+  String get couponCannotCombine => 'Only one code can be used per order.';
+
+  @override
+  String get couponNoEffect => 'This code changes nothing on this order.';
+
+  @override
+  String get promotionFreeDelivery => 'Free delivery';
+
+  @override
+  String promotionPercentOffOrder(Object percent) {
+    return '$percent% off your order';
+  }
+
+  @override
+  String promotionAmountOffOrder(Object amount) {
+    return '$amount off your order';
+  }
+
+  @override
+  String promotionPercentOffDelivery(Object percent) {
+    return '$percent% off delivery';
+  }
+
+  @override
+  String promotionAmountOffDelivery(Object amount) {
+    return '$amount off delivery';
+  }
+
+  @override
+  String promotionPercentOffServiceFee(Object percent) {
+    return '$percent% off the service fee';
+  }
+
+  @override
+  String promotionAmountOffServiceFee(Object amount) {
+    return '$amount off the service fee';
+  }
+
+  @override
+  String promotionMinimumOrder(Object amount) {
+    return 'From $amount of food';
+  }
+
+  @override
+  String get promotionNewCustomers => 'For new customers';
+
+  @override
+  String viewCartOfRestaurant(Object restaurant) {
+    return 'Cart · $restaurant';
+  }
+
+  @override
+  String offerChipPercentOff(Object percent) {
+    return '-$percent%';
+  }
+
+  @override
+  String offerChipAmountOff(Object amount) {
+    return '-$amount';
+  }
+
+  @override
+  String offerChipCode(Object code) {
+    return 'Code $code';
+  }
+
+  @override
+  String get filterPromotions => 'Promotions';
+
+  @override
+  String get filterFreeDelivery => 'Free delivery';
+
+  @override
+  String get offersSectionTitle => 'Flash deals';
+
+  @override
+  String get offersSectionMore => 'More';
+
+  @override
+  String get offersBestTag => 'Best offer';
+
+  @override
+  String get offersOrderNow => 'Order now';
+
+  @override
+  String offersUseCode(Object code) {
+    return 'Use code $code';
+  }
+
+  @override
+  String get couponUseAction => 'Use';
+
+  @override
+  String couponAppliedMessage(Object code) {
+    return 'Code $code will be applied to your order.';
+  }
+
+  @override
+  String get restaurantCouponsTitle => 'Promo codes';
+
+  @override
+  String get restaurantOnlyHere => 'Valid here only';
+
+  @override
+  String get exploreCouponTag => 'PROMO CODE';
+
+  @override
+  String exploreCouponTitle(Object code) {
+    return 'Use code $code';
+  }
+
+  @override
+  String get checkoutAvailableCodes => 'Codes available for this restaurant';
+
+  @override
+  String checkoutCouponLine(Object code) {
+    return 'Code $code';
+  }
+
+  @override
+  String couponRejectedLine(Object code, Object reason) {
+    return '$code: $reason';
+  }
+
+  @override
+  String get couponStillPromotion =>
+      'The restaurant\'s promotion still applies.';
+
+  @override
+  String checkoutDeliveryFeeAt(Object distance) {
+    return 'Delivery ($distance by road)';
+  }
+
+  @override
+  String get offerShortFree => 'Free';
+
+  @override
+  String offerEnds(Object date) {
+    return 'Until $date';
+  }
+
+  @override
+  String get offersTopDeal => 'Top deal';
+
+  @override
+  String restaurantMinOrder(Object amount) {
+    return 'Min $amount';
+  }
+
+  @override
+  String restaurantDeliveryEstimate(Object amount) {
+    return 'Delivery ~$amount';
+  }
+
+  @override
+  String get helpFeedbackTitle => 'Help & feedback';
+
+  @override
+  String get customerSupportTitle => 'Customer support';
+
+  @override
+  String get featureComingSoonMessage => 'This feature is coming soon';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get clearCacheAction => 'Clear cache';
+
+  @override
+  String get cacheClearedMessage => 'Cache cleared';
+
+  @override
+  String get networkDiagnosticsTitle => 'Network diagnostics';
+
+  @override
+  String get privacyManagementTitle => 'Privacy management';
+
+  @override
+  String get personalInfoCollectionListTitle =>
+      'Personal information collection list';
+
+  @override
+  String get thirdPartyDataSharingTitle => 'Third-party data sharing';
+
+  @override
+  String get generalSettingsTitle => 'General';
+
+  @override
+  String get rateUsTitle => 'Enjoying Amansi? Rate us';
+
+  @override
+  String get aboutAmansiTitle => 'About Amansi';
+
+  @override
+  String appVersionLabel(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get privacyPolicyAction => 'Privacy Policy';
+
+  @override
+  String get privacyTitle => 'Privacy management';
+
+  @override
+  String get privacyPolicyPendingMessage =>
+      'Our Privacy Policy is being finalized and will be available here soon.';
+
+  @override
+  String get personalInformationSectionTitle => 'Personal information';
+
+  @override
+  String get personalInfoReviewTitle => 'Review & manage my information';
+
+  @override
+  String get personalInfoReviewSubtitle =>
+      'View and manage your personal information by category';
+
+  @override
+  String get personalInfoDownloadTitle => 'Download my information';
+
+  @override
+  String get systemManagementSectionTitle => 'System management';
+
+  @override
+  String get systemPermissionsTitle => 'System permissions';
+
+  @override
+  String get systemPermissionsSubtitle =>
+      'Manage the system permissions you\'ve granted this app';
+
+  @override
+  String get recommendationManagementSectionTitle => 'Recommendations';
+
+  @override
+  String get personalizedContentTitle => 'Personalized content';
+
+  @override
+  String get personalizedContentSubtitle =>
+      'Turning this off may make recommendations less relevant to you.';
+
+  @override
+  String get personalizedAdsTitle => 'Personalized ads';
+
+  @override
+  String get personalizedAdsSubtitle =>
+      'Turning this off won\'t stop ads, but they may be less relevant to you.';
+
+  @override
+  String get privacyProtectionSectionTitle => 'Privacy protection';
+
+  @override
+  String get recordingProtectionTitle => 'Delivery recording protection';
+
+  @override
+  String get recordingProtectionSubtitle =>
+      'Helps protect your rights during delivery.';
+
+  @override
+  String get privacyNoticesSectionTitle => 'Privacy notices';
+
+  @override
+  String get privacyPolicySummaryTitle => 'Privacy policy summary';
+
+  @override
+  String get appPermissionsExplainedTitle => 'App permissions explained';
+
+  @override
+  String get homeTabLabel => 'Home';
+
+  @override
+  String get exploreTabLabel => 'Explore';
+
+  @override
+  String get ordersTabLabel => 'Orders';
+
+  @override
+  String get profileTabLabel => 'Profile';
+
+  @override
+  String get profileSaveSuccessMessage => 'Profile updated';
+
+  @override
+  String get openStatusLabel => 'Open';
+
+  @override
+  String get closedStatusLabel => 'Closed';
+
+  @override
+  String closedOpensAtLabel(String time) {
+    return 'Closed · opens at $time';
+  }
+
+  @override
+  String get reasonBusinessNotActiveMessage =>
+      'This restaurant isn\'t taking orders right now';
+
+  @override
+  String get reasonLocationClosedMessage => 'Closed';
+
+  @override
+  String get reasonLocationTemporarilyUnavailableMessage =>
+      'Temporarily unavailable';
+
+  @override
+  String get reasonOutsideOpeningHoursMessage => 'Outside opening hours';
+
+  @override
+  String get reasonOutsideDeliveryAreaMessage => 'Outside delivery area';
+
+  @override
+  String reasonBelowMinimumOrderMessage(String amount) {
+    return 'The minimum order is $amount. Add more to your cart to continue.';
+  }
+
+  @override
+  String get avatarUpdateFailedMessage =>
+      'Couldn\'t update your photo. Please try a JPG, PNG, or WebP image.';
+
+  @override
+  String get menuEmptyMessage => 'This menu is empty for now.';
+
+  @override
+  String get uncategorizedGroupTitle => 'Other';
+
+  @override
+  String get requiredOptionLabel => 'Required';
+
+  @override
+  String get optionalOptionLabel => 'Optional';
+
+  @override
+  String get chooseOneLabel => 'Choose 1';
+
+  @override
+  String chooseExactlyLabel(int count) {
+    return 'Choose $count';
+  }
+
+  @override
+  String chooseBetweenLabel(int min, int max) {
+    return 'Choose $min to $max';
+  }
+
+  @override
+  String chooseUpToLabel(int count) {
+    return 'Choose up to $count';
+  }
+
+  @override
+  String addToCartAction(String total) {
+    return 'Add · $total';
+  }
+
+  @override
+  String get switchRestaurantTitle => 'Start a new cart?';
+
+  @override
+  String get switchRestaurantMessage =>
+      'Your cart has items from another restaurant. Adding this item will empty it.';
+
+  @override
+  String get switchRestaurantConfirm => 'Start new cart';
+
+  @override
+  String get addToCartUnavailableMessage =>
+      'This restaurant can\'t take orders right now.';
+
+  @override
+  String priceDeltaLabel(String amount) {
+    return '+$amount';
+  }
+
+  @override
+  String get restaurantTabMenu => 'Menu';
+
+  @override
+  String get restaurantTabReviews => 'Reviews';
+
+  @override
+  String get restaurantTabInfo => 'Info';
+
+  @override
+  String get reviewsEmptyMessage => 'No reviews yet.';
+
+  @override
+  String get infoAddressLabel => 'Address';
+
+  @override
+  String get infoStatusLabel => 'Status';
+
+  @override
+  String get infoDistanceLabel => 'Distance';
+
+  @override
+  String get favoriteAction => 'Add to favorites';
+
+  @override
+  String get chatAction => 'Chat with the restaurant';
+
+  @override
+  String get shareAction => 'Share';
+
+  @override
+  String get infoDetailsTitle => 'Details';
+
+  @override
+  String get infoPhoneLabel => 'Phone';
+
+  @override
+  String get infoCallAction => 'Call';
+
+  @override
+  String get infoDirectionsAction => 'Get directions';
+
+  @override
+  String get infoOpeningHoursTitle => 'Opening hours';
+
+  @override
+  String get infoTodayLabel => 'Today';
+
+  @override
+  String get infoClosedDayLabel => 'Closed';
+
+  @override
+  String get infoLocationTitle => 'Location';
+
+  @override
+  String get infoBookingsLabel => 'Table booking';
+
+  @override
+  String get infoBookingsAvailable => 'Available';
+
+  @override
+  String get couldNotOpenMessage => 'Couldn\'t open this on your device';
+
+  @override
+  String get viewCartAction => 'View cart';
+
+  @override
+  String get cartTitle => 'My cart';
+
+  @override
+  String get cartEmptyMessage => 'Your cart is empty';
+
+  @override
+  String get cartEmptyHint => 'Add dishes from a restaurant to see them here.';
+
+  @override
+  String get cartClearAction => 'Clear';
+
+  @override
+  String get cartClearTitle => 'Clear your cart?';
+
+  @override
+  String get cartClearMessage =>
+      'All the dishes will be removed from your cart.';
+
+  @override
+  String get cartSubtotalLabel => 'Subtotal';
+
+  @override
+  String get checkoutAction => 'Order';
+
+  @override
+  String get cartLineUnavailable => 'No longer available';
+
+  @override
+  String get cartLinePriceChanged => 'The price has changed';
+
+  @override
+  String get cartFromRestaurant => 'From';
+
+  @override
+  String get cartSubmitTitle => 'Place order';
+
+  @override
+  String get cartAddDeliveryAddress => 'Add a delivery address';
+
+  @override
+  String get cartDeliverNow => 'Deliver now';
+
+  @override
+  String get cartDeliverNowHint => 'As soon as the restaurant has prepared it';
+
+  @override
+  String get cartRemoveLine => 'Remove';
+
+  @override
+  String restaurantTabReviewsCount(int count) {
+    return 'Reviews ($count)';
+  }
+
+  @override
+  String reviewCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews',
+      one: '1 review',
+      zero: 'No reviews',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewFilterAll => 'All';
+
+  @override
+  String get reviewFilterRecent => 'Recent';
+
+  @override
+  String get reviewFilterPositive => 'Positive';
+
+  @override
+  String get reviewFilterNegative => 'Negative';
+
+  @override
+  String get recentReviewsTitle => 'Recent reviews';
+
+  @override
+  String get reviewReplyTitle => 'Reply from the restaurant';
+
+  @override
+  String get reviewReportAction => 'Report';
+
+  @override
+  String get reviewReportTitle => 'Why are you reporting this review?';
+
+  @override
+  String get reviewReportCancel => 'Cancel';
+
+  @override
+  String get reviewReportSpam => 'Spam or advertising';
+
+  @override
+  String get reviewReportOffensive => 'Offensive or abusive';
+
+  @override
+  String get reviewReportFake => 'Not a real customer';
+
+  @override
+  String get reviewReportPrivacy => 'Shares private information';
+
+  @override
+  String get reviewReportOther => 'Something else';
+
+  @override
+  String get reviewReportDone => 'Thank you. We will look at this review.';
+
+  @override
+  String get relativeToday => 'Today';
+
+  @override
+  String relativeDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String relativeWeeksAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks ago',
+      one: '1 week ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String relativeMonthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months ago',
+      one: '1 month ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String relativeYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years ago',
+      one: '1 year ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ratingStatCaption => 'Reviews';
+
+  @override
+  String get restaurantTabBook => 'Book';
+
+  @override
+  String get myBookingsTitle => 'My bookings';
+
+  @override
+  String get newBookingTitle => 'Book a table';
+
+  @override
+  String get bookingNotAcceptingMessage =>
+      'This restaurant doesn\'t take table bookings yet.';
+
+  @override
+  String get bookingDateLabel => 'Date';
+
+  @override
+  String get bookingChooseDate => 'Choose a date';
+
+  @override
+  String get bookingDoneAction => 'Done';
+
+  @override
+  String get bookingGuestsLabel => 'Guests';
+
+  @override
+  String get bookingTimeLabel => 'Time';
+
+  @override
+  String get bookingPickDateFirst =>
+      'Choose a date to see the available times.';
+
+  @override
+  String get bookingNoSlotsMessage => 'No tables are open on this day.';
+
+  @override
+  String get bookingOccasionLabel => 'Occasion';
+
+  @override
+  String get occasionDinner => 'Dinner';
+
+  @override
+  String get occasionLunch => 'Lunch';
+
+  @override
+  String get occasionBirthday => 'Birthday';
+
+  @override
+  String get occasionAnniversary => 'Anniversary';
+
+  @override
+  String get occasionBusiness => 'Business';
+
+  @override
+  String get occasionOther => 'Other';
+
+  @override
+  String get bookingNoteLabel => 'Special request';
+
+  @override
+  String get bookingNoteHint => 'A cake, a quiet table, an allergy…';
+
+  @override
+  String get bookingPhoneLabel => 'Contact phone';
+
+  @override
+  String get bookingPhoneHint => '70 00 00 00';
+
+  @override
+  String get bookingDishesTitle => 'Dishes in advance';
+
+  @override
+  String get bookingDishesHint =>
+      'Optional. Tell the restaurant what you would like. Nothing is paid now.';
+
+  @override
+  String get bookingAddDishAction => 'Add a dish';
+
+  @override
+  String get bookingRemoveDishAction => 'Remove';
+
+  @override
+  String get bookingEstimatedTotal => 'Estimated total';
+
+  @override
+  String get bookingChooseDishAction => 'Choose';
+
+  @override
+  String get bookingSendAction => 'Send request';
+
+  @override
+  String get bookingSentMessage =>
+      'Request sent. The restaurant will answer soon.';
+
+  @override
+  String get bookingStatusPending => 'Awaiting answer';
+
+  @override
+  String get bookingStatusAccepted => 'Accepted';
+
+  @override
+  String get bookingStatusDeclined => 'Declined';
+
+  @override
+  String get bookingStatusCancelled => 'Cancelled';
+
+  @override
+  String bookingReasonLabel(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String bookingGuestsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count guests',
+      one: '1 guest',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookingCancelAction => 'Cancel booking';
+
+  @override
+  String get bookingCancelShortAction => 'Cancel';
+
+  @override
+  String get bookingCancelTitle => 'Cancel this booking?';
+
+  @override
+  String get bookingCancelMessage =>
+      'The restaurant will be told your table is no longer needed.';
+
+  @override
+  String get bookingKeepAction => 'Keep it';
+
+  @override
+  String get bookingErrorSlotFull =>
+      'That time is full. Please choose another time.';
+
+  @override
+  String get bookingErrorClosed => 'The restaurant is closed at that time.';
+
+  @override
+  String get bookingErrorTooSoon =>
+      'Bookings must be made a little earlier. Please choose a later time.';
+
+  @override
+  String get bookingErrorTooFar =>
+      'That day is too far ahead. Please choose an earlier date.';
+
+  @override
+  String get bookingErrorPartySize =>
+      'That number of guests can\'t be booked online.';
+
+  @override
+  String get bookingErrorNotAccepting =>
+      'This restaurant doesn\'t take table bookings right now.';
+
+  @override
+  String get bookingErrorUnknownDish =>
+      'One of the dishes is no longer on the menu.';
+
+  @override
+  String get bookingErrorInvalidOptions =>
+      'One of the dishes has options that are no longer valid.';
+
+  @override
+  String get bookingErrorAlreadyBooked =>
+      'You already have a booking here at that time.';
+
+  @override
+  String get bookingHeroTitle => 'Reserve a table';
+
+  @override
+  String get bookingHeroSubtitle =>
+      'Choose a day, a time and your guests. The restaurant confirms your request.';
+
+  @override
+  String get bookingHeroAction => 'Book a table';
+
+  @override
+  String get bookingHeroPointConfirmed =>
+      'The restaurant confirms your request';
+
+  @override
+  String get bookingHeroPointFlexible =>
+      'Change or cancel before the booking time';
+
+  @override
+  String bookingTimeUnavailableForGuests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count guests',
+      one: '1 guest',
+    );
+    return 'That time is not open for $_temp0. Please choose another time.';
+  }
+
+  @override
+  String get bookingCheckingAvailability =>
+      'Checking that time for your guests…';
+
+  @override
+  String get bookingRestaurantSectionHint => 'Your table at';
+
+  @override
+  String get bookingUpcomingTitle => 'Upcoming';
+
+  @override
+  String get bookingPastTitle => 'Past';
+
+  @override
+  String get bookingEditAction => 'Change';
+
+  @override
+  String get editBookingTitle => 'Change your booking';
+
+  @override
+  String get bookingEditNotice =>
+      'Changing the day, time, guests or dishes sends your request back to the restaurant for confirmation.';
+
+  @override
+  String get bookingChangesSentMessage =>
+      'Changes sent. The restaurant will confirm again.';
+
+  @override
+  String get bookingSaveChangesAction => 'Send changes';
+
+  @override
+  String get bookingWhenTitle => 'When';
+
+  @override
+  String get requiredLabel => 'Required';
+
+  @override
+  String get optionalLabel => 'Optional';
+
+  @override
+  String get bookingMissingDate => 'Choose a day to continue';
+
+  @override
+  String get bookingMissingTime => 'Choose a time to continue';
+
+  @override
+  String get bookingMissingPhone => 'Enter a contact phone to continue';
+
+  @override
+  String get bookingCancelReasonTitle => 'Why are you cancelling?';
+
+  @override
+  String get bookingCancelReasonHint => 'Tell the restaurant why';
+
+  @override
+  String get bookingReasonChangeOfPlans => 'Change of plans';
+
+  @override
+  String get bookingReasonFoundAnotherPlace => 'Found another place';
+
+  @override
+  String get bookingReasonSomethingCameUp => 'Something came up';
+
+  @override
+  String get bookingCancelledMessage => 'Booking cancelled';
+
+  @override
+  String get bookingDeleteAction => 'Delete';
+
+  @override
+  String get bookingDeleteTitle => 'Delete this booking?';
+
+  @override
+  String get bookingDeleteMessage =>
+      'It will disappear from your list. The restaurant keeps its own record of it.';
+
+  @override
+  String get bookingDeletedMessage => 'Booking deleted';
+
+  @override
+  String bookingDishesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dishes',
+      one: '1 dish',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookingErrorPassed => 'The time of this booking has passed.';
+
+  @override
+  String get checkoutDeliveryFeeLabel => 'Delivery fee';
+
+  @override
+  String get checkoutServiceFeeLabel => 'Service fee';
+
+  @override
+  String get checkoutTotalLabel => 'Total';
+
+  @override
+  String get checkoutNoteLabel => 'Note';
+
+  @override
+  String get checkoutNoteEmpty => 'Add a note';
+
+  @override
+  String get checkoutNoteTitle => 'Add a note';
+
+  @override
+  String get checkoutNoteDone => 'Done';
+
+  @override
+  String get checkoutNotePlaceholder =>
+      'Contactless delivery, leave it at the door, call me when you arrive';
+
+  @override
+  String get checkoutNoteTagsTitle => 'Quick tags';
+
+  @override
+  String get checkoutNoteTagNoSpice => 'No spice';
+
+  @override
+  String get checkoutNoteTagLeaveAtDoor => 'Leave it at the door';
+
+  @override
+  String get checkoutNoteTagCallMe => 'Call me when you arrive';
+
+  @override
+  String get checkoutNoteTagNoCutlery => 'No cutlery needed';
+
+  @override
+  String get checkoutChooseAddress =>
+      'Choose a delivery address to see the total';
+
+  @override
+  String get checkoutTotalChanged =>
+      'The prices have changed. Please check the new total.';
+
+  @override
+  String get checkoutQuoteFailed => 'We could not calculate the total.';
+
+  @override
+  String get paymentTitle => 'Order';
+
+  @override
+  String get paymentOrderDetails => 'Order details';
+
+  @override
+  String paymentTimeLeft(String time) {
+    return 'Time left to pay $time';
+  }
+
+  @override
+  String get paymentMethodsTitle => 'Payment method';
+
+  @override
+  String get paymentMethodCard => 'Bank card';
+
+  @override
+  String get paymentMethodCardHint => 'Visa, Mastercard';
+
+  @override
+  String get paymentMethodOrangeMoney => 'Orange Money';
+
+  @override
+  String get paymentMethodMoovMoney => 'Moov Money';
+
+  @override
+  String get paymentConfirm => 'Confirm payment';
+
+  @override
+  String get paymentExpired =>
+      'The time to pay is over and the order was cancelled.';
+
+  @override
+  String get paymentFailed =>
+      'The payment did not go through. Please try again.';
+
+  @override
+  String get paymentUnavailable => 'Card payment is not available right now.';
+
+  @override
+  String get paymentSuccessTitle => 'Payment successful';
+
+  @override
+  String get paymentSuccessMessage =>
+      'The restaurant has been notified of your order.';
+
+  @override
+  String get paymentPending =>
+      'Your payment is being confirmed. This can take a few seconds.';
+
+  @override
+  String get paymentCardMerchantName => 'Amansi';
+
+  @override
+  String get paymentDoneAction => 'Done';
+
+  @override
+  String paymentMethodComingSoonMessage(String method) {
+    return '$method is coming soon';
+  }
+
+  @override
+  String get orderPreparingTitle => 'The restaurant is preparing your meal';
+
+  @override
+  String get orderViewDetailsAction => 'View order details';
+
+  @override
+  String get orderPreparingMoreRestaurants => 'Still hungry?';
+
+  @override
+  String get orderDetailsDeliveryAddress => 'Delivery address';
+
+  @override
+  String get orderDetailsAmounts => 'Amounts';
+
+  @override
+  String get errorOrderNotRemovable =>
+      'An order that is still in progress cannot be removed.';
+
+  @override
+  String get ordersSwipeDetails => 'Details';
+
+  @override
+  String get ordersSwipeDelete => 'Delete';
+
+  @override
+  String get orderRemoveTitle => 'Remove this order?';
+
+  @override
+  String get orderRemoveMessage =>
+      'It disappears from your orders list. Your invoices keep it.';
+
+  @override
+  String get orderRemoveAction => 'Remove';
+
+  @override
+  String get orderRemovedMessage => 'Order removed';
+
+  @override
+  String get orderDetailsItems => 'Items';
+
+  @override
+  String get orderDetailsTimeline => 'Progress';
+
+  @override
+  String get orderDetailsRestaurant => 'Restaurant';
+
+  @override
+  String get orderDetailsPlaced => 'Placed';
+
+  @override
+  String get orderDetailsPaid => 'Paid';
+
+  @override
+  String get orderDetailsAccepted => 'Accepted';
+
+  @override
+  String get orderDetailsPreparing => 'Preparing';
+
+  @override
+  String get orderDetailsReady => 'Ready for pickup';
+
+  @override
+  String get orderDetailsDelivered => 'Delivered';
+
+  @override
+  String get orderDetailsRejected => 'Rejected';
+
+  @override
+  String get orderDetailsCancelled => 'Cancelled';
+
+  @override
+  String orderDetailsQuantityPrice(int quantity, String price) {
+    return '$quantity × $price';
+  }
+
+  @override
+  String get reviewAddPhoto => 'Add a photo';
+
+  @override
+  String get reviewPhotosHint =>
+      'Up to 4 photos. Swipe a photo to the left to remove it.';
+
+  @override
+  String reviewPhotoLabel(int number) {
+    return 'Photo $number';
+  }
+
+  @override
+  String get reviewPhotoRemove => 'Remove';
+
+  @override
+  String get reviewPhotosTitle => 'Photos';
+
+  @override
+  String get orderDetailsNote => 'Note';
+
+  @override
+  String get ordersTabAll => 'All orders';
+
+  @override
+  String get ordersTabToReview => 'To review';
+
+  @override
+  String get ordersTabRefunds => 'Refunds';
+
+  @override
+  String get ordersEmptyTitle => 'No orders yet';
+
+  @override
+  String get ordersEmptyMessage => 'Place your first order and follow it here';
+
+  @override
+  String get ordersEmptyAction => 'Discover restaurants';
+
+  @override
+  String get ordersToReviewEmpty => 'No orders to review';
+
+  @override
+  String get ordersRefundsEmpty => 'No refunds';
+
+  @override
+  String get ordersLoadError => 'Could not load your orders';
+
+  @override
+  String get orderAgainAction => 'Order again';
+
+  @override
+  String get orderReorderPartial =>
+      'Some items are no longer available and were not added';
+
+  @override
+  String get orderReorderUnavailable =>
+      'None of the items in this order are available right now';
+
+  @override
+  String orderItemsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '$count item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stagePendingPayment => 'Payment pending';
+
+  @override
+  String get stageAwaitingRestaurant => 'Waiting for the restaurant';
+
+  @override
+  String get stagePreparing => 'The restaurant is preparing your order';
+
+  @override
+  String get stageFindingRider => 'Finding a rider';
+
+  @override
+  String get stageRiderToRestaurant => 'The rider is heading to the restaurant';
+
+  @override
+  String get stageRiderAtRestaurant => 'The rider is at the restaurant';
+
+  @override
+  String get stageRiderOnTheWay => 'The rider is on the way';
+
+  @override
+  String get stageRiderArrived => 'The rider has arrived';
+
+  @override
+  String get stageDelivered => 'Order delivered';
+
+  @override
+  String get stageRejected => 'Order declined by the restaurant';
+
+  @override
+  String get stageCancelled => 'Order cancelled';
+
+  @override
+  String get trackingEstimatedArrival => 'Estimated arrival';
+
+  @override
+  String get trackingNoEstimate =>
+      'The estimate appears once the restaurant accepts your order';
+
+  @override
+  String trackingDeliveredAt(String time) {
+    return 'Delivered at $time';
+  }
+
+  @override
+  String trackingDistanceFromRestaurant(String distance) {
+    return '$distance from the restaurant';
+  }
+
+  @override
+  String trackingDistanceFromYou(String distance) {
+    return '$distance from you';
+  }
+
+  @override
+  String trackingMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get trackingCallRestaurant => 'Call restaurant';
+
+  @override
+  String get trackingContactRider => 'Contact rider';
+
+  @override
+  String get trackingCallFailed => 'Could not start the call';
+
+  @override
+  String get trackingRefreshTooltip => 'Refresh';
+
+  @override
+  String get trackingDeliveryCodeTitle => 'Delivery code';
+
+  @override
+  String get trackingDeliveryCodeHint =>
+      'Give this code to the rider when they reach you';
+
+  @override
+  String get trackingRiderTitle => 'Your rider';
+
+  @override
+  String trackingRiderVehicle(String vehicle, String plate) {
+    return '$vehicle · $plate';
+  }
+
+  @override
+  String get trackingDeliveryInfoTitle => 'Delivery details';
+
+  @override
+  String get trackingAddressLabel => 'Address';
+
+  @override
+  String get trackingRecipientLabel => 'Recipient';
+
+  @override
+  String get trackingReferenceLabel => 'Order number';
+
+  @override
+  String get trackingPlacedAtLabel => 'Order placed';
+
+  @override
+  String get trackingNoteLabel => 'Note';
+
+  @override
+  String trackingStatusReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get trackingLoadError => 'Could not load the order tracking';
+
+  @override
+  String activeOrderBannerSubtitleArrival(String from, String to) {
+    return 'Arrival $from – $to';
+  }
+
+  @override
+  String get statusInDelivery => 'Out for delivery';
+
+  @override
+  String get bannerStagePendingPayment => 'Payment pending';
+
+  @override
+  String get bannerStageAwaitingRestaurant => 'Waiting for the restaurant';
+
+  @override
+  String get bannerStagePreparing => 'Order preparing';
+
+  @override
+  String get bannerStageFindingRider => 'Finding a rider';
+
+  @override
+  String get bannerStageRiderEnRoute => 'Rider on the way';
+
+  @override
+  String get bannerStageRiderAtRestaurant => 'Rider at the restaurant';
+
+  @override
+  String get bannerStageDelivering => 'Delivery in progress';
+
+  @override
+  String get bannerStageRiderArrived => 'Rider has arrived';
+
+  @override
+  String get bannerStageDelivered => 'Order delivered';
+
+  @override
+  String get bannerStageRejected => 'Order declined';
+
+  @override
+  String get bannerStageCancelled => 'Order cancelled';
+
+  @override
+  String get trackingEditAddress => 'Edit address';
+
+  @override
+  String get trackingExpedite => 'Speed up';
+
+  @override
+  String get trackingChatRider => 'Message rider';
+
+  @override
+  String get trackingCallRider => 'Call the rider';
+
+  @override
+  String get trackingSmsRider => 'Send an SMS';
+
+  @override
+  String get trackingSmsFailed => 'Could not open messages';
+
+  @override
+  String get trackingExpediteSent => 'The restaurant knows you are in a hurry';
+
+  @override
+  String get trackingExpediteAlreadySent =>
+      'You already asked the restaurant to hurry';
+
+  @override
+  String get trackingEditAddressTitle => 'Edit delivery details';
+
+  @override
+  String get trackingEditAddressHint =>
+      'The pin on the map stays the same. Change the details the rider needs to find you.';
+
+  @override
+  String get trackingEditLandmark => 'Landmark';
+
+  @override
+  String get trackingEditStreet => 'Street';
+
+  @override
+  String get trackingEditNeighborhood => 'Neighborhood';
+
+  @override
+  String get trackingEditCity => 'City';
+
+  @override
+  String get trackingEditBuilding => 'Building details';
+
+  @override
+  String get trackingEditNote => 'Delivery note';
+
+  @override
+  String get trackingEditRecipientName => 'Recipient name';
+
+  @override
+  String get trackingEditRecipientPhone => 'Recipient phone';
+
+  @override
+  String get trackingEditSave => 'Save';
+
+  @override
+  String get trackingEditSaved => 'Delivery details updated';
+
+  @override
+  String get trackingCancelOrder => 'Cancel order';
+
+  @override
+  String get trackingCancelTitle => 'Cancel this order?';
+
+  @override
+  String get trackingCancelMessage =>
+      'You will be refunded in full. You cannot cancel once the rider has picked up your order.';
+
+  @override
+  String get trackingCancelConfirm => 'Yes, cancel';
+
+  @override
+  String get trackingKeepOrder => 'Keep my order';
+
+  @override
+  String get orderCancelReasonTitle => 'Why are you cancelling?';
+
+  @override
+  String get orderCancelReasonHint => 'Write your reason';
+
+  @override
+  String get orderReasonChangedMind => 'Changed my mind';
+
+  @override
+  String get orderReasonOrderedByMistake => 'Ordered by mistake';
+
+  @override
+  String get orderReasonWrongAddress => 'Wrong delivery address';
+
+  @override
+  String get orderReasonTooLong => 'Taking too long';
+
+  @override
+  String get trackingCancelDone =>
+      'Order cancelled. Your refund is on its way.';
+
+  @override
+  String get trackingCancelLocked =>
+      'The rider already picked up your order, it can no longer be cancelled';
+
+  @override
+  String get trackingItemsTitle => 'Your order';
+
+  @override
+  String get errorOrderAlreadyPickedUp =>
+      'The rider already picked up this order';
+
+  @override
+  String get errorOrderDetailsLocked =>
+      'The delivery details can no longer be changed';
+
+  @override
+  String get errorOrderNotBeingPrepared =>
+      'The restaurant is not preparing this order';
+
+  @override
+  String get reviewAction => 'Leave a review';
+
+  @override
+  String get reviewedLabel => 'Reviewed';
+
+  @override
+  String get reviewTitle => 'Rate your order';
+
+  @override
+  String get reviewRestaurantLabel => 'Restaurant';
+
+  @override
+  String get reviewDriverLabel => 'Rider';
+
+  @override
+  String get reviewCommentHint => 'Tell us more (optional)';
+
+  @override
+  String get reviewSubmit => 'Submit review';
+
+  @override
+  String get reviewThanks => 'Thank you for your review';
+
+  @override
+  String get reviewAlready => 'You already reviewed this order';
+
+  @override
+  String get reviewNotAvailable => 'Only a delivered order can be reviewed';
+
+  @override
+  String get refundStatusPending => 'Refund on its way';
+
+  @override
+  String get refundStatusRefunded => 'Refunded';
+
+  @override
+  String get refundStatusProcessing => 'Refund being processed';
+
+  @override
+  String refundAmountLabel(String amount) {
+    return 'Refund amount: $amount';
+  }
 }

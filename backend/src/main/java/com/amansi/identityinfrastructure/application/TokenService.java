@@ -6,6 +6,7 @@ import com.amansi.identityinfrastructure.domain.TokenPair;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
 import com.amansi.identityinfrastructure.infrastructure.AmansiSecurityProperties;
 import com.amansi.platform.api.InvalidCredentialsException;
+import com.amansi.platform.api.SessionReplacedException;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
@@ -17,12 +18,15 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.text.ParseException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Date;
+import java.util.HexFormat;
 import java.util.UUID;
 
 @Service
@@ -30,6 +34,8 @@ public class TokenService {
 
     private static final Duration ACCESS_TOKEN_TTL = Duration.ofHours(24);
     private static final Duration REFRESH_TOKEN_TTL = Duration.ofDays(30);
+    private static final String SESSION_CLAIM = "sid";
+    private static final char REFRESH_VALUE_SEPARATOR = '|';
 
     private final RedisTemplate<String, String> redisTemplate;
     private final byte[] signingSecret;
@@ -41,28 +47,18 @@ public class TokenService {
     }
 
     public String issueAccessToken(UUID accountId, ActorType actorType, TokenPurpose purpose, Duration ttl) {
-        try {
-            var claims = new JWTClaimsSet.Builder()
-                .subject(accountId.toString())
-                .claim("actor_type", actorType.name())
-                .claim("token_purpose", purpose.name())
-                .jwtID(UUID.randomUUID().toString())
-                .issueTime(Date.from(Instant.now()))
-                .expirationTime(Date.from(Instant.now().plus(ttl)))
-                .build();
-
-            var signedJwt = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), claims);
-            signedJwt.sign(new MACSigner(signingSecret));
-            return signedJwt.serialize();
-        } catch (JOSEException e) {
-            throw new IllegalStateException("failed to sign access token", e);
-        }
+        var sessionId = purpose == TokenPurpose.ACCESS ? openSession(accountId, actorType) : null;
+        return sign(accountId, actorType, purpose, ttl, sessionId);
     }
 
     public TokenPair issueTokenPair(UUID accountId, ActorType actorType) {
-        String accessToken = issueAccessToken(accountId, actorType, TokenPurpose.ACCESS, ACCESS_TOKEN_TTL);
-        String refreshToken = storeNewRefreshToken(accountId, actorType);
-        return new TokenPair(accessToken, refreshToken);
+        var sessionId = openSession(accountId, actorType);
+        var accessToken = sign(accountId, actorType, TokenPurpose.ACCESS, ACCESS_TOKEN_TTL, sessionId);
+        return new TokenPair(accessToken, storeNewRefreshToken(accountId, actorType, sessionId));
+    }
+
+    public void revokeSessions(UUID accountId, ActorType actorType) {
+        redisTemplate.delete(sessionKey(accountId, actorType));
     }
 
     public AuthenticatedToken validateAccessToken(String token, ActorType expectedActorType, TokenPurpose expectedPurpose) {
@@ -84,34 +80,94 @@ public class TokenService {
                 throw new InvalidCredentialsException("token not valid for this operation");
             }
 
-            return new AuthenticatedToken(UUID.fromString(claims.getSubject()), actorType, purpose);
-        } catch (ParseException | JOSEException e) {
+            var accountId = UUID.fromString(claims.getSubject());
+            if (purpose == TokenPurpose.ACCESS) {
+                requireCurrentSession(accountId, actorType, claims.getStringClaim(SESSION_CLAIM));
+            }
+            return new AuthenticatedToken(accountId, actorType, purpose);
+        } catch (ParseException | JOSEException | IllegalArgumentException | NullPointerException e) {
             throw new InvalidCredentialsException("malformed token");
         }
     }
 
     public TokenPair rotateRefreshToken(String refreshToken, ActorType expectedActorType) {
-        String redisKey = "refresh:%s:%s".formatted(expectedActorType, refreshToken);
-        String accountIdValue = redisTemplate.opsForValue().get(redisKey);
-        if (accountIdValue == null) {
+        var stored = redisTemplate.opsForValue().getAndDelete(refreshKey(expectedActorType, refreshToken));
+        if (stored == null) {
             throw new InvalidCredentialsException("invalid or expired refresh token");
         }
+        var separator = stored.indexOf(REFRESH_VALUE_SEPARATOR);
+        if (separator < 0) {
+            throw new InvalidCredentialsException("invalid or expired refresh token");
+        }
+        var accountId = UUID.fromString(stored.substring(0, separator));
+        var sessionId = stored.substring(separator + 1);
+        requireCurrentSession(accountId, expectedActorType, sessionId);
 
-        redisTemplate.delete(redisKey);
-
-        UUID accountId = UUID.fromString(accountIdValue);
-        String accessToken = issueAccessToken(accountId, expectedActorType, TokenPurpose.ACCESS, ACCESS_TOKEN_TTL);
-        String newRefreshToken = storeNewRefreshToken(accountId, expectedActorType);
-        return new TokenPair(accessToken, newRefreshToken);
+        redisTemplate.expire(sessionKey(accountId, expectedActorType), REFRESH_TOKEN_TTL);
+        var accessToken = sign(accountId, expectedActorType, TokenPurpose.ACCESS, ACCESS_TOKEN_TTL, sessionId);
+        return new TokenPair(accessToken, storeNewRefreshToken(accountId, expectedActorType, sessionId));
     }
 
-    private String storeNewRefreshToken(UUID accountId, ActorType actorType) {
+    private String sign(UUID accountId, ActorType actorType, TokenPurpose purpose, Duration ttl, String sessionId) {
+        try {
+            var claims = new JWTClaimsSet.Builder()
+                .subject(accountId.toString())
+                .claim("actor_type", actorType.name())
+                .claim("token_purpose", purpose.name())
+                .jwtID(UUID.randomUUID().toString())
+                .issueTime(Date.from(Instant.now()))
+                .expirationTime(Date.from(Instant.now().plus(ttl)));
+            if (sessionId != null) {
+                claims.claim(SESSION_CLAIM, sessionId);
+            }
+
+            var signedJwt = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), claims.build());
+            signedJwt.sign(new MACSigner(signingSecret));
+            return signedJwt.serialize();
+        } catch (JOSEException e) {
+            throw new IllegalStateException("failed to sign access token", e);
+        }
+    }
+
+    private String openSession(UUID accountId, ActorType actorType) {
+        var sessionId = UUID.randomUUID().toString();
+        redisTemplate.opsForValue().set(sessionKey(accountId, actorType), sessionId, REFRESH_TOKEN_TTL);
+        return sessionId;
+    }
+
+    private void requireCurrentSession(UUID accountId, ActorType actorType, String presentedSessionId) {
+        var currentSessionId = redisTemplate.opsForValue().get(sessionKey(accountId, actorType));
+        if (presentedSessionId == null || currentSessionId == null
+                || !MessageDigest.isEqual(
+                    currentSessionId.getBytes(StandardCharsets.UTF_8), presentedSessionId.getBytes(StandardCharsets.UTF_8))) {
+            throw new SessionReplacedException();
+        }
+    }
+
+    private String storeNewRefreshToken(UUID accountId, ActorType actorType, String sessionId) {
         byte[] randomBytes = new byte[32];
         random.nextBytes(randomBytes);
         String refreshToken = Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes);
 
-        String redisKey = "refresh:%s:%s".formatted(actorType, refreshToken);
-        redisTemplate.opsForValue().set(redisKey, accountId.toString(), REFRESH_TOKEN_TTL);
+        redisTemplate.opsForValue().set(
+            refreshKey(actorType, refreshToken), accountId.toString() + REFRESH_VALUE_SEPARATOR + sessionId, REFRESH_TOKEN_TTL);
         return refreshToken;
+    }
+
+    private static String sessionKey(UUID accountId, ActorType actorType) {
+        return "session:%s:%s".formatted(actorType, accountId);
+    }
+
+    private static String refreshKey(ActorType actorType, String refreshToken) {
+        return "refresh:%s:%s".formatted(actorType, sha256(refreshToken));
+    }
+
+    private static String sha256(String value) {
+        try {
+            return HexFormat.of().formatHex(
+                MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is unavailable", e);
+        }
     }
 }

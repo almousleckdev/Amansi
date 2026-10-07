@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
+import 'api_error_kind.dart';
 import 'api_exception.dart';
 
 String localizeApiError(
@@ -26,9 +27,19 @@ String localizeApiError(
       return l10n.otpExpired;
     case ApiErrorKind.validation:
     case ApiErrorKind.domainRuleViolated:
-      return exception.detail ?? l10n.errorGeneric;
+      return switch (exception.code) {
+        'ORDER_ALREADY_PICKED_UP' => l10n.errorOrderAlreadyPickedUp,
+        'ORDER_DETAILS_LOCKED' => l10n.errorOrderDetailsLocked,
+        'ORDER_NOT_BEING_PREPARED' => l10n.errorOrderNotBeingPrepared,
+        'ALREADY_REVIEWED' => l10n.reviewAlready,
+        'ORDER_NOT_REVIEWABLE' => l10n.reviewNotAvailable,
+        'ORDER_NOT_REMOVABLE' => l10n.errorOrderNotRemovable,
+        _ => exception.detail ?? l10n.errorGeneric,
+      };
     case ApiErrorKind.passwordNotSet:
       return exception.detail ?? l10n.errorGeneric;
+    case ApiErrorKind.sessionExpired:
+      return l10n.sessionExpired;
     case ApiErrorKind.unknown:
       return l10n.errorGeneric;
   }

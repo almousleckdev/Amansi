@@ -12,8 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { clientFetch } from "@/lib/api/client";
 import { MENU_GROUPS_KEY } from "@/lib/menu/queries";
-import type { MenuGroup } from "@/lib/menu/types";
-import { ApiError } from "@/types/api";
+import type { MenuGroup } from "@/lib/menu/menu-group";
+import { ApiError } from "@/types/api-error";
 
 const menuGroupSchema = z.object({
   name: z.string().trim().min(1, "Group name is required").max(80, "Group name is too long"),

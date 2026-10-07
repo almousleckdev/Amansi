@@ -3,6 +3,7 @@ package com.amansi.cartordering.domain;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
+import com.amansi.sharedkernel.ProductSpec;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -94,6 +95,12 @@ public class Cart {
 
     public void abandon(Instant now) {
         this.status = CartStatus.ABANDONED;
+        this.updatedAt = now;
+    }
+
+    public void markConverted(Instant now) {
+        requireActive();
+        this.status = CartStatus.CONVERTED;
         this.updatedAt = now;
     }
 

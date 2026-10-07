@@ -6,8 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../l10n/generated/app_localizations.dart';
 import '../../../../../core/network/api_error_localizer.dart';
-import '../../../../home/presentation/screens/home_screen.dart';
+import '../../../../../app/session_gate.dart';
+import '../../../../../core/session/session_controller.dart';
 import '../../providers/rider_onboarding_provider.dart';
+import '../../providers/rider_onboarding_state.dart';
 
 class OtpVerifyStep extends ConsumerStatefulWidget {
   const OtpVerifyStep({
@@ -61,8 +63,9 @@ class _OtpVerifyStepState extends ConsumerState<OtpVerifyStep> {
         ref.read(riderOnboardingProvider.notifier).clearSuccess();
         
         if (next.hasAccessToken) {
+          ref.read(sessionProvider.notifier).signIn();
           Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (_) => const HomeScreen()),
+            MaterialPageRoute<void>(builder: (_) => const SessionGate()),
             (route) => false,
           );
         } else if (next.onboardingCompleted) {
@@ -85,14 +88,7 @@ class _OtpVerifyStepState extends ConsumerState<OtpVerifyStep> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
+      appBar: const AmansiAppBar(backgroundColor: Colors.white),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -103,7 +99,7 @@ class _OtpVerifyStepState extends ConsumerState<OtpVerifyStep> {
               Text(
                 l10n.otpTitle,
                 style: const TextStyle(
-                  fontSize: 26,
+                  fontSize: 18,
                   fontWeight: FontWeight.w400,
                   color: Colors.black,
                 ),
@@ -127,7 +123,7 @@ class _OtpVerifyStepState extends ConsumerState<OtpVerifyStep> {
               const SizedBox(height: AmansiSpacing.l),
               SizedBox(
                 height: 24.0,
-                child: authState.isLoading ? const Center(child: CircularProgressIndicator()) : null,
+                child: authState.isLoading ? const Center(child: CircularProgressIndicator.adaptive()) : null,
               ),
               Center(
                 child: AmansiCountdownLink(

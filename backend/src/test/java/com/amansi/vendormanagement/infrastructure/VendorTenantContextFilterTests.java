@@ -92,7 +92,7 @@ class VendorTenantContextFilterTests {
             public Optional<Business> findById(TenantId id) {
                 return Optional.of(Business.reconstitute(
                     id, "Legal", "Display", PhoneNumber.of("+22370000300"), Email.of("owner@example.ml"), status,
-                    BusinessType.RESTAURANT, null, null, null, null, null, null, NOW, NOW));
+                    BusinessType.RESTAURANT, null, null, null, null, null, null, null, true, 0, NOW, NOW));
             }
 
             @Override
@@ -105,7 +105,7 @@ class VendorTenantContextFilterTests {
             }
 
             @Override
-            public void saveCategories(TenantId businessId, List<UUID> categoryIds) {
+            public void saveCategories(TenantId businessId, UUID primaryCategoryId, List<UUID> additionalCategoryIds) {
             }
 
             @Override
@@ -153,6 +153,21 @@ class VendorTenantContextFilterTests {
         assertThat(run(activeAccount(), "GET", "/api/v1/vendor/locations", BusinessStatus.PENDING_REVIEW).getStatus()).isEqualTo(403);
         for (var status : List.of(BusinessStatus.REJECTED, BusinessStatus.SUSPENDED, BusinessStatus.DEACTIVATED, BusinessStatus.DELETED)) {
             assertThat(run(activeAccount(), "POST", "/api/v1/vendor/locations", status).getStatus()).as(status.name()).isEqualTo(403);
+        }
+    }
+
+    @Test
+    void aRejectedBusinessMayOnlyReadAndCorrectItsApplication() throws Exception {
+        assertThat(run(activeAccount(), "GET", "/api/v1/vendor/application", BusinessStatus.REJECTED).getStatus()).isEqualTo(200);
+        assertThat(run(activeAccount(), "PUT", "/api/v1/vendor/application", BusinessStatus.REJECTED).getStatus()).isEqualTo(200);
+        assertThat(run(activeAccount(), "POST", "/api/v1/vendor/application", BusinessStatus.REJECTED).getStatus()).isEqualTo(403);
+        assertThat(run(activeAccount(), "GET", "/api/v1/vendor/locations", BusinessStatus.REJECTED).getStatus()).isEqualTo(403);
+    }
+
+    @Test
+    void onlyARejectedBusinessMayReachTheApplicationEndpoint() throws Exception {
+        for (var status : List.of(BusinessStatus.PENDING_REVIEW, BusinessStatus.SUSPENDED, BusinessStatus.DEACTIVATED, BusinessStatus.DELETED)) {
+            assertThat(run(activeAccount(), "PUT", "/api/v1/vendor/application", status).getStatus()).as(status.name()).isEqualTo(403);
         }
     }
 

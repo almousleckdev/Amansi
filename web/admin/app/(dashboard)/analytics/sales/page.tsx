@@ -1,5 +1,10 @@
-import { ComingSoon } from "@/components/feedback/coming-soon";
+import { PlatformSalesPage } from "@/components/analytics/platform-sales-page";
+import { RequirePermission } from "@/components/navigation/require-permission";
 
 export default function Page() {
-  return <ComingSoon title="Sales Analytics" />;
+  return (
+    <RequirePermission permission="ANALYTICS_READ">
+      <PlatformSalesPage />
+    </RequirePermission>
+  );
 }

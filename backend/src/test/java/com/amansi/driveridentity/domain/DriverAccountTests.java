@@ -145,4 +145,48 @@ class DriverAccountTests {
 
         assertThat(account.statusReason()).isEqualTo("Documents are incomplete.");
     }
+
+    @Test
+    void aRejectedApplicationCanBeResubmittedByDefaultAndGoesBackToReview() {
+        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000090"), NOW);
+        account.reject("Please upload all the required documents");
+
+        assertThat(account.canResubmit()).isTrue();
+
+        account.resubmit();
+
+        assertThat(account.status()).isEqualTo(DriverAccountStatus.PENDING_APPROVAL);
+        assertThat(account.statusReason()).isNull();
+        assertThat(account.resubmissionCount()).isEqualTo(1);
+    }
+
+    @Test
+    void everyResubmissionIsCounted() {
+        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000091"), NOW);
+
+        account.reject("first");
+        account.resubmit();
+        account.reject("second");
+        account.resubmit();
+
+        assertThat(account.resubmissionCount()).isEqualTo(2);
+    }
+
+    @Test
+    void aFinalRejectionCannotBeResubmitted() {
+        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000092"), NOW);
+        account.reject("Fraudulent documents", false);
+
+        assertThat(account.canResubmit()).isFalse();
+        assertThatThrownBy(account::resubmit).isInstanceOf(com.amansi.platform.api.DomainException.class);
+        assertThat(account.status()).isEqualTo(DriverAccountStatus.REJECTED);
+    }
+
+    @Test
+    void onlyARejectedApplicationCanBeResubmitted() {
+        var account = DriverAccount.registerViaPhone(PhoneNumber.of("+22373000093"), NOW);
+
+        assertThatThrownBy(account::resubmit).isInstanceOf(com.amansi.sharedkernel.InvalidStateTransitionException.class);
+        assertThat(account.canResubmit()).isFalse();
+    }
 }

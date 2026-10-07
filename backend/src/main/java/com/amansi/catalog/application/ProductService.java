@@ -10,7 +10,7 @@ import com.amansi.platform.storage.DocumentStorageService;
 import com.amansi.platform.tenancy.TenantScoped;
 import com.amansi.vendormanagement.application.RequiresVendorPermission;
 import com.amansi.vendormanagement.domain.VendorPermission;
-import com.amansi.platformadmin.application.CategoryService;
+import com.amansi.platformadmin.application.ProductCategoryService;
 import com.amansi.sharedkernel.Money;
 import com.amansi.sharedkernel.TenantId;
 import org.jspecify.annotations.Nullable;
@@ -30,15 +30,17 @@ public class ProductService {
     private static final Set<String> ACCEPTED_IMAGE_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
 
     private final ProductRepository repository;
-    private final CategoryService categoryService;
+    private final ProductCategoryService productCategoryService;
     private final DocumentStorageService storageService;
     private final Clock clock;
 
     public ProductService(
-            ProductRepository repository, CategoryService categoryService, DocumentStorageService storageService,
+            ProductRepository repository,
+            ProductCategoryService productCategoryService,
+            DocumentStorageService storageService,
             Clock clock) {
         this.repository = repository;
-        this.categoryService = categoryService;
+        this.productCategoryService = productCategoryService;
         this.storageService = storageService;
         this.clock = clock;
     }
@@ -172,7 +174,7 @@ public class ProductService {
     }
 
     private void requireActiveMenuCategory(UUID categoryId) {
-        categoryService.findActiveMenuCategory(categoryId)
+        productCategoryService.findActive(categoryId)
             .orElseThrow(() -> new ResourceNotFoundException("active menu category not found: " + categoryId));
     }
 

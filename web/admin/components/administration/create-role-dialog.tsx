@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { clientFetch } from "@/lib/api/client";
 import { ADMIN_ROLES_KEY } from "@/lib/administration/queries";
-import { ApiError } from "@/types/api";
+import { ApiError } from "@/types/api-error";
 
 const createRoleSchema = z.object({
   name: z.string().trim().min(1, "Role name is required").max(60, "Role name is too long"),

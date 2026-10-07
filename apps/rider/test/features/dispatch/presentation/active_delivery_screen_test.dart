@@ -1,0 +1,351 @@
+import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rider_app/core/network/api_exception.dart';
+import 'package:rider_app/core/platform/map_destination.dart';
+import 'package:rider_app/features/dispatch/data/delivery_dto.dart';
+import 'package:rider_app/features/dispatch/data/presence_dto.dart';
+import 'package:rider_app/features/dispatch/presentation/screens/active_delivery_screen.dart';
+import 'package:rider_app/features/dispatch/presentation/widgets/delivery_route_map.dart';
+import 'package:rider_app/features/dispatch/presentation/widgets/navigation_party_card.dart';
+
+import '../../../support/dispatch_json.dart';
+import '../../../support/fake_driver_map.dart';
+import '../../../support/rider_test_app.dart';
+import '../../../support/test_formats.dart';
+
+void main() {
+  late RiderTestApp app;
+
+  setUp(() {
+    app = RiderTestApp();
+    app.repository.delivery = DeliveryDto.fromJson(deliveryJson());
+    app.repository.presenceState = PresenceDto.fromJson(presenceJson(availability: 'ON_DELIVERY'));
+  });
+
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> openScreen(WidgetTester tester, {RiderTestApp? using}) async {
+    await (using ?? app).pump(
+      tester,
+      Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: ElevatedButton(
+              onPressed: () =>
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ActiveDeliveryScreen())),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    await settle(tester);
+    await settle(tester);
+  }
+
+  void atStatus(String status) {
+    app.repository.delivery = DeliveryDto.fromJson(deliveryJson(status: status));
+  }
+
+  testWidgets('shows the header, the stepper, the restaurant, the customer and the instructions', (tester) async {
+    await openScreen(tester);
+
+    expect(find.text('Livraison en cours'), findsOneWidget);
+    expect(find.text('#AMS-4587ABCD'), findsOneWidget);
+    expect(find.text('En cours'), findsOneWidget);
+    for (final step in ['En route', 'Ramassage', 'En livraison', 'Terminé']) {
+      expect(find.text(step), findsOneWidget);
+    }
+    expect(find.text('Restaurant'), findsOneWidget);
+    expect(find.text('Le Jardin – Restaurant'), findsOneWidget);
+    expect(find.text('2,4 km • 10 min'), findsOneWidget);
+    expect(find.text('Client'), findsOneWidget);
+    expect(find.text('M. Diallo'), findsOneWidget);
+    expect(find.text('4,8 km • 18 min'), findsOneWidget);
+    expect(find.text('Instructions de livraison'), findsOneWidget);
+    expect(find.text('Appeler avant d\'arriver.'), findsOneWidget);
+    expect(find.text('Appeler'), findsNWidgets(2));
+  });
+
+  testWidgets('hides the instructions when the customer left none', (tester) async {
+    app.repository.delivery = DeliveryDto.fromJson(deliveryJson(note: null));
+    await openScreen(tester);
+
+    expect(find.text('Instructions de livraison'), findsNothing);
+  });
+
+  testWidgets('the main button follows the delivery step', (tester) async {
+    final labels = {
+      'ASSIGNED': 'Aller au restaurant',
+      'EN_ROUTE_TO_VENDOR': 'Arrivé au restaurant',
+      'ARRIVED_AT_VENDOR': 'Commande récupérée',
+      'PICKED_UP': 'Partir chez le client',
+      'EN_ROUTE_TO_CUSTOMER': 'Arrivé chez le client',
+      'ARRIVED_AT_CUSTOMER': 'Terminer la livraison',
+    };
+    for (final entry in labels.entries) {
+      atStatus(entry.key);
+      await openScreen(tester);
+
+      expect(find.text(entry.value), findsOneWidget, reason: entry.key);
+
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('tapping the main button advances the delivery step by step', (tester) async {
+    await openScreen(tester);
+
+    await tester.tap(find.text('Aller au restaurant'));
+    await settle(tester);
+    expect(find.text('Arrivé au restaurant'), findsOneWidget);
+
+    await tester.tap(find.text('Arrivé au restaurant'));
+    await settle(tester);
+    expect(find.text('Commande récupérée'), findsOneWidget);
+
+    expect(app.repository.calls, contains('advance:delivery-1:ASSIGNED'));
+    expect(app.repository.calls, contains('advance:delivery-1:EN_ROUTE_TO_VENDOR'));
+  });
+
+  testWidgets('a stale step is refreshed and explained', (tester) async {
+    await openScreen(tester);
+    app.repository.failNextWith = const ApiException(kind: ApiErrorKind.conflict, code: 'DELIVERY_STATE_CONFLICT');
+    atStatus('ARRIVED_AT_VENDOR');
+
+    await tester.tap(find.text('Aller au restaurant'));
+    await settle(tester);
+
+    expect(find.text('Cette livraison a changé. Elle a été actualisée.'), findsOneWidget);
+    expect(find.text('Commande récupérée'), findsOneWidget);
+  });
+
+  testWidgets('calls the restaurant and the customer', (tester) async {
+    await openScreen(tester);
+
+    await tester.tap(find.text('Appeler').first);
+    await settle(tester);
+    await tester.tap(find.text('Appeler').last);
+    await settle(tester);
+
+    expect(app.external.calls, ['+22370000001', '+22370000002']);
+  });
+
+  testWidgets('says so when the call cannot start', (tester) async {
+    app.external.succeeds = false;
+    await openScreen(tester);
+
+    await tester.tap(find.text('Appeler').first);
+    await settle(tester);
+
+    expect(find.text('Impossible de lancer l\'appel.'), findsOneWidget);
+  });
+
+  group('completing', () {
+    setUp(() => atStatus('ARRIVED_AT_CUSTOMER'));
+
+    testWidgets('asks for the four digit code and confirms only when it is complete', (tester) async {
+      await openScreen(tester);
+
+      await tester.tap(find.text('Terminer la livraison'));
+      await settle(tester);
+      expect(find.text('Code de livraison'), findsOneWidget);
+      expect(find.text('Demandez le code à 4 chiffres au client.'), findsOneWidget);
+
+      await tester.enterText(find.byType(EditableText), '48');
+      await tester.pump();
+      await tester.tap(find.text('Confirmer'));
+      await settle(tester);
+      expect(app.repository.calls.where((call) => call.startsWith('complete')), isEmpty);
+
+      await tester.enterText(find.byType(EditableText), '4821');
+      await tester.pump();
+      await tester.tap(find.text('Confirmer'));
+      await settle(tester);
+      await settle(tester);
+
+      expect(app.repository.calls, contains('complete:delivery-1:4821'));
+    });
+
+    testWidgets('celebrates the earning and goes back when the code is right', (tester) async {
+      await openScreen(tester);
+      await tester.tap(find.text('Terminer la livraison'));
+      await settle(tester);
+
+      await tester.enterText(find.byType(EditableText), '4821');
+      await tester.pump();
+      await tester.tap(find.text('Confirmer'));
+      await settle(tester);
+      await settle(tester);
+
+      expect(find.text('Livraison terminée'), findsOneWidget);
+      expect(find.text('Vous avez gagné ${frenchAmount(1850)}.'), findsOneWidget);
+
+      await tester.tap(find.text('OK'));
+      await settle(tester);
+      await settle(tester);
+      expect(find.text('open'), findsOneWidget);
+    });
+
+    testWidgets('a wrong code is explained in the sheet and the driver can try again', (tester) async {
+      await openScreen(tester);
+      await tester.tap(find.text('Terminer la livraison'));
+      await settle(tester);
+      app.repository.failNextWith = const ApiException(kind: ApiErrorKind.conflict, code: 'WRONG_DELIVERY_CODE');
+
+      await tester.enterText(find.byType(EditableText), '0000');
+      await tester.pump();
+      await tester.tap(find.text('Confirmer'));
+      await settle(tester);
+
+      expect(find.text('Le code est incorrect. Demandez-le de nouveau au client.'), findsOneWidget);
+      expect(find.text('Code de livraison'), findsOneWidget);
+    });
+
+    testWidgets('a locked delivery tells the driver to contact support', (tester) async {
+      await openScreen(tester);
+      await tester.tap(find.text('Terminer la livraison'));
+      await settle(tester);
+      app.repository.failNextWith = const ApiException(kind: ApiErrorKind.conflict, code: 'DELIVERY_CODE_LOCKED');
+
+      await tester.enterText(find.byType(EditableText), '0000');
+      await tester.pump();
+      await tester.tap(find.text('Confirmer'));
+      await settle(tester);
+
+      expect(
+        find.text('Trop de codes incorrects. Contactez le support pour terminer cette livraison.'),
+        findsOneWidget,
+      );
+    });
+  });
+
+  testWidgets('closes and says so when the customer cancels the order', (tester) async {
+    await openScreen(tester);
+
+    app.repository.delivery = null;
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
+
+    expect(find.text('Le client a annulé cette livraison.'), findsOneWidget);
+    expect(find.text('open'), findsOneWidget);
+  });
+
+  group('giving up', () {
+    testWidgets('is offered before pickup and needs a reason', (tester) async {
+      await openScreen(tester);
+
+      await tester.drag(find.byType(ListView), const Offset(0, -400));
+      await settle(tester);
+      await tester.tap(find.text('Abandonner la livraison'));
+      await settle(tester);
+      expect(find.text('Pourquoi abandonnez-vous ?'), findsOneWidget);
+
+      await tester.enterText(find.byType(EditableText), 'Crevaison');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(AmansiButton, 'Abandonner la livraison'));
+      await settle(tester);
+      await settle(tester);
+
+      expect(app.repository.calls, contains('release:delivery-1:Crevaison'));
+      expect(find.text('open'), findsOneWidget);
+    });
+
+    testWidgets('is not offered after pickup', (tester) async {
+      atStatus('PICKED_UP');
+      await openScreen(tester);
+
+      expect(find.text('Abandonner la livraison'), findsNothing);
+    });
+
+    testWidgets('a refusal from the server is shown in the sheet', (tester) async {
+      await openScreen(tester);
+      await tester.drag(find.byType(ListView), const Offset(0, -400));
+      await settle(tester);
+      await tester.tap(find.text('Abandonner la livraison'));
+      await settle(tester);
+      app.repository.failNextWith = const ApiException(kind: ApiErrorKind.conflict, code: 'DELIVERY_NOT_RELEASABLE');
+
+      await tester.enterText(find.byType(EditableText), 'Crevaison');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(AmansiButton, 'Abandonner la livraison'));
+      await settle(tester);
+
+      expect(find.text('Cette livraison ne peut plus être abandonnée.'), findsOneWidget);
+    });
+  });
+
+  group('the map', () {
+    testWidgets('heads to the restaurant before pickup', (tester) async {
+      await openScreen(tester);
+
+      final map = renderedMaps.last;
+      expect(map.route.last.latitude, 12.6392);
+      expect(map.pins.length, 2);
+    });
+
+    testWidgets('heads to the customer after pickup, starting from the driver', (tester) async {
+      atStatus('PICKED_UP');
+      await openScreen(tester);
+
+      final map = renderedMaps.last;
+      expect(map.route.first.latitude, 12.64);
+      expect(map.route.last.latitude, 12.67);
+    });
+
+    testWidgets('opens the navigation screen with the next stop and the external directions', (tester) async {
+      atStatus('PICKED_UP');
+      await openScreen(tester);
+
+      await tester.tap(find.descendant(of: find.byType(DeliveryRouteMap), matching: find.byType(AmansiCircleButton)));
+      await settle(tester);
+      await settle(tester);
+
+      expect(find.text('En route vers le client'), findsOneWidget);
+      expect(find.text('Détails de la commande'), findsOneWidget);
+      expect(find.text('#AMS-4587ABCD'), findsWidgets);
+      expect(find.text('3 articles · ${frenchAmount(1850)}'), findsOneWidget);
+
+      await tester.tap(find.text('Navigation'));
+      await settle(tester);
+
+      final destination = app.external.directions.single;
+      expect(destination.latitude, 12.67);
+      expect(destination.longitude, -7.99);
+      expect(MapDestination(latitude: 12.67, longitude: -7.99).coordinates, '12.67,-7.99');
+    });
+
+    testWidgets('the navigation screen heads to the restaurant before pickup and calls it', (tester) async {
+      await openScreen(tester);
+
+      await tester.tap(find.descendant(of: find.byType(DeliveryRouteMap), matching: find.byType(AmansiCircleButton)));
+      await settle(tester);
+      await settle(tester);
+      expect(find.text('En route vers le restaurant'), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(of: find.byType(NavigationPartyCard), matching: find.byType(AmansiCircleButton)),
+      );
+      await settle(tester);
+      expect(app.external.calls, ['+22370000001']);
+    });
+  });
+
+  testWidgets('on iOS the actions are Cupertino buttons', (tester) async {
+    final ios = RiderTestApp(platform: TargetPlatform.iOS);
+    ios.repository.delivery = app.repository.delivery;
+    ios.repository.presenceState = app.repository.presenceState;
+    await openScreen(tester, using: ios);
+
+    expect(find.widgetWithText(CupertinoButton, 'Aller au restaurant'), findsOneWidget);
+    expect(find.descendant(of: find.byType(ActiveDeliveryScreen), matching: find.byType(ElevatedButton)), findsNothing);
+  });
+}

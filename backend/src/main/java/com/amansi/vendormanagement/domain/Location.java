@@ -9,6 +9,8 @@ import java.util.UUID;
 
 public class Location {
 
+    public static final int MAX_BOOKING_CAPACITY = 500;
+
     private final UUID id;
     private final TenantId businessId;
     private String name;
@@ -19,12 +21,13 @@ public class Location {
     private LocationStatus status;
     private int deliveryRadiusMeters;
     private OpeningHours openingHours;
+    private int bookingCapacityPerSlot;
     private final Instant createdAt;
 
     private Location(
             UUID id, TenantId businessId, String name, String address, String city, String province,
             GeoPoint geoPoint, LocationStatus status, int deliveryRadiusMeters, OpeningHours openingHours,
-            Instant createdAt) {
+            int bookingCapacityPerSlot, Instant createdAt) {
         this.id = id;
         this.businessId = businessId;
         this.name = name;
@@ -35,6 +38,7 @@ public class Location {
         this.status = status;
         this.deliveryRadiusMeters = deliveryRadiusMeters;
         this.openingHours = openingHours;
+        this.bookingCapacityPerSlot = bookingCapacityPerSlot;
         this.createdAt = createdAt;
     }
 
@@ -42,16 +46,16 @@ public class Location {
             TenantId businessId, String name, String address, String city, String province, GeoPoint geoPoint,
             int deliveryRadiusMeters, OpeningHours openingHours, Instant now) {
         return new Location(UUID.randomUUID(), businessId, name, address, city, province, geoPoint,
-            LocationStatus.CLOSED, deliveryRadiusMeters, openingHours, now);
+            LocationStatus.CLOSED, deliveryRadiusMeters, openingHours, 0, now);
     }
 
     public static Location reconstitute(
             UUID id, TenantId businessId, String name, String address, String city, String province,
             GeoPoint geoPoint, LocationStatus status, int deliveryRadiusMeters, OpeningHours openingHours,
-            Instant createdAt) {
+            int bookingCapacityPerSlot, Instant createdAt) {
         return new Location(
             id, businessId, name, address, city, province, geoPoint, status, deliveryRadiusMeters, openingHours,
-            createdAt);
+            bookingCapacityPerSlot, createdAt);
     }
 
     public void updateDetails(
@@ -72,6 +76,17 @@ public class Location {
 
     public void changeOpeningHours(OpeningHours openingHours) {
         this.openingHours = openingHours;
+    }
+
+    public void changeBookingCapacity(int capacityPerSlot) {
+        if (capacityPerSlot < 0 || capacityPerSlot > MAX_BOOKING_CAPACITY) {
+            throw new IllegalArgumentException("booking capacity must be between 0 and " + MAX_BOOKING_CAPACITY);
+        }
+        this.bookingCapacityPerSlot = capacityPerSlot;
+    }
+
+    public boolean takesBookings() {
+        return bookingCapacityPerSlot > 0;
     }
 
     public void open(Instant now, boolean businessIsActive) {
@@ -114,6 +129,10 @@ public class Location {
 
     public OpeningHours openingHours() {
         return openingHours;
+    }
+
+    public int bookingCapacityPerSlot() {
+        return bookingCapacityPerSlot;
     }
 
     public String city() {

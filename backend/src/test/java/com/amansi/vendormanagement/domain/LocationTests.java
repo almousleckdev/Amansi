@@ -110,4 +110,41 @@ class LocationTests {
         assertThatThrownBy(() -> location.updateDetails("Uptown", "Rue 9", "Sikasso", "Sikasso", GeoPoint.of(11.3, -5.6), 0))
             .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void aNewLocationDoesNotTakeBookings() {
+        assertThat(newLocation().bookingCapacityPerSlot()).isZero();
+        assertThat(newLocation().takesBookings()).isFalse();
+    }
+
+    @Test
+    void settingASeatingCapacityStartsTakingBookings() {
+        var location = newLocation();
+
+        location.changeBookingCapacity(40);
+
+        assertThat(location.bookingCapacityPerSlot()).isEqualTo(40);
+        assertThat(location.takesBookings()).isTrue();
+    }
+
+    @Test
+    void settingTheCapacityToZeroStopsBookings() {
+        var location = newLocation();
+        location.changeBookingCapacity(40);
+
+        location.changeBookingCapacity(0);
+
+        assertThat(location.takesBookings()).isFalse();
+    }
+
+    @Test
+    void theCapacityMustBeBetweenZeroAndTheMaximum() {
+        var location = newLocation();
+
+        assertThatThrownBy(() -> location.changeBookingCapacity(-1)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> location.changeBookingCapacity(Location.MAX_BOOKING_CAPACITY + 1))
+            .isInstanceOf(IllegalArgumentException.class);
+        location.changeBookingCapacity(Location.MAX_BOOKING_CAPACITY);
+        assertThat(location.bookingCapacityPerSlot()).isEqualTo(Location.MAX_BOOKING_CAPACITY);
+    }
 }

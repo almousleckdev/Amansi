@@ -1,5 +1,10 @@
-import { ComingSoon } from "@/components/feedback/coming-soon";
+import { PayoutsPage } from "@/components/finance/payouts-page";
+import { RequirePermission } from "@/components/navigation/require-permission";
 
 export default function Page() {
-  return <ComingSoon title="Payouts" />;
+  return (
+    <RequirePermission permission="FINANCE_READ">
+      <PayoutsPage />
+    </RequirePermission>
+  );
 }

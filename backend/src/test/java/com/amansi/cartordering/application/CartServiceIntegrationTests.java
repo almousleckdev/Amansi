@@ -1,6 +1,6 @@
 package com.amansi.cartordering.application;
 
-import com.amansi.cartordering.application.CartView.LineView;
+import com.amansi.cartordering.application.LineView;
 import com.amansi.cartordering.domain.Cart;
 import com.amansi.cartordering.domain.CartRepository;
 import com.amansi.identityinfrastructure.domain.ActorType;
@@ -12,6 +12,7 @@ import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.sharedkernel.CurrencyCode;
 import com.amansi.sharedkernel.Money;
+import com.amansi.testsupport.PostgresIntegrationTest;
 import com.amansi.testsupport.StorefrontSeed;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,12 +24,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.utility.DockerImageName;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -47,26 +42,8 @@ import java.util.function.Supplier;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@Testcontainers
 @SpringBootTest
-class CartServiceIntegrationTests {
-
-    @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgis/postgis:18-3.6-alpine").asCompatibleSubstituteFor("postgres"))
-        .withUsername("postgres")
-        .withPassword("postgres")
-        .withDatabaseName("amansi")
-        .withInitScript("db-init/roles.sql");
-
-    @DynamicPropertySource
-    static void properties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", () -> "amansi_app");
-        registry.add("spring.datasource.password", () -> "amansi_app");
-        registry.add("spring.flyway.url", postgres::getJdbcUrl);
-        registry.add("spring.flyway.user", () -> "postgres");
-        registry.add("spring.flyway.password", () -> "postgres");
-    }
+class CartServiceIntegrationTests extends PostgresIntegrationTest {
 
     @TestConfiguration
     static class FixedNoon {
@@ -194,7 +171,7 @@ class CartServiceIntegrationTests {
         var line = cart.lines().get(0);
         assertThat(line.unitPrice()).isEqualTo(xof(3200));
         assertThat(line.lineTotal()).isEqualTo(xof(6400));
-        assertThat(line.options()).extracting(CartView.OptionView::name).containsExactlyInAnyOrder("Large", "Egg");
+        assertThat(line.options()).extracting(OptionView::name).containsExactlyInAnyOrder("Large", "Egg");
         assertThat(cart.subtotal()).isEqualTo(xof(6400));
     }
 
@@ -418,6 +395,19 @@ class CartServiceIntegrationTests {
     }
 
     @Test
+    void anOptionSelectionThatBecameInvalidCannotBeOrdered() {
+        var customer = UUID.randomUUID();
+        add(customer, riz, List.of(regular), 1);
+        var spice = seed.optionGroup(business, riz, "Spice", true, 1, 1, 3);
+        seed.option(business, spice, "Mild", 0, 1);
+
+        var cart = view(customer);
+
+        assertThat(cart.canOrder()).isFalse();
+        assertThat(cart.cannotOrderReason()).isEqualTo("INVALID_OPTIONS");
+    }
+
+    @Test
     void aRestaurantThatClosesLaterKeepsTheCartButCannotBeOrdered() {
         var customer = UUID.randomUUID();
         add(customer, riz, List.of(regular), 1);
@@ -538,5 +528,25 @@ class CartServiceIntegrationTests {
         asCustomer(customer, () -> service.changeQuantity(customer, lineId, 2));
 
         assertThat(observedIsolations).first().isEqualTo("read committed");
+    }
+
+    @Test
+    void aLineCarriesTheFirstPictureOfItsDish() {
+        seed.image(business, riz, "https://img.test/riz-1.png", 0);
+        seed.image(business, riz, "https://img.test/riz-2.png", 1);
+        var customer = UUID.randomUUID();
+
+        var cart = add(customer, riz, List.of(regular), 1);
+
+        assertThat(cart.lines().get(0).imageUrl()).isEqualTo("https://img.test/riz-1.png");
+    }
+
+    @Test
+    void aLineWithoutPicturesHasNoImage() {
+        var customer = UUID.randomUUID();
+
+        var cart = add(customer, riz, List.of(regular), 1);
+
+        assertThat(cart.lines().get(0).imageUrl()).isNull();
     }
 }

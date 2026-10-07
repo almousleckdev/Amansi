@@ -1,4 +1,4 @@
-import type { Money } from "./types";
+import type { Money } from "./money";
 
 const CURRENCY_LABELS: Record<string, string> = { XOF: "FCFA", USD: "USD" };
 

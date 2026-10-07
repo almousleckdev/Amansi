@@ -5,7 +5,6 @@
   "accountRemoved": "This account has been removed. Please contact support.",
   "networkError": "Couldn't connect. Check your internet connection.",
   "rateLimited": "Too many attempts. Try again in a few minutes.",
-
   "authWelcomeTitle": "Welcome, Rider!",
   "phoneNumberHint": "Enter your phone number",
   "phoneAutoCreateHint": "An Amansi account will be created automatically if this number isn't already registered.",
@@ -23,29 +22,30 @@
   "continueWithGoogle": "Continue with Google",
   "continueWithApple": "Continue with Apple",
   "invalidPhoneNumber": "Please enter a valid phone number",
-
   "otpTitle": "Enter verification code",
   "otpSentTo": "Code sent to {phone}",
   "@otpSentTo": {
     "placeholders": {
-      "phone": { "type": "String" }
+      "phone": {
+        "type": "String"
+      }
     }
   },
   "resendCode": "Resend code",
   "resendCodeCountdown": "Resend in {seconds}s",
   "@resendCodeCountdown": {
     "placeholders": {
-      "seconds": { "type": "int" }
+      "seconds": {
+        "type": "int"
+      }
     }
   },
   "otpIncorrect": "Incorrect code",
   "otpExpired": "Code expired. Please request a new one.",
-
   "passwordLoginTitle": "Log in with password",
   "passwordHint": "Enter your password",
   "loginButton": "Log in",
   "incorrectPhoneOrPassword": "Incorrect phone number or password",
-
   "setPasswordTitle": "Create a password",
   "setPasswordDescription": "Add a password to log in faster next time. You can also skip this step.",
   "newPasswordHint": "New password",
@@ -54,7 +54,426 @@
   "passwordTooShort": "Password must be at least 8 characters",
   "savePasswordButton": "Save",
   "skipForNow": "Skip for now",
-
   "linkPhoneTitle": "Verify your number",
-  "linkPhoneDescription": "To continue, please verify your phone number."
+  "linkPhoneDescription": "To continue, please verify your phone number.",
+  "featureComingSoonMessage": "This feature is coming soon",
+  "homeTabLabel": "Home",
+  "ordersTabLabel": "Orders",
+  "earningsTabLabel": "Earnings",
+  "profileTabLabel": "Profile",
+  "riderTagline": "Delivery • Fast • Reliable",
+  "statusOnline": "Online",
+  "statusOffline": "Offline",
+  "goOnlineAction": "Go online",
+  "goOfflineAction": "Go offline",
+  "notificationsTooltip": "Notifications",
+  "refreshTooltip": "Refresh",
+  "newDeliveryOffer": "New delivery offer",
+  "acceptAction": "Accept",
+  "declineAction": "Decline",
+  "estimatedEarning": "Estimated earning",
+  "todayTitle": "Today",
+  "deliveriesStat": "Deliveries",
+  "earningsStat": "Earnings",
+  "hoursOnlineStat": "Hours online",
+  "onlineDuration": "{hours}h {minutes}",
+  "@onlineDuration": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceAndMinutes": "{distance} km • {minutes} min",
+  "@distanceAndMinutes": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "noOffersTitle": "No requests yet",
+  "noOffersMessage": "Stay online to receive new deliveries.",
+  "offlineTitle": "You are offline",
+  "offlineMessage": "Go online to receive deliveries.",
+  "activeDeliveryTitle": "Delivery in progress",
+  "activeDeliveryReference": "#{reference}",
+  "@activeDeliveryReference": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "viewAction": "View",
+  "locationPermissionDenied": "Allow location access to go online.",
+  "locationPermissionBlocked": "Location is turned off for Amansi. Turn it on in settings.",
+  "locationServiceOff": "Turn on your phone's location to go online.",
+  "openSettingsAction": "Settings",
+  "errorDriverNotApproved": "Your account has not been approved yet.",
+  "errorDriverOnDelivery": "Finish the current delivery before going offline.",
+  "errorOfferUnavailable": "This request is no longer available.",
+  "errorDriverNotAvailable": "You are not available for this delivery.",
+  "errorDeliveryStateConflict": "This delivery has changed. It was refreshed.",
+  "errorWrongDeliveryCode": "The code is wrong. Ask the customer for it again.",
+  "errorDeliveryCodeLocked": "Too many wrong codes. Contact support to finish this delivery.",
+  "errorNotAtPickup": "You are not at the restaurant yet. Get closer to confirm your arrival.",
+  "errorNotAtDropoff": "You are not at the delivery address yet. Get closer to confirm your arrival.",
+  "errorLocationUnavailable": "Your location is not available. Check that location sharing is on.",
+  "errorDeliveryNotReleasable": "This delivery can no longer be given up.",
+  "errorSessionExpired": "Your session expired. Sign in again.",
+  "errorForbidden": "You do not have access to this action.",
+  "retryAction": "Try again",
+  "ordersSwipeDetails": "Details",
+  "ordersSwipeDelete": "Delete",
+  "historyRemoveTitle": "Remove this delivery?",
+  "historyRemoveMessage": "It disappears from your list. Your earnings are not affected.",
+  "historyRemoveAction": "Remove",
+  "historyRemovedMessage": "Delivery removed",
+  "deliveryDetailsTitle": "Delivery details",
+  "deliveryDetailsItems": "Items",
+  "deliveryDetailsRestaurant": "Restaurant",
+  "deliveryDetailsDropoff": "Drop-off",
+  "deliveryDetailsDistance": "Distance",
+  "deliveryDetailsEarning": "Your earning",
+  "deliveryDetailsAccepted": "Accepted",
+  "deliveryDetailsEnded": "Finished",
+  "deliveryDetailsReason": "Reason",
+  "cancelAction": "Cancel",
+  "timeRemaining": "Time left",
+  "clientLabel": "Customer",
+  "deliveryFeeLabel": "Delivery fee",
+  "totalEarningLabel": "Estimated total earning",
+  "offerExpiredMessage": "This request has expired.",
+  "closeTooltip": "Close",
+  "backTooltip": "Back",
+  "deliveryInProgressStatus": "In progress",
+  "stepEnRoute": "On the way",
+  "stepPickup": "Pickup",
+  "stepDelivering": "Delivering",
+  "stepDone": "Done",
+  "restaurantLabel": "Restaurant",
+  "callAction": "Call",
+  "callFailed": "Could not start the call.",
+  "deliveryInstructionsTitle": "Delivery instructions",
+  "startToRestaurantAction": "Head to the restaurant",
+  "arrivedAtRestaurantAction": "Arrived at the restaurant",
+  "orderPickedUpAction": "Order picked up",
+  "startToCustomerAction": "Head to the customer",
+  "arrivedAtCustomerAction": "Arrived at the customer",
+  "completeDeliveryAction": "Complete delivery",
+  "deliveryCodeTitle": "Delivery code",
+  "deliveryCodeMessage": "Ask the customer for the 4-digit code.",
+  "deliveryCodeHint": "Code",
+  "confirmAction": "Confirm",
+  "deliveryCompletedTitle": "Delivery completed",
+  "deliveryCompletedMessage": "You earned {amount}.",
+  "okAction": "OK",
+  "giveUpDeliveryAction": "Give up delivery",
+  "giveUpReasonTitle": "Why are you giving up?",
+  "giveUpReasonHint": "Reason",
+  "navigationAction": "Navigation",
+  "enRouteToCustomerTitle": "On the way to the customer",
+  "enRouteToRestaurantTitle": "On the way to the restaurant",
+  "orderDetailsTitle": "Order details",
+  "itemsCount": "{count, plural, one{{count} item} other{{count} items}}",
+  "locateAction": "My location",
+  "@deliveryCompletedMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ordersTitle": "Orders",
+  "tabActive": "Active",
+  "tabCompleted": "Completed",
+  "tabCancelled": "Cancelled",
+  "statusDelivered": "Delivered",
+  "statusCancelled": "Cancelled",
+  "noActiveDeliveries": "No delivery in progress.",
+  "noActiveDeliveriesHint": "Stay online to receive new deliveries.",
+  "noCompletedDeliveries": "No completed deliveries yet.",
+  "noCancelledDeliveries": "No cancelled deliveries.",
+  "loadMoreFailed": "Could not load more.",
+  "earningsTitle": "Earnings",
+  "earningsToday": "Today's earnings",
+  "earningsWeek": "This week's earnings",
+  "earningsMonth": "This month's earnings",
+  "deliveriesCount": "{count, plural, one{{count} delivery} other{{count} deliveries}}",
+  "periodToday": "Today",
+  "periodWeek": "This week",
+  "periodMonth": "This month",
+  "availableBalance": "Available balance",
+  "withdrawAction": "Withdraw",
+  "deliveryEarnings": "Delivery earnings",
+  "pendingBalance": "Pending balance",
+  "transactionHistory": "Transaction history",
+  "transactionDelivery": "Delivery #{reference}",
+  "transactionWithdrawal": "Withdrawal",
+  "withdrawalRequested": "Pending",
+  "withdrawalPaid": "Paid",
+  "withdrawalRejected": "Rejected",
+  "noEarningsTitle": "No earnings yet.",
+  "noEarningsMessage": "Complete your first delivery to start earning.",
+  "withdrawalTitle": "Withdraw earnings",
+  "amountToWithdraw": "Amount to withdraw",
+  "otherAmount": "Other amount",
+  "requestWithdrawalAction": "Request a withdrawal",
+  "paidViaProvider": "Payment will be made through {provider}",
+  "withdrawalSentMessage": "Withdrawal request sent.",
+  "withdrawalMinimum": "Minimum amount: {amount}",
+  "errorWithdrawalBelowMinimum": "The amount is below the minimum withdrawal.",
+  "errorInsufficientBalance": "The amount is above your available balance.",
+  "errorPayoutAccountRequired": "Add a payout account first.",
+  "payoutAccountTitle": "Payout account",
+  "connectedStatus": "Connected",
+  "accountLabel": "Account",
+  "editAction": "Edit",
+  "addPayoutAccountAction": "Add an account",
+  "payoutAccountHint": "Account email or identifier",
+  "payoutCodeHint": "4-digit code",
+  "payoutSendCode": "Send me a code",
+  "payoutCodeSent": "We sent a code by SMS to your phone.",
+  "errorPayoutAccountRecentlyChanged": "Your payout account was changed recently. Withdrawals to it open after 24 hours.",
+  "saveAction": "Save",
+  "payoutTestModeNote": "Test mode: no real payment is made.",
+  "noPayoutAccount": "No payout account",
+  "profileTitle": "My profile",
+  "myVehicle": "My vehicle",
+  "vehicleSummary": "{type} • Plate {plate}",
+  "vehicleBicycle": "Bicycle",
+  "vehicleMotorcycle": "Motorbike",
+  "vehicleCar": "Car",
+  "documentsTitle": "Documents",
+  "documentsVerified": "Verified",
+  "documentsPending": "Under review",
+  "availabilityTitle": "Availability",
+  "notificationsTitle": "Notifications",
+  "languageTitle": "Language",
+  "helpAndSupport": "Help and support",
+  "termsTitle": "Terms of use",
+  "logoutAction": "Log out",
+  "logoutConfirmTitle": "Log out?",
+  "logoutConfirmMessage": "Are you sure you want to log out?",
+  "languageFrench": "Français",
+  "languageEnglish": "English",
+  "notificationNewDeliveryTitle": "New delivery available",
+  "notificationNewDeliveryBody": "Restaurant {pickup} • {distance} km",
+  "notificationEarningTitle": "Earning added",
+  "notificationEarningBody": "Delivery #{reference} • {amount}",
+  "notificationPaidTitle": "Payment received",
+  "notificationPaidBody": "{amount} sent to your account",
+  "notificationRejectedTitle": "Withdrawal refused",
+  "notificationRejectedBody": "{reason}",
+  "notificationDeliveryCancelledTitle": "Delivery cancelled",
+  "notificationDeliveryCancelledBody": "The customer cancelled order {orderReference} before pickup.",
+  "@notificationDeliveryCancelledBody": {
+    "placeholders": {
+      "orderReference": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryCancelledMessage": "The customer cancelled this delivery.",
+  "notificationUnknownTitle": "Notification",
+  "timeAgoNow": "Just now",
+  "timeAgoMinutes": "{count} min ago",
+  "timeAgoHours": "{count} h ago",
+  "timeAgoDays": "{count, plural, one{{count} day ago} other{{count} days ago}}",
+  "noNotifications": "You're all caught up.",
+  "supportTitle": "Support",
+  "faqTitle": "FAQ",
+  "faqSubtitle": "Frequently asked questions",
+  "contactSupportTitle": "Contact support",
+  "contactSupportSubtitle": "We reply within 24h",
+  "issueDeliveryTitle": "Delivery issue",
+  "issueDeliverySubtitle": "Delay, error, etc.",
+  "issueCustomerTitle": "Customer issue",
+  "issueCustomerSubtitle": "The customer does not answer",
+  "issueRestaurantTitle": "Restaurant issue",
+  "issueRestaurantSubtitle": "Restaurant closed, etc.",
+  "accidentTitle": "Accident / Emergency",
+  "accidentSubtitle": "Immediate assistance needed",
+  "lostOrderTitle": "Lost order",
+  "lostOrderSubtitle": "No item received",
+  "reportIssueHint": "Describe the problem",
+  "sendAction": "Send",
+  "feedbackIssueTitle": "Report an app problem",
+  "feedbackIssueSubtitle": "Something does not work",
+  "feedbackIssueHint": "Describe what went wrong",
+  "feedbackImprovementTitle": "Suggest an improvement",
+  "feedbackImprovementSubtitle": "An idea to make Amansi better",
+  "feedbackImprovementHint": "Describe your idea",
+  "feedbackReviewTitle": "Rate Amansi",
+  "feedbackReviewSubtitle": "Tell us what you think of the app",
+  "feedbackReviewHint": "Add a comment (optional)",
+  "feedbackSentMessage": "Thank you. Your message reached the Amansi team.",
+  "reportSentMessage": "Your message was sent to support.",
+  "supportPhoneUnavailable": "The support number is not available.",
+  "faqQuestion1": "How do I receive a delivery?",
+  "faqAnswer1": "Go online from the home screen. As soon as a delivery near you is available, an offer appears: you have a few seconds to accept it.",
+  "faqQuestion2": "When will I be paid?",
+  "faqAnswer2": "Your earnings are added to your balance as soon as the delivery is completed. Request a withdrawal from the Earnings tab; the Amansi team then processes it.",
+  "faqQuestion3": "What are the delivery fees?",
+  "faqAnswer3": "The customer pays a delivery fee based on distance. Amansi keeps 150 XOF per delivery; the rest is yours.",
+  "faqQuestion4": "How do I contact support?",
+  "faqAnswer4": "Open Profile > Help and support, then call us or describe your problem.",
+  "termsSection1": "1. Acceptance of the terms",
+  "termsSection2": "2. Safety rules",
+  "termsSection3": "3. Driver responsibilities",
+  "termsSection4": "4. Payments and commissions",
+  "termsSection5": "5. Termination",
+  "termsBody1": "By using the Amansi Driver app you accept these terms.",
+  "termsBody2": "Follow traffic laws and safety rules on every delivery.",
+  "termsBody3": "You deliver complete orders on time and treat customers and restaurants with respect.",
+  "termsBody4": "Your earnings are the delivery fee minus the Amansi commission shown in the app.",
+  "termsBody5": "Amansi may suspend or close an account if the terms are not respected.",
+  "termsDraftNote": "Draft text, pending approval.",
+  "emergencyTitle": "Emergency",
+  "emergencyMessage": "In case of an accident or immediate danger, contact us.",
+  "callNowAction": "Call now",
+  "emergencyUnavailable": "The emergency number is not configured yet.",
+  "viewAllAction": "View all",
+  "@deliveriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@transactionDelivery": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "@paidViaProvider": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "@withdrawalMinimum": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@vehicleSummary": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "plate": {
+        "type": "String"
+      }
+    }
+  },
+  "@notificationNewDeliveryBody": {
+    "placeholders": {
+      "pickup": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "@notificationEarningBody": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@notificationPaidBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@notificationRejectedBody": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "@timeAgoMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@timeAgoHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@timeAgoDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resubmitFixApplicationAction": "Fix and resubmit",
+  "resubmitScreenTitle": "Fix your application",
+  "resubmitReasonTitle": "Why it was rejected",
+  "resubmitIntro": "Check your details, replace any missing or unclear document, then send your application again.",
+  "resubmitFinalDecisionNote": "This decision is final and the application cannot be resubmitted. Contact support if you think this is a mistake.",
+  "resubmitPersonalSection": "Personal information",
+  "resubmitEmergencySection": "Emergency contact",
+  "resubmitVehicleSection": "Vehicle and ID",
+  "resubmitDocumentsSection": "Documents",
+  "resubmitFirstName": "First name",
+  "resubmitLastName": "Last name",
+  "resubmitProvince": "Province",
+  "resubmitCity": "City",
+  "resubmitContactName": "Contact name",
+  "resubmitContactRelationship": "Relationship (e.g. Brother)",
+  "resubmitContactPhone": "Contact phone number",
+  "resubmitNationalId": "National ID number",
+  "resubmitPlate": "License plate number",
+  "resubmitColor": "Vehicle color",
+  "resubmitVehicleBicycle": "Bicycle",
+  "resubmitVehicleMotorcycle": "Motorcycle",
+  "resubmitVehicleCar": "Car",
+  "resubmitSubmitAction": "Resubmit application",
+  "resubmitDocumentUploaded": "Uploaded",
+  "resubmitDocumentMissing": "Missing, please upload",
+  "resubmitDocumentReplace": "Replace",
+  "resubmitDocumentUpload": "Upload",
+  "resubmitDocProfilePhoto": "Personal photo",
+  "resubmitDocIdFront": "ID card, front",
+  "resubmitDocIdBack": "ID card, back",
+  "resubmitDocLicenseFront": "Driver's license, front",
+  "resubmitDocLicenseBack": "Driver's license, back",
+  "resubmitDocVehicleRegistration": "Vehicle registration",
+  "resubmitInReviewTitle": "Application resubmitted",
+  "resubmitUploadFailed": "The document could not be uploaded. Check your connection and try again."
 }

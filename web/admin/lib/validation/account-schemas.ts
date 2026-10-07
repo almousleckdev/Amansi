@@ -11,8 +11,6 @@ export const profileSchema = z.object({
     .refine((value) => value === "" || /^\+[1-9]\d{7,14}$/.test(value), "Use international format, for example +22370123456"),
 });
 
-export type ProfileFormValues = z.infer<typeof profileSchema>;
-
 export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, "Enter your current password"),
@@ -27,5 +25,3 @@ export const changePasswordSchema = z
     path: ["newPassword"],
     message: "Choose a password different from the current one",
   });
-
-export type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;

@@ -14,12 +14,13 @@ public record BusinessProfileResponse(
     String businessEmail,
     String businessType,
     String status,
-    @Nullable String logoUrl) {
+    @Nullable String logoUrl,
+    @Nullable String coverImageUrl) {
 
     public static BusinessProfileResponse from(Business business) {
         return new BusinessProfileResponse(
             business.id().value(), business.legalName(), business.displayName(), business.description(),
             business.businessPhoneNumber().value(), business.businessEmail().value(), business.businessType().name(),
-            business.status().name(), business.logoUrl());
+            business.status().name(), business.logoUrl(), business.coverImageUrl());
     }
 }

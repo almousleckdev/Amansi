@@ -42,7 +42,7 @@ class LocationAdminRepositoryImpl implements LocationAdminRepository {
                     rs.getString("province"),
                     new GeoPoint(rs.getDouble("latitude"), rs.getDouble("longitude")),
                     LocationStatus.valueOf(rs.getString("status")), rs.getInt("delivery_radius_meters"),
-                    new OpeningHours(schedules), rs.getTimestamp("created_at").toInstant());
+                    new OpeningHours(schedules), rs.getInt("booking_capacity_per_slot"), rs.getTimestamp("created_at").toInstant());
             },
             businessId.value());
     }

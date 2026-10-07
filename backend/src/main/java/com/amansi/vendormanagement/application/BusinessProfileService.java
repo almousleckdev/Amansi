@@ -23,7 +23,7 @@ import java.util.Set;
 @Service
 public class BusinessProfileService {
 
-    private static final Set<String> ACCEPTED_LOGO_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
+    private static final Set<String> ACCEPTED_IMAGE_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
 
     private final BusinessRepository businessRepository;
     private final DocumentStorageService storageService;
@@ -50,13 +50,40 @@ public class BusinessProfileService {
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.PROFILE_UPDATE)
     public Business replaceLogo(MultipartFile file) {
-        if (file.isEmpty() || file.getContentType() == null || !ACCEPTED_LOGO_TYPES.contains(file.getContentType())) {
-            throw new DomainException("the logo must be a JPG, PNG or WebP image");
-        }
+        requireImage(file, "logo");
         var business = currentBusiness();
         business.attachLogo(storageService.upload(business.id().value(), VendorDocumentType.BUSINESS_LOGO.name(), file), clock.instant());
         businessRepository.save(business);
         return business;
+    }
+
+    @Transactional
+    @TenantScoped
+    @RequiresVendorPermission(VendorPermission.PROFILE_UPDATE)
+    public Business replaceCoverImage(MultipartFile file) {
+        requireImage(file, "cover image");
+        var business = currentBusiness();
+        business.attachCoverImage(
+            storageService.upload(business.id().value(), VendorDocumentType.BUSINESS_COVER_IMAGE.name(), file),
+            clock.instant());
+        businessRepository.save(business);
+        return business;
+    }
+
+    @Transactional
+    @TenantScoped
+    @RequiresVendorPermission(VendorPermission.PROFILE_UPDATE)
+    public Business removeCoverImage() {
+        var business = currentBusiness();
+        business.removeCoverImage(clock.instant());
+        businessRepository.save(business);
+        return business;
+    }
+
+    private static void requireImage(MultipartFile file, String label) {
+        if (file.isEmpty() || file.getContentType() == null || !ACCEPTED_IMAGE_TYPES.contains(file.getContentType())) {
+            throw new DomainException("the " + label + " must be a JPG, PNG or WebP image");
+        }
     }
 
     private Business currentBusiness() {

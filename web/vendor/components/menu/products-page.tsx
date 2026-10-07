@@ -14,20 +14,20 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { useAuth } from "@/components/providers/auth-provider";
 import { ErrorState } from "@/components/feedback/error-state";
+import { ProductDetailSheet } from "@/components/menu/product-detail-sheet";
 import { ProductFormSheet } from "@/components/menu/product-form-sheet";
+import { ProductCard } from "@/components/menu/product-card";
 import { clientFetch } from "@/lib/api/client";
-import { formatMoney } from "@/lib/menu/format";
 import { MENU_CATEGORIES_KEY, PRODUCTS_KEY, fetchMenuCategories, fetchProducts } from "@/lib/menu/queries";
-import type { Product } from "@/lib/menu/types";
-import { ApiError } from "@/types/api";
+import type { Product } from "@/lib/menu/product";
+import { ApiError } from "@/types/api-error";
 
 type Editing = { kind: "closed" } | { kind: "new" } | { kind: "edit"; productId: string };
 
@@ -37,6 +37,7 @@ export function ProductsPage() {
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<Editing>({ kind: "closed" });
   const [toggling, setToggling] = useState<Product | null>(null);
+  const [viewingId, setViewingId] = useState<string | null>(null);
 
   const products = useQuery({ queryKey: PRODUCTS_KEY, queryFn: fetchProducts });
   const categories = useQuery({ queryKey: MENU_CATEGORIES_KEY, queryFn: fetchMenuCategories });
@@ -50,6 +51,8 @@ export function ProductsPage() {
     const term = search.trim().toLowerCase();
     return (products.data ?? []).filter((product) => term === "" || product.name.toLowerCase().includes(term));
   }, [products.data, search]);
+
+  const viewedProduct = (products.data ?? []).find((product) => product.id === viewingId) ?? null;
 
   const editedProduct =
     editing.kind === "edit" ? (products.data ?? []).find((product) => product.id === editing.productId) ?? null : null;
@@ -68,19 +71,17 @@ export function ProductsPage() {
   });
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Products</h1>
-          <p className="text-sm text-muted-foreground">Manage what customers can order from your menu.</p>
-        </div>
-        {canUpdate ? (
+    <div className="flex flex-1 flex-col gap-5">
+      <PageHeader
+        title="Products"
+        description="Manage what customers can order from your menu."
+        actions={canUpdate ? (
           <Button onClick={() => setEditing({ kind: "new" })}>
             <Plus className="size-4" />
             New product
           </Button>
         ) : null}
-      </div>
+      />
 
       <div className="relative w-full sm:w-72">
         <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -89,9 +90,9 @@ export function ProductsPage() {
 
       {products.isLoading ? (
         <div className="flex flex-col gap-2">
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-14 w-full" />
+          <Skeleton className="h-14 w-full rounded-xl" />
+          <Skeleton className="h-14 w-full rounded-xl" />
+          <Skeleton className="h-14 w-full rounded-xl" />
         </div>
       ) : null}
 
@@ -111,63 +112,31 @@ export function ProductsPage() {
       ) : null}
 
       {visible.length > 0 ? (
-        <div className="rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Product</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Price</TableHead>
-                <TableHead>Status</TableHead>
-                {canUpdate ? <TableHead className="text-right">Actions</TableHead> : null}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {visible.map((product) => (
-                <TableRow key={product.id}>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      {product.images.length > 0 ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={product.images[0].url} alt="" className="size-10 rounded-md border object-cover" />
-                      ) : (
-                        <span className="flex size-10 items-center justify-center rounded-md border bg-muted text-muted-foreground">
-                          <ShoppingBag className="size-4" />
-                        </span>
-                      )}
-                      <div>
-                        <div className="font-medium">{product.name}</div>
-                        {product.optionGroups.length > 0 ? (
-                          <div className="text-xs text-muted-foreground">{product.optionGroups.length} option group(s)</div>
-                        ) : null}
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">{categoryNames.get(product.categoryId) ?? "—"}</TableCell>
-                  <TableCell>{formatMoney(product.basePrice)}</TableCell>
-                  <TableCell>
-                    <Badge variant={product.status === "ACTIVE" ? "default" : "secondary"}>
-                      {product.status === "ACTIVE" ? "Available" : "Disabled"}
-                    </Badge>
-                  </TableCell>
-                  {canUpdate ? (
-                    <TableCell>
-                      <div className="flex justify-end gap-2">
-                        <Button size="sm" variant="outline" onClick={() => setEditing({ kind: "edit", productId: product.id })}>
-                          Edit
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={() => setToggling(product)}>
-                          {product.status === "ACTIVE" ? "Disable" : "Enable"}
-                        </Button>
-                      </div>
-                    </TableCell>
-                  ) : null}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+          {visible.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              categoryName={categoryNames.get(product.categoryId)}
+              canUpdate={canUpdate}
+              onView={(chosen) => setViewingId(chosen.id)}
+              onEdit={(chosen) => setEditing({ kind: "edit", productId: chosen.id })}
+              onToggle={setToggling}
+            />
+          ))}
         </div>
       ) : null}
+
+      <ProductDetailSheet
+        product={viewedProduct}
+        categoryName={viewedProduct ? categoryNames.get(viewedProduct.categoryId) : undefined}
+        canEdit={canUpdate}
+        onEdit={(product) => {
+          setViewingId(null);
+          setEditing({ kind: "edit", productId: product.id });
+        }}
+        onClose={() => setViewingId(null)}
+      />
 
       <ProductFormSheet
         open={editing.kind === "new" || (editing.kind === "edit" && editedProduct !== null)}

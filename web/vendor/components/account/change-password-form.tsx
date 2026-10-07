@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { clientFetch } from "@/lib/api/client";
 import { changePasswordSchema, type ChangePasswordFormValues } from "@/lib/validation/account-schemas";
-import { ApiError } from "@/types/api";
+import { ApiError } from "@/types/api-error";
 
 export function ChangePasswordForm({ onChanged }: { onChanged?: () => void }) {
   const {

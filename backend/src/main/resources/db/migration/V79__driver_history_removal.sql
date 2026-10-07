@@ -1,0 +1,1 @@
+alter table deliverydispatch.delivery_assignment add column removed_by_driver_at timestamptz;

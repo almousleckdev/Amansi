@@ -1,13 +1,6 @@
 import { z } from "zod";
-
-const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
-const ACCEPTED_DOCUMENT_TYPES = ["application/pdf", "image/jpeg", "image/png"];
-
-const requiredFile = z
-  .instanceof(File, { message: "This document is required" })
-  .refine((file) => file.size > 0, "This document is required")
-  .refine((file) => file.size <= MAX_FILE_SIZE_BYTES, "File must be 10MB or smaller")
-  .refine((file) => ACCEPTED_DOCUMENT_TYPES.includes(file.type), "Only PDF, JPG, or PNG files are accepted");
+import type { DayHours } from "./day-hours";
+import { imageFile, requiredFile } from "./document-file";
 
 export const BUSINESS_TYPES = [
   "RESTAURANT",
@@ -16,6 +9,9 @@ export const BUSINESS_TYPES = [
   "BAKERY_PATISSERIE",
   "DESSERT_SHOP",
   "FOOD_TRUCK",
+  "GROCERY_STORE",
+  "FRESH_MARKET",
+  "FLORIST_GIFT_SHOP",
   "OTHER",
 ] as const;
 
@@ -26,11 +22,16 @@ export const BUSINESS_TYPE_LABELS: Record<(typeof BUSINESS_TYPES)[number], strin
   BAKERY_PATISSERIE: "Bakery & pâtisserie",
   DESSERT_SHOP: "Dessert shop",
   FOOD_TRUCK: "Food truck",
+  GROCERY_STORE: "Grocery store or supermarket",
+  FRESH_MARKET: "Fresh market (butcher, fishmonger, greengrocer)",
+  FLORIST_GIFT_SHOP: "Florist or gift shop",
   OTHER: "Other",
 };
 
 export const PASSWORD_MISMATCH_MESSAGE = "Passwords do not match";
+
 export const NO_OPEN_DAY_MESSAGE = "Select at least one opening day";
+
 export const INVALID_HOURS_MESSAGE = "Opening and closing time must be different";
 
 export function passwordsMatch(password: string, confirmPassword: string): boolean {
@@ -49,11 +50,6 @@ export function openingHoursIssues(hours: { isOpen: boolean; opensAt: string; cl
     ),
   };
 }
-
-const imageFile = z
-  .instanceof(File)
-  .refine((file) => file.size <= MAX_FILE_SIZE_BYTES, "Logo must be 10MB or smaller")
-  .refine((file) => ["image/jpeg", "image/png", "image/webp"].includes(file.type), "Logo must be a JPG, PNG or WebP image");
 
 export const DAYS_OF_WEEK = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"] as const;
 
@@ -74,8 +70,6 @@ export const dayHoursSchema = z.object({
   closesAt: z.string(),
 });
 
-export type DayHours = z.infer<typeof dayHoursSchema>;
-
 export const DEFAULT_OPENING_HOURS: DayHours[] = DAYS_OF_WEEK.map((day) => ({
   day,
   isOpen: true,
@@ -95,6 +89,7 @@ export const registrationSchema = z
     .regex(/^\+[1-9]\d{7,14}$/, "Enter a valid phone number in international format"),
   businessEmail: z.string().email("Enter a valid email address"),
   businessType: z.enum(BUSINESS_TYPES),
+  primaryCategoryId: z.string().min(1, "Select your primary category"),
   categoryIds: z.array(z.string()),
   suggestedCategories: z.array(z.string()),
   certificate: requiredFile,
@@ -127,5 +122,3 @@ export const registrationSchema = z
       });
     }
   });
-
-export type RegistrationFormValues = z.infer<typeof registrationSchema>;

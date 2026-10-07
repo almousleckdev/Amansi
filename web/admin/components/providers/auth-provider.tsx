@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useMemo, useState } from "react
 import { useRouter } from "next/navigation";
 import { clientFetch } from "@/lib/api/client";
 import { LOGIN_PATH } from "@/lib/auth/constants";
-import type { AdminProfile } from "@/lib/auth/types";
+import type { AdminProfile } from "@/lib/auth/admin-profile";
 import type { Permission } from "@/lib/permissions/permission";
 import { hasPermission } from "@/lib/permissions/has-permission";
 

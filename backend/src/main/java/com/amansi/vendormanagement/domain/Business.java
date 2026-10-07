@@ -1,5 +1,6 @@
 package com.amansi.vendormanagement.domain;
 
+import com.amansi.platform.api.DomainException;
 import com.amansi.sharedkernel.BusinessType;
 import com.amansi.sharedkernel.Email;
 import com.amansi.sharedkernel.InvalidStateTransitionException;
@@ -18,22 +19,26 @@ public class Business {
     private PhoneNumber businessPhoneNumber;
     private Email businessEmail;
     private BusinessStatus status;
-    private final BusinessType businessType;
+    private BusinessType businessType;
     private @Nullable String certificateDocumentUrl;
     private @Nullable String logoUrl;
+    private @Nullable String coverImageUrl;
     private @Nullable String description;
     private @Nullable UUID ownerStaffAccountId;
     private @Nullable String rejectionReason;
     private @Nullable String statusReason;
+    private boolean resubmissionAllowed;
+    private int resubmissionCount;
     private final Instant createdAt;
     private Instant updatedAt;
 
     private Business(
             TenantId id, String legalName, String displayName, PhoneNumber businessPhoneNumber,
             Email businessEmail, BusinessStatus status, BusinessType businessType,
-            @Nullable String certificateDocumentUrl, @Nullable String logoUrl, @Nullable String description,
+            @Nullable String certificateDocumentUrl, @Nullable String logoUrl, @Nullable String coverImageUrl,
+            @Nullable String description,
             @Nullable UUID ownerStaffAccountId, @Nullable String rejectionReason, @Nullable String statusReason,
-            Instant createdAt, Instant updatedAt) {
+            boolean resubmissionAllowed, int resubmissionCount, Instant createdAt, Instant updatedAt) {
         this.id = id;
         this.legalName = legalName;
         this.displayName = displayName;
@@ -43,10 +48,13 @@ public class Business {
         this.businessType = businessType;
         this.certificateDocumentUrl = certificateDocumentUrl;
         this.logoUrl = logoUrl;
+        this.coverImageUrl = coverImageUrl;
         this.description = description;
         this.ownerStaffAccountId = ownerStaffAccountId;
         this.rejectionReason = rejectionReason;
         this.statusReason = statusReason;
+        this.resubmissionAllowed = resubmissionAllowed;
+        this.resubmissionCount = resubmissionCount;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -55,17 +63,19 @@ public class Business {
             String legalName, String displayName, PhoneNumber businessPhoneNumber, Email businessEmail,
             BusinessType businessType, Instant now) {
         return new Business(TenantId.generate(), legalName, displayName, businessPhoneNumber, businessEmail,
-            BusinessStatus.PENDING_REVIEW, businessType, null, null, null, null, null, null, now, now);
+            BusinessStatus.PENDING_REVIEW, businessType, null, null, null, null, null, null, null, true, 0, now, now);
     }
 
     public static Business reconstitute(
             TenantId id, String legalName, String displayName, PhoneNumber businessPhoneNumber,
             Email businessEmail, BusinessStatus status, BusinessType businessType,
-            @Nullable String certificateDocumentUrl, @Nullable String logoUrl, @Nullable String description,
+            @Nullable String certificateDocumentUrl, @Nullable String logoUrl, @Nullable String coverImageUrl,
+            @Nullable String description,
             @Nullable UUID ownerStaffAccountId, @Nullable String rejectionReason, @Nullable String statusReason,
-            Instant createdAt, Instant updatedAt) {
+            boolean resubmissionAllowed, int resubmissionCount, Instant createdAt, Instant updatedAt) {
         return new Business(id, legalName, displayName, businessPhoneNumber, businessEmail, status, businessType,
-            certificateDocumentUrl, logoUrl, description, ownerStaffAccountId, rejectionReason, statusReason, createdAt, updatedAt);
+            certificateDocumentUrl, logoUrl, coverImageUrl, description, ownerStaffAccountId, rejectionReason, statusReason,
+            resubmissionAllowed, resubmissionCount, createdAt, updatedAt);
     }
 
     public void approve(Instant now) {
@@ -77,6 +87,41 @@ public class Business {
     }
 
     public void reject(String reason, Instant now) {
+        reject(reason, true, now);
+    }
+
+    public void resubmit(Instant now) {
+        if (status != BusinessStatus.REJECTED) {
+            throw new InvalidStateTransitionException("cannot resubmit a business with status " + status);
+        }
+        if (!resubmissionAllowed) {
+            throw new DomainException("this application was declined and cannot be resubmitted");
+        }
+        status = BusinessStatus.PENDING_REVIEW;
+        rejectionReason = null;
+        resubmissionCount++;
+        updatedAt = now;
+    }
+
+    public void reviseRegistration(
+            String legalName, String displayName, PhoneNumber businessPhoneNumber, Email businessEmail,
+            BusinessType businessType, Instant now) {
+        if (!canResubmit()) {
+            throw new DomainException("the application can only be changed while it is rejected and may be resubmitted");
+        }
+        this.legalName = legalName;
+        this.displayName = displayName;
+        this.businessPhoneNumber = businessPhoneNumber;
+        this.businessEmail = businessEmail;
+        this.businessType = businessType;
+        updatedAt = now;
+    }
+
+    public boolean canResubmit() {
+        return status == BusinessStatus.REJECTED && resubmissionAllowed;
+    }
+
+    public void reject(String reason, boolean allowResubmission, Instant now) {
         if (status != BusinessStatus.PENDING_REVIEW) {
             throw new InvalidStateTransitionException("cannot reject a business with status " + status);
         }
@@ -85,6 +130,7 @@ public class Business {
         }
         status = BusinessStatus.REJECTED;
         rejectionReason = reason.trim();
+        resubmissionAllowed = allowResubmission;
         updatedAt = now;
     }
 
@@ -159,6 +205,16 @@ public class Business {
         this.updatedAt = now;
     }
 
+    public void attachCoverImage(String url, Instant now) {
+        this.coverImageUrl = url;
+        this.updatedAt = now;
+    }
+
+    public void removeCoverImage(Instant now) {
+        this.coverImageUrl = null;
+        this.updatedAt = now;
+    }
+
     public boolean isActive() {
         return status == BusinessStatus.ACTIVE;
     }
@@ -199,12 +255,24 @@ public class Business {
         return logoUrl;
     }
 
+    public @Nullable String coverImageUrl() {
+        return coverImageUrl;
+    }
+
     public @Nullable String description() {
         return description;
     }
 
     public @Nullable UUID ownerStaffAccountId() {
         return ownerStaffAccountId;
+    }
+
+    public boolean resubmissionAllowed() {
+        return resubmissionAllowed;
+    }
+
+    public int resubmissionCount() {
+        return resubmissionCount;
     }
 
     public @Nullable String rejectionReason() {

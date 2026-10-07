@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'amansi_platform.dart';
 
 Future<bool> showAmansiConfirmationDialog({
   required BuildContext context,
@@ -9,8 +10,7 @@ Future<bool> showAmansiConfirmationDialog({
   required String cancelText,
   bool isDestructive = false,
 }) async {
-  final platform = Theme.of(context).platform;
-  final isIOS = platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
+  final isIOS = isCupertinoPlatform(context);
 
   final result = await showAdaptiveDialog<bool>(
     context: context,

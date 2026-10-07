@@ -52,13 +52,4 @@ public class JwksIdTokenVerifier {
         }
     }
 
-    public static class VerificationFailedException extends RuntimeException {
-        public VerificationFailedException(String message) {
-            super(message);
-        }
-
-        public VerificationFailedException(String message, Throwable cause) {
-            super(message, cause);
-        }
-    }
 }

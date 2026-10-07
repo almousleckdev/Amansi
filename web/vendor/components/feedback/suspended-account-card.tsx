@@ -4,8 +4,9 @@ import { useState } from "react";
 import Image from "next/image";
 import { LifeBuoy, LogOut, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SubscriptionNotice } from "@/components/subscription/subscription-notice";
 import { LogoutDialog } from "@/components/layout/logout-dialog";
-import type { BusinessStatus } from "@/lib/auth/types";
+import type { BusinessStatus } from "@/lib/auth/business-status";
 
 type RestrictedStatus = Extract<BusinessStatus, "SUSPENDED" | "DEACTIVATED" | "DELETED">;
 
@@ -53,6 +54,8 @@ export function SuspendedAccountCard({
             <p className="mt-1 text-muted-foreground">{reason}</p>
           </div>
         ) : null}
+
+        <SubscriptionNotice className="mt-4 text-left" />
 
         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
           <Button variant="outline" size="sm" asChild>

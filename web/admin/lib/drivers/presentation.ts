@@ -1,5 +1,6 @@
 import type { Permission } from "@/lib/permissions/permission";
-import type { DriverAccountStatus, DriverAction } from "./types";
+import type { DriverAccountStatus } from "./driver-account-status";
+import type { DriverAction } from "./driver-action";
 
 export const DRIVER_STATUS_LABELS: Record<DriverAccountStatus, string> = {
   PENDING_APPROVAL: "Pending approval",

@@ -132,23 +132,28 @@ taxonomy is platform-global, product membership in it is vendor-controlled only 
 selection level.
 
 ```
-Category (platform-global taxonomy — e.g. "Starters", "Beverages")
+ProductCategory (platform-global flat list — e.g. "Starters", "Beverages")
  — owned and managed exclusively by Platform Admin (Platform Administration module)
- — vendors have read-only access: they select existing entries, they cannot create, edit,
-   or delete Category entries, which structurally prevents duplicate global categories
- — this is the same Category entity used for vendor-registration classification
-   (`CUISINE`/`DIETARY`/`TAG`, see `MULTI_TENANCY.md`/vendor registration), distinguished by a
-   `MENU` kind — one platform-global taxonomy with multiple kinds, not two separate systems
-   (confirmed 2026-09-23, `PRODUCT_REQUIREMENTS.md` §7)
+ — vendors have read-only access: they select existing entries and may suggest new ones
+ — separate from the business Category taxonomy below (split 2026-10-06, `PRODUCT_REQUIREMENTS.md`
+   "Category taxonomy shape"): a ProductCategory groups products, a Category classifies businesses
  └─ Product   — a sellable item; business-owned, id, name, description, base price,
-                 reference to exactly one platform Category, image reference,
+                 reference to exactly one platform ProductCategory, image reference,
                  status (ACTIVE/INACTIVE)
      └─ OptionGroup — e.g. "Size", "Spice level"; required/optional, min/max selections
          └─ Option    — e.g. "Large" (+500 XOF), "Extra spicy" (no price delta)
 
+Category (platform-level hierarchical taxonomy classifying businesses — e.g. "Food & Dining"
+          ├─ "Pizza")
+ — self-referencing: `parentId` null is top-level; any depth; slug unique platform-wide
+ — owned and managed exclusively by Platform Admin; vendors select active entries only
+ — a Business references one primary Category and any number of additional ones
+ — invariants: no cycles; no child under a deprecated parent; deprecating cascades to the
+   subtree; reactivating needs an active parent; hard delete only when unreferenced and childless
+
 MenuGroup (vendor-owned, e.g. "Chef's Specials", "Today's Offers")
  — a separate, purely presentational concept: how a vendor organizes/orders its own Products
-   for display, independent of which global Category each Product belongs to
+   for display, independent of which global ProductCategory each Product belongs to
  — business-owned; a Product may appear in zero or more MenuGroups
 ```
 
@@ -157,9 +162,9 @@ conceptually across its Locations. **[OPEN: PRQ-5]** Whether a Location may over
 availability (in-stock toggle) and price per Product, without duplicating the Product itself, is
 not yet confirmed — see `PRODUCT_REQUIREMENTS.md` §8.5. The `catalog` module's first
 implementation pass (2026-09-23) deliberately has no Location-override concept; Product
-pricing/availability is business-wide only until this is answered. Category, by contrast, is
-**not** business-owned — it is shared platform-wide reference data that every vendor's Products
-draw from, which is what keeps category naming consistent across the whole marketplace
+pricing/availability is business-wide only until this is answered. ProductCategory and Category, by contrast, are
+**not** business-owned — they are shared platform-wide reference data that every vendor's Products
+and Business draw from, which is what keeps category naming consistent across the whole marketplace
 (customers searching "Beverages" get consistent results across every vendor).
 
 For the restaurant vertical, "menu" is the customer-facing view of a Location's available
@@ -214,18 +219,65 @@ Order attributes: id, `customer_id`, `location_id` (and thus `business_id` trans
 OrderItems (snapshotted), delivery Address, applied Promotion (if any), Payment reference,
 DeliveryTask reference, status, timestamps per status transition.
 
+Order placement (confirmed 2026-09-26) is a two-step checkout. A quote prices the customer's cart
+for a chosen delivery address (a saved address, or a one-off pin and landmark typed at checkout and
+stored only inside the Order) and creates nothing. Placing the order carries the total the
+customer saw; it is refused with a conflict if the current total differs, or if the cart changed
+while placing. Placing re-checks that the Location can take the order (including the delivery
+radius), that every line is still available, and that every line's option selection is still valid
+against the current option rules, then creates the Order and converts the Cart in one transaction.
+The Order snapshot holds the customer, Business and Location (with the restaurant and location
+names), a human-readable reference (`AMS-` plus 8 characters), the delivery pin, landmark, label and
+note, the distance, each line's product and option names and prices at placement, the menu
+subtotal, the delivery fee, the commission amount and the rate used, and the total. Until the
+vendor slice exists the customer may cancel an Order while it is `PENDING_PAYMENT` or `PLACED`.
+
 State machine:
 
 ```
+PENDING_PAYMENT (created; the customer has not paid yet)
+  → PLACED (paid, confirmed by the payment provider's verified webhook)
+  → CANCELLED (customer, or PAYMENT_EXPIRED after the payment window)
 PLACED
-  → ACCEPTED (vendor)         → PREPARING → READY_FOR_PICKUP → OUT_FOR_DELIVERY → DELIVERED
-  → REJECTED (vendor)
-  → CANCELLED (customer, only while PLACED; or admin, any state before DELIVERED)
+  → ACCEPTED (vendor)
+  → REJECTED (vendor, reason required)
+  → CANCELLED (customer, before vendor acceptance; or system, VENDOR_NO_RESPONSE 15 minutes
+    after payment, configurable)
+ACCEPTED
+  → PREPARING (vendor)
+  → CANCELLED (vendor, reason required, before preparation starts)
+PREPARING
+  → READY_FOR_PICKUP (vendor)         → OUT_FOR_DELIVERY → DELIVERED
 FAILED_DELIVERY  (terminal, reached from OUT_FOR_DELIVERY)
 ```
 
+The vendor performs accept, reject (reason required), prepare, ready and, before preparation
+starts, cancel (reason required). A paid order the vendor has not answered within 15 minutes of
+payment (configurable) is cancelled by the system with the reason `VENDOR_NO_RESPONSE` and
+refunded in full. A rejected or cancelled paid order is refunded in full by the payment
+reconciler. **(Confirmed 2026-09-27, reversing an earlier decision.)** The vendor sees the order
+reference, the items with options and quantities, the subtotal, statuses, reasons, timestamps, and
+the delivery recipient's **name, phone number, and full delivery address** (landmark, street,
+neighborhood, city, building details) — so the vendor can call the customer directly, for example
+when an ordered item has sold out. The vendor never sees the customer's account id, the raw GPS
+pin (reserved for the future driver), or the commission breakdown. **(Extended 2026-10-06 at the Project Owner's request:** the vendor also sees the customer's account **name and profile photo** and the address label, and gets a map link built from the address *text*; the account id and the raw GPS pin stay hidden.**)** A printable per-order receipt
+carrying the assigned driver's details is planned but blocked on Delivery & Dispatch (§11), which
+is domain-design-only today. Vendor reads and changes cover paid statuses only; `PENDING_PAYMENT`
+orders are excluded in the queries because row-level security alone does not hide them.
+`READY_FOR_PICKUP` is the hand-off to Delivery & Dispatch.
+
+A driver likewise only ever sees a paid order: every driver read (a later slice) MUST filter to
+paid statuses (`PLACED` and later), because row-level security alone does not hide
+`PENDING_PAYMENT` orders.
+Placing an order creates it `PENDING_PAYMENT`. An order that is not paid within a configurable
+window (default 15 minutes) is cancelled with the reason `PAYMENT_EXPIRED`. Status changes are
+compare-and-set, so a payment and a cancel that race have exactly one winner. The cart is
+converted when the order is created and is not restored if the payment expires or the customer
+cancels.
+
 Authority per the confirmed tiered model:
-- **Customer** may cancel only while status is `PLACED` (before vendor acceptance).
+- **Customer** may cancel while the order is `PENDING_PAYMENT` or `PLACED` (before vendor
+  acceptance).
 - **Vendor** may reject/cancel only before `PREPARING` begins.
 - **Platform Admin** may cancel or force-refund at any stage.
 
@@ -240,6 +292,40 @@ cancelled automatically.
 
 ## 10. Payment and Commission Model
 
+> **Current pricing rules (confirmed by the Project Owner, 2026-10-06). These replace the flat
+> 750 XOF service fee, the 150 XOF driver fee and the per-kilometre delivery formula described
+> further down in this section and in `PRODUCT_REQUIREMENTS.md` decisions 23 and 24, which are kept
+> only as history.** All amounts are integer XOF, calculated only by the backend (clients display
+> what the API returns) and configurable under `amansi.pricing` and `amansi.subscription`.
+>
+> 1. **Restaurant revenue:** the restaurant always receives **100% of the food subtotal**. Amansi's
+>    commission is never deducted from it.
+> 2. **Amansi commission:** **15% of the food subtotal** (rounded half up to a whole XOF), charged
+>    to the customer **on top** of the food and the delivery fee. Example: 5,000 XOF of food gives a
+>    commission of 750 XOF.
+> 3. **Minimum order:** the food subtotal must be at least **5,000 XOF**; below it the order cannot
+>    be placed (`BELOW_MINIMUM_ORDER`, validated by the backend at quote and at placement).
+> 4. **Delivery fee** from the real **road distance** between the restaurant and the delivery pin
+>    (the configured routing service; the straight-line distance is used only when routing is
+>    unavailable), by whole kilometres: under 3 km **500 XOF**; 3 km up to under 6 km **1,000 XOF**;
+>    6 km up to under 16 km a fee rising evenly from **1,500 to 2,000 XOF**, rounded to the nearest
+>    50 XOF; **16 km or more is not delivered** (`OUTSIDE_DELIVERY_AREA`). The calculated distance
+>    and the applied fee are stored on the order. The fee never exceeds the configured maximum.
+> 5. **Driver:** earns the whole delivery fee (the driver fee is 0, still configurable), credited
+>    **only when the order reaches `DELIVERED`**, never when the delivery is accepted.
+> 6. **Customer total** = food + delivery fee + commission. Examples: 5,000 food at 2 km pays
+>    6,250 (restaurant 5,000, commission 750, delivery 500, driver 500 after delivery); at 4 km pays
+>    6,750 (delivery 1,000).
+> 7. **Restaurant subscription:** every restaurant pays **10,000 XOF a month**, separate from order
+>    revenue and from the commission. Each month has a due date (first due one month after
+>    approval) and a **3-day grace period** after it. A restaurant still unpaid when the grace ends
+>    is **suspended automatically by the backend** (a job every minute, plus an immediate check on
+>    the storefront and ordering path): it is hidden from customers and cannot receive orders. It is
+>    reactivated when its payment is recorded, only if it was suspended for non-payment; an admin
+>    cannot reactivate it while the subscription is unpaid. Payments are recorded by Platform
+>    Admin (no payment provider is integrated). A payment made after a lapse starts a fresh month
+>    from the payment date.
+
 **[OPEN: PRQ-1]** — Production payment custody (who is merchant of record) is **not decided**.
 **Payment providers (confirmed 2026-09-25):** Stripe Test Mode is the development and testing
 provider, used to exercise the complete flow. It is not a production provider. Orange Money and
@@ -251,33 +337,75 @@ not a change to the domain. The structures below are drawn regardless of custody
 models need the same records; what differs is which party's system of record is authoritative for
 the money movement.
 
-**Payment** attributes: id, `order_id`, amount breakdown (subtotal, delivery fee, promotion
-discount, commission amount, total charged to customer), status (`PENDING`, `CAPTURED`,
-`REFUNDED`, `FAILED`), provider identifier and provider reference (opaque to the domain).
+**Payment** attributes: id, `order_id`, the order total charged to the customer (the breakdown of
+subtotal, delivery fee, promotion discount and commission lives on the Order snapshot, not on the
+Payment), status (`PENDING`, `CAPTURED`, `FAILED`, `REFUND_PENDING`, `REFUNDED`,
+`REFUND_FAILED`), provider identifier and provider reference (opaque to the domain), the
+provider refund reference and the refund attempt number.
 
-**CommissionRule** attributes: id, `business_id`, percentage, effective date range. The platform
-default rate for V1 is **15% per order** and is configuration, not a constant in code. An Order's
-commission is computed using the CommissionRule effective **at order placement time** — later
-rate changes never retroactively alter historical orders (mirrors the Catalog-snapshot
-invariant in §9). **[OPEN: PRQ-24]** Which amounts the percentage applies to (item subtotal only,
-or also the delivery fee), and how promotions affect the base, are not decided.
+One Payment per Order. A payment is captured **only** by a signature-verified provider webhook,
+never by a client statement, and the amount and currency in the webhook must equal the Payment's;
+a mismatch changes nothing. Money is charged immediately at payment (no authorise-then-capture
+hold). A paid order that is cancelled, and a payment that arrives for an order that is already
+cancelled or expired, is refunded **in full** (food, delivery fee and commission). The refund is
+issued by a scheduled reconciler (about every 10 seconds) using a refund idempotency key per
+Payment, so it happens at most once; a refund that fails is visible to Platform Admin and can be
+retried. Cancellation windows and partial refunds remain open (`PRQ-6`).
+
+Payment transitions (anything else is a domain error): `PENDING → CAPTURED`, `FAILED → CAPTURED`
+(captured money is always recorded), `PENDING → FAILED`, `CAPTURED → REFUND_PENDING`,
+`REFUND_FAILED → REFUND_PENDING` (retry), `REFUND_PENDING → REFUNDED`, `REFUND_PENDING →
+REFUND_FAILED`, and, because a verified refund event is the truth, `REFUNDED → REFUND_FAILED` and
+`REFUND_FAILED → REFUNDED`. A verified refund event overrides the refund state recorded from the
+provider's answer to the refund call: a refund reported as succeeded that later fails moves the
+Payment to `REFUND_FAILED` (and onto the admin list), and a refund recorded as failed after a
+timeout that the provider reports as succeeded moves it to `REFUNDED`. An event whose refund id
+differs from the Payment's recorded refund reference is ignored; when no reference is recorded
+yet, the event's refund id is adopted.
+
+Refund idempotency keys: the first attempt uses `refund-<paymentId>`; each retry after a
+provider-confirmed failure (a verified failure event, which leaves a refund reference on the
+Payment) is a new provider refund with `refund-<paymentId>-<n>`. A retry after a timeout or
+outage, where the provider never confirmed a refund, reuses the same key so the provider replays
+the original request. Only one caller at a time may drive a refund: a refund stuck without a
+provider reference is re-claimed only after it has been untouched for a minute.
+
+The Stripe webhook endpoint must be subscribed to `payment_intent.succeeded`,
+`payment_intent.payment_failed`, `payment_intent.canceled`, `refund.updated` and `refund.failed`
+(not `charge.refunded`). The reconciler runs about every 10 seconds and also asks Stripe about any
+payment still pending after 20 seconds, so a payment is settled even when its webhook never arrives;
+the customer app additionally asks the backend to confirm right after the card sheet succeeds.
+
+**Service fee and driver fee (confirmed 2026-10-05).** The customer pays a **flat service fee of
+750 XOF per order**, charged on top of the food and the delivery fee, whatever the order contains
+(two dishes or ten cost the same fee). Amansi also keeps a fixed **driver fee of 150 XOF** per
+order from the driver's earnings; it is never charged to the customer. Both amounts are
+configuration, not constants in code, and both are snapshots on the Order: later changes never
+alter historical orders (mirrors the Catalog-snapshot invariant in §9). Amansi's earnings, the
+service fee plus the driver fee, are counted **when the customer pays**; an order that is refunded
+earns nothing. The earlier 15% percentage of the menu subtotal and the per-vendor CommissionRule
+are retired. **[OPEN]** How promotions affect the fees is not decided (no promotions exist yet).
 
 **Separated earnings concepts (confirmed 2026-09-25).** Money owed to each party is recorded as
 its own concept and never derived from another party's record at read time:
 - **Payment** — what the customer paid.
 - **Platform earnings** — the commission and any platform-retained amount, per Order.
-- **Vendor earnings** — what the Business earns from an Order after commission.
-- **Driver earnings** — what the driver earns for a delivery. **[OPEN: PRQ-24]** the calculation
-  rule is not decided.
+- **Vendor earnings** — what the Business earns from an Order: **100% of its menu subtotal** (the
+  commission is charged to the customer, not deducted from the vendor).
+- **Driver earnings** — what the driver earns for a delivery: **the delivery fee**.
 
 Visibility follows from this: a vendor sees its own order revenue and earnings, a driver sees its
 own delivery earnings, and the Platform Admin sees total platform revenue, commissions and
 financial activity across all parties.
 
-**Delivery fee (confirmed 2026-09-25).** The fee is platform-calculated and **distance-based**, not
-flat-rate, and is computed at checkout from the pickup and delivery GeoPoints. Its parameters are
-configuration. **[OPEN: PRQ-23]** The formula is not decided. Like commission, the fee charged is
-a snapshot on the Order and never changes after placement.
+**Delivery fee and total (confirmed 2026-09-26).** The fee is platform-calculated and
+**distance-based**: 500 XOF plus 100 XOF per kilometre, measured in a straight line between the
+Location's pin and the delivery pin, in whole XOF (halves up), never above 3,000 XOF. Its
+parameters are configuration. The customer pays the **menu subtotal + the delivery fee + the
+commission**. Worked example: food 5,000 XOF, 6.4 km gives a delivery fee of 1,140 XOF, the flat
+service fee is 750 XOF, and the customer pays 6,890 XOF; the restaurant earns 5,000, the driver
+1,140 less 150, and Amansi 750 plus 150. With 10,000 XOF of food the service fee is still 750. The fee and the commission are snapshots on the Order and never change after
+placement.
 
 **Payout** (vendor-facing aggregation of what a Business is owed): id, `business_id`, period,
 gross amount, commission deducted, vendor-funded promotion deductions, net amount, status. This
@@ -348,6 +476,17 @@ and raises age alerts, since the food is prepared and waiting at the vendor.
 **Completion (confirmed 2026-09-24):** completing a delivery (`ARRIVED_AT_CUSTOMER` to
 `DELIVERED`) requires the customer's OTP.
 
+**Implementation notes (2026-10-05).** The order publishes `OrderReadyForPickup` when the vendor
+marks it ready, and the dispatch module turns it into a `DeliveryTask` keyed by `order_id` (so a
+repeated event never makes a second task). Offers go to one driver at a time, nearest first;
+`DispatchJob` expires offers and offers waiting tasks every few seconds. Every driver step has one
+successor and the driver asks for it with the status they expect, so a stale tap is refused. When
+the driver completes the delivery the Order moves to `DELIVERED` through the order module's
+published service. Each time a driver takes a task the module records a delivery assignment
+(`IN_PROGRESS`, `DELIVERED` or `RELEASED` with a reason) which feeds the driver's history. The
+delivery code is stored with the task and shown only to its customer while the delivery is in
+progress. Driver positions live in Redis and expire with the heartbeat timeout.
+
 **Location reporting.** Driver location is ephemeral and never stored as a domain record. It is
 reported only while online, about every 5-10 seconds during a delivery and about every 30 seconds
 while idle, with background location required during an active delivery. The heartbeat timeout
@@ -360,6 +499,11 @@ part that *is* decided now, because leaving it undefined would surface as a real
 with no resolution path, or a double-booked driver) rather than a cosmetic gap.
 
 ## 12. Promotions
+
+> **Superseded in part (2026-10-06):** the Project Owner asked for Promotion, Coupon and Referral to be
+> three separate concepts, with explicit funding and stacking rules. The design is
+> `docs/PROMOTIONS_REFERRALS.md`; the money side is `docs/FINANCIAL_LEDGER.md`. Where this section and
+> those documents differ, those documents govern once approved. This section is kept until then.
 
 **Promotion** attributes: id, funding source (`PLATFORM`, `VENDOR`, `SPLIT` with a defined ratio),
 scope (`business_id` if vendor-funded, platform-wide if platform-funded), rules (minimum order
@@ -379,7 +523,7 @@ vendor/location rating + comment, **driver rating + comment as a separate dimens
 quality and delivery experience are independent concerns, per the confirmed design). Optional
 **VendorResponse**: text reply from the vendor to a review, one per review.
 
-A Review can only be created once an Order reaches `DELIVERED`. Reviews are visible platform-wide
+The driver dimension is optional and carries its own rating, comment and driver id; it is never shown on the restaurant. A Review can only be created once an Order reaches `DELIVERED`. Reviews are visible platform-wide
 (read model, not tenant-scoped for reading) but only editable by their author and moderatable by
 Platform Admin.
 
@@ -409,8 +553,19 @@ Confirmed: **GPS-pin-first.** **Address** (a saved delivery address, owned by ex
 CustomerAccount) attributes: id, `customer_id`, GeoPoint (lat/lng — the source of truth, required
 and finite), label (required, 1 to 50 characters, e.g. "Home"), landmark description (required, 3
 to 200 characters, e.g. "blue gate near Total station, Hamdallaye"), optional delivery note (up
-to 200 characters), default flag, timestamps. There are no street, postal, city or neighborhood
-fields and nothing relies on them for delivery routing.
+to 200 characters), default flag, timestamps. Delivery routing still relies on the pin, not on
+street/city text.
+
+**Recipient contact and free-text address details (confirmed 2026-09-27):** every Address also
+carries a recipient name (required, 1 to 100 characters) and recipient phone (required, E.164),
+plus optional free-text street (200 chars), neighborhood (100 chars), city (100 chars) and building
+details (200 chars) — added per `docs/USER.md` §5.2. These are informational only: nothing in
+delivery routing depends on them. Recipient name and phone are not really properties of the saved
+address itself — they are supplied fresh on every checkout (see §9), because who receives a given
+order can differ from who owns the saved address (e.g. an office delivery); a saved Address simply
+offers its own contact as the default to prefill. Rows created before this decision have these
+fields absent (nullable at the type level), which is tolerated on read; the fields are mandatory
+for anything created or edited going forward.
 
 Rules (confirmed 2026-09-25): a customer has at most 10 saved addresses; the first saved address
 is the default; choosing a default clears the previous one, so there is never more than one;
@@ -580,3 +735,33 @@ Product for later" needs no vertical-specific extension.
 **[OPEN]** Whether a wishlist item should surface back into the Cart with one tap (e.g. an
 "add saved items to cart" action) is a UX decision for the screen-design phase, not a domain
 question — the domain only needs `WishlistItem` to exist and be queryable by `customer_id`.
+
+## 23. Table Booking
+
+**Booking** (bounded context `booking`, tenant-owned: every row carries `business_id`) is a customer's
+request to dine at one Location at a given time. Attributes: id, `customer_id`, `business_id`,
+`location_id`, `starts_at`, party size, `Occasion` (`DINNER`, `LUNCH`, `BIRTHDAY`, `ANNIVERSARY`,
+`BUSINESS`, `OTHER`), optional note, contact phone, `BookingStatus`, optional decline or cancel
+reason, optional **pre-ordered items** (product, chosen options, quantity, snapshot name and
+price), created, responded.
+
+Lifecycle: `PENDING` -> `ACCEPTED` or `DECLINED` (the restaurant; a decline requires a reason);
+`PENDING` or `ACCEPTED` -> `CANCELLED` (the customer at any time before it starts, with a required
+reason, or the restaurant for an `ACCEPTED` booking with a reason). A customer may also **revise** a
+`PENDING` or `ACCEPTED` booking before it starts (day, time, guests, occasion, note, phone, dishes):
+the booking keeps its identity and returns to `PENDING`, its previous answer and reason are cleared,
+and an `ACCEPTED` booking releases its seats until the restaurant accepts again. `DECLINED` and
+`CANCELLED` are terminal.
+
+Invariants:
+- The start time is inside the Location's opening hours, on the hour, at least the minimum lead
+  time ahead and at most the maximum lead time ahead, in the operating time zone.
+- A Location accepts bookings only when its booking capacity (guests per slot) is above zero.
+- The guests of `ACCEPTED` bookings in one slot never exceed the Location's capacity; this is checked
+  when the request is made and again when the restaurant accepts.
+- A customer has at most one non-terminal booking per Location and slot.
+- Pre-ordered items belong to the Business, are active, and satisfy the same option rules as a cart
+  line (`ProductSpec`). They are informational: no payment, no order is created.
+- A past booking can no longer be accepted, declined, revised or cancelled.
+- A revision is held to the same rules as a request (lead time, opening hours, party size, seats left
+  excluding the booking's own seats, one open booking per customer, Location and slot).

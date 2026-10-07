@@ -2,17 +2,13 @@ package com.amansi.addressesgeo.infrastructure;
 
 import com.amansi.addressesgeo.domain.Address;
 import com.amansi.addressesgeo.domain.AddressRepository;
+import com.amansi.addressesgeo.domain.Gender;
 import com.amansi.sharedkernel.GeoPoint;
+import com.amansi.testsupport.PostgresIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.utility.DockerImageName;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -20,35 +16,21 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@Testcontainers
 @SpringBootTest
-class AddressRepositoryIntegrationTests {
-
-    @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgis/postgis:18-3.6-alpine").asCompatibleSubstituteFor("postgres"))
-        .withUsername("postgres")
-        .withPassword("postgres")
-        .withDatabaseName("amansi")
-        .withInitScript("db-init/roles.sql");
-
-    @DynamicPropertySource
-    static void properties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", () -> "amansi_app");
-        registry.add("spring.datasource.password", () -> "amansi_app");
-        registry.add("spring.flyway.url", postgres::getJdbcUrl);
-        registry.add("spring.flyway.user", () -> "postgres");
-        registry.add("spring.flyway.password", () -> "postgres");
-    }
+class AddressRepositoryIntegrationTests extends PostgresIntegrationTest {
 
     private static final GeoPoint PIN = GeoPoint.of(12.6392, -8.0029);
     private static final Instant NOON = Instant.parse("2026-09-25T12:00:00Z");
+    private static final String RECIPIENT_NAME = "Awa Traore";
+    private static final String RECIPIENT_PHONE = "+22370000000";
 
     @Autowired
     AddressRepository repository;
 
     private Address address(UUID customer, String label, boolean isDefault, Instant at) {
-        return Address.create(customer, label, PIN, "blue gate near Total station", "call on arrival", isDefault, at);
+        return Address.create(
+            customer, label, PIN, "blue gate near Total station", "call on arrival", RECIPIENT_NAME, RECIPIENT_PHONE, null,
+            "rue 1", "ACI 2000", "Bamako", "gate 1", isDefault, at);
     }
 
     @Test
@@ -65,6 +47,12 @@ class AddressRepositoryIntegrationTests {
         assertThat(loaded.pin()).isEqualTo(PIN);
         assertThat(loaded.landmark()).isEqualTo("blue gate near Total station");
         assertThat(loaded.deliveryNote()).isEqualTo("call on arrival");
+        assertThat(loaded.recipientName()).isEqualTo(RECIPIENT_NAME);
+        assertThat(loaded.recipientPhone()).isEqualTo(RECIPIENT_PHONE);
+        assertThat(loaded.street()).isEqualTo("rue 1");
+        assertThat(loaded.neighborhood()).isEqualTo("ACI 2000");
+        assertThat(loaded.city()).isEqualTo("Bamako");
+        assertThat(loaded.buildingDetails()).isEqualTo("gate 1");
         assertThat(loaded.isDefault()).isTrue();
         assertThat(loaded.createdAt()).isEqualTo(NOON);
         assertThat(loaded.updatedAt()).isEqualTo(NOON);
@@ -73,10 +61,13 @@ class AddressRepositoryIntegrationTests {
     @Test
     void anAbsentDeliveryNoteRoundTripsAsNull() {
         var customer = UUID.randomUUID();
-        var saved = Address.create(customer, "Home", PIN, "blue gate", null, false, NOON);
+        var saved = Address.create(
+            customer, "Home", PIN, "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null, null, false,
+            NOON);
         repository.save(saved);
 
         assertThat(repository.findByIdAndCustomerId(saved.id(), customer).orElseThrow().deliveryNote()).isNull();
+        assertThat(repository.findByIdAndCustomerId(saved.id(), customer).orElseThrow().street()).isNull();
     }
 
     @Test
@@ -85,7 +76,9 @@ class AddressRepositoryIntegrationTests {
         var saved = address(customer, "Home", true, NOON);
         repository.save(saved);
 
-        saved.edit("Work", GeoPoint.of(12.7, -8.1), "green door", null, NOON.plusSeconds(60));
+        saved.edit(
+            "Work", GeoPoint.of(12.7, -8.1), "green door", null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null,
+            null, NOON.plusSeconds(60));
         repository.save(saved);
 
         var loaded = repository.findByIdAndCustomerId(saved.id(), customer).orElseThrow();
@@ -160,8 +153,8 @@ class AddressRepositoryIntegrationTests {
         var original = address(owner, "Home", true, NOON);
         repository.save(original);
         var hijack = Address.reconstitute(
-            original.id(), stranger, "Hijacked", GeoPoint.of(1.0, 2.0), "elsewhere", "changed note", false,
-            NOON, NOON.plusSeconds(600));
+            original.id(), stranger, "Hijacked", GeoPoint.of(1.0, 2.0), "elsewhere", "changed note", RECIPIENT_NAME,
+            RECIPIENT_PHONE, null, null, null, null, null, false, NOON, NOON.plusSeconds(600));
 
         assertThatThrownBy(() -> repository.save(hijack)).hasRootCauseInstanceOf(IllegalStateException.class);
 
@@ -180,5 +173,22 @@ class AddressRepositoryIntegrationTests {
     void twoCustomersMayEachHaveADefault() {
         repository.save(address(UUID.randomUUID(), "Home", true, NOON));
         repository.save(address(UUID.randomUUID(), "Home", true, NOON));
+    }
+
+    @Test
+    void theRecipientGenderIsSavedAndLoaded() {
+        var customer = UUID.randomUUID();
+        var saved = Address.create(
+            customer, "Home", PIN, "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE, Gender.MALE, null, null, null,
+            null, false, NOON);
+        repository.save(saved);
+
+        assertThat(repository.findByIdAndCustomerId(saved.id(), customer).orElseThrow().recipientGender())
+            .isEqualTo(Gender.MALE);
+
+        saved.edit("Home", PIN, "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null, null, NOON);
+        repository.save(saved);
+
+        assertThat(repository.findByIdAndCustomerId(saved.id(), customer).orElseThrow().recipientGender()).isNull();
     }
 }

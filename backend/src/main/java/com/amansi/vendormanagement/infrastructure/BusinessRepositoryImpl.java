@@ -34,10 +34,13 @@ class BusinessRepositoryImpl implements BusinessRepository {
         BusinessType.valueOf(rs.getString("business_type")),
         rs.getString("certificate_document_url"),
         rs.getString("logo_url"),
+        rs.getString("cover_image_url"),
         rs.getString("description"),
         (UUID) rs.getObject("owner_staff_account_id"),
         rs.getString("rejection_reason"),
         rs.getString("status_reason"),
+        rs.getBoolean("resubmission_allowed"),
+        rs.getInt("resubmission_count"),
         rs.getTimestamp("created_at").toInstant(),
         rs.getTimestamp("updated_at").toInstant());
 
@@ -66,9 +69,10 @@ class BusinessRepositoryImpl implements BusinessRepository {
             insert into vendormanagement.business
                 (id, legal_name, display_name, business_phone_number, business_email, status, business_type,
                  certificate_document_url, logo_url, owner_staff_account_id, rejection_reason, created_at, updated_at,
-                 description, status_reason)
-            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 description, status_reason, cover_image_url, resubmission_allowed, resubmission_count)
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             on conflict (id) do update set
+                business_type = excluded.business_type,
                 legal_name = excluded.legal_name,
                 display_name = excluded.display_name,
                 business_phone_number = excluded.business_phone_number,
@@ -77,9 +81,12 @@ class BusinessRepositoryImpl implements BusinessRepository {
                 status = excluded.status,
                 certificate_document_url = excluded.certificate_document_url,
                 logo_url = excluded.logo_url,
+                cover_image_url = excluded.cover_image_url,
                 owner_staff_account_id = excluded.owner_staff_account_id,
                 rejection_reason = excluded.rejection_reason,
                 status_reason = excluded.status_reason,
+                resubmission_allowed = excluded.resubmission_allowed,
+                resubmission_count = excluded.resubmission_count,
                 updated_at = excluded.updated_at
             """,
             ps -> {
@@ -98,24 +105,32 @@ class BusinessRepositoryImpl implements BusinessRepository {
                 ps.setTimestamp(13, Timestamp.from(business.updatedAt()));
                 ps.setString(14, business.description());
                 ps.setString(15, business.statusReason());
+                ps.setString(16, business.coverImageUrl());
+                ps.setBoolean(17, business.resubmissionAllowed());
+                ps.setInt(18, business.resubmissionCount());
             });
     }
 
     @Override
-    public void saveCategories(TenantId businessId, List<UUID> categoryIds) {
+    public void saveCategories(TenantId businessId, UUID primaryCategoryId, List<UUID> additionalCategoryIds) {
         adminJdbcTemplate.update("delete from vendormanagement.business_category where business_id = ?", businessId.value());
-        for (UUID categoryId : categoryIds) {
-            adminJdbcTemplate.update(
-                "insert into vendormanagement.business_category (business_id, category_id) values (?, ?)",
-                businessId.value(), categoryId);
+        insertCategory(businessId, primaryCategoryId, true);
+        for (UUID categoryId : additionalCategoryIds) {
+            insertCategory(businessId, categoryId, false);
         }
     }
 
     @Override
     public List<UUID> findCategoryIds(TenantId businessId) {
         return adminJdbcTemplate.query(
-            "select category_id from vendormanagement.business_category where business_id = ?",
+            "select category_id from vendormanagement.business_category where business_id = ? order by is_primary desc",
             (rs, rowNum) -> (UUID) rs.getObject("category_id"), businessId.value());
+    }
+
+    private void insertCategory(TenantId businessId, UUID categoryId, boolean primary) {
+        adminJdbcTemplate.update(
+            "insert into vendormanagement.business_category (business_id, category_id, is_primary) values (?, ?, ?)",
+            businessId.value(), categoryId, primary);
     }
 
     private void setNullableUuid(PreparedStatement ps, int index, @Nullable UUID value) throws SQLException {

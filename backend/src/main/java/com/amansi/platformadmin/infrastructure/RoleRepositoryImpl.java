@@ -8,7 +8,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.sql.Timestamp;
-import java.time.Instant;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
@@ -75,6 +74,4 @@ class RoleRepositoryImpl implements RoleRepository {
         return Role.reconstitute(row.id(), row.name(), row.description(), permissions, row.createdAt());
     }
 
-    private record RoleRow(UUID id, String name, String description, Instant createdAt) {
-    }
 }

@@ -13,15 +13,17 @@ public record DriverAuthenticationResponse(
     String statusToken,
     String status,
     Boolean onboardingCompleted,
-    @Nullable String statusReason) {
+    @Nullable String statusReason,
+    boolean canResubmit) {
 
     public static DriverAuthenticationResponse from(DriverAuthenticationResult result) {
         return switch (result) {
             case DriverAuthenticated authenticated -> new DriverAuthenticationResponse(
-                true, authenticated.tokenPair().accessToken(), authenticated.tokenPair().refreshToken(), null, null, true, null);
+                true, authenticated.tokenPair().accessToken(), authenticated.tokenPair().refreshToken(), null, null, true, null,
+                false);
             case DriverStatusPending pending -> new DriverAuthenticationResponse(
                 false, null, null, pending.statusToken(), pending.status().name(), pending.onboardingCompleted(),
-                pending.statusReason());
+                pending.statusReason(), pending.canResubmit());
         };
     }
 }

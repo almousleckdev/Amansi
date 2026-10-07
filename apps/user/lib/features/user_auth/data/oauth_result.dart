@@ -1,5 +1,8 @@
 import 'token_pair.dart';
 
+part 'o_auth_authenticated.dart';
+part 'o_auth_phone_verification_required.dart';
+
 sealed class OAuthResult {
   const OAuthResult();
 
@@ -12,16 +15,4 @@ sealed class OAuthResult {
       refreshToken: json['refreshToken'] as String,
     ));
   }
-}
-
-class OAuthAuthenticated extends OAuthResult {
-  const OAuthAuthenticated(this.tokenPair);
-
-  final TokenPair tokenPair;
-}
-
-class OAuthPhoneVerificationRequired extends OAuthResult {
-  const OAuthPhoneVerificationRequired(this.verificationToken);
-
-  final String verificationToken;
 }

@@ -33,10 +33,13 @@ public class AuditLogService {
         return repository.search(filter, Math.max(page, 0), Math.min(Math.max(size, 1), MAX_PAGE_SIZE));
     }
 
-    public void recordAdminAction(String action, String resourceType, String resourceId, @Nullable String metadata) {
-        var actorId = AdminActorContext.current().map(ResolvedAdminActor::adminId)
+    public UUID currentAdminId() {
+        return AdminActorContext.current().map(ResolvedAdminActor::adminId)
             .orElseThrow(() -> new IllegalStateException("no admin actor is authenticated for this action"));
-        record(actorId, action, resourceType, resourceId, AuditResult.SUCCESS, null, null, metadata);
+    }
+
+    public void recordAdminAction(String action, String resourceType, String resourceId, @Nullable String metadata) {
+        record(currentAdminId(), action, resourceType, resourceId, AuditResult.SUCCESS, null, null, metadata);
     }
 
     public void record(UUID actorId, String action, String resourceType, @Nullable String resourceId, AuditResult result,

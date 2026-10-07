@@ -7,8 +7,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Skeleton } from "@/components/ui/skeleton";
 import { clientFetch } from "@/lib/api/client";
 import { MENU_GROUPS_KEY, PRODUCTS_KEY, fetchProducts } from "@/lib/menu/queries";
-import type { MenuGroup } from "@/lib/menu/types";
-import { ApiError } from "@/types/api";
+import type { MenuGroup } from "@/lib/menu/menu-group";
+import { ApiError } from "@/types/api-error";
 
 export function MenuGroupProductsDialog({ group, onClose }: { group: MenuGroup; onClose: () => void }) {
   const queryClient = useQueryClient();

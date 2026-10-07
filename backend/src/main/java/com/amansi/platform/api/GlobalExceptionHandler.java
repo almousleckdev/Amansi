@@ -20,9 +20,14 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.net.URI;
 import java.time.Instant;
+import java.util.Set;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Set<String> RESERVED_PROBLEM_FIELDS =
+        Set.of("type", "title", "status", "detail", "instance", "code", "timestamp", "traceId");
+
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
@@ -33,7 +38,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DomainException.class)
     public ProblemDetail handleDomainException(DomainException exception, HttpServletRequest request) {
-        return problemDetail(request, HttpStatus.UNPROCESSABLE_ENTITY, "Domain Rule Violated", "DOMAIN_RULE_VIOLATED", exception.getMessage());
+        return problemDetail(request, HttpStatus.UNPROCESSABLE_ENTITY, "Domain Rule Violated", exception.code(), exception.getMessage());
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
@@ -56,6 +61,11 @@ public class GlobalExceptionHandler {
         return problemDetail(request, HttpStatus.TOO_MANY_REQUESTS, "Rate Limited", "RATE_LIMITED", exception.getMessage());
     }
 
+    @ExceptionHandler(PayloadTooLargeException.class)
+    public ProblemDetail handlePayloadTooLarge(PayloadTooLargeException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.CONTENT_TOO_LARGE, "Payload Too Large", "PAYLOAD_TOO_LARGE", exception.getMessage());
+    }
+
     @ExceptionHandler(ExpiredResourceException.class)
     public ProblemDetail handleExpiredResource(ExpiredResourceException exception, HttpServletRequest request) {
         return problemDetail(request, HttpStatus.GONE, "Resource Expired", "RESOURCE_EXPIRED", exception.getMessage());
@@ -63,7 +73,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidCredentialsException.class)
     public ProblemDetail handleInvalidCredentials(InvalidCredentialsException exception, HttpServletRequest request) {
-        return problemDetail(request, HttpStatus.UNAUTHORIZED, "Invalid Credentials", "INVALID_CREDENTIALS", exception.getMessage());
+        var code = exception instanceof SessionReplacedException ? SessionReplacedException.CODE : "INVALID_CREDENTIALS";
+        return problemDetail(request, HttpStatus.UNAUTHORIZED, "Invalid Credentials", code, exception.getMessage());
     }
 
     @ExceptionHandler(PasswordNotSetException.class)
@@ -108,7 +119,18 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ConflictException.class)
     public ProblemDetail handleConflict(ConflictException exception, HttpServletRequest request) {
-        return problemDetail(request, HttpStatus.CONFLICT, "Conflict", "CONFLICT", exception.getMessage());
+        var problem = problemDetail(request, HttpStatus.CONFLICT, "Conflict", exception.code(), exception.getMessage());
+        exception.properties().forEach((name, value) -> {
+            if (!RESERVED_PROBLEM_FIELDS.contains(name)) {
+                problem.setProperty(name, value);
+            }
+        });
+        return problem;
+    }
+
+    @ExceptionHandler(ProviderUnavailableException.class)
+    public ProblemDetail handleProviderUnavailable(ProviderUnavailableException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.BAD_GATEWAY, "Bad Gateway", "PROVIDER_UNAVAILABLE", exception.getMessage());
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

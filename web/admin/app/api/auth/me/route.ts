@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { apiFetch } from "@/lib/api/server";
 import { apiErrorResponse } from "@/lib/api/route-helpers";
-import type { AdminProfile } from "@/lib/auth/types";
+import type { AdminProfile } from "@/lib/auth/admin-profile";
 
 export async function GET() {
   try {

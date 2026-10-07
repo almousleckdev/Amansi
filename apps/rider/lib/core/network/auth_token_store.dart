@@ -3,8 +3,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 class AuthTokenStore {
   AuthTokenStore({FlutterSecureStorage? storage}) : _storage = storage ?? const FlutterSecureStorage();
 
-  static const _accessTokenKey = 'amansi.customer.accessToken';
-  static const _refreshTokenKey = 'amansi.customer.refreshToken';
+  static const _accessTokenKey = 'amansi.driver.accessToken';
+  static const _refreshTokenKey = 'amansi.driver.refreshToken';
 
   final FlutterSecureStorage _storage;
 

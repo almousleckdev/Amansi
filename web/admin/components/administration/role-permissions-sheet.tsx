@@ -10,8 +10,9 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { clientFetch } from "@/lib/api/client";
 import { groupPermissions } from "@/lib/administration/permission-groups";
 import { ADMIN_ROLES_KEY } from "@/lib/administration/queries";
-import { SUPER_ADMIN_ROLE_NAME, type AdminRole } from "@/lib/administration/types";
-import { ApiError } from "@/types/api";
+import { SUPER_ADMIN_ROLE_NAME } from "@/lib/administration/types";
+import { type AdminRole } from "@/lib/administration/admin-role";
+import { ApiError } from "@/types/api-error";
 
 function PermissionChecklist({ role, onSaved }: { role: AdminRole; onSaved: () => void }) {
   const { can } = useAuth();

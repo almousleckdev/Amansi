@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../adaptive/amansi_app_bar.dart';
 
 class AmansiScaffold extends StatelessWidget {
   const AmansiScaffold({
@@ -15,7 +16,7 @@ class AmansiScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: title != null ? AppBar(title: Text(title!)) : null,
+      appBar: title != null ? AmansiAppBar(title: title) : null,
       body: body,
       bottomNavigationBar: bottomNavigationBar,
     );

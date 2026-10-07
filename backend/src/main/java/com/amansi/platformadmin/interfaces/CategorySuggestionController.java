@@ -1,11 +1,13 @@
 package com.amansi.platformadmin.interfaces;
 
+import com.amansi.platformadmin.application.CategoryRef;
 import com.amansi.platformadmin.application.CategorySuggestionService;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
@@ -25,9 +27,12 @@ public class CategorySuggestionController {
         return service.listPending().stream().map(CategorySuggestionResponse::from).toList();
     }
 
-    @PostMapping("/{suggestionId}/approve")
-    public CategoryResponse approve(@PathVariable UUID suggestionId, @Valid @RequestBody ApproveRequest request) {
-        return CategoryResponse.from(service.approve(suggestionId, request.displayOrder()));
+    @PostMapping(value = "/{suggestionId}/approve", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public CategoryRef approve(
+            @PathVariable UUID suggestionId, @RequestParam(required = false) UUID parentId,
+            @RequestParam(defaultValue = "0") @PositiveOrZero int displayOrder,
+            @RequestParam(value = "logo", required = false) MultipartFile logo) {
+        return service.approve(suggestionId, parentId, displayOrder, logo);
     }
 
     @PostMapping("/{suggestionId}/reject")
@@ -42,12 +47,4 @@ public class CategorySuggestionController {
         service.mergeInto(suggestionId, request.existingCategoryId());
     }
 
-    public record ApproveRequest(@PositiveOrZero int displayOrder) {
-    }
-
-    public record RejectRequest(String note) {
-    }
-
-    public record MergeRequest(@NotNull UUID existingCategoryId) {
-    }
 }

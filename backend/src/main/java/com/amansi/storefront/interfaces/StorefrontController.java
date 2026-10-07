@@ -1,6 +1,5 @@
 package com.amansi.storefront.interfaces;
 
-import com.amansi.sharedkernel.GeoPoint;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
 import com.amansi.storefront.application.StorefrontService;
@@ -29,10 +28,11 @@ public class StorefrontController {
     public Page<StorefrontLocationResponse> locations(
             @RequestParam(required = false) @Nullable Double lat,
             @RequestParam(required = false) @Nullable Double lng,
+            @RequestParam(required = false) @Nullable UUID categoryId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return storefrontService
-            .listLocations(pinOf(lat, lng), PageRequest.of(page, size, MAX_PAGE_SIZE))
+            .listLocations(PinParameters.toGeoPoint(lat, lng), PageRequest.of(page, size, MAX_PAGE_SIZE), categoryId)
             .map(StorefrontLocationResponse::from);
     }
 
@@ -41,19 +41,6 @@ public class StorefrontController {
             @PathVariable UUID locationId,
             @RequestParam(required = false) @Nullable Double lat,
             @RequestParam(required = false) @Nullable Double lng) {
-        return StorefrontMenuResponse.from(storefrontService.menuOf(locationId, pinOf(lat, lng)));
-    }
-
-    private static @Nullable GeoPoint pinOf(@Nullable Double lat, @Nullable Double lng) {
-        if (lat == null && lng == null) {
-            return null;
-        }
-        if (lat == null || lng == null) {
-            throw new IllegalArgumentException("lat and lng must be provided together");
-        }
-        if (!Double.isFinite(lat) || !Double.isFinite(lng)) {
-            throw new IllegalArgumentException("lat and lng must be finite numbers");
-        }
-        return GeoPoint.of(lat, lng);
+        return StorefrontMenuResponse.from(storefrontService.menuOf(locationId, PinParameters.toGeoPoint(lat, lng)));
     }
 }

@@ -14,7 +14,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -27,8 +29,8 @@ import { StaffPasswordResetDialog } from "@/components/restaurant/staff-password
 import { useAuth } from "@/components/providers/auth-provider";
 import { clientFetch } from "@/lib/api/client";
 import { STAFF_KEY, fetchStaff } from "@/lib/restaurant/queries";
-import type { StaffMember } from "@/lib/restaurant/types";
-import { ApiError } from "@/types/api";
+import type { StaffMember } from "@/lib/restaurant/staff-member";
+import { ApiError } from "@/types/api-error";
 
 type Dialogs =
   | { kind: "closed" }
@@ -86,21 +88,19 @@ export function StaffPage() {
   });
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Staff</h1>
-          <p className="text-sm text-muted-foreground">People who can sign in to this dashboard and what they can do.</p>
-        </div>
-        {canManage ? (
+    <div className="flex flex-1 flex-col gap-5">
+      <PageHeader
+        title="Staff"
+        description="People who can sign in to this dashboard and what they can do."
+        actions={canManage ? (
           <Button onClick={() => setDialog({ kind: "invite" })}>
             <Plus className="size-4" />
             Add staff member
           </Button>
         ) : null}
-      </div>
+      />
 
-      <div className="rounded-lg border p-4 text-sm text-muted-foreground">
+      <div className="rounded-2xl border border-attention/40 bg-attention-soft/50 p-4 text-sm text-muted-foreground">
         <p>
           <span className="font-medium text-foreground">Owner</span> can do everything.{" "}
           <span className="font-medium text-foreground">Manager</span> manages the menu, locations, profile and staff members.{" "}
@@ -110,8 +110,8 @@ export function StaffPage() {
 
       {staff.isLoading ? (
         <div className="flex flex-col gap-2">
-          <Skeleton className="h-12 w-full" />
-          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-12 w-full rounded-xl" />
+          <Skeleton className="h-12 w-full rounded-xl" />
         </div>
       ) : null}
 
@@ -127,7 +127,7 @@ export function StaffPage() {
       ) : null}
 
       {staff.data && staff.data.length > 0 ? (
-        <div className="rounded-lg border">
+        <div className="overflow-hidden rounded-2xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -141,8 +141,15 @@ export function StaffPage() {
               {staff.data.map((member) => (
                 <TableRow key={member.id}>
                   <TableCell className="font-medium">
-                    {member.phoneNumber}
-                    {member.id === profile.staffAccountId ? <span className="ml-2 text-xs text-muted-foreground">(you)</span> : null}
+                    <span className="flex items-center gap-3">
+                      <Avatar className="size-8">
+                        <AvatarFallback className="text-xs">{member.phoneNumber.slice(-2)}</AvatarFallback>
+                      </Avatar>
+                      <span>
+                        {member.phoneNumber}
+                        {member.id === profile.staffAccountId ? <span className="ml-2 text-xs text-muted-foreground">(you)</span> : null}
+                      </span>
+                    </span>
                   </TableCell>
                   <TableCell>{ROLE_LABELS[member.role]}</TableCell>
                   <TableCell>

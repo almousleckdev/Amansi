@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { env } from "@/lib/config/env";
 import { getOnboardingToken, setSessionCookies } from "@/lib/auth/session";
-import { ApiError, type ProblemDetail } from "@/types/api";
+import { ApiError } from "@/types/api-error";
+import { type ProblemDetail } from "@/types/problem-detail";
 import { apiErrorResponse } from "@/lib/api/route-helpers";
 
 type BusinessRegistrationResponse = {

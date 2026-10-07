@@ -1,5 +1,9 @@
-import 'package:flutter/material.dart';
 import 'dart:typed_data';
+
+import 'package:flutter/widgets.dart';
+import '../adaptive/amansi_list_tile.dart';
+import '../icons/amansi_icons.dart';
+import '../icons/amansi_icon.dart';
 
 class AmansiDocumentUploadTile extends StatelessWidget {
   const AmansiDocumentUploadTile({
@@ -19,10 +23,10 @@ class AmansiDocumentUploadTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
+    return AmansiListTile(
       title: Text(title ?? label ?? ''),
       subtitle: status != null ? Text(status!) : null,
-      trailing: imageBytes != null ? Image.memory(imageBytes!, width: 40) : const Icon(Icons.upload),
+      trailing: imageBytes != null ? Image.memory(imageBytes!, width: 40) : const AmansiIcon(AmansiIcons.upload),
       onTap: onTap,
     );
   }

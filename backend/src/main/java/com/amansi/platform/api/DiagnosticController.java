@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 
 @RestController
 @Profile("test")
@@ -63,6 +62,4 @@ class DiagnosticController {
         throw new AuthorizationDeniedException("simulated authorization denied");
     }
 
-    record ValidatedRequest(@NotBlank String requiredField) {
-    }
 }

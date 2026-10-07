@@ -1,13 +1,14 @@
 "use client";
 
-import { useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { ImagePlus, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { BusinessPreviewCard } from "@/components/restaurant/business-preview-card";
+import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,16 +16,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { ErrorState } from "@/components/feedback/error-state";
 import { PhoneNumberField } from "@/components/forms/phone-number-field";
+import { BusinessImageUploader } from "@/components/restaurant/business-image-uploader";
 import { useAuth } from "@/components/providers/auth-provider";
 import { clientFetch } from "@/lib/api/client";
 import { BUSINESS_PROFILE_KEY, fetchBusinessProfile } from "@/lib/restaurant/queries";
-import type { BusinessProfile } from "@/lib/restaurant/types";
+import type { BusinessProfile } from "@/lib/restaurant/business-profile";
 import { BUSINESS_TYPE_LABELS } from "@/lib/validation/registration-schema";
-import { businessProfileSchema, type BusinessProfileFormValues } from "@/lib/validation/restaurant-schemas";
-import { ApiError } from "@/types/api";
-
-const LOGO_TYPES = "image/jpeg,image/png,image/webp";
-const MAX_LOGO_BYTES = 10 * 1024 * 1024;
+import { businessProfileSchema } from "@/lib/validation/restaurant-schemas";
+import { type BusinessProfileFormValues } from "@/lib/validation/business-profile-form-values";
+import { ApiError } from "@/types/api-error";
 
 const STATUS_LABELS: Record<string, string> = {
   PENDING_REVIEW: "Pending review",
@@ -44,71 +44,82 @@ function ReadOnlyRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-function LogoUploader({ profile, canEdit }: { profile: BusinessProfile; canEdit: boolean }) {
+function useBusinessImageMutations(endpoint: string, field: string, label: string) {
   const queryClient = useQueryClient();
   const router = useRouter();
-  const inputRef = useRef<HTMLInputElement>(null);
 
-  const mutation = useMutation({
+  async function refresh() {
+    await queryClient.invalidateQueries({ queryKey: BUSINESS_PROFILE_KEY });
+    router.refresh();
+  }
+
+  const upload = useMutation({
     mutationFn: async (file: File) => {
       const formData = new FormData();
-      formData.append("logo", file);
-      const response = await fetch("/api/restaurant/business/logo", { method: "POST", body: formData });
+      formData.append(field, file);
+      const response = await fetch(endpoint, { method: "POST", body: formData });
       if (!response.ok) {
         const problem = await response.json().catch(() => null);
-        throw new ApiError(problem ?? { status: response.status, detail: "The logo could not be uploaded." });
+        throw new ApiError(problem ?? { status: response.status, detail: `The ${label} could not be uploaded.` });
       }
     },
     onSuccess: async () => {
-      toast.success("Logo updated.");
-      await queryClient.invalidateQueries({ queryKey: BUSINESS_PROFILE_KEY });
-      router.refresh();
+      toast.success(`${label.charAt(0).toUpperCase()}${label.slice(1)} updated.`);
+      await refresh();
     },
-    onError: (error) => toast.error(error instanceof ApiError ? error.message : "Could not update the logo."),
+    onError: (error) => toast.error(error instanceof ApiError ? error.message : `Could not update the ${label}.`),
   });
 
-  function handleFile(file: File | undefined) {
-    if (!file) return;
-    if (!LOGO_TYPES.split(",").includes(file.type)) {
-      toast.error("The logo must be a JPG, PNG or WebP image.");
-      return;
-    }
-    if (file.size > MAX_LOGO_BYTES) {
-      toast.error("The logo must be 10MB or smaller.");
-      return;
-    }
-    mutation.mutate(file);
-    if (inputRef.current) inputRef.current.value = "";
-  }
+  const remove = useMutation({
+    mutationFn: () => clientFetch(endpoint, { method: "DELETE" }),
+    onSuccess: async () => {
+      toast.success(`${label.charAt(0).toUpperCase()}${label.slice(1)} removed.`);
+      await refresh();
+    },
+    onError: (error) => toast.error(error instanceof ApiError ? error.message : `Could not remove the ${label}.`),
+  });
 
+  return { upload, remove };
+}
+
+function LogoUploader({ profile, canEdit }: { profile: BusinessProfile; canEdit: boolean }) {
+  const { upload } = useBusinessImageMutations("/api/restaurant/business/logo", "logo", "logo");
   return (
-    <div className="flex items-center gap-4">
-      {profile.logoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={profile.logoUrl} alt={`${profile.displayName} logo`} className="size-20 rounded-lg border bg-background object-contain" />
-      ) : (
+    <BusinessImageUploader
+      label="logo"
+      variant="logo"
+      imageUrl={profile.logoUrl}
+      placeholder={
         <span className="flex size-20 items-center justify-center rounded-lg bg-primary text-2xl font-semibold text-primary-foreground">
           {profile.displayName.slice(0, 1).toUpperCase()}
         </span>
-      )}
-      {canEdit ? (
-        <div className="flex flex-col gap-1">
-          <input
-            ref={inputRef}
-            type="file"
-            accept={LOGO_TYPES}
-            className="sr-only"
-            aria-label="Upload logo"
-            onChange={(event) => handleFile(event.target.files?.[0])}
-          />
-          <Button type="button" variant="outline" size="sm" disabled={mutation.isPending} onClick={() => inputRef.current?.click()}>
-            {mutation.isPending ? <Loader2 className="animate-spin" /> : <ImagePlus className="size-4" />}
-            {profile.logoUrl ? "Replace logo" : "Upload logo"}
-          </Button>
-          <p className="text-xs text-muted-foreground">JPG, PNG or WebP · up to 10MB</p>
-        </div>
-      ) : null}
-    </div>
+      }
+      canEdit={canEdit}
+      pending={upload.isPending}
+      onUpload={(file) => upload.mutate(file)}
+      onInvalid={(message) => toast.error(message)}
+    />
+  );
+}
+
+function CoverImageUploader({ profile, canEdit }: { profile: BusinessProfile; canEdit: boolean }) {
+  const { upload, remove } = useBusinessImageMutations("/api/restaurant/business/cover-image", "coverImage", "cover image");
+  return (
+    <BusinessImageUploader
+      label="cover image"
+      variant="cover"
+      imageUrl={profile.coverImageUrl}
+      placeholder={
+        <span className="flex aspect-[16/7] w-full items-center justify-center rounded-lg border border-dashed bg-muted text-sm text-muted-foreground">
+          Customers see this photo at the top of your restaurant page.
+        </span>
+      }
+      canEdit={canEdit}
+      pending={upload.isPending || remove.isPending}
+      onUpload={(file) => upload.mutate(file)}
+      onInvalid={(message) => toast.error(message)}
+      onRemove={() => remove.mutate()}
+    />
   );
 }
 
@@ -204,15 +215,12 @@ export function BusinessProfilePage() {
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">Business profile</h1>
-        <p className="text-sm text-muted-foreground">How your restaurant appears to customers on Amansi.</p>
-      </div>
+      <PageHeader title="Business profile" description="How your restaurant appears to customers on Amansi." />
 
       {profile.isLoading ? (
         <div className="flex flex-col gap-3">
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-64 w-full" />
+          <Skeleton className="h-24 w-full rounded-2xl" />
+          <Skeleton className="h-64 w-full rounded-2xl" />
         </div>
       ) : null}
 
@@ -225,13 +233,16 @@ export function BusinessProfilePage() {
 
       {profile.data ? (
         <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-          <section className="flex flex-col gap-6 rounded-lg border p-4">
+          <section className="flex flex-col gap-6 rounded-2xl border bg-card p-4">
+            <CoverImageUploader profile={profile.data} canEdit={canEdit} />
             <LogoUploader profile={profile.data} canEdit={canEdit} />
             <ProfileForm key={profile.data.displayName + (profile.data.description ?? "")} profile={profile.data} canEdit={canEdit} />
             {!canEdit ? <p className="text-sm text-muted-foreground">Only owners and managers can edit the profile.</p> : null}
           </section>
 
-          <aside className="h-fit rounded-lg border p-4">
+          <aside className="flex h-fit flex-col gap-4">
+            <BusinessPreviewCard profile={profile.data} />
+            <div className="rounded-2xl border bg-card p-4">
             <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Registration details</h2>
             <ReadOnlyRow label="Legal name" value={profile.data.legalName} />
             <ReadOnlyRow
@@ -247,6 +258,7 @@ export function BusinessProfilePage() {
             <p className="mt-2 text-xs text-muted-foreground">
               Legal details are verified by Amansi. Contact support to change them.
             </p>
+            </div>
           </aside>
         </div>
       ) : null}

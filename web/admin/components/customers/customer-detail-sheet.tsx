@@ -30,8 +30,9 @@ import {
   CUSTOMER_STATUS_LABELS,
   SIGN_IN_METHOD_LABELS,
 } from "@/lib/customers/presentation";
-import type { CustomerAction, CustomerSummary } from "@/lib/customers/types";
-import { ApiError } from "@/types/api";
+import type { CustomerAction } from "@/lib/customers/customer-action";
+import type { CustomerSummary } from "@/lib/customers/customer-summary";
+import { ApiError } from "@/types/api-error";
 
 const REASON_NOTICE_TITLES = { BLOCKED: "Reason for blocking", DELETED: "Reason for deletion" } as const;
 

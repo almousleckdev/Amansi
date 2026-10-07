@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Clock, Loader2 } from "lucide-react";
+import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,14 +15,10 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { clientFetch } from "@/lib/api/client";
 import { toApiHours, toDayHours } from "@/lib/restaurant/hours";
 import { LOCATIONS_KEY, fetchLocations } from "@/lib/restaurant/queries";
-import type { RestaurantLocation } from "@/lib/restaurant/types";
-import {
-  INVALID_HOURS_MESSAGE,
-  NO_OPEN_DAY_MESSAGE,
-  openingHoursIssues,
-  type DayHours,
-} from "@/lib/validation/registration-schema";
-import { ApiError } from "@/types/api";
+import type { RestaurantLocation } from "@/lib/restaurant/restaurant-location";
+import { INVALID_HOURS_MESSAGE, NO_OPEN_DAY_MESSAGE, openingHoursIssues } from "@/lib/validation/registration-schema";
+import { type DayHours } from "@/lib/validation/day-hours";
+import { ApiError } from "@/types/api-error";
 
 function HoursForm({ location, canManage }: { location: RestaurantLocation; canManage: boolean }) {
   const queryClient = useQueryClient();
@@ -51,7 +48,7 @@ function HoursForm({ location, canManage }: { location: RestaurantLocation; canM
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 rounded-2xl border bg-card p-5">
       <fieldset disabled={!canManage} className="min-w-0">
         <OpeningHoursEditor value={hours} onChange={setHours} errors={dayErrors} />
       </fieldset>
@@ -81,13 +78,10 @@ export function OpeningHoursPage() {
   }, [locations.data, selectedId]);
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">Opening hours</h1>
-        <p className="text-sm text-muted-foreground">Set the weekly opening hours for each location.</p>
-      </div>
+    <div className="flex flex-1 flex-col gap-5">
+      <PageHeader title="Opening hours" description="Set the weekly opening hours for each location." />
 
-      {locations.isLoading ? <Skeleton className="h-72 w-full" /> : null}
+      {locations.isLoading ? <Skeleton className="h-72 w-full rounded-2xl" /> : null}
 
       {locations.isError ? (
         <ErrorState

@@ -10,6 +10,7 @@ import com.amansi.platformadmin.domain.AuditResult;
 import com.amansi.platformadmin.domain.Permission;
 import com.amansi.platformadmin.domain.Role;
 import com.amansi.platformadmin.domain.RoleRepository;
+import com.amansi.testsupport.PostgresIntegrationTest;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,12 +20,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.utility.DockerImageName;
 
 import java.time.Clock;
 import java.util.Set;
@@ -33,26 +28,8 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@Testcontainers
 @SpringBootTest
-class AdminAdministrationIntegrationTests {
-
-    @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgis/postgis:18-3.6-alpine").asCompatibleSubstituteFor("postgres"))
-        .withUsername("postgres")
-        .withPassword("postgres")
-        .withDatabaseName("amansi")
-        .withInitScript("db-init/roles.sql");
-
-    @DynamicPropertySource
-    static void properties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", () -> "amansi_app");
-        registry.add("spring.datasource.password", () -> "amansi_app");
-        registry.add("spring.flyway.url", postgres::getJdbcUrl);
-        registry.add("spring.flyway.user", () -> "postgres");
-        registry.add("spring.flyway.password", () -> "postgres");
-    }
+class AdminAdministrationIntegrationTests extends PostgresIntegrationTest {
 
     @Autowired
     AdminUserService adminUserService;
@@ -108,7 +85,7 @@ class AdminAdministrationIntegrationTests {
         assertThat(created.roleIds()).containsExactly(role.id());
         var listed = adminUserService.listAdminUsers().stream()
             .filter(summary -> summary.id().equals(created.id())).findFirst().orElseThrow();
-        assertThat(listed.roles()).extracting(AdminUserService.RoleRef::name).containsExactly("SUPPORT-1");
+        assertThat(listed.roles()).extracting(RoleRef::name).containsExactly("SUPPORT-1");
     }
 
     @Test
@@ -160,12 +137,41 @@ class AdminAdministrationIntegrationTests {
     }
 
     @Test
+    void anAdminCannotGrantARolePermissionsTheyDoNotHoldThemselves() {
+        var actor = existingAdmin("role-editor-ceiling-1");
+        var role = newRole("SUPPORT-CEILING-1");
+        actAs(actor, Permission.ROLE_UPDATE, Permission.BUSINESS_READ);
+
+        assertThatThrownBy(() -> roleService.grantPermission(role.id(), Permission.PAYOUT_MANAGE))
+            .isInstanceOf(AuthorizationDeniedException.class);
+        assertThatThrownBy(() -> roleService.replacePermissions(role.id(), Set.of(Permission.BUSINESS_READ, Permission.PAYOUT_MANAGE)))
+            .isInstanceOf(AuthorizationDeniedException.class);
+
+        roleService.grantPermission(role.id(), Permission.BUSINESS_READ);
+        assertThat(roleRepository.findById(role.id()).orElseThrow().permissions()).containsExactly(Permission.BUSINESS_READ);
+    }
+
+    @Test
+    void keepingAPermissionTheAdminLacksAlreadyOnTheRoleIsNotAnEscalation() {
+        var actor = existingAdmin("role-editor-ceiling-2");
+        var role = newRole("SUPPORT-CEILING-2");
+        role.grantPermission(Permission.PAYOUT_MANAGE);
+        roleRepository.save(role);
+        actAs(actor, Permission.ROLE_UPDATE, Permission.BUSINESS_READ);
+
+        roleService.replacePermissions(role.id(), Set.of(Permission.PAYOUT_MANAGE, Permission.BUSINESS_READ));
+
+        assertThat(roleRepository.findById(role.id()).orElseThrow().permissions())
+            .containsExactlyInAnyOrder(Permission.PAYOUT_MANAGE, Permission.BUSINESS_READ);
+    }
+
+    @Test
     void replacingARolesPermissionsSwapsTheWholeSetAndIsAudited() {
         var actor = existingAdmin("role-editor-1");
         var role = newRole("SUPPORT-4");
         role.grantPermission(Permission.DRIVER_READ);
         roleRepository.save(role);
-        actAs(actor, Permission.ROLE_UPDATE, Permission.AUDIT_LOG_READ);
+        actAs(actor, Permission.ROLE_UPDATE, Permission.AUDIT_LOG_READ, Permission.BUSINESS_READ, Permission.CATEGORY_READ);
 
         roleService.replacePermissions(role.id(), Set.of(Permission.BUSINESS_READ, Permission.CATEGORY_READ));
 

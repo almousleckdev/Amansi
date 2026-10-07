@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/network/api_error_localizer.dart';
 import '../../providers/rider_onboarding_provider.dart';
+import '../../providers/rider_onboarding_state.dart';
 
 class VehicleTypeStep extends ConsumerStatefulWidget {
   const VehicleTypeStep({super.key});
@@ -77,14 +78,7 @@ class _VehicleTypeStepState extends ConsumerState<VehicleTypeStep> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
+      appBar: const AmansiAppBar(backgroundColor: Colors.white),
       body: SafeArea(
         child: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
@@ -100,7 +94,7 @@ class _VehicleTypeStepState extends ConsumerState<VehicleTypeStep> {
                       const Text(
                         'Vehicle & ID Information',
                         style: TextStyle(
-                          fontSize: 26,
+                          fontSize: 18,
                           fontWeight: FontWeight.w400,
                           color: Colors.black,
                         ),
@@ -122,7 +116,7 @@ class _VehicleTypeStepState extends ConsumerState<VehicleTypeStep> {
                       ),
                       const SizedBox(height: 24),
                       
-                      const Text('Vehicle Type', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+                      const Text('Vehicle Type', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                       const SizedBox(height: 12),
                       _buildRadioOption('BICYCLE', 'Bicycle'),
                       _buildRadioOption('MOTORCYCLE', 'Motorcycle / Bike'),
@@ -164,17 +158,11 @@ class _VehicleTypeStepState extends ConsumerState<VehicleTypeStep> {
   }
 
   Widget _buildRadioOption(String value, String title) {
-    return RadioListTile<String>(
-      title: Text(title),
-      value: value,
-      groupValue: _selectedVehicleType,
-      onChanged: (val) {
-        setState(() {
-          _selectedVehicleType = val;
-        });
-      },
-      contentPadding: EdgeInsets.zero,
-      activeColor: AmansiColors.primary,
+    return AmansiSelectionTile(
+      title: title,
+      selected: _selectedVehicleType == value,
+      multiple: false,
+      onChanged: () => setState(() => _selectedVehicleType = value),
     );
   }
 }

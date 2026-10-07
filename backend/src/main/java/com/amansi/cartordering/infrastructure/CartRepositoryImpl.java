@@ -11,7 +11,6 @@ import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.stereotype.Repository;
 
 import java.sql.Timestamp;
-import java.time.Instant;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -22,11 +21,6 @@ import java.util.UUID;
 
 @Repository
 class CartRepositoryImpl implements CartRepository {
-
-    private record CartRow(
-        UUID id, UUID customerId, UUID businessId, UUID locationId, CartStatus status, Instant createdAt,
-        Instant updatedAt) {
-    }
 
     private final JdbcTemplate jdbc;
 

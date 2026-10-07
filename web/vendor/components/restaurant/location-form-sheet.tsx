@@ -14,10 +14,11 @@ import { LocationMapPicker } from "@/components/forms/location-map-picker";
 import { clientFetch } from "@/lib/api/client";
 import { toApiHours } from "@/lib/restaurant/hours";
 import { LOCATIONS_KEY } from "@/lib/restaurant/queries";
-import type { RestaurantLocation } from "@/lib/restaurant/types";
+import type { RestaurantLocation } from "@/lib/restaurant/restaurant-location";
 import { DEFAULT_OPENING_HOURS } from "@/lib/validation/registration-schema";
-import { locationFormSchema, type LocationFormValues } from "@/lib/validation/restaurant-schemas";
-import { ApiError } from "@/types/api";
+import { locationFormSchema } from "@/lib/validation/restaurant-schemas";
+import { type LocationFormValues } from "@/lib/validation/location-form-values";
+import { ApiError } from "@/types/api-error";
 
 const DEFAULT_RADIUS_METERS = "3000";
 

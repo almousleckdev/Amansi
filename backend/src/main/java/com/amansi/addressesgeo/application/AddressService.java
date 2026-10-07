@@ -1,6 +1,7 @@
 package com.amansi.addressesgeo.application;
 
 import com.amansi.addressesgeo.domain.Address;
+import com.amansi.addressesgeo.domain.Gender;
 import com.amansi.addressesgeo.domain.AddressRepository;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.ResourceNotFoundException;
@@ -32,13 +33,18 @@ public class AddressService {
     }
 
     @Transactional
-    public Address create(UUID customerId, String label, GeoPoint pin, String landmark, @Nullable String deliveryNote) {
+    public Address create(
+            UUID customerId, String label, GeoPoint pin, String landmark, @Nullable String deliveryNote,
+            String recipientName, String recipientPhone, @Nullable Gender recipientGender, @Nullable String street,
+            @Nullable String neighborhood, @Nullable String city, @Nullable String buildingDetails) {
         repository.lockAddressesOf(customerId);
         var existing = repository.countByCustomerId(customerId);
         if (existing >= maxPerCustomer) {
             throw new ConflictException("a customer may save at most " + maxPerCustomer + " addresses");
         }
-        var address = Address.create(customerId, label, pin, landmark, deliveryNote, existing == 0, now());
+        var address = Address.create(
+            customerId, label, pin, landmark, deliveryNote, recipientName, recipientPhone, recipientGender, street,
+            neighborhood, city, buildingDetails, existing == 0, now());
         repository.save(address);
         return address;
     }
@@ -55,10 +61,14 @@ public class AddressService {
 
     @Transactional
     public Address update(
-            UUID customerId, UUID addressId, String label, GeoPoint pin, String landmark, @Nullable String deliveryNote) {
+            UUID customerId, UUID addressId, String label, GeoPoint pin, String landmark, @Nullable String deliveryNote,
+            String recipientName, String recipientPhone, @Nullable Gender recipientGender, @Nullable String street,
+            @Nullable String neighborhood, @Nullable String city, @Nullable String buildingDetails) {
         repository.lockAddressesOf(customerId);
         var address = repository.findByIdAndCustomerId(addressId, customerId).orElseThrow(AddressService::notFound);
-        address.edit(label, pin, landmark, deliveryNote, now());
+        address.edit(
+            label, pin, landmark, deliveryNote, recipientName, recipientPhone, recipientGender, street, neighborhood,
+            city, buildingDetails, now());
         repository.save(address);
         return address;
     }

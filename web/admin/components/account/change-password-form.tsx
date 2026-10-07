@@ -9,8 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { clientFetch } from "@/lib/api/client";
-import { changePasswordSchema, type ChangePasswordFormValues } from "@/lib/validation/account-schemas";
-import { ApiError } from "@/types/api";
+import { changePasswordSchema } from "@/lib/validation/account-schemas";
+import { type ChangePasswordFormValues } from "@/lib/validation/change-password-form-values";
+import { ApiError } from "@/types/api-error";
 
 const FIELDS = [
   { name: "currentPassword", label: "Current password", autoComplete: "current-password" },

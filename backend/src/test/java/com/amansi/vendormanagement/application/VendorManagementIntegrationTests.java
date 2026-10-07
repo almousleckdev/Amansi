@@ -18,6 +18,7 @@ import com.amansi.sharedkernel.Email;
 import com.amansi.sharedkernel.GeoPoint;
 import com.amansi.sharedkernel.PhoneNumber;
 import com.amansi.sharedkernel.TenantId;
+import com.amansi.testsupport.PostgresRedisIntegrationTest;
 import com.amansi.vendormanagement.domain.AllLocations;
 import com.amansi.vendormanagement.domain.BusinessStatus;
 import com.amansi.sharedkernel.BusinessType;
@@ -27,6 +28,8 @@ import com.amansi.vendormanagement.domain.VendorStaffRegistrationPending;
 import com.amansi.vendormanagement.domain.VendorStaffRole;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import com.amansi.platformadmin.application.CategoryQueryService;
+import com.amansi.vendormanagement.domain.BusinessRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -34,13 +37,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.utility.DockerImageName;
 
 import java.util.List;
 import java.util.Set;
@@ -49,32 +45,8 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@Testcontainers
 @SpringBootTest
-class VendorManagementIntegrationTests {
-
-    @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgis/postgis:18-3.6-alpine").asCompatibleSubstituteFor("postgres"))
-        .withUsername("postgres")
-        .withPassword("postgres")
-        .withDatabaseName("amansi")
-        .withInitScript("db-init/roles.sql");
-
-    @Container
-    static GenericContainer<?> redis = new GenericContainer<>(DockerImageName.parse("redis:7-alpine"))
-        .withExposedPorts(6379);
-
-    @DynamicPropertySource
-    static void properties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", () -> "amansi_app");
-        registry.add("spring.datasource.password", () -> "amansi_app");
-        registry.add("spring.flyway.url", postgres::getJdbcUrl);
-        registry.add("spring.flyway.user", () -> "postgres");
-        registry.add("spring.flyway.password", () -> "postgres");
-        registry.add("spring.data.redis.host", redis::getHost);
-        registry.add("spring.data.redis.port", () -> redis.getMappedPort(6379));
-    }
+class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Autowired
     BusinessAdminService businessAdminService;
@@ -93,6 +65,12 @@ class VendorManagementIntegrationTests {
 
     @Autowired
     VendorRegistrationService vendorRegistrationService;
+
+    @Autowired
+    CategoryQueryService categoryQueryService;
+
+    @Autowired
+    BusinessRepository businessRepository;
 
     @Autowired
     VendorApplicationReviewService reviewService;
@@ -226,6 +204,9 @@ class VendorManagementIntegrationTests {
         assertThat(result).isInstanceOf(VendorStaffRegistrationPending.class);
         var staffAccountId = ((VendorStaffRegistrationPending) result).staffAccountId();
 
+        var primaryCategoryId = categoryQueryService.activeTopLevel().get(0).id();
+        var additionalCategoryId = categoryQueryService.activeTopLevel().get(1).id();
+
         var registrationResult = vendorRegistrationService.submitRegistration(
             staffAccountId, "Secret-Pass-1", "Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT,
             new MockMultipartFile("certificate", "certificate.pdf", "application/pdf", "certificate-bytes".getBytes()),
@@ -233,16 +214,35 @@ class VendorManagementIntegrationTests {
             new MockMultipartFile("idFront", "id-front.jpg", "image/jpeg", "front-bytes".getBytes()),
             new MockMultipartFile("idBack", "id-back.jpg", "image/jpeg", "back-bytes".getBytes()),
             new MockMultipartFile("logo", "logo.png", "image/png", "logo-bytes".getBytes()),
-            List.of(), List.of("Malian cuisine", "Street food"));
+            primaryCategoryId, List.of(additionalCategoryId, primaryCategoryId), List.of("Malian cuisine", "Street food"));
         var business = registrationResult.business();
 
         assertThat(business.status()).isEqualTo(BusinessStatus.PENDING_REVIEW);
         assertThat(business.certificateDocumentUrl()).isNotNull();
         assertThat(business.ownerStaffAccountId()).isEqualTo(staffAccountId);
         assertThat(business.logoUrl()).isNotNull();
+        assertThat(businessRepository.findCategoryIds(business.id())).containsExactly(primaryCategoryId, additionalCategoryId);
         assertThat(vendorStaffAuthenticationService.loginWithPassword(phone, "Secret-Pass-1")).isInstanceOf(com.amansi.vendormanagement.domain.VendorStaffAuthenticated.class);
         assertThat(registrationResult.tokenPair().accessToken()).isNotBlank();
         assertThat(registrationResult.tokenPair().refreshToken()).isNotBlank();
+    }
+
+    @Test
+    void registrationRejectsAPrimaryCategoryThatIsNotAnActivePlatformCategory() {
+        var phone = PhoneNumber.of("+22370000061");
+        vendorStaffAuthenticationService.requestPhoneOtp(phone);
+        var result = vendorStaffAuthenticationService.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22370000061"));
+        var staffAccountId = ((VendorStaffRegistrationPending) result).staffAccountId();
+
+        assertThatThrownBy(() -> vendorRegistrationService.submitRegistration(
+                staffAccountId, "Secret-Pass-1", "Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL,
+                BusinessType.RESTAURANT,
+                new MockMultipartFile("certificate", "certificate.pdf", "application/pdf", "certificate-bytes".getBytes()),
+                "Ibrahim Traore", IdDocumentType.PASSPORT,
+                new MockMultipartFile("idFront", "id-front.jpg", "image/jpeg", "front-bytes".getBytes()),
+                new MockMultipartFile("idBack", "id-back.jpg", "image/jpeg", "back-bytes".getBytes()),
+                null, UUID.randomUUID(), List.of(), List.of()))
+            .isInstanceOf(com.amansi.platform.api.ResourceNotFoundException.class);
     }
 
     @Test
@@ -449,15 +449,17 @@ class VendorManagementIntegrationTests {
         reviewService.approve(business.id().value());
         reviewService.suspend(business.id().value(), "Under investigation.");
 
-        assertThat(vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234"))
-            .isInstanceOf(com.amansi.vendormanagement.domain.VendorStaffAuthenticated.class);
+        var stillSignedIn = vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234");
+        assertThat(stillSignedIn).isInstanceOf(com.amansi.vendormanagement.domain.VendorStaffAuthenticated.class);
 
         reviewService.delete(business.id().value(), "Removed from the platform.");
 
         assertThatThrownBy(() -> vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234"))
             .isInstanceOf(AccountLockedException.class);
-        assertThatThrownBy(() -> vendorStaffAuthenticationService.refresh(authenticated.tokenPair().refreshToken()))
+        var currentRefreshToken = ((com.amansi.vendormanagement.domain.VendorStaffAuthenticated) stillSignedIn).tokenPair().refreshToken();
+        assertThatThrownBy(() -> vendorStaffAuthenticationService.refresh(currentRefreshToken))
             .isInstanceOf(AccountLockedException.class);
+        assertThat(authenticated).isNotNull();
         assertThat(staff.id()).isNotNull();
     }
 
@@ -615,6 +617,102 @@ class VendorManagementIntegrationTests {
         assertThat(businessAdminService.getCurrentBusiness().legalName()).isEqualTo("Profile SARL");
         TenantContext.set(other.id());
         assertThat(businessAdminService.getCurrentBusiness().displayName()).isEqualTo("Other Grill");
+    }
+
+    private static MockMultipartFile image(String name, String contentType) {
+        return new MockMultipartFile(name, name + ".jpg", contentType, new byte[] {1, 2, 3});
+    }
+
+    @Test
+    void anOwnerUploadsReplacesAndRemovesTheCoverImageOfItsOwnBusinessOnly() {
+        var business = businessAdminService.registerPendingReview("Cover SARL", "Cover Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        var other = businessAdminService.registerPendingReview("Plain SARL", "Plain Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.OWNER);
+
+        var uploaded = businessProfileService.replaceCoverImage(image("coverImage", "image/jpeg"));
+        assertThat(uploaded.coverImageUrl()).isEqualTo("in-memory://BUSINESS_COVER_IMAGE/" + business.id().value());
+        assertThat(businessAdminService.getCurrentBusiness().coverImageUrl()).isNotNull();
+
+        var replaced = businessProfileService.replaceCoverImage(image("coverImage", "image/webp"));
+        assertThat(replaced.coverImageUrl()).isNotNull();
+
+        var removed = businessProfileService.removeCoverImage();
+        assertThat(removed.coverImageUrl()).isNull();
+        assertThat(businessAdminService.getCurrentBusiness().coverImageUrl()).isNull();
+
+        businessProfileService.replaceCoverImage(image("coverImage", "image/png"));
+        TenantContext.set(other.id());
+        assertThat(businessAdminService.getCurrentBusiness().coverImageUrl()).isNull();
+    }
+
+    @Test
+    void theCoverImageMustBeAJpgPngOrWebpImage() {
+        var business = businessAdminService.registerPendingReview("Bad Cover SARL", "Bad Cover", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.OWNER);
+
+        assertThatThrownBy(() -> businessProfileService.replaceCoverImage(image("coverImage", "application/pdf")))
+            .isInstanceOf(DomainException.class)
+            .hasMessageContaining("cover image");
+        assertThatThrownBy(() -> businessProfileService.replaceCoverImage(new MockMultipartFile("coverImage", new byte[0])))
+            .isInstanceOf(DomainException.class);
+        assertThat(businessAdminService.getCurrentBusiness().coverImageUrl()).isNull();
+    }
+
+    @Test
+    void aStaffMemberCannotChangeTheCoverImage() {
+        var business = businessAdminService.registerPendingReview("Denied Cover SARL", "Denied Cover", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.STAFF);
+
+        assertThatThrownBy(() -> businessProfileService.replaceCoverImage(image("coverImage", "image/jpeg")))
+            .isInstanceOf(AuthorizationDeniedException.class);
+        assertThatThrownBy(() -> businessProfileService.removeCoverImage())
+            .isInstanceOf(AuthorizationDeniedException.class);
+    }
+
+    @Test
+    void aManagerSetsTheBookingCapacityOfALocationAndOnlyThatOne() {
+        var business = businessAdminService.registerPendingReview("Seats SARL", "Seats Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.MANAGER);
+        var hours = OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0));
+        var first = locationService.create(business.id(), "Main", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6, -8.0), 3000, hours);
+        var second = locationService.create(business.id(), "Annex", "Rue 2", "Bamako", "Bamako", GeoPoint.of(12.7, -8.0), 3000, hours);
+        assertThat(first.bookingCapacityPerSlot()).isZero();
+
+        var changed = locationService.changeBookingCapacity(first.id(), 30);
+
+        assertThat(changed.bookingCapacityPerSlot()).isEqualTo(30);
+        var stored = locationService.listForBusiness(business.id());
+        assertThat(stored).filteredOn(location -> location.id().equals(first.id()))
+            .singleElement().satisfies(location -> assertThat(location.bookingCapacityPerSlot()).isEqualTo(30));
+        assertThat(stored).filteredOn(location -> location.id().equals(second.id()))
+            .singleElement().satisfies(location -> assertThat(location.bookingCapacityPerSlot()).isZero());
+    }
+
+    @Test
+    void aStaffMemberCannotChangeTheBookingCapacity() {
+        var business = businessAdminService.registerPendingReview("Denied Seats SARL", "Denied Seats", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.OWNER);
+        var location = locationService.create(business.id(), "Main", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6, -8.0), 3000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)));
+        actAs(VendorStaffRole.STAFF);
+
+        assertThatThrownBy(() -> locationService.changeBookingCapacity(location.id(), 30))
+            .isInstanceOf(AuthorizationDeniedException.class);
+    }
+
+    @Test
+    void theBookingCapacityMustStayWithinTheLimits() {
+        var business = businessAdminService.registerPendingReview("Limit SARL", "Limit Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        TenantContext.set(business.id());
+        actAs(VendorStaffRole.OWNER);
+        var location = locationService.create(business.id(), "Main", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6, -8.0), 3000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)));
+
+        assertThatThrownBy(() -> locationService.changeBookingCapacity(location.id(), -1)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> locationService.changeBookingCapacity(location.id(), 501)).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

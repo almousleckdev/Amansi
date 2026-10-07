@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DetailField, DetailSection, RejectionReasonField, RejectionReasonNotice } from "@/components/detail/detail-parts";
+import { ResubmissionOption } from "@/components/detail/resubmission-option";
 import { ErrorState } from "@/components/feedback/error-state";
 import { useAuth } from "@/components/providers/auth-provider";
 import { clientFetch } from "@/lib/api/client";
@@ -31,8 +32,10 @@ import {
   BUSINESS_TYPE_LABELS,
   STATUS_LABELS,
 } from "@/lib/vendors/presentation";
-import type { VendorAction, VendorApplicationDetail, VendorApplicationLocation } from "@/lib/vendors/types";
-import { ApiError } from "@/types/api";
+import type { VendorAction } from "@/lib/vendors/vendor-action";
+import type { VendorApplicationDetail } from "@/lib/vendors/vendor-application-detail";
+import type { VendorApplicationLocation } from "@/lib/vendors/vendor-application-location";
+import { ApiError } from "@/types/api-error";
 import { VendorDocument } from "./vendor-documents";
 
 const DAY_LABELS: Record<string, string> = {
@@ -91,10 +94,12 @@ export function VendorDetailSheet({ businessId, onClose }: { businessId: string 
   const queryClient = useQueryClient();
   const [pendingAction, setPendingAction] = useState<VendorAction | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
+  const [allowResubmission, setAllowResubmission] = useState(true);
 
   function closeConfirmation() {
     setPendingAction(null);
     setRejectionReason("");
+    setAllowResubmission(true);
   }
 
   const { data, isLoading, isError, error, refetch } = useQuery({
@@ -108,7 +113,10 @@ export function VendorDetailSheet({ businessId, onClose }: { businessId: string 
       clientFetch(
         `/api/vendors/${businessId}/${action}`,
         REASON_ACTIONS.has(action)
-          ? { method: "POST", body: { reason: rejectionReason.trim() } }
+          ? {
+              method: "POST",
+              body: action === "reject" ? { reason: rejectionReason.trim(), allowResubmission } : { reason: rejectionReason.trim() },
+            }
           : { method: "POST" },
       ),
     onSuccess: async () => {
@@ -158,6 +166,18 @@ export function VendorDetailSheet({ businessId, onClose }: { businessId: string 
 
             {data ? (
               <>
+                {data.summary.resubmissionCount > 0 || (data.summary.status === "REJECTED" && !data.summary.resubmissionAllowed) ? (
+                  <div className="flex items-center gap-2">
+                    {data.summary.resubmissionCount > 0 ? (
+                      <Badge variant="outline">
+                        Resubmitted{data.summary.resubmissionCount > 1 ? ` ×${data.summary.resubmissionCount}` : ""}
+                      </Badge>
+                    ) : null}
+                    {data.summary.status === "REJECTED" && !data.summary.resubmissionAllowed ? (
+                      <Badge variant="destructive">Final</Badge>
+                    ) : null}
+                  </div>
+                ) : null}
                 {data.summary.status === "REJECTED" && data.summary.rejectionReason ? (
                   <RejectionReasonNotice reason={data.summary.rejectionReason} />
                 ) : null}
@@ -253,6 +273,14 @@ export function VendorDetailSheet({ businessId, onClose }: { businessId: string 
               value={rejectionReason}
               placeholder={reasonPrompt.placeholder}
               onChange={setRejectionReason}
+            />
+          ) : null}
+          {pendingAction === "reject" ? (
+            <ResubmissionOption
+              id="vendor-allow-resubmission"
+              audience="vendor"
+              allow={allowResubmission}
+              onChange={setAllowResubmission}
             />
           ) : null}
           <AlertDialogFooter>

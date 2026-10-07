@@ -1,5 +1,6 @@
 import type { Permission } from "@/lib/permissions/permission";
-import type { BusinessStatus, VendorAction } from "./types";
+import type { BusinessStatus } from "./business-status";
+import type { VendorAction } from "./vendor-action";
 
 export const STATUS_LABELS: Record<BusinessStatus, string> = {
   PENDING_REVIEW: "Pending review",
@@ -17,6 +18,9 @@ export const BUSINESS_TYPE_LABELS: Record<string, string> = {
   BAKERY_PATISSERIE: "Bakery & pâtisserie",
   DESSERT_SHOP: "Dessert shop",
   FOOD_TRUCK: "Food truck",
+  GROCERY_STORE: "Grocery store",
+  FRESH_MARKET: "Fresh market",
+  FLORIST_GIFT_SHOP: "Florist or gift shop",
   OTHER: "Other",
 };
 

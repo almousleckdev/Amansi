@@ -1,0 +1,15 @@
+enum ApiErrorKind {
+  validation,
+  invalidCredentials,
+  rateLimited,
+  expired,
+  domainRuleViolated,
+  passwordNotSet,
+  accountNotFound,
+  accountRemoved,
+  conflict,
+  forbidden,
+  sessionExpired,
+  network,
+  unknown,
+}

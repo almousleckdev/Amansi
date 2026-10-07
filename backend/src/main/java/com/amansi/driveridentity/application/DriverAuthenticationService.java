@@ -20,7 +20,6 @@ import com.amansi.platform.api.RateLimitedException;
 import com.amansi.sharedkernel.PhoneNumber;
 import com.amansi.sharedkernel.RateLimiter;
 import com.amansi.sharedkernel.RawPassword;
-import org.jspecify.annotations.Nullable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -73,16 +72,13 @@ public class DriverAuthenticationService {
         String statusToken = tokenService.issueAccessToken(
             account.id(), ActorType.DRIVER, TokenPurpose.ONBOARDING, Duration.ofHours(24));
         return new DriverStatusPending(
-            statusToken, account.status(), account.passwordHash() != null, account.statusReason());
+            statusToken, account.status(), account.passwordHash() != null, account.statusReason(), account.canResubmit());
     }
 
     public DriverStatusView statusOf(UUID accountId) {
         var account = accountRepository.findById(accountId)
             .orElseThrow(() -> new AccountNotFoundException(accountId.toString()));
-        return new DriverStatusView(account.status(), account.statusReason());
-    }
-
-    public record DriverStatusView(DriverAccountStatus status, @Nullable String statusReason) {
+        return new DriverStatusView(account.status(), account.statusReason(), account.canResubmit());
     }
 
     public TokenPair refresh(String refreshToken) {
@@ -137,6 +133,6 @@ public class DriverAuthenticationService {
         String statusToken = tokenService.issueAccessToken(
             account.id(), ActorType.DRIVER, TokenPurpose.ONBOARDING, Duration.ofHours(24));
         return new DriverStatusPending(
-            statusToken, account.status(), account.passwordHash() != null, account.statusReason());
+            statusToken, account.status(), account.passwordHash() != null, account.statusReason(), account.canResubmit());
     }
 }

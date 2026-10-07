@@ -1,5 +1,5 @@
-import { ComingSoon } from "@/components/feedback/coming-soon";
+import { FeedbackPage } from "@/components/feedback/feedback-page";
 
 export default function Page() {
-  return <ComingSoon title="Support" />;
+  return <FeedbackPage />;
 }

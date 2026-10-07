@@ -23,7 +23,7 @@ class ModularityTests {
             "sharedkernel", "platform", "identityinfrastructure", "customeridentity",
             "driveridentity", "vendormanagement", "platformadmin", "catalog", "cartordering",
             "paymentscommission", "deliverydispatch", "promotions", "reviews",
-            "notifications", "chat", "addressesgeo", "wishlist", "storefront"
+            "booking", "notifications", "chat", "addressesgeo", "wishlist", "storefront"
         );
 
         Assertions.assertThat(names)

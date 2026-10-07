@@ -43,8 +43,12 @@ public class BusinessAdminService {
     }
 
     public void reject(TenantId businessId, String reason) {
+        reject(businessId, reason, true);
+    }
+
+    public void reject(TenantId businessId, String reason, boolean allowResubmission) {
         var business = findOrThrow(businessId);
-        business.reject(reason, clock.instant());
+        business.reject(reason, allowResubmission, clock.instant());
         repository.save(business);
     }
 

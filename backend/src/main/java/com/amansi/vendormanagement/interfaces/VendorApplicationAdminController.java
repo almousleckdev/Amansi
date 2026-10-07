@@ -1,11 +1,9 @@
 package com.amansi.vendormanagement.interfaces;
 
 import com.amansi.vendormanagement.application.VendorApplicationReviewService;
-import com.amansi.vendormanagement.application.VendorApplicationReviewService.VendorApplicationDetail;
-import com.amansi.vendormanagement.application.VendorApplicationReviewService.VendorApplicationSummary;
+import com.amansi.vendormanagement.application.VendorApplicationDetail;
+import com.amansi.vendormanagement.application.VendorApplicationSummary;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -47,8 +45,8 @@ public class VendorApplicationAdminController {
 
     @PostMapping("/{businessId}/reject")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void reject(@PathVariable UUID businessId, @Valid @RequestBody ReasonRequest request) {
-        service.reject(businessId, request.reason());
+    public void reject(@PathVariable UUID businessId, @Valid @RequestBody RejectApplicationRequest request) {
+        service.reject(businessId, request.reason(), request.resubmissionAllowed());
     }
 
     @PostMapping("/{businessId}/suspend")
@@ -75,6 +73,4 @@ public class VendorApplicationAdminController {
         service.delete(businessId, request.reason());
     }
 
-    public record ReasonRequest(@NotBlank @Size(max = 1000) String reason) {
-    }
 }

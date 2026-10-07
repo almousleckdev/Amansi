@@ -11,6 +11,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
+      richColors
       icons={{
         success: (
           <CircleCheckIcon className="size-4" />
@@ -34,6 +35,18 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
           "--border-radius": "var(--radius)",
+          "--success-bg": "color-mix(in oklch, var(--success) 12%, var(--popover))",
+          "--success-text": "var(--success)",
+          "--success-border": "color-mix(in oklch, var(--success) 35%, transparent)",
+          "--error-bg": "color-mix(in oklch, var(--destructive) 12%, var(--popover))",
+          "--error-text": "var(--destructive)",
+          "--error-border": "color-mix(in oklch, var(--destructive) 35%, transparent)",
+          "--warning-bg": "color-mix(in oklch, oklch(0.75 0.15 75) 16%, var(--popover))",
+          "--warning-text": "oklch(0.62 0.14 70)",
+          "--warning-border": "color-mix(in oklch, oklch(0.75 0.15 75) 45%, transparent)",
+          "--info-bg": "color-mix(in oklch, var(--primary) 10%, var(--popover))",
+          "--info-text": "var(--primary)",
+          "--info-border": "color-mix(in oklch, var(--primary) 30%, transparent)",
         } as React.CSSProperties
       }
       toastOptions={{

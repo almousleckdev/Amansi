@@ -1,4 +1,4 @@
-import type { AdminProfile } from "@/lib/auth/types";
+import type { AdminProfile } from "@/lib/auth/admin-profile";
 
 type NamedProfile = Pick<AdminProfile, "username" | "displayName">;
 

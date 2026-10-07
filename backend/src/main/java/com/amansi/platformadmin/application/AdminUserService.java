@@ -1,12 +1,13 @@
 package com.amansi.platformadmin.application;
 
+import com.amansi.identityinfrastructure.application.TokenService;
+import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.platform.api.AuthorizationDeniedException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platform.storage.DocumentStorageService;
 import com.amansi.platformadmin.domain.AdminUser;
 import com.amansi.platformadmin.domain.AdminUserRepository;
-import com.amansi.platformadmin.domain.AdminUserStatus;
 import com.amansi.platformadmin.domain.AuditResult;
 import com.amansi.platformadmin.domain.Permission;
 import com.amansi.platformadmin.domain.Role;
@@ -22,10 +23,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Clock;
-import java.time.Instant;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.UUID;
@@ -41,16 +39,19 @@ public class AdminUserService {
     private final PasswordEncoder passwordEncoder;
     private final AuditLogService auditLogService;
     private final DocumentStorageService storageService;
+    private final TokenService tokenService;
     private final Clock clock;
 
     public AdminUserService(
             AdminUserRepository repository, RoleRepository roleRepository, PasswordEncoder passwordEncoder,
-            AuditLogService auditLogService, DocumentStorageService storageService, Clock clock) {
+            AuditLogService auditLogService, DocumentStorageService storageService, TokenService tokenService,
+            Clock clock) {
         this.repository = repository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
         this.auditLogService = auditLogService;
         this.storageService = storageService;
+        this.tokenService = tokenService;
         this.clock = clock;
     }
 
@@ -90,6 +91,7 @@ public class AdminUserService {
         var password = RawPassword.of(rawPassword);
         account.resetPassword(passwordEncoder.encode(password.value()));
         repository.save(account);
+        tokenService.revokeSessions(adminUserId, ActorType.PLATFORM_ADMIN);
         audit("ADMIN_USER_PASSWORD_RESET", adminUserId);
     }
 
@@ -121,6 +123,7 @@ public class AdminUserService {
         var account = findOrThrow(adminUserId);
         account.suspend();
         repository.save(account);
+        tokenService.revokeSessions(adminUserId, ActorType.PLATFORM_ADMIN);
         audit("ADMIN_USER_SUSPENDED", adminUserId);
     }
 
@@ -203,25 +206,6 @@ public class AdminUserService {
     private void requireRoleExists(UUID roleId) {
         roleRepository.findById(roleId)
             .orElseThrow(() -> new ResourceNotFoundException("role not found: " + roleId));
-    }
-
-    public record RoleRef(UUID id, String name) {
-    }
-
-    public record AdminUserSummary(
-            UUID id, String username, AdminUserStatus status, boolean mustChangePassword,
-            @Nullable Instant lockedUntil, Instant createdAt, List<RoleRef> roles) {
-
-        static AdminUserSummary of(AdminUser account, Map<UUID, String> roleNames) {
-            var roles = account.roleIds().stream()
-                .filter(roleNames::containsKey)
-                .map(roleId -> new RoleRef(roleId, roleNames.get(roleId)))
-                .sorted(Comparator.comparing(RoleRef::name))
-                .toList();
-            return new AdminUserSummary(
-                account.id(), account.username(), account.status(), account.mustChangePassword(),
-                account.lockedUntil(), account.createdAt(), roles);
-        }
     }
 
     private AdminUser findOrThrow(UUID adminUserId) {

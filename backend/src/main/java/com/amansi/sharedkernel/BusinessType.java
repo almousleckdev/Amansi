@@ -7,5 +7,8 @@ public enum BusinessType {
     BAKERY_PATISSERIE,
     DESSERT_SHOP,
     FOOD_TRUCK,
+    GROCERY_STORE,
+    FRESH_MARKET,
+    FLORIST_GIFT_SHOP,
     OTHER
 }

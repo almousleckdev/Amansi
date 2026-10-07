@@ -3,6 +3,7 @@ package com.amansi.vendormanagement.domain;
 import com.amansi.sharedkernel.BusinessType;
 import com.amansi.sharedkernel.Email;
 import com.amansi.sharedkernel.PhoneNumber;
+import com.amansi.sharedkernel.InvalidStateTransitionException;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -37,6 +38,42 @@ class BusinessTests {
         business.attachCertificate("in-memory://certificate/1", LATER);
 
         assertThat(business.certificateDocumentUrl()).isEqualTo("in-memory://certificate/1");
+        assertThat(business.updatedAt()).isEqualTo(LATER);
+    }
+
+    @Test
+    void aNewBusinessHasNoCoverImage() {
+        assertThat(pendingReview().coverImageUrl()).isNull();
+    }
+
+    @Test
+    void attachingACoverImageRecordsItsUrl() {
+        var business = pendingReview();
+
+        business.attachCoverImage("in-memory://cover/1", LATER);
+
+        assertThat(business.coverImageUrl()).isEqualTo("in-memory://cover/1");
+        assertThat(business.updatedAt()).isEqualTo(LATER);
+    }
+
+    @Test
+    void replacingTheCoverImageKeepsOnlyTheNewUrl() {
+        var business = pendingReview();
+        business.attachCoverImage("in-memory://cover/1", NOW);
+
+        business.attachCoverImage("in-memory://cover/2", LATER);
+
+        assertThat(business.coverImageUrl()).isEqualTo("in-memory://cover/2");
+    }
+
+    @Test
+    void removingTheCoverImageClearsIt() {
+        var business = pendingReview();
+        business.attachCoverImage("in-memory://cover/1", NOW);
+
+        business.removeCoverImage(LATER);
+
+        assertThat(business.coverImageUrl()).isNull();
         assertThat(business.updatedAt()).isEqualTo(LATER);
     }
 
@@ -225,5 +262,44 @@ class BusinessTests {
 
         business.updateProfile("Amansi Grill", "   ", BUSINESS_PHONE, BUSINESS_EMAIL, LATER);
         assertThat(business.description()).isNull();
+    }
+
+    @Test
+    void aRejectedBusinessCanBeCorrectedAndResubmittedBackIntoReview() {
+        var business = Business.registerPendingReview(
+            "Legal", "Display", PhoneNumber.of("+22370000400"), Email.of("o@example.ml"), BusinessType.RESTAURANT, NOW);
+        business.reject("Fix the certificate", NOW);
+
+        assertThat(business.canResubmit()).isTrue();
+        business.reviseRegistration(
+            "Legal 2", "Display 2", PhoneNumber.of("+22370000401"), Email.of("o2@example.ml"), BusinessType.FAST_FOOD, NOW);
+        business.resubmit(NOW.plusSeconds(60));
+
+        assertThat(business.status()).isEqualTo(BusinessStatus.PENDING_REVIEW);
+        assertThat(business.rejectionReason()).isNull();
+        assertThat(business.resubmissionCount()).isEqualTo(1);
+        assertThat(business.displayName()).isEqualTo("Display 2");
+        assertThat(business.businessType()).isEqualTo(BusinessType.FAST_FOOD);
+    }
+
+    @Test
+    void aFinalRejectionCannotBeCorrectedOrResubmitted() {
+        var business = Business.registerPendingReview(
+            "Legal", "Display", PhoneNumber.of("+22370000402"), Email.of("o@example.ml"), BusinessType.RESTAURANT, NOW);
+        business.reject("Fraud", false, NOW);
+
+        assertThat(business.canResubmit()).isFalse();
+        assertThatThrownBy(() -> business.resubmit(NOW)).isInstanceOf(com.amansi.platform.api.DomainException.class);
+        assertThatThrownBy(() -> business.reviseRegistration(
+                "L", "D", PhoneNumber.of("+22370000403"), Email.of("o3@example.ml"), BusinessType.RESTAURANT, NOW))
+            .isInstanceOf(com.amansi.platform.api.DomainException.class);
+    }
+
+    @Test
+    void onlyARejectedBusinessCanBeResubmitted() {
+        var business = Business.registerPendingReview(
+            "Legal", "Display", PhoneNumber.of("+22370000404"), Email.of("o@example.ml"), BusinessType.RESTAURANT, NOW);
+
+        assertThatThrownBy(() -> business.resubmit(NOW)).isInstanceOf(InvalidStateTransitionException.class);
     }
 }

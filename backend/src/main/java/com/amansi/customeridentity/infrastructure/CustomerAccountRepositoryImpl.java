@@ -5,11 +5,14 @@ import com.amansi.customeridentity.domain.CustomerAccountRepository;
 import com.amansi.customeridentity.domain.CustomerAccountStatus;
 import com.amansi.customeridentity.domain.CustomerPage;
 import com.amansi.customeridentity.domain.CustomerSignInMethod;
+import com.amansi.sharedkernel.Email;
 import com.amansi.sharedkernel.PhoneNumber;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -25,6 +28,11 @@ class CustomerAccountRepositoryImpl implements CustomerAccountRepository {
     @Override
     public Optional<CustomerAccount> findById(UUID id) {
         return jpaRepository.findById(id).map(this::toDomain);
+    }
+
+    @Override
+    public List<CustomerAccount> findAllById(Collection<UUID> ids) {
+        return jpaRepository.findAllById(ids).stream().map(this::toDomain).toList();
     }
 
     @Override
@@ -64,7 +72,10 @@ class CustomerAccountRepositoryImpl implements CustomerAccountRepository {
             account.status().name(),
             account.statusReason(),
             account.statusChangedAt(),
-            account.createdAt());
+            account.createdAt(),
+            account.name(),
+            account.email() != null ? account.email().value() : null,
+            account.avatarUrl());
         var saved = jpaRepository.save(entity);
         return toDomain(saved);
     }
@@ -80,6 +91,9 @@ class CustomerAccountRepositoryImpl implements CustomerAccountRepository {
             CustomerAccountStatus.valueOf(entity.getStatus()),
             entity.getStatusReason(),
             entity.getStatusChangedAt(),
-            entity.getCreatedAt());
+            entity.getCreatedAt(),
+            entity.getName(),
+            entity.getEmail() != null ? Email.of(entity.getEmail()) : null,
+            entity.getAvatarUrl());
     }
 }

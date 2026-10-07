@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../l10n/generated/app_localizations.dart';
 import '../../../../../core/network/api_error_localizer.dart';
-import '../../../../home/presentation/screens/home_screen.dart';
+import '../../../../../app/session_gate.dart';
+import '../../../../../core/session/session_controller.dart';
 import '../../providers/rider_onboarding_provider.dart';
+import '../../providers/rider_onboarding_state.dart';
 import '../../widgets/legal_consent_row.dart';
 
 import 'waiting_approval_step.dart';
@@ -57,8 +59,9 @@ class _PasswordLoginStepState extends ConsumerState<PasswordLoginStep> {
         ref.read(riderOnboardingProvider.notifier).clearSuccess();
         
         if (next.hasAccessToken) {
+          ref.read(sessionProvider.notifier).signIn();
           Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (_) => const HomeScreen()),
+            MaterialPageRoute<void>(builder: (_) => const SessionGate()),
             (route) => false,
           );
         } else if (next.onboardingToken != null) {
@@ -100,8 +103,7 @@ class _PasswordLoginStepState extends ConsumerState<PasswordLoginStep> {
                             onTap: () => Navigator.of(context).canPop()
                                 ? Navigator.of(context).pop()
                                 : null,
-                            child: const Icon(
-                              Icons.close,
+                            child: const AmansiIcon(AmansiIcons.close,
                               color: AmansiColors.primary,
                               size: 32,
                             ),
@@ -112,7 +114,7 @@ class _PasswordLoginStepState extends ConsumerState<PasswordLoginStep> {
                       Text(
                         l10n.passwordLoginTitle,
                         style: const TextStyle(
-                          fontSize: 26,
+                          fontSize: 18,
                           fontWeight: FontWeight.w400,
                           color: Colors.black,
                         ),
@@ -138,9 +140,7 @@ class _PasswordLoginStepState extends ConsumerState<PasswordLoginStep> {
                       const SizedBox(height: 16),
                       GestureDetector(
                         onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(l10n.troubleLink)),
-                          );
+                          showAmansiMessage(context, l10n.troubleLink);
                         },
                         child: Text(
                           l10n.troubleLink,

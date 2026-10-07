@@ -1,0 +1,307 @@
+package com.amansi.cartordering.application;
+
+import com.amansi.cartordering.domain.Order;
+import com.amansi.identityinfrastructure.domain.ActorType;
+import com.amansi.identityinfrastructure.domain.AuthenticatedToken;
+import com.amansi.identityinfrastructure.domain.TokenPurpose;
+import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
+import com.amansi.platform.api.ConflictException;
+import com.amansi.promotions.domain.Coupon;
+import com.amansi.promotions.domain.CouponDetails;
+import com.amansi.promotions.domain.CouponRepository;
+import com.amansi.promotions.domain.CouponSource;
+import com.amansi.promotions.domain.DiscountKind;
+import com.amansi.promotions.domain.DiscountTarget;
+import com.amansi.promotions.domain.DiscountTerms;
+import com.amansi.promotions.domain.Funding;
+import com.amansi.promotions.domain.OfferWindow;
+import com.amansi.promotions.domain.Promotion;
+import com.amansi.promotions.domain.PromotionAudience;
+import com.amansi.promotions.domain.PromotionDetails;
+import com.amansi.promotions.domain.PromotionOwner;
+import com.amansi.promotions.domain.PromotionRepository;
+import com.amansi.promotions.domain.PromotionScope;
+import com.amansi.sharedkernel.CurrencyCode;
+import com.amansi.sharedkernel.Money;
+import com.amansi.testsupport.PostgresIntegrationTest;
+import com.amansi.testsupport.StorefrontSeed;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+@SpringBootTest
+class PromotionCheckoutIntegrationTests extends PostgresIntegrationTest {
+
+    @TestConfiguration
+    static class FixedNoon {
+
+        @Bean
+        @Primary
+        Clock fixedClock() {
+            return Clock.fixed(NOW, ZoneOffset.UTC);
+        }
+    }
+
+    private static final Instant NOW = Instant.parse("2026-09-26T12:00:00Z");
+    private static final OfferWindow WINDOW = new OfferWindow(NOW.minusSeconds(86_400), NOW.plusSeconds(86_400));
+    private static final UUID ADMIN = UUID.randomUUID();
+
+    @Autowired
+    OrderService orders;
+
+    @Autowired
+    CartService carts;
+
+    @Autowired
+    OrderPaymentService payments;
+
+    @Autowired
+    OrderExpiryService expiry;
+
+    @Autowired
+    @Qualifier("adminCouponRepository")
+    CouponRepository coupons;
+
+    @Autowired
+    @Qualifier("adminPromotionRepository")
+    PromotionRepository promotions;
+
+    @Autowired
+    @Qualifier("adminJdbcTemplate")
+    JdbcTemplate jdbc;
+
+    UUID business;
+    UUID location;
+    UUID riz;
+    UUID large;
+
+    @BeforeEach
+    void seedRestaurant() {
+        var seed = new StorefrontSeed(postgres.getJdbcUrl());
+        seed.reset();
+        business = seed.business("Chez Awa", "ACTIVE");
+        location = seed.location(business, "Awa Hamdallaye", 12.6392, -8.0029, "OPEN", 10000);
+        seed.hoursEveryDay(location, business, "08:00", "22:00");
+        var category = seed.category("Mains", "ACTIVE");
+        riz = seed.product(business, category, "Riz gras", 2500, "ACTIVE");
+        var size = seed.optionGroup(business, riz, "Size", true, 1, 1, 1);
+        seed.option(business, size, "Regular", 0, 1);
+        large = seed.option(business, size, "Large", 500, 2);
+    }
+
+    @AfterEach
+    void clearActor() {
+        AuthenticatedActorContext.clear();
+    }
+
+    private <T> T asCustomer(UUID customer, Supplier<T> action) {
+        AuthenticatedActorContext.set(new AuthenticatedToken(customer, ActorType.CUSTOMER, TokenPurpose.ACCESS));
+        try {
+            return action.get();
+        } finally {
+            AuthenticatedActorContext.clear();
+        }
+    }
+
+    private static DeliveryChoice near() {
+        return new DeliveryChoice(
+            null, 12.6968, -8.0029, "blue gate near Total", "Home", null, "Awa Traore", "+22370000000", null, null, null, null);
+    }
+
+    private UUID customerWithCart() {
+        var customer = UUID.randomUUID();
+        asCustomer(customer, () -> carts.addItem(customer, location, riz, List.of(large), 2));
+        return customer;
+    }
+
+    private Coupon platformCoupon(String code, long amount, Integer perCustomer, Integer total) {
+        var details = new CouponDetails(
+            code, null, null, new DiscountTerms(DiscountTarget.FOOD, DiscountKind.FIXED, amount, null, null), Funding.platform(),
+            WINDOW, total, perCustomer);
+        var coupon = Coupon.create(CouponSource.MANUAL, PromotionOwner.PLATFORM, null, ADMIN, details, NOW);
+        coupon.activate(ADMIN, NOW);
+        coupons.insert(coupon);
+        return coupon;
+    }
+
+    private void restaurantPromotion(long basisPoints) {
+        var details = new PromotionDetails(
+            null, "Lunch deal", null, PromotionScope.BUSINESS, List.of(), PromotionAudience.EVERYONE,
+            new DiscountTerms(DiscountTarget.FOOD, DiscountKind.PERCENTAGE, basisPoints, null, null), Funding.vendor(), null, null, null,
+            WINDOW, 0);
+        var promotion = Promotion.create(PromotionOwner.VENDOR, business, ADMIN, details, NOW);
+        promotion.activate(ADMIN, NOW);
+        promotions.insert(promotion);
+    }
+
+    private CheckoutQuote quote(UUID customer, String... codes) {
+        return asCustomer(customer, () -> orders.quote(customer, near(), List.of(codes)));
+    }
+
+    private Order place(UUID customer, Money expected, String... codes) {
+        return asCustomer(customer, () -> orders.place(customer, near(), List.of(codes), expected));
+    }
+
+    private long usageRows(String table, String status) {
+        return jdbc.queryForObject("select count(*) from promotions." + table + " where status = ?", Long.class, status);
+    }
+
+    @Test
+    void aCouponLowersTheTotalAndIsShownAsALine() {
+        platformCoupon("SAVE500", 500, null, null);
+        var customer = customerWithCart();
+        var plain = quote(customer);
+
+        var discounted = quote(customer, "save500");
+
+        assertThat(discounted.discount()).isEqualTo(Money.of(500, CurrencyCode.XOF));
+        assertThat(discounted.total()).isEqualTo(plain.total().subtract(Money.of(500, CurrencyCode.XOF)));
+        assertThat(discounted.discounts()).singleElement().satisfies(line -> {
+            assertThat(line.label()).isEqualTo("SAVE500");
+            assertThat(line.target()).isEqualTo("FOOD");
+        });
+        assertThat(discounted.canOrder()).isTrue();
+    }
+
+    @Test
+    void aCodeThatCannotBeUsedIsReportedWithItsReasonAndChangesNothing() {
+        var customer = customerWithCart();
+
+        var quote = quote(customer, "NOSUCHCODE");
+
+        assertThat(quote.discounts()).isEmpty();
+        assertThat(quote.rejectedCodes()).singleElement().satisfies(rejected -> {
+            assertThat(rejected.code()).isEqualTo("NOSUCHCODE");
+            assertThat(rejected.reason()).isEqualTo("UNKNOWN_CODE");
+        });
+    }
+
+    @Test
+    void theOrderKeepsWhatWasDiscountedAndWhoPaidForIt() {
+        platformCoupon("SAVE500", 500, null, null);
+        restaurantPromotion(1_000);
+        var customer = customerWithCart();
+        var expected = quote(customer, "SAVE500");
+
+        var order = place(customer, expected.total(), "SAVE500");
+
+        assertThat(order.quote().discount()).isEqualTo(expected.discount());
+        assertThat(order.quote().total()).isEqualTo(expected.total());
+        assertThat(order.discounts()).hasSize(2);
+        assertThat(order.discounts().stream().mapToLong(d -> d.platformFunded().amountMinorUnits()).sum()).isEqualTo(500);
+        assertThat(order.discounts().stream().mapToLong(d -> d.vendorFunded().amountMinorUnits()).sum()).isEqualTo(600);
+        var stored = asCustomer(customer, () -> orders.get(customer, order.id()));
+        assertThat(stored.discounts()).hasSize(2);
+        assertThat(stored.quote().total()).isEqualTo(expected.total());
+    }
+
+    @Test
+    void theCustomerIsToldWhenTheTotalChangedBecauseOfADiscount() {
+        platformCoupon("SAVE500", 500, null, null);
+        var customer = customerWithCart();
+        var withoutCode = quote(customer);
+
+        assertThatThrownBy(() -> place(customer, withoutCode.total(), "SAVE500"))
+            .isInstanceOf(ConflictException.class).hasMessageContaining("total has changed");
+    }
+
+    @Test
+    void aCouponAllowedOncePerCustomerIsReservedAtPlacementAndFreedWhenTheOrderIsCancelled() {
+        platformCoupon("ONCEONLY", 500, 1, null);
+        var customer = customerWithCart();
+        var order = place(customer, quote(customer, "ONCEONLY").total(), "ONCEONLY");
+
+        assertThat(usageRows("coupon_redemption", "RESERVED")).isEqualTo(1);
+        asCustomer(customer, () -> carts.addItem(customer, location, riz, List.of(large), 2));
+        assertThat(quote(customer, "ONCEONLY").rejectedCodes()).singleElement()
+            .satisfies(rejected -> assertThat(rejected.reason()).isEqualTo("USAGE_LIMIT_REACHED"));
+
+        asCustomer(customer, () -> orders.cancel(customer, order.id(), "changed my mind"));
+
+        assertThat(usageRows("coupon_redemption", "RELEASED")).isEqualTo(1);
+        assertThat(quote(customer, "ONCEONLY").discounts()).hasSize(1);
+    }
+
+    @Test
+    void payingForTheOrderConsumesTheReservation() {
+        platformCoupon("PAYME500", 500, 1, null);
+        restaurantPromotion(500);
+        var customer = customerWithCart();
+        var order = place(customer, quote(customer, "PAYME500").total(), "PAYME500");
+
+        payments.markPaid(order.id());
+
+        assertThat(usageRows("coupon_redemption", "CONSUMED")).isEqualTo(1);
+        assertThat(usageRows("promotion_application", "CONSUMED")).isEqualTo(1);
+        assertThat(usageRows("coupon_redemption", "RESERVED")).isZero();
+    }
+
+    @Test
+    void anUnpaidOrderThatExpiresFreesItsDiscounts() {
+        platformCoupon("EXPIRE500", 500, 1, null);
+        var customer = customerWithCart();
+        var order = place(customer, quote(customer, "EXPIRE500").total(), "EXPIRE500");
+        jdbc.update("update cartordering.orders set placed_at = ? where id = ?", java.sql.Timestamp.from(NOW.minusSeconds(7_200)), order.id());
+
+        var expired = expiry.expireUnpaid();
+
+        assertThat(expired).isEqualTo(1);
+        assertThat(usageRows("coupon_redemption", "RELEASED")).isEqualTo(1);
+        assertThat(usageRows("coupon_redemption", "RESERVED")).isZero();
+    }
+
+    @Test
+    void twoCustomersRacingForTheLastUseOfACouponCannotBothHaveIt() throws Exception {
+        platformCoupon("LASTONE5", 500, null, 1);
+        var first = customerWithCart();
+        var second = customerWithCart();
+        var firstTotal = quote(first, "LASTONE5").total();
+        var secondTotal = quote(second, "LASTONE5").total();
+        var start = new CountDownLatch(1);
+        var pool = Executors.newFixedThreadPool(2);
+        try {
+            var one = pool.submit(() -> {
+                start.await();
+                return asCustomer(first, () -> orders.place(first, near(), List.of("LASTONE5"), firstTotal));
+            });
+            var two = pool.submit(() -> {
+                start.await();
+                return asCustomer(second, () -> orders.place(second, near(), List.of("LASTONE5"), secondTotal));
+            });
+            start.countDown();
+            var failures = 0;
+            for (var future : List.of(one, two)) {
+                try {
+                    future.get(30, TimeUnit.SECONDS);
+                } catch (java.util.concurrent.ExecutionException failed) {
+                    assertThat(failed.getCause()).isInstanceOf(ConflictException.class);
+                    failures++;
+                }
+            }
+            assertThat(failures).isEqualTo(1);
+        } finally {
+            pool.shutdownNow();
+        }
+        assertThat(usageRows("coupon_redemption", "RESERVED")).isEqualTo(1);
+    }
+}

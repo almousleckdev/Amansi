@@ -1,0 +1,57 @@
+import 'package:user_app/features/home/data/category_dto.dart';
+import 'package:user_app/features/home/data/category_repository.dart';
+import 'package:user_app/features/home/data/storefront_location_dto.dart';
+import 'package:user_app/features/home/data/storefront_repository.dart';
+import 'package:user_app/features/restaurant/data/restaurant_menu_dto.dart';
+
+class FakeCategoryRepository implements CategoryRepository {
+  List<CategoryDto> categories = [];
+  Exception? listError;
+
+  Map<String, List<CategoryDto>> childrenByParent = const {};
+
+  @override
+  Future<List<CategoryDto>> listTopLevelCategories() async {
+    if (listError != null) throw listError!;
+    return categories;
+  }
+
+  @override
+  Future<List<CategoryDto>> listChildren(String parentId) async => childrenByParent[parentId] ?? const [];
+}
+
+class FakeStorefrontRepository implements StorefrontRepository {
+  List<StorefrontLocationDto> locations = [];
+  Exception? listError;
+  double? lastLatitude;
+  double? lastLongitude;
+  int listCalls = 0;
+  int menuCalls = 0;
+  final categoryIdsRequested = <String>[];
+  Map<String, List<StorefrontLocationDto>> locationsByCategory = const {};
+
+  @override
+  Future<List<StorefrontLocationDto>> listNearby({double? latitude, double? longitude, String? categoryId}) async {
+    listCalls++;
+    lastLatitude = latitude;
+    lastLongitude = longitude;
+    if (categoryId != null) categoryIdsRequested.add(categoryId);
+    if (listError != null) throw listError!;
+    if (categoryId != null) return locationsByCategory[categoryId] ?? const [];
+    return locations;
+  }
+
+  RestaurantMenuDto? menu;
+  Exception? menuError;
+  String? lastMenuLocationId;
+
+  @override
+  Future<RestaurantMenuDto> fetchMenu(String locationId, {double? latitude, double? longitude}) async {
+    menuCalls++;
+    lastMenuLocationId = locationId;
+    lastLatitude = latitude;
+    lastLongitude = longitude;
+    if (menuError != null) throw menuError!;
+    return menu!;
+  }
+}

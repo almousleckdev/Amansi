@@ -3,7 +3,7 @@ package com.amansi.cartordering.application;
 import com.amansi.cartordering.domain.Cart;
 import com.amansi.cartordering.domain.CartLimits;
 import com.amansi.cartordering.domain.CartRepository;
-import com.amansi.cartordering.domain.ProductSpec;
+import com.amansi.sharedkernel.ProductSpec;
 import com.amansi.customeridentity.application.CustomerScoped;
 import com.amansi.platform.api.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Value;

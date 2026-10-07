@@ -5,6 +5,7 @@ import com.amansi.identityinfrastructure.application.GoogleIdTokenVerifier;
 import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
+import com.amansi.testsupport.PostgresRedisIntegrationTest;
 import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,11 +20,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
-import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.utility.DockerImageName;
+import org.springframework.test.web.servlet.ResultActions;
 
 import java.time.Duration;
 import java.util.UUID;
@@ -31,33 +28,13 @@ import java.util.UUID;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@Testcontainers
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-class CustomerAuthControllerIntegrationTests {
-
-    @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgis/postgis:18-3.6-alpine").asCompatibleSubstituteFor("postgres"))
-        .withUsername("postgres")
-        .withPassword("postgres")
-        .withDatabaseName("amansi")
-        .withInitScript("db-init/roles.sql");
-
-    @Container
-    static GenericContainer<?> redis = new GenericContainer<>(DockerImageName.parse("redis:7-alpine"))
-        .withExposedPorts(6379);
+class CustomerAuthControllerIntegrationTests extends PostgresRedisIntegrationTest {
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", () -> "amansi_app");
-        registry.add("spring.datasource.password", () -> "amansi_app");
-        registry.add("spring.flyway.url", postgres::getJdbcUrl);
-        registry.add("spring.flyway.user", () -> "postgres");
-        registry.add("spring.flyway.password", () -> "postgres");
-        registry.add("spring.data.redis.host", redis::getHost);
-        registry.add("spring.data.redis.port", () -> redis.getMappedPort(6379));
         registry.add("amansi.security.jwt-secret", () -> "a".repeat(32));
     }
 
@@ -250,5 +227,96 @@ class CustomerAuthControllerIntegrationTests {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(new PasswordLoginRequest("+22372000007", "anything-at-all"))))
             .andExpect(status().isNotFound());
+    }
+
+    private String signInWithOtp(String phone) throws Exception {
+        mockMvc.perform(post("/api/v1/customer/auth/otp/request")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(new PhoneOtpRequest(phone))));
+        String code = currentOtpCode("CUSTOMER_PHONE_AUTH", phone);
+        var verifyResponse = mockMvc.perform(post("/api/v1/customer/auth/otp/verify")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new OtpVerifyRequest(phone, code))))
+            .andReturn();
+        return objectMapper.readValue(verifyResponse.getResponse().getContentAsString(), TokenPairResponse.class).accessToken();
+    }
+
+    private void setPassword(String accessToken, String password) throws Exception {
+        mockMvc.perform(post("/api/v1/customer/auth/password/set")
+                .header("Authorization", "Bearer " + accessToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new SetPasswordRequest(password))))
+            .andExpect(status().isNoContent());
+    }
+
+    private ResultActions changePassword(
+            String accessToken, String currentPassword, String newPassword) throws Exception {
+        return mockMvc.perform(post("/api/v1/customer/auth/password/change")
+            .header("Authorization", "Bearer " + accessToken)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(new ChangePasswordRequest(currentPassword, newPassword))));
+    }
+
+    @Test
+    void changingThePasswordReplacesItSoOnlyTheNewOneLogsIn() throws Exception {
+        String phone = "+22372000008";
+        String accessToken = signInWithOtp(phone);
+        setPassword(accessToken, "the-first-password");
+
+        changePassword(accessToken, "the-first-password", "the-second-password").andExpect(status().isNoContent());
+
+        mockMvc.perform(post("/api/v1/customer/auth/password/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new PasswordLoginRequest(phone, "the-second-password"))))
+            .andExpect(status().isOk());
+        mockMvc.perform(post("/api/v1/customer/auth/password/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new PasswordLoginRequest(phone, "the-first-password"))))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void changingThePasswordWithAWrongCurrentPasswordIsRefusedAndKeepsTheOldOne() throws Exception {
+        String phone = "+22372000009";
+        String accessToken = signInWithOtp(phone);
+        setPassword(accessToken, "the-first-password");
+
+        changePassword(accessToken, "not-the-password", "the-second-password")
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"));
+
+        mockMvc.perform(post("/api/v1/customer/auth/password/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new PasswordLoginRequest(phone, "the-first-password"))))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    void changingThePasswordBeforeOneIsSetIsRefused() throws Exception {
+        String accessToken = signInWithOtp("+22372000010");
+
+        changePassword(accessToken, "anything-at-all", "the-second-password")
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.code").value("PASSWORD_NOT_SET"));
+    }
+
+    @Test
+    void changingThePasswordRequiresAuthentication() throws Exception {
+        mockMvc.perform(post("/api/v1/customer/auth/password/change")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new ChangePasswordRequest("a", "b"))))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void repeatedWrongCurrentPasswordsAreRateLimited() throws Exception {
+        String accessToken = signInWithOtp("+22372000011");
+        setPassword(accessToken, "the-first-password");
+
+        for (int attempt = 0; attempt < 5; attempt++) {
+            changePassword(accessToken, "wrong-" + attempt, "the-second-password").andExpect(status().isUnauthorized());
+        }
+
+        changePassword(accessToken, "the-first-password", "the-second-password").andExpect(status().isTooManyRequests());
     }
 }

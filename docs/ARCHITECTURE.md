@@ -42,6 +42,14 @@ domain or infrastructure internals directly.
 This is what makes "no comments needed" and "domain logic is unit-testable without a database"
 true simultaneously — the domain layer is pure enough to read and test on its own.
 
+### Code organisation rule
+
+One type per file, always. Every class, record, enum and interface has its own file named after it.
+Types are never nested in other types and never grouped in container files (`XxxResponses`, `Dtos`,
+`Models`). This holds in every layer, in Java, Dart and TypeScript, and in tests. Request and response
+objects, views, rows, events and value objects are each a top-level file. Existing nested types are
+legacy: new code never adds one, and they are migrated out in dedicated cleanups.
+
 ## 3. Module Map
 
 One module per bounded context from `DOMAIN_MODEL.md`'s context map:
@@ -59,6 +67,7 @@ payments-commission
 delivery-dispatch
 promotions
 reviews
+booking                 (table reservations: customer requests, restaurant accepts or declines, guests-per-slot capacity)
 notifications
 chat
 addresses-geo

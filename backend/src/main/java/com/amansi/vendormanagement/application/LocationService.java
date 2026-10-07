@@ -67,6 +67,16 @@ public class LocationService {
     @Transactional
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.LOCATION_MANAGE)
+    public Location changeBookingCapacity(UUID locationId, int capacityPerSlot) {
+        var location = findOrThrow(locationId);
+        location.changeBookingCapacity(capacityPerSlot);
+        locationRepository.save(location);
+        return location;
+    }
+
+    @Transactional
+    @TenantScoped
+    @RequiresVendorPermission(VendorPermission.LOCATION_MANAGE)
     public void open(UUID locationId) {
         var location = findOrThrow(locationId);
         var business = findBusinessOrThrow(location.businessId());

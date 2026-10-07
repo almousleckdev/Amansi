@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef } from "react";
 import { ImagePlus, X } from "lucide-react";
 import { Label } from "@/components/ui/label";
-import { MAX_PRODUCT_IMAGES, type ProductImage } from "@/lib/menu/types";
+import { MAX_PRODUCT_IMAGES } from "@/lib/menu/types";
+import { type ProductImage } from "@/lib/menu/product-image";
 
 const IMAGE_TYPES = "image/jpeg,image/png,image/webp";
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;

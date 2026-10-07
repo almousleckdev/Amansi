@@ -1,0 +1,33 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../network/api_exception.dart';
+import '../providers/network_providers.dart';
+import 'session_state.dart';
+
+class SessionController extends AsyncNotifier<SessionState> {
+  @override
+  Future<SessionState> build() async {
+    final token = await ref.read(authTokenStoreProvider).readAccessToken();
+    return token == null ? SessionState.signedOut : SessionState.signedIn;
+  }
+
+  void signIn() => state = const AsyncData(SessionState.signedIn);
+
+  Future<void> signOut() async {
+    final store = ref.read(authTokenStoreProvider);
+    final accessToken = await store.readAccessToken();
+    if (accessToken != null) {
+      try {
+        await ref.read(driverAuthRepositoryProvider).logout(accessToken);
+      } on ApiException {
+        await store.clear();
+      }
+    }
+    await store.clear();
+    state = const AsyncData(SessionState.signedOut);
+  }
+
+  void expire() => state = const AsyncData(SessionState.signedOut);
+}
+
+final sessionProvider = AsyncNotifierProvider<SessionController, SessionState>(SessionController.new);

@@ -8,5 +8,6 @@ public interface CategorySuggestionRepository {
     Optional<CategorySuggestion> findById(UUID id);
     List<CategorySuggestion> findByStatus(CategorySuggestionStatus status);
     List<CategorySuggestion> findByBusinessId(UUID businessId);
+    boolean existsByResultingCategoryId(UUID categoryId);
     void save(CategorySuggestion suggestion);
 }

@@ -1,11 +1,9 @@
 package com.amansi.driveridentity.interfaces;
 
 import com.amansi.driveridentity.application.DriverApplicationReviewService;
-import com.amansi.driveridentity.application.DriverApplicationReviewService.DriverApplicationDetail;
-import com.amansi.driveridentity.application.DriverApplicationReviewService.DriverApplicationSummary;
+import com.amansi.driveridentity.application.DriverApplicationDetail;
+import com.amansi.driveridentity.application.DriverApplicationSummary;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -46,11 +44,8 @@ public class DriverApplicationAdminController {
 
     @PostMapping("/{driverAccountId}/reject")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void reject(@PathVariable UUID driverAccountId, @Valid @RequestBody ReasonRequest request) {
-        service.reject(driverAccountId, request.reason());
-    }
-
-    public record ReasonRequest(@NotBlank @Size(max = 1000) String reason) {
+    public void reject(@PathVariable UUID driverAccountId, @Valid @RequestBody RejectApplicationRequest request) {
+        service.reject(driverAccountId, request.reason(), request.resubmissionAllowed());
     }
 
     @PostMapping("/{driverAccountId}/suspend")

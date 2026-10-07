@@ -14,8 +14,9 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/components/providers/auth-provider";
 import { clientFetch } from "@/lib/api/client";
 import { accountInitials, accountName } from "@/lib/account/presentation";
-import { profileSchema, type ProfileFormValues } from "@/lib/validation/account-schemas";
-import { ApiError } from "@/types/api";
+import { profileSchema } from "@/lib/validation/account-schemas";
+import { type ProfileFormValues } from "@/lib/validation/profile-form-values";
+import { ApiError } from "@/types/api-error";
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;

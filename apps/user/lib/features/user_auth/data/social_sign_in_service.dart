@@ -1,9 +1,6 @@
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
-
-class SocialSignInCancelledException implements Exception {
-  const SocialSignInCancelledException();
-}
+import 'social_sign_in_cancelled_exception.dart';
 
 class SocialSignInService {
   SocialSignInService({GoogleSignIn? googleSignIn})

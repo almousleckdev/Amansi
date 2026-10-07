@@ -1,53 +1,186 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/providers/env_config_provider.dart';
-import '../../../../core/providers/network_providers.dart';
-import '../../../user_auth/presentation/screens/phone_entry_screen.dart';
-import '../../../user_auth/presentation/screens/set_password_screen.dart';
+import '../../../../app/shell_providers.dart';
+import '../../../notifications/presentation/providers/unread_count_provider.dart';
+import '../../../notifications/presentation/screens/notifications_screen.dart';
+import '../../../../core/widgets/error_retry_view.dart';
+import '../../../../l10n/generated/app_localizations.dart';
+import '../../../addresses/presentation/providers/address_list_provider.dart';
+import '../../../addresses/presentation/providers/selected_address_provider.dart';
+import '../../../addresses/presentation/screens/address_list_screen.dart';
+import '../../application/restaurant_filter.dart';
+import '../../data/category_icon.dart';
+import '../../../promotions/presentation/providers/active_promotions_provider.dart';
+import '../widgets/offers_section.dart';
+import '../providers/category_list_provider.dart';
+import '../providers/nearby_storefront_list_provider.dart';
+import '../widgets/home_header.dart';
+import '../widgets/home_panel_corner_band.dart';
+import 'category_browse_screen.dart';
+import '../widgets/restaurant_filter_bar.dart';
+import '../widgets/restaurant_results.dart';
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
-  Future<void> _handleLogout(BuildContext context, WidgetRef ref) async {
-    final confirm = await showAmansiConfirmationDialog(
-      context: context,
-      title: 'Logout',
-      content: 'Are you sure you want to log out?',
-      confirmText: 'Logout',
-      cancelText: 'Cancel',
-      isDestructive: true,
-    );
-    if (!confirm) return;
+  @override
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
 
-    await ref.read(authTokenStoreProvider).clear();
-    if (!context.mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (context) => const PhoneEntryScreen()),
-      (route) => false,
-    );
-  }
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  static const _panelRadius = Radius.circular(24);
+
+  final ValueNotifier<double> _scrollOffset = ValueNotifier<double>(0);
+  RestaurantFilter _filter = const RestaurantFilter();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final env = ref.watch(envConfigProvider);
+  void dispose() {
+    _scrollOffset.dispose();
+    super.dispose();
+  }
+
+  bool _trackScroll(ScrollNotification notification) {
+    if (notification.depth == 0) _scrollOffset.value = notification.metrics.pixels;
+    return false;
+  }
+
+  void _openSearch() {
+    ref.read(exploreSearchRequestProvider.notifier).state++;
+    ref.read(shellTabProvider.notifier).state = ShellTab.explore;
+  }
+
+  void _openOffers() {
+    ref.read(exploreOffersRequestProvider.notifier).state++;
+    ref.read(shellTabProvider.notifier).state = ShellTab.explore;
+  }
+
+  Future<void> _refresh() async {
+    ref.invalidate(nearbyOffersProvider);
+    ref.invalidate(addressListProvider);
+    ref.invalidate(categoryListProvider);
+    ref.invalidate(nearbyStorefrontListProvider);
+    try {
+      await Future.wait([ref.read(categoryListProvider.future), ref.read(nearbyStorefrontListProvider.future)]);
+    } catch (_) {}
+  }
+
+  Widget _locationText(String text) => Text(
+    text,
+    maxLines: 1,
+    softWrap: false,
+    overflow: TextOverflow.ellipsis,
+    style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final selectedAddress = ref.watch(selectedAddressProvider);
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Amansi (${env.environment})'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.lock_outline),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (context) => const SetPasswordScreen()),
+      backgroundColor: AmansiColors.surfaceMuted,
+      body: Column(
+        children: [
+          HomeHeader(
+            onLocationTap: () =>
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AddressListScreen())),
+            onNotificationsTap: () =>
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotificationsScreen())),
+            unreadCount: ref.watch(unreadCountProvider).valueOrNull ?? 0,
+            onChatTap: () => showAmansiMessage(context, l10n.featureComingSoonMessage),
+            onSearchTap: _openSearch,
+            locationLabel: selectedAddress.when(
+              loading: () => const ShimmerLine(width: 120),
+              error: (_, _) => _locationText(l10n.errorGeneric),
+              data: (address) => _locationText(address?.shortAddress ?? l10n.noSavedAddressesYet),
             ),
           ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () => _handleLogout(context, ref),
+          Expanded(
+            child: Stack(
+              children: [
+                HomePanelCornerBand(scrollOffset: _scrollOffset, height: _panelRadius.x),
+                NotificationListener<ScrollNotification>(
+                  onNotification: _trackScroll,
+                  child: AmansiRefreshableList(
+                    onRefresh: _refresh,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(AmansiSpacing.m - 4),
+                        decoration: const BoxDecoration(
+                          color: AmansiColors.surface,
+                          borderRadius: BorderRadius.vertical(top: _panelRadius),
+                        ),
+                        child: _Categories(),
+                      ),
+                      OffersSection(onSeeAll: _openOffers),
+                      const SizedBox(height: AmansiSpacing.m - 4),
+                      RestaurantFilterBar(filter: _filter, onChanged: (filter) => setState(() => _filter = filter)),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AmansiSpacing.m,
+                          AmansiSpacing.m,
+                          AmansiSpacing.m,
+                          AmansiSpacing.s,
+                        ),
+                        child: Text(
+                          l10n.nearbyRestaurantsTitle,
+                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, 0, AmansiSpacing.m, 80),
+                        child: RestaurantResults(
+                          filter: _filter,
+                          onClearFilters: () => setState(() => _filter = const RestaurantFilter()),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
-      body: const ShimmerListView(itemCount: 6),
     );
+  }
+}
+
+class _Categories extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return ref
+        .watch(categoryListProvider)
+        .when(
+          loading: () => const Row(
+            children: [
+              ShimmerBox(width: 48, height: 48, borderRadius: 14),
+              SizedBox(width: AmansiSpacing.m),
+              ShimmerBox(width: 48, height: 48, borderRadius: 14),
+              SizedBox(width: AmansiSpacing.m),
+              ShimmerBox(width: 48, height: 48, borderRadius: 14),
+            ],
+          ),
+          error: (error, _) => ErrorRetryView(error: error, onRetry: () => ref.invalidate(categoryListProvider)),
+          data: (items) => items.isEmpty
+              ? Text(l10n.allCategoriesEmptyMessage)
+              : AmansiPagedGrid(
+                  itemHeight: 100,
+                  children: [
+                    for (final (index, category) in items.indexed)
+                      AmansiCategoryTile(
+                        tint: AmansiCategoryTile.pastelAt(index),
+                        glyph: categoryIconFor(category.name),
+                        label: category.name,
+                        logoUrl: category.iconUrl,
+                        onTap: () => Navigator.of(
+                          context,
+                        ).push(MaterialPageRoute<void>(builder: (_) => CategoryBrowseScreen(category: category))),
+                      ),
+                  ],
+                ),
+        );
   }
 }

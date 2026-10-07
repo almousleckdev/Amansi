@@ -1,13 +1,11 @@
 package com.amansi.customeridentity.interfaces;
 
 import com.amansi.customeridentity.application.CustomerAdminService;
-import com.amansi.customeridentity.application.CustomerAdminService.CustomerListPage;
-import com.amansi.customeridentity.application.CustomerAdminService.CustomerSummary;
+import com.amansi.customeridentity.application.CustomerListPage;
+import com.amansi.customeridentity.application.CustomerAdminServiceCustomerSummary;
 import com.amansi.customeridentity.domain.CustomerAccountStatus;
 import com.amansi.customeridentity.domain.CustomerSignInMethod;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -41,7 +39,7 @@ public class CustomerAdminController {
     }
 
     @GetMapping("/{customerId}")
-    public CustomerSummary detail(@PathVariable UUID customerId) {
+    public CustomerAdminServiceCustomerSummary detail(@PathVariable UUID customerId) {
         return service.detail(customerId);
     }
 
@@ -63,6 +61,4 @@ public class CustomerAdminController {
         service.delete(customerId, request.reason());
     }
 
-    public record ReasonRequest(@NotBlank @Size(max = 1000) String reason) {
-    }
 }

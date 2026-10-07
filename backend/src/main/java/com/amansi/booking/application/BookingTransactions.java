@@ -1,0 +1,113 @@
+package com.amansi.booking.application;
+
+import com.amansi.booking.domain.Booking;
+import com.amansi.booking.domain.BookingRepository;
+import com.amansi.booking.domain.BookingSlot;
+import com.amansi.customeridentity.application.CustomerScoped;
+import com.amansi.platform.api.ConflictException;
+import com.amansi.platform.api.ResourceNotFoundException;
+import com.amansi.sharedkernel.Page;
+import com.amansi.sharedkernel.PageRequest;
+import org.jspecify.annotations.Nullable;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Consumer;
+
+@Service
+public class BookingTransactions {
+
+    private final BookingRepository repository;
+    private final ApplicationEventPublisher events;
+    private final Clock clock;
+
+    public BookingTransactions(BookingRepository repository, ApplicationEventPublisher events, Clock clock) {
+        this.events = events;
+        this.repository = repository;
+        this.clock = clock;
+    }
+
+    @Transactional
+    @CustomerScoped
+    public Booking insert(Booking booking, BookingSlot slot) {
+        try {
+            repository.insert(booking, slot.start());
+        } catch (DuplicateKeyException duplicate) {
+            throw alreadyBooked();
+        }
+        events.publishEvent(new BookingRequested(
+            booking.businessId(), booking.locationName(), booking.startsAt(), booking.partySize()));
+        return booking;
+    }
+
+    @Transactional
+    @CustomerScoped
+    public Booking revise(UUID bookingId, BookingSlot slot, Consumer<Booking> change) {
+        var booking = repository.findById(bookingId)
+            .orElseThrow(() -> new ResourceNotFoundException("booking not found"));
+        var previous = booking.status();
+        change.accept(booking);
+        try {
+            if (!repository.revise(booking, previous, slot.start())) {
+                throw changedMeanwhile();
+            }
+        } catch (DuplicateKeyException duplicate) {
+            throw alreadyBooked();
+        }
+        return booking;
+    }
+
+    @Transactional(readOnly = true)
+    @CustomerScoped
+    public Page<Booking> list(@Nullable UUID locationId, PageRequest pageRequest) {
+        return repository.listForCustomer(locationId, pageRequest);
+    }
+
+    @Transactional(readOnly = true)
+    @CustomerScoped
+    public Booking get(UUID bookingId) {
+        return repository.findById(bookingId)
+            .filter(booking -> !booking.hiddenByCustomer())
+            .orElseThrow(() -> new ResourceNotFoundException("booking not found"));
+    }
+
+    @Transactional
+    @CustomerScoped
+    public void delete(UUID bookingId) {
+        var booking = repository.findById(bookingId)
+            .filter(found -> !found.hiddenByCustomer())
+            .orElseThrow(() -> new ResourceNotFoundException("booking not found"));
+        var previous = booking.status();
+        booking.hideFromCustomer(clock.instant());
+        if (!repository.update(booking, previous)) {
+            throw changedMeanwhile();
+        }
+    }
+
+    @Transactional
+    @CustomerScoped
+    public Booking cancel(UUID bookingId, String reason) {
+        var booking = repository.findById(bookingId)
+            .orElseThrow(() -> new ResourceNotFoundException("booking not found"));
+        var previous = booking.status();
+        booking.cancelByCustomer(clock.instant(), reason);
+        if (!repository.update(booking, previous)) {
+            throw changedMeanwhile();
+        }
+        return booking;
+    }
+
+    private static ConflictException alreadyBooked() {
+        return new ConflictException(
+            "you already have a booking at this restaurant for that time", "BOOKING_ALREADY_BOOKED", Map.of());
+    }
+
+    private static ConflictException changedMeanwhile() {
+        return new ConflictException("the booking changed while it was being updated, please refresh");
+    }
+}

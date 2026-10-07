@@ -19,6 +19,12 @@ public class DriverProfileController {
         this.service = service;
     }
 
+    @GetMapping
+    public DriverProfileResponse get() {
+        var accountId = AuthenticatedActorContext.current().orElseThrow().accountId();
+        return DriverProfileResponse.from(service.viewOf(accountId));
+    }
+
     @PutMapping("/personal-info")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void updatePersonalInfo(@Valid @RequestBody UpdatePersonalInfoRequest request) {

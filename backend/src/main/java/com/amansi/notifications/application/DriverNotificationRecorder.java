@@ -1,0 +1,66 @@
+package com.amansi.notifications.application;
+
+import com.amansi.deliverydispatch.application.DeliveryCancelled;
+import com.amansi.deliverydispatch.application.DeliveryCompleted;
+import com.amansi.deliverydispatch.application.DeliveryOfferMade;
+import com.amansi.notifications.domain.Notification;
+import com.amansi.notifications.domain.NotificationRepository;
+import com.amansi.notifications.domain.NotificationType;
+import com.amansi.paymentscommission.application.WithdrawalResolved;
+import com.amansi.paymentscommission.application.WithdrawalOutcome;
+import org.springframework.modulith.events.ApplicationModuleListener;
+import org.springframework.stereotype.Component;
+
+import java.time.Clock;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+@Component
+class DriverNotificationRecorder {
+
+    private final NotificationRepository notifications;
+    private final Clock clock;
+
+    DriverNotificationRecorder(NotificationRepository notifications, Clock clock) {
+        this.notifications = notifications;
+        this.clock = clock;
+    }
+
+    @ApplicationModuleListener
+    void on(DeliveryOfferMade event) {
+        record(event.driverId(), NotificationType.NEW_DELIVERY_OFFER, Map.of(
+            "pickupName", event.pickupName(), "distanceMeters", Long.toString(event.pickupDistanceMeters())));
+    }
+
+    @ApplicationModuleListener
+    void on(DeliveryCancelled event) {
+        record(event.driverId(), NotificationType.DELIVERY_CANCELLED, Map.of("orderReference", event.orderReference()));
+    }
+
+    @ApplicationModuleListener
+    void on(DeliveryCompleted event) {
+        record(event.driverId(), NotificationType.EARNING_ADDED, Map.of(
+            "orderReference", event.orderReference(),
+            "amountMinorUnits", Long.toString(event.earning().amountMinorUnits()),
+            "currency", event.earning().currency().name()));
+    }
+
+    @ApplicationModuleListener
+    void on(WithdrawalResolved event) {
+        var params = new HashMap<String, String>();
+        params.put("amountMinorUnits", Long.toString(event.amount().amountMinorUnits()));
+        params.put("currency", event.amount().currency().name());
+        if (event.reason() != null) {
+            params.put("reason", event.reason());
+        }
+        record(
+            event.driverId(),
+            event.outcome() == WithdrawalOutcome.PAID ? NotificationType.WITHDRAWAL_PAID : NotificationType.WITHDRAWAL_REJECTED,
+            params);
+    }
+
+    private void record(UUID driverId, NotificationType type, Map<String, String> params) {
+        notifications.insert(Notification.create(driverId, type, params, clock.instant()));
+    }
+}

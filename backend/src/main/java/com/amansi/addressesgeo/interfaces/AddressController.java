@@ -37,7 +37,10 @@ public class AddressController {
     @ResponseStatus(HttpStatus.CREATED)
     public AddressResponse create(@Valid @RequestBody SaveAddressRequest request) {
         return AddressResponse.from(service.create(
-            currentCustomerId(), request.label(), pinOf(request), request.landmark(), request.deliveryNote()));
+            currentCustomerId(), request.label(), pinOf(request), request.landmark(), request.deliveryNote(),
+            request.recipientName(), request.recipientPhone(), request.recipientGender(), request.street(),
+            request.neighborhood(),
+            request.city(), request.buildingDetails()));
     }
 
     @GetMapping("/{addressId}")
@@ -48,7 +51,10 @@ public class AddressController {
     @PutMapping("/{addressId}")
     public AddressResponse update(@PathVariable UUID addressId, @Valid @RequestBody SaveAddressRequest request) {
         return AddressResponse.from(service.update(
-            currentCustomerId(), addressId, request.label(), pinOf(request), request.landmark(), request.deliveryNote()));
+            currentCustomerId(), addressId, request.label(), pinOf(request), request.landmark(), request.deliveryNote(),
+            request.recipientName(), request.recipientPhone(), request.recipientGender(), request.street(),
+            request.neighborhood(),
+            request.city(), request.buildingDetails()));
     }
 
     @PostMapping("/{addressId}/default")

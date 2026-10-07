@@ -3,6 +3,7 @@ package com.amansi.addressesgeo.interfaces;
 import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
+import com.amansi.testsupport.PostgresRedisIntegrationTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,15 +11,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.utility.DockerImageName;
 
 import java.time.Duration;
 import java.util.UUID;
@@ -32,34 +26,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@Testcontainers
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-class AddressControllerIntegrationTests {
-
-    @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgis/postgis:18-3.6-alpine").asCompatibleSubstituteFor("postgres"))
-        .withUsername("postgres")
-        .withPassword("postgres")
-        .withDatabaseName("amansi")
-        .withInitScript("db-init/roles.sql");
-
-    @Container
-    static GenericContainer<?> redis = new GenericContainer<>(DockerImageName.parse("redis:7-alpine"))
-        .withExposedPorts(6379);
-
-    @DynamicPropertySource
-    static void properties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", () -> "amansi_app");
-        registry.add("spring.datasource.password", () -> "amansi_app");
-        registry.add("spring.flyway.url", postgres::getJdbcUrl);
-        registry.add("spring.flyway.user", () -> "postgres");
-        registry.add("spring.flyway.password", () -> "postgres");
-        registry.add("spring.data.redis.host", redis::getHost);
-        registry.add("spring.data.redis.port", () -> redis.getMappedPort(6379));
-    }
+class AddressControllerIntegrationTests extends PostgresRedisIntegrationTest {
 
     private static final String BASE = "/api/v1/customer/addresses";
     private static final Pattern ID = Pattern.compile("\"id\"\\s*:\\s*\"([0-9a-f-]{36})\"");
@@ -85,7 +55,8 @@ class AddressControllerIntegrationTests {
 
     private static String body(String label, String latitude, String longitude, String landmark, String note) {
         return """
-            {"label":"%s","latitude":%s,"longitude":%s,"landmark":"%s"%s}
+            {"label":"%s","latitude":%s,"longitude":%s,"landmark":"%s","recipientName":"Awa Traore",\
+            "recipientPhone":"+22370000000"%s}
             """.formatted(label, latitude, longitude, landmark, note == null ? "" : ",\"deliveryNote\":\"" + note + "\"");
     }
 
@@ -130,6 +101,8 @@ class AddressControllerIntegrationTests {
             .andExpect(jsonPath("$.longitude").value(-8.0029))
             .andExpect(jsonPath("$.landmark").value("blue gate near Total station"))
             .andExpect(jsonPath("$.deliveryNote").value("call on arrival"))
+            .andExpect(jsonPath("$.recipientName").value("Awa Traore"))
+            .andExpect(jsonPath("$.recipientPhone").value("+22370000000"))
             .andExpect(jsonPath("$.isDefault").value(true))
             .andExpect(jsonPath("$.createdAt").exists())
             .andExpect(jsonPath("$.updatedAt").exists())
@@ -169,7 +142,8 @@ class AddressControllerIntegrationTests {
         mockMvc.perform(put(BASE + "/" + work).header("Authorization", customerToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                    {"label":"Office","latitude":12.7,"longitude":-8.1,"landmark":"green door","deliveryNote":"ring twice","isDefault":true}
+                    {"label":"Office","latitude":12.7,"longitude":-8.1,"landmark":"green door","deliveryNote":"ring twice",\
+                    "recipientName":"Awa Traore","recipientPhone":"+22370000000","isDefault":true}
                     """))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.label").value("Office"))
@@ -234,7 +208,8 @@ class AddressControllerIntegrationTests {
     void aCustomerIdInTheBodyIsIgnored() throws Exception {
         var victim = UUID.randomUUID();
         var json = """
-            {"label":"Home","latitude":12.6,"longitude":-8.0,"landmark":"blue gate","customerId":"%s"}
+            {"label":"Home","latitude":12.6,"longitude":-8.0,"landmark":"blue gate","recipientName":"Awa Traore",\
+            "recipientPhone":"+22370000000","customerId":"%s"}
             """.formatted(victim);
 
         var id = create(customerToken, json);
@@ -247,7 +222,8 @@ class AddressControllerIntegrationTests {
     void anIsDefaultValueInACreateBodyDoesNotForceTheDefault() throws Exception {
         create(customerToken, valid("Home"));
         var json = """
-            {"label":"Work","latitude":12.6,"longitude":-8.0,"landmark":"blue gate","isDefault":true}
+            {"label":"Work","latitude":12.6,"longitude":-8.0,"landmark":"blue gate","recipientName":"Awa Traore",\
+            "recipientPhone":"+22370000000","isDefault":true}
             """;
 
         mockMvc.perform(post(BASE).header("Authorization", customerToken)
@@ -327,5 +303,28 @@ class AddressControllerIntegrationTests {
 
         mockMvc.perform(get(BASE).header("Authorization", customerToken))
             .andExpect(jsonPath("$.length()").value(10));
+    }
+
+    @Test
+    void theRecipientGenderIsOptionalAndComesBackInTheAddress() throws Exception {
+        var withGender = valid("Home").replace("\"recipientPhone\"", "\"recipientGender\":\"FEMALE\",\"recipientPhone\"");
+
+        mockMvc.perform(post(BASE).header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content(withGender))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.recipientGender").value("FEMALE"));
+        mockMvc.perform(post(BASE).header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content(valid("Work")))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.recipientGender").doesNotExist());
+    }
+
+    @Test
+    void anUnknownGenderIsABadRequest() throws Exception {
+        var unknown = valid("Home").replace("\"recipientPhone\"", "\"recipientGender\":\"OTHER\",\"recipientPhone\"");
+
+        mockMvc.perform(post(BASE).header("Authorization", customerToken)
+                .contentType(MediaType.APPLICATION_JSON).content(unknown))
+            .andExpect(status().isBadRequest());
     }
 }

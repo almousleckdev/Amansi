@@ -11,3 +11,5 @@ export const SUSPENDED_PATH = "/suspended";
 export const REJECTED_PATH = "/rejected";
 export const CHANGE_PASSWORD_PATH = "/change-password";
 export const DEFAULT_AUTHENTICATED_PATH = "/dashboard";
+export const SESSION_EXPIRED_PATH = "/api/auth/session-expired";
+export const RESUBMIT_PATH = "/rejected/resubmit";

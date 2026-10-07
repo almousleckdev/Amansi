@@ -9,7 +9,7 @@ import GoogleMaps
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
 
-    GMSServices.provideAPIKey("AIzaSyCQy4Z0a5WO2W0U60Zsqzm7neNWwCZV3Cs")
+    GMSServices.provideAPIKey(Bundle.main.object(forInfoDictionaryKey: "GMSApiKey") as? String ?? "")
 
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }

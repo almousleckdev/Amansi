@@ -2,8 +2,10 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/providers/network_providers.dart';
+import '../../../../../l10n/generated/app_localizations.dart';
 import '../../providers/rider_onboarding_provider.dart';
-import 'phone_entry_step.dart';
+import '../resubmit_application_screen.dart';
+import '../../../../../app/session_gate.dart';
 
 class WaitingApprovalStep extends ConsumerStatefulWidget {
   const WaitingApprovalStep({super.key});
@@ -42,7 +44,7 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
     await ref.read(authTokenStoreProvider).clear();
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (context) => const PhoneEntryStep()),
+      MaterialPageRoute<void>(builder: (context) => const SessionGate()),
       (route) => false,
     );
   }
@@ -53,19 +55,19 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
         return const _Restriction(
           title: 'Application Rejected',
           intro: 'Your application was not approved for the following reason:',
-          icon: Icons.cancel_outlined,
+          icon: AmansiIcons.cancelled,
         );
       case 'SUSPENDED':
         return const _Restriction(
           title: 'Account Suspended',
           intro: 'Your account has been suspended for the following reason:',
-          icon: Icons.pause_circle_outline,
+          icon: AmansiIcons.paused,
         );
       case 'DEACTIVATED':
         return const _Restriction(
           title: 'Account Deactivated',
           intro: 'Your account has been deactivated for the following reason:',
-          icon: Icons.block,
+          icon: AmansiIcons.blocked,
         );
       default:
         return null;
@@ -81,6 +83,7 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final onboarding = ref.watch(riderOnboardingProvider);
     final statusReason = onboarding.statusReason;
     final restriction = _restrictionFor(onboarding.accountStatus);
@@ -102,8 +105,8 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
                     child: child,
                   );
                 },
-                child: Icon(
-                  restriction?.icon ?? Icons.hourglass_empty,
+                child: AmansiIcon(
+                  restriction?.icon ?? AmansiIcons.waiting,
                   size: 80,
                   color: restriction == null ? AmansiColors.primary : Colors.red,
                 ),
@@ -112,7 +115,7 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
               Text(
                 restriction?.title ?? 'Waiting for Approval',
                 style: const TextStyle(
-                  fontSize: 26,
+                  fontSize: 18,
                   fontWeight: FontWeight.w600,
                   color: Colors.black,
                 ),
@@ -123,10 +126,34 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
                 restriction != null
                     ? _restrictionMessage(restriction, statusReason)
                     : 'Your registration has been submitted and your documents are being reviewed.\n\nYou will be notified when your account is approved. You cannot access delivery operations until approved.',
-                style: const TextStyle(color: AmansiColors.textMuted, fontSize: 16, height: 1.5),
+                style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14, height: 1.5),
                 textAlign: TextAlign.center,
               ),
               const Spacer(),
+              if (onboarding.accountStatus == 'REJECTED' && onboarding.canResubmit && onboarding.onboardingToken != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: AmansiButton(
+                      label: l10n.resubmitFixApplicationAction,
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => ResubmitApplicationScreen(token: onboarding.onboardingToken!),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              if (onboarding.accountStatus == 'REJECTED' && !onboarding.canResubmit)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Text(
+                    l10n.resubmitFinalDecisionNote,
+                    style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13, height: 1.4),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
               SizedBox(
                 width: double.infinity,
                 child: AmansiButton(
@@ -148,5 +175,5 @@ class _Restriction {
 
   final String title;
   final String intro;
-  final IconData icon;
+  final AmansiIconData icon;
 }

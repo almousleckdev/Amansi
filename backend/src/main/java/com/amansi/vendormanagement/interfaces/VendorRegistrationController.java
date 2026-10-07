@@ -40,6 +40,7 @@ public class VendorRegistrationController {
             @RequestPart MultipartFile ownerIdFront,
             @RequestPart MultipartFile ownerIdBack,
             @RequestPart(required = false) MultipartFile logo,
+            @RequestParam UUID primaryCategoryId,
             @RequestParam(required = false) List<UUID> categoryIds,
             @RequestParam(required = false) List<String> suggestedCategories) {
 
@@ -48,7 +49,7 @@ public class VendorRegistrationController {
         var result = service.submitRegistration(
             staffAccountId, password, legalName, displayName, PhoneNumber.of(businessPhoneNumber), Email.of(businessEmail),
             businessType, certificate, ownerFullName, ownerIdDocumentType, ownerIdFront, ownerIdBack,
-            logo, categoryIds != null ? categoryIds : List.of(),
+            logo, primaryCategoryId, categoryIds != null ? categoryIds : List.of(),
             suggestedCategories != null ? suggestedCategories : List.of());
 
         return BusinessRegistrationResponse.from(result);

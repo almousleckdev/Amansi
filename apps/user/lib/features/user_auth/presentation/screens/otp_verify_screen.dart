@@ -1,16 +1,12 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../../../core/network/api_error_localizer.dart';
 import '../providers/auth_notifier.dart';
+import '../providers/auth_state.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../home/presentation/screens/home_screen.dart';
-
-enum OtpVerifyMode {
-  login,
-  linkAfterOAuth,
-}
+import '../../../../app/app_shell.dart';
+import 'otp_verify_mode.dart';
 
 class OtpVerifyScreen extends ConsumerStatefulWidget {
   const OtpVerifyScreen({
@@ -81,7 +77,7 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
       if (next.successEvent == 'verifyOtpAndLogin' || next.successEvent == 'completePhoneLink') {
         ref.read(authNotifierProvider.notifier).clearSuccess();
         Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
+          MaterialPageRoute<void>(builder: (_) => const AppShell()),
           (route) => false,
         );
       } else if (next.successEvent == 'requestOtp' || next.successEvent == 'requestLinkPhoneOtp') {
@@ -125,7 +121,7 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
             const SizedBox(height: AmansiSpacing.l),
             SizedBox(
               height: 24.0,
-              child: authState.isLoading ? const Center(child: CircularProgressIndicator()) : null,
+              child: authState.isLoading ? const Center(child: CircularProgressIndicator.adaptive()) : null,
             ),
             Center(
               child: AmansiCountdownLink(

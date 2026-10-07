@@ -6,17 +6,19 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../../../../core/network/api_error_localizer.dart';
-import '../../../../core/network/api_exception.dart';
+import '../../../../core/network/api_error_kind.dart';
 import '../../../../core/providers/network_providers.dart';
 import '../providers/auth_notifier.dart';
+import '../providers/auth_state.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/oauth_result.dart';
 
 import '../widgets/legal_consent_row.dart';
+import 'otp_verify_mode.dart';
 import 'otp_verify_screen.dart';
+import 'phone_entry_mode.dart';
 import 'phone_entry_screen.dart';
-import 'set_initial_password_screen.dart';
-import '../../../home/presentation/screens/home_screen.dart';
+import '../../../../app/app_shell.dart';
 
 
 
@@ -90,9 +92,7 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).errorGeneric)),
-        );
+        showAmansiMessage(context, AppLocalizations.of(context).errorGeneric);
       }
     } finally {
       if (mounted) setState(() => _isSocialSigningIn = false);
@@ -120,7 +120,7 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
         );
         if (mounted) {
           Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
+            MaterialPageRoute<void>(builder: (_) => const AppShell()),
             (route) => false,
           );
         }
@@ -137,19 +137,11 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
       if (next.successEvent == 'loginWithPassword') {
         ref.read(authNotifierProvider.notifier).clearSuccess();
         Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
+          MaterialPageRoute<void>(builder: (_) => const AppShell()),
           (route) => false,
         );
       } else if (next.error != null) {
-        if (next.error!.kind == ApiErrorKind.passwordNotSet) {
-          ref.read(authNotifierProvider.notifier).clearError();
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => SetInitialPasswordScreen(phoneNumber: phone),
-            ),
-          );
-        } else if (next.error!.kind == ApiErrorKind.accountNotFound) {
+        if (next.error!.kind == ApiErrorKind.passwordNotSet || next.error!.kind == ApiErrorKind.accountNotFound) {
           ref.read(authNotifierProvider.notifier).requestOtp(phone);
           Navigator.push(
             context,
@@ -192,14 +184,14 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
                             onTap: () => Navigator.of(context).canPop()
                                 ? Navigator.of(context).pop()
                                 : null,
-                            child: const Icon(Icons.close, color: AmansiColors.primary, size: 32),
+                            child: const AmansiIcon(AmansiIcons.close, color: AmansiColors.primary, size: 32),
                           ),
                         ],
                       ),
                       const SizedBox(height: 60),
                       Text(
                         l10n.passwordLoginTitle,
-                        style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w400, color: Colors.black),
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w400, color: Colors.black),
                       ),
                       const SizedBox(height: 60),
                       PhoneNumberField(

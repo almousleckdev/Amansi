@@ -5,46 +5,16 @@ import com.amansi.platform.api.ExpiredResourceException;
 import com.amansi.platform.api.InvalidCredentialsException;
 import com.amansi.platform.api.RateLimitedException;
 import com.amansi.sharedkernel.PhoneNumber;
+import com.amansi.testsupport.PostgresRedisIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.utility.DockerImageName;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@Testcontainers
 @SpringBootTest
-class OtpServiceIntegrationTests {
-
-    @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgis/postgis:18-3.6-alpine").asCompatibleSubstituteFor("postgres"))
-        .withUsername("postgres")
-        .withPassword("postgres")
-        .withDatabaseName("amansi")
-        .withInitScript("db-init/roles.sql");
-
-    @Container
-    static GenericContainer<?> redis = new GenericContainer<>(DockerImageName.parse("redis:7-alpine"))
-        .withExposedPorts(6379);
-
-    @DynamicPropertySource
-    static void datasourceProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", () -> "amansi_app");
-        registry.add("spring.datasource.password", () -> "amansi_app");
-        registry.add("spring.flyway.url", postgres::getJdbcUrl);
-        registry.add("spring.flyway.user", () -> "postgres");
-        registry.add("spring.flyway.password", () -> "postgres");
-        registry.add("spring.data.redis.host", redis::getHost);
-        registry.add("spring.data.redis.port", () -> redis.getMappedPort(6379));
-    }
+class OtpServiceIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Autowired
     OtpService otpService;
@@ -92,7 +62,7 @@ class OtpServiceIntegrationTests {
     }
 
     @Test
-    void fiveWrongAttemptsInvalidatesTheCodeEarly() {
+    void fiveWrongAttemptsLockVerificationForThePhoneEvenAfterANewCode() {
         var phone = PhoneNumber.of("+22370000005");
         otpService.requestOtp(phone, OtpPurpose.CUSTOMER_PHONE_AUTH);
 
@@ -101,7 +71,10 @@ class OtpServiceIntegrationTests {
         }
 
         assertThatThrownBy(() -> otpService.verifyOtp(phone, OtpPurpose.CUSTOMER_PHONE_AUTH, "0000"))
-            .isInstanceOf(ExpiredResourceException.class);
+            .isInstanceOf(RateLimitedException.class);
+        otpService.requestOtp(phone, OtpPurpose.CUSTOMER_PHONE_AUTH);
+        assertThatThrownBy(() -> otpService.verifyOtp(phone, OtpPurpose.CUSTOMER_PHONE_AUTH, "0000"))
+            .isInstanceOf(RateLimitedException.class);
     }
 
     @Test

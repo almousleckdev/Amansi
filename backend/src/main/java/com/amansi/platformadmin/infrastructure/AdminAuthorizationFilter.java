@@ -46,6 +46,7 @@ public class AdminAuthorizationFilter extends OncePerRequestFilter {
             AuthenticatedActorContext.current()
                 .filter(token -> token.actorType() == ActorType.PLATFORM_ADMIN)
                 .flatMap(token -> adminUserRepository.findById(token.accountId()))
+                .filter(admin -> admin.isActive())
                 .ifPresent(admin -> {
                     Set<Permission> permissions = admin.roleIds().stream()
                         .flatMap(roleId -> roleRepository.findById(roleId).stream())

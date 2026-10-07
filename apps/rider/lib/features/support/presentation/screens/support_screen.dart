@@ -1,0 +1,108 @@
+import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/providers/external_actions_provider.dart';
+import '../../../../core/widgets/menu_row.dart';
+import '../../../../core/widgets/rider_page.dart';
+import '../../../../l10n/generated/app_localizations.dart';
+import '../../data/feedback_kind.dart';
+import '../../data/support_category.dart';
+import '../providers/support_contacts_provider.dart';
+import 'emergency_screen.dart';
+import 'faq_screen.dart';
+import 'feedback_screen.dart';
+import 'report_issue_screen.dart';
+
+class SupportScreen extends ConsumerWidget {
+  const SupportScreen({super.key});
+
+  void _open(BuildContext context, Widget screen) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+  }
+
+  Future<void> _callSupport(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final phone = (await ref.read(supportContactsProvider.future)).supportPhone;
+    if (phone == null) {
+      if (context.mounted) showAmansiMessage(context, l10n.supportPhoneUnavailable);
+      return;
+    }
+    final opened = await ref.read(externalActionsProvider).call(phone);
+    if (!opened && context.mounted) showAmansiMessage(context, l10n.callFailed);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return RiderPage(
+      title: l10n.supportTitle,
+      showBack: true,
+      body: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: AmansiSpacing.s),
+        children: [
+          MenuRow(
+            icon: AmansiIcons.help,
+            title: l10n.faqTitle,
+            subtitle: l10n.faqSubtitle,
+            onTap: () => _open(context, const FaqScreen()),
+          ),
+          MenuRow(
+            icon: AmansiIcons.phone,
+            title: l10n.contactSupportTitle,
+            subtitle: l10n.contactSupportSubtitle,
+            onTap: () => _callSupport(context, ref),
+          ),
+          MenuRow(
+            icon: AmansiIcons.deliveries,
+            title: l10n.issueDeliveryTitle,
+            subtitle: l10n.issueDeliverySubtitle,
+            onTap: () => _open(context, const ReportIssueScreen(category: SupportCategory.deliveryIssue)),
+          ),
+          MenuRow(
+            icon: AmansiIcons.profile,
+            title: l10n.issueCustomerTitle,
+            subtitle: l10n.issueCustomerSubtitle,
+            onTap: () => _open(context, const ReportIssueScreen(category: SupportCategory.customerIssue)),
+          ),
+          MenuRow(
+            icon: AmansiIcons.restaurant,
+            title: l10n.issueRestaurantTitle,
+            subtitle: l10n.issueRestaurantSubtitle,
+            onTap: () => _open(context, const ReportIssueScreen(category: SupportCategory.restaurantIssue)),
+          ),
+          MenuRow(
+            icon: AmansiIcons.rider,
+            title: l10n.accidentTitle,
+            subtitle: l10n.accidentSubtitle,
+            onTap: () => _open(context, const EmergencyScreen()),
+          ),
+          MenuRow(
+            icon: AmansiIcons.cart,
+            title: l10n.lostOrderTitle,
+            subtitle: l10n.lostOrderSubtitle,
+            onTap: () => _open(context, const ReportIssueScreen(category: SupportCategory.lostOrder)),
+          ),
+          MenuRow(
+            icon: AmansiIcons.help,
+            title: l10n.feedbackIssueTitle,
+            subtitle: l10n.feedbackIssueSubtitle,
+            onTap: () => _open(context, const FeedbackScreen(kind: FeedbackKind.issue)),
+          ),
+          MenuRow(
+            icon: AmansiIcons.help,
+            title: l10n.feedbackImprovementTitle,
+            subtitle: l10n.feedbackImprovementSubtitle,
+            onTap: () => _open(context, const FeedbackScreen(kind: FeedbackKind.improvement)),
+          ),
+          MenuRow(
+            icon: AmansiIcons.help,
+            title: l10n.feedbackReviewTitle,
+            subtitle: l10n.feedbackReviewSubtitle,
+            onTap: () => _open(context, const FeedbackScreen(kind: FeedbackKind.review)),
+          ),
+        ],
+      ),
+    );
+  }
+}

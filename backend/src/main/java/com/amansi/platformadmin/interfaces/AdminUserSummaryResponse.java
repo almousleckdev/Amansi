@@ -1,7 +1,6 @@
 package com.amansi.platformadmin.interfaces;
 
-import com.amansi.platformadmin.application.AdminUserService.AdminUserSummary;
-import com.amansi.platformadmin.application.AdminUserService.RoleRef;
+import com.amansi.platformadmin.application.AdminUserSummary;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
@@ -11,13 +10,6 @@ import java.util.UUID;
 public record AdminUserSummaryResponse(
     UUID id, String username, String status, boolean mustChangePassword, @Nullable Instant lockedUntil,
     Instant createdAt, List<RoleRefResponse> roles) {
-
-    public record RoleRefResponse(UUID id, String name) {
-
-        static RoleRefResponse from(RoleRef role) {
-            return new RoleRefResponse(role.id(), role.name());
-        }
-    }
 
     public static AdminUserSummaryResponse from(AdminUserSummary summary) {
         return new AdminUserSummaryResponse(

@@ -13,7 +13,7 @@ class CategorySuggestionTests {
     private static final Instant NOW = Instant.parse("2026-09-24T10:00:00Z");
 
     private CategorySuggestion pending() {
-        return CategorySuggestion.submit(CategoryKind.CUISINE, "  Ethiopian  ", UUID.randomUUID(), NOW);
+        return CategorySuggestion.submit(CategorySuggestionKind.BUSINESS, "  Ethiopian  ", UUID.randomUUID(), NOW);
     }
 
     @Test
@@ -26,7 +26,7 @@ class CategorySuggestionTests {
 
     @Test
     void aBlankSuggestionIsRejected() {
-        assertThatThrownBy(() -> CategorySuggestion.submit(CategoryKind.CUISINE, " ", UUID.randomUUID(), NOW))
+        assertThatThrownBy(() -> CategorySuggestion.submit(CategorySuggestionKind.BUSINESS, " ", UUID.randomUUID(), NOW))
             .isInstanceOf(IllegalArgumentException.class);
     }
 

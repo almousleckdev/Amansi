@@ -2,16 +2,20 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { LifeBuoy, LogOut, XCircle } from "lucide-react";
+import Link from "next/link";
+import { FilePenLine, LifeBuoy, LogOut, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LogoutDialog } from "@/components/layout/logout-dialog";
+import { RESUBMIT_PATH } from "@/lib/auth/constants";
 
 export function RejectedApplicationCard({
   businessDisplayName,
   rejectionReason,
+  canResubmit,
 }: {
   businessDisplayName: string;
   rejectionReason: string | null;
+  canResubmit: boolean;
 }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
 
@@ -32,7 +36,25 @@ export function RejectedApplicationCard({
           </div>
         ) : null}
 
-        <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
+        {canResubmit ? (
+          <div className="mt-6">
+            <Button className="w-full gap-2" asChild>
+              <Link href={RESUBMIT_PATH}>
+                <FilePenLine className="size-4" />
+                Fix and resubmit
+              </Link>
+            </Button>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Your account is kept. Update your details or documents and send them back for review.
+            </p>
+          </div>
+        ) : (
+          <p className="mt-4 text-sm text-muted-foreground">
+            This decision is final and the application cannot be resubmitted. Contact support if you think this is a mistake.
+          </p>
+        )}
+
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-center">
           <Button variant="outline" size="sm" asChild>
             <a href="mailto:support@amansi.com" className="gap-2">
               <LifeBuoy className="size-4" />

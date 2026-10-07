@@ -17,17 +17,11 @@ import com.amansi.platformadmin.domain.AuditLogFilter;
 import com.amansi.platformadmin.domain.AuditResult;
 import com.amansi.platformadmin.domain.Permission;
 import com.amansi.sharedkernel.PhoneNumber;
+import com.amansi.testsupport.PostgresRedisIntegrationTest;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.utility.DockerImageName;
 
 import java.time.Instant;
 import java.util.Set;
@@ -36,32 +30,8 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@Testcontainers
 @SpringBootTest
-class DriverApplicationReviewIntegrationTests {
-
-    @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgis/postgis:18-3.6-alpine").asCompatibleSubstituteFor("postgres"))
-        .withUsername("postgres")
-        .withPassword("postgres")
-        .withDatabaseName("amansi")
-        .withInitScript("db-init/roles.sql");
-
-    @Container
-    static GenericContainer<?> redis = new GenericContainer<>(DockerImageName.parse("redis:7-alpine"))
-        .withExposedPorts(6379);
-
-    @DynamicPropertySource
-    static void properties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", () -> "amansi_app");
-        registry.add("spring.datasource.password", () -> "amansi_app");
-        registry.add("spring.flyway.url", postgres::getJdbcUrl);
-        registry.add("spring.flyway.user", () -> "postgres");
-        registry.add("spring.flyway.password", () -> "postgres");
-        registry.add("spring.data.redis.host", redis::getHost);
-        registry.add("spring.data.redis.port", () -> redis.getMappedPort(6379));
-    }
+class DriverApplicationReviewIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Autowired
     DriverApplicationReviewService reviewService;
@@ -71,6 +41,9 @@ class DriverApplicationReviewIntegrationTests {
 
     @Autowired
     AuditLogService auditLogService;
+
+    @Autowired
+    DriverProfileService profileService;
 
     @Autowired
     DriverAccountRepository accountRepository;
@@ -236,5 +209,89 @@ class DriverApplicationReviewIntegrationTests {
 
         assertThatThrownBy(() -> reviewService.suspend(account.id(), " ")).isInstanceOf(IllegalArgumentException.class);
         assertThat(reviewService.detail(account.id()).summary().status()).isEqualTo(DriverAccountStatus.APPROVED);
+    }
+
+    @Test
+    void aRejectedDriverFixesTheApplicationResubmitsAndIsReviewedAgain() {
+        var account = newAccount("+22370100050", true);
+        actAsAdmin(ALL_DRIVER_PERMISSIONS);
+        reviewService.reject(account.id(), "Please upload all the required documents, thank you");
+
+        var rejected = profileService.viewOf(account.id());
+        assertThat(rejected.status()).isEqualTo(DriverAccountStatus.REJECTED);
+        assertThat(rejected.statusReason()).isEqualTo("Please upload all the required documents, thank you");
+        assertThat(rejected.canResubmit()).isTrue();
+        assertThat(rejected.submitted()).isFalse();
+        assertThat(rejected.firstName()).isEqualTo("Aminata");
+        assertThat(rejected.profilePhotoUrl()).isEqualTo("https://files/photo.jpg");
+
+        profileService.updatePersonalInfo(account.id(), "Aminata", "Traore", "District de Bamako", "Bamako");
+        profileService.submitProfile(account.id());
+
+        var resubmitted = profileService.viewOf(account.id());
+        assertThat(resubmitted.status()).isEqualTo(DriverAccountStatus.PENDING_APPROVAL);
+        assertThat(resubmitted.statusReason()).isNull();
+        assertThat(resubmitted.resubmissionCount()).isEqualTo(1);
+        assertThat(resubmitted.lastName()).isEqualTo("Traore");
+        var summary = reviewService.list().stream().filter(item -> item.id().equals(account.id())).findFirst().orElseThrow();
+        assertThat(summary.status()).isEqualTo(DriverAccountStatus.PENDING_APPROVAL);
+        assertThat(summary.resubmissionCount()).isEqualTo(1);
+        assertThat(summary.submitted()).isTrue();
+
+        reviewService.approve(account.id());
+        assertThat(accountRepository.findById(account.id()).orElseThrow().status()).isEqualTo(DriverAccountStatus.APPROVED);
+    }
+
+    @Test
+    void resubmittingIsRecordedInTheAuditLog() {
+        var account = newAccount("+22370100051", true);
+        actAsAdmin(ALL_DRIVER_PERMISSIONS);
+        reviewService.reject(account.id(), "Blurry photo");
+        profileService.submitProfile(account.id());
+
+        actAsAdmin(Set.of(Permission.AUDIT_LOG_READ));
+        var actions = auditLogService.search(
+            new AuditLogFilter(null, null, "DriverAccount", AuditResult.SUCCESS, null, null), 0, 100).entries().stream()
+            .map(view -> view.entry())
+            .filter(entry -> account.id().toString().equals(entry.resourceId()))
+            .map(entry -> entry.action())
+            .toList();
+
+        assertThat(actions).contains("DRIVER_REJECTED", "DRIVER_RESUBMITTED");
+    }
+
+    @Test
+    void aFinalRejectionLeavesNoWayToEditOrResubmit() {
+        var account = newAccount("+22370100052", true);
+        actAsAdmin(ALL_DRIVER_PERMISSIONS);
+        reviewService.reject(account.id(), "Fraudulent identity documents", false);
+
+        var view = profileService.viewOf(account.id());
+        assertThat(view.status()).isEqualTo(DriverAccountStatus.REJECTED);
+        assertThat(view.canResubmit()).isFalse();
+        assertThatThrownBy(() -> profileService.updatePersonalInfo(account.id(), "A", "B", "Bamako", "Bamako"))
+            .isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> profileService.submitProfile(account.id())).isInstanceOf(DomainException.class);
+        assertThat(accountRepository.findById(account.id()).orElseThrow().status()).isEqualTo(DriverAccountStatus.REJECTED);
+    }
+
+    @Test
+    void aDriverStillWaitingForReviewCannotEditTheApplication() {
+        var account = newAccount("+22370100053", true);
+
+        assertThatThrownBy(() -> profileService.updatePersonalInfo(account.id(), "A", "B", "Bamako", "Bamako"))
+            .isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void theLoginStatusTellsTheAppWhetherTheRejectedDriverMayResubmit() {
+        var account = newAccount("+22370100054", true);
+        actAsAdmin(ALL_DRIVER_PERMISSIONS);
+        reviewService.reject(account.id(), "Photo is blurry");
+
+        var status = authenticationService.statusOf(account.id());
+
+        assertThat(status.status()).isEqualTo(DriverAccountStatus.REJECTED);
+        assertThat(status.canResubmit()).isTrue();
     }
 }
