@@ -1,26 +1,25 @@
 package com.amansi.booking.application;
 
-import com.amansi.booking.application.NewBooking.RequestedItem;
+import com.amansi.booking.application.RequestedItem;
 import com.amansi.booking.domain.Booking;
 import com.amansi.booking.domain.BookingCapacityReader;
 import com.amansi.booking.domain.BookingItem;
-import com.amansi.booking.domain.BookingItem.ChosenOption;
+import com.amansi.booking.domain.ChosenOption;
 import com.amansi.booking.domain.BookingPolicy;
 import com.amansi.booking.domain.BookingSlot;
 import com.amansi.catalog.application.StorefrontMenuQueryService;
-import com.amansi.catalog.application.StorefrontMenuQueryService.PublicProduct;
+import com.amansi.catalog.application.PublicProduct;
 import com.amansi.booking.domain.BookingRuleViolation;
-import com.amansi.booking.domain.BookingRuleViolation.Reason;
+import com.amansi.booking.domain.BookingRuleViolationReason;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
 import com.amansi.vendormanagement.application.BookingLocationQueryService;
-import com.amansi.vendormanagement.application.BookingLocationQueryService.BookableLocation;
+import com.amansi.vendormanagement.application.BookableLocation;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.LinkedHashSet;
@@ -86,19 +85,16 @@ public class BookingService {
         return transactions.cancel(bookingId, reason);
     }
 
-    private record Plan(Instant now, Instant startsAt, BookingSlot slot, List<BookingItem> items) {
-    }
-
     private BookableLocation bookableLocation(UUID locationId) {
         var location = locations.find(locationId)
             .orElseThrow(() -> new ResourceNotFoundException("location not found: " + locationId));
         if (!location.takesBookings()) {
-            throw new BookingRuleViolation(Reason.NOT_ACCEPTING, "this restaurant does not take bookings");
+            throw new BookingRuleViolation(BookingRuleViolationReason.NOT_ACCEPTING, "this restaurant does not take bookings");
         }
         return location;
     }
 
-    private Plan plan(
+    private BookingServicePlan plan(
             BookableLocation location, LocalDate date, LocalTime time, int partySize, List<RequestedItem> requested,
             @Nullable UUID ownBookingId) {
         var zone = location.zone();
@@ -106,17 +102,17 @@ public class BookingService {
         var startsAt = date.atTime(time).atZone(zone).toInstant();
         policy.requireBookable(now, startsAt, partySize, zone);
         if (!location.isOpenAt(startsAt)) {
-            throw new BookingRuleViolation(Reason.CLOSED, "the restaurant is closed at that time");
+            throw new BookingRuleViolation(BookingRuleViolationReason.CLOSED, "the restaurant is closed at that time");
         }
         var slot = BookingSlot.containing(startsAt, zone);
         requireRoom(location, slot, partySize, ownBookingId);
-        return new Plan(now, startsAt, slot, itemsOf(location, requested));
+        return new BookingServicePlan(now, startsAt, slot, itemsOf(location, requested));
     }
 
     private void requireRoom(BookableLocation location, BookingSlot slot, int partySize, @Nullable UUID ownBookingId) {
         var accepted = capacity.acceptedGuests(location.id(), slot, ownBookingId);
         if (accepted + partySize > location.capacityPerSlot()) {
-            throw new BookingRuleViolation(Reason.SLOT_FULL, "this time slot is full");
+            throw new BookingRuleViolation(BookingRuleViolationReason.SLOT_FULL, "this time slot is full");
         }
     }
 
@@ -131,7 +127,7 @@ public class BookingService {
     private static BookingItem itemOf(Map<UUID, PublicProduct> products, RequestedItem requested) {
         var product = products.get(requested.productId());
         if (product == null) {
-            throw new BookingRuleViolation(Reason.UNKNOWN_DISH, "a chosen dish is not on the menu");
+            throw new BookingRuleViolation(BookingRuleViolationReason.UNKNOWN_DISH, "a chosen dish is not on the menu");
         }
         var optionIds = new LinkedHashSet<>(requested.optionIds());
         try {
@@ -146,7 +142,7 @@ public class BookingService {
                 product.imageUrls().isEmpty() ? null : product.imageUrls().get(0));
         } catch (IllegalArgumentException invalid) {
             throw new BookingRuleViolation(
-                Reason.INVALID_OPTIONS, "the chosen options are not valid for " + product.name());
+                BookingRuleViolationReason.INVALID_OPTIONS, "the chosen options are not valid for " + product.name());
         }
     }
 }

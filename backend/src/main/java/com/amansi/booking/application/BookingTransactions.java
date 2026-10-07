@@ -10,6 +10,7 @@ import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
 import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,9 +23,11 @@ import java.util.function.Consumer;
 public class BookingTransactions {
 
     private final BookingRepository repository;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    public BookingTransactions(BookingRepository repository, Clock clock) {
+    public BookingTransactions(BookingRepository repository, ApplicationEventPublisher events, Clock clock) {
+        this.events = events;
         this.repository = repository;
         this.clock = clock;
     }
@@ -37,6 +40,8 @@ public class BookingTransactions {
         } catch (DuplicateKeyException duplicate) {
             throw alreadyBooked();
         }
+        events.publishEvent(new BookingRequested(
+            booking.businessId(), booking.locationName(), booking.startsAt(), booking.partySize()));
         return booking;
     }
 

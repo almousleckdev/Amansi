@@ -28,6 +28,4 @@ public record BookingItem(
         return unitPrice.times(quantity);
     }
 
-    public record ChosenOption(UUID optionId, String name, Money priceDelta) {
-    }
 }

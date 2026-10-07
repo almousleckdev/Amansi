@@ -1,7 +1,7 @@
 package com.amansi.booking.interfaces;
 
 import com.amansi.booking.application.NewBooking;
-import com.amansi.booking.application.NewBooking.RequestedItem;
+import com.amansi.booking.application.RequestedItem;
 import com.amansi.booking.domain.Booking;
 import com.amansi.booking.domain.Occasion;
 import com.amansi.sharedkernel.PhoneNumber;
@@ -26,14 +26,9 @@ public record CreateBookingRequest(
     @NotNull Occasion occasion,
     @Nullable @Size(max = Booking.MAX_NOTE_LENGTH) String note,
     @NotBlank String contactPhone,
-    @Nullable @Size(max = Booking.MAX_ITEMS) List<@Valid Item> items) {
+    @Nullable @Size(max = Booking.MAX_ITEMS) List<@Valid CreateBookingItemRequest> items) {
 
-    public record Item(
-        @NotNull UUID productId, @Nullable List<UUID> optionIds,
-        @Min(1) @Max(com.amansi.booking.domain.BookingItem.MAX_QUANTITY) int quantity) {
-    }
-
-    static List<RequestedItem> requestedItems(@Nullable List<Item> items) {
+    static List<RequestedItem> requestedItems(@Nullable List<CreateBookingItemRequest> items) {
         return items == null
             ? List.of()
             : items.stream()

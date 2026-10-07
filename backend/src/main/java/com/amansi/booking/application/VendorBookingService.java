@@ -1,5 +1,6 @@
 package com.amansi.booking.application;
 
+import com.amansi.booking.domain.BookingRuleViolationReason;
 import com.amansi.booking.domain.Booking;
 import com.amansi.booking.domain.BookingCapacityReader;
 import com.amansi.booking.domain.BookingRepository;
@@ -13,6 +14,7 @@ import com.amansi.sharedkernel.PageRequest;
 import com.amansi.vendormanagement.application.BookingLocationQueryService;
 import com.amansi.vendormanagement.application.RequiresVendorPermission;
 import com.amansi.vendormanagement.domain.VendorPermission;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,11 +29,13 @@ public class VendorBookingService {
     private final BookingRepository repository;
     private final BookingCapacityReader capacity;
     private final BookingLocationQueryService locations;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     public VendorBookingService(
             BookingRepository repository, BookingCapacityReader capacity, BookingLocationQueryService locations,
-            Clock clock) {
+            ApplicationEventPublisher events, Clock clock) {
+        this.events = events;
         this.repository = repository;
         this.capacity = capacity;
         this.locations = locations;
@@ -69,7 +73,7 @@ public class VendorBookingService {
             var accepted = capacity.acceptedGuests(booking.locationId(), slot, null);
             if (accepted + booking.partySize() > locations.capacityOfOwnLocation(booking.locationId())) {
                 throw new BookingRuleViolation(
-                    BookingRuleViolation.Reason.SLOT_FULL, "accepting this booking would exceed the seats for that time slot");
+                    BookingRuleViolationReason.SLOT_FULL, "accepting this booking would exceed the seats for that time slot");
             }
             booking.accept(clock.instant());
         });
@@ -100,6 +104,9 @@ public class VendorBookingService {
         if (!repository.update(booking, previous)) {
             throw new ConflictException("the booking changed while it was being updated, please refresh");
         }
+        events.publishEvent(new BookingStatusChanged(
+            booking.customerId(), booking.businessDisplayName(), booking.locationName(), booking.startsAt(), booking.status(),
+            booking.reason()));
         return booking;
     }
 }

@@ -18,7 +18,4 @@ public record NewBooking(
     @Nullable String note,
     PhoneNumber contactPhone,
     List<RequestedItem> items) {
-
-    public record RequestedItem(UUID productId, List<UUID> optionIds, int quantity) {
-    }
 }

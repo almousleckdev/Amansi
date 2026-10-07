@@ -35,7 +35,7 @@ class BookingPolicyTests {
         assertThatThrownBy(() -> check(Instant.parse("2026-10-04T11:00:00Z"), 2))
             .isInstanceOf(BookingRuleViolation.class)
             .hasMessageContaining("2 hours")
-            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolation.Reason.TOO_SOON);
+            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolationReason.TOO_SOON);
     }
 
     @Test
@@ -43,7 +43,7 @@ class BookingPolicyTests {
         assertThatThrownBy(() -> check(Instant.parse("2026-12-04T10:00:00Z"), 2))
             .isInstanceOf(BookingRuleViolation.class)
             .hasMessageContaining("60 days")
-            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolation.Reason.TOO_FAR);
+            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolationReason.TOO_FAR);
     }
 
     @Test
@@ -51,7 +51,7 @@ class BookingPolicyTests {
         assertThatThrownBy(() -> check(Instant.parse("2026-10-10T19:30:00Z"), 2))
             .isInstanceOf(BookingRuleViolation.class)
             .hasMessageContaining("on the hour")
-            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolation.Reason.NOT_ON_THE_HOUR);
+            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolationReason.NOT_ON_THE_HOUR);
     }
 
     @Test

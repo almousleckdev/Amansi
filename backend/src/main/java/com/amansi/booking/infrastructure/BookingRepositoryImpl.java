@@ -2,7 +2,7 @@ package com.amansi.booking.infrastructure;
 
 import com.amansi.booking.domain.Booking;
 import com.amansi.booking.domain.BookingItem;
-import com.amansi.booking.domain.BookingItem.ChosenOption;
+import com.amansi.booking.domain.ChosenOption;
 import com.amansi.booking.domain.BookingRepository;
 import com.amansi.booking.domain.BookingSlot;
 import com.amansi.booking.domain.BookingStatus;
@@ -41,13 +41,6 @@ class BookingRepositoryImpl implements BookingRepository {
                updated_at
         from booking.booking
         """;
-
-    private record BookingRow(
-        UUID id, UUID customerId, UUID businessId, UUID locationId, String businessDisplayName, String locationName,
-        Instant startsAt, int partySize, Occasion occasion, @Nullable String note, PhoneNumber contactPhone,
-        BookingStatus status, @Nullable String reason, @Nullable Instant respondedAt, boolean hiddenByCustomer,
-        Instant createdAt, Instant updatedAt) {
-    }
 
     private final JdbcTemplate jdbc;
     private final NamedParameterJdbcTemplate named;

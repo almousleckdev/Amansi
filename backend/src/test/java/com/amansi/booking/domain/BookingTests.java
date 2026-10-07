@@ -90,7 +90,7 @@ class BookingTests {
 
     @Test
     void theEstimatedTotalAddsEveryDishAtItsOptionPrice() {
-        var option = new BookingItem.ChosenOption(UUID.randomUUID(), "Large", xof(500));
+        var option = new ChosenOption(UUID.randomUUID(), "Large", xof(500));
         var large = new BookingItem(UUID.randomUUID(), "Burger", xof(2500), 2, List.of(option));
 
         var booking = request(3, null, List.of(large, item(1, 3000)));
@@ -132,7 +132,7 @@ class BookingTests {
         assertThatThrownBy(() -> pending().decline(late, "Complet")).isInstanceOf(BookingRuleViolation.class);
         assertThatThrownBy(() -> pending().cancelByCustomer(late, "Imprévu"))
             .isInstanceOf(BookingRuleViolation.class)
-            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolation.Reason.PASSED);
+            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolationReason.PASSED);
     }
 
     @Test
@@ -261,7 +261,7 @@ class BookingTests {
 
         assertThatThrownBy(() -> revise(pending(), late, STARTS_AT, 4, null, List.of()))
             .isInstanceOf(BookingRuleViolation.class)
-            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolation.Reason.PASSED);
+            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolationReason.PASSED);
     }
 
     @Test

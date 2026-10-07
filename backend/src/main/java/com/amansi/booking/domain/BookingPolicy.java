@@ -9,22 +9,22 @@ public record BookingPolicy(Duration minLead, Duration maxLead, int maxPartySize
     public void requireBookable(Instant now, Instant startsAt, int partySize, ZoneId zone) {
         requirePartySize(partySize);
         if (!BookingSlot.isSlotStart(startsAt, zone)) {
-            throw new BookingRuleViolation(BookingRuleViolation.Reason.NOT_ON_THE_HOUR, "a booking starts on the hour");
+            throw new BookingRuleViolation(BookingRuleViolationReason.NOT_ON_THE_HOUR, "a booking starts on the hour");
         }
         if (isTooSoon(now, startsAt)) {
             throw new BookingRuleViolation(
-                BookingRuleViolation.Reason.TOO_SOON, "a booking must be made at least " + minLead.toHours() + " hours ahead");
+                BookingRuleViolationReason.TOO_SOON, "a booking must be made at least " + minLead.toHours() + " hours ahead");
         }
         if (isTooFar(now, startsAt)) {
             throw new BookingRuleViolation(
-                BookingRuleViolation.Reason.TOO_FAR, "a booking can be made at most " + maxLead.toDays() + " days ahead");
+                BookingRuleViolationReason.TOO_FAR, "a booking can be made at most " + maxLead.toDays() + " days ahead");
         }
     }
 
     public void requirePartySize(int partySize) {
         if (partySize < 1 || partySize > maxPartySize) {
             throw new BookingRuleViolation(
-                BookingRuleViolation.Reason.PARTY_SIZE, "a booking is for 1 to " + maxPartySize + " guests");
+                BookingRuleViolationReason.PARTY_SIZE, "a booking is for 1 to " + maxPartySize + " guests");
         }
     }
 

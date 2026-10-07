@@ -23,7 +23,7 @@ public record ReviseBookingRequest(
     @NotNull Occasion occasion,
     @Nullable @Size(max = Booking.MAX_NOTE_LENGTH) String note,
     @NotBlank String contactPhone,
-    @Nullable @Size(max = Booking.MAX_ITEMS) List<CreateBookingRequest.@Valid Item> items) {
+    @Nullable @Size(max = Booking.MAX_ITEMS) List<@Valid CreateBookingItemRequest> items) {
 
     BookingRevision toRevision() {
         return new BookingRevision(

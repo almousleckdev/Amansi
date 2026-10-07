@@ -1,6 +1,6 @@
 package com.amansi.booking.application;
 
-import com.amansi.booking.application.NewBooking.RequestedItem;
+import com.amansi.booking.application.RequestedItem;
 import com.amansi.booking.domain.Occasion;
 import com.amansi.sharedkernel.PhoneNumber;
 import org.jspecify.annotations.Nullable;

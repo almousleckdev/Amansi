@@ -166,7 +166,7 @@ public final class Booking {
 
     private void requireNotStarted(Instant now) {
         if (now.isAfter(startsAt)) {
-            throw new BookingRuleViolation(BookingRuleViolation.Reason.PASSED, "the time of this booking has passed");
+            throw new BookingRuleViolation(BookingRuleViolationReason.PASSED, "the time of this booking has passed");
         }
     }
 

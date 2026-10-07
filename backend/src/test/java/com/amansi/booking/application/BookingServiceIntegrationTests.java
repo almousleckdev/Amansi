@@ -1,9 +1,9 @@
 package com.amansi.booking.application;
 
-import com.amansi.booking.application.NewBooking.RequestedItem;
+import com.amansi.booking.application.RequestedItem;
 import com.amansi.booking.domain.Booking;
 import com.amansi.booking.domain.BookingRuleViolation;
-import com.amansi.booking.domain.BookingRuleViolation.Reason;
+import com.amansi.booking.domain.BookingRuleViolationReason;
 import com.amansi.booking.domain.BookingStatus;
 import com.amansi.booking.domain.Occasion;
 import com.amansi.identityinfrastructure.domain.ActorType;
@@ -158,7 +158,7 @@ class BookingServiceIntegrationTests extends PostgresIntegrationTest {
                 customer, request(19, 4, List.of(new RequestedItem(riz, List.of(), 1))))))
             .isInstanceOf(BookingRuleViolation.class)
             .hasMessageContaining("Riz gras")
-            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(Reason.INVALID_OPTIONS);
+            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolationReason.INVALID_OPTIONS);
     }
 
     @Test
@@ -171,7 +171,7 @@ class BookingServiceIntegrationTests extends PostgresIntegrationTest {
                 customer, request(19, 4, List.of(new RequestedItem(otherProduct, List.of(), 1))))))
             .isInstanceOf(BookingRuleViolation.class)
             .hasMessageContaining("not on the menu")
-            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(Reason.UNKNOWN_DISH);
+            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolationReason.UNKNOWN_DISH);
     }
 
     @Test
@@ -181,7 +181,7 @@ class BookingServiceIntegrationTests extends PostgresIntegrationTest {
         assertThatThrownBy(() -> book(UUID.randomUUID(), 19, 2))
             .isInstanceOf(BookingRuleViolation.class)
             .hasMessageContaining("does not take bookings")
-            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(Reason.NOT_ACCEPTING);
+            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolationReason.NOT_ACCEPTING);
         assertThat(slots.slotsFor(location, DAY, 2)).isEmpty();
     }
 
@@ -190,7 +190,7 @@ class BookingServiceIntegrationTests extends PostgresIntegrationTest {
         assertThatThrownBy(() -> book(UUID.randomUUID(), 23, 2))
             .isInstanceOf(BookingRuleViolation.class)
             .hasMessageContaining("closed")
-            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(Reason.CLOSED);
+            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolationReason.CLOSED);
         assertThatThrownBy(() -> book(UUID.randomUUID(), 6, 2)).isInstanceOf(BookingRuleViolation.class);
     }
 
@@ -361,7 +361,7 @@ class BookingServiceIntegrationTests extends PostgresIntegrationTest {
 
         assertThatThrownBy(() -> revise(customer, booking.id(), revision(20, 11, null, List.of())))
             .isInstanceOf(BookingRuleViolation.class)
-            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(Reason.SLOT_FULL);
+            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolationReason.SLOT_FULL);
         assertThat(revise(customer, booking.id(), revision(20, 10, null, List.of())).partySize()).isEqualTo(10);
     }
 
@@ -371,13 +371,13 @@ class BookingServiceIntegrationTests extends PostgresIntegrationTest {
         var booking = book(customer, 19, 2);
 
         assertThatThrownBy(() -> revise(customer, booking.id(), revision(23, 2, null, List.of())))
-            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(Reason.CLOSED);
+            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolationReason.CLOSED);
         assertThatThrownBy(() -> revise(customer, booking.id(), revision(19, 21, null, List.of())))
-            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(Reason.PARTY_SIZE);
+            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolationReason.PARTY_SIZE);
         var tooSoon = new BookingRevision(
             LocalDate.of(2026, 10, 4), LocalTime.of(11, 0), 2, Occasion.DINNER, null, PHONE, List.of());
         assertThatThrownBy(() -> revise(customer, booking.id(), tooSoon))
-            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(Reason.TOO_SOON);
+            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolationReason.TOO_SOON);
     }
 
     @Test

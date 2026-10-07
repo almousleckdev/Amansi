@@ -9,14 +9,14 @@ class BookingRuleViolationTests {
 
     @Test
     void carriesAMachineReadableCodeForEveryReason() {
-        for (var reason : BookingRuleViolation.Reason.values()) {
+        for (var reason : BookingRuleViolationReason.values()) {
             assertThat(new BookingRuleViolation(reason, "text").code()).isEqualTo("BOOKING_" + reason.name());
         }
     }
 
     @Test
     void isStillADomainRuleViolation() {
-        assertThat(new BookingRuleViolation(BookingRuleViolation.Reason.SLOT_FULL, "full"))
+        assertThat(new BookingRuleViolation(BookingRuleViolationReason.SLOT_FULL, "full"))
             .isInstanceOf(DomainException.class)
             .hasMessage("full");
     }
