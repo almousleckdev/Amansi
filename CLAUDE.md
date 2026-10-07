@@ -16,13 +16,13 @@ Implemented today (backend, Spring Modulith): `customeridentity`, `driveridentit
 admin driver-application review with a required rejection reason), `identityinfrastructure`,
 `vendormanagement` (Business with business type and logo, Location with address and opening
 hours, VendorStaff, self-service vendor registration, admin vendor-application review),
-`platformadmin` (admin auth, roles/permissions, the Category taxonomy and category suggestions,
-audit log), `reviews` (restaurant reviews with an optional driver dimension, public reads and summaries, a development seed; writing a review waits for Delivery & Dispatch), `booking` (table bookings: customer requests, restaurant accepts or declines, guests-per-slot capacity), `catalog` (Product, OptionGroup/Option, MenuGroup — no Location-level
-price/availability overrides yet, see PRQ-5), `deliverydispatch` (driver presence and location heartbeat, delivery tasks created when an order is ready, one-at-a-time offers, exclusive claim, the driver delivery steps with a customer code, admin re-dispatch and manual assignment; polling only, no push), `notifications` (driver notifications only), driver earnings, payout account and withdrawals inside `paymentscommission`, driver support requests inside `driveridentity`, `platform` (cross-cutting: exceptions, tenancy,
+`platformadmin` (admin auth, roles/permissions, the hierarchical Category taxonomy for businesses, the flat product categories and category suggestions,
+audit log), `reviews` (restaurant reviews with an optional driver dimension, public reads and summaries, restaurant replies, report and admin hide/restore moderation, platform reviews, issues and improvements from customers, restaurants and riders, a development seed; writing a review waits for Delivery & Dispatch), `booking` (table bookings: customer requests, restaurant accepts or declines, guests-per-slot capacity), `catalog` (Product, OptionGroup/Option, MenuGroup — no Location-level
+price/availability overrides yet, see PRQ-5), `deliverydispatch` (driver presence and location heartbeat, delivery tasks created when an order is ready, one-at-a-time offers, exclusive claim, the driver delivery steps with a customer code, admin re-dispatch and manual assignment; polling only, no push), `notifications` (driver notifications, and restaurant notifications for new paid orders, customer cancellations, table requests, reviews and subscription changes), driver earnings, payout account and withdrawals inside `paymentscommission`, driver support requests inside `driveridentity`, `platform` (cross-cutting: exceptions, tenancy,
 storage), `sharedkernel`, and the customer-facing slice: `addressesgeo`, `storefront`,
 `cartordering` (cart, order placement, vendor order handling) and `paymentscommission` (Stripe Test
-Mode). Everything else described in the governing documents — promotions,
-wishlist, customer and vendor notifications, chat, and review writing and moderation — is domain-design-only: scaffolded
+Mode), and `promotions` (promotions, coupons and campaigns with the pricing engine; referrals are not built). Everything else described in the governing documents — referrals,
+wishlist, customer and admin notifications, chat, and review writing — is domain-design-only: scaffolded
 module packages with no implementation. Nothing in those areas should be treated as built until code
 exists that matches it.
 
@@ -30,11 +30,11 @@ Client surfaces: the `apps/user` (customer) and `apps/rider` (driver) Flutter ap
 first real features (phone/OTP/password auth for `apps/user`; a multi-step onboarding flow plus
 application-status and rejection-reason display for `apps/rider`). `web/admin` has auth, dashboard
 shell, vendor and driver application review, catalog taxonomy management, customers
-(read-only), and Administration (admin users, roles and permissions, audit log). `web/vendor` has auth, a multi-step registration
+(read-only), Administration (admin users, roles and permissions, audit log), orders, subscriptions, review moderation, platform feedback, deliveries, live deliveries, rider support, service areas and a read-only view of the platform rules. `web/vendor` has auth, a multi-step registration
 wizard (business, location with Google Maps picker and opening hours, owner ID, documents), and a
 dashboard shell with working Menu pages (products with image and options, menu groups, platform
 categories, options), and the Restaurant section (business profile, locations, opening hours,
-staff with a fixed role-to-permission matrix, see PRQ-18); its other feature pages are still empty.
+staff with a fixed role-to-permission matrix, see PRQ-18), Delivery Settings (read-only delivery radius per location) and Delivery History (the business's own deliveries with the rider's first name); its other feature pages are still empty.
 
 The rider app's post-registration experience (`docs/RIDER.md`) depends on Delivery & Dispatch.
 The first backend slice exists; the app may only be built on endpoints that exist (presence, offers,
@@ -58,6 +58,8 @@ tenant isolation is ambiguous, it must be flagged as an open question — never 
 | `docs/PLATFORM_ADMIN_BRIEF.md`, `docs/PlatformAdminDashboard.md` | Platform Admin panel scope and dashboard specification |
 | `docs/VendorDashboard.md` | Vendor dashboard and registration specification |
 | `docs/RIDER.md` | Driver app post-registration experience specification (blocked on Delivery & Dispatch) |
+| `docs/PROMOTIONS_REFERRALS.md` | Promotions, coupons, referrals, the pricing engine and stacking rules (approved; promotions, coupons and campaigns built, referrals not) |
+| `docs/FINANCIAL_LEDGER.md` | Order allocation, double-entry ledger and settlement design (awaiting Project Owner approval; fee-model conflict open) |
 
 Read `DOMAIN_MODEL.md` and `MULTI_TENANCY.md` before touching anything related to vendors,
 orders, or tenant-scoped data. Read `ARCHITECTURE.md` before creating any new module, service,
@@ -85,12 +87,32 @@ or app.
   If a comment feels necessary, restructure or rename instead.
 - No hacks, no temporary workarounds, no speculative abstractions, no prototype-quality code.
   Build it right once.
-- **One type per file, always.** Every class, record, enum and interface lives in its own file named
-  after it. Never nest a type inside another type, and never create a holder file that groups several
-  types (no `XxxResponses`, `Dtos`, `Models` or `Types` containers). This applies to every layer, every
-  language (Java, Dart, TypeScript) and to tests. A response, request, view, row, event or value object
-  is its own top-level file. Existing nested types are legacy: new code never adds one, and they are
-  migrated out in dedicated cleanups. Enterprise-grade, long-lived code is the bar, not a demo.
+- **Enterprise-grade, long-lived software.** Amansi moves real money for real clients and will serve
+  millions of users for many years. It is not a prototype, tutorial, demo or homework project.
+  Every change is written, reviewed and tested to that standard: correct before fast, explicit before
+  clever, and never "good enough for now".
+- **One type, one responsibility, one file. No exceptions.** Every class, interface, record, enum,
+  exception, mapper, repository, repository implementation, service, controller, specification,
+  policy and configuration class lives in its own file named after it. Never nest a type inside another
+  type (no records, enums or interfaces inside services, controllers or entities), never combine an
+  interface with its implementation, and never create a holder file that groups several types (no
+  `XxxResponses`, `Dtos`, `Models` or `Types` containers). This applies to every layer, every language
+  (Java, Dart, TypeScript) and to tests, across the backend, web and mobile apps. More small focused
+  files are always preferable to fewer large ones. Extract a type the moment a file starts to
+  accumulate a second responsibility, and split any class that grows too large.
+- **Separation of concerns by layer.** Controllers handle HTTP only. DTOs and records carry data and
+  hold no business logic. Services orchestrate use cases and apply the business rules of their layer.
+  Repositories and their implementations handle persistence only and hold no business rules. Mappers
+  map and nothing else. Domain entities and value objects own the behaviour that genuinely belongs to
+  the domain model. Persistence access never leaks into services. Follow the existing package layout
+  and naming of the module you are in; do not invent a new structure.
+- **Name extracted types unambiguously.** A type that was once nested gets a descriptive top-level
+  name (`OrderLocationResponse`, not `Location`). Never reuse a generic name in a way that can collide
+  or be confused within a package. Reuse an existing abstraction instead of creating a duplicate.
+- Existing nested types are legacy and are being migrated out; new code never adds one. Before
+  finishing any change, review the touched files and confirm no unrelated types share a file, no
+  records or enums are embedded, no business logic hides in controllers or DTOs, and no persistence
+  logic hides in services.
 - No duplication. If logic is needed in two modules, extract it deliberately into the Shared
   Kernel or a named shared package — never copy-paste.
 - Domain entities never cross a module or API boundary directly. Boundaries speak in DTOs.

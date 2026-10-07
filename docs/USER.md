@@ -22,7 +22,7 @@ domain-design-only (per `CLAUDE.md`) — that section cannot be built yet, not "
 | 1 | Product Vision | — | Vision statement, not a build item |
 | 2 | Design System | 🚧 Partial | `packages/design_system` has tokens, adaptive buttons/dialogs/action sheets, form fields, shimmer states. Restaurant/food cards, category icons, rating/coupon badges, bottom nav, favorite buttons, quantity selectors not built |
 | 3 | Application Navigation | ⏳ Not started | Only a single placeholder Home screen exists; no four-tab bottom nav yet |
-| 4 | Authentication | ✅ Implemented | Phone+OTP, Google Sign-In, Apple Sign-In, password login/set/create-initial all shipped |
+| 4 | Authentication | ✅ Implemented | Phone+OTP, Google Sign-In, Apple Sign-In, password login and set all shipped |
 | 5 | Location and Address Management | ✅ Implemented | List/create/edit/delete/default and the selected-address provider ship in `apps/user`; the Home banner UI itself is sub-project 2's job (§7) |
 | 6 | Nearby Restaurant Discovery | 🚧 Partial backend | Backend does proximity sort + per-location delivery-radius check only; no progressive radius expansion or ranking algorithm exists |
 | 7 | Home Screen | ⏳ Not started | Category grid is backend-ready (`/api/v1/categories`) but the storefront endpoint doesn't filter by category yet; promotions/favorites/recently-ordered/reviews sections are Blocked |
@@ -32,9 +32,9 @@ domain-design-only (per `CLAUDE.md`) — that section cannot be built yet, not "
 | 11 | Favorites and Wishlist | 🚫 Blocked | `wishlist` module is domain-design-only |
 | 12 | Cart | ⏳ Not started | Backend-ready (`cartordering` Cart) |
 | 13 | Checkout | ⏳ Not started | Backend-ready (checkout/quote, place, Stripe payment). §13.4 lists Orange Money/Moov Money as the payment methods — the confirmed current decision (`PRODUCT_REQUIREMENTS.md`) is **Stripe Test Mode now**; Orange/Moov are later adapters behind the same port |
-| 14 | Order Confirmation and Tracking | 🚧 Partial | Order placement/status is backend-ready; live driver tracking (§14.3) is Blocked on Delivery & Dispatch |
-| 15 | Order History and Reordering | ⏳ Not started | Order history is backend-ready; reorder needs current price/availability revalidation at add-time (buildable) |
-| 16 | Reviews and Ratings | 🚧 Partial | Backend `reviews` module: restaurant reviews with an optional driver dimension, public reads with an average, count and 1 to 5 distribution, filters, and a development seed of two reviews per location. The Avis tab shows them. Writing a review needs a `DELIVERED` order (Delivery & Dispatch) and is not built; moderation is not built |
+| 14 | Order Confirmation and Tracking | 🚧 Partial | Live tracking ships: moving rider on the road route, arrival window, delivery code, items, edit delivery details, speed up, call the restaurant, message the rider, cancel until pickup (full refund). In-app chat is not built |
+| 15 | Order History and Reordering | ✅ Implemented | Order history, order again with price and availability revalidation, the to-review tab and the refunds tab |
+| 16 | Reviews and Ratings | 🚧 Partial | Restaurant reviews are public and customers can write one (with an optional rider rating) for a delivered order. Food reviews and moderation are not built |
 | 16b | Table Booking | ✅ Implemented | The Réserver tab: date, one-hour slots with seats left, guests, occasion, note, contact phone and dishes chosen in advance; the customer lists and cancels their bookings; the restaurant accepts or declines from the vendor dashboard. No payment. Defaults awaiting confirmation: `docs/PRODUCT_REQUIREMENTS.md` question 29 |
 | 17 | Promotions and Coupons | 🚫 Blocked | `promotions` module is domain-design-only |
 | 18 | Customer Profile | 🚧 Partial | Password/logout exist; saved addresses/favorites/order history sub-sections depend on their own rows above |

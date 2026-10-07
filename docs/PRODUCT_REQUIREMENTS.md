@@ -156,8 +156,9 @@ distinct records, not a shared identity.
 | Backend architectural style | Clean Architecture + DDD + Modular Monolith |
 | Backend language | Java 21 |
 | Wishlist scope | Products only (not vendors/locations), customer-private, own module (`docs/DOMAIN_MODEL.md` §22) |
-| Business type and category recommendation | A `Business` has a business type (`BusinessType`). Cuisine categories are recommended per business type (a restaurant sees Fast Food, Breakfast & Bakery, Coffee & Tea, etc.); type `OTHER` sees all. Vendors may suggest a new category, which Platform Admin approves, rejects, or merges into an existing one. |
+| Business type and category selection (superseded 2026-10-06) | A `Business` keeps its business type (`BusinessType`), but categories are no longer recommended per business type. A business chooses one primary category and any number of additional categories from the active platform taxonomy (see "Category taxonomy shape"). Vendors may suggest a new business category or product category, which Platform Admin approves (choosing the parent for a business category), rejects, or merges into an existing one. |
 | Driver rejection | Rejecting a driver application requires a reason. It is stored and shown to the driver. |
+| Rejected applications can be corrected and resubmitted (confirmed 2026-10-07) | A rejected driver or vendor keeps their account, sees the rejection reason, edits their details and replaces documents (existing files are kept unless replaced), then resubmits; the application returns to review marked "Resubmitted" with a count, and the rejection and each resubmission are recorded in the audit log. While the application is under review it cannot be edited. An admin may instead mark a rejection as **final** (default is resubmittable), for fraud or clear ineligibility; the applicant then sees the reason and no resubmission option. Resubmissions are not limited in number. **[OPEN]** whether to cap resubmissions or require a waiting period. Vendors can correct business details, categories, owner identity and documents; correcting the location (address, pin, hours) from the rejected state is not yet supported. |
 | Proof of delivery (confirmed 2026-09-24) | Customer OTP: the customer reads a short code to the driver to complete delivery. Photo proof may be added later. Implemented 2026-10-05: a 4-digit code generated per delivery, shown to the customer once a driver is assigned, hidden after delivery, and checked by the backend; 5 wrong attempts lock the delivery (see question 39). |
 | Dispatch offer model (confirmed 2026-09-25, supersedes the 2026-09-24 30-45 second range) | An offer to a driver expires after **30 seconds**, treated as a rejection. A `DeliveryTask` is offered at most **3 times**. Both the offer timeout and the no-driver timeout are configurable. Implemented 2026-10-05 with the defaults in question 22. |
 | Dispatch eligibility (confirmed 2026-09-25) | Distance-based. A driver only receives or sees offers within a configured radius of their current location. Initial radius options are 5 km and 10 km. The radius is configurable. Geographic filtering uses PostGIS. Implemented 2026-10-05 with Redis geospatial search, as `IMPLEMENTATION_BLUEPRINT.md` §7.2 specifies (driver locations are not stored in Postgres); the radius default is in question 25. |
@@ -173,8 +174,7 @@ distinct records, not a shared identity.
 | Vendor rejection (confirmed 2026-09-24) | A vendor application can be rejected with a required reason shown to the vendor, mirroring the driver flow. Implemented: `BusinessStatus.REJECTED`, `BUSINESS_REJECT` permission, reason shown to the vendor. A rejected vendor cannot resubmit yet; that flow is not decided. |
 | Business logo (confirmed 2026-09-24) | Optional at registration. Can be added later from the vendor dashboard. |
 | Overnight opening hours (confirmed 2026-09-24) | A location may close after midnight (for example 18:00 to 02:00). Implemented: a closing time earlier than the opening time means the next day; identical times are invalid. |
-| Category mappings (confirmed 2026-09-24) | The seeded business-type to category mappings in migration V22 are accepted, including the bakery, dessert, and food-truck ones that were inferred. |
-| Category taxonomy shape (confirmed 2026-09-23) | `Category` is a single platform-global taxonomy with multiple kinds, not separate systems: `CUISINE`/`DIETARY`/`TAG` (vendor-registration classification, confirmed during the vendor-registration work) and `MENU` (Product's menu categorization, e.g. "Starters"/"Beverages", per `docs/DOMAIN_MODEL.md` §7). All kinds share the same Platform-Admin-only CRUD/audit/permission machinery and the same public read path. |
+| Category taxonomy shape (confirmed 2026-10-06, replaces 2026-09-23) | `Category` is a single platform-level hierarchical taxonomy that classifies businesses: a self-referencing tree (`parentId` null means top-level) with name, slug, description, icon, image, display order and `ACTIVE`/`DEPRECATED` status, nesting to any depth. The `CUISINE`/`DIETARY`/`TAG` kinds are gone; `CUISINE` rows were regrouped under new verticals (Food & Dining, Coffee & Tea, Groceries, Fresh Food, Bakery & Pastries, Flowers & Gifts, Convenience). Platform Admin alone manages it. Vendors only select active categories (one primary plus additional). Deprecating a category deprecates its whole subtree; reactivating needs an active parent; a category is physically deleted only when it has no subcategories and no business, suggestion or product reference, otherwise it is deprecated. Customers see top-level categories only and open subcategories on demand; a business is discoverable under its category and every ancestor. Product-level categories (Starters, Beverages, formerly the `MENU` kind) are a separate flat list called `ProductCategory`, because a business category is how Amansi classifies a business while a product category is how a product is grouped. Neither is a vendor Menu Group. |
 | Storefront reads (confirmed 2026-09-25) | Public cross-vendor reads use database-enforced public visibility, not the admin pool. The customer list shows all locations of `ACTIVE` businesses with availability and next opening time. A location can take an order only when its business is `ACTIVE`, its status is `OPEN`, and the current time (Mali time) is inside its opening hours. The client may send the customer's pin, which sorts nearest first and marks locations whose delivery radius does not reach the customer. Implemented: `GET /api/v1/customer/storefront/locations` and `/locations/{id}/menu`. |
 | Saved addresses (confirmed 2026-09-25) | Saved addresses only in the addresses module; the Order stores its own snapshot of the chosen address, and a one-off address is a pin and landmark entered at checkout and stored inside the Order. A saved address has a required label, pin and landmark and an optional delivery note, with no street or city fields. At most 10 per customer, exactly one default, hard delete. Implemented: `/api/v1/customer/addresses`. |
 | Recipient contact and richer address fields (confirmed 2026-09-27) | A saved Address also carries a required recipient name and phone and optional free-text street, neighborhood, city and building details (per `docs/USER.md` §5.2). Recipient name and phone are required at checkout on every order — saved address or one-off — and are always taken fresh from the checkout request, never read back off a saved address, because who receives an order can differ from who owns the saved address. Historical rows without these fields still load; the fields are mandatory for anything created or edited going forward. Implemented: `/api/v1/customer/addresses`, `/api/v1/customer/checkout/quote`, `/api/v1/customer/orders`. |
@@ -182,6 +182,7 @@ distinct records, not a shared identity.
 | Order placement (confirmed 2026-09-26) | Two-step checkout: a quote for the chosen delivery address (saved, or a one-off pin and landmark stored only inside the order), then placing the order with the total the customer saw; refused if the total or the cart changed. The customer pays the menu subtotal + the delivery fee (500 XOF + 100 XOF per km in a straight line, capped at 3,000 XOF) + the flat 750 XOF service fee; the restaurant earns 100% of the subtotal, the driver the delivery fee less the 150 XOF driver fee, Amansi the service fee and the driver fee. Placing re-checks the restaurant, the delivery radius, availability and option rules and converts the cart atomically; the order is an immutable snapshot with a random `AMS-` reference. The customer can list, read and cancel their orders while `PENDING_PAYMENT` or `PLACED`. Earnings records are a later slice; the vendor's actions are covered by the Vendor order handling row below. Implemented: `/api/v1/customer/checkout/quote` and `/api/v1/customer/orders`. |
 | Payments, Stripe Test Mode (confirmed 2026-09-26) | The customer pays a Stripe PaymentIntent (client secret returned by the backend); a signature-verified webhook is the only thing that marks it paid. Money is charged immediately. An order is created `PENDING_PAYMENT` and becomes `PLACED` only when paid; unpaid orders expire after 15 minutes; only paid orders may be shown to vendors and drivers, and because row-level security alone does not hide `PENDING_PAYMENT` orders from the owning business, the vendor reads filter to `PLACED` and later (see Vendor order handling) and driver reads (a later slice) must do the same. A paid order that is cancelled, or a payment that arrives after cancellation or expiry, is refunded in full by a scheduled reconciler (about every 10 seconds, at most once per payment through a refund idempotency key); failed refunds are listed for Platform Admin to retry. A verified refund event overrides the recorded refund state, and a retry after a provider-confirmed failure is a new refund with the key `refund-<paymentId>-<n>` (a retry after a timeout reuses the same key). The Stripe webhook must be subscribed to `payment_intent.succeeded`, `payment_intent.payment_failed`, `payment_intent.canceled`, `refund.updated` and `refund.failed`; the reconciler never polls Stripe, so late payments depend on the webhook. Stripe Test Mode is for development and testing only; Orange Money and Moov Money are later adapters behind the same port. Implemented: `POST/GET /api/v1/customer/orders/{id}/payment`, `POST /api/v1/payments/webhooks/stripe`, `GET /api/v1/admin/payments` and `POST /api/v1/admin/payments/{id}/refund` (`PAYMENT_REFUND`). |
 | Vendor order handling (confirmed 2026-09-26; vendor visibility reversed 2026-09-27) | A paid order flows `PLACED` → `ACCEPTED` → `PREPARING` → `READY_FOR_PICKUP`, or `PLACED` → `REJECTED` (reason required), or `ACCEPTED` → `CANCELLED` (vendor, reason required, only before preparation starts). A paid order the vendor has not answered within 15 minutes of payment (configurable) is cancelled by the system with the reason `VENDOR_NO_RESPONSE`; a rejected, vendor-cancelled or system-cancelled paid order is refunded in full by the existing payment reconciler. `PENDING_PAYMENT` orders are never shown to the vendor — the vendor queries filter to paid statuses because row-level security alone does not hide them. The vendor sees the order reference, the items with options and quantities, the subtotal, statuses, reasons, timestamps, and the delivery recipient's **name, phone and full delivery address** (landmark, street, neighborhood, city, building details) — so the vendor can call the customer directly, for example when an item has sold out. The vendor never sees the customer's account id, the raw GPS pin (reserved for the future driver), the fees or the commission. A printable per-order receipt with the assigned driver's details is planned but blocked on Delivery & Dispatch. Access is business-level, not per-location. The panel polls rather than receiving push notifications. Implemented: `/api/v1/vendor/orders` (list, counts, get, accept, reject, prepare, ready, cancel) and the panel pages `/orders/active`, `/orders/all`, `/orders/history`. |
+| Preparation time and early estimated arrival (confirmed 2026-10-05) | The restaurant picks a **preparation time** (5 to 120 minutes; the vendor panel offers 10, 15, 20, 30, 45 and 60) when it accepts an order, and accepting without one is refused. Until a rider is assigned, the customer sees an estimated arrival window computed as acceptance time plus preparation time (or now, if the kitchen is running late) plus straight-line travel time to the customer at the platform's average speed (20 km/h by default), with a 15-minute window. Once a rider is assigned and reporting a position, the rider-based estimate replaces it. Implemented: `POST /api/v1/vendor/orders/{id}/accept` now takes `{ "preparationMinutes": n }`; the customer order carries `preparationMinutes` and `estimatedArrival`. |
 | Table booking (confirmed 2026-10-04) | A customer books a table at a restaurant location in advance for a date and time slot, with a party size, an occasion (dinner, lunch, birthday, anniversary, business, other), an optional note, a contact phone and optionally dishes chosen ahead of time. The restaurant **accepts or declines** the request (a decline needs a reason). **No payment or deposit** is taken in this version. A restaurant limits seating with a **maximum number of guests per time slot** per location. `docs/superpowers/specs/2026-10-04-table-booking-design.md` lists the defaults chosen where the Project Owner has not yet decided. |
 | Reviews (confirmed 2026-10-04) | A review rates the restaurant and may also rate the driver, as two separate dimensions (`docs/DOMAIN_MODEL.md` §13). Reviews are public to customers per restaurant, newest first, with an average, a count and a 1 to 5 distribution; driver ratings are never shown on the restaurant page. Filters: all, recent (last 30 days), positive (4 and 5), negative (1 and 2). A customer can only write a review for a `DELIVERED` order, which needs Delivery & Dispatch, so submission is not built yet. In development every restaurant location without reviews gets two sample reviews at startup. |
 | Restaurant cover image (confirmed 2026-10-04) | A business has an optional cover image shown at the top of its restaurant page. Owners and managers (`PROFILE_UPDATE`) can upload, replace and remove it from the vendor dashboard. JPG, PNG or WebP, up to 10MB. |
@@ -365,17 +366,98 @@ These are **not implemented and not assumed**. Each blocks the directly related 
     preferences" line of the profile, document details and renewal, editing the profile, in-delivery chat,
     the customer notification when a delivery fails, and the admin pages for deliveries, withdrawals and
     support requests. The rider app screens of the design are all built except these.
-50. **Customer order tracking** — The customer app follows an order from payment to delivery: a floating
-    banner for the ongoing order, a tracking screen with a map, the steps (waiting for the restaurant,
-    preparing, finding a rider, rider heading to the restaurant, rider on the way, arrived, delivered), an
-    arrival window, the 4-digit delivery code once a rider is assigned, calls to the restaurant and the rider,
-    the order summary and "order again". **Open:** the arrival window is the rider's straight-line travel
-    time at the average speed plus a fixed 15-minute width, and shows nothing before a rider is assigned;
-    the real rule (restaurant preparation time, traffic) is not decided. The design's "change delivery
-    details", "rush the order" and "request after-sales" actions are not built because they need business
-    rules (can the address change after payment, what a rush does, refund and after-sales flow). A customer
-    support contact and in-order chat with the rider are not built. The "to review" and "refunds" tabs of
-    the orders list stay empty until review writing and refunds exist.
+50. **Customer order tracking and order actions** — The customer app follows an order from payment to delivery: a
+    short-wording floating banner for the ongoing order ("Commande en préparation"), a tracking screen whose map
+    shows the restaurant, the customer and the rider (the delivery scooter picture) moving along the **road route**,
+    the steps, an arrival window, the 4-digit delivery code once a rider is assigned, the items ordered, and
+    four quick actions: **edit delivery details**, **speed up**, **call the restaurant** and **message the rider**
+    (call or SMS). **Cancel** is offered until the rider picks the order up and is refused afterwards.
+    **Implemented with these assumptions, please confirm:** (a) a customer cancellation before pickup is always a
+    **full refund**, including after the restaurant started preparing; (b) "edit delivery details" changes the
+    landmark, street, neighborhood, city, building details, note and recipient name and phone but **never the
+    map pin**, so the delivery fee and distance never change; it is refused once the rider has picked the order
+    up and the rider sees the change; (c) "speed up" is a **single nudge per order**, only while the restaurant
+    is accepting or preparing, shown as a badge in the vendor panel, with no effect on the order itself;
+    (d) road routes come from OSRM by default (development use only) or from the Google Routes API when a
+    server key is set (`AMANSI_ROUTING_PROVIDER`, `AMANSI_GOOGLE_ROUTES_API_KEY`), and the rider's remaining
+    time uses the road route when there is one. **Still not built:** an in-app chat with the rider (needs the
+    chat module sign-off), after-sales requests, and a customer support contact. Writing a review (restaurant
+    1 to 5, optional rider 1 to 5, optional comments, only for a delivered order, once per order) is built,
+    along with the "to review" tab and the "refunds" tab showing the refund status of paid orders that were
+    cancelled or declined.
+51. **Promotions, coupons and referrals** — The Project Owner stated the business rules on 2026-10-06
+    (separate Promotion, Coupon and Referral concepts; platform and vendor ownership; funding by
+    `PLATFORM`, `VENDOR` or `SPLIT`; discounts on the food subtotal only unless a platform campaign targets
+    delivery or the service fee; referral invitations valid 30 days, up to 3 new customers, one invitation
+    per customer per 30 days; rewards issued as ordinary coupons only after a qualifying first order; the
+    backend as the only place a discount is calculated). The full design is `docs/PROMOTIONS_REFERRALS.md`.
+    **Nothing is built.** Open for confirmation (listed in that document §15): default stacking rules,
+    vendor promotion approval thresholds, whether a referral qualifies at `DELIVERED` or at payment, whether
+    reward coupons are revoked after a later refund, the reward amounts, whether an order may total 0 XOF,
+    and extra duplicate-account signals.
+52. **Financial ledger, order allocation and settlement** — The Owner asked for a per-order, auditable
+    allocation between vendor, Amansi and driver, with the driver paid only after `DELIVERED`, no assumed
+    payment provider and no automatic transfers yet. The design is `docs/FINANCIAL_LEDGER.md`. **Nothing is
+    built.** **Conflict to resolve first:** the Owner's 2026-10-06 example uses a **15% commission** and gives
+    the driver the whole delivery fee, while this document and the code record the flat 750 XOF service fee
+    and 150 XOF driver fee decided on 2026-10-05 (decision 24). The design keeps the fee model as a versioned
+    policy snapshotted on each order, so either can be used. Also open: when the vendor's earning becomes
+    payable (capture or `DELIVERED`), refunds after delivery, settlement cadence and minimum, who bears provider
+    fees, the commission base under a percentage model, and the approval threshold for manual adjustments.
+53. **New pricing and subscription rules** — Confirmed by the Project Owner on 2026-10-06, replacing
+    decisions 23 and 24 (flat 750 XOF service fee, 150 XOF driver fee, per-kilometre delivery formula): see
+    `docs/DOMAIN_MODEL.md` §10. Implemented the same day: 15% commission on top of the food, restaurant keeps
+    100% of the food, 5,000 XOF minimum order, tiered delivery fee from the road distance (500 / 1,000 /
+    1,500 to 2,000, none from 16 km), driver earns the whole delivery fee after `DELIVERED`, and a 10,000 XOF
+    monthly subscription with a 3-day grace period and automatic suspension. Orders already placed keep the
+    amounts they were priced with. Defaults chosen where the Owner did not say, awaiting confirmation:
+    (a) the band edges: a distance counts in whole kilometres, so 2.9 km is the 500 XOF band and 15.9 km the
+    top of the 1,500 to 2,000 range; (b) the fee between 6 and 16 km rises evenly with the distance;
+    (c) the first subscription payment is due one month after approval (so the first month has no payment
+    due; set `amansi.subscription.first-period-months` to 0 to make it due at approval); (d) restaurants
+    already active when this shipped are given one month before their first payment is due;
+    (e) the subscription is paid outside the app and recorded by Platform Admin, with no payment provider;
+    (f) paying after a lapse starts a fresh month from the payment date; (g) a suspension caused by an
+    unpaid subscription cannot be lifted by an admin, only by recording the payment. Still open: how to pay
+    (instructions shown to restaurants), a reminder by SMS or push, and whether a restaurant may pay in advance
+    for more than 12 months.
+54. **Review moderation, restaurant replies and platform feedback** — Built on the Owner's request of
+    2026-10-06. Restaurants answer and report reviews; customers report reviews; Platform Admin hides (with a
+    required reason) and restores reviews, and a hidden review leaves the public list and every rating
+    average. Admin Reviews are split by what they are about: restaurants, riders (the rider dimension of an
+    order review) and the platform. The platform itself can be reviewed, and issues and improvements can be
+    reported, by customers, restaurants and riders from their own app or panel (`reviews.platform_feedback`).
+    Reports in Platform Admin hold both reported reviews and these issues and improvements, filterable by who
+    sent them. A platform review is a rating from 1 to 5 with an optional comment; an issue or an improvement
+    needs a message. Only issues and improvements are closed (resolved or dismissed, with an optional note).
+    Open: whether a restaurant reply should notify the customer (waits for customer notifications), and
+    whether riders' own ratings of customers are wanted.
+55. **Restaurant notifications** — Built on the Owner's request of 2026-10-06. A restaurant (the business, not
+    each staff member) has one inbox, shared by all its staff, so reading a notification reads it for everyone.
+    It is filled by events: an order paid, an order cancelled by the customer, a table request, a new review,
+    the subscription lapsing and a subscription payment recorded. The panel shows an unread badge and the
+    latest five in the header bell, and the full list on Notifications; the panel checks every minute, there
+    is no push yet. Open: push and SMS delivery, per-staff read state, mute settings, and a reminder before
+    the subscription falls due (needs a scheduled job).
+56. **Admin operations pages** — Built on the Owner's request of 2026-10-06, all on rules already decided.
+    Deliveries (every delivery, filtered by whether it needs a rider, is in progress, delivered or cancelled,
+    with re-sending offers and assigning an approved rider by hand), Live deliveries (a board by stage that
+    refreshes every few seconds, with a map), Support (riders' problem reports, resolved by an admin),
+    Service areas (every restaurant location with its delivery radius, filtered by status, radius and
+    text) and Platform rules (a read-only view of the minimum order, commission, delivery fee bands and the
+    subscription, as configured). Changing a rule from the panel is deliberately not built: the rules move
+    money and are changed in the platform configuration. Still not built: promotions and campaigns (awaiting
+    design approval), payment configuration (no provider chosen), chat, notification settings and
+    localization settings.
+57. **Promotions, coupons and campaigns approved and built; payment configuration; customer notifications; live
+    map** — Confirmed by the Project Owner on 2026-10-06. The design in `docs/PROMOTIONS_REFERRALS.md` is
+    approved with its defaults, and promotions, coupons and campaigns are built (see the differences listed at
+    the top of that document). Stripe is the payment provider for now: the admin Payment configuration page
+    shows whether the keys are set and whether the account is in test or live mode, and never shows a key.
+    Customers get notifications when the restaurant accepts, prepares, finishes or refuses an order, when a
+    delivery completes, when a table request is answered and when a restaurant replies to their review. The
+    admin Live deliveries board has a map. Open: referrals (phase 5), whether Amansi may fund an offer
+    through a restaurant's consent, per-product discounts, and push delivery of notifications.
 
 ## 9. Risks
 

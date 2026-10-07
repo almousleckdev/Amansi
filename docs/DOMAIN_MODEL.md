@@ -132,23 +132,28 @@ taxonomy is platform-global, product membership in it is vendor-controlled only 
 selection level.
 
 ```
-Category (platform-global taxonomy — e.g. "Starters", "Beverages")
+ProductCategory (platform-global flat list — e.g. "Starters", "Beverages")
  — owned and managed exclusively by Platform Admin (Platform Administration module)
- — vendors have read-only access: they select existing entries, they cannot create, edit,
-   or delete Category entries, which structurally prevents duplicate global categories
- — this is the same Category entity used for vendor-registration classification
-   (`CUISINE`/`DIETARY`/`TAG`, see `MULTI_TENANCY.md`/vendor registration), distinguished by a
-   `MENU` kind — one platform-global taxonomy with multiple kinds, not two separate systems
-   (confirmed 2026-09-23, `PRODUCT_REQUIREMENTS.md` §7)
+ — vendors have read-only access: they select existing entries and may suggest new ones
+ — separate from the business Category taxonomy below (split 2026-10-06, `PRODUCT_REQUIREMENTS.md`
+   "Category taxonomy shape"): a ProductCategory groups products, a Category classifies businesses
  └─ Product   — a sellable item; business-owned, id, name, description, base price,
-                 reference to exactly one platform Category, image reference,
+                 reference to exactly one platform ProductCategory, image reference,
                  status (ACTIVE/INACTIVE)
      └─ OptionGroup — e.g. "Size", "Spice level"; required/optional, min/max selections
          └─ Option    — e.g. "Large" (+500 XOF), "Extra spicy" (no price delta)
 
+Category (platform-level hierarchical taxonomy classifying businesses — e.g. "Food & Dining"
+          ├─ "Pizza")
+ — self-referencing: `parentId` null is top-level; any depth; slug unique platform-wide
+ — owned and managed exclusively by Platform Admin; vendors select active entries only
+ — a Business references one primary Category and any number of additional ones
+ — invariants: no cycles; no child under a deprecated parent; deprecating cascades to the
+   subtree; reactivating needs an active parent; hard delete only when unreferenced and childless
+
 MenuGroup (vendor-owned, e.g. "Chef's Specials", "Today's Offers")
  — a separate, purely presentational concept: how a vendor organizes/orders its own Products
-   for display, independent of which global Category each Product belongs to
+   for display, independent of which global ProductCategory each Product belongs to
  — business-owned; a Product may appear in zero or more MenuGroups
 ```
 
@@ -157,9 +162,9 @@ conceptually across its Locations. **[OPEN: PRQ-5]** Whether a Location may over
 availability (in-stock toggle) and price per Product, without duplicating the Product itself, is
 not yet confirmed — see `PRODUCT_REQUIREMENTS.md` §8.5. The `catalog` module's first
 implementation pass (2026-09-23) deliberately has no Location-override concept; Product
-pricing/availability is business-wide only until this is answered. Category, by contrast, is
-**not** business-owned — it is shared platform-wide reference data that every vendor's Products
-draw from, which is what keeps category naming consistent across the whole marketplace
+pricing/availability is business-wide only until this is answered. ProductCategory and Category, by contrast, are
+**not** business-owned — they are shared platform-wide reference data that every vendor's Products
+and Business draw from, which is what keeps category naming consistent across the whole marketplace
 (customers searching "Beverages" get consistent results across every vendor).
 
 For the restaurant vertical, "menu" is the customer-facing view of a Location's available
@@ -255,7 +260,7 @@ reference, the items with options and quantities, the subtotal, statuses, reason
 the delivery recipient's **name, phone number, and full delivery address** (landmark, street,
 neighborhood, city, building details) — so the vendor can call the customer directly, for example
 when an ordered item has sold out. The vendor never sees the customer's account id, the raw GPS
-pin (reserved for the future driver), or the commission breakdown. A printable per-order receipt
+pin (reserved for the future driver), or the commission breakdown. **(Extended 2026-10-06 at the Project Owner's request:** the vendor also sees the customer's account **name and profile photo** and the address label, and gets a map link built from the address *text*; the account id and the raw GPS pin stay hidden.**)** A printable per-order receipt
 carrying the assigned driver's details is planned but blocked on Delivery & Dispatch (§11), which
 is domain-design-only today. Vendor reads and changes cover paid statuses only; `PENDING_PAYMENT`
 orders are excluded in the queries because row-level security alone does not hide them.
@@ -286,6 +291,40 @@ never leak into order semantics. An Order whose DeliveryTask has failed dispatch
 cancelled automatically.
 
 ## 10. Payment and Commission Model
+
+> **Current pricing rules (confirmed by the Project Owner, 2026-10-06). These replace the flat
+> 750 XOF service fee, the 150 XOF driver fee and the per-kilometre delivery formula described
+> further down in this section and in `PRODUCT_REQUIREMENTS.md` decisions 23 and 24, which are kept
+> only as history.** All amounts are integer XOF, calculated only by the backend (clients display
+> what the API returns) and configurable under `amansi.pricing` and `amansi.subscription`.
+>
+> 1. **Restaurant revenue:** the restaurant always receives **100% of the food subtotal**. Amansi's
+>    commission is never deducted from it.
+> 2. **Amansi commission:** **15% of the food subtotal** (rounded half up to a whole XOF), charged
+>    to the customer **on top** of the food and the delivery fee. Example: 5,000 XOF of food gives a
+>    commission of 750 XOF.
+> 3. **Minimum order:** the food subtotal must be at least **5,000 XOF**; below it the order cannot
+>    be placed (`BELOW_MINIMUM_ORDER`, validated by the backend at quote and at placement).
+> 4. **Delivery fee** from the real **road distance** between the restaurant and the delivery pin
+>    (the configured routing service; the straight-line distance is used only when routing is
+>    unavailable), by whole kilometres: under 3 km **500 XOF**; 3 km up to under 6 km **1,000 XOF**;
+>    6 km up to under 16 km a fee rising evenly from **1,500 to 2,000 XOF**, rounded to the nearest
+>    50 XOF; **16 km or more is not delivered** (`OUTSIDE_DELIVERY_AREA`). The calculated distance
+>    and the applied fee are stored on the order. The fee never exceeds the configured maximum.
+> 5. **Driver:** earns the whole delivery fee (the driver fee is 0, still configurable), credited
+>    **only when the order reaches `DELIVERED`**, never when the delivery is accepted.
+> 6. **Customer total** = food + delivery fee + commission. Examples: 5,000 food at 2 km pays
+>    6,250 (restaurant 5,000, commission 750, delivery 500, driver 500 after delivery); at 4 km pays
+>    6,750 (delivery 1,000).
+> 7. **Restaurant subscription:** every restaurant pays **10,000 XOF a month**, separate from order
+>    revenue and from the commission. Each month has a due date (first due one month after
+>    approval) and a **3-day grace period** after it. A restaurant still unpaid when the grace ends
+>    is **suspended automatically by the backend** (a job every minute, plus an immediate check on
+>    the storefront and ordering path): it is hidden from customers and cannot receive orders. It is
+>    reactivated when its payment is recorded, only if it was suspended for non-payment; an admin
+>    cannot reactivate it while the subscription is unpaid. Payments are recorded by Platform
+>    Admin (no payment provider is integrated). A payment made after a lapse starts a fresh month
+>    from the payment date.
 
 **[OPEN: PRQ-1]** — Production payment custody (who is merchant of record) is **not decided**.
 **Payment providers (confirmed 2026-09-25):** Stripe Test Mode is the development and testing
@@ -460,6 +499,11 @@ part that *is* decided now, because leaving it undefined would surface as a real
 with no resolution path, or a double-booked driver) rather than a cosmetic gap.
 
 ## 12. Promotions
+
+> **Superseded in part (2026-10-06):** the Project Owner asked for Promotion, Coupon and Referral to be
+> three separate concepts, with explicit funding and stacking rules. The design is
+> `docs/PROMOTIONS_REFERRALS.md`; the money side is `docs/FINANCIAL_LEDGER.md`. Where this section and
+> those documents differ, those documents govern once approved. This section is kept until then.
 
 **Promotion** attributes: id, funding source (`PLATFORM`, `VENDOR`, `SPLIT` with a defined ratio),
 scope (`business_id` if vendor-funded, platform-wide if platform-funded), rules (minimum order
