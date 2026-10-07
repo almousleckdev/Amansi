@@ -1,7 +1,7 @@
 package com.amansi.notifications.interfaces;
 
 import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
-import com.amansi.notifications.application.DriverNotificationService;
+import com.amansi.notifications.application.AccountNotificationService;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -21,9 +21,9 @@ public class DriverNotificationController {
 
     private static final int MAX_PAGE_SIZE = 50;
 
-    private final DriverNotificationService service;
+    private final AccountNotificationService service;
 
-    public DriverNotificationController(DriverNotificationService service) {
+    public DriverNotificationController(AccountNotificationService service) {
         this.service = service;
     }
 

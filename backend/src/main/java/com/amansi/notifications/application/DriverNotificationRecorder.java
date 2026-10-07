@@ -1,5 +1,6 @@
 package com.amansi.notifications.application;
 
+import com.amansi.deliverydispatch.application.DeliveryCancelled;
 import com.amansi.deliverydispatch.application.DeliveryCompleted;
 import com.amansi.deliverydispatch.application.DeliveryOfferMade;
 import com.amansi.notifications.domain.Notification;
@@ -30,6 +31,11 @@ class DriverNotificationRecorder {
     void on(DeliveryOfferMade event) {
         record(event.driverId(), NotificationType.NEW_DELIVERY_OFFER, Map.of(
             "pickupName", event.pickupName(), "distanceMeters", Long.toString(event.pickupDistanceMeters())));
+    }
+
+    @ApplicationModuleListener
+    void on(DeliveryCancelled event) {
+        record(event.driverId(), NotificationType.DELIVERY_CANCELLED, Map.of("orderReference", event.orderReference()));
     }
 
     @ApplicationModuleListener
