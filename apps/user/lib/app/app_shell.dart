@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/time/periodic_refresh.dart';
 import '../features/explore/presentation/screens/explore_screen.dart';
+import '../features/notifications/presentation/providers/unread_count_provider.dart';
 import '../features/home/presentation/providers/nearby_storefront_list_provider.dart';
 import '../features/home/presentation/screens/home_screen.dart';
 import '../features/orders/presentation/providers/active_order_id_provider.dart';
@@ -31,6 +32,7 @@ class _AppShellState extends ConsumerState<AppShell> with PeriodicRefresh<AppShe
   void refreshFromServer() {
     ref.invalidate(nearbyStorefrontListProvider);
     ref.invalidate(activeOrderIdProvider);
+    ref.invalidate(unreadCountProvider);
   }
 
   @override

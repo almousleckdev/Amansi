@@ -39,7 +39,7 @@ class BottomActionBar extends StatelessWidget {
                   message,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontWeight: errorText == null && summary != null ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight: errorText == null && summary != null ? FontWeight.w600 : FontWeight.w500,
                     color: errorText != null
                         ? AmansiColors.danger
                         : summary != null

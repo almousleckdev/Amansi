@@ -4,11 +4,13 @@ import 'auth_token_store.dart';
 import 'session_expired_marker.dart';
 
 class AuthInterceptor extends Interceptor {
-  AuthInterceptor({required this._dio, required this._tokenStore});
+  AuthInterceptor({required this._dio, required this._tokenStore, required this._onSessionExpired});
 
   final Dio _dio;
   final AuthTokenStore _tokenStore;
+  final void Function() _onSessionExpired;
   Future<TokenPair>? _refreshInFlight;
+  Future<void>? _expiryInFlight;
 
   static bool _needsAutoAuth(RequestOptions options) =>
       options.path.startsWith('/api/v1/customer/') &&
@@ -37,10 +39,7 @@ class AuthInterceptor extends Interceptor {
     }
 
     if (options.extra['amansi.retried'] == true) {
-      await _tokenStore.clear();
-      handler.reject(
-        DioException(requestOptions: options, error: sessionExpiredMarker),
-      );
+      await _expire(handler, options);
       return;
     }
 
@@ -48,18 +47,12 @@ class AuthInterceptor extends Interceptor {
     try {
       refreshed = await _refresh();
     } on StateError {
-      await _tokenStore.clear();
-      handler.reject(
-        DioException(requestOptions: options, error: sessionExpiredMarker),
-      );
+      await _expire(handler, options);
       return;
     } on DioException catch (refreshError) {
       final status = refreshError.response?.statusCode;
       if (status == 401 || status == 400) {
-        await _tokenStore.clear();
-        handler.reject(
-          DioException(requestOptions: options, error: sessionExpiredMarker),
-        );
+        await _expire(handler, options);
       } else {
         handler.next(err);
       }
@@ -78,6 +71,17 @@ class AuthInterceptor extends Interceptor {
     } on DioException catch (retryError) {
       handler.next(retryError);
     }
+  }
+
+  Future<void> _expire(ErrorInterceptorHandler handler, RequestOptions options) async {
+    await (_expiryInFlight ??= _endSession().whenComplete(() => _expiryInFlight = null));
+    handler.reject(DioException(requestOptions: options, error: sessionExpiredMarker));
+  }
+
+  Future<void> _endSession() async {
+    final hadSession = await _tokenStore.readAccessToken() != null;
+    await _tokenStore.clear();
+    if (hadSession) _onSessionExpired();
   }
 
   Future<TokenPair> _refresh() {

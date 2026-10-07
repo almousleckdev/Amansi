@@ -111,7 +111,8 @@
   "linkPhoneDescription": "Pour continuer, veuillez vérifier votre numéro de téléphone.",
   "searchRestaurantOrDishHint": "Rechercher un restaurant ou un plat",
   "searchComingSoonMessage": "La recherche arrive bientôt",
-  "categoryComingSoonMessage": "La navigation par catégorie arrive bientôt",
+  "categoryAllSubcategories": "Tout",
+  "noRestaurantsInCategoryMessage": "Aucun restaurant dans cette catégorie pour le moment",
   "nearbyRestaurantsTitle": "Restaurants à proximité",
   "searchAction": "Rechercher",
   "searchRestaurantHint": "Rechercher un restaurant",
@@ -153,6 +154,31 @@
   "myServicesTitle": "Mes services",
   "myReviewsTitle": "Mes avis",
   "invoicesTitle": "Factures",
+  "myReviewsEmpty": "Vous n'avez encore noté aucune commande",
+  "myReviewsEmptyMessage": "Les avis que vous laissez après une livraison apparaissent ici.",
+  "myReviewsRiderLabel": "Livreur",
+  "invoicesEmpty": "Aucune facture pour le moment",
+  "invoicesEmptyMessage": "Une facture est disponible dès qu'une commande a été livrée.",
+  "invoiceTitle": "Facture",
+  "invoiceNumber": "Facture {reference}",
+  "@invoiceNumber": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceItemsTitle": "Articles",
+  "invoiceShareAction": "Partager la facture",
+  "invoiceDeliveredOn": "Livrée le {date}",
+  "@invoiceDeliveredOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceDeliveredTo": "Livrée à",
   "footprintTitle": "Empreintes",
   "tipHistoryTitle": "Historique des pourboires",
   "recommendationsTitle": "Recommandations",
@@ -160,6 +186,139 @@
   "openShopTitle": "Ouvrir une boutique",
   "joinRiderTitle": "Devenir livreur",
   "partnerUpTitle": "Devenir partenaire",
+  "feedbackSendAction": "Envoyer",
+  "feedbackIssueTitle": "Signaler un problème",
+  "feedbackImprovementTitle": "Suggérer une amélioration",
+  "feedbackReviewTitle": "Noter Amansi",
+  "feedbackIssueHint": "Décrivez ce qui s'est mal passé",
+  "feedbackImprovementHint": "Décrivez votre idée",
+  "feedbackReviewHint": "Ajoutez un commentaire (facultatif)",
+  "feedbackSentMessage": "Merci. Votre message est arrivé à l'équipe Amansi.",
+  "notificationsTitle": "Notifications",
+  "noNotifications": "Aucune notification pour le moment",
+  "notificationUnknownTitle": "Notification",
+  "notificationOrderAcceptedTitle": "Commande acceptée",
+  "notificationOrderAcceptedBody": "{restaurant} a accepté la commande {reference}.",
+  "@notificationOrderAcceptedBody": {
+    "placeholders": {
+      "restaurant": {},
+      "reference": {}
+    }
+  },
+  "notificationOrderRejectedTitle": "Commande refusée",
+  "notificationReasonBody": "{restaurant} : {reason}",
+  "@notificationReasonBody": {
+    "placeholders": {
+      "restaurant": {},
+      "reason": {}
+    }
+  },
+  "notificationOrderPreparingTitle": "Votre commande est en préparation",
+  "notificationOrderPreparingBody": "{restaurant} a commencé la commande {reference}.",
+  "@notificationOrderPreparingBody": {
+    "placeholders": {
+      "restaurant": {},
+      "reference": {}
+    }
+  },
+  "notificationOrderReadyTitle": "Votre commande est prête",
+  "notificationOrderReadyBody": "La commande {reference} attend un livreur.",
+  "@notificationOrderReadyBody": {
+    "placeholders": {
+      "reference": {}
+    }
+  },
+  "notificationOrderDeliveredTitle": "Commande livrée",
+  "notificationOrderDeliveredBody": "La commande {reference} a été livrée. Bon appétit !",
+  "@notificationOrderDeliveredBody": {
+    "placeholders": {
+      "reference": {}
+    }
+  },
+  "notificationOrderCancelledTitle": "Commande annulée par le restaurant",
+  "notificationBookingAcceptedTitle": "Table confirmée",
+  "notificationBookingBody": "{restaurant}, {when}",
+  "@notificationBookingBody": {
+    "placeholders": {
+      "restaurant": {},
+      "when": {}
+    }
+  },
+  "notificationBookingDeclinedTitle": "Demande de table refusée",
+  "notificationBookingCancelledTitle": "Réservation annulée par le restaurant",
+  "notificationReviewReplyTitle": "Le restaurant a répondu à votre avis",
+  "notificationReviewReplyBody": "Ouvrez la page du restaurant pour la lire.",
+  "checkoutCouponLabel": "Code promo",
+  "checkoutCouponEmpty": "Ajouter un code",
+  "checkoutCouponTitle": "Code promo",
+  "checkoutCouponHint": "Votre code",
+  "checkoutCouponApply": "Appliquer",
+  "checkoutCouponRemove": "Retirer le code",
+  "couponUnknown": "Ce code n'existe pas.",
+  "couponNotActive": "Ce code n'est pas actif.",
+  "couponNotYetValid": "Ce code n'est pas encore valable.",
+  "couponExpired": "Ce code a expiré.",
+  "couponMinimumOrder": "Votre commande n'atteint pas le minimum demandé pour ce code.",
+  "couponUsageLimit": "Ce code ne peut plus être utilisé.",
+  "couponWrongRestaurant": "Ce code est réservé à un autre restaurant.",
+  "couponCannotCombine": "Un seul code peut être utilisé par commande.",
+  "couponNoEffect": "Ce code ne change rien à cette commande.",
+  "promotionFreeDelivery": "Livraison offerte",
+  "promotionPercentOffOrder": "{percent} % de réduction sur votre commande",
+  "@promotionPercentOffOrder": { "placeholders": { "percent": {} } },
+  "promotionAmountOffOrder": "{amount} de réduction sur votre commande",
+  "@promotionAmountOffOrder": { "placeholders": { "amount": {} } },
+  "promotionPercentOffDelivery": "{percent} % de réduction sur la livraison",
+  "@promotionPercentOffDelivery": { "placeholders": { "percent": {} } },
+  "promotionAmountOffDelivery": "{amount} de réduction sur la livraison",
+  "@promotionAmountOffDelivery": { "placeholders": { "amount": {} } },
+  "promotionPercentOffServiceFee": "{percent} % de réduction sur les frais de service",
+  "@promotionPercentOffServiceFee": { "placeholders": { "percent": {} } },
+  "promotionAmountOffServiceFee": "{amount} de réduction sur les frais de service",
+  "@promotionAmountOffServiceFee": { "placeholders": { "amount": {} } },
+  "promotionMinimumOrder": "Dès {amount} de repas",
+  "@promotionMinimumOrder": { "placeholders": { "amount": {} } },
+  "promotionNewCustomers": "Pour les nouveaux clients",
+  "viewCartOfRestaurant": "Panier · {restaurant}",
+  "@viewCartOfRestaurant": { "placeholders": { "restaurant": {} } },
+  "offerChipPercentOff": "-{percent} %",
+  "@offerChipPercentOff": { "placeholders": { "percent": {} } },
+  "offerChipAmountOff": "-{amount}",
+  "@offerChipAmountOff": { "placeholders": { "amount": {} } },
+  "offerChipCode": "Code {code}",
+  "@offerChipCode": { "placeholders": { "code": {} } },
+  "filterPromotions": "Promotions",
+  "filterFreeDelivery": "Livraison offerte",
+  "offersSectionTitle": "Offres flash",
+  "offersSectionMore": "Plus",
+  "offersBestTag": "Meilleure offre",
+  "offersOrderNow": "Commander",
+  "offersUseCode": "Utiliser le code {code}",
+  "@offersUseCode": { "placeholders": { "code": {} } },
+  "couponUseAction": "Utiliser",
+  "couponAppliedMessage": "Le code {code} sera appliqué à votre commande.",
+  "@couponAppliedMessage": { "placeholders": { "code": {} } },
+  "restaurantCouponsTitle": "Codes promo",
+  "restaurantOnlyHere": "Valable ici seulement",
+  "exploreCouponTag": "CODE PROMO",
+  "exploreCouponTitle": "Utilisez le code {code}",
+  "@exploreCouponTitle": { "placeholders": { "code": {} } },
+  "checkoutAvailableCodes": "Codes disponibles pour ce restaurant",
+  "checkoutCouponLine": "Code {code}",
+  "@checkoutCouponLine": { "placeholders": { "code": {} } },
+  "couponRejectedLine": "{code} : {reason}",
+  "@couponRejectedLine": { "placeholders": { "code": {}, "reason": {} } },
+  "couponStillPromotion": "La promotion du restaurant s'applique quand même.",
+  "checkoutDeliveryFeeAt": "Livraison ({distance} par route)",
+  "@checkoutDeliveryFeeAt": { "placeholders": { "distance": {} } },
+  "offerShortFree": "Gratuit",
+  "offerEnds": "Jusqu'au {date}",
+  "@offerEnds": { "placeholders": { "date": {} } },
+  "offersTopDeal": "Super affaire",
+  "restaurantMinOrder": "Min {amount}",
+  "@restaurantMinOrder": { "placeholders": { "amount": {} } },
+  "restaurantDeliveryEstimate": "Livraison ~{amount}",
+  "@restaurantDeliveryEstimate": { "placeholders": { "amount": {} } },
   "helpFeedbackTitle": "Aide et retours",
   "customerSupportTitle": "Service client",
   "featureComingSoonMessage": "Cette fonctionnalité arrive bientôt",
@@ -222,6 +381,14 @@
   "reasonLocationTemporarilyUnavailableMessage": "Temporairement indisponible",
   "reasonOutsideOpeningHoursMessage": "En dehors des horaires d'ouverture",
   "reasonOutsideDeliveryAreaMessage": "En dehors de la zone de livraison",
+  "reasonBelowMinimumOrderMessage": "La commande minimale est de {amount}. Ajoutez des articles à votre panier pour continuer.",
+  "@reasonBelowMinimumOrderMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "avatarUpdateFailedMessage": "Impossible de mettre à jour votre photo. Essayez une image JPG, PNG ou WebP.",
   "menuEmptyMessage": "Ce menu est vide pour le moment.",
   "uncategorizedGroupTitle": "Autres",
@@ -334,6 +501,16 @@
   "reviewFilterPositive": "Positifs",
   "reviewFilterNegative": "Négatifs",
   "recentReviewsTitle": "Avis récents",
+  "reviewReplyTitle": "Réponse du restaurant",
+  "reviewReportAction": "Signaler",
+  "reviewReportTitle": "Pourquoi signalez-vous cet avis ?",
+  "reviewReportCancel": "Annuler",
+  "reviewReportSpam": "Spam ou publicité",
+  "reviewReportOffensive": "Offensant ou abusif",
+  "reviewReportFake": "Pas un vrai client",
+  "reviewReportPrivacy": "Partage des informations privées",
+  "reviewReportOther": "Autre chose",
+  "reviewReportDone": "Merci. Nous allons examiner cet avis.",
   "relativeToday": "Aujourd'hui",
   "relativeDaysAgo": "{count, plural, one{Il y a 1 jour} other{Il y a {count} jours}}",
   "@relativeDaysAgo": {
@@ -435,6 +612,18 @@
   "bookingHeroTitle": "Réserver une table",
   "bookingHeroSubtitle": "Choisissez un jour, une heure et vos invités. Le restaurant confirme votre demande.",
   "bookingHeroAction": "Faire une réservation",
+  "bookingHeroPointConfirmed": "Le restaurant confirme votre demande",
+  "bookingHeroPointFlexible": "Modifiez ou annulez avant l'heure de la réservation",
+  "bookingTimeUnavailableForGuests": "Cet horaire n'est pas disponible pour {count, plural, one{1 personne} other{{count} personnes}}. Choisissez un autre horaire.",
+  "@bookingTimeUnavailableForGuests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingCheckingAvailability": "Vérification de cet horaire pour vos invités…",
+  "bookingRestaurantSectionHint": "Votre table chez",
   "bookingUpcomingTitle": "À venir",
   "bookingPastTitle": "Passées",
   "bookingEditAction": "Modifier",
@@ -513,6 +702,47 @@
   "orderPreparingMoreRestaurants": "Une petite faim ?",
   "orderDetailsDeliveryAddress": "Adresse de livraison",
   "orderDetailsAmounts": "Montants",
+  "errorOrderNotRemovable": "Une commande en cours ne peut pas être retirée.",
+  "ordersSwipeDetails": "Détails",
+  "ordersSwipeDelete": "Supprimer",
+  "orderRemoveTitle": "Retirer cette commande ?",
+  "orderRemoveMessage": "Elle disparaît de votre liste de commandes. Vos factures la conservent.",
+  "orderRemoveAction": "Retirer",
+  "orderRemovedMessage": "Commande retirée",
+  "orderDetailsItems": "Articles",
+  "orderDetailsTimeline": "Suivi",
+  "orderDetailsRestaurant": "Restaurant",
+  "orderDetailsPlaced": "Passée",
+  "orderDetailsPaid": "Payée",
+  "orderDetailsAccepted": "Acceptée",
+  "orderDetailsPreparing": "En préparation",
+  "orderDetailsReady": "Prête à être récupérée",
+  "orderDetailsDelivered": "Livrée",
+  "orderDetailsRejected": "Refusée",
+  "orderDetailsCancelled": "Annulée",
+  "orderDetailsQuantityPrice": "{quantity} × {price}",
+  "@orderDetailsQuantityPrice": {
+    "placeholders": {
+      "quantity": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewAddPhoto": "Ajouter une photo",
+  "reviewPhotosHint": "4 photos maximum. Glissez une photo vers la gauche pour la retirer.",
+  "reviewPhotoLabel": "Photo {number}",
+  "@reviewPhotoLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewPhotoRemove": "Retirer",
+  "reviewPhotosTitle": "Photos",
   "orderDetailsNote": "Note",
   "@paymentMethodComingSoonMessage": {
     "placeholders": {
@@ -553,7 +783,7 @@
   "stageRejected": "Commande refusée par le restaurant",
   "stageCancelled": "Commande annulée",
   "trackingEstimatedArrival": "Arrivée estimée",
-  "trackingNoEstimate": "L'estimation s'affichera dès qu'un livreur sera assigné",
+  "trackingNoEstimate": "L'estimation s'affichera dès que le restaurant aura accepté votre commande",
   "trackingDeliveredAt": "Livrée à {time}",
   "@trackingDeliveredAt": {
     "placeholders": {
@@ -630,5 +860,70 @@
       }
     }
   },
-  "statusInDelivery": "Livraison en cours"
+  "statusInDelivery": "Livraison en cours",
+  "bannerStagePendingPayment": "Paiement en attente",
+  "bannerStageAwaitingRestaurant": "En attente du restaurant",
+  "bannerStagePreparing": "Commande en préparation",
+  "bannerStageFindingRider": "Recherche d'un livreur",
+  "bannerStageRiderEnRoute": "Livreur en route",
+  "bannerStageRiderAtRestaurant": "Livreur au restaurant",
+  "bannerStageDelivering": "Livraison en cours",
+  "bannerStageRiderArrived": "Livreur arrivé",
+  "bannerStageDelivered": "Commande livrée",
+  "bannerStageRejected": "Commande refusée",
+  "bannerStageCancelled": "Commande annulée",
+  "trackingEditAddress": "Modifier l'adresse",
+  "trackingExpedite": "Accélérer",
+  "trackingChatRider": "Message livreur",
+  "trackingCallRider": "Appeler le livreur",
+  "trackingSmsRider": "Envoyer un SMS",
+  "trackingSmsFailed": "Impossible d'ouvrir les messages",
+  "trackingExpediteSent": "Le restaurant sait que vous êtes pressé",
+  "trackingExpediteAlreadySent": "Vous avez déjà demandé au restaurant de se dépêcher",
+  "trackingEditAddressTitle": "Modifier les détails de livraison",
+  "trackingEditAddressHint": "Le repère sur la carte ne change pas. Modifiez les informations dont le livreur a besoin pour vous trouver.",
+  "trackingEditLandmark": "Point de repère",
+  "trackingEditStreet": "Rue",
+  "trackingEditNeighborhood": "Quartier",
+  "trackingEditCity": "Ville",
+  "trackingEditBuilding": "Détails du bâtiment",
+  "trackingEditNote": "Note de livraison",
+  "trackingEditRecipientName": "Nom du destinataire",
+  "trackingEditRecipientPhone": "Téléphone du destinataire",
+  "trackingEditSave": "Enregistrer",
+  "trackingEditSaved": "Détails de livraison mis à jour",
+  "trackingCancelOrder": "Annuler la commande",
+  "trackingCancelTitle": "Annuler cette commande ?",
+  "trackingCancelMessage": "Vous serez remboursé en totalité. Vous ne pouvez plus annuler une fois la commande récupérée par le livreur.",
+  "trackingCancelConfirm": "Oui, annuler",
+  "trackingKeepOrder": "Garder ma commande",
+  "orderCancelReasonTitle": "Pourquoi annulez-vous ?",
+  "orderCancelReasonHint": "Écrivez votre motif",
+  "orderReasonChangedMind": "J'ai changé d'avis",
+  "orderReasonOrderedByMistake": "Commande passée par erreur",
+  "orderReasonWrongAddress": "Mauvaise adresse de livraison",
+  "orderReasonTooLong": "Trop long",
+  "trackingCancelDone": "Commande annulée. Votre remboursement est en cours.",
+  "trackingCancelLocked": "Le livreur a déjà récupéré votre commande, elle ne peut plus être annulée",
+  "trackingItemsTitle": "Votre commande",
+  "errorOrderAlreadyPickedUp": "Le livreur a déjà récupéré cette commande",
+  "errorOrderDetailsLocked": "Les détails de livraison ne peuvent plus être modifiés",
+  "errorOrderNotBeingPrepared": "Le restaurant ne prépare pas cette commande",
+  "reviewAction": "Laisser un avis",
+  "reviewedLabel": "Avis donné",
+  "reviewTitle": "Évaluez votre commande",
+  "reviewRestaurantLabel": "Restaurant",
+  "reviewDriverLabel": "Livreur",
+  "reviewCommentHint": "Dites-nous en plus (facultatif)",
+  "reviewSubmit": "Envoyer mon avis",
+  "reviewThanks": "Merci pour votre avis",
+  "reviewAlready": "Vous avez déjà donné votre avis sur cette commande",
+  "reviewNotAvailable": "Seule une commande livrée peut être évaluée",
+  "refundStatusPending": "Remboursement en cours",
+  "refundStatusRefunded": "Remboursé",
+  "refundStatusProcessing": "Remboursement en cours de traitement",
+  "refundAmountLabel": "Montant remboursé : {amount}",
+  "@refundAmountLabel": {
+    "placeholders": { "amount": { "type": "String" } }
+  }
 }

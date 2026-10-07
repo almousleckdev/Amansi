@@ -103,10 +103,12 @@ class _ScriptedAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-Dio _buildDio(_ScriptedAdapter adapter, _FakeAuthTokenStore tokenStore) {
+Dio _buildDio(_ScriptedAdapter adapter, _FakeAuthTokenStore tokenStore, {void Function()? onSessionExpired}) {
   final dio = Dio(BaseOptions(baseUrl: 'http://unused.invalid'));
   dio.httpClientAdapter = adapter;
-  dio.interceptors.add(AuthInterceptor(dio: dio, tokenStore: tokenStore));
+  dio.interceptors.add(
+    AuthInterceptor(dio: dio, tokenStore: tokenStore, onSessionExpired: onSessionExpired ?? () {}),
+  );
   return dio;
 }
 
@@ -193,6 +195,21 @@ void main() {
       expect(tokenStore.refreshToken, isNull);
     },
   );
+
+  test('a session replaced on another device is reported once even when several requests fail together', () async {
+    final adapter = _ScriptedAdapter(refreshShouldFail: true);
+    final tokenStore = _FakeAuthTokenStore();
+    var expiredCount = 0;
+    final dio = _buildDio(adapter, tokenStore, onSessionExpired: () => expiredCount++);
+
+    final results = await Future.wait([
+      dio.get<dynamic>('/api/v1/customer/addresses').then<Object?>((_) => null).catchError((_) => 'failed'),
+      dio.get<dynamic>('/api/v1/customer/addresses').then<Object?>((_) => null).catchError((_) => 'failed'),
+    ]);
+
+    expect(results, ['failed', 'failed']);
+    expect(expiredCount, 1);
+  });
 
   test(
     'a missing refresh token rejects with the session-expired marker without calling refresh',

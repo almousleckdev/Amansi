@@ -1,14 +1,14 @@
 import 'package:flutter/foundation.dart';
-import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'map_destination.dart';
 
-class MapDestination {
-  const MapDestination({required this.latitude, required this.longitude});
+abstract interface class ExternalActions {
+  Future<bool> call(String phoneNumber);
 
-  final double latitude;
-  final double longitude;
+  Future<bool> sendSms(String phoneNumber);
 
-  String get coordinates => '$latitude,$longitude';
+  Future<bool> openDirections(MapDestination destination);
+
+  Future<void> share(String text);
 }
 
 Uri directionsUri(TargetPlatform platform, MapDestination destination) => switch (platform) {
@@ -24,35 +24,4 @@ Uri placeUri(MapDestination destination) =>
 
 Uri phoneUri(String phoneNumber) => Uri(scheme: 'tel', path: phoneNumber);
 
-abstract interface class ExternalActions {
-  Future<bool> call(String phoneNumber);
-
-  Future<bool> openDirections(MapDestination destination);
-
-  Future<void> share(String text);
-}
-
-class DeviceExternalActions implements ExternalActions {
-  const DeviceExternalActions(this._platform);
-
-  final TargetPlatform _platform;
-
-  @override
-  Future<bool> call(String phoneNumber) => _open(phoneUri(phoneNumber));
-
-  @override
-  Future<bool> openDirections(MapDestination destination) => _open(directionsUri(_platform, destination));
-
-  @override
-  Future<void> share(String text) async {
-    await SharePlus.instance.share(ShareParams(text: text));
-  }
-
-  Future<bool> _open(Uri uri) async {
-    try {
-      return await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } on Object {
-      return false;
-    }
-  }
-}
+Uri smsUri(String phoneNumber) => Uri(scheme: 'sms', path: phoneNumber);

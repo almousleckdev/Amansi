@@ -680,11 +680,17 @@ abstract class AppLocalizations {
   /// **'La recherche arrive bientôt'**
   String get searchComingSoonMessage;
 
-  /// No description provided for @categoryComingSoonMessage.
+  /// No description provided for @categoryAllSubcategories.
   ///
   /// In fr, this message translates to:
-  /// **'La navigation par catégorie arrive bientôt'**
-  String get categoryComingSoonMessage;
+  /// **'Tout'**
+  String get categoryAllSubcategories;
+
+  /// No description provided for @noRestaurantsInCategoryMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun restaurant dans cette catégorie pour le moment'**
+  String get noRestaurantsInCategoryMessage;
 
   /// No description provided for @nearbyRestaurantsTitle.
   ///
@@ -932,6 +938,72 @@ abstract class AppLocalizations {
   /// **'Factures'**
   String get invoicesTitle;
 
+  /// No description provided for @myReviewsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n\'avez encore noté aucune commande'**
+  String get myReviewsEmpty;
+
+  /// No description provided for @myReviewsEmptyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les avis que vous laissez après une livraison apparaissent ici.'**
+  String get myReviewsEmptyMessage;
+
+  /// No description provided for @myReviewsRiderLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livreur'**
+  String get myReviewsRiderLabel;
+
+  /// No description provided for @invoicesEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune facture pour le moment'**
+  String get invoicesEmpty;
+
+  /// No description provided for @invoicesEmptyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une facture est disponible dès qu\'une commande a été livrée.'**
+  String get invoicesEmptyMessage;
+
+  /// No description provided for @invoiceTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facture'**
+  String get invoiceTitle;
+
+  /// No description provided for @invoiceNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facture {reference}'**
+  String invoiceNumber(String reference);
+
+  /// No description provided for @invoiceItemsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Articles'**
+  String get invoiceItemsTitle;
+
+  /// No description provided for @invoiceShareAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager la facture'**
+  String get invoiceShareAction;
+
+  /// No description provided for @invoiceDeliveredOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrée le {date}'**
+  String invoiceDeliveredOn(String date);
+
+  /// No description provided for @invoiceDeliveredTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrée à'**
+  String get invoiceDeliveredTo;
+
   /// No description provided for @footprintTitle.
   ///
   /// In fr, this message translates to:
@@ -973,6 +1045,480 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Devenir partenaire'**
   String get partnerUpTitle;
+
+  /// No description provided for @feedbackSendAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get feedbackSendAction;
+
+  /// No description provided for @feedbackIssueTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler un problème'**
+  String get feedbackIssueTitle;
+
+  /// No description provided for @feedbackImprovementTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suggérer une amélioration'**
+  String get feedbackImprovementTitle;
+
+  /// No description provided for @feedbackReviewTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Noter Amansi'**
+  String get feedbackReviewTitle;
+
+  /// No description provided for @feedbackIssueHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décrivez ce qui s\'est mal passé'**
+  String get feedbackIssueHint;
+
+  /// No description provided for @feedbackImprovementHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décrivez votre idée'**
+  String get feedbackImprovementHint;
+
+  /// No description provided for @feedbackReviewHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez un commentaire (facultatif)'**
+  String get feedbackReviewHint;
+
+  /// No description provided for @feedbackSentMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci. Votre message est arrivé à l\'équipe Amansi.'**
+  String get feedbackSentMessage;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @noNotifications.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune notification pour le moment'**
+  String get noNotifications;
+
+  /// No description provided for @notificationUnknownTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notification'**
+  String get notificationUnknownTitle;
+
+  /// No description provided for @notificationOrderAcceptedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande acceptée'**
+  String get notificationOrderAcceptedTitle;
+
+  /// No description provided for @notificationOrderAcceptedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{restaurant} a accepté la commande {reference}.'**
+  String notificationOrderAcceptedBody(Object restaurant, Object reference);
+
+  /// No description provided for @notificationOrderRejectedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande refusée'**
+  String get notificationOrderRejectedTitle;
+
+  /// No description provided for @notificationReasonBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{restaurant} : {reason}'**
+  String notificationReasonBody(Object restaurant, Object reason);
+
+  /// No description provided for @notificationOrderPreparingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre commande est en préparation'**
+  String get notificationOrderPreparingTitle;
+
+  /// No description provided for @notificationOrderPreparingBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{restaurant} a commencé la commande {reference}.'**
+  String notificationOrderPreparingBody(Object restaurant, Object reference);
+
+  /// No description provided for @notificationOrderReadyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre commande est prête'**
+  String get notificationOrderReadyTitle;
+
+  /// No description provided for @notificationOrderReadyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'La commande {reference} attend un livreur.'**
+  String notificationOrderReadyBody(Object reference);
+
+  /// No description provided for @notificationOrderDeliveredTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande livrée'**
+  String get notificationOrderDeliveredTitle;
+
+  /// No description provided for @notificationOrderDeliveredBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'La commande {reference} a été livrée. Bon appétit !'**
+  String notificationOrderDeliveredBody(Object reference);
+
+  /// No description provided for @notificationOrderCancelledTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande annulée par le restaurant'**
+  String get notificationOrderCancelledTitle;
+
+  /// No description provided for @notificationBookingAcceptedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Table confirmée'**
+  String get notificationBookingAcceptedTitle;
+
+  /// No description provided for @notificationBookingBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{restaurant}, {when}'**
+  String notificationBookingBody(Object restaurant, Object when);
+
+  /// No description provided for @notificationBookingDeclinedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande de table refusée'**
+  String get notificationBookingDeclinedTitle;
+
+  /// No description provided for @notificationBookingCancelledTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservation annulée par le restaurant'**
+  String get notificationBookingCancelledTitle;
+
+  /// No description provided for @notificationReviewReplyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le restaurant a répondu à votre avis'**
+  String get notificationReviewReplyTitle;
+
+  /// No description provided for @notificationReviewReplyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrez la page du restaurant pour la lire.'**
+  String get notificationReviewReplyBody;
+
+  /// No description provided for @checkoutCouponLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code promo'**
+  String get checkoutCouponLabel;
+
+  /// No description provided for @checkoutCouponEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un code'**
+  String get checkoutCouponEmpty;
+
+  /// No description provided for @checkoutCouponTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code promo'**
+  String get checkoutCouponTitle;
+
+  /// No description provided for @checkoutCouponHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre code'**
+  String get checkoutCouponHint;
+
+  /// No description provided for @checkoutCouponApply.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appliquer'**
+  String get checkoutCouponApply;
+
+  /// No description provided for @checkoutCouponRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer le code'**
+  String get checkoutCouponRemove;
+
+  /// No description provided for @couponUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce code n\'existe pas.'**
+  String get couponUnknown;
+
+  /// No description provided for @couponNotActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce code n\'est pas actif.'**
+  String get couponNotActive;
+
+  /// No description provided for @couponNotYetValid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce code n\'est pas encore valable.'**
+  String get couponNotYetValid;
+
+  /// No description provided for @couponExpired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce code a expiré.'**
+  String get couponExpired;
+
+  /// No description provided for @couponMinimumOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre commande n\'atteint pas le minimum demandé pour ce code.'**
+  String get couponMinimumOrder;
+
+  /// No description provided for @couponUsageLimit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce code ne peut plus être utilisé.'**
+  String get couponUsageLimit;
+
+  /// No description provided for @couponWrongRestaurant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce code est réservé à un autre restaurant.'**
+  String get couponWrongRestaurant;
+
+  /// No description provided for @couponCannotCombine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un seul code peut être utilisé par commande.'**
+  String get couponCannotCombine;
+
+  /// No description provided for @couponNoEffect.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce code ne change rien à cette commande.'**
+  String get couponNoEffect;
+
+  /// No description provided for @promotionFreeDelivery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison offerte'**
+  String get promotionFreeDelivery;
+
+  /// No description provided for @promotionPercentOffOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'{percent} % de réduction sur votre commande'**
+  String promotionPercentOffOrder(Object percent);
+
+  /// No description provided for @promotionAmountOffOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} de réduction sur votre commande'**
+  String promotionAmountOffOrder(Object amount);
+
+  /// No description provided for @promotionPercentOffDelivery.
+  ///
+  /// In fr, this message translates to:
+  /// **'{percent} % de réduction sur la livraison'**
+  String promotionPercentOffDelivery(Object percent);
+
+  /// No description provided for @promotionAmountOffDelivery.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} de réduction sur la livraison'**
+  String promotionAmountOffDelivery(Object amount);
+
+  /// No description provided for @promotionPercentOffServiceFee.
+  ///
+  /// In fr, this message translates to:
+  /// **'{percent} % de réduction sur les frais de service'**
+  String promotionPercentOffServiceFee(Object percent);
+
+  /// No description provided for @promotionAmountOffServiceFee.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} de réduction sur les frais de service'**
+  String promotionAmountOffServiceFee(Object amount);
+
+  /// No description provided for @promotionMinimumOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dès {amount} de repas'**
+  String promotionMinimumOrder(Object amount);
+
+  /// No description provided for @promotionNewCustomers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour les nouveaux clients'**
+  String get promotionNewCustomers;
+
+  /// No description provided for @viewCartOfRestaurant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Panier · {restaurant}'**
+  String viewCartOfRestaurant(Object restaurant);
+
+  /// No description provided for @offerChipPercentOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'-{percent} %'**
+  String offerChipPercentOff(Object percent);
+
+  /// No description provided for @offerChipAmountOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'-{amount}'**
+  String offerChipAmountOff(Object amount);
+
+  /// No description provided for @offerChipCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code {code}'**
+  String offerChipCode(Object code);
+
+  /// No description provided for @filterPromotions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Promotions'**
+  String get filterPromotions;
+
+  /// No description provided for @filterFreeDelivery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison offerte'**
+  String get filterFreeDelivery;
+
+  /// No description provided for @offersSectionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offres flash'**
+  String get offersSectionTitle;
+
+  /// No description provided for @offersSectionMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus'**
+  String get offersSectionMore;
+
+  /// No description provided for @offersBestTag.
+  ///
+  /// In fr, this message translates to:
+  /// **'Meilleure offre'**
+  String get offersBestTag;
+
+  /// No description provided for @offersOrderNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commander'**
+  String get offersOrderNow;
+
+  /// No description provided for @offersUseCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utiliser le code {code}'**
+  String offersUseCode(Object code);
+
+  /// No description provided for @couponUseAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utiliser'**
+  String get couponUseAction;
+
+  /// No description provided for @couponAppliedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le code {code} sera appliqué à votre commande.'**
+  String couponAppliedMessage(Object code);
+
+  /// No description provided for @restaurantCouponsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Codes promo'**
+  String get restaurantCouponsTitle;
+
+  /// No description provided for @restaurantOnlyHere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valable ici seulement'**
+  String get restaurantOnlyHere;
+
+  /// No description provided for @exploreCouponTag.
+  ///
+  /// In fr, this message translates to:
+  /// **'CODE PROMO'**
+  String get exploreCouponTag;
+
+  /// No description provided for @exploreCouponTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisez le code {code}'**
+  String exploreCouponTitle(Object code);
+
+  /// No description provided for @checkoutAvailableCodes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Codes disponibles pour ce restaurant'**
+  String get checkoutAvailableCodes;
+
+  /// No description provided for @checkoutCouponLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code {code}'**
+  String checkoutCouponLine(Object code);
+
+  /// No description provided for @couponRejectedLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'{code} : {reason}'**
+  String couponRejectedLine(Object code, Object reason);
+
+  /// No description provided for @couponStillPromotion.
+  ///
+  /// In fr, this message translates to:
+  /// **'La promotion du restaurant s\'applique quand même.'**
+  String get couponStillPromotion;
+
+  /// No description provided for @checkoutDeliveryFeeAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison ({distance} par route)'**
+  String checkoutDeliveryFeeAt(Object distance);
+
+  /// No description provided for @offerShortFree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gratuit'**
+  String get offerShortFree;
+
+  /// No description provided for @offerEnds.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu\'au {date}'**
+  String offerEnds(Object date);
+
+  /// No description provided for @offersTopDeal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Super affaire'**
+  String get offersTopDeal;
+
+  /// No description provided for @restaurantMinOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Min {amount}'**
+  String restaurantMinOrder(Object amount);
+
+  /// No description provided for @restaurantDeliveryEstimate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison ~{amount}'**
+  String restaurantDeliveryEstimate(Object amount);
 
   /// No description provided for @helpFeedbackTitle.
   ///
@@ -1261,6 +1807,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'En dehors de la zone de livraison'**
   String get reasonOutsideDeliveryAreaMessage;
+
+  /// No description provided for @reasonBelowMinimumOrderMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'La commande minimale est de {amount}. Ajoutez des articles à votre panier pour continuer.'**
+  String reasonBelowMinimumOrderMessage(String amount);
 
   /// No description provided for @avatarUpdateFailedMessage.
   ///
@@ -1622,6 +2174,66 @@ abstract class AppLocalizations {
   /// **'Avis récents'**
   String get recentReviewsTitle;
 
+  /// No description provided for @reviewReplyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse du restaurant'**
+  String get reviewReplyTitle;
+
+  /// No description provided for @reviewReportAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler'**
+  String get reviewReportAction;
+
+  /// No description provided for @reviewReportTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi signalez-vous cet avis ?'**
+  String get reviewReportTitle;
+
+  /// No description provided for @reviewReportCancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get reviewReportCancel;
+
+  /// No description provided for @reviewReportSpam.
+  ///
+  /// In fr, this message translates to:
+  /// **'Spam ou publicité'**
+  String get reviewReportSpam;
+
+  /// No description provided for @reviewReportOffensive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offensant ou abusif'**
+  String get reviewReportOffensive;
+
+  /// No description provided for @reviewReportFake.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas un vrai client'**
+  String get reviewReportFake;
+
+  /// No description provided for @reviewReportPrivacy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partage des informations privées'**
+  String get reviewReportPrivacy;
+
+  /// No description provided for @reviewReportOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre chose'**
+  String get reviewReportOther;
+
+  /// No description provided for @reviewReportDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci. Nous allons examiner cet avis.'**
+  String get reviewReportDone;
+
   /// No description provided for @relativeToday.
   ///
   /// In fr, this message translates to:
@@ -1975,6 +2587,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Faire une réservation'**
   String get bookingHeroAction;
+
+  /// No description provided for @bookingHeroPointConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le restaurant confirme votre demande'**
+  String get bookingHeroPointConfirmed;
+
+  /// No description provided for @bookingHeroPointFlexible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifiez ou annulez avant l\'heure de la réservation'**
+  String get bookingHeroPointFlexible;
+
+  /// No description provided for @bookingTimeUnavailableForGuests.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet horaire n\'est pas disponible pour {count, plural, one{1 personne} other{{count} personnes}}. Choisissez un autre horaire.'**
+  String bookingTimeUnavailableForGuests(int count);
+
+  /// No description provided for @bookingCheckingAvailability.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérification de cet horaire pour vos invités…'**
+  String get bookingCheckingAvailability;
+
+  /// No description provided for @bookingRestaurantSectionHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre table chez'**
+  String get bookingRestaurantSectionHint;
 
   /// No description provided for @bookingUpcomingTitle.
   ///
@@ -2360,6 +3002,150 @@ abstract class AppLocalizations {
   /// **'Montants'**
   String get orderDetailsAmounts;
 
+  /// No description provided for @errorOrderNotRemovable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une commande en cours ne peut pas être retirée.'**
+  String get errorOrderNotRemovable;
+
+  /// No description provided for @ordersSwipeDetails.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détails'**
+  String get ordersSwipeDetails;
+
+  /// No description provided for @ordersSwipeDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get ordersSwipeDelete;
+
+  /// No description provided for @orderRemoveTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer cette commande ?'**
+  String get orderRemoveTitle;
+
+  /// No description provided for @orderRemoveMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Elle disparaît de votre liste de commandes. Vos factures la conservent.'**
+  String get orderRemoveMessage;
+
+  /// No description provided for @orderRemoveAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get orderRemoveAction;
+
+  /// No description provided for @orderRemovedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande retirée'**
+  String get orderRemovedMessage;
+
+  /// No description provided for @orderDetailsItems.
+  ///
+  /// In fr, this message translates to:
+  /// **'Articles'**
+  String get orderDetailsItems;
+
+  /// No description provided for @orderDetailsTimeline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivi'**
+  String get orderDetailsTimeline;
+
+  /// No description provided for @orderDetailsRestaurant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurant'**
+  String get orderDetailsRestaurant;
+
+  /// No description provided for @orderDetailsPlaced.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passée'**
+  String get orderDetailsPlaced;
+
+  /// No description provided for @orderDetailsPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payée'**
+  String get orderDetailsPaid;
+
+  /// No description provided for @orderDetailsAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acceptée'**
+  String get orderDetailsAccepted;
+
+  /// No description provided for @orderDetailsPreparing.
+  ///
+  /// In fr, this message translates to:
+  /// **'En préparation'**
+  String get orderDetailsPreparing;
+
+  /// No description provided for @orderDetailsReady.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prête à être récupérée'**
+  String get orderDetailsReady;
+
+  /// No description provided for @orderDetailsDelivered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrée'**
+  String get orderDetailsDelivered;
+
+  /// No description provided for @orderDetailsRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusée'**
+  String get orderDetailsRejected;
+
+  /// No description provided for @orderDetailsCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulée'**
+  String get orderDetailsCancelled;
+
+  /// No description provided for @orderDetailsQuantityPrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'{quantity} × {price}'**
+  String orderDetailsQuantityPrice(int quantity, String price);
+
+  /// No description provided for @reviewAddPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une photo'**
+  String get reviewAddPhoto;
+
+  /// No description provided for @reviewPhotosHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'4 photos maximum. Glissez une photo vers la gauche pour la retirer.'**
+  String get reviewPhotosHint;
+
+  /// No description provided for @reviewPhotoLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo {number}'**
+  String reviewPhotoLabel(int number);
+
+  /// No description provided for @reviewPhotoRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get reviewPhotoRemove;
+
+  /// No description provided for @reviewPhotosTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos'**
+  String get reviewPhotosTitle;
+
   /// No description provided for @orderDetailsNote.
   ///
   /// In fr, this message translates to:
@@ -2519,7 +3305,7 @@ abstract class AppLocalizations {
   /// No description provided for @trackingNoEstimate.
   ///
   /// In fr, this message translates to:
-  /// **'L\'estimation s\'affichera dès qu\'un livreur sera assigné'**
+  /// **'L\'estimation s\'affichera dès que le restaurant aura accepté votre commande'**
   String get trackingNoEstimate;
 
   /// No description provided for @trackingDeliveredAt.
@@ -2653,6 +3439,378 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Livraison en cours'**
   String get statusInDelivery;
+
+  /// No description provided for @bannerStagePendingPayment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement en attente'**
+  String get bannerStagePendingPayment;
+
+  /// No description provided for @bannerStageAwaitingRestaurant.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente du restaurant'**
+  String get bannerStageAwaitingRestaurant;
+
+  /// No description provided for @bannerStagePreparing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande en préparation'**
+  String get bannerStagePreparing;
+
+  /// No description provided for @bannerStageFindingRider.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche d\'un livreur'**
+  String get bannerStageFindingRider;
+
+  /// No description provided for @bannerStageRiderEnRoute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livreur en route'**
+  String get bannerStageRiderEnRoute;
+
+  /// No description provided for @bannerStageRiderAtRestaurant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livreur au restaurant'**
+  String get bannerStageRiderAtRestaurant;
+
+  /// No description provided for @bannerStageDelivering.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison en cours'**
+  String get bannerStageDelivering;
+
+  /// No description provided for @bannerStageRiderArrived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livreur arrivé'**
+  String get bannerStageRiderArrived;
+
+  /// No description provided for @bannerStageDelivered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande livrée'**
+  String get bannerStageDelivered;
+
+  /// No description provided for @bannerStageRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande refusée'**
+  String get bannerStageRejected;
+
+  /// No description provided for @bannerStageCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande annulée'**
+  String get bannerStageCancelled;
+
+  /// No description provided for @trackingEditAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier l\'adresse'**
+  String get trackingEditAddress;
+
+  /// No description provided for @trackingExpedite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accélérer'**
+  String get trackingExpedite;
+
+  /// No description provided for @trackingChatRider.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message livreur'**
+  String get trackingChatRider;
+
+  /// No description provided for @trackingCallRider.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler le livreur'**
+  String get trackingCallRider;
+
+  /// No description provided for @trackingSmsRider.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer un SMS'**
+  String get trackingSmsRider;
+
+  /// No description provided for @trackingSmsFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir les messages'**
+  String get trackingSmsFailed;
+
+  /// No description provided for @trackingExpediteSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le restaurant sait que vous êtes pressé'**
+  String get trackingExpediteSent;
+
+  /// No description provided for @trackingExpediteAlreadySent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà demandé au restaurant de se dépêcher'**
+  String get trackingExpediteAlreadySent;
+
+  /// No description provided for @trackingEditAddressTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier les détails de livraison'**
+  String get trackingEditAddressTitle;
+
+  /// No description provided for @trackingEditAddressHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le repère sur la carte ne change pas. Modifiez les informations dont le livreur a besoin pour vous trouver.'**
+  String get trackingEditAddressHint;
+
+  /// No description provided for @trackingEditLandmark.
+  ///
+  /// In fr, this message translates to:
+  /// **'Point de repère'**
+  String get trackingEditLandmark;
+
+  /// No description provided for @trackingEditStreet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rue'**
+  String get trackingEditStreet;
+
+  /// No description provided for @trackingEditNeighborhood.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quartier'**
+  String get trackingEditNeighborhood;
+
+  /// No description provided for @trackingEditCity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville'**
+  String get trackingEditCity;
+
+  /// No description provided for @trackingEditBuilding.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détails du bâtiment'**
+  String get trackingEditBuilding;
+
+  /// No description provided for @trackingEditNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note de livraison'**
+  String get trackingEditNote;
+
+  /// No description provided for @trackingEditRecipientName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du destinataire'**
+  String get trackingEditRecipientName;
+
+  /// No description provided for @trackingEditRecipientPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone du destinataire'**
+  String get trackingEditRecipientPhone;
+
+  /// No description provided for @trackingEditSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get trackingEditSave;
+
+  /// No description provided for @trackingEditSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détails de livraison mis à jour'**
+  String get trackingEditSaved;
+
+  /// No description provided for @trackingCancelOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la commande'**
+  String get trackingCancelOrder;
+
+  /// No description provided for @trackingCancelTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler cette commande ?'**
+  String get trackingCancelTitle;
+
+  /// No description provided for @trackingCancelMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous serez remboursé en totalité. Vous ne pouvez plus annuler une fois la commande récupérée par le livreur.'**
+  String get trackingCancelMessage;
+
+  /// No description provided for @trackingCancelConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, annuler'**
+  String get trackingCancelConfirm;
+
+  /// No description provided for @trackingKeepOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Garder ma commande'**
+  String get trackingKeepOrder;
+
+  /// No description provided for @orderCancelReasonTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi annulez-vous ?'**
+  String get orderCancelReasonTitle;
+
+  /// No description provided for @orderCancelReasonHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez votre motif'**
+  String get orderCancelReasonHint;
+
+  /// No description provided for @orderReasonChangedMind.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai changé d\'avis'**
+  String get orderReasonChangedMind;
+
+  /// No description provided for @orderReasonOrderedByMistake.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande passée par erreur'**
+  String get orderReasonOrderedByMistake;
+
+  /// No description provided for @orderReasonWrongAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mauvaise adresse de livraison'**
+  String get orderReasonWrongAddress;
+
+  /// No description provided for @orderReasonTooLong.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop long'**
+  String get orderReasonTooLong;
+
+  /// No description provided for @trackingCancelDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande annulée. Votre remboursement est en cours.'**
+  String get trackingCancelDone;
+
+  /// No description provided for @trackingCancelLocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le livreur a déjà récupéré votre commande, elle ne peut plus être annulée'**
+  String get trackingCancelLocked;
+
+  /// No description provided for @trackingItemsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre commande'**
+  String get trackingItemsTitle;
+
+  /// No description provided for @errorOrderAlreadyPickedUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le livreur a déjà récupéré cette commande'**
+  String get errorOrderAlreadyPickedUp;
+
+  /// No description provided for @errorOrderDetailsLocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les détails de livraison ne peuvent plus être modifiés'**
+  String get errorOrderDetailsLocked;
+
+  /// No description provided for @errorOrderNotBeingPrepared.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le restaurant ne prépare pas cette commande'**
+  String get errorOrderNotBeingPrepared;
+
+  /// No description provided for @reviewAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Laisser un avis'**
+  String get reviewAction;
+
+  /// No description provided for @reviewedLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avis donné'**
+  String get reviewedLabel;
+
+  /// No description provided for @reviewTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Évaluez votre commande'**
+  String get reviewTitle;
+
+  /// No description provided for @reviewRestaurantLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurant'**
+  String get reviewRestaurantLabel;
+
+  /// No description provided for @reviewDriverLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livreur'**
+  String get reviewDriverLabel;
+
+  /// No description provided for @reviewCommentHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dites-nous en plus (facultatif)'**
+  String get reviewCommentHint;
+
+  /// No description provided for @reviewSubmit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer mon avis'**
+  String get reviewSubmit;
+
+  /// No description provided for @reviewThanks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci pour votre avis'**
+  String get reviewThanks;
+
+  /// No description provided for @reviewAlready.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà donné votre avis sur cette commande'**
+  String get reviewAlready;
+
+  /// No description provided for @reviewNotAvailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seule une commande livrée peut être évaluée'**
+  String get reviewNotAvailable;
+
+  /// No description provided for @refundStatusPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursement en cours'**
+  String get refundStatusPending;
+
+  /// No description provided for @refundStatusRefunded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursé'**
+  String get refundStatusRefunded;
+
+  /// No description provided for @refundStatusProcessing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursement en cours de traitement'**
+  String get refundStatusProcessing;
+
+  /// No description provided for @refundAmountLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant remboursé : {amount}'**
+  String refundAmountLabel(String amount);
 }
 
 class _AppLocalizationsDelegate

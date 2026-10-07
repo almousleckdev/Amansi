@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/platform/external_actions.dart';
+import 'package:user_app/core/platform/map_destination.dart';
 
 void main() {
   const destination = MapDestination(latitude: 12.6392, longitude: -8.0029);

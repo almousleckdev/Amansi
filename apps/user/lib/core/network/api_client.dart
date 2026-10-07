@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'api_error_kind.dart';
 import 'api_exception.dart';
 import 'session_expired_marker.dart';
 
@@ -56,6 +57,24 @@ class ApiClient {
   }) async {
     try {
       return await dio.put<dynamic>(
+        path,
+        data: data,
+        options: bearerToken != null
+            ? Options(headers: {'Authorization': 'Bearer $bearerToken'})
+            : null,
+      );
+    } on DioException catch (error) {
+      throw _mapError(error);
+    }
+  }
+
+  Future<Response<dynamic>> patch(
+    String path, {
+    Object? data,
+    String? bearerToken,
+  }) async {
+    try {
+      return await dio.patch<dynamic>(
         path,
         data: data,
         options: bearerToken != null

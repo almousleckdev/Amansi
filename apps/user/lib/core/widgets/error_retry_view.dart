@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/user_auth/presentation/screens/phone_entry_screen.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../network/api_error_localizer.dart';
+import '../network/api_error_kind.dart';
 import '../network/api_exception.dart';
 import '../providers/network_providers.dart';
 

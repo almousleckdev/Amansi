@@ -11,6 +11,8 @@ class RecordingHttpAdapter implements HttpClientAdapter {
   Object? body;
   int statusCode = 200;
   Object? nextResponse = const <String, dynamic>{};
+  final Map<String, Object?> responsesByPath = {};
+  final List<({String method, String path, Object? body})> requests = [];
 
   ApiClient get client => ApiClient(baseUrl: 'http://unused.invalid')..dio.httpClientAdapter = this;
 
@@ -24,8 +26,9 @@ class RecordingHttpAdapter implements HttpClientAdapter {
     path = options.path;
     queryParameters = options.queryParameters;
     body = options.data;
+    requests.add((method: options.method, path: options.path, body: options.data));
     return ResponseBody.fromString(
-      jsonEncode(nextResponse),
+      jsonEncode(responsesByPath.containsKey(options.path) ? responsesByPath[options.path] : nextResponse),
       statusCode,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],

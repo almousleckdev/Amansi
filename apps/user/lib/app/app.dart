@@ -2,6 +2,7 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/providers/locale_provider.dart';
+import '../core/providers/root_navigator_key_provider.dart';
 import '../features/user_auth/presentation/screens/splash_screen.dart';
 import '../l10n/generated/app_localizations.dart';
 
@@ -12,6 +13,7 @@ class CustomerApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(localeProvider).value;
     return MaterialApp(
+      navigatorKey: ref.watch(rootNavigatorKeyProvider),
       title: 'Amansi',
       debugShowCheckedModeBanner: false,
       theme: AmansiTheme.material(),
