@@ -1,5 +1,10 @@
-import { ComingSoon } from "@/components/feedback/coming-soon";
+import { SupportPage } from "@/components/support/support-page";
+import { RequirePermission } from "@/components/navigation/require-permission";
 
 export default function Page() {
-  return <ComingSoon title="Support" />;
+  return (
+    <RequirePermission permission="SUPPORT_READ">
+      <SupportPage />
+    </RequirePermission>
+  );
 }

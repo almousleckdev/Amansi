@@ -1,7 +1,8 @@
 import "server-only";
 import { env } from "@/lib/config/env";
 import { clearSessionCookies, getAccessToken, getRefreshToken, setSessionCookies } from "@/lib/auth/session";
-import { ApiError, type ProblemDetail } from "@/types/api";
+import { ApiError } from "@/types/api-error";
+import { type ProblemDetail } from "@/types/problem-detail";
 
 type ApiRequestOptions = Omit<RequestInit, "body"> & { body?: unknown };
 

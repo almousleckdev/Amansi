@@ -16,7 +16,7 @@ import { LatestOrders } from "@/components/dashboard/latest-orders";
 import { useAuth } from "@/components/providers/auth-provider";
 import { deltaBetween, formatAxisFranc, formatFranc, formatNumber } from "@/lib/analytics/format";
 import { REPORTS_KEY, useOverviewWithPrevious } from "@/lib/analytics/hooks";
-import { presetPeriod } from "@/lib/analytics/period";
+import { presetPeriod } from "@/lib/analytics/period-dates";
 import { REPORT_REFETCH_INTERVAL_MS, fetchTransactions } from "@/lib/analytics/queries";
 import { sparkValues, trendPoints } from "@/lib/analytics/series";
 import { platformEarnings } from "@/lib/analytics/types";
@@ -70,7 +70,7 @@ export function AdminDashboard() {
               value={formatFranc(platformEarnings(report.current))}
               delta={deltaBetween(platformEarnings(report.current), platformEarnings(report.previous))}
               trend={sparkValues(report.daily, (day) => day.serviceFees + day.driverFees)}
-              caption="Service fees and driver fees"
+              caption="Commission and any driver fees"
             />
             <KpiTile
               label="Orders, 7 days"

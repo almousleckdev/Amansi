@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, CircleCheck, Store, TriangleAlert, Timer } from "lucide-react";
 import { DeltaBadge } from "@/components/analytics/delta-badge";
 import { deltaBetween, formatFranc, formatNumber } from "@/lib/analytics/format";
-import type { Day } from "@/lib/analytics/types";
+import type { Day } from "@/lib/analytics/day";
 
 type AdminHeroProps = {
   username: string;

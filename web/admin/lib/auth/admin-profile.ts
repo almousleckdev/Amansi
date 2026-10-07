@@ -11,8 +11,3 @@ export type AdminProfile = {
   phone: string | null;
   avatarUrl: string | null;
 };
-
-export type TokenPair = {
-  accessToken: string;
-  refreshToken: string;
-};

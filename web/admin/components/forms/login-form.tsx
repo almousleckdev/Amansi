@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { clientFetch } from "@/lib/api/client";
 import { DEFAULT_AUTHENTICATED_PATH } from "@/lib/auth/constants";
 import { loginSchema, type LoginFormValues } from "@/lib/validation/login-schema";
-import { ApiError } from "@/types/api";
+import { ApiError } from "@/types/api-error";
 import { toast } from "sonner";
 
 const GENERIC_ERROR = "Something went wrong. Please try again.";
