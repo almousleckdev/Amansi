@@ -12,7 +12,7 @@ import { ReportError, ReportLoading } from "@/components/analytics/report-state"
 import { TrendChart } from "@/components/analytics/trend-chart";
 import { deltaBetween, formatAxisFranc, formatFranc, formatNumber, formatPercent } from "@/lib/analytics/format";
 import { usePlatformSalesWithPrevious } from "@/lib/analytics/hooks";
-import { presetPeriod } from "@/lib/analytics/period";
+import { presetPeriod } from "@/lib/analytics/period-dates";
 import { busiestInsight, sparkValues, trendPoints } from "@/lib/analytics/series";
 
 type Metric = "sales" | "orders";

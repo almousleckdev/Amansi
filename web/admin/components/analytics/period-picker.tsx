@@ -4,16 +4,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  MAX_PERIOD_DAYS,
-  PERIOD_PRESETS,
-  formatPeriod,
-  isValidPeriod,
-  matchingPreset,
-  presetPeriod,
-  todayIso,
-  type Period,
-} from "@/lib/analytics/period";
+import { MAX_PERIOD_DAYS, PERIOD_PRESETS, formatPeriod, isValidPeriod, matchingPreset, presetPeriod, todayIso } from "@/lib/analytics/period-dates";
+import { type Period } from "@/lib/analytics/period";
 
 type PeriodPickerProps = {
   period: Period;

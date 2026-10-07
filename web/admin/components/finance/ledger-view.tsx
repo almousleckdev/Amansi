@@ -6,6 +6,8 @@ import { Receipt } from "lucide-react";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/feedback/empty-state";
+import { FilterBar } from "@/components/filters/filter-bar";
+import { ALL_OPTIONS, FilterSelect } from "@/components/filters/filter-select";
 import { PeriodPicker } from "@/components/analytics/period-picker";
 import { ReportError } from "@/components/analytics/report-state";
 import { ReportHeader } from "@/components/analytics/report-header";
@@ -16,11 +18,10 @@ import { PaginationBar } from "@/components/navigation/pagination-bar";
 import { useAuth } from "@/components/providers/auth-provider";
 import { formatFranc, formatNumber } from "@/lib/analytics/format";
 import { REPORTS_KEY } from "@/lib/analytics/hooks";
-import { presetPeriod } from "@/lib/analytics/period";
+import { presetPeriod } from "@/lib/analytics/period-dates";
 import { REPORT_REFETCH_INTERVAL_MS, fetchTransactions, retryRefund } from "@/lib/analytics/queries";
-import type { PaymentStatus } from "@/lib/analytics/types";
-import { ApiError } from "@/types/api";
-import { cn } from "@/lib/utils";
+import type { PaymentStatus } from "@/lib/analytics/payment-status";
+import { ApiError } from "@/types/api-error";
 
 const PAGE_SIZE = 20;
 
@@ -105,25 +106,25 @@ export function LedgerView({ title, description, filters, emptyTitle, emptyDescr
       ) : null}
 
       {filters.length > 1 ? (
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Show">
-          {filters.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              aria-pressed={filter.id === option.id}
-              onClick={() => {
-                setFilter(option);
+        <FilterBar
+          search={
+            <FilterSelect
+              label="Show"
+              allLabel={filters[0].label}
+              value={filter.id === filters[0].id ? ALL_OPTIONS : filter.id}
+              options={filters.slice(1).map((option) => ({ value: option.id, label: option.label }))}
+              onChange={(value) => {
+                setFilter(filters.find((option) => option.id === value) ?? filters[0]);
                 setPage(0);
               }}
-              className={cn(
-                "rounded-full border px-3 py-1 text-sm transition-colors",
-                filter.id === option.id ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted",
-              )}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+            />
+          }
+          activeCount={filter.id === filters[0].id ? 0 : 1}
+          onClear={() => {
+            setFilter(filters[0]);
+            setPage(0);
+          }}
+        />
       ) : null}
 
       {query.isLoading ? (

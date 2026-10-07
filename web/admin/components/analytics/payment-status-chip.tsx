@@ -1,6 +1,6 @@
 import { CheckCircle2, Clock, RotateCcw, TriangleAlert, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { PaymentStatus } from "@/lib/analytics/types";
+import type { PaymentStatus } from "@/lib/analytics/payment-status";
 
 type Presentation = { label: string; tone: string; Icon: typeof CheckCircle2 };
 

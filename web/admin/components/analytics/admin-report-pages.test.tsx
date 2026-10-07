@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   commissionsReport,
   ledger,
@@ -10,7 +10,7 @@ import {
   transaction,
 } from "@/lib/analytics/fixtures";
 import * as queries from "@/lib/analytics/queries";
-import { ApiError } from "@/types/api";
+import { ApiError } from "@/types/api-error";
 import { CommissionsPage } from "@/components/finance/commissions-page";
 import { PayoutsPage } from "@/components/finance/payouts-page";
 import { RefundsPage } from "@/components/finance/refunds-page";
@@ -62,6 +62,13 @@ beforeEach(() => {
   granted.add("PAYMENT_REFUND");
 });
 
+beforeAll(() => {
+  Element.prototype.hasPointerCapture ??= () => false;
+  Element.prototype.setPointerCapture ??= () => {};
+  Element.prototype.releasePointerCapture ??= () => {};
+  Element.prototype.scrollIntoView ??= () => {};
+});
+
 describe("OverviewPage", () => {
   beforeEach(() => {
     fetchOverview.mockResolvedValue(overviewReport());
@@ -75,7 +82,7 @@ describe("OverviewPage", () => {
     expect(screen.getAllByText(text("33 000 FCFA")).length).toBeGreaterThan(0);
     expect(screen.getAllByText("Platform earnings").length).toBeGreaterThan(0);
     expect(screen.getAllByText(text("4 500 FCFA")).length).toBeGreaterThan(0);
-    expect(screen.getByText("Service fees and driver fees, earned when the customer pays")).toBeInTheDocument();
+    expect(screen.getByText("Commission and any driver fees, earned when the customer pays")).toBeInTheDocument();
     expect(screen.getByText("Active restaurants")).toBeInTheDocument();
   });
 
@@ -139,13 +146,13 @@ describe("CommissionsPage", () => {
     fetchCommissions.mockResolvedValue(commissionsReport());
   });
 
-  it("shows what Amansi earned, split into service fees and driver fees", async () => {
+  it("shows what Amansi earned, split into commission and driver fees", async () => {
     renderPage(<CommissionsPage />);
 
     expect(await screen.findByText("Kept from drivers, the same for every order")).toBeInTheDocument();
     expect(screen.getAllByText("Platform earnings").length).toBeGreaterThan(0);
     expect(screen.getAllByText(text("4 500 FCFA")).length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Service fees").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Commission").length).toBeGreaterThan(0);
     expect(screen.getByText("Paid by customers, the same for every order")).toBeInTheDocument();
     expect(screen.getAllByText("Driver fees").length).toBeGreaterThan(0);
     expect(screen.getByText("Kept from drivers, the same for every order")).toBeInTheDocument();
@@ -221,7 +228,8 @@ describe("TransactionsPage", () => {
 
     await screen.findByText("AMS-ONE");
     fetchTransactions.mockClear();
-    fireEvent.click(screen.getByRole("button", { name: "Unpaid or failed" }));
+    fireEvent.click(screen.getByRole("combobox", { name: "Show" }));
+    fireEvent.click(await screen.findByText("Unpaid or failed"));
 
     await waitFor(() => expect(fetchTransactions).toHaveBeenCalled());
     expect(fetchTransactions.mock.calls[0][0].statuses).toEqual(["PENDING", "FAILED"]);
@@ -295,7 +303,8 @@ describe("RefundsPage", () => {
 
     await screen.findByText("AMS-ONE");
     fetchTransactions.mockClear();
-    fireEvent.click(screen.getByRole("button", { name: "Failed" }));
+    fireEvent.click(screen.getByRole("combobox", { name: "Show" }));
+    fireEvent.click(await screen.findByText("Failed"));
 
     await waitFor(() => expect(fetchTransactions).toHaveBeenCalled());
     expect(fetchTransactions.mock.calls[0][0].statuses).toEqual(["REFUND_FAILED"]);

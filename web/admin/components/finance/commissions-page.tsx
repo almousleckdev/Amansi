@@ -10,7 +10,7 @@ import { ReportError, ReportLoading } from "@/components/analytics/report-state"
 import { TrendChart } from "@/components/analytics/trend-chart";
 import { deltaBetween, formatAxisFranc, formatFranc, formatNumber } from "@/lib/analytics/format";
 import { useCommissions } from "@/lib/analytics/hooks";
-import { presetPeriod } from "@/lib/analytics/period";
+import { presetPeriod } from "@/lib/analytics/period-dates";
 import { sparkValues } from "@/lib/analytics/series";
 import { platformEarnings } from "@/lib/analytics/types";
 
@@ -27,7 +27,7 @@ export function CommissionsPage() {
     <div className="flex flex-1 flex-col gap-6">
       <ReportHeader
         title="Commissions"
-        description="What Amansi earns on each paid order: a flat service fee paid by the customer, and a fixed fee kept from the driver."
+        description="What Amansi earns on each paid order: the commission the customer pays on top of the food price."
         action={<PeriodPicker period={period} onChange={setPeriod} />}
       />
 
@@ -45,7 +45,7 @@ export function CommissionsPage() {
               caption={`${formatFranc(platformEarnings(report.previous))} in the period before`}
             />
             <KpiTile
-              label="Service fees"
+              label="Commission"
               value={formatFranc(report.current.serviceFees)}
               delta={deltaBetween(report.current.serviceFees, report.previous.serviceFees)}
               caption="Paid by customers, the same for every order"
@@ -87,7 +87,7 @@ export function CommissionsPage() {
                       <TableHead>Restaurant</TableHead>
                       <TableHead className="text-right">Orders</TableHead>
                       <TableHead className="text-right">Food sales</TableHead>
-                      <TableHead className="text-right">Service fees</TableHead>
+                      <TableHead className="text-right">Commission</TableHead>
                       <TableHead className="text-right">Driver fees</TableHead>
                       <TableHead className="text-right">Earned</TableHead>
                     </TableRow>

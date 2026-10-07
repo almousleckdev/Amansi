@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PaymentStatusChip } from "@/components/analytics/payment-status-chip";
 import { formatFranc } from "@/lib/analytics/format";
-import type { AdminTransaction } from "@/lib/analytics/types";
+import type { AdminTransaction } from "@/lib/analytics/admin-transaction";
 
 const DATE_TIME = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 
@@ -25,7 +25,7 @@ export function LedgerTable({ items, onSelect, onRetryRefund, retryingPaymentId 
             <TableHead>Order</TableHead>
             <TableHead>Restaurant</TableHead>
             <TableHead className="text-right">Customer paid</TableHead>
-            <TableHead className="text-right">Service fee</TableHead>
+            <TableHead className="text-right">Commission</TableHead>
             <TableHead>Status</TableHead>
             {onRetryRefund ? <TableHead className="text-right">Action</TableHead> : null}
           </TableRow>

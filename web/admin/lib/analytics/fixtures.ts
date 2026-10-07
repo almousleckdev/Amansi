@@ -1,13 +1,11 @@
-import type {
-  AdminLedger,
-  AdminTransaction,
-  BalancesPage,
-  CommissionsReport,
-  Day,
-  Figures,
-  OverviewReport,
-  PlatformSalesReport,
-} from "./types";
+import type { AdminLedger } from "./admin-ledger";
+import type { AdminTransaction } from "./admin-transaction";
+import type { BalancesPage } from "./balances-page";
+import type { CommissionsReport } from "./commissions-report";
+import type { Day } from "./day";
+import type { Figures } from "./figures";
+import type { OverviewReport } from "./overview-report";
+import type { PlatformSalesReport } from "./platform-sales-report";
 
 export function figures(overrides: Partial<Figures> = {}): Figures {
   return {

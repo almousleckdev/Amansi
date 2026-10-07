@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
 import { ErrorState } from "@/components/feedback/error-state";
 import { KpiTileSkeleton } from "@/components/analytics/kpi-tile";
-import { ApiError } from "@/types/api";
+import { ApiError } from "@/types/api-error";
 
 export function ReportLoading({ tiles = 4 }: { tiles?: number }) {
   return (

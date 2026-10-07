@@ -1,13 +1,14 @@
 import { clientFetch } from "@/lib/api/client";
-import { periodQuery, type Period } from "./period";
-import type {
-  AdminLedger,
-  BalancesPage,
-  CommissionsReport,
-  OverviewReport,
-  PaymentStatus,
-  PlatformSalesReport,
-} from "./types";
+import { periodQuery } from "./period-dates";
+import { type Period } from "./period";
+import type { AdminLedger } from "./admin-ledger";
+import type { BalancesPage } from "./balances-page";
+import type { BusinessPayout } from "./business-payout";
+import type { CommissionsReport } from "./commissions-report";
+import type { OverviewReport } from "./overview-report";
+import type { PaymentStatus } from "./payment-status";
+import type { PayoutOrdersPage } from "./payout-orders-page";
+import type { PlatformSalesReport } from "./platform-sales-report";
 
 export const REPORT_REFETCH_INTERVAL_MS = 60_000;
 
@@ -22,6 +23,12 @@ export const fetchCommissions = (period: Period) =>
 
 export const fetchPayouts = (page: number, size: number) =>
   clientFetch<BalancesPage>(`/api/reports/payouts?page=${page}&size=${size}`);
+
+export const fetchPayoutDetail = (businessId: string) =>
+  clientFetch<BusinessPayout>(`/api/reports/payouts/${encodeURIComponent(businessId)}`);
+
+export const fetchPayoutOrders = (businessId: string, page: number, size: number) =>
+  clientFetch<PayoutOrdersPage>(`/api/reports/payouts/${encodeURIComponent(businessId)}/orders?page=${page}&size=${size}`);
 
 export type TransactionsQuery = { period: Period; statuses: PaymentStatus[]; page: number; size: number };
 

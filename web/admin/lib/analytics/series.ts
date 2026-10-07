@@ -1,6 +1,7 @@
 import type { TrendPoint } from "@/components/analytics/trend-chart";
 import { describeSlot } from "@/components/analytics/hour-heatmap";
-import type { Day, HourCell } from "./types";
+import type { Day } from "./day";
+import type { HourCell } from "./hour-cell";
 
 export function trendPoints(current: Day[], previous: Day[] | undefined, pick: (day: Day) => number): TrendPoint[] {
   return current.map((day, index) => ({

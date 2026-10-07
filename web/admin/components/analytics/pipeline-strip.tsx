@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { formatNumber } from "@/lib/analytics/format";
-import type { OverviewReport } from "@/lib/analytics/types";
+import type { OverviewReport } from "@/lib/analytics/overview-report";
 import { cn } from "@/lib/utils";
 
 type Stage = { key: keyof OverviewReport["pipeline"]; label: string; hint: string };

@@ -13,12 +13,14 @@ import { formatFranc, formatNumber } from "@/lib/analytics/format";
 import { REPORTS_KEY } from "@/lib/analytics/hooks";
 import { REPORT_REFETCH_INTERVAL_MS, fetchPayouts } from "@/lib/analytics/queries";
 import { Wallet } from "lucide-react";
+import { PayoutDetailSheet } from "@/components/finance/payout-detail-sheet";
 
 const PAGE_SIZE = 20;
 const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 export function PayoutsPage() {
   const [page, setPage] = useState(0);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const query = useQuery({
     queryKey: [...REPORTS_KEY, "payouts", page],
     queryFn: () => fetchPayouts(page, PAGE_SIZE),
@@ -31,7 +33,7 @@ export function PayoutsPage() {
     <div className="flex flex-1 flex-col gap-6">
       <ReportHeader
         title="Payouts"
-        description="What Amansi owes each restaurant for the dishes of paid orders, minus refunds. No payout has been issued yet."
+        description="What Amansi owes each restaurant for the dishes of paid orders, minus refunds. Select a restaurant to see the orders behind its balance. No payout has been issued yet."
       />
 
       {query.isLoading ? <Skeleton className="h-32 w-full" /> : null}
@@ -44,7 +46,7 @@ export function PayoutsPage() {
               <p className="text-sm text-muted-foreground">Owed to restaurants</p>
               <p className="text-5xl leading-none font-semibold tracking-tight tabular-nums">{formatFranc(report.awaitingPayoutTotal)}</p>
               <p className="max-w-lg text-sm text-muted-foreground">
-                Every restaurant keeps the full price of its dishes. Delivery and service fees are not part of this balance.
+                Every restaurant keeps the full price of its dishes. Delivery fees and Amansi&rsquo;s commission are not part of this balance.
               </p>
             </Card>
             <Card className="justify-center gap-2 p-6">
@@ -78,8 +80,19 @@ export function PayoutsPage() {
                 </TableHeader>
                 <TableBody>
                   {report.items.map((balance) => (
-                    <TableRow key={balance.id}>
-                      <TableCell className="font-medium">{balance.name}</TableCell>
+                    <TableRow key={balance.id} className="cursor-pointer" onClick={() => setSelectedId(balance.id)}>
+                      <TableCell className="font-medium">
+                        <button
+                          type="button"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setSelectedId(balance.id);
+                          }}
+                          className="text-left underline-offset-4 outline-none hover:underline focus-visible:underline"
+                        >
+                          {balance.name}
+                        </button>
+                      </TableCell>
                       <TableCell className="text-right tabular-nums">{formatNumber(balance.orders)}</TableCell>
                       <TableCell className="text-right tabular-nums">{formatFranc(balance.grossFoodSales)}</TableCell>
                       <TableCell className="text-right text-muted-foreground tabular-nums">{formatFranc(balance.refundedFoodSales)}</TableCell>
@@ -95,6 +108,8 @@ export function PayoutsPage() {
           {report.total > 0 ? <PaginationBar page={page} size={PAGE_SIZE} total={report.total} onPageChange={setPage} /> : null}
         </>
       ) : null}
+
+      <PayoutDetailSheet businessId={selectedId} onClose={() => setSelectedId(null)} />
     </div>
   );
 }

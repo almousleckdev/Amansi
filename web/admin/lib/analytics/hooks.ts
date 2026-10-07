@@ -1,7 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { previousPeriod, type Period } from "./period";
+import { previousPeriod } from "./period-dates";
+import { type Period } from "./period";
 import {
   REPORT_REFETCH_INTERVAL_MS,
   fetchCommissions,

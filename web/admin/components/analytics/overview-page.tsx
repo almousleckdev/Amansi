@@ -13,9 +13,10 @@ import { ReportError, ReportLoading } from "@/components/analytics/report-state"
 import { TrendChart } from "@/components/analytics/trend-chart";
 import { deltaBetween, formatAxisFranc, formatFranc, formatNumber } from "@/lib/analytics/format";
 import { useOverviewWithPrevious } from "@/lib/analytics/hooks";
-import { presetPeriod } from "@/lib/analytics/period";
+import { presetPeriod } from "@/lib/analytics/period-dates";
 import { sparkValues, trendPoints } from "@/lib/analytics/series";
-import { platformEarnings, type Day } from "@/lib/analytics/types";
+import { platformEarnings } from "@/lib/analytics/types";
+import { type Day } from "@/lib/analytics/day";
 
 type Metric = { id: string; label: string; pick: (day: Day) => number; format: (value: number) => string; axis: (value: number) => string };
 
@@ -57,7 +58,7 @@ export function OverviewPage() {
               value={formatFranc(platformEarnings(report.current))}
               delta={deltaBetween(platformEarnings(report.current), platformEarnings(report.previous))}
               trend={sparkValues(report.daily, (day) => day.serviceFees + day.driverFees)}
-              caption="Service fees and driver fees, earned when the customer pays"
+              caption="Commission and any driver fees, earned when the customer pays"
             />
             <KpiTile
               label="Orders"
