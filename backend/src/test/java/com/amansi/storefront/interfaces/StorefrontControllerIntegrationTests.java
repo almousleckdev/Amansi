@@ -234,7 +234,7 @@ class StorefrontControllerIntegrationTests extends PostgresRedisIntegrationTest 
 
     private void review(int rating, String comment, Duration age) {
         reviewRepository.save(Review.write(
-            UUID.randomUUID(), UUID.randomUUID(), business, location, "Awa T.", new Rating(rating), comment, null,
+            UUID.randomUUID(), UUID.randomUUID(), business, location, "Awa T.", new Rating(rating), comment, null, java.util.List.of(),
             Instant.parse("2026-09-25T12:00:00Z").minus(age)));
     }
 

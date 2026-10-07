@@ -1,8 +1,8 @@
 package com.amansi.catalog.application;
 
-import com.amansi.catalog.application.StorefrontMenuQueryService.PublicMenu;
-import com.amansi.catalog.application.StorefrontMenuQueryService.PublicMenuGroup;
-import com.amansi.catalog.application.StorefrontMenuQueryService.PublicProduct;
+import com.amansi.catalog.application.PublicMenu;
+import com.amansi.catalog.application.PublicMenuGroup;
+import com.amansi.catalog.application.PublicProduct;
 import com.amansi.sharedkernel.CurrencyCode;
 import com.amansi.sharedkernel.Money;
 import org.junit.jupiter.api.Test;

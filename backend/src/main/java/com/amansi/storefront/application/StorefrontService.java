@@ -1,7 +1,6 @@
 package com.amansi.storefront.application;
 
 import com.amansi.catalog.application.StorefrontMenuQueryService;
-import com.amansi.catalog.application.StorefrontMenuQueryService.PublicMenu;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.reviews.application.ReviewQueryService;
 import com.amansi.reviews.domain.RatingSummary;
@@ -9,7 +8,7 @@ import com.amansi.sharedkernel.GeoPoint;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
 import com.amansi.vendormanagement.application.StorefrontLocationQueryService;
-import com.amansi.vendormanagement.application.StorefrontLocationQueryService.PublicLocation;
+import com.amansi.vendormanagement.application.PublicLocation;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
@@ -30,7 +29,12 @@ public class StorefrontService {
     }
 
     public Page<StorefrontLocation> listLocations(@Nullable GeoPoint pin, PageRequest pageRequest) {
-        var page = locations.list(pin, pageRequest);
+        return listLocations(pin, pageRequest, null);
+    }
+
+    public Page<StorefrontLocation> listLocations(
+            @Nullable GeoPoint pin, PageRequest pageRequest, @Nullable UUID categoryId) {
+        var page = locations.list(pin, pageRequest, categoryId);
         var summaries = reviews.summariesOf(page.items().stream().map(PublicLocation::id).toList());
         return page.map(location ->
             new StorefrontLocation(location, summaries.getOrDefault(location.id(), RatingSummary.empty())));
@@ -43,9 +47,4 @@ public class StorefrontService {
             new StorefrontLocation(location, reviews.summaryOf(locationId)), menus.menuOf(location.businessId()));
     }
 
-    public record StorefrontLocation(PublicLocation location, RatingSummary rating) {
-    }
-
-    public record StorefrontMenu(StorefrontLocation location, PublicMenu menu) {
-    }
 }

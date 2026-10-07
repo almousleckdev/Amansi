@@ -2,10 +2,10 @@ package com.amansi.catalog.infrastructure;
 
 import com.amansi.catalog.domain.PublicMenuReader;
 import com.amansi.catalog.domain.PublicMenuSnapshot;
-import com.amansi.catalog.domain.PublicMenuSnapshot.PublicMenuGroupSnapshot;
-import com.amansi.catalog.domain.PublicMenuSnapshot.PublicOptionGroupSnapshot;
-import com.amansi.catalog.domain.PublicMenuSnapshot.PublicOptionSnapshot;
-import com.amansi.catalog.domain.PublicMenuSnapshot.PublicProductSnapshot;
+import com.amansi.catalog.domain.PublicMenuGroupSnapshot;
+import com.amansi.catalog.domain.PublicOptionGroupSnapshot;
+import com.amansi.catalog.domain.PublicOptionSnapshot;
+import com.amansi.catalog.domain.PublicProductSnapshot;
 import com.amansi.sharedkernel.CurrencyCode;
 import com.amansi.sharedkernel.Money;
 import com.amansi.sharedkernel.TenantId;

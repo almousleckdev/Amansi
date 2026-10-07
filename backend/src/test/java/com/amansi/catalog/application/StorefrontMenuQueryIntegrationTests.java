@@ -1,7 +1,8 @@
 package com.amansi.catalog.application;
 
-import com.amansi.catalog.application.StorefrontMenuQueryService.PublicProduct;
-import com.amansi.platformadmin.application.CategoryService;
+import com.amansi.catalog.application.PublicProduct;
+import com.amansi.platformadmin.application.CategoryRef;
+import com.amansi.platformadmin.application.ProductCategoryService;
 import com.amansi.sharedkernel.CurrencyCode;
 import com.amansi.sharedkernel.Money;
 import com.amansi.testsupport.PostgresIntegrationTest;
@@ -23,7 +24,7 @@ class StorefrontMenuQueryIntegrationTests extends PostgresIntegrationTest {
     StorefrontMenuQueryService service;
 
     @Autowired
-    CategoryService categoryService;
+    ProductCategoryService productCategoryService;
 
     StorefrontSeed seed;
 
@@ -52,7 +53,7 @@ class StorefrontMenuQueryIntegrationTests extends PostgresIntegrationTest {
 
         var menu = service.menuOf(business);
 
-        assertThat(menu.menuGroups()).extracting(StorefrontMenuQueryService.PublicMenuGroup::name)
+        assertThat(menu.menuGroups()).extracting(PublicMenuGroup::name)
             .containsExactly("Mains", "Drinks");
         assertThat(names(menu.menuGroups().get(0).products())).containsExactly("Attieke", "Riz gras");
         assertThat(names(menu.menuGroups().get(1).products())).containsExactly("Jus de bissap");
@@ -123,13 +124,13 @@ class StorefrontMenuQueryIntegrationTests extends PostgresIntegrationTest {
         assertThat(loaded.categoryId()).isEqualTo(category);
         assertThat(loaded.categoryName()).startsWith("Mains");
         assertThat(loaded.imageUrls()).containsExactly("https://img.test/first.png", "https://img.test/second.png");
-        assertThat(loaded.optionGroups()).extracting(StorefrontMenuQueryService.PublicOptionGroup::name)
+        assertThat(loaded.optionGroups()).extracting(PublicOptionGroup::name)
             .containsExactly("Spice", "Size");
         var sizeGroup = loaded.optionGroups().get(1);
         assertThat(sizeGroup.required()).isTrue();
         assertThat(sizeGroup.minSelections()).isEqualTo(1);
         assertThat(sizeGroup.maxSelections()).isEqualTo(1);
-        assertThat(sizeGroup.options()).extracting(StorefrontMenuQueryService.PublicOption::name)
+        assertThat(sizeGroup.options()).extracting(PublicOption::name)
             .containsExactly("Regular", "Large");
         assertThat(sizeGroup.options().get(1).priceDelta()).isEqualTo(Money.of(500, CurrencyCode.XOF));
     }
@@ -175,8 +176,8 @@ class StorefrontMenuQueryIntegrationTests extends PostgresIntegrationTest {
         var active = seed.category("Active", "ACTIVE");
         var deprecated = seed.category("Deprecated", "DEPRECATED");
 
-        var refs = categoryService.refsOf(List.of(active, deprecated, UUID.randomUUID()));
+        var refs = productCategoryService.refsOf(List.of(active, deprecated, UUID.randomUUID()));
 
-        assertThat(refs).extracting(CategoryService.CategoryRef::id).containsExactlyInAnyOrder(active, deprecated);
+        assertThat(refs).extracting(CategoryRef::id).containsExactlyInAnyOrder(active, deprecated);
     }
 }

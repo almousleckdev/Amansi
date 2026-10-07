@@ -7,13 +7,14 @@ import com.amansi.platform.api.AuthorizationDeniedException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platform.storage.DocumentStorageService;
+import com.amansi.testsupport.LogoFixture;
 import com.amansi.platform.tenancy.TenantContext;
 import com.amansi.platformadmin.application.AdminActorContext;
 import com.amansi.platformadmin.application.CategoryService;
+import com.amansi.platformadmin.application.ProductCategoryService;
 import com.amansi.platformadmin.application.ResolvedAdminActor;
 import com.amansi.platformadmin.domain.AdminUser;
 import com.amansi.platformadmin.domain.AdminUserRepository;
-import com.amansi.platformadmin.domain.CategoryKind;
 import com.amansi.platformadmin.domain.Permission;
 import com.amansi.sharedkernel.CurrencyCode;
 import com.amansi.sharedkernel.Money;
@@ -53,6 +54,9 @@ class CatalogIntegrationTests extends PostgresIntegrationTest {
     CategoryService categoryService;
 
     @Autowired
+    ProductCategoryService productCategoryService;
+
+    @Autowired
     AdminUserRepository adminUserRepository;
 
     @Autowired
@@ -79,7 +83,7 @@ class CatalogIntegrationTests extends PostgresIntegrationTest {
         var admin = AdminUser.create("catalog-test-admin-" + UUID.randomUUID(), passwordEncoder.encode("password"), clock.instant());
         adminUserRepository.save(admin);
         AdminActorContext.set(new ResolvedAdminActor(admin.id(), Set.of(Permission.CATEGORY_CREATE)));
-        var category = categoryService.create(CategoryKind.MENU, name + "-" + UUID.randomUUID(), 1);
+        var category = productCategoryService.create(name + "-" + UUID.randomUUID(), 1, LogoFixture.png());
         AdminActorContext.clear();
         return category.id();
     }
@@ -88,7 +92,7 @@ class CatalogIntegrationTests extends PostgresIntegrationTest {
         var admin = AdminUser.create("catalog-test-admin-" + UUID.randomUUID(), passwordEncoder.encode("password"), clock.instant());
         adminUserRepository.save(admin);
         AdminActorContext.set(new ResolvedAdminActor(admin.id(), Set.of(Permission.CATEGORY_CREATE)));
-        var category = categoryService.create(CategoryKind.CUISINE, name + "-" + UUID.randomUUID(), 1);
+        var category = categoryService.create(null, name + "-" + UUID.randomUUID(), null, null, null);
         AdminActorContext.clear();
         return category.id();
     }
@@ -104,7 +108,7 @@ class CatalogIntegrationTests extends PostgresIntegrationTest {
     }
 
     @Test
-    void creatingAProductWithANonMenuCategoryIsRejected() {
+    void creatingAProductWithABusinessCategoryIsRejected() {
         var businessId = TenantId.generate();
         var cuisineCategoryId = createCuisineCategory("Malian");
 
