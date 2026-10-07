@@ -32,7 +32,7 @@ class ActiveDeliveryCard extends StatelessWidget {
                 children: [
                   Text(
                     l10n.activeDeliveryTitle,
-                    style: const TextStyle(color: AmansiColors.surface, fontSize: 14, fontWeight: FontWeight.w800),
+                    style: const TextStyle(color: AmansiColors.surface, fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                   Text(
                     '${l10n.activeDeliveryReference(delivery.orderReference)} · ${delivery.pickup.name}',
@@ -45,7 +45,7 @@ class ActiveDeliveryCard extends StatelessWidget {
             ),
             Text(
               l10n.viewAction,
-              style: const TextStyle(color: AmansiColors.surface, fontWeight: FontWeight.w700),
+              style: const TextStyle(color: AmansiColors.surface, fontWeight: FontWeight.w600),
             ),
             const AmansiIcon(AmansiIcons.chevronRight, color: AmansiColors.surface, size: 20),
           ],

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/core/location/location_permission_status.dart';
 import 'package:rider_app/core/network/api_exception.dart';
+import 'package:rider_app/core/widgets/refresh_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rider_app/app/rider_tab.dart';
 import 'package:rider_app/app/rider_tab_provider.dart';
@@ -35,6 +36,18 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
+
+  testWidgets('the refresh button reloads the presence, the offer and the delivery', (tester) async {
+    await app.pump(tester, const HomeScreen());
+    await settle(tester);
+    final before = app.repository.calls.where((call) => call == 'presence').length;
+
+    await tester.tap(find.byType(RefreshButton));
+    await settle(tester);
+
+    expect(app.repository.calls.where((call) => call == 'presence').length, before + 1);
+    expect(app.repository.calls, contains('currentDelivery'));
+  });
 
   group('offline', () {
     setUp(goOffline);

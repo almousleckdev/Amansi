@@ -8,6 +8,7 @@ import '../../../../core/network/api_error_localizer.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/location_service_provider.dart';
 import '../../../../core/widgets/error_retry_view.dart';
+import '../../../../core/widgets/refresh_button.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../dispatch/data/delivery_dto.dart';
 import '../../../notifications/presentation/providers/unread_count_provider.dart';
@@ -90,6 +91,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Future<void> _decline(OfferDto offer) => _guarded(() => ref.read(dispatchActionsProvider).declineOffer(offer.id));
 
+  void _refresh() {
+    ref.invalidate(presenceProvider);
+    ref.invalidate(currentOfferProvider);
+    ref.invalidate(currentDeliveryProvider);
+    ref.invalidate(daySummaryProvider);
+    ref.invalidate(unreadCountProvider);
+  }
+
   void _openProfile() {
     ref.read(riderTabProvider.notifier).state = RiderTab.profile;
   }
@@ -146,6 +155,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               child: DriverProfileChip(onPressed: _openProfile),
                             ),
                           ),
+                          RefreshButton(onPressed: _refresh),
+                          const SizedBox(width: AmansiSpacing.s),
                           NotificationBell(hasUnread: unread, onPressed: _openNotifications),
                         ],
                       ),
@@ -183,7 +194,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                     child: Text(
                       l10n.todayTitle,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AmansiColors.primary),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AmansiColors.primary),
                     ),
                   ),
                   const SizedBox(height: AmansiSpacing.s),

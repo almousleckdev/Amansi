@@ -44,7 +44,7 @@ class OnlineStatusPill extends StatelessWidget {
               const SizedBox(width: AmansiSpacing.s),
               Text(
                 label,
-                style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.w700),
+                style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.w600),
               ),
             ],
           ),
