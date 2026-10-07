@@ -1,0 +1,24 @@
+package com.amansi.promotions.domain;
+
+import com.amansi.sharedkernel.Page;
+import com.amansi.sharedkernel.PageRequest;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+public interface PromotionRepository {
+
+    void insert(Promotion promotion);
+
+    boolean update(Promotion promotion);
+
+    Optional<Promotion> findById(UUID id);
+
+    Page<PromotionView> search(OfferFilter filter, PageRequest pageRequest);
+
+    List<Promotion> liveAt(UUID businessId, UUID locationId, Instant now);
+
+    List<Promotion> liveEverywhere(Instant now);
+}

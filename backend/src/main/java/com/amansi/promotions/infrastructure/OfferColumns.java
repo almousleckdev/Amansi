@@ -1,0 +1,76 @@
+package com.amansi.promotions.infrastructure;
+
+import com.amansi.promotions.domain.DiscountKind;
+import com.amansi.promotions.domain.DiscountTarget;
+import com.amansi.promotions.domain.DiscountTerms;
+import com.amansi.promotions.domain.Funding;
+import com.amansi.promotions.domain.FundingParty;
+import com.amansi.promotions.domain.OfferLifecycle;
+import com.amansi.promotions.domain.OfferStatus;
+import com.amansi.promotions.domain.OfferWindow;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.UUID;
+
+final class OfferColumns {
+
+    private OfferColumns() {
+    }
+
+    static DiscountTerms termsOf(ResultSet rs) throws SQLException {
+        var maxDiscount = rs.getLong("max_discount_minor_units");
+        var hasMax = !rs.wasNull();
+        var minimum = rs.getLong("minimum_order_minor_units");
+        var hasMinimum = !rs.wasNull();
+        return new DiscountTerms(
+            DiscountTarget.valueOf(rs.getString("target")), DiscountKind.valueOf(rs.getString("kind")), rs.getLong("value"),
+            hasMax ? maxDiscount : null, hasMinimum ? minimum : null);
+    }
+
+    static Funding fundingOf(ResultSet rs) throws SQLException {
+        var share = rs.getInt("platform_share_basis_points");
+        var hasShare = !rs.wasNull();
+        return new Funding(FundingParty.valueOf(rs.getString("funding")), hasShare ? share : null);
+    }
+
+    static OfferWindow windowOf(ResultSet rs) throws SQLException {
+        return new OfferWindow(rs.getTimestamp("valid_from").toInstant(), rs.getTimestamp("valid_until").toInstant());
+    }
+
+    static OfferLifecycle lifecycleOf(ResultSet rs) throws SQLException {
+        var approvedAt = rs.getTimestamp("approved_at");
+        return OfferLifecycle.restore(
+            OfferStatus.valueOf(rs.getString("status")), (UUID) rs.getObject("approved_by"),
+            approvedAt == null ? null : approvedAt.toInstant(), rs.getString("rejection_reason"));
+    }
+
+    static Integer intOrNull(ResultSet rs, String column) throws SQLException {
+        var value = rs.getInt(column);
+        return rs.wasNull() ? null : value;
+    }
+
+    static Long longOrNull(ResultSet rs, String column) throws SQLException {
+        var value = rs.getLong(column);
+        return rs.wasNull() ? null : value;
+    }
+
+    static MapSqlParameterSource termsParameters(DiscountTerms terms, Funding funding, OfferWindow window) {
+        return new MapSqlParameterSource()
+            .addValue("target", terms.target().name()).addValue("kind", terms.kind().name()).addValue("value", terms.value())
+            .addValue("maxDiscount", terms.maxDiscount()).addValue("minimumOrder", terms.minimumOrder())
+            .addValue("funding", funding.party().name()).addValue("share", funding.platformShareBasisPoints())
+            .addValue("validFrom", Timestamp.from(window.from())).addValue("validUntil", Timestamp.from(window.until()));
+    }
+
+    static Timestamp timestamp(Instant instant) {
+        return Timestamp.from(instant);
+    }
+
+    static String escapeLike(String text) {
+        return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+    }
+}
