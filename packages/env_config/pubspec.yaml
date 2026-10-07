@@ -5,7 +5,13 @@ version: 0.1.0
 
 environment:
   sdk: ^3.12.2
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
 
 dev_dependencies:
-  test: ^1.25.0
-  lints: ^5.0.0
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
