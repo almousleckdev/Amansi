@@ -17,6 +17,8 @@
 	<key>CFBundleName</key>
 	<string>Amansi</string>
 	
+	<key>GMSApiKey</key>
+	<string>$(GOOGLE_MAPS_API_KEY)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Amansi uses your location to provide delivery navigation and real-time order tracking.</string>
 

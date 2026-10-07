@@ -2060,7 +2060,7 @@ class EnvConfig {
       environment: const String.fromEnvironment('ENVIRONMENT', defaultValue: 'development'),
       placesApiKey: const String.fromEnvironment(
         'PLACES_API_KEY',
-        defaultValue: 'AIzaSyDbBmzf4ArFhyzopkJb46iwRkdAo_B5MCg',
+        defaultValue: 'REDACTED',
       ),
     );
   }
