@@ -19,11 +19,16 @@ class HealthEndpointTests extends PostgresRedisIntegrationTest {
     MockMvc mockMvc;
 
     @Test
-    void healthEndpointReportsDatabaseAndRedisAsUp() throws Exception {
+    void healthEndpointReportsTheServiceAsUp() throws Exception {
         mockMvc.perform(get("/actuator/health"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.status").value("UP"))
-            .andExpect(jsonPath("$.components.db.status").value("UP"))
-            .andExpect(jsonPath("$.components.redis.status").value("UP"));
+            .andExpect(jsonPath("$.status").value("UP"));
+    }
+
+    @Test
+    void healthEndpointDoesNotExposeComponentDetailsToAnonymousCallers() throws Exception {
+        mockMvc.perform(get("/actuator/health"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.components").doesNotExist());
     }
 }

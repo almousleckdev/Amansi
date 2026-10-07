@@ -20,12 +20,15 @@ public class StorefrontSeed {
     public void reset() {
         jdbc.execute("""
             truncate paymentscommission.payment_webhook_event, paymentscommission.payment,
-                cartordering.order_line_option, cartordering.order_line, cartordering.orders,
+                promotions.coupon_redemption, promotions.promotion_application, promotions.promotion_location,
+                promotions.coupon, promotions.promotion, promotions.campaign,
+                cartordering.order_discount, cartordering.order_line_option, cartordering.order_line, cartordering.orders,
                 cartordering.cart_line_option, cartordering.cart_line, cartordering.cart,
                 vendormanagement.location_opening_hours, vendormanagement.location,
+                vendormanagement.subscription_payment, vendormanagement.business_subscription,
                 vendormanagement.vendor_staff_account, vendormanagement.business,
                 catalog.option, catalog.option_group, catalog.product_image,
-                catalog.menu_group_product, catalog.menu_group, catalog.product, reviews.review,
+                catalog.menu_group_product, catalog.menu_group, catalog.product, reviews.platform_feedback, reviews.review_report, reviews.review_reply, reviews.review,
                 booking.booking_item_option, booking.booking_item, booking.booking,
                 driveridentity.driver_support_request, notifications.notification, paymentscommission.driver_earning, paymentscommission.driver_payout_account, paymentscommission.driver_withdrawal,
                 deliverydispatch.driver_online_session, deliverydispatch.delivery_assignment, deliverydispatch.delivery_offer,
@@ -191,6 +194,28 @@ public class StorefrontSeed {
         return id;
     }
 
+    public void subscription(UUID businessId, Instant dueAt) {
+        jdbc.update("""
+            insert into vendormanagement.business_subscription
+                (business_id, monthly_fee_minor_units, currency, due_at, suspended_for_non_payment, created_at, updated_at)
+            values (?, 10000, 'XOF', ?, false, now(), now())
+            """, businessId, Timestamp.from(dueAt));
+    }
+
+    public String businessStatus(UUID businessId) {
+        return jdbc.queryForObject("select status from vendormanagement.business where id = ?", String.class, businessId);
+    }
+
+    public UUID review(UUID businessId, UUID locationId, UUID customerId, String reviewerName, int rating, String comment) {
+        var id = UUID.randomUUID();
+        jdbc.update("""
+            insert into reviews.review
+                (id, business_id, location_id, customer_id, order_id, reviewer_name, rating, comment, created_at)
+            values (?, ?, ?, ?, ?, ?, ?, ?, now())
+            """, id, businessId, locationId, customerId, UUID.randomUUID(), reviewerName, rating, comment);
+        return id;
+    }
+
     public void bookingCapacity(UUID locationId, int capacityPerSlot) {
         jdbc.update("update vendormanagement.location set booking_capacity_per_slot = ? where id = ?", capacityPerSlot, locationId);
     }
@@ -264,11 +289,17 @@ public class StorefrontSeed {
         return id;
     }
 
+    public void linkCategory(UUID businessId, UUID categoryId) {
+        jdbc.update(
+            "insert into vendormanagement.business_category (business_id, category_id, is_primary) values (?, ?, false)",
+            businessId, categoryId);
+    }
+
     public UUID category(String name, String status) {
         var id = UUID.randomUUID();
         jdbc.update("""
-            insert into platformadmin.category (id, kind, name, display_order, status, created_at)
-            values (?, 'MENU', ?, 1, ?, now())
+            insert into platformadmin.product_category (id, name, display_order, status, created_at)
+            values (?, ?, 1, ?, now())
             """, id, name + "-" + id, status);
         return id;
     }

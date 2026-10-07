@@ -45,4 +45,17 @@ class ConflictExceptionMappingTests {
         assertThat(exception.code()).isEqualTo("SOME_CODE");
         assertThat(exception.properties()).containsOnlyKeys("a");
     }
+
+    @Test
+    void aPropertyCannotOverwriteTheStandardFieldsOfTheErrorBody() {
+        var exception = new ConflictException(
+            "clash", "REAL_CODE", Map.of("status", "UNASSIGNED", "code", "FAKE", "title", "x", "currentStatus", "UNASSIGNED"));
+
+        var problem = handler.handleConflict(exception, new MockHttpServletRequest("POST", "/x"));
+
+        assertThat(problem.getStatus()).isEqualTo(HttpStatus.CONFLICT.value());
+        assertThat(problem.getProperties()).containsEntry("code", "REAL_CODE");
+        assertThat(problem.getProperties()).doesNotContainKeys("status", "title");
+        assertThat(problem.getProperties()).containsEntry("currentStatus", "UNASSIGNED");
+    }
 }

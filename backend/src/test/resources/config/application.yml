@@ -7,3 +7,9 @@ amansi:
     stripe:
       secret-key: sk_test_placeholder_not_a_real_key
       webhook-secret: whsec_test_placeholder_not_a_real_secret
+  routing:
+    provider: none
+  dispatch:
+    arrival-radius-meters: 0
+  payouts:
+    account-change-cooldown: PT0S

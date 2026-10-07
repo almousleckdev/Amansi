@@ -11,6 +11,8 @@ spring:
     url: jdbc:postgresql://localhost:5432/amansi
     username: amansi_app
     password: amansi_app
+    hikari:
+      keepalive-time: 30000
   jpa:
     hibernate:
       ddl-auto: validate
@@ -28,8 +30,13 @@ spring:
   modulith:
     moments:
       enabled: false
+    events:
+      republish-outstanding-events-on-restart: true
 
 amansi:
+  routing:
+    provider: ${AMANSI_ROUTING_PROVIDER:osrm}
+    google-api-key: ${AMANSI_GOOGLE_ROUTES_API_KEY:}
   admin-datasource:
     username: amansi_admin
     password: amansi_admin
@@ -58,11 +65,15 @@ amansi:
     max-quantity-per-line: 20
     max-lines: 30
   pricing:
-    delivery-base-fee: 500
-    delivery-fee-per-km: 100
-    delivery-max-fee: 3000
-    service-fee: 750
-    driver-fee: 150
+    delivery-tiers: 3000:500,6000:1000
+    delivery-ramp-from-meters: 6000
+    delivery-max-meters-exclusive: 16000
+    delivery-ramp-fee-at-start: 1500
+    delivery-ramp-fee-at-end: 2000
+    delivery-fee-rounding-step: 50
+    commission-basis-points: 1500
+    driver-fee: 0
+    minimum-order: 5000
   support:
     phone: ${AMANSI_SUPPORT_PHONE:}
     emergency-phone: ${AMANSI_SUPPORT_EMERGENCY_PHONE:}
@@ -92,4 +103,4 @@ management:
     health:
       probes:
         enabled: true
-      show-details: always
+      show-details: when-authorized

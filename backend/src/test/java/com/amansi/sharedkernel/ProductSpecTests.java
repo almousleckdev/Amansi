@@ -1,7 +1,7 @@
 package com.amansi.sharedkernel;
 
-import com.amansi.sharedkernel.ProductSpec.OptionGroupSpec;
-import com.amansi.sharedkernel.ProductSpec.OptionSpec;
+import com.amansi.sharedkernel.OptionGroupSpec;
+import com.amansi.sharedkernel.OptionSpec;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

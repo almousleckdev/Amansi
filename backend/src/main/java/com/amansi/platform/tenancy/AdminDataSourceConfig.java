@@ -13,6 +13,8 @@ import javax.sql.DataSource;
 @Configuration
 public class AdminDataSourceConfig {
 
+    private static final long KEEPALIVE_MILLIS = 30_000;
+
     @Bean(defaultCandidate = false)
     public DataSource adminDataSource(
             DataSourceProperties properties,
@@ -24,6 +26,7 @@ public class AdminDataSourceConfig {
         dataSource.setPassword(password);
         dataSource.setPoolName("amansi-admin-pool");
         dataSource.setMaximumPoolSize(2);
+        dataSource.setKeepaliveTime(KEEPALIVE_MILLIS);
         return dataSource;
     }
 

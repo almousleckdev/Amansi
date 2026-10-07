@@ -1,5 +1,6 @@
 package com.amansi.testsupport;
 
+import com.amansi.paymentscommission.domain.ProviderPaymentStateStatus;
 import com.amansi.paymentscommission.domain.CancelResult;
 import com.amansi.paymentscommission.domain.InvalidWebhookException;
 import com.amansi.paymentscommission.domain.PaymentEvent;
@@ -153,7 +154,7 @@ public class FakePaymentProvider implements PaymentProvider {
             throw new ProviderUnavailableException("payment provider is unavailable");
         }
         return statesByReference.getOrDefault(
-            providerReference, new ProviderPaymentState(ProviderPaymentState.Status.PENDING, 0, "XOF"));
+            providerReference, new ProviderPaymentState(ProviderPaymentStateStatus.PENDING, 0, "XOF"));
     }
 
     @Override

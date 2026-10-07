@@ -11,16 +11,6 @@ public record ProductSpec(UUID productId, Money basePrice, List<OptionGroupSpec>
         optionGroups = List.copyOf(optionGroups);
     }
 
-    public record OptionGroupSpec(UUID id, boolean required, int minSelections, int maxSelections, List<OptionSpec> options) {
-
-        public OptionGroupSpec {
-            options = List.copyOf(options);
-        }
-    }
-
-    public record OptionSpec(UUID id, Money priceDelta) {
-    }
-
     public Money unitPriceFor(Set<UUID> chosenOptionIds) {
         var knownOptionIds = optionGroups.stream()
             .flatMap(group -> group.options().stream())

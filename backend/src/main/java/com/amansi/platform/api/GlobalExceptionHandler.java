@@ -20,9 +20,14 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.net.URI;
 import java.time.Instant;
+import java.util.Set;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Set<String> RESERVED_PROBLEM_FIELDS =
+        Set.of("type", "title", "status", "detail", "instance", "code", "timestamp", "traceId");
+
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
@@ -68,7 +73,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidCredentialsException.class)
     public ProblemDetail handleInvalidCredentials(InvalidCredentialsException exception, HttpServletRequest request) {
-        return problemDetail(request, HttpStatus.UNAUTHORIZED, "Invalid Credentials", "INVALID_CREDENTIALS", exception.getMessage());
+        var code = exception instanceof SessionReplacedException ? SessionReplacedException.CODE : "INVALID_CREDENTIALS";
+        return problemDetail(request, HttpStatus.UNAUTHORIZED, "Invalid Credentials", code, exception.getMessage());
     }
 
     @ExceptionHandler(PasswordNotSetException.class)
@@ -114,7 +120,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ConflictException.class)
     public ProblemDetail handleConflict(ConflictException exception, HttpServletRequest request) {
         var problem = problemDetail(request, HttpStatus.CONFLICT, "Conflict", exception.code(), exception.getMessage());
-        exception.properties().forEach(problem::setProperty);
+        exception.properties().forEach((name, value) -> {
+            if (!RESERVED_PROBLEM_FIELDS.contains(name)) {
+                problem.setProperty(name, value);
+            }
+        });
         return problem;
     }
 
