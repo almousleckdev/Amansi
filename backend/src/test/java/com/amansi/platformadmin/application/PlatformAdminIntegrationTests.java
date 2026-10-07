@@ -5,12 +5,15 @@ import com.amansi.platform.api.AuthorizationDeniedException;
 import com.amansi.platform.api.InvalidCredentialsException;
 import com.amansi.platformadmin.domain.AdminUser;
 import com.amansi.platformadmin.domain.AdminUserRepository;
-import com.amansi.platformadmin.domain.CategoryKind;
 import com.amansi.platformadmin.domain.Permission;
 import com.amansi.testsupport.PostgresIntegrationTest;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import com.amansi.testsupport.InMemoryDocumentStorageConfiguration;
+import com.amansi.testsupport.LogoFixture;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -22,6 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
+@Import(InMemoryDocumentStorageConfiguration.class)
 class PlatformAdminIntegrationTests extends PostgresIntegrationTest {
 
     @Autowired
@@ -35,6 +39,9 @@ class PlatformAdminIntegrationTests extends PostgresIntegrationTest {
 
     @Autowired
     CategoryService categoryService;
+
+    @Autowired
+    CategoryQueryService categoryQueryService;
 
     @Autowired
     AdminUserService adminUserService;
@@ -125,7 +132,7 @@ class PlatformAdminIntegrationTests extends PostgresIntegrationTest {
         AdminActorContext.set(new ResolvedAdminActor(admin.id(),
             java.util.Set.of(Permission.CATEGORY_CREATE, Permission.CATEGORY_DEPRECATE)));
 
-        var category = categoryService.create(CategoryKind.CUISINE, "Malian", 1);
+        var category = categoryService.create(null, "Malian", null, null, null);
         categoryService.deprecate(category.id());
 
         var auditedActions = adminJdbcTemplate.queryForList(
@@ -136,15 +143,35 @@ class PlatformAdminIntegrationTests extends PostgresIntegrationTest {
     }
 
     @Test
+    void aCategoryIconMustBeAnImageAndIsKept() {
+        var admin = createTestAdmin("test-admin-logo", "correct-password");
+        AdminActorContext.set(new ResolvedAdminActor(admin.id(),
+            java.util.Set.of(Permission.CATEGORY_CREATE, Permission.CATEGORY_UPDATE, Permission.CATEGORY_READ)));
+
+        assertThatThrownBy(() -> categoryService.create(
+                null, "Not an image", null, new MockMultipartFile("icon", "x.txt", "text/plain", new byte[] {1}), null))
+            .isInstanceOf(com.amansi.platform.api.DomainException.class);
+
+        var created = categoryService.create(null, "Ivorian", null, LogoFixture.png(), null);
+        assertThat(created.iconUrl()).startsWith("in-memory://CATEGORY_ICON/");
+
+        var replaced = categoryService.replaceIcon(created.id(), LogoFixture.png());
+        assertThat(replaced.iconUrl()).isNotBlank();
+        assertThat(categoryQueryService.listManaged())
+            .filteredOn(view -> view.category().id().equals(created.id())).singleElement()
+            .satisfies(view -> assertThat(view.category().iconUrl()).isNotBlank());
+    }
+
+    @Test
     void listingActiveCategoriesRequiresNoAdminPermissionAndExcludesDeprecatedOnes() {
         var admin = createTestAdmin("test-admin-7", "correct-password");
         AdminActorContext.set(new ResolvedAdminActor(admin.id(), java.util.Set.of(Permission.CATEGORY_CREATE, Permission.CATEGORY_DEPRECATE)));
-        var visible = categoryService.create(CategoryKind.CUISINE, "Senegalese", 2);
-        var hidden = categoryService.create(CategoryKind.CUISINE, "Retired Cuisine", 3);
+        var visible = categoryService.create(null, "Senegalese", null, null, null);
+        var hidden = categoryService.create(null, "Retired Cuisine", null, null, null);
         categoryService.deprecate(hidden.id());
         AdminActorContext.clear();
 
-        var active = categoryService.listActiveByKind(CategoryKind.CUISINE);
+        var active = categoryQueryService.activeTopLevel();
 
         assertThat(active).extracting(c -> c.id()).contains(visible.id()).doesNotContain(hidden.id());
     }

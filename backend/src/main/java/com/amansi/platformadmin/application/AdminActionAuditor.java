@@ -5,6 +5,9 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+import java.util.UUID;
+
 @NamedInterface
 @Service
 public class AdminActionAuditor {
@@ -13,6 +16,16 @@ public class AdminActionAuditor {
 
     public AdminActionAuditor(AuditLogService auditLogService) {
         this.auditLogService = auditLogService;
+    }
+
+    public static final UUID SYSTEM_ACTOR_ID = new UUID(0L, 0L);
+
+    public Optional<UUID> currentAdminId() {
+        return AdminActorContext.current().map(ResolvedAdminActor::adminId);
+    }
+
+    public void recordSystem(String action, String resourceType, String resourceId, @Nullable String detail) {
+        auditLogService.record(SYSTEM_ACTOR_ID, action, resourceType, resourceId, AuditResult.SUCCESS, null, null, detail);
     }
 
     public void record(String action, String resourceType, String resourceId, @Nullable String detail) {

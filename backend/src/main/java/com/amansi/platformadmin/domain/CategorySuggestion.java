@@ -8,7 +8,7 @@ import java.util.UUID;
 public class CategorySuggestion {
 
     private final UUID id;
-    private final CategoryKind kind;
+    private final CategorySuggestionKind kind;
     private final String suggestedName;
     private final UUID businessId;
     private CategorySuggestionStatus status;
@@ -18,7 +18,7 @@ public class CategorySuggestion {
     private @Nullable Instant reviewedAt;
 
     private CategorySuggestion(
-            UUID id, CategoryKind kind, String suggestedName, UUID businessId, CategorySuggestionStatus status,
+            UUID id, CategorySuggestionKind kind, String suggestedName, UUID businessId, CategorySuggestionStatus status,
             @Nullable UUID resultingCategoryId, @Nullable String reviewNote, Instant createdAt,
             @Nullable Instant reviewedAt) {
         this.id = id;
@@ -32,7 +32,7 @@ public class CategorySuggestion {
         this.reviewedAt = reviewedAt;
     }
 
-    public static CategorySuggestion submit(CategoryKind kind, String suggestedName, UUID businessId, Instant now) {
+    public static CategorySuggestion submit(CategorySuggestionKind kind, String suggestedName, UUID businessId, Instant now) {
         if (suggestedName == null || suggestedName.isBlank()) {
             throw new IllegalArgumentException("suggested category name must not be blank");
         }
@@ -42,7 +42,7 @@ public class CategorySuggestion {
     }
 
     public static CategorySuggestion reconstitute(
-            UUID id, CategoryKind kind, String suggestedName, UUID businessId, CategorySuggestionStatus status,
+            UUID id, CategorySuggestionKind kind, String suggestedName, UUID businessId, CategorySuggestionStatus status,
             @Nullable UUID resultingCategoryId, @Nullable String reviewNote, Instant createdAt,
             @Nullable Instant reviewedAt) {
         return new CategorySuggestion(
@@ -77,7 +77,7 @@ public class CategorySuggestion {
     }
 
     public UUID id() { return id; }
-    public CategoryKind kind() { return kind; }
+    public CategorySuggestionKind kind() { return kind; }
     public String suggestedName() { return suggestedName; }
     public UUID businessId() { return businessId; }
     public CategorySuggestionStatus status() { return status; }

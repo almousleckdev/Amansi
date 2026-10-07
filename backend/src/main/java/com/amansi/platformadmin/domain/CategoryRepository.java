@@ -6,6 +6,9 @@ import java.util.UUID;
 
 public interface CategoryRepository {
     Optional<Category> findById(UUID id);
-    List<Category> findByKind(CategoryKind kind);
+    List<Category> findAll();
+    boolean slugExists(CategorySlug slug);
     void save(Category category);
+    void saveAll(List<Category> categories);
+    void delete(UUID id);
 }

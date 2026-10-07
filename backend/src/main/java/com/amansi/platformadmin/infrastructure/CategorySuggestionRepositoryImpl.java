@@ -1,6 +1,6 @@
 package com.amansi.platformadmin.infrastructure;
 
-import com.amansi.platformadmin.domain.CategoryKind;
+import com.amansi.platformadmin.domain.CategorySuggestionKind;
 import com.amansi.platformadmin.domain.CategorySuggestion;
 import com.amansi.platformadmin.domain.CategorySuggestionRepository;
 import com.amansi.platformadmin.domain.CategorySuggestionStatus;
@@ -35,6 +35,11 @@ class CategorySuggestionRepositoryImpl implements CategorySuggestionRepository {
     }
 
     @Override
+    public boolean existsByResultingCategoryId(UUID categoryId) {
+        return jpaRepository.existsByResultingCategoryId(categoryId);
+    }
+
+    @Override
     public void save(CategorySuggestion suggestion) {
         var existing = jpaRepository.findById(suggestion.id());
         if (existing.isPresent()) {
@@ -52,7 +57,7 @@ class CategorySuggestionRepositoryImpl implements CategorySuggestionRepository {
 
     private CategorySuggestion toDomain(CategorySuggestionJpaEntity entity) {
         return CategorySuggestion.reconstitute(
-            entity.getId(), CategoryKind.valueOf(entity.getKind()), entity.getSuggestedName(), entity.getBusinessId(),
+            entity.getId(), CategorySuggestionKind.valueOf(entity.getKind()), entity.getSuggestedName(), entity.getBusinessId(),
             CategorySuggestionStatus.valueOf(entity.getStatus()), entity.getResultingCategoryId(),
             entity.getReviewNote(), entity.getCreatedAt(), entity.getReviewedAt());
     }

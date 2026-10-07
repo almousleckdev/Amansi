@@ -3,7 +3,6 @@ package com.amansi.platformadmin.infrastructure;
 import com.amansi.platformadmin.domain.AdminUser;
 import com.amansi.platformadmin.domain.AdminUserRepository;
 import com.amansi.platformadmin.domain.AdminUserStatus;
-import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -11,7 +10,6 @@ import org.springframework.stereotype.Repository;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.sql.Types;
-import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -123,9 +121,4 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
             row.phone(), row.avatarUrl(), row.createdAt());
     }
 
-    private record AdminUserRow(
-        UUID id, String username, String passwordHash, String status, boolean mustChangePassword,
-        int failedLoginAttempts, @Nullable Instant lockedUntil, @Nullable String displayName, @Nullable String email,
-        @Nullable String phone, @Nullable String avatarUrl, Instant createdAt) {
-    }
 }

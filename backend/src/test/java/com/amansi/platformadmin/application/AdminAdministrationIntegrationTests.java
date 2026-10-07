@@ -85,7 +85,7 @@ class AdminAdministrationIntegrationTests extends PostgresIntegrationTest {
         assertThat(created.roleIds()).containsExactly(role.id());
         var listed = adminUserService.listAdminUsers().stream()
             .filter(summary -> summary.id().equals(created.id())).findFirst().orElseThrow();
-        assertThat(listed.roles()).extracting(AdminUserService.RoleRef::name).containsExactly("SUPPORT-1");
+        assertThat(listed.roles()).extracting(RoleRef::name).containsExactly("SUPPORT-1");
     }
 
     @Test
@@ -137,12 +137,41 @@ class AdminAdministrationIntegrationTests extends PostgresIntegrationTest {
     }
 
     @Test
+    void anAdminCannotGrantARolePermissionsTheyDoNotHoldThemselves() {
+        var actor = existingAdmin("role-editor-ceiling-1");
+        var role = newRole("SUPPORT-CEILING-1");
+        actAs(actor, Permission.ROLE_UPDATE, Permission.BUSINESS_READ);
+
+        assertThatThrownBy(() -> roleService.grantPermission(role.id(), Permission.PAYOUT_MANAGE))
+            .isInstanceOf(AuthorizationDeniedException.class);
+        assertThatThrownBy(() -> roleService.replacePermissions(role.id(), Set.of(Permission.BUSINESS_READ, Permission.PAYOUT_MANAGE)))
+            .isInstanceOf(AuthorizationDeniedException.class);
+
+        roleService.grantPermission(role.id(), Permission.BUSINESS_READ);
+        assertThat(roleRepository.findById(role.id()).orElseThrow().permissions()).containsExactly(Permission.BUSINESS_READ);
+    }
+
+    @Test
+    void keepingAPermissionTheAdminLacksAlreadyOnTheRoleIsNotAnEscalation() {
+        var actor = existingAdmin("role-editor-ceiling-2");
+        var role = newRole("SUPPORT-CEILING-2");
+        role.grantPermission(Permission.PAYOUT_MANAGE);
+        roleRepository.save(role);
+        actAs(actor, Permission.ROLE_UPDATE, Permission.BUSINESS_READ);
+
+        roleService.replacePermissions(role.id(), Set.of(Permission.PAYOUT_MANAGE, Permission.BUSINESS_READ));
+
+        assertThat(roleRepository.findById(role.id()).orElseThrow().permissions())
+            .containsExactlyInAnyOrder(Permission.PAYOUT_MANAGE, Permission.BUSINESS_READ);
+    }
+
+    @Test
     void replacingARolesPermissionsSwapsTheWholeSetAndIsAudited() {
         var actor = existingAdmin("role-editor-1");
         var role = newRole("SUPPORT-4");
         role.grantPermission(Permission.DRIVER_READ);
         roleRepository.save(role);
-        actAs(actor, Permission.ROLE_UPDATE, Permission.AUDIT_LOG_READ);
+        actAs(actor, Permission.ROLE_UPDATE, Permission.AUDIT_LOG_READ, Permission.BUSINESS_READ, Permission.CATEGORY_READ);
 
         roleService.replacePermissions(role.id(), Set.of(Permission.BUSINESS_READ, Permission.CATEGORY_READ));
 
