@@ -30,6 +30,12 @@ public class DriverAccountJpaEntity {
     @Column(name = "status_reason")
     private String statusReason;
 
+    @Column(name = "resubmission_allowed", nullable = false)
+    private boolean resubmissionAllowed = true;
+
+    @Column(name = "resubmission_count", nullable = false)
+    private int resubmissionCount;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -52,8 +58,12 @@ public class DriverAccountJpaEntity {
     public String getAvailability() { return availability; }
     public String getPasswordHash() { return passwordHash; }
     public String getStatusReason() { return statusReason; }
+    public boolean isResubmissionAllowed() { return resubmissionAllowed; }
+    public int getResubmissionCount() { return resubmissionCount; }
     public Instant getCreatedAt() { return createdAt; }
 
+    public void setResubmissionAllowed(boolean resubmissionAllowed) { this.resubmissionAllowed = resubmissionAllowed; }
+    public void setResubmissionCount(int resubmissionCount) { this.resubmissionCount = resubmissionCount; }
     public void setStatus(String status) { this.status = status; }
     public void setAvailability(String availability) { this.availability = availability; }
     public void setStatusReason(String statusReason) { this.statusReason = statusReason; }

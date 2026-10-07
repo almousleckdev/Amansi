@@ -58,19 +58,23 @@ public class DriverProfile {
     }
 
     public void updatePersonalInfo(String firstName, String lastName, String province, String city) {
+        requireEditable();
         this.personalInfo = new DriverPersonalInfo(firstName, lastName, province, city);
     }
 
     public void updateDetails(String nationalIdNumber, VehicleType vehicleType, String vehiclePlateNumber, String vehicleColor) {
+        requireEditable();
         this.vehicleDetails = new DriverVehicleDetails(vehicleType, vehiclePlateNumber, vehicleColor);
         this.documents = documents.withNationalIdNumber(nationalIdNumber);
     }
 
     public void updateEmergencyContact(String name, String relationship, String phone, @Nullable String address) {
+        requireEditable();
         this.emergencyContact = new DriverEmergencyContact(name, relationship, phone, address);
     }
 
     public void attachDocument(DocumentType type, String url) {
+        requireEditable();
         this.documents = documents.withDocument(type, url);
     }
 
@@ -79,19 +83,33 @@ public class DriverProfile {
     }
 
     public void acceptTerms(Instant now) {
+        requireEditable();
         this.legalConsents = legalConsents.acceptTerms(now);
     }
 
     public void acceptPrivacy(Instant now) {
+        requireEditable();
         this.legalConsents = legalConsents.acceptPrivacy(now);
     }
 
     public void acceptCodeOfConduct(Instant now) {
+        requireEditable();
         this.legalConsents = legalConsents.acceptCodeOfConduct(now);
     }
 
     public void declareGoodStanding() {
+        requireEditable();
         this.legalConsents = legalConsents.declareGoodStanding();
+    }
+
+    public void reopenForCorrections() {
+        this.submissionState = DriverSubmissionState.notSubmitted();
+    }
+
+    private void requireEditable() {
+        if (submissionState.submitted()) {
+            throw new DomainException("the application is under review and cannot be changed");
+        }
     }
 
     public void submit(Instant now) {

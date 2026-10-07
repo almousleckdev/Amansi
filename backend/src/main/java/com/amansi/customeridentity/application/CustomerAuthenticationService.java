@@ -203,22 +203,4 @@ public class CustomerAuthenticationService {
 
         return tokenService.issueTokenPair(account.id(), ActorType.CUSTOMER);
     }
-
-    @Transactional
-    public TokenPair createInitialPassword(PhoneNumber phoneNumber, String rawPassword) {
-        var password = RawPassword.of(rawPassword);
-
-        var account = accountRepository.findByPhoneNumber(phoneNumber)
-            .orElseThrow(() -> new AccountNotFoundException(phoneNumber.value()));
-        requireSignInAllowed(account);
-
-        if (account.hasPassword()) {
-            throw new DomainException("password already set");
-        }
-
-        account.setPasswordHash(passwordEncoder.encode(password.value()));
-        accountRepository.save(account);
-
-        return tokenService.issueTokenPair(account.id(), ActorType.CUSTOMER);
-    }
 }

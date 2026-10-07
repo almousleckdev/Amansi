@@ -4,12 +4,16 @@ import com.amansi.sharedkernel.PhoneNumber;
 
 import org.jspecify.annotations.Nullable;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 public interface CustomerAccountRepository {
 
     Optional<CustomerAccount> findById(UUID id);
+
+    List<CustomerAccount> findAllById(Collection<UUID> ids);
 
     Optional<CustomerAccount> findByPhoneNumber(PhoneNumber phoneNumber);
 

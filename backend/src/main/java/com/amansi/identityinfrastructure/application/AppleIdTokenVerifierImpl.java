@@ -1,5 +1,6 @@
 package com.amansi.identityinfrastructure.application;
 
+import com.amansi.identityinfrastructure.infrastructure.VerificationFailedException;
 import com.amansi.identityinfrastructure.infrastructure.JwksIdTokenVerifier;
 import com.amansi.platform.api.InvalidCredentialsException;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,7 +27,7 @@ class AppleIdTokenVerifierImpl implements AppleIdTokenVerifier {
         }
         try {
             return delegate.verifySubjectAndAudience(idToken, clientId);
-        } catch (JwksIdTokenVerifier.VerificationFailedException e) {
+        } catch (VerificationFailedException e) {
             throw new InvalidCredentialsException("invalid Apple ID token");
         }
     }

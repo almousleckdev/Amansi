@@ -1,5 +1,6 @@
 package com.amansi.driveridentity.domain;
 
+import com.amansi.platform.api.DomainException;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -138,5 +139,31 @@ class DriverProfileTests {
         profile.attachDocument(DocumentType.NATIONAL_ID_BACK, "in-memory://national_id_back/1");
         profile.attachDocument(DocumentType.LICENSE_FRONT, "in-memory://license_front/1");
         profile.attachDocument(DocumentType.LICENSE_BACK, "in-memory://license_back/1");
+    }
+
+    @Test
+    void aSubmittedProfileCannotBeEditedWhileItIsUnderReview() {
+        var profile = completeProfileExcept(VehicleType.BICYCLE);
+        profile.submit(NOW);
+
+        assertThatThrownBy(() -> profile.updatePersonalInfo("A", "B", "Bamako", "Bamako"))
+            .isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> profile.attachDocument(DocumentType.PROFILE_PHOTO, "x"))
+            .isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void reopeningAProfileKeepsItsDataAndLetsTheDriverFixAndSubmitAgain() {
+        var profile = completeProfileExcept(VehicleType.BICYCLE);
+        profile.submit(NOW);
+
+        profile.reopenForCorrections();
+
+        assertThat(profile.submitted()).isFalse();
+        assertThat(profile.documents().profilePhotoUrl()).isNotNull();
+        profile.attachDocument(DocumentType.PROFILE_PHOTO, "https://files/new-photo.jpg");
+        profile.submit(NOW.plusSeconds(60));
+        assertThat(profile.submitted()).isTrue();
+        assertThat(profile.documents().profilePhotoUrl()).isEqualTo("https://files/new-photo.jpg");
     }
 }

@@ -4,6 +4,8 @@ import com.amansi.customeridentity.domain.CustomerAccount;
 import com.amansi.customeridentity.domain.CustomerAccountRepository;
 import com.amansi.customeridentity.domain.CustomerAccountStatus;
 import com.amansi.customeridentity.domain.CustomerSignInMethod;
+import com.amansi.identityinfrastructure.application.TokenService;
+import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platform.api.StateTransitions;
@@ -15,8 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
-import java.time.Instant;
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -28,12 +28,15 @@ public class CustomerAdminService {
 
     private final CustomerAccountRepository accountRepository;
     private final AuditLogService auditLogService;
+    private final TokenService tokenService;
     private final Clock clock;
 
     public CustomerAdminService(
-            CustomerAccountRepository accountRepository, AuditLogService auditLogService, Clock clock) {
+            CustomerAccountRepository accountRepository, AuditLogService auditLogService, TokenService tokenService,
+            Clock clock) {
         this.accountRepository = accountRepository;
         this.auditLogService = auditLogService;
+        this.tokenService = tokenService;
         this.clock = clock;
     }
 
@@ -51,7 +54,7 @@ public class CustomerAdminService {
 
     @RequiresPermission(Permission.CUSTOMER_READ)
     @Transactional(readOnly = true)
-    public CustomerSummary detail(UUID customerId) {
+    public CustomerAdminServiceCustomerSummary detail(UUID customerId) {
         return summaryOf(findOrThrow(customerId));
     }
 
@@ -61,6 +64,7 @@ public class CustomerAdminService {
         var account = findOrThrow(customerId);
         StateTransitions.run(() -> account.block(reason, clock.instant()));
         accountRepository.save(account);
+        tokenService.revokeSessions(customerId, ActorType.CUSTOMER);
         auditLogService.recordAdminAction("CUSTOMER_BLOCKED", RESOURCE_TYPE, customerId.toString(), account.statusReason());
     }
 
@@ -79,6 +83,7 @@ public class CustomerAdminService {
         var account = findOrThrow(customerId);
         StateTransitions.run(() -> account.delete(reason, clock.instant()));
         accountRepository.save(account);
+        tokenService.revokeSessions(customerId, ActorType.CUSTOMER);
         auditLogService.recordAdminAction("CUSTOMER_DELETED", RESOURCE_TYPE, customerId.toString(), account.statusReason());
     }
 
@@ -91,19 +96,11 @@ public class CustomerAdminService {
         return search == null ? "" : search.replaceAll("[^0-9+]", "");
     }
 
-    private static CustomerSummary summaryOf(CustomerAccount account) {
-        return new CustomerSummary(
+    private static CustomerAdminServiceCustomerSummary summaryOf(CustomerAccount account) {
+        return new CustomerAdminServiceCustomerSummary(
             account.id(), account.phoneNumber() == null ? null : account.phoneNumber().value(),
             account.phoneVerified(), account.signInMethods(), account.hasPassword(), account.status(),
             account.statusReason(), account.statusChangedAt(), account.createdAt());
     }
 
-    public record CustomerSummary(
-        UUID id, @Nullable String phoneNumber, boolean phoneVerified, List<CustomerSignInMethod> signInMethods,
-        boolean hasPassword, CustomerAccountStatus status, @Nullable String statusReason,
-        @Nullable Instant statusChangedAt, Instant registeredAt) {
-    }
-
-    public record CustomerListPage(List<CustomerSummary> items, long total, int page, int size) {
-    }
 }

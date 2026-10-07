@@ -33,7 +33,8 @@ public class DriverCardQueryService {
                 account.phoneNumber().value(),
                 vehicle == null ? null : vehicle.vehicleType(),
                 vehicle == null ? null : vehicle.plateNumber(),
-                vehicle == null ? null : vehicle.color());
+                vehicle == null ? null : vehicle.color(),
+                profile.documents().profilePhotoUrl());
         }));
     }
 }

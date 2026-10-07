@@ -77,10 +77,4 @@ public class CustomerAuthController {
         var accountId = AuthenticatedActorContext.current().orElseThrow().accountId();
         service.changePassword(accountId, request.currentPassword(), request.newPassword());
     }
-
-    @PostMapping("/password/create-initial")
-    public TokenPairResponse createInitialPassword(@Valid @RequestBody InitialPasswordRequest request) {
-        var tokenPair = service.createInitialPassword(PhoneNumber.of(request.phoneNumber()), request.password());
-        return TokenPairResponse.from(tokenPair);
-    }
 }

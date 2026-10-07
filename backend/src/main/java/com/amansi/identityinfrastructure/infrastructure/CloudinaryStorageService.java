@@ -1,5 +1,6 @@
 package com.amansi.identityinfrastructure.infrastructure;
 
+import com.amansi.platform.api.ProviderUnavailableException;
 import com.amansi.platform.storage.DocumentStorageService;
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
@@ -46,7 +47,7 @@ public class CloudinaryStorageService implements DocumentStorageService {
             return uploadResult.get("secure_url").toString();
         } catch (Exception e) {
             log.error("Cloudinary upload failed for owner={}, docType={}", ownerId, docType, e);
-            throw new IllegalStateException("failed to upload document to Cloudinary", e);
+            throw new ProviderUnavailableException("document storage is unavailable, please try again", e);
         }
     }
 }

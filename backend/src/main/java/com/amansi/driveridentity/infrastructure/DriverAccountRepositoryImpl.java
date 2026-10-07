@@ -58,6 +58,8 @@ class DriverAccountRepositoryImpl implements DriverAccountRepository {
             entity.setAvailability(account.availability().name());
             entity.setPasswordHash(account.passwordHash());
             entity.setStatusReason(account.statusReason());
+            entity.setResubmissionAllowed(account.resubmissionAllowed());
+            entity.setResubmissionCount(account.resubmissionCount());
         } else {
             entity = new DriverAccountJpaEntity(
                 account.id(), account.phoneNumber().value(), account.status().name(),
@@ -75,6 +77,8 @@ class DriverAccountRepositoryImpl implements DriverAccountRepository {
             DriverAvailability.valueOf(entity.getAvailability()),
             entity.getPasswordHash(),
             entity.getStatusReason(),
+            entity.isResubmissionAllowed(),
+            entity.getResubmissionCount(),
             entity.getCreatedAt());
     }
 }

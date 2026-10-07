@@ -11,6 +11,8 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -26,6 +28,11 @@ class CustomerAccountRepositoryImpl implements CustomerAccountRepository {
     @Override
     public Optional<CustomerAccount> findById(UUID id) {
         return jpaRepository.findById(id).map(this::toDomain);
+    }
+
+    @Override
+    public List<CustomerAccount> findAllById(Collection<UUID> ids) {
+        return jpaRepository.findAllById(ids).stream().map(this::toDomain).toList();
     }
 
     @Override

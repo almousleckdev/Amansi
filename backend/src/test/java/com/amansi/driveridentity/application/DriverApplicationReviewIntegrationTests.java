@@ -43,6 +43,9 @@ class DriverApplicationReviewIntegrationTests extends PostgresRedisIntegrationTe
     AuditLogService auditLogService;
 
     @Autowired
+    DriverProfileService profileService;
+
+    @Autowired
     DriverAccountRepository accountRepository;
 
     @Autowired
@@ -206,5 +209,89 @@ class DriverApplicationReviewIntegrationTests extends PostgresRedisIntegrationTe
 
         assertThatThrownBy(() -> reviewService.suspend(account.id(), " ")).isInstanceOf(IllegalArgumentException.class);
         assertThat(reviewService.detail(account.id()).summary().status()).isEqualTo(DriverAccountStatus.APPROVED);
+    }
+
+    @Test
+    void aRejectedDriverFixesTheApplicationResubmitsAndIsReviewedAgain() {
+        var account = newAccount("+22370100050", true);
+        actAsAdmin(ALL_DRIVER_PERMISSIONS);
+        reviewService.reject(account.id(), "Please upload all the required documents, thank you");
+
+        var rejected = profileService.viewOf(account.id());
+        assertThat(rejected.status()).isEqualTo(DriverAccountStatus.REJECTED);
+        assertThat(rejected.statusReason()).isEqualTo("Please upload all the required documents, thank you");
+        assertThat(rejected.canResubmit()).isTrue();
+        assertThat(rejected.submitted()).isFalse();
+        assertThat(rejected.firstName()).isEqualTo("Aminata");
+        assertThat(rejected.profilePhotoUrl()).isEqualTo("https://files/photo.jpg");
+
+        profileService.updatePersonalInfo(account.id(), "Aminata", "Traore", "District de Bamako", "Bamako");
+        profileService.submitProfile(account.id());
+
+        var resubmitted = profileService.viewOf(account.id());
+        assertThat(resubmitted.status()).isEqualTo(DriverAccountStatus.PENDING_APPROVAL);
+        assertThat(resubmitted.statusReason()).isNull();
+        assertThat(resubmitted.resubmissionCount()).isEqualTo(1);
+        assertThat(resubmitted.lastName()).isEqualTo("Traore");
+        var summary = reviewService.list().stream().filter(item -> item.id().equals(account.id())).findFirst().orElseThrow();
+        assertThat(summary.status()).isEqualTo(DriverAccountStatus.PENDING_APPROVAL);
+        assertThat(summary.resubmissionCount()).isEqualTo(1);
+        assertThat(summary.submitted()).isTrue();
+
+        reviewService.approve(account.id());
+        assertThat(accountRepository.findById(account.id()).orElseThrow().status()).isEqualTo(DriverAccountStatus.APPROVED);
+    }
+
+    @Test
+    void resubmittingIsRecordedInTheAuditLog() {
+        var account = newAccount("+22370100051", true);
+        actAsAdmin(ALL_DRIVER_PERMISSIONS);
+        reviewService.reject(account.id(), "Blurry photo");
+        profileService.submitProfile(account.id());
+
+        actAsAdmin(Set.of(Permission.AUDIT_LOG_READ));
+        var actions = auditLogService.search(
+            new AuditLogFilter(null, null, "DriverAccount", AuditResult.SUCCESS, null, null), 0, 100).entries().stream()
+            .map(view -> view.entry())
+            .filter(entry -> account.id().toString().equals(entry.resourceId()))
+            .map(entry -> entry.action())
+            .toList();
+
+        assertThat(actions).contains("DRIVER_REJECTED", "DRIVER_RESUBMITTED");
+    }
+
+    @Test
+    void aFinalRejectionLeavesNoWayToEditOrResubmit() {
+        var account = newAccount("+22370100052", true);
+        actAsAdmin(ALL_DRIVER_PERMISSIONS);
+        reviewService.reject(account.id(), "Fraudulent identity documents", false);
+
+        var view = profileService.viewOf(account.id());
+        assertThat(view.status()).isEqualTo(DriverAccountStatus.REJECTED);
+        assertThat(view.canResubmit()).isFalse();
+        assertThatThrownBy(() -> profileService.updatePersonalInfo(account.id(), "A", "B", "Bamako", "Bamako"))
+            .isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> profileService.submitProfile(account.id())).isInstanceOf(DomainException.class);
+        assertThat(accountRepository.findById(account.id()).orElseThrow().status()).isEqualTo(DriverAccountStatus.REJECTED);
+    }
+
+    @Test
+    void aDriverStillWaitingForReviewCannotEditTheApplication() {
+        var account = newAccount("+22370100053", true);
+
+        assertThatThrownBy(() -> profileService.updatePersonalInfo(account.id(), "A", "B", "Bamako", "Bamako"))
+            .isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void theLoginStatusTellsTheAppWhetherTheRejectedDriverMayResubmit() {
+        var account = newAccount("+22370100054", true);
+        actAsAdmin(ALL_DRIVER_PERMISSIONS);
+        reviewService.reject(account.id(), "Photo is blurry");
+
+        var status = authenticationService.statusOf(account.id());
+
+        assertThat(status.status()).isEqualTo(DriverAccountStatus.REJECTED);
+        assertThat(status.canResubmit()).isTrue();
     }
 }

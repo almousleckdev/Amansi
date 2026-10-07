@@ -62,7 +62,7 @@ class OtpServiceIntegrationTests extends PostgresRedisIntegrationTest {
     }
 
     @Test
-    void fiveWrongAttemptsInvalidatesTheCodeEarly() {
+    void fiveWrongAttemptsLockVerificationForThePhoneEvenAfterANewCode() {
         var phone = PhoneNumber.of("+22370000005");
         otpService.requestOtp(phone, OtpPurpose.CUSTOMER_PHONE_AUTH);
 
@@ -71,7 +71,10 @@ class OtpServiceIntegrationTests extends PostgresRedisIntegrationTest {
         }
 
         assertThatThrownBy(() -> otpService.verifyOtp(phone, OtpPurpose.CUSTOMER_PHONE_AUTH, "0000"))
-            .isInstanceOf(ExpiredResourceException.class);
+            .isInstanceOf(RateLimitedException.class);
+        otpService.requestOtp(phone, OtpPurpose.CUSTOMER_PHONE_AUTH);
+        assertThatThrownBy(() -> otpService.verifyOtp(phone, OtpPurpose.CUSTOMER_PHONE_AUTH, "0000"))
+            .isInstanceOf(RateLimitedException.class);
     }
 
     @Test

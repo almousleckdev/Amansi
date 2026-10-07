@@ -184,23 +184,21 @@ class CustomerLifecycleIntegrationTests extends PostgresRedisIntegrationTest {
     }
 
     @Test
-    void aBlockedCustomerCannotRefreshASession() {
+    void blockingACustomerEndsTheirSessionSoTheyCannotRefresh() {
         var account = phoneAccount("+22377000008");
         var pair = tokenService.issueTokenPair(account.id(), ActorType.CUSTOMER);
         block(account);
 
-        assertThatThrownBy(() -> authenticationService.refresh(pair.refreshToken())).isInstanceOf(AccountBlockedException.class);
-        assertThatThrownBy(() -> authenticationService.refresh(pair.refreshToken())).isNotInstanceOf(AccountBlockedException.class);
+        assertThatThrownBy(() -> authenticationService.refresh(pair.refreshToken()))
+            .isInstanceOf(com.amansi.platform.api.InvalidCredentialsException.class);
     }
 
     @Test
-    void aBlockedCustomerCannotSetAPasswordOrCreateAnInitialOne() {
+    void aBlockedCustomerCannotSetAPassword() {
         var account = phoneAccount("+22377000009");
         block(account);
 
         assertThatThrownBy(() -> authenticationService.setPassword(account.id(), "a-strong-password"))
-            .isInstanceOf(AccountBlockedException.class);
-        assertThatThrownBy(() -> authenticationService.createInitialPassword(PhoneNumber.of("+22377000009"), "a-strong-password"))
             .isInstanceOf(AccountBlockedException.class);
     }
 

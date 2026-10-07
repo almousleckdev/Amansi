@@ -1,10 +1,14 @@
 package com.amansi.driveridentity.application;
 
 import com.amansi.driveridentity.domain.DocumentType;
+import com.amansi.driveridentity.domain.DriverAccountRepository;
+import com.amansi.driveridentity.domain.DriverAccountStatus;
 import com.amansi.driveridentity.domain.DriverProfile;
 import com.amansi.driveridentity.domain.DriverProfileRepository;
 import com.amansi.driveridentity.domain.VehicleType;
 import com.amansi.platform.api.AccountNotFoundException;
+import com.amansi.platform.api.StateTransitions;
+import com.amansi.platformadmin.application.AdminActionAuditor;
 import com.amansi.platform.storage.DocumentStorageService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,11 +20,17 @@ import java.util.UUID;
 @Service
 public class DriverProfileService {
     private final DriverProfileRepository repository;
+    private final DriverAccountRepository accountRepository;
+    private final AdminActionAuditor auditor;
     private final DocumentStorageService storageService;
     private final Clock clock;
 
-    public DriverProfileService(DriverProfileRepository repository, DocumentStorageService storageService, Clock clock) {
+    public DriverProfileService(
+            DriverProfileRepository repository, DriverAccountRepository accountRepository, AdminActionAuditor auditor,
+            DocumentStorageService storageService, Clock clock) {
         this.repository = repository;
+        this.accountRepository = accountRepository;
+        this.auditor = auditor;
         this.storageService = storageService;
         this.clock = clock;
     }
@@ -52,8 +62,49 @@ public class DriverProfileService {
     @Transactional
     public void submitProfile(UUID accountId) {
         var profile = repository.findByAccountId(accountId).orElseThrow(() -> new AccountNotFoundException(accountId.toString()));
+        var account = accountRepository.findByIdForUpdate(accountId)
+            .orElseThrow(() -> new AccountNotFoundException(accountId.toString()));
+        var resubmitting = account.status() == DriverAccountStatus.REJECTED;
+        if (resubmitting) {
+            StateTransitions.run(account::resubmit);
+        }
         profile.submit(clock.instant());
         repository.save(profile);
+        if (resubmitting) {
+            accountRepository.save(account);
+            auditor.recordSystem("DRIVER_RESUBMITTED", "DriverAccount", accountId.toString(), null);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public DriverProfileView viewOf(UUID accountId) {
+        var account = accountRepository.findById(accountId)
+            .orElseThrow(() -> new AccountNotFoundException(accountId.toString()));
+        var profile = repository.findByAccountId(accountId).orElse(null);
+        if (profile == null) {
+            return new DriverProfileView(
+                account.status(), account.statusReason(), account.canResubmit(), account.resubmissionCount(), false,
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+                false, false, false, false);
+        }
+        var personal = profile.personalInfo();
+        var vehicle = profile.vehicleDetails();
+        var documents = profile.documents();
+        var contact = profile.emergencyContact();
+        var consents = profile.legalConsents();
+        return new DriverProfileView(
+            account.status(), account.statusReason(), account.canResubmit(), account.resubmissionCount(),
+            profile.submitted(),
+            personal == null ? null : personal.firstName(), personal == null ? null : personal.lastName(),
+            personal == null ? null : personal.province(), personal == null ? null : personal.city(),
+            documents.nationalIdNumber(), vehicle == null ? null : vehicle.vehicleType(),
+            vehicle == null ? null : vehicle.plateNumber(), vehicle == null ? null : vehicle.color(),
+            documents.profilePhotoUrl(), documents.nationalIdFrontUrl(), documents.nationalIdBackUrl(),
+            documents.drivingLicenseFrontUrl(), documents.drivingLicenseBackUrl(), documents.vehicleRegistrationUrl(),
+            contact == null ? null : contact.name(), contact == null ? null : contact.relationship(),
+            contact == null ? null : contact.phone(),
+            consents.acceptedTermsAt() != null, consents.acceptedPrivacyAt() != null,
+            consents.acceptedCodeOfConductAt() != null, consents.declaredGoodStanding());
     }
 
     @Transactional

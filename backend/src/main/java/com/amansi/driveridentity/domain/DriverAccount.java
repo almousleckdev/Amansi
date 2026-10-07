@@ -1,5 +1,6 @@
 package com.amansi.driveridentity.domain;
 
+import com.amansi.platform.api.DomainException;
 import com.amansi.sharedkernel.InvalidStateTransitionException;
 import com.amansi.sharedkernel.PhoneNumber;
 import org.jspecify.annotations.Nullable;
@@ -15,28 +16,36 @@ public class DriverAccount {
     private DriverAvailability availability;
     private String passwordHash;
     private @Nullable String statusReason;
+    private boolean resubmissionAllowed;
+    private int resubmissionCount;
     private final Instant createdAt;
 
     private DriverAccount(
             UUID id, PhoneNumber phoneNumber, DriverAccountStatus status, DriverAvailability availability,
-            String passwordHash, @Nullable String statusReason, Instant createdAt) {
+            String passwordHash, @Nullable String statusReason, boolean resubmissionAllowed, int resubmissionCount,
+            Instant createdAt) {
         this.id = id;
         this.phoneNumber = phoneNumber;
         this.status = status;
         this.availability = availability;
         this.passwordHash = passwordHash;
         this.statusReason = statusReason;
+        this.resubmissionAllowed = resubmissionAllowed;
+        this.resubmissionCount = resubmissionCount;
         this.createdAt = createdAt;
     }
 
     public static DriverAccount registerViaPhone(PhoneNumber phoneNumber, Instant now) {
-        return new DriverAccount(UUID.randomUUID(), phoneNumber, DriverAccountStatus.PENDING_APPROVAL, DriverAvailability.OFFLINE, null, null, now);
+        return new DriverAccount(UUID.randomUUID(), phoneNumber, DriverAccountStatus.PENDING_APPROVAL, DriverAvailability.OFFLINE, null, null, true, 0, now);
     }
 
     public static DriverAccount reconstitute(
             UUID id, PhoneNumber phoneNumber, DriverAccountStatus status, DriverAvailability availability,
-            String passwordHash, @Nullable String statusReason, Instant createdAt) {
-        return new DriverAccount(id, phoneNumber, status, availability, passwordHash, statusReason, createdAt);
+            String passwordHash, @Nullable String statusReason, boolean resubmissionAllowed, int resubmissionCount,
+            Instant createdAt) {
+        return new DriverAccount(
+            id, phoneNumber, status, availability, passwordHash, statusReason, resubmissionAllowed, resubmissionCount,
+            createdAt);
     }
 
     public void setPasswordHash(String passwordHash) {
@@ -60,12 +69,33 @@ public class DriverAccount {
     }
 
     public void reject(String reason) {
+        reject(reason, true);
+    }
+
+    public void reject(String reason, boolean allowResubmission) {
         var trimmed = requireReason(reason);
         if (status != DriverAccountStatus.PENDING_APPROVAL) {
             throw new InvalidStateTransitionException("cannot reject a driver account with status " + status);
         }
         status = DriverAccountStatus.REJECTED;
         statusReason = trimmed;
+        resubmissionAllowed = allowResubmission;
+    }
+
+    public void resubmit() {
+        if (status != DriverAccountStatus.REJECTED) {
+            throw new InvalidStateTransitionException("cannot resubmit a driver account with status " + status);
+        }
+        if (!resubmissionAllowed) {
+            throw new DomainException("this application was declined and cannot be resubmitted");
+        }
+        status = DriverAccountStatus.PENDING_APPROVAL;
+        statusReason = null;
+        resubmissionCount++;
+    }
+
+    public boolean canResubmit() {
+        return status == DriverAccountStatus.REJECTED && resubmissionAllowed;
     }
 
     public void suspend(String reason) {
@@ -158,6 +188,14 @@ public class DriverAccount {
 
     public PhoneNumber phoneNumber() {
         return phoneNumber;
+    }
+
+    public boolean resubmissionAllowed() {
+        return resubmissionAllowed;
+    }
+
+    public int resubmissionCount() {
+        return resubmissionCount;
     }
 
     public DriverAccountStatus status() {

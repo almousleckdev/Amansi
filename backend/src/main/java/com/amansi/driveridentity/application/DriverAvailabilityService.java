@@ -36,7 +36,7 @@ public class DriverAvailabilityService {
         var account = loadForUpdate(driverId);
         if (account.status() != DriverAccountStatus.APPROVED) {
             throw new ConflictException(
-                "this account cannot go online", "DRIVER_NOT_APPROVED", Map.of("status", account.status().name()));
+                "this account cannot go online", "DRIVER_NOT_APPROVED", Map.of("currentStatus", account.status().name()));
         }
         if (account.availability() != DriverAvailability.ON_DELIVERY) {
             account.goOnline();

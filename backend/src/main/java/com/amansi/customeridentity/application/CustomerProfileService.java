@@ -7,14 +7,19 @@ import com.amansi.platform.api.DomainException;
 import com.amansi.platform.storage.DocumentStorageService;
 import com.amansi.sharedkernel.Email;
 import org.jspecify.annotations.Nullable;
+import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Clock;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+@NamedInterface
 @Service
 public class CustomerProfileService {
 
@@ -36,6 +41,26 @@ public class CustomerProfileService {
     @Transactional(readOnly = true)
     public CustomerAccount getProfile(UUID accountId) {
         return findAccount(accountId);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<UUID, CustomerSummary> summariesOf(Collection<UUID> accountIds) {
+        var summaries = new HashMap<UUID, CustomerSummary>();
+        accountRepository.findAllById(accountIds).forEach(account ->
+            summaries.put(account.id(), new CustomerSummary(account.id(), account.name(), account.avatarUrl())));
+        return summaries;
+    }
+
+    @Transactional(readOnly = true)
+    public Map<UUID, String> avatarUrlsOf(Collection<UUID> accountIds) {
+        var avatars = new HashMap<UUID, String>();
+        summariesOf(accountIds).forEach((id, summary) -> {
+            var avatarUrl = summary.avatarUrl();
+            if (avatarUrl != null) {
+                avatars.put(id, avatarUrl);
+            }
+        });
+        return avatars;
     }
 
     @Transactional
