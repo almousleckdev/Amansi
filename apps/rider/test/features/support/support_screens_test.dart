@@ -68,6 +68,52 @@ void main() {
       expect(app.external.calls, isEmpty);
     });
 
+    testWidgets('an app problem and an improvement are sent as feedback', (tester) async {
+      final cases = {
+        'Signaler un problème de l\'app': 'ISSUE:',
+        'Suggérer une amélioration': 'IMPROVEMENT:',
+      };
+      for (final entry in cases.entries) {
+        await app.pump(tester, const SupportScreen());
+        await settle(tester);
+
+        await tester.dragUntilVisible(find.text(entry.key), find.byType(ListView), const Offset(0, -200));
+        await tester.tap(find.text(entry.key));
+        await settle(tester);
+        await settle(tester);
+        expect(tester.widget<AmansiButton>(find.widgetWithText(AmansiButton, 'Envoyer')).onPressed, isNull);
+
+        await tester.enterText(find.byType(EditableText), 'La carte se fige');
+        await tester.pump();
+        await tester.tap(find.text('Envoyer'));
+        await settle(tester);
+        await settle(tester);
+
+        expect(app.support.feedback.last, '${entry.value}:La carte se fige');
+        expect(find.text('Merci. Votre message est arrivé à l\'équipe Amansi.'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('rating Amansi needs a rating and the comment is optional', (tester) async {
+      await app.pump(tester, const SupportScreen());
+      await settle(tester);
+
+      await tester.dragUntilVisible(find.text('Noter Amansi'), find.byType(ListView), const Offset(0, -200));
+      await tester.tap(find.text('Noter Amansi'));
+      await settle(tester);
+      await settle(tester);
+      expect(tester.widget<AmansiButton>(find.widgetWithText(AmansiButton, 'Envoyer')).onPressed, isNull);
+
+      await tester.tap(find.byKey(const Key('rating-4')));
+      await tester.pump();
+      await tester.tap(find.text('Envoyer'));
+      await settle(tester);
+      await settle(tester);
+
+      expect(app.support.feedback.last, 'REVIEW:4:');
+    });
+
     testWidgets('each issue type opens a form and sends the report with its category', (tester) async {
       final cases = {
         'Problème de livraison': 'DELIVERY_ISSUE',

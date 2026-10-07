@@ -7,6 +7,7 @@ import '../../../../../core/network/api_error_localizer.dart';
 import '../../../../../app/session_gate.dart';
 import '../../../../../core/session/session_controller.dart';
 import '../../providers/rider_onboarding_provider.dart';
+import '../../providers/rider_onboarding_state.dart';
 import '../../widgets/legal_consent_row.dart';
 
 import 'waiting_approval_step.dart';
@@ -113,7 +114,7 @@ class _PasswordLoginStepState extends ConsumerState<PasswordLoginStep> {
                       Text(
                         l10n.passwordLoginTitle,
                         style: const TextStyle(
-                          fontSize: 20,
+                          fontSize: 18,
                           fontWeight: FontWeight.w400,
                           color: Colors.black,
                         ),

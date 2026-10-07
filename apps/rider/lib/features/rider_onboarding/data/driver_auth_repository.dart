@@ -1,37 +1,7 @@
 import 'package:dio/dio.dart';
 import '../../../core/network/api_client.dart';
-
-class AuthResponse {
-  final bool approved;
-  final String? accessToken;
-  final String? refreshToken;
-  final String? statusToken;
-  final String? status;
-  final bool onboardingCompleted;
-  final String? statusReason;
-
-  AuthResponse({
-    required this.approved,
-    this.accessToken,
-    this.refreshToken,
-    this.statusToken,
-    this.status,
-    this.onboardingCompleted = false,
-    this.statusReason,
-  });
-
-  factory AuthResponse.fromJson(Map<String, dynamic> json) {
-    return AuthResponse(
-      approved: json['approved'] as bool,
-      accessToken: json['accessToken'] as String?,
-      refreshToken: json['refreshToken'] as String?,
-      statusToken: json['statusToken'] as String?,
-      status: json['status'] as String?,
-      onboardingCompleted: json['onboardingCompleted'] as bool? ?? false,
-      statusReason: json['statusReason'] as String?,
-    );
-  }
-}
+import 'auth_response.dart';
+import 'driver_profile_dto.dart';
 
 class DriverAuthRepository {
   DriverAuthRepository(this._client);
@@ -125,19 +95,29 @@ class DriverAuthRepository {
     );
   }
   
-  Future<void> uploadDocument(String type, String filePath, String token) async {
+  Future<DriverProfileDto> fetchProfile(String token) async {
+    final response = await _client.get('/api/v1/driver/profile', bearerToken: token);
+    return DriverProfileDto.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  Future<String> uploadDocument(String type, String filePath, String token) async {
     final formData = FormData.fromMap({
       'file': await MultipartFile.fromFile(filePath),
     });
 
     try {
-      await _client.dio.post<dynamic>(
+      final response = await _client.dio.post<dynamic>(
         '/api/v1/driver/profile/documents?type=$type',
         data: formData,
         options: Options(headers: {'Authorization': 'Bearer $token'}),
       );
+      return (response.data as Map<String, dynamic>)['url'] as String;
     } on DioException catch (e) {
       throw _client.mapError(e);
     }
+  }
+
+  Future<void> logout(String accessToken) async {
+    await _client.post('/api/v1/driver/auth/logout', bearerToken: accessToken);
   }
 }

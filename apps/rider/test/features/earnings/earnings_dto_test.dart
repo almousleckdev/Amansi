@@ -74,10 +74,14 @@ void main() {
         ..nextResponse = payoutAccountJson();
       expect((await repository.payoutAccount())!.accountReference, 'moussa.diarra@email.com');
 
-      await repository.savePayoutAccount('a@b.c');
+      await repository.sendPayoutAccountCode();
+      expect(adapter.method, 'POST');
+      expect(adapter.path, '/api/v1/driver/payout-account/code');
+
+      await repository.savePayoutAccount('a@b.c', '1234');
       expect(adapter.method, 'PUT');
       expect(adapter.path, '/api/v1/driver/payout-account');
-      expect(adapter.body, {'accountReference': 'a@b.c'});
+      expect(adapter.body, {'accountReference': 'a@b.c', 'verificationCode': '1234'});
     });
 
     test('knows the last page and credits versus debits', () {

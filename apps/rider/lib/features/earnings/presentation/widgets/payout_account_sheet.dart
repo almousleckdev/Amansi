@@ -1,5 +1,6 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_error_localizer.dart';
@@ -17,14 +18,45 @@ class PayoutAccountSheet extends ConsumerStatefulWidget {
 }
 
 class _PayoutAccountSheetState extends ConsumerState<PayoutAccountSheet> {
+  static const _codeLength = 4;
+
   late final _controller = TextEditingController(text: widget.initialReference);
+  final _codeController = TextEditingController();
   String? _error;
   bool _saving = false;
+  bool _sendingCode = false;
+  bool _codeSent = false;
 
   @override
   void dispose() {
     _controller.dispose();
+    _codeController.dispose();
     super.dispose();
+  }
+
+  bool get _canSave => _controller.text.trim().isNotEmpty && _codeController.text.trim().length == _codeLength;
+
+  Future<void> _sendCode() async {
+    setState(() {
+      _sendingCode = true;
+      _error = null;
+    });
+    try {
+      await ref.read(earningsActionsProvider).sendPayoutAccountCode();
+      if (mounted) {
+        setState(() {
+          _sendingCode = false;
+          _codeSent = true;
+        });
+      }
+    } on ApiException catch (error) {
+      if (mounted) {
+        setState(() {
+          _sendingCode = false;
+          _error = localizeApiError(context, error);
+        });
+      }
+    }
   }
 
   Future<void> _save() async {
@@ -33,7 +65,9 @@ class _PayoutAccountSheetState extends ConsumerState<PayoutAccountSheet> {
       _error = null;
     });
     try {
-      await ref.read(earningsActionsProvider).savePayoutAccount(_controller.text.trim());
+      await ref
+          .read(earningsActionsProvider)
+          .savePayoutAccount(_controller.text.trim(), _codeController.text.trim());
       if (mounted) Navigator.of(context).pop();
     } on ApiException catch (error) {
       if (mounted) {
@@ -61,7 +95,7 @@ class _PayoutAccountSheetState extends ConsumerState<PayoutAccountSheet> {
         children: [
           Text(
             l10n.payoutAccountTitle,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AmansiColors.primary),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AmansiColors.primary),
           ),
           const SizedBox(height: AmansiSpacing.m),
           AmansiInput(
@@ -69,8 +103,24 @@ class _PayoutAccountSheetState extends ConsumerState<PayoutAccountSheet> {
             controller: _controller,
             autofocus: true,
             keyboardType: TextInputType.emailAddress,
+            onChanged: (_) => setState(() => _error = null),
+          ),
+          const SizedBox(height: AmansiSpacing.m),
+          AmansiInput(
+            hintText: l10n.payoutCodeHint,
+            controller: _codeController,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            maxLength: _codeLength,
             errorText: _error,
             onChanged: (_) => setState(() => _error = null),
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: AmansiTextButton(
+              label: _codeSent ? l10n.payoutCodeSent : l10n.payoutSendCode,
+              onPressed: _sendingCode ? null : _sendCode,
+            ),
           ),
           const SizedBox(height: AmansiSpacing.m),
           SizedBox(
@@ -78,7 +128,7 @@ class _PayoutAccountSheetState extends ConsumerState<PayoutAccountSheet> {
             child: AmansiButton(
               label: l10n.saveAction,
               loading: _saving,
-              onPressed: _controller.text.trim().isEmpty ? null : _save,
+              onPressed: _canSave ? _save : null,
             ),
           ),
         ],

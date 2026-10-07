@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/network/api_error_localizer.dart';
 import '../../providers/rider_onboarding_provider.dart';
+import '../../providers/rider_onboarding_state.dart';
 
 class VehicleTypeStep extends ConsumerStatefulWidget {
   const VehicleTypeStep({super.key});
@@ -93,7 +94,7 @@ class _VehicleTypeStepState extends ConsumerState<VehicleTypeStep> {
                       const Text(
                         'Vehicle & ID Information',
                         style: TextStyle(
-                          fontSize: 20,
+                          fontSize: 18,
                           fontWeight: FontWeight.w400,
                           color: Colors.black,
                         ),

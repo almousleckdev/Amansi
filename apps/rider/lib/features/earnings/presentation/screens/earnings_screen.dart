@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/error_retry_view.dart';
+import '../../../../core/widgets/refresh_button.dart';
 import '../../../../core/widgets/rider_page.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/earnings_period.dart';
@@ -36,6 +37,13 @@ class EarningsScreen extends ConsumerWidget {
     final transactions = ref.watch(transactionListProvider);
     return RiderPage(
       title: l10n.earningsTitle,
+      trailing: RefreshButton(
+        onPrimary: true,
+        onPressed: () {
+          ref.invalidate(earningsSummaryProvider);
+          ref.invalidate(transactionListProvider);
+        },
+      ),
       bodyColor: AmansiColors.surfaceMuted,
       body: summary.when(
         loading: () => const Padding(padding: EdgeInsets.all(AmansiSpacing.m), child: ShimmerCard()),
@@ -66,7 +74,7 @@ class EarningsScreen extends ConsumerWidget {
               const SizedBox(height: AmansiSpacing.l),
               Text(
                 l10n.transactionHistory,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AmansiColors.primary),
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AmansiColors.primary),
               ),
               const SizedBox(height: AmansiSpacing.xs),
               ...transactions.when(
@@ -84,7 +92,7 @@ class EarningsScreen extends ConsumerWidget {
                                 l10n.noEarningsTitle,
                                 style: const TextStyle(
                                   fontSize: 14,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w600,
                                   color: AmansiColors.primary,
                                 ),
                               ),

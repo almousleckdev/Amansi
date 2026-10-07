@@ -17,7 +17,7 @@ class BalanceRow extends StatelessWidget {
         const SizedBox(width: AmansiSpacing.s),
         Text(
           amount,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AmansiColors.primary),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AmansiColors.primary),
         ),
       ],
     );

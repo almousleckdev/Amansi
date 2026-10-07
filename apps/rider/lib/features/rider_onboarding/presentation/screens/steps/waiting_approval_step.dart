@@ -2,7 +2,9 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/providers/network_providers.dart';
+import '../../../../../l10n/generated/app_localizations.dart';
 import '../../providers/rider_onboarding_provider.dart';
+import '../resubmit_application_screen.dart';
 import '../../../../../app/session_gate.dart';
 
 class WaitingApprovalStep extends ConsumerStatefulWidget {
@@ -81,6 +83,7 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final onboarding = ref.watch(riderOnboardingProvider);
     final statusReason = onboarding.statusReason;
     final restriction = _restrictionFor(onboarding.accountStatus);
@@ -112,7 +115,7 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
               Text(
                 restriction?.title ?? 'Waiting for Approval',
                 style: const TextStyle(
-                  fontSize: 20,
+                  fontSize: 18,
                   fontWeight: FontWeight.w600,
                   color: Colors.black,
                 ),
@@ -127,6 +130,30 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
                 textAlign: TextAlign.center,
               ),
               const Spacer(),
+              if (onboarding.accountStatus == 'REJECTED' && onboarding.canResubmit && onboarding.onboardingToken != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: AmansiButton(
+                      label: l10n.resubmitFixApplicationAction,
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => ResubmitApplicationScreen(token: onboarding.onboardingToken!),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              if (onboarding.accountStatus == 'REJECTED' && !onboarding.canResubmit)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Text(
+                    l10n.resubmitFinalDecisionNote,
+                    style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13, height: 1.4),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
               SizedBox(
                 width: double.infinity,
                 child: AmansiButton(

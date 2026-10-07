@@ -1,0 +1,39 @@
+import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:flutter/material.dart';
+
+class RejectionReasonCard extends StatelessWidget {
+  const RejectionReasonCard({super.key, required this.title, required this.reason});
+
+  final String title;
+  final String? reason;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = reason;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AmansiSpacing.m),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFDECEC),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFF3B8B8)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const AmansiIcon(AmansiIcons.cancelled, color: Colors.red, size: 18),
+              const SizedBox(width: 8),
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.red)),
+            ],
+          ),
+          if (text != null) ...[
+            const SizedBox(height: 8),
+            Text(text, style: const TextStyle(height: 1.4)),
+          ],
+        ],
+      ),
+    );
+  }
+}

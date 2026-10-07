@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/features/earnings/data/earnings_period.dart';
+import 'package:rider_app/core/widgets/refresh_button.dart';
 import 'package:rider_app/features/earnings/data/earnings_summary_dto.dart';
 import 'package:rider_app/features/earnings/data/transaction_page_dto.dart';
 import 'package:rider_app/features/earnings/presentation/screens/earnings_screen.dart';
@@ -38,6 +39,16 @@ void main() {
     expect(find.text('Solde en attente'), findsOneWidget);
     expect(find.text(frenchAmount(3850)), findsOneWidget);
     expect(find.text('Retirer'), findsOneWidget);
+  });
+
+  testWidgets('the refresh button reloads the earnings', (tester) async {
+    await open(tester);
+    final before = app.earnings.calls.where((call) => call == 'summary:TODAY').length;
+
+    await tester.tap(find.byType(RefreshButton));
+    await settle(tester);
+
+    expect(app.earnings.calls.where((call) => call == 'summary:TODAY').length, before + 1);
   });
 
   testWidgets('switching the period asks the server for that period', (tester) async {

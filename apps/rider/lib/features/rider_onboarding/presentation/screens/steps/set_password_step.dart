@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../l10n/generated/app_localizations.dart';
 import '../../../../../core/network/api_error_localizer.dart';
 import '../../providers/rider_onboarding_provider.dart';
+import '../../providers/rider_onboarding_state.dart';
 
 class SetPasswordStep extends ConsumerStatefulWidget {
   const SetPasswordStep({super.key});
@@ -92,7 +93,7 @@ class _SetPasswordStepState extends ConsumerState<SetPasswordStep> {
                       const Text(
                         'Create Password',
                         style: TextStyle(
-                          fontSize: 20,
+                          fontSize: 18,
                           fontWeight: FontWeight.w400,
                           color: Colors.black,
                         ),
@@ -127,7 +128,7 @@ class _SetPasswordStepState extends ConsumerState<SetPasswordStep> {
                       const Text(
                         'Agreements & Consents',
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: 14,
                           fontWeight: FontWeight.w400,
                           color: Colors.black,
                         ),

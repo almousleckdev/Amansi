@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../l10n/generated/app_localizations.dart';
 import '../../../../../core/network/api_error_localizer.dart';
 import '../../providers/rider_onboarding_provider.dart';
+import '../../providers/rider_onboarding_state.dart';
 import '../../widgets/legal_consent_row.dart';
 
 
@@ -103,7 +104,7 @@ class _PhoneEntryStepState extends ConsumerState<PhoneEntryStep> {
                       Text(
                         l10n.authWelcomeTitle,
                         style: const TextStyle(
-                          fontSize: 20,
+                          fontSize: 18,
                           fontWeight: FontWeight.w400,
                           color: Colors.black,
                         ),
@@ -151,32 +152,38 @@ class _PhoneEntryStepState extends ConsumerState<PhoneEntryStep> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          GestureDetector(
-                            onTap: !authState.isLoading
-                                ? () => Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (_) =>
-                                            const PasswordLoginStep(),
-                                      ),
-                                    )
-                                : null,
-                            child: Text(
-                              l10n.passwordLoginLink,
-                              style: const TextStyle(
-                                color: AmansiColors.primary,
-                                fontSize: 14,
+                          Flexible(
+                            child: GestureDetector(
+                              onTap: !authState.isLoading
+                                  ? () => Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              const PasswordLoginStep(),
+                                        ),
+                                      )
+                                  : null,
+                              child: Text(
+                                l10n.passwordLoginLink,
+                                style: const TextStyle(
+                                  color: AmansiColors.primary,
+                                  fontSize: 14,
+                                ),
                               ),
                             ),
                           ),
-                          GestureDetector(
-                            onTap: () {
-                              showAmansiMessage(context, l10n.troubleLink);
-                            },
-                            child: Text(
-                              l10n.troubleLink,
-                              style: const TextStyle(
-                                color: AmansiColors.primary,
-                                fontSize: 14,
+                          const SizedBox(width: 16),
+                          Flexible(
+                            child: GestureDetector(
+                              onTap: () {
+                                showAmansiMessage(context, l10n.troubleLink);
+                              },
+                              child: Text(
+                                l10n.troubleLink,
+                                textAlign: TextAlign.end,
+                                style: const TextStyle(
+                                  color: AmansiColors.primary,
+                                  fontSize: 14,
+                                ),
                               ),
                             ),
                           ),

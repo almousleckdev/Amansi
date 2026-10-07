@@ -34,7 +34,7 @@ class TransactionTile extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AmansiColors.primary),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AmansiColors.primary),
                 ),
                 Text(when, style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted)),
               ],
@@ -48,7 +48,7 @@ class TransactionTile extends StatelessWidget {
                 transaction.amount.formatSigned(localeName, credit: credit),
                 style: TextStyle(
                   fontSize: 14,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   color: credit ? AmansiColors.success : AmansiColors.textPrimary,
                 ),
               ),

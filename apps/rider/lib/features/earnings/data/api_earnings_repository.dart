@@ -34,8 +34,17 @@ class ApiEarningsRepository implements EarningsRepository {
   }
 
   @override
-  Future<PayoutAccountDto> savePayoutAccount(String accountReference) async => PayoutAccountDto.fromJson(
-    (await _client.put('/api/v1/driver/payout-account', data: {'accountReference': accountReference})).data
-        as Map<String, dynamic>,
-  );
+  Future<void> sendPayoutAccountCode() async {
+    await _client.post('/api/v1/driver/payout-account/code');
+  }
+
+  @override
+  Future<PayoutAccountDto> savePayoutAccount(String accountReference, String verificationCode) async =>
+      PayoutAccountDto.fromJson(
+        (await _client.put(
+              '/api/v1/driver/payout-account',
+              data: {'accountReference': accountReference, 'verificationCode': verificationCode},
+            )).data
+            as Map<String, dynamic>,
+      );
 }

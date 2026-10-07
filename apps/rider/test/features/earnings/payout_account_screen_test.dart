@@ -46,13 +46,17 @@ void main() {
 
     await tester.tap(find.text('Ajouter un compte'));
     await settle(tester);
-    await tester.enterText(find.byType(EditableText), 'nouveau@email.com');
+    await tester.enterText(find.byType(EditableText).first, 'nouveau@email.com');
+    await tester.tap(find.text('Envoyez-moi un code'));
+    await settle(tester);
+    await tester.enterText(find.byType(EditableText).last, '4821');
     await tester.pump();
     await tester.tap(find.text('Enregistrer'));
     await settle(tester);
     await settle(tester);
 
-    expect(app.earnings.calls, contains('savePayoutAccount:nouveau@email.com'));
+    expect(app.earnings.calls, contains('sendPayoutAccountCode'));
+    expect(app.earnings.calls, contains('savePayoutAccount:nouveau@email.com:4821'));
     expect(find.text('nouveau@email.com'), findsOneWidget);
     expect(find.text('Connecté'), findsOneWidget);
   });

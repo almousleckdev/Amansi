@@ -1,4 +1,5 @@
 import '../../../core/network/api_client.dart';
+import 'feedback_kind.dart';
 import 'support_category.dart';
 import 'support_contacts_dto.dart';
 import 'support_repository.dart';
@@ -13,6 +14,14 @@ class ApiSupportRepository implements SupportRepository {
   @override
   Future<SupportContactsDto> contacts() async =>
       SupportContactsDto.fromJson((await _client.get('$_base/contacts')).data as Map<String, dynamic>);
+
+  @override
+  Future<void> sendFeedback({required FeedbackKind kind, int? rating, String? message}) async {
+    await _client.post(
+      '/api/v1/driver/feedback',
+      data: {'kind': kind.apiValue, 'topic': 'APP', 'rating': ?rating, 'message': ?message},
+    );
+  }
 
   @override
   Future<void> report({required SupportCategory category, required String message, String? deliveryId}) async {

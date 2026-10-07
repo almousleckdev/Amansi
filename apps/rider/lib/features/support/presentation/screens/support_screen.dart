@@ -6,10 +6,12 @@ import '../../../../core/providers/external_actions_provider.dart';
 import '../../../../core/widgets/menu_row.dart';
 import '../../../../core/widgets/rider_page.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../data/feedback_kind.dart';
 import '../../data/support_category.dart';
 import '../providers/support_contacts_provider.dart';
 import 'emergency_screen.dart';
 import 'faq_screen.dart';
+import 'feedback_screen.dart';
 import 'report_issue_screen.dart';
 
 class SupportScreen extends ConsumerWidget {
@@ -80,6 +82,24 @@ class SupportScreen extends ConsumerWidget {
             title: l10n.lostOrderTitle,
             subtitle: l10n.lostOrderSubtitle,
             onTap: () => _open(context, const ReportIssueScreen(category: SupportCategory.lostOrder)),
+          ),
+          MenuRow(
+            icon: AmansiIcons.help,
+            title: l10n.feedbackIssueTitle,
+            subtitle: l10n.feedbackIssueSubtitle,
+            onTap: () => _open(context, const FeedbackScreen(kind: FeedbackKind.issue)),
+          ),
+          MenuRow(
+            icon: AmansiIcons.help,
+            title: l10n.feedbackImprovementTitle,
+            subtitle: l10n.feedbackImprovementSubtitle,
+            onTap: () => _open(context, const FeedbackScreen(kind: FeedbackKind.improvement)),
+          ),
+          MenuRow(
+            icon: AmansiIcons.help,
+            title: l10n.feedbackReviewTitle,
+            subtitle: l10n.feedbackReviewSubtitle,
+            onTap: () => _open(context, const FeedbackScreen(kind: FeedbackKind.review)),
           ),
         ],
       ),

@@ -53,6 +53,12 @@ class NotificationTile extends StatelessWidget {
         l10n.notificationRejectedTitle,
         l10n.notificationRejectedBody(params['reason'] ?? ''),
       ),
+      NotificationType.deliveryCancelled => (
+        AmansiIcons.cancelled,
+        AmansiColors.danger,
+        l10n.notificationDeliveryCancelledTitle,
+        l10n.notificationDeliveryCancelledBody(params['orderReference'] ?? ''),
+      ),
       null => (AmansiIcons.notifications, AmansiColors.primary, l10n.notificationUnknownTitle, ''),
     };
     return Padding(
@@ -74,7 +80,7 @@ class NotificationTile extends StatelessWidget {
                   title,
                   style: TextStyle(
                     fontSize: 14,
-                    fontWeight: notification.read ? FontWeight.w600 : FontWeight.w800,
+                    fontWeight: notification.read ? FontWeight.w600 : FontWeight.w600,
                     color: AmansiColors.textPrimary,
                   ),
                 ),

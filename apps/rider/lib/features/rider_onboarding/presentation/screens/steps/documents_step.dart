@@ -1,21 +1,11 @@
 import 'set_password_step.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
-
 import '../../../../../core/network/api_error_localizer.dart';
 import '../../providers/rider_onboarding_provider.dart';
-
-class DocumentRequirement {
-  final String id;
-  final String title;
-  final String description;
-  final bool required;
-
-  DocumentRequirement(this.id, this.title, this.description, {this.required = true});
-}
+import '../../widgets/document_path_picker.dart';
+import 'document_requirement.dart';
 
 class DocumentsStep extends ConsumerStatefulWidget {
   const DocumentsStep({super.key, required this.vehicleType});
@@ -48,42 +38,15 @@ class _DocumentsStepState extends ConsumerState<DocumentsStep> {
   }
 
   Future<void> _pickAndUpload(String docId) async {
-    final DocumentAction? source = await showAmansiDocumentActionSheet(context);
+    final filePath = await const DocumentPathPicker().pick(context);
+    if (filePath == null) return;
 
-    if (source == null) return;
-
-    String? filePath;
-
-    if (source == DocumentAction.pdf) {
-      FilePickerResult? result = await FilePicker.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: ['pdf'],
-      );
-      if (result != null) {
-        filePath = result.files.single.path;
-      }
-    } else {
-      final ImagePicker picker = ImagePicker();
-      final XFile? image = await picker.pickImage(
-        source: source == DocumentAction.camera ? ImageSource.camera : ImageSource.gallery,
-      );
-      if (image != null) {
-        filePath = image.path;
-      }
-    }
-
-    if (filePath != null) {
-      try {
-        await ref.read(riderOnboardingProvider.notifier).uploadDocument(docId, filePath);
-        setState(() {
-          _uploadedDocs[docId] = true;
-        });
-      } catch (e) {
-        if (mounted) {
-           showAmansiMessage(context, 'Failed to upload document');
-        }
-      }
-    }
+    await ref.read(riderOnboardingProvider.notifier).uploadDocument(docId, filePath);
+    if (!mounted) return;
+    if (ref.read(riderOnboardingProvider).error != null) return;
+    setState(() {
+      _uploadedDocs[docId] = true;
+    });
   }
 
   @override
@@ -112,7 +75,7 @@ class _DocumentsStepState extends ConsumerState<DocumentsStep> {
                   const Text(
                     'Upload Documents',
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: 18,
                       fontWeight: FontWeight.w400,
                       color: Colors.black,
                     ),

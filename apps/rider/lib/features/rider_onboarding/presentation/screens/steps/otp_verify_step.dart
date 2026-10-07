@@ -9,6 +9,7 @@ import '../../../../../core/network/api_error_localizer.dart';
 import '../../../../../app/session_gate.dart';
 import '../../../../../core/session/session_controller.dart';
 import '../../providers/rider_onboarding_provider.dart';
+import '../../providers/rider_onboarding_state.dart';
 
 class OtpVerifyStep extends ConsumerStatefulWidget {
   const OtpVerifyStep({
@@ -98,7 +99,7 @@ class _OtpVerifyStepState extends ConsumerState<OtpVerifyStep> {
               Text(
                 l10n.otpTitle,
                 style: const TextStyle(
-                  fontSize: 20,
+                  fontSize: 18,
                   fontWeight: FontWeight.w400,
                   color: Colors.black,
                 ),

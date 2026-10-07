@@ -12,5 +12,7 @@ abstract interface class EarningsRepository {
 
   Future<PayoutAccountDto?> payoutAccount();
 
-  Future<PayoutAccountDto> savePayoutAccount(String accountReference);
+  Future<void> sendPayoutAccountCode();
+
+  Future<PayoutAccountDto> savePayoutAccount(String accountReference, String verificationCode);
 }

@@ -17,8 +17,10 @@ class EarningsActions {
     _ref.invalidate(transactionListProvider);
   }
 
-  Future<PayoutAccountDto> savePayoutAccount(String accountReference) async {
-    final account = await _ref.read(earningsRepositoryProvider).savePayoutAccount(accountReference);
+  Future<void> sendPayoutAccountCode() => _ref.read(earningsRepositoryProvider).sendPayoutAccountCode();
+
+  Future<PayoutAccountDto> savePayoutAccount(String accountReference, String verificationCode) async {
+    final account = await _ref.read(earningsRepositoryProvider).savePayoutAccount(accountReference, verificationCode);
     _ref.invalidate(payoutAccountProvider);
     return account;
   }

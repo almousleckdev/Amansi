@@ -28,7 +28,7 @@ class _ExpandableTextItemState extends State<ExpandableTextItem> {
                 Expanded(
                   child: Text(
                     widget.question,
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AmansiColors.primary),
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AmansiColors.primary),
                   ),
                 ),
                 AmansiIcon(

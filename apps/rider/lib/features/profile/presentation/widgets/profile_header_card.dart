@@ -26,7 +26,7 @@ class ProfileHeaderCard extends StatelessWidget {
                 profile.fullName.isEmpty ? profile.phoneNumber : profile.fullName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AmansiColors.primary),
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AmansiColors.primary),
               ),
               Row(
                 children: [
