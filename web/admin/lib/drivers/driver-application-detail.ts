@@ -1,23 +1,4 @@
-export type DriverAccountStatus =
-  | "PENDING_APPROVAL"
-  | "APPROVED"
-  | "SUSPENDED"
-  | "REJECTED"
-  | "DEACTIVATED"
-  | "DELETED";
-
-export type DriverApplicationSummary = {
-  id: string;
-  phoneNumber: string;
-  fullName: string | null;
-  city: string | null;
-  province: string | null;
-  status: DriverAccountStatus;
-  statusReason: string | null;
-  submitted: boolean;
-  submittedAt: string | null;
-  createdAt: string;
-};
+import type { DriverApplicationSummary } from "./driver-application-summary";
 
 export type DriverApplicationDetail = {
   summary: DriverApplicationSummary;
@@ -41,5 +22,3 @@ export type DriverApplicationDetail = {
     declaredGoodStanding: boolean;
   } | null;
 };
-
-export type DriverAction = "approve" | "reject" | "suspend" | "reactivate" | "deactivate" | "delete";

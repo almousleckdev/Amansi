@@ -16,9 +16,12 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { FilterBar } from "@/components/filters/filter-bar";
+import { ALL_OPTIONS, FilterSelect } from "@/components/filters/filter-select";
+import { SearchField } from "@/components/filters/search-field";
+import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -26,9 +29,11 @@ import { AdminUserRolesDialog } from "@/components/administration/admin-user-rol
 import { CreateAdminUserDialog } from "@/components/administration/create-admin-user-dialog";
 import { ResetPasswordDialog } from "@/components/administration/reset-password-dialog";
 import { clientFetch } from "@/lib/api/client";
+import { activeAdminUserFilterCount, filterAdminUsers, isLocked, rolesInUse } from "@/lib/administration/filter";
+import { type AdminUserStatusFilter } from "@/lib/administration/admin-user-status-filter";
 import { ADMIN_USERS_KEY, fetchAdminUsers } from "@/lib/administration/queries";
-import type { AdminUserSummary } from "@/lib/administration/types";
-import { ApiError } from "@/types/api";
+import type { AdminUserSummary } from "@/lib/administration/admin-user-summary";
+import { ApiError } from "@/types/api-error";
 
 type Dialogs =
   | { kind: "closed" }
@@ -36,23 +41,30 @@ type Dialogs =
   | { kind: "roles"; userId: string }
   | { kind: "reset"; userId: string };
 
-function isLocked(user: AdminUserSummary): boolean {
-  return user.lockedUntil !== null && new Date(user.lockedUntil).getTime() > Date.now();
-}
-
 export function AdminUsersPage() {
   const { can, profile } = useAuth();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<AdminUserStatusFilter | typeof ALL_OPTIONS>(ALL_OPTIONS);
+  const [roleFilter, setRoleFilter] = useState<string>(ALL_OPTIONS);
   const [dialog, setDialog] = useState<Dialogs>({ kind: "closed" });
   const [statusChange, setStatusChange] = useState<AdminUserSummary | null>(null);
 
   const users = useQuery({ queryKey: ADMIN_USERS_KEY, queryFn: fetchAdminUsers });
 
-  const visible = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    return (users.data ?? []).filter((user) => term === "" || user.username.toLowerCase().includes(term));
-  }, [users.data, search]);
+  const filters = useMemo(
+    () => ({ status: statusFilter, roleId: roleFilter, search }),
+    [statusFilter, roleFilter, search],
+  );
+  const visible = useMemo(() => filterAdminUsers(users.data ?? [], filters), [users.data, filters]);
+  const roleOptions = useMemo(() => rolesInUse(users.data ?? []).map((role) => ({ value: role.id, label: role.name })), [users.data]);
+  const activeCount = activeAdminUserFilterCount(filters);
+
+  function clearFilters() {
+    setStatusFilter(ALL_OPTIONS);
+    setRoleFilter(ALL_OPTIONS);
+    setSearch("");
+  }
 
   const selected =
     dialog.kind === "roles" || dialog.kind === "reset"
@@ -77,30 +89,45 @@ export function AdminUsersPage() {
   const suspending = statusChange?.status === "ACTIVE";
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Admin users</h1>
-          <p className="text-sm text-muted-foreground">People who can sign in to this panel, and the roles that decide what they can do.</p>
-        </div>
-        {can("ADMIN_USER_CREATE") ? (
-          <Button onClick={() => setDialog({ kind: "create" })}>
-            <Plus className="size-4" />
-            New admin user
-          </Button>
-        ) : null}
-      </div>
+    <div className="flex flex-1 flex-col gap-5">
+      <PageHeader
+        title="Admin users"
+        description="People who can sign in to this panel, and the roles that decide what they can do."
+        actions={
+          can("ADMIN_USER_CREATE") ? (
+            <Button onClick={() => setDialog({ kind: "create" })}>
+              <Plus className="size-4" />
+              New admin user
+            </Button>
+          ) : null
+        }
+      />
 
-      <div className="relative w-full sm:w-72">
-        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by username" className="pl-8" />
-      </div>
+      <FilterBar
+        search={<SearchField value={search} onChange={setSearch} placeholder="Username" label="Search admin users" />}
+        activeCount={activeCount}
+        onClear={clearFilters}
+        summary={users.data ? `${visible.length} of ${users.data.length} admin users` : undefined}
+      >
+        <FilterSelect
+          label="Status"
+          allLabel="Any status"
+          value={statusFilter}
+          options={[
+            { value: "ACTIVE", label: "Active" },
+            { value: "SUSPENDED", label: "Suspended" },
+            { value: "LOCKED", label: "Locked" },
+          ]}
+          onChange={setStatusFilter}
+        />
+        <FilterSelect label="Role" allLabel="Any role" value={roleFilter} options={roleOptions} onChange={setRoleFilter} />
+      </FilterBar>
 
       {users.isLoading ? (
         <div className="flex flex-col gap-2">
-          <Skeleton className="h-12 w-full" />
-          <Skeleton className="h-12 w-full" />
-          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-12 w-full rounded-xl" />
+          <Skeleton className="h-12 w-full rounded-xl" />
+          <Skeleton className="h-12 w-full rounded-xl" />
         </div>
       ) : null}
 
@@ -116,11 +143,11 @@ export function AdminUsersPage() {
       ) : null}
 
       {users.data && users.data.length > 0 && visible.length === 0 ? (
-        <EmptyState icon={Search} title="Nothing found" description="No admin user matches your search." />
+        <EmptyState icon={Search} title="Nothing found" description="No admin user matches the current filters." />
       ) : null}
 
       {visible.length > 0 ? (
-        <div className="rounded-lg border">
+        <div className="overflow-hidden rounded-2xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>

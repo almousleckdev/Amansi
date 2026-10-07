@@ -14,7 +14,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { clientFetch } from "@/lib/api/client";
 import { ADMIN_ROLES_KEY, ADMIN_USERS_KEY, fetchAdminRoles } from "@/lib/administration/queries";
 import { generateTemporaryPassword } from "@/lib/administration/temporary-password";
-import { ApiError } from "@/types/api";
+import { ApiError } from "@/types/api-error";
 
 const createAdminUserSchema = z.object({
   username: z.string().trim().min(1, "Username is required").max(80, "Username is too long"),

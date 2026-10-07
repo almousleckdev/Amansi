@@ -2,25 +2,29 @@
 
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, ScrollText } from "lucide-react";
+import { ScrollText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { DateRangeFilter } from "@/components/filters/date-range-filter";
+import { FilterBar } from "@/components/filters/filter-bar";
+import { ALL_OPTIONS, FilterSelect } from "@/components/filters/filter-select";
+import { SearchField } from "@/components/filters/search-field";
+import { PageHeader } from "@/components/layout/page-header";
+import { PaginationBar } from "@/components/navigation/pagination-bar";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { EMPTY_DATE_RANGE, isDateRangeActive, isDateRangeValid } from "@/lib/filters/date-range";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { clientFetch } from "@/lib/api/client";
-import type { AuditLogPage } from "@/lib/administration/types";
-import { ApiError } from "@/types/api";
+import type { AuditLogPage } from "@/lib/administration/audit-log-page";
+import { ApiError } from "@/types/api-error";
 
 const PAGE_SIZE = 25;
+const SYSTEM_ACTOR_ID = "00000000-0000-0000-0000-000000000000";
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
 type Filters = { action: string; resourceType: string; result: string; from: string; to: string };
-
-const NO_FILTERS: Filters = { action: "", resourceType: "", result: "", from: "", to: "" };
 
 function toQueryString(filters: Filters, page: number): string {
   const query = new URLSearchParams({ page: String(page), size: String(PAGE_SIZE) });
@@ -33,95 +37,104 @@ function toQueryString(filters: Filters, page: number): string {
 }
 
 export function AuditLogsPage() {
-  const [draft, setDraft] = useState<Filters>(NO_FILTERS);
-  const [applied, setApplied] = useState<Filters>(NO_FILTERS);
+  const [action, setAction] = useState("");
+  const [resourceType, setResourceType] = useState("");
+  const [result, setResult] = useState<string>(ALL_OPTIONS);
+  const [range, setRange] = useState(EMPTY_DATE_RANGE);
   const [page, setPage] = useState(0);
+  const debouncedAction = useDebouncedValue(action);
+  const debouncedResource = useDebouncedValue(resourceType);
+
+  const applied: Filters = {
+    action: debouncedAction,
+    resourceType: debouncedResource,
+    result: result === ALL_OPTIONS ? "" : result,
+    from: range.from,
+    to: range.to,
+  };
 
   const logs = useQuery({
     queryKey: ["administration", "audit-logs", applied, page],
     queryFn: () => clientFetch<AuditLogPage>(`/api/audit-logs?${toQueryString(applied, page)}`),
     placeholderData: keepPreviousData,
+    enabled: isDateRangeValid(range),
   });
 
-  const totalPages = logs.data ? Math.max(1, Math.ceil(logs.data.total / PAGE_SIZE)) : 1;
-  const hasFilters = Object.values(applied).some((value) => value !== "");
-
-  function applyFilters(event: React.FormEvent) {
-    event.preventDefault();
-    setApplied(draft);
-    setPage(0);
-  }
+  const activeCount =
+    (action.trim() !== "" ? 1 : 0) +
+    (resourceType.trim() !== "" ? 1 : 0) +
+    (result !== ALL_OPTIONS ? 1 : 0) +
+    (isDateRangeActive(range) ? 1 : 0);
+  const hasFilters = activeCount > 0;
 
   function clearFilters() {
-    setDraft(NO_FILTERS);
-    setApplied(NO_FILTERS);
+    setAction("");
+    setResourceType("");
+    setResult(ALL_OPTIONS);
+    setRange(EMPTY_DATE_RANGE);
     setPage(0);
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">Audit logs</h1>
-        <p className="text-sm text-muted-foreground">
-          A permanent record of sensitive actions taken in the admin panel. Entries can be searched but never edited or removed.
-        </p>
-      </div>
+    <div className="flex flex-1 flex-col gap-5">
+      <PageHeader
+        title="Audit logs"
+        description="A permanent record of sensitive actions taken in the admin panel. Entries can be searched but never edited or removed."
+      />
 
-      <form onSubmit={applyFilters} className="grid gap-3 rounded-lg border p-3 sm:grid-cols-2 lg:grid-cols-6">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="audit-action">Action</Label>
-          <Input
-            id="audit-action"
-            placeholder="e.g. ROLE_CREATED"
-            value={draft.action}
-            onChange={(event) => setDraft({ ...draft, action: event.target.value })}
+      <FilterBar
+        search={
+          <SearchField
+            value={action}
+            onChange={(value) => {
+              setAction(value);
+              setPage(0);
+            }}
+            placeholder="Action, e.g. ROLE_CREATED"
+            label="Search by action"
           />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="audit-resource">Resource</Label>
-          <Input
-            id="audit-resource"
-            placeholder="e.g. Role"
-            value={draft.resourceType}
-            onChange={(event) => setDraft({ ...draft, resourceType: event.target.value })}
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="audit-result">Result</Label>
-          <select
-            id="audit-result"
-            value={draft.result}
-            onChange={(event) => setDraft({ ...draft, result: event.target.value })}
-            className="h-9 rounded-lg border border-input bg-transparent px-2 text-sm"
-          >
-            <option value="">Any</option>
-            <option value="SUCCESS">Success</option>
-            <option value="FAILURE">Failure</option>
-          </select>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="audit-from">From</Label>
-          <Input id="audit-from" type="date" value={draft.from} onChange={(event) => setDraft({ ...draft, from: event.target.value })} />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="audit-to">To</Label>
-          <Input id="audit-to" type="date" value={draft.to} onChange={(event) => setDraft({ ...draft, to: event.target.value })} />
-        </div>
-        <div className="flex items-end gap-2">
-          <Button type="submit">Apply</Button>
-          {hasFilters ? (
-            <Button type="button" variant="outline" onClick={clearFilters}>
-              Clear
-            </Button>
-          ) : null}
-        </div>
-      </form>
+        }
+        activeCount={activeCount}
+        onClear={clearFilters}
+        summary={logs.data ? `${logs.data.total} entries` : undefined}
+      >
+        <SearchField
+          value={resourceType}
+          onChange={(value) => {
+            setResourceType(value);
+            setPage(0);
+          }}
+          placeholder="Resource, e.g. Role"
+          label="Search by resource"
+        />
+        <FilterSelect
+          label="Result"
+          allLabel="Any result"
+          value={result}
+          options={[
+            { value: "SUCCESS", label: "Success" },
+            { value: "FAILURE", label: "Failure" },
+          ]}
+          onChange={(value) => {
+            setResult(value);
+            setPage(0);
+          }}
+        />
+        <DateRangeFilter
+          label="When"
+          value={range}
+          onChange={(value) => {
+            setRange(value);
+            setPage(0);
+          }}
+        />
+      </FilterBar>
 
       {logs.isLoading ? (
         <div className="flex flex-col gap-2">
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full rounded-xl" />
+          <Skeleton className="h-10 w-full rounded-xl" />
+          <Skeleton className="h-10 w-full rounded-xl" />
         </div>
       ) : null}
 
@@ -141,7 +154,7 @@ export function AuditLogsPage() {
       ) : null}
 
       {logs.data && logs.data.entries.length > 0 ? (
-        <div className="rounded-lg border">
+        <div className="overflow-hidden rounded-2xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -158,7 +171,11 @@ export function AuditLogsPage() {
                   <TableCell className="whitespace-nowrap text-muted-foreground">
                     {new Date(entry.occurredAt).toLocaleString()}
                   </TableCell>
-                  <TableCell>{entry.actorUsername ?? <span className="text-muted-foreground">Unknown</span>}</TableCell>
+                  <TableCell>
+                    {entry.actorUsername ?? (
+                      <span className="text-muted-foreground">{entry.actorId === SYSTEM_ACTOR_ID ? "System" : "Unknown"}</span>
+                    )}
+                  </TableCell>
                   <TableCell className="font-mono text-xs">{entry.action}</TableCell>
                   <TableCell>
                     <div>{entry.resourceType}</div>
@@ -177,21 +194,7 @@ export function AuditLogsPage() {
       ) : null}
 
       {logs.data && logs.data.total > PAGE_SIZE ? (
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>
-            Page {page + 1} of {totalPages} · {logs.data.total} entries
-          </span>
-          <div className="flex gap-2">
-            <Button size="sm" variant="outline" disabled={page === 0} onClick={() => setPage((current) => current - 1)}>
-              <ChevronLeft className="size-4" />
-              Previous
-            </Button>
-            <Button size="sm" variant="outline" disabled={page + 1 >= totalPages} onClick={() => setPage((current) => current + 1)}>
-              Next
-              <ChevronRight className="size-4" />
-            </Button>
-          </div>
-        </div>
+        <PaginationBar page={page} size={PAGE_SIZE} total={logs.data.total} onPageChange={setPage} />
       ) : null}
     </div>
   );

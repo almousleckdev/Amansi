@@ -13,8 +13,8 @@ import { Label } from "@/components/ui/label";
 import { clientFetch } from "@/lib/api/client";
 import { ADMIN_USERS_KEY } from "@/lib/administration/queries";
 import { generateTemporaryPassword } from "@/lib/administration/temporary-password";
-import type { AdminUserSummary } from "@/lib/administration/types";
-import { ApiError } from "@/types/api";
+import type { AdminUserSummary } from "@/lib/administration/admin-user-summary";
+import { ApiError } from "@/types/api-error";
 
 const resetPasswordSchema = z.object({
   password: z.string().min(8, "The temporary password needs at least 8 characters"),

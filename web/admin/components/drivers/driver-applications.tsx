@@ -2,32 +2,42 @@
 
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Car, Search } from "lucide-react";
+import { Car } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { StatusFilterChips } from "@/components/detail/status-filter-chips";
-import { Input } from "@/components/ui/input";
+import { DateRangeFilter } from "@/components/filters/date-range-filter";
+import { FilterBar } from "@/components/filters/filter-bar";
+import { ALL_OPTIONS, FilterSelect } from "@/components/filters/filter-select";
+import { SearchField } from "@/components/filters/search-field";
+import { PageHeader } from "@/components/layout/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { clientFetch } from "@/lib/api/client";
+import { EMPTY_DATE_RANGE } from "@/lib/filters/date-range";
+import { activeDriverFilterCount, driverCities, driverStatusCounts, filterDrivers } from "@/lib/drivers/filter";
+import { type ApplicationState } from "@/lib/drivers/application-state";
 import { DRIVER_STATUS_LABELS } from "@/lib/drivers/presentation";
-import type { DriverAccountStatus, DriverApplicationSummary } from "@/lib/drivers/types";
-import { ApiError } from "@/types/api";
+import type { DriverAccountStatus } from "@/lib/drivers/driver-account-status";
+import type { DriverApplicationSummary } from "@/lib/drivers/driver-application-summary";
+import { ApiError } from "@/types/api-error";
 import { DriverDetailSheet } from "./driver-detail-sheet";
 
-const FILTERS: { value: DriverAccountStatus | "ALL"; label: string }[] = [
-  { value: "ALL", label: "All" },
-  { value: "PENDING_APPROVAL", label: "Pending approval" },
-  { value: "APPROVED", label: "Approved" },
-  { value: "SUSPENDED", label: "Suspended" },
-  { value: "REJECTED", label: "Rejected" },
-  { value: "DEACTIVATED", label: "Deactivated" },
-  { value: "DELETED", label: "Deleted" },
+
+const STATUS_ORDER: DriverAccountStatus[] = [
+  "PENDING_APPROVAL",
+  "APPROVED",
+  "SUSPENDED",
+  "REJECTED",
+  "DEACTIVATED",
+  "DELETED",
 ];
 
 export function DriverApplications() {
-  const [filter, setFilter] = useState<DriverAccountStatus | "ALL">("PENDING_APPROVAL");
+  const [status, setStatus] = useState<DriverAccountStatus | typeof ALL_OPTIONS>("PENDING_APPROVAL");
+  const [application, setApplication] = useState<ApplicationState | "ALL">("ALL");
+  const [city, setCity] = useState<string>(ALL_OPTIONS);
+  const [registered, setRegistered] = useState(EMPTY_DATE_RANGE);
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -36,51 +46,66 @@ export function DriverApplications() {
     queryFn: () => clientFetch<DriverApplicationSummary[]>("/api/drivers"),
   });
 
-  const visible = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    return (data ?? []).filter(
-      (item) =>
-        (filter === "ALL" ? item.status !== "DELETED" : item.status === filter) &&
-        (term === "" ||
-          item.phoneNumber.includes(term) ||
-          (item.fullName ?? "").toLowerCase().includes(term)),
-    );
-  }, [data, filter, search]);
+  const filters = useMemo(
+    () => ({ status, application, city, registered, search }),
+    [status, application, city, registered, search],
+  );
+  const visible = useMemo(() => filterDrivers(data ?? [], filters), [data, filters]);
+  const counts = useMemo(() => driverStatusCounts(data ?? []), [data]);
+  const cities = useMemo(() => driverCities(data ?? []), [data]);
+  const activeCount = activeDriverFilterCount(filters);
 
-  const counts = useMemo(() => {
-    const result: Record<string, number> = { ALL: 0 };
-    for (const item of data ?? []) {
-      result[item.status] = (result[item.status] ?? 0) + 1;
-      if (item.status !== "DELETED") result.ALL += 1;
-    }
-    return result;
-  }, [data]);
+  function clearFilters() {
+    setStatus(ALL_OPTIONS);
+    setApplication("ALL");
+    setCity(ALL_OPTIONS);
+    setRegistered(EMPTY_DATE_RANGE);
+    setSearch("");
+  }
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">Drivers</h1>
-        <p className="text-sm text-muted-foreground">Review driver applications and manage their status.</p>
-      </div>
+    <div className="flex flex-1 flex-col gap-5">
+      <PageHeader title="Drivers" description="Review driver applications and manage their status." />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <StatusFilterChips options={FILTERS} selected={filter} counts={counts} onSelect={setFilter} />
-        <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search by name or phone"
-            className="pl-8"
-          />
-        </div>
-      </div>
+      <FilterBar
+        search={<SearchField value={search} onChange={setSearch} placeholder="Name or phone number" label="Search drivers" />}
+        activeCount={activeCount}
+        onClear={clearFilters}
+        summary={data ? `${visible.length} drivers shown` : undefined}
+      >
+        <FilterSelect
+          label="Status"
+          allLabel="All statuses"
+          allCount={counts.ALL}
+          value={status}
+          options={STATUS_ORDER.map((value) => ({ value, label: DRIVER_STATUS_LABELS[value], count: counts[value] ?? 0 }))}
+          onChange={setStatus}
+        />
+        <FilterSelect
+          label="Application"
+          allLabel="Any application"
+          value={application}
+          options={[
+            { value: "SUBMITTED", label: "Submitted" },
+            { value: "INCOMPLETE", label: "Incomplete" },
+          ]}
+          onChange={setApplication}
+        />
+        <FilterSelect
+          label="City"
+          allLabel="All cities"
+          value={city}
+          options={cities.map((value) => ({ value, label: value }))}
+          onChange={setCity}
+        />
+        <DateRangeFilter label="Registered" value={registered} onChange={setRegistered} />
+      </FilterBar>
 
       {isLoading ? (
         <div className="flex flex-col gap-2">
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full rounded-xl" />
+          <Skeleton className="h-10 w-full rounded-xl" />
+          <Skeleton className="h-10 w-full rounded-xl" />
         </div>
       ) : null}
 
@@ -93,7 +118,7 @@ export function DriverApplications() {
       ) : null}
 
       {visible.length > 0 ? (
-        <div className="rounded-lg border">
+        <div className="overflow-hidden rounded-2xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -114,9 +139,12 @@ export function DriverApplications() {
                   <TableCell>{item.city ?? "—"}</TableCell>
                   <TableCell className="text-muted-foreground">{item.submitted ? "Submitted" : "Incomplete"}</TableCell>
                   <TableCell>
-                    <Badge variant={item.status === "APPROVED" ? "default" : "secondary"}>
-                      {DRIVER_STATUS_LABELS[item.status]}
-                    </Badge>
+                    <div className="flex items-center gap-2">
+                      <Badge variant={item.status === "APPROVED" ? "default" : "secondary"}>
+                        {DRIVER_STATUS_LABELS[item.status]}
+                      </Badge>
+                      {item.resubmissionCount > 0 ? <Badge variant="outline">Resubmitted</Badge> : null}
+                    </div>
                   </TableCell>
                   <TableCell className="text-right text-muted-foreground">
                     {new Date(item.createdAt).toLocaleDateString()}

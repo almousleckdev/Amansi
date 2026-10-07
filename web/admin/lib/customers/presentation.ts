@@ -1,5 +1,7 @@
 import type { Permission } from "@/lib/permissions/permission";
-import type { CustomerAccountStatus, CustomerAction, CustomerSignInMethod } from "./types";
+import type { CustomerAccountStatus } from "./customer-account-status";
+import type { CustomerAction } from "./customer-action";
+import type { CustomerSignInMethod } from "./customer-sign-in-method";
 
 export const SIGN_IN_METHOD_LABELS: Record<CustomerSignInMethod, string> = {
   PHONE: "Phone",

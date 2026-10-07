@@ -8,8 +8,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/feedback/error-state";
 import { clientFetch } from "@/lib/api/client";
 import { ADMIN_ROLES_KEY, ADMIN_USERS_KEY, fetchAdminRoles } from "@/lib/administration/queries";
-import type { AdminUserSummary } from "@/lib/administration/types";
-import { ApiError } from "@/types/api";
+import type { AdminUserSummary } from "@/lib/administration/admin-user-summary";
+import { ApiError } from "@/types/api-error";
 
 export function AdminUserRolesDialog({ user, onClose }: { user: AdminUserSummary; onClose: () => void }) {
   const queryClient = useQueryClient();

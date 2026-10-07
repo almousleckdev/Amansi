@@ -2,103 +2,114 @@
 
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Search, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { StatusFilterChips, type StatusFilterOption } from "@/components/detail/status-filter-chips";
+import { FilterBar } from "@/components/filters/filter-bar";
+import { ALL_OPTIONS, FilterSelect } from "@/components/filters/filter-select";
+import { SearchField } from "@/components/filters/search-field";
+import { PageHeader } from "@/components/layout/page-header";
+import { PaginationBar } from "@/components/navigation/pagination-bar";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { clientFetch } from "@/lib/api/client";
 import { CUSTOMERS_PAGE_SIZE, CUSTOMER_STATUS_LABELS, SIGN_IN_METHOD_LABELS } from "@/lib/customers/presentation";
-import type { CustomerAccountStatus, CustomerListPage, CustomerSignInMethod } from "@/lib/customers/types";
-import { ApiError } from "@/types/api";
+import type { CustomerAccountStatus } from "@/lib/customers/customer-account-status";
+import type { CustomerListPage } from "@/lib/customers/customer-list-page";
+import type { CustomerSignInMethod } from "@/lib/customers/customer-sign-in-method";
+import { ApiError } from "@/types/api-error";
 import { CustomerDetailSheet } from "./customer-detail-sheet";
 
-const STATUS_FILTERS: StatusFilterOption<CustomerAccountStatus>[] = [
-  { value: "ALL", label: "All" },
+const STATUS_OPTIONS: { value: CustomerAccountStatus; label: string }[] = [
   { value: "ACTIVE", label: "Active" },
   { value: "BLOCKED", label: "Blocked" },
   { value: "DELETED", label: "Deleted" },
 ];
 
-const FILTERS: StatusFilterOption<CustomerSignInMethod>[] = [
-  { value: "ALL", label: "Any sign-in" },
+const SIGN_IN_OPTIONS: { value: CustomerSignInMethod; label: string }[] = [
   { value: "PHONE", label: "Phone" },
   { value: "GOOGLE", label: "Google" },
   { value: "APPLE", label: "Apple" },
 ];
 
 export function CustomerList() {
-  const [statusFilter, setStatusFilter] = useState<CustomerAccountStatus | "ALL">("ALL");
-  const [filter, setFilter] = useState<CustomerSignInMethod | "ALL">("ALL");
+  const [statusFilter, setStatusFilter] = useState<CustomerAccountStatus | typeof ALL_OPTIONS>(ALL_OPTIONS);
+  const [filter, setFilter] = useState<CustomerSignInMethod | typeof ALL_OPTIONS>(ALL_OPTIONS);
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search);
   const [page, setPage] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const { data, isLoading, isError, error, refetch } = useQuery({
-    queryKey: ["customers", statusFilter, filter, search, page],
+    queryKey: ["customers", statusFilter, filter, debouncedSearch, page],
     queryFn: () => {
       const params = new URLSearchParams({ page: String(page), size: String(CUSTOMERS_PAGE_SIZE) });
-      if (search.trim()) params.set("search", search.trim());
-      if (filter !== "ALL") params.set("signInMethod", filter);
+      if (debouncedSearch.trim()) params.set("search", debouncedSearch.trim());
+      if (filter !== ALL_OPTIONS) params.set("signInMethod", filter);
       if (statusFilter !== "ALL") params.set("status", statusFilter);
       return clientFetch<CustomerListPage>(`/api/customers?${params.toString()}`);
     },
     placeholderData: keepPreviousData,
   });
 
-  const totalPages = data ? Math.max(1, Math.ceil(data.total / data.size)) : 1;
+  const activeCount = (statusFilter !== ALL_OPTIONS ? 1 : 0) + (filter !== ALL_OPTIONS ? 1 : 0) + (search.trim() !== "" ? 1 : 0);
+
+  function clearFilters() {
+    setStatusFilter(ALL_OPTIONS);
+    setFilter(ALL_OPTIONS);
+    setSearch("");
+    setPage(0);
+  }
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">Customers</h1>
-        <p className="text-sm text-muted-foreground">Customer accounts registered on the Amansi app.</p>
-      </div>
+    <div className="flex flex-1 flex-col gap-5">
+      <PageHeader title="Customers" description="Customer accounts registered on the Amansi app." />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-2">
-          <StatusFilterChips
-            options={STATUS_FILTERS}
-            selected={statusFilter}
-            counts={{}}
-            onSelect={(value) => {
-              setStatusFilter(value);
-              setPage(0);
-            }}
-          />
-          <StatusFilterChips
-            options={FILTERS}
-            selected={filter}
-            counts={{}}
-            onSelect={(value) => {
-              setFilter(value);
-              setPage(0);
-            }}
-          />
-        </div>
-        <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
+      <FilterBar
+        search={
+          <SearchField
             value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
+            onChange={(value) => {
+              setSearch(value);
               setPage(0);
             }}
-            placeholder="Search by phone number"
-            className="pl-8"
+            placeholder="Phone number"
+            label="Search customers"
           />
-        </div>
-      </div>
+        }
+        activeCount={activeCount}
+        onClear={clearFilters}
+        summary={data ? `${data.total} customers` : undefined}
+      >
+        <FilterSelect
+          label="Status"
+          allLabel="All statuses"
+          value={statusFilter}
+          options={STATUS_OPTIONS}
+          onChange={(value) => {
+            setStatusFilter(value);
+            setPage(0);
+          }}
+        />
+        <FilterSelect
+          label="Sign-in method"
+          allLabel="Any sign-in"
+          value={filter}
+          options={SIGN_IN_OPTIONS}
+          onChange={(value) => {
+            setFilter(value);
+            setPage(0);
+          }}
+        />
+      </FilterBar>
 
       {isLoading ? (
         <div className="flex flex-col gap-2">
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full rounded-xl" />
+          <Skeleton className="h-10 w-full rounded-xl" />
+          <Skeleton className="h-10 w-full rounded-xl" />
         </div>
       ) : null}
 
@@ -111,7 +122,7 @@ export function CustomerList() {
       ) : null}
 
       {data && data.items.length > 0 ? (
-        <div className="rounded-lg border">
+        <div className="overflow-hidden rounded-2xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -150,21 +161,7 @@ export function CustomerList() {
       ) : null}
 
       {data && data.total > data.size ? (
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>
-            Page {page + 1} of {totalPages} · {data.total} customers
-          </span>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage((current) => current - 1)}>
-              <ChevronLeft className="size-4" />
-              Previous
-            </Button>
-            <Button variant="outline" size="sm" disabled={page + 1 >= totalPages} onClick={() => setPage((current) => current + 1)}>
-              Next
-              <ChevronRight className="size-4" />
-            </Button>
-          </div>
-        </div>
+        <PaginationBar page={page} size={data.size} total={data.total} onPageChange={setPage} />
       ) : null}
 
       <CustomerDetailSheet customerId={selectedId} onClose={() => setSelectedId(null)} />
