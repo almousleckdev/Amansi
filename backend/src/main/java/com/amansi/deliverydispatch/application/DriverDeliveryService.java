@@ -4,6 +4,7 @@ import com.amansi.deliverydispatch.domain.AssignmentOutcome;
 import com.amansi.deliverydispatch.domain.CompletionResult;
 import com.amansi.deliverydispatch.domain.DeliveryAssignmentRepository;
 import com.amansi.deliverydispatch.domain.DeliveryOfferRepository;
+import com.amansi.deliverydispatch.domain.DeliveryPartyDirectory;
 import com.amansi.deliverydispatch.domain.DeliveryStatus;
 import com.amansi.deliverydispatch.domain.DeliveryTask;
 import com.amansi.deliverydispatch.domain.DeliveryTaskRepository;
@@ -45,13 +46,14 @@ public class DriverDeliveryService {
     private final ApplicationEventPublisher events;
     private final DeliveryCompletionRecorder completion;
     private final ArrivalGeofence geofence;
+    private final DeliveryPartyDirectory parties;
 
     public DriverDeliveryService(
             DeliveryTaskRepository tasks, DeliveryOfferRepository offers, DeliveryAssignmentRepository assignments,
             DriverLocationStore locations, DriverAvailabilityService availability,
             DispatchService dispatch, TravelEstimator estimator, DispatchPolicy policy, Clock clock,
             ApplicationEventPublisher events, DeliveryCompletionRecorder completion,
-            ArrivalGeofence geofence) {
+            ArrivalGeofence geofence, DeliveryPartyDirectory parties) {
         this.tasks = tasks;
         this.offers = offers;
         this.assignments = assignments;
@@ -64,6 +66,7 @@ public class DriverDeliveryService {
         this.events = events;
         this.completion = completion;
         this.geofence = geofence;
+        this.parties = parties;
     }
 
     @Transactional(readOnly = true)
@@ -190,7 +193,8 @@ public class DriverDeliveryService {
         var remaining = route != null
             ? estimator.legAlong(route)
             : position.map(p -> estimator.legBetween(p.point(), target)).orElse(null);
-        return new DriverDeliveryView(task, remaining, estimator.legOf(task.deliveryDistanceMeters()), route);
+        return new DriverDeliveryView(task, remaining, estimator.legOf(task.deliveryDistanceMeters()), route,
+            parties.picturesOf(task.businessId(), task.customerId()));
     }
 
     private DeliveryTask ownTask(UUID driverId, Optional<DeliveryTask> found) {
