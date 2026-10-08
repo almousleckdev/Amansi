@@ -595,6 +595,38 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get notificationRiderAssignedTitle => 'Un livreur a votre commande';
+
+  @override
+  String notificationRiderAssignedBody(Object reference) {
+    return 'Un livreur est en route pour récupérer la commande $reference.';
+  }
+
+  @override
+  String get notificationOrderPickedUpTitle => 'Votre commande est en route';
+
+  @override
+  String notificationOrderPickedUpBody(Object reference) {
+    return 'Votre livreur a récupéré la commande $reference.';
+  }
+
+  @override
+  String get notificationRiderArrivedTitle => 'Votre livreur est arrivé';
+
+  @override
+  String notificationRiderArrivedBody(Object reference) {
+    return 'Donnez le code de livraison à votre livreur pour la commande $reference.';
+  }
+
+  @override
+  String get notificationOrderRefundedTitle => 'Remboursement envoyé';
+
+  @override
+  String notificationOrderRefundedBody(Object amount) {
+    return '$amount vous ont été remboursés.';
+  }
+
+  @override
   String get notificationOrderCancelledTitle =>
       'Commande annulée par le restaurant';
 

@@ -1,6 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/money/money_dto.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/notification_dto.dart';
 import '../../data/notification_type.dart';
@@ -13,6 +14,13 @@ class NotificationTile extends StatelessWidget {
 
   final NotificationDto notification;
   final DateTime now;
+
+  static String _refundedAmount(BuildContext context, Map<String, String> params) {
+    final minorUnits = int.tryParse(params['amountMinorUnits'] ?? '');
+    final currency = params['currency'];
+    if (minorUnits == null || currency == null) return '';
+    return MoneyDto(amountMinorUnits: minorUnits, currency: currency).format(Localizations.localeOf(context).languageCode);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +52,30 @@ class NotificationTile extends StatelessWidget {
           AmansiColors.primary,
           l10n.notificationOrderReadyTitle,
           l10n.notificationOrderReadyBody(reference),
+        ),
+      NotificationType.riderAssigned => (
+          AmansiIcons.rider,
+          AmansiColors.primary,
+          l10n.notificationRiderAssignedTitle,
+          l10n.notificationRiderAssignedBody(reference),
+        ),
+      NotificationType.orderPickedUp => (
+          AmansiIcons.deliveries,
+          AmansiColors.primary,
+          l10n.notificationOrderPickedUpTitle,
+          l10n.notificationOrderPickedUpBody(reference),
+        ),
+      NotificationType.riderArrived => (
+          AmansiIcons.place,
+          AmansiColors.success,
+          l10n.notificationRiderArrivedTitle,
+          l10n.notificationRiderArrivedBody(reference),
+        ),
+      NotificationType.orderRefunded => (
+          AmansiIcons.wallet,
+          AmansiColors.success,
+          l10n.notificationOrderRefundedTitle,
+          l10n.notificationOrderRefundedBody(_refundedAmount(context, params)),
         ),
       NotificationType.orderDelivered => (
           AmansiIcons.done,

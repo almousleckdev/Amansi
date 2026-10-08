@@ -235,6 +235,34 @@
       "reference": {}
     }
   },
+  "notificationRiderAssignedTitle": "Un livreur a votre commande",
+  "notificationRiderAssignedBody": "Un livreur est en route pour récupérer la commande {reference}.",
+  "@notificationRiderAssignedBody": {
+    "placeholders": {
+      "reference": {}
+    }
+  },
+  "notificationOrderPickedUpTitle": "Votre commande est en route",
+  "notificationOrderPickedUpBody": "Votre livreur a récupéré la commande {reference}.",
+  "@notificationOrderPickedUpBody": {
+    "placeholders": {
+      "reference": {}
+    }
+  },
+  "notificationRiderArrivedTitle": "Votre livreur est arrivé",
+  "notificationRiderArrivedBody": "Donnez le code de livraison à votre livreur pour la commande {reference}.",
+  "@notificationRiderArrivedBody": {
+    "placeholders": {
+      "reference": {}
+    }
+  },
+  "notificationOrderRefundedTitle": "Remboursement envoyé",
+  "notificationOrderRefundedBody": "{amount} vous ont été remboursés.",
+  "@notificationOrderRefundedBody": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
   "notificationOrderCancelledTitle": "Commande annulée par le restaurant",
   "notificationBookingAcceptedTitle": "Table confirmée",
   "notificationBookingBody": "{restaurant}, {when}",

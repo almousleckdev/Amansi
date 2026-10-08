@@ -207,6 +207,34 @@
   "notificationOrderReadyBody": "Order {reference} is waiting for a rider.",
   "notificationOrderDeliveredTitle": "Order delivered",
   "notificationOrderDeliveredBody": "Order {reference} was delivered. Enjoy your meal!",
+  "notificationRiderAssignedTitle": "A rider has your order",
+  "notificationRiderAssignedBody": "A rider is on the way to pick up order {reference}.",
+  "@notificationRiderAssignedBody": {
+    "placeholders": {
+      "reference": {}
+    }
+  },
+  "notificationOrderPickedUpTitle": "Your order is on its way",
+  "notificationOrderPickedUpBody": "Your rider picked up order {reference}.",
+  "@notificationOrderPickedUpBody": {
+    "placeholders": {
+      "reference": {}
+    }
+  },
+  "notificationRiderArrivedTitle": "Your rider has arrived",
+  "notificationRiderArrivedBody": "Give your rider the delivery code for order {reference}.",
+  "@notificationRiderArrivedBody": {
+    "placeholders": {
+      "reference": {}
+    }
+  },
+  "notificationOrderRefundedTitle": "Refund sent",
+  "notificationOrderRefundedBody": "{amount} was sent back to you.",
+  "@notificationOrderRefundedBody": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
   "notificationOrderCancelledTitle": "Order cancelled by the restaurant",
   "notificationBookingAcceptedTitle": "Table confirmed",
   "notificationBookingBody": "{restaurant}, {when}",

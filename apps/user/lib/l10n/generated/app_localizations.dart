@@ -1172,6 +1172,54 @@ abstract class AppLocalizations {
   /// **'La commande {reference} a été livrée. Bon appétit !'**
   String notificationOrderDeliveredBody(Object reference);
 
+  /// No description provided for @notificationRiderAssignedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un livreur a votre commande'**
+  String get notificationRiderAssignedTitle;
+
+  /// No description provided for @notificationRiderAssignedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un livreur est en route pour récupérer la commande {reference}.'**
+  String notificationRiderAssignedBody(Object reference);
+
+  /// No description provided for @notificationOrderPickedUpTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre commande est en route'**
+  String get notificationOrderPickedUpTitle;
+
+  /// No description provided for @notificationOrderPickedUpBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre livreur a récupéré la commande {reference}.'**
+  String notificationOrderPickedUpBody(Object reference);
+
+  /// No description provided for @notificationRiderArrivedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre livreur est arrivé'**
+  String get notificationRiderArrivedTitle;
+
+  /// No description provided for @notificationRiderArrivedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donnez le code de livraison à votre livreur pour la commande {reference}.'**
+  String notificationRiderArrivedBody(Object reference);
+
+  /// No description provided for @notificationOrderRefundedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursement envoyé'**
+  String get notificationOrderRefundedTitle;
+
+  /// No description provided for @notificationOrderRefundedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} vous ont été remboursés.'**
+  String notificationOrderRefundedBody(Object amount);
+
   /// No description provided for @notificationOrderCancelledTitle.
   ///
   /// In fr, this message translates to:

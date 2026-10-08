@@ -582,6 +582,38 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get notificationRiderAssignedTitle => 'A rider has your order';
+
+  @override
+  String notificationRiderAssignedBody(Object reference) {
+    return 'A rider is on the way to pick up order $reference.';
+  }
+
+  @override
+  String get notificationOrderPickedUpTitle => 'Your order is on its way';
+
+  @override
+  String notificationOrderPickedUpBody(Object reference) {
+    return 'Your rider picked up order $reference.';
+  }
+
+  @override
+  String get notificationRiderArrivedTitle => 'Your rider has arrived';
+
+  @override
+  String notificationRiderArrivedBody(Object reference) {
+    return 'Give your rider the delivery code for order $reference.';
+  }
+
+  @override
+  String get notificationOrderRefundedTitle => 'Refund sent';
+
+  @override
+  String notificationOrderRefundedBody(Object amount) {
+    return '$amount was sent back to you.';
+  }
+
+  @override
   String get notificationOrderCancelledTitle =>
       'Order cancelled by the restaurant';
 

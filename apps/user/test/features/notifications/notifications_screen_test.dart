@@ -54,6 +54,39 @@ void main() {
     expect(find.text('La commande AMS-3 a été livrée. Bon appétit !'), findsOneWidget);
   });
 
+  testWidgets('follows the delivery: rider assigned, order picked up, rider arrived', (tester) async {
+    final repository = FakeNotificationsRepository()
+      ..items = [
+        buildNotification(id: 'a', type: NotificationType.riderAssigned, params: {'orderReference': 'AMS-7'}),
+        buildNotification(id: 'b', type: NotificationType.orderPickedUp, params: {'orderReference': 'AMS-7'}),
+        buildNotification(id: 'c', type: NotificationType.riderArrived, params: {'orderReference': 'AMS-7'}),
+      ];
+    await _pump(tester, repository);
+
+    expect(find.text('Un livreur a votre commande'), findsOneWidget);
+    expect(find.text('Un livreur est en route pour récupérer la commande AMS-7.'), findsOneWidget);
+    expect(find.text('Votre commande est en route'), findsOneWidget);
+    expect(find.text('Votre livreur a récupéré la commande AMS-7.'), findsOneWidget);
+    expect(find.text('Votre livreur est arrivé'), findsOneWidget);
+    expect(find.text('Donnez le code de livraison à votre livreur pour la commande AMS-7.'), findsOneWidget);
+  });
+
+  testWidgets('tells the customer a refund was sent, with the amount', (tester) async {
+    final repository = FakeNotificationsRepository()
+      ..items = [
+        buildNotification(
+          id: 'r',
+          type: NotificationType.orderRefunded,
+          params: {'orderId': 'o-1', 'amountMinorUnits': '6890', 'currency': 'XOF'},
+        ),
+      ];
+    await _pump(tester, repository);
+
+    expect(find.text('Remboursement envoyé'), findsOneWidget);
+    expect(find.textContaining('6'), findsWidgets);
+    expect(find.textContaining('vous ont été remboursés'), findsOneWidget);
+  });
+
   testWidgets('answers a booking with the time that was asked for', (tester) async {
     final repository = FakeNotificationsRepository()
       ..items = [
