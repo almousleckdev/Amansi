@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { PushPrompt } from "@/components/push/push-prompt";
+import { CHAT_KEY } from "@/lib/chat/chat-queries";
 import { NOTIFICATIONS_KEY } from "@/lib/notifications/queries";
 import { ORDERS_KEY } from "@/lib/orders/queries";
 import { rememberPromptDismissed, wasPromptDismissed } from "@/lib/push/prompt-dismissal";
@@ -31,6 +32,7 @@ export function PushManager() {
       subscribeToPushMessages((message) => {
         void queryClient.invalidateQueries({ queryKey: ORDERS_KEY });
         void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_KEY });
+        void queryClient.invalidateQueries({ queryKey: CHAT_KEY });
         if (document.hasFocus()) {
           toast(message.title, {
             description: message.body,

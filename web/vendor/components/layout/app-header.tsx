@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { getBreadcrumbs } from "@/components/navigation/nav-config";
+import { ChatHeaderButton } from "@/components/chat/chat-header-button";
 import { LocationSwitcher } from "./location-switcher";
 import { NotificationsMenu } from "./notifications-menu";
 import { UserMenu } from "./user-menu";
@@ -52,6 +53,7 @@ export function AppHeader() {
 
       <div className="flex flex-1 items-center justify-end gap-1.5">
         <LocationSwitcher />
+        <ChatHeaderButton />
         <NotificationsMenu />
         <Button variant="ghost" size="icon" aria-label="Support" asChild>
           <Link href="/support">

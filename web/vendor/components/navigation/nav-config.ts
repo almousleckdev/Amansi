@@ -1,4 +1,4 @@
-import { Bell, CalendarCheck, Boxes, Clock, History, LayoutDashboard, LifeBuoy, ListOrdered, MapPin, Megaphone, Percent, Receipt, Settings, ShoppingBag, ShoppingCart, SlidersHorizontal, Star, Store, Tag, Ticket, Truck, UserCog, Users, Wallet, BarChart3, CalendarClock } from "lucide-react";
+import { MessageSquare, Bell, CalendarCheck, Boxes, Clock, History, LayoutDashboard, LifeBuoy, ListOrdered, MapPin, Megaphone, Percent, Receipt, Settings, ShoppingBag, ShoppingCart, SlidersHorizontal, Star, Store, Tag, Ticket, Truck, UserCog, Users, Wallet, BarChart3, CalendarClock } from "lucide-react";
 import type { NavLeaf } from "./nav-leaf";
 import type { NavGroup } from "./nav-group";
 import type { Breadcrumb } from "./breadcrumb";
@@ -74,6 +74,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "General",
     items: [
+      { label: "Messages", href: "/chat", icon: MessageSquare },
       { label: "Notifications", href: "/notifications", icon: Bell },
       { label: "Support", href: "/support", icon: LifeBuoy },
       { label: "Settings", href: "/settings", icon: Settings },
