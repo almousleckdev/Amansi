@@ -7,6 +7,7 @@ import com.amansi.paymentscommission.domain.PaymentSystemRepository;
 import com.amansi.paymentscommission.domain.ProviderRefund;
 import com.amansi.platform.api.ProviderUnavailableException;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -28,14 +29,17 @@ public class RefundService {
     private final PaymentProvider provider;
     private final PaymentSystemRepository payments;
     private final TransactionTemplate transaction;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     public RefundService(
             PaymentProvider provider, PaymentSystemRepository payments,
-            @Qualifier("adminTransactionTemplate") TransactionTemplate transaction, Clock clock) {
+            @Qualifier("adminTransactionTemplate") TransactionTemplate transaction, ApplicationEventPublisher events,
+            Clock clock) {
         this.provider = provider;
         this.payments = payments;
         this.transaction = transaction;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -113,6 +117,7 @@ public class RefundService {
         if (refund.succeeded() && payment.status() == PaymentStatus.REFUND_PENDING
                 && refund.reference().equals(payment.refundReference())) {
             payment.refundSucceeded(now);
+            events.publishEvent(new PaymentRefunded(payment.customerId(), payment.orderId(), payment.amount()));
             changed = true;
         }
         if (changed) {

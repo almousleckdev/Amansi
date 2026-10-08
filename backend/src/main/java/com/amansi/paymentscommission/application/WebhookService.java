@@ -8,6 +8,7 @@ import com.amansi.paymentscommission.domain.PaymentStatus;
 import com.amansi.paymentscommission.domain.PaymentSystemRepository;
 import com.amansi.paymentscommission.domain.WebhookEventRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -25,17 +26,20 @@ public class WebhookService {
     private final WebhookEventRepository events;
     private final PaymentCapture capture;
     private final TransactionTemplate transaction;
+    private final ApplicationEventPublisher eventPublisher;
     private final Clock clock;
 
     public WebhookService(
             PaymentProvider provider, PaymentSystemRepository payments, WebhookEventRepository events,
             PaymentCapture capture,
-            @Qualifier("adminTransactionTemplate") TransactionTemplate transaction, Clock clock) {
+            @Qualifier("adminTransactionTemplate") TransactionTemplate transaction, ApplicationEventPublisher eventPublisher,
+            Clock clock) {
         this.provider = provider;
         this.payments = payments;
         this.events = events;
         this.capture = capture;
         this.transaction = transaction;
+        this.eventPublisher = eventPublisher;
         this.clock = clock;
     }
 
@@ -89,6 +93,7 @@ public class WebhookService {
         }
         payment.refundSucceeded(now);
         payments.save(payment);
+        eventPublisher.publishEvent(new PaymentRefunded(payment.customerId(), payment.orderId(), payment.amount()));
         return OUTCOME_APPLIED;
     }
 
