@@ -1,4 +1,5 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_push/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,13 +15,17 @@ import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../user_auth/support/fakes.dart';
 import 'support/fakes.dart';
+import '../../support/push_test_overrides.dart';
 
 Widget _harness(
   FakeCustomerProfileRepository repository, {
   Future<XFile?> Function()? pickImage,
+  FakePushGateway? pushGateway,
+  FakePushTokenApi? pushApi,
 }) {
   return ProviderScope(
     overrides: [
+      ...pushTestOverrides(gateway: pushGateway, api: pushApi),
       customerProfileRepositoryProvider.overrideWithValue(repository),
       authTokenStoreProvider.overrideWithValue(FakeAuthTokenStore()),
     ],
@@ -98,10 +103,7 @@ void main() {
   testWidgets('tapping the avatar row twice quickly only starts one upload', (tester) async {
     final repository = FakeCustomerProfileRepository();
     await tester.pumpWidget(
-      _harness(
-        repository,
-        pickImage: () => Future.delayed(const Duration(milliseconds: 50), () => XFile('test.png')),
-      ),
+      _harness(repository, pickImage: () => Future.delayed(const Duration(milliseconds: 50), () => XFile('test.png'))),
     );
     await tester.pumpAndSettle();
 
@@ -121,7 +123,11 @@ void main() {
     await tester.pumpAndSettle();
 
     final l10n = AppLocalizations.of(tester.element(find.byType(MyAccountScreen)));
-    await tester.scrollUntilVisible(find.text(l10n.deleteAccountAction), 200, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      find.text(l10n.deleteAccountAction),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text(l10n.deleteAccountAction));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.deleteAccountAction).last);
@@ -137,7 +143,11 @@ void main() {
     await tester.pumpAndSettle();
 
     final l10n = AppLocalizations.of(tester.element(find.byType(MyAccountScreen)));
-    await tester.scrollUntilVisible(find.text(l10n.deleteAccountAction), 200, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      find.text(l10n.deleteAccountAction),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text(l10n.deleteAccountAction));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.cancelAction));
@@ -159,6 +169,22 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(PhoneEntryScreen), findsOneWidget);
+  });
+
+  testWidgets('logging out stops the pushes to this phone', (tester) async {
+    final gateway = FakePushGateway();
+    final api = FakePushTokenApi();
+    await tester.pumpWidget(_harness(FakeCustomerProfileRepository(), pushGateway: gateway, pushApi: api));
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(MyAccountScreen)));
+    await tester.tap(find.widgetWithText(AmansiButton, l10n.logOutAction));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.logOutAction).last);
+    await tester.pumpAndSettle();
+
+    expect(api.calls, ['unregister']);
+    expect(gateway.deletedTokens, 1);
   });
 
   testWidgets('offers to create a password when none is set', (tester) async {

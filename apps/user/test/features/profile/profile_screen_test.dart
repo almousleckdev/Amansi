@@ -16,10 +16,12 @@ import 'package:user_app/l10n/generated/app_localizations.dart';
 import '../addresses/support/fakes.dart';
 import '../user_auth/support/fakes.dart';
 import 'support/fakes.dart';
+import '../../support/push_test_overrides.dart';
 
 Widget _harness(FakeCustomerProfileRepository repository, {TargetPlatform platform = TargetPlatform.android}) {
   return ProviderScope(
     overrides: [
+      ...pushTestOverrides(),
       addressRepositoryProvider.overrideWithValue(FakeAddressRepository()),
       selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
       customerProfileRepositoryProvider.overrideWithValue(repository),

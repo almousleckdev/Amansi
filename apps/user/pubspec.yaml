@@ -40,6 +40,8 @@ dependencies:
     path: ../../packages/design_system
   amansi_env_config:
     path: ../../packages/env_config
+  amansi_push:
+    path: ../../packages/push_messaging
 
   flutter_riverpod: ^2.6.1
   intl: any

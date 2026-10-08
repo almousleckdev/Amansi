@@ -1,3 +1,5 @@
+import 'package:amansi_push/amansi_push.dart';
+import 'package:amansi_push/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +14,7 @@ import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
 import 'package:user_app/features/explore/presentation/screens/explore_screen.dart';
 import 'package:user_app/features/home/presentation/screens/home_screen.dart';
+import 'package:user_app/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:user_app/features/orders/presentation/screens/orders_screen.dart';
 import 'package:user_app/features/profile/presentation/screens/profile_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
@@ -25,10 +28,18 @@ import '../features/notifications/support/fake_notifications_repository.dart';
 import '../features/promotions/support/fake_promotions_repository.dart';
 import '../features/profile/support/fakes.dart';
 import '../features/restaurant/support/fakes.dart';
+import '../support/push_test_overrides.dart';
 
-Widget _harness({FakeCartRepository? cart, FakeStorefrontRepository? storefront}) {
+Widget _harness({
+  FakeCartRepository? cart,
+  FakeStorefrontRepository? storefront,
+  FakePushGateway? pushGateway,
+  FakePushTokenApi? pushApi,
+  FakeNotificationsRepository? notifications,
+}) {
   return ProviderScope(
     overrides: [
+      ...pushTestOverrides(gateway: pushGateway, api: pushApi),
       envConfigProvider.overrideWithValue(
         const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'test-key'),
       ),
@@ -41,7 +52,7 @@ Widget _harness({FakeCartRepository? cart, FakeStorefrontRepository? storefront}
       orderRepositoryProvider.overrideWithValue(FakeOrderRepository()),
       deliveryTrackingRepositoryProvider.overrideWithValue(FakeDeliveryTrackingRepository()),
       promotionsRepositoryProvider.overrideWithValue(FakePromotionsRepository()),
-      notificationsRepositoryProvider.overrideWithValue(FakeNotificationsRepository()..unread = 0),
+      notificationsRepositoryProvider.overrideWithValue(notifications ?? (FakeNotificationsRepository()..unread = 0)),
     ],
     child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -79,7 +90,13 @@ void main() {
   });
 
   group('floating cart', () {
-    FakeCartRepository filledCart() => FakeCartRepository()..cart = buildCart(lines: [buildLine(id: 'l1', quantity: 2), buildLine(id: 'l2')]);
+    FakeCartRepository filledCart() => FakeCartRepository()
+      ..cart = buildCart(
+        lines: [
+          buildLine(id: 'l1', quantity: 2),
+          buildLine(id: 'l2'),
+        ],
+      );
 
     testWidgets('is hidden while the cart is empty', (tester) async {
       await tester.pumpWidget(_harness());
@@ -221,5 +238,48 @@ void main() {
     await tester.pump(const Duration(minutes: 3));
 
     expect(storefront.listCalls, 1);
+  });
+
+  group('push notifications', () {
+    testWidgets('registers the phone for pushes once the customer is in', (tester) async {
+      final api = FakePushTokenApi();
+      await tester.pumpWidget(_harness(pushApi: api));
+      await tester.pumpAndSettle();
+
+      expect(api.calls, ['register:token-1:ANDROID:en']);
+    });
+
+    testWidgets('does not register when the customer refuses notifications', (tester) async {
+      final gateway = FakePushGateway()..permission = false;
+      final api = FakePushTokenApi();
+      await tester.pumpWidget(_harness(pushGateway: gateway, pushApi: api));
+      await tester.pumpAndSettle();
+
+      expect(api.calls, isEmpty);
+    });
+
+    testWidgets('a push that arrives while the app is open refreshes the unread count', (tester) async {
+      final gateway = FakePushGateway();
+      final notifications = FakeNotificationsRepository();
+      await tester.pumpWidget(_harness(pushGateway: gateway, notifications: notifications));
+      await tester.pumpAndSettle();
+      final before = notifications.unreadCountCalls;
+
+      gateway.arrivalController.add(const PushTap(type: 'ORDER_ACCEPTED'));
+      await tester.pumpAndSettle();
+
+      expect(notifications.unreadCountCalls, greaterThan(before));
+    });
+
+    testWidgets('tapping a push opens the notifications', (tester) async {
+      final gateway = FakePushGateway();
+      await tester.pumpWidget(_harness(pushGateway: gateway));
+      await tester.pumpAndSettle();
+
+      gateway.tapController.add(const PushTap(type: 'ORDER_READY', notificationId: 'n-1'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NotificationsScreen), findsOneWidget);
+    });
   });
 }

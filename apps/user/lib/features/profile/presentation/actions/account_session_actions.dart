@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/network_providers.dart';
+import '../../../../core/push/push_registration_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../user_auth/presentation/screens/phone_entry_screen.dart';
 
 void _returnToSignIn(BuildContext context) {
-  Navigator.of(context).pushAndRemoveUntil(
-    MaterialPageRoute<void>(builder: (_) => const PhoneEntryScreen()),
-    (route) => false,
-  );
+  Navigator.of(
+    context,
+  ).pushAndRemoveUntil(MaterialPageRoute<void>(builder: (_) => const PhoneEntryScreen()), (route) => false);
 }
 
 Future<void> confirmAndLogOut(BuildContext context, WidgetRef ref) async {
@@ -24,6 +24,7 @@ Future<void> confirmAndLogOut(BuildContext context, WidgetRef ref) async {
     isDestructive: true,
   );
   if (!confirmed) return;
+  await ref.read(pushRegistrationProvider).stop();
   await _endServerSession(ref);
   await ref.read(authTokenStoreProvider).clear();
   if (!context.mounted) return;
@@ -52,6 +53,7 @@ Future<void> confirmAndDeleteAccount(BuildContext context, WidgetRef ref) async 
   );
   if (!confirmed) return;
   try {
+    await ref.read(pushRegistrationProvider).stop();
     await ref.read(customerProfileRepositoryProvider).deleteAccount();
     await ref.read(authTokenStoreProvider).clear();
     if (!context.mounted) return;

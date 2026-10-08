@@ -14,10 +14,12 @@ import 'package:flutter_test/flutter_test.dart';
 import '../addresses/support/fakes.dart' as address_fakes;
 import '../home/support/fakes.dart' as home_fakes;
 import 'support/fakes.dart';
+import '../../support/push_test_overrides.dart';
 
 Widget _wrap(FakeUserAuthRepository repository, FakeAuthTokenStore tokenStore) {
   return ProviderScope(
     overrides: [
+      ...pushTestOverrides(),
       userAuthRepositoryProvider.overrideWithValue(repository),
       authTokenStoreProvider.overrideWithValue(tokenStore),
       envConfigProvider.overrideWithValue(
