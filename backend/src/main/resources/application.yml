@@ -34,6 +34,8 @@ spring:
       republish-outstanding-events-on-restart: true
 
 amansi:
+  dispatch:
+    arrival-radius-meters: ${AMANSI_ARRIVAL_RADIUS_METERS:200}
   routing:
     provider: ${AMANSI_ROUTING_PROVIDER:osrm}
     google-api-key: ${AMANSI_GOOGLE_ROUTES_API_KEY:}
