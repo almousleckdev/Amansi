@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
+import { ChatAlerts } from "@/components/chat/chat-alerts";
+import { ChatProvider } from "@/components/chat/chat-provider";
 import { PushManager } from "@/components/push/push-manager";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import { apiFetch } from "@/lib/api/server";
@@ -27,14 +29,17 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <AuthProvider profile={profile}>
+      <ChatProvider selfRole="SUPPORT">
+        <ChatAlerts openPath="/communication/chat" selectedParam="thread" />
       <SidebarProvider defaultOpen={sidebarDefaultOpen}>
         <AppSidebar />
-        <SidebarInset>
+        <SidebarInset className="h-svh overflow-hidden">
           <AppHeader />
           <PushManager />
-          <main className="flex flex-1 flex-col gap-4 p-4 md:p-6">{children}</main>
+          <main className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 md:p-6">{children}</main>
         </SidebarInset>
       </SidebarProvider>
+      </ChatProvider>
     </AuthProvider>
   );
 }

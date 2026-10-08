@@ -68,7 +68,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: "Notifications", href: "/communication/notifications", icon: Bell },
       { label: "Support", href: "/communication/support", icon: LifeBuoy, permission: "SUPPORT_READ" },
-      { label: "Chat", href: "/communication/chat", icon: MessageSquare },
+      { label: "Chat", href: "/communication/chat", icon: MessageSquare, permission: "SUPPORT_READ" },
     ],
   },
   {

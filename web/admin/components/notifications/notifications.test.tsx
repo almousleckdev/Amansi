@@ -76,7 +76,7 @@ describe("NotificationsPage", () => {
     fetchMock.mockResolvedValue(page([locked]));
     renderPage();
 
-    fireEvent.click(await screen.findByRole("link", { name: "Open deliveries" }));
+    fireEvent.click(await screen.findByRole("link", { name: "Open delivery" }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/notifications/n1/read", { method: "POST" }));
   });
