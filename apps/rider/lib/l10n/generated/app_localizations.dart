@@ -584,6 +584,24 @@ abstract class AppLocalizations {
   /// **'Le code est incorrect. Demandez-le de nouveau au client.'**
   String get errorWrongDeliveryCode;
 
+  /// No description provided for @deliveryCodeLockedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code de livraison verrouillé'**
+  String get deliveryCodeLockedTitle;
+
+  /// No description provided for @deliveryCodeLockedChatSupport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discuter avec le support Amansi'**
+  String get deliveryCodeLockedChatSupport;
+
+  /// No description provided for @deliveryCodeLockedCallSupport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler le support'**
+  String get deliveryCodeLockedCallSupport;
+
   /// No description provided for @errorDeliveryCodeLocked.
   ///
   /// In fr, this message translates to:
@@ -721,6 +739,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Raison'**
   String get deliveryDetailsReason;
+
+  /// No description provided for @chatAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message'**
+  String get chatAction;
+
+  /// No description provided for @chatTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages'**
+  String get chatTooltip;
+
+  /// No description provided for @chatUnavailableMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette conversation n\'est pas disponible pour le moment.'**
+  String get chatUnavailableMessage;
 
   /// No description provided for @cancelAction.
   ///
@@ -1459,6 +1495,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Le client a annulé cette livraison.'**
   String get deliveryCancelledMessage;
+
+  /// No description provided for @notificationDeliveryAssignedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison assignée'**
+  String get notificationDeliveryAssignedTitle;
+
+  /// No description provided for @notificationDeliveryAssignedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Amansi vous a assigné la commande {reference}.'**
+  String notificationDeliveryAssignedBody(Object reference);
+
+  /// No description provided for @notificationCodeUnlockedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code de livraison débloqué'**
+  String get notificationCodeUnlockedTitle;
+
+  /// No description provided for @notificationCodeUnlockedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez saisir de nouveau le code de la commande {reference}.'**
+  String notificationCodeUnlockedBody(Object reference);
 
   /// No description provided for @notificationUnknownTitle.
   ///

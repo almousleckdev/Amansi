@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/leg_dto.dart';
 import 'call_pill_button.dart';
+import 'chat_pill_button.dart';
 import 'leg_summary_row.dart';
 
 class DeliveryPartyRow extends StatelessWidget {
@@ -13,6 +14,9 @@ class DeliveryPartyRow extends StatelessWidget {
     required this.name,
     required this.leg,
     required this.onCall,
+    this.onChat,
+    this.imageUrl,
+    this.showContact = true,
   });
 
   static const _badgeSize = 48.0;
@@ -22,6 +26,9 @@ class DeliveryPartyRow extends StatelessWidget {
   final String name;
   final LegDto? leg;
   final VoidCallback? onCall;
+  final VoidCallback? onChat;
+  final String? imageUrl;
+  final bool showContact;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +36,12 @@ class DeliveryPartyRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AmansiIconBadge(icon: icon, size: _badgeSize),
+        AmansiAvatar(
+          imageUrl: imageUrl,
+          size: _badgeSize,
+          backgroundColor: AmansiColors.surfaceMuted,
+          placeholder: icon,
+        ),
         const SizedBox(width: AmansiSpacing.m),
         Expanded(
           child: Column(
@@ -50,8 +62,16 @@ class DeliveryPartyRow extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(width: AmansiSpacing.s),
-        CallPillButton(onPressed: onCall),
+        if (showContact) ...[
+          const SizedBox(width: AmansiSpacing.s),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              CallPillButton(onPressed: onCall),
+              if (onChat != null) ...[const SizedBox(height: AmansiSpacing.s), ChatPillButton(onPressed: onChat)],
+            ],
+          ),
+        ],
       ],
     );
   }

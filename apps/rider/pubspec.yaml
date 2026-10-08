@@ -18,6 +18,8 @@ dependencies:
     path: ../../packages/env_config
   amansi_push:
     path: ../../packages/push_messaging
+  amansi_chat:
+    path: ../../packages/chat
 
   flutter_riverpod: ^2.6.1
   dio: ^5.8.0

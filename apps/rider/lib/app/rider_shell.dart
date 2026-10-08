@@ -1,3 +1,4 @@
+import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter/material.dart';
@@ -27,20 +28,22 @@ class RiderShell extends ConsumerWidget {
       registration: ref.watch(pushRegistrationProvider),
       onArrival: reactions.onArrival,
       onTap: reactions.onTap,
-      child: Scaffold(
-        body: IndexedStack(
-          index: tab.index,
-          children: [const HomeScreen(), const OrdersScreen(), const EarningsScreen(), const ProfileScreen()],
-        ),
-        bottomNavigationBar: AmansiNavBar(
-          currentIndex: tab.index,
-          onTap: (index) => ref.read(riderTabProvider.notifier).state = RiderTab.values[index],
-          items: [
-            AmansiNavItem(icon: AmansiIcons.home, label: l10n.homeTabLabel),
-            AmansiNavItem(icon: AmansiIcons.deliveries, label: l10n.ordersTabLabel),
-            AmansiNavItem(icon: AmansiIcons.wallet, label: l10n.earningsTabLabel),
-            AmansiNavItem(icon: AmansiIcons.profile, label: l10n.profileTabLabel),
-          ],
+      child: ChatConnectionScope(
+        child: Scaffold(
+          body: IndexedStack(
+            index: tab.index,
+            children: [const HomeScreen(), const OrdersScreen(), const EarningsScreen(), const ProfileScreen()],
+          ),
+          bottomNavigationBar: AmansiNavBar(
+            currentIndex: tab.index,
+            onTap: (index) => ref.read(riderTabProvider.notifier).state = RiderTab.values[index],
+            items: [
+              AmansiNavItem(icon: AmansiIcons.home, label: l10n.homeTabLabel),
+              AmansiNavItem(icon: AmansiIcons.deliveries, label: l10n.ordersTabLabel),
+              AmansiNavItem(icon: AmansiIcons.wallet, label: l10n.earningsTabLabel),
+              AmansiNavItem(icon: AmansiIcons.profile, label: l10n.profileTabLabel),
+            ],
+          ),
         ),
       ),
     );

@@ -59,6 +59,18 @@ class NotificationTile extends StatelessWidget {
         l10n.notificationDeliveryCancelledTitle,
         l10n.notificationDeliveryCancelledBody(params['orderReference'] ?? ''),
       ),
+      NotificationType.deliveryAssignedByAdmin => (
+        AmansiIcons.deliveries,
+        AmansiColors.primary,
+        l10n.notificationDeliveryAssignedTitle,
+        l10n.notificationDeliveryAssignedBody(params['orderReference'] ?? ''),
+      ),
+      NotificationType.deliveryCodeUnlocked => (
+        AmansiIcons.check,
+        AmansiColors.success,
+        l10n.notificationCodeUnlockedTitle,
+        l10n.notificationCodeUnlockedBody(params['orderReference'] ?? ''),
+      ),
       null => (AmansiIcons.notifications, AmansiColors.primary, l10n.notificationUnknownTitle, ''),
     };
     return Padding(

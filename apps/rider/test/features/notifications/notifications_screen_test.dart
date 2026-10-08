@@ -74,6 +74,21 @@ void main() {
     expect(find.text('Il y a 3 jours'), findsOneWidget);
   });
 
+  testWidgets('tells the driver when Amansi assigned a delivery or unlocked a delivery code', (tester) async {
+    app.notifications.pages[0] = NotificationPageDto.fromJson(
+      notificationPageJson([
+        notificationJson(id: 'a', type: 'DELIVERY_ASSIGNED_BY_ADMIN', params: {'orderReference': 'AMS-9'}),
+        notificationJson(id: 'b', type: 'DELIVERY_CODE_UNLOCKED', params: {'orderReference': 'AMS-9'}),
+      ]),
+    );
+    await open(tester);
+
+    expect(find.text('Livraison assignée'), findsOneWidget);
+    expect(find.text('Amansi vous a assigné la commande AMS-9.'), findsOneWidget);
+    expect(find.text('Code de livraison débloqué'), findsOneWidget);
+    expect(find.text('Vous pouvez saisir de nouveau le code de la commande AMS-9.'), findsOneWidget);
+  });
+
   testWidgets('opening the screen marks everything as read', (tester) async {
     app.notifications.unread = 3;
     app.notifications.pages[0] = NotificationPageDto.fromJson(notificationPageJson([notificationJson()]));

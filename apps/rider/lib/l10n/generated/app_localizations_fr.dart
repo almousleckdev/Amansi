@@ -281,6 +281,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le code est incorrect. Demandez-le de nouveau au client.';
 
   @override
+  String get deliveryCodeLockedTitle => 'Code de livraison verrouillé';
+
+  @override
+  String get deliveryCodeLockedChatSupport => 'Discuter avec le support Amansi';
+
+  @override
+  String get deliveryCodeLockedCallSupport => 'Appeler le support';
+
+  @override
   String get errorDeliveryCodeLocked =>
       'Trop de codes incorrects. Contactez le support pour terminer cette livraison.';
 
@@ -354,6 +363,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deliveryDetailsReason => 'Raison';
+
+  @override
+  String get chatAction => 'Message';
+
+  @override
+  String get chatTooltip => 'Messages';
+
+  @override
+  String get chatUnavailableMessage =>
+      'Cette conversation n\'est pas disponible pour le moment.';
 
   @override
   String get cancelAction => 'Annuler';
@@ -767,6 +786,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deliveryCancelledMessage => 'Le client a annulé cette livraison.';
+
+  @override
+  String get notificationDeliveryAssignedTitle => 'Livraison assignée';
+
+  @override
+  String notificationDeliveryAssignedBody(Object reference) {
+    return 'Amansi vous a assigné la commande $reference.';
+  }
+
+  @override
+  String get notificationCodeUnlockedTitle => 'Code de livraison débloqué';
+
+  @override
+  String notificationCodeUnlockedBody(Object reference) {
+    return 'Vous pouvez saisir de nouveau le code de la commande $reference.';
+  }
 
   @override
   String get notificationUnknownTitle => 'Notification';

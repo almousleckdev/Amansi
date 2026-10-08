@@ -1,3 +1,5 @@
+import 'package:amansi_chat/amansi_chat.dart';
+import 'package:amansi_chat/testing.dart';
 import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,6 +61,40 @@ void main() {
     await settle(tester);
 
     expect(container.read(riderTabProvider), RiderTab.home);
+  });
+
+  testWidgets('tapping a push about a delivery Amansi assigned or unlocked brings the rider to the home tab', (
+    tester,
+  ) async {
+    await openShell(tester);
+    final container = ProviderScope.containerOf(tester.element(find.byType(RiderShell)));
+    for (final type in ['DELIVERY_ASSIGNED_BY_ADMIN', 'DELIVERY_CODE_UNLOCKED']) {
+      container.read(riderTabProvider.notifier).state = RiderTab.earnings;
+      await settle(tester);
+
+      app.pushGateway.tapController.add(PushTap(type: type));
+      await settle(tester);
+
+      expect(container.read(riderTabProvider), RiderTab.home);
+    }
+  });
+
+  testWidgets('tapping a push about a new chat message opens that conversation', (tester) async {
+    app.chatApi.detail = chatConversation(id: 'chat-1', name: 'Le Jardin');
+    await openShell(tester);
+
+    app.pushGateway.tapController.add(const PushTap(type: 'CHAT_MESSAGE', conversationId: 'chat-1'));
+    await settle(tester);
+    await settle(tester);
+
+    expect(find.byType(ChatConversationScreen), findsOneWidget);
+    expect(find.byType(NotificationsScreen), findsNothing);
+  });
+
+  testWidgets('the chat connection is open while the rider is in the app', (tester) async {
+    await openShell(tester);
+
+    expect(app.chatSocket.starts, 1);
   });
 
   testWidgets('tapping any other push opens the notifications', (tester) async {

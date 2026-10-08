@@ -20,21 +20,21 @@ const _allDocuments = {
 };
 
 DriverProfileDto _rejectedProfile({Map<String, String> documents = _allDocuments}) => DriverProfileDto(
-      status: 'REJECTED',
-      canResubmit: true,
-      submitted: false,
-      statusReason: 'Please upload all the required documents, thank you',
-      firstName: 'Aminata',
-      lastName: 'Diallo',
-      province: 'District de Bamako',
-      city: 'Bamako',
-      nationalIdNumber: 'ID-123456',
-      vehicleType: 'BICYCLE',
-      emergencyContactName: 'Fatou Diallo',
-      emergencyContactRelationship: 'Sister',
-      emergencyContactPhone: '+22370000001',
-      documentUrls: documents,
-    );
+  status: 'REJECTED',
+  canResubmit: true,
+  submitted: false,
+  statusReason: 'Please upload all the required documents, thank you',
+  firstName: 'Aminata',
+  lastName: 'Diallo',
+  province: 'District de Bamako',
+  city: 'Bamako',
+  nationalIdNumber: 'ID-123456',
+  vehicleType: 'BICYCLE',
+  emergencyContactName: 'Fatou Diallo',
+  emergencyContactRelationship: 'Sister',
+  emergencyContactPhone: '+22370000001',
+  documentUrls: documents,
+);
 
 Widget _harness(FakeDriverAuthRepository repository) {
   return ProviderScope(
@@ -47,9 +47,9 @@ Widget _harness(FakeDriverAuthRepository repository) {
         builder: (context) => Scaffold(
           body: Center(
             child: ElevatedButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const ResubmitApplicationScreen(token: 'status-token')),
-              ),
+              onPressed: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute<void>(builder: (_) => const ResubmitApplicationScreen(token: 'status-token'))),
               child: const Text('open'),
             ),
           ),
@@ -139,7 +139,12 @@ void main() {
     await tester.tap(find.text('Resubmit application'));
     await tester.pumpAndSettle();
 
-    expect(repository.calls, ['personal:Aminata Diallo', 'emergency:Fatou Diallo', 'vehicle:BICYCLE:ID-123456', 'submit']);
+    expect(repository.calls, [
+      'personal:Aminata Diallo',
+      'emergency:Fatou Diallo',
+      'vehicle:BICYCLE:ID-123456',
+      'submit',
+    ]);
     expect(find.text('Fix your application'), findsNothing);
   });
 

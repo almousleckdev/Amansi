@@ -1,3 +1,5 @@
+import 'package:amansi_chat/amansi_chat.dart';
+import 'package:amansi_chat/testing.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -55,6 +57,18 @@ void main() {
     app.repository.delivery = DeliveryDto.fromJson(deliveryJson(status: status));
   }
 
+  Future<void> lockTheDelivery(WidgetTester tester) async {
+    atStatus('ARRIVED_AT_CUSTOMER');
+    await openScreen(tester);
+    await tester.tap(find.text('Terminer la livraison'));
+    await settle(tester);
+    app.repository.failNextWith = const ApiException(kind: ApiErrorKind.conflict, code: 'DELIVERY_CODE_LOCKED');
+    await tester.enterText(find.byType(EditableText), '0000');
+    await tester.pump();
+    await tester.tap(find.text('Confirmer'));
+    await settle(tester);
+  }
+
   testWidgets('shows the header, the stepper, the restaurant, the customer and the instructions', (tester) async {
     await openScreen(tester);
 
@@ -72,7 +86,7 @@ void main() {
     expect(find.text('4,8 km • 18 min'), findsOneWidget);
     expect(find.text('Instructions de livraison'), findsOneWidget);
     expect(find.text('Appeler avant d\'arriver.'), findsOneWidget);
-    expect(find.text('Appeler'), findsNWidgets(2));
+    expect(find.text('Appeler'), findsOneWidget);
   });
 
   testWidgets('hides the instructions when the customer left none', (tester) async {
@@ -128,7 +142,32 @@ void main() {
     expect(find.text('Commande récupérée'), findsOneWidget);
   });
 
-  testWidgets('calls the restaurant and the customer', (tester) async {
+  testWidgets('only the restaurant can be reached before the order is picked up', (tester) async {
+    for (final status in ['ASSIGNED', 'EN_ROUTE_TO_VENDOR', 'ARRIVED_AT_VENDOR']) {
+      atStatus(status);
+      await openScreen(tester);
+
+      expect(find.text('Appeler'), findsOneWidget, reason: status);
+      expect(find.text('Message'), findsOneWidget, reason: status);
+
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('the customer can be called and messaged once the order is picked up', (tester) async {
+    for (final status in ['PICKED_UP', 'EN_ROUTE_TO_CUSTOMER', 'ARRIVED_AT_CUSTOMER']) {
+      atStatus(status);
+      await openScreen(tester);
+
+      expect(find.text('Appeler'), findsNWidgets(2), reason: status);
+      expect(find.text('Message'), findsNWidgets(2), reason: status);
+
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('calls the restaurant and, after pickup, the customer', (tester) async {
+    atStatus('PICKED_UP');
     await openScreen(tester);
 
     await tester.tap(find.text('Appeler').first);
@@ -137,6 +176,55 @@ void main() {
     await settle(tester);
 
     expect(app.external.calls, ['+22370000001', '+22370000002']);
+  });
+
+  testWidgets('opens the chat with the restaurant, and after pickup with the customer', (tester) async {
+    atStatus('PICKED_UP');
+    app.chatApi.detail = chatConversation(id: 'chat-1', name: 'Le Jardin');
+    await openScreen(tester);
+
+    await tester.tap(find.text('Message').first);
+    await settle(tester);
+    await settle(tester);
+
+    expect(app.chatApi.calls, contains('open:order-1:VENDOR'));
+    expect(find.byType(ChatConversationScreen), findsOneWidget);
+
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await settle(tester);
+    await tester.tap(find.text('Message').last);
+    await settle(tester);
+    await settle(tester);
+
+    expect(app.chatApi.calls, contains('open:order-1:CUSTOMER'));
+  });
+
+  testWidgets('shows the restaurant logo and the customer photo', (tester) async {
+    app.repository.delivery = DeliveryDto.fromJson(
+      deliveryJson(restaurantLogoUrl: 'https://img.test/logo.png', customerPhotoUrl: 'https://img.test/awa.png'),
+    );
+    await openScreen(tester);
+
+    final avatars = tester.widgetList<AmansiAvatar>(find.byType(AmansiAvatar)).map((avatar) => avatar.imageUrl);
+    expect(avatars, ['https://img.test/logo.png', 'https://img.test/awa.png']);
+  });
+
+  testWidgets('falls back to an icon when there is no logo or photo', (tester) async {
+    await openScreen(tester);
+
+    final avatars = tester.widgetList<AmansiAvatar>(find.byType(AmansiAvatar)).map((avatar) => avatar.imageUrl);
+    expect(avatars, [null, null]);
+  });
+
+  testWidgets('says so when the chat cannot be opened', (tester) async {
+    app.chatApi.openFailure = const ChatApiException(status: 409, code: 'CHAT_ENDED', message: 'ended');
+    await openScreen(tester);
+
+    await tester.tap(find.text('Message').first);
+    await settle(tester);
+
+    expect(find.byType(ChatConversationScreen), findsNothing);
+    expect(find.text("Cette conversation n'est pas disponible pour le moment."), findsOneWidget);
   });
 
   testWidgets('says so when the call cannot start', (tester) async {
@@ -221,10 +309,34 @@ void main() {
       await tester.tap(find.text('Confirmer'));
       await settle(tester);
 
+      expect(find.text('Code de livraison verrouillé'), findsOneWidget);
       expect(
         find.text('Trop de codes incorrects. Contactez le support pour terminer cette livraison.'),
         findsOneWidget,
       );
+      expect(find.byType(EditableText), findsNothing);
+      expect(find.text('Confirmer'), findsNothing);
+    });
+
+    testWidgets('a locked delivery lets the driver call support', (tester) async {
+      await lockTheDelivery(tester);
+
+      await tester.tap(find.text('Appeler le support'));
+      await settle(tester);
+
+      expect(app.external.calls, ['+22370000100']);
+    });
+
+    testWidgets('a locked delivery lets the driver chat with Amansi Support', (tester) async {
+      app.chatApi.list = [chatConversation(id: 'support', isSupport: true)];
+      app.chatApi.detail = chatConversation(id: 'support', isSupport: true);
+      await lockTheDelivery(tester);
+
+      await tester.tap(find.text('Discuter avec le support Amansi'));
+      await settle(tester);
+      await settle(tester);
+
+      expect(find.byType(ChatConversationScreen), findsOneWidget);
     });
   });
 

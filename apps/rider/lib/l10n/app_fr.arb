@@ -122,6 +122,9 @@
   "errorDriverNotAvailable": "Vous n'êtes pas disponible pour cette livraison.",
   "errorDeliveryStateConflict": "Cette livraison a changé. Elle a été actualisée.",
   "errorWrongDeliveryCode": "Le code est incorrect. Demandez-le de nouveau au client.",
+  "deliveryCodeLockedTitle": "Code de livraison verrouillé",
+  "deliveryCodeLockedChatSupport": "Discuter avec le support Amansi",
+  "deliveryCodeLockedCallSupport": "Appeler le support",
   "errorDeliveryCodeLocked": "Trop de codes incorrects. Contactez le support pour terminer cette livraison.",
   "errorNotAtPickup": "Vous n'êtes pas encore au restaurant. Rapprochez-vous pour confirmer votre arrivée.",
   "errorNotAtDropoff": "Vous n'êtes pas encore à l'adresse de livraison. Rapprochez-vous pour confirmer votre arrivée.",
@@ -145,6 +148,9 @@
   "deliveryDetailsAccepted": "Acceptée",
   "deliveryDetailsEnded": "Terminée",
   "deliveryDetailsReason": "Raison",
+  "chatAction": "Message",
+  "chatTooltip": "Messages",
+  "chatUnavailableMessage": "Cette conversation n'est pas disponible pour le moment.",
   "cancelAction": "Annuler",
   "timeRemaining": "Temps restant",
   "clientLabel": "Client",
@@ -289,6 +295,20 @@
     }
   },
   "deliveryCancelledMessage": "Le client a annulé cette livraison.",
+  "notificationDeliveryAssignedTitle": "Livraison assignée",
+  "notificationDeliveryAssignedBody": "Amansi vous a assigné la commande {reference}.",
+  "@notificationDeliveryAssignedBody": {
+    "placeholders": {
+      "reference": {}
+    }
+  },
+  "notificationCodeUnlockedTitle": "Code de livraison débloqué",
+  "notificationCodeUnlockedBody": "Vous pouvez saisir de nouveau le code de la commande {reference}.",
+  "@notificationCodeUnlockedBody": {
+    "placeholders": {
+      "reference": {}
+    }
+  },
   "notificationUnknownTitle": "Notification",
   "timeAgoNow": "À l'instant",
   "timeAgoMinutes": "Il y a {count} min",

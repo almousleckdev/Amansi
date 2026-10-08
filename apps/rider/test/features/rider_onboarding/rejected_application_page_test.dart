@@ -17,7 +17,12 @@ Widget _harness(RiderOnboardingState state) {
       riderOnboardingProvider.overrideWith(() => PresetOnboardingNotifier(state)),
       driverAuthRepositoryProvider.overrideWithValue(
         FakeDriverAuthRepository()
-          ..profile = const DriverProfileDto(status: 'REJECTED', canResubmit: true, submitted: false, statusReason: 'Blurry photo'),
+          ..profile = const DriverProfileDto(
+            status: 'REJECTED',
+            canResubmit: true,
+            submitted: false,
+            statusReason: 'Blurry photo',
+          ),
       ),
     ],
     child: MaterialApp(

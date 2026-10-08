@@ -1,3 +1,4 @@
+import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +15,7 @@ class RiderPushReactions {
   RiderPushReactions({required this.context, required this.ref});
 
   static const _offerType = 'NEW_DELIVERY_OFFER';
+  static const _homeTypes = {'NEW_DELIVERY_OFFER', 'DELIVERY_ASSIGNED_BY_ADMIN', 'DELIVERY_CODE_UNLOCKED'};
 
   final BuildContext context;
   final WidgetRef ref;
@@ -23,12 +25,19 @@ class RiderPushReactions {
     ref.invalidate(notificationListProvider);
     if (push.type == _offerType) ref.invalidate(currentOfferProvider);
     ref.invalidate(currentDeliveryProvider);
+    ref.invalidate(chatUnreadProvider);
+    if (ref.exists(chatListProvider)) ref.read(chatListProvider.notifier).refresh();
   }
 
   void onTap(PushTap push) {
     onArrival(push);
     if (!context.mounted) return;
-    if (push.type == _offerType) {
+    final conversationId = push.conversationId;
+    if (push.type == 'CHAT_MESSAGE' && conversationId != null) {
+      ChatNavigation.openConversation(context, conversationId);
+      return;
+    }
+    if (_homeTypes.contains(push.type)) {
       ref.read(riderTabProvider.notifier).state = RiderTab.home;
       return;
     }

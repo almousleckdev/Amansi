@@ -69,10 +69,7 @@ void main() {
     });
 
     testWidgets('an app problem and an improvement are sent as feedback', (tester) async {
-      final cases = {
-        'Signaler un problème de l\'app': 'ISSUE:',
-        'Suggérer une amélioration': 'IMPROVEMENT:',
-      };
+      final cases = {'Signaler un problème de l\'app': 'ISSUE:', 'Suggérer une amélioration': 'IMPROVEMENT:'};
       for (final entry in cases.entries) {
         await app.pump(tester, const SupportScreen());
         await settle(tester);

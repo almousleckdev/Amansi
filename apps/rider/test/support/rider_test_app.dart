@@ -1,3 +1,4 @@
+import 'package:amansi_chat/testing.dart';
 import 'package:amansi_push/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +15,7 @@ import 'package:rider_app/core/push/push_token_api_provider.dart';
 import 'package:rider_app/core/time/clock_provider.dart';
 import 'package:rider_app/l10n/generated/app_localizations.dart';
 
+import 'chat_test_overrides.dart';
 import 'fake_auth_token_store.dart';
 import 'fake_dispatch_repository.dart';
 import 'fake_earnings_repository.dart';
@@ -38,11 +40,14 @@ class RiderTestApp {
   final FakeSupportRepository support = FakeSupportRepository();
   final FakeLocationService location = FakeLocationService();
   final FakeExternalActions external = FakeExternalActions();
+  final FakeChatApi chatApi = FakeChatApi();
+  final FakeChatSocket chatSocket = FakeChatSocket();
   final FakePushGateway pushGateway = FakePushGateway();
   final FakePushTokenApi pushApi = FakePushTokenApi();
   final AuthTokenStore tokenStore = FakeAuthTokenStore(accessToken: 'access', refreshToken: 'refresh');
 
   List<Override> get overrides => [
+    ...chatTestOverrides(api: chatApi, socket: chatSocket),
     dispatchRepositoryProvider.overrideWithValue(repository),
     earningsRepositoryProvider.overrideWithValue(earnings),
     profileRepositoryProvider.overrideWithValue(profile),

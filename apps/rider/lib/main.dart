@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'app/app.dart';
+import 'core/chat/rider_chat_overrides.dart';
 import 'core/config/env_config.dart';
 import 'core/providers/env_config_provider.dart';
 import 'firebase_options.dart';
@@ -19,7 +20,7 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
-      overrides: [envConfigProvider.overrideWithValue(envConfig)],
+      overrides: [envConfigProvider.overrideWithValue(envConfig), ...riderChatOverrides()],
       child: const RiderApp(),
     ),
   );

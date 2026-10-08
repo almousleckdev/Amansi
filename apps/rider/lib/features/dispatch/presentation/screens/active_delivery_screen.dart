@@ -1,3 +1,4 @@
+import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,11 +10,13 @@ import '../../../../core/providers/driver_position_provider.dart';
 import '../../../../core/providers/external_actions_provider.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../support/presentation/providers/support_contacts_provider.dart';
 import '../../data/delivery_dto.dart';
 import '../../data/delivery_status.dart';
 import '../providers/current_delivery_controller.dart';
 import '../providers/presence_controller.dart';
 import '../widgets/active_delivery_header.dart';
+import '../widgets/delivery_code_failure.dart';
 import '../widgets/delivery_code_sheet.dart';
 import '../widgets/delivery_completed_content.dart';
 import '../widgets/delivery_details_sheet.dart';
@@ -29,6 +32,8 @@ class ActiveDeliveryScreen extends ConsumerStatefulWidget {
 }
 
 class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
+  static const _codeLockedCode = 'DELIVERY_CODE_LOCKED';
+
   static const _sheetRadius = 24.0;
   static const _initialSheetFraction = 0.42;
   static const _minSheetFraction = 0.2;
@@ -42,6 +47,28 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
     if (phoneNumber == null) return;
     final opened = await ref.read(externalActionsProvider).call(phoneNumber);
     if (!opened && mounted) showAmansiMessage(context, AppLocalizations.of(context).callFailed);
+  }
+
+  Future<void> _chat(DeliveryDto delivery, ChatRole counterpart) async {
+    final orderId = delivery.orderId;
+    if (orderId == null) return;
+    final failure = await ChatNavigation.openOrderChat(context, ref, orderId: orderId, counterpart: counterpart);
+    if (failure != null && mounted) showAmansiMessage(context, AppLocalizations.of(context).chatUnavailableMessage);
+  }
+
+  Future<void> _callSupport() async {
+    final l10n = AppLocalizations.of(context);
+    final phone = (await ref.read(supportContactsProvider.future)).supportPhone;
+    if (phone == null) {
+      if (mounted) showAmansiMessage(context, l10n.supportPhoneUnavailable);
+      return;
+    }
+    await _call(phone);
+  }
+
+  Future<void> _chatSupport() async {
+    final failure = await ChatNavigation.openSupport(context, ref);
+    if (failure != null && mounted) showAmansiMessage(context, AppLocalizations.of(context).chatUnavailableMessage);
   }
 
   Future<void> _primaryAction(DeliveryDto delivery) async {
@@ -63,6 +90,8 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
     await showAmansiModalSheet<void>(
       context: context,
       builder: (sheetContext) => DeliveryCodeSheet(
+        onCallSupport: _callSupport,
+        onChatSupport: _chatSupport,
         onSubmit: (code) async {
           try {
             _finishing = true;
@@ -72,7 +101,11 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
             await _celebrate(completed);
             return null;
           } on ApiException catch (error) {
-            return sheetContext.mounted ? localizeApiError(sheetContext, error) : null;
+            if (!sheetContext.mounted) return null;
+            return DeliveryCodeFailure(
+              message: localizeApiError(sheetContext, error),
+              locked: error.code == _codeLockedCode,
+            );
           }
         },
       ),
@@ -179,6 +212,12 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
                                 onCallCustomer: current.dropoff.recipientPhone == null
                                     ? null
                                     : () => _call(current.dropoff.recipientPhone),
+                                onChatRestaurant: current.orderId == null
+                                    ? null
+                                    : () => _chat(current, ChatRole.vendor),
+                                onChatCustomer: current.orderId == null
+                                    ? null
+                                    : () => _chat(current, ChatRole.customer),
                               ),
                             ),
                           ],

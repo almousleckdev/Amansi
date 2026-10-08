@@ -32,7 +32,13 @@ class FakeDriverAuthRepository implements DriverAuthRepository {
   }
 
   @override
-  Future<void> updateEmergencyContact(String name, String relationship, String phone, String address, String token) async {
+  Future<void> updateEmergencyContact(
+    String name,
+    String relationship,
+    String phone,
+    String address,
+    String token,
+  ) async {
     calls.add('emergency:$name');
   }
 

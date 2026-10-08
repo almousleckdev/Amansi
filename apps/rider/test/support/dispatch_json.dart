@@ -44,8 +44,14 @@ Map<String, dynamic> offerJson({String id = 'offer-1', String expiresAt = '2026-
   'delivery': legJson(meters: 4800, minutes: 18),
 };
 
-Map<String, dynamic> deliveryJson({String status = 'ASSIGNED', String? note = 'Appeler avant d\'arriver.'}) => {
+Map<String, dynamic> deliveryJson({
+  String status = 'ASSIGNED',
+  String? note = 'Appeler avant d\'arriver.',
+  String? restaurantLogoUrl,
+  String? customerPhotoUrl,
+}) => {
   'id': 'delivery-1',
+  'orderId': 'order-1',
   'orderReference': 'AMS-4587ABCD',
   'status': status,
   'itemCount': 3,
@@ -56,6 +62,8 @@ Map<String, dynamic> deliveryJson({String status = 'ASSIGNED', String? note = 'A
   'remaining': legJson(meters: 2400, minutes: 10),
   'delivery': legJson(meters: 4800, minutes: 18),
   'reachedAt': {'ASSIGNED': '2026-09-26T12:00:00Z'},
+  'restaurantLogoUrl': restaurantLogoUrl,
+  'customerPhotoUrl': customerPhotoUrl,
 };
 
 Map<String, dynamic> historyEntryJson({

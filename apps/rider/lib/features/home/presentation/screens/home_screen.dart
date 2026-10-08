@@ -1,3 +1,4 @@
+import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,6 +26,7 @@ import '../widgets/home_map.dart';
 import '../widgets/online_status_pill.dart';
 import '../widgets/home_offer_section.dart';
 import '../widgets/driver_profile_chip.dart';
+import '../widgets/chat_bell.dart';
 import '../widgets/notification_bell.dart';
 import '../widgets/today_stats.dart';
 import '../widgets/today_stats_skeleton.dart';
@@ -156,6 +158,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             ),
                           ),
                           RefreshButton(onPressed: _refresh),
+                          const SizedBox(width: AmansiSpacing.s),
+                          ChatBell(
+                            unreadCount: ref.watch(chatUnreadProvider).valueOrNull ?? 0,
+                            onPressed: () => ChatNavigation.openList(context),
+                          ),
                           const SizedBox(width: AmansiSpacing.s),
                           NotificationBell(hasUnread: unread, onPressed: _openNotifications),
                         ],

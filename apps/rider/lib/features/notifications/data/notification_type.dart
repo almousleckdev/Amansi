@@ -3,7 +3,9 @@ enum NotificationType {
   earningAdded('EARNING_ADDED'),
   withdrawalPaid('WITHDRAWAL_PAID'),
   withdrawalRejected('WITHDRAWAL_REJECTED'),
-  deliveryCancelled('DELIVERY_CANCELLED');
+  deliveryCancelled('DELIVERY_CANCELLED'),
+  deliveryAssignedByAdmin('DELIVERY_ASSIGNED_BY_ADMIN'),
+  deliveryCodeUnlocked('DELIVERY_CODE_UNLOCKED');
 
   const NotificationType(this.apiValue);
 
