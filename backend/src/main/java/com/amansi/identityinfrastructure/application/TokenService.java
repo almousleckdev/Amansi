@@ -27,6 +27,7 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.Date;
 import java.util.HexFormat;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -133,6 +134,10 @@ public class TokenService {
         var sessionId = UUID.randomUUID().toString();
         redisTemplate.opsForValue().set(sessionKey(accountId, actorType), sessionId, REFRESH_TOKEN_TTL);
         return sessionId;
+    }
+
+    public Optional<String> currentSessionId(UUID accountId, ActorType actorType) {
+        return Optional.ofNullable(redisTemplate.opsForValue().get(sessionKey(accountId, actorType)));
     }
 
     private void requireCurrentSession(UUID accountId, ActorType actorType, String presentedSessionId) {

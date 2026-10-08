@@ -73,7 +73,7 @@ class PushMessageCatalogTests {
                 .doesNotContain("Chez Fatou").doesNotContain("AMS-4587ABCD").doesNotContain("Out of rice")
                 .doesNotContain("Le Jardin").doesNotContain("1850");
             assertThat(message.data().keySet()).contains("type", "notificationId")
-                .isSubsetOf("type", "notificationId", "path");
+                .isSubsetOf("type", "notificationId", "path", "conversationId");
         }
     }
 
@@ -85,6 +85,8 @@ class PushMessageCatalogTests {
             .containsEntry("path", "/delivery/live");
         assertThat(catalog.messageFor(notification(NotificationType.DISPATCH_FAILED, Map.of()), "en").data())
             .containsEntry("path", "/delivery/live");
+        assertThat(catalog.messageFor(notification(NotificationType.DELIVERY_CODE_LOCKED, Map.of("deliveryId", "d-1")), "en").data())
+            .containsEntry("path", "/deliveries?delivery=d-1");
         assertThat(catalog.messageFor(notification(NotificationType.ORDER_ACCEPTED, Map.of()), "en").data())
             .doesNotContainKey("path");
     }

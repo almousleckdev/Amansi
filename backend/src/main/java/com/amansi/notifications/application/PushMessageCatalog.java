@@ -23,6 +23,15 @@ class PushMessageCatalog {
         data.put("type", notification.type().name());
         data.put("notificationId", notification.id().toString());
         pathOf(notification.type()).ifPresent(path -> data.put("path", path));
+        var conversationId = notification.params().get("conversationId");
+        if (conversationId != null) {
+            data.put("conversationId", conversationId);
+            data.put("path", "/chat?conversation=" + conversationId);
+        }
+        var lockedDeliveryId = notification.params().get("deliveryId");
+        if (notification.type() == NotificationType.DELIVERY_CODE_LOCKED && lockedDeliveryId != null) {
+            data.put("path", "/deliveries?delivery=" + lockedDeliveryId);
+        }
         return new PushMessage(text.title(language), text.body(language), data, timeToLive);
     }
 
@@ -123,6 +132,15 @@ class PushMessageCatalog {
             case ORDER_REFUNDED -> text(
                 "Remboursement effectué", "Votre remboursement a été envoyé.",
                 "Refund sent", "Your refund has been sent.");
+            case DELIVERY_ASSIGNED_BY_ADMIN -> text(
+                "Livraison assignée", "Amansi vous a assigné une livraison. Ouvrez l'application.",
+                "Delivery assigned", "Amansi assigned you a delivery. Open the app.");
+            case DELIVERY_CODE_UNLOCKED -> text(
+                "Code de livraison débloqué", "Vous pouvez saisir de nouveau le code de livraison.",
+                "Delivery code unlocked", "You can enter the delivery code again.");
+            case CHAT_MESSAGE -> text(
+                "Nouveau message", "Vous avez reçu un nouveau message.",
+                "New message", "You have a new message.");
             case DISPATCH_FAILED -> text(
                 "Aucun livreur trouvé", "Une livraison n'a trouvé aucun livreur et demande votre attention.",
                 "No rider found", "A delivery found no rider and needs your attention.");
