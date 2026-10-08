@@ -10,10 +10,14 @@ import com.amansi.sharedkernel.PageRequest;
 import com.amansi.vendormanagement.application.StorefrontLocationQueryService;
 import com.amansi.vendormanagement.application.PublicLocation;
 import org.jspecify.annotations.Nullable;
+import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Service;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 
+@NamedInterface
 @Service
 public class StorefrontService {
 
@@ -38,6 +42,14 @@ public class StorefrontService {
         var summaries = reviews.summariesOf(page.items().stream().map(PublicLocation::id).toList());
         return page.map(location ->
             new StorefrontLocation(location, summaries.getOrDefault(location.id(), RatingSummary.empty())));
+    }
+
+    public List<StorefrontLocation> locationsOfBusinesses(Collection<UUID> businessIds, @Nullable GeoPoint pin) {
+        var found = locations.findOfBusinesses(businessIds, pin);
+        var summaries = reviews.summariesOf(found.stream().map(PublicLocation::id).toList());
+        return found.stream()
+            .map(location -> new StorefrontLocation(location, summaries.getOrDefault(location.id(), RatingSummary.empty())))
+            .toList();
     }
 
     public StorefrontMenu menuOf(UUID locationId, @Nullable GeoPoint pin) {
