@@ -21,6 +21,9 @@ class AmansiIcons {
   static const history = AmansiIconData(material: Icons.history, cupertino: CupertinoIcons.clock);
   static const favorite = AmansiIconData(material: Icons.favorite_border, cupertino: CupertinoIcons.heart);
   static const chat = AmansiIconData(material: Icons.chat_bubble_outline, cupertino: CupertinoIcons.chat_bubble);
+  static const favoriteFilled = AmansiIconData(material: Icons.favorite, cupertino: CupertinoIcons.heart_fill);
+  static const send = AmansiIconData(material: Icons.send_rounded, cupertino: CupertinoIcons.arrow_up_circle_fill);
+  static const attach = AmansiIconData(material: Icons.add_photo_alternate_outlined, cupertino: CupertinoIcons.photo);
   static const gift = AmansiIconData(material: Icons.card_giftcard_outlined, cupertino: CupertinoIcons.gift);
   static const language = AmansiIconData(material: Icons.language_outlined, cupertino: CupertinoIcons.globe);
   static const support = AmansiIconData(material: Icons.support_agent_outlined, cupertino: CupertinoIcons.headphones);
@@ -65,6 +68,7 @@ class AmansiIcons {
   static const wallet = AmansiIconData(material: Icons.account_balance_wallet_outlined, cupertino: CupertinoIcons.creditcard);
   static const logout = AmansiIconData(material: Icons.logout, cupertino: CupertinoIcons.square_arrow_left);
   static const shield = AmansiIconData(material: Icons.shield_outlined, cupertino: CupertinoIcons.shield);
+  static const chevronUp = AmansiIconData(material: Icons.expand_less, cupertino: CupertinoIcons.chevron_up);
   static const chevronDown = AmansiIconData(material: Icons.expand_more, cupertino: CupertinoIcons.chevron_down);
   static const chart = AmansiIconData(material: Icons.bar_chart, cupertino: CupertinoIcons.chart_bar);
   static const speed = AmansiIconData(material: Icons.bolt, cupertino: CupertinoIcons.bolt_fill);
@@ -73,7 +77,7 @@ class AmansiIcons {
 
   static const all = <AmansiIconData>[
     home, explore, orders, profile, settings, chevronRight, error, close, add, back, search, edit, help, history,
-    favorite, chat, gift, language, support, review, place, locationOn, locationOff, myLocation, camera,
-    photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, partner, delete, share, phone, directions, calendar, time, guests, check, card, mobileMoney, note, info, cart, star, starOutline, notifications, deliveries, wallet, logout, shield, chevronDown, chart, refresh,
+    favorite, favoriteFilled, chat, send, attach, gift, language, support, review, place, locationOn, locationOff, myLocation, camera,
+    photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, partner, delete, share, phone, directions, calendar, time, guests, check, card, mobileMoney, note, info, cart, star, starOutline, notifications, deliveries, wallet, logout, shield, chevronUp, chevronDown, chart, refresh,
   ];
 }

@@ -34,6 +34,14 @@ class AmansiAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget? _leading(BuildContext context) =>
       leading ?? (Navigator.of(context).canPop() ? const AmansiBackButton() : null);
 
+  Widget _leadingWithTitle(Widget? resolvedLeading) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      if (resolvedLeading != null) resolvedLeading,
+      Flexible(child: _titleContent()),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final resolvedLeading = _leading(context);
@@ -43,7 +51,7 @@ class AmansiAppBar extends StatelessWidget implements PreferredSizeWidget {
         automaticallyImplyLeading: false,
         border: null,
         padding: EdgeInsetsDirectional.only(start: AmansiSpacing.xs, end: AmansiSpacing.m),
-        leading: centerTitle ? resolvedLeading : (resolvedLeading ?? _titleContent()),
+        leading: centerTitle ? resolvedLeading : _leadingWithTitle(resolvedLeading),
         middle: centerTitle ? _titleContent() : null,
         trailing: actions.isEmpty ? null : Row(mainAxisSize: MainAxisSize.min, children: actions),
       );
@@ -53,7 +61,7 @@ class AmansiAppBar extends StatelessWidget implements PreferredSizeWidget {
       foregroundColor: foregroundColor,
       surfaceTintColor: Colors.transparent,
       centerTitle: centerTitle,
-      titleSpacing: centerTitle ? null : AmansiSpacing.m,
+      titleSpacing: centerTitle ? null : (resolvedLeading == null ? AmansiSpacing.m : 0),
       automaticallyImplyLeading: false,
       leading: resolvedLeading,
       title: _titleContent(),

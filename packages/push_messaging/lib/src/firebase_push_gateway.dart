@@ -52,6 +52,9 @@ class FirebasePushGateway implements PushGateway {
     }
   }
 
-  PushTap _tapOf(RemoteMessage message) =>
-      PushTap(type: message.data['type'] as String? ?? '', notificationId: message.data['notificationId'] as String?);
+  PushTap _tapOf(RemoteMessage message) => PushTap(
+    type: message.data['type'] as String? ?? '',
+    notificationId: message.data['notificationId'] as String?,
+    conversationId: message.data['conversationId'] as String?,
+  );
 }
