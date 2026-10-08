@@ -1,3 +1,4 @@
+import 'package:amansi_push/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,8 @@ import 'package:rider_app/core/providers/driver_map_builder_provider.dart';
 import 'package:rider_app/core/providers/external_actions_provider.dart';
 import 'package:rider_app/core/providers/location_service_provider.dart';
 import 'package:rider_app/core/providers/network_providers.dart';
+import 'package:rider_app/core/push/push_gateway_provider.dart';
+import 'package:rider_app/core/push/push_token_api_provider.dart';
 import 'package:rider_app/core/time/clock_provider.dart';
 import 'package:rider_app/l10n/generated/app_localizations.dart';
 
@@ -35,6 +38,8 @@ class RiderTestApp {
   final FakeSupportRepository support = FakeSupportRepository();
   final FakeLocationService location = FakeLocationService();
   final FakeExternalActions external = FakeExternalActions();
+  final FakePushGateway pushGateway = FakePushGateway();
+  final FakePushTokenApi pushApi = FakePushTokenApi();
   final AuthTokenStore tokenStore = FakeAuthTokenStore(accessToken: 'access', refreshToken: 'refresh');
 
   List<Override> get overrides => [
@@ -47,6 +52,8 @@ class RiderTestApp {
     externalActionsProvider.overrideWithValue(external),
     driverMapBuilderProvider.overrideWithValue(fakeDriverMap),
     authTokenStoreProvider.overrideWithValue(tokenStore),
+    pushGatewayProvider.overrideWithValue(pushGateway),
+    pushTokenApiProvider.overrideWithValue(pushApi),
     clockProvider.overrideWithValue(() => testNow),
   ];
 

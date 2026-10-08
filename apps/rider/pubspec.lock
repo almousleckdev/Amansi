@@ -23,6 +23,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  amansi_push:
+    dependency: "direct main"
+    description:
+      path: "../../packages/push_messaging"
+      relative: true
+    source: path
+    version: "0.1.0"
   args:
     dependency: transitive
     description:
