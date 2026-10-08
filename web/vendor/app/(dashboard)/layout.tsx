@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
+import { PushManager } from "@/components/push/push-manager";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import { loadVendorProfile } from "@/lib/auth/load-profile";
 import { CHANGE_PASSWORD_PATH, REJECTED_PATH, SUSPENDED_PATH, WAITING_PATH } from "@/lib/auth/constants";
@@ -31,6 +32,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <AppSidebar />
         <SidebarInset>
           <AppHeader />
+          <PushManager />
           <main className="flex flex-1 flex-col gap-4 p-4 md:p-6">{children}</main>
         </SidebarInset>
       </SidebarProvider>
