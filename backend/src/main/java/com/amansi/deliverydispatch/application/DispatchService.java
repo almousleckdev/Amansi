@@ -139,6 +139,8 @@ public class DispatchService {
         offers.save(offer);
         offers.withdrawOthers(task.id(), offer.id(), now);
         assignments.open(task.id(), driverId, now);
+        events.publishEvent(new DeliveryMilestoneReached(
+            task.customerId(), task.orderReference(), DeliveryMilestone.RIDER_ASSIGNED));
         return task;
     }
 
@@ -179,6 +181,8 @@ public class DispatchService {
     private void failDispatch(DeliveryTask task) {
         task.failDispatch(clock.instant());
         saveTask(task);
+        events.publishEvent(new DispatchFailed(
+            task.id(), task.orderId(), task.orderReference(), task.businessId(), task.pickup().name()));
     }
 
     private Optional<NearbyDriver> nextCandidate(DeliveryTask task) {

@@ -92,9 +92,22 @@ public class DriverDeliveryService {
         if (task.status() == expected) {
             requireArrivalLocation(driverId, task, expected);
         }
+        var before = task.status();
         task.advance(expected, clock.instant());
         save(task);
+        if (task.status() != before) {
+            milestoneOf(task.status()).ifPresent(milestone -> events.publishEvent(
+                new DeliveryMilestoneReached(task.customerId(), task.orderReference(), milestone)));
+        }
         return viewFor(task);
+    }
+
+    private static Optional<DeliveryMilestone> milestoneOf(DeliveryStatus status) {
+        return switch (status) {
+            case PICKED_UP -> Optional.of(DeliveryMilestone.PICKED_UP);
+            case ARRIVED_AT_CUSTOMER -> Optional.of(DeliveryMilestone.ARRIVED_AT_CUSTOMER);
+            default -> Optional.empty();
+        };
     }
 
     @Transactional
