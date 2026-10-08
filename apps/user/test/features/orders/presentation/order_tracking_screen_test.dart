@@ -11,6 +11,9 @@ import 'package:user_app/features/orders/presentation/widgets/tracking_top_bar.d
 import '../../../core/platform/support/fake_external_actions.dart';
 import '../support/order_fixtures.dart';
 import '../support/orders_harness.dart';
+import 'package:amansi_chat/amansi_chat.dart';
+import 'package:amansi_chat/testing.dart';
+import '../../../support/chat_test_overrides.dart';
 
 void main() {
   setUp(() => TestWidgetsFlutterBinding.ensureInitialized());
@@ -23,14 +26,23 @@ void main() {
     TargetPlatform? platform,
     ArrivalWindowDto? estimatedArrival,
     DateTime? expediteRequestedAt,
+    FakeChatApi? chat,
   }) async {
     tester.view.physicalSize = const Size(1170, 3600);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final harness = OrdersHarness(actions: actions);
-    harness.orders.orders = [buildTrackedOrder(status: status, estimatedArrival: estimatedArrival, expediteRequestedAt: expediteRequestedAt)];
+    harness.orders.orders = [
+      buildTrackedOrder(status: status, estimatedArrival: estimatedArrival, expediteRequestedAt: expediteRequestedAt),
+    ];
     if (delivery != null) harness.tracking.trackings['order-1'] = buildTracking(status: delivery);
-    await tester.pumpWidget(harness.app(const OrderTrackingScreen(orderId: 'order-1'), platform: platform));
+    await tester.pumpWidget(
+      harness.app(
+        const OrderTrackingScreen(orderId: 'order-1'),
+        platform: platform,
+        overrides: chatTestOverrides(api: chat),
+      ),
+    );
     await tester.pumpAndSettle();
     return harness;
   }
@@ -51,7 +63,10 @@ void main() {
   testWidgets('shows the estimate from the restaurant preparation time before any rider is assigned', (tester) async {
     await open(
       tester,
-      estimatedArrival: ArrivalWindowDto(earliest: DateTime.utc(2026, 10, 5, 12, 40), latest: DateTime.utc(2026, 10, 5, 12, 55)),
+      estimatedArrival: ArrivalWindowDto(
+        earliest: DateTime.utc(2026, 10, 5, 12, 40),
+        latest: DateTime.utc(2026, 10, 5, 12, 55),
+      ),
     );
 
     expect(find.text('13:40–13:55'), findsWidgets);
@@ -63,7 +78,10 @@ void main() {
       tester,
       status: OrderStatus.readyForPickup,
       delivery: DeliveryStatus.enRouteToVendor,
-      estimatedArrival: ArrivalWindowDto(earliest: DateTime.utc(2026, 10, 5, 12, 40), latest: DateTime.utc(2026, 10, 5, 12, 55)),
+      estimatedArrival: ArrivalWindowDto(
+        earliest: DateTime.utc(2026, 10, 5, 12, 40),
+        latest: DateTime.utc(2026, 10, 5, 12, 55),
+      ),
     );
 
     expect(find.text('13:29–13:44'), findsWidgets);
@@ -86,7 +104,9 @@ void main() {
     expect(harness.map.last!.rider!.latitude, 12.655);
   });
 
-  testWidgets('a slow refresh keeps the same map on screen so the rider glides instead of the map reloading', (tester) async {
+  testWidgets('a slow refresh keeps the same map on screen so the rider glides instead of the map reloading', (
+    tester,
+  ) async {
     final harness = await open(tester, status: OrderStatus.readyForPickup, delivery: DeliveryStatus.enRouteToVendor);
     final mapBefore = tester.element(find.byKey(const Key('tracking_map')));
     harness.tracking.latency = const Duration(milliseconds: 800);
@@ -134,7 +154,7 @@ void main() {
 
   testWidgets('calls the restaurant and the rider', (tester) async {
     final actions = FakeExternalActions();
-    await open(tester, status: OrderStatus.readyForPickup, delivery: DeliveryStatus.assigned, actions: actions);
+    await open(tester, status: OrderStatus.readyForPickup, delivery: DeliveryStatus.pickedUp, actions: actions);
 
     await tester.tap(find.text('Appeler le restaurant'));
     await tester.pump();
@@ -148,7 +168,7 @@ void main() {
 
   testWidgets('the rider can also be messaged by SMS', (tester) async {
     final actions = FakeExternalActions();
-    await open(tester, status: OrderStatus.readyForPickup, delivery: DeliveryStatus.assigned, actions: actions);
+    await open(tester, status: OrderStatus.readyForPickup, delivery: DeliveryStatus.pickedUp, actions: actions);
 
     await tester.tap(find.text('Message livreur'));
     await tester.pumpAndSettle();
@@ -157,6 +177,67 @@ void main() {
 
     expect(actions.messaged, ['+22370000042']);
     expect(actions.calls, isEmpty);
+  });
+
+  testWidgets('the rider can be chatted with inside the app', (tester) async {
+    final chat = FakeChatApi()
+      ..detail = chatConversation(id: 'rider-chat', counterpartRole: ChatRole.rider, name: 'Moussa');
+    await open(tester, status: OrderStatus.readyForPickup, delivery: DeliveryStatus.pickedUp, chat: chat);
+
+    await tester.tap(find.text('Message livreur'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("Discuter dans l'application"));
+    await tester.pumpAndSettle();
+
+    expect(chat.calls, contains('open:order-1:RIDER'));
+    expect(find.byType(ChatConversationScreen), findsOneWidget);
+    expect(find.text('Moussa'), findsOneWidget);
+  });
+
+  testWidgets('says so when the chat with the rider is not available', (tester) async {
+    final chat = FakeChatApi()
+      ..openFailure = const ChatApiException(
+        status: 409,
+        code: 'CHAT_RIDER_NOT_ASSIGNED',
+        message: 'A rider has not accepted this order yet.',
+      );
+    await open(tester, status: OrderStatus.readyForPickup, delivery: DeliveryStatus.pickedUp, chat: chat);
+
+    await tester.tap(find.text('Message livreur'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("Discuter dans l'application"));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ChatConversationScreen), findsNothing);
+    expect(find.text("Cette conversation n'est pas disponible pour le moment."), findsOneWidget);
+  });
+
+  testWidgets('the rider cannot be contacted until the order has been picked up', (tester) async {
+    for (final status in [DeliveryStatus.assigned, DeliveryStatus.enRouteToVendor, DeliveryStatus.arrivedAtVendor]) {
+      await open(tester, status: OrderStatus.readyForPickup, delivery: status);
+
+      await tester.tap(find.text('Message livreur'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Appeler le livreur'), findsNothing, reason: status.name);
+      expect(find.text("Discuter dans l'application"), findsNothing, reason: status.name);
+
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('the rider can be contacted from pickup until the delivery', (tester) async {
+    for (final status in [DeliveryStatus.pickedUp, DeliveryStatus.enRouteToCustomer, DeliveryStatus.arrivedAtCustomer]) {
+      await open(tester, status: OrderStatus.readyForPickup, delivery: status);
+
+      await tester.tap(find.text('Message livreur'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Appeler le livreur'), findsOneWidget, reason: status.name);
+      expect(find.text("Discuter dans l'application"), findsOneWidget, reason: status.name);
+
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('shows the four quick actions of the design', (tester) async {
@@ -252,8 +333,7 @@ void main() {
     expect(harness.orders.cancelReasons, isEmpty);
   });
 
-  Finder topBarButtons() =>
-      find.descendant(of: find.byType(TrackingTopBar), matching: find.byType(AmansiCircleButton));
+  Finder topBarButtons() => find.descendant(of: find.byType(TrackingTopBar), matching: find.byType(AmansiCircleButton));
 
   testWidgets('a cancel button is always in view in the top bar while the restaurant prepares', (tester) async {
     final harness = await open(tester);

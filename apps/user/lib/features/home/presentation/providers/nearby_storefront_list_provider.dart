@@ -7,14 +7,13 @@ class NearbyStorefrontListNotifier extends AutoDisposeAsyncNotifier<List<Storefr
   @override
   Future<List<StorefrontLocationDto>> build() async {
     final address = await ref.watch(selectedAddressProvider.future);
-    return ref.read(storefrontRepositoryProvider).listNearby(
-          latitude: address?.latitude,
-          longitude: address?.longitude,
-        );
+    return ref
+        .read(storefrontRepositoryProvider)
+        .listNearby(latitude: address?.latitude, longitude: address?.longitude);
   }
 }
 
-final nearbyStorefrontListProvider = AsyncNotifierProvider.autoDispose<
-    NearbyStorefrontListNotifier, List<StorefrontLocationDto>>(
-  NearbyStorefrontListNotifier.new,
-);
+final nearbyStorefrontListProvider =
+    AsyncNotifierProvider.autoDispose<NearbyStorefrontListNotifier, List<StorefrontLocationDto>>(
+      NearbyStorefrontListNotifier.new,
+    );

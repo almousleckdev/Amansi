@@ -1100,6 +1100,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get favoriteAction => 'Ajouter aux favoris';
 
   @override
+  String get chatListAction => 'Messages';
+
+  @override
+  String get trackingChatInApp => 'Discuter dans l\'application';
+
+  @override
+  String get chatUnavailableMessage =>
+      'Cette conversation n\'est pas disponible pour le moment.';
+
+  @override
   String get chatAction => 'Discuter avec le restaurant';
 
   @override
@@ -2173,4 +2183,37 @@ class AppLocalizationsFr extends AppLocalizations {
   String refundAmountLabel(String amount) {
     return 'Montant remboursé : $amount';
   }
+
+  @override
+  String get wishlistTitle => 'Liste de souhaits';
+
+  @override
+  String get wishlistEmpty => 'Aucun restaurant enregistré';
+
+  @override
+  String get wishlistEmptyMessage =>
+      'Touchez le cœur d\'un restaurant pour l\'enregistrer ici.';
+
+  @override
+  String get wishlistAdded => 'Ajouté à votre liste de souhaits';
+
+  @override
+  String get wishlistRemoved => 'Retiré de votre liste de souhaits';
+
+  @override
+  String get wishlistUnavailable => 'Indisponible pour le moment';
+
+  @override
+  String get wishlistRemoveAction => 'Retirer de la liste de souhaits';
+
+  @override
+  String get wishlistAddAction => 'Ajouter à la liste de souhaits';
+
+  @override
+  String get errorWishlistFull =>
+      'Votre liste de souhaits est pleine. Retirez un restaurant avant d\'en ajouter un autre.';
+
+  @override
+  String get chatNoOrderMessage =>
+      'Passez une commande pour discuter avec ce restaurant.';
 }

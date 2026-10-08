@@ -9,7 +9,6 @@ class CategoryListNotifier extends AutoDisposeAsyncNotifier<List<CategoryDto>> {
   }
 }
 
-final categoryListProvider =
-    AsyncNotifierProvider.autoDispose<CategoryListNotifier, List<CategoryDto>>(
+final categoryListProvider = AsyncNotifierProvider.autoDispose<CategoryListNotifier, List<CategoryDto>>(
   CategoryListNotifier.new,
 );

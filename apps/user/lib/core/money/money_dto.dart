@@ -5,13 +5,10 @@ class MoneyDto {
 
   factory MoneyDto.zero(String currency) => MoneyDto(amountMinorUnits: 0, currency: currency);
 
-  static MoneyDto? tryFromJson(Object? json) =>
-      json == null ? null : MoneyDto.fromJson(json as Map<String, dynamic>);
+  static MoneyDto? tryFromJson(Object? json) => json == null ? null : MoneyDto.fromJson(json as Map<String, dynamic>);
 
-  factory MoneyDto.fromJson(Map<String, dynamic> json) => MoneyDto(
-        amountMinorUnits: (json['amountMinorUnits'] as num).toInt(),
-        currency: json['currency'] as String,
-      );
+  factory MoneyDto.fromJson(Map<String, dynamic> json) =>
+      MoneyDto(amountMinorUnits: (json['amountMinorUnits'] as num).toInt(), currency: json['currency'] as String);
 
   final int amountMinorUnits;
   final String currency;
@@ -23,8 +20,7 @@ class MoneyDto {
     return MoneyDto(amountMinorUnits: amountMinorUnits + other.amountMinorUnits, currency: currency);
   }
 
-  MoneyDto operator *(int factor) =>
-      MoneyDto(amountMinorUnits: amountMinorUnits * factor, currency: currency);
+  MoneyDto operator *(int factor) => MoneyDto(amountMinorUnits: amountMinorUnits * factor, currency: currency);
 
   String format(String localeName) => '${formatAmount(localeName)} $symbol';
 

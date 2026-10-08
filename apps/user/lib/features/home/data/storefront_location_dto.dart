@@ -4,6 +4,7 @@ import 'day_hours_dto.dart';
 class StorefrontLocationDto {
   const StorefrontLocationDto({
     required this.id,
+    required this.businessId,
     required this.name,
     required this.address,
     required this.latitude,
@@ -23,6 +24,7 @@ class StorefrontLocationDto {
   });
 
   final String id;
+  final String businessId;
   final String name;
   final String address;
   final double latitude;
@@ -44,6 +46,7 @@ class StorefrontLocationDto {
     final business = json['business'] as Map<String, dynamic>;
     return StorefrontLocationDto(
       id: json['id'] as String,
+      businessId: business['id'] as String,
       name: json['name'] as String,
       address: json['address'] as String,
       latitude: (json['latitude'] as num).toDouble(),
@@ -57,9 +60,7 @@ class StorefrontLocationDto {
       businessCoverImageUrl: business['coverImageUrl'] as String?,
       rating: json['rating'] == null ? null : RatingSummaryDto.fromJson(json['rating'] as Map<String, dynamic>),
       availability: json['availability'] as String,
-      nextOpensAt: json['nextOpensAt'] != null
-          ? DateTime.parse(json['nextOpensAt'] as String)
-          : null,
+      nextOpensAt: json['nextOpensAt'] != null ? DateTime.parse(json['nextOpensAt'] as String) : null,
       distanceMeters: (json['distanceMeters'] as num?)?.toDouble(),
       acceptsBookings: json['acceptsBookings'] as bool? ?? false,
       canOrder: json['canOrder'] as bool,

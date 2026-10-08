@@ -76,9 +76,9 @@ class OrderTrackingSheet extends ConsumerWidget {
               onEditAddress: tracking.canEditAddress ? () => editDeliveryDetails(context, ref, order) : null,
               onExpedite: tracking.canExpedite ? () => expediteOrder(context, ref, order.id) : null,
               onCallRestaurant: restaurantPhone == null ? null : () => callPhone(context, ref, restaurantPhone),
-              onContactRider: driver == null || tracking.stage.isClosed
+              onContactRider: driver == null || tracking.stage.isClosed || !tracking.hasBeenPickedUp
                   ? null
-                  : () => contactRider(context, ref, driver.phoneNumber),
+                  : () => contactRider(context, ref, orderId: order.id, phoneNumber: driver.phoneNumber),
             ),
             if (tracking.showsDeliveryCode && code != null) ...[
               const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),

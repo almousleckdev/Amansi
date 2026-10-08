@@ -1,3 +1,4 @@
+import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,11 +20,18 @@ class CustomerPushReactions {
     ref.invalidate(notificationsProvider);
     ref.invalidate(activeOrderIdProvider);
     ref.invalidate(orderHistoryProvider);
+    ref.invalidate(chatUnreadProvider);
+    if (ref.exists(chatListProvider)) ref.read(chatListProvider.notifier).refresh();
   }
 
   void onTap(PushTap push) {
     onArrival(push);
     if (!context.mounted) return;
+    final conversationId = push.conversationId;
+    if (push.type == 'CHAT_MESSAGE' && conversationId != null) {
+      ChatNavigation.openConversation(context, conversationId);
+      return;
+    }
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotificationsScreen()));
   }
 }

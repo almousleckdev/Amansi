@@ -22,6 +22,7 @@ StorefrontLocationDto buildLocation({
   List<DayHoursDto>? openingHours,
 }) =>
     StorefrontLocationDto(
+      businessId: 'business-1',
       id: id,
       name: 'ACI 2000',
       address: 'ACI 2000, Bamako',

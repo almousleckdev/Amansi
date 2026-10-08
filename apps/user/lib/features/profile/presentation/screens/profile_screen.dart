@@ -6,6 +6,7 @@ import '../../../addresses/presentation/screens/address_list_screen.dart';
 import '../../../feedback/presentation/screens/feedback_screen.dart';
 import '../../../invoices/presentation/screens/invoices_screen.dart';
 import '../../../reviews/presentation/screens/my_reviews_screen.dart';
+import '../../../wishlist/presentation/screens/wishlist_screen.dart';
 import '../actions/account_session_actions.dart';
 import '../providers/customer_profile_provider.dart';
 import 'my_account_screen.dart';
@@ -85,6 +86,11 @@ class ProfileScreen extends ConsumerWidget {
                   icon: AmansiIcons.review,
                   label: l10n.myReviewsTitle,
                   onTap: () => _open(context, const MyReviewsScreen()),
+                ),
+                _ProfileFeatureTile(
+                  icon: AmansiIcons.favorite,
+                  label: l10n.wishlistTitle,
+                  onTap: () => _open(context, const WishlistScreen()),
                 ),
                 _ProfileFeatureTile(
                   icon: AmansiIcons.orders,

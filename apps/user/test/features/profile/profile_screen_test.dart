@@ -10,21 +10,26 @@ import 'package:user_app/features/feedback/presentation/screens/feedback_screen.
 import 'package:user_app/features/profile/presentation/screens/my_account_screen.dart';
 import 'package:user_app/features/profile/presentation/screens/profile_screen.dart';
 import 'package:user_app/features/profile/presentation/screens/settings_screen.dart';
+import 'package:user_app/features/wishlist/presentation/screens/wishlist_screen.dart';
 import 'package:user_app/features/user_auth/presentation/screens/phone_entry_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../addresses/support/fakes.dart';
+import '../wishlist/support/fake_wishlist_repository.dart';
 import '../user_auth/support/fakes.dart';
 import 'support/fakes.dart';
 import '../../support/push_test_overrides.dart';
+import '../../support/chat_test_overrides.dart';
 
 Widget _harness(FakeCustomerProfileRepository repository, {TargetPlatform platform = TargetPlatform.android}) {
   return ProviderScope(
     overrides: [
       ...pushTestOverrides(),
+      ...chatTestOverrides(),
       addressRepositoryProvider.overrideWithValue(FakeAddressRepository()),
       selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
       customerProfileRepositoryProvider.overrideWithValue(repository),
+      wishlistRepositoryProvider.overrideWithValue(FakeWishlistRepository()),
       authTokenStoreProvider.overrideWithValue(FakeAuthTokenStore()),
     ],
     child: MaterialApp(
@@ -238,5 +243,14 @@ void main() {
     expect(find.byIcon(CupertinoIcons.delete), findsOneWidget);
     expect(find.byIcon(Icons.person_add_alt_outlined), findsNothing);
     expect(find.byIcon(Icons.delete_outline), findsNothing);
+  });
+
+  testWidgets('My Features lists the wishlist and opens it', (tester) async {
+    final l10n = await _pumpProfile(tester);
+
+    await tester.tap(find.text(l10n.wishlistTitle));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(WishlistScreen), findsOneWidget);
   });
 }

@@ -41,10 +41,7 @@ class GroupedRow extends StatelessWidget {
     return AmansiTappable(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AmansiSpacing.m,
-          vertical: AmansiSpacing.m,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: AmansiSpacing.m),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [

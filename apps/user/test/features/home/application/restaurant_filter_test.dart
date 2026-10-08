@@ -12,6 +12,7 @@ StorefrontLocationDto _location(
   String branch = 'Main',
 }) =>
     StorefrontLocationDto(
+      businessId: 'business-1',
       id: name,
       name: branch,
       address: address,

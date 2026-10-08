@@ -1,3 +1,4 @@
+import '../../features/wishlist/data/wishlist_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../platform/app_identity_headers.dart';
@@ -41,10 +42,10 @@ final apiClientProvider = Provider<ApiClient>((ref) {
       tokenStore: ref.watch(authTokenStoreProvider),
       onSessionExpired: () {
         ref.invalidate(hasStoredSessionProvider);
-        ref.read(rootNavigatorKeyProvider).currentState?.pushAndRemoveUntil(
-          MaterialPageRoute<void>(builder: (_) => const PhoneEntryScreen()),
-          (_) => false,
-        );
+        ref
+            .read(rootNavigatorKeyProvider)
+            .currentState
+            ?.pushAndRemoveUntil(MaterialPageRoute<void>(builder: (_) => const PhoneEntryScreen()), (_) => false);
       },
     ),
   );
@@ -82,6 +83,10 @@ final placeAutocompleteServiceProvider = Provider<PlaceAutocompleteService>((ref
 
 final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
   return CategoryRepository(ref.watch(apiClientProvider));
+});
+
+final wishlistRepositoryProvider = Provider<WishlistRepository>((ref) {
+  return WishlistRepository(ref.watch(apiClientProvider));
 });
 
 final storefrontRepositoryProvider = Provider<StorefrontRepository>((ref) {

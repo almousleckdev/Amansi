@@ -478,6 +478,9 @@
   "infoStatusLabel": "Statut",
   "infoDistanceLabel": "Distance",
   "favoriteAction": "Ajouter aux favoris",
+  "chatListAction": "Messages",
+  "trackingChatInApp": "Discuter dans l'application",
+  "chatUnavailableMessage": "Cette conversation n'est pas disponible pour le moment.",
   "chatAction": "Discuter avec le restaurant",
   "shareAction": "Partager",
   "infoDetailsTitle": "Informations",
@@ -953,5 +956,15 @@
   "refundAmountLabel": "Montant remboursé : {amount}",
   "@refundAmountLabel": {
     "placeholders": { "amount": { "type": "String" } }
-  }
+  },
+  "wishlistTitle": "Liste de souhaits",
+  "wishlistEmpty": "Aucun restaurant enregistré",
+  "wishlistEmptyMessage": "Touchez le cœur d'un restaurant pour l'enregistrer ici.",
+  "wishlistAdded": "Ajouté à votre liste de souhaits",
+  "wishlistRemoved": "Retiré de votre liste de souhaits",
+  "wishlistUnavailable": "Indisponible pour le moment",
+  "wishlistRemoveAction": "Retirer de la liste de souhaits",
+  "wishlistAddAction": "Ajouter à la liste de souhaits",
+  "errorWishlistFull": "Votre liste de souhaits est pleine. Retirez un restaurant avant d'en ajouter un autre.",
+  "chatNoOrderMessage": "Passez une commande pour discuter avec ce restaurant."
 }

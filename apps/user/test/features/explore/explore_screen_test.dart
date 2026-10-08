@@ -45,6 +45,7 @@ extension on StorefrontLocationDto {
     bool? acceptsBookings,
   }) =>
       StorefrontLocationDto(
+        businessId: 'business-1',
         id: id,
         name: this.name,
         address: address,

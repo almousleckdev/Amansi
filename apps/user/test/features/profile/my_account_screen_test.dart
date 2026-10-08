@@ -16,6 +16,7 @@ import 'package:user_app/l10n/generated/app_localizations.dart';
 import '../user_auth/support/fakes.dart';
 import 'support/fakes.dart';
 import '../../support/push_test_overrides.dart';
+import '../../support/chat_test_overrides.dart';
 
 Widget _harness(
   FakeCustomerProfileRepository repository, {
@@ -26,6 +27,7 @@ Widget _harness(
   return ProviderScope(
     overrides: [
       ...pushTestOverrides(gateway: pushGateway, api: pushApi),
+      ...chatTestOverrides(),
       customerProfileRepositoryProvider.overrideWithValue(repository),
       authTokenStoreProvider.overrideWithValue(FakeAuthTokenStore()),
     ],

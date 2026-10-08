@@ -407,6 +407,9 @@
   "infoStatusLabel": "Status",
   "infoDistanceLabel": "Distance",
   "favoriteAction": "Add to favorites",
+  "chatListAction": "Messages",
+  "trackingChatInApp": "Chat in the app",
+  "chatUnavailableMessage": "This chat is not available right now.",
   "chatAction": "Chat with the restaurant",
   "shareAction": "Share",
   "infoDetailsTitle": "Details",
@@ -882,5 +885,15 @@
   "refundAmountLabel": "Refund amount: {amount}",
   "@refundAmountLabel": {
     "placeholders": { "amount": { "type": "String" } }
-  }
+  },
+  "wishlistTitle": "Wishlist",
+  "wishlistEmpty": "No saved restaurants yet",
+  "wishlistEmptyMessage": "Tap the heart on a restaurant to save it here.",
+  "wishlistAdded": "Saved to your wishlist",
+  "wishlistRemoved": "Removed from your wishlist",
+  "wishlistUnavailable": "Not available right now",
+  "wishlistRemoveAction": "Remove from wishlist",
+  "wishlistAddAction": "Add to wishlist",
+  "errorWishlistFull": "Your wishlist is full. Remove a restaurant before adding another.",
+  "chatNoOrderMessage": "Place an order to chat with this restaurant."
 }

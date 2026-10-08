@@ -2000,6 +2000,24 @@ abstract class AppLocalizations {
   /// **'Ajouter aux favoris'**
   String get favoriteAction;
 
+  /// No description provided for @chatListAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages'**
+  String get chatListAction;
+
+  /// No description provided for @trackingChatInApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discuter dans l\'application'**
+  String get trackingChatInApp;
+
+  /// No description provided for @chatUnavailableMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette conversation n\'est pas disponible pour le moment.'**
+  String get chatUnavailableMessage;
+
   /// No description provided for @chatAction.
   ///
   /// In fr, this message translates to:
@@ -3859,6 +3877,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Montant remboursé : {amount}'**
   String refundAmountLabel(String amount);
+
+  /// No description provided for @wishlistTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Liste de souhaits'**
+  String get wishlistTitle;
+
+  /// No description provided for @wishlistEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun restaurant enregistré'**
+  String get wishlistEmpty;
+
+  /// No description provided for @wishlistEmptyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez le cœur d\'un restaurant pour l\'enregistrer ici.'**
+  String get wishlistEmptyMessage;
+
+  /// No description provided for @wishlistAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouté à votre liste de souhaits'**
+  String get wishlistAdded;
+
+  /// No description provided for @wishlistRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retiré de votre liste de souhaits'**
+  String get wishlistRemoved;
+
+  /// No description provided for @wishlistUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indisponible pour le moment'**
+  String get wishlistUnavailable;
+
+  /// No description provided for @wishlistRemoveAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer de la liste de souhaits'**
+  String get wishlistRemoveAction;
+
+  /// No description provided for @wishlistAddAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter à la liste de souhaits'**
+  String get wishlistAddAction;
+
+  /// No description provided for @errorWishlistFull.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre liste de souhaits est pleine. Retirez un restaurant avant d\'en ajouter un autre.'**
+  String get errorWishlistFull;
+
+  /// No description provided for @chatNoOrderMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passez une commande pour discuter avec ce restaurant.'**
+  String get chatNoOrderMessage;
 }
 
 class _AppLocalizationsDelegate

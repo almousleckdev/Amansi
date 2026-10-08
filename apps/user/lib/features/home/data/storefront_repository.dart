@@ -11,25 +11,16 @@ class StorefrontRepository {
   Future<List<StorefrontLocationDto>> listNearby({double? latitude, double? longitude, String? categoryId}) async {
     final response = await _client.get(
       _basePath,
-      queryParameters: {
-        'lat': ?latitude,
-        'lng': ?longitude,
-        'categoryId': ?categoryId,
-      },
+      queryParameters: {'lat': ?latitude, 'lng': ?longitude, 'categoryId': ?categoryId},
     );
     final items = (response.data as Map<String, dynamic>)['items'] as List;
-    return items
-        .map((json) => StorefrontLocationDto.fromJson(json as Map<String, dynamic>))
-        .toList();
+    return items.map((json) => StorefrontLocationDto.fromJson(json as Map<String, dynamic>)).toList();
   }
 
   Future<RestaurantMenuDto> fetchMenu(String locationId, {double? latitude, double? longitude}) async {
     final response = await _client.get(
       '$_basePath/$locationId/menu',
-      queryParameters: {
-        'lat': ?latitude,
-        'lng': ?longitude,
-      },
+      queryParameters: {'lat': ?latitude, 'lng': ?longitude},
     );
     return RestaurantMenuDto.fromJson(response.data as Map<String, dynamic>);
   }

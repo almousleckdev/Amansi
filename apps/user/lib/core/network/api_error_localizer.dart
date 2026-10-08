@@ -3,11 +3,7 @@ import '../../l10n/generated/app_localizations.dart';
 import 'api_error_kind.dart';
 import 'api_exception.dart';
 
-String localizeApiError(
-  BuildContext context,
-  ApiException exception, {
-  String? invalidCredentialsMessage,
-}) {
+String localizeApiError(BuildContext context, ApiException exception, {String? invalidCredentialsMessage}) {
   final l10n = AppLocalizations.of(context);
   switch (exception.kind) {
     case ApiErrorKind.accountNotFound:
@@ -34,6 +30,7 @@ String localizeApiError(
         'ALREADY_REVIEWED' => l10n.reviewAlready,
         'ORDER_NOT_REVIEWABLE' => l10n.reviewNotAvailable,
         'ORDER_NOT_REMOVABLE' => l10n.errorOrderNotRemovable,
+        'WISHLIST_FULL' => l10n.errorWishlistFull,
         _ => exception.detail ?? l10n.errorGeneric,
       };
     case ApiErrorKind.passwordNotSet:

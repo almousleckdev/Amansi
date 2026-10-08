@@ -1,6 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import 'chat_button.dart';
 import 'notifications_button.dart';
 
 class HomeHeader extends StatelessWidget {
@@ -11,6 +12,7 @@ class HomeHeader extends StatelessWidget {
     required this.onChatTap,
     required this.onNotificationsTap,
     required this.unreadCount,
+    required this.chatUnreadCount,
     required this.onSearchTap,
   });
 
@@ -21,6 +23,7 @@ class HomeHeader extends StatelessWidget {
   final VoidCallback onChatTap;
   final VoidCallback onNotificationsTap;
   final int unreadCount;
+  final int chatUnreadCount;
   final VoidCallback onSearchTap;
 
   @override
@@ -65,16 +68,13 @@ class HomeHeader extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: AmansiSpacing.s),
-                  NotificationsButton(unreadCount: unreadCount, onPressed: onNotificationsTap, tooltip: l10n.notificationsTitle),
-                  const SizedBox(width: AmansiSpacing.s),
-                  AmansiCircleButton(
-                    icon: AmansiIcons.chat,
-                    diameter: 36,
-                    iconSize: 20,
-                    tooltip: l10n.chatAction,
-                    backgroundColor: Colors.white.withValues(alpha: 0.18),
-                    onPressed: onChatTap,
+                  NotificationsButton(
+                    unreadCount: unreadCount,
+                    onPressed: onNotificationsTap,
+                    tooltip: l10n.notificationsTitle,
                   ),
+                  const SizedBox(width: AmansiSpacing.s),
+                  ChatButton(unreadCount: chatUnreadCount, onPressed: onChatTap, tooltip: l10n.chatListAction),
                 ],
               ),
               const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),

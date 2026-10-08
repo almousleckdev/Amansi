@@ -15,7 +15,11 @@ class ResultsMessage extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.l),
       child: Column(
         children: [
-          Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AmansiColors.textMuted)),
+          Text(
+            text,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AmansiColors.textMuted),
+          ),
           if (label != null) AmansiTextButton(label: label, onPressed: onAction),
         ],
       ),

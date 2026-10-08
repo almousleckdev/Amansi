@@ -10,7 +10,12 @@ import '../../data/storefront_location_dto.dart';
 import '../../data/storefront_status.dart';
 
 class StorefrontRestaurantCard extends StatelessWidget {
-  const StorefrontRestaurantCard({super.key, required this.location, this.offers = LocationOffersDto.none, this.pricing});
+  const StorefrontRestaurantCard({
+    super.key,
+    required this.location,
+    this.offers = LocationOffersDto.none,
+    this.pricing,
+  });
 
   final StorefrontLocationDto location;
   final LocationOffersDto offers;
@@ -20,11 +25,7 @@ class StorefrontRestaurantCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isOpen = location.availability == 'OPEN';
-    final detail = describeAvailability(
-      l10n,
-      availability: location.availability,
-      nextOpensAt: location.nextOpensAt,
-    );
+    final detail = describeAvailability(l10n, availability: location.availability, nextOpensAt: location.nextOpensAt);
     final distance = location.distanceMeters;
     final localeName = Localizations.localeOf(context).languageCode;
     return AmansiRestaurantCard(
@@ -43,9 +44,9 @@ class StorefrontRestaurantCard extends StatelessWidget {
       offerTags: offerChips(l10n, offers, Localizations.localeOf(context).languageCode),
       canOrder: location.canOrder,
       cannotOrderReasonText: describeCannotOrderReason(l10n, location.cannotOrderReason),
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => RestaurantScreen(locationId: location.id)),
-      ),
+      onTap: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => RestaurantScreen(locationId: location.id))),
     );
   }
 

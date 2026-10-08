@@ -1,3 +1,4 @@
+import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -88,7 +89,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             onNotificationsTap: () =>
                 Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotificationsScreen())),
             unreadCount: ref.watch(unreadCountProvider).valueOrNull ?? 0,
-            onChatTap: () => showAmansiMessage(context, l10n.featureComingSoonMessage),
+            chatUnreadCount: ref.watch(chatUnreadProvider).valueOrNull ?? 0,
+            onChatTap: () => ChatNavigation.openList(context),
             onSearchTap: _openSearch,
             locationLabel: selectedAddress.when(
               loading: () => const ShimmerLine(width: 120),

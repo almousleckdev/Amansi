@@ -25,6 +25,10 @@ import '../promotions/support/fake_promotions_repository.dart';
 import '../cart/support/fakes.dart';
 import '../restaurant/support/fakes.dart';
 import 'support/fakes.dart';
+import 'package:amansi_chat/amansi_chat.dart';
+import 'package:amansi_chat/testing.dart';
+import 'package:user_app/features/home/presentation/widgets/chat_button.dart';
+import '../../support/chat_test_overrides.dart';
 
 Widget _harness({
   List<CategoryDto> categories = const [],
@@ -33,11 +37,13 @@ Widget _harness({
   FakeCategoryRepository? categoryRepository,
   FakeStorefrontRepository? storefrontRepository,
   FakeNotificationsRepository? notifications,
+  FakeChatApi? chatApi,
 }) {
   final categoryRepo = categoryRepository ?? (FakeCategoryRepository()..categories = categories);
   final storefrontRepo = storefrontRepository ?? (FakeStorefrontRepository()..locations = restaurants);
   return ProviderScope(
     overrides: [
+      ...chatTestOverrides(api: chatApi),
       envConfigProvider.overrideWithValue(
         const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'test-key'),
       ),
@@ -77,7 +83,9 @@ void main() {
 
   testWidgets('renders each category with its icon', (tester) async {
     await tester.pumpWidget(
-      _harness(categories: const [CategoryDto(id: 'c1', name: 'Desserts', slug: 'desserts')]),
+      _harness(
+        categories: const [CategoryDto(id: 'c1', name: 'Desserts', slug: 'desserts')],
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -98,6 +106,7 @@ void main() {
       _harness(
         restaurants: const [
           StorefrontLocationDto(
+            businessId: 'business-1',
             id: 'loc-1',
             name: 'Main branch',
             address: 'ACI 2000',
@@ -122,6 +131,7 @@ void main() {
       _harness(
         restaurants: const [
           StorefrontLocationDto(
+            businessId: 'business-1',
             id: 'loc-1',
             name: 'Main branch',
             address: 'ACI 2000',
@@ -178,6 +188,7 @@ void main() {
     storefrontRepo.listError = null;
     storefrontRepo.locations = const [
       StorefrontLocationDto(
+        businessId: 'business-1',
         id: 'loc-1',
         name: 'Main branch',
         address: 'ACI 2000',
@@ -195,7 +206,9 @@ void main() {
     expect(find.text('Chez Fatou'), findsOneWidget);
   });
 
-  testWidgets('tapping the search bar sends the customer to Explore to search, without a keyboard here', (tester) async {
+  testWidgets('tapping the search bar sends the customer to Explore to search, without a keyboard here', (
+    tester,
+  ) async {
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(tester.element(find.byType(HomeScreen)));
@@ -226,14 +239,18 @@ void main() {
 
     expect(find.text(l10n.searchAction), findsOneWidget);
     expect(find.text(l10n.searchRestaurantHint), findsOneWidget);
-    final header = tester.widget<DecoratedBox>(find.descendant(of: find.byType(HomeHeader), matching: find.byType(DecoratedBox)).first);
+    final header = tester.widget<DecoratedBox>(
+      find.descendant(of: find.byType(HomeHeader), matching: find.byType(DecoratedBox)).first,
+    );
     final gradient = (header.decoration as BoxDecoration).gradient! as LinearGradient;
     expect(gradient.colors, [AmansiColors.primary, AmansiColors.primarySoft]);
   });
 
   testWidgets('categories are shown ten at a time in two rows, with dots when there are more', (tester) async {
     await tester.pumpWidget(
-      _harness(categories: [for (var i = 1; i <= 12; i++) CategoryDto(id: 'c$i', name: 'Cat $i', slug: 'cat-$i')]),
+      _harness(
+        categories: [for (var i = 1; i <= 12; i++) CategoryDto(id: 'c$i', name: 'Cat $i', slug: 'cat-$i')],
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -278,7 +295,11 @@ void main() {
   testWidgets('a restaurant card shows its rating, distance, status and the table booking tag', (tester) async {
     final storefrontRepo = FakeStorefrontRepository()
       ..locations = [
-        buildLocation(rating: const RatingSummaryDto(average: 4.7, count: 124), distanceMeters: 1200, acceptsBookings: true),
+        buildLocation(
+          rating: const RatingSummaryDto(average: 4.7, count: 124),
+          distanceMeters: 1200,
+          acceptsBookings: true,
+        ),
       ];
     await tester.pumpWidget(_harness(storefrontRepository: storefrontRepo));
     await tester.pumpAndSettle();
@@ -289,7 +310,10 @@ void main() {
     expect(find.text('1.2 km'), findsOneWidget);
     expect(find.text(l10n.openStatusLabel), findsOneWidget);
     expect(find.text(l10n.tableBookingTag), findsNWidgets(2));
-    expect(find.descendant(of: find.byType(AmansiRestaurantCard), matching: find.text(l10n.tableBookingTag)), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(AmansiRestaurantCard), matching: find.text(l10n.tableBookingTag)),
+      findsOneWidget,
+    );
     expect(find.text('ACI 2000, Bamako'), findsOneWidget);
   });
 
@@ -321,9 +345,7 @@ void main() {
   testWidgets('a restaurant that cannot take orders still opens so the customer sees why', (tester) async {
     final storefrontRepo = FakeStorefrontRepository()
       ..locations = [buildLocation(canOrder: false, cannotOrderReason: 'LOCATION_CLOSED')]
-      ..menu = buildMenu(
-        location: buildLocation(canOrder: false, cannotOrderReason: 'LOCATION_CLOSED'),
-      );
+      ..menu = buildMenu(location: buildLocation(canOrder: false, cannotOrderReason: 'LOCATION_CLOSED'));
     await tester.pumpWidget(_harness(storefrontRepository: storefrontRepo));
     await tester.pumpAndSettle();
 
@@ -354,7 +376,9 @@ void main() {
     expect(find.text('Awa Traoré'), findsNothing);
   });
 
-  testWidgets('a long address is cut with an ellipsis instead of wrapping or pushing the chat button away', (tester) async {
+  testWidgets('a long address is cut with an ellipsis instead of wrapping or pushing the chat button away', (
+    tester,
+  ) async {
     final addressRepository = FakeAddressRepository()
       ..addresses = [buildAddress(landmark: 'A very long address ' * 12, isDefault: true)];
     await tester.pumpWidget(_harness(addressRepository: addressRepository));
@@ -365,15 +389,31 @@ void main() {
     expect(chat.dx, lessThanOrEqualTo(tester.view.physicalSize.width / tester.view.devicePixelRatio));
   });
 
-  testWidgets('keeps the chat button in the header and says chat is coming soon', (tester) async {
-    await tester.pumpWidget(_harness());
+  testWidgets('the chat button opens the messages with Amansi Support first', (tester) async {
+    final chatApi = FakeChatApi()
+      ..list = [chatConversation(id: 'support', isSupport: true), chatConversation(id: 'c-1')];
+    await tester.pumpWidget(_harness(chatApi: chatApi));
     await tester.pumpAndSettle();
-    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
 
-    await tester.tap(find.byType(AmansiCircleButton).last);
-    await tester.pump();
+    await tester.tap(find.byType(ChatButton));
+    await tester.pumpAndSettle();
 
-    expect(find.text(l10n.featureComingSoonMessage), findsOneWidget);
+    expect(find.byType(ChatListScreen), findsOneWidget);
+    expect(find.text('Amansi Support'), findsOneWidget);
+  });
+
+  testWidgets('the chat button shows how many messages are unread', (tester) async {
+    await tester.pumpWidget(_harness(chatApi: FakeChatApi()..unread = 7));
+    await tester.pumpAndSettle();
+
+    expect(find.descendant(of: find.byKey(ChatButton.badgeKey), matching: find.text('7')), findsOneWidget);
+  });
+
+  testWidgets('the chat button shows no badge when nothing is unread', (tester) async {
+    await tester.pumpWidget(_harness(chatApi: FakeChatApi()..unread = 0));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(ChatButton.badgeKey), findsNothing);
   });
 
   testWidgets('the bell opens the notifications and shows how many are unread', (tester) async {
@@ -432,7 +472,9 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(AmansiRefreshableList),
-          matching: find.byWidgetPredicate((widget) => widget is ColoredBox && widget.color == AmansiColors.primarySoft),
+          matching: find.byWidgetPredicate(
+            (widget) => widget is ColoredBox && widget.color == AmansiColors.primarySoft,
+          ),
         ),
         findsNothing,
       );

@@ -17,10 +17,9 @@ class ErrorRetryView extends ConsumerWidget {
   Future<void> _logInAgain(BuildContext context, WidgetRef ref) async {
     await ref.read(authTokenStoreProvider).clear();
     if (!context.mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const PhoneEntryScreen()),
-      (route) => false,
-    );
+    Navigator.of(
+      context,
+    ).pushAndRemoveUntil(MaterialPageRoute<void>(builder: (_) => const PhoneEntryScreen()), (route) => false);
   }
 
   @override
@@ -40,10 +39,7 @@ class ErrorRetryView extends ConsumerWidget {
           Text(message),
           const SizedBox(height: 12),
           if (isSessionExpired)
-            AmansiButton(
-              label: l10n.logInAgainAction,
-              onPressed: () => _logInAgain(context, ref),
-            )
+            AmansiButton(label: l10n.logInAgainAction, onPressed: () => _logInAgain(context, ref))
           else
             AmansiButton(label: l10n.tryAgainAction, onPressed: onRetry),
         ],

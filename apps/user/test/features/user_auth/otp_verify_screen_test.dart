@@ -16,11 +16,13 @@ import '../addresses/support/fakes.dart' as address_fakes;
 import '../home/support/fakes.dart' as home_fakes;
 import 'support/fakes.dart';
 import '../../support/push_test_overrides.dart';
+import '../../support/chat_test_overrides.dart';
 
 Widget _wrap(Widget child, {required FakeUserAuthRepository repository, required FakeAuthTokenStore tokenStore}) {
   return ProviderScope(
     overrides: [
       ...pushTestOverrides(),
+      ...chatTestOverrides(),
       userAuthRepositoryProvider.overrideWithValue(repository),
       authTokenStoreProvider.overrideWithValue(tokenStore),
       envConfigProvider.overrideWithValue(

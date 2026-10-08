@@ -9,10 +9,7 @@ class GroupedSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        color: AmansiColors.surface,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: BoxDecoration(color: AmansiColors.surface, borderRadius: BorderRadius.circular(16)),
       child: Column(
         children: [
           for (var i = 0; i < rows.length; i++) ...[

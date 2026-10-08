@@ -1,3 +1,5 @@
+import 'package:amansi_chat/amansi_chat.dart';
+import 'package:amansi_chat/testing.dart';
 import 'package:amansi_push/amansi_push.dart';
 import 'package:amansi_push/testing.dart';
 import 'package:flutter/material.dart';
@@ -29,6 +31,7 @@ import '../features/promotions/support/fake_promotions_repository.dart';
 import '../features/profile/support/fakes.dart';
 import '../features/restaurant/support/fakes.dart';
 import '../support/push_test_overrides.dart';
+import '../support/chat_test_overrides.dart';
 
 Widget _harness({
   FakeCartRepository? cart,
@@ -36,10 +39,12 @@ Widget _harness({
   FakePushGateway? pushGateway,
   FakePushTokenApi? pushApi,
   FakeNotificationsRepository? notifications,
+  FakeChatApi? chatApi,
 }) {
   return ProviderScope(
     overrides: [
       ...pushTestOverrides(gateway: pushGateway, api: pushApi),
+      ...chatTestOverrides(api: chatApi),
       envConfigProvider.overrideWithValue(
         const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'test-key'),
       ),
@@ -269,6 +274,19 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(notifications.unreadCountCalls, greaterThan(before));
+    });
+
+    testWidgets('tapping a push about a new chat message opens that conversation', (tester) async {
+      final gateway = FakePushGateway();
+      final chat = FakeChatApi()..detail = chatConversation(id: 'chat-1', name: 'Le Jardin');
+      await tester.pumpWidget(_harness(pushGateway: gateway, chatApi: chat));
+      await tester.pumpAndSettle();
+
+      gateway.tapController.add(const PushTap(type: 'CHAT_MESSAGE', conversationId: 'chat-1'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ChatConversationScreen), findsOneWidget);
+      expect(find.byType(NotificationsScreen), findsNothing);
     });
 
     testWidgets('tapping a push opens the notifications', (tester) async {

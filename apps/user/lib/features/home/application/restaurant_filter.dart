@@ -20,13 +20,7 @@ class RestaurantFilter {
   final bool withOffers;
   final bool freeDelivery;
 
-  bool get isActive =>
-      query.trim().isNotEmpty ||
-      openNow ||
-      topRated ||
-      tableBooking ||
-      withOffers ||
-      freeDelivery;
+  bool get isActive => query.trim().isNotEmpty || openNow || topRated || tableBooking || withOffers || freeDelivery;
 
   RestaurantFilter copyWith({
     String? query,

@@ -23,6 +23,7 @@ const _pizza = CategoryDto(id: 'pizza', name: 'Pizza', slug: 'pizza');
 const _burgers = CategoryDto(id: 'burgers', name: 'Burgers', slug: 'burgers');
 
 StorefrontLocationDto _location(String id, String name) => StorefrontLocationDto(
+      businessId: 'business-1',
       id: id,
       name: 'Main',
       address: 'ACI 2000',
