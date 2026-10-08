@@ -93,6 +93,7 @@ public class AdminDeliveryService {
         assignments.open(task.id(), driverId, now);
         events.publishEvent(new DeliveryMilestoneReached(
             task.customerId(), task.orderReference(), DeliveryMilestone.RIDER_ASSIGNED));
+        events.publishEvent(new DeliveryAssignedByAdmin(driverId, task.orderReference()));
         auditLog.recordAdminAction("DELIVERY_ASSIGN_MANUALLY", RESOURCE_TYPE, taskId.toString(), driverId.toString());
         return task;
     }
@@ -103,6 +104,9 @@ public class AdminDeliveryService {
         var task = lock(taskId);
         task.unlockDeliveryCode(policy.maxCodeFailures(), clock.instant());
         save(task);
+        if (task.driverId() != null) {
+            events.publishEvent(new DeliveryCodeUnlocked(task.driverId(), task.orderReference()));
+        }
         auditLog.recordAdminAction("DELIVERY_CODE_UNLOCKED", RESOURCE_TYPE, taskId.toString(), reason);
         return task;
     }
