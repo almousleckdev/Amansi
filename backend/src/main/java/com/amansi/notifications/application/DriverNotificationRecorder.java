@@ -4,7 +4,6 @@ import com.amansi.deliverydispatch.application.DeliveryCancelled;
 import com.amansi.deliverydispatch.application.DeliveryCompleted;
 import com.amansi.deliverydispatch.application.DeliveryOfferMade;
 import com.amansi.notifications.domain.Notification;
-import com.amansi.notifications.domain.NotificationRepository;
 import com.amansi.notifications.domain.NotificationType;
 import com.amansi.paymentscommission.application.WithdrawalResolved;
 import com.amansi.paymentscommission.application.WithdrawalOutcome;
@@ -19,10 +18,10 @@ import java.util.UUID;
 @Component
 class DriverNotificationRecorder {
 
-    private final NotificationRepository notifications;
+    private final NotificationPublisher notifications;
     private final Clock clock;
 
-    DriverNotificationRecorder(NotificationRepository notifications, Clock clock) {
+    DriverNotificationRecorder(NotificationPublisher notifications, Clock clock) {
         this.notifications = notifications;
         this.clock = clock;
     }
@@ -61,6 +60,6 @@ class DriverNotificationRecorder {
     }
 
     private void record(UUID driverId, NotificationType type, Map<String, String> params) {
-        notifications.insert(Notification.create(driverId, type, params, clock.instant()));
+        notifications.publish(Notification.create(driverId, type, params, clock.instant()));
     }
 }

@@ -1,0 +1,45 @@
+package com.amansi.notifications.application;
+
+import com.amansi.notifications.domain.DeviceToken;
+import com.amansi.notifications.domain.DeviceTokenRepository;
+import com.amansi.notifications.domain.Notification;
+import com.amansi.notifications.domain.PushOutcome;
+import com.amansi.notifications.domain.PushSender;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
+@Component
+class PushDispatcher {
+
+    private static final Logger LOG = LoggerFactory.getLogger(PushDispatcher.class);
+
+    private final DeviceTokenRepository tokens;
+    private final PushMessageCatalog catalog;
+    private final PushSender sender;
+
+    PushDispatcher(DeviceTokenRepository tokens, PushMessageCatalog catalog, PushSender sender) {
+        this.tokens = tokens;
+        this.catalog = catalog;
+        this.sender = sender;
+    }
+
+    void push(Notification notification) {
+        try {
+            tokens.findByRecipient(notification.recipientId()).forEach(device -> pushTo(device, notification));
+        } catch (RuntimeException failure) {
+            LOG.warn("push for notification {} failed", notification.id(), failure);
+        }
+    }
+
+    private void pushTo(DeviceToken device, Notification notification) {
+        try {
+            var outcome = sender.send(device.token(), device.platform(), catalog.messageFor(notification, device.locale()));
+            if (outcome == PushOutcome.TOKEN_INVALID) {
+                tokens.deleteByToken(device.token());
+            }
+        } catch (RuntimeException failure) {
+            LOG.warn("push for notification {} to one device failed", notification.id(), failure);
+        }
+    }
+}

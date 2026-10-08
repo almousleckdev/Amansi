@@ -4,7 +4,6 @@ import com.amansi.booking.application.BookingRequested;
 import com.amansi.cartordering.application.OrderCancelledByCustomer;
 import com.amansi.cartordering.application.OrderPaid;
 import com.amansi.notifications.domain.Notification;
-import com.amansi.notifications.domain.NotificationRepository;
 import com.amansi.notifications.domain.NotificationType;
 import com.amansi.reviews.application.ReviewReceived;
 import com.amansi.vendormanagement.application.SubscriptionLapsed;
@@ -19,10 +18,10 @@ import java.util.UUID;
 @Component
 class VendorNotificationRecorder {
 
-    private final NotificationRepository notifications;
+    private final NotificationPublisher notifications;
     private final Clock clock;
 
-    VendorNotificationRecorder(NotificationRepository notifications, Clock clock) {
+    VendorNotificationRecorder(NotificationPublisher notifications, Clock clock) {
         this.notifications = notifications;
         this.clock = clock;
     }
@@ -61,6 +60,6 @@ class VendorNotificationRecorder {
     }
 
     private void record(UUID businessId, NotificationType type, Map<String, String> params) {
-        notifications.insert(Notification.create(businessId, type, params, clock.instant()));
+        notifications.publish(Notification.create(businessId, type, params, clock.instant()));
     }
 }

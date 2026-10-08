@@ -2,8 +2,10 @@ package com.amansi.notifications.application;
 
 import com.amansi.booking.application.BookingStatusChanged;
 import com.amansi.cartordering.application.OrderStatusChanged;
+import com.amansi.deliverydispatch.application.DeliveryMilestone;
+import com.amansi.deliverydispatch.application.DeliveryMilestoneReached;
+import com.amansi.paymentscommission.application.PaymentRefunded;
 import com.amansi.notifications.domain.Notification;
-import com.amansi.notifications.domain.NotificationRepository;
 import com.amansi.notifications.domain.NotificationType;
 import com.amansi.reviews.application.ReviewReplied;
 import org.springframework.modulith.events.ApplicationModuleListener;
@@ -18,10 +20,10 @@ import java.util.UUID;
 @Component
 class CustomerNotificationRecorder {
 
-    private final NotificationRepository notifications;
+    private final NotificationPublisher notifications;
     private final Clock clock;
 
-    CustomerNotificationRecorder(NotificationRepository notifications, Clock clock) {
+    CustomerNotificationRecorder(NotificationPublisher notifications, Clock clock) {
         this.notifications = notifications;
         this.clock = clock;
     }
@@ -54,8 +56,29 @@ class CustomerNotificationRecorder {
     }
 
     @ApplicationModuleListener
+    void on(DeliveryMilestoneReached event) {
+        record(event.customerId(), milestoneType(event.milestone()), Map.of("orderReference", event.orderReference()));
+    }
+
+    @ApplicationModuleListener
+    void on(PaymentRefunded event) {
+        record(event.customerId(), NotificationType.ORDER_REFUNDED, Map.of(
+            "orderId", event.orderId().toString(),
+            "amountMinorUnits", Long.toString(event.amount().amountMinorUnits()),
+            "currency", event.amount().currency().name()));
+    }
+
+    @ApplicationModuleListener
     void on(ReviewReplied event) {
         record(event.customerId(), NotificationType.REVIEW_REPLY, Map.of("reviewId", event.reviewId().toString()));
+    }
+
+    private static NotificationType milestoneType(DeliveryMilestone milestone) {
+        return switch (milestone) {
+            case RIDER_ASSIGNED -> NotificationType.RIDER_ASSIGNED;
+            case PICKED_UP -> NotificationType.ORDER_PICKED_UP;
+            case ARRIVED_AT_CUSTOMER -> NotificationType.RIDER_ARRIVED;
+        };
     }
 
     private static Optional<NotificationType> orderType(OrderStatusChanged event) {
@@ -80,6 +103,6 @@ class CustomerNotificationRecorder {
     }
 
     private void record(UUID customerId, NotificationType type, Map<String, String> params) {
-        notifications.insert(Notification.create(customerId, type, params, clock.instant()));
+        notifications.publish(Notification.create(customerId, type, params, clock.instant()));
     }
 }

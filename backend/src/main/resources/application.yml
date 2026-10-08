@@ -51,6 +51,8 @@ amansi:
       jwks-uri: https://appleid.apple.com/auth/keys
       issuer: https://appleid.apple.com
       client-id: ${AMANSI_APPLE_CLIENT_ID:}
+  push:
+    firebase-credentials-path: ${AMANSI_FIREBASE_CREDENTIALS_PATH:}
   cloudinary:
     cloud-name: ${AMANSI_CLOUDINARY_CLOUD_NAME:}
     api-key: ${AMANSI_CLOUDINARY_API_KEY:}
