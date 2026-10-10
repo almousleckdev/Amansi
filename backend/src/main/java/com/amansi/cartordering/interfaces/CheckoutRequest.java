@@ -17,6 +17,12 @@ public record CheckoutRequest(
     @Nullable String landmark,
     @Nullable String label,
     @Nullable String deliveryNote,
+    @NotBlank String recipientName,
+    @NotBlank String recipientPhone,
+    @Nullable String street,
+    @Nullable String neighborhood,
+    @Nullable String city,
+    @Nullable String buildingDetails,
     @Nullable @Valid ExpectedTotal expectedTotal) {
 
     public record ExpectedTotal(@NotNull Long amountMinorUnits, @NotBlank String currency) {
@@ -31,7 +37,9 @@ public record CheckoutRequest(
     }
 
     DeliveryChoice toChoice() {
-        return new DeliveryChoice(addressId, latitude, longitude, landmark, label, deliveryNote);
+        return new DeliveryChoice(
+            addressId, latitude, longitude, landmark, label, deliveryNote, recipientName, recipientPhone, street,
+            neighborhood, city, buildingDetails);
     }
 
     Money requiredExpectedTotal() {

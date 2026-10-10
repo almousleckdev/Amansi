@@ -67,11 +67,12 @@ public class StorefrontSeed {
         jdbc.update("""
             insert into cartordering.orders
                 (id, customer_id, business_id, location_id, business_display_name, location_name, reference, status,
-                 delivery_latitude, delivery_longitude, delivery_landmark, distance_meters, subtotal_minor_units,
-                 delivery_fee_minor_units, commission_minor_units, commission_rate_basis_points, total_minor_units,
-                 currency, placed_at, updated_at)
-            values (?, ?, ?, ?, 'Chez Awa', 'Awa Hamdallaye', ?, ?, 12.6968, -8.0029, 'blue gate', 6400, 5000, 1140,
-                    750, 1500, ?, 'XOF', ?, ?)
+                 delivery_latitude, delivery_longitude, delivery_landmark, delivery_recipient_name,
+                 delivery_recipient_phone, distance_meters, subtotal_minor_units, delivery_fee_minor_units,
+                 commission_minor_units, commission_rate_basis_points, total_minor_units, currency, placed_at,
+                 updated_at)
+            values (?, ?, ?, ?, 'Chez Awa', 'Awa Hamdallaye', ?, ?, 12.6968, -8.0029, 'blue gate', 'Awa Traore',
+                    '+22370000000', 6400, 5000, 1140, 750, 1500, ?, 'XOF', ?, ?)
             """, id, customerId, businessId, locationId, reference, status, totalXof, Timestamp.from(placedAt),
             Timestamp.from(placedAt));
         return id;
@@ -149,6 +150,14 @@ public class StorefrontSeed {
         jdbc.update("update cartordering.orders set status = ? where id = ?", status, orderId);
     }
 
+    public void setOrderStatusReason(UUID orderId, String reason) {
+        jdbc.update("update cartordering.orders set status_reason = ? where id = ?", reason, orderId);
+    }
+
+    public void setOrderAcceptedAt(UUID orderId, Instant acceptedAt) {
+        jdbc.update("update cartordering.orders set accepted_at = ? where id = ?", Timestamp.from(acceptedAt), orderId);
+    }
+
     public int webhookEventCount() {
         var count = jdbc.queryForObject("select count(*) from paymentscommission.payment_webhook_event", Integer.class);
         return count == null ? 0 : count;
@@ -198,13 +207,17 @@ public class StorefrontSeed {
     }
 
     public UUID staffAccount(UUID businessId) {
+        return staffAccount(businessId, "OWNER");
+    }
+
+    public UUID staffAccount(UUID businessId, String role) {
         var id = UUID.randomUUID();
         jdbc.update("""
             insert into vendormanagement.vendor_staff_account
                 (id, business_id, phone_number, role, location_scope_type, created_at, active,
                  must_change_password, removed)
-            values (?, ?, ?, 'OWNER', 'ALL', now(), true, false, false)
-            """, id, businessId, "+2237" + Math.abs(id.getMostSignificantBits() % 10_000_000));
+            values (?, ?, ?, ?, 'ALL', now(), true, false, false)
+            """, id, businessId, "+2237" + Math.abs(id.getMostSignificantBits() % 10_000_000), role);
         return id;
     }
 

@@ -1,7 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../home/presentation/screens/home_screen.dart';
+import '../../../../app/app_shell.dart';
 import '../providers/session_provider.dart';
 import 'phone_entry_screen.dart';
 
@@ -27,7 +27,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (context) =>
-            hasSession ? const HomeScreen() : const PhoneEntryScreen(),
+            hasSession ? const AppShell() : const PhoneEntryScreen(),
       ),
     );
   }

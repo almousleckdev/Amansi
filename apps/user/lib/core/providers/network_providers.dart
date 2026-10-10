@@ -1,13 +1,24 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../features/addresses/data/address_repository.dart';
+import '../../features/addresses/data/location_service.dart';
+import '../../features/addresses/data/place_autocomplete_service.dart';
+import '../../features/home/data/category_repository.dart';
+import '../../features/home/data/storefront_repository.dart';
+import '../../features/profile/data/customer_profile_repository.dart';
 import '../../features/user_auth/data/user_auth_repository.dart';
 import '../../features/user_auth/data/social_sign_in_service.dart';
 import '../network/api_client.dart';
+import '../network/auth_interceptor.dart';
 import '../network/auth_token_store.dart';
 import 'env_config_provider.dart';
 
 final apiClientProvider = Provider<ApiClient>((ref) {
   final env = ref.watch(envConfigProvider);
-  return ApiClient(baseUrl: env.apiBaseUrl);
+  final client = ApiClient(baseUrl: env.apiBaseUrl);
+  client.dio.interceptors.add(
+    AuthInterceptor(dio: client.dio, tokenStore: ref.watch(authTokenStoreProvider)),
+  );
+  return client;
 });
 
 final authTokenStoreProvider = Provider<AuthTokenStore>((ref) {
@@ -20,4 +31,29 @@ final userAuthRepositoryProvider = Provider<UserAuthRepository>((ref) {
 
 final socialSignInServiceProvider = Provider<SocialSignInService>((ref) {
   return SocialSignInService();
+});
+
+final addressRepositoryProvider = Provider<AddressRepository>((ref) {
+  return AddressRepository(ref.watch(apiClientProvider));
+});
+
+final locationServiceProvider = Provider<LocationService>((ref) {
+  return GeolocatorLocationService();
+});
+
+final placeAutocompleteServiceProvider = Provider<PlaceAutocompleteService>((ref) {
+  final env = ref.watch(envConfigProvider);
+  return PlaceAutocompleteService(apiKey: env.placesApiKey);
+});
+
+final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
+  return CategoryRepository(ref.watch(apiClientProvider));
+});
+
+final storefrontRepositoryProvider = Provider<StorefrontRepository>((ref) {
+  return StorefrontRepository(ref.watch(apiClientProvider));
+});
+
+final customerProfileRepositoryProvider = Provider<CustomerProfileRepository>((ref) {
+  return CustomerProfileRepository(ref.watch(apiClientProvider));
 });

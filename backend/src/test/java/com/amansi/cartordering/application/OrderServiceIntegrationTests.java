@@ -21,6 +21,7 @@ import com.amansi.sharedkernel.CurrencyCode;
 import com.amansi.sharedkernel.GeoPoint;
 import com.amansi.sharedkernel.Money;
 import com.amansi.sharedkernel.PageRequest;
+import com.amansi.testsupport.PostgresIntegrationTest;
 import com.amansi.testsupport.StorefrontSeed;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,12 +31,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.utility.DockerImageName;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -52,26 +47,8 @@ import java.util.function.Supplier;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@Testcontainers
 @SpringBootTest
-class OrderServiceIntegrationTests {
-
-    @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgis/postgis:18-3.6-alpine").asCompatibleSubstituteFor("postgres"))
-        .withUsername("postgres")
-        .withPassword("postgres")
-        .withDatabaseName("amansi")
-        .withInitScript("db-init/roles.sql");
-
-    @DynamicPropertySource
-    static void properties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", () -> "amansi_app");
-        registry.add("spring.datasource.password", () -> "amansi_app");
-        registry.add("spring.flyway.url", postgres::getJdbcUrl);
-        registry.add("spring.flyway.user", () -> "postgres");
-        registry.add("spring.flyway.password", () -> "postgres");
-    }
+class OrderServiceIntegrationTests extends PostgresIntegrationTest {
 
     @TestConfiguration
     static class FixedNoon {
@@ -86,6 +63,8 @@ class OrderServiceIntegrationTests {
     private static final PricingConfig CONFIG = new PricingConfig(500, 100, 3000, 1500);
     private static final double NEAR_LATITUDE = 12.6968;
     private static final double LONGITUDE = -8.0029;
+    private static final String RECIPIENT_NAME = "Awa Traore";
+    private static final String RECIPIENT_PHONE = "+22370000000";
 
     @Autowired
     OrderService orders;
@@ -143,7 +122,9 @@ class OrderServiceIntegrationTests {
     }
 
     private static DeliveryChoice oneOff(double latitude) {
-        return new DeliveryChoice(null, latitude, LONGITUDE, "blue gate near Total", "Home", "call on arrival");
+        return new DeliveryChoice(
+            null, latitude, LONGITUDE, "blue gate near Total", "Home", "call on arrival", RECIPIENT_NAME,
+            RECIPIENT_PHONE, null, null, null, null);
     }
 
     private static DeliveryChoice near() {
@@ -183,9 +164,12 @@ class OrderServiceIntegrationTests {
     void aSavedAddressGivesTheSameQuoteAsTheSamePinTypedIn() {
         var customer = UUID.randomUUID();
         fillCart(customer, regular, 1);
-        var saved = addresses.create(customer, "Home", GeoPoint.of(NEAR_LATITUDE, LONGITUDE), "blue gate near Total", null);
+        var saved = addresses.create(
+            customer, "Home", GeoPoint.of(NEAR_LATITUDE, LONGITUDE), "blue gate near Total", null, RECIPIENT_NAME,
+            RECIPIENT_PHONE, null, null, null, null);
 
-        var fromSaved = quote(customer, new DeliveryChoice(saved.id(), null, null, null, null, null));
+        var fromSaved = quote(customer, new DeliveryChoice(
+            saved.id(), null, null, null, null, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null));
         var fromOneOff = quote(customer, near());
 
         assertThat(fromSaved).isEqualTo(fromOneOff);
@@ -357,17 +341,27 @@ class OrderServiceIntegrationTests {
         var customer = UUID.randomUUID();
         var stranger = UUID.randomUUID();
         fillCart(customer, regular, 1);
-        var foreign = addresses.create(stranger, "Elsewhere", GeoPoint.of(NEAR_LATITUDE, LONGITUDE), "green door", null);
+        var foreign = addresses.create(
+            stranger, "Elsewhere", GeoPoint.of(NEAR_LATITUDE, LONGITUDE), "green door", null, RECIPIENT_NAME,
+            RECIPIENT_PHONE, null, null, null, null);
 
-        assertThatThrownBy(() -> quote(customer, new DeliveryChoice(foreign.id(), null, null, null, null, null)))
+        assertThatThrownBy(() -> quote(customer, new DeliveryChoice(
+                foreign.id(), null, null, null, null, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null)))
             .isInstanceOf(ResourceNotFoundException.class);
-        assertThatThrownBy(() -> quote(customer, new DeliveryChoice(UUID.randomUUID(), null, null, null, null, null)))
+        assertThatThrownBy(() -> quote(customer, new DeliveryChoice(
+                UUID.randomUUID(), null, null, null, null, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null,
+                null)))
             .isInstanceOf(ResourceNotFoundException.class);
-        assertThatThrownBy(() -> quote(customer, new DeliveryChoice(foreign.id(), NEAR_LATITUDE, LONGITUDE, "blue gate", null, null)))
+        assertThatThrownBy(() -> quote(customer, new DeliveryChoice(
+                foreign.id(), NEAR_LATITUDE, LONGITUDE, "blue gate", null, null, RECIPIENT_NAME, RECIPIENT_PHONE,
+                null, null, null, null)))
             .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> quote(customer, new DeliveryChoice(null, null, null, null, null, null)))
+        assertThatThrownBy(() -> quote(customer, new DeliveryChoice(
+                null, null, null, null, null, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null)))
             .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> quote(customer, new DeliveryChoice(null, NEAR_LATITUDE, null, "blue gate", null, null)))
+        assertThatThrownBy(() -> quote(customer, new DeliveryChoice(
+                null, NEAR_LATITUDE, null, "blue gate", null, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null,
+                null)))
             .isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -392,14 +386,19 @@ class OrderServiceIntegrationTests {
     void thePlacedOrderNeverChangesWhenTheCatalogOrTheSavedAddressChangesLater() {
         var customer = UUID.randomUUID();
         fillCart(customer, large, 1);
-        var saved = addresses.create(customer, "Home", GeoPoint.of(NEAR_LATITUDE, LONGITUDE), "blue gate near Total", "call on arrival");
-        var choice = new DeliveryChoice(saved.id(), null, null, null, null, null);
+        var saved = addresses.create(
+            customer, "Home", GeoPoint.of(NEAR_LATITUDE, LONGITUDE), "blue gate near Total", "call on arrival",
+            RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null);
+        var choice = new DeliveryChoice(
+            saved.id(), null, null, null, null, null, RECIPIENT_NAME, RECIPIENT_PHONE, null, null, null, null);
         var quote = quote(customer, choice);
         var order = place(customer, choice, quote.total());
 
         seed.setProductPrice(riz, 9999);
         seed.setProductStatus(riz, "INACTIVE");
-        addresses.update(customer, saved.id(), "Work", GeoPoint.of(12.9, -8.5), "somewhere else", null);
+        addresses.update(
+            customer, saved.id(), "Work", GeoPoint.of(12.9, -8.5), "somewhere else", null, RECIPIENT_NAME,
+            RECIPIENT_PHONE, null, null, null, null);
         addresses.delete(customer, saved.id());
 
         var reloaded = asCustomer(customer, () -> orders.get(customer, order.id()));

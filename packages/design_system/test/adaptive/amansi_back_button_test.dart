@@ -1,0 +1,86 @@
+import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('renders a Cupertino back icon on iOS', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.iOS),
+        home: const Scaffold(body: AmansiBackButton()),
+      ),
+    );
+
+    expect(find.byType(CupertinoButton), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.back), findsOneWidget);
+    expect(find.byType(IconButton), findsNothing);
+  });
+
+  testWidgets('renders a Material back icon on Android', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.android),
+        home: const Scaffold(body: AmansiBackButton()),
+      ),
+    );
+
+    expect(find.byType(IconButton), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+    expect(find.byType(CupertinoButton), findsNothing);
+  });
+
+  testWidgets('invokes the provided onPressed instead of popping', (
+    tester,
+  ) async {
+    var tapped = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.android),
+        home: Scaffold(
+          body: AmansiBackButton(onPressed: () => tapped = true),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(IconButton));
+    await tester.pump();
+
+    expect(tapped, isTrue);
+  });
+
+  testWidgets('pops the navigator when no onPressed is given', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.android),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => Center(
+              child: ElevatedButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        const Scaffold(body: AmansiBackButton()),
+                  ),
+                ),
+                child: const Text('push'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('push'));
+    await tester.pumpAndSettle();
+    expect(find.byType(IconButton), findsOneWidget);
+
+    await tester.tap(find.byType(IconButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text('push'), findsOneWidget);
+    expect(find.byType(IconButton), findsNothing);
+  });
+}

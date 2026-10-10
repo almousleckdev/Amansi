@@ -168,8 +168,8 @@ class OrderTests {
 
         var restored = Order.reconstitute(
             id, CUSTOMER, BUSINESS, LOCATION, "Chez Awa", "Awa Hamdallaye", "AMS-ABCDEFGH", OrderStatus.CANCELLED,
-            draft.delivery(), draft.quote(), draft.lines(), NOW, NOW.plusSeconds(2), NOW.plusSeconds(5), CancelReason.PAYMENT_EXPIRED,
-            NOW.plusSeconds(5));
+            draft.delivery(), draft.quote(), draft.lines(), NOW, NOW.plusSeconds(2), null, null, null, null,
+            NOW.plusSeconds(5), CancelReason.PAYMENT_EXPIRED, null, NOW.plusSeconds(5));
 
         assertThat(restored.id()).isEqualTo(id);
         assertThat(restored.status()).isEqualTo(OrderStatus.CANCELLED);

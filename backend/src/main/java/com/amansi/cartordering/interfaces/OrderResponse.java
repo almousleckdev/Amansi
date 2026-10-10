@@ -23,7 +23,12 @@ public record OrderResponse(
     Price total,
     Instant placedAt,
     @Nullable Instant paidAt,
-    @Nullable Instant cancelledAt) {
+    @Nullable Instant acceptedAt,
+    @Nullable Instant preparingAt,
+    @Nullable Instant readyAt,
+    @Nullable Instant rejectedAt,
+    @Nullable Instant cancelledAt,
+    @Nullable String statusReason) {
 
     public record Business(UUID id, String displayName) {
     }
@@ -33,7 +38,9 @@ public record OrderResponse(
 
     public record Delivery(
         double latitude, double longitude, String landmark, @Nullable String label, @Nullable String note,
-        long distanceMeters) {
+        long distanceMeters, @Nullable String recipientName, @Nullable String recipientPhone,
+        @Nullable String street, @Nullable String neighborhood, @Nullable String city,
+        @Nullable String buildingDetails) {
     }
 
     public record Option(UUID id, String name, Price priceDelta) {
@@ -53,7 +60,8 @@ public record OrderResponse(
             new Location(order.locationId(), order.locationName()),
             new Delivery(
                 delivery.pin().latitude(), delivery.pin().longitude(), delivery.landmark(), delivery.label(),
-                delivery.note(), quote.distanceMeters()),
+                delivery.note(), quote.distanceMeters(), delivery.recipientName(), delivery.recipientPhone(),
+                delivery.street(), delivery.neighborhood(), delivery.city(), delivery.buildingDetails()),
             order.lines().stream()
                 .map(line -> new Line(
                     line.id(), line.productId(), line.productName(),
@@ -64,6 +72,7 @@ public record OrderResponse(
                 .toList(),
             Price.from(quote.subtotal()), Price.from(quote.deliveryFee()), Price.from(quote.commission()),
             quote.commissionRateBasisPoints(), Price.from(quote.total()), order.placedAt(), order.paidAt(),
-            order.cancelledAt());
+            order.acceptedAt(), order.preparingAt(), order.readyAt(), order.rejectedAt(), order.cancelledAt(),
+            order.statusReason());
     }
 }

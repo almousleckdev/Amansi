@@ -28,7 +28,7 @@ public class OrderPaymentQuery {
                 order.status() == OrderStatus.PENDING_PAYMENT));
     }
 
-    public Set<UUID> cancelledAmong(Set<UUID> orderIds) {
-        return system.cancelledAmong(orderIds);
+    public Set<UUID> closedWithoutFulfilmentAmong(Set<UUID> orderIds) {
+        return system.closedWithoutFulfilmentAmong(orderIds);
     }
 }

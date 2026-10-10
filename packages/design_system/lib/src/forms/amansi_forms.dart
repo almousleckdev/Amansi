@@ -16,9 +16,15 @@ class AmansiTextField extends StatelessWidget {
     this.errorText,
     this.inputFormatters,
     this.onChanged,
+    this.prefixIcon,
     this.suffixIcon,
     this.textInputAction,
     this.onSubmitted,
+    this.dense = false,
+    this.autofocus = false,
+    this.focusNode,
+    this.readOnly = false,
+    this.onTap,
   });
 
   final String? label;
@@ -29,9 +35,15 @@ class AmansiTextField extends StatelessWidget {
   final String? errorText;
   final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
+  final Widget? prefixIcon;
   final Widget? suffixIcon;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
+  final bool dense;
+  final bool autofocus;
+  final FocusNode? focusNode;
+  final bool readOnly;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -50,20 +62,43 @@ class AmansiTextField extends StatelessWidget {
           onChanged: onChanged,
           textInputAction: textInputAction,
           onSubmitted: onSubmitted,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500, letterSpacing: 1.2),
+          autofocus: autofocus,
+          focusNode: focusNode,
+          readOnly: readOnly,
+          onTap: onTap,
+          style: dense
+              ? const TextStyle(fontSize: 15, fontWeight: FontWeight.w400)
+              : const TextStyle(fontSize: 20, fontWeight: FontWeight.w500, letterSpacing: 1.2),
           decoration: InputDecoration(
             hintText: hintText,
-            hintStyle: const TextStyle(color: Color(0xFFCCCCCC), fontSize: 18, fontWeight: FontWeight.normal),
+            hintStyle: dense
+                ? TextStyle(color: Colors.grey.shade500, fontSize: 15, fontWeight: FontWeight.normal)
+                : const TextStyle(color: Color(0xFFCCCCCC), fontSize: 18, fontWeight: FontWeight.normal),
             errorText: errorText,
-            contentPadding: const EdgeInsets.symmetric(vertical: 16),
+            isDense: dense,
+            contentPadding: dense
+                ? const EdgeInsets.symmetric(vertical: 8)
+                : const EdgeInsets.symmetric(vertical: 16),
+            prefixIconConstraints: prefixIcon != null ? const BoxConstraints(minWidth: 0, minHeight: 0) : null,
+            prefixIcon: prefixIcon != null ? Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: prefixIcon,
+            ) : null,
             suffixIconConstraints: suffixIcon != null ? const BoxConstraints(minWidth: 0, minHeight: 0) : null,
             suffixIcon: suffixIcon != null ? Padding(
               padding: const EdgeInsets.only(right: 12),
               child: suffixIcon,
             ) : null,
-            enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey.shade300, width: 1)),
-            focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Colors.black, width: 1)),
-            errorBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Colors.red, width: 1)),
+            border: dense ? InputBorder.none : null,
+            enabledBorder: dense
+                ? InputBorder.none
+                : UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey.shade300, width: 1)),
+            focusedBorder: dense
+                ? InputBorder.none
+                : const UnderlineInputBorder(borderSide: BorderSide(color: Colors.black, width: 1)),
+            errorBorder: dense
+                ? InputBorder.none
+                : const UnderlineInputBorder(borderSide: BorderSide(color: Colors.red, width: 1)),
           ),
         ),
       ],

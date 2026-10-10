@@ -12,7 +12,11 @@ void main() {
       ProviderScope(
         overrides: [
           envConfigProvider.overrideWithValue(
-            const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test'),
+            const EnvConfig(
+              apiBaseUrl: 'http://localhost:8080',
+              environment: 'test',
+              placesApiKey: 'test-key',
+            ),
           ),
         ],
         child: const MaterialApp(home: HomeScreen()),

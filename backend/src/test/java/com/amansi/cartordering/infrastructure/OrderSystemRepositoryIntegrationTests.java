@@ -2,17 +2,12 @@ package com.amansi.cartordering.infrastructure;
 
 import com.amansi.cartordering.domain.OrderStatus;
 import com.amansi.cartordering.domain.OrderSystemRepository;
+import com.amansi.testsupport.PostgresIntegrationTest;
 import com.amansi.testsupport.StorefrontSeed;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.utility.DockerImageName;
 
 import java.time.Instant;
 import java.util.Set;
@@ -20,26 +15,8 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@Testcontainers
 @SpringBootTest
-class OrderSystemRepositoryIntegrationTests {
-
-    @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgis/postgis:18-3.6-alpine").asCompatibleSubstituteFor("postgres"))
-        .withUsername("postgres")
-        .withPassword("postgres")
-        .withDatabaseName("amansi")
-        .withInitScript("db-init/roles.sql");
-
-    @DynamicPropertySource
-    static void properties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", () -> "amansi_app");
-        registry.add("spring.datasource.password", () -> "amansi_app");
-        registry.add("spring.flyway.url", postgres::getJdbcUrl);
-        registry.add("spring.flyway.user", () -> "postgres");
-        registry.add("spring.flyway.password", () -> "postgres");
-    }
+class OrderSystemRepositoryIntegrationTests extends PostgresIntegrationTest {
 
     private static final Instant NOON = Instant.parse("2026-09-26T12:00:00Z");
 
@@ -104,15 +81,56 @@ class OrderSystemRepositoryIntegrationTests {
         assertThat(seed.orderCancelReason(old)).isEqualTo("PAYMENT_EXPIRED");
     }
 
+    private UUID paidOrder(String reference, String status, Instant paidAt) {
+        var id = order(reference, "PLACED", NOON.minusSeconds(3600));
+        seed.markOrderPaid(id, paidAt);
+        seed.setOrderStatus(id, status);
+        return id;
+    }
+
     @Test
-    void cancelledAmongReturnsOnlyCancelledIds() {
-        var cancelled = order("AMS-HHHHHHHH", "CANCELLED", NOON);
+    void unansweredPaidOrdersOlderThanTheCutoffAreCancelledWithTheReason() {
+        var stale = paidOrder("AMS-AAAAAAAA", "PLACED", NOON.minusSeconds(1200));
+        var fresh = paidOrder("AMS-BBBBBBBB", "PLACED", NOON.minusSeconds(60));
+        var accepted = paidOrder("AMS-CCCCCCCC", "ACCEPTED", NOON.minusSeconds(1200));
+        var rejected = paidOrder("AMS-DDDDDDDD", "REJECTED", NOON.minusSeconds(1200));
+        var unpaid = order("AMS-EEEEEEEE", "PENDING_PAYMENT", NOON.minusSeconds(3600));
+
+        var cancelled = system.expireUnansweredPaid(NOON.minusSeconds(900), NOON);
+
+        assertThat(cancelled).isEqualTo(1);
+        assertThat(seed.orderStatus(stale)).isEqualTo("CANCELLED");
+        assertThat(seed.orderCancelReason(stale)).isEqualTo("VENDOR_NO_RESPONSE");
+        assertThat(seed.orderStatus(fresh)).isEqualTo("PLACED");
+        assertThat(seed.orderStatus(accepted)).isEqualTo("ACCEPTED");
+        assertThat(seed.orderStatus(rejected)).isEqualTo("REJECTED");
+        assertThat(seed.orderStatus(unpaid)).isEqualTo("PENDING_PAYMENT");
+    }
+
+    @Test
+    void theCutoffIsStrictSoAnOrderPaidExactlyAtItIsKept() {
+        var boundary = paidOrder("AMS-FFFFFFFF", "PLACED", NOON.minusSeconds(900));
+
+        var cancelled = system.expireUnansweredPaid(NOON.minusSeconds(900), NOON);
+
+        assertThat(cancelled).isZero();
+        assertThat(seed.orderStatus(boundary)).isEqualTo("PLACED");
+    }
+
+    @Test
+    void closedWithoutFulfilmentCoversCancelledAndRejectedOnly() {
+        var cancelled = order("AMS-GGGGGGGG", "CANCELLED", NOON);
+        var rejected = order("AMS-HHHHHHHH", "REJECTED", NOON);
         var placed = order("AMS-JJJJJJJJ", "PLACED", NOON);
-        var pending = order("AMS-KKKKKKKK", "PENDING_PAYMENT", NOON);
+        var accepted = order("AMS-KKKKKKKK", "ACCEPTED", NOON);
+        var preparing = order("AMS-LLLLLLLL", "PREPARING", NOON);
+        var ready = order("AMS-MMMMMMMM", "READY_FOR_PICKUP", NOON);
+        var pending = order("AMS-NNNNNNNN", "PENDING_PAYMENT", NOON);
 
-        var result = system.cancelledAmong(Set.of(cancelled, placed, pending, UUID.randomUUID()));
+        var result = system.closedWithoutFulfilmentAmong(
+            Set.of(cancelled, rejected, placed, accepted, preparing, ready, pending, UUID.randomUUID()));
 
-        assertThat(result).containsExactly(cancelled);
-        assertThat(system.cancelledAmong(Set.of())).isEmpty();
+        assertThat(result).containsExactlyInAnyOrder(cancelled, rejected);
+        assertThat(system.closedWithoutFulfilmentAmong(Set.of())).isEmpty();
     }
 }

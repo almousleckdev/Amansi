@@ -9,5 +9,11 @@ public record SaveAddressRequest(
     @NotNull Double latitude,
     @NotNull Double longitude,
     @NotBlank String landmark,
-    @Nullable String deliveryNote) {
+    @Nullable String deliveryNote,
+    @NotBlank String recipientName,
+    @NotBlank String recipientPhone,
+    @Nullable String street,
+    @Nullable String neighborhood,
+    @Nullable String city,
+    @Nullable String buildingDetails) {
 }
