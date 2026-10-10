@@ -33,7 +33,7 @@ Future<void> tipRider(BuildContext context, WidgetRef ref, String orderId, Order
     final started = await ref.read(tipRepositoryProvider).start(orderId, amount);
     final publishableKey = started.publishableKey;
     if (publishableKey == null) {
-      showAmansiMessage(context, l10n.paymentUnavailable);
+      if (context.mounted) showAmansiMessage(context, l10n.paymentUnavailable);
       return;
     }
     final result = await ref

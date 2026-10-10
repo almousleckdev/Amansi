@@ -64,3 +64,9 @@ apps/ui-design/
 apps/*/android/key.properties
 *.keystore
 *.jks
+
+# Flutter tool output
+**/.dart_tool/
+**/.flutter-plugins-dependencies
+apps/*/macos/Podfile.lock
+apps/*/macos/**/xcshareddata/swiftpm/

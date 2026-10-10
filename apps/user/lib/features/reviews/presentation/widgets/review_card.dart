@@ -91,8 +91,9 @@ class _Reviewer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (avatarUrl != null)
+    if (avatarUrl != null) {
       return AmansiAvatar(imageUrl: avatarUrl, size: 44, backgroundColor: AmansiColors.surfaceMuted);
+    }
     return Container(
       width: 44,
       height: 44,

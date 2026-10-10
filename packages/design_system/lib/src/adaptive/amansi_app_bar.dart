@@ -37,7 +37,7 @@ class AmansiAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget _leadingWithTitle(Widget? resolvedLeading) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      if (resolvedLeading != null) resolvedLeading,
+      ?resolvedLeading,
       Flexible(child: _titleContent()),
     ],
   );

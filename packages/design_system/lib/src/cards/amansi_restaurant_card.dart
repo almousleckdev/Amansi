@@ -98,7 +98,7 @@ class AmansiRestaurantCard extends StatelessWidget {
                       if (minOrderLabel != null || deliveryLabel != null) ...[
                         const SizedBox(height: 3),
                         Text(
-                          [if (minOrderLabel != null) minOrderLabel!, if (deliveryLabel != null) deliveryLabel!].join(' · '),
+                          [?minOrderLabel, ?deliveryLabel].join(' · '),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13),
