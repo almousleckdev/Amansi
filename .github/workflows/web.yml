@@ -28,9 +28,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter ./web/${{ matrix.app }} lint
+      - run: pnpm --filter ./web/${{ matrix.app }} exec next typegen
       - run: pnpm --filter ./web/${{ matrix.app }} typecheck
       - run: pnpm --filter ./web/${{ matrix.app }} test
       - run: pnpm --filter ./web/${{ matrix.app }} build
+        env:
+          NEXT_PUBLIC_API_BASE_URL: https://api.example.com
 
   site:
     runs-on: ubuntu-latest
@@ -50,5 +53,6 @@ jobs:
           cache-dependency-path: web/amansi/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
+      - run: pnpm exec next typegen
       - run: pnpm exec tsc --noEmit
       - run: pnpm build
