@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import '../adaptive/amansi_platform.dart';
 import '../tokens/amansi_colors.dart';
 
 class AmansiStarRating extends StatelessWidget {
@@ -12,9 +11,8 @@ class AmansiStarRating extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cupertino = isCupertinoPlatform(context);
-    final filled = cupertino ? CupertinoIcons.star_fill : Icons.star;
-    final outline = cupertino ? CupertinoIcons.star : Icons.star_border;
+    const filled = Icons.star;
+    const outline = Icons.star_border;
     return Semantics(
       label: '$value / $starCount',
       excludeSemantics: true,

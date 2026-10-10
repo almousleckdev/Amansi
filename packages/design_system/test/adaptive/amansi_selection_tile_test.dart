@@ -19,7 +19,7 @@ void main() {
 
     expect(find.byType(CupertinoListTile), findsOneWidget);
     expect(find.byType(ListTile), findsNothing);
-    expect(find.byIcon(CupertinoIcons.checkmark_circle_fill), findsOneWidget);
+    expect(find.byIcon(Icons.radio_button_checked), findsOneWidget);
   });
 
   testWidgets('renders a ListTile with a radio icon on Android when single choice', (tester) async {
@@ -43,7 +43,7 @@ void main() {
       ),
     );
 
-    expect(find.byIcon(CupertinoIcons.square), findsOneWidget);
+    expect(find.byIcon(Icons.check_box_outline_blank), findsOneWidget);
   });
 
   testWidgets('uses a checkbox for multiple choice on Android', (tester) async {

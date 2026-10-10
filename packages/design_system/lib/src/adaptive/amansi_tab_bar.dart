@@ -29,8 +29,16 @@ class AmansiTabBar extends StatelessWidget {
         children: {
           for (var i = 0; i < labels.length; i++)
             i: Padding(
-              padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.xs),
-              child: Text(labels[i]),
+              padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.xs / 2),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  labels[i],
+                  maxLines: 1,
+                  softWrap: false,
+                  style: const TextStyle(fontSize: 13),
+                ),
+              ),
             ),
         },
       );
@@ -38,7 +46,13 @@ class AmansiTabBar extends StatelessWidget {
     return Row(
       children: [
         for (var i = 0; i < labels.length; i++)
-          Expanded(child: _UnderlinedTab(label: labels[i], selected: i == selectedIndex, onTap: () => onChanged(i))),
+          Expanded(
+            child: _UnderlinedTab(
+              label: labels[i],
+              selected: i == selectedIndex,
+              onTap: () => onChanged(i),
+            ),
+          ),
       ],
     );
   }
@@ -57,7 +71,7 @@ class _UnderlinedTab extends StatelessWidget {
       onTap: onTap,
       child: Container(
         key: selected ? AmansiTabBar.underlineKey : null,
-        padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s + AmansiSpacing.xs),
+        padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s),
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
@@ -68,8 +82,11 @@ class _UnderlinedTab extends StatelessWidget {
         ),
         child: Text(
           label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
           style: TextStyle(
+            fontSize: 13,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
             color: selected ? AmansiColors.primary : AmansiColors.textMuted,
           ),

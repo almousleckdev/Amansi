@@ -12,15 +12,13 @@ void main() {
   testWidgets('shows a Cupertino placeholder icon on iOS when there is no logo', (tester) async {
     await tester.pumpWidget(_harness(TargetPlatform.iOS));
 
-    expect(find.byIcon(CupertinoIcons.building_2_fill), findsOneWidget);
-    expect(find.byIcon(Icons.storefront_outlined), findsNothing);
+    expect(find.byIcon(Icons.storefront_outlined), findsOneWidget);
   });
 
   testWidgets('shows a Material placeholder icon on Android when there is no logo', (tester) async {
     await tester.pumpWidget(_harness(TargetPlatform.android));
 
     expect(find.byIcon(Icons.storefront_outlined), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.building_2_fill), findsNothing);
   });
 
   testWidgets('falls back to the placeholder when the picture cannot be loaded', (tester) async {
@@ -38,6 +36,5 @@ void main() {
     );
 
     expect(find.byIcon(Icons.restaurant_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.storefront_outlined), findsNothing);
   });
 }

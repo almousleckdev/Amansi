@@ -1,12 +1,9 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import '../adaptive/amansi_platform.dart';
+import 'package:flutter/widgets.dart';
 
 class AmansiIconData {
-  const AmansiIconData({required this.material, required this.cupertino});
+  const AmansiIconData(this.icon);
 
-  final IconData material;
-  final IconData cupertino;
+  final IconData icon;
 
-  IconData resolve(BuildContext context) => isCupertinoPlatform(context) ? cupertino : material;
+  IconData resolve(BuildContext context) => icon;
 }

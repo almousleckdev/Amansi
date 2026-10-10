@@ -48,7 +48,7 @@ void main() {
 
       expect(find.byType(CupertinoButton), findsOneWidget);
       expect(find.byType(IconButton), findsNothing);
-      expect(find.byIcon(CupertinoIcons.xmark), findsOneWidget);
+      expect(find.byIcon(Icons.close), findsOneWidget);
     });
 
     testWidgets('is a Material icon button with a Material icon on Android', (tester) async {

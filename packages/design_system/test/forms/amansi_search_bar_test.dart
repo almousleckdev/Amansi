@@ -100,7 +100,7 @@ void main() {
       );
 
       final bar = tester.getRect(find.byType(AmansiSearchBar));
-      final icon = tester.getCenter(find.byIcon(platform == TargetPlatform.iOS ? CupertinoIcons.search : Icons.search));
+      final icon = tester.getCenter(find.byIcon(platform == TargetPlatform.iOS ? Icons.search : Icons.search));
       final hint = tester.getCenter(find.text('Search for a restaurant'));
       final action = tester.getCenter(find.text('Search'));
 

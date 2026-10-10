@@ -1,7 +1,10 @@
+import 'push_permission_status.dart';
 import 'push_tap.dart';
 
 abstract class PushGateway {
   Future<bool> requestPermission();
+
+  Future<PushPermissionStatus> permissionStatus();
 
   Future<String?> token();
 

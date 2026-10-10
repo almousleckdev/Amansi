@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
 import 'push_gateway.dart';
+import 'push_permission_status.dart';
 import 'push_tap.dart';
 
 class FirebasePushGateway implements PushGateway {
@@ -18,6 +19,20 @@ class FirebasePushGateway implements PushGateway {
           settings.authorizationStatus == AuthorizationStatus.provisional;
     } on Exception {
       return false;
+    }
+  }
+
+  @override
+  Future<PushPermissionStatus> permissionStatus() async {
+    try {
+      final settings = await _messaging.getNotificationSettings();
+      return switch (settings.authorizationStatus) {
+        AuthorizationStatus.authorized || AuthorizationStatus.provisional => PushPermissionStatus.granted,
+        AuthorizationStatus.notDetermined => PushPermissionStatus.notDetermined,
+        AuthorizationStatus.denied || AuthorizationStatus.deniedPermanently => PushPermissionStatus.denied,
+      };
+    } on Exception {
+      return PushPermissionStatus.denied;
     }
   }
 
@@ -56,5 +71,7 @@ class FirebasePushGateway implements PushGateway {
     type: message.data['type'] as String? ?? '',
     notificationId: message.data['notificationId'] as String?,
     conversationId: message.data['conversationId'] as String?,
+    title: message.notification?.title,
+    body: message.notification?.body,
   );
 }

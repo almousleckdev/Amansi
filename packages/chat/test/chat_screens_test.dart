@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_chat/src/ui/chat_avatar.dart';
 import 'package:amansi_chat/src/ui/chat_composer.dart';
@@ -379,6 +380,46 @@ void main() {
       expect(harness.socket.stops, 1);
     });
 
+    testWidgets('stays disconnected while disabled and connects once enabled', (tester) async {
+      await tester.pumpWidget(harness.app(const ChatConnectionScope(enabled: false, child: SizedBox())));
+      expect(harness.socket.starts, 0);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(harness.socket.starts, 0);
+
+      await tester.pumpWidget(harness.app(const ChatConnectionScope(child: SizedBox())));
+
+      expect(harness.socket.starts, 1);
+    });
+
+    testWidgets('hands an incoming message to the app when that conversation is not open', (tester) async {
+      final alerted = <String>[];
+      await tester.pumpWidget(_scopeWithHandler(harness, alerted.add));
+
+      harness.socket.emit(ChatEvent(type: ChatEventType.message, conversationId: 'c-9', message: chatMessage(sequence: 1)));
+      await tester.pump();
+
+      expect(alerted, ['c-9']);
+    });
+
+    testWidgets('does not alert for a message the customer wrote or while that conversation is open', (tester) async {
+      final alerted = <String>[];
+      await tester.pumpWidget(_scopeWithHandler(harness, alerted.add));
+      final container = ProviderScope.containerOf(tester.element(find.byType(ChatConnectionScope)));
+      final open = container.listen(conversationProvider('c-9'), (_, _) {});
+      addTearDown(open.close);
+
+      harness.socket.emit(ChatEvent(type: ChatEventType.message, conversationId: 'c-9', message: chatMessage(sequence: 1)));
+      harness.socket.emit(ChatEvent(type: ChatEventType.message, conversationId: 'c-8', message: chatMessage(sequence: 1, mine: true)));
+      await tester.pump();
+
+      expect(alerted, isEmpty);
+      open.close();
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 5));
+    });
+
     testWidgets('disconnects when the app goes to the background and reconnects when it returns', (tester) async {
       await tester.pumpWidget(harness.app(const ChatConnectionScope(child: SizedBox())));
 
@@ -400,4 +441,11 @@ void main() {
       expect(harness.socket.stops, 0);
     });
   });
+}
+
+Widget _scopeWithHandler(ChatHarness harness, ChatIncomingMessageHandler handler) {
+  return ProviderScope(
+    overrides: [...harness.overrides, chatIncomingMessageHandlerProvider.overrideWithValue(handler)],
+    child: const MaterialApp(home: ChatConnectionScope(child: SizedBox())),
+  );
 }

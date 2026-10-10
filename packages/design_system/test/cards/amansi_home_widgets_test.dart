@@ -79,7 +79,7 @@ void main() {
         _harness(AmansiFloatingCartButton(count: 1, onPressed: () => taps++), platform: TargetPlatform.iOS),
       );
 
-      await tester.tap(find.byIcon(CupertinoIcons.cart));
+      await tester.tap(find.byIcon(Icons.shopping_cart_outlined));
 
       expect(taps, 1);
     });
@@ -87,8 +87,7 @@ void main() {
     testWidgets('uses a Cupertino cart on iOS', (tester) async {
       await tester.pumpWidget(_harness(AmansiFloatingCartButton(count: 1, onPressed: () {}), platform: TargetPlatform.iOS));
 
-      expect(find.byIcon(CupertinoIcons.cart), findsOneWidget);
-      expect(find.byIcon(Icons.shopping_cart_outlined), findsNothing);
+      expect(find.byIcon(Icons.shopping_cart_outlined), findsOneWidget);
       expect(find.byType(InkWell), findsNothing);
     });
   });

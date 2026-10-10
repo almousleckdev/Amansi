@@ -83,7 +83,6 @@ class _AmansiOtpInputState extends State<AmansiOtpInput> {
                 style: AmansiInputStyle.plain,
               ),
             ),
-            // Visible Custom UI
             GestureDetector(
               onTap: () => _focusNode.requestFocus(),
               child: Row(

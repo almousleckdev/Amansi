@@ -31,7 +31,6 @@ class AmansiQuantityStepper extends StatelessWidget {
           buttonKey: decrementKey,
           cupertino: cupertino,
           compact: compact,
-          cupertinoIcon: CupertinoIcons.minus_circle,
           materialIcon: Icons.remove_circle_outline,
           onPressed: onDecrement,
         ),
@@ -47,7 +46,6 @@ class AmansiQuantityStepper extends StatelessWidget {
           buttonKey: incrementKey,
           cupertino: cupertino,
           compact: compact,
-          cupertinoIcon: CupertinoIcons.add_circled,
           materialIcon: Icons.add_circle_outline,
           onPressed: onIncrement,
         ),
@@ -61,7 +59,6 @@ class _StepButton extends StatelessWidget {
     required this.buttonKey,
     required this.cupertino,
     required this.compact,
-    required this.cupertinoIcon,
     required this.materialIcon,
     required this.onPressed,
   });
@@ -69,7 +66,6 @@ class _StepButton extends StatelessWidget {
   final Key buttonKey;
   final bool cupertino;
   final bool compact;
-  final IconData cupertinoIcon;
   final IconData materialIcon;
   final VoidCallback? onPressed;
 
@@ -82,7 +78,7 @@ class _StepButton extends StatelessWidget {
         padding: EdgeInsets.zero,
         minimumSize: Size.square(compact ? 30 : 36),
         onPressed: onPressed,
-        child: Icon(cupertinoIcon, color: color, size: compact ? 22 : 28),
+        child: Icon(materialIcon, color: color, size: compact ? 22 : 28),
       );
     }
     return IconButton(

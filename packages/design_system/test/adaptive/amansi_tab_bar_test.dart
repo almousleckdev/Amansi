@@ -3,10 +3,15 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Widget _harness(TargetPlatform platform, ValueChanged<int> onChanged, {int selected = 0}) => MaterialApp(
+Widget _harness(TargetPlatform platform, ValueChanged<int> onChanged, {int selected = 0}) =>
+    MaterialApp(
       theme: ThemeData(platform: platform),
       home: Scaffold(
-        body: AmansiTabBar(labels: const ['Menu', 'Reviews', 'Info'], selectedIndex: selected, onChanged: onChanged),
+        body: AmansiTabBar(
+          labels: const ['Menu', 'Reviews', 'Info'],
+          selectedIndex: selected,
+          onChanged: onChanged,
+        ),
       ),
     );
 
@@ -42,6 +47,31 @@ void main() {
       await tester.pump();
 
       expect(changed, 2);
+    });
+  }
+
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+    testWidgets('long labels fit on a narrow phone on $platform without overflowing', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(platform: platform),
+          home: Scaffold(
+            body: AmansiTabBar(
+              labels: const ['Toutes les commandes', 'En cours', 'Remboursements'],
+              selectedIndex: 0,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Toutes les commandes'), findsOneWidget);
     });
   }
 }

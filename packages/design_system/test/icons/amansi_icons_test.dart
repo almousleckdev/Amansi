@@ -1,5 +1,4 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -7,30 +6,38 @@ Widget _harness(TargetPlatform platform, Widget child) =>
     MaterialApp(theme: ThemeData(platform: platform), home: Scaffold(body: Center(child: child)));
 
 void main() {
-  testWidgets('shows the Cupertino icon on iOS', (tester) async {
-    await tester.pumpWidget(_harness(TargetPlatform.iOS, const AmansiIcon(AmansiIcons.search)));
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS, TargetPlatform.macOS]) {
+    testWidgets('shows the same Material icon on $platform', (tester) async {
+      await tester.pumpWidget(_harness(platform, const AmansiIcon(AmansiIcons.orders)));
 
-    expect(find.byIcon(CupertinoIcons.search), findsOneWidget);
-    expect(find.byIcon(Icons.search), findsNothing);
+      expect(find.byIcon(Icons.receipt_long_outlined), findsOneWidget);
+    });
+  }
+
+  testWidgets('the rider and recommendation icons are the Android ones on iOS', (tester) async {
+    await tester.pumpWidget(
+      _harness(
+        TargetPlatform.iOS,
+        const Row(
+          children: [
+            AmansiIcon(AmansiIcons.rider),
+            AmansiIcon(AmansiIcons.personAdd),
+            AmansiIcon(AmansiIcons.storefront),
+            AmansiIcon(AmansiIcons.partner),
+          ],
+        ),
+      ),
+    );
+
+    expect(find.byIcon(Icons.two_wheeler_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.person_add_alt_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.storefront_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.handshake_outlined), findsOneWidget);
   });
 
-  testWidgets('shows the Material icon on Android', (tester) async {
-    await tester.pumpWidget(_harness(TargetPlatform.android, const AmansiIcon(AmansiIcons.search)));
-
-    expect(find.byIcon(Icons.search), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.search), findsNothing);
-  });
-
-  test('every icon has two different glyphs, one per platform family', () {
+  test('every icon is a Material glyph, so both platforms look the same', () {
     for (final icon in AmansiIcons.all) {
-      expect(icon.material, isNot(icon.cupertino));
-    }
-  });
-
-  test('no Cupertino glyph is a Material glyph and the other way round', () {
-    for (final icon in AmansiIcons.all) {
-      expect(icon.cupertino.fontFamily, 'CupertinoIcons');
-      expect(icon.material.fontFamily, 'MaterialIcons');
+      expect(icon.icon.fontFamily, 'MaterialIcons');
     }
   });
 

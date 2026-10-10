@@ -1,5 +1,10 @@
+export 'src/alert_payload.dart';
+export 'src/alert_presenter.dart';
+export 'src/chat_alert_text.dart';
 export 'src/firebase_push_gateway.dart';
+export 'src/local_alert_presenter.dart';
 export 'src/push_gateway.dart';
+export 'src/push_permission_status.dart';
 export 'src/push_registration.dart';
 export 'src/push_tap.dart';
 export 'src/push_token_api.dart';

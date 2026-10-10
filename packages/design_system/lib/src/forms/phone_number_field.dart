@@ -3,11 +3,14 @@ import '../icons/amansi_icon.dart';
 import '../tokens/amansi_colors.dart';
 import '../tokens/amansi_spacing.dart';
 import 'amansi_input.dart';
+import 'mali_phone_input_formatter.dart';
 import 'package:flutter/material.dart';
 
 const String maliCountryCode = '+223';
 
 bool isValidLocalPhoneDigits(String value) => RegExp(r'^\d{6,12}$').hasMatch(value);
+
+bool isValidMaliPhoneDigits(String value) => RegExp(r'^\d{8}$').hasMatch(value);
 
 String toE164(String localDigits) => '$maliCountryCode$localDigits';
 
@@ -48,6 +51,7 @@ class PhoneNumberField extends StatelessWidget {
       controller: controller,
       hintText: placeholder,
       keyboardType: TextInputType.phone,
+      inputFormatters: const [MaliPhoneInputFormatter()],
       autofocus: autofocus,
       onSubmitted: onSubmitted,
       focusNode: focusNode,

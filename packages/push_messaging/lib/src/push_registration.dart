@@ -17,8 +17,7 @@ class PushRegistration {
   static String _currentPlatformName() => defaultTargetPlatform == TargetPlatform.iOS ? 'IOS' : 'ANDROID';
 
   Future<void> start({required String locale}) async {
-    await _refreshes?.cancel();
-    _refreshes = null;
+    _stopRefreshes();
     if (!await gateway.requestPermission()) return;
     final token = await gateway.token();
     if (token == null) return;
@@ -27,8 +26,7 @@ class PushRegistration {
   }
 
   Future<void> stop() async {
-    await _refreshes?.cancel();
-    _refreshes = null;
+    _stopRefreshes();
     try {
       await api.unregister();
     } on Exception {
@@ -36,6 +34,11 @@ class PushRegistration {
     } finally {
       await gateway.deleteToken();
     }
+  }
+
+  void _stopRefreshes() {
+    unawaited(_refreshes?.cancel());
+    _refreshes = null;
   }
 
   Future<void> _register(String token, String locale) async {

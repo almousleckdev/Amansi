@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../tokens/amansi_colors.dart';
 import 'amansi_consent_checkbox_controller.dart';
 
 class AmansiConsentCheckbox extends StatefulWidget {
@@ -72,6 +73,8 @@ class _AmansiConsentCheckboxState extends State<AmansiConsentCheckbox> {
                 widget.onChanged(val);
               },
               isError: _showError,
+              activeColor: AmansiColors.primary,
+              checkColor: AmansiColors.surface,
             ),
             Expanded(child: Text.rich(widget.label)),
           ],

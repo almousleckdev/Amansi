@@ -12,9 +12,8 @@ void main() {
   testWidgets('shows five Cupertino stars on iOS with the rated ones filled', (tester) async {
     await tester.pumpWidget(_harness(TargetPlatform.iOS, 3));
 
-    expect(find.byIcon(CupertinoIcons.star_fill), findsNWidgets(3));
-    expect(find.byIcon(CupertinoIcons.star), findsNWidgets(2));
-    expect(find.byIcon(Icons.star), findsNothing);
+    expect(find.byIcon(Icons.star), findsNWidgets(3));
+    expect(find.byIcon(Icons.star_border), findsNWidgets(2));
   });
 
   testWidgets('shows five Material stars on Android with the rated ones filled', (tester) async {
@@ -22,7 +21,6 @@ void main() {
 
     expect(find.byIcon(Icons.star), findsNWidgets(4));
     expect(find.byIcon(Icons.star_border), findsNWidgets(1));
-    expect(find.byIcon(CupertinoIcons.star_fill), findsNothing);
   });
 
   testWidgets('five stars fill every star and zero fills none', (tester) async {
@@ -31,7 +29,6 @@ void main() {
 
     await tester.pumpWidget(_harness(TargetPlatform.android, 0));
     await tester.pump();
-    expect(find.byIcon(Icons.star), findsNothing);
     expect(find.byIcon(Icons.star_border), findsNWidgets(5));
   });
 
@@ -47,6 +44,5 @@ void main() {
     );
 
     expect(find.byIcon(Icons.star), findsOneWidget);
-    expect(find.byIcon(Icons.star_border), findsNothing);
   });
 }

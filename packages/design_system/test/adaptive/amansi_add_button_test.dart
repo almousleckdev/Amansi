@@ -13,7 +13,7 @@ void main() {
     await tester.pumpWidget(_harness(TargetPlatform.iOS, () {}));
 
     expect(find.byType(CupertinoButton), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.add), findsOneWidget);
+    expect(find.byIcon(Icons.add), findsOneWidget);
     expect(find.byType(IconButton), findsNothing);
   });
 

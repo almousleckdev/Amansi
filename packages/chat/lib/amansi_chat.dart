@@ -19,6 +19,7 @@ export 'src/realtime/stomp_chat_socket.dart';
 export 'src/state/chat_api_provider.dart';
 export 'src/state/chat_clock_provider.dart';
 export 'src/state/chat_id_generator.dart';
+export 'src/state/chat_incoming_message_provider.dart';
 export 'src/state/chat_id_generator_provider.dart';
 export 'src/state/chat_image_picker.dart';
 export 'src/state/chat_image_picker_provider.dart';
