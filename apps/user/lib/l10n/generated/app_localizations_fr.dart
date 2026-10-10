@@ -31,6 +31,141 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce compte a été supprimé. Contactez le support.';
 
   @override
+  String get sessionExpired =>
+      'Votre session a expiré. Veuillez vous reconnecter.';
+
+  @override
+  String get defaultAddressBadge => 'Par défaut';
+
+  @override
+  String get editAction => 'Modifier';
+
+  @override
+  String get deleteAction => 'Supprimer';
+
+  @override
+  String get makeDefaultAction => 'Définir par défaut';
+
+  @override
+  String get deliverHereAction => 'Livrer ici';
+
+  @override
+  String get labelHome => 'Maison';
+
+  @override
+  String get labelOffice => 'Bureau';
+
+  @override
+  String get labelCustom => 'Autre';
+
+  @override
+  String get myAddressesTitle => 'Mes adresses';
+
+  @override
+  String get noSavedAddressesYet => 'Aucune adresse enregistrée';
+
+  @override
+  String get addAddressAction => 'Ajouter une adresse';
+
+  @override
+  String get deleteAddressConfirmTitle => 'Supprimer cette adresse ?';
+
+  @override
+  String get deleteAddressConfirmContent => 'Cette action est irréversible.';
+
+  @override
+  String get cancelAction => 'Annuler';
+
+  @override
+  String get locationPermissionRationale =>
+      'Amansi utilise votre position pour vous trouver plus vite.';
+
+  @override
+  String get tryAgainAction => 'Réessayer';
+
+  @override
+  String get openSettingsAction => 'Ouvrir les paramètres';
+
+  @override
+  String get gpsDisabledMessage => 'Le GPS est désactivé.';
+
+  @override
+  String get locationUnavailableMessage => 'Position indisponible.';
+
+  @override
+  String get searchAddressHint => 'Rechercher une adresse';
+
+  @override
+  String get searchUnavailableMessage =>
+      'Recherche indisponible pour le moment.';
+
+  @override
+  String get selectDeliveryAddressAction => 'Choisir l\'adresse de livraison';
+
+  @override
+  String get locationPinnedLabel => 'Position choisie';
+
+  @override
+  String get useThisLocationAction => 'Utiliser cette position';
+
+  @override
+  String get newAddressTitle => 'Nouvelle adresse';
+
+  @override
+  String get editAddressTitle => 'Modifier l\'adresse';
+
+  @override
+  String get recipientNameHint => 'Nom du destinataire';
+
+  @override
+  String get recipientPhoneHint => 'Téléphone du destinataire';
+
+  @override
+  String get landmarkHint => 'Point de repère';
+
+  @override
+  String get streetHint => 'Rue';
+
+  @override
+  String get neighborhoodHint => 'Quartier';
+
+  @override
+  String get cityHint => 'Ville';
+
+  @override
+  String get buildingDetailsHint => 'Bâtiment, étage, porte';
+
+  @override
+  String get deliveryNoteHint => 'Instructions de livraison';
+
+  @override
+  String get customLabelHint => 'Nom de l\'adresse';
+
+  @override
+  String get saveAction => 'Enregistrer';
+
+  @override
+  String get addressLimitReached =>
+      'Vous avez atteint la limite de 10 adresses enregistrées. Supprimez-en une pour en ajouter une nouvelle.';
+
+  @override
+  String get setActiveAddressTitle =>
+      'Définir comme adresse de livraison active ?';
+
+  @override
+  String get setActiveAddressContent =>
+      'Vos prochaines commandes seront livrées à cette adresse.';
+
+  @override
+  String get setActiveAddressConfirm => 'Oui';
+
+  @override
+  String get setActiveAddressCancel => 'Plus tard';
+
+  @override
+  String get logInAgainAction => 'Se reconnecter';
+
+  @override
   String get authWelcomeTitle => 'Bienvenue sur Amansi';
 
   @override
@@ -151,4 +286,296 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get linkPhoneDescription =>
       'Pour continuer, veuillez vérifier votre numéro de téléphone.';
+
+  @override
+  String get searchRestaurantOrDishHint =>
+      'Rechercher un restaurant ou un plat';
+
+  @override
+  String get searchComingSoonMessage => 'La recherche arrive bientôt';
+
+  @override
+  String get categoryComingSoonMessage =>
+      'La navigation par catégorie arrive bientôt';
+
+  @override
+  String get nearbyRestaurantsTitle => 'Restaurants à proximité';
+
+  @override
+  String get noNearbyRestaurantsMessage =>
+      'Aucun restaurant à proximité pour le moment';
+
+  @override
+  String get exploreTitle => 'Explorer';
+
+  @override
+  String get allCategoriesEmptyMessage => 'Aucune catégorie pour le moment';
+
+  @override
+  String get ordersComingSoonTitle => 'Commandes';
+
+  @override
+  String get ordersComingSoonMessage =>
+      'Vos commandes apparaîtront ici dès que vous en passerez une';
+
+  @override
+  String get profileTitle => 'Profil';
+
+  @override
+  String get languageFeatureLabel => 'Langue';
+
+  @override
+  String get languageScreenTitle => 'Langue';
+
+  @override
+  String get frenchLanguageLabel => 'Français';
+
+  @override
+  String get englishLanguageLabel => 'English';
+
+  @override
+  String get myAccountTitle => 'Mon compte';
+
+  @override
+  String get avatarFieldLabel => 'Photo de profil';
+
+  @override
+  String get phoneNumberFieldLabel => 'Numéro de téléphone';
+
+  @override
+  String get nameFieldLabel => 'Nom';
+
+  @override
+  String get nameFieldHint => 'Votre nom';
+
+  @override
+  String get emailFieldLabel => 'E-mail';
+
+  @override
+  String get emailFieldHint => 'vous@exemple.com';
+
+  @override
+  String get changeAvatarAction => 'Changer la photo';
+
+  @override
+  String get deleteAccountAction => 'Supprimer le compte';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Supprimer votre compte ?';
+
+  @override
+  String get deleteAccountConfirmContent =>
+      'Cela supprime définitivement votre compte. Cette action est irréversible.';
+
+  @override
+  String get logOutAction => 'Se déconnecter';
+
+  @override
+  String get logOutConfirmTitle => 'Se déconnecter ?';
+
+  @override
+  String get logOutConfirmContent =>
+      'Vous devrez vous reconnecter pour passer des commandes.';
+
+  @override
+  String get myFeaturesTitle => 'Mes fonctionnalités';
+
+  @override
+  String get myServicesTitle => 'Mes services';
+
+  @override
+  String get myFavoritesTitle => 'Mes favoris';
+
+  @override
+  String get recentlyViewedTitle => 'Récemment consultés';
+
+  @override
+  String get myReviewsTitle => 'Mes avis';
+
+  @override
+  String get invoicesTitle => 'Factures';
+
+  @override
+  String get rewardsTitle => 'Récompenses';
+
+  @override
+  String get cutleryPreferencesTitle => 'Préférences de couverts';
+
+  @override
+  String get helpFeedbackTitle => 'Aide et retours';
+
+  @override
+  String get customerSupportTitle => 'Service client';
+
+  @override
+  String get featureComingSoonMessage => 'Cette fonctionnalité arrive bientôt';
+
+  @override
+  String get settingsTitle => 'Paramètres';
+
+  @override
+  String get clearCacheAction => 'Vider le cache';
+
+  @override
+  String get cacheClearedMessage => 'Cache vidé';
+
+  @override
+  String get networkDiagnosticsTitle => 'Diagnostic réseau';
+
+  @override
+  String get privacyManagementTitle => 'Gestion de la confidentialité';
+
+  @override
+  String get personalInfoCollectionListTitle =>
+      'Liste de collecte des informations personnelles';
+
+  @override
+  String get thirdPartyDataSharingTitle => 'Partage de données avec des tiers';
+
+  @override
+  String get generalSettingsTitle => 'Général';
+
+  @override
+  String get rateUsTitle => 'Vous aimez Amansi ? Notez-nous';
+
+  @override
+  String get aboutAmansiTitle => 'À propos d\'Amansi';
+
+  @override
+  String appVersionLabel(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get privacyPolicyAction => 'Politique de confidentialité';
+
+  @override
+  String get privacyTitle => 'Gestion de la confidentialité';
+
+  @override
+  String get privacyPolicyPendingMessage =>
+      'Notre politique de confidentialité est en cours de finalisation et sera bientôt disponible ici.';
+
+  @override
+  String get personalInformationSectionTitle => 'Informations personnelles';
+
+  @override
+  String get personalInfoReviewTitle => 'Consulter et gérer mes informations';
+
+  @override
+  String get personalInfoReviewSubtitle =>
+      'Consultez et gérez vos informations personnelles par catégorie';
+
+  @override
+  String get personalInfoDownloadTitle => 'Télécharger mes informations';
+
+  @override
+  String get systemManagementSectionTitle => 'Gestion du système';
+
+  @override
+  String get systemPermissionsTitle => 'Autorisations système';
+
+  @override
+  String get systemPermissionsSubtitle =>
+      'Gérez les autorisations système accordées à cette application';
+
+  @override
+  String get recommendationManagementSectionTitle => 'Recommandations';
+
+  @override
+  String get personalizedContentTitle => 'Contenu personnalisé';
+
+  @override
+  String get personalizedContentSubtitle =>
+      'Désactiver ceci peut rendre les recommandations moins pertinentes.';
+
+  @override
+  String get personalizedAdsTitle => 'Publicités personnalisées';
+
+  @override
+  String get personalizedAdsSubtitle =>
+      'Désactiver ceci n\'arrête pas les publicités, mais elles seront moins pertinentes.';
+
+  @override
+  String get privacyProtectionSectionTitle => 'Protection de la vie privée';
+
+  @override
+  String get recordingProtectionTitle =>
+      'Protection par enregistrement à la livraison';
+
+  @override
+  String get recordingProtectionSubtitle =>
+      'Aide à protéger vos droits pendant la livraison.';
+
+  @override
+  String get privacyNoticesSectionTitle => 'Mentions de confidentialité';
+
+  @override
+  String get privacyPolicySummaryTitle =>
+      'Résumé de la politique de confidentialité';
+
+  @override
+  String get appPermissionsExplainedTitle =>
+      'Explication des autorisations de l\'application';
+
+  @override
+  String get homeTabLabel => 'Accueil';
+
+  @override
+  String get exploreTabLabel => 'Explorer';
+
+  @override
+  String get ordersTabLabel => 'Commandes';
+
+  @override
+  String get profileTabLabel => 'Profil';
+
+  @override
+  String get profileSaveSuccessMessage => 'Profil mis à jour';
+
+  @override
+  String get accountPasswordLabel => 'Mot de passe du compte';
+
+  @override
+  String get openStatusLabel => 'Ouvert';
+
+  @override
+  String get closedStatusLabel => 'Fermé';
+
+  @override
+  String closedOpensAtLabel(String time) {
+    return 'Fermé · ouvre à $time';
+  }
+
+  @override
+  String get reasonBusinessNotActiveMessage =>
+      'Ce restaurant n\'accepte pas de commandes pour le moment';
+
+  @override
+  String get reasonLocationClosedMessage => 'Fermé';
+
+  @override
+  String get reasonLocationTemporarilyUnavailableMessage =>
+      'Temporairement indisponible';
+
+  @override
+  String get reasonOutsideOpeningHoursMessage =>
+      'En dehors des horaires d\'ouverture';
+
+  @override
+  String get reasonOutsideDeliveryAreaMessage =>
+      'En dehors de la zone de livraison';
+
+  @override
+  String get avatarUpdateFailedMessage =>
+      'Impossible de mettre à jour votre photo. Essayez une image JPG, PNG ou WebP.';
+
+  @override
+  String get cuisineCategoriesTitle => 'Cuisine';
+
+  @override
+  String get dietaryCategoriesTitle => 'Régime';
+
+  @override
+  String get tagCategoriesTitle => 'Découvrir';
 }

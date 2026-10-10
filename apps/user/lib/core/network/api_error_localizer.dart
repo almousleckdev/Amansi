@@ -29,6 +29,8 @@ String localizeApiError(
       return exception.detail ?? l10n.errorGeneric;
     case ApiErrorKind.passwordNotSet:
       return exception.detail ?? l10n.errorGeneric;
+    case ApiErrorKind.sessionExpired:
+      return l10n.sessionExpired;
     case ApiErrorKind.unknown:
       return l10n.errorGeneric;
   }

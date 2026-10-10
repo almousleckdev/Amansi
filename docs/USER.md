@@ -23,7 +23,7 @@ domain-design-only (per `CLAUDE.md`) — that section cannot be built yet, not "
 | 2 | Design System | 🚧 Partial | `packages/design_system` has tokens, adaptive buttons/dialogs/action sheets, form fields, shimmer states. Restaurant/food cards, category icons, rating/coupon badges, bottom nav, favorite buttons, quantity selectors not built |
 | 3 | Application Navigation | ⏳ Not started | Only a single placeholder Home screen exists; no four-tab bottom nav yet |
 | 4 | Authentication | ✅ Implemented | Phone+OTP, Google Sign-In, Apple Sign-In, password login/set/create-initial all shipped |
-| 5 | Location and Address Management | ⏳ Not started | **In brainstorming now** — first sub-project after auth |
+| 5 | Location and Address Management | ✅ Implemented | List/create/edit/delete/default and the selected-address provider ship in `apps/user`; the Home banner UI itself is sub-project 2's job (§7) |
 | 6 | Nearby Restaurant Discovery | 🚧 Partial backend | Backend does proximity sort + per-location delivery-radius check only; no progressive radius expansion or ranking algorithm exists |
 | 7 | Home Screen | ⏳ Not started | Category grid is backend-ready (`/api/v1/categories`) but the storefront endpoint doesn't filter by category yet; promotions/favorites/recently-ordered/reviews sections are Blocked |
 | 8 | Search and Explore | 🚫 Blocked | No backend search/filter/sort endpoint |
