@@ -56,16 +56,35 @@ jobs:
           distribution: temurin
           java-version: "21"
       - name: Restore Firebase configuration
+        id: firebase
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets[format('{0}_GOOGLE_SERVICES_JSON', matrix.app)] }}
           FIREBASE_OPTIONS_DART: ${{ secrets[format('{0}_FIREBASE_OPTIONS_DART', matrix.app)] }}
         run: |
-          echo "$GOOGLE_SERVICES_JSON" | base64 --decode > android/app/google-services.json
-          echo "$FIREBASE_OPTIONS_DART" | base64 --decode > lib/firebase_options.dart
+          if [ -n "$GOOGLE_SERVICES_JSON" ] && [ -n "$FIREBASE_OPTIONS_DART" ]; then
+            echo "$GOOGLE_SERVICES_JSON" | base64 --decode > android/app/google-services.json
+            echo "$FIREBASE_OPTIONS_DART" | base64 --decode > lib/firebase_options.dart
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            cat > lib/firebase_options.dart <<'DART'
+          import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
+
+          class DefaultFirebaseOptions {
+            static FirebaseOptions get currentPlatform => const FirebaseOptions(
+              apiKey: 'ci',
+              appId: 'ci',
+              messagingSenderId: 'ci',
+              projectId: 'ci',
+            );
+          }
+          DART
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
       - name: Build debug APK
+        if: steps.firebase.outputs.configured == 'true'
         env:
           MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
         run: flutter build apk --debug
