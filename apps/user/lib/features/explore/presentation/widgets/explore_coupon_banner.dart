@@ -34,10 +34,18 @@ class ExploreCouponBanner extends StatelessWidget {
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                  decoration: BoxDecoration(color: AmansiColors.surface.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(5)),
+                  decoration: BoxDecoration(
+                    color: AmansiColors.surface.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(5),
+                  ),
                   child: Text(
                     l10n.exploreCouponTag,
-                    style: const TextStyle(color: AmansiColors.surface, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.6),
+                    style: const TextStyle(
+                      color: AmansiColors.surface,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.6,
+                    ),
                   ),
                 ),
                 const SizedBox(height: AmansiSpacing.s),
@@ -62,7 +70,10 @@ class ExploreCouponBanner extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(l10n.couponUseAction, style: const TextStyle(color: AmansiColors.textPrimary, fontWeight: FontWeight.w700, fontSize: 14)),
+                  Text(
+                    l10n.couponUseAction,
+                    style: const TextStyle(color: AmansiColors.textPrimary, fontWeight: FontWeight.w700, fontSize: 14),
+                  ),
                   const AmansiIcon(AmansiIcons.chevronRight, color: AmansiColors.textPrimary, size: 18),
                 ],
               ),

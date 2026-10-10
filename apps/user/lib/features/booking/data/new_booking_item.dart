@@ -1,4 +1,3 @@
-
 class NewBookingItem {
   const NewBookingItem({required this.productId, required this.optionIds, required this.quantity});
 

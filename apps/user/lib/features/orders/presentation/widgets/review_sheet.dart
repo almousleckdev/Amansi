@@ -84,7 +84,13 @@ class _ReviewSheetState extends State<ReviewSheet> {
               StarRatingInput(value: _driverRating, onChanged: (value) => setState(() => _driverRating = value)),
             ],
             const SizedBox(height: AmansiSpacing.m),
-            AmansiInput(hintText: l10n.reviewCommentHint, controller: _comment, minLines: 3, maxLines: 5, maxLength: 1000),
+            AmansiInput(
+              hintText: l10n.reviewCommentHint,
+              controller: _comment,
+              minLines: 3,
+              maxLines: 5,
+              maxLength: 1000,
+            ),
             const SizedBox(height: AmansiSpacing.m),
             ReviewPhotoPicker(
               paths: _photoPaths,

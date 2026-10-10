@@ -5,34 +5,34 @@ import 'package:user_app/features/booking/data/slot_dto.dart';
 import 'package:user_app/features/booking/data/booking_dto.dart';
 
 Map<String, dynamic> _bookingJson({String status = 'PENDING', String? reason}) => {
-      'id': 'b-1',
-      'locationId': 'loc-1',
-      'locationName': 'ACI 2000',
-      'businessDisplayName': 'Chez Fatou',
-      'startsAt': '2026-10-10T19:00:00Z',
-      'partySize': 4,
-      'occasion': 'BIRTHDAY',
-      'note': 'Un gâteau',
-      'contactPhone': '+22370000001',
-      'status': status,
-      'reason': reason,
-      'items': [
-        {
-          'productId': 'p-1',
-          'productName': 'Poulet braisé',
-          'imageUrl': 'https://img.test/poulet.png',
-          'options': [
-            {'id': 'o-1', 'name': 'Large'},
-          ],
-          'quantity': 2,
-          'unitPrice': {'amountMinorUnits': 4500, 'currency': 'XOF'},
-          'lineTotal': {'amountMinorUnits': 9000, 'currency': 'XOF'},
-        },
+  'id': 'b-1',
+  'locationId': 'loc-1',
+  'locationName': 'ACI 2000',
+  'businessDisplayName': 'Chez Fatou',
+  'startsAt': '2026-10-10T19:00:00Z',
+  'partySize': 4,
+  'occasion': 'BIRTHDAY',
+  'note': 'Un gâteau',
+  'contactPhone': '+22370000001',
+  'status': status,
+  'reason': reason,
+  'items': [
+    {
+      'productId': 'p-1',
+      'productName': 'Poulet braisé',
+      'imageUrl': 'https://img.test/poulet.png',
+      'options': [
+        {'id': 'o-1', 'name': 'Large'},
       ],
-      'estimatedTotal': {'amountMinorUnits': 9000, 'currency': 'XOF'},
-      'respondedAt': null,
-      'createdAt': '2026-10-04T10:00:00Z',
-    };
+      'quantity': 2,
+      'unitPrice': {'amountMinorUnits': 4500, 'currency': 'XOF'},
+      'lineTotal': {'amountMinorUnits': 9000, 'currency': 'XOF'},
+    },
+  ],
+  'estimatedTotal': {'amountMinorUnits': 9000, 'currency': 'XOF'},
+  'respondedAt': null,
+  'createdAt': '2026-10-04T10:00:00Z',
+};
 
 void main() {
   test('parses a booking with its dishes and total', () {
@@ -74,8 +74,14 @@ void main() {
   });
 
   test('every occasion has the value the backend expects', () {
-    expect(Occasion.values.map((occasion) => occasion.apiValue),
-        ['DINNER', 'LUNCH', 'BIRTHDAY', 'ANNIVERSARY', 'BUSINESS', 'OTHER']);
+    expect(Occasion.values.map((occasion) => occasion.apiValue), [
+      'DINNER',
+      'LUNCH',
+      'BIRTHDAY',
+      'ANNIVERSARY',
+      'BUSINESS',
+      'OTHER',
+    ]);
   });
 
   test('parses a slot', () {

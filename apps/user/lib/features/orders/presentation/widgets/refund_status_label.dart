@@ -30,7 +30,10 @@ class RefundStatusLabel extends ConsumerWidget {
             style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted),
           ),
         ),
-        Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color)),
+        Text(
+          label,
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color),
+        ),
       ],
     );
   }

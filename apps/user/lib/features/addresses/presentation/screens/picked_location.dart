@@ -1,12 +1,5 @@
-
 class PickedLocation {
-  const PickedLocation({
-    required this.latitude,
-    required this.longitude,
-    this.street,
-    this.neighborhood,
-    this.city,
-  });
+  const PickedLocation({required this.latitude, required this.longitude, this.street, this.neighborhood, this.city});
 
   final double latitude;
   final double longitude;

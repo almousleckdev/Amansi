@@ -10,9 +10,7 @@ class AddressRepository {
 
   Future<List<AddressDto>> list() async {
     final response = await _client.get(_basePath);
-    return (response.data as List)
-        .map((json) => AddressDto.fromJson(json as Map<String, dynamic>))
-        .toList();
+    return (response.data as List).map((json) => AddressDto.fromJson(json as Map<String, dynamic>)).toList();
   }
 
   Future<AddressDto> get(String addressId) async {

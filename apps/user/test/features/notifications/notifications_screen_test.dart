@@ -87,6 +87,21 @@ void main() {
     expect(find.textContaining('vous ont été remboursés'), findsOneWidget);
   });
 
+  testWidgets('tells the customer about invitations: unlocked, a friend joined, a reward earned', (tester) async {
+    final repository = FakeNotificationsRepository()
+      ..items = [
+        buildNotification(id: 'u', type: NotificationType.referralUnlocked),
+        buildNotification(id: 'j', type: NotificationType.referralJoined),
+        buildNotification(id: 'r', type: NotificationType.referralRewarded, params: {'couponCode': 'RFAB12CD34'}),
+      ];
+    await _pump(tester, repository);
+
+    expect(find.text('Invitez vos amis'), findsOneWidget);
+    expect(find.text('Un ami vous a rejoint'), findsOneWidget);
+    expect(find.text('Réduction gagnée'), findsOneWidget);
+    expect(find.textContaining('première commande est livrée'), findsOneWidget);
+  });
+
   testWidgets('answers a booking with the time that was asked for', (tester) async {
     final repository = FakeNotificationsRepository()
       ..items = [

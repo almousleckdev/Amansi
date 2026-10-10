@@ -1,3 +1,4 @@
+import '../../../user_auth/presentation/guest/require_sign_in.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,6 +34,8 @@ class ItemSheet extends ConsumerWidget {
     ItemSelection selection, {
     bool replaceCart = false,
   }) async {
+    if (!await requireSignIn(context, ref)) return const ItemSubmission.cancelled();
+    if (!context.mounted) return const ItemSubmission.cancelled();
     final cart = ref.read(cartProvider.notifier);
     try {
       if (replaceCart) await cart.clear();

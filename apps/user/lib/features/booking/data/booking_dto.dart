@@ -22,21 +22,21 @@ class BookingDto {
   });
 
   factory BookingDto.fromJson(Map<String, dynamic> json) => BookingDto(
-        id: json['id'] as String,
-        locationId: json['locationId'] as String,
-        locationName: json['locationName'] as String,
-        businessDisplayName: json['businessDisplayName'] as String,
-        startsAt: DateTime.parse(json['startsAt'] as String),
-        partySize: (json['partySize'] as num).toInt(),
-        occasion: Occasion.parse(json['occasion'] as String),
-        note: json['note'] as String?,
-        contactPhone: json['contactPhone'] as String,
-        status: BookingStatus.parse(json['status'] as String),
-        reason: json['reason'] as String?,
-        items: (json['items'] as List).map((item) => BookingItemDto.fromJson(item as Map<String, dynamic>)).toList(),
-        estimatedTotal: MoneyDto.fromJson(json['estimatedTotal'] as Map<String, dynamic>),
-        createdAt: DateTime.parse(json['createdAt'] as String),
-      );
+    id: json['id'] as String,
+    locationId: json['locationId'] as String,
+    locationName: json['locationName'] as String,
+    businessDisplayName: json['businessDisplayName'] as String,
+    startsAt: DateTime.parse(json['startsAt'] as String),
+    partySize: (json['partySize'] as num).toInt(),
+    occasion: Occasion.parse(json['occasion'] as String),
+    note: json['note'] as String?,
+    contactPhone: json['contactPhone'] as String,
+    status: BookingStatus.parse(json['status'] as String),
+    reason: json['reason'] as String?,
+    items: (json['items'] as List).map((item) => BookingItemDto.fromJson(item as Map<String, dynamic>)).toList(),
+    estimatedTotal: MoneyDto.fromJson(json['estimatedTotal'] as Map<String, dynamic>),
+    createdAt: DateTime.parse(json['createdAt'] as String),
+  );
 
   final String id;
   final String locationId;

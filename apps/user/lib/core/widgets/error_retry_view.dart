@@ -1,7 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../features/user_auth/presentation/screens/phone_entry_screen.dart';
+import '../session/session_restarter_provider.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../network/api_error_localizer.dart';
 import '../network/api_error_kind.dart';
@@ -16,10 +16,7 @@ class ErrorRetryView extends ConsumerWidget {
 
   Future<void> _logInAgain(BuildContext context, WidgetRef ref) async {
     await ref.read(authTokenStoreProvider).clear();
-    if (!context.mounted) return;
-    Navigator.of(
-      context,
-    ).pushAndRemoveUntil(MaterialPageRoute<void>(builder: (_) => const PhoneEntryScreen()), (route) => false);
+    ref.read(sessionRestarterProvider).restart();
   }
 
   @override

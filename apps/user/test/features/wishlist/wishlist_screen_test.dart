@@ -14,7 +14,6 @@ import 'package:user_app/l10n/generated/app_localizations.dart';
 import '../../support/chat_test_overrides.dart';
 import '../addresses/support/fakes.dart';
 import '../home/support/fakes.dart' as home;
-import '../restaurant/support/fakes.dart';
 import 'support/fake_wishlist_repository.dart';
 
 void main() {
@@ -53,7 +52,10 @@ void main() {
   }
 
   testWidgets('shows the saved restaurants with what the customer needs to choose', (tester) async {
-    repository.entries = [wishlistEntry(), wishlistEntry(businessId: 'b-2', name: 'Le Jardin', availability: 'CLOSED', rating: null, distance: null)];
+    repository.entries = [
+      wishlistEntry(),
+      wishlistEntry(businessId: 'b-2', name: 'Le Jardin', availability: 'CLOSED', rating: null, distance: null),
+    ];
 
     await pump(tester);
 
@@ -158,7 +160,7 @@ void main() {
     repository.entries = [wishlistEntry()];
     await pump(tester, platform: TargetPlatform.iOS);
 
-    expect(find.byIcon(CupertinoIcons.heart_fill), findsOneWidget);
+    expect(find.byIcon(Icons.favorite), findsOneWidget);
   });
 
   testWidgets('speaks French', (tester) async {

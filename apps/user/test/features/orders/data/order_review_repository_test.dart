@@ -61,7 +61,10 @@ void main() {
     ]);
     final upload = adapter.requests.first.body! as FormData;
     expect(upload.files.single.key, 'file');
-    expect((adapter.requests.last.body! as Map)['imageUrls'], ['https://cdn.test/photo.jpg', 'https://cdn.test/photo.jpg']);
+    expect((adapter.requests.last.body! as Map)['imageUrls'], [
+      'https://cdn.test/photo.jpg',
+      'https://cdn.test/photo.jpg',
+    ]);
     expect(review.imageUrls, hasLength(2));
   });
 }

@@ -1,4 +1,3 @@
-
 class OrderLocationDto {
   const OrderLocationDto({required this.id, required this.name, this.latitude, this.longitude, this.phoneNumber});
 

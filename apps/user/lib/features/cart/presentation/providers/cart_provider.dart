@@ -1,10 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/network_providers.dart';
+import '../../../user_auth/presentation/providers/session_provider.dart';
 import '../../data/cart_dto.dart';
 
 class CartNotifier extends AsyncNotifier<CartDto> {
   @override
-  Future<CartDto> build() => ref.watch(cartRepositoryProvider).fetch();
+  Future<CartDto> build() async {
+    if (!ref.watch(isSignedInProvider)) return CartDto.empty();
+    return ref.watch(cartRepositoryProvider).fetch();
+  }
 
   Future<void> addItem({
     required String locationId,
@@ -12,12 +16,9 @@ class CartNotifier extends AsyncNotifier<CartDto> {
     required List<String> optionIds,
     required int quantity,
   }) async {
-    final cart = await ref.read(cartRepositoryProvider).addItem(
-          locationId: locationId,
-          productId: productId,
-          optionIds: optionIds,
-          quantity: quantity,
-        );
+    final cart = await ref
+        .read(cartRepositoryProvider)
+        .addItem(locationId: locationId, productId: productId, optionIds: optionIds, quantity: quantity);
     state = AsyncData(cart);
   }
 

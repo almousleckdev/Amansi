@@ -70,16 +70,14 @@ class BookingWhenSection extends ConsumerWidget {
       partySize: draft.partySize,
       excludingBookingId: excludingBookingId,
     );
-    return ref.watch(bookingSlotsProvider(query)).when(
+    return ref
+        .watch(bookingSlotsProvider(query))
+        .when(
           loading: () => const ShimmerLine(width: 220),
           error: (error, _) => ErrorRetryView(error: error, onRetry: () => ref.invalidate(bookingSlotsProvider(query))),
           data: (slots) => slots.isEmpty
               ? Text(l10n.bookingNoSlotsMessage, style: const TextStyle(color: AmansiColors.textMuted))
-              : BookingTimeSlotGrid(
-                  slots: slots,
-                  selectedStart: draft.slot?.startsAt,
-                  onChoose: onChooseSlot,
-                ),
+              : BookingTimeSlotGrid(slots: slots, selectedStart: draft.slot?.startsAt, onChoose: onChooseSlot),
         );
   }
 }

@@ -36,18 +36,16 @@ class DraftDish {
 
   MoneyDto get lineTotal => unitPrice * quantity;
 
-  bool sameChoiceAs(DraftDish other) =>
-      productId == other.productId && _sameOptions(optionIds, other.optionIds);
+  bool sameChoiceAs(DraftDish other) => productId == other.productId && _sameOptions(optionIds, other.optionIds);
 
   DraftDish withQuantity(int newQuantity) => DraftDish(
-        productId: productId,
-        productName: productName,
-        optionIds: optionIds,
-        optionNames: optionNames,
-        quantity: newQuantity.clamp(1, maxQuantity),
-        unitPrice: unitPrice,
-      );
+    productId: productId,
+    productName: productName,
+    optionIds: optionIds,
+    optionNames: optionNames,
+    quantity: newQuantity.clamp(1, maxQuantity),
+    unitPrice: unitPrice,
+  );
 
-  static bool _sameOptions(List<String> a, List<String> b) =>
-      a.length == b.length && a.toSet().containsAll(b);
+  static bool _sameOptions(List<String> a, List<String> b) => a.length == b.length && a.toSet().containsAll(b);
 }

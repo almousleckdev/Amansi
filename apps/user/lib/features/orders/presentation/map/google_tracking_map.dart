@@ -26,7 +26,8 @@ class _GoogleTrackingMapState extends State<GoogleTrackingMap> with SingleTicker
   static const _markerLogicalWidth = 52.0;
   static const _riderGlide = Duration(milliseconds: 4200);
 
-  late final SmoothPositionController _rider = SmoothPositionController(vsync: this, glideDuration: _riderGlide)..addListener(_onGlide);
+  late final SmoothPositionController _rider = SmoothPositionController(vsync: this, glideDuration: _riderGlide)
+    ..addListener(_onGlide);
   maps.GoogleMapController? _controller;
   maps.BitmapDescriptor? _riderIcon;
 

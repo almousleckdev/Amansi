@@ -18,12 +18,17 @@ class CheckoutCouponRow extends ConsumerWidget {
     final hasAutomaticDiscount = quote?.discounts.any((discount) => !discount.isCoupon) ?? false;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: AmansiSpacing.s),
-      decoration: BoxDecoration(color: AmansiColors.surface, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(
+        color: AmansiColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AmansiColors.shimmerBase),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AmansiTappable(
-            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CheckoutCouponScreen())),
+            onTap: () =>
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CheckoutCouponScreen())),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s),
               child: Row(
@@ -36,7 +41,10 @@ class CheckoutCouponRow extends ConsumerWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.end,
-                      style: TextStyle(color: code.isEmpty ? AmansiColors.textMuted : AmansiColors.textPrimary, fontSize: 14),
+                      style: TextStyle(
+                        color: code.isEmpty ? AmansiColors.textMuted : AmansiColors.textPrimary,
+                        fontSize: 14,
+                      ),
                     ),
                   ),
                   const SizedBox(width: AmansiSpacing.xs),

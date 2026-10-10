@@ -39,7 +39,6 @@ class SelectedAddressNotifier extends AutoDisposeAsyncNotifier<AddressDto?> {
   }
 }
 
-final selectedAddressProvider =
-    AsyncNotifierProvider.autoDispose<SelectedAddressNotifier, AddressDto?>(
-      SelectedAddressNotifier.new,
-    );
+final selectedAddressProvider = AsyncNotifierProvider.autoDispose<SelectedAddressNotifier, AddressDto?>(
+  SelectedAddressNotifier.new,
+);

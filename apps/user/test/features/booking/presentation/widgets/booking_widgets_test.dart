@@ -13,7 +13,9 @@ Widget _app(Widget child, {double width = 360}) => MaterialApp(
   supportedLocales: AppLocalizations.supportedLocales,
   locale: const Locale('en'),
   home: Scaffold(
-    body: Center(child: SizedBox(width: width, child: child)),
+    body: Center(
+      child: SizedBox(width: width, child: child),
+    ),
   ),
 );
 
@@ -62,7 +64,11 @@ void main() {
       final chosen = <DateTime>[];
       await tester.pumpWidget(
         _app(
-          BookingTimeSlotGrid(slots: slots, selectedStart: slots[2].startsAt, onChoose: (slot) => chosen.add(slot.startsAt)),
+          BookingTimeSlotGrid(
+            slots: slots,
+            selectedStart: slots[2].startsAt,
+            onChoose: (slot) => chosen.add(slot.startsAt),
+          ),
         ),
       );
 
@@ -89,7 +95,11 @@ void main() {
         Column(
           children: [
             BookingHeroCard(onBook: () {}),
-            BookingTimeSlotGrid(slots: [for (var hour = 11; hour <= 22; hour++) buildSlot(hour: hour)], selectedStart: null, onChoose: (_) {}),
+            BookingTimeSlotGrid(
+              slots: [for (var hour = 11; hour <= 22; hour++) buildSlot(hour: hour)],
+              selectedStart: null,
+              onChoose: (_) {},
+            ),
           ],
         ),
         width: 280,

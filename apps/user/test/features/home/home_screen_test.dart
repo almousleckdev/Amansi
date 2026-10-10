@@ -1,3 +1,7 @@
+import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
+import 'package:user_app/features/home/presentation/widgets/scan_invitation_button.dart';
+import 'package:user_app/features/referrals/presentation/providers/invitation_scanner_builder_provider.dart';
+import 'package:user_app/features/referrals/presentation/screens/scan_invitation_screen.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,12 +42,15 @@ Widget _harness({
   FakeStorefrontRepository? storefrontRepository,
   FakeNotificationsRepository? notifications,
   FakeChatApi? chatApi,
+  List<Override> extraOverrides = const [],
 }) {
   final categoryRepo = categoryRepository ?? (FakeCategoryRepository()..categories = categories);
   final storefrontRepo = storefrontRepository ?? (FakeStorefrontRepository()..locations = restaurants);
   return ProviderScope(
     overrides: [
+      isSignedInProvider.overrideWithValue(true),
       ...chatTestOverrides(api: chatApi),
+      ...extraOverrides,
       envConfigProvider.overrideWithValue(
         const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'test-key'),
       ),
@@ -426,6 +433,29 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(NotificationsScreen), findsOneWidget);
+  });
+
+  testWidgets('a plus button next to the bell opens the invitation scanner', (tester) async {
+    await tester.pumpWidget(
+      _harness(
+        extraOverrides: [
+          invitationScannerBuilderProvider.overrideWithValue(
+            (context, onCode, onUnavailable) => const SizedBox.expand(),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    final bell = tester.getCenter(find.byType(AmansiCircleButton).first);
+    final plus = tester.getCenter(find.byKey(ScanInvitationButton.buttonKey));
+    expect(plus.dx, greaterThan(bell.dx));
+    expect((plus.dy - bell.dy).abs(), lessThan(1));
+    expect(tester.getSize(find.byKey(ScanInvitationButton.buttonKey)), const Size(36, 36));
+
+    await tester.tap(find.byKey(ScanInvitationButton.buttonKey));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ScanInvitationScreen), findsOneWidget);
   });
 
   testWidgets('no badge is drawn when everything was read', (tester) async {

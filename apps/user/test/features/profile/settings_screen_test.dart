@@ -5,12 +5,31 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:user_app/core/providers/locale_provider.dart';
+import 'package:user_app/core/providers/external_actions_provider.dart';
+import 'package:user_app/core/providers/network_providers.dart';
+import 'package:user_app/features/diagnostics/presentation/providers/network_diagnostics_provider.dart';
+import 'package:user_app/features/diagnostics/presentation/screens/network_diagnostics_screen.dart';
 import 'package:user_app/features/profile/presentation/screens/privacy_screen.dart';
 import 'package:user_app/features/profile/presentation/screens/settings_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
-Widget _harness({VoidCallback? clearCache, TargetPlatform platform = TargetPlatform.android}) {
+import '../../core/platform/support/fake_external_actions.dart';
+import '../../support/push_test_overrides.dart';
+import '../diagnostics/support/fake_location_service.dart';
+import '../diagnostics/support/fake_server_probe.dart';
+
+Widget _harness({
+  VoidCallback? clearCache,
+  TargetPlatform platform = TargetPlatform.android,
+  FakeExternalActions? external,
+}) {
   return ProviderScope(
+    overrides: [
+      ...pushTestOverrides(),
+      serverProbeProvider.overrideWithValue(FakeServerProbe()),
+      locationServiceProvider.overrideWithValue(FakeLocationService()),
+      if (external != null) externalActionsProvider.overrideWithValue(external),
+    ],
     child: MaterialApp(
       theme: ThemeData(platform: platform),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -51,15 +70,42 @@ void main() {
     expect(find.byType(PrivacyScreen), findsOneWidget);
   });
 
-  testWidgets('tapping a not-yet-implemented row shows a coming-soon message', (tester) async {
+  testWidgets('Network diagnostics opens the diagnostics screen', (tester) async {
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text(_l10n(tester).networkDiagnosticsTitle));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NetworkDiagnosticsScreen), findsOneWidget);
+  });
+
+  testWidgets('Terms of use and Privacy Policy open the matching website pages', (tester) async {
+    final external = FakeExternalActions();
+    await tester.pumpWidget(_harness(external: external));
+    await tester.pumpAndSettle();
+
     final l10n = _l10n(tester);
-    await tester.tap(find.text(l10n.networkDiagnosticsTitle));
+    await tester.tap(find.text(l10n.termsOfUseTitle));
+    await tester.pump();
+    await tester.tap(find.text(l10n.privacyPolicyAction));
     await tester.pump();
 
-    expect(find.text(l10n.featureComingSoonMessage), findsOneWidget);
+    expect(external.openedLinks.map((uri) => uri.toString()), [
+      'https://amansi.com/en/legal/terms',
+      'https://amansi.com/en/legal/privacy',
+    ]);
+  });
+
+  testWidgets('Rate us opens the store listing', (tester) async {
+    final external = FakeExternalActions();
+    await tester.pumpWidget(_harness(external: external));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(_l10n(tester).rateUsTitle));
+    await tester.pump();
+
+    expect(external.openedLinks.single.toString(), contains('play.google.com'));
   });
 
   testWidgets('tapping Clear cache actually clears the image cache and shows a confirmation', (tester) async {

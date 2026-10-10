@@ -90,10 +90,7 @@ class _EditDeliveryDetailsSheetState extends State<EditDeliveryDetailsSheet> {
           children: [
             Text(l10n.trackingEditAddressTitle, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             const SizedBox(height: AmansiSpacing.xs),
-            Text(
-              l10n.trackingEditAddressHint,
-              style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted),
-            ),
+            Text(l10n.trackingEditAddressHint, style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted)),
             const SizedBox(height: AmansiSpacing.m),
             _field(l10n.trackingEditLandmark, _landmark),
             _field(l10n.trackingEditStreet, _street),

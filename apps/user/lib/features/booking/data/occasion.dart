@@ -1,4 +1,3 @@
-
 enum Occasion {
   dinner('DINNER'),
   lunch('LUNCH'),

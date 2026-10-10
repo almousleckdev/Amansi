@@ -74,7 +74,10 @@ class WishlistTile extends StatelessWidget {
                             ),
                           ),
                         if (rating != null)
-                          Text('★ ${rating.toStringAsFixed(1)} (${entry.ratingCount})', style: const TextStyle(fontSize: 12)),
+                          Text(
+                            '★ ${rating.toStringAsFixed(1)} (${entry.ratingCount})',
+                            style: const TextStyle(fontSize: 12),
+                          ),
                         if (distance != null)
                           Text(
                             '${(distance / 1000).toStringAsFixed(1)} km',

@@ -218,7 +218,11 @@ void main() {
       'note': 'Un gâteau',
       'contactPhone': '+22370000001',
       'items': [
-        {'productId': 'p-1', 'optionIds': ['o-1'], 'quantity': 2},
+        {
+          'productId': 'p-1',
+          'optionIds': ['o-1'],
+          'quantity': 2,
+        },
       ],
     });
   });
@@ -244,20 +248,20 @@ void main() {
 
   group('starting from an existing booking', () {
     BookingDto booking({List<BookingItemDto> items = const [], String? note = 'Un gâteau'}) => BookingDto(
-          id: 'b-1',
-          locationId: 'loc-1',
-          locationName: 'ACI 2000',
-          businessDisplayName: 'Chez Fatou',
-          startsAt: DateTime.utc(2026, 10, 10, 19),
-          partySize: 6,
-          occasion: Occasion.anniversary,
-          note: note,
-          contactPhone: '+22370000001',
-          status: BookingStatus.accepted,
-          items: items,
-          estimatedTotal: const MoneyDto(amountMinorUnits: 0, currency: 'XOF'),
-          createdAt: DateTime.utc(2026, 10, 4),
-        );
+      id: 'b-1',
+      locationId: 'loc-1',
+      locationName: 'ACI 2000',
+      businessDisplayName: 'Chez Fatou',
+      startsAt: DateTime.utc(2026, 10, 10, 19),
+      partySize: 6,
+      occasion: Occasion.anniversary,
+      note: note,
+      contactPhone: '+22370000001',
+      status: BookingStatus.accepted,
+      items: items,
+      estimatedTotal: const MoneyDto(amountMinorUnits: 0, currency: 'XOF'),
+      createdAt: DateTime.utc(2026, 10, 4),
+    );
 
     test('fills the date, the time, the guests, the occasion, the note and the phone', () {
       final draft = BookingDraft.fromBooking(booking());
@@ -326,8 +330,16 @@ void main() {
           minSelections: 1,
           maxSelections: 1,
           options: [
-            const OptionDto(id: 'o-1', name: 'Regular', priceDelta: MoneyDto(amountMinorUnits: 0, currency: 'XOF')),
-            const OptionDto(id: 'o-2', name: 'Large', priceDelta: MoneyDto(amountMinorUnits: 500, currency: 'XOF')),
+            const OptionDto(
+              id: 'o-1',
+              name: 'Regular',
+              priceDelta: MoneyDto(amountMinorUnits: 0, currency: 'XOF'),
+            ),
+            const OptionDto(
+              id: 'o-2',
+              name: 'Large',
+              priceDelta: MoneyDto(amountMinorUnits: 500, currency: 'XOF'),
+            ),
           ],
         ),
       ],

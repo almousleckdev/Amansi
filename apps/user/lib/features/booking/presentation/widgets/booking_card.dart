@@ -96,11 +96,7 @@ class BookingCard extends StatelessWidget {
             const AmansiDivider(),
             Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: AmansiTextButton(
-                label: l10n.bookingDeleteAction,
-                color: AmansiColors.danger,
-                onPressed: onDelete,
-              ),
+              child: AmansiTextButton(label: l10n.bookingDeleteAction, color: AmansiColors.danger, onPressed: onDelete),
             ),
           ],
           if (_canChange) ...[
@@ -109,7 +105,9 @@ class BookingCard extends StatelessWidget {
             const SizedBox(height: AmansiSpacing.s),
             Row(
               children: [
-                Expanded(child: AmansiButton(label: l10n.bookingEditAction, secondary: true, onPressed: onChange)),
+                Expanded(
+                  child: AmansiButton(label: l10n.bookingEditAction, secondary: true, onPressed: onChange),
+                ),
                 const SizedBox(width: AmansiSpacing.s),
                 Expanded(
                   child: AmansiButton(
@@ -128,17 +126,17 @@ class BookingCard extends StatelessWidget {
   }
 
   AmansiStatusTone get _tone => switch (booking.status) {
-        BookingStatus.accepted => AmansiStatusTone.positive,
-        BookingStatus.declined || BookingStatus.cancelled => AmansiStatusTone.negative,
-        BookingStatus.pending => AmansiStatusTone.neutral,
-      };
+    BookingStatus.accepted => AmansiStatusTone.positive,
+    BookingStatus.declined || BookingStatus.cancelled => AmansiStatusTone.negative,
+    BookingStatus.pending => AmansiStatusTone.neutral,
+  };
 
   String _statusLabel(AppLocalizations l10n) => switch (booking.status) {
-        BookingStatus.pending => l10n.bookingStatusPending,
-        BookingStatus.accepted => l10n.bookingStatusAccepted,
-        BookingStatus.declined => l10n.bookingStatusDeclined,
-        BookingStatus.cancelled => l10n.bookingStatusCancelled,
-      };
+    BookingStatus.pending => l10n.bookingStatusPending,
+    BookingStatus.accepted => l10n.bookingStatusAccepted,
+    BookingStatus.declined => l10n.bookingStatusDeclined,
+    BookingStatus.cancelled => l10n.bookingStatusCancelled,
+  };
 }
 
 class _DateBadge extends StatelessWidget {
@@ -160,9 +158,17 @@ class _DateBadge extends StatelessWidget {
         children: [
           Text(
             month,
-            style: const TextStyle(color: AmansiColors.primary, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.5),
+            style: const TextStyle(
+              color: AmansiColors.primary,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.5,
+            ),
           ),
-          Text(day, style: const TextStyle(color: AmansiColors.primary, fontSize: 15, fontWeight: FontWeight.w600)),
+          Text(
+            day,
+            style: const TextStyle(color: AmansiColors.primary, fontSize: 15, fontWeight: FontWeight.w600),
+          ),
         ],
       ),
     );

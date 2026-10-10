@@ -1,3 +1,4 @@
+import '../../../user_auth/presentation/guest/require_sign_in.dart';
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +14,7 @@ import '../../../home/data/storefront_location_dto.dart';
 import '../../../booking/presentation/widgets/booking_tab.dart';
 import '../../../promotions/presentation/widgets/promotion_banners.dart';
 import '../../../reviews/presentation/widgets/reviews_view.dart';
+import '../../../footprint/presentation/providers/footprint_recorder_provider.dart';
 import '../../../wishlist/presentation/providers/wishlist_status_controller.dart';
 import '../../application/restaurant_share_text.dart';
 import '../../data/restaurant_menu_dto.dart';
@@ -53,6 +55,8 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> with Period
   void refreshFromServer() => ref.invalidate(restaurantMenuProvider(widget.locationId));
 
   Future<void> _toggleWishlist(StorefrontLocationDto location) async {
+    if (!await requireSignIn(context, ref)) return;
+    if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     try {
       final saved = await ref.read(wishlistStatusProvider(location.businessId).notifier).toggle();
@@ -63,6 +67,8 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> with Period
   }
 
   Future<void> _chat(StorefrontLocationDto location) async {
+    if (!await requireSignIn(context, ref)) return;
+    if (!mounted) return;
     final failure = await ChatNavigation.openRestaurant(context, ref, businessId: location.businessId);
     if (failure == null || !mounted) return;
     final l10n = AppLocalizations.of(context);
@@ -120,6 +126,7 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> with Period
 
   Widget _content(BuildContext context, AppLocalizations l10n, RestaurantMenuDto menu) {
     final location = menu.location;
+    ref.watch(footprintRecorderProvider(location.businessId));
     return CustomScrollView(
       controller: _pageController,
       slivers: [
@@ -153,15 +160,17 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> with Period
         ),
         switch (_tab) {
           _RestaurantTab.menu => RestaurantMenuSliver(
-              sections: _sections(menu, l10n),
-              scrollController: _pageController,
-              onProductTap: location.canOrder
-                  ? (product) => showItemSheet(context: context, locationId: widget.locationId, product: product)
-                  : null,
-            ),
+            sections: _sections(menu, l10n),
+            scrollController: _pageController,
+            onProductTap: location.canOrder
+                ? (product) => showItemSheet(context: context, locationId: widget.locationId, product: product)
+                : null,
+          ),
           _RestaurantTab.reviews => SliverToBoxAdapter(child: ReviewsView(locationId: widget.locationId)),
           _RestaurantTab.info => SliverToBoxAdapter(child: RestaurantInfoTab(location: location)),
-          _RestaurantTab.book => SliverToBoxAdapter(child: BookingTab(locationId: widget.locationId, menu: menu)),
+          _RestaurantTab.book => SliverToBoxAdapter(
+            child: BookingTab(locationId: widget.locationId, menu: menu),
+          ),
         },
       ],
     );

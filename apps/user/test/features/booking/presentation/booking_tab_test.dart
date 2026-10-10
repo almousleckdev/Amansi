@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/core/network/api_error_kind.dart';
 import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/network_providers.dart';
@@ -30,9 +31,12 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        isSignedInProvider.overrideWithValue(true),
         bookingRepositoryProvider.overrideWithValue(repository),
         customerProfileRepositoryProvider.overrideWithValue(
-          FakeCustomerProfileRepository(profile: const CustomerProfileDto(id: 'u1', phoneNumber: '+22370000001')),
+          FakeCustomerProfileRepository(
+            profile: const CustomerProfileDto(id: 'u1', phoneNumber: '+22370000001'),
+          ),
         ),
       ],
       child: MaterialApp(
@@ -193,7 +197,10 @@ void main() {
   });
 
   group('cancelling', () {
-    Future<FakeBookingRepository> openSheet(WidgetTester tester, {TargetPlatform platform = TargetPlatform.android}) async {
+    Future<FakeBookingRepository> openSheet(
+      WidgetTester tester, {
+      TargetPlatform platform = TargetPlatform.android,
+    }) async {
       final repository = FakeBookingRepository()..bookings = [buildBooking(id: 'b-1')];
       await _pump(tester, repository, platform: platform);
       await tester.tap(find.text(_l10n(tester).bookingCancelShortAction));

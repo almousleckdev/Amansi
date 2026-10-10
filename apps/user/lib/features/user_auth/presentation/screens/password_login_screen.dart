@@ -1,9 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:google_sign_in/google_sign_in.dart';
-import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../../../../core/network/api_error_localizer.dart';
 import '../../../../core/network/api_error_kind.dart';
@@ -12,15 +10,16 @@ import '../providers/auth_notifier.dart';
 import '../providers/auth_state.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/oauth_result.dart';
+import '../../data/social_sign_in_cancelled_exception.dart';
 
+import '../guest/show_trouble_sheet.dart';
 import '../widgets/legal_consent_row.dart';
+import '../widgets/social_sign_in_section.dart';
 import 'otp_verify_mode.dart';
 import 'otp_verify_screen.dart';
 import 'phone_entry_mode.dart';
 import 'phone_entry_screen.dart';
-import '../../../../app/app_shell.dart';
-
-
+import '../guest/complete_sign_in.dart';
 
 class PasswordLoginScreen extends ConsumerStatefulWidget {
   const PasswordLoginScreen({super.key});
@@ -34,9 +33,20 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
   final _passwordController = TextEditingController();
 
   bool _isSocialSigningIn = false;
-  
+
   bool _consentAccepted = false;
   final _consentController = AmansiConsentCheckboxController();
+
+  @override
+  void initState() {
+    super.initState();
+    _phoneController.addListener(_refresh);
+    _passwordController.addListener(_refresh);
+  }
+
+  void _refresh() => setState(() {});
+
+  void _useCodeInstead() => Navigator.of(context).maybePop();
 
   @override
   void dispose() {
@@ -52,12 +62,9 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
       return;
     }
     if (_passwordController.text.isEmpty || _phoneController.text.isEmpty) return;
-    
+
     final phone = toE164(_phoneController.text);
-    await ref.read(authNotifierProvider.notifier).loginWithPassword(
-      phone,
-      _passwordController.text,
-    );
+    await ref.read(authNotifierProvider.notifier).loginWithPassword(phone, _passwordController.text);
   }
 
   Future<void> _handleGoogleSignIn() => _handleSocialSignIn(isGoogle: true);
@@ -72,25 +79,16 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
     setState(() => _isSocialSigningIn = true);
 
     try {
-      if (isGoogle) {
-        final googleSignIn = GoogleSignIn(scopes: ['email', 'profile']);
-        final account = await googleSignIn.signIn();
-        if (account == null) return;
-        final auth = await account.authentication;
-        if (auth.idToken == null) throw Exception('No ID token');
-        
-        final repository = ref.read(userAuthRepositoryProvider);
-        final result = await repository.authenticateWithGoogle(auth.idToken!);
-        _handleOAuthResult(result);
-      } else {
-        final credential = await SignInWithApple.getAppleIDCredential(
-          scopes: [AppleIDAuthorizationScopes.email, AppleIDAuthorizationScopes.fullName],
-        );
-        final repository = ref.read(userAuthRepositoryProvider);
-        final result = await repository.authenticateWithApple(credential.identityToken!);
-        _handleOAuthResult(result);
-      }
+      final social = ref.read(socialSignInServiceProvider);
+      final repository = ref.read(userAuthRepositoryProvider);
+      final result = isGoogle
+          ? await repository.authenticateWithGoogle(await social.signInWithGoogle())
+          : await repository.authenticateWithApple(await social.signInWithApple());
+      _handleOAuthResult(result);
+    } on SocialSignInCancelledException {
+      return;
     } catch (e) {
+      if (kDebugMode) debugPrint('Social sign-in failed: $e');
       if (mounted) {
         showAmansiMessage(context, AppLocalizations.of(context).errorGeneric);
       }
@@ -105,25 +103,16 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
         if (mounted) {
           Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (context) => PhoneEntryScreen(
-                mode: PhoneEntryMode.linkAfterOAuth,
-                verificationToken: token,
-              ),
+              builder: (context) => PhoneEntryScreen(mode: PhoneEntryMode.linkAfterOAuth, verificationToken: token),
             ),
           );
         }
         break;
       case OAuthAuthenticated(tokenPair: final pair):
-        await ref.read(authTokenStoreProvider).saveTokenPair(
-          accessToken: pair.accessToken,
-          refreshToken: pair.refreshToken,
-        );
-        if (mounted) {
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute<void>(builder: (_) => const AppShell()),
-            (route) => false,
-          );
-        }
+        await ref
+            .read(authTokenStoreProvider)
+            .saveTokenPair(accessToken: pair.accessToken, refreshToken: pair.refreshToken);
+        if (mounted) completeSignIn(context, ref);
         break;
     }
   }
@@ -132,14 +121,11 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authNotifierProvider);
     final phone = toE164(_phoneController.text);
-    
+
     ref.listen<AuthState>(authNotifierProvider, (previous, next) {
       if (next.successEvent == 'loginWithPassword') {
         ref.read(authNotifierProvider.notifier).clearSuccess();
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute<void>(builder: (_) => const AppShell()),
-          (route) => false,
-        );
+        completeSignIn(context, ref);
       } else if (next.error != null) {
         if (next.error!.kind == ApiErrorKind.passwordNotSet || next.error!.kind == ApiErrorKind.accountNotFound) {
           ref.read(authNotifierProvider.notifier).requestOtp(phone);
@@ -160,6 +146,10 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
 
     final l10n = AppLocalizations.of(context);
     final isSubmitDisabled = authState.isLoading || _isSocialSigningIn;
+    final canLogin =
+        !isSubmitDisabled &&
+        isValidMaliPhoneDigits(_phoneController.text.trim()) &&
+        _passwordController.text.isNotEmpty;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -181,9 +171,7 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           GestureDetector(
-                            onTap: () => Navigator.of(context).canPop()
-                                ? Navigator.of(context).pop()
-                                : null,
+                            onTap: () => Navigator.of(context).canPop() ? Navigator.of(context).pop() : null,
                             child: const AmansiIcon(AmansiIcons.close, color: AmansiColors.primary, size: 32),
                           ),
                         ],
@@ -194,15 +182,15 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
                         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w400, color: Colors.black),
                       ),
                       const SizedBox(height: 60),
-                      PhoneNumberField(
-                        controller: _phoneController,
-                        placeholder: l10n.phoneNumberHint,
-                      ),
+                      PhoneNumberField(controller: _phoneController, placeholder: l10n.phoneNumberHint),
                       const SizedBox(height: 16),
                       PasswordField(
                         controller: _passwordController,
                         placeholder: l10n.passwordHint,
-                        errorText: (authState.error != null && authState.error!.kind != ApiErrorKind.passwordNotSet && authState.error!.kind != ApiErrorKind.accountNotFound)
+                        errorText:
+                            (authState.error != null &&
+                                authState.error!.kind != ApiErrorKind.passwordNotSet &&
+                                authState.error!.kind != ApiErrorKind.accountNotFound)
                             ? localizeApiError(
                                 context,
                                 authState.error!,
@@ -214,9 +202,7 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
                       ),
                       const SizedBox(height: 16),
                       GestureDetector(
-                        onTap: () {
-                          // Not implemented
-                        },
+                        onTap: () => showTroubleSheet(context, onUseCode: _useCodeInstead),
                         child: Text(
                           l10n.troubleLink,
                           style: const TextStyle(color: AmansiColors.primary, fontSize: 13),
@@ -226,8 +212,7 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
                       LegalConsentRow(
                         value: _consentAccepted,
                         controller: _consentController,
-                        onChanged: (value) =>
-                            setState(() => _consentAccepted = value),
+                        onChanged: (value) => setState(() => _consentAccepted = value),
                       ),
                       const SizedBox(height: 16),
                       SizedBox(
@@ -235,38 +220,13 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
                         child: AmansiButton(
                           label: l10n.loginButton,
                           loading: authState.isLoading,
-                          onPressed: isSubmitDisabled ? null : _handleSubmit,
+                          onPressed: canLogin ? _handleSubmit : null,
                         ),
                       ),
                       const Spacer(),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          GestureDetector(
-                            onTap: isSubmitDisabled ? null : _handleGoogleSignIn,
-                            child: Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                border: Border.all(color: Colors.grey.shade300),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const FaIcon(FontAwesomeIcons.google, color: Colors.black87, size: 24),
-                            ),
-                          ),
-                          const SizedBox(width: 48),
-                          GestureDetector(
-                            onTap: isSubmitDisabled ? null : _handleAppleSignIn,
-                            child: Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: const BoxDecoration(
-                                color: Colors.black,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const FaIcon(FontAwesomeIcons.apple, color: Colors.white, size: 28),
-                            ),
-                          ),
-                        ],
+                      SocialSignInSection(
+                        onGoogle: isSubmitDisabled ? null : _handleGoogleSignIn,
+                        onApple: isSubmitDisabled ? null : _handleAppleSignIn,
                       ),
                       const SizedBox(height: 40),
                     ],

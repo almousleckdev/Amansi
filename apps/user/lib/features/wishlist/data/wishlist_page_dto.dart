@@ -4,9 +4,7 @@ class WishlistPageDto {
   const WishlistPageDto({required this.items, required this.page, required this.size, required this.total});
 
   factory WishlistPageDto.fromJson(Map<String, dynamic> json) => WishlistPageDto(
-    items: [
-      for (final item in json['items'] as List) WishlistEntryDto.fromJson(item as Map<String, dynamic>),
-    ],
+    items: [for (final item in json['items'] as List) WishlistEntryDto.fromJson(item as Map<String, dynamic>)],
     page: (json['page'] as num).toInt(),
     size: (json['size'] as num).toInt(),
     total: (json['total'] as num).toInt(),

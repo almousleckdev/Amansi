@@ -25,11 +25,7 @@ class AddressLabelBadge extends StatelessWidget {
       ),
       child: Text(
         displayText,
-        style: const TextStyle(
-          color: AmansiColors.primary,
-          fontWeight: FontWeight.w600,
-          fontSize: 12,
-        ),
+        style: const TextStyle(color: AmansiColors.primary, fontWeight: FontWeight.w600, fontSize: 12),
       ),
     );
   }

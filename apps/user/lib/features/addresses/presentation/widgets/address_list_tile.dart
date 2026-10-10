@@ -25,8 +25,7 @@ class AddressListTile extends StatelessWidget {
   Future<void> _showActions(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     final platform = Theme.of(context).platform;
-    final isIOS =
-        platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
+    final isIOS = platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
 
     final selected = isIOS
         ? await showCupertinoModalPopup<VoidCallback>(
@@ -56,26 +55,15 @@ class AddressListTile extends StatelessWidget {
           )
         : await showModalBottomSheet<VoidCallback>(
             context: context,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-            ),
+            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
             builder: (context) => SafeArea(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  ListTile(
-                    title: Text(l10n.editAction),
-                    onTap: () => Navigator.pop(context, onEdit),
-                  ),
+                  ListTile(title: Text(l10n.editAction), onTap: () => Navigator.pop(context, onEdit)),
                   if (onMakeDefault != null)
-                    ListTile(
-                      title: Text(l10n.makeDefaultAction),
-                      onTap: () => Navigator.pop(context, onMakeDefault),
-                    ),
-                  ListTile(
-                    title: Text(l10n.deleteAction),
-                    onTap: () => Navigator.pop(context, onDelete),
-                  ),
+                    ListTile(title: Text(l10n.makeDefaultAction), onTap: () => Navigator.pop(context, onMakeDefault)),
+                  ListTile(title: Text(l10n.deleteAction), onTap: () => Navigator.pop(context, onDelete)),
                 ],
               ),
             ),
@@ -90,12 +78,7 @@ class AddressListTile extends StatelessWidget {
     return AmansiTappable(
       onTap: onDeliverHere,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AmansiSpacing.m,
-          AmansiSpacing.m,
-          AmansiSpacing.s,
-          AmansiSpacing.m,
-        ),
+        padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.m, AmansiSpacing.s, AmansiSpacing.m),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -146,10 +129,7 @@ class _DefaultBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: AmansiColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(4),
-      ),
+      decoration: BoxDecoration(color: AmansiColors.surfaceMuted, borderRadius: BorderRadius.circular(4)),
       child: Text(
         label,
         style: const TextStyle(color: AmansiColors.textMuted, fontWeight: FontWeight.w600, fontSize: 12),

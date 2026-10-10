@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/core/network/api_error_kind.dart';
 import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/network_providers.dart';
@@ -36,11 +37,20 @@ Future<FakeCartRepository> _pump(
   FakePromotionsRepository? promotions,
   TargetPlatform platform = TargetPlatform.android,
 }) async {
-  final repository = FakeCartRepository()..cart = cart ?? buildCart(lines: [buildLine(id: 'l1', quantity: 2), buildLine(id: 'l2')]);
+  final repository = FakeCartRepository()
+    ..cart =
+        cart ??
+        buildCart(
+          lines: [
+            buildLine(id: 'l1', quantity: 2),
+            buildLine(id: 'l2'),
+          ],
+        );
   final addresses = FakeAddressRepository()..addresses = [?address];
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        isSignedInProvider.overrideWithValue(true),
         cartRepositoryProvider.overrideWithValue(repository),
         checkoutRepositoryProvider.overrideWithValue(checkout ?? FakeCheckoutRepository()),
         promotionsRepositoryProvider.overrideWithValue(promotions ?? FakePromotionsRepository()),
@@ -131,7 +141,10 @@ void main() {
   });
 
   testWidgets('removing the last dish shows the empty cart', (tester) async {
-    await _pump(tester, cart: buildCart(lines: [buildLine(id: 'l1')]));
+    await _pump(
+      tester,
+      cart: buildCart(lines: [buildLine(id: 'l1')]),
+    );
     final l10n = _l10n(tester);
 
     await tester.tap(find.text(l10n.cartRemoveLine));
@@ -181,7 +194,9 @@ void main() {
     expect(find.text('Cheeseburger'), findsNWidgets(2));
   });
 
-  testWidgets('placing the order sends the address, the note and the quoted total, then opens the payment', (tester) async {
+  testWidgets('placing the order sends the address, the note and the quoted total, then opens the payment', (
+    tester,
+  ) async {
     final checkout = FakeCheckoutRepository();
     await _pump(tester, address: buildAddress(isDefault: true), checkout: checkout);
     final l10n = _l10n(tester);
@@ -260,7 +275,9 @@ void main() {
     expect(checkout.placedRequests, isEmpty);
   });
 
-  testWidgets('tells the customer the minimum order, taken from the server, when the cart is too small', (tester) async {
+  testWidgets('tells the customer the minimum order, taken from the server, when the cart is too small', (
+    tester,
+  ) async {
     final checkout = FakeCheckoutRepository()
       ..quoteResult = buildQuote(canOrder: false, cannotOrderReason: 'BELOW_MINIMUM_ORDER', minimumOrder: 6000);
     await _pump(tester, address: buildAddress(isDefault: true), checkout: checkout);
@@ -426,18 +443,32 @@ void main() {
       lineTotal: buildLine().unitPrice,
       available: true,
     );
-    await _pump(tester, cart: buildCart(lines: [withImage, buildLine(id: 'l2')]));
+    await _pump(
+      tester,
+      cart: buildCart(
+        lines: [
+          withImage,
+          buildLine(id: 'l2'),
+        ],
+      ),
+    );
 
     final tiles = tester.widgetList<AmansiImageTile>(find.byType(AmansiImageTile)).toList();
     expect(tiles.map((tile) => tile.url), ['https://img.test/burger.png', null]);
   });
 
-  testWidgets('the total sits in a dark pill and the order button is a green segment flush with its end', (tester) async {
+  testWidgets('the total sits in a dark pill and the order button is a green segment flush with its end', (
+    tester,
+  ) async {
     await _pump(tester, address: buildAddress(isDefault: true));
 
-    final pill = tester.widget<Container>(find.descendant(of: find.byType(CartCheckoutBar), matching: find.byType(Container)).first);
+    final pill = tester.widget<Container>(
+      find.descendant(of: find.byType(CartCheckoutBar), matching: find.byType(Container)).first,
+    );
     expect(pill.color, AmansiColors.primary);
-    final segment = tester.widget<Container>(find.descendant(of: find.byKey(CartCheckoutBar.actionKey), matching: find.byType(Container)).first);
+    final segment = tester.widget<Container>(
+      find.descendant(of: find.byKey(CartCheckoutBar.actionKey), matching: find.byType(Container)).first,
+    );
     expect(segment.color, AmansiColors.success);
     expect(tester.getSize(find.byType(CartCheckoutBar)).height, CartCheckoutBar.height);
     final bar = tester.getRect(find.byType(CartCheckoutBar));
@@ -456,7 +487,9 @@ void main() {
     );
     await _pump(tester, cart: cart);
 
-    final segment = tester.widget<Container>(find.descendant(of: find.byKey(CartCheckoutBar.actionKey), matching: find.byType(Container)).first);
+    final segment = tester.widget<Container>(
+      find.descendant(of: find.byKey(CartCheckoutBar.actionKey), matching: find.byType(Container)).first,
+    );
     expect(segment.color, AmansiColors.primarySoft);
   });
 
@@ -482,7 +515,13 @@ void main() {
     final l10n = _l10n(tester);
     checkout.quoteResult = buildQuote(
       discount: xof(500),
-      discounts: const [DiscountLineDto(label: 'SAVE500', target: 'FOOD', amount: MoneyDto(amountMinorUnits: 500, currency: 'XOF'))],
+      discounts: const [
+        DiscountLineDto(
+          label: 'SAVE500',
+          target: 'FOOD',
+          amount: MoneyDto(amountMinorUnits: 500, currency: 'XOF'),
+        ),
+      ],
     );
 
     final row = find.text(l10n.checkoutCouponEmpty);
@@ -506,7 +545,9 @@ void main() {
     final checkout = FakeCheckoutRepository();
     await _pump(tester, address: buildAddress(isDefault: true), checkout: checkout);
     final l10n = _l10n(tester);
-    checkout.quoteResult = buildQuote(rejectedCodes: const [RejectedCodeDto(code: 'OLDCODE1', reason: 'EXPIRED')]);
+    checkout.quoteResult = buildQuote(
+      rejectedCodes: const [RejectedCodeDto(code: 'OLDCODE1', reason: 'EXPIRED')],
+    );
 
     final row = find.text(l10n.checkoutCouponEmpty);
     await tester.ensureVisible(row);
@@ -569,7 +610,11 @@ void main() {
     final checkout = FakeCheckoutRepository();
     final promotions = FakePromotionsRepository()
       ..offers = {
-        'loc-1': LocationOffersDto(locationId: 'loc-1', promotions: const [], coupons: [buildCouponOffer(code: 'AWA10', description: null)]),
+        'loc-1': LocationOffersDto(
+          locationId: 'loc-1',
+          promotions: const [],
+          coupons: [buildCouponOffer(code: 'AWA10', description: null)],
+        ),
       };
     await _pump(tester, address: buildAddress(isDefault: true), checkout: checkout, promotions: promotions);
     final l10n = _l10n(tester);
@@ -592,7 +637,13 @@ void main() {
     final l10n = _l10n(tester);
     checkout.quoteResult = buildQuote(
       discount: xof(1500),
-      discounts: const [DiscountLineDto(label: 'Testing promotion', target: 'FOOD', amount: MoneyDto(amountMinorUnits: 1500, currency: 'XOF'))],
+      discounts: const [
+        DiscountLineDto(
+          label: 'Testing promotion',
+          target: 'FOOD',
+          amount: MoneyDto(amountMinorUnits: 1500, currency: 'XOF'),
+        ),
+      ],
       rejectedCodes: const [RejectedCodeDto(code: '1234', reason: 'UNKNOWN_CODE')],
     );
 
@@ -606,7 +657,10 @@ void main() {
     await tester.tap(find.text(l10n.checkoutCouponApply));
     await tester.pumpAndSettle();
 
-    expect(find.text('${l10n.couponRejectedLine('1234', l10n.couponUnknown)} ${l10n.couponStillPromotion}'), findsOneWidget);
+    expect(
+      find.text('${l10n.couponRejectedLine('1234', l10n.couponUnknown)} ${l10n.couponStillPromotion}'),
+      findsOneWidget,
+    );
     expect(find.text('Testing promotion'), findsOneWidget);
     expect(find.text('-1,500 FCFA'), findsOneWidget);
   });

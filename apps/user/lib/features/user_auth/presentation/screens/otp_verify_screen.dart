@@ -5,7 +5,7 @@ import '../../../../core/network/api_error_localizer.dart';
 import '../providers/auth_notifier.dart';
 import '../providers/auth_state.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../../app/app_shell.dart';
+import '../guest/complete_sign_in.dart';
 import 'otp_verify_mode.dart';
 
 class OtpVerifyScreen extends ConsumerStatefulWidget {
@@ -28,7 +28,6 @@ class OtpVerifyScreen extends ConsumerStatefulWidget {
 
 class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
   final _otpController = AmansiOtpInputController();
-  
 
   String get _maskedPhone {
     final p = widget.phoneNumber;
@@ -42,26 +41,19 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
 
   Future<void> _handleCompleted(String code) async {
     if (widget.mode == OtpVerifyMode.linkAfterOAuth) {
-      await ref.read(authNotifierProvider.notifier).completePhoneLink(
-        widget.phoneNumber,
-        code,
-        widget.verificationToken!,
-      );
+      await ref
+          .read(authNotifierProvider.notifier)
+          .completePhoneLink(widget.phoneNumber, code, widget.verificationToken!);
     } else {
-      await ref.read(authNotifierProvider.notifier).verifyOtpAndLogin(
-        widget.phoneNumber,
-        code,
-        initialPassword: widget.initialPassword,
-      );
+      await ref
+          .read(authNotifierProvider.notifier)
+          .verifyOtpAndLogin(widget.phoneNumber, code, initialPassword: widget.initialPassword);
     }
   }
 
   Future<void> _handleResend() async {
     if (widget.mode == OtpVerifyMode.linkAfterOAuth) {
-      await ref.read(authNotifierProvider.notifier).requestLinkPhoneOtp(
-        widget.phoneNumber,
-        widget.verificationToken!,
-      );
+      await ref.read(authNotifierProvider.notifier).requestLinkPhoneOtp(widget.phoneNumber, widget.verificationToken!);
     } else {
       await ref.read(authNotifierProvider.notifier).requestOtp(widget.phoneNumber);
     }
@@ -72,19 +64,15 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authNotifierProvider);
-    
+
     ref.listen<AuthState>(authNotifierProvider, (previous, next) {
       if (next.successEvent == 'verifyOtpAndLogin' || next.successEvent == 'completePhoneLink') {
         ref.read(authNotifierProvider.notifier).clearSuccess();
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute<void>(builder: (_) => const AppShell()),
-          (route) => false,
-        );
+        completeSignIn(context, ref);
       } else if (next.successEvent == 'requestOtp' || next.successEvent == 'requestLinkPhoneOtp') {
         ref.read(authNotifierProvider.notifier).clearSuccess();
-        
       }
-      
+
       if (next.error != null && previous?.error != next.error) {
         _otpController.clear();
       }
@@ -95,27 +83,19 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
     return AmansiScaffold(
       title: l10n.otpTitle,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AmansiSpacing.l,
-          vertical: AmansiSpacing.xl,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.l, vertical: AmansiSpacing.xl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              l10n.otpSentTo(_maskedPhone),
-              style: const TextStyle(color: AmansiColors.textMuted),
-            ),
+            Text(l10n.otpSentTo(_maskedPhone), style: const TextStyle(color: AmansiColors.textMuted)),
             const SizedBox(height: 56.0),
             AmansiOtpInput(
               controller: _otpController,
               length: 4,
-              
-              errorText: authState.error != null ? localizeApiError(
-                context, 
-                authState.error!,
-                invalidCredentialsMessage: l10n.otpIncorrect,
-              ) : null,
+
+              errorText: authState.error != null
+                  ? localizeApiError(context, authState.error!, invalidCredentialsMessage: l10n.otpIncorrect)
+                  : null,
               onCompleted: authState.isLoading ? (_) {} : _handleCompleted,
             ),
             const SizedBox(height: AmansiSpacing.l),
@@ -127,8 +107,7 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
               child: AmansiCountdownLink(
                 label: l10n.resendCode,
                 duration: const Duration(seconds: 60),
-                countdownLabelBuilder:
-                    (seconds) => l10n.resendCodeCountdown(seconds),
+                countdownLabelBuilder: (seconds) => l10n.resendCodeCountdown(seconds),
                 onPressed: authState.isLoading ? null : _handleResend,
               ),
             ),

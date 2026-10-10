@@ -54,7 +54,11 @@ class PaymentSuccessSheet extends StatelessWidget {
                     Expanded(
                       child: Text(
                         l10n.paymentSuccessMessage,
-                        style: const TextStyle(color: AmansiColors.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+                        style: const TextStyle(
+                          color: AmansiColors.textPrimary,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],

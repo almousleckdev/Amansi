@@ -39,7 +39,14 @@ class WishlistListController extends AutoDisposeAsyncNotifier<WishlistListState>
   Future<void> remove(String businessId) async {
     final current = state.valueOrNull;
     if (current == null) return;
-    state = AsyncData(current.copyWith(items: [for (final item in current.items) if (item.businessId != businessId) item]));
+    state = AsyncData(
+      current.copyWith(
+        items: [
+          for (final item in current.items)
+            if (item.businessId != businessId) item,
+        ],
+      ),
+    );
     try {
       await ref.read(wishlistRepositoryProvider).remove(businessId);
     } catch (_) {

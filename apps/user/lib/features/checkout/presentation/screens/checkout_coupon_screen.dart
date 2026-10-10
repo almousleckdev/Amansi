@@ -79,7 +79,13 @@ class _CheckoutCouponScreenState extends ConsumerState<CheckoutCouponScreen> {
             const _AvailableCodes(),
             if (applied) ...[
               const SizedBox(height: AmansiSpacing.s),
-              Center(child: AmansiTextButton(label: l10n.checkoutCouponRemove, color: AmansiColors.danger, onPressed: _remove)),
+              Center(
+                child: AmansiTextButton(
+                  label: l10n.checkoutCouponRemove,
+                  color: AmansiColors.danger,
+                  onPressed: _remove,
+                ),
+              ),
             ],
           ],
         ),
@@ -131,12 +137,18 @@ class _AvailableCodes extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(coupon.code, style: const TextStyle(color: AmansiColors.danger, fontWeight: FontWeight.w700)),
+                            Text(
+                              coupon.code,
+                              style: const TextStyle(color: AmansiColors.danger, fontWeight: FontWeight.w700),
+                            ),
                             Text(describeCoupon(l10n, coupon, localeName), style: const TextStyle(fontSize: 13)),
                           ],
                         ),
                       ),
-                      Text(l10n.couponUseAction, style: const TextStyle(color: AmansiColors.danger, fontWeight: FontWeight.w600)),
+                      Text(
+                        l10n.couponUseAction,
+                        style: const TextStyle(color: AmansiColors.danger, fontWeight: FontWeight.w600),
+                      ),
                     ],
                   ),
                 ),

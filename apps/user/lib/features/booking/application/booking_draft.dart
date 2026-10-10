@@ -58,12 +58,10 @@ class BookingDraft {
 
   bool get hasAvailableSlot => slot != null && slot!.available;
 
-  bool get isReady =>
-      date != null && hasAvailableSlot && !_slotNeedsCheck && isValidLocalPhoneDigits(contactPhone);
+  bool get isReady => date != null && hasAvailableSlot && !_slotNeedsCheck && isValidLocalPhoneDigits(contactPhone);
 
-  MoneyDto? get estimatedTotal => _dishes.isEmpty
-      ? null
-      : _dishes.map((dish) => dish.lineTotal).reduce((sum, line) => sum + line);
+  MoneyDto? get estimatedTotal =>
+      _dishes.isEmpty ? null : _dishes.map((dish) => dish.lineTotal).reduce((sum, line) => sum + line);
 
   void changeDate(DateTime day) {
     date = day;
@@ -92,7 +90,9 @@ class BookingDraft {
     final chosen = slot;
     if (chosen == null || !_slotNeedsCheck) return;
     _slotNeedsCheck = false;
-    final stillOpen = slotsForCurrentGuests.where((offered) => offered.startsAt == chosen.startsAt && offered.available);
+    final stillOpen = slotsForCurrentGuests.where(
+      (offered) => offered.startsAt == chosen.startsAt && offered.available,
+    );
     if (stillOpen.isEmpty) {
       slot = null;
       _slotWasDropped = true;

@@ -24,6 +24,10 @@
 	<string>$(GOOGLE_MAPS_API_KEY)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Amansi uses your location to find nearby restaurants and deliver your order.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Amansi uses your camera to scan an invitation QR code from a friend.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Amansi saves your invitation QR code to your photos when you choose to download it.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Amansi needs access to your photos so you can choose a profile picture.</string>
 	<key>CFBundlePackageType</key>

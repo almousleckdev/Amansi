@@ -12,7 +12,10 @@ enum NotificationType {
   bookingAccepted('BOOKING_ACCEPTED'),
   bookingDeclined('BOOKING_DECLINED'),
   bookingCancelledByRestaurant('BOOKING_CANCELLED_BY_RESTAURANT'),
-  reviewReply('REVIEW_REPLY');
+  reviewReply('REVIEW_REPLY'),
+  referralUnlocked('REFERRAL_UNLOCKED'),
+  referralJoined('REFERRAL_JOINED'),
+  referralRewarded('REFERRAL_REWARDED');
 
   const NotificationType(this.apiValue);
 

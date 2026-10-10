@@ -15,32 +15,13 @@ OptionGroupDto _group(
   required int min,
   required int max,
   required List<OptionDto> options,
-}) =>
-    OptionGroupDto(
-      id: id,
-      name: id,
-      required: required,
-      minSelections: min,
-      maxSelections: max,
-      options: options,
-    );
+}) => OptionGroupDto(id: id, name: id, required: required, minSelections: min, maxSelections: max, options: options);
 
-MenuProductDto _product(List<OptionGroupDto> groups, {int price = 2000}) => MenuProductDto(
-      id: 'p-1',
-      name: 'Burger',
-      price: _xof(price),
-      images: const [],
-      optionGroups: groups,
-    );
+MenuProductDto _product(List<OptionGroupDto> groups, {int price = 2000}) =>
+    MenuProductDto(id: 'p-1', name: 'Burger', price: _xof(price), images: const [], optionGroups: groups);
 
 void main() {
-  final size = _group(
-    'size',
-    required: true,
-    min: 1,
-    max: 1,
-    options: [_option('regular', 0), _option('large', 500)],
-  );
+  final size = _group('size', required: true, min: 1, max: 1, options: [_option('regular', 0), _option('large', 500)]);
   final extras = _group(
     'extras',
     required: false,

@@ -9,6 +9,14 @@ abstract interface class ExternalActions {
   Future<bool> openDirections(MapDestination destination);
 
   Future<void> share(String text);
+
+  Future<void> shareImage({required Uint8List bytes, required String fileName, required String text});
+
+  Future<bool> saveImage({required Uint8List bytes, required String fileName});
+
+  Future<bool> openAppSettings();
+
+  Future<bool> openLink(Uri uri);
 }
 
 Uri directionsUri(TargetPlatform platform, MapDestination destination) => switch (platform) {

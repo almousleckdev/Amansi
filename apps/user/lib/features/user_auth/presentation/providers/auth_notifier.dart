@@ -30,31 +30,28 @@ class AuthNotifier extends AutoDisposeNotifier<AuthState> {
     await _runAsync('verifyOtpAndLogin', () async {
       final repository = ref.read(userAuthRepositoryProvider);
       final tokenPair = await repository.verifyOtp(phoneNumber, code);
-      
+
       if (initialPassword != null) {
         await repository.setPassword(initialPassword, tokenPair.accessToken);
       }
-      
-      await ref.read(authTokenStoreProvider).saveTokenPair(
-        accessToken: tokenPair.accessToken,
-        refreshToken: tokenPair.refreshToken,
-      );
+
+      await ref
+          .read(authTokenStoreProvider)
+          .saveTokenPair(accessToken: tokenPair.accessToken, refreshToken: tokenPair.refreshToken);
     });
   }
 
   Future<void> loginWithPassword(String phoneNumber, String password) async {
     await _runAsync('loginWithPassword', () async {
       final tokenPair = await ref.read(userAuthRepositoryProvider).loginWithPassword(phoneNumber, password);
-      await ref.read(authTokenStoreProvider).saveTokenPair(
-        accessToken: tokenPair.accessToken,
-        refreshToken: tokenPair.refreshToken,
-      );
+      await ref
+          .read(authTokenStoreProvider)
+          .saveTokenPair(accessToken: tokenPair.accessToken, refreshToken: tokenPair.refreshToken);
     });
   }
 
   Future<void> setPassword(String password) async {
     await _runAsync('setPassword', () async {
-      
       final accessToken = await ref.read(authTokenStoreProvider).readAccessToken();
       if (accessToken == null) throw Exception('No active session');
       await ref.read(userAuthRepositoryProvider).setPassword(password, accessToken);
@@ -77,18 +74,19 @@ class AuthNotifier extends AutoDisposeNotifier<AuthState> {
 
   Future<void> completePhoneLink(String phoneNumber, String code, String verificationToken) async {
     await _runAsync('completePhoneLink', () async {
-      final tokenPair = await ref.read(userAuthRepositoryProvider).completePhoneLink(phoneNumber, code, verificationToken);
-      await ref.read(authTokenStoreProvider).saveTokenPair(
-        accessToken: tokenPair.accessToken,
-        refreshToken: tokenPair.refreshToken,
-      );
+      final tokenPair = await ref
+          .read(userAuthRepositoryProvider)
+          .completePhoneLink(phoneNumber, code, verificationToken);
+      await ref
+          .read(authTokenStoreProvider)
+          .saveTokenPair(accessToken: tokenPair.accessToken, refreshToken: tokenPair.refreshToken);
     });
   }
 
   void clearError() {
     state = state.copyWith(clearError: true);
   }
-  
+
   void clearSuccess() {
     state = state.copyWith(clearSuccess: true);
   }

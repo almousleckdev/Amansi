@@ -11,12 +11,12 @@ class StartedPaymentDto {
   });
 
   factory StartedPaymentDto.fromJson(Map<String, dynamic> json) => StartedPaymentDto(
-        paymentId: json['paymentId'] as String,
-        status: PaymentStatus.parse(json['status'] as String),
-        amount: MoneyDto.fromJson(json['amount'] as Map<String, dynamic>),
-        clientSecret: json['clientSecret'] as String,
-        publishableKey: json['publishableKey'] as String?,
-      );
+    paymentId: json['paymentId'] as String,
+    status: PaymentStatus.parse(json['status'] as String),
+    amount: MoneyDto.fromJson(json['amount'] as Map<String, dynamic>),
+    clientSecret: json['clientSecret'] as String,
+    publishableKey: json['publishableKey'] as String?,
+  );
 
   final String paymentId;
   final PaymentStatus status;

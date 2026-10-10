@@ -29,7 +29,11 @@ class OrderCard extends StatelessWidget {
       onTap: onOpen,
       child: Container(
         padding: const EdgeInsets.all(AmansiSpacing.m),
-        decoration: BoxDecoration(color: AmansiColors.surface, borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(
+          color: AmansiColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AmansiColors.shimmerBase),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

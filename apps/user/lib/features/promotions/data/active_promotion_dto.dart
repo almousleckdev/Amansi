@@ -12,16 +12,16 @@ class ActivePromotionDto {
   });
 
   factory ActivePromotionDto.fromJson(Map<String, dynamic> json) => ActivePromotionDto(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        description: json['description'] as String?,
-        target: json['target'] as String,
-        kind: json['kind'] as String,
-        value: (json['value'] as num).toInt(),
-        minimumOrder: (json['minimumOrder'] as num?)?.toInt(),
-        newCustomersOnly: json['newCustomersOnly'] as bool,
-        validUntil: json['validUntil'] == null ? null : DateTime.parse(json['validUntil'] as String),
-      );
+    id: json['id'] as String,
+    name: json['name'] as String,
+    description: json['description'] as String?,
+    target: json['target'] as String,
+    kind: json['kind'] as String,
+    value: (json['value'] as num).toInt(),
+    minimumOrder: (json['minimumOrder'] as num?)?.toInt(),
+    newCustomersOnly: json['newCustomersOnly'] as bool,
+    validUntil: json['validUntil'] == null ? null : DateTime.parse(json['validUntil'] as String),
+  );
 
   final String id;
   final String name;

@@ -1,9 +1,7 @@
 import 'package:amansi_design_system/testing/platform_purity.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _branchedByPlatform = <String>{
-  'lib/features/addresses/presentation/widgets/address_list_tile.dart',
-};
+const _branchedByPlatform = <String>{'lib/features/addresses/presentation/widgets/address_list_tile.dart'};
 
 void main() {
   test('no Material-only widget is used outside the screen that branches by platform', () {

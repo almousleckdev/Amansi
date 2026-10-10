@@ -1,3 +1,6 @@
+import 'package:user_app/core/push/push_preference.dart';
+import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
+import 'package:user_app/features/referrals/presentation/screens/invite_friends_screen.dart';
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_chat/testing.dart';
 import 'package:amansi_push/amansi_push.dart';
@@ -5,6 +8,7 @@ import 'package:amansi_push/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:user_app/app/app_shell.dart';
 import 'package:user_app/app/shell_providers.dart';
 import 'package:user_app/features/cart/presentation/screens/cart_screen.dart';
@@ -21,6 +25,7 @@ import 'package:user_app/features/orders/presentation/screens/orders_screen.dart
 import 'package:user_app/features/profile/presentation/screens/profile_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
+import '../features/referrals/support/fake_referral_repository.dart';
 import '../features/addresses/support/fakes.dart';
 import '../features/cart/support/fakes.dart';
 import '../features/checkout/support/fakes.dart';
@@ -40,10 +45,12 @@ Widget _harness({
   FakePushTokenApi? pushApi,
   FakeNotificationsRepository? notifications,
   FakeChatApi? chatApi,
+  FakeAlertPresenter? alerts,
 }) {
   return ProviderScope(
     overrides: [
-      ...pushTestOverrides(gateway: pushGateway, api: pushApi),
+      isSignedInProvider.overrideWithValue(true),
+      ...pushTestOverrides(gateway: pushGateway, api: pushApi, presenter: alerts),
       ...chatTestOverrides(api: chatApi),
       envConfigProvider.overrideWithValue(
         const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'test-key'),
@@ -58,6 +65,7 @@ Widget _harness({
       deliveryTrackingRepositoryProvider.overrideWithValue(FakeDeliveryTrackingRepository()),
       promotionsRepositoryProvider.overrideWithValue(FakePromotionsRepository()),
       notificationsRepositoryProvider.overrideWithValue(notifications ?? (FakeNotificationsRepository()..unread = 0)),
+      referralRepositoryProvider.overrideWithValue(FakeReferralRepository()),
     ],
     child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -68,6 +76,8 @@ Widget _harness({
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   testWidgets('starts on the Home tab', (tester) async {
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
@@ -254,6 +264,29 @@ void main() {
       expect(api.calls, ['register:token-1:ANDROID:en']);
     });
 
+    testWidgets('does not register when the customer turned push off in the settings', (tester) async {
+      SharedPreferences.setMockInitialValues({'amansi.push.enabled': false});
+      final api = FakePushTokenApi();
+      await tester.pumpWidget(_harness(pushApi: api));
+      await tester.pumpAndSettle();
+
+      expect(api.calls, isEmpty);
+    });
+
+    testWidgets('turning push off in the settings removes this phone from the pushes', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final api = FakePushTokenApi();
+      await tester.pumpWidget(_harness(pushApi: api));
+      await tester.pumpAndSettle();
+      expect(api.calls, ['register:token-1:ANDROID:en']);
+
+      final container = ProviderScope.containerOf(tester.element(find.byType(AppShell)));
+      await container.read(pushPreferenceProvider.notifier).setEnabled(false);
+      await tester.pumpAndSettle();
+
+      expect(api.calls.last, 'unregister');
+    });
+
     testWidgets('does not register when the customer refuses notifications', (tester) async {
       final gateway = FakePushGateway()..permission = false;
       final api = FakePushTokenApi();
@@ -261,6 +294,40 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(api.calls, isEmpty);
+    });
+
+    testWidgets('shows a system alert for a push that arrives while the app is open', (tester) async {
+      final gateway = FakePushGateway();
+      final alerts = FakeAlertPresenter();
+      await tester.pumpWidget(_harness(pushGateway: gateway, alerts: alerts));
+      await tester.pumpAndSettle();
+
+      gateway.arrivalController.add(
+        const PushTap(type: 'ORDER_ACCEPTED', title: 'Order accepted', body: 'The restaurant is on it'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(alerts.shown.single.title, 'Order accepted');
+    });
+
+    testWidgets('shows no alert while the customer has that chat open', (tester) async {
+      final gateway = FakePushGateway();
+      final alerts = FakeAlertPresenter();
+      await tester.pumpWidget(_harness(pushGateway: gateway, alerts: alerts));
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(tester.element(find.byType(AppShell)));
+      final open = container.listen(conversationProvider('c-1'), (_, _) {});
+      addTearDown(open.close);
+
+      gateway.arrivalController.add(const PushTap(type: 'CHAT_MESSAGE', conversationId: 'c-1', title: 'New message'));
+      await tester.pump();
+      gateway.arrivalController.add(const PushTap(type: 'CHAT_MESSAGE', conversationId: 'c-2', title: 'New message'));
+      await tester.pump();
+
+      expect(alerts.shown.map((alert) => alert.conversationId), ['c-2']);
+      open.close();
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(minutes: 2));
     });
 
     testWidgets('a push that arrives while the app is open refreshes the unread count', (tester) async {
@@ -287,6 +354,22 @@ void main() {
 
       expect(find.byType(ChatConversationScreen), findsOneWidget);
       expect(find.byType(NotificationsScreen), findsNothing);
+    });
+
+    testWidgets('tapping a push about an invitation opens Invite Friends', (tester) async {
+      final gateway = FakePushGateway();
+      await tester.pumpWidget(_harness(pushGateway: gateway));
+      await tester.pumpAndSettle();
+
+      for (final type in ['REFERRAL_UNLOCKED', 'REFERRAL_JOINED', 'REFERRAL_REWARDED']) {
+        gateway.tapController.add(PushTap(type: type, notificationId: 'n-1'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(InviteFriendsScreen), findsOneWidget, reason: type);
+        expect(find.byType(NotificationsScreen), findsNothing, reason: type);
+        Navigator.of(tester.element(find.byType(InviteFriendsScreen))).pop();
+        await tester.pumpAndSettle();
+      }
     });
 
     testWidgets('tapping a push opens the notifications', (tester) async {

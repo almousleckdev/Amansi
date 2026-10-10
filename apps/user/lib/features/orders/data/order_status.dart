@@ -1,4 +1,3 @@
-
 enum OrderStatus {
   pendingPayment('PENDING_PAYMENT'),
   placed('PLACED'),

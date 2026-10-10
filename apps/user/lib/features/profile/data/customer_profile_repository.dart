@@ -14,22 +14,17 @@ class CustomerProfileRepository {
   }
 
   Future<CustomerProfileDto> updateProfile({String? name, String? email}) async {
-    final response = await _client.put(
-      '$_basePath/profile',
-      data: {'name': ?name, 'email': ?email},
-    );
+    final response = await _client.put('$_basePath/profile', data: {'name': ?name, 'email': ?email});
     return CustomerProfileDto.fromJson(response.data as Map<String, dynamic>);
   }
 
   Future<CustomerProfileDto> replaceAvatar(String filePath) async {
-    final formData = FormData.fromMap({
-      'avatar': await MultipartFile.fromFile(filePath),
-    });
+    final formData = FormData.fromMap({'avatar': await MultipartFile.fromFile(filePath)});
     final response = await _client.post('$_basePath/avatar', data: formData);
     return CustomerProfileDto.fromJson(response.data as Map<String, dynamic>);
   }
 
-  Future<void> deleteAccount() async {
-    await _client.post('$_basePath/delete');
+  Future<void> deleteAccount({String? password}) async {
+    await _client.post('$_basePath/delete', data: {'password': password});
   }
 }

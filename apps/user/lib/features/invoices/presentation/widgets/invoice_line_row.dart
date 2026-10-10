@@ -25,8 +25,7 @@ class InvoiceLineRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('${line.quantity} × ${line.productName}', style: const TextStyle(fontSize: 14)),
-                if (options != null)
-                  Text(options, style: const TextStyle(fontSize: 12, color: AmansiColors.textMuted)),
+                if (options != null) Text(options, style: const TextStyle(fontSize: 12, color: AmansiColors.textMuted)),
               ],
             ),
           ),

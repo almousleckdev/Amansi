@@ -23,9 +23,7 @@ class OrderReviewRepository {
 
   Future<List<OrderReviewDto>> mine() async {
     final response = await _client.get('/api/v1/customer/reviews');
-    return [
-      for (final item in response.data as List<dynamic>) OrderReviewDto.fromJson(item as Map<String, dynamic>),
-    ];
+    return [for (final item in response.data as List<dynamic>) OrderReviewDto.fromJson(item as Map<String, dynamic>)];
   }
 
   Future<OrderReviewDto> write(String orderId, OrderReviewSubmission submission) async {

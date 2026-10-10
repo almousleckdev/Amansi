@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
 
@@ -8,6 +9,7 @@ import '../support/fakes.dart';
 ProviderContainer _container(FakeAddressRepository repository, FakeSelectedAddressStore store) {
   final container = ProviderContainer(
     overrides: [
+      isSignedInProvider.overrideWithValue(true),
       addressRepositoryProvider.overrideWithValue(repository),
       selectedAddressStoreProvider.overrideWithValue(store),
     ],

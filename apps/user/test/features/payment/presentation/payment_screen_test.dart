@@ -39,7 +39,10 @@ Future<_Harness> _pump(
   FakePaymentRepository? payments,
   FakeCardPaymentLauncher? launcher,
 }) async {
-  final harness = _Harness(payments: payments ?? FakePaymentRepository(), launcher: launcher ?? FakeCardPaymentLauncher());
+  final harness = _Harness(
+    payments: payments ?? FakePaymentRepository(),
+    launcher: launcher ?? FakeCardPaymentLauncher(),
+  );
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -59,7 +62,9 @@ Future<_Harness> _pump(
           builder: (context) => Scaffold(
             body: TextButton(
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => PaymentScreen(order: order ?? buildOrder(placedAt: _placedAt))),
+                MaterialPageRoute<void>(
+                  builder: (_) => PaymentScreen(order: order ?? buildOrder(placedAt: _placedAt)),
+                ),
               ),
               child: const Text('open'),
             ),
@@ -118,7 +123,9 @@ void main() {
     expect(find.text(l10n.paymentMethodOrangeMoney), findsOneWidget);
     expect(find.text(l10n.paymentMethodMoovMoney), findsOneWidget);
     expect(find.byType(AmansiIcon), findsWidgets);
-    final selected = tester.widgetList<Semantics>(find.byType(Semantics)).where((node) => node.properties.selected == true);
+    final selected = tester
+        .widgetList<Semantics>(find.byType(Semantics))
+        .where((node) => node.properties.selected == true);
     expect(selected.length, 1);
   });
 
@@ -143,7 +150,9 @@ void main() {
     expect(harness.payments.started, ['order-1']);
   });
 
-  testWidgets('paying starts the payment, opens the card sheet with the keys and then shows the success', (tester) async {
+  testWidgets('paying starts the payment, opens the card sheet with the keys and then shows the success', (
+    tester,
+  ) async {
     final harness = await _pump(tester);
     final l10n = _l10n(tester);
 
@@ -160,7 +169,8 @@ void main() {
   });
 
   testWidgets('waits for the bank confirmation before saying the payment succeeded', (tester) async {
-    final payments = FakePaymentRepository()..statuses = [PaymentStatus.pending, PaymentStatus.pending, PaymentStatus.captured];
+    final payments = FakePaymentRepository()
+      ..statuses = [PaymentStatus.pending, PaymentStatus.pending, PaymentStatus.captured];
     await _pump(tester, payments: payments);
     final l10n = _l10n(tester);
 
@@ -206,7 +216,10 @@ void main() {
   });
 
   testWidgets('the preparing screen opens the order details and suggests restaurants', (tester) async {
-    await _pump(tester, order: buildOrder(placedAt: _placedAt, note: 'No spice'));
+    await _pump(
+      tester,
+      order: buildOrder(placedAt: _placedAt, note: 'No spice'),
+    );
     final l10n = _l10n(tester);
 
     await tester.tap(find.text(l10n.paymentConfirm));
@@ -301,8 +314,13 @@ void main() {
     expect(find.text(l10n.networkError), findsOneWidget);
   });
 
-  testWidgets('the order details open as a dialog with the address, the dishes, the amounts and the note', (tester) async {
-    await _pump(tester, order: buildOrder(placedAt: _placedAt, note: 'No spice'));
+  testWidgets('the order details open as a dialog with the address, the dishes, the amounts and the note', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      order: buildOrder(placedAt: _placedAt, note: 'No spice'),
+    );
     final l10n = _l10n(tester);
 
     await tester.tap(find.text(l10n.paymentOrderDetails));

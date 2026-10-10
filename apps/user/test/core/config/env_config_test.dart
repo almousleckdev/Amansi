@@ -33,4 +33,25 @@ void main() {
 
     expect(config.useDeviceLocation, isFalse);
   });
+
+  test('has no Google server client id until one is configured', () {
+    const config = EnvConfig(
+      apiBaseUrl: 'http://localhost:8080',
+      environment: 'test',
+      placesApiKey: 'test-places-api-key',
+    );
+
+    expect(config.googleServerClientId, isEmpty);
+  });
+
+  test('carries the Google server client id it was given', () {
+    const config = EnvConfig(
+      apiBaseUrl: 'http://localhost:8080',
+      environment: 'test',
+      placesApiKey: 'test-places-api-key',
+      googleServerClientId: 'web-client.apps.googleusercontent.com',
+    );
+
+    expect(config.googleServerClientId, 'web-client.apps.googleusercontent.com');
+  });
 }

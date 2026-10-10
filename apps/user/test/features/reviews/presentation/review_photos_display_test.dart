@@ -36,7 +36,13 @@ void main() {
     await tester.pumpWidget(
       _app(
         ReviewCard(
-          review: ReviewDto(id: 'r', reviewerName: 'Awa', rating: 4, imageUrls: photos.take(2).toList(), createdAt: _now),
+          review: ReviewDto(
+            id: 'r',
+            reviewerName: 'Awa',
+            rating: 4,
+            imageUrls: photos.take(2).toList(),
+            createdAt: _now,
+          ),
           now: _now,
         ),
       ),
@@ -47,7 +53,12 @@ void main() {
 
   testWidgets('a review without photos shows none', (tester) async {
     await tester.pumpWidget(
-      _app(ReviewCard(review: ReviewDto(id: 'r', reviewerName: 'Awa', rating: 4, comment: 'Bien', createdAt: _now), now: _now)),
+      _app(
+        ReviewCard(
+          review: ReviewDto(id: 'r', reviewerName: 'Awa', rating: 4, comment: 'Bien', createdAt: _now),
+          now: _now,
+        ),
+      ),
     );
 
     expect(find.byType(AmansiImageTile), findsNothing);
@@ -55,7 +66,12 @@ void main() {
 
   testWidgets('tapping a photo opens it full size on that photo, and swiping shows the others', (tester) async {
     await tester.pumpWidget(
-      _app(ReviewCard(review: ReviewDto(id: 'r', reviewerName: 'Awa', rating: 5, imageUrls: photos, createdAt: _now), now: _now)),
+      _app(
+        ReviewCard(
+          review: ReviewDto(id: 'r', reviewerName: 'Awa', rating: 5, imageUrls: photos, createdAt: _now),
+          now: _now,
+        ),
+      ),
     );
 
     await tester.tap(find.byType(AmansiImageTile).at(2));

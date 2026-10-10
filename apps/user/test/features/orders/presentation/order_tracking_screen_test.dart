@@ -227,7 +227,11 @@ void main() {
   });
 
   testWidgets('the rider can be contacted from pickup until the delivery', (tester) async {
-    for (final status in [DeliveryStatus.pickedUp, DeliveryStatus.enRouteToCustomer, DeliveryStatus.arrivedAtCustomer]) {
+    for (final status in [
+      DeliveryStatus.pickedUp,
+      DeliveryStatus.enRouteToCustomer,
+      DeliveryStatus.arrivedAtCustomer,
+    ]) {
       await open(tester, status: OrderStatus.readyForPickup, delivery: status);
 
       await tester.tap(find.text('Message livreur'));

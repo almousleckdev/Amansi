@@ -25,8 +25,9 @@ Widget _wrap(Widget child, {FakeUserAuthRepository? repository}) {
 }
 
 void main() {
-  testWidgets('tapping send-code without accepting consent shows the prompt and does not call the repository',
-      (tester) async {
+  testWidgets('tapping send-code without accepting consent shows the prompt and does not call the repository', (
+    tester,
+  ) async {
     final repository = FakeUserAuthRepository();
     await tester.pumpWidget(_wrap(const PhoneEntryScreen(), repository: repository));
 
@@ -40,8 +41,9 @@ void main() {
     expect(repository.lastRequestedOtpPhone, isNull);
   });
 
-  testWidgets('accepting consent and submitting a valid phone requests an OTP and navigates to verification',
-      (tester) async {
+  testWidgets('accepting consent and submitting a valid phone requests an OTP and navigates to verification', (
+    tester,
+  ) async {
     final repository = FakeUserAuthRepository();
     await tester.pumpWidget(_wrap(const PhoneEntryScreen(), repository: repository));
 
@@ -64,5 +66,26 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(PasswordLoginScreen), findsOneWidget);
+  });
+
+  testWidgets('send-code stays disabled until a full 8-digit number is typed', (tester) async {
+    await tester.pumpWidget(_wrap(const PhoneEntryScreen()));
+
+    await tester.enterText(find.byType(TextField).first, '7');
+    await tester.pump();
+    expect(tester.widget<ElevatedButton>(find.widgetWithText(ElevatedButton, 'Send code')).onPressed, isNull);
+
+    await tester.enterText(find.byType(TextField).first, '70000001');
+    await tester.pump();
+    expect(tester.widget<ElevatedButton>(find.widgetWithText(ElevatedButton, 'Send code')).onPressed, isNotNull);
+  });
+
+  testWidgets('a pasted number with the country code is reduced to 8 digits', (tester) async {
+    await tester.pumpWidget(_wrap(const PhoneEntryScreen()));
+
+    await tester.enterText(find.byType(TextField).first, '+223 70 00 00 01');
+    await tester.pump();
+
+    expect(find.text('70000001'), findsOneWidget);
   });
 }

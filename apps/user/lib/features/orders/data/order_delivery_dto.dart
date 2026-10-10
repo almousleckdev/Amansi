@@ -1,4 +1,3 @@
-
 class OrderDeliveryDto {
   const OrderDeliveryDto({
     required this.latitude,

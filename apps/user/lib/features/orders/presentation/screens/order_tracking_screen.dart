@@ -15,7 +15,7 @@ class OrderTrackingScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tracking = ref.watch(orderTrackingProvider(orderId));
     return Scaffold(
-      backgroundColor: AmansiColors.surfaceMuted,
+      backgroundColor: AmansiColors.surface,
       body: tracking.when(
         loading: () => const SafeArea(
           child: Padding(padding: EdgeInsets.all(AmansiSpacing.m), child: ShimmerCard()),

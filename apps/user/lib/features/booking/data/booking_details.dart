@@ -21,12 +21,12 @@ class BookingDetails {
   final List<NewBookingItem> items;
 
   Map<String, dynamic> toJson() => {
-        'date': date,
-        'time': time,
-        'partySize': partySize,
-        'occasion': occasion.apiValue,
-        'note': ?note,
-        'contactPhone': contactPhone,
-        'items': items.map((item) => item.toJson()).toList(),
-      };
+    'date': date,
+    'time': time,
+    'partySize': partySize,
+    'occasion': occasion.apiValue,
+    'note': ?note,
+    'contactPhone': contactPhone,
+    'items': items.map((item) => item.toJson()).toList(),
+  };
 }

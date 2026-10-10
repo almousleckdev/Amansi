@@ -5,11 +5,7 @@ class AuthState {
   final ApiException? error;
   final String? successEvent;
 
-  const AuthState({
-    this.isLoading = false,
-    this.error,
-    this.successEvent,
-  });
+  const AuthState({this.isLoading = false, this.error, this.successEvent});
 
   AuthState copyWith({
     bool? isLoading,

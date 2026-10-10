@@ -38,13 +38,23 @@ void main() {
     });
 
     test('the last page has no more', () {
-      final page = WishlistPageDto.fromJson({'items': [_entryJson()], 'page': 2, 'size': 1, 'total': 3});
+      final page = WishlistPageDto.fromJson({
+        'items': [_entryJson()],
+        'page': 2,
+        'size': 1,
+        'total': 3,
+      });
 
       expect(page.hasMore, isFalse);
     });
 
     test('an entry whose restaurant is no longer public carries no location', () {
-      final page = WishlistPageDto.fromJson({'items': [_entryJson(available: false)], 'page': 0, 'size': 20, 'total': 1});
+      final page = WishlistPageDto.fromJson({
+        'items': [_entryJson(available: false)],
+        'page': 0,
+        'size': 20,
+        'total': 1,
+      });
 
       expect(page.items.single.available, isFalse);
       expect(page.items.single.locationId, isNull);

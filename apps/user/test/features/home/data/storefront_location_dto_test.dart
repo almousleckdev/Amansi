@@ -114,20 +114,20 @@ void main() {
 
   test('knows whether the restaurant takes table bookings', () {
     Map<String, dynamic> json(Object? accepts) => {
-          'id': 'loc-5',
-          'name': 'Booking',
-          'address': 'Rue 1',
-          'city': 'Bamako',
-          'province': 'District',
-          'latitude': 12.6392,
-          'longitude': -8.0029,
-          'phoneNumber': '+22370000000',
-          'openingHours': [],
-          'business': {'id': 'biz-5', 'displayName': 'Booking', 'logoUrl': null, 'type': 'RESTAURANT'},
-          'availability': 'OPEN',
-          'canOrder': true,
-          'acceptsBookings': accepts,
-        };
+      'id': 'loc-5',
+      'name': 'Booking',
+      'address': 'Rue 1',
+      'city': 'Bamako',
+      'province': 'District',
+      'latitude': 12.6392,
+      'longitude': -8.0029,
+      'phoneNumber': '+22370000000',
+      'openingHours': [],
+      'business': {'id': 'biz-5', 'displayName': 'Booking', 'logoUrl': null, 'type': 'RESTAURANT'},
+      'availability': 'OPEN',
+      'canOrder': true,
+      'acceptsBookings': accepts,
+    };
 
     expect(StorefrontLocationDto.fromJson(json(true)).acceptsBookings, isTrue);
     expect(StorefrontLocationDto.fromJson(json(false)).acceptsBookings, isFalse);

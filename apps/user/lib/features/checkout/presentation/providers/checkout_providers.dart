@@ -14,7 +14,7 @@ final checkoutQuoteProvider = FutureProvider.autoDispose<CheckoutQuoteDto?>((ref
   final cart = await ref.watch(cartProvider.future);
   if (address == null || cart.isEmpty) return null;
   final code = ref.watch(checkoutCouponProvider);
-  return ref.watch(checkoutRepositoryProvider).quote(
-    CheckoutRequestDto(address: address, couponCodes: code.isEmpty ? const [] : [code]),
-  );
+  return ref
+      .watch(checkoutRepositoryProvider)
+      .quote(CheckoutRequestDto(address: address, couponCodes: code.isEmpty ? const [] : [code]));
 });

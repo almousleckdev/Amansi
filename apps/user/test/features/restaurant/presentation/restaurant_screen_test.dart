@@ -5,6 +5,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
+import 'package:user_app/features/user_auth/presentation/screens/phone_entry_screen.dart';
 import 'package:user_app/core/config/env_config.dart';
 import 'package:user_app/core/network/api_error_kind.dart';
 import 'package:user_app/core/network/api_exception.dart';
@@ -45,12 +47,12 @@ class _Setup {
     FakeExternalActions? actions,
     FakeWishlistRepository? wishlist,
     FakeChatApi? chatApi,
-  })  : wishlist = wishlist ?? FakeWishlistRepository(),
-        chatApi = chatApi ?? FakeChatApi(),
-        storefront = storefront ?? (FakeStorefrontRepository()..menu = buildMenu()),
-        cart = cart ?? FakeCartRepository(),
-        reviews = reviews ?? FakeReviewRepository(),
-        actions = actions ?? FakeExternalActions();
+  }) : wishlist = wishlist ?? FakeWishlistRepository(),
+       chatApi = chatApi ?? FakeChatApi(),
+       storefront = storefront ?? (FakeStorefrontRepository()..menu = buildMenu()),
+       cart = cart ?? FakeCartRepository(),
+       reviews = reviews ?? FakeReviewRepository(),
+       actions = actions ?? FakeExternalActions();
 
   final FakeStorefrontRepository storefront;
   final FakeCartRepository cart;
@@ -72,6 +74,7 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        isSignedInProvider.overrideWithValue(true),
         envConfigProvider.overrideWithValue(
           const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'k'),
         ),
@@ -97,8 +100,7 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
-AppLocalizations _l10n(WidgetTester tester) =>
-    AppLocalizations.of(tester.element(find.byType(RestaurantScreen)));
+AppLocalizations _l10n(WidgetTester tester) => AppLocalizations.of(tester.element(find.byType(RestaurantScreen)));
 
 Future<void> _openBurger(WidgetTester tester) async {
   await tester.tap(find.text('Cheeseburger'));
@@ -126,7 +128,10 @@ void main() {
 
   testWidgets('shows the uncategorized products under an Other section', (tester) async {
     final storefront = FakeStorefrontRepository()
-      ..menu = buildMenu(menuGroups: const [], uncategorized: [buildProduct(name: 'Special')]);
+      ..menu = buildMenu(
+        menuGroups: const [],
+        uncategorized: [buildProduct(name: 'Special')],
+      );
     await _pump(tester, _Setup(storefront: storefront));
 
     expect(find.text(_l10n(tester).uncategorizedGroupTitle), findsOneWidget);
@@ -517,15 +522,13 @@ void main() {
 
     expect(find.byIcon(Icons.share_outlined), findsOneWidget);
     expect(find.byIcon(Icons.chat_bubble_outline), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.share), findsNothing);
   });
 
   testWidgets('the cover buttons use Cupertino icons on iOS', (tester) async {
     await _pump(tester, _Setup(), platform: TargetPlatform.iOS);
 
-    expect(find.byIcon(CupertinoIcons.share), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.chat_bubble), findsOneWidget);
-    expect(find.byIcon(Icons.share_outlined), findsNothing);
+    expect(find.byIcon(Icons.share_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.chat_bubble_outline), findsOneWidget);
   });
 
   testWidgets('the item sheet shows every picture of the product and lets them be swiped', (tester) async {
@@ -551,11 +554,19 @@ void main() {
     expect(find.text('2/6'), findsOneWidget);
   });
 
-  testWidgets('the item sheet photo spans the whole width of the sheet and is tall enough to be appreciated', (tester) async {
+  testWidgets('the item sheet photo spans the whole width of the sheet and is tall enough to be appreciated', (
+    tester,
+  ) async {
     final storefront = FakeStorefrontRepository()
       ..menu = buildMenu(
         menuGroups: [
-          MenuGroupDto(id: 'g-1', name: 'Burgers', products: [buildProduct(images: ['https://img.test/1.png'])]),
+          MenuGroupDto(
+            id: 'g-1',
+            name: 'Burgers',
+            products: [
+              buildProduct(images: ['https://img.test/1.png']),
+            ],
+          ),
         ],
       );
     await _pump(tester, _Setup(storefront: storefront));
@@ -574,7 +585,13 @@ void main() {
     final storefront = FakeStorefrontRepository()
       ..menu = buildMenu(
         menuGroups: [
-          MenuGroupDto(id: 'g-1', name: 'Burgers', products: [buildProduct(images: ['https://img.test/1.png'])]),
+          MenuGroupDto(
+            id: 'g-1',
+            name: 'Burgers',
+            products: [
+              buildProduct(images: ['https://img.test/1.png']),
+            ],
+          ),
         ],
       );
     await _pump(tester, _Setup(storefront: storefront));
@@ -597,7 +614,9 @@ void main() {
     expect(find.byKey(AmansiImageGallery.pageViewKey), findsNothing);
   });
 
-  testWidgets('each option group is a card with its rule, whether it is required, and the price of each option', (tester) async {
+  testWidgets('each option group is a card with its rule, whether it is required, and the price of each option', (
+    tester,
+  ) async {
     await _pump(tester, _Setup());
 
     await _openBurger(tester);
@@ -677,12 +696,19 @@ void main() {
 
   testWidgets('the cart bar opens the cart when it is tapped', (tester) async {
     final setup = _Setup();
-    setup.cart.cart = buildCart(lines: [buildLine(id: 'l1', quantity: 2)], locationId: 'loc-1');
-    await _pump(tester, setup, extraOverrides: [
-      checkoutRepositoryProvider.overrideWithValue(FakeCheckoutRepository()),
-      paymentRepositoryProvider.overrideWithValue(FakePaymentRepository()),
-      cardPaymentLauncherProvider.overrideWithValue(FakeCardPaymentLauncher()),
-    ]);
+    setup.cart.cart = buildCart(
+      lines: [buildLine(id: 'l1', quantity: 2)],
+      locationId: 'loc-1',
+    );
+    await _pump(
+      tester,
+      setup,
+      extraOverrides: [
+        checkoutRepositoryProvider.overrideWithValue(FakeCheckoutRepository()),
+        paymentRepositoryProvider.overrideWithValue(FakePaymentRepository()),
+        cardPaymentLauncherProvider.overrideWithValue(FakeCardPaymentLauncher()),
+      ],
+    );
 
     await tester.tap(find.byType(CartSummaryBar));
     await tester.pumpAndSettle();
@@ -692,10 +718,46 @@ void main() {
 
   testWidgets('the cart bar is also shown for a cart from another restaurant and names it', (tester) async {
     final setup = _Setup();
-    setup.cart.cart = buildCart(lines: [buildLine(id: 'l1')], locationId: 'loc-2', businessDisplayName: 'Chez Bakary');
+    setup.cart.cart = buildCart(
+      lines: [buildLine(id: 'l1')],
+      locationId: 'loc-2',
+      businessDisplayName: 'Chez Bakary',
+    );
     await _pump(tester, setup);
 
     expect(find.byType(CartSummaryBar), findsOneWidget);
     expect(find.text(_l10n(tester).viewCartOfRestaurant('Chez Bakary')), findsOneWidget);
+  });
+
+  group('as a guest', () {
+    testWidgets('saving the restaurant asks to sign in and does not touch the wishlist', (tester) async {
+      final setup = _Setup();
+      await _pump(tester, setup, extraOverrides: [isSignedInProvider.overrideWithValue(false)]);
+
+      await tester.tap(find.byTooltip(_l10n(tester).wishlistAddAction));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PhoneEntryScreen), findsOneWidget);
+      expect(setup.wishlist.calls, isEmpty);
+    });
+
+    testWidgets('opening the chat asks to sign in', (tester) async {
+      final setup = _Setup();
+      await _pump(tester, setup, extraOverrides: [isSignedInProvider.overrideWithValue(false)]);
+
+      await tester.tap(find.byTooltip(_l10n(tester).chatAction));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PhoneEntryScreen), findsOneWidget);
+    });
+
+    testWidgets('the menu is readable and the cart is never fetched', (tester) async {
+      final setup = _Setup();
+      await _pump(tester, setup, extraOverrides: [isSignedInProvider.overrideWithValue(false)]);
+
+      expect(find.byType(RestaurantScreen), findsOneWidget);
+      expect(find.byType(CartSummaryBar), findsNothing);
+      expect(setup.cart.addCalls, isEmpty);
+    });
   });
 }

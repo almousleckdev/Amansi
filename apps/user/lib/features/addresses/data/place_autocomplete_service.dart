@@ -8,8 +8,7 @@ import 'place_lookup_exception.dart';
 
 class PlaceAutocompleteService {
   PlaceAutocompleteService({required this._apiKey, required this._identity, Dio? dio})
-    : _dio =
-          dio ?? Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'));
+    : _dio = dio ?? Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'));
 
   final String _apiKey;
   final AppIdentityHeaders _identity;
@@ -17,10 +16,7 @@ class PlaceAutocompleteService {
   String? _sessionToken;
 
   String _currentSessionToken() {
-    return _sessionToken ??= List.generate(
-      16,
-      (_) => Random().nextInt(16).toRadixString(16),
-    ).join();
+    return _sessionToken ??= List.generate(16, (_) => Random().nextInt(16).toRadixString(16)).join();
   }
 
   Future<List<PlacePrediction>> suggest(
@@ -49,14 +45,9 @@ class PlaceAutocompleteService {
       );
       final suggestions = (response.data['suggestions'] as List?) ?? const [];
       return suggestions.map((entry) {
-        final prediction =
-            (entry as Map<String, dynamic>)['placePrediction']
-                as Map<String, dynamic>;
+        final prediction = (entry as Map<String, dynamic>)['placePrediction'] as Map<String, dynamic>;
         final text = prediction['text'] as Map<String, dynamic>;
-        return PlacePrediction(
-          placeId: prediction['placeId'] as String,
-          description: text['text'] as String,
-        );
+        return PlacePrediction(placeId: prediction['placeId'] as String, description: text['text'] as String);
       }).toList();
     } on DioException catch (error) {
       _logFailure('autocomplete', error);
@@ -65,10 +56,10 @@ class PlaceAutocompleteService {
   }
 
   Future<Map<String, String>> _headers([Map<String, String> extra = const {}]) async => {
-        'X-Goog-Api-Key': _apiKey,
-        ...await _identity.load(),
-        ...extra,
-      };
+    'X-Goog-Api-Key': _apiKey,
+    ...await _identity.load(),
+    ...extra,
+  };
 
   void _requireApiKey() {
     if (_apiKey.isNotEmpty) return;
@@ -90,9 +81,7 @@ class PlaceAutocompleteService {
       final response = await _dio.get<dynamic>(
         '/places/$placeId',
         queryParameters: {'sessionToken': _currentSessionToken()},
-        options: Options(
-          headers: await _headers({'X-Goog-FieldMask': 'location,addressComponents'}),
-        ),
+        options: Options(headers: await _headers({'X-Goog-FieldMask': 'location,addressComponents'})),
       );
       _sessionToken = null;
       final data = response.data as Map<String, dynamic>;
@@ -114,8 +103,7 @@ class PlaceAutocompleteService {
         latitude: (location['latitude'] as num).toDouble(),
         longitude: (location['longitude'] as num).toDouble(),
         street: componentOfType('route'),
-        neighborhood:
-            componentOfType('sublocality') ?? componentOfType('neighborhood'),
+        neighborhood: componentOfType('sublocality') ?? componentOfType('neighborhood'),
         city: componentOfType('locality'),
       );
     } on DioException catch (error) {

@@ -56,10 +56,7 @@ class _CancelOrderSheetState extends State<_CancelOrderSheet> {
           children: [
             Text(l10n.trackingCancelTitle, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: AmansiSpacing.xs),
-            Text(
-              l10n.trackingCancelMessage,
-              style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted),
-            ),
+            Text(l10n.trackingCancelMessage, style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted)),
             const SizedBox(height: AmansiSpacing.m),
             Text(l10n.orderCancelReasonTitle, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             const SizedBox(height: AmansiSpacing.s),
@@ -68,11 +65,7 @@ class _CancelOrderSheetState extends State<_CancelOrderSheet> {
               runSpacing: AmansiSpacing.s,
               children: [
                 for (final reason in quickReasons)
-                  AmansiChip(
-                    label: reason,
-                    selected: _trimmed == reason,
-                    onPressed: () => _reason.text = reason,
-                  ),
+                  AmansiChip(label: reason, selected: _trimmed == reason, onPressed: () => _reason.text = reason),
               ],
             ),
             const SizedBox(height: AmansiSpacing.m),

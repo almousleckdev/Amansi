@@ -1,5 +1,7 @@
+import '../../features/referrals/data/referral_repository.dart';
+import '../../features/footprint/data/footprint_repository.dart';
+import '../../features/tips/data/tip_repository.dart';
 import '../../features/wishlist/data/wishlist_repository.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../platform/app_identity_headers.dart';
 import '../platform/device_app_identity_headers.dart';
@@ -25,9 +27,7 @@ import '../../features/profile/data/customer_profile_repository.dart';
 import '../../features/reviews/data/review_repository.dart';
 import '../../features/user_auth/data/user_auth_repository.dart';
 import '../../features/user_auth/data/social_sign_in_service.dart';
-import '../../features/user_auth/presentation/providers/session_provider.dart';
-import '../../features/user_auth/presentation/screens/phone_entry_screen.dart';
-import 'root_navigator_key_provider.dart';
+import '../session/session_restarter_provider.dart';
 import '../network/api_client.dart';
 import '../network/auth_interceptor.dart';
 import '../network/auth_token_store.dart';
@@ -40,13 +40,7 @@ final apiClientProvider = Provider<ApiClient>((ref) {
     AuthInterceptor(
       dio: client.dio,
       tokenStore: ref.watch(authTokenStoreProvider),
-      onSessionExpired: () {
-        ref.invalidate(hasStoredSessionProvider);
-        ref
-            .read(rootNavigatorKeyProvider)
-            .currentState
-            ?.pushAndRemoveUntil(MaterialPageRoute<void>(builder: (_) => const PhoneEntryScreen()), (_) => false);
-      },
+      onSessionExpired: () => ref.read(sessionRestarterProvider).restart(),
     ),
   );
   return client;
@@ -61,7 +55,7 @@ final userAuthRepositoryProvider = Provider<UserAuthRepository>((ref) {
 });
 
 final socialSignInServiceProvider = Provider<SocialSignInService>((ref) {
-  return SocialSignInService();
+  return SocialSignInService(serverClientId: ref.watch(envConfigProvider).googleServerClientId);
 });
 
 final addressRepositoryProvider = Provider<AddressRepository>((ref) {
@@ -85,8 +79,20 @@ final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
   return CategoryRepository(ref.watch(apiClientProvider));
 });
 
+final referralRepositoryProvider = Provider<ReferralRepository>((ref) {
+  return ReferralRepository(ref.watch(apiClientProvider));
+});
+
 final wishlistRepositoryProvider = Provider<WishlistRepository>((ref) {
   return WishlistRepository(ref.watch(apiClientProvider));
+});
+
+final tipRepositoryProvider = Provider<TipRepository>((ref) {
+  return TipRepository(ref.watch(apiClientProvider));
+});
+
+final footprintRepositoryProvider = Provider<FootprintRepository>((ref) {
+  return FootprintRepository(ref.watch(apiClientProvider));
 });
 
 final storefrontRepositoryProvider = Provider<StorefrontRepository>((ref) {

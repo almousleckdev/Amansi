@@ -1,4 +1,3 @@
-
 class LatLng {
   const LatLng({required this.latitude, required this.longitude});
 

@@ -146,7 +146,35 @@
   "changeAvatarAction": "Changer la photo",
   "deleteAccountAction": "Supprimer le compte",
   "deleteAccountConfirmTitle": "Supprimer votre compte ?",
-  "deleteAccountConfirmContent": "Cela supprime définitivement votre compte. Cette action est irréversible.",
+  "deleteAccountConfirmContent": "Cela efface définitivement votre compte et vos données personnelles : nom, numéro de téléphone, adresses, messages, restaurants enregistrés et photos. Vos commandes passées sont conservées sous forme anonyme pour la comptabilité. Cette action est irréversible.",
+  "deleteAccountBlockedActiveOrders": "Vous ne pouvez pas supprimer votre compte tant qu'une commande est en cours. Attendez qu'elle soit livrée ou annulée, puis réessayez.",
+  "deleteAccountBlockedOpenBookings": "Vous ne pouvez pas supprimer votre compte tant qu'une réservation est en attente ou acceptée. Annulez-la d'abord, puis réessayez.",
+  "deleteAccountPasswordContent": "Cela efface définitivement votre compte et vos données personnelles. Saisissez votre mot de passe pour confirmer. Cette action est irréversible.",
+  "deleteAccountPasswordLabel": "Mot de passe",
+  "errorPasswordConfirmationFailed": "Le mot de passe est incorrect. Votre compte n’a pas été supprimé.",
+  "signInOrCreateAccount": "Se connecter ou créer un compte",
+  "guestOrdersTitle": "Vos commandes apparaîtront ici",
+  "guestOrdersMessage": "Connectez-vous pour passer commande, suivre vos livraisons et retrouver votre historique.",
+  "guestProfileTitle": "Bienvenue sur Amansi",
+  "guestProfileMessage": "Connectez-vous pour gérer votre compte, vos adresses et vos restaurants enregistrés.",
+  "guestLocationLabel": "Choisissez votre adresse",
+  "notificationSettingsTitle": "Notifications",
+  "pushToggleTitle": "Notifications push",
+  "pushToggleSubtitle": "Suivi des commandes, livraisons, offres et messages",
+  "pushStatusAllowed": "Autorisées sur ce téléphone",
+  "pushStatusBlocked": "Bloquées dans les réglages du téléphone",
+  "pushStatusNotAsked": "Votre téléphone n'a pas encore été sollicité",
+  "pushBlockedHint": "Les notifications sont bloquées pour Amansi sur ce téléphone. Activez-les dans les réglages du téléphone pour les recevoir.",
+  "openPhoneSettingsAction": "Ouvrir les réglages du téléphone",
+  "troubleTitle": "Un problème pour vous connecter ?",
+  "troubleTipCode": "Vérifiez que le numéro comporte 8 chiffres et qu'il s'agit de celui de votre carte SIM.",
+  "troubleTipWait": "Le code peut mettre jusqu'à une minute. Vous pourrez en demander un nouveau après le compte à rebours.",
+  "troubleTipPassword": "Mot de passe oublié ? Connectez-vous avec un code à la place.",
+  "troubleContactTitle": "Parlez-nous",
+  "callSupportAction": "Appeler Amansi",
+  "whatsappSupportAction": "Écrire sur WhatsApp",
+  "emailSupportAction": "Envoyer un e-mail",
+  "linkOpenFailedMessage": "Impossible d'ouvrir le lien.",
   "logOutAction": "Se déconnecter",
   "logOutConfirmTitle": "Se déconnecter ?",
   "logOutConfirmContent": "Vous devrez vous reconnecter pour passer des commandes.",
@@ -180,9 +208,63 @@
   },
   "invoiceDeliveredTo": "Livrée à",
   "footprintTitle": "Empreintes",
+  "footprintEmpty": "Aucun restaurant consulté",
+  "footprintEmptyMessage": "Les restaurants que vous ouvrez apparaissent ici pour les retrouver facilement.",
+  "footprintViewedAt": "Consulté le {date}",
+  "@footprintViewedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "footprintRemoveAction": "Retirer de l’historique",
+  "footprintClearAction": "Effacer",
+  "footprintClearConfirmTitle": "Effacer votre historique ?",
+  "footprintClearConfirmContent": "Cela retire tous les restaurants de la liste. Vos commandes ne sont pas concernées.",
   "tipHistoryTitle": "Historique des pourboires",
+  "tipRiderAction": "Laisser un pourboire",
+  "tipSheetTitle": "Laisser un pourboire au livreur",
+  "tipSheetMessage": "100 % du pourboire va au livreur. Vous pouvez en laisser jusqu’à 24 h après la livraison, et un pourboire n’est pas remboursable.",
+  "tipCustomAmountHint": "Autre montant (FCFA)",
+  "tipChooseAmount": "Choisissez un montant",
+  "tipPayAction": "Donner {amount}",
+  "@tipPayAction": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "tipAmountRange": "Saisissez un montant entre {min} et {max}",
+  "@tipAmountRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "tipThanks": "Merci ! Votre livreur a reçu le pourboire.",
+  "tipGivenLabel": "Vous avez donné {amount}",
+  "@tipGivenLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "tipHistoryEmpty": "Aucun pourboire",
+  "tipHistoryEmptyMessage": "Les pourboires donnés aux livreurs après une livraison apparaissent ici.",
+  "errorTipOrderNotDelivered": "Vous pouvez laisser un pourboire une fois la commande livrée.",
+  "errorTipNoRider": "Cette commande n’avait pas de livreur.",
+  "errorTipWindowClosed": "Le délai pour laisser un pourboire sur cette commande est dépassé.",
+  "errorTipAlreadyGiven": "Vous avez déjà laissé un pourboire pour cette commande.",
+  "errorTipAmountInvalid": "Ce montant de pourboire n’est pas autorisé.",
   "recommendationsTitle": "Recommandations",
-  "inviteTitle": "Inviter",
+  "inviteTitle": "Inviter des amis",
   "openShopTitle": "Ouvrir une boutique",
   "joinRiderTitle": "Devenir livreur",
   "partnerUpTitle": "Devenir partenaire",
@@ -293,28 +375,72 @@
   "couponNoEffect": "Ce code ne change rien à cette commande.",
   "promotionFreeDelivery": "Livraison offerte",
   "promotionPercentOffOrder": "{percent} % de réduction sur votre commande",
-  "@promotionPercentOffOrder": { "placeholders": { "percent": {} } },
+  "@promotionPercentOffOrder": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
   "promotionAmountOffOrder": "{amount} de réduction sur votre commande",
-  "@promotionAmountOffOrder": { "placeholders": { "amount": {} } },
+  "@promotionAmountOffOrder": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
   "promotionPercentOffDelivery": "{percent} % de réduction sur la livraison",
-  "@promotionPercentOffDelivery": { "placeholders": { "percent": {} } },
+  "@promotionPercentOffDelivery": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
   "promotionAmountOffDelivery": "{amount} de réduction sur la livraison",
-  "@promotionAmountOffDelivery": { "placeholders": { "amount": {} } },
+  "@promotionAmountOffDelivery": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
   "promotionPercentOffServiceFee": "{percent} % de réduction sur les frais de service",
-  "@promotionPercentOffServiceFee": { "placeholders": { "percent": {} } },
+  "@promotionPercentOffServiceFee": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
   "promotionAmountOffServiceFee": "{amount} de réduction sur les frais de service",
-  "@promotionAmountOffServiceFee": { "placeholders": { "amount": {} } },
+  "@promotionAmountOffServiceFee": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
   "promotionMinimumOrder": "Dès {amount} de repas",
-  "@promotionMinimumOrder": { "placeholders": { "amount": {} } },
+  "@promotionMinimumOrder": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
   "promotionNewCustomers": "Pour les nouveaux clients",
   "viewCartOfRestaurant": "Panier · {restaurant}",
-  "@viewCartOfRestaurant": { "placeholders": { "restaurant": {} } },
+  "@viewCartOfRestaurant": {
+    "placeholders": {
+      "restaurant": {}
+    }
+  },
   "offerChipPercentOff": "-{percent} %",
-  "@offerChipPercentOff": { "placeholders": { "percent": {} } },
+  "@offerChipPercentOff": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
   "offerChipAmountOff": "-{amount}",
-  "@offerChipAmountOff": { "placeholders": { "amount": {} } },
+  "@offerChipAmountOff": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
   "offerChipCode": "Code {code}",
-  "@offerChipCode": { "placeholders": { "code": {} } },
+  "@offerChipCode": {
+    "placeholders": {
+      "code": {}
+    }
+  },
   "filterPromotions": "Promotions",
   "filterFreeDelivery": "Livraison offerte",
   "offersSectionTitle": "Offres flash",
@@ -322,42 +448,95 @@
   "offersBestTag": "Meilleure offre",
   "offersOrderNow": "Commander",
   "offersUseCode": "Utiliser le code {code}",
-  "@offersUseCode": { "placeholders": { "code": {} } },
+  "@offersUseCode": {
+    "placeholders": {
+      "code": {}
+    }
+  },
   "couponUseAction": "Utiliser",
   "couponAppliedMessage": "Le code {code} sera appliqué à votre commande.",
-  "@couponAppliedMessage": { "placeholders": { "code": {} } },
+  "@couponAppliedMessage": {
+    "placeholders": {
+      "code": {}
+    }
+  },
   "restaurantCouponsTitle": "Codes promo",
   "restaurantOnlyHere": "Valable ici seulement",
   "exploreCouponTag": "CODE PROMO",
   "exploreCouponTitle": "Utilisez le code {code}",
-  "@exploreCouponTitle": { "placeholders": { "code": {} } },
+  "@exploreCouponTitle": {
+    "placeholders": {
+      "code": {}
+    }
+  },
   "checkoutAvailableCodes": "Codes disponibles pour ce restaurant",
   "checkoutCouponLine": "Code {code}",
-  "@checkoutCouponLine": { "placeholders": { "code": {} } },
+  "@checkoutCouponLine": {
+    "placeholders": {
+      "code": {}
+    }
+  },
   "couponRejectedLine": "{code} : {reason}",
-  "@couponRejectedLine": { "placeholders": { "code": {}, "reason": {} } },
+  "@couponRejectedLine": {
+    "placeholders": {
+      "code": {},
+      "reason": {}
+    }
+  },
   "couponStillPromotion": "La promotion du restaurant s'applique quand même.",
   "checkoutDeliveryFeeAt": "Livraison ({distance} par route)",
-  "@checkoutDeliveryFeeAt": { "placeholders": { "distance": {} } },
+  "@checkoutDeliveryFeeAt": {
+    "placeholders": {
+      "distance": {}
+    }
+  },
   "offerShortFree": "Gratuit",
   "offerEnds": "Jusqu'au {date}",
-  "@offerEnds": { "placeholders": { "date": {} } },
+  "@offerEnds": {
+    "placeholders": {
+      "date": {}
+    }
+  },
   "offersTopDeal": "Super affaire",
   "restaurantMinOrder": "Min {amount}",
-  "@restaurantMinOrder": { "placeholders": { "amount": {} } },
+  "@restaurantMinOrder": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
   "restaurantDeliveryEstimate": "Livraison ~{amount}",
-  "@restaurantDeliveryEstimate": { "placeholders": { "amount": {} } },
+  "@restaurantDeliveryEstimate": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
   "helpFeedbackTitle": "Aide et retours",
   "customerSupportTitle": "Service client",
-  "featureComingSoonMessage": "Cette fonctionnalité arrive bientôt",
+  "supportIntro": "Dites-nous ce qui s’est passé et nous vous aiderons. Le chat est le moyen le plus rapide de joindre l’équipe.",
+  "supportChatRow": "Discuter avec Amansi",
+  "supportChatRowHint": "Écrire à l’équipe d’assistance dans l’application",
+  "supportHelpCenterRow": "Centre d’aide",
+  "supportHelpCenterRowHint": "Les réponses aux questions courantes sur notre site",
+  "supportFeedbackRowHint": "Signaler un problème ou proposer une amélioration",
   "settingsTitle": "Paramètres",
   "clearCacheAction": "Vider le cache",
   "cacheClearedMessage": "Cache vidé",
   "networkDiagnosticsTitle": "Diagnostic réseau",
+  "termsOfUseTitle": "Conditions d'utilisation",
+  "cookiesPolicyTitle": "Politique relative aux cookies",
+  "personalInfoDownloadSubtitle": "Demandez à l'équipe Amansi une copie de vos données",
+  "dataCopyRequestSubject": "Demande de copie de mes données",
+  "dataCopyRequestBody": "Bonjour l'équipe Amansi,\n\nJe souhaite recevoir une copie des données personnelles que vous détenez à mon sujet. Merci de m'indiquer comment vous vérifierez mon identité.\n\nMerci.",
+  "diagnosticsAllGood": "Tout fonctionne",
+  "diagnosticsProblemFound": "Impossible de joindre Amansi",
+  "diagnosticsServerRow": "Serveurs Amansi",
+  "diagnosticsServerUnreachable": "Injoignables",
+  "diagnosticsNotificationsRow": "Notifications",
+  "diagnosticsLocationRow": "Position",
+  "diagnosticsRunAgain": "Relancer la vérification",
+  "diagnosticsServerReachable": "Joignables · {milliseconds} ms",
+  "@diagnosticsServerReachable": {"placeholders": {"milliseconds": {"type": "int"}}},
   "privacyManagementTitle": "Gestion de la confidentialité",
-  "personalInfoCollectionListTitle": "Liste de collecte des informations personnelles",
-  "thirdPartyDataSharingTitle": "Partage de données avec des tiers",
-  "generalSettingsTitle": "Général",
   "rateUsTitle": "Vous aimez Amansi ? Notez-nous",
   "aboutAmansiTitle": "À propos d'Amansi",
   "appVersionLabel": "Version {version}",
@@ -370,7 +549,6 @@
   },
   "privacyPolicyAction": "Politique de confidentialité",
   "privacyTitle": "Gestion de la confidentialité",
-  "privacyPolicyPendingMessage": "Notre politique de confidentialité est en cours de finalisation et sera bientôt disponible ici.",
   "personalInformationSectionTitle": "Informations personnelles",
   "personalInfoReviewTitle": "Consulter et gérer mes informations",
   "personalInfoReviewSubtitle": "Consultez et gérez vos informations personnelles par catégorie",
@@ -378,17 +556,7 @@
   "systemManagementSectionTitle": "Gestion du système",
   "systemPermissionsTitle": "Autorisations système",
   "systemPermissionsSubtitle": "Gérez les autorisations système accordées à cette application",
-  "recommendationManagementSectionTitle": "Recommandations",
-  "personalizedContentTitle": "Contenu personnalisé",
-  "personalizedContentSubtitle": "Désactiver ceci peut rendre les recommandations moins pertinentes.",
-  "personalizedAdsTitle": "Publicités personnalisées",
-  "personalizedAdsSubtitle": "Désactiver ceci n'arrête pas les publicités, mais elles seront moins pertinentes.",
-  "privacyProtectionSectionTitle": "Protection de la vie privée",
-  "recordingProtectionTitle": "Protection par enregistrement à la livraison",
-  "recordingProtectionSubtitle": "Aide à protéger vos droits pendant la livraison.",
   "privacyNoticesSectionTitle": "Mentions de confidentialité",
-  "privacyPolicySummaryTitle": "Résumé de la politique de confidentialité",
-  "appPermissionsExplainedTitle": "Explication des autorisations de l'application",
   "homeTabLabel": "Accueil",
   "exploreTabLabel": "Explorer",
   "ordersTabLabel": "Commandes",
@@ -955,7 +1123,11 @@
   "refundStatusProcessing": "Remboursement en cours de traitement",
   "refundAmountLabel": "Montant remboursé : {amount}",
   "@refundAmountLabel": {
-    "placeholders": { "amount": { "type": "String" } }
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "wishlistTitle": "Liste de souhaits",
   "wishlistEmpty": "Aucun restaurant enregistré",
@@ -966,5 +1138,211 @@
   "wishlistRemoveAction": "Retirer de la liste de souhaits",
   "wishlistAddAction": "Ajouter à la liste de souhaits",
   "errorWishlistFull": "Votre liste de souhaits est pleine. Retirez un restaurant avant d'en ajouter un autre.",
-  "chatNoOrderMessage": "Passez une commande pour discuter avec ce restaurant."
+  "chatNoOrderMessage": "Passez une commande pour discuter avec ce restaurant.",
+  "inviteLockedTitle": "Invitez vos amis après votre première commande",
+  "inviteLockedMessage": "Dès que votre première commande est livrée, vous pouvez générer un QR code pour inviter des amis et gagner des réductions.",
+  "inviteGenerateAction": "Générer une invitation",
+  "inviteGenerateMessage": "Créez un QR code que vos amis scannent pour rejoindre Amansi.",
+  "inviteQrTitle": "Scannez pour rejoindre Amansi",
+  "inviteQrSubtitle": "Ouvrez l'application Amansi et scannez ce code",
+  "inviteExpiresIn": "Expire dans {time}",
+  "@inviteExpiresIn": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "inviteExpired": "Expirée",
+  "inviteTimeDays": "{days} j {hours} h",
+  "@inviteTimeDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteTimeHours": "{hours} h {minutes} min",
+  "@inviteTimeHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteTimeMinutes": "{minutes} min",
+  "@inviteTimeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteSlotsUsed": "{used} amis sur {max} ont rejoint",
+  "@inviteSlotsUsed": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteSlotsRemaining": "{count} places restantes",
+  "@inviteSlotsRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteShareAction": "Partager l'invitation",
+  "inviteShareText": "Rejoins-moi sur Amansi et profite d'une réduction sur ta première commande ! {link}",
+  "@inviteShareText": {
+    "placeholders": {
+      "link": {}
+    }
+  },
+  "inviteShareFileName": "invitation-amansi.png",
+  "inviteNextAt": "Vous pourrez créer une nouvelle invitation le {date}",
+  "@inviteNextAt": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "inviteYouEarn": "Vous gagnez : {reward}",
+  "@inviteYouEarn": {
+    "placeholders": {
+      "reward": {}
+    }
+  },
+  "inviteFriendEarns": "Votre ami gagne : {reward}",
+  "@inviteFriendEarns": {
+    "placeholders": {
+      "reward": {}
+    }
+  },
+  "inviteRewardWhen": "Les récompenses sont données après la livraison de la première commande de votre ami.",
+  "inviteRewardsTitle": "Récompenses gagnées",
+  "inviteRewardsEmpty": "Vos récompenses apparaissent ici après la première commande d'un ami.",
+  "inviteHistoryTitle": "Vos amis",
+  "inviteHistoryEmpty": "Aucun ami n'a encore rejoint.",
+  "inviteFriendFallback": "Un ami",
+  "inviteStatusPending": "En attente de sa première commande",
+  "inviteStatusRegistered": "Première commande en cours",
+  "inviteStatusQualified": "Première commande livrée",
+  "inviteStatusRewarded": "Récompense gagnée",
+  "inviteStatusRejected": "Non éligible",
+  "inviteStatusExpired": "Expirée",
+  "rewardAvailable": "Disponible",
+  "rewardUsed": "Utilisée",
+  "rewardExpired": "Expirée",
+  "rewardValidUntil": "Valable jusqu'au {date}",
+  "@rewardValidUntil": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "rewardUseAtCheckout": "Saisissez ce code au paiement",
+  "rewardCopyCode": "Copier le code",
+  "rewardCodeCopied": "Code copié",
+  "rewardFixedOff": "{amount} de réduction",
+  "@rewardFixedOff": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "rewardPercentOff": "{percent} % de réduction",
+  "@rewardPercentOff": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "rewardUpTo": "jusqu'à {amount}",
+  "@rewardUpTo": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "rewardMinimumOrder": "dès {amount} de commande",
+  "@rewardMinimumOrder": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "rewardValidDays": "valable {days} jours",
+  "@rewardValidDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "rewardAsInviter": "Pour avoir invité un ami",
+  "rewardAsInvitee": "Cadeau de bienvenue",
+  "inviteReferredByTitle": "Vous avez rejoint via {name}",
+  "@inviteReferredByTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "inviteReferredByPending": "Faites livrer votre première commande pour gagner votre récompense : {reward}.",
+  "@inviteReferredByPending": {
+    "placeholders": {
+      "reward": {}
+    }
+  },
+  "inviteReferredByPendingNoReward": "Faites livrer votre première commande pour finaliser votre invitation.",
+  "inviteReferredByRewarded": "Votre récompense est prête. Retrouvez-la dans Récompenses gagnées.",
+  "inviteScanAction": "Scanner le code d'un ami",
+  "scanTitle": "Scanner une invitation",
+  "scanHint": "Pointez la caméra vers le QR code Amansi d'un ami",
+  "scanEnterCodeAction": "Saisir le code à la place",
+  "scanCameraUnavailable": "La caméra n'est pas disponible. Vous pouvez saisir le code à la place.",
+  "scanCameraDenied": "L'accès à la caméra est nécessaire pour scanner. Vous pouvez l'autoriser dans les réglages ou saisir le code.",
+  "enterCodeTitle": "Saisir le code d'invitation",
+  "enterCodeHint": "Collez le code ou le lien",
+  "enterCodeAction": "Rejoindre",
+  "attachSuccessTitle": "Vous avez rejoint l'invitation",
+  "attachSuccessFrom": "{name} vous a invité sur Amansi.",
+  "@attachSuccessFrom": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "attachSuccessReward": "Faites livrer votre première commande pour gagner {reward}.",
+  "@attachSuccessReward": {
+    "placeholders": {
+      "reward": {}
+    }
+  },
+  "attachSuccessNoReward": "Faites livrer votre première commande pour finaliser votre invitation.",
+  "attachInvalidCode": "Ce n'est pas une invitation Amansi.",
+  "errorReferralNotUnlocked": "Faites livrer votre première commande pour inviter des amis.",
+  "errorReferralCooldown": "Vous pourrez créer une nouvelle invitation plus tard.",
+  "errorReferralInvalidCode": "Ce code d'invitation n'est pas valide.",
+  "errorReferralExpired": "Cette invitation a expiré.",
+  "errorReferralRevoked": "Cette invitation n'est plus valide.",
+  "errorReferralFull": "Cette invitation a atteint son nombre maximum d'amis.",
+  "errorReferralAlreadyReferred": "Vous avez déjà rejoint via une invitation.",
+  "errorReferralOwnInvitation": "Vous ne pouvez pas utiliser votre propre invitation.",
+  "errorReferralNotNewCustomer": "Les invitations sont réservées aux clients qui n'ont pas encore commandé.",
+  "errorReferralInviterUnavailable": "Cette invitation n'est plus valide.",
+  "scanQrAction": "Scanner une invitation",
+  "notificationReferralUnlockedTitle": "Invitez vos amis",
+  "notificationReferralUnlockedBody": "Votre première commande est livrée. Vous pouvez inviter des amis et gagner des réductions.",
+  "notificationReferralJoinedTitle": "Un ami vous a rejoint",
+  "notificationReferralJoinedBody": "Un ami a utilisé votre invitation. Votre récompense arrive après sa première commande livrée.",
+  "notificationReferralRewardedTitle": "Réduction gagnée",
+  "notificationReferralRewardedBody": "Vous avez gagné une réduction grâce à une invitation. Retrouvez-la dans Récompenses gagnées.",
+  "attachDoneAction": "Terminé",
+  "loadMoreAction": "Voir plus",
+  "inviteDownloadAction": "Télécharger le QR code",
+  "inviteDownloadDone": "QR code enregistré dans vos photos.",
+  "inviteDownloadFailed": "Impossible d'enregistrer le QR code. Autorisez l'accès aux photos puis réessayez."
 }

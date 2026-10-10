@@ -36,11 +36,7 @@ void main() {
   testWidgets('describes a closed location with a formatted reopen time', (tester) async {
     final l10n = await _l10n(tester);
 
-    final text = describeAvailability(
-      l10n,
-      availability: 'CLOSED',
-      nextOpensAt: DateTime(2026, 9, 28, 8, 0),
-    );
+    final text = describeAvailability(l10n, availability: 'CLOSED', nextOpensAt: DateTime(2026, 9, 28, 8, 0));
 
     expect(text, l10n.closedOpensAtLabel('08:00'));
   });
@@ -61,8 +57,10 @@ void main() {
   testWidgets('names the minimum order only when the server gave its amount', (tester) async {
     final l10n = await _l10n(tester);
 
-    expect(describeCannotOrderReason(l10n, 'BELOW_MINIMUM_ORDER', minimumOrder: '5 000 FCFA'),
-        l10n.reasonBelowMinimumOrderMessage('5 000 FCFA'));
+    expect(
+      describeCannotOrderReason(l10n, 'BELOW_MINIMUM_ORDER', minimumOrder: '5 000 FCFA'),
+      l10n.reasonBelowMinimumOrderMessage('5 000 FCFA'),
+    );
     expect(describeCannotOrderReason(l10n, 'BELOW_MINIMUM_ORDER'), isNull);
   });
 

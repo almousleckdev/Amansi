@@ -1,3 +1,6 @@
+import '../../../referrals/presentation/screens/scan_invitation_screen.dart';
+import '../../../user_auth/presentation/guest/require_sign_in.dart';
+import '../../../user_auth/presentation/providers/session_provider.dart';
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
@@ -66,6 +69,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     } catch (_) {}
   }
 
+  Future<void> _openSignedIn(Widget screen) async {
+    if (!await requireSignIn(context, ref)) return;
+    if (mounted) Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+  }
+
+  Future<void> _openChat() async {
+    if (!await requireSignIn(context, ref)) return;
+    if (mounted) ChatNavigation.openList(context);
+  }
+
   Widget _locationText(String text) => Text(
     text,
     maxLines: 1,
@@ -78,24 +91,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final selectedAddress = ref.watch(selectedAddressProvider);
+    final signedIn = ref.watch(isSignedInProvider);
 
     return Scaffold(
-      backgroundColor: AmansiColors.surfaceMuted,
+      backgroundColor: AmansiColors.surface,
       body: Column(
         children: [
           HomeHeader(
-            onLocationTap: () =>
-                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AddressListScreen())),
-            onNotificationsTap: () =>
-                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotificationsScreen())),
+            onLocationTap: () => _openSignedIn(const AddressListScreen()),
+            onNotificationsTap: () => _openSignedIn(const NotificationsScreen()),
             unreadCount: ref.watch(unreadCountProvider).valueOrNull ?? 0,
             chatUnreadCount: ref.watch(chatUnreadProvider).valueOrNull ?? 0,
-            onChatTap: () => ChatNavigation.openList(context),
+            onChatTap: _openChat,
+            onScanTap: () => _openSignedIn(const ScanInvitationScreen()),
             onSearchTap: _openSearch,
             locationLabel: selectedAddress.when(
               loading: () => const ShimmerLine(width: 120),
               error: (_, _) => _locationText(l10n.errorGeneric),
-              data: (address) => _locationText(address?.shortAddress ?? l10n.noSavedAddressesYet),
+              data: (address) => _locationText(
+                address?.shortAddress ?? (signedIn ? l10n.noSavedAddressesYet : l10n.guestLocationLabel),
+              ),
             ),
           ),
           Expanded(

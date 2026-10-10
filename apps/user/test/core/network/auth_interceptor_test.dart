@@ -12,10 +12,7 @@ class _FakeAuthTokenStore extends AuthTokenStore {
   String? refreshToken = 'valid-refresh';
 
   @override
-  Future<void> saveTokenPair({
-    required String accessToken,
-    required String refreshToken,
-  }) async {
+  Future<void> saveTokenPair({required String accessToken, required String refreshToken}) async {
     this.accessToken = accessToken;
     this.refreshToken = refreshToken;
   }
@@ -48,14 +45,13 @@ class _ScriptedAdapter implements HttpClientAdapter {
   int refreshCallCount = 0;
   int protectedCallCount = 0;
 
-  ResponseBody _json(Map<String, dynamic> body, int statusCode) =>
-      ResponseBody.fromString(
-        jsonEncode(body),
-        statusCode,
-        headers: {
-          Headers.contentTypeHeader: [Headers.jsonContentType],
-        },
-      );
+  ResponseBody _json(Map<String, dynamic> body, int statusCode) => ResponseBody.fromString(
+    jsonEncode(body),
+    statusCode,
+    headers: {
+      Headers.contentTypeHeader: [Headers.jsonContentType],
+    },
+  );
 
   @override
   Future<ResponseBody> fetch(
@@ -66,18 +62,12 @@ class _ScriptedAdapter implements HttpClientAdapter {
     if (options.path == '/api/v1/customer/auth/refresh') {
       refreshCallCount++;
       if (refreshNetworkFailure) {
-        throw DioException(
-          requestOptions: options,
-          type: DioExceptionType.connectionError,
-        );
+        throw DioException(requestOptions: options, type: DioExceptionType.connectionError);
       }
       if (refreshShouldFail) {
         return _json({'detail': 'invalid refresh token'}, 401);
       }
-      return _json({
-        'accessToken': 'fresh-access',
-        'refreshToken': 'fresh-refresh',
-      }, 200);
+      return _json({'accessToken': 'fresh-access', 'refreshToken': 'fresh-refresh'}, 200);
     }
 
     if (options.path != '/api/v1/customer/addresses') {
@@ -106,9 +96,7 @@ class _ScriptedAdapter implements HttpClientAdapter {
 Dio _buildDio(_ScriptedAdapter adapter, _FakeAuthTokenStore tokenStore, {void Function()? onSessionExpired}) {
   final dio = Dio(BaseOptions(baseUrl: 'http://unused.invalid'));
   dio.httpClientAdapter = adapter;
-  dio.interceptors.add(
-    AuthInterceptor(dio: dio, tokenStore: tokenStore, onSessionExpired: onSessionExpired ?? () {}),
-  );
+  dio.interceptors.add(AuthInterceptor(dio: dio, tokenStore: tokenStore, onSessionExpired: onSessionExpired ?? () {}));
   return dio;
 }
 
@@ -123,41 +111,32 @@ void main() {
     expect(adapter.protectedCallCount, 1);
   });
 
-  test(
-    'leaves a request that already carries an explicit Authorization header untouched',
-    () async {
-      final adapter = _ScriptedAdapter();
-      final tokenStore = _FakeAuthTokenStore()
-        ..accessToken = 'stale-token-never-used';
-      final dio = _buildDio(adapter, tokenStore);
+  test('leaves a request that already carries an explicit Authorization header untouched', () async {
+    final adapter = _ScriptedAdapter();
+    final tokenStore = _FakeAuthTokenStore()..accessToken = 'stale-token-never-used';
+    final dio = _buildDio(adapter, tokenStore);
 
-      await dio.post<dynamic>(
-        '/api/v1/customer/auth/verify-phone/otp/request',
-        options: Options(
-          headers: {'Authorization': 'Bearer explicit-verification-token'},
-        ),
-        data: {'phoneNumber': '+22370000000'},
-      );
+    await dio.post<dynamic>(
+      '/api/v1/customer/auth/verify-phone/otp/request',
+      options: Options(headers: {'Authorization': 'Bearer explicit-verification-token'}),
+      data: {'phoneNumber': '+22370000000'},
+    );
 
-      expect(adapter.refreshCallCount, 0);
-    },
-  );
+    expect(adapter.refreshCallCount, 0);
+  });
 
-  test(
-    'refreshes once on a 401 and retries the original request with the new token',
-    () async {
-      final adapter = _ScriptedAdapter();
-      final tokenStore = _FakeAuthTokenStore();
-      final dio = _buildDio(adapter, tokenStore);
+  test('refreshes once on a 401 and retries the original request with the new token', () async {
+    final adapter = _ScriptedAdapter();
+    final tokenStore = _FakeAuthTokenStore();
+    final dio = _buildDio(adapter, tokenStore);
 
-      final response = await dio.get<dynamic>('/api/v1/customer/addresses');
+    final response = await dio.get<dynamic>('/api/v1/customer/addresses');
 
-      expect(response.statusCode, 200);
-      expect(adapter.refreshCallCount, 1);
-      expect(tokenStore.accessToken, 'fresh-access');
-      expect(tokenStore.refreshToken, 'fresh-refresh');
-    },
-  );
+    expect(response.statusCode, 200);
+    expect(adapter.refreshCallCount, 1);
+    expect(tokenStore.accessToken, 'fresh-access');
+    expect(tokenStore.refreshToken, 'fresh-refresh');
+  });
 
   test('concurrent 401s share exactly one refresh call', () async {
     final adapter = _ScriptedAdapter();
@@ -174,27 +153,18 @@ void main() {
     expect(adapter.refreshCallCount, 1);
   });
 
-  test(
-    'a failed refresh clears the token store and rejects with the session-expired marker',
-    () async {
-      final adapter = _ScriptedAdapter(refreshShouldFail: true);
-      final tokenStore = _FakeAuthTokenStore();
-      final dio = _buildDio(adapter, tokenStore);
+  test('a failed refresh clears the token store and rejects with the session-expired marker', () async {
+    final adapter = _ScriptedAdapter(refreshShouldFail: true);
+    final tokenStore = _FakeAuthTokenStore();
+    final dio = _buildDio(adapter, tokenStore);
 
-      await expectLater(
-        dio.get<dynamic>('/api/v1/customer/addresses'),
-        throwsA(
-          isA<DioException>().having(
-            (e) => e.error,
-            'error',
-            sessionExpiredMarker,
-          ),
-        ),
-      );
-      expect(tokenStore.accessToken, isNull);
-      expect(tokenStore.refreshToken, isNull);
-    },
-  );
+    await expectLater(
+      dio.get<dynamic>('/api/v1/customer/addresses'),
+      throwsA(isA<DioException>().having((e) => e.error, 'error', sessionExpiredMarker)),
+    );
+    expect(tokenStore.accessToken, isNull);
+    expect(tokenStore.refreshToken, isNull);
+  });
 
   test('a session replaced on another device is reported once even when several requests fail together', () async {
     final adapter = _ScriptedAdapter(refreshShouldFail: true);
@@ -211,46 +181,34 @@ void main() {
     expect(expiredCount, 1);
   });
 
-  test(
-    'a missing refresh token rejects with the session-expired marker without calling refresh',
-    () async {
-      final adapter = _ScriptedAdapter();
-      final tokenStore = _FakeAuthTokenStore()..refreshToken = null;
-      final dio = _buildDio(adapter, tokenStore);
+  test('a missing refresh token rejects with the session-expired marker without calling refresh', () async {
+    final adapter = _ScriptedAdapter();
+    final tokenStore = _FakeAuthTokenStore()..refreshToken = null;
+    final dio = _buildDio(adapter, tokenStore);
 
-      await expectLater(
-        dio.get<dynamic>('/api/v1/customer/addresses'),
-        throwsA(
-          isA<DioException>().having(
-            (e) => e.error,
-            'error',
-            sessionExpiredMarker,
-          ),
-        ),
-      );
-      expect(adapter.refreshCallCount, 0);
-    },
-  );
+    await expectLater(
+      dio.get<dynamic>('/api/v1/customer/addresses'),
+      throwsA(isA<DioException>().having((e) => e.error, 'error', sessionExpiredMarker)),
+    );
+    expect(adapter.refreshCallCount, 0);
+  });
 
-  test(
-    'a non-401 failure on the retried request is passed through, not treated as session expiry',
-    () async {
-      final adapter = _ScriptedAdapter(protectedRetryStatusCode: 409);
-      final tokenStore = _FakeAuthTokenStore();
-      final dio = _buildDio(adapter, tokenStore);
+  test('a non-401 failure on the retried request is passed through, not treated as session expiry', () async {
+    final adapter = _ScriptedAdapter(protectedRetryStatusCode: 409);
+    final tokenStore = _FakeAuthTokenStore();
+    final dio = _buildDio(adapter, tokenStore);
 
-      await expectLater(
-        dio.get<dynamic>('/api/v1/customer/addresses'),
-        throwsA(
-          isA<DioException>()
-              .having((e) => e.response?.statusCode, 'statusCode', 409)
-              .having((e) => e.error, 'error', isNot(sessionExpiredMarker)),
-        ),
-      );
-      expect(tokenStore.accessToken, 'fresh-access');
-      expect(tokenStore.refreshToken, 'fresh-refresh');
-    },
-  );
+    await expectLater(
+      dio.get<dynamic>('/api/v1/customer/addresses'),
+      throwsA(
+        isA<DioException>()
+            .having((e) => e.response?.statusCode, 'statusCode', 409)
+            .having((e) => e.error, 'error', isNot(sessionExpiredMarker)),
+      ),
+    );
+    expect(tokenStore.accessToken, 'fresh-access');
+    expect(tokenStore.refreshToken, 'fresh-refresh');
+  });
 
   test('a retried request that 401s again clears the session', () async {
     final adapter = _ScriptedAdapter(protectedAlwaysUnauthorized: true);
@@ -259,36 +217,27 @@ void main() {
 
     await expectLater(
       dio.get<dynamic>('/api/v1/customer/addresses'),
-      throwsA(
-        isA<DioException>().having(
-          (e) => e.error,
-          'error',
-          sessionExpiredMarker,
-        ),
-      ),
+      throwsA(isA<DioException>().having((e) => e.error, 'error', sessionExpiredMarker)),
     );
     expect(adapter.refreshCallCount, 1);
     expect(tokenStore.accessToken, isNull);
     expect(tokenStore.refreshToken, isNull);
   });
 
-  test(
-    'a network failure while refreshing does not clear a still-valid session',
-    () async {
-      final adapter = _ScriptedAdapter(refreshNetworkFailure: true);
-      final tokenStore = _FakeAuthTokenStore();
-      final dio = _buildDio(adapter, tokenStore);
+  test('a network failure while refreshing does not clear a still-valid session', () async {
+    final adapter = _ScriptedAdapter(refreshNetworkFailure: true);
+    final tokenStore = _FakeAuthTokenStore();
+    final dio = _buildDio(adapter, tokenStore);
 
-      await expectLater(
-        dio.get<dynamic>('/api/v1/customer/addresses'),
-        throwsA(
-          isA<DioException>()
-              .having((e) => e.response?.statusCode, 'statusCode', 401)
-              .having((e) => e.error, 'error', isNot(sessionExpiredMarker)),
-        ),
-      );
-      expect(tokenStore.accessToken, 'expired-access');
-      expect(tokenStore.refreshToken, 'valid-refresh');
-    },
-  );
+    await expectLater(
+      dio.get<dynamic>('/api/v1/customer/addresses'),
+      throwsA(
+        isA<DioException>()
+            .having((e) => e.response?.statusCode, 'statusCode', 401)
+            .having((e) => e.error, 'error', isNot(sessionExpiredMarker)),
+      ),
+    );
+    expect(tokenStore.accessToken, 'expired-access');
+    expect(tokenStore.refreshToken, 'valid-refresh');
+  });
 }

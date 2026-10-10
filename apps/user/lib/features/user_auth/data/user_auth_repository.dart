@@ -67,10 +67,6 @@ class UserAuthRepository {
   }
 
   Future<void> setPassword(String password, String accessToken) async {
-    await _client.post(
-      '/api/v1/customer/auth/password/set',
-      data: {'password': password},
-      bearerToken: accessToken,
-    );
+    await _client.post('/api/v1/customer/auth/password/set', data: {'password': password}, bearerToken: accessToken);
   }
 }

@@ -12,12 +12,14 @@ class FakeCustomerProfileRepository implements CustomerProfileRepository {
   });
 
   bool deleteCalled = false;
+  String? deletePassword;
   String? savedName;
   String? savedEmail;
   int replaceAvatarCallCount = 0;
   CustomerProfileDto profile;
   Exception? getProfileError;
   Exception? replaceAvatarError;
+  Exception? deleteError;
 
   @override
   Future<CustomerProfileDto> getProfile() async {
@@ -40,7 +42,9 @@ class FakeCustomerProfileRepository implements CustomerProfileRepository {
   }
 
   @override
-  Future<void> deleteAccount() async {
+  Future<void> deleteAccount({String? password}) async {
     deleteCalled = true;
+    deletePassword = password;
+    if (deleteError != null) throw deleteError!;
   }
 }

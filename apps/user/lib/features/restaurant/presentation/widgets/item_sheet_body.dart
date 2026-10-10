@@ -68,7 +68,10 @@ class _ItemSheetBodyState extends State<ItemSheetBody> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: Text(widget.product.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                      child: Text(
+                        widget.product.name,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                      ),
                     ),
                     const SizedBox(width: AmansiSpacing.m),
                     Text(

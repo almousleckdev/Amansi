@@ -17,20 +17,18 @@ class CartLineDto {
   });
 
   factory CartLineDto.fromJson(Map<String, dynamic> json) => CartLineDto(
-        id: json['id'] as String,
-        productId: json['productId'] as String,
-        productName: json['productName'] as String?,
-        imageUrl: json['imageUrl'] as String?,
-        options: (json['options'] as List)
-            .map((option) => CartOptionDto.fromJson(option as Map<String, dynamic>))
-            .toList(),
-        quantity: json['quantity'] as int,
-        unitPrice: MoneyDto.fromJson(json['unitPrice'] as Map<String, dynamic>),
-        currentUnitPrice: MoneyDto.tryFromJson(json['currentUnitPrice']),
-        priceChanged: json['priceChanged'] as bool,
-        lineTotal: MoneyDto.tryFromJson(json['lineTotal']),
-        available: json['available'] as bool,
-      );
+    id: json['id'] as String,
+    productId: json['productId'] as String,
+    productName: json['productName'] as String?,
+    imageUrl: json['imageUrl'] as String?,
+    options: (json['options'] as List).map((option) => CartOptionDto.fromJson(option as Map<String, dynamic>)).toList(),
+    quantity: json['quantity'] as int,
+    unitPrice: MoneyDto.fromJson(json['unitPrice'] as Map<String, dynamic>),
+    currentUnitPrice: MoneyDto.tryFromJson(json['currentUnitPrice']),
+    priceChanged: json['priceChanged'] as bool,
+    lineTotal: MoneyDto.tryFromJson(json['lineTotal']),
+    available: json['available'] as bool,
+  );
 
   final String id;
   final String productId;

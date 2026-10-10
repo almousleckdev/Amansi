@@ -16,7 +16,7 @@ class InvoicesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: AmansiColors.surfaceMuted,
+      backgroundColor: AmansiColors.surface,
       appBar: AmansiAppBar(title: l10n.invoicesTitle),
       body: ref
           .watch(invoiceOrdersProvider)
@@ -25,7 +25,9 @@ class InvoicesScreen extends ConsumerWidget {
             error: (error, _) => ErrorRetryView(error: error, onRetry: () => ref.invalidate(invoiceOrdersProvider)),
             data: (orders) {
               if (orders.isEmpty) {
-                return Center(child: OrdersEmptyView(title: l10n.invoicesEmpty, message: l10n.invoicesEmptyMessage));
+                return Center(
+                  child: OrdersEmptyView(title: l10n.invoicesEmpty, message: l10n.invoicesEmptyMessage),
+                );
               }
               return AmansiRefreshableList(
                 onRefresh: () async {

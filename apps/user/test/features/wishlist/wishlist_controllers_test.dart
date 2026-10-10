@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/core/network/api_error_kind.dart';
 import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/network_providers.dart';
@@ -18,6 +19,7 @@ void main() {
     repository = FakeWishlistRepository();
     container = ProviderContainer(
       overrides: [
+        isSignedInProvider.overrideWithValue(true),
         wishlistRepositoryProvider.overrideWithValue(repository),
         selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
         addressRepositoryProvider.overrideWithValue(FakeAddressRepository()),
@@ -148,7 +150,10 @@ void main() {
       repository.removeFailure = const ApiException(kind: ApiErrorKind.network);
       await load();
 
-      await expectLater(container.read(wishlistListProvider.notifier).remove('business-1'), throwsA(isA<ApiException>()));
+      await expectLater(
+        container.read(wishlistListProvider.notifier).remove('business-1'),
+        throwsA(isA<ApiException>()),
+      );
 
       expect(names(), ['Chez Awa']);
     });

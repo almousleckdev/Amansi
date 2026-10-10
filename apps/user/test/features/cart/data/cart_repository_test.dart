@@ -5,27 +5,27 @@ import 'package:user_app/features/cart/data/cart_repository.dart';
 import '../../../support/recording_http_adapter.dart';
 
 Map<String, dynamic> _cartJson() => {
-      'location': {'id': 'loc-1', 'name': 'ACI 2000', 'businessDisplayName': 'Chez Fatou'},
-      'lines': [
-        {
-          'id': 'line-1',
-          'productId': 'p-1',
-          'productName': 'Cheeseburger',
-          'options': [
-            {'id': 'o-2', 'name': 'Large'},
-          ],
-          'quantity': 2,
-          'unitPrice': {'amountMinorUnits': 3000, 'currency': 'XOF'},
-          'currentUnitPrice': {'amountMinorUnits': 3200, 'currency': 'XOF'},
-          'priceChanged': true,
-          'lineTotal': {'amountMinorUnits': 6400, 'currency': 'XOF'},
-          'available': true,
-        },
+  'location': {'id': 'loc-1', 'name': 'ACI 2000', 'businessDisplayName': 'Chez Fatou'},
+  'lines': [
+    {
+      'id': 'line-1',
+      'productId': 'p-1',
+      'productName': 'Cheeseburger',
+      'options': [
+        {'id': 'o-2', 'name': 'Large'},
       ],
-      'subtotal': {'amountMinorUnits': 6400, 'currency': 'XOF'},
-      'canOrder': true,
-      'cannotOrderReason': null,
-    };
+      'quantity': 2,
+      'unitPrice': {'amountMinorUnits': 3000, 'currency': 'XOF'},
+      'currentUnitPrice': {'amountMinorUnits': 3200, 'currency': 'XOF'},
+      'priceChanged': true,
+      'lineTotal': {'amountMinorUnits': 6400, 'currency': 'XOF'},
+      'available': true,
+    },
+  ],
+  'subtotal': {'amountMinorUnits': 6400, 'currency': 'XOF'},
+  'canOrder': true,
+  'cannotOrderReason': null,
+};
 
 void main() {
   late RecordingHttpAdapter adapter;
@@ -74,12 +74,7 @@ void main() {
     adapter.nextResponse = _cartJson();
     adapter.statusCode = 201;
 
-    final cart = await repository.addItem(
-      locationId: 'loc-1',
-      productId: 'p-1',
-      optionIds: const ['o-2'],
-      quantity: 2,
-    );
+    final cart = await repository.addItem(locationId: 'loc-1', productId: 'p-1', optionIds: const ['o-2'], quantity: 2);
 
     expect(adapter.method, 'POST');
     expect(adapter.path, '/api/v1/customer/cart/items');
@@ -98,9 +93,7 @@ void main() {
 
     expect(
       () => repository.addItem(locationId: 'loc-2', productId: 'p-9', optionIds: const [], quantity: 1),
-      throwsA(
-        isA<ApiException>().having((error) => error.code, 'code', 'CONFLICT'),
-      ),
+      throwsA(isA<ApiException>().having((error) => error.code, 'code', 'CONFLICT')),
     );
   });
 

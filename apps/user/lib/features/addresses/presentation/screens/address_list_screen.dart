@@ -14,11 +14,7 @@ import 'address_form_screen.dart';
 class AddressListScreen extends ConsumerWidget {
   const AddressListScreen({super.key});
 
-  Future<void> _delete(
-    BuildContext context,
-    WidgetRef ref,
-    String addressId,
-  ) async {
+  Future<void> _delete(BuildContext context, WidgetRef ref, String addressId) async {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showAmansiConfirmationDialog(
       context: context,
@@ -39,11 +35,7 @@ class AddressListScreen extends ConsumerWidget {
     }
   }
 
-  Future<void> _makeDefault(
-    BuildContext context,
-    WidgetRef ref,
-    String addressId,
-  ) async {
+  Future<void> _makeDefault(BuildContext context, WidgetRef ref, String addressId) async {
     try {
       await ref.read(addressRepositoryProvider).makeDefault(addressId);
       ref.invalidate(addressListProvider);
@@ -65,20 +57,14 @@ class AddressListScreen extends ConsumerWidget {
         actions: [
           AmansiTextButton(
             label: l10n.addAddressAction,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const AddressFormScreen(),
-              ),
-            ),
+            onPressed: () =>
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AddressFormScreen())),
           ),
         ],
       ),
       body: addressesAsync.when(
         loading: () => const ShimmerListView(itemCount: 4),
-        error: (error, _) => ErrorRetryView(
-          error: error,
-          onRetry: () => ref.invalidate(addressListProvider),
-        ),
+        error: (error, _) => ErrorRetryView(error: error, onRetry: () => ref.invalidate(addressListProvider)),
         data: (addresses) {
           if (addresses.isEmpty) {
             return Center(child: Text(l10n.noSavedAddressesYet));
@@ -90,17 +76,12 @@ class AddressListScreen extends ConsumerWidget {
               final address = addresses[index];
               return AddressListTile(
                 address: address,
-                onEdit: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => AddressFormScreen(existing: address),
-                  ),
-                ),
+                onEdit: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute<void>(builder: (_) => AddressFormScreen(existing: address))),
                 onDelete: () => _delete(context, ref, address.id),
-                onMakeDefault: address.isDefault
-                    ? null
-                    : () => _makeDefault(context, ref, address.id),
-                onDeliverHere: () =>
-                    ref.read(selectedAddressProvider.notifier).select(address),
+                onMakeDefault: address.isDefault ? null : () => _makeDefault(context, ref, address.id),
+                onDeliverHere: () => ref.read(selectedAddressProvider.notifier).select(address),
               );
             },
           );

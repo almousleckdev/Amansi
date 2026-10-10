@@ -87,4 +87,13 @@ void main() {
     expect(repository.sent, isEmpty);
     expect(find.byType(FeedbackScreen), findsOneWidget);
   });
+
+  testWidgets('the three kinds are shown with the same tabs as the rest of the app', (tester) async {
+    await _pump(tester, FakeFeedbackRepository());
+
+    expect(find.byType(AmansiTabBar), findsOneWidget);
+    expect(find.text('Signaler un problème'), findsOneWidget);
+    expect(find.text('Suggérer une amélioration'), findsOneWidget);
+    expect(find.text('Noter Amansi'), findsOneWidget);
+  });
 }

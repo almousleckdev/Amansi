@@ -59,6 +59,8 @@ void main() {
 
     expect(await tokenStore.readAccessToken(), 'access-token');
     expect(find.byType(AppShell), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(minutes: 2));
   });
 
   testWidgets('an incorrect password shows the generic invalid-credentials message', (tester) async {

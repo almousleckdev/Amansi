@@ -21,14 +21,18 @@ class InvoiceScreen extends ConsumerWidget {
     final localeName = Localizations.localeOf(context).languageCode;
     final date = DateFormat.yMMMd(localeName).format((order.deliveredAt ?? order.placedAt).toLocal());
     return Scaffold(
-      backgroundColor: AmansiColors.surfaceMuted,
+      backgroundColor: AmansiColors.surface,
       appBar: AmansiAppBar(title: l10n.invoiceTitle),
       body: ListView(
         padding: const EdgeInsets.all(AmansiSpacing.m),
         children: [
           Container(
             padding: const EdgeInsets.all(AmansiSpacing.m),
-            decoration: BoxDecoration(color: AmansiColors.surface, borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(
+              color: AmansiColors.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AmansiColors.shimmerBase),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -72,7 +76,11 @@ class InvoiceScreen extends ConsumerWidget {
                 const AmansiDivider(),
                 const SizedBox(height: AmansiSpacing.s),
                 InvoiceAmountRow(label: l10n.cartSubtotalLabel, money: order.subtotal, localeName: localeName),
-                InvoiceAmountRow(label: l10n.checkoutDeliveryFeeLabel, money: order.deliveryFee, localeName: localeName),
+                InvoiceAmountRow(
+                  label: l10n.checkoutDeliveryFeeLabel,
+                  money: order.deliveryFee,
+                  localeName: localeName,
+                ),
                 InvoiceAmountRow(label: l10n.checkoutServiceFeeLabel, money: order.serviceFee, localeName: localeName),
                 for (final discount in order.discounts)
                   InvoiceAmountRow(label: discount.label, money: discount.amount * -1, localeName: localeName),
@@ -87,10 +95,7 @@ class InvoiceScreen extends ConsumerWidget {
                 const SizedBox(height: AmansiSpacing.s),
                 Text(l10n.invoiceDeliveredTo, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
-                Text(
-                  order.delivery.fullAddress,
-                  style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted),
-                ),
+                Text(order.delivery.fullAddress, style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted)),
               ],
             ),
           ),

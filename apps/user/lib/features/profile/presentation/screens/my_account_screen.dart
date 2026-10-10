@@ -53,7 +53,9 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
     try {
-      await ref.read(customerProfileRepositoryProvider).updateProfile(
+      await ref
+          .read(customerProfileRepositoryProvider)
+          .updateProfile(
             name: _nameController.text.trim().isEmpty ? null : _nameController.text.trim(),
             email: _emailController.text.trim().isEmpty ? null : _emailController.text.trim(),
           );
@@ -99,10 +101,7 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
             const SizedBox(height: AmansiSpacing.l),
             SizedBox(
               width: double.infinity,
-              child: AmansiButton(
-                label: l10n.saveAction,
-                onPressed: () => Navigator.of(sheetContext).pop(true),
-              ),
+              child: AmansiButton(label: l10n.saveAction, onPressed: () => Navigator.of(sheetContext).pop(true)),
             ),
           ],
         ),
@@ -144,7 +143,7 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
     final profileAsync = ref.watch(customerProfileProvider);
 
     return Scaffold(
-      backgroundColor: AmansiColors.surfaceMuted,
+      backgroundColor: AmansiColors.surface,
       appBar: AmansiAppBar(title: l10n.myAccountTitle),
       body: profileAsync.when(
         loading: () => const Center(child: CircularProgressIndicator.adaptive()),
@@ -156,10 +155,7 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
               children: [
                 Text(l10n.errorGeneric),
                 const SizedBox(height: AmansiSpacing.m),
-                AmansiButton(
-                  label: l10n.tryAgainAction,
-                  onPressed: () => ref.invalidate(customerProfileProvider),
-                ),
+                AmansiButton(label: l10n.tryAgainAction, onPressed: () => ref.invalidate(customerProfileProvider)),
               ],
             ),
           ),
@@ -199,9 +195,9 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
   }
 
   Future<void> _openPasswordScreen(bool hasPassword) async {
-    final saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(builder: (_) => SetPasswordScreen(changing: hasPassword)),
-    );
+    final saved = await Navigator.of(
+      context,
+    ).push<bool>(MaterialPageRoute<bool>(builder: (_) => SetPasswordScreen(changing: hasPassword)));
     if (saved != true || !mounted) return;
     ref.invalidate(customerProfileProvider);
     showAmansiMessage(context, AppLocalizations.of(context).passwordSavedMessage);
@@ -214,11 +210,7 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
           label: l10n.avatarFieldLabel,
           onTap: _uploadingAvatar ? null : _pickAvatar,
           trailing: _uploadingAvatar
-              ? const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator.adaptive(strokeWidth: 2),
-                )
+              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator.adaptive(strokeWidth: 2))
               : AmansiAvatar(imageUrl: _avatarUrl, size: 40, backgroundColor: AmansiColors.surfaceMuted),
         ),
         GroupedRow(
@@ -246,11 +238,7 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
           onTap: () => _openPasswordScreen(hasPassword),
         ),
         if (_phoneNumber != null)
-          GroupedRow(
-            label: l10n.phoneNumberFieldLabel,
-            value: _phoneNumber,
-            showChevron: false,
-          ),
+          GroupedRow(label: l10n.phoneNumberFieldLabel, value: _phoneNumber, showChevron: false),
         GroupedRow(
           label: l10n.deleteAccountAction,
           labelColor: AmansiColors.danger,

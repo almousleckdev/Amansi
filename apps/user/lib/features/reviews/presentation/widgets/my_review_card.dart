@@ -20,7 +20,11 @@ class MyReviewCard extends StatelessWidget {
     final createdAt = review.createdAt;
     return Container(
       padding: const EdgeInsets.all(AmansiSpacing.m),
-      decoration: BoxDecoration(color: AmansiColors.surface, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(
+        color: AmansiColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AmansiColors.shimmerBase),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

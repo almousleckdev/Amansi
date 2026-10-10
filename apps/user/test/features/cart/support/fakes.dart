@@ -76,9 +76,7 @@ class FakeCartRepository implements CartRepository {
     required List<String> optionIds,
     required int quantity,
   }) async {
-    addCalls.add(
-      AddItemCall(locationId: locationId, productId: productId, optionIds: optionIds, quantity: quantity),
-    );
+    addCalls.add(AddItemCall(locationId: locationId, productId: productId, optionIds: optionIds, quantity: quantity));
     if (addError != null) {
       final error = addError!;
       addError = null;
@@ -98,7 +96,9 @@ class FakeCartRepository implements CartRepository {
     cart = buildCart(
       lines: [
         for (final line in cart.lines)
-          line.id == lineId ? buildLine(id: line.id, quantity: quantity, unitPrice: line.unitPrice.amountMinorUnits) : line,
+          line.id == lineId
+              ? buildLine(id: line.id, quantity: quantity, unitPrice: line.unitPrice.amountMinorUnits)
+              : line,
       ],
     );
     return cart;

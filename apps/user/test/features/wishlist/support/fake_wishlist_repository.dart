@@ -1,4 +1,3 @@
-import 'package:user_app/core/network/api_error_kind.dart';
 import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/features/wishlist/data/wishlist_entry_dto.dart';
 import 'package:user_app/features/wishlist/data/wishlist_page_dto.dart';
@@ -40,7 +39,10 @@ class FakeWishlistRepository implements WishlistRepository {
     calls.add('remove:$businessId');
     if (removeFailure != null) throw removeFailure!;
     saved.remove(businessId);
-    entries = [for (final entry in entries) if (entry.businessId != businessId) entry];
+    entries = [
+      for (final entry in entries)
+        if (entry.businessId != businessId) entry,
+    ];
   }
 }
 

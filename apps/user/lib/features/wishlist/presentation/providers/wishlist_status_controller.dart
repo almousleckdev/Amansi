@@ -1,11 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/network_providers.dart';
+import '../../../user_auth/presentation/providers/session_provider.dart';
 import 'wishlist_list_controller.dart';
 
 class WishlistStatusController extends AutoDisposeFamilyAsyncNotifier<bool, String> {
   @override
-  Future<bool> build(String arg) => ref.read(wishlistRepositoryProvider).isWishlisted(arg);
+  Future<bool> build(String arg) async {
+    if (!ref.watch(isSignedInProvider)) return false;
+    return ref.read(wishlistRepositoryProvider).isWishlisted(arg);
+  }
 
   Future<bool> toggle() async {
     final before = state.valueOrNull ?? false;
@@ -26,5 +30,6 @@ class WishlistStatusController extends AutoDisposeFamilyAsyncNotifier<bool, Stri
   }
 }
 
-final wishlistStatusProvider =
-    AsyncNotifierProvider.autoDispose.family<WishlistStatusController, bool, String>(WishlistStatusController.new);
+final wishlistStatusProvider = AsyncNotifierProvider.autoDispose.family<WishlistStatusController, bool, String>(
+  WishlistStatusController.new,
+);

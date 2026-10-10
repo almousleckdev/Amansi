@@ -146,7 +146,35 @@
   "changeAvatarAction": "Change photo",
   "deleteAccountAction": "Delete account",
   "deleteAccountConfirmTitle": "Delete your account?",
-  "deleteAccountConfirmContent": "This permanently deletes your account. This cannot be undone.",
+  "deleteAccountConfirmContent": "This permanently erases your account and personal data: your name, phone number, addresses, messages, saved restaurants and photos. Your past orders stay in anonymous form for accounting. This cannot be undone.",
+  "deleteAccountBlockedActiveOrders": "You can't delete your account while an order is still in progress. Wait until it is delivered or cancelled, then try again.",
+  "deleteAccountBlockedOpenBookings": "You can't delete your account while a table booking is pending or accepted. Cancel it first, then try again.",
+  "deleteAccountPasswordContent": "This permanently erases your account and personal data. Enter your password to confirm. This cannot be undone.",
+  "deleteAccountPasswordLabel": "Password",
+  "errorPasswordConfirmationFailed": "The password is incorrect. Your account was not deleted.",
+  "signInOrCreateAccount": "Sign in or create an account",
+  "guestOrdersTitle": "Your orders will appear here",
+  "guestOrdersMessage": "Sign in to place orders, follow your deliveries and see your order history.",
+  "guestProfileTitle": "Welcome to Amansi",
+  "guestProfileMessage": "Sign in to manage your account, addresses and saved restaurants.",
+  "guestLocationLabel": "Choose your address",
+  "notificationSettingsTitle": "Notifications",
+  "pushToggleTitle": "Push notifications",
+  "pushToggleSubtitle": "Order updates, deliveries, offers and messages",
+  "pushStatusAllowed": "Allowed on this phone",
+  "pushStatusBlocked": "Blocked in your phone settings",
+  "pushStatusNotAsked": "Your phone has not been asked yet",
+  "pushBlockedHint": "Notifications are blocked for Amansi on this phone. Turn them on in the phone settings to receive them.",
+  "openPhoneSettingsAction": "Open phone settings",
+  "troubleTitle": "Having trouble signing in?",
+  "troubleTipCode": "Check that the number has 8 digits and is the one on your SIM card.",
+  "troubleTipWait": "The code can take up to a minute. You can ask for a new one after the countdown.",
+  "troubleTipPassword": "Forgot your password? Sign in with a code instead.",
+  "troubleContactTitle": "Talk to us",
+  "callSupportAction": "Call Amansi",
+  "whatsappSupportAction": "Write on WhatsApp",
+  "emailSupportAction": "Send an email",
+  "linkOpenFailedMessage": "Could not open the link.",
   "logOutAction": "Log out",
   "logOutConfirmTitle": "Log out?",
   "logOutConfirmContent": "You'll need to sign in again to place orders.",
@@ -180,9 +208,63 @@
   },
   "invoiceDeliveredTo": "Delivered to",
   "footprintTitle": "Footprint",
+  "footprintEmpty": "No restaurants viewed yet",
+  "footprintEmptyMessage": "Restaurants you open will appear here so you can find them again.",
+  "footprintViewedAt": "Viewed {date}",
+  "@footprintViewedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "footprintRemoveAction": "Remove from footprint",
+  "footprintClearAction": "Clear",
+  "footprintClearConfirmTitle": "Clear your footprint?",
+  "footprintClearConfirmContent": "This removes every restaurant from the list. It does not affect your orders.",
   "tipHistoryTitle": "Tip history",
+  "tipRiderAction": "Tip your rider",
+  "tipSheetTitle": "Tip your rider",
+  "tipSheetMessage": "100% of your tip goes to the rider. You can tip up to 24 hours after delivery, and a tip cannot be refunded.",
+  "tipCustomAmountHint": "Other amount (FCFA)",
+  "tipChooseAmount": "Choose an amount",
+  "tipPayAction": "Tip {amount}",
+  "@tipPayAction": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "tipAmountRange": "Enter an amount between {min} and {max}",
+  "@tipAmountRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "tipThanks": "Thank you! Your rider received the tip.",
+  "tipGivenLabel": "You tipped {amount}",
+  "@tipGivenLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "tipHistoryEmpty": "No tips yet",
+  "tipHistoryEmptyMessage": "Tips you give to riders after a delivery appear here.",
+  "errorTipOrderNotDelivered": "You can tip once the order has been delivered.",
+  "errorTipNoRider": "This order had no rider to tip.",
+  "errorTipWindowClosed": "The time to tip this order has passed.",
+  "errorTipAlreadyGiven": "You already tipped this order.",
+  "errorTipAmountInvalid": "This tip amount is not allowed.",
   "recommendationsTitle": "Recommendations",
-  "inviteTitle": "Invite",
+  "inviteTitle": "Invite Friends",
   "openShopTitle": "Open shop",
   "joinRiderTitle": "Join rider",
   "partnerUpTitle": "Partner up",
@@ -295,15 +377,31 @@
   "restaurantDeliveryEstimate": "Delivery ~{amount}",
   "helpFeedbackTitle": "Help & feedback",
   "customerSupportTitle": "Customer support",
-  "featureComingSoonMessage": "This feature is coming soon",
+  "supportIntro": "Tell us what happened and we will help. Chat is the fastest way to reach the team.",
+  "supportChatRow": "Chat with Amansi",
+  "supportChatRowHint": "Write to the support team in the app",
+  "supportHelpCenterRow": "Help centre",
+  "supportHelpCenterRowHint": "Answers to common questions on our website",
+  "supportFeedbackRowHint": "Report a problem or suggest an improvement",
   "settingsTitle": "Settings",
   "clearCacheAction": "Clear cache",
   "cacheClearedMessage": "Cache cleared",
   "networkDiagnosticsTitle": "Network diagnostics",
+  "termsOfUseTitle": "Terms of use",
+  "cookiesPolicyTitle": "Cookies policy",
+  "personalInfoDownloadSubtitle": "Ask the Amansi team for a copy of your data",
+  "dataCopyRequestSubject": "Request for a copy of my data",
+  "dataCopyRequestBody": "Hello Amansi team,\n\nI would like to receive a copy of the personal data you hold about me. Please confirm how you will verify my identity.\n\nThank you.",
+  "diagnosticsAllGood": "Everything is working",
+  "diagnosticsProblemFound": "We could not reach Amansi",
+  "diagnosticsServerRow": "Amansi servers",
+  "diagnosticsServerUnreachable": "Unreachable",
+  "diagnosticsNotificationsRow": "Notifications",
+  "diagnosticsLocationRow": "Location",
+  "diagnosticsRunAgain": "Run the check again",
+  "diagnosticsServerReachable": "Reachable · {milliseconds} ms",
+  "@diagnosticsServerReachable": {"placeholders": {"milliseconds": {"type": "int"}}},
   "privacyManagementTitle": "Privacy management",
-  "personalInfoCollectionListTitle": "Personal information collection list",
-  "thirdPartyDataSharingTitle": "Third-party data sharing",
-  "generalSettingsTitle": "General",
   "rateUsTitle": "Enjoying Amansi? Rate us",
   "aboutAmansiTitle": "About Amansi",
   "appVersionLabel": "Version {version}",
@@ -316,7 +414,6 @@
   },
   "privacyPolicyAction": "Privacy Policy",
   "privacyTitle": "Privacy management",
-  "privacyPolicyPendingMessage": "Our Privacy Policy is being finalized and will be available here soon.",
   "personalInformationSectionTitle": "Personal information",
   "personalInfoReviewTitle": "Review & manage my information",
   "personalInfoReviewSubtitle": "View and manage your personal information by category",
@@ -324,17 +421,7 @@
   "systemManagementSectionTitle": "System management",
   "systemPermissionsTitle": "System permissions",
   "systemPermissionsSubtitle": "Manage the system permissions you've granted this app",
-  "recommendationManagementSectionTitle": "Recommendations",
-  "personalizedContentTitle": "Personalized content",
-  "personalizedContentSubtitle": "Turning this off may make recommendations less relevant to you.",
-  "personalizedAdsTitle": "Personalized ads",
-  "personalizedAdsSubtitle": "Turning this off won't stop ads, but they may be less relevant to you.",
-  "privacyProtectionSectionTitle": "Privacy protection",
-  "recordingProtectionTitle": "Delivery recording protection",
-  "recordingProtectionSubtitle": "Helps protect your rights during delivery.",
   "privacyNoticesSectionTitle": "Privacy notices",
-  "privacyPolicySummaryTitle": "Privacy policy summary",
-  "appPermissionsExplainedTitle": "App permissions explained",
   "homeTabLabel": "Home",
   "exploreTabLabel": "Explore",
   "ordersTabLabel": "Orders",
@@ -884,7 +971,11 @@
   "refundStatusProcessing": "Refund being processed",
   "refundAmountLabel": "Refund amount: {amount}",
   "@refundAmountLabel": {
-    "placeholders": { "amount": { "type": "String" } }
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "wishlistTitle": "Wishlist",
   "wishlistEmpty": "No saved restaurants yet",
@@ -895,5 +986,211 @@
   "wishlistRemoveAction": "Remove from wishlist",
   "wishlistAddAction": "Add to wishlist",
   "errorWishlistFull": "Your wishlist is full. Remove a restaurant before adding another.",
-  "chatNoOrderMessage": "Place an order to chat with this restaurant."
+  "chatNoOrderMessage": "Place an order to chat with this restaurant.",
+  "inviteLockedTitle": "Invite friends after your first order",
+  "inviteLockedMessage": "Once your first order is delivered you can generate a QR code to invite friends and earn discounts.",
+  "inviteGenerateAction": "Generate invitation",
+  "inviteGenerateMessage": "Create a QR code your friends can scan to join Amansi.",
+  "inviteQrTitle": "Scan to join Amansi",
+  "inviteQrSubtitle": "Open the Amansi app and scan this code",
+  "inviteExpiresIn": "Expires in {time}",
+  "@inviteExpiresIn": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "inviteExpired": "Expired",
+  "inviteTimeDays": "{days}d {hours}h",
+  "@inviteTimeDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteTimeHours": "{hours}h {minutes}m",
+  "@inviteTimeHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteTimeMinutes": "{minutes} min",
+  "@inviteTimeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteSlotsUsed": "{used} of {max} friends joined",
+  "@inviteSlotsUsed": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteSlotsRemaining": "{count} spots left",
+  "@inviteSlotsRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteShareAction": "Share invitation",
+  "inviteShareText": "Join me on Amansi and get a discount on your first order! {link}",
+  "@inviteShareText": {
+    "placeholders": {
+      "link": {}
+    }
+  },
+  "inviteShareFileName": "amansi-invitation.png",
+  "inviteNextAt": "You can create a new invitation on {date}",
+  "@inviteNextAt": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "inviteYouEarn": "You earn: {reward}",
+  "@inviteYouEarn": {
+    "placeholders": {
+      "reward": {}
+    }
+  },
+  "inviteFriendEarns": "Your friend earns: {reward}",
+  "@inviteFriendEarns": {
+    "placeholders": {
+      "reward": {}
+    }
+  },
+  "inviteRewardWhen": "Rewards are given after a friend's first order is delivered.",
+  "inviteRewardsTitle": "Rewards earned",
+  "inviteRewardsEmpty": "Rewards you earn appear here after a friend's first order.",
+  "inviteHistoryTitle": "Your friends",
+  "inviteHistoryEmpty": "No friend has joined yet.",
+  "inviteFriendFallback": "A friend",
+  "inviteStatusPending": "Waiting for their first order",
+  "inviteStatusRegistered": "First order in progress",
+  "inviteStatusQualified": "First order delivered",
+  "inviteStatusRewarded": "Reward earned",
+  "inviteStatusRejected": "Not eligible",
+  "inviteStatusExpired": "Expired",
+  "rewardAvailable": "Available",
+  "rewardUsed": "Used",
+  "rewardExpired": "Expired",
+  "rewardValidUntil": "Valid until {date}",
+  "@rewardValidUntil": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "rewardUseAtCheckout": "Enter this code at checkout",
+  "rewardCopyCode": "Copy code",
+  "rewardCodeCopied": "Code copied",
+  "rewardFixedOff": "{amount} off",
+  "@rewardFixedOff": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "rewardPercentOff": "{percent}% off",
+  "@rewardPercentOff": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "rewardUpTo": "up to {amount}",
+  "@rewardUpTo": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "rewardMinimumOrder": "on orders of {amount} or more",
+  "@rewardMinimumOrder": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "rewardValidDays": "valid for {days} days",
+  "@rewardValidDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "rewardAsInviter": "For inviting a friend",
+  "rewardAsInvitee": "Welcome gift",
+  "inviteReferredByTitle": "You joined through {name}",
+  "@inviteReferredByTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "inviteReferredByPending": "Get your first order delivered to earn your reward: {reward}.",
+  "@inviteReferredByPending": {
+    "placeholders": {
+      "reward": {}
+    }
+  },
+  "inviteReferredByPendingNoReward": "Get your first order delivered to complete your invitation.",
+  "inviteReferredByRewarded": "Your reward is ready. Find it in Rewards earned.",
+  "inviteScanAction": "Scan a friend's code",
+  "scanTitle": "Scan invitation",
+  "scanHint": "Point the camera at a friend's Amansi QR code",
+  "scanEnterCodeAction": "Enter code instead",
+  "scanCameraUnavailable": "The camera is not available. You can enter the code instead.",
+  "scanCameraDenied": "Camera access is needed to scan a code. You can allow it in settings or enter the code instead.",
+  "enterCodeTitle": "Enter invitation code",
+  "enterCodeHint": "Paste the code or link",
+  "enterCodeAction": "Join",
+  "attachSuccessTitle": "You joined the invitation",
+  "attachSuccessFrom": "{name} invited you to Amansi.",
+  "@attachSuccessFrom": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "attachSuccessReward": "Get your first order delivered to earn {reward}.",
+  "@attachSuccessReward": {
+    "placeholders": {
+      "reward": {}
+    }
+  },
+  "attachSuccessNoReward": "Get your first order delivered to complete your invitation.",
+  "attachInvalidCode": "This is not an Amansi invitation.",
+  "errorReferralNotUnlocked": "Get your first order delivered to invite friends.",
+  "errorReferralCooldown": "You can create a new invitation later.",
+  "errorReferralInvalidCode": "This invitation code is not valid.",
+  "errorReferralExpired": "This invitation has expired.",
+  "errorReferralRevoked": "This invitation is no longer valid.",
+  "errorReferralFull": "This invitation has already reached its maximum number of friends.",
+  "errorReferralAlreadyReferred": "You have already joined through an invitation.",
+  "errorReferralOwnInvitation": "You cannot use your own invitation.",
+  "errorReferralNotNewCustomer": "Invitations are only for customers who have not ordered yet.",
+  "errorReferralInviterUnavailable": "This invitation is no longer valid.",
+  "scanQrAction": "Scan an invitation",
+  "notificationReferralUnlockedTitle": "Invite your friends",
+  "notificationReferralUnlockedBody": "Your first order is delivered. You can now invite friends and earn discounts.",
+  "notificationReferralJoinedTitle": "A friend joined",
+  "notificationReferralJoinedBody": "A friend used your invitation. Your reward comes after their first delivered order.",
+  "notificationReferralRewardedTitle": "Discount earned",
+  "notificationReferralRewardedBody": "You earned a discount through an invitation. Find it in Rewards earned.",
+  "attachDoneAction": "Done",
+  "loadMoreAction": "Load more",
+  "inviteDownloadAction": "Download QR code",
+  "inviteDownloadDone": "QR code saved to your photos.",
+  "inviteDownloadFailed": "Could not save the QR code. Allow photo access and try again."
 }

@@ -49,11 +49,7 @@ List<FeaturedOffer> featuredOffers(
             promotion.value,
             localeName,
           ),
-          score: _score(
-            promotion.isFreeDelivery,
-            promotion.isPercentage,
-            promotion.value,
-          ),
+          score: _score(promotion.isFreeDelivery, promotion.isPercentage, promotion.value),
           condition: describePromotionCondition(l10n, promotion, localeName),
           until: promotion.validUntil,
         ),
@@ -64,18 +60,8 @@ List<FeaturedOffer> featuredOffers(
         FeaturedOffer(
           location: location,
           label: describeCoupon(l10n, coupon, localeName),
-          shortLabel: shortOfferLabel(
-            l10n,
-            coupon.isFreeDelivery,
-            coupon.isPercentage,
-            coupon.value,
-            localeName,
-          ),
-          score: _score(
-            coupon.isFreeDelivery,
-            coupon.isPercentage,
-            coupon.value,
-          ),
+          shortLabel: shortOfferLabel(l10n, coupon.isFreeDelivery, coupon.isPercentage, coupon.value, localeName),
+          score: _score(coupon.isFreeDelivery, coupon.isPercentage, coupon.value),
           code: coupon.code,
           condition: describeCouponCondition(l10n, coupon, localeName),
           until: coupon.validUntil,

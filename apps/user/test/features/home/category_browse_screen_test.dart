@@ -23,17 +23,17 @@ const _pizza = CategoryDto(id: 'pizza', name: 'Pizza', slug: 'pizza');
 const _burgers = CategoryDto(id: 'burgers', name: 'Burgers', slug: 'burgers');
 
 StorefrontLocationDto _location(String id, String name) => StorefrontLocationDto(
-      businessId: 'business-1',
-      id: id,
-      name: 'Main',
-      address: 'ACI 2000',
-      latitude: 12.6392,
-      longitude: -8.0029,
-      phoneNumber: '+22370000000',
-      businessDisplayName: name,
-      availability: 'OPEN',
-      canOrder: true,
-    );
+  businessId: 'business-1',
+  id: id,
+  name: 'Main',
+  address: 'ACI 2000',
+  latitude: 12.6392,
+  longitude: -8.0029,
+  phoneNumber: '+22370000000',
+  businessDisplayName: name,
+  availability: 'OPEN',
+  canOrder: true,
+);
 
 Widget _harness({
   required Widget home,
@@ -68,7 +68,9 @@ void main() {
   setUp(() {
     categories = FakeCategoryRepository()
       ..categories = [_food]
-      ..childrenByParent = {'food': [_pizza, _burgers]};
+      ..childrenByParent = {
+        'food': [_pizza, _burgers],
+      };
     storefront = FakeStorefrontRepository()
       ..locationsByCategory = {
         'food': [_location('l1', 'Chez Pizza'), _location('l2', 'Chez Burger')],
@@ -78,7 +80,11 @@ void main() {
 
   testWidgets('lists the restaurants of the whole category and its subcategories as chips', (tester) async {
     await tester.pumpWidget(
-      _harness(home: const CategoryBrowseScreen(category: _food), categories: categories, storefront: storefront),
+      _harness(
+        home: const CategoryBrowseScreen(category: _food),
+        categories: categories,
+        storefront: storefront,
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -92,7 +98,11 @@ void main() {
 
   testWidgets('choosing a subcategory narrows the restaurants to that subcategory', (tester) async {
     await tester.pumpWidget(
-      _harness(home: const CategoryBrowseScreen(category: _food), categories: categories, storefront: storefront),
+      _harness(
+        home: const CategoryBrowseScreen(category: _food),
+        categories: categories,
+        storefront: storefront,
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -106,7 +116,11 @@ void main() {
 
   testWidgets('choosing All goes back to the whole category', (tester) async {
     await tester.pumpWidget(
-      _harness(home: const CategoryBrowseScreen(category: _food), categories: categories, storefront: storefront),
+      _harness(
+        home: const CategoryBrowseScreen(category: _food),
+        categories: categories,
+        storefront: storefront,
+      ),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(AmansiFilterChip, 'Pizza'));
@@ -121,7 +135,11 @@ void main() {
 
   testWidgets('says so when no restaurant is in the chosen category yet', (tester) async {
     await tester.pumpWidget(
-      _harness(home: const CategoryBrowseScreen(category: _food), categories: categories, storefront: storefront),
+      _harness(
+        home: const CategoryBrowseScreen(category: _food),
+        categories: categories,
+        storefront: storefront,
+      ),
     );
     await tester.pumpAndSettle();
 

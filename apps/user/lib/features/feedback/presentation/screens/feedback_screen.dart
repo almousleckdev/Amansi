@@ -64,22 +64,15 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: AmansiColors.surfaceMuted,
+      backgroundColor: AmansiColors.surface,
       appBar: AmansiAppBar(title: l10n.helpFeedbackTitle),
       body: ListView(
         padding: const EdgeInsets.all(AmansiSpacing.m),
         children: [
-          Wrap(
-            spacing: AmansiSpacing.s,
-            runSpacing: AmansiSpacing.s,
-            children: [
-              for (final kind in FeedbackKind.values)
-                AmansiChip(
-                  label: _label(l10n, kind),
-                  selected: kind == _kind,
-                  onPressed: () => setState(() => _kind = kind),
-                ),
-            ],
+          AmansiTabBar(
+            labels: [for (final kind in FeedbackKind.values) _label(l10n, kind)],
+            selectedIndex: FeedbackKind.values.indexOf(_kind),
+            onChanged: (index) => setState(() => _kind = FeedbackKind.values[index]),
           ),
           const SizedBox(height: AmansiSpacing.m),
           if (_isReview) ...[

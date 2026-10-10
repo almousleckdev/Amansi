@@ -1,28 +1,26 @@
-import 'package:google_sign_in/google_sign_in.dart';
-import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../../../core/network/api_error_localizer.dart';
 import '../providers/auth_notifier.dart';
 import '../providers/auth_state.dart';
 import '../../../../core/providers/network_providers.dart';
 import '../../data/oauth_result.dart';
+import '../../data/social_sign_in_cancelled_exception.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../guest/show_trouble_sheet.dart';
 import '../widgets/legal_consent_row.dart';
+import '../widgets/social_sign_in_section.dart';
 import 'otp_verify_mode.dart';
 import 'otp_verify_screen.dart';
 import 'password_login_screen.dart';
-import '../../../../app/app_shell.dart';
+import '../guest/complete_sign_in.dart';
 import 'phone_entry_mode.dart';
 
 class PhoneEntryScreen extends ConsumerStatefulWidget {
-  const PhoneEntryScreen({
-    super.key,
-    this.mode = PhoneEntryMode.initial,
-    this.verificationToken,
-  }) : assert(mode == PhoneEntryMode.initial || verificationToken != null);
+  const PhoneEntryScreen({super.key, this.mode = PhoneEntryMode.initial, this.verificationToken})
+    : assert(mode == PhoneEntryMode.initial || verificationToken != null);
 
   final PhoneEntryMode mode;
   final String? verificationToken;
@@ -66,9 +64,7 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
     final phoneNumber = toE164(localDigits);
 
     if (_isLinkMode) {
-      await ref
-          .read(authNotifierProvider.notifier)
-          .requestLinkPhoneOtp(phoneNumber, widget.verificationToken!);
+      await ref.read(authNotifierProvider.notifier).requestLinkPhoneOtp(phoneNumber, widget.verificationToken!);
     } else {
       await ref.read(authNotifierProvider.notifier).requestOtp(phoneNumber);
     }
@@ -85,31 +81,15 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
     }
     if (ref.read(authNotifierProvider).isLoading) return;
 
-    // We shouldn't mix UI state with AuthNotifier for OAuth but we can do a simple implementation
-    // Ideally this goes into AuthNotifier as well. I'll just put it there conceptually.
-
     try {
       final repository = ref.read(userAuthRepositoryProvider);
       OAuthResult result;
 
+      final social = ref.read(socialSignInServiceProvider);
       if (isGoogle) {
-        final googleSignIn = GoogleSignIn(scopes: ['email', 'profile']);
-        final account = await googleSignIn.signIn();
-        if (account == null) return;
-        final auth = await account.authentication;
-        if (auth.idToken == null) throw Exception('No ID token');
-
-        result = await repository.authenticateWithGoogle(auth.idToken!);
+        result = await repository.authenticateWithGoogle(await social.signInWithGoogle());
       } else {
-        final credential = await SignInWithApple.getAppleIDCredential(
-          scopes: [
-            AppleIDAuthorizationScopes.email,
-            AppleIDAuthorizationScopes.fullName,
-          ],
-        );
-        result = await repository.authenticateWithApple(
-          credential.identityToken!,
-        );
+        result = await repository.authenticateWithApple(await social.signInWithApple());
       }
 
       switch (result) {
@@ -117,10 +97,7 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
           if (mounted) {
             Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (context) => PhoneEntryScreen(
-                  mode: PhoneEntryMode.linkAfterOAuth,
-                  verificationToken: token,
-                ),
+                builder: (context) => PhoneEntryScreen(mode: PhoneEntryMode.linkAfterOAuth, verificationToken: token),
               ),
             );
           }
@@ -128,19 +105,14 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
         case OAuthAuthenticated(tokenPair: final pair):
           await ref
               .read(authTokenStoreProvider)
-              .saveTokenPair(
-                accessToken: pair.accessToken,
-                refreshToken: pair.refreshToken,
-              );
-          if (mounted) {
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute<void>(builder: (_) => const AppShell()),
-              (route) => false,
-            );
-          }
+              .saveTokenPair(accessToken: pair.accessToken, refreshToken: pair.refreshToken);
+          if (mounted) completeSignIn(context, ref);
           break;
       }
+    } on SocialSignInCancelledException {
+      return;
     } catch (e) {
+      if (kDebugMode) debugPrint('Social sign-in failed: $e');
       if (mounted) {
         showAmansiMessage(context, AppLocalizations.of(context).errorGeneric);
       }
@@ -153,20 +125,15 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
 
     ref.listen<AuthState>(authNotifierProvider, (previous, next) {
       if (next.error != null) {
-        // Errors are displayed via _errorText dynamically
-      } else if (next.successEvent == 'requestOtp' &&
-          (ModalRoute.of(context)?.isCurrent ?? false)) {
+      } else if (next.successEvent == 'requestOtp' && (ModalRoute.of(context)?.isCurrent ?? false)) {
         ref.read(authNotifierProvider.notifier).clearSuccess();
         Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (context) => OtpVerifyScreen(
-              phoneNumber: toE164(_phoneController.text.trim()),
-              mode: OtpVerifyMode.login,
-            ),
+            builder: (context) =>
+                OtpVerifyScreen(phoneNumber: toE164(_phoneController.text.trim()), mode: OtpVerifyMode.login),
           ),
         );
-      } else if (next.successEvent == 'requestLinkPhoneOtp' &&
-          (ModalRoute.of(context)?.isCurrent ?? false)) {
+      } else if (next.successEvent == 'requestLinkPhoneOtp' && (ModalRoute.of(context)?.isCurrent ?? false)) {
         ref.read(authNotifierProvider.notifier).clearSuccess();
         Navigator.of(context).push(
           MaterialPageRoute<void>(
@@ -177,15 +144,12 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
             ),
           ),
         );
-      } else if (next.successEvent == 'authenticateWithGoogle' ||
-          next.successEvent == 'authenticateWithApple') {
+      } else if (next.successEvent == 'authenticateWithGoogle' || next.successEvent == 'authenticateWithApple') {
         ref.read(authNotifierProvider.notifier).clearSuccess();
-        // Handled automatically by router session
       }
     });
     final l10n = AppLocalizations.of(context);
-    final hasPhone = _phoneController.text.trim().isNotEmpty;
-    final canSubmit = !authState.isLoading && hasPhone;
+    final canSubmit = !authState.isLoading && isValidMaliPhoneDigits(_phoneController.text.trim());
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -202,73 +166,43 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: 12),
-                      // Header Row
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          GestureDetector(
-                            onTap: () => Navigator.of(context).canPop()
-                                ? Navigator.of(context).pop()
-                                : null,
-                            child: const AmansiIcon(
-                              AmansiIcons.close,
-                              color: AmansiColors.primary,
-                              size: 32,
-                            ),
+                      if (Navigator.of(context).canPop())
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: GestureDetector(
+                            onTap: () => Navigator.of(context).pop(),
+                            child: const AmansiIcon(AmansiIcons.close, color: AmansiColors.primary, size: 32),
                           ),
-                          const SizedBox(), // Removed Help text
-                        ],
-                      ),
+                        ),
                       const SizedBox(height: 60),
 
                       Text(
-                        _isLinkMode
-                            ? l10n.linkPhoneTitle
-                            : l10n.authWelcomeTitle,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black,
-                        ),
+                        _isLinkMode ? l10n.linkPhoneTitle : l10n.authWelcomeTitle,
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w400, color: Colors.black),
                       ),
                       const SizedBox(height: 60),
 
                       PhoneNumberField(
                         controller: _phoneController,
                         placeholder: l10n.phoneNumberHint,
-                        errorText: authState.error != null
-                            ? localizeApiError(context, authState.error!)
-                            : null,
+                        errorText: authState.error != null ? localizeApiError(context, authState.error!) : null,
                         autofocus: true,
                         onSubmitted: (_) => _handleSendCode(),
                       ),
 
                       if (_isLinkMode) ...[
                         const SizedBox(height: 16),
-                        Text(
-                          l10n.linkPhoneDescription,
-                          style: const TextStyle(
-                            color: Color(0xFF999999),
-                            fontSize: 13,
-                          ),
-                        ),
+                        Text(l10n.linkPhoneDescription, style: const TextStyle(color: Color(0xFF999999), fontSize: 13)),
                       ] else ...[
                         const SizedBox(height: 16),
-                        Text(
-                          l10n.phoneAutoCreateHint,
-                          style: const TextStyle(
-                            color: Color(0xFF999999),
-                            fontSize: 13,
-                          ),
-                        ),
+                        Text(l10n.phoneAutoCreateHint, style: const TextStyle(color: Color(0xFF999999), fontSize: 13)),
                       ],
 
                       const SizedBox(height: 48),
                       LegalConsentRow(
                         value: _consentAccepted,
                         controller: _consentController,
-                        onChanged: (value) =>
-                            setState(() => _consentAccepted = value),
+                        onChanged: (value) => setState(() => _consentAccepted = value),
                       ),
 
                       const SizedBox(height: 16),
@@ -288,79 +222,29 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
                           children: [
                             GestureDetector(
                               onTap: !authState.isLoading
-                                  ? () => Navigator.of(context).push(
-                                      MaterialPageRoute<void>(
-                                        builder: (context) =>
-                                            const PasswordLoginScreen(),
-                                      ),
-                                    )
+                                  ? () => Navigator.of(
+                                      context,
+                                    ).push(MaterialPageRoute<void>(builder: (context) => const PasswordLoginScreen()))
                                   : null,
                               child: Text(
                                 l10n.passwordLoginLink,
-                                style: const TextStyle(
-                                  color: AmansiColors.primary,
-                                  fontSize: 14,
-                                ),
+                                style: const TextStyle(color: AmansiColors.primary, fontSize: 14),
                               ),
                             ),
                             GestureDetector(
-                              onTap: () {
-                                showAmansiMessage(context, l10n.troubleLink);
-                              },
+                              onTap: () => showTroubleSheet(context),
                               child: Text(
                                 l10n.troubleLink,
-                                style: const TextStyle(
-                                  color: AmansiColors.primary,
-                                  fontSize: 14,
-                                ),
+                                style: const TextStyle(color: AmansiColors.primary, fontSize: 14),
                               ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 48),
                         const Spacer(),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            GestureDetector(
-                              onTap: !authState.isLoading
-                                  ? _handleGoogleSignIn
-                                  : null,
-                              child: Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  border: Border.all(
-                                    color: Colors.grey.shade300,
-                                  ),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const FaIcon(
-                                  FontAwesomeIcons.google,
-                                  color: Colors.black87,
-                                  size: 24,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 48),
-                            GestureDetector(
-                              onTap: !authState.isLoading
-                                  ? _handleAppleSignIn
-                                  : null,
-                              child: Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: const BoxDecoration(
-                                  color: Colors.black,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const FaIcon(
-                                  FontAwesomeIcons.apple,
-                                  color: Colors.white,
-                                  size: 28,
-                                ),
-                              ),
-                            ),
-                          ],
+                        SocialSignInSection(
+                          onGoogle: authState.isLoading ? null : _handleGoogleSignIn,
+                          onApple: authState.isLoading ? null : _handleAppleSignIn,
                         ),
                         const SizedBox(height: 40),
                       ] else ...[
