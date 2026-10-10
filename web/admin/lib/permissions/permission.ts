@@ -46,6 +46,8 @@ export const PERMISSIONS = [
   "PROMOTION_READ",
   "PROMOTION_MANAGE",
   "PROMOTION_APPROVE",
+  "REFERRAL_READ",
+  "REFERRAL_MANAGE",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];

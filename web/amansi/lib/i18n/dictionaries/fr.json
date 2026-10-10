@@ -1,0 +1,1358 @@
+{
+  "meta": {
+    "siteName": "Amansi",
+    "tagline": "Restauration et marketplace, made in Mali",
+    "description": "Amansi relie les restaurants du Mali à leurs clients et à un réseau de livreurs. Commandez, développez votre restaurant ou gagnez votre vie comme livreur."
+  },
+  "nav": {
+    "customers": "Commander",
+    "business": "Business",
+    "partners": "Livreurs",
+    "about": "À propos",
+    "help": "Aide",
+    "contact": "Contact",
+    "apply": "Postuler",
+    "primary": "Navigation principale",
+    "home": "Accueil Amansi"
+  },
+  "common": {
+    "comingSoon": "Bientôt disponible",
+    "downloadOn": "Télécharger sur l'",
+    "getItOn": "Disponible sur",
+    "appStore": "App Store",
+    "googlePlay": "Google Play",
+    "learnMore": "En savoir plus",
+    "contactUs": "Nous contacter",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "skipToContent": "Aller au contenu",
+    "language": "Langue",
+    "whatsappLabel": "Discuter avec Amansi sur WhatsApp",
+    "whatsappGreeting": "Bonjour Amansi, j'ai une question.",
+    "callUs": "Appelez-nous",
+    "emailUs": "Écrivez-nous",
+    "chatWhatsapp": "WhatsApp",
+    "estimate": "Estimation"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Restauration et marketplace, made in Mali",
+      "title": "Les cuisines de votre ville, à votre porte.",
+      "body": "Amansi réunit les restaurants, les livreurs et les clients du Mali sur une seule plateforme. Commandez un repas, réservez une table ou développez votre activité.",
+      "primaryCta": "Devenir restaurant partenaire",
+      "secondaryCta": "Livrer avec Amansi",
+      "appLabel": "Télécharger l'application Amansi",
+      "imageAlt": "L'application client Amansi affichant les restaurants proches et les catégories",
+      "chips": {
+        "rider": "Votre livreur est en route",
+        "code": "Code de livraison"
+      }
+    },
+    "paths": {
+      "eyebrow": "Une plateforme, trois façons de nous rejoindre",
+      "title": "Quoi que vous apportiez à table, il y a une place pour vous.",
+      "items": [
+        {
+          "key": "customers",
+          "title": "J'ai faim",
+          "body": "Commandez auprès des restaurants près de chez vous, suivez votre livraison et discutez avec le restaurant ou votre livreur.",
+          "cta": "Découvrir l'application client"
+        },
+        {
+          "key": "business",
+          "title": "Je tiens un restaurant",
+          "body": "Touchez de nouveaux clients, gérez menu et commandes depuis un seul espace, et gardez 100 % du prix de votre menu.",
+          "cta": "Grandir avec Amansi"
+        },
+        {
+          "key": "partners",
+          "title": "Je livre",
+          "body": "Acceptez des livraisons quand vous le décidez, suivez des étapes claires du retrait à la porte, et retirez vos gains.",
+          "cta": "Devenir livreur"
+        }
+      ]
+    },
+    "pricing": {
+      "eyebrow": "Des prix lisibles avant de payer",
+      "title": "Aucune surprise à la caisse.",
+      "body": "La livraison dépend de la distance. Les frais de service sont fixes, que vous commandiez deux plats ou dix. Déplacez les curseurs et voyez exactement ce que vous paieriez.",
+      "foodLabel": "Repas dans votre panier",
+      "distanceLabel": "Distance depuis le restaurant",
+      "kmUnit": "km",
+      "food": "Repas",
+      "delivery": "Livraison",
+      "service": "Frais de service",
+      "total": "Vous payez",
+      "restaurantNote": "Le restaurant reçoit 100 % du prix des repas.",
+      "disclaimer": "Estimation basée sur les tarifs actuels de la plateforme. Le montant final est toujours affiché dans l'application avant le paiement."
+    },
+    "steps": {
+      "eyebrow": "Le voyage d'une commande",
+      "title": "De la cuisine à votre porte, en quatre étapes.",
+      "items": [
+        {
+          "title": "Vous commandez",
+          "body": "Choisissez un restaurant, composez votre panier et payez en toute sécurité dans l'application."
+        },
+        {
+          "title": "La cuisine prépare",
+          "body": "Le restaurant accepte votre commande et se met aux fourneaux. Vous êtes notifié à chaque étape."
+        },
+        {
+          "title": "Un livreur la récupère",
+          "body": "La livraison est proposée au livreur disponible le plus proche, qui se rend au restaurant."
+        },
+        {
+          "title": "Vous confirmez avec un code",
+          "body": "Donnez votre code de livraison à 4 chiffres à la porte. La livraison n'est terminée qu'à ce moment-là."
+        }
+      ]
+    },
+    "promises": {
+      "eyebrow": "Conçu pour inspirer confiance",
+      "title": "De l'argent réel, de vrais repas, de vraies personnes. Nous le traitons ainsi.",
+      "items": [
+        {
+          "title": "Livraison sécurisée par code",
+          "body": "Un code à 4 chiffres protège chaque livraison. Après plusieurs erreurs, le code se verrouille et notre équipe intervient."
+        },
+        {
+          "title": "Remboursement jusqu'au retrait",
+          "body": "Vous avez changé d'avis ? Vous pouvez être remboursé tant que le livreur n'a pas récupéré votre commande."
+        },
+        {
+          "title": "Un chat qui reste dans l'application",
+          "body": "Échangez avec le restaurant, votre livreur ou le support Amansi sans partager votre numéro."
+        },
+        {
+          "title": "Des avis honnêtes",
+          "body": "Notez le restaurant et votre livreur. Les restaurants peuvent répondre, et chaque signalement est examiné par notre équipe."
+        },
+        {
+          "title": "Réservez aussi une table",
+          "body": "Envie de manger sur place ? Demandez une table, le restaurant confirme depuis son espace."
+        },
+        {
+          "title": "Français et anglais",
+          "body": "Les applications et ce site parlent les deux langues pour que chacun s'y retrouve."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Apportez votre cuisine, vos roues ou votre appétit.",
+      "body": "Téléchargez l'application dès sa sortie, ou dites-nous dès maintenant comment vous voulez nous rejoindre. Nous lisons chaque message.",
+      "restaurant": "Inscrire un restaurant",
+      "rider": "Postuler comme livreur"
+    }
+  },
+  "customers": {
+    "meta": {
+      "title": "Commandez avec Amansi",
+      "description": "Commandez auprès des restaurants près de chez vous, suivez votre livraison, discutez avec le restaurant et réservez une table avec l'application Amansi."
+    },
+    "hero": {
+      "eyebrow": "Pour les clients",
+      "title": "De bons plats, à prix juste, livrés avec soin.",
+      "body": "Parcourez les restaurants près de chez vous, commandez en quelques gestes et suivez chaque étape jusqu'à ce que votre livreur arrive à votre porte.",
+      "imageAlt": "L'application Amansi affichant le menu d'un restaurant avec photos, prix et options"
+    },
+    "features": {
+      "title": "Tout pour bien manger",
+      "items": [
+        {
+          "title": "Des restaurants près de vous",
+          "body": "Voyez ce qui est ouvert, à quelle distance, et si le restaurant livre à votre adresse."
+        },
+        {
+          "title": "Une livraison claire, selon la distance",
+          "body": "500 FCFA plus 100 FCFA par kilomètre, jamais plus de 3 000 FCFA. Vous voyez le total avant de payer."
+        },
+        {
+          "title": "Promotions et coupons",
+          "body": "Appliquez un coupon ou une offre au paiement et voyez l'économie tout de suite."
+        },
+        {
+          "title": "Invitez vos amis, gagnez des récompenses",
+          "body": "Partagez votre QR code. Quand la première commande de votre ami est livrée, vous gagnez tous les deux une récompense."
+        },
+        {
+          "title": "Discutez avec le restaurant et votre livreur",
+          "body": "Ajoutez une précision, confirmez une adresse ou posez une question, par texte et par photo."
+        },
+        {
+          "title": "Favoris et réservation de table",
+          "body": "Gardez vos restaurants préférés dans une liste et demandez une table pour tout le groupe."
+        }
+      ]
+    },
+    "download": {
+      "title": "L'application Amansi arrive bientôt sur les stores.",
+      "body": "Nous terminons les dernières vérifications pour l'App Store et Google Play. Laissez-nous votre numéro sur WhatsApp et nous vous préviendrons dès l'ouverture."
+    },
+    "showcase": {
+      "tracking": {
+        "title": "Sachez exactement où est votre repas.",
+        "body": "Voyez votre livreur sur la carte, votre heure d'arrivée estimée et votre code de livraison sur un seul écran. Appelez le restaurant ou écrivez à votre livreur d'un geste.",
+        "alt": "L'application Amansi suivant une livraison avec le code de livraison et le récapitulatif de la commande"
+      },
+      "chat": {
+        "title": "Une question ? Demandez.",
+        "body": "Discutez avec le restaurant, votre livreur ou le support Amansi. Envoyez du texte et des photos, et voyez quand votre message est lu.",
+        "alt": "Le chat du support Amansi avec des messages texte et photo"
+      }
+    }
+  },
+  "business": {
+    "meta": {
+      "title": "Amansi pour les restaurants",
+      "description": "Touchez plus de clients, gérez votre menu et vos commandes depuis un seul espace et gardez 100 % du prix de votre menu avec Amansi."
+    },
+    "hero": {
+      "eyebrow": "Pour les restaurants et les commerces",
+      "title": "Plus de tables remplies. Plus de sacs partis.",
+      "body": "Amansi met votre restaurant devant des clients prêts à commander, et envoie un livreur à votre porte.",
+      "imageAlt": "Le tableau de bord de l'espace vendeur Amansi avec les ventes, les commandes et les meilleurs restaurants"
+    },
+    "keep": {
+      "figure": "100 %",
+      "title": "du prix de votre menu vous revient.",
+      "body": "Les clients paient des frais de livraison et des frais de service fixes en plus de votre menu. Vos prix ne sont jamais réduits par une commission sur les repas."
+    },
+    "features": {
+      "title": "Un seul espace pour tout gérer",
+      "items": [
+        {
+          "title": "Votre menu, à votre façon",
+          "body": "Produits avec photos et options, groupes de menu et catégories. Modifiez un plat en quelques secondes."
+        },
+        {
+          "title": "Les commandes en temps réel",
+          "body": "Les nouvelles commandes payées arrivent avec une notification. Acceptez, préparez et remettez au livreur."
+        },
+        {
+          "title": "Plusieurs adresses, une seule entreprise",
+          "body": "Ajoutez chaque adresse avec ses horaires et son rayon de livraison."
+        },
+        {
+          "title": "Votre équipe, les bons accès",
+          "body": "Invitez des responsables et du personnel. Chaque rôle ne voit que ce dont il a besoin."
+        },
+        {
+          "title": "Réservations de tables",
+          "body": "Recevez les demandes de table et acceptez-les ou refusez-les, avec une capacité par créneau."
+        },
+        {
+          "title": "Avis et messages",
+          "body": "Répondez aux avis et gardez une conversation permanente avec chaque client."
+        }
+      ]
+    },
+    "process": {
+      "title": "De la candidature à la première commande",
+      "items": [
+        {
+          "title": "Inscrivez-vous",
+          "body": "Créez votre compte avec votre numéro de téléphone et décrivez votre activité et votre premier établissement."
+        },
+        {
+          "title": "Envoyez vos documents",
+          "body": "Pièce d'identité du propriétaire et documents exigés pour votre activité."
+        },
+        {
+          "title": "Nous examinons",
+          "body": "Notre équipe étudie votre dossier et vous communique la décision, avec un motif si un point doit être corrigé."
+        },
+        {
+          "title": "Lancez-vous",
+          "body": "Une fois approuvé, votre menu est visible des clients et vous recevez vos premières commandes."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Prêt à mettre votre restaurant sur Amansi ?",
+      "body": "Vérifiez votre numéro de téléphone, parlez-nous de votre activité et envoyez vos documents. Notre équipe examine chaque candidature.",
+      "panel": "Ouvrir l'espace vendeur",
+      "form": "Inscrire votre restaurant"
+    },
+    "showcase": {
+      "title": "Tout votre restaurant, dans un seul espace.",
+      "body": "Ouvrez l'espace vendeur et tout est là : menu, commandes, établissements et équipe.",
+      "alt": "L'écran de connexion de l'espace vendeur Amansi sur un ordinateur portable"
+    }
+  },
+  "partners": {
+    "meta": {
+      "title": "Livrer avec Amansi",
+      "description": "Devenez livreur Amansi. Choisissez quand vous travaillez, suivez des étapes de livraison claires et retirez vos gains."
+    },
+    "hero": {
+      "eyebrow": "Pour les livreurs",
+      "title": "Votre temps, votre zone, votre revenu.",
+      "body": "Connectez-vous quand cela vous arrange, acceptez les livraisons que vous voulez et soyez payé pour chacune d'elles.",
+      "imageAlt": "L'application livreur Amansi affichant une livraison sur la carte et l'écran d'accueil en ligne"
+    },
+    "features": {
+      "title": "Pensé pour la route",
+      "items": [
+        {
+          "title": "Passez en ligne, recevez des offres",
+          "body": "Les livraisons sont proposées à un livreur à la fois, selon qui est le plus proche et disponible."
+        },
+        {
+          "title": "Des étapes claires",
+          "body": "Rendez-vous au restaurant, confirmez le retrait, roulez jusqu'au client et terminez avec son code de livraison."
+        },
+        {
+          "title": "Des gains que vous suivez",
+          "body": "Voyez ce que chaque livraison vous rapporte et retirez vos gains vers votre compte de paiement."
+        },
+        {
+          "title": "Un soutien en cas de besoin",
+          "body": "Mauvaise adresse, code verrouillé ou souci sur la route : joignez le support Amansi depuis l'application."
+        }
+      ]
+    },
+    "requirements": {
+      "title": "Ce qu'il faut pour postuler",
+      "items": [
+        "Un smartphone avec une connexion internet",
+        "Une pièce d'identité valide",
+        "Une moto, un vélo ou un autre véhicule que vous pouvez conduire légalement",
+        "Un numéro de téléphone à votre nom"
+      ],
+      "note": "Les conditions exactes sont confirmées pendant votre candidature."
+    },
+    "process": {
+      "title": "Pour commencer",
+      "items": [
+        {
+          "title": "Postulez",
+          "body": "Parlez-nous de vous et de votre véhicule, ici ou directement dans l'application livreur."
+        },
+        {
+          "title": "Vérification",
+          "body": "Nous examinons vos documents. S'il en manque, nous vous disons précisément lesquels."
+        },
+        {
+          "title": "Approbation",
+          "body": "Une fois approuvé, votre compte est débloqué et vous pouvez passer en ligne."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Prêt à rouler ?",
+      "body": "Vérifiez votre numéro de téléphone et terminez votre inscription. Notre équipe examine chaque candidature.",
+      "form": "Postuler comme livreur"
+    },
+    "showcase": {
+      "earnings": {
+        "title": "Vos gains, toujours sous les yeux.",
+        "body": "Voyez votre solde, ce que chaque livraison a rapporté et tout votre historique. Quand vous voulez, retirez vers votre compte de paiement.",
+        "alt": "L'application livreur Amansi affichant le solde des gains et le profil du livreur"
+      }
+    }
+  },
+  "about": {
+    "meta": {
+      "title": "À propos d'Amansi",
+      "description": "Amansi est une marketplace de restauration pensée d'abord pour le Mali, qui relie restaurants indépendants, clients et livreurs."
+    },
+    "hero": {
+      "eyebrow": "À propos",
+      "title": "Une marketplace qui commence par le Mali.",
+      "body": "Amansi est une marketplace de restauration pensée d'abord pour le Mali. Nous relions les restaurants indépendants à leurs clients, grâce à un réseau de livreurs que nous gérons."
+    },
+    "story": {
+      "title": "Pourquoi Amansi",
+      "paragraphs": [
+        "Il y a déjà d'excellentes cuisines dans chaque quartier. Ce qui manquait, c'est un moyen simple et juste d'amener ces plats à ceux qui les veulent, et un revenu fiable pour ceux qui les transportent.",
+        "Nous construisons cette couche : une application pour les clients, une application pour les livreurs et un espace pour les restaurants, le tout reposant sur une plateforme qui traite l'argent, les commandes et les livraisons avec soin."
+      ]
+    },
+    "values": {
+      "title": "Ce à quoi nous nous tenons",
+      "items": [
+        {
+          "title": "Juste envers les restaurants",
+          "body": "Le prix de votre menu vous appartient. Nos frais sont visibles et jamais cachés dans le prix des plats."
+        },
+        {
+          "title": "Juste envers les livreurs",
+          "body": "Des étapes claires, des gains clairs et une équipe à appeler quand quelque chose ne va pas."
+        },
+        {
+          "title": "Honnête envers les clients",
+          "body": "Le total est affiché avant de payer. Un remboursement est possible jusqu'au retrait par le livreur."
+        },
+        {
+          "title": "Bâti pour durer",
+          "body": "Nous construisons sur le long terme : sécurité dès la conception, tests rigoureux là où circule l'argent."
+        }
+      ]
+    },
+    "name": {
+      "title": "L'éléphant et le panier",
+      "body": "L'éléphant porte un panier avec sa trompe. Il symbolise la force, la mémoire et l'attention, comme nous voulons que chaque commande arrive."
+    }
+  },
+  "contact": {
+    "meta": {
+      "title": "Contacter Amansi",
+      "description": "Joignez l'équipe Amansi par téléphone, WhatsApp ou e-mail."
+    },
+    "hero": {
+      "eyebrow": "Contact",
+      "title": "Parlez à une vraie personne.",
+      "body": "Une question sur une commande, un partenariat ou pour rejoindre Amansi ? Écrivez-nous ou appelez, nous répondons aussi vite que possible."
+    },
+    "channels": {
+      "phone": "Téléphone",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "whatsappHint": "Le plus rapide pour une question simple",
+      "emailHint": "Pour les partenariats et la presse",
+      "phoneHint": "Mali, +223"
+    },
+    "form": {
+      "title": "Envoyez-nous un message",
+      "name": "Votre nom",
+      "email": "E-mail",
+      "phone": "Téléphone (facultatif)",
+      "topic": "Sujet",
+      "message": "Message",
+      "topics": {
+        "customer": "Je suis client",
+        "restaurant": "Je tiens un restaurant",
+        "rider": "Je veux livrer",
+        "press": "Presse ou partenariat",
+        "other": "Autre chose"
+      },
+      "sendWhatsapp": "Envoyer sur WhatsApp",
+      "sendEmail": "Envoyer par e-mail",
+      "note": "Votre message s'ouvre dans WhatsApp ou votre application e-mail, prêt à être envoyé. Rien n'est conservé sur ce site.",
+      "greetingLine": "Nouveau message depuis le site Amansi"
+    }
+  },
+  "help": {
+    "meta": {
+      "title": "Aide et questions",
+      "description": "Réponses aux questions courantes sur la commande, la livraison, les remboursements, les restaurants et les livreurs sur Amansi."
+    },
+    "hero": {
+      "eyebrow": "Aide",
+      "title": "Des réponses rapides.",
+      "body": "Vous ne trouvez pas la vôtre ? Écrivez-nous sur WhatsApp."
+    },
+    "groups": [
+      {
+        "title": "Commande et livraison",
+        "items": [
+          {
+            "q": "Combien coûte la livraison ?",
+            "a": "La livraison coûte 500 FCFA plus 100 FCFA par kilomètre entre le restaurant et votre adresse, jamais plus de 3 000 FCFA. Des frais de service fixes de 750 FCFA s'appliquent à chaque commande. Le total est toujours affiché avant le paiement."
+          },
+          {
+            "q": "Qu'est-ce que le code de livraison ?",
+            "a": "Chaque livraison a un code à 4 chiffres dans votre application. Donnez-le au livreur quand vous recevez votre commande. Il confirme que la livraison est arrivée à la bonne personne."
+          },
+          {
+            "q": "Puis-je annuler et être remboursé ?",
+            "a": "Vous pouvez annuler tant que votre commande attend le paiement ou vient d'être passée. Un remboursement est possible jusqu'à ce que le livreur ait récupéré votre commande."
+          },
+          {
+            "q": "Puis-je parler à mon livreur ?",
+            "a": "Oui. Une fois que le livreur a récupéré votre commande, vous pouvez discuter avec lui ou le contacter depuis l'application."
+          }
+        ]
+      },
+      {
+        "title": "Restaurants",
+        "items": [
+          {
+            "q": "Comment inscrire mon restaurant ?",
+            "a": "Créez votre compte dans l'espace vendeur, ajoutez votre entreprise, votre établissement et vos documents, puis soumettez. Notre équipe examine le dossier et vous communique la décision."
+          },
+          {
+            "q": "Que prélève Amansi auprès des restaurants ?",
+            "a": "Les restaurants reçoivent 100 % du prix de leur menu. Les clients paient les frais de livraison et des frais de service fixes en plus."
+          },
+          {
+            "q": "Puis-je avoir plusieurs établissements ?",
+            "a": "Oui. Une entreprise peut avoir plusieurs établissements, chacun avec son adresse, ses horaires et son rayon de livraison."
+          }
+        ]
+      },
+      {
+        "title": "Livreurs",
+        "items": [
+          {
+            "q": "Comment devenir livreur ?",
+            "a": "Postulez via l'application livreur ou ce site. Nous vérifions vos documents et débloquons votre compte une fois que vous êtes approuvé."
+          },
+          {
+            "q": "Quand puis-je travailler ?",
+            "a": "Quand vous le décidez. Passez en ligne pour recevoir des offres de livraison, et hors ligne pour vous arrêter."
+          },
+          {
+            "q": "Comment suis-je payé ?",
+            "a": "Vos gains apparaissent dans l'application pour chaque livraison. Vous pouvez les retirer vers votre compte de paiement."
+          }
+        ]
+      }
+    ],
+    "stillStuck": {
+      "title": "Toujours bloqué ?",
+      "body": "Notre équipe répond sur WhatsApp et par e-mail."
+    }
+  },
+  "apply": {
+    "meta": {
+      "title": "Postuler chez Amansi",
+      "description": "Postulez comme restaurant ou comme livreur sur Amansi."
+    },
+    "hub": {
+      "eyebrow": "Rejoignez-nous",
+      "title": "Comment voulez-vous rejoindre Amansi ?",
+      "vendor": {
+        "title": "Restaurant ou commerce",
+        "body": "Présentez votre menu et recevez des commandes.",
+        "cta": "Postuler comme restaurant"
+      },
+      "rider": {
+        "title": "Livreur",
+        "body": "Livrez des commandes et gagnez de l'argent.",
+        "cta": "Postuler comme livreur"
+      }
+    },
+    "vendor": {
+      "meta": {
+        "title": "Postuler comme restaurant",
+        "description": "Inscrivez votre restaurant ou votre commerce sur Amansi."
+      },
+      "eyebrow": "Restaurants et commerces",
+      "title": "Parlez-nous de votre activité.",
+      "body": "Vérifiez votre numéro de téléphone, puis parlez-nous de votre activité, de votre établissement et de vos documents. Ce sont les mêmes étapes que dans l'espace vendeur, et votre candidature arrive directement à notre équipe d'examen.",
+      "panelCta": "Déjà inscrit ? Ouvrir l'espace vendeur"
+    },
+    "rider": {
+      "meta": {
+        "title": "Postuler comme livreur",
+        "description": "Postulez pour livrer avec Amansi."
+      },
+      "eyebrow": "Livreurs",
+      "title": "Parlez-nous de vous et de votre véhicule.",
+      "body": "Vérifiez votre numéro de téléphone, puis donnez-nous vos informations, votre véhicule et vos documents. Votre candidature arrive directement à notre équipe d'examen, comme dans l'application livreur."
+    }
+  },
+  "legal": {
+    "updated": "Dernière mise à jour : 10 octobre 2026",
+    "draftNote": "Cette page décrit le fonctionnement actuel d'Amansi et sera mise à jour avant le lancement public.",
+    "privacy": {
+      "title": "Politique de confidentialité",
+      "description": "Quelles données personnelles Amansi collecte, comment et pourquoi, qui les voit et comment les supprimer.",
+      "sections": [
+        {
+          "heading": "Qui sommes-nous",
+          "body": [
+            "Amansi est une plateforme de restauration au Mali. Elle met en relation les clients, des restaurants indépendants et des livreurs, à travers l'application client Amansi, l'application livreur, le panneau restaurant et ce site. Amansi décide pourquoi et comment vos données personnelles sont utilisées : nous en sommes responsables.",
+            "Questions ou demandes sur vos données : info@amansi.com."
+          ]
+        },
+        {
+          "heading": "Ce que nous collectons, et comment",
+          "body": [
+            "Nous collectons des données de trois façons : vous nous les donnez (inscription, formulaire, commande, message), votre appareil nous les transmet quand vous l'autorisez (position, notifications, photos), et elles sont créées par l'usage du service (commandes, livraisons, paiements). Ce que nous collectons dépend de votre profil.",
+            "Clients :"
+          ],
+          "list": [
+            "Votre numéro de téléphone, qui sert à vous connecter, et les codes à usage unique envoyés à ce numéro. Si vous vous connectez avec Google ou Apple, nous recevons un identifiant et, si vous l'autorisez, votre nom et votre e-mail. Si vous créez un mot de passe, nous n'en conservons qu'une version protégée.",
+            "Votre nom, votre adresse e-mail et votre photo de profil, si vous les ajoutez.",
+            "Vos adresses de livraison : rue, repère, position GPS, consignes de livraison, ainsi que le nom et le numéro de la personne qui reçoit la commande.",
+            "Vos commandes : ce que vous avez commandé, chez quel restaurant, les montants, frais, remises et coupons, le statut et l'heure de chaque étape.",
+            "Votre paiement : il est effectué auprès de notre prestataire de paiement. Nous conservons le statut et la référence du prestataire, jamais votre numéro de carte complet.",
+            "Vos messages et photos envoyés dans les discussions avec les restaurants, les livreurs et le support Amansi, vos avis et leurs photos, vos réservations de table (téléphone, nombre de personnes, note), les restaurants que vous enregistrez et vos invitations de parrainage.",
+            "Le jeton de notification de votre appareil et votre langue, pour vous envoyer les mises à jour de vos commandes."
+          ]
+        },
+        {
+          "heading": "Livreurs",
+          "body": [
+            "Pour les livreurs, nous collectons aussi :"
+          ],
+          "list": [
+            "Votre nom, votre numéro de téléphone, votre province et votre ville.",
+            "La vérification d'identité et du véhicule : numéro de carte d'identité et photos de la pièce, du permis de conduire, de la carte grise, de l'assurance et du permis commercial si vous les fournissez, votre photo de profil, ainsi que le type de véhicule, la plaque et la couleur.",
+            "Un contact d'urgence : nom, lien de parenté, téléphone et adresse.",
+            "Votre position en direct lorsque vous êtes en ligne et pendant les livraisons, pour vous proposer des livraisons proches, vérifier votre présence au retrait et à la livraison, et montrer au client où vous êtes.",
+            "Vos livraisons, gains, retraits, coordonnées de compte de paiement, demandes au support et discussions.",
+            "Vos consentements : acceptation des conditions, de la politique de confidentialité et du code de conduite, et vos préférences marketing."
+          ]
+        },
+        {
+          "heading": "Restaurants et leur personnel",
+          "body": [
+            "Pour les restaurants, nous collectons aussi :"
+          ],
+          "list": [
+            "Le nom, le téléphone et les photos des pièces d'identité du propriétaire, ainsi que les téléphones et rôles du personnel.",
+            "Les informations de l'établissement : raison sociale et nom commercial, téléphone, e-mail, certificat d'enregistrement, logo, image de couverture, description, adresses, horaires et menu.",
+            "Les commandes, réservations et avis reçus, les paiements d'abonnement, et les messages avec les clients, les livreurs et le support Amansi.",
+            "Les informations de notification du navigateur, si vous activez les alertes dans le panneau restaurant."
+          ]
+        },
+        {
+          "heading": "Visiteurs de ce site",
+          "body": [
+            "Le formulaire de contact ne stocke rien sur nos serveurs. Il prépare un message que vous envoyez vous-même par WhatsApp ou par votre application e-mail, selon leurs propres politiques.",
+            "Les formulaires de candidature restaurant et livreur envoient ce que vous saisissez à nos serveurs, car c'est ainsi que votre candidature est créée. Nous n'utilisons ni traceurs publicitaires ni outils d'analyse. Voir la page cookies pour les quelques cookies utilisés par ces formulaires."
+          ]
+        },
+        {
+          "heading": "Pourquoi nous utilisons vos données",
+          "body": [
+            "Nous utilisons vos données uniquement pour les raisons suivantes."
+          ],
+          "list": [
+            "Créer et sécuriser votre compte, et vous connecter avec un code à usage unique, un mot de passe, Google ou Apple.",
+            "Faire fonctionner le service : prendre et payer les commandes, transmettre les bonnes informations au restaurant et au livreur, répartir les livraisons, gérer les remboursements, les réservations, les avis et les discussions.",
+            "Vérifier et approuver les livreurs et les restaurants avant qu'ils commencent à travailler.",
+            "Rémunérer les livreurs et calculer ce qui est dû aux restaurants.",
+            "Protéger la plateforme : prévenir la fraude et les abus, limiter les tentatives répétées, enquêter sur les incidents et régler les litiges.",
+            "Vous envoyer des notifications sur vos commandes et votre compte. Elles restent courtes et génériques sur l'écran verrouillé.",
+            "Assurer le support et améliorer le service.",
+            "Détecter et corriger les plantages et les bugs des applications.",
+            "Respecter nos obligations légales, comptables et fiscales."
+          ]
+        },
+        {
+          "heading": "Qui voit vos données",
+          "body": [
+            "Les restaurants voient ce dont ils ont besoin pour préparer et livrer votre commande : la commande, votre nom, votre téléphone et votre adresse de livraison. Les livreurs voient les informations de retrait et de livraison, et votre téléphone, pour les livraisons qu'ils acceptent. Les messages d'une discussion sont visibles par ses participants et par le support Amansi. Le personnel d'Amansi n'accède aux données personnelles que selon son rôle, et ses actions sont journalisées.",
+            "Des entreprises qui nous aident à faire fonctionner Amansi traitent des données pour nous, et uniquement dans ce but :"
+          ],
+          "list": [
+            "Stripe, qui traite les paiements par carte et les remboursements.",
+            "Google, pour Google Maps et Places (cartes, recherche d'adresse et itinéraires), la connexion Google et Firebase Cloud Messaging (notifications push).",
+            "Firebase Crashlytics (Google), qui reçoit les rapports de plantage des applications mobiles : l'erreur, le modèle du téléphone, la version du système et celle de l'application. Il ne reçoit ni votre nom, ni vos messages, ni vos adresses.",
+            "Apple, pour la connexion avec Apple.",
+            "Cloudinary, qui stocke les photos et documents que vous envoyez.",
+            "Notre hébergeur, qui fait tourner nos serveurs et nos bases de données, et le prestataire qui envoie nos SMS."
+          ]
+        },
+        {
+          "heading": "",
+          "body": [
+            "Nous ne vendons pas vos données personnelles. Nous pouvons les communiquer aux autorités lorsque la loi l'exige."
+          ]
+        },
+        {
+          "heading": "Votre position",
+          "body": [
+            "L'application client demande votre position pour suggérer des restaurants proches et placer votre adresse sur la carte. Vous pouvez refuser et saisir une adresse à la main. L'application livreur n'utilise votre position que lorsque vous êtes en ligne ou en livraison. La position n'est pas collectée lorsque les applications sont fermées et que vous êtes hors ligne."
+          ]
+        },
+        {
+          "heading": "Combien de temps nous les conservons",
+          "body": [
+            "Nous conservons vos données tant que votre compte est ouvert. Quand vous supprimez votre compte, vos données personnelles sont effacées comme décrit ci-dessous. Les enregistrements nécessaires à la comptabilité et aux litiges sont conservés sous forme anonyme aussi longtemps que la loi l'exige. Les codes à usage unique et les sessions inactifs expirent automatiquement."
+          ]
+        },
+        {
+          "heading": "Supprimer votre compte et vos données",
+          "body": [
+            "Vous pouvez supprimer votre compte vous-même, à tout moment, dans l'application ou le panneau :"
+          ],
+          "list": [
+            "Application client : Profil, puis Supprimer le compte.",
+            "Application livreur : Profil, puis Supprimer le compte. Sur les écrans d'attente et de refus, utilisez aussi Supprimer le compte.",
+            "Panneau restaurant : Profil, puis Supprimer le compte. Cela fonctionne aussi pendant l'examen de votre candidature, après un refus ou une suspension."
+          ]
+        },
+        {
+          "heading": "",
+          "body": [
+            "Quand vous confirmez, votre connexion est fermée immédiatement et vous êtes déconnecté. Les données personnelles ci-dessous sont ensuite effacées définitivement et ne peuvent pas être récupérées."
+          ]
+        },
+        {
+          "heading": "Ce qui est effacé",
+          "body": [
+            "Clients : votre nom, numéro de téléphone, e-mail, liens de connexion Google et Apple, mot de passe, photo de profil, adresses enregistrées, panier, restaurants enregistrés, notifications, jetons d'appareil, discussions et leurs photos, texte, photos et nom de vos avis, retours que vous avez envoyés, coordonnées et notes de réservation, ainsi que le nom, le téléphone et l'adresse du destinataire conservés sur vos commandes passées. Vos invitations de parrainage ouvertes sont annulées."
+          ]
+        },
+        {
+          "heading": "",
+          "body": [
+            "Livreurs : votre nom, numéro de téléphone, documents et photos d'identité, de permis, de véhicule et d'assurance, plaque, contact d'urgence, demandes au support, discussions, notifications, jetons d'appareil, position en direct, ainsi que votre compte de paiement et les numéros de paiement, y compris sur les retraits passés."
+          ]
+        },
+        {
+          "heading": "",
+          "body": [
+            "Personnel des restaurants : votre nom, numéro de téléphone, mot de passe et pièces d'identité. Si vous êtes le propriétaire, supprimer votre compte ferme l'établissement : il n'est plus visible, tous les comptes du personnel sont supprimés, et le téléphone, l'e-mail, le certificat d'enregistrement, le logo, l'image de couverture, la description, les messages et les notifications de l'établissement sont effacés. Un gérant ou un employé qui supprime son compte n'affecte que son propre compte."
+          ]
+        },
+        {
+          "heading": "Ce que nous conservons, et pourquoi",
+          "body": [
+            "Les commandes, paiements, remboursements, livraisons, gains, montants de retrait et les écritures comptables qui en découlent sont conservés, car les restaurants, les livreurs et Amansi en ont encore besoin pour la comptabilité, les impôts et les litiges. Après la suppression, ils ne renvoient plus à aucune personne : ils sont rattachés à un compte supprimé anonyme. Le nom commercial d'un restaurant reste sur les commandes passées. Nous les conservons aussi longtemps que les règles comptables et fiscales l'exigent.",
+            "Les copies présentes dans nos sauvegardes sont écrasées au fil de leur rotation : elles peuvent donc subsister un temps limité après la suppression. Nous ne les utilisons pas pour restaurer un compte supprimé."
+          ]
+        },
+        {
+          "heading": "Quand la suppression est refusée",
+          "body": [
+            "Pour protéger l'argent et les livraisons des autres, nous refusons la suppression tant qu'un travail est en cours, et nous vous disons précisément ce qu'il faut terminer d'abord :"
+          ],
+          "list": [
+            "Clients : une commande en cours, ou une réservation de table en attente ou acceptée.",
+            "Livreurs : une livraison en cours, ou des gains en attente de versement, y compris un retrait pas encore payé.",
+            "Propriétaires de restaurant : des commandes en cours, ou des réservations de table ouvertes, pour l'établissement."
+          ]
+        },
+        {
+          "heading": "Vos autres droits",
+          "body": [
+            "Vous pouvez demander l'accès à vos données, leur correction ou la limitation de leur usage, ou vous y opposer, en écrivant à info@amansi.com. Vous pouvez modifier la plupart des informations dans l'application, et couper les notifications ou la position dans les réglages de votre téléphone."
+          ]
+        },
+        {
+          "heading": "Sécurité",
+          "body": [
+            "Les connexions à Amansi sont chiffrées. Les mots de passe sont stockés sous forme protégée. Chaque compte n'est connecté que sur un appareil à la fois, et les clients, livreurs et restaurants ne peuvent pas utiliser les accès des autres. Les codes de livraison sont protégés contre les essais répétés. Aucun système n'est parfaitement sûr : gardez votre téléphone et vos codes privés."
+          ]
+        },
+        {
+          "heading": "Modifications et contact",
+          "body": [
+            "Nous mettrons à jour cette politique quand le service évolue et changerons la date en haut de page. Pour toute question sur vos données : info@amansi.com."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Conditions d'utilisation",
+      "description": "Les conditions qui s'appliquent lorsque vous utilisez Amansi comme client, livreur ou restaurant.",
+      "sections": [
+        {
+          "heading": "Utiliser Amansi",
+          "body": [
+            "Amansi est une plateforme qui met en relation des clients, des restaurants indépendants et des livreurs. Les restaurants préparent et sont responsables de leur cuisine. Les livreurs livrent. Amansi gère la plateforme, le paiement et le support.",
+            "En créant un compte ou en passant une commande, vous acceptez ces conditions et la politique de confidentialité."
+          ]
+        },
+        {
+          "heading": "Votre compte",
+          "body": [
+            "Vous devez fournir des informations exactes et protéger votre compte. Votre numéro de téléphone identifie votre compte. Vous ne pouvez être connecté que sur un appareil à la fois : une nouvelle connexion met fin à la précédente. Vous êtes responsable de ce qui se passe sous votre compte. Prévenez-nous immédiatement si quelqu'un d'autre l'a utilisé.",
+            "Les comptes client, livreur et restaurant sont séparés. Un compte client ne peut pas être utilisé dans l'application livreur ni dans le panneau restaurant, et inversement."
+          ]
+        },
+        {
+          "heading": "Commandes et prix",
+          "body": [
+            "Le total affiché avant le paiement comprend la cuisine, les frais de livraison et des frais de service forfaitaires. Une commande est un accord entre vous et le restaurant, exécuté via Amansi. Le restaurant fixe ses prix et son menu et peut refuser une commande.",
+            "Votre carte est débitée au paiement, et la commande n'est transmise au restaurant qu'une fois le paiement confirmé. Une commande non payée dans les 15 minutes expire. Si le restaurant ne répond pas à une commande payée dans les 15 minutes, elle est annulée et remboursée intégralement."
+          ]
+        },
+        {
+          "heading": "Annulation et remboursement",
+          "body": [
+            "Vous pouvez annuler une commande et être remboursé intégralement tant que le livreur ne l'a pas récupérée. Après le retrait, la commande ne peut plus être annulée depuis l'application. Consultez la page annulations et remboursements pour le détail."
+          ]
+        },
+        {
+          "heading": "Livraison et code de livraison",
+          "body": [
+            "Chaque commande a un code de livraison. Ne le donnez qu'au livreur qui vous remet votre commande, et pas avant. Trois essais erronés verrouillent la livraison et Amansi est alerté. Vous devez être joignable à l'adresse de livraison et par téléphone. Indiquez une adresse exacte."
+          ]
+        },
+        {
+          "heading": "Réservations de table",
+          "body": [
+            "Une réservation est une demande. Elle n'est confirmée que lorsque le restaurant l'accepte. Le restaurant décide du nombre de couverts qu'il peut accueillir par créneau."
+          ]
+        },
+        {
+          "heading": "Avis et messages",
+          "body": [
+            "Soyez honnête et respectueux. Ne publiez pas de contenu illégal, injurieux, trompeur ou privé. Un avis que vous écrivez peut être affiché avec votre nom aux autres clients et au restaurant. Amansi peut masquer un avis ou un message qui enfreint ces conditions. Les restaurants peuvent répondre aux avis."
+          ]
+        },
+        {
+          "heading": "Restaurants",
+          "body": [
+            "Les comptes restaurant sont approuvés par Amansi après examen de l'établissement et des documents du propriétaire. Le restaurant doit garder son menu, ses prix, ses horaires et sa disponibilité exacts, préparer les commandes qu'il accepte, respecter les règles d'hygiène alimentaire et payer son abonnement lorsqu'il s'applique. Amansi peut suspendre un restaurant qui ne le fait pas."
+          ]
+        },
+        {
+          "heading": "Livreurs",
+          "body": [
+            "Les comptes livreur sont approuvés par Amansi après examen des documents d'identité et du véhicule. Un livreur doit avoir des documents valides, respecter le code de la route, manipuler les commandes avec soin, suivre les étapes de livraison et le code de conduite, et laisser la position activée dans l'application pendant qu'il travaille. Les gains et retraits suivent les règles affichées dans l'application."
+          ]
+        },
+        {
+          "heading": "Usage acceptable",
+          "body": [
+            "N'utilisez pas Amansi de façon abusive : fraude, fausses commandes ou faux avis, partage de votre compte, tentative de contourner la sécurité, collecte des données d'autres personnes, harcèlement, ou toute activité illégale. Nous pouvons limiter, suspendre ou fermer un compte qui enfreint ces conditions ou les règles de la plateforme, en donnant le motif lorsque c'est possible."
+          ]
+        },
+        {
+          "heading": "Fermer votre compte",
+          "body": [
+            "Vous pouvez supprimer votre compte dans l'application ou le panneau à tout moment, sauf si des commandes, livraisons ou paiements sont encore ouverts. Ce qui est effacé et ce qui est conservé est expliqué dans la politique de confidentialité."
+          ]
+        },
+        {
+          "heading": "Disponibilité et responsabilité",
+          "body": [
+            "Nous faisons notre possible pour qu'Amansi reste disponible, mais nous ne pouvons pas promettre qu'il sera toujours ininterrompu ou sans erreur. Les restaurants sont responsables de leur cuisine et les livreurs de leur conduite. Rien dans ces conditions ne limite les droits que la loi ne permet pas de limiter."
+          ]
+        },
+        {
+          "heading": "Modifications et contact",
+          "body": [
+            "Nous pouvons mettre à jour ces conditions quand le service évolue. Nous changerons la date en haut de page et vous préviendrons dans l'application si le changement est important. Si vous continuez à utiliser Amansi après un changement, vous l'acceptez. Questions sur ces conditions : info@amansi.com."
+          ]
+        }
+      ]
+    },
+    "refunds": {
+      "title": "Annulations et remboursements",
+      "description": "Quand annuler une commande et comment fonctionnent les remboursements.",
+      "sections": [
+        {
+          "heading": "Annuler une commande",
+          "body": [
+            "Vous pouvez annuler votre commande depuis l'application tant que le livreur ne l'a pas récupérée. Cela inclut le moment où le restaurant a déjà commencé à la préparer. Dès que le livreur récupère la commande, elle ne peut plus être annulée depuis l'application."
+          ]
+        },
+        {
+          "heading": "Quand vous êtes remboursé intégralement",
+          "body": [],
+          "list": [
+            "Vous annulez la commande avant le retrait.",
+            "Le restaurant refuse ou annule la commande.",
+            "Le restaurant ne répond pas à une commande payée dans les 15 minutes, et elle est annulée automatiquement.",
+            "Votre paiement nous parvient alors que la commande a déjà expiré ou été annulée.",
+            "Amansi annule la commande et la rembourse pour une autre raison."
+          ]
+        },
+        {
+          "heading": "",
+          "body": [
+            "Un remboursement intégral comprend la cuisine, les frais de livraison et les frais de service."
+          ]
+        },
+        {
+          "heading": "Comment le remboursement est versé",
+          "body": [
+            "Le remboursement est renvoyé sur le moyen de paiement utilisé. Nous le lançons automatiquement en quelques instants. Le moment où la somme apparaît sur votre relevé dépend de votre banque ou de votre prestataire de paiement. Vous n'avez pas besoin de le demander. L'état du remboursement d'une commande est affiché dans l'application."
+          ]
+        },
+        {
+          "heading": "Commandes non payées",
+          "body": [
+            "Une commande non payée dans les 15 minutes expire et rien n'est débité."
+          ]
+        },
+        {
+          "heading": "Après le retrait",
+          "body": [
+            "Une fois la commande récupérée par le livreur, elle n'est plus remboursée automatiquement. Si la commande est incorrecte, manquante, abîmée ou non livrée, signalez-le depuis l'application (Support) ou écrivez à info@amansi.com avec votre référence de commande. Amansi examinera le problème et pourra annuler ou rembourser la commande lorsque c'est justifié."
+          ]
+        },
+        {
+          "heading": "Réservations de table",
+          "body": [
+            "Les réservations ne sont pas payées via Amansi : il n'y a donc rien à rembourser. Vous pouvez annuler une réservation depuis l'application."
+          ]
+        },
+        {
+          "heading": "Contact",
+          "body": [
+            "Pour tout ce qui concerne un paiement ou un remboursement : info@amansi.com, avec votre référence de commande."
+          ]
+        }
+      ]
+    },
+    "cookies": {
+      "title": "Cookies",
+      "description": "Les quelques cookies utilisés par ce site et nos panneaux, et ce que les applications stockent sur votre appareil.",
+      "sections": [
+        {
+          "heading": "En bref",
+          "body": [
+            "Nous n'utilisons que des cookies strictement nécessaires. Nous n'utilisons ni cookies publicitaires, ni outils d'analyse, ni traceurs : il n'y a donc pas de bannière à accepter."
+          ]
+        },
+        {
+          "heading": "Ce site",
+          "body": [
+            "Les pages publiques n'ont besoin d'aucun cookie. Votre langue est choisie d'après les réglages de votre navigateur et apparaît dans l'adresse de la page.",
+            "Pendant que vous remplissez une candidature restaurant ou livreur, le site dépose des cookies de courte durée pour garder les étapes de votre candidature reliées :"
+          ],
+          "list": [
+            "amansi_site_vendor_ot et amansi_site_vendor_lt : étapes de la candidature restaurant.",
+            "amansi_site_rider_st : étapes de la candidature livreur."
+          ]
+        },
+        {
+          "heading": "",
+          "body": [
+            "Ils sont protégés pour que les scripts ne puissent pas les lire, expirent au bout d'une heure et sont supprimés quand vous envoyez la candidature."
+          ]
+        },
+        {
+          "heading": "Cartes sur la page de candidature",
+          "body": [
+            "La page de candidature restaurant affiche une carte Google pour placer votre établissement. Son chargement connecte votre navigateur à Google, qui peut déposer ses propres cookies selon sa politique. La carte n'apparaît que sur cette page."
+          ]
+        },
+        {
+          "heading": "Panneaux restaurant et administration",
+          "body": [
+            "Après connexion, les panneaux utilisent des cookies de session sécurisés pour vous garder connecté. Ils sont strictement nécessaires, illisibles par les scripts, et supprimés à la déconnexion ou à la suppression de votre compte."
+          ]
+        },
+        {
+          "heading": "Les applications mobiles",
+          "body": [
+            "Les applications n'utilisent pas de cookies. Elles stockent votre connexion de façon sécurisée sur votre appareil, avec votre choix de langue, jusqu'à ce que vous vous déconnectiez ou supprimiez votre compte. Vous pouvez tout effacer en désinstallant l'application."
+          ]
+        },
+        {
+          "heading": "Contact",
+          "body": [
+            "Questions sur les cookies : info@amansi.com."
+          ]
+        }
+      ]
+    }
+  },
+  "footer": {
+    "blurb": "Restauration et marketplace, made in Mali.",
+    "company": "Entreprise",
+    "join": "Nous rejoindre",
+    "legal": "Mentions légales",
+    "restaurantApply": "Inscrire un restaurant",
+    "riderApply": "Devenir livreur",
+    "privacy": "Confidentialité",
+    "terms": "Conditions",
+    "refunds": "Remboursements",
+    "cookies": "Cookies",
+    "rights": "Tous droits réservés.",
+    "partnerUp": "Devenir partenaire"
+  },
+  "notFound": {
+    "title": "Cette page n'est pas au menu.",
+    "body": "La page que vous cherchez n'existe pas ou a été déplacée.",
+    "cta": "Retour à l'accueil"
+  },
+  "application": {
+    "common": {
+      "back": "Retour",
+      "continue": "Continuer",
+      "stepOf": "Étape {current} sur {total}",
+      "optional": "facultatif",
+      "uploadPrompt": "Cliquez pour téléverser ou glissez-déposez",
+      "uploadHint": "PDF, JPG ou PNG · jusqu'à 10 Mo",
+      "imageHint": "JPG, PNG ou WebP · jusqu'à 10 Mo",
+      "pdfDocument": "Document PDF",
+      "replace": "Remplacer le document",
+      "removeFile": "Retirer {name}",
+      "genericError": "Une erreur est survenue. Veuillez réessayer.",
+      "sessionExpired": "Votre session a expiré. Vérifiez à nouveau votre numéro pour continuer.",
+      "startOver": "Vérifier à nouveau",
+      "show": "Afficher le mot de passe",
+      "hide": "Masquer le mot de passe"
+    },
+    "validation": {
+      "required": "Ce champ est obligatoire",
+      "passwordMin": "Le mot de passe doit contenir au moins 8 caractères",
+      "passwordMismatch": "Les mots de passe ne correspondent pas",
+      "invalidEmail": "Saisissez une adresse e-mail valide",
+      "invalidPhone": "Saisissez un numéro de téléphone valide",
+      "invalidCode": "Saisissez le code à 4 chiffres",
+      "fileRequired": "Ce document est obligatoire",
+      "fileTooLarge": "Le fichier doit faire 10 Mo ou moins",
+      "fileType": "Seuls les fichiers PDF, JPG ou PNG sont acceptés",
+      "imageType": "Le logo doit être une image JPG, PNG ou WebP",
+      "noOpenDay": "Sélectionnez au moins un jour d'ouverture",
+      "invalidHours": "L'heure d'ouverture et de fermeture doivent être différentes",
+      "radius": "Le rayon de livraison doit être supérieur à zéro",
+      "locationPin": "Recherchez votre adresse ou déplacez la carte pour placer votre établissement.",
+      "minTwo": "Saisissez au moins 2 caractères"
+    },
+    "verify": {
+      "title": "Vérifiez votre numéro de téléphone",
+      "body": "Nous envoyons un code à 4 chiffres par SMS. Votre numéro devient votre identifiant Amansi.",
+      "phoneLabel": "Numéro de téléphone",
+      "phoneHint": "70 00 00 00",
+      "consentPrefix": "J'accepte les ",
+      "terms": "Conditions d'utilisation",
+      "consentMiddle": " et la ",
+      "privacy": "Politique de confidentialité",
+      "consentSuffix": ".",
+      "consentRequired": "Acceptez les conditions et la politique de confidentialité pour continuer.",
+      "sendCode": "Envoyer le code de vérification",
+      "sending": "Envoi du code…",
+      "codeLabel": "Code de vérification",
+      "codeSentTo": "Code envoyé au {phone}",
+      "changeNumber": "Changer de numéro",
+      "verify": "Vérifier et continuer",
+      "verifying": "Vérification…",
+      "resend": "Renvoyer le code",
+      "resendIn": "Renvoyer le code dans {seconds} s"
+    },
+    "businessTypes": {
+      "RESTAURANT": "Restaurant",
+      "FAST_FOOD": "Restauration rapide",
+      "COFFEE_SHOP": "Café",
+      "BAKERY_PATISSERIE": "Boulangerie et pâtisserie",
+      "DESSERT_SHOP": "Salon de desserts",
+      "FOOD_TRUCK": "Food truck",
+      "GROCERY_STORE": "Épicerie ou supermarché",
+      "FRESH_MARKET": "Marché frais (boucher, poissonnier, primeur)",
+      "FLORIST_GIFT_SHOP": "Fleuriste ou boutique cadeaux",
+      "OTHER": "Autre"
+    },
+    "days": {
+      "MONDAY": "Lundi",
+      "TUESDAY": "Mardi",
+      "WEDNESDAY": "Mercredi",
+      "THURSDAY": "Jeudi",
+      "FRIDAY": "Vendredi",
+      "SATURDAY": "Samedi",
+      "SUNDAY": "Dimanche"
+    },
+    "vendor": {
+      "steps": {
+        "account": "Compte",
+        "business": "Activité",
+        "location": "Établissement",
+        "owner": "Pièce d'identité",
+        "documents": "Documents",
+        "review": "Récapitulatif"
+      },
+      "account": {
+        "intro": "Créez un mot de passe pour vous connecter à votre espace vendeur avec votre numéro de téléphone à tout moment.",
+        "password": "Mot de passe",
+        "confirmPassword": "Confirmer le mot de passe"
+      },
+      "business": {
+        "legalName": "Raison sociale",
+        "displayName": "Nom affiché",
+        "phone": "Téléphone de l'entreprise",
+        "email": "E-mail de l'entreprise",
+        "type": "Type d'activité",
+        "selectType": "Sélectionnez votre type d'activité"
+      },
+      "categories": {
+        "primary": "Catégorie principale",
+        "primaryHint": "Ce que votre {type} vend principalement. Les clients vous trouvent grâce à elle.",
+        "primaryHintNone": "Choisissez d'abord votre type d'activité, puis ce que vous vendez principalement. Les clients vous trouvent grâce à elle.",
+        "selectPrimary": "Sélectionnez votre catégorie principale",
+        "recommended": "Recommandées pour vous",
+        "others": "Autres catégories",
+        "loading": "Chargement des catégories…",
+        "loadError": "Impossible de charger les catégories. Actualisez la page et réessayez.",
+        "offerIn": "Que proposez-vous en {name} ?",
+        "pickAll": "Facultatif. Choisissez tout ce qui s'applique.",
+        "alsoSell": "Vendez-vous aussi autre chose ?",
+        "alsoSellHint": "Par exemple, un restaurant qui vend aussi des boissons peut ajouter Café et thé. Facultatif.",
+        "suggestTitle": "Suggérer une catégorie",
+        "suggestHint": "Vous ne trouvez pas la vôtre ? Suggérez-la et l'équipe Amansi l'examinera avant de la rendre disponible.",
+        "suggestPlaceholder": "ex. Éthiopienne",
+        "suggest": "Suggérer",
+        "pendingReview": "en attente d'examen",
+        "removeSuggestion": "Retirer la suggestion {name}",
+        "primaryRequired": "Sélectionnez votre catégorie principale"
+      },
+      "location": {
+        "name": "Nom de l'établissement",
+        "namePlaceholder": "Établissement principal",
+        "radius": "Rayon de livraison (mètres)",
+        "city": "Ville",
+        "province": "Province",
+        "address": "Adresse",
+        "addressPlaceholder": "Rue, quartier",
+        "searchPlaceholder": "Commencez à saisir votre adresse, ex. Rue 123, Hamdallaye, Bamako",
+        "mapHint": "Recherchez votre adresse ci-dessus, ou déplacez la carte pour que le repère indique exactement votre établissement.",
+        "mapUnavailable": "La carte est indisponible car aucune clé Google Maps n'est configurée.",
+        "searchUnavailable": "Les suggestions d'adresse sont indisponibles pour le moment. Déplacez la carte pour placer votre repère.",
+        "searchFailed": "Impossible de charger cette adresse. Essayez une autre suggestion ou utilisez directement la carte.",
+        "hours": {
+          "title": "Horaires d'ouverture",
+          "applyAll": "Appliquer le premier jour ouvert à tous",
+          "open": "{day} ouvert",
+          "closed": "Fermé",
+          "to": "à",
+          "nextDay": "lendemain",
+          "opensAt": "{day}, heure d'ouverture",
+          "closesAt": "{day}, heure de fermeture"
+        }
+      },
+      "owner": {
+        "fullName": "Nom complet du propriétaire",
+        "idType": "Type de pièce d'identité",
+        "selectIdType": "Sélectionnez le type de pièce",
+        "types": {
+          "NATIONAL_ID": "Carte d'identité nationale",
+          "PASSPORT": "Passeport"
+        }
+      },
+      "documents": {
+        "certificate": "Certificat d'immatriculation de l'entreprise",
+        "logo": "Logo de l'entreprise (facultatif)",
+        "idFront": "Pièce d'identité (recto)",
+        "idBack": "Pièce d'identité (verso)"
+      },
+      "review": {
+        "business": "Activité",
+        "location": "Établissement",
+        "ownerDocuments": "Propriétaire et documents",
+        "legalName": "Raison sociale",
+        "displayName": "Nom affiché",
+        "phone": "Téléphone",
+        "email": "E-mail",
+        "type": "Type d'activité",
+        "extraCategories": "Catégories supplémentaires",
+        "suggested": "Catégories suggérées",
+        "locationName": "Nom",
+        "address": "Adresse",
+        "city": "Ville",
+        "province": "Province",
+        "coordinates": "Coordonnées",
+        "radius": "Rayon de livraison",
+        "hours": "Horaires d'ouverture",
+        "ownerName": "Nom du propriétaire",
+        "idType": "Type de pièce",
+        "logo": "Logo",
+        "certificate": "Certificat",
+        "idFront": "Pièce, recto",
+        "idBack": "Pièce, verso",
+        "confirm": "En soumettant, vous confirmez que les informations ci-dessus sont exactes à votre connaissance."
+      },
+      "submit": "Soumettre la candidature",
+      "submitting": "Envoi…",
+      "locationFailed": "Votre entreprise a été enregistrée, mais nous n'avons pas pu enregistrer votre établissement : {reason}",
+      "retryLocation": "Réessayer l'enregistrement de l'établissement",
+      "retrying": "Nouvelle tentative…",
+      "done": {
+        "title": "Candidature reçue",
+        "body": "Notre équipe va examiner votre entreprise et vos documents. Vous serez informé de la décision, avec un motif si un point doit être corrigé. Connectez-vous à l'espace vendeur avec votre numéro pour suivre l'état de votre dossier.",
+        "panel": "Ouvrir l'espace vendeur",
+        "home": "Retour à l'accueil"
+      },
+      "linked": {
+        "title": "Vous avez déjà un compte vendeur Amansi",
+        "body": "Ce numéro de téléphone est déjà lié à une entreprise. Connectez-vous à l'espace vendeur pour la gérer.",
+        "panel": "Ouvrir l'espace vendeur"
+      }
+    },
+    "rider": {
+      "steps": {
+        "personal": "Vous",
+        "vehicle": "Véhicule",
+        "documents": "Documents",
+        "account": "Mot de passe"
+      },
+      "personal": {
+        "title": "Informations personnelles",
+        "intro": "Saisissez votre prénom et votre nom exactement comme sur votre carte d'identité ou votre passeport.",
+        "firstName": "Prénom",
+        "lastName": "Nom",
+        "province": "Province",
+        "city": "Ville",
+        "emergencyTitle": "Contact d'urgence",
+        "contactName": "Nom du contact",
+        "relationship": "Lien de parenté (ex. frère)",
+        "contactPhone": "Numéro de téléphone du contact"
+      },
+      "vehicle": {
+        "title": "Véhicule et pièce d'identité",
+        "nationalId": "Numéro de carte d'identité nationale",
+        "vehicleType": "Type de véhicule",
+        "types": {
+          "BICYCLE": "Vélo",
+          "MOTORCYCLE": "Moto",
+          "CAR": "Voiture"
+        },
+        "plate": "Numéro de plaque d'immatriculation",
+        "color": "Couleur du véhicule"
+      },
+      "documents": {
+        "title": "Téléversez vos documents",
+        "intro": "Fournissez des photos nettes des documents suivants. PDF, JPG ou PNG, jusqu'à 10 Mo chacun.",
+        "uploading": "Téléversement…",
+        "uploaded": "Téléversé",
+        "choose": "Choisir un fichier",
+        "optional": "facultatif",
+        "remaining": "Téléversez tous les documents obligatoires pour continuer.",
+        "items": {
+          "PROFILE_PHOTO": {
+            "title": "Photo personnelle",
+            "hint": "Une photo nette de votre visage"
+          },
+          "NATIONAL_ID_FRONT": {
+            "title": "Carte d'identité, recto",
+            "hint": "Recto de votre pièce d'identité valide"
+          },
+          "NATIONAL_ID_BACK": {
+            "title": "Carte d'identité, verso",
+            "hint": "Verso de votre pièce d'identité valide"
+          },
+          "LICENSE_FRONT": {
+            "title": "Permis de conduire, recto",
+            "hint": "Recto de votre permis de conduire valide"
+          },
+          "LICENSE_BACK": {
+            "title": "Permis de conduire, verso",
+            "hint": "Verso de votre permis de conduire valide"
+          },
+          "VEHICLE_REGISTRATION": {
+            "title": "Carte grise",
+            "hint": "Document officiel d'immatriculation"
+          },
+          "INSURANCE": {
+            "title": "Assurance du véhicule",
+            "hint": "Document d'assurance valide"
+          }
+        }
+      },
+      "account": {
+        "title": "Créez votre mot de passe",
+        "intro": "Vous utiliserez ce mot de passe pour vous connecter à votre compte livreur.",
+        "password": "Mot de passe",
+        "confirmPassword": "Confirmer le mot de passe",
+        "consentsTitle": "Accords et consentements",
+        "terms": "J'accepte les Conditions d'utilisation",
+        "privacy": "J'accepte la Politique de confidentialité",
+        "conduct": "J'accepte le Code de conduite",
+        "goodStanding": "Je déclare être en règle",
+        "submit": "Soumettre l'inscription",
+        "submitting": "Envoi…",
+        "consentsRequired": "Acceptez tous les accords pour soumettre."
+      },
+      "status": {
+        "pending": {
+          "title": "Candidature reçue",
+          "body": "Notre équipe examine vos documents. Vous serez informé de la décision. Une fois approuvé, connectez-vous à l'application livreur Amansi avec votre numéro de téléphone."
+        },
+        "rejected": {
+          "title": "Candidature non approuvée",
+          "intro": "Votre candidature n'a pas été approuvée pour le motif suivant :"
+        },
+        "suspended": {
+          "title": "Compte suspendu",
+          "intro": "Votre compte a été suspendu pour le motif suivant :"
+        },
+        "deactivated": {
+          "title": "Compte désactivé",
+          "intro": "Votre compte a été désactivé pour le motif suivant :"
+        },
+        "approved": {
+          "title": "Vous êtes déjà livreur Amansi",
+          "body": "Ce numéro de téléphone correspond à un compte livreur approuvé. Connectez-vous à l'application livreur Amansi pour passer en ligne."
+        },
+        "noReason": "Veuillez contacter le support pour plus de détails.",
+        "correction": "Pour corriger votre candidature, ouvrez l'application livreur Amansi et connectez-vous avec votre numéro de téléphone.",
+        "home": "Retour à l'accueil",
+        "support": "Contacter le support"
+      }
+    }
+  },
+  "partnerUp": {
+    "meta": {
+      "title": "Devenir partenaire d'Amansi",
+      "description": "Entreprises, marques, flottes et institutions : construisez un partenariat avec Amansi, la place de marché alimentaire made in Mali."
+    },
+    "hero": {
+      "eyebrow": "Devenir partenaire",
+      "title": "Grandissons avec Amansi.",
+      "body": "Amansi relie restaurants, livreurs et clients partout au Mali. Si votre organisation peut nous aider à mieux les servir, ou à les atteindre, parlons-en."
+    },
+    "ways": {
+      "title": "Les façons de s'associer",
+      "items": [
+        {
+          "title": "Entreprises et bureaux",
+          "body": "Des repas pour votre équipe, livrés à l'heure. Dites-nous votre taille et nous construisons la solution avec vous."
+        },
+        {
+          "title": "Marques et fournisseurs",
+          "body": "Présentez vos produits aux restaurants et aux clients d'Amansi, ou approvisionnez les cuisines qui vendent chez nous."
+        },
+        {
+          "title": "Flottes et associations de transport",
+          "body": "Apportez vos livreurs et vos véhicules. Chaque livreur postule et est vérifié individuellement."
+        },
+        {
+          "title": "Institutions, ONG et médias",
+          "body": "Programmes communautaires, formation, parrainage et couverture. Nous privilégions les projets concrets."
+        }
+      ]
+    },
+    "principles": {
+      "title": "Notre manière de travailler",
+      "items": [
+        {
+          "title": "D'abord une conversation",
+          "body": "Nous commençons par un appel ou un message pour comprendre ce que vous voulez accomplir."
+        },
+        {
+          "title": "Des conditions claires, par écrit",
+          "body": "Le périmètre, la durée et l'argent sont validés par écrit avant tout lancement."
+        },
+        {
+          "title": "Local d'abord",
+          "body": "Nous favorisons les partenariats qui créent du travail et des revenus au Mali."
+        }
+      ]
+    },
+    "process": {
+      "title": "Du premier message au lancement",
+      "items": [
+        {
+          "title": "Présentez-vous",
+          "body": "Envoyez le formulaire ci-dessous. Il ouvre WhatsApp ou votre application e-mail, prêt à envoyer."
+        },
+        {
+          "title": "Nous répondons",
+          "body": "Un membre de l'équipe vous contacte pour échanger sur vos objectifs et sur ce qui est possible."
+        },
+        {
+          "title": "Accord et démarrage",
+          "body": "Nous convenons des conditions et commençons par une première étape simple et mesurable."
+        }
+      ]
+    },
+    "form": {
+      "title": "Lancer un partenariat",
+      "organisation": "Organisation",
+      "name": "Votre nom",
+      "role": "Votre fonction",
+      "email": "E-mail",
+      "phone": "Téléphone (facultatif)",
+      "type": "Type de partenariat",
+      "types": {
+        "company": "Entreprise ou bureau",
+        "brand": "Marque ou fournisseur",
+        "fleet": "Flotte ou association de transport",
+        "institution": "Institution, ONG ou média",
+        "other": "Autre chose"
+      },
+      "message": "Que souhaitez-vous faire ensemble ?",
+      "sendWhatsapp": "Envoyer sur WhatsApp",
+      "sendEmail": "Envoyer par e-mail",
+      "note": "Votre message s'ouvre dans WhatsApp ou votre application e-mail, prêt à envoyer. Rien n'est enregistré sur ce site.",
+      "greetingLine": "Nouvelle demande de partenariat depuis le site Amansi"
+    },
+    "cta": {
+      "title": "Vous préférez parler d'abord ?",
+      "body": "Appelez-nous ou écrivez-nous, nous répondons le plus vite possible.",
+      "contact": "Contacter l'équipe"
+    }
+  }
+}

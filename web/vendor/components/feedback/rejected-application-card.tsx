@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { FilePenLine, LifeBuoy, LogOut, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DeleteAccountDialog } from "@/components/account/delete-account-dialog";
 import { LogoutDialog } from "@/components/layout/logout-dialog";
 import { RESUBMIT_PATH } from "@/lib/auth/constants";
 
@@ -18,6 +19,7 @@ export function RejectedApplicationCard({
   canResubmit: boolean;
 }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   return (
     <div className="flex min-h-svh flex-col items-center justify-center gap-8 px-4 py-12">
@@ -65,10 +67,14 @@ export function RejectedApplicationCard({
             <LogOut className="size-4" />
             Logout
           </Button>
+          <Button variant="ghost" size="sm" className="text-destructive" onClick={() => setDeleteOpen(true)}>
+            Delete account
+          </Button>
         </div>
       </div>
 
       <LogoutDialog open={confirmOpen} onOpenChange={setConfirmOpen} />
+      <DeleteAccountDialog open={deleteOpen} onOpenChange={setDeleteOpen} />
     </div>
   );
 }

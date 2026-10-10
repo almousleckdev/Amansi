@@ -1,0 +1,17 @@
+export const PUBLIC_ROUTES = [
+  "",
+  "/customers",
+  "/business",
+  "/partners",
+  "/partner-up",
+  "/about",
+  "/contact",
+  "/help",
+  "/apply",
+  "/apply/vendor",
+  "/apply/rider",
+  "/legal/privacy",
+  "/legal/terms",
+  "/legal/refunds",
+  "/legal/cookies",
+] as const;

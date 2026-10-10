@@ -1,0 +1,37 @@
+FROM node:22-alpine AS base
+ENV PNPM_HOME=/pnpm
+ENV PATH=$PNPM_HOME:$PATH
+RUN corepack enable
+
+FROM base AS build
+ARG APP
+WORKDIR /repo
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY web/admin/package.json web/admin/package.json
+COPY web/vendor/package.json web/vendor/package.json
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --filter ./web/${APP}...
+COPY web/${APP} web/${APP}
+ARG NEXT_PUBLIC_API_BASE_URL
+ARG NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
+ARG NEXT_PUBLIC_FIREBASE_API_KEY
+ARG NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+ARG NEXT_PUBLIC_FIREBASE_PROJECT_ID
+ARG NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+ARG NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+ARG NEXT_PUBLIC_FIREBASE_APP_ID
+ARG NEXT_PUBLIC_FIREBASE_VAPID_KEY
+RUN pnpm --filter ./web/${APP} build
+
+FROM node:22-alpine AS runtime
+ARG APP
+ENV NODE_ENV=production
+ENV HOSTNAME=0.0.0.0
+ENV APP_DIR=web/${APP}
+WORKDIR /app
+RUN addgroup -S amansi && adduser -S amansi -G amansi
+COPY --from=build --chown=amansi:amansi /repo/web/${APP}/.next/standalone ./
+COPY --from=build --chown=amansi:amansi /repo/web/${APP}/.next/static ./web/${APP}/.next/static
+COPY --from=build --chown=amansi:amansi /repo/web/${APP}/public ./web/${APP}/public
+USER amansi
+EXPOSE 3000
+CMD ["sh", "-c", "node ${APP_DIR}/server.js"]

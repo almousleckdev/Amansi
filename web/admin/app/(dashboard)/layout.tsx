@@ -8,17 +8,16 @@ import { ChatProvider } from "@/components/chat/chat-provider";
 import { PushManager } from "@/components/push/push-manager";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import { apiFetch } from "@/lib/api/server";
-import { SESSION_EXPIRED_PATH } from "@/lib/auth/constants";
+import { SESSION_EXPIRED_PATH, SESSION_REFRESH_PATH } from "@/lib/auth/constants";
 import type { AdminProfile } from "@/lib/auth/admin-profile";
 import { ApiError } from "@/types/api-error";
 
 async function loadProfile(): Promise<AdminProfile> {
   try {
-    return await apiFetch<AdminProfile>("/api/v1/admin/users/me");
+    return await apiFetch<AdminProfile>("/api/v1/admin/users/me", { refreshOnUnauthorized: false });
   } catch (error) {
-    if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
-      redirect(SESSION_EXPIRED_PATH);
-    }
+    if (error instanceof ApiError && error.status === 401) redirect(SESSION_REFRESH_PATH);
+    if (error instanceof ApiError && error.status === 403) redirect(SESSION_EXPIRED_PATH);
     throw error;
   }
 }

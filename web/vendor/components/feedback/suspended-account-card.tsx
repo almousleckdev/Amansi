@@ -5,6 +5,7 @@ import Image from "next/image";
 import { LifeBuoy, LogOut, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SubscriptionNotice } from "@/components/subscription/subscription-notice";
+import { DeleteAccountDialog } from "@/components/account/delete-account-dialog";
 import { LogoutDialog } from "@/components/layout/logout-dialog";
 import type { BusinessStatus } from "@/lib/auth/business-status";
 
@@ -38,6 +39,7 @@ export function SuspendedAccountCard({
   reason: string | null;
 }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const copy = COPY[status as RestrictedStatus] ?? COPY.SUSPENDED;
 
   return (
@@ -68,10 +70,14 @@ export function SuspendedAccountCard({
             <LogOut className="size-4" />
             Logout
           </Button>
+          <Button variant="ghost" size="sm" className="text-destructive" onClick={() => setDeleteOpen(true)}>
+            Delete account
+          </Button>
         </div>
       </div>
 
       <LogoutDialog open={confirmOpen} onOpenChange={setConfirmOpen} />
+      <DeleteAccountDialog open={deleteOpen} onOpenChange={setDeleteOpen} />
     </div>
   );
 }
