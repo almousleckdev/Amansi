@@ -19,10 +19,12 @@ class HistoryListController extends AutoDisposeFamilyAsyncNotifier<HistoryListSt
     final current = state.valueOrNull;
     if (current == null) return;
     state = AsyncData(
-      current.copyWith(items: [
-        for (final entry in current.items)
-          if (entry.deliveryId != deliveryId) entry,
-      ]),
+      current.copyWith(
+        items: [
+          for (final entry in current.items)
+            if (entry.deliveryId != deliveryId) entry,
+        ],
+      ),
     );
   }
 

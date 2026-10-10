@@ -115,9 +115,8 @@ class _GoogleDriverMapState extends State<GoogleDriverMap> with SingleTickerProv
     if (moved) _frame();
   }
 
-  (double, double)? _targetOf(MapViewData data) => data.route.isEmpty
-      ? null
-      : (data.route.last.latitude, data.route.last.longitude);
+  (double, double)? _targetOf(MapViewData data) =>
+      data.route.isEmpty ? null : (data.route.last.latitude, data.route.last.longitude);
 
   @override
   void dispose() {

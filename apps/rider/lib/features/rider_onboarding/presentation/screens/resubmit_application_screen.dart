@@ -22,10 +22,8 @@ class ResubmitApplicationScreen extends ConsumerWidget {
             .watch(applicationProfileProvider(token))
             .when(
               loading: () => const Padding(padding: EdgeInsets.all(AmansiSpacing.m), child: ShimmerCard()),
-              error: (error, _) => ErrorRetryView(
-                error: error,
-                onRetry: () => ref.invalidate(applicationProfileProvider(token)),
-              ),
+              error: (error, _) =>
+                  ErrorRetryView(error: error, onRetry: () => ref.invalidate(applicationProfileProvider(token))),
               data: (profile) => ApplicationCorrectionForm(token: token, profile: profile),
             ),
       ),

@@ -1,4 +1,6 @@
+import 'package:amansi_crash/amansi_crash.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -15,6 +17,10 @@ Future<void> main() async {
   await initializeDateFormatting();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  final crashReporter = CrashlyticsReporter();
+  await crashReporter.configure(enabled: kReleaseMode);
+  CrashReporting.install(crashReporter);
 
   final envConfig = EnvConfig.fromDartDefines();
 

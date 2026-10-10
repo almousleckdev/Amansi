@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/transaction_dto.dart';
+import '../../data/transaction_kind.dart';
 import '../../data/withdrawal_status.dart';
 
 class TransactionTile extends StatelessWidget {
@@ -20,13 +21,24 @@ class TransactionTile extends StatelessWidget {
     final credit = transaction.isCredit;
     final moment = transaction.occurredAt.toLocal();
     final when = '${DateFormat.yMMMd(localeName).format(moment)} • ${DateFormat.Hm(localeName).format(moment)}';
-    final title = credit ? l10n.transactionDelivery(transaction.reference) : l10n.transactionWithdrawal;
+    final title = switch (transaction.kind) {
+      TransactionKind.earning => l10n.transactionDelivery(transaction.reference),
+      TransactionKind.tip => l10n.transactionTip(transaction.reference),
+      TransactionKind.withdrawal => l10n.transactionWithdrawal,
+    };
     final status = transaction.withdrawalStatus;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s),
       child: Row(
         children: [
-          AmansiIconBadge(icon: credit ? AmansiIcons.deliveries : AmansiIcons.wallet, size: _badgeSize),
+          AmansiIconBadge(
+            icon: switch (transaction.kind) {
+              TransactionKind.earning => AmansiIcons.deliveries,
+              TransactionKind.tip => AmansiIcons.favoriteFilled,
+              TransactionKind.withdrawal => AmansiIcons.wallet,
+            },
+            size: _badgeSize,
+          ),
           const SizedBox(width: AmansiSpacing.s + AmansiSpacing.xs),
           Expanded(
             child: Column(

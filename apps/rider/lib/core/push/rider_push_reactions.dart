@@ -20,6 +20,12 @@ class RiderPushReactions {
   final BuildContext context;
   final WidgetRef ref;
 
+  bool shouldDisplay(PushTap push) {
+    final conversationId = push.conversationId;
+    if (push.type != 'CHAT_MESSAGE' || conversationId == null) return true;
+    return !ref.exists(conversationProvider(conversationId));
+  }
+
   void onArrival(PushTap push) {
     ref.invalidate(unreadCountProvider);
     ref.invalidate(notificationListProvider);

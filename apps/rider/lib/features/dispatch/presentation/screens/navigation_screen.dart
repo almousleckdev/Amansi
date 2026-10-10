@@ -30,7 +30,7 @@ class NavigationScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final delivery = ref.watch(currentDeliveryProvider).valueOrNull;
-    if (delivery == null) return const Scaffold(backgroundColor: AmansiColors.surfaceMuted);
+    if (delivery == null) return const Scaffold(backgroundColor: AmansiColors.surface);
     final live = ref.watch(driverPositionProvider).valueOrNull;
     final reported = ref.watch(presenceProvider).valueOrNull?.position;
     final driver = live != null

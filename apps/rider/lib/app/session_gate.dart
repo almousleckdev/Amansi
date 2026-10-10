@@ -6,7 +6,6 @@ import '../core/session/session_controller.dart';
 import '../core/session/session_state.dart';
 import '../core/widgets/error_retry_view.dart';
 import '../features/notifications/presentation/providers/unread_count_provider.dart';
-import '../features/rider_onboarding/presentation/screens/rider_onboarding_flow.dart';
 import 'rider_shell.dart';
 
 class SessionGate extends ConsumerWidget {
@@ -31,7 +30,7 @@ class SessionGate extends ConsumerWidget {
           ),
           data: (state) => switch (state) {
             SessionState.signedIn => const RiderShell(),
-            SessionState.signedOut => RiderOnboardingFlow(onApproved: () {}),
+            SessionState.signedOut => const RiderShell(),
           },
         );
   }

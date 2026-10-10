@@ -56,7 +56,7 @@ class EarningsScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.all(AmansiSpacing.m),
             children: [
-              EarningsHeroCard(period: period, earning: value.earning, deliveries: value.deliveries),
+              EarningsHeroCard(period: period, earning: value.earning, tips: value.tips, deliveries: value.deliveries),
               const SizedBox(height: AmansiSpacing.m),
               AmansiTabBar(
                 labels: [l10n.periodToday, l10n.periodWeek, l10n.periodMonth],

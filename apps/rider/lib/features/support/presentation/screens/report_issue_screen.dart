@@ -10,10 +10,12 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/support_category.dart';
 
 class ReportIssueScreen extends ConsumerStatefulWidget {
-  const ReportIssueScreen({super.key, required this.category, this.deliveryId});
+  const ReportIssueScreen({super.key, required this.category, this.deliveryId, this.title, this.hint});
 
   final SupportCategory category;
   final String? deliveryId;
+  final String? title;
+  final String? hint;
 
   @override
   ConsumerState<ReportIssueScreen> createState() => _ReportIssueScreenState();
@@ -59,13 +61,13 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return RiderPage(
-      title: _title(l10n),
+      title: widget.title ?? _title(l10n),
       showBack: true,
       body: ListView(
         padding: const EdgeInsets.all(AmansiSpacing.m),
         children: [
           AmansiInput(
-            hintText: l10n.reportIssueHint,
+            hintText: widget.hint ?? l10n.reportIssueHint,
             controller: _controller,
             style: AmansiInputStyle.plain,
             minLines: 5,

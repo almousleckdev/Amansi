@@ -35,6 +35,7 @@ String localizeApiError(BuildContext context, ApiException exception, {String? i
 }
 
 String? _messageForCode(AppLocalizations l10n, String? code) => switch (code) {
+  'PASSWORD_CONFIRMATION_FAILED' => l10n.errorPasswordConfirmationFailed,
   'DRIVER_NOT_APPROVED' => l10n.errorDriverNotApproved,
   'DRIVER_ON_DELIVERY' => l10n.errorDriverOnDelivery,
   'DRIVER_NOT_AVAILABLE' => l10n.errorDriverNotAvailable,
@@ -50,5 +51,7 @@ String? _messageForCode(AppLocalizations l10n, String? code) => switch (code) {
   'INSUFFICIENT_BALANCE' => l10n.errorInsufficientBalance,
   'PAYOUT_ACCOUNT_RECENTLY_CHANGED' => l10n.errorPayoutAccountRecentlyChanged,
   'PAYOUT_ACCOUNT_REQUIRED' => l10n.errorPayoutAccountRequired,
+  'ACCOUNT_DELETION_BLOCKED_ACTIVE_DELIVERY' => l10n.errorDeleteBlockedActiveDelivery,
+  'ACCOUNT_DELETION_BLOCKED_UNPAID_EARNINGS' => l10n.errorDeleteBlockedUnpaidEarnings,
   _ => null,
 };

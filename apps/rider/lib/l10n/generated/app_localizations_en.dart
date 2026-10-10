@@ -15,12 +15,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorGeneric => 'Something went wrong. Please try again.';
 
   @override
-  String get accountRemoved =>
-      'This account has been removed. Please contact support.';
+  String get accountRemoved => 'This account has been removed. Please contact support.';
 
   @override
-  String get networkError =>
-      'Couldn\'t connect. Check your internet connection.';
+  String get networkError => 'Couldn\'t connect. Check your internet connection.';
 
   @override
   String get rateLimited => 'Too many attempts. Try again in a few minutes.';
@@ -115,8 +113,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setPasswordTitle => 'Create a password';
 
   @override
-  String get setPasswordDescription =>
-      'Add a password to log in faster next time. You can also skip this step.';
+  String get setPasswordDescription => 'Add a password to log in faster next time. You can also skip this step.';
 
   @override
   String get newPasswordHint => 'New password';
@@ -140,11 +137,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get linkPhoneTitle => 'Verify your number';
 
   @override
-  String get linkPhoneDescription =>
-      'To continue, please verify your phone number.';
-
-  @override
-  String get featureComingSoonMessage => 'This feature is coming soon';
+  String get linkPhoneDescription => 'To continue, please verify your phone number.';
 
   @override
   String get homeTabLabel => 'Home';
@@ -240,38 +233,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationPermissionDenied => 'Allow location access to go online.';
 
   @override
-  String get locationPermissionBlocked =>
-      'Location is turned off for Amansi. Turn it on in settings.';
+  String get locationPermissionBlocked => 'Location is turned off for Amansi. Turn it on in settings.';
 
   @override
-  String get locationServiceOff =>
-      'Turn on your phone\'s location to go online.';
+  String get locationServiceOff => 'Turn on your phone\'s location to go online.';
 
   @override
   String get openSettingsAction => 'Settings';
 
   @override
-  String get errorDriverNotApproved =>
-      'Your account has not been approved yet.';
+  String get errorDriverNotApproved => 'Your account has not been approved yet.';
 
   @override
-  String get errorDriverOnDelivery =>
-      'Finish the current delivery before going offline.';
+  String get errorDriverOnDelivery => 'Finish the current delivery before going offline.';
 
   @override
   String get errorOfferUnavailable => 'This request is no longer available.';
 
   @override
-  String get errorDriverNotAvailable =>
-      'You are not available for this delivery.';
+  String get errorDriverNotAvailable => 'You are not available for this delivery.';
 
   @override
-  String get errorDeliveryStateConflict =>
-      'This delivery has changed. It was refreshed.';
+  String get errorDeliveryStateConflict => 'This delivery has changed. It was refreshed.';
 
   @override
-  String get errorWrongDeliveryCode =>
-      'The code is wrong. Ask the customer for it again.';
+  String get errorWrongDeliveryCode => 'The code is wrong. Ask the customer for it again.';
 
   @override
   String get deliveryCodeLockedTitle => 'Delivery code locked';
@@ -283,24 +269,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deliveryCodeLockedCallSupport => 'Call support';
 
   @override
-  String get errorDeliveryCodeLocked =>
-      'Too many wrong codes. Contact support to finish this delivery.';
+  String get errorDeliveryCodeLocked => 'Too many wrong codes. Contact support to finish this delivery.';
 
   @override
-  String get errorNotAtPickup =>
-      'You are not at the restaurant yet. Get closer to confirm your arrival.';
+  String get errorNotAtPickup => 'You are not at the restaurant yet. Get closer to confirm your arrival.';
 
   @override
-  String get errorNotAtDropoff =>
-      'You are not at the delivery address yet. Get closer to confirm your arrival.';
+  String get errorNotAtDropoff => 'You are not at the delivery address yet. Get closer to confirm your arrival.';
 
   @override
-  String get errorLocationUnavailable =>
-      'Your location is not available. Check that location sharing is on.';
+  String get errorLocationUnavailable => 'Your location is not available. Check that location sharing is on.';
 
   @override
-  String get errorDeliveryNotReleasable =>
-      'This delivery can no longer be given up.';
+  String get errorDeliveryNotReleasable => 'This delivery can no longer be given up.';
 
   @override
   String get errorSessionExpired => 'Your session expired. Sign in again.';
@@ -321,8 +302,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyRemoveTitle => 'Remove this delivery?';
 
   @override
-  String get historyRemoveMessage =>
-      'It disappears from your list. Your earnings are not affected.';
+  String get historyRemoveMessage => 'It disappears from your list. Your earnings are not affected.';
 
   @override
   String get historyRemoveAction => 'Remove';
@@ -481,12 +461,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String itemsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items',
-      one: '$count item',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count items', one: '$count item');
     return '$_temp0';
   }
 
@@ -579,6 +554,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String transactionTip(String reference) {
+    return 'Tip · #$reference';
+  }
+
+  @override
+  String earningsTipsLabel(String amount) {
+    return 'Tips $amount';
+  }
+
+  @override
+  String get notificationTipTitle => 'Tip received';
+
+  @override
+  String notificationTipBody(String reference, String amount) {
+    return 'Delivery #$reference • $amount';
+  }
+
+  @override
   String get transactionWithdrawal => 'Withdrawal';
 
   @override
@@ -594,8 +587,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noEarningsTitle => 'No earnings yet.';
 
   @override
-  String get noEarningsMessage =>
-      'Complete your first delivery to start earning.';
+  String get noEarningsMessage => 'Complete your first delivery to start earning.';
 
   @override
   String get withdrawalTitle => 'Withdraw earnings';
@@ -623,12 +615,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get errorWithdrawalBelowMinimum =>
-      'The amount is below the minimum withdrawal.';
+  String get errorWithdrawalBelowMinimum => 'The amount is below the minimum withdrawal.';
 
   @override
-  String get errorInsufficientBalance =>
-      'The amount is above your available balance.';
+  String get errorInsufficientBalance => 'The amount is above your available balance.';
 
   @override
   String get errorPayoutAccountRequired => 'Add a payout account first.';
@@ -718,6 +708,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get termsTitle => 'Terms of use';
 
   @override
+  String get linkOpenFailedMessage => 'Could not open the link. Check your connection and try again.';
+
+  @override
   String get logoutAction => 'Log out';
 
   @override
@@ -725,6 +718,373 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logoutConfirmMessage => 'Are you sure you want to log out?';
+
+  @override
+  String get deleteAccountAction => 'Delete account';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'This permanently erases your account and personal data: your name, phone number, identity and vehicle documents, photos, messages and payout details. Your past deliveries and payments stay in anonymous form for accounting. This cannot be undone.';
+
+  @override
+  String get deleteAccountPasswordMessage =>
+      'This permanently erases your account and personal data. Enter your password to confirm. This cannot be undone.';
+
+  @override
+  String get deleteAccountPasswordLabel => 'Password';
+
+  @override
+  String get errorPasswordConfirmationFailed => 'The password is incorrect. Your account was not deleted.';
+
+  @override
+  String get errorDeleteBlockedActiveDelivery =>
+      'You can\'t delete your account while a delivery is in progress. Finish it first, then try again.';
+
+  @override
+  String get errorDeleteBlockedUnpaidEarnings =>
+      'You can\'t delete your account while earnings are waiting to be paid out. Withdraw your balance and wait for pending withdrawals to be paid, then try again.';
+
+  @override
+  String get guestSignInAction => 'Sign in or apply';
+
+  @override
+  String get guestHomeTitle => 'Earn money delivering with Amansi';
+
+  @override
+  String get guestHomeSubtitle => 'Choose your hours, deliver meals around you and withdraw your earnings.';
+
+  @override
+  String get guestStepApply => 'Apply with your phone number and your documents';
+
+  @override
+  String get guestStepReview => 'Our team checks your application';
+
+  @override
+  String get guestStepEarn => 'Go online, accept deliveries and get paid';
+
+  @override
+  String get guestOrdersTitle => 'Your deliveries will appear here';
+
+  @override
+  String get guestOrdersMessage => 'Sign in to see the deliveries you have made.';
+
+  @override
+  String get guestEarningsTitle => 'Your earnings will appear here';
+
+  @override
+  String get guestEarningsMessage => 'Sign in to follow your balance and withdraw your earnings.';
+
+  @override
+  String get guestProfileTitle => 'Welcome to Amansi';
+
+  @override
+  String get guestProfileMessage => 'Sign in or apply to become a rider.';
+
+  @override
+  String get editProfileTitle => 'Edit my profile';
+
+  @override
+  String get editProfileRow => 'Edit my profile';
+
+  @override
+  String get profilePhotoChangeAction => 'Change photo';
+
+  @override
+  String get photoFromCamera => 'Take a photo';
+
+  @override
+  String get photoFromGallery => 'Choose from gallery';
+
+  @override
+  String get profileLocationTitle => 'Where you work';
+
+  @override
+  String get provinceLabel => 'Province';
+
+  @override
+  String get cityLabel => 'City';
+
+  @override
+  String get profileVehicleTitle => 'Vehicle';
+
+  @override
+  String get vehicleColorLabel => 'Vehicle colour';
+
+  @override
+  String get emergencyContactTitle => 'Emergency contact';
+
+  @override
+  String get emergencyNameLabel => 'Name';
+
+  @override
+  String get emergencyRelationshipLabel => 'Relationship';
+
+  @override
+  String get emergencyPhoneLabel => 'Phone number';
+
+  @override
+  String get emergencyAddressLabel => 'Address (optional)';
+
+  @override
+  String get profileSavedMessage => 'Profile updated';
+
+  @override
+  String get photoUpdatedMessage => 'Photo updated';
+
+  @override
+  String get checkedInfoTitle => 'Checked by Amansi';
+
+  @override
+  String get checkedInfoNote =>
+      'Your name, ID, vehicle type, plate number and documents were checked by our team. To change them, send a request and we will check the new details.';
+
+  @override
+  String get checkedNameLabel => 'Name';
+
+  @override
+  String get checkedPhoneLabel => 'Phone';
+
+  @override
+  String get checkedVehicleLabel => 'Vehicle';
+
+  @override
+  String get requestChangeAction => 'Request a change';
+
+  @override
+  String get requestChangeTitle => 'Request a change';
+
+  @override
+  String get requestChangeHint => 'Tell us what to change, for example your plate number or your ID.';
+
+  @override
+  String get requiredFieldMessage => 'Required';
+
+  @override
+  String get onbDocCommercialPermit => 'Commercial permit';
+
+  @override
+  String get docStatusValid => 'Valid';
+
+  @override
+  String get docStatusExpiringSoon => 'Expires soon';
+
+  @override
+  String get docStatusExpired => 'Expired';
+
+  @override
+  String get docStatusNoExpiry => 'No expiry date';
+
+  @override
+  String get docStatusMissing => 'Missing';
+
+  @override
+  String docExpiresOn(Object date) {
+    return 'Expires on $date';
+  }
+
+  @override
+  String get docUploadNew => 'Upload a new one';
+
+  @override
+  String get docAddExpiry => 'Add expiry date';
+
+  @override
+  String get docPickExpiryDone => 'Done';
+
+  @override
+  String get docRenewedMessage => 'Document sent. Our team has been told.';
+
+  @override
+  String get docExpirySavedMessage => 'Expiry date saved';
+
+  @override
+  String get docsIntro => 'Keep your documents valid so you can keep delivering. Upload a new one when it is renewed.';
+
+  @override
+  String get docIdentityNote => 'Your ID card was checked by our team. To change it, send a request.';
+
+  @override
+  String get notificationSettingsTitle => 'Notification settings';
+
+  @override
+  String get pushToggleTitle => 'Push notifications';
+
+  @override
+  String get pushToggleSubtitle => 'New deliveries, earnings, withdrawals and messages';
+
+  @override
+  String get pushStatusAllowed => 'Allowed on this phone';
+
+  @override
+  String get pushStatusBlocked => 'Blocked in your phone settings';
+
+  @override
+  String get pushStatusNotAsked => 'Your phone has not been asked yet';
+
+  @override
+  String get pushBlockedHint =>
+      'Notifications are blocked for Amansi Rider on this phone. Turn them on in the phone settings to receive new deliveries.';
+
+  @override
+  String get pushOffWarning => 'While push is off you will not be told about new deliveries when the app is closed.';
+
+  @override
+  String get openPhoneSettingsAction => 'Open phone settings';
+
+  @override
+  String get onbContinue => 'Continue';
+
+  @override
+  String get onbPersonalTitle => 'Personal Information';
+
+  @override
+  String get onbPersonalIntro =>
+      'Please enter your first and last name exactly as they appear on your ID card or passport.';
+
+  @override
+  String get onbFirstName => 'First Name';
+
+  @override
+  String get onbLastName => 'Last Name';
+
+  @override
+  String get onbProvince => 'Province';
+
+  @override
+  String get onbCity => 'City';
+
+  @override
+  String get onbEmergencyTitle => 'Emergency Contact';
+
+  @override
+  String get onbContactName => 'Contact Name';
+
+  @override
+  String get onbRelationship => 'Relationship (e.g., Brother)';
+
+  @override
+  String get onbContactPhone => 'Contact Phone Number';
+
+  @override
+  String get onbNationalId => 'National ID Number';
+
+  @override
+  String get onbVehicleType => 'Vehicle Type';
+
+  @override
+  String get onbVehicleBike => 'Motorcycle / Bike';
+
+  @override
+  String get onbPlate => 'License Plate Number';
+
+  @override
+  String get onbColor => 'Vehicle Color';
+
+  @override
+  String get onbDocsTitle => 'Upload Documents';
+
+  @override
+  String get onbDocsIntro => 'Please provide clear photos of the following documents.';
+
+  @override
+  String get onbDocPhoto => 'Personal Photo';
+
+  @override
+  String get onbDocPhotoHint => 'A clear photo of your face';
+
+  @override
+  String get onbDocIdFront => 'ID Card - Front';
+
+  @override
+  String get onbDocIdFrontHint => 'Front side of your valid ID';
+
+  @override
+  String get onbDocIdBack => 'ID Card - Back';
+
+  @override
+  String get onbDocIdBackHint => 'Back side of your valid ID';
+
+  @override
+  String get onbDocLicenseFront => 'Driver\'s License - Front';
+
+  @override
+  String get onbDocLicenseFrontHint => 'Front of your valid driver\'s license';
+
+  @override
+  String get onbDocLicenseBack => 'Driver\'s License - Back';
+
+  @override
+  String get onbDocLicenseBackHint => 'Back of your valid driver\'s license';
+
+  @override
+  String get onbDocRegistration => 'Vehicle Registration';
+
+  @override
+  String get onbDocRegistrationHint => 'Official registration document';
+
+  @override
+  String get onbDocInsurance => 'Vehicle Insurance';
+
+  @override
+  String get onbDocInsuranceHint => 'Valid insurance document';
+
+  @override
+  String get onbCreatePassword => 'Create Password';
+
+  @override
+  String get onbPasswordIntro => 'This password will be used to log into your driver account.';
+
+  @override
+  String get onbConfirmPassword => 'Confirm Password';
+
+  @override
+  String get onbPasswordMismatch => 'Passwords do not match';
+
+  @override
+  String get onbAgreeTerms => 'I agree to the Terms of Service';
+
+  @override
+  String get onbAgreePrivacy => 'I agree to the Privacy Policy';
+
+  @override
+  String get onbAgreeConduct => 'I agree to the Code of Conduct';
+
+  @override
+  String get onbAgreeStanding => 'I declare that I am in good standing';
+
+  @override
+  String get onbSubmit => 'Submit Registration';
+
+  @override
+  String get onbRejectedTitle => 'Application Rejected';
+
+  @override
+  String get onbRejectedIntro => 'Your application was not approved for the following reason:';
+
+  @override
+  String get onbSuspendedTitle => 'Account Suspended';
+
+  @override
+  String get onbSuspendedIntro => 'Your account has been suspended for the following reason:';
+
+  @override
+  String get onbDeactivatedTitle => 'Account Deactivated';
+
+  @override
+  String get onbDeactivatedIntro => 'Your account has been deactivated for the following reason:';
+
+  @override
+  String get onbContactSupport => 'Please contact support for details.';
+
+  @override
+  String get onbWaitingTitle => 'Waiting for Approval';
+
+  @override
+  String get onbWaitingMessage =>
+      'Your registration has been submitted and your documents are being reviewed.\n\nYou will be notified when your account is approved. You cannot access delivery operations until approved.';
 
   @override
   String get languageFrench => 'Français';
@@ -773,8 +1133,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get deliveryCancelledMessage =>
-      'The customer cancelled this delivery.';
+  String get deliveryCancelledMessage => 'The customer cancelled this delivery.';
 
   @override
   String get notificationDeliveryAssignedTitle => 'Delivery assigned to you';
@@ -810,12 +1169,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String timeAgoDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count days ago',
-      one: '$count day ago',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count days ago', one: '$count day ago');
     return '$_temp0';
   }
 
@@ -901,8 +1255,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedbackReviewHint => 'Add a comment (optional)';
 
   @override
-  String get feedbackSentMessage =>
-      'Thank you. Your message reached the Amansi team.';
+  String get feedbackSentMessage => 'Thank you. Your message reached the Amansi team.';
 
   @override
   String get reportSentMessage => 'Your message was sent to support.';
@@ -935,60 +1288,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get faqQuestion4 => 'How do I contact support?';
 
   @override
-  String get faqAnswer4 =>
-      'Open Profile > Help and support, then call us or describe your problem.';
-
-  @override
-  String get termsSection1 => '1. Acceptance of the terms';
-
-  @override
-  String get termsSection2 => '2. Safety rules';
-
-  @override
-  String get termsSection3 => '3. Driver responsibilities';
-
-  @override
-  String get termsSection4 => '4. Payments and commissions';
-
-  @override
-  String get termsSection5 => '5. Termination';
-
-  @override
-  String get termsBody1 =>
-      'By using the Amansi Driver app you accept these terms.';
-
-  @override
-  String get termsBody2 =>
-      'Follow traffic laws and safety rules on every delivery.';
-
-  @override
-  String get termsBody3 =>
-      'You deliver complete orders on time and treat customers and restaurants with respect.';
-
-  @override
-  String get termsBody4 =>
-      'Your earnings are the delivery fee minus the Amansi commission shown in the app.';
-
-  @override
-  String get termsBody5 =>
-      'Amansi may suspend or close an account if the terms are not respected.';
-
-  @override
-  String get termsDraftNote => 'Draft text, pending approval.';
+  String get faqAnswer4 => 'Open Profile > Help and support, then call us or describe your problem.';
 
   @override
   String get emergencyTitle => 'Emergency';
 
   @override
-  String get emergencyMessage =>
-      'In case of an accident or immediate danger, contact us.';
+  String get emergencyMessage => 'In case of an accident or immediate danger, contact us.';
 
   @override
   String get callNowAction => 'Call now';
 
   @override
-  String get emergencyUnavailable =>
-      'The emergency number is not configured yet.';
+  String get emergencyUnavailable => 'The emergency number is not configured yet.';
 
   @override
   String get viewAllAction => 'View all';
@@ -1098,6 +1410,5 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resubmitInReviewTitle => 'Application resubmitted';
 
   @override
-  String get resubmitUploadFailed =>
-      'The document could not be uploaded. Check your connection and try again.';
+  String get resubmitUploadFailed => 'The document could not be uploaded. Check your connection and try again.';
 }

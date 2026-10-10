@@ -2,20 +2,26 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/account/ask_deletion_password.dart';
+import '../../../../core/network/api_error_localizer.dart';
+import '../../../../core/platform/open_website_page.dart';
+import '../../../../core/network/api_exception.dart';
 import '../../../../core/session/session_controller.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../core/widgets/menu_row.dart';
 import '../../../../core/widgets/rider_page.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../earnings/presentation/screens/payout_account_screen.dart';
+import '../../../notifications/presentation/screens/notification_settings_screen.dart';
 import '../../../notifications/presentation/screens/notifications_screen.dart';
 import '../../../settings/presentation/providers/locale_controller.dart';
-import '../../../settings/presentation/screens/language_screen.dart';
+import '../../../settings/presentation/actions/language_actions.dart';
 import '../../../support/presentation/screens/support_screen.dart';
-import '../../../support/presentation/screens/terms_screen.dart';
 import '../../data/driver_me_dto.dart';
 import '../providers/profile_provider.dart';
 import '../widgets/profile_header_card.dart';
+import 'documents_screen.dart';
+import 'edit_profile_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -31,6 +37,16 @@ class ProfileScreen extends ConsumerWidget {
       isDestructive: true,
     );
     if (confirmed) await ref.read(sessionProvider.notifier).signOut();
+  }
+
+  Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
+    final password = await askDeletionPassword(context);
+    if (password == null) return;
+    try {
+      await ref.read(sessionProvider.notifier).deleteAccount(password);
+    } on ApiException catch (error) {
+      if (context.mounted) showAmansiMessage(context, localizeApiError(context, error));
+    }
   }
 
   void _open(BuildContext context, Widget screen) {
@@ -59,7 +75,7 @@ class ProfileScreen extends ConsumerWidget {
         icon: AmansiIcons.settings,
         color: AmansiColors.surface,
         tooltip: l10n.languageTitle,
-        onPressed: () => _open(context, const LanguageScreen()),
+        onPressed: () => pickLanguage(context, ref),
       ),
       body: profile.when(
         loading: () => const Padding(padding: EdgeInsets.all(AmansiSpacing.m), child: ShimmerCard()),
@@ -69,11 +85,17 @@ class ProfileScreen extends ConsumerWidget {
           children: [
             ProfileHeaderCard(profile: value),
             const AmansiDivider(spacing: AmansiSpacing.m),
+            MenuRow(
+              icon: AmansiIcons.edit,
+              title: l10n.editProfileRow,
+              onTap: () => _open(context, const EditProfileScreen()),
+            ),
             if (value.vehicleType != null)
               MenuRow(icon: AmansiIcons.rider, title: l10n.myVehicle, subtitle: _vehicleSummary(l10n, value)),
             MenuRow(
               icon: AmansiIcons.document,
               title: l10n.documentsTitle,
+              onTap: () => _open(context, const DocumentsScreen()),
               badge: AmansiStatusPill(
                 label: value.isApproved ? l10n.documentsVerified : l10n.documentsPending,
                 tone: value.isApproved ? AmansiStatusTone.positive : AmansiStatusTone.neutral,
@@ -99,10 +121,15 @@ class ProfileScreen extends ConsumerWidget {
               onTap: () => _open(context, const NotificationsScreen()),
             ),
             MenuRow(
+              icon: AmansiIcons.settings,
+              title: l10n.notificationSettingsTitle,
+              onTap: () => _open(context, const NotificationSettingsScreen()),
+            ),
+            MenuRow(
               icon: AmansiIcons.language,
               title: l10n.languageTitle,
               trailingText: language.languageCode == 'fr' ? l10n.languageFrench : l10n.languageEnglish,
-              onTap: () => _open(context, const LanguageScreen()),
+              onTap: () => pickLanguage(context, ref),
             ),
             MenuRow(
               icon: AmansiIcons.support,
@@ -112,13 +139,24 @@ class ProfileScreen extends ConsumerWidget {
             MenuRow(
               icon: AmansiIcons.document,
               title: l10n.termsTitle,
-              onTap: () => _open(context, const TermsScreen()),
+              onTap: () => openWebsitePage(context, ref, '/legal/terms'),
+            ),
+            MenuRow(
+              icon: AmansiIcons.document,
+              title: l10n.privacyPolicy,
+              onTap: () => openWebsitePage(context, ref, '/legal/privacy'),
             ),
             MenuRow(
               icon: AmansiIcons.logout,
               title: l10n.logoutAction,
               destructive: true,
               onTap: () => _logout(context, ref),
+            ),
+            MenuRow(
+              icon: AmansiIcons.delete,
+              title: l10n.deleteAccountAction,
+              destructive: true,
+              onTap: () => _deleteAccount(context, ref),
             ),
           ],
         ),

@@ -1,6 +1,7 @@
 enum NotificationType {
   newDeliveryOffer('NEW_DELIVERY_OFFER'),
   earningAdded('EARNING_ADDED'),
+  tipReceived('TIP_RECEIVED'),
   withdrawalPaid('WITHDRAWAL_PAID'),
   withdrawalRejected('WITHDRAWAL_REJECTED'),
   deliveryCancelled('DELIVERY_CANCELLED'),

@@ -47,9 +47,7 @@ class _PasswordLoginStepState extends ConsumerState<PasswordLoginStep> {
       return;
     }
     final phone = toE164(_phoneController.text.trim());
-    await ref
-        .read(riderOnboardingProvider.notifier)
-        .loginWithPassword(phone, _passwordController.text);
+    await ref.read(riderOnboardingProvider.notifier).loginWithPassword(phone, _passwordController.text);
   }
 
   @override
@@ -57,18 +55,16 @@ class _PasswordLoginStepState extends ConsumerState<PasswordLoginStep> {
     ref.listen<RiderOnboardingState>(riderOnboardingProvider, (previous, next) {
       if (next.successEvent == 'loginWithPassword') {
         ref.read(riderOnboardingProvider.notifier).clearSuccess();
-        
+
         if (next.hasAccessToken) {
           ref.read(sessionProvider.notifier).signIn();
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute<void>(builder: (_) => const SessionGate()),
-            (route) => false,
-          );
+          Navigator.of(
+            context,
+          ).pushAndRemoveUntil(MaterialPageRoute<void>(builder: (_) => const SessionGate()), (route) => false);
         } else if (next.onboardingToken != null) {
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (_) => const WaitingApprovalStep()),
-            (route) => false,
-          );
+          Navigator.of(
+            context,
+          ).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const WaitingApprovalStep()), (route) => false);
         }
       }
     });
@@ -76,9 +72,8 @@ class _PasswordLoginStepState extends ConsumerState<PasswordLoginStep> {
     final authState = ref.watch(riderOnboardingProvider);
     final l10n = AppLocalizations.of(context);
 
-    final canSubmit = !authState.isLoading &&
-        _phoneController.text.trim().isNotEmpty &&
-        _passwordController.text.isNotEmpty;
+    final canSubmit =
+        !authState.isLoading && _phoneController.text.trim().isNotEmpty && _passwordController.text.isNotEmpty;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -100,39 +95,25 @@ class _PasswordLoginStepState extends ConsumerState<PasswordLoginStep> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           GestureDetector(
-                            onTap: () => Navigator.of(context).canPop()
-                                ? Navigator.of(context).pop()
-                                : null,
-                            child: const AmansiIcon(AmansiIcons.close,
-                              color: AmansiColors.primary,
-                              size: 32,
-                            ),
+                            onTap: () => Navigator.of(context).canPop() ? Navigator.of(context).pop() : null,
+                            child: const AmansiIcon(AmansiIcons.close, color: AmansiColors.primary, size: 32),
                           ),
                         ],
                       ),
                       const SizedBox(height: 60),
                       Text(
                         l10n.passwordLoginTitle,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black,
-                        ),
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w400, color: Colors.black),
                       ),
                       const SizedBox(height: 60),
 
-                      PhoneNumberField(
-                        controller: _phoneController,
-                        placeholder: l10n.phoneNumberHint,
-                      ),
+                      PhoneNumberField(controller: _phoneController, placeholder: l10n.phoneNumberHint),
                       const SizedBox(height: 16),
 
                       PasswordField(
                         controller: _passwordController,
                         placeholder: l10n.passwordHint,
-                        errorText: authState.error != null
-                            ? localizeApiError(context, authState.error!)
-                            : null,
+                        errorText: authState.error != null ? localizeApiError(context, authState.error!) : null,
                         textInputAction: TextInputAction.done,
                         onSubmitted: (_) => canSubmit ? _handleLogin() : null,
                       ),
@@ -144,10 +125,7 @@ class _PasswordLoginStepState extends ConsumerState<PasswordLoginStep> {
                         },
                         child: Text(
                           l10n.troubleLink,
-                          style: const TextStyle(
-                            color: AmansiColors.primary,
-                            fontSize: 13,
-                          ),
+                          style: const TextStyle(color: AmansiColors.primary, fontSize: 13),
                         ),
                       ),
 
@@ -155,8 +133,7 @@ class _PasswordLoginStepState extends ConsumerState<PasswordLoginStep> {
                       LegalConsentRow(
                         value: _consentAccepted,
                         controller: _consentController,
-                        onChanged: (value) =>
-                            setState(() => _consentAccepted = value),
+                        onChanged: (value) => setState(() => _consentAccepted = value),
                       ),
                       const SizedBox(height: 16),
                       SizedBox(

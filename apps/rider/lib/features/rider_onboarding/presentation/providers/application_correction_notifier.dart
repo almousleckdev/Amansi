@@ -24,7 +24,13 @@ class ApplicationCorrectionNotifier extends AutoDisposeFamilyNotifier<Applicatio
     state = state.copyWith(saving: true, clearError: true);
     final repository = ref.read(driverAuthRepositoryProvider);
     try {
-      await repository.updatePersonalInfo(correction.firstName, correction.lastName, correction.province, correction.city, arg);
+      await repository.updatePersonalInfo(
+        correction.firstName,
+        correction.lastName,
+        correction.province,
+        correction.city,
+        arg,
+      );
       await repository.updateEmergencyContact(
         correction.emergencyName,
         correction.emergencyRelationship,

@@ -6,12 +6,19 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/earnings_period.dart';
 
 class EarningsHeroCard extends StatelessWidget {
-  const EarningsHeroCard({super.key, required this.period, required this.earning, required this.deliveries});
+  const EarningsHeroCard({
+    super.key,
+    required this.period,
+    required this.earning,
+    required this.tips,
+    required this.deliveries,
+  });
 
   static const _badgeSize = 56.0;
 
   final EarningsPeriod period;
   final MoneyDto earning;
+  final MoneyDto tips;
   final int deliveries;
 
   @override
@@ -57,6 +64,22 @@ class EarningsHeroCard extends StatelessWidget {
                     Text(l10n.deliveriesCount(deliveries), style: const TextStyle(color: AmansiColors.textMuted)),
                   ],
                 ),
+                if (tips.amountMinorUnits > 0) ...[
+                  const SizedBox(height: AmansiSpacing.xs),
+                  Row(
+                    children: [
+                      const AmansiIcon(AmansiIcons.favoriteFilled, size: 16, color: AmansiColors.textMuted),
+                      const SizedBox(width: AmansiSpacing.xs),
+                      Flexible(
+                        child: Text(
+                          l10n.earningsTipsLabel(tips.format(localeName)),
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: AmansiColors.textMuted),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),

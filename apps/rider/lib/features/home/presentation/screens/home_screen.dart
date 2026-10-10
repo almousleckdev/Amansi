@@ -127,7 +127,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final summary = ref.watch(daySummaryProvider);
     final unread = (ref.watch(unreadCountProvider).valueOrNull ?? 0) > 0;
     return Scaffold(
-      backgroundColor: AmansiColors.surfaceMuted,
+      backgroundColor: AmansiColors.surface,
       body: presence.when(
         loading: () => const SafeArea(
           child: Padding(padding: EdgeInsets.all(AmansiSpacing.m), child: ShimmerCard()),

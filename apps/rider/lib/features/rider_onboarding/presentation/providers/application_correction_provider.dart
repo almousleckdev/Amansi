@@ -8,7 +8,5 @@ final applicationProfileProvider = FutureProvider.autoDispose.family<DriverProfi
   return ref.read(driverAuthRepositoryProvider).fetchProfile(token);
 });
 
-final applicationCorrectionProvider =
-    NotifierProvider.autoDispose.family<ApplicationCorrectionNotifier, ApplicationCorrectionState, String>(
-  ApplicationCorrectionNotifier.new,
-);
+final applicationCorrectionProvider = NotifierProvider.autoDispose
+    .family<ApplicationCorrectionNotifier, ApplicationCorrectionState, String>(ApplicationCorrectionNotifier.new);

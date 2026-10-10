@@ -100,6 +100,7 @@ Map<String, dynamic> daySummaryJson({int deliveries = 3, int earning = 7500, int
 Map<String, dynamic> earningsSummaryJson({
   int deliveries = 3,
   int earning = 7500,
+  int tips = 0,
   int available = 12350,
   int pending = 3850,
   int paidOut = 0,
@@ -107,6 +108,7 @@ Map<String, dynamic> earningsSummaryJson({
 }) => {
   'deliveries': deliveries,
   'earning': moneyJson(earning),
+  'tips': moneyJson(tips),
   'available': moneyJson(available),
   'pending': moneyJson(pending),
   'paidOut': moneyJson(paidOut),

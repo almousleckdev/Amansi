@@ -16,6 +16,11 @@ class FakeDriverAuthRepository implements DriverAuthRepository {
   }
 
   @override
+  Future<void> deleteAccount(String onboardingToken, String password) async {
+    calls.add('deleteAccount');
+  }
+
+  @override
   Future<DriverProfileDto> fetchProfile(String token) async => profile;
 
   @override

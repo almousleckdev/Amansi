@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/app/rider_shell.dart';
 import 'package:rider_app/app/rider_tab.dart';
 import 'package:rider_app/app/rider_tab_provider.dart';
+import 'package:rider_app/core/push/push_preference.dart';
 import 'package:rider_app/core/session/session_controller.dart';
 import 'package:rider_app/features/notifications/presentation/screens/notifications_screen.dart';
 
@@ -22,8 +23,8 @@ void main() {
     }
   }
 
-  Future<void> openShell(WidgetTester tester) async {
-    await app.pump(tester, const RiderShell());
+  Future<void> openShell(WidgetTester tester, {Map<String, Object> preferences = const {}}) async {
+    await app.pump(tester, const RiderShell(), preferences: preferences);
     await settle(tester);
   }
 
@@ -31,6 +32,23 @@ void main() {
     await openShell(tester);
 
     expect(app.pushApi.calls, ['register:token-1:ANDROID:fr']);
+  });
+
+  testWidgets('does not register when the rider turned push off in the settings', (tester) async {
+    await openShell(tester, preferences: {'amansi.driver.push.enabled': false});
+
+    expect(app.pushApi.calls, isEmpty);
+  });
+
+  testWidgets('turning push off in the settings removes this phone from the pushes', (tester) async {
+    await openShell(tester);
+    expect(app.pushApi.calls, ['register:token-1:ANDROID:fr']);
+
+    final container = ProviderScope.containerOf(tester.element(find.byType(RiderShell)));
+    await container.read(pushPreferenceProvider.notifier).setEnabled(false);
+    await settle(tester);
+
+    expect(app.pushApi.calls.last, 'unregister');
   });
 
   testWidgets('does not register when the rider refuses notifications', (tester) async {
@@ -49,6 +67,29 @@ void main() {
     await settle(tester);
 
     expect(app.notifications.calls.where((call) => call == 'unreadCount').length, greaterThan(before));
+  });
+
+  testWidgets('a push that arrives while the app is open is shown as a system alert', (tester) async {
+    await openShell(tester);
+
+    app.pushGateway.arrivalController.add(
+      const PushTap(type: 'NEW_DELIVERY_OFFER', title: 'Nouvelle livraison', body: 'Une livraison vous attend.'),
+    );
+    await settle(tester);
+
+    expect(app.alerts.shown.single.title, 'Nouvelle livraison');
+  });
+
+  testWidgets('tapping an alert the app showed is handled like a tapped push', (tester) async {
+    await openShell(tester);
+    final container = ProviderScope.containerOf(tester.element(find.byType(RiderShell)));
+    container.read(riderTabProvider.notifier).state = RiderTab.earnings;
+    await settle(tester);
+
+    app.alerts.tapController.add(const PushTap(type: 'NEW_DELIVERY_OFFER'));
+    await settle(tester);
+
+    expect(container.read(riderTabProvider), RiderTab.home);
   });
 
   testWidgets('tapping an offer push brings the rider back to the home tab', (tester) async {

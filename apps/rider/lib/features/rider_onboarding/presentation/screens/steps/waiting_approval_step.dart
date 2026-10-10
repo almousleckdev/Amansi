@@ -1,6 +1,9 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../../core/account/ask_deletion_password.dart';
+import '../../../../../core/network/api_error_localizer.dart';
+import '../../../../../core/network/api_exception.dart';
 import '../../../../../core/providers/network_providers.dart';
 import '../../../../../l10n/generated/app_localizations.dart';
 import '../../providers/rider_onboarding_provider.dart';
@@ -20,9 +23,10 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
     vsync: this,
   )..repeat(reverse: true);
 
-  late final Animation<double> _animation = Tween<double>(begin: -10, end: 10).animate(
-    CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-  );
+  late final Animation<double> _animation = Tween<double>(
+    begin: -10,
+    end: 10,
+  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
 
   @override
   void dispose() {
@@ -31,42 +35,53 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
   }
 
   Future<void> _handleLogout() async {
+    final l10n = AppLocalizations.of(context);
     final confirm = await showAmansiConfirmationDialog(
       context: context,
-      title: 'Logout',
-      content: 'Are you sure you want to log out?',
-      confirmText: 'Logout',
-      cancelText: 'Cancel',
+      title: l10n.logoutConfirmTitle,
+      content: l10n.logoutConfirmMessage,
+      confirmText: l10n.logoutAction,
+      cancelText: l10n.cancelAction,
       isDestructive: true,
     );
     if (!confirm) return;
 
     await ref.read(authTokenStoreProvider).clear();
     if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (context) => const SessionGate()),
-      (route) => false,
-    );
+    Navigator.of(
+      context,
+    ).pushAndRemoveUntil(MaterialPageRoute<void>(builder: (context) => const SessionGate()), (route) => false);
   }
 
-  static _Restriction? _restrictionFor(String? accountStatus) {
+  Future<void> _handleDeleteAccount() async {
+    final password = await askDeletionPassword(context);
+    if (password == null || !mounted) return;
+    final store = ref.read(authTokenStoreProvider);
+    final token = ref.read(riderOnboardingProvider).onboardingToken;
+    if (token == null) return;
+    try {
+      await ref.read(driverAuthRepositoryProvider).deleteAccount(token, password);
+    } on ApiException catch (error) {
+      if (mounted) showAmansiMessage(context, localizeApiError(context, error));
+      return;
+    }
+    await store.clear();
+    if (!mounted) return;
+    Navigator.of(
+      context,
+    ).pushAndRemoveUntil(MaterialPageRoute<void>(builder: (context) => const SessionGate()), (route) => false);
+  }
+
+  static _Restriction? _restrictionFor(AppLocalizations l10n, String? accountStatus) {
     switch (accountStatus) {
       case 'REJECTED':
-        return const _Restriction(
-          title: 'Application Rejected',
-          intro: 'Your application was not approved for the following reason:',
-          icon: AmansiIcons.cancelled,
-        );
+        return _Restriction(title: l10n.onbRejectedTitle, intro: l10n.onbRejectedIntro, icon: AmansiIcons.cancelled);
       case 'SUSPENDED':
-        return const _Restriction(
-          title: 'Account Suspended',
-          intro: 'Your account has been suspended for the following reason:',
-          icon: AmansiIcons.paused,
-        );
+        return _Restriction(title: l10n.onbSuspendedTitle, intro: l10n.onbSuspendedIntro, icon: AmansiIcons.paused);
       case 'DEACTIVATED':
-        return const _Restriction(
-          title: 'Account Deactivated',
-          intro: 'Your account has been deactivated for the following reason:',
+        return _Restriction(
+          title: l10n.onbDeactivatedTitle,
+          intro: l10n.onbDeactivatedIntro,
           icon: AmansiIcons.blocked,
         );
       default:
@@ -74,9 +89,9 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
     }
   }
 
-  static String _restrictionMessage(_Restriction restriction, String? reason) {
+  static String _restrictionMessage(AppLocalizations l10n, _Restriction restriction, String? reason) {
     if (reason == null) {
-      return '${restriction.intro}\n\nPlease contact support for details.';
+      return '${restriction.intro}\n\n${l10n.onbContactSupport}';
     }
     return '${restriction.intro}\n\n$reason';
   }
@@ -86,7 +101,7 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
     final l10n = AppLocalizations.of(context);
     final onboarding = ref.watch(riderOnboardingProvider);
     final statusReason = onboarding.statusReason;
-    final restriction = _restrictionFor(onboarding.accountStatus);
+    final restriction = _restrictionFor(l10n, onboarding.accountStatus);
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -100,10 +115,7 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
               AnimatedBuilder(
                 animation: _animation,
                 builder: (context, child) {
-                  return Transform.translate(
-                    offset: Offset(0, _animation.value),
-                    child: child,
-                  );
+                  return Transform.translate(offset: Offset(0, _animation.value), child: child);
                 },
                 child: AmansiIcon(
                   restriction?.icon ?? AmansiIcons.waiting,
@@ -113,24 +125,20 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
               ),
               const SizedBox(height: 32),
               Text(
-                restriction?.title ?? 'Waiting for Approval',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black,
-                ),
+                restriction?.title ?? l10n.onbWaitingTitle,
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.black),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
               Text(
-                restriction != null
-                    ? _restrictionMessage(restriction, statusReason)
-                    : 'Your registration has been submitted and your documents are being reviewed.\n\nYou will be notified when your account is approved. You cannot access delivery operations until approved.',
+                restriction != null ? _restrictionMessage(l10n, restriction, statusReason) : l10n.onbWaitingMessage,
                 style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14, height: 1.5),
                 textAlign: TextAlign.center,
               ),
               const Spacer(),
-              if (onboarding.accountStatus == 'REJECTED' && onboarding.canResubmit && onboarding.onboardingToken != null)
+              if (onboarding.accountStatus == 'REJECTED' &&
+                  onboarding.canResubmit &&
+                  onboarding.onboardingToken != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: SizedBox(
@@ -156,10 +164,16 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
                 ),
               SizedBox(
                 width: double.infinity,
+                child: AmansiButton(label: l10n.logoutAction, secondary: true, onPressed: _handleLogout),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
                 child: AmansiButton(
-                  label: 'Logout',
+                  label: l10n.deleteAccountAction,
                   secondary: true,
-                  onPressed: _handleLogout,
+                  foregroundColor: Colors.red,
+                  onPressed: _handleDeleteAccount,
                 ),
               ),
             ],

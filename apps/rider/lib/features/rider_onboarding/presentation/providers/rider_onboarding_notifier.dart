@@ -29,41 +29,61 @@ class RiderOnboardingNotifier extends AutoDisposeNotifier<RiderOnboardingState> 
     await _runAsync('verifyOtp', () async {
       final response = await ref.read(driverAuthRepositoryProvider).verifyOtp(phoneNumber, code);
       if (response.accessToken != null) {
-        await ref.read(authTokenStoreProvider).saveTokenPair(
-          accessToken: response.accessToken!,
-          refreshToken: response.refreshToken!,
-        );
+        await ref
+            .read(authTokenStoreProvider)
+            .saveTokenPair(accessToken: response.accessToken!, refreshToken: response.refreshToken!);
         state = state.copyWith(hasAccessToken: true);
       } else if (response.statusToken != null) {
-        state = state.copyWith(onboardingToken: response.statusToken, onboardingCompleted: response.onboardingCompleted, statusReason: response.statusReason, accountStatus: response.status, canResubmit: response.canResubmit, clearStatusReason: response.statusReason == null);
-      }
-    });
-  }
-  
-  Future<void> loginWithPassword(String phoneNumber, String password) async {
-    await _runAsync('loginWithPassword', () async {
-      final response = await ref.read(driverAuthRepositoryProvider).loginWithPassword(phoneNumber, password);
-      if (response.accessToken != null) {
-        await ref.read(authTokenStoreProvider).saveTokenPair(
-          accessToken: response.accessToken!,
-          refreshToken: response.refreshToken!,
+        state = state.copyWith(
+          onboardingToken: response.statusToken,
+          onboardingCompleted: response.onboardingCompleted,
+          statusReason: response.statusReason,
+          accountStatus: response.status,
+          canResubmit: response.canResubmit,
+          clearStatusReason: response.statusReason == null,
         );
-        state = state.copyWith(hasAccessToken: true);
-      } else if (response.statusToken != null) {
-        state = state.copyWith(onboardingToken: response.statusToken, onboardingCompleted: response.onboardingCompleted, statusReason: response.statusReason, accountStatus: response.status, canResubmit: response.canResubmit, clearStatusReason: response.statusReason == null);
       }
     });
   }
 
-  Future<void> submitPersonalInfo(String firstName, String lastName, String province, String city, String emergencyName, String emergencyRelationship, String emergencyPhone) async {
+  Future<void> loginWithPassword(String phoneNumber, String password) async {
+    await _runAsync('loginWithPassword', () async {
+      final response = await ref.read(driverAuthRepositoryProvider).loginWithPassword(phoneNumber, password);
+      if (response.accessToken != null) {
+        await ref
+            .read(authTokenStoreProvider)
+            .saveTokenPair(accessToken: response.accessToken!, refreshToken: response.refreshToken!);
+        state = state.copyWith(hasAccessToken: true);
+      } else if (response.statusToken != null) {
+        state = state.copyWith(
+          onboardingToken: response.statusToken,
+          onboardingCompleted: response.onboardingCompleted,
+          statusReason: response.statusReason,
+          accountStatus: response.status,
+          canResubmit: response.canResubmit,
+          clearStatusReason: response.statusReason == null,
+        );
+      }
+    });
+  }
+
+  Future<void> submitPersonalInfo(
+    String firstName,
+    String lastName,
+    String province,
+    String city,
+    String emergencyName,
+    String emergencyRelationship,
+    String emergencyPhone,
+  ) async {
     await _runAsync('submitPersonalInfo', () async {
       if (state.onboardingToken == null) throw Exception("No onboarding token");
-      await ref.read(driverAuthRepositoryProvider).updatePersonalInfo(
-        firstName, lastName, province, city, state.onboardingToken!
-      );
-      await ref.read(driverAuthRepositoryProvider).updateEmergencyContact(
-        emergencyName, emergencyRelationship, emergencyPhone, "", state.onboardingToken!
-      );
+      await ref
+          .read(driverAuthRepositoryProvider)
+          .updatePersonalInfo(firstName, lastName, province, city, state.onboardingToken!);
+      await ref
+          .read(driverAuthRepositoryProvider)
+          .updateEmergencyContact(emergencyName, emergencyRelationship, emergencyPhone, "", state.onboardingToken!);
     });
   }
 
@@ -77,13 +97,19 @@ class RiderOnboardingNotifier extends AutoDisposeNotifier<RiderOnboardingState> 
   Future<void> submitVehicleInfo(String nationalIdNumber, String vehicleType, String? plate, String? color) async {
     await _runAsync('submitVehicleInfo', () async {
       if (state.onboardingToken == null) throw Exception("No onboarding token");
-      await ref.read(driverAuthRepositoryProvider).updateVehicleInfo(
-        nationalIdNumber, vehicleType, plate, color, state.onboardingToken!
-      );
+      await ref
+          .read(driverAuthRepositoryProvider)
+          .updateVehicleInfo(nationalIdNumber, vehicleType, plate, color, state.onboardingToken!);
     });
   }
 
-  Future<void> setPasswordAndSubmit(String password, {required bool terms, required bool privacy, required bool codeOfConduct, required bool goodStanding}) async {
+  Future<void> setPasswordAndSubmit(
+    String password, {
+    required bool terms,
+    required bool privacy,
+    required bool codeOfConduct,
+    required bool goodStanding,
+  }) async {
     await _runAsync('setPasswordAndSubmit', () async {
       if (state.onboardingToken == null) throw Exception("No onboarding token");
       final repo = ref.read(driverAuthRepositoryProvider);
@@ -100,7 +126,7 @@ class RiderOnboardingNotifier extends AutoDisposeNotifier<RiderOnboardingState> 
   void clearError() {
     state = state.copyWith(clearError: true);
   }
-  
+
   void clearSuccess() {
     state = state.copyWith(clearSuccess: true);
   }

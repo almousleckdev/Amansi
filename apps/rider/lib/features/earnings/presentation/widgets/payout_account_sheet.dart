@@ -65,9 +65,7 @@ class _PayoutAccountSheetState extends ConsumerState<PayoutAccountSheet> {
       _error = null;
     });
     try {
-      await ref
-          .read(earningsActionsProvider)
-          .savePayoutAccount(_controller.text.trim(), _codeController.text.trim());
+      await ref.read(earningsActionsProvider).savePayoutAccount(_controller.text.trim(), _codeController.text.trim());
       if (mounted) Navigator.of(context).pop();
     } on ApiException catch (error) {
       if (mounted) {
@@ -125,11 +123,7 @@ class _PayoutAccountSheetState extends ConsumerState<PayoutAccountSheet> {
           const SizedBox(height: AmansiSpacing.m),
           SizedBox(
             width: double.infinity,
-            child: AmansiButton(
-              label: l10n.saveAction,
-              loading: _saving,
-              onPressed: _canSave ? _save : null,
-            ),
+            child: AmansiButton(label: l10n.saveAction, loading: _saving, onPressed: _canSave ? _save : null),
           ),
         ],
       ),

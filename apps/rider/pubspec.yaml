@@ -18,6 +18,8 @@ dependencies:
     path: ../../packages/env_config
   amansi_push:
     path: ../../packages/push_messaging
+  amansi_crash:
+    path: ../../packages/crash_reporting
   amansi_chat:
     path: ../../packages/chat
 
@@ -27,12 +29,12 @@ dependencies:
   image_picker: ^1.1.2
   google_maps_flutter: ^2.18.1
   geolocator: ^14.0.2
-  file_picker: ^11.0.3
   intl: any
   url_launcher: ^6.3.3
   shared_preferences: ^2.5.5
   firebase_core: ^4.15.0
   firebase_messaging: ^16.7.0
+  file_selector: ^1.1.0
 
 dev_dependencies:
   flutter_test:

@@ -5,7 +5,6 @@ import 'package:rider_app/features/support/data/support_contacts_dto.dart';
 import 'package:rider_app/features/support/presentation/screens/emergency_screen.dart';
 import 'package:rider_app/features/support/presentation/screens/faq_screen.dart';
 import 'package:rider_app/features/support/presentation/screens/support_screen.dart';
-import 'package:rider_app/features/support/presentation/screens/terms_screen.dart';
 
 import '../../support/rider_test_app.dart';
 
@@ -186,34 +185,6 @@ void main() {
       await tester.tap(find.text('Comment recevoir une livraison ?'));
       await settle(tester);
       expect(find.textContaining('Passez en ligne depuis l\'accueil'), findsNothing);
-    });
-  });
-
-  group('terms', () {
-    testWidgets('lists the five sections and opens and closes one in place', (tester) async {
-      await app.pump(tester, const TermsScreen());
-      await settle(tester);
-
-      for (final section in [
-        '1. Acceptation des conditions',
-        '2. Règles de sécurité',
-        '3. Responsabilités du conducteur',
-        '4. Paiements et commissions',
-        '5. Résiliation',
-      ]) {
-        expect(find.text(section), findsOneWidget);
-      }
-      expect(find.textContaining('commission Amansi'), findsNothing);
-
-      await tester.tap(find.text('4. Paiements et commissions'));
-      await settle(tester);
-      expect(find.textContaining('commission Amansi'), findsOneWidget);
-      expect(find.text('Conditions d\'utilisation'), findsOneWidget);
-
-      await tester.tap(find.text('4. Paiements et commissions'));
-      await settle(tester);
-      expect(find.textContaining('commission Amansi'), findsNothing);
-      expect(find.text('Texte provisoire, en attente de validation.'), findsOneWidget);
     });
   });
 

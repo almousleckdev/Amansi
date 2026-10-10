@@ -29,27 +29,24 @@ class DriverAuthRepository {
   }
 
   Future<void> setPassword(String password, String token) async {
-    await _client.post(
-      '/api/v1/driver/auth/password/set',
-      data: {'password': password},
-      bearerToken: token,
-    );
+    await _client.post('/api/v1/driver/auth/password/set', data: {'password': password}, bearerToken: token);
   }
-  
+
   Future<void> updatePersonalInfo(String firstName, String lastName, String province, String city, String token) async {
     await _client.put(
       '/api/v1/driver/profile/personal-info',
-      data: {
-        'firstName': firstName,
-        'lastName': lastName,
-        'province': province,
-        'city': city,
-      },
+      data: {'firstName': firstName, 'lastName': lastName, 'province': province, 'city': city},
       bearerToken: token,
     );
   }
 
-  Future<void> updateVehicleInfo(String nationalIdNumber, String vehicleType, String? vehiclePlateNumber, String? vehicleColor, String token) async {
+  Future<void> updateVehicleInfo(
+    String nationalIdNumber,
+    String vehicleType,
+    String? vehiclePlateNumber,
+    String? vehicleColor,
+    String token,
+  ) async {
     await _client.put(
       '/api/v1/driver/profile/details',
       data: {
@@ -61,16 +58,17 @@ class DriverAuthRepository {
       bearerToken: token,
     );
   }
-  
-  Future<void> updateEmergencyContact(String name, String relationship, String phone, String address, String token) async {
+
+  Future<void> updateEmergencyContact(
+    String name,
+    String relationship,
+    String phone,
+    String address,
+    String token,
+  ) async {
     await _client.put(
       '/api/v1/driver/profile/emergency-contact',
-      data: {
-        'name': name,
-        'relationship': relationship,
-        'phone': phone,
-        'address': address,
-      },
+      data: {'name': name, 'relationship': relationship, 'phone': phone, 'address': address},
       bearerToken: token,
     );
   }
@@ -78,32 +76,22 @@ class DriverAuthRepository {
   Future<void> updateConsents(bool terms, bool privacy, bool codeOfConduct, bool goodStanding, String token) async {
     await _client.put(
       '/api/v1/driver/profile/consents',
-      data: {
-        'terms': terms,
-        'privacy': privacy,
-        'codeOfConduct': codeOfConduct,
-        'goodStanding': goodStanding,
-      },
+      data: {'terms': terms, 'privacy': privacy, 'codeOfConduct': codeOfConduct, 'goodStanding': goodStanding},
       bearerToken: token,
     );
   }
-  
+
   Future<void> submitProfile(String token) async {
-    await _client.post(
-      '/api/v1/driver/profile/submit',
-      bearerToken: token,
-    );
+    await _client.post('/api/v1/driver/profile/submit', bearerToken: token);
   }
-  
+
   Future<DriverProfileDto> fetchProfile(String token) async {
     final response = await _client.get('/api/v1/driver/profile', bearerToken: token);
     return DriverProfileDto.fromJson(response.data as Map<String, dynamic>);
   }
 
   Future<String> uploadDocument(String type, String filePath, String token) async {
-    final formData = FormData.fromMap({
-      'file': await MultipartFile.fromFile(filePath),
-    });
+    final formData = FormData.fromMap({'file': await MultipartFile.fromFile(filePath)});
 
     try {
       final response = await _client.dio.post<dynamic>(
@@ -119,5 +107,13 @@ class DriverAuthRepository {
 
   Future<void> logout(String accessToken) async {
     await _client.post('/api/v1/driver/auth/logout', bearerToken: accessToken);
+  }
+
+  Future<void> deleteAccount(String onboardingToken, String password) async {
+    await _client.post(
+      '/api/v1/driver/auth/account/delete',
+      data: {'password': password},
+      bearerToken: onboardingToken,
+    );
   }
 }

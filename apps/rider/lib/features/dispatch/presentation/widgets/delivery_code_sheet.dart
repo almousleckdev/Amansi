@@ -6,7 +6,12 @@ import '../../../../l10n/generated/app_localizations.dart';
 import 'delivery_code_failure.dart';
 
 class DeliveryCodeSheet extends StatefulWidget {
-  const DeliveryCodeSheet({super.key, required this.onSubmit, required this.onCallSupport, required this.onChatSupport});
+  const DeliveryCodeSheet({
+    super.key,
+    required this.onSubmit,
+    required this.onCallSupport,
+    required this.onChatSupport,
+  });
 
   static const codeLength = 4;
 

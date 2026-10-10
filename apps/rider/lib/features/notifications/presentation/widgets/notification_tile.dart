@@ -41,6 +41,12 @@ class NotificationTile extends StatelessWidget {
         l10n.notificationEarningTitle,
         l10n.notificationEarningBody(params['orderReference'] ?? '', amount().format(localeName)),
       ),
+      NotificationType.tipReceived => (
+        AmansiIcons.favoriteFilled,
+        AmansiColors.success,
+        l10n.notificationTipTitle,
+        l10n.notificationTipBody(params['orderReference'] ?? '', amount().format(localeName)),
+      ),
       NotificationType.withdrawalPaid => (
         AmansiIcons.card,
         AmansiColors.success,

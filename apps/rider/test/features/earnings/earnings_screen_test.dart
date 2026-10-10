@@ -41,6 +41,34 @@ void main() {
     expect(find.text('Retirer'), findsOneWidget);
   });
 
+  testWidgets('shows the tips received in the period when there are some', (tester) async {
+    app.earnings.summaryState = EarningsSummaryDto.fromJson(earningsSummaryJson(tips: 1500));
+    await open(tester);
+
+    expect(find.text('Pourboires ${frenchAmount(1500)}'), findsOneWidget);
+  });
+
+  testWidgets('hides the tips line when there are none', (tester) async {
+    await open(tester);
+
+    expect(find.textContaining('Pourboires'), findsNothing);
+  });
+
+  testWidgets('a tip in the history is shown as a credit with its order reference', (tester) async {
+    app.earnings.transactionPages
+      ..clear()
+      ..add(
+        TransactionPageDto.fromJson(
+          transactionPageJson([transactionJson(kind: 'TIP', reference: 'AMS-TIP1', amount: 1500)]),
+        ),
+      );
+    await open(tester);
+    await tester.scrollUntilVisible(find.text('Pourboire · #AMS-TIP1'), 200);
+
+    expect(find.text('Pourboire · #AMS-TIP1'), findsOneWidget);
+    expect(find.text('+${frenchAmount(1500)}'), findsOneWidget);
+  });
+
   testWidgets('the refresh button reloads the earnings', (tester) async {
     await open(tester);
     final before = app.earnings.calls.where((call) => call == 'summary:TODAY').length;

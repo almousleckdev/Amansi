@@ -10,7 +10,6 @@ import '../../providers/rider_onboarding_provider.dart';
 import '../../providers/rider_onboarding_state.dart';
 import '../../widgets/legal_consent_row.dart';
 
-
 class PhoneEntryStep extends ConsumerStatefulWidget {
   const PhoneEntryStep({super.key});
 
@@ -54,13 +53,9 @@ class _PhoneEntryStepState extends ConsumerState<PhoneEntryStep> {
     ref.listen<RiderOnboardingState>(riderOnboardingProvider, (previous, next) {
       if (next.successEvent == 'requestOtp' && (ModalRoute.of(context)?.isCurrent ?? false)) {
         ref.read(riderOnboardingProvider.notifier).clearSuccess();
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => OtpVerifyStep(
-              phoneNumber: toE164(_phoneController.text.trim()),
-            ),
-          ),
-        );
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => OtpVerifyStep(phoneNumber: toE164(_phoneController.text.trim()))));
       }
     });
 
@@ -88,13 +83,8 @@ class _PhoneEntryStepState extends ConsumerState<PhoneEntryStep> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           GestureDetector(
-                            onTap: () => Navigator.of(context).canPop()
-                                ? Navigator.of(context).pop()
-                                : null,
-                            child: const AmansiIcon(AmansiIcons.close,
-                              color: AmansiColors.primary,
-                              size: 32,
-                            ),
+                            onTap: () => Navigator.of(context).canPop() ? Navigator.of(context).pop() : null,
+                            child: const AmansiIcon(AmansiIcons.close, color: AmansiColors.primary, size: 32),
                           ),
                           const SizedBox(),
                         ],
@@ -103,39 +93,26 @@ class _PhoneEntryStepState extends ConsumerState<PhoneEntryStep> {
 
                       Text(
                         l10n.authWelcomeTitle,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black,
-                        ),
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w400, color: Colors.black),
                       ),
                       const SizedBox(height: 60),
 
                       PhoneNumberField(
                         controller: _phoneController,
                         placeholder: l10n.phoneNumberHint,
-                        errorText: authState.error != null
-                            ? localizeApiError(context, authState.error!)
-                            : null,
+                        errorText: authState.error != null ? localizeApiError(context, authState.error!) : null,
                         autofocus: true,
                         onSubmitted: (_) => _handleSendCode(),
                       ),
 
                       const SizedBox(height: 16),
-                      Text(
-                        l10n.phoneAutoCreateHint,
-                        style: const TextStyle(
-                          color: Color(0xFF999999),
-                          fontSize: 13,
-                        ),
-                      ),
+                      Text(l10n.phoneAutoCreateHint, style: const TextStyle(color: Color(0xFF999999), fontSize: 13)),
 
                       const SizedBox(height: 48),
                       LegalConsentRow(
                         value: _consentAccepted,
                         controller: _consentController,
-                        onChanged: (value) =>
-                            setState(() => _consentAccepted = value),
+                        onChanged: (value) => setState(() => _consentAccepted = value),
                       ),
 
                       const SizedBox(height: 16),
@@ -155,19 +132,13 @@ class _PhoneEntryStepState extends ConsumerState<PhoneEntryStep> {
                           Flexible(
                             child: GestureDetector(
                               onTap: !authState.isLoading
-                                  ? () => Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder: (_) =>
-                                              const PasswordLoginStep(),
-                                        ),
-                                      )
+                                  ? () => Navigator.of(
+                                      context,
+                                    ).push(MaterialPageRoute(builder: (_) => const PasswordLoginStep()))
                                   : null,
                               child: Text(
                                 l10n.passwordLoginLink,
-                                style: const TextStyle(
-                                  color: AmansiColors.primary,
-                                  fontSize: 14,
-                                ),
+                                style: const TextStyle(color: AmansiColors.primary, fontSize: 14),
                               ),
                             ),
                           ),
@@ -180,10 +151,7 @@ class _PhoneEntryStepState extends ConsumerState<PhoneEntryStep> {
                               child: Text(
                                 l10n.troubleLink,
                                 textAlign: TextAlign.end,
-                                style: const TextStyle(
-                                  color: AmansiColors.primary,
-                                  fontSize: 14,
-                                ),
+                                style: const TextStyle(color: AmansiColors.primary, fontSize: 14),
                               ),
                             ),
                           ),

@@ -25,13 +25,13 @@ class RejectionReasonCard extends StatelessWidget {
             children: [
               const AmansiIcon(AmansiIcons.cancelled, color: Colors.red, size: 18),
               const SizedBox(width: 8),
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.red)),
+              Text(
+                title,
+                style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.red),
+              ),
             ],
           ),
-          if (text != null) ...[
-            const SizedBox(height: 8),
-            Text(text, style: const TextStyle(height: 1.4)),
-          ],
+          if (text != null) ...[const SizedBox(height: 8), Text(text, style: const TextStyle(height: 1.4))],
         ],
       ),
     );

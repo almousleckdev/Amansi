@@ -8,27 +8,36 @@ import 'package:rider_app/features/rider_onboarding/presentation/providers/rider
 import 'package:rider_app/features/rider_onboarding/presentation/screens/steps/waiting_approval_step.dart';
 import 'package:rider_app/l10n/generated/app_localizations.dart';
 
+import '../../support/fake_auth_token_store.dart';
 import '../../support/fake_driver_auth_repository.dart';
 import '../../support/preset_onboarding_notifier.dart';
 
-Widget _harness(RiderOnboardingState state) {
+Widget _harness(
+  RiderOnboardingState state, {
+  FakeDriverAuthRepository? repository,
+  Locale locale = const Locale('en'),
+}) {
   return ProviderScope(
     overrides: [
       riderOnboardingProvider.overrideWith(() => PresetOnboardingNotifier(state)),
+      authTokenStoreProvider.overrideWithValue(
+        FakeAuthTokenStore(accessToken: 'status-token', refreshToken: 'refresh'),
+      ),
       driverAuthRepositoryProvider.overrideWithValue(
-        FakeDriverAuthRepository()
-          ..profile = const DriverProfileDto(
-            status: 'REJECTED',
-            canResubmit: true,
-            submitted: false,
-            statusReason: 'Blurry photo',
-          ),
+        repository ??
+            (FakeDriverAuthRepository()
+              ..profile = const DriverProfileDto(
+                status: 'REJECTED',
+                canResubmit: true,
+                submitted: false,
+                statusReason: 'Blurry photo',
+              )),
       ),
     ],
     child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      locale: const Locale('en'),
+      locale: locale,
       home: const WaitingApprovalStep(),
     ),
   );
@@ -97,5 +106,47 @@ void main() {
 
     expect(find.text('Waiting for Approval'), findsOneWidget);
     expect(find.text('Fix and resubmit'), findsNothing);
+  });
+
+  testWidgets('a pending applicant can delete their account after confirming', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 3600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final repository = FakeDriverAuthRepository();
+    await tester.pumpWidget(
+      _harness(
+        const RiderOnboardingState(accountStatus: 'PENDING_APPROVAL', onboardingToken: 'status-token'),
+        repository: repository,
+      ),
+    );
+
+    await tester.tap(find.text('Delete account'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Delete your account?'), findsOneWidget);
+    expect(repository.calls, isEmpty);
+
+    await tester.enterText(find.byType(EditableText).last, 'Secret123!');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(TextButton, 'Delete account'));
+    await tester.pump();
+
+    expect(repository.calls, contains('deleteAccount'));
+  });
+
+  testWidgets('the rejection is shown in French when the app is in French', (tester) async {
+    await tester.pumpWidget(
+      _harness(
+        const RiderOnboardingState(
+          accountStatus: 'REJECTED',
+          statusReason: 'Photo floue',
+          canResubmit: false,
+          onboardingToken: 't',
+        ),
+        locale: const Locale('fr'),
+      ),
+    );
+
+    expect(find.text('Candidature refusée'), findsOneWidget);
+    expect(find.textContaining('Photo floue'), findsOneWidget);
+    expect(find.text('Se déconnecter'), findsOneWidget);
   });
 }
