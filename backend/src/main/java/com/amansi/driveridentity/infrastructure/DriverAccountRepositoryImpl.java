@@ -54,6 +54,7 @@ class DriverAccountRepositoryImpl implements DriverAccountRepository {
         DriverAccountJpaEntity entity;
         if (existingOpt.isPresent()) {
             entity = existingOpt.get();
+            entity.setPhoneNumber(account.phoneNumber().value());
             entity.setStatus(account.status().name());
             entity.setAvailability(account.availability().name());
             entity.setPasswordHash(account.passwordHash());

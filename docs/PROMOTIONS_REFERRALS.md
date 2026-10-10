@@ -1,8 +1,34 @@
 # Promotions, Coupons and Referrals — Design
 
 Status: **approved by the Project Owner on 2026-10-06. Promotions, coupons and campaigns are implemented
-(phases 1 to 4 and the three UIs of §13); referrals (phase 5) are not built yet.** The defaults of §15 stand
-as written until the Owner says otherwise.
+(phases 1 to 4 and the three UIs of §13); referrals (phase 5) are implemented as described in "Referrals as
+built" below, which overrides §3.5 and §9 wherever they differ.** The defaults of §15 stand as written until
+the Owner says otherwise.
+
+## Referrals as built (2026-10-08)
+
+Confirmed by the Project Owner and implemented in the module `referrals` (it depends on `cartordering`,
+`promotions` and `customeridentity`; `promotions` does not depend on it).
+
+| Rule | As built |
+|---|---|
+| Invitation validity | **15 days** (`amansi.referral.invitation-validity`) |
+| Friends per invitation | **5** different customers (`max-referrals`) |
+| Creating an invitation | once per **15 days** (`invitation-cooldown`), and only after the customer has had **one order delivered**; the customer is told by push (`REFERRAL_UNLOCKED`) when that happens |
+| Token | stateless, HMAC-signed with a server secret (`token-secret`); carries no customer id; the link is `<link-base-url>/<token>`; the QR encodes the link |
+| Invitation states | `ACTIVE`, `EXHAUSTED`, `EXPIRED`, `REVOKED` |
+| Referral states | `PENDING` (attached, waiting for the first order) → `REGISTERED` (a paid order is in progress) → `QUALIFIED` (the earliest **DELIVERED** paid order) → `REWARDED`; also `REJECTED` (admin) and `EXPIRED` |
+| Qualification | decided again from the orders' facts on `OrderPaid`, on `OrderStatusChanged` and by a maintenance job every 5 minutes, so it is idempotent; cancelled, failed or refunded orders never qualify; qualification window `qualification-window` (assumed **30 days**, to be confirmed) |
+| Reward | a personal coupon (`source = REFERRAL`, `holder_customer_id`, `referral_id`, platform-funded, single use, not listed); unique per referral and side; created only on qualification, never on scan |
+| Reward terms | versioned `RewardPolicy` per side (`INVITER`, `INVITEE`) edited by an admin; **no reward is issued until both sides are configured** (a side can be configured as off); no amount is invented in code |
+| Pricing | only the holder can use the code (others get `UNKNOWN_CODE`); a referral coupon and a promotion do not stack: the bigger saving wins and a tie keeps the promotion |
+| Abuse | one referral per referred customer ever, no self-referral, attach rate-limited (10 per hour), every refusal has a `REFERRAL_*` code, every step is in `referrals.event`, admin may reject a referral or revoke an invitation with a reason |
+| Notifications | `REFERRAL_UNLOCKED`, `REFERRAL_JOINED` (inviter), `REFERRAL_REWARDED` |
+| Customer app | Profile → Invite Friends (generate, red Amansi QR card, share as image/link, countdown, slots, history, rewards) and a "+" scan button next to the notifications button on Home; a friend can also type the code |
+| Admin panel | Growth → Referrals: reward editor per side, referral list with status filter, history, reject, revoke (`REFERRAL_READ`, `REFERRAL_MANAGE`) |
+
+Not built: opening the link from outside the app (universal/deep link); friends scan inside the app or
+paste the code.
 
 What differs from the design as written, so nothing is silently different:
 

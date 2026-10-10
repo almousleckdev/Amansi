@@ -117,7 +117,7 @@ class WebPushIntegrationTests extends PostgresRedisIntegrationTest {
         mockMvc.perform(register(VENDOR_PATH, staffOf(chezAwa, "MANAGER"), "cashier-browser")).andExpect(status().isNoContent());
         mockMvc.perform(register(VENDOR_PATH, staffOf(chezMoussa), "rival-browser")).andExpect(status().isNoContent());
 
-        publish(new OrderPaid(chezAwa, UUID.randomUUID(), "AMS-1"));
+        publish(new OrderPaid(UUID.randomUUID(), chezAwa, UUID.randomUUID(), "AMS-1"));
         waitForPushes(2);
 
         assertThat(sender.sent()).extracting(sent -> sent.token())
@@ -136,7 +136,7 @@ class WebPushIntegrationTests extends PostgresRedisIntegrationTest {
         mockMvc.perform(register(VENDOR_PATH, owner, "owner-browser")).andExpect(status().isNoContent());
         mockMvc.perform(delete(VENDOR_PATH).header("Authorization", owner)).andExpect(status().isNoContent());
 
-        publish(new OrderPaid(chezAwa, UUID.randomUUID(), "AMS-2"));
+        publish(new OrderPaid(UUID.randomUUID(), chezAwa, UUID.randomUUID(), "AMS-2"));
         pause();
         pause();
 

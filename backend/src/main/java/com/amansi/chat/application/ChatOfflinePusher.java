@@ -4,10 +4,14 @@ import com.amansi.chat.domain.ChatPresence;
 import com.amansi.chat.domain.ChatPushNotifier;
 import com.amansi.chat.domain.Conversation;
 import com.amansi.chat.domain.Message;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 @Component
 class ChatOfflinePusher {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ChatOfflinePusher.class);
 
     private final ChatPresence presence;
     private final ChatPushNotifier notifier;
@@ -19,8 +23,13 @@ class ChatOfflinePusher {
 
     void pushIfOffline(Conversation conversation, Message message) {
         var recipient = conversation.counterpartOf(message.sender());
-        if (!recipient.isSupport() && !presence.isOnline(recipient)) {
-            notifier.newMessage(recipient, conversation.id());
+        if (recipient.isSupport()) {
+            return;
         }
+        if (presence.isOnline(recipient)) {
+            LOG.info("chat push skipped, {} {} is connected and gets the message live", recipient.role(), recipient.id());
+            return;
+        }
+        notifier.newMessage(recipient, conversation.id());
     }
 }

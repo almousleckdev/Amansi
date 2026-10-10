@@ -11,7 +11,7 @@ import java.util.UUID;
 public class DriverAccount {
 
     private final UUID id;
-    private final PhoneNumber phoneNumber;
+    private PhoneNumber phoneNumber;
     private DriverAccountStatus status;
     private DriverAvailability availability;
     private String passwordHash;
@@ -126,6 +126,18 @@ public class DriverAccount {
         status = DriverAccountStatus.DELETED;
         statusReason = trimmed;
         leaveWorkUnlessOnDelivery();
+    }
+
+    public void eraseOnRequest(String reason) {
+        var trimmed = requireReason(reason);
+        if (status == DriverAccountStatus.DELETED) {
+            throw new InvalidStateTransitionException("the driver account is already deleted");
+        }
+        status = DriverAccountStatus.DELETED;
+        statusReason = trimmed;
+        availability = DriverAvailability.OFFLINE;
+        passwordHash = null;
+        phoneNumber = PhoneNumber.erasedFor(id);
     }
 
     public void goOnline() {

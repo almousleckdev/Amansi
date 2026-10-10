@@ -7,6 +7,9 @@ import com.amansi.deliverydispatch.application.DeliveryMilestoneReached;
 import com.amansi.paymentscommission.application.PaymentRefunded;
 import com.amansi.notifications.domain.Notification;
 import com.amansi.notifications.domain.NotificationType;
+import com.amansi.referrals.application.ReferralJoined;
+import com.amansi.referrals.application.ReferralRewarded;
+import com.amansi.referrals.application.ReferralUnlocked;
 import com.amansi.reviews.application.ReviewReplied;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
@@ -66,6 +69,22 @@ class CustomerNotificationRecorder {
             "orderId", event.orderId().toString(),
             "amountMinorUnits", Long.toString(event.amount().amountMinorUnits()),
             "currency", event.amount().currency().name()));
+    }
+
+    @ApplicationModuleListener
+    void on(ReferralUnlocked event) {
+        record(event.customerId(), NotificationType.REFERRAL_UNLOCKED, Map.of());
+    }
+
+    @ApplicationModuleListener
+    void on(ReferralJoined event) {
+        record(event.inviterCustomerId(), NotificationType.REFERRAL_JOINED, Map.of("referralId", event.referralId().toString()));
+    }
+
+    @ApplicationModuleListener
+    void on(ReferralRewarded event) {
+        record(event.beneficiaryCustomerId(), NotificationType.REFERRAL_REWARDED, Map.of(
+            "referralId", event.referralId().toString(), "side", event.side().name(), "couponCode", event.couponCode()));
     }
 
     @ApplicationModuleListener

@@ -6,6 +6,9 @@ import com.amansi.paymentscommission.domain.PaymentEventType;
 import com.amansi.paymentscommission.domain.PaymentProvider;
 import com.amansi.paymentscommission.domain.PaymentStatus;
 import com.amansi.paymentscommission.domain.PaymentSystemRepository;
+import com.amansi.paymentscommission.domain.Tip;
+import com.amansi.paymentscommission.domain.TipStatus;
+import com.amansi.paymentscommission.domain.TipSystemRepository;
 import com.amansi.paymentscommission.domain.WebhookEventRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.ApplicationEventPublisher;
@@ -25,19 +28,23 @@ public class WebhookService {
     private final PaymentSystemRepository payments;
     private final WebhookEventRepository events;
     private final PaymentCapture capture;
+    private final TipSystemRepository tips;
+    private final TipCapture tipCapture;
     private final TransactionTemplate transaction;
     private final ApplicationEventPublisher eventPublisher;
     private final Clock clock;
 
     public WebhookService(
             PaymentProvider provider, PaymentSystemRepository payments, WebhookEventRepository events,
-            PaymentCapture capture,
+            PaymentCapture capture, TipSystemRepository tips, TipCapture tipCapture,
             @Qualifier("adminTransactionTemplate") TransactionTemplate transaction, ApplicationEventPublisher eventPublisher,
             Clock clock) {
         this.provider = provider;
         this.payments = payments;
         this.events = events;
         this.capture = capture;
+        this.tips = tips;
+        this.tipCapture = tipCapture;
         this.transaction = transaction;
         this.eventPublisher = eventPublisher;
         this.clock = clock;
@@ -60,7 +67,7 @@ public class WebhookService {
         }
         var found = payments.findByProviderReferenceForUpdate(reference);
         if (found.isEmpty()) {
-            events.recordOutcome(event.providerEventId(), null, OUTCOME_IGNORED);
+            applyToTip(event, reference, now);
             return;
         }
         var payment = found.get();
@@ -73,6 +80,29 @@ public class WebhookService {
             case IGNORED -> OUTCOME_IGNORED;
         };
         events.recordOutcome(event.providerEventId(), payment.id(), outcome);
+    }
+
+    private void applyToTip(PaymentEvent event, String reference, Instant now) {
+        var tip = tips.findByProviderReferenceForUpdate(reference);
+        if (tip.isEmpty()) {
+            events.recordOutcome(event.providerEventId(), null, OUTCOME_IGNORED);
+            return;
+        }
+        var outcome = switch (event.type()) {
+            case PAYMENT_SUCCEEDED -> tipCapture.capture(tip.get(), event.amountMinorUnits(), event.currency(), now);
+            case PAYMENT_CANCELLED -> failTipIfPending(tip.get(), now);
+            default -> OUTCOME_IGNORED;
+        };
+        events.recordOutcome(event.providerEventId(), tip.get().id(), outcome);
+    }
+
+    private String failTipIfPending(Tip tip, Instant now) {
+        if (tip.status() != TipStatus.PENDING) {
+            return OUTCOME_IGNORED;
+        }
+        tip.fail(now);
+        tips.save(tip);
+        return OUTCOME_APPLIED;
     }
 
     private String failIfPending(Payment payment, Instant now) {

@@ -43,7 +43,7 @@ class CustomerPricingControllerIntegrationTests extends PostgresRedisIntegration
     }
 
     @Test
-    void anonymousVisitorsCannotReadThem() throws Exception {
-        mockMvc.perform(get("/api/v1/customer/pricing")).andExpect(status().isUnauthorized());
+    void anonymousVisitorsCanReadThem() throws Exception {
+        mockMvc.perform(get("/api/v1/customer/pricing")).andExpect(status().isOk());
     }
 }

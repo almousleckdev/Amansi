@@ -18,8 +18,8 @@ public class CustomerAccount {
     private final UUID id;
     private @Nullable PhoneNumber phoneNumber;
     private boolean phoneVerified;
-    private final @Nullable String googleSubject;
-    private final @Nullable String appleSubject;
+    private @Nullable String googleSubject;
+    private @Nullable String appleSubject;
     private @Nullable String passwordHash;
     private CustomerAccountStatus status;
     private @Nullable String statusReason;
@@ -128,6 +128,18 @@ public class CustomerAccount {
             throw new InvalidStateTransitionException("the customer is already deleted");
         }
         changeStatus(CustomerAccountStatus.DELETED, requireReason(reason), now);
+    }
+
+    public void erase(String reason, Instant now) {
+        delete(reason, now);
+        this.phoneNumber = null;
+        this.phoneVerified = false;
+        this.googleSubject = null;
+        this.appleSubject = null;
+        this.passwordHash = null;
+        this.name = null;
+        this.email = null;
+        this.avatarUrl = null;
     }
 
     private void changeStatus(CustomerAccountStatus newStatus, @Nullable String reason, Instant now) {

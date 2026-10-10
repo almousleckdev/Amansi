@@ -9,6 +9,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -36,8 +37,12 @@ public class ActorTypeAuthenticationFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         try {
             String path = PATH_HELPER.getPathWithinApplication(request);
-            var requirement = resolveRequirement(path);
+            var publicRead = isPublicCatalogRead(request.getMethod(), path);
+            var requirement = publicRead ? null : resolveRequirement(path);
 
+            if (publicRead) {
+                identifyOptionally(request);
+            }
             if (requirement == null) {
                 filterChain.doFilter(request, response);
                 return;
@@ -61,6 +66,30 @@ public class ActorTypeAuthenticationFilter extends OncePerRequestFilter {
         }
     }
 
+    private void identifyOptionally(HttpServletRequest request) {
+        String authHeader = request.getHeader("Authorization");
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return;
+        }
+        try {
+            var token = authHeader.substring("Bearer ".length());
+            AuthenticatedActorContext.set(tokenService.validateAccessToken(token, ActorType.CUSTOMER, TokenPurpose.ACCESS));
+        } catch (InvalidCredentialsException ignored) {
+            AuthenticatedActorContext.clear();
+        }
+    }
+
+    private static boolean isPublicCatalogRead(String method, String path) {
+        if (!HttpMethod.GET.matches(method)) {
+            return false;
+        }
+        return path.equals("/api/v1/customer/storefront/locations")
+            || path.matches("/api/v1/customer/storefront/locations/[^/]+/(menu|reviews|booking-slots)")
+            || path.equals("/api/v1/customer/offers")
+            || path.equals("/api/v1/customer/pricing")
+            || path.equals("/api/v1/customer/promotions/active");
+    }
+
     private ActorTypeAuthenticationFilterRequirement resolveRequirement(String path) {
         if (path.matches("/api/v1/customer/auth/otp/.*")
                 || path.equals("/api/v1/customer/auth/google")
@@ -78,6 +107,7 @@ public class ActorTypeAuthenticationFilter extends OncePerRequestFilter {
             return null;
         }
         if (path.equals("/api/v1/driver/auth/status")
+                || path.equals("/api/v1/driver/auth/account/delete")
                 || path.equals("/api/v1/driver/auth/password/set")
                 || path.startsWith("/api/v1/driver/profile")) {
             return new ActorTypeAuthenticationFilterRequirement(ActorType.DRIVER, TokenPurpose.ONBOARDING);

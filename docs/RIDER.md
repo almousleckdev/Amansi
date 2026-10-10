@@ -903,3 +903,11 @@ Where the design and the backend differ, the app follows the backend:
 * The vehicle and documents rows of the profile are information only (no detail screens yet).
 
 Open questions are numbered 38 to 49 in `PRODUCT_REQUIREMENTS.md`.
+
+## Guest preview (confirmed 2026-10-10)
+
+The rider app opens on a guest preview instead of the sign-in screen. Home explains how to become a rider, Orders and Earnings ask to sign in, and Profile offers language, terms and "Sign in or apply". No private call is made and no push, chat or location reporting starts until the rider is signed in. "Sign in or apply" opens the existing onboarding flow, and a finished sign-in replaces the preview with the real app.
+
+## Editing the profile (confirmed 2026-10-10)
+
+An approved rider edits their profile from Profile → Edit my profile. They can change the profile photo, province and city, vehicle colour and emergency contact directly (`GET/PUT /api/v1/driver/me/profile`, `POST /api/v1/driver/me/profile/photo`, rider access token). The name, ID number, vehicle type, plate number and the identity, licence, registration and insurance documents were vetted, so they are read-only and a rider changes them with the "Request a change" button, which sends a support request for an admin to check. The old `/api/v1/driver/profile` endpoints stay onboarding-only. A replaced photo is deleted from storage afterwards.

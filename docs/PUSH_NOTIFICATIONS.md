@@ -40,3 +40,19 @@ The customer is notified (in-app and by push) when a rider is assigned (by accep
 ## Adding a push for a new event
 
 Record a `Notification` through `NotificationPublisher` for the customer or rider and add its texts in `PushMessageCatalog`; the catalog switch is exhaustive, so a new `NotificationType` does not compile without them.
+
+## Alerts while the app is open (2026-10-10)
+
+Android never shows a Firebase notification while the app is in the foreground, so both mobile apps show one themselves. `PushListener` takes an `AlertPresenter` (production: `LocalAlertPresenter`, built on `flutter_local_notifications`, using the `amansi_alerts` channel and the `ic_stat_notification` icon). A push that arrives in the foreground is shown through it, and tapping that alert opens the same screen as tapping a push.
+
+A chat message normally reaches an online user over the socket and the server sends no push, so `ChatConnectionScope` hands such a message to the app (`chatIncomingMessageHandlerProvider`), which raises a generic "New message" alert, unless that conversation is already open. The same rule hides a chat push whose conversation is open. The alert text stays generic, like the lock-screen push.
+
+Both apps need core library desugaring (`isCoreLibraryDesugaringEnabled` in `app/build.gradle.kts`) for the plugin.
+
+The backend now logs every push decision: `push <TYPE> to N device(s)`, `push <TYPE> to a <PLATFORM> device: <outcome>`, `push … recipient has no registered device`, and `chat push skipped …` with the reason (recipient connected, or already notified in the last 20 seconds).
+
+## Notification settings in the customer app (2026-10-10)
+
+Profile → My features → Notifications opens a screen with a push switch and the state of the phone permission. The switch is stored on the device (`amansi.push.enabled`, on by default). Turning it off unregisters this phone from the pushes and stops the foreground alerts; turning it on asks the phone for permission and registers again. The screen also says whether the phone allows notifications and, when it blocks them, explains that and opens the phone settings (Android needs this after the permission was refused). The same screen opens from Settings. Profile → My features → Language opens the language choice.
+
+This replaces the earlier decision that users only switch notifications off in the phone settings. The rider app does not have the switch yet.

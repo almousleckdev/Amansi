@@ -33,7 +33,7 @@ public class OrderPaymentService {
     public MarkPaidResult markPaid(UUID orderId) {
         if (system.markPaid(orderId, clock.instant())) {
             usage.consume(orderId);
-            system.identityOf(orderId).ifPresent(order -> events.publishEvent(new OrderPaid(order.businessId(), orderId, order.reference())));
+            system.identityOf(orderId).ifPresent(order -> events.publishEvent(new OrderPaid(order.customerId(), order.businessId(), orderId, order.reference())));
             return MarkPaidResult.PLACED;
         }
         return system.statusOf(orderId)

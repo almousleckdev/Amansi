@@ -102,6 +102,27 @@ public class DriverProfile {
         this.legalConsents = legalConsents.declareGoodStanding();
     }
 
+    public void changeContactDetails(String province, String city, @Nullable String vehicleColor, DriverEmergencyContact contact) {
+        if (personalInfo == null || vehicleDetails == null) {
+            throw new DomainException("the profile is incomplete and cannot be edited yet");
+        }
+        this.personalInfo = new DriverPersonalInfo(personalInfo.firstName(), personalInfo.lastName(), province, city);
+        this.vehicleDetails = new DriverVehicleDetails(vehicleDetails.vehicleType(), vehicleDetails.plateNumber(), vehicleColor);
+        this.emergencyContact = contact;
+    }
+
+    public @Nullable String replaceProfilePhoto(String url) {
+        var previous = documents.profilePhotoUrl();
+        this.documents = documents.withDocument(DocumentType.PROFILE_PHOTO, url);
+        return previous;
+    }
+
+    public @Nullable String renewDocument(DocumentType type, String url) {
+        var previous = documents.urlOf(type);
+        this.documents = documents.withDocument(type, url);
+        return previous;
+    }
+
     public void reopenForCorrections() {
         this.submissionState = DriverSubmissionState.notSubmitted();
     }

@@ -76,10 +76,11 @@ class CustomerNotificationIntegrationTests extends PostgresIntegrationTest {
         publish(new OrderStatusChanged(customer, "AMS-1", "Chez Awa", OrderStatus.READY_FOR_PICKUP, null));
         publish(new OrderStatusChanged(customer, "AMS-1", "Chez Awa", OrderStatus.DELIVERED, null));
 
-        var types = inboxWhenAtLeast(customer, 3).stream().map(Notification::type).toList();
+        var types = inboxWhenAtLeast(customer, 4).stream().map(Notification::type).toList();
 
         assertThat(types).containsExactlyInAnyOrder(
-            NotificationType.ORDER_ACCEPTED, NotificationType.ORDER_READY, NotificationType.ORDER_DELIVERED);
+            NotificationType.ORDER_ACCEPTED, NotificationType.ORDER_READY, NotificationType.ORDER_DELIVERED,
+            NotificationType.REFERRAL_UNLOCKED);
     }
 
     @Test

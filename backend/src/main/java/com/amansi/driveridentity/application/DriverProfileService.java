@@ -7,6 +7,7 @@ import com.amansi.driveridentity.domain.DriverProfile;
 import com.amansi.driveridentity.domain.DriverProfileRepository;
 import com.amansi.driveridentity.domain.VehicleType;
 import com.amansi.platform.api.AccountNotFoundException;
+import com.amansi.platform.api.AccountRemovedException;
 import com.amansi.platform.api.StateTransitions;
 import com.amansi.platformadmin.application.AdminActionAuditor;
 import com.amansi.platform.storage.DocumentStorageService;
@@ -37,6 +38,11 @@ public class DriverProfileService {
 
     @Transactional
     public void updatePersonalInfo(UUID accountId, String firstName, String lastName, String province, String city) {
+        var account = accountRepository.findById(accountId)
+            .orElseThrow(() -> new AccountNotFoundException(accountId.toString()));
+        if (account.isRemoved()) {
+            throw new AccountRemovedException("this driver account has been removed");
+        }
         var profile = repository.findByAccountId(accountId)
             .orElseGet(() -> DriverProfile.startFor(accountId, clock.instant()));
         profile.updatePersonalInfo(firstName, lastName, province, city);

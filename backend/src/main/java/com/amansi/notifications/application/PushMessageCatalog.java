@@ -60,6 +60,9 @@ class PushMessageCatalog {
             case EARNING_ADDED -> text(
                 "Gain ajouté", "Un gain a été ajouté à votre compte.",
                 "Earning added", "An earning was added to your account.");
+            case TIP_RECEIVED -> text(
+                "Pourboire reçu", "Un client vous a laissé un pourboire.",
+                "Tip received", "A customer left you a tip.");
             case WITHDRAWAL_PAID -> text(
                 "Retrait payé", "Votre retrait a été payé.",
                 "Withdrawal paid", "Your withdrawal has been paid.");
@@ -138,6 +141,15 @@ class PushMessageCatalog {
             case DELIVERY_CODE_UNLOCKED -> text(
                 "Code de livraison débloqué", "Vous pouvez saisir de nouveau le code de livraison.",
                 "Delivery code unlocked", "You can enter the delivery code again.");
+            case REFERRAL_UNLOCKED -> text(
+                "Invitez vos amis", "Votre première commande est livrée. Vous pouvez maintenant inviter des amis et gagner des réductions.",
+                "Invite your friends", "Your first order is delivered. You can now invite friends and earn discounts.");
+            case REFERRAL_JOINED -> text(
+                "Un ami vous a rejoint", "Un ami a utilisé votre invitation. Votre récompense arrive après sa première commande.",
+                "A friend joined", "A friend used your invitation. Your reward comes after their first order.");
+            case REFERRAL_REWARDED -> text(
+                "Réduction gagnée", "Vous avez gagné une réduction grâce à une invitation. Ouvrez l'application pour la voir.",
+                "Discount earned", "You earned a discount through an invitation. Open the app to see it.");
             case CHAT_MESSAGE -> text(
                 "Nouveau message", "Vous avez reçu un nouveau message.",
                 "New message", "You have a new message.");

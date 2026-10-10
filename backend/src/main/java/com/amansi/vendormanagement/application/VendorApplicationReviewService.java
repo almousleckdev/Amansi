@@ -14,7 +14,9 @@ import com.amansi.vendormanagement.domain.BusinessRepository;
 import com.amansi.vendormanagement.domain.BusinessStatus;
 import com.amansi.vendormanagement.domain.LocationAdminRepository;
 import com.amansi.vendormanagement.domain.VendorStaffAccountAuthRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
 import java.util.List;
@@ -33,11 +35,14 @@ public class VendorApplicationReviewService {
     private final CategoryQueryService categoryQueryService;
     private final AdminActionAuditor auditor;
     private final SubscriptionService subscriptionService;
+    private final ApplicationEventPublisher events;
 
     public VendorApplicationReviewService(
             BusinessRepository businessRepository, VendorStaffAccountAuthRepository staffAccountRepository,
             LocationAdminRepository locationAdminRepository, BusinessAdminService businessAdminService, CategoryQueryService categoryQueryService,
-            AdminActionAuditor auditor, SubscriptionService subscriptionService) {
+            AdminActionAuditor auditor, SubscriptionService subscriptionService,
+            ApplicationEventPublisher events) {
+        this.events = events;
         this.subscriptionService = subscriptionService;
         this.businessRepository = businessRepository;
         this.staffAccountRepository = staffAccountRepository;
@@ -96,17 +101,22 @@ public class VendorApplicationReviewService {
     }
 
     @RequiresPermission(Permission.BUSINESS_APPROVE)
+    @Transactional
     public void approve(UUID businessId) {
         StateTransitions.run(() -> businessAdminService.approve(TenantId.of(businessId)));
         subscriptionService.start(businessId);
+        var business = businessOf(businessId);
+        events.publishEvent(new VendorApplicationApproved(businessId, business.displayName(), business.businessEmail().value()));
     }
 
     @RequiresPermission(Permission.BUSINESS_REJECT)
+    @Transactional
     public void reject(UUID businessId, String reason) {
         rejectApplication(businessId, reason, true);
     }
 
     @RequiresPermission(Permission.BUSINESS_REJECT)
+    @Transactional
     public void reject(UUID businessId, String reason, boolean allowResubmission) {
         rejectApplication(businessId, reason, allowResubmission);
     }
@@ -114,33 +124,52 @@ public class VendorApplicationReviewService {
     private void rejectApplication(UUID businessId, String reason, boolean allowResubmission) {
         StateTransitions.run(() -> businessAdminService.reject(TenantId.of(businessId), reason, allowResubmission));
         auditor.record("BUSINESS_REJECTED", BUSINESS_RESOURCE, businessId.toString(), reason);
+        var business = businessOf(businessId);
+        events.publishEvent(new VendorApplicationRejected(
+            businessId, business.displayName(), business.businessEmail().value(), reason.trim(), allowResubmission));
     }
 
     @RequiresPermission(Permission.BUSINESS_SUSPEND)
+    @Transactional
     public void suspend(UUID businessId, String reason) {
         StateTransitions.run(() -> businessAdminService.suspend(TenantId.of(businessId), reason));
         auditor.record("BUSINESS_SUSPENDED", BUSINESS_RESOURCE, businessId.toString(), reason);
+        var business = businessOf(businessId);
+        events.publishEvent(new VendorBusinessSuspended(
+            businessId, business.displayName(), business.businessEmail().value(), reason.trim()));
     }
 
     @RequiresPermission(Permission.BUSINESS_REACTIVATE)
+    @Transactional
     public void reactivate(UUID businessId) {
         if (subscriptionService.lapsedAmong(List.of(businessId)).contains(businessId)) {
             throw new ConflictException(
                 "the restaurant's subscription is unpaid, record the payment to reactivate it", "SUBSCRIPTION_UNPAID", Map.of());
         }
         StateTransitions.run(() -> businessAdminService.reactivate(TenantId.of(businessId)));
+        var business = businessOf(businessId);
+        events.publishEvent(new VendorBusinessReactivated(businessId, business.displayName(), business.businessEmail().value()));
     }
 
     @RequiresPermission(Permission.BUSINESS_DEACTIVATE)
+    @Transactional
     public void deactivate(UUID businessId, String reason) {
         StateTransitions.run(() -> businessAdminService.deactivate(TenantId.of(businessId), reason));
         auditor.record("BUSINESS_DEACTIVATED", BUSINESS_RESOURCE, businessId.toString(), reason);
+        var business = businessOf(businessId);
+        events.publishEvent(new VendorBusinessDeactivated(
+            businessId, business.displayName(), business.businessEmail().value(), reason.trim()));
     }
 
     @RequiresPermission(Permission.BUSINESS_DELETE)
     public void delete(UUID businessId, String reason) {
         StateTransitions.run(() -> businessAdminService.delete(TenantId.of(businessId), reason));
         auditor.record("BUSINESS_DELETED", BUSINESS_RESOURCE, businessId.toString(), reason);
+    }
+
+    private Business businessOf(UUID businessId) {
+        return businessRepository.findById(TenantId.of(businessId))
+            .orElseThrow(() -> new ResourceNotFoundException("business not found: " + businessId));
     }
 
     private static VendorApplicationSummary summaryOf(Business business) {

@@ -16,6 +16,8 @@ public final class Coupon {
     private final PromotionOwner owner;
     private final @Nullable UUID businessId;
     private final UUID createdBy;
+    private final @Nullable UUID holderCustomerId;
+    private final @Nullable UUID referralId;
     private final Instant createdAt;
     private final OfferLifecycle lifecycle;
     private String code;
@@ -30,13 +32,16 @@ public final class Coupon {
     private Instant updatedAt;
 
     private Coupon(
-            UUID id, CouponSource source, PromotionOwner owner, @Nullable UUID businessId, UUID createdBy, Instant createdAt,
-            OfferLifecycle lifecycle, CouponDetails details, Instant updatedAt) {
+            UUID id, CouponSource source, PromotionOwner owner, @Nullable UUID businessId, UUID createdBy,
+            @Nullable UUID holderCustomerId, @Nullable UUID referralId, Instant createdAt, OfferLifecycle lifecycle,
+            CouponDetails details, Instant updatedAt) {
         this.id = id;
         this.source = source;
         this.owner = owner;
         this.businessId = businessId;
         this.createdBy = createdBy;
+        this.holderCustomerId = holderCustomerId;
+        this.referralId = referralId;
         this.createdAt = createdAt;
         this.lifecycle = lifecycle;
         this.updatedAt = updatedAt;
@@ -46,13 +51,30 @@ public final class Coupon {
     public static Coupon create(
             CouponSource source, PromotionOwner owner, @Nullable UUID businessId, UUID createdBy, CouponDetails details, Instant now) {
         OfferRules.validate(owner, businessId, details.terms(), details.funding());
-        return new Coupon(UUID.randomUUID(), source, owner, businessId, createdBy, now, OfferLifecycle.draft(), details, now);
+        return new Coupon(UUID.randomUUID(), source, owner, businessId, createdBy, null, null, now, OfferLifecycle.draft(), details, now);
+    }
+
+    public static Coupon issueForReferral(UUID holderCustomerId, UUID referralId, UUID issuedBy, CouponDetails details, Instant now) {
+        OfferRules.validate(PromotionOwner.PLATFORM, null, details.terms(), details.funding());
+        var lifecycle = OfferLifecycle.draft();
+        lifecycle.activate(issuedBy, now);
+        return new Coupon(
+            UUID.randomUUID(), CouponSource.REFERRAL, PromotionOwner.PLATFORM, null, issuedBy, holderCustomerId, referralId, now,
+            lifecycle, details, now);
     }
 
     public static Coupon restore(
             UUID id, CouponSource source, PromotionOwner owner, @Nullable UUID businessId, UUID createdBy, Instant createdAt,
             OfferLifecycle lifecycle, CouponDetails details, Instant updatedAt) {
-        return new Coupon(id, source, owner, businessId, createdBy, createdAt, lifecycle, details, updatedAt);
+        return new Coupon(id, source, owner, businessId, createdBy, null, null, createdAt, lifecycle, details, updatedAt);
+    }
+
+    public static Coupon restoreHeld(
+            UUID id, CouponSource source, PromotionOwner owner, @Nullable UUID businessId, UUID createdBy,
+            @Nullable UUID holderCustomerId, @Nullable UUID referralId, Instant createdAt, OfferLifecycle lifecycle,
+            CouponDetails details, Instant updatedAt) {
+        return new Coupon(
+            id, source, owner, businessId, createdBy, holderCustomerId, referralId, createdAt, lifecycle, details, updatedAt);
     }
 
     public static String normalise(String code) {
@@ -135,6 +157,22 @@ public final class Coupon {
 
     public UUID createdBy() {
         return createdBy;
+    }
+
+    public @Nullable UUID holderCustomerId() {
+        return holderCustomerId;
+    }
+
+    public @Nullable UUID referralId() {
+        return referralId;
+    }
+
+    public boolean isPersonal() {
+        return holderCustomerId != null;
+    }
+
+    public boolean isHeldBy(UUID customerId) {
+        return holderCustomerId == null || holderCustomerId.equals(customerId);
     }
 
     public Instant createdAt() {

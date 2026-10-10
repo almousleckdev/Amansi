@@ -26,7 +26,13 @@ class PushDispatcher {
 
     void push(Notification notification) {
         try {
-            tokens.findByRecipient(notification.recipientId()).forEach(device -> pushTo(device, notification));
+            var devices = tokens.findByRecipient(notification.recipientId());
+            if (devices.isEmpty()) {
+                LOG.info("push {} not sent, recipient {} has no registered device", notification.type(), notification.recipientId());
+                return;
+            }
+            LOG.info("push {} to {} device(s) of {}", notification.type(), devices.size(), notification.recipientId());
+            devices.forEach(device -> pushTo(device, notification));
         } catch (RuntimeException failure) {
             LOG.warn("push for notification {} failed", notification.id(), failure);
         }
@@ -35,6 +41,7 @@ class PushDispatcher {
     private void pushTo(DeviceToken device, Notification notification) {
         try {
             var outcome = sender.send(device.token(), device.platform(), catalog.messageFor(notification, device.locale()));
+            LOG.info("push {} to a {} device: {}", notification.type(), device.platform(), outcome);
             if (outcome == PushOutcome.TOKEN_INVALID) {
                 tokens.deleteByToken(device.token());
             }

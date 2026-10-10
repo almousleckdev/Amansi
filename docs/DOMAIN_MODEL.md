@@ -758,3 +758,38 @@ Invariants:
 - A past booking can no longer be accepted, declined, revised or cancelled.
 - A revision is held to the same rules as a request (lead time, opening hours, party size, seats left
   excluding the booking's own seats, one open booking per customer, Location and slot).
+
+## 24. Footprint Domain
+
+A customer's **footprint** is the private list of restaurants they recently opened. It is its own bounded context (`footprint`), modelled like the wishlist.
+
+**FootprintVisit** attributes: `customer_id`, `business_id` (reference to the Business by id, no foreign key), `last_viewed_at`. The pair is the primary key; opening a restaurant again moves its visit to the top (an upsert), it never adds a second row.
+
+Rules:
+- A visit is recorded only for a publicly visible business (active, with a public location); an unknown or non-public business answers `404`.
+- At most 100 visits are kept per customer. Recording a visit drops the oldest ones beyond the limit in the same transaction.
+- A visited business that later stops being public stays in the list and is shown as unavailable, resolved at read time.
+- Footprint is platform-global data owned by the Customer. It is erased with the customer account and when the business is closed.
+
+API (customer): `GET /api/v1/customer/footprints?page=&size=&lat=&lng=`, `PUT /api/v1/customer/footprints/{businessId}`, `DELETE /api/v1/customer/footprints/{businessId}`, `DELETE /api/v1/customer/footprints`.
+
+## 25. Tips
+
+A **Tip** is money a customer gives to the rider of a delivered order. It lives in `paymentscommission` because it is a payment, next to the order payment and the driver earnings.
+
+**Tip** attributes: id, `order_id`, order reference and business name (snapshots for the history), `customer_id`, `driver_id` (the rider who delivered), `business_id`, amount (XOF), `TipStatus` (`PENDING`, `CAPTURED`, `FAILED`), provider and provider reference (a Stripe PaymentIntent), `captured_at`.
+
+Lifecycle: `PENDING` -> `CAPTURED` (Stripe confirms the payment, by webhook, by the customer's confirm call or by the reconciler) or `FAILED` (the payment was cancelled or replaced). A `FAILED` tip whose payment later succeeds is captured.
+
+Rules:
+- Only the customer of a `DELIVERED` order that a rider delivered can tip, and only within 24 hours of `delivered_at` (`409 TIP_ORDER_NOT_DELIVERED`, `TIP_NO_RIDER`, `TIP_WINDOW_CLOSED`).
+- One captured tip per order (`409 TIP_ALREADY_GIVEN`); at most one pending tip per order, both enforced by partial unique indexes.
+- The amount is whole FCFA between 500 and 50,000 (`422 TIP_AMOUNT_INVALID`). Starting again with the same amount resumes the pending payment; with another amount the pending payment is cancelled at the provider and replaced.
+- A captured tip is credited **in full** to the rider: it adds to the rider's earned balance and is listed as a `TIP` transaction. It is not part of the delivery earning, the commission or the restaurant's money, and it is **never refunded**.
+- The captured webhook amount and currency must equal the tip, otherwise the event is rejected.
+- Capturing publishes `TipReceived`; Notifications records a `TIP_RECEIVED` notification and push for the rider.
+
+API (customer): `GET /api/v1/customer/orders/{id}/tip` (eligibility and the existing tip), `POST …/tip {amountMinorUnits}` (start; returns the Stripe client secret), `POST …/tip/confirm`, `GET /api/v1/customer/tips` (tips given). Riders read tips through the earnings endpoints (`tips` in the summary, `TIP` in the transactions).
+
+**[OPEN]** The amount limits, the 24-hour window and the no-refund rule are the confirmed or proposed defaults of 2026-10-10 (see `PRODUCT_REQUIREMENTS.md` section 7). Whether a tip dispute may be refunded by an admin is not decided.
+

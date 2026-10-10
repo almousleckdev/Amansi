@@ -3,6 +3,7 @@ package com.amansi.notifications.domain;
 public enum NotificationType {
     NEW_DELIVERY_OFFER,
     EARNING_ADDED,
+    TIP_RECEIVED,
     WITHDRAWAL_PAID,
     WITHDRAWAL_REJECTED,
     DELIVERY_CANCELLED,
@@ -30,5 +31,8 @@ public enum NotificationType {
     ORDER_REFUNDED,
     DELIVERY_ASSIGNED_BY_ADMIN,
     DELIVERY_CODE_UNLOCKED,
-    CHAT_MESSAGE
+    CHAT_MESSAGE,
+    REFERRAL_UNLOCKED,
+    REFERRAL_JOINED,
+    REFERRAL_REWARDED
 }

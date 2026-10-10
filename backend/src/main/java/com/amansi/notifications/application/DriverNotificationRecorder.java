@@ -7,6 +7,7 @@ import com.amansi.deliverydispatch.application.DeliveryCompleted;
 import com.amansi.deliverydispatch.application.DeliveryOfferMade;
 import com.amansi.notifications.domain.Notification;
 import com.amansi.notifications.domain.NotificationType;
+import com.amansi.paymentscommission.application.TipReceived;
 import com.amansi.paymentscommission.application.WithdrawalResolved;
 import com.amansi.paymentscommission.application.WithdrawalOutcome;
 import org.springframework.modulith.events.ApplicationModuleListener;
@@ -55,6 +56,14 @@ class DriverNotificationRecorder {
             "orderReference", event.orderReference(),
             "amountMinorUnits", Long.toString(event.earning().amountMinorUnits()),
             "currency", event.earning().currency().name()));
+    }
+
+    @ApplicationModuleListener
+    void on(TipReceived event) {
+        record(event.driverId(), NotificationType.TIP_RECEIVED, Map.of(
+            "orderReference", event.orderReference(),
+            "amountMinorUnits", Long.toString(event.amount().amountMinorUnits()),
+            "currency", event.amount().currency().name()));
     }
 
     @ApplicationModuleListener

@@ -2,13 +2,11 @@ package com.amansi.vendormanagement.application;
 
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platformadmin.application.CategoryQueryService;
-import com.amansi.platformadmin.application.CategoryRef;
 import com.amansi.platformadmin.domain.CategoryTreeNode;
 import com.amansi.sharedkernel.GeoPoint;
 import com.amansi.sharedkernel.PageRequest;
 import com.amansi.testsupport.PostgresIntegrationTest;
 import com.amansi.testsupport.StorefrontSeed;
-import com.amansi.vendormanagement.application.PublicLocation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

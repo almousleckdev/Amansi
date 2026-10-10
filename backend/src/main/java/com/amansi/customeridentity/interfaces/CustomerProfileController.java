@@ -45,8 +45,8 @@ public class CustomerProfileController {
 
     @PostMapping("/delete")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteAccount() {
+    public void deleteAccount(@RequestBody CustomerAccountDeletionRequest request) {
         var accountId = AuthenticatedActorContext.current().orElseThrow().accountId();
-        profileService.deleteAccount(accountId);
+        profileService.deleteAccount(accountId, request.password());
     }
 }

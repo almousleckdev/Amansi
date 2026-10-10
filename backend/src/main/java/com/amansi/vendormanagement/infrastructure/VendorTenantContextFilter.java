@@ -24,12 +24,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
-/**
- * Must run after Spring Security's filter chain (which includes
- * {@code ActorTypeAuthenticationFilter}, populating {@link AuthenticatedActorContext}) so this
- * filter can read the resolved actor. Explicit lowest-precedence order rather than relying on the
- * implicit default, since getting this wrong silently breaks every tenant-scoped vendor endpoint.
- */
 @Component
 @Order(Ordered.LOWEST_PRECEDENCE)
 public class VendorTenantContextFilter extends OncePerRequestFilter {
@@ -37,6 +31,7 @@ public class VendorTenantContextFilter extends OncePerRequestFilter {
     private static final String AUTH_PATH_PREFIX = "/api/v1/vendor/auth/";
     private static final String SELF_PATH = "/api/v1/vendor/staff/me";
     private static final String APPLICATION_PATH = "/api/v1/vendor/application";
+    private static final String SELF_DELETE_PATH = "/api/v1/vendor/staff/me/delete";
     private static final String SELF_PASSWORD_PATH = "/api/v1/vendor/staff/me/password";
 
     private static final String LOCATIONS_PATH = "/api/v1/vendor/locations";
@@ -86,7 +81,12 @@ public class VendorTenantContextFilter extends OncePerRequestFilter {
         var path = request.getRequestURI();
         return path.startsWith(AUTH_PATH_PREFIX)
             || (path.equals(SELF_PATH) && HttpMethod.GET.matches(request.getMethod()))
-            || (path.equals(SELF_PASSWORD_PATH) && HttpMethod.POST.matches(request.getMethod()));
+            || (path.equals(SELF_PASSWORD_PATH) && HttpMethod.POST.matches(request.getMethod()))
+            || isSelfDeletion(request);
+    }
+
+    private boolean isSelfDeletion(HttpServletRequest request) {
+        return request.getRequestURI().equals(SELF_DELETE_PATH) && HttpMethod.POST.matches(request.getMethod());
     }
 
     private boolean isAllowedForStatus(HttpServletRequest request, BusinessStatus status) {
@@ -94,7 +94,8 @@ public class VendorTenantContextFilter extends OncePerRequestFilter {
             return true;
         }
         var path = request.getRequestURI();
-        if (path.startsWith(AUTH_PATH_PREFIX) || (path.equals(SELF_PATH) && HttpMethod.GET.matches(request.getMethod()))) {
+        if (path.startsWith(AUTH_PATH_PREFIX) || (path.equals(SELF_PATH) && HttpMethod.GET.matches(request.getMethod()))
+                || isSelfDeletion(request)) {
             return true;
         }
         if (status == BusinessStatus.SUSPENDED && path.equals(SUBSCRIPTION_PATH) && HttpMethod.GET.matches(request.getMethod())) {

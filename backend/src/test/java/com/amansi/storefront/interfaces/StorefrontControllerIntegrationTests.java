@@ -81,18 +81,18 @@ class StorefrontControllerIntegrationTests extends PostgresRedisIntegrationTest 
     }
 
     @Test
-    void listRequiresAToken() throws Exception {
+    void listCanBeReadWithoutLoggingIn() throws Exception {
         mockMvc.perform(get("/api/v1/customer/storefront/locations"))
-            .andExpect(status().isUnauthorized());
+            .andExpect(status().isOk());
     }
 
     @Test
-    void listRefusesANonCustomerToken() throws Exception {
+    void listTreatsANonCustomerTokenAsAnAnonymousVisitor() throws Exception {
         var vendorToken = tokenService.issueAccessToken(
             UUID.randomUUID(), ActorType.VENDOR_STAFF, TokenPurpose.ACCESS, Duration.ofMinutes(15));
 
         mockMvc.perform(get("/api/v1/customer/storefront/locations").header("Authorization", "Bearer " + vendorToken))
-            .andExpect(status().isUnauthorized());
+            .andExpect(status().isOk());
     }
 
     @Test
@@ -227,9 +227,9 @@ class StorefrontControllerIntegrationTests extends PostgresRedisIntegrationTest 
     }
 
     @Test
-    void menuRequiresACustomerToken() throws Exception {
+    void theMenuCanBeReadWithoutLoggingIn() throws Exception {
         mockMvc.perform(get("/api/v1/customer/storefront/locations/{id}/menu", location))
-            .andExpect(status().isUnauthorized());
+            .andExpect(status().isOk());
     }
 
     private void review(int rating, String comment, Duration age) {
@@ -304,9 +304,9 @@ class StorefrontControllerIntegrationTests extends PostgresRedisIntegrationTest 
     }
 
     @Test
-    void reviewsRequireACustomerToken() throws Exception {
+    void reviewsCanBeReadWithoutLoggingIn() throws Exception {
         mockMvc.perform(get("/api/v1/customer/storefront/locations/" + location + "/reviews"))
-            .andExpect(status().isUnauthorized());
+            .andExpect(status().isOk());
     }
 
     @Test

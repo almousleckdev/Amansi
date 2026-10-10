@@ -65,6 +65,15 @@ class CustomerProfileControllerIntegrationTests extends PostgresRedisIntegration
         return accountRepository.save(CustomerAccount.registerViaPhone(PhoneNumber.of(phone), Instant.now()));
     }
 
+    @Autowired
+    org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+
+    private CustomerAccount persistedAccountWithPassword(String phone, String password) {
+        var account = CustomerAccount.registerViaPhone(PhoneNumber.of(phone), Instant.now());
+        account.setPasswordHash(passwordEncoder.encode(password));
+        return accountRepository.save(account);
+    }
+
     private String accessTokenFor(CustomerAccount account) {
         return tokenService.issueAccessToken(account.id(), ActorType.CUSTOMER, TokenPurpose.ACCESS, Duration.ofMinutes(15));
     }
@@ -164,11 +173,41 @@ class CustomerProfileControllerIntegrationTests extends PostgresRedisIntegration
         var account = persistedAccount("+22373000005");
 
         mockMvc.perform(post("/api/v1/customer/account/delete")
-                .header("Authorization", "Bearer " + accessTokenFor(account)))
+                .header("Authorization", "Bearer " + accessTokenFor(account))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}"))
             .andExpect(status().isNoContent());
 
         var reloaded = accountRepository.findById(account.id()).orElseThrow();
         assertThatAccountIsDeleted(reloaded);
+    }
+
+    @Test
+    void deletingTheAccountWithAPasswordRefusesAWrongPasswordAndKeepsTheAccount() throws Exception {
+        var account = persistedAccountWithPassword("+22373000098", "Secret123!");
+
+        mockMvc.perform(post("/api/v1/customer/account/delete")
+                .header("Authorization", "Bearer " + accessTokenFor(account))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"password\":\"wrong\"}"))
+            .andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.code").value("PASSWORD_CONFIRMATION_FAILED"));
+
+        org.assertj.core.api.Assertions.assertThat(accountRepository.findById(account.id()).orElseThrow().status())
+            .isNotEqualTo(CustomerAccountStatus.DELETED);
+    }
+
+    @Test
+    void deletingTheAccountWithAPasswordAcceptsTheRightPassword() throws Exception {
+        var account = persistedAccountWithPassword("+22373000099", "Secret123!");
+
+        mockMvc.perform(post("/api/v1/customer/account/delete")
+                .header("Authorization", "Bearer " + accessTokenFor(account))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"password\":\"Secret123!\"}"))
+            .andExpect(status().isNoContent());
+
+        assertThatAccountIsDeleted(accountRepository.findById(account.id()).orElseThrow());
     }
 
     private static void assertThatAccountIsDeleted(CustomerAccount account) {
@@ -177,7 +216,7 @@ class CustomerProfileControllerIntegrationTests extends PostgresRedisIntegration
 
     @Test
     void deletingTheAccountRequiresAuthentication() throws Exception {
-        mockMvc.perform(post("/api/v1/customer/account/delete"))
+        mockMvc.perform(post("/api/v1/customer/account/delete").contentType(MediaType.APPLICATION_JSON).content("{}"))
             .andExpect(status().isUnauthorized());
     }
 }
