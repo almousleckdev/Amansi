@@ -3,13 +3,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
+import 'delivery_code_failure.dart';
 
 class DeliveryCodeSheet extends StatefulWidget {
-  const DeliveryCodeSheet({super.key, required this.onSubmit});
+  const DeliveryCodeSheet({
+    super.key,
+    required this.onSubmit,
+    required this.onCallSupport,
+    required this.onChatSupport,
+  });
 
   static const codeLength = 4;
 
-  final Future<String?> Function(String code) onSubmit;
+  final Future<DeliveryCodeFailure?> Function(String code) onSubmit;
+  final VoidCallback onCallSupport;
+  final VoidCallback onChatSupport;
 
   @override
   State<DeliveryCodeSheet> createState() => _DeliveryCodeSheetState();
@@ -17,7 +25,7 @@ class DeliveryCodeSheet extends StatefulWidget {
 
 class _DeliveryCodeSheetState extends State<DeliveryCodeSheet> {
   final _controller = TextEditingController();
-  String? _error;
+  DeliveryCodeFailure? _failure;
   bool _submitting = false;
 
   @override
@@ -29,19 +37,21 @@ class _DeliveryCodeSheetState extends State<DeliveryCodeSheet> {
   Future<void> _submit() async {
     setState(() {
       _submitting = true;
-      _error = null;
+      _failure = null;
     });
-    final error = await widget.onSubmit(_controller.text);
+    final failure = await widget.onSubmit(_controller.text);
     if (!mounted) return;
     setState(() {
       _submitting = false;
-      _error = error;
+      _failure = failure;
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final failure = _failure;
+    if (failure != null && failure.locked) return _lockedBody(l10n, failure);
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AmansiSpacing.l,
@@ -67,8 +77,8 @@ class _DeliveryCodeSheetState extends State<DeliveryCodeSheet> {
             keyboardType: TextInputType.number,
             maxLength: DeliveryCodeSheet.codeLength,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            errorText: _error,
-            onChanged: (_) => setState(() => _error = null),
+            errorText: failure?.message,
+            onChanged: (_) => setState(() => _failure = null),
           ),
           const SizedBox(height: AmansiSpacing.m),
           SizedBox(
@@ -77,6 +87,38 @@ class _DeliveryCodeSheetState extends State<DeliveryCodeSheet> {
               label: l10n.confirmAction,
               loading: _submitting,
               onPressed: _controller.text.length == DeliveryCodeSheet.codeLength ? _submit : null,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _lockedBody(AppLocalizations l10n, DeliveryCodeFailure failure) {
+    return Padding(
+      padding: const EdgeInsets.all(AmansiSpacing.l),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.deliveryCodeLockedTitle,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AmansiColors.danger),
+          ),
+          const SizedBox(height: AmansiSpacing.xs),
+          Text(failure.message, style: const TextStyle(color: AmansiColors.textMuted)),
+          const SizedBox(height: AmansiSpacing.m),
+          SizedBox(
+            width: double.infinity,
+            child: AmansiButton(label: l10n.deliveryCodeLockedChatSupport, onPressed: widget.onChatSupport),
+          ),
+          const SizedBox(height: AmansiSpacing.s),
+          SizedBox(
+            width: double.infinity,
+            child: AmansiButton(
+              label: l10n.deliveryCodeLockedCallSupport,
+              secondary: true,
+              onPressed: widget.onCallSupport,
             ),
           ),
         ],

@@ -113,9 +113,13 @@ class BookingControllerIntegrationTests extends PostgresRedisIntegrationTest {
         mockMvc.perform(get("/api/v1/customer/bookings")).andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/v1/customer/bookings").header("Authorization", ownerToken))
             .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void theSlotsOfADayCanBeReadWithoutLoggingIn() throws Exception {
         mockMvc.perform(get("/api/v1/customer/storefront/locations/" + location + "/booking-slots")
                 .param("date", "2026-10-10").param("partySize", "2"))
-            .andExpect(status().isUnauthorized());
+            .andExpect(status().isOk());
     }
 
     @Test

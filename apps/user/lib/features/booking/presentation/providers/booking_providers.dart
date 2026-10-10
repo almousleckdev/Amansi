@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/network_providers.dart';
+import '../../../user_auth/presentation/providers/session_provider.dart';
 import '../../data/slot_dto.dart';
 import '../../data/booking_dto.dart';
 
@@ -11,7 +12,7 @@ final bookingSlotsProvider = FutureProvider.autoDispose.family<List<SlotDto>, Sl
       .fetchSlots(query.locationId, query.day, query.partySize, excludingBookingId: query.excludingBookingId);
 });
 
-final locationBookingsProvider =
-    FutureProvider.autoDispose.family<List<BookingDto>, String>((ref, locationId) {
+final locationBookingsProvider = FutureProvider.autoDispose.family<List<BookingDto>, String>((ref, locationId) async {
+  if (!ref.watch(isSignedInProvider)) return const [];
   return ref.read(bookingRepositoryProvider).list(locationId);
 });

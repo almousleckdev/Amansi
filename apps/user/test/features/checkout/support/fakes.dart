@@ -34,31 +34,30 @@ CheckoutQuoteDto buildQuote({
   MoneyDto? discount,
   List<DiscountLineDto> discounts = const [],
   List<RejectedCodeDto> rejectedCodes = const [],
-}) =>
-    CheckoutQuoteDto(
-      subtotal: xof(subtotal),
-      deliveryFee: xof(deliveryFee),
-      serviceFee: xof(serviceFee),
-      discount: discount ?? xof(0),
-      discounts: discounts,
-      rejectedCodes: rejectedCodes,
-      total: xof(subtotal + deliveryFee + serviceFee - (discount?.amountMinorUnits ?? 0)),
-      distanceMeters: 3000,
-      canOrder: canOrder,
-      cannotOrderReason: cannotOrderReason,
-      minimumOrder: xof(minimumOrder),
-    );
+}) => CheckoutQuoteDto(
+  subtotal: xof(subtotal),
+  deliveryFee: xof(deliveryFee),
+  serviceFee: xof(serviceFee),
+  discount: discount ?? xof(0),
+  discounts: discounts,
+  rejectedCodes: rejectedCodes,
+  total: xof(subtotal + deliveryFee + serviceFee - (discount?.amountMinorUnits ?? 0)),
+  distanceMeters: 3000,
+  canOrder: canOrder,
+  cannotOrderReason: cannotOrderReason,
+  minimumOrder: xof(minimumOrder),
+);
 
 OrderLineDto buildOrderLine({String name = 'Cheeseburger', int quantity = 2, String? imageUrl}) => OrderLineDto(
-      id: 'ol-$name',
-      productId: 'p-1',
-      productName: name,
-      imageUrl: imageUrl,
-      options: const [],
-      quantity: quantity,
-      unitPrice: xof(2500),
-      lineTotal: xof(2500 * quantity),
-    );
+  id: 'ol-$name',
+  productId: 'p-1',
+  productName: name,
+  imageUrl: imageUrl,
+  options: const [],
+  quantity: quantity,
+  unitPrice: xof(2500),
+  lineTotal: xof(2500 * quantity),
+);
 
 OrderDto buildOrder({
   String id = 'order-1',

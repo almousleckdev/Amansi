@@ -10,8 +10,7 @@ void main() {
   testWidgets('shows the platform person icon when there is no photo', (tester) async {
     await tester.pumpWidget(_harness(TargetPlatform.iOS, const AmansiAvatar(imageUrl: null)));
 
-    expect(find.byIcon(CupertinoIcons.person), findsOneWidget);
-    expect(find.byIcon(Icons.person_outline), findsNothing);
+    expect(find.byIcon(Icons.person_outline), findsOneWidget);
   });
 
   testWidgets('shows the Material person icon on Android', (tester) async {

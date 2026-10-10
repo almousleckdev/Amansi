@@ -1,0 +1,1358 @@
+{
+  "meta": {
+    "siteName": "Amansi",
+    "tagline": "Food & marketplace, made in Mali",
+    "description": "Amansi connects Mali's restaurants with customers and a network of delivery riders. Order food, grow your restaurant or earn as a rider."
+  },
+  "nav": {
+    "customers": "Order food",
+    "business": "Business",
+    "partners": "Riders",
+    "about": "About",
+    "help": "Help",
+    "contact": "Contact",
+    "apply": "Apply",
+    "primary": "Main navigation",
+    "home": "Amansi home"
+  },
+  "common": {
+    "comingSoon": "Coming soon",
+    "downloadOn": "Download on the",
+    "getItOn": "Get it on",
+    "appStore": "App Store",
+    "googlePlay": "Google Play",
+    "learnMore": "Learn more",
+    "contactUs": "Contact us",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "skipToContent": "Skip to content",
+    "language": "Language",
+    "whatsappLabel": "Chat with Amansi on WhatsApp",
+    "whatsappGreeting": "Hello Amansi, I have a question.",
+    "callUs": "Call us",
+    "emailUs": "Email us",
+    "chatWhatsapp": "WhatsApp",
+    "estimate": "Estimate"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Food & marketplace, made in Mali",
+      "title": "The kitchens of your city, at your door.",
+      "body": "Amansi brings Mali's restaurants, riders and customers onto one platform. Order a meal, book a table, or build your business on it.",
+      "primaryCta": "Become a restaurant partner",
+      "secondaryCta": "Ride with Amansi",
+      "appLabel": "Get the Amansi app",
+      "imageAlt": "The Amansi customer app showing nearby restaurants and categories",
+      "chips": {
+        "rider": "Your rider is on the way",
+        "code": "Delivery code"
+      }
+    },
+    "paths": {
+      "eyebrow": "One platform, three ways in",
+      "title": "Whatever you bring to the table, there is a place for you.",
+      "items": [
+        {
+          "key": "customers",
+          "title": "I'm hungry",
+          "body": "Order from restaurants near you, follow your delivery and chat with the restaurant or your rider.",
+          "cta": "See the customer app"
+        },
+        {
+          "key": "business",
+          "title": "I run a restaurant",
+          "body": "Reach new customers, manage your menu and orders from one panel, and keep 100% of your menu price.",
+          "cta": "Grow with Amansi"
+        },
+        {
+          "key": "partners",
+          "title": "I ride",
+          "body": "Accept deliveries when you choose, follow clear steps from pickup to door, and withdraw your earnings.",
+          "cta": "Become a rider"
+        }
+      ]
+    },
+    "pricing": {
+      "eyebrow": "Prices you can read before you pay",
+      "title": "No surprises at checkout.",
+      "body": "Delivery depends on distance. The service fee is flat, whether you order two dishes or ten. Move the sliders and see exactly what you would pay.",
+      "foodLabel": "Food in your basket",
+      "distanceLabel": "Distance from the restaurant",
+      "kmUnit": "km",
+      "food": "Food",
+      "delivery": "Delivery",
+      "service": "Service fee",
+      "total": "You pay",
+      "restaurantNote": "The restaurant receives 100% of the food price.",
+      "disclaimer": "Estimate based on current platform rates. The final amount is always shown in the app before you pay."
+    },
+    "steps": {
+      "eyebrow": "How an order travels",
+      "title": "From the kitchen to your door, in four steps.",
+      "items": [
+        {
+          "title": "You order",
+          "body": "Choose a restaurant, build your basket and pay securely in the app."
+        },
+        {
+          "title": "The kitchen prepares",
+          "body": "The restaurant accepts your order and gets cooking. You get a notification at every step."
+        },
+        {
+          "title": "A rider picks it up",
+          "body": "The nearest available rider is offered the delivery and heads to the restaurant."
+        },
+        {
+          "title": "You confirm with a code",
+          "body": "Share your 4-digit delivery code at the door. Only then is the delivery complete."
+        }
+      ]
+    },
+    "promises": {
+      "eyebrow": "Built to be trusted",
+      "title": "Real money, real meals, real people. We treat it that way.",
+      "items": [
+        {
+          "title": "Delivery code security",
+          "body": "A 4-digit code protects every delivery. After repeated wrong attempts, the code locks and our team steps in."
+        },
+        {
+          "title": "Refunds until pickup",
+          "body": "Changed your mind? You can be refunded as long as the rider has not picked up your order."
+        },
+        {
+          "title": "Chat that stays in the app",
+          "body": "Talk to the restaurant, your rider or Amansi Support without sharing your phone number."
+        },
+        {
+          "title": "Honest reviews",
+          "body": "Rate the restaurant and your rider. Restaurants can reply, and every report is reviewed by our team."
+        },
+        {
+          "title": "Book a table too",
+          "body": "Prefer to eat in? Request a table and the restaurant confirms it straight from their panel."
+        },
+        {
+          "title": "French and English",
+          "body": "The apps and this website speak both languages, so everyone can find their way."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Bring your kitchen, your wheels or your appetite.",
+      "body": "Download the app when it lands, or tell us now how you want to join. We read every message.",
+      "restaurant": "Register a restaurant",
+      "rider": "Apply as a rider"
+    }
+  },
+  "customers": {
+    "meta": {
+      "title": "Order food with Amansi",
+      "description": "Order from restaurants near you, follow your delivery, chat with the restaurant and book a table with the Amansi app."
+    },
+    "hero": {
+      "eyebrow": "For customers",
+      "title": "Good food, fairly priced, delivered with care.",
+      "body": "Browse restaurants near you, order in a few taps and follow every step until your rider reaches your door.",
+      "imageAlt": "The Amansi app showing a restaurant menu with photos, prices and options"
+    },
+    "features": {
+      "title": "Everything you need to eat well",
+      "items": [
+        {
+          "title": "Restaurants near you",
+          "body": "See what is open now, how far it is and whether it delivers to your address."
+        },
+        {
+          "title": "Clear, distance-based delivery",
+          "body": "500 FCFA plus 100 FCFA per kilometre, never more than 3,000 FCFA. You see the total before paying."
+        },
+        {
+          "title": "Promotions and coupons",
+          "body": "Apply a coupon or an offer at checkout and see the saving immediately."
+        },
+        {
+          "title": "Invite friends, earn rewards",
+          "body": "Share your QR code. When your friend's first order is delivered, you both get a reward."
+        },
+        {
+          "title": "Chat with the restaurant and your rider",
+          "body": "Add a note, confirm an address or ask a question, with text and photos."
+        },
+        {
+          "title": "Save favourites and book tables",
+          "body": "Keep your favourite restaurants in one list and request a table for the whole group."
+        }
+      ]
+    },
+    "download": {
+      "title": "The Amansi app is on its way to the stores.",
+      "body": "We are finishing the last checks for the App Store and Google Play. Leave your number on WhatsApp and we will tell you the day it opens."
+    },
+    "showcase": {
+      "tracking": {
+        "title": "Know exactly where your meal is.",
+        "body": "See your rider on the map, your estimated arrival time and your delivery code on one screen. Call the restaurant or message your rider with a single tap.",
+        "alt": "The Amansi app tracking a delivery with the delivery code and the order summary"
+      },
+      "chat": {
+        "title": "Questions? Just ask.",
+        "body": "Chat with the restaurant, your rider or Amansi Support. Send text and photos, and see when your message has been read.",
+        "alt": "The Amansi support chat with text and photo messages"
+      }
+    }
+  },
+  "business": {
+    "meta": {
+      "title": "Amansi for restaurants",
+      "description": "Reach more customers, manage your menu and orders from one panel and keep 100% of your menu price with Amansi."
+    },
+    "hero": {
+      "eyebrow": "For restaurants and businesses",
+      "title": "Fill more tables. Fill more bags.",
+      "body": "Amansi puts your restaurant in front of customers who are ready to order, and brings a rider to your door.",
+      "imageAlt": "The Amansi vendor panel dashboard showing sales, orders and top restaurants"
+    },
+    "keep": {
+      "figure": "100%",
+      "title": "of your menu price is yours.",
+      "body": "Customers pay a delivery fee and a flat service fee on top of your menu. Your prices are never reduced by a commission on the food."
+    },
+    "features": {
+      "title": "One panel to run it all",
+      "items": [
+        {
+          "title": "Your menu, your way",
+          "body": "Products with photos and options, menu groups and categories. Update a dish in seconds."
+        },
+        {
+          "title": "Orders in real time",
+          "body": "New paid orders arrive with a notification. Accept, prepare and hand over to the rider."
+        },
+        {
+          "title": "Several locations, one business",
+          "body": "Add each location with its own address, opening hours and delivery radius."
+        },
+        {
+          "title": "Your team, the right access",
+          "body": "Invite managers and staff. Each role only sees what it needs."
+        },
+        {
+          "title": "Table bookings",
+          "body": "Receive table requests and accept or decline them, with capacity per time slot."
+        },
+        {
+          "title": "Reviews and messages",
+          "body": "Reply to reviews and keep a permanent conversation with each customer."
+        }
+      ]
+    },
+    "process": {
+      "title": "From application to first order",
+      "items": [
+        {
+          "title": "Register",
+          "body": "Create your account with your phone number and describe your business and first location."
+        },
+        {
+          "title": "Send your documents",
+          "body": "Owner ID and the business documents required for your activity."
+        },
+        {
+          "title": "We review",
+          "body": "Our team checks your application and tells you the decision, with a reason if something needs fixing."
+        },
+        {
+          "title": "Go live",
+          "body": "Once approved, your menu is visible to customers and you start receiving orders."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Ready to put your restaurant on Amansi?",
+      "body": "Verify your phone number, tell us about your business and send your documents. Our team reviews every application.",
+      "panel": "Open the vendor panel",
+      "form": "Register your restaurant"
+    },
+    "showcase": {
+      "title": "Your whole restaurant, one panel.",
+      "body": "Open the vendor panel and everything is there: menu, orders, locations and your team.",
+      "alt": "The Amansi vendor panel sign-in screen on a laptop"
+    }
+  },
+  "partners": {
+    "meta": {
+      "title": "Ride with Amansi",
+      "description": "Become an Amansi delivery rider. Choose when you work, follow clear delivery steps and withdraw your earnings."
+    },
+    "hero": {
+      "eyebrow": "For riders",
+      "title": "Your time, your zone, your income.",
+      "body": "Go online when it suits you, accept the deliveries you want and get paid for every one you complete.",
+      "imageAlt": "The Amansi rider app showing a delivery on the map and the online home screen"
+    },
+    "features": {
+      "title": "Made for the road",
+      "items": [
+        {
+          "title": "Go online, get offers",
+          "body": "Deliveries are offered to one rider at a time, based on who is closest and available."
+        },
+        {
+          "title": "Clear steps",
+          "body": "Navigate to the restaurant, confirm pickup, ride to the customer and finish with their delivery code."
+        },
+        {
+          "title": "Earnings you can follow",
+          "body": "See what you earned on each delivery and withdraw to your payout account."
+        },
+        {
+          "title": "Support when you need it",
+          "body": "Wrong address, locked code or a problem on the road: reach Amansi Support from the app."
+        }
+      ]
+    },
+    "requirements": {
+      "title": "What you need to apply",
+      "items": [
+        "A smartphone with a data plan",
+        "A valid ID",
+        "A motorbike, bicycle or other vehicle you can ride legally",
+        "A phone number registered in your name"
+      ],
+      "note": "Exact requirements are confirmed during your application."
+    },
+    "process": {
+      "title": "How to start",
+      "items": [
+        {
+          "title": "Apply",
+          "body": "Tell us about you and your vehicle, here or directly in the rider app."
+        },
+        {
+          "title": "Verification",
+          "body": "We review your documents. If something is missing, we tell you exactly what."
+        },
+        {
+          "title": "Approval",
+          "body": "Once approved, your account unlocks and you can go online."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Ready to ride?",
+      "body": "Verify your phone number and complete your registration. Our team reviews every application.",
+      "form": "Apply as a rider"
+    },
+    "showcase": {
+      "earnings": {
+        "title": "Your earnings, always in view.",
+        "body": "See your balance, what each delivery paid and your full history. When you are ready, withdraw to your payout account.",
+        "alt": "The Amansi rider app showing the earnings balance and the rider profile"
+      }
+    }
+  },
+  "about": {
+    "meta": {
+      "title": "About Amansi",
+      "description": "Amansi is a Mali-first food marketplace connecting independent restaurants, customers and delivery riders."
+    },
+    "hero": {
+      "eyebrow": "About us",
+      "title": "A marketplace that starts with Mali.",
+      "body": "Amansi is a Mali-first food marketplace. We connect independent restaurants with their customers, through a network of delivery riders we manage."
+    },
+    "story": {
+      "title": "Why Amansi",
+      "paragraphs": [
+        "Great kitchens already exist in every neighbourhood. What has been missing is a simple, fair way to get their food to the people who want it, and a dependable income for the people who carry it.",
+        "We are building that layer: an app for customers, an app for riders and a panel for restaurants, all backed by one platform that treats money, orders and deliveries with care."
+      ]
+    },
+    "values": {
+      "title": "What we hold ourselves to",
+      "items": [
+        {
+          "title": "Fair to restaurants",
+          "body": "Your menu price is yours. Our fees are visible and never hidden inside the food price."
+        },
+        {
+          "title": "Fair to riders",
+          "body": "Clear steps, clear earnings and a team to call when something goes wrong."
+        },
+        {
+          "title": "Honest with customers",
+          "body": "The total is shown before you pay. A refund is available until the rider picks up."
+        },
+        {
+          "title": "Built to last",
+          "body": "We build for the long term: secure by design, tested where money moves."
+        }
+      ]
+    },
+    "name": {
+      "title": "The elephant and the basket",
+      "body": "The elephant carries a basket with its trunk. It stands for strength, memory and care, which is how we want every order to arrive."
+    }
+  },
+  "contact": {
+    "meta": {
+      "title": "Contact Amansi",
+      "description": "Reach the Amansi team by phone, WhatsApp or email."
+    },
+    "hero": {
+      "eyebrow": "Contact",
+      "title": "Talk to a person.",
+      "body": "Questions about an order, a partnership or joining Amansi? Write to us or call, we reply as quickly as we can."
+    },
+    "channels": {
+      "phone": "Phone",
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "whatsappHint": "Fastest for quick questions",
+      "emailHint": "For partnerships and press",
+      "phoneHint": "Mali, +223"
+    },
+    "form": {
+      "title": "Send us a message",
+      "name": "Your name",
+      "email": "Email",
+      "phone": "Phone (optional)",
+      "topic": "Topic",
+      "message": "Message",
+      "topics": {
+        "customer": "I'm a customer",
+        "restaurant": "I run a restaurant",
+        "rider": "I want to ride",
+        "press": "Press or partnership",
+        "other": "Something else"
+      },
+      "sendWhatsapp": "Send on WhatsApp",
+      "sendEmail": "Send by email",
+      "note": "Your message opens in WhatsApp or your email app, ready to send. Nothing is stored on this website.",
+      "greetingLine": "New message from the Amansi website"
+    }
+  },
+  "help": {
+    "meta": {
+      "title": "Help and questions",
+      "description": "Answers to common questions about ordering, delivery, refunds, restaurants and riders on Amansi."
+    },
+    "hero": {
+      "eyebrow": "Help",
+      "title": "Quick answers.",
+      "body": "Cannot find yours? Message us on WhatsApp."
+    },
+    "groups": [
+      {
+        "title": "Ordering and delivery",
+        "items": [
+          {
+            "q": "How much does delivery cost?",
+            "a": "Delivery is 500 FCFA plus 100 FCFA per kilometre between the restaurant and your address, never more than 3,000 FCFA. A flat service fee of 750 FCFA applies to every order. The total is always shown before you pay."
+          },
+          {
+            "q": "What is the delivery code?",
+            "a": "Every delivery has a 4-digit code in your app. Give it to the rider when you receive your order. It confirms the delivery reached the right person."
+          },
+          {
+            "q": "Can I cancel and get a refund?",
+            "a": "You can cancel while your order is waiting for payment or has just been placed. A refund is available until the rider has picked up your order."
+          },
+          {
+            "q": "Can I talk to my rider?",
+            "a": "Yes. Once the rider has picked up your order, you can chat or contact them from the app."
+          }
+        ]
+      },
+      {
+        "title": "Restaurants",
+        "items": [
+          {
+            "q": "How do I register my restaurant?",
+            "a": "Create your account in the vendor panel, add your business, location and documents, and submit. Our team reviews it and tells you the decision."
+          },
+          {
+            "q": "What does Amansi charge restaurants?",
+            "a": "Restaurants receive 100% of their menu price. Customers pay the delivery fee and a flat service fee on top."
+          },
+          {
+            "q": "Can I have several locations?",
+            "a": "Yes. One business can have several locations, each with its own address, hours and delivery radius."
+          }
+        ]
+      },
+      {
+        "title": "Riders",
+        "items": [
+          {
+            "q": "How do I become a rider?",
+            "a": "Apply through the rider app or this website. We verify your documents and unlock your account once you are approved."
+          },
+          {
+            "q": "When can I work?",
+            "a": "Whenever you choose. Go online to receive delivery offers and go offline to stop."
+          },
+          {
+            "q": "How do I get paid?",
+            "a": "Your earnings appear in the app for every delivery. You can withdraw them to your payout account."
+          }
+        ]
+      }
+    ],
+    "stillStuck": {
+      "title": "Still stuck?",
+      "body": "Our team answers on WhatsApp and by email."
+    }
+  },
+  "apply": {
+    "meta": {
+      "title": "Apply to join Amansi",
+      "description": "Apply as a restaurant or a delivery rider on Amansi."
+    },
+    "hub": {
+      "eyebrow": "Join us",
+      "title": "How do you want to join Amansi?",
+      "vendor": {
+        "title": "Restaurant or business",
+        "body": "List your menu and receive orders.",
+        "cta": "Apply as a restaurant"
+      },
+      "rider": {
+        "title": "Delivery rider",
+        "body": "Deliver orders and earn.",
+        "cta": "Apply as a rider"
+      }
+    },
+    "vendor": {
+      "meta": {
+        "title": "Apply as a restaurant",
+        "description": "Register your restaurant or business on Amansi."
+      },
+      "eyebrow": "Restaurants and businesses",
+      "title": "Tell us about your business.",
+      "body": "Verify your phone number, then tell us about your business, your location and your documents. These are the same steps as in the vendor panel, and your application goes straight to our review team.",
+      "panelCta": "Already registered? Open the vendor panel"
+    },
+    "rider": {
+      "meta": {
+        "title": "Apply as a rider",
+        "description": "Apply to deliver with Amansi."
+      },
+      "eyebrow": "Riders",
+      "title": "Tell us about you and your ride.",
+      "body": "Verify your phone number, then give us your details, your vehicle and your documents. Your application goes straight to our review team, the same as in the rider app."
+    }
+  },
+  "legal": {
+    "updated": "Last updated: 10 October 2026",
+    "draftNote": "This page describes how Amansi works today and will be updated before public launch.",
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "What personal data Amansi collects, how and why, who sees it, and how you can delete it.",
+      "sections": [
+        {
+          "heading": "Who we are",
+          "body": [
+            "Amansi is a food marketplace in Mali. It connects customers, independent restaurants and delivery riders through the Amansi customer app, the Amansi rider app, the restaurant panel and this website. Amansi decides why and how your personal data is used, so we are responsible for it.",
+            "Questions or requests about your data: info@amansi.com."
+          ]
+        },
+        {
+          "heading": "What we collect, and how",
+          "body": [
+            "We collect data in three ways: you give it to us (when you sign up, fill in a form, place an order or send a message), your device shares it with us when you allow it (location, notifications, photos), and it is created by using the service (orders, deliveries, payments). What we collect depends on who you are.",
+            "Customers:"
+          ],
+          "list": [
+            "Your phone number, which is how you sign in, and the one-time codes we send to it. If you sign in with Google or Apple, we receive an identifier from them and, if you allow it, your name and email. If you set a password, we store only a protected version of it.",
+            "Your name, email address and profile photo, if you add them.",
+            "Your delivery addresses: street, landmark, GPS position, delivery notes, and the name and phone number of the person receiving the order.",
+            "Your orders: what you ordered, from which restaurant, the amounts, fees, discounts and coupons, the status and the time of each step.",
+            "Your payment: the payment is made with our payment provider. We keep the status and the provider's reference, never your full card number.",
+            "Your messages and photos sent in chats with restaurants, riders and Amansi Support, your reviews and their photos, your table bookings (phone number, party size, note), the restaurants you save, and your referral invitations.",
+            "Your device notification token and language, so we can send you order updates."
+          ]
+        },
+        {
+          "heading": "Riders",
+          "body": [
+            "For riders we also collect:"
+          ],
+          "list": [
+            "Your name, phone number, province and city.",
+            "Identity and vehicle verification: national ID number and photos of the ID, driving licence, vehicle registration, insurance and commercial permit if you provide them, your profile photo, and the vehicle type, plate number and colour.",
+            "An emergency contact: name, relationship, phone number and address.",
+            "Your live location while you are online and during deliveries, so we can offer you nearby deliveries, check you are at the pickup and drop-off, and show the customer where you are.",
+            "Your deliveries, earnings, withdrawals, payout account details, support requests and chats.",
+            "Your consents: acceptance of the terms, privacy policy and code of conduct, and your marketing preferences."
+          ]
+        },
+        {
+          "heading": "Restaurants and their staff",
+          "body": [
+            "For restaurants we also collect:"
+          ],
+          "list": [
+            "The owner's name, phone number and identity document photos, and the staff phone numbers and roles.",
+            "The business details: legal and display name, phone, email, registration certificate, logo, cover image, description, locations, opening hours and menu.",
+            "The orders, bookings and reviews the business receives, its subscription payments, and its messages with customers, riders and Amansi Support.",
+            "Browser notification details, if you turn browser alerts on in the restaurant panel."
+          ]
+        },
+        {
+          "heading": "Visitors of this website",
+          "body": [
+            "The contact form does not store anything on our servers. It prepares a message that you send yourself through WhatsApp or your email app, under their own policies.",
+            "The restaurant and rider application forms send what you enter to our servers, because that is how your application is created. We do not use advertising or analytics trackers. See the cookies page for the few cookies the application forms use."
+          ]
+        },
+        {
+          "heading": "Why we use your data",
+          "body": [
+            "We use your data only for the reasons below."
+          ],
+          "list": [
+            "To create and secure your account, and to sign you in with a one-time code, password, Google or Apple.",
+            "To run the service: take and pay for orders, pass the right details to the restaurant and the rider, dispatch deliveries, handle refunds, bookings, reviews and chats.",
+            "To verify and approve riders and restaurants before they start working.",
+            "To pay riders and calculate what restaurants are owed.",
+            "To keep the platform safe: prevent fraud and abuse, limit repeated attempts, investigate incidents and settle disputes.",
+            "To send you notifications about your orders and account. They stay short and generic on your lock screen.",
+            "To provide support and to improve the service.",
+            "To find and fix crashes and bugs in the apps.",
+            "To meet our legal, accounting and tax obligations."
+          ]
+        },
+        {
+          "heading": "Who sees your data",
+          "body": [
+            "Restaurants see what they need to prepare and deliver your order: the order, your name, phone number and delivery address. Riders see the pickup and delivery details, and your phone number, for the deliveries they accept. Chat messages are visible to the people in the conversation and to Amansi Support. Amansi staff access personal data only as needed for their role, and their actions are logged.",
+            "Companies that help us run Amansi process data for us, and only for that purpose:"
+          ],
+          "list": [
+            "Stripe, which processes card payments and refunds.",
+            "Google, for Google Maps and Places (maps, address search and routes), Google Sign-In, and Firebase Cloud Messaging (push notifications).",
+            "Firebase Crashlytics (Google), which receives crash reports from the mobile apps: the error, the phone model, the system version and the app version. It does not receive your name, messages or addresses.",
+            "Apple, for Sign in with Apple.",
+            "Cloudinary, which stores the photos and documents you upload.",
+            "Our hosting provider, which runs our servers and databases, and the provider that delivers our text messages."
+          ]
+        },
+        {
+          "heading": "",
+          "body": [
+            "We do not sell your personal data. We may share data with authorities when the law requires it."
+          ]
+        },
+        {
+          "heading": "Your location",
+          "body": [
+            "The customer app asks for your location to suggest nearby restaurants and to place your address on the map. You can refuse; you can still type an address. The rider app uses your location only while you are online or on a delivery. Location is not collected when the apps are closed and you are offline."
+          ]
+        },
+        {
+          "heading": "How long we keep it",
+          "body": [
+            "We keep your data while your account is open. When you delete your account, your personal data is erased as described below. Records that accounting and disputes need are kept in anonymous form for as long as the law requires. Inactive one-time codes and sessions expire automatically."
+          ]
+        },
+        {
+          "heading": "Deleting your account and your data",
+          "body": [
+            "You can delete your account yourself, at any time, inside the app or panel:"
+          ],
+          "list": [
+            "Customer app: Profile, then Delete account.",
+            "Rider app: Profile, then Delete account. On the waiting and rejected screens, use Delete account as well.",
+            "Restaurant panel: Profile, then Delete account. This works while your application is under review, rejected or suspended too."
+          ]
+        },
+        {
+          "heading": "",
+          "body": [
+            "When you confirm, your sign-in is closed immediately and you are logged out. The personal data below is then erased permanently and cannot be recovered."
+          ]
+        },
+        {
+          "heading": "What is erased",
+          "body": [
+            "Customers: your name, phone number, email, Google and Apple sign-in links, password, profile photo, saved addresses, cart, saved restaurants, notifications, device tokens, chat conversations and their photos, review text, review photos and name, feedback you sent, booking contact details and notes, and the recipient name, phone number and address stored on your past orders. Open referral invitations are cancelled."
+          ]
+        },
+        {
+          "heading": "",
+          "body": [
+            "Riders: your name, phone number, identity, licence, vehicle and insurance documents and photos, plate number, emergency contact, support requests, chats, notifications, device tokens, live location, and your payout account and payout numbers, including on past withdrawals."
+          ]
+        },
+        {
+          "heading": "",
+          "body": [
+            "Restaurant staff: your name, phone number, password and identity documents. If you are the owner, deleting your account closes the business: it is delisted, every staff account is removed, and the business phone, email, registration certificate, logo, cover image, description, messages and notifications are erased. A manager or staff member who deletes their account affects only their own account."
+          ]
+        },
+        {
+          "heading": "What we keep, and why",
+          "body": [
+            "Orders, payments, refunds, deliveries, earnings, withdrawal amounts and the accounting records built from them are kept, because the restaurants, riders and Amansi still need them for accounting, tax and disputes. After deletion they no longer point to any person: they are linked to an anonymous deleted account. A restaurant's business name stays on past orders. We keep them for as long as accounting and tax rules require.",
+            "Copies in our backups are overwritten as backups rotate, so they can outlast the deletion for a limited time. We do not use them to restore a deleted account."
+          ]
+        },
+        {
+          "heading": "When deletion is refused",
+          "body": [
+            "To protect other people's money and deliveries, we refuse the deletion while work is still open, and tell you exactly what to finish first:"
+          ],
+          "list": [
+            "Customers: an order still in progress, or a table booking that is pending or accepted.",
+            "Riders: a delivery in progress, or earnings waiting to be paid out, including a withdrawal not yet paid.",
+            "Restaurant owners: orders still in progress, or open table bookings, for the business."
+          ]
+        },
+        {
+          "heading": "Your other rights",
+          "body": [
+            "You can ask us to access, correct or restrict the use of your data, or to object to it, by writing to info@amansi.com. You can edit most details in the app, and you can switch off notifications or location in your phone settings."
+          ]
+        },
+        {
+          "heading": "Security",
+          "body": [
+            "Connections to Amansi are encrypted. Passwords are stored in protected form. Each account is signed in on one device at a time, and customers, riders and restaurants cannot use each other's access. Delivery codes are protected against guessing. No system is perfectly secure, so please keep your phone and codes private."
+          ]
+        },
+        {
+          "heading": "Changes and contact",
+          "body": [
+            "We will update this policy when the service changes, and change the date at the top. For anything about your data: info@amansi.com."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of use",
+      "description": "The terms that apply when you use Amansi as a customer, rider or restaurant.",
+      "sections": [
+        {
+          "heading": "Using Amansi",
+          "body": [
+            "Amansi is a marketplace that connects customers, independent restaurants and delivery riders. Restaurants prepare and are responsible for their food. Riders deliver. Amansi runs the platform, the payment and the support.",
+            "By creating an account or placing an order you accept these terms and the privacy policy."
+          ]
+        },
+        {
+          "heading": "Your account",
+          "body": [
+            "You must give accurate information and keep your account secure. Your phone number identifies your account. You can be signed in on one device at a time: a new sign-in ends the previous one. You are responsible for what happens under your account. Tell us at once if someone else has used it.",
+            "Customer, rider and restaurant accounts are separate. A customer account cannot be used in the rider app or the restaurant panel, and the reverse."
+          ]
+        },
+        {
+          "heading": "Orders and prices",
+          "body": [
+            "The total shown before you pay includes the food, the delivery fee and a flat service fee. An order is an agreement between you and the restaurant, fulfilled through Amansi. The restaurant sets its prices and menu and can reject an order.",
+            "Your card is charged when you pay, and the order is sent to the restaurant only once the payment is confirmed. An order that is not paid within 15 minutes expires. If the restaurant does not answer a paid order within 15 minutes, it is cancelled and refunded in full."
+          ]
+        },
+        {
+          "heading": "Cancelling and refunds",
+          "body": [
+            "You can cancel an order and be refunded in full until the rider has picked it up. After pickup, the order can no longer be cancelled from the app. Read the cancellation and refund page for the details."
+          ]
+        },
+        {
+          "heading": "Delivery and the delivery code",
+          "body": [
+            "Each order has a delivery code. Give it only to the rider who hands you your order, and not before. Three wrong attempts lock the delivery and Amansi is alerted. You must be reachable at the delivery address and by phone. Provide an accurate address."
+          ]
+        },
+        {
+          "heading": "Table bookings",
+          "body": [
+            "A booking is a request. It is confirmed only when the restaurant accepts it. The restaurant decides how many guests it can seat for a time slot."
+          ]
+        },
+        {
+          "heading": "Reviews and messages",
+          "body": [
+            "Be honest and respectful. Do not post unlawful, abusive, misleading or private content. A review you write may be shown with your name to other customers and to the restaurant. Amansi may hide a review or a message that breaks these terms. Restaurants may reply to reviews."
+          ]
+        },
+        {
+          "heading": "Restaurants",
+          "body": [
+            "Restaurant accounts are approved by Amansi after review of the business and the owner's documents. The restaurant must keep its menu, prices, hours and availability accurate, prepare orders as accepted, respect food safety rules, and pay its subscription when it applies. Amansi may suspend a restaurant that fails to do so."
+          ]
+        },
+        {
+          "heading": "Riders",
+          "body": [
+            "Rider accounts are approved by Amansi after review of identity and vehicle documents. A rider must carry valid documents, follow the traffic rules, handle orders with care, follow the delivery steps and the code of conduct, and keep the app's location on while working. Earnings and withdrawals follow the rules shown in the app."
+          ]
+        },
+        {
+          "heading": "Acceptable use",
+          "body": [
+            "Do not misuse Amansi. This includes fraud, fake orders or reviews, sharing your account, trying to break the security, collecting other people's data, harassing others, or using the service for anything unlawful. We may limit, suspend or close an account that breaks these terms or the platform rules, and we will give the reason where we can."
+          ]
+        },
+        {
+          "heading": "Closing your account",
+          "body": [
+            "You can delete your account in the app or the panel at any time, unless orders, deliveries or payouts are still open. What is erased and what is kept is explained in the privacy policy."
+          ]
+        },
+        {
+          "heading": "Availability and liability",
+          "body": [
+            "We work to keep Amansi available, but we cannot promise it will always be uninterrupted or error-free. Restaurants are responsible for their food and riders for their conduct. Nothing in these terms limits rights that the law does not allow to be limited."
+          ]
+        },
+        {
+          "heading": "Changes and contact",
+          "body": [
+            "We may update these terms when the service changes. We will change the date at the top, and tell you in the app if the change is important. If you keep using Amansi after a change, you accept it. Questions about these terms: info@amansi.com."
+          ]
+        }
+      ]
+    },
+    "refunds": {
+      "title": "Cancellations and refunds",
+      "description": "When you can cancel an order and how refunds work.",
+      "sections": [
+        {
+          "heading": "Cancelling an order",
+          "body": [
+            "You can cancel your order from the app until the rider has picked it up. This includes after the restaurant has started preparing it. From the moment the rider picks the order up, it can no longer be cancelled from the app."
+          ]
+        },
+        {
+          "heading": "When you are refunded in full",
+          "body": [],
+          "list": [
+            "You cancel the order before pickup.",
+            "The restaurant rejects or cancels the order.",
+            "The restaurant does not answer a paid order within 15 minutes, and it is cancelled automatically.",
+            "Your payment reaches us after the order has already expired or been cancelled.",
+            "Amansi cancels the order and refunds it for another reason."
+          ]
+        },
+        {
+          "heading": "",
+          "body": [
+            "A full refund includes the food, the delivery fee and the service fee."
+          ]
+        },
+        {
+          "heading": "How the refund is paid",
+          "body": [
+            "The refund goes back to the payment method you used. We start it automatically within moments. When the money appears on your statement depends on your bank or payment provider. You do not need to ask for it. The refund status of an order is shown in the app."
+          ]
+        },
+        {
+          "heading": "Unpaid orders",
+          "body": [
+            "An order that is not paid within 15 minutes expires and nothing is charged."
+          ]
+        },
+        {
+          "heading": "After pickup",
+          "body": [
+            "After the rider has picked up your order, it is no longer refunded automatically. If the order is wrong, missing, damaged or not delivered, report it from the app (Support) or write to info@amansi.com with your order reference. Amansi will look into the problem and may cancel or refund the order when it is justified."
+          ]
+        },
+        {
+          "heading": "Table bookings",
+          "body": [
+            "Bookings are not paid through Amansi, so there is nothing to refund. You can cancel a booking from the app."
+          ]
+        },
+        {
+          "heading": "Contact",
+          "body": [
+            "For anything about a payment or a refund: info@amansi.com, with your order reference."
+          ]
+        }
+      ]
+    },
+    "cookies": {
+      "title": "Cookies",
+      "description": "The few cookies this website and our panels use, and what the apps store on your device.",
+      "sections": [
+        {
+          "heading": "In short",
+          "body": [
+            "We only use cookies that are strictly necessary. We do not use advertising, analytics or tracking cookies, so there is no banner to accept."
+          ]
+        },
+        {
+          "heading": "This website",
+          "body": [
+            "The public pages need no cookie. Your language is chosen from your browser settings and is shown in the page address.",
+            "While you fill in a restaurant or rider application, the site sets short-lived cookies so that the steps of your application stay linked together:"
+          ],
+          "list": [
+            "amansi_site_vendor_ot and amansi_site_vendor_lt: restaurant application steps.",
+            "amansi_site_rider_st: rider application steps."
+          ]
+        },
+        {
+          "heading": "",
+          "body": [
+            "They are protected so scripts cannot read them, they expire after one hour, and they are deleted when you submit the application."
+          ]
+        },
+        {
+          "heading": "Maps on the application page",
+          "body": [
+            "The restaurant application page shows a Google Map to place your location. Loading it connects your browser to Google, which may set its own cookies under Google's policy. The map only appears on that page."
+          ]
+        },
+        {
+          "heading": "Restaurant and admin panels",
+          "body": [
+            "After you sign in, the panels use secure session cookies to keep you signed in. They are strictly necessary, are not readable by scripts, and are deleted when you log out or delete your account."
+          ]
+        },
+        {
+          "heading": "The mobile apps",
+          "body": [
+            "The apps do not use cookies. They store your sign-in securely on your device, with your language choice, until you log out or delete your account. You can clear this by uninstalling the app."
+          ]
+        },
+        {
+          "heading": "Contact",
+          "body": [
+            "Questions about cookies: info@amansi.com."
+          ]
+        }
+      ]
+    }
+  },
+  "footer": {
+    "blurb": "Food and marketplace, made in Mali.",
+    "company": "Company",
+    "join": "Join us",
+    "legal": "Legal",
+    "restaurantApply": "Register a restaurant",
+    "riderApply": "Become a rider",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "refunds": "Refunds",
+    "cookies": "Cookies",
+    "rights": "All rights reserved.",
+    "partnerUp": "Become a partner"
+  },
+  "notFound": {
+    "title": "This page is not on the menu.",
+    "body": "The page you were looking for does not exist or has moved.",
+    "cta": "Back to home"
+  },
+  "application": {
+    "common": {
+      "back": "Back",
+      "continue": "Continue",
+      "stepOf": "Step {current} of {total}",
+      "optional": "optional",
+      "uploadPrompt": "Click to upload or drag and drop",
+      "uploadHint": "PDF, JPG or PNG · up to 10 MB",
+      "imageHint": "JPG, PNG or WebP · up to 10 MB",
+      "pdfDocument": "PDF document",
+      "replace": "Replace document",
+      "removeFile": "Remove {name}",
+      "genericError": "Something went wrong. Please try again.",
+      "sessionExpired": "Your session has expired. Verify your phone number again to continue.",
+      "startOver": "Verify again",
+      "show": "Show password",
+      "hide": "Hide password"
+    },
+    "validation": {
+      "required": "This field is required",
+      "passwordMin": "Password must be at least 8 characters",
+      "passwordMismatch": "Passwords do not match",
+      "invalidEmail": "Enter a valid email address",
+      "invalidPhone": "Enter a valid phone number",
+      "invalidCode": "Enter the 4-digit code",
+      "fileRequired": "This document is required",
+      "fileTooLarge": "File must be 10 MB or smaller",
+      "fileType": "Only PDF, JPG or PNG files are accepted",
+      "imageType": "Logo must be a JPG, PNG or WebP image",
+      "noOpenDay": "Select at least one opening day",
+      "invalidHours": "Opening and closing time must be different",
+      "radius": "Delivery radius must be greater than zero",
+      "locationPin": "Search your address or move the map to set your business location.",
+      "minTwo": "Enter at least 2 characters"
+    },
+    "verify": {
+      "title": "Verify your phone number",
+      "body": "We send a 4-digit code by SMS. Your number becomes your Amansi login.",
+      "phoneLabel": "Phone number",
+      "phoneHint": "70 00 00 00",
+      "consentPrefix": "I agree to the ",
+      "terms": "Terms of use",
+      "consentMiddle": " and the ",
+      "privacy": "Privacy policy",
+      "consentSuffix": ".",
+      "consentRequired": "Accept the terms and the privacy policy to continue.",
+      "sendCode": "Send verification code",
+      "sending": "Sending code…",
+      "codeLabel": "Verification code",
+      "codeSentTo": "Code sent to {phone}",
+      "changeNumber": "Change number",
+      "verify": "Verify and continue",
+      "verifying": "Verifying…",
+      "resend": "Resend code",
+      "resendIn": "Resend code in {seconds}s"
+    },
+    "businessTypes": {
+      "RESTAURANT": "Restaurant",
+      "FAST_FOOD": "Fast food",
+      "COFFEE_SHOP": "Coffee shop",
+      "BAKERY_PATISSERIE": "Bakery and pâtisserie",
+      "DESSERT_SHOP": "Dessert shop",
+      "FOOD_TRUCK": "Food truck",
+      "GROCERY_STORE": "Grocery store or supermarket",
+      "FRESH_MARKET": "Fresh market (butcher, fishmonger, greengrocer)",
+      "FLORIST_GIFT_SHOP": "Florist or gift shop",
+      "OTHER": "Other"
+    },
+    "days": {
+      "MONDAY": "Monday",
+      "TUESDAY": "Tuesday",
+      "WEDNESDAY": "Wednesday",
+      "THURSDAY": "Thursday",
+      "FRIDAY": "Friday",
+      "SATURDAY": "Saturday",
+      "SUNDAY": "Sunday"
+    },
+    "vendor": {
+      "steps": {
+        "account": "Account",
+        "business": "Business",
+        "location": "Location",
+        "owner": "Owner ID",
+        "documents": "Documents",
+        "review": "Review"
+      },
+      "account": {
+        "intro": "Create a password so you can sign in to your vendor panel with your phone number at any time.",
+        "password": "Password",
+        "confirmPassword": "Confirm password"
+      },
+      "business": {
+        "legalName": "Legal business name",
+        "displayName": "Display name",
+        "phone": "Business phone number",
+        "email": "Business email",
+        "type": "Business type",
+        "selectType": "Select your business type"
+      },
+      "categories": {
+        "primary": "Primary category",
+        "primaryHint": "The main thing your {type} sells. Customers find you through it.",
+        "primaryHintNone": "Choose your business type first, then the main thing you sell. Customers find you through it.",
+        "selectPrimary": "Select your primary category",
+        "recommended": "Recommended for you",
+        "others": "Other categories",
+        "loading": "Loading categories…",
+        "loadError": "We could not load the categories. Refresh the page and try again.",
+        "offerIn": "What do you offer in {name}?",
+        "pickAll": "Optional. Pick everything that applies.",
+        "alsoSell": "Do you also sell something else?",
+        "alsoSellHint": "For example a restaurant that also sells drinks can add Coffee and Tea. Optional.",
+        "suggestTitle": "Suggest a category",
+        "suggestHint": "Can't find yours? Suggest it and the Amansi team will review it before it becomes available.",
+        "suggestPlaceholder": "e.g. Ethiopian",
+        "suggest": "Suggest",
+        "pendingReview": "pending review",
+        "removeSuggestion": "Remove suggestion {name}",
+        "primaryRequired": "Select your primary category"
+      },
+      "location": {
+        "name": "Location name",
+        "namePlaceholder": "Main branch",
+        "radius": "Delivery radius (meters)",
+        "city": "City",
+        "province": "Province",
+        "address": "Address",
+        "addressPlaceholder": "Street, neighbourhood",
+        "searchPlaceholder": "Start typing your address, e.g. Rue 123, Hamdallaye, Bamako",
+        "mapHint": "Search your address above, or drag the map so the pin points exactly at your business.",
+        "mapUnavailable": "The map is unavailable because no Google Maps key is configured.",
+        "searchUnavailable": "Address suggestions are unavailable right now. Move the map to place your pin.",
+        "searchFailed": "We could not load that address. Try another suggestion or use the map directly.",
+        "hours": {
+          "title": "Opening hours",
+          "applyAll": "Apply first open day to all",
+          "open": "{day} open",
+          "closed": "Closed",
+          "to": "to",
+          "nextDay": "next day",
+          "opensAt": "{day} opening time",
+          "closesAt": "{day} closing time"
+        }
+      },
+      "owner": {
+        "fullName": "Owner full name",
+        "idType": "ID document type",
+        "selectIdType": "Select document type",
+        "types": {
+          "NATIONAL_ID": "National ID",
+          "PASSPORT": "Passport"
+        }
+      },
+      "documents": {
+        "certificate": "Business registration certificate",
+        "logo": "Business logo (optional)",
+        "idFront": "ID document (front)",
+        "idBack": "ID document (back)"
+      },
+      "review": {
+        "business": "Business",
+        "location": "Location",
+        "ownerDocuments": "Owner and documents",
+        "legalName": "Legal name",
+        "displayName": "Display name",
+        "phone": "Phone",
+        "email": "Email",
+        "type": "Business type",
+        "extraCategories": "Additional categories",
+        "suggested": "Suggested categories",
+        "locationName": "Name",
+        "address": "Address",
+        "city": "City",
+        "province": "Province",
+        "coordinates": "Coordinates",
+        "radius": "Delivery radius",
+        "hours": "Opening hours",
+        "ownerName": "Owner name",
+        "idType": "ID type",
+        "logo": "Logo",
+        "certificate": "Certificate",
+        "idFront": "ID front",
+        "idBack": "ID back",
+        "confirm": "By submitting, you confirm the information above is accurate to the best of your knowledge."
+      },
+      "submit": "Submit application",
+      "submitting": "Submitting…",
+      "locationFailed": "Your business was registered, but we could not save your location: {reason}",
+      "retryLocation": "Retry saving location",
+      "retrying": "Retrying…",
+      "done": {
+        "title": "Application received",
+        "body": "Our team will review your business and your documents. You will be told the decision, with a reason if something needs fixing. Sign in to the vendor panel with your phone number to follow the status.",
+        "panel": "Open the vendor panel",
+        "home": "Back to home"
+      },
+      "linked": {
+        "title": "You already have an Amansi vendor account",
+        "body": "This phone number is already linked to a business. Sign in to the vendor panel to manage it.",
+        "panel": "Open the vendor panel"
+      }
+    },
+    "rider": {
+      "steps": {
+        "personal": "About you",
+        "vehicle": "Vehicle",
+        "documents": "Documents",
+        "account": "Password"
+      },
+      "personal": {
+        "title": "Personal information",
+        "intro": "Enter your first and last name exactly as they appear on your ID card or passport.",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "province": "Province",
+        "city": "City",
+        "emergencyTitle": "Emergency contact",
+        "contactName": "Contact name",
+        "relationship": "Relationship (e.g. brother)",
+        "contactPhone": "Contact phone number"
+      },
+      "vehicle": {
+        "title": "Vehicle and ID information",
+        "nationalId": "National ID number",
+        "vehicleType": "Vehicle type",
+        "types": {
+          "BICYCLE": "Bicycle",
+          "MOTORCYCLE": "Motorcycle",
+          "CAR": "Car"
+        },
+        "plate": "License plate number",
+        "color": "Vehicle color"
+      },
+      "documents": {
+        "title": "Upload your documents",
+        "intro": "Provide clear photos of the following documents. PDF, JPG or PNG, up to 10 MB each.",
+        "uploading": "Uploading…",
+        "uploaded": "Uploaded",
+        "choose": "Choose file",
+        "optional": "optional",
+        "remaining": "Upload every required document to continue.",
+        "items": {
+          "PROFILE_PHOTO": {
+            "title": "Personal photo",
+            "hint": "A clear photo of your face"
+          },
+          "NATIONAL_ID_FRONT": {
+            "title": "ID card, front",
+            "hint": "Front side of your valid ID"
+          },
+          "NATIONAL_ID_BACK": {
+            "title": "ID card, back",
+            "hint": "Back side of your valid ID"
+          },
+          "LICENSE_FRONT": {
+            "title": "Driver's license, front",
+            "hint": "Front of your valid driver's license"
+          },
+          "LICENSE_BACK": {
+            "title": "Driver's license, back",
+            "hint": "Back of your valid driver's license"
+          },
+          "VEHICLE_REGISTRATION": {
+            "title": "Vehicle registration",
+            "hint": "Official registration document"
+          },
+          "INSURANCE": {
+            "title": "Vehicle insurance",
+            "hint": "Valid insurance document"
+          }
+        }
+      },
+      "account": {
+        "title": "Create your password",
+        "intro": "You will use this password to sign in to your rider account.",
+        "password": "Password",
+        "confirmPassword": "Confirm password",
+        "consentsTitle": "Agreements and consents",
+        "terms": "I agree to the Terms of use",
+        "privacy": "I agree to the Privacy policy",
+        "conduct": "I agree to the Code of conduct",
+        "goodStanding": "I declare that I am in good standing",
+        "submit": "Submit registration",
+        "submitting": "Submitting…",
+        "consentsRequired": "Accept every agreement to submit."
+      },
+      "status": {
+        "pending": {
+          "title": "Application received",
+          "body": "Our team is reviewing your documents. You will be told the decision. Once approved, sign in to the Amansi rider app with your phone number."
+        },
+        "rejected": {
+          "title": "Application not approved",
+          "intro": "Your application was not approved for the following reason:"
+        },
+        "suspended": {
+          "title": "Account suspended",
+          "intro": "Your account has been suspended for the following reason:"
+        },
+        "deactivated": {
+          "title": "Account deactivated",
+          "intro": "Your account has been deactivated for the following reason:"
+        },
+        "approved": {
+          "title": "You are already an Amansi rider",
+          "body": "This phone number belongs to an approved rider account. Sign in to the Amansi rider app to go online."
+        },
+        "noReason": "Please contact support for details.",
+        "correction": "To correct your application, open the Amansi rider app and sign in with your phone number.",
+        "home": "Back to home",
+        "support": "Contact support"
+      }
+    }
+  },
+  "partnerUp": {
+    "meta": {
+      "title": "Partner up with Amansi",
+      "description": "Companies, brands, fleets and institutions: build a partnership with Amansi, the food marketplace made in Mali."
+    },
+    "hero": {
+      "eyebrow": "Partner up",
+      "title": "Grow with Amansi.",
+      "body": "Amansi connects restaurants, riders and customers across Mali. If your organisation can help us serve them better, or reach them, let's talk."
+    },
+    "ways": {
+      "title": "Ways to partner",
+      "items": [
+        {
+          "title": "Companies and offices",
+          "body": "Meals for your team, delivered on time. Tell us your size and we design the setup with you."
+        },
+        {
+          "title": "Brands and suppliers",
+          "body": "Put your products in front of Amansi restaurants and customers, or supply the kitchens that sell through us."
+        },
+        {
+          "title": "Fleets and transport associations",
+          "body": "Bring your riders and vehicles. Each rider applies and is verified individually."
+        },
+        {
+          "title": "Institutions, NGOs and media",
+          "body": "Community programmes, training, sponsorship and coverage. We prefer concrete projects."
+        }
+      ]
+    },
+    "principles": {
+      "title": "How we work with partners",
+      "items": [
+        {
+          "title": "One conversation first",
+          "body": "We start with a call or message to understand what you want to achieve."
+        },
+        {
+          "title": "Clear terms in writing",
+          "body": "Scope, duration and money are agreed in writing before anything goes live."
+        },
+        {
+          "title": "Local by default",
+          "body": "We favour partnerships that create work and income in Mali."
+        }
+      ]
+    },
+    "process": {
+      "title": "From first message to launch",
+      "items": [
+        {
+          "title": "Tell us about you",
+          "body": "Send the form below. It opens WhatsApp or your email app, ready to send."
+        },
+        {
+          "title": "We reply",
+          "body": "A team member contacts you to discuss your goals and what is possible."
+        },
+        {
+          "title": "Agree and start",
+          "body": "We agree the terms and begin with a small, measurable first step."
+        }
+      ]
+    },
+    "form": {
+      "title": "Start a partnership",
+      "organisation": "Organisation",
+      "name": "Your name",
+      "role": "Your role",
+      "email": "Email",
+      "phone": "Phone (optional)",
+      "type": "Type of partnership",
+      "types": {
+        "company": "Company or office",
+        "brand": "Brand or supplier",
+        "fleet": "Fleet or transport association",
+        "institution": "Institution, NGO or media",
+        "other": "Something else"
+      },
+      "message": "What would you like to do together?",
+      "sendWhatsapp": "Send on WhatsApp",
+      "sendEmail": "Send by email",
+      "note": "Your message opens in WhatsApp or your email app, ready to send. Nothing is stored on this website.",
+      "greetingLine": "New partnership enquiry from the Amansi website"
+    },
+    "cta": {
+      "title": "Prefer to talk first?",
+      "body": "Call or write to us, we reply as quickly as we can.",
+      "contact": "Contact the team"
+    }
+  }
+}

@@ -40,6 +40,12 @@ dependencies:
     path: ../../packages/design_system
   amansi_env_config:
     path: ../../packages/env_config
+  amansi_push:
+    path: ../../packages/push_messaging
+  amansi_crash:
+    path: ../../packages/crash_reporting
+  amansi_chat:
+    path: ../../packages/chat
 
   flutter_riverpod: ^2.6.1
   intl: any
@@ -50,7 +56,6 @@ dependencies:
   image_picker: ^1.1.2
   package_info_plus: ^8.1.2
   sign_in_with_apple: ^6.1.4
-  font_awesome_flutter: ^11.0.0
   google_maps_flutter: ^2.18.1
   geolocator: ^14.0.2
   url_launcher: ^6.3.3
@@ -59,6 +64,10 @@ dependencies:
   flutter_stripe: ^14.1.0
   firebase_core: ^4.15.0
   firebase_messaging: ^16.7.0
+  qr_flutter: ^4.1.0
+  mobile_scanner: ^7.4.2
+  gal: ^2.3.3
+  flutter_svg: ^2.3.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -85,6 +94,7 @@ flutter:
   assets:
     - assets/logo/image.png
     - assets/icons/delivery.jpeg
+    - assets/brands/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

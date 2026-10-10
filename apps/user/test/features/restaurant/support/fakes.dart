@@ -20,40 +20,41 @@ StorefrontLocationDto buildLocation({
   double? distanceMeters,
   bool acceptsBookings = true,
   List<DayHoursDto>? openingHours,
-}) =>
-    StorefrontLocationDto(
-      id: id,
-      name: 'ACI 2000',
-      address: 'ACI 2000, Bamako',
-      latitude: 12.6392,
-      longitude: -8.0029,
-      phoneNumber: '+22370000000',
-      openingHours: openingHours ??
-          [
-            for (var day = DateTime.monday; day <= DateTime.sunday; day++)
-              DayHoursDto(weekday: day, opensAt: '08:00', closesAt: '22:00'),
-          ],
-      businessDisplayName: 'Chez Fatou',
-      availability: availability,
-      businessCoverImageUrl: coverImageUrl,
-      rating: rating,
-      distanceMeters: distanceMeters,
-      acceptsBookings: acceptsBookings,
-      canOrder: canOrder,
-      cannotOrderReason: cannotOrderReason,
-    );
+}) => StorefrontLocationDto(
+  businessId: 'business-1',
+  id: id,
+  name: 'ACI 2000',
+  address: 'ACI 2000, Bamako',
+  latitude: 12.6392,
+  longitude: -8.0029,
+  phoneNumber: '+22370000000',
+  openingHours:
+      openingHours ??
+      [
+        for (var day = DateTime.monday; day <= DateTime.sunday; day++)
+          DayHoursDto(weekday: day, opensAt: '08:00', closesAt: '22:00'),
+      ],
+  businessDisplayName: 'Chez Fatou',
+  availability: availability,
+  businessCoverImageUrl: coverImageUrl,
+  rating: rating,
+  distanceMeters: distanceMeters,
+  acceptsBookings: acceptsBookings,
+  canOrder: canOrder,
+  cannotOrderReason: cannotOrderReason,
+);
 
 OptionGroupDto buildSizeGroup() => OptionGroupDto(
-      id: 'size',
-      name: 'Size',
-      required: true,
-      minSelections: 1,
-      maxSelections: 1,
-      options: [
-        OptionDto(id: 'regular', name: 'Regular', priceDelta: xof(0)),
-        OptionDto(id: 'large', name: 'Large', priceDelta: xof(500)),
-      ],
-    );
+  id: 'size',
+  name: 'Size',
+  required: true,
+  minSelections: 1,
+  maxSelections: 1,
+  options: [
+    OptionDto(id: 'regular', name: 'Regular', priceDelta: xof(0)),
+    OptionDto(id: 'large', name: 'Large', priceDelta: xof(500)),
+  ],
+);
 
 MenuProductDto buildProduct({
   String id = 'p-1',
@@ -61,27 +62,36 @@ MenuProductDto buildProduct({
   int price = 2500,
   List<OptionGroupDto> optionGroups = const [],
   List<String> images = const [],
-}) =>
-    MenuProductDto(
-      id: id,
-      name: name,
-      description: 'Beef and cheese',
-      price: xof(price),
-      images: images,
-      optionGroups: optionGroups,
-    );
+}) => MenuProductDto(
+  id: id,
+  name: name,
+  description: 'Beef and cheese',
+  price: xof(price),
+  images: images,
+  optionGroups: optionGroups,
+);
 
 RestaurantMenuDto buildMenu({
   StorefrontLocationDto? location,
   List<MenuGroupDto>? menuGroups,
   List<MenuProductDto> uncategorized = const [],
-}) =>
-    RestaurantMenuDto(
-      location: location ?? buildLocation(),
-      menuGroups: menuGroups ??
-          [
-            MenuGroupDto(id: 'g-1', name: 'Burgers', products: [buildProduct(optionGroups: [buildSizeGroup()])]),
-            MenuGroupDto(id: 'g-2', name: 'Drinks', products: [buildProduct(id: 'p-2', name: 'Water', price: 300)]),
+}) => RestaurantMenuDto(
+  location: location ?? buildLocation(),
+  menuGroups:
+      menuGroups ??
+      [
+        MenuGroupDto(
+          id: 'g-1',
+          name: 'Burgers',
+          products: [
+            buildProduct(optionGroups: [buildSizeGroup()]),
           ],
-      uncategorized: uncategorized,
-    );
+        ),
+        MenuGroupDto(
+          id: 'g-2',
+          name: 'Drinks',
+          products: [buildProduct(id: 'p-2', name: 'Water', price: 300)],
+        ),
+      ],
+  uncategorized: uncategorized,
+);

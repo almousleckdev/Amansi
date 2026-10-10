@@ -47,10 +47,12 @@ class CouponJdbcRepository implements CouponRepository {
                 insert into promotions.coupon
                     (id, code, source, owner, business_id, campaign_id, description, target, kind, value, max_discount_minor_units,
                      minimum_order_minor_units, funding, platform_share_basis_points, valid_from, valid_until, usage_limit_total,
-                     usage_limit_per_customer, listed, status, created_by, approved_by, approved_at, rejection_reason, created_at, updated_at)
+                     usage_limit_per_customer, listed, status, created_by, approved_by, approved_at, rejection_reason, created_at, updated_at,
+                     holder_customer_id, referral_id)
                 values (:id, :code, :source, :owner, :businessId, :campaignId, :description, :target, :kind, :value, :maxDiscount,
                         :minimumOrder, :funding, :share, :validFrom, :validUntil, :usageLimitTotal, :usageLimitPerCustomer, :listed, :status,
-                        :createdBy, :approvedBy, :approvedAt, :rejectionReason, :createdAt, :updatedAt)
+                        :createdBy, :approvedBy, :approvedAt, :rejectionReason, :createdAt, :updatedAt,
+                        :holderCustomerId, :referralId)
                 """, parameters(coupon).addValue("createdAt", OfferColumns.timestamp(coupon.createdAt())));
             return true;
         } catch (DuplicateKeyException duplicate) {
@@ -82,6 +84,22 @@ class CouponJdbcRepository implements CouponRepository {
     }
 
     @Override
+    public Optional<Coupon> findOfReferral(UUID referralId, UUID holderCustomerId) {
+        return jdbc.query(
+                SELECT + " where c.referral_id = :referral and c.holder_customer_id = :holder",
+                new MapSqlParameterSource("referral", referralId).addValue("holder", holderCustomerId), this::viewOf)
+            .stream().map(CouponView::coupon).findFirst();
+    }
+
+    @Override
+    public List<CouponView> findViews(Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.query(SELECT + " where c.id in (:ids)", new MapSqlParameterSource("ids", ids), this::viewOf);
+    }
+
+    @Override
     public Map<String, Coupon> findByCodes(Collection<String> codes) {
         var found = new HashMap<String, Coupon>();
         if (codes.isEmpty()) {
@@ -104,7 +122,7 @@ class CouponJdbcRepository implements CouponRepository {
 
     @Override
     public Page<CouponView> search(OfferFilter filter, PageRequest pageRequest) {
-        var conditions = new StringBuilder(" where true");
+        var conditions = new StringBuilder(" where c.source <> 'REFERRAL'");
         var parameters = new MapSqlParameterSource()
             .addValue("limit", pageRequest.size()).addValue("offset", pageRequest.offset());
         if (filter.status() != null) {
@@ -137,9 +155,10 @@ class CouponJdbcRepository implements CouponRepository {
             rs.getString("code"), (UUID) rs.getObject("campaign_id"), rs.getString("description"), OfferColumns.termsOf(rs),
             OfferColumns.fundingOf(rs), OfferColumns.windowOf(rs), OfferColumns.intOrNull(rs, "usage_limit_total"),
             OfferColumns.intOrNull(rs, "usage_limit_per_customer"), rs.getBoolean("listed"));
-        var coupon = Coupon.restore(
+        var coupon = Coupon.restoreHeld(
             (UUID) rs.getObject("id"), CouponSource.valueOf(rs.getString("source")), PromotionOwner.valueOf(rs.getString("owner")),
-            (UUID) rs.getObject("business_id"), (UUID) rs.getObject("created_by"), rs.getTimestamp("created_at").toInstant(),
+            (UUID) rs.getObject("business_id"), (UUID) rs.getObject("created_by"), (UUID) rs.getObject("holder_customer_id"),
+            (UUID) rs.getObject("referral_id"), rs.getTimestamp("created_at").toInstant(),
             OfferColumns.lifecycleOf(rs), details, rs.getTimestamp("updated_at").toInstant());
         return new CouponView(coupon, rs.getString("business_name"), rs.getLong("uses"), rs.getLong("amount_given"));
     }
@@ -150,6 +169,7 @@ class CouponJdbcRepository implements CouponRepository {
         return OfferColumns.termsParameters(details.terms(), details.funding(), details.window())
             .addValue("id", coupon.id()).addValue("code", coupon.code()).addValue("source", coupon.source().name())
             .addValue("owner", coupon.owner().name()).addValue("businessId", coupon.businessId())
+            .addValue("holderCustomerId", coupon.holderCustomerId()).addValue("referralId", coupon.referralId())
             .addValue("campaignId", details.campaignId()).addValue("description", details.description())
             .addValue("usageLimitTotal", details.usageLimitTotal()).addValue("usageLimitPerCustomer", details.usageLimitPerCustomer()).addValue("listed", details.listed())
             .addValue("status", lifecycle.status().name()).addValue("createdBy", coupon.createdBy())

@@ -26,9 +26,9 @@ Widget _wrap(FakeUserAuthRepository repository, {bool changing = false, ValueCha
           body: Center(
             child: ElevatedButton(
               onPressed: () async {
-                final result = await Navigator.of(context).push<bool>(
-                  MaterialPageRoute<bool>(builder: (_) => SetPasswordScreen(changing: changing)),
-                );
+                final result = await Navigator.of(
+                  context,
+                ).push<bool>(MaterialPageRoute<bool>(builder: (_) => SetPasswordScreen(changing: changing)));
                 onResult?.call(result);
               },
               child: const Text('open'),

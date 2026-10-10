@@ -19,7 +19,7 @@ class OrderPreparingScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final suggestions = ref.watch(nearbyStorefrontListProvider).valueOrNull ?? const [];
     return Scaffold(
-      backgroundColor: AmansiColors.surfaceMuted,
+      backgroundColor: AmansiColors.surface,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.xs, AmansiSpacing.m, AmansiSpacing.l),

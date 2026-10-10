@@ -12,16 +12,16 @@ class CouponOfferDto {
   });
 
   factory CouponOfferDto.fromJson(Map<String, dynamic> json) => CouponOfferDto(
-        code: json['code'] as String,
-        description: json['description'] as String?,
-        target: json['target'] as String,
-        kind: json['kind'] as String,
-        value: (json['value'] as num).toInt(),
-        maxDiscount: (json['maxDiscount'] as num?)?.toInt(),
-        minimumOrder: (json['minimumOrder'] as num?)?.toInt(),
-        restaurantOnly: json['restaurantOnly'] as bool,
-        validUntil: DateTime.parse(json['validUntil'] as String),
-      );
+    code: json['code'] as String,
+    description: json['description'] as String?,
+    target: json['target'] as String,
+    kind: json['kind'] as String,
+    value: (json['value'] as num).toInt(),
+    maxDiscount: (json['maxDiscount'] as num?)?.toInt(),
+    minimumOrder: (json['minimumOrder'] as num?)?.toInt(),
+    restaurantOnly: json['restaurantOnly'] as bool,
+    validUntil: DateTime.parse(json['validUntil'] as String),
+  );
 
   final String code;
   final String? description;

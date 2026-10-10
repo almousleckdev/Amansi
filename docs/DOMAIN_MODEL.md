@@ -539,13 +539,19 @@ SMS is a first-class channel given Mali's connectivity profile, not an afterthou
 
 ## 15. Chat
 
-**Conversation** is always scoped to an Order — there is no general-purpose messaging. Pairings:
-Customer↔Vendor, Customer↔Driver. **Message** attributes: id, `conversation_id`, sender
-reference, body, timestamp, read status. A Conversation becomes read-only once its Order reaches
-a terminal state (`DELIVERED`, `CANCELLED`, `FAILED_DELIVERY`).
+Confirmed 2026-10-08; the full specification is `docs/CHAT.md`.
 
-**[OPEN]** Whether Vendor↔Driver chat is needed is not confirmed — not included in V1 scope
-(`PRODUCT_REQUIREMENTS.md` §6) unless raised later.
+**Conversation** has exactly two parties and is either scoped to an Order (Customer↔Vendor,
+Vendor↔Driver, Customer↔Driver) or is an Amansi Support conversation with one Customer, Vendor or
+Driver. Driver conversations exist only once the driver has accepted the delivery. **Message**
+attributes: id, `conversation_id`, per-conversation `sequence`, sender party, sender account,
+client message id (idempotency), kind (text or image), body, image reference, timestamp. Read and
+delivered state is kept per party as a pointer to a sequence.
+
+An order Conversation becomes read-only once its Order reaches a terminal state (`DELIVERED` after
+the driver enters the correct delivery code, `CANCELLED`, `REJECTED`); the backend refuses new
+messages and images, history stays readable. Support conversations are never suspended. Chat is not
+part of Notifications: messages are not notifications, and offline recipients receive a generic push.
 
 ## 16. Addresses
 
@@ -681,8 +687,8 @@ Promotion 1───* Coupon
   dimensions.
 - Promotion discounts are attributed to a funding party (platform/vendor/split) at the moment
   they're applied, for correct Payout accounting later.
-- Chat Conversations are Order-scoped and become read-only once the Order reaches a terminal
-  state.
+- Order Chat Conversations become read-only once the Order reaches a terminal state; a Support
+  Conversation is independent of any Order and is never read-only.
 
 ## 21. Reusability for Future Verticals
 
@@ -707,34 +713,21 @@ groceries) — and even those extend the existing model rather than replacing it
 
 ## 22. Wishlist Domain
 
-Added after initial foundation work — confirmed scope: **products only** (not vendors/locations),
-**customer-private** (no vendor-facing aggregate visibility in V1), modeled as its own bounded
-context rather than folded into Customer Identity or Catalog.
+Confirmed scope (updated 2026-10-08 by the Project Owner, replacing the earlier "products only" scope): a customer saves **businesses (restaurants)**, privately. Saving individual products is not built. It is its own bounded context (`wishlist`), not folded into Customer Identity or Catalog.
 
-**WishlistItem** attributes: id, `customer_id`, `product_id` (reference to Catalog's Product by
-id — cross-module reference, not a foreign key, per `ARCHITECTURE.md` §4), created timestamp.
-There is no separate `Wishlist` aggregate root wrapping the items — a customer's wishlist is
-simply the set of their `WishlistItem` rows, mirroring how Cart/Order relate to their line items
-but without a parent object, since a wishlist has no lifecycle state machine of its own (unlike
-Cart, which converts to an Order).
+**WishlistItem** attributes: `customer_id`, `business_id` (reference to the Business by id, no foreign key, per `ARCHITECTURE.md` §4), created timestamp. The pair is the primary key. There is no wishlist aggregate: a customer's wishlist is the set of their rows.
 
 Rules:
-- A `(customer_id, product_id)` pair is unique — saving an already-saved Product is a no-op, not
-  a duplicate entry.
-- Removing a Product from the platform (Business/Location suspended, Product deactivated) does
-  not delete existing WishlistItems referencing it — the customer's saved list is preserved, but
-  the Catalog module's read path is responsible for indicating the item is currently unavailable
-  when the wishlist is displayed (the same "reference by id, resolve at read time" pattern used
-  elsewhere, e.g. Category in §7).
-- WishlistItem is platform-global data (owned by the Customer, not a tenant) — see
-  `MULTI_TENANCY.md` §7 for its classification alongside Cart/Order/Address.
+- Saving an already-saved business is a no-op, not a duplicate.
+- A business can be saved only while it is publicly visible (active, with a public location); an unknown or non-public business answers `404`.
+- A customer can save at most 200 businesses (`409 WISHLIST_FULL`). The check and the insert run under a per-customer lock so two parallel requests cannot exceed it.
+- A saved business that later stops being public is kept in the list and shown as unavailable (name and logo from the business identity, no location), resolved at read time.
+- WishlistItem is platform-global data owned by the Customer (see `MULTI_TENANCY.md` §7).
+- The list shows the business's primary public location (the nearest to the customer when a position is sent), so the app can open it.
 
-**Reusability:** vertical-agnostic like the rest of the generic/supporting contexts — "save a
-Product for later" needs no vertical-specific extension.
+API (customer): `GET /api/v1/customer/wishlist?page=&size=&lat=&lng=`, `GET /api/v1/customer/wishlist/{businessId}` (`{wishlisted}`), `PUT /api/v1/customer/wishlist/{businessId}`, `DELETE /api/v1/customer/wishlist/{businessId}`.
 
-**[OPEN]** Whether a wishlist item should surface back into the Cart with one tap (e.g. an
-"add saved items to cart" action) is a UX decision for the screen-design phase, not a domain
-question — the domain only needs `WishlistItem` to exist and be queryable by `customer_id`.
+**[OPEN]** Whether a wishlist entry should offer a shortcut into the cart is a screen-design question, not a domain one.
 
 ## 23. Table Booking
 
@@ -765,3 +758,38 @@ Invariants:
 - A past booking can no longer be accepted, declined, revised or cancelled.
 - A revision is held to the same rules as a request (lead time, opening hours, party size, seats left
   excluding the booking's own seats, one open booking per customer, Location and slot).
+
+## 24. Footprint Domain
+
+A customer's **footprint** is the private list of restaurants they recently opened. It is its own bounded context (`footprint`), modelled like the wishlist.
+
+**FootprintVisit** attributes: `customer_id`, `business_id` (reference to the Business by id, no foreign key), `last_viewed_at`. The pair is the primary key; opening a restaurant again moves its visit to the top (an upsert), it never adds a second row.
+
+Rules:
+- A visit is recorded only for a publicly visible business (active, with a public location); an unknown or non-public business answers `404`.
+- At most 100 visits are kept per customer. Recording a visit drops the oldest ones beyond the limit in the same transaction.
+- A visited business that later stops being public stays in the list and is shown as unavailable, resolved at read time.
+- Footprint is platform-global data owned by the Customer. It is erased with the customer account and when the business is closed.
+
+API (customer): `GET /api/v1/customer/footprints?page=&size=&lat=&lng=`, `PUT /api/v1/customer/footprints/{businessId}`, `DELETE /api/v1/customer/footprints/{businessId}`, `DELETE /api/v1/customer/footprints`.
+
+## 25. Tips
+
+A **Tip** is money a customer gives to the rider of a delivered order. It lives in `paymentscommission` because it is a payment, next to the order payment and the driver earnings.
+
+**Tip** attributes: id, `order_id`, order reference and business name (snapshots for the history), `customer_id`, `driver_id` (the rider who delivered), `business_id`, amount (XOF), `TipStatus` (`PENDING`, `CAPTURED`, `FAILED`), provider and provider reference (a Stripe PaymentIntent), `captured_at`.
+
+Lifecycle: `PENDING` -> `CAPTURED` (Stripe confirms the payment, by webhook, by the customer's confirm call or by the reconciler) or `FAILED` (the payment was cancelled or replaced). A `FAILED` tip whose payment later succeeds is captured.
+
+Rules:
+- Only the customer of a `DELIVERED` order that a rider delivered can tip, and only within 24 hours of `delivered_at` (`409 TIP_ORDER_NOT_DELIVERED`, `TIP_NO_RIDER`, `TIP_WINDOW_CLOSED`).
+- One captured tip per order (`409 TIP_ALREADY_GIVEN`); at most one pending tip per order, both enforced by partial unique indexes.
+- The amount is whole FCFA between 500 and 50,000 (`422 TIP_AMOUNT_INVALID`). Starting again with the same amount resumes the pending payment; with another amount the pending payment is cancelled at the provider and replaced.
+- A captured tip is credited **in full** to the rider: it adds to the rider's earned balance and is listed as a `TIP` transaction. It is not part of the delivery earning, the commission or the restaurant's money, and it is **never refunded**.
+- The captured webhook amount and currency must equal the tip, otherwise the event is rejected.
+- Capturing publishes `TipReceived`; Notifications records a `TIP_RECEIVED` notification and push for the rider.
+
+API (customer): `GET /api/v1/customer/orders/{id}/tip` (eligibility and the existing tip), `POST …/tip {amountMinorUnits}` (start; returns the Stripe client secret), `POST …/tip/confirm`, `GET /api/v1/customer/tips` (tips given). Riders read tips through the earnings endpoints (`tips` in the summary, `TIP` in the transactions).
+
+**[OPEN]** The amount limits, the 24-hour window and the no-refund rule are the confirmed or proposed defaults of 2026-10-10 (see `PRODUCT_REQUIREMENTS.md` section 7). Whether a tip dispute may be refunded by an admin is not decided.
+

@@ -9,8 +9,8 @@ class NotificationsRepository {
   final ApiClient _client;
 
   Future<NotificationPageDto> page({int page = 0, int size = 20}) async => NotificationPageDto.fromJson(
-        (await _client.get(_base, queryParameters: {'page': page, 'size': size})).data as Map<String, dynamic>,
-      );
+    (await _client.get(_base, queryParameters: {'page': page, 'size': size})).data as Map<String, dynamic>,
+  );
 
   Future<int> unreadCount() async =>
       (((await _client.get('$_base/unread-count')).data as Map<String, dynamic>)['unread'] as num).toInt();

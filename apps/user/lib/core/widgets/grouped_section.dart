@@ -12,6 +12,7 @@ class GroupedSection extends StatelessWidget {
       decoration: BoxDecoration(
         color: AmansiColors.surface,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AmansiColors.shimmerBase),
       ),
       child: Column(
         children: [

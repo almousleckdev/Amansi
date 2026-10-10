@@ -22,11 +22,11 @@ class _ReviewsViewState extends ConsumerState<ReviewsView> {
   ReviewFilter _filter = ReviewFilter.all;
 
   String _label(AppLocalizations l10n, ReviewFilter filter) => switch (filter) {
-        ReviewFilter.all => l10n.reviewFilterAll,
-        ReviewFilter.recent => l10n.reviewFilterRecent,
-        ReviewFilter.positive => l10n.reviewFilterPositive,
-        ReviewFilter.negative => l10n.reviewFilterNegative,
-      };
+    ReviewFilter.all => l10n.reviewFilterAll,
+    ReviewFilter.recent => l10n.reviewFilterRecent,
+    ReviewFilter.positive => l10n.reviewFilterPositive,
+    ReviewFilter.negative => l10n.reviewFilterNegative,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -38,10 +38,8 @@ class _ReviewsViewState extends ConsumerState<ReviewsView> {
       padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m),
       child: reviews.when(
         loading: () => const Column(children: [ShimmerCard(), ShimmerCard()]),
-        error: (error, _) => ErrorRetryView(
-          error: error,
-          onRetry: () => ref.invalidate(locationReviewsProvider(query)),
-        ),
+        error: (error, _) =>
+            ErrorRetryView(error: error, onRetry: () => ref.invalidate(locationReviewsProvider(query))),
         data: (data) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

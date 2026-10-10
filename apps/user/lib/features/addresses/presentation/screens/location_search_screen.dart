@@ -28,8 +28,7 @@ class LocationSearchScreen extends StatefulWidget {
   final bool autoLocate;
   final LocationService? locationService;
   final PlaceAutocompleteService placeService;
-  final Widget Function(LatLng center, ValueChanged<LatLng> onPinMoved)?
-  mapBuilder;
+  final Widget Function(LatLng center, ValueChanged<LatLng> onPinMoved)? mapBuilder;
 
   @override
   State<LocationSearchScreen> createState() => _LocationSearchScreenState();
@@ -47,8 +46,7 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
   Timer? _debounce;
   final _searchController = TextEditingController();
 
-  LocationService get _locationService =>
-      widget.locationService ?? GeolocatorLocationService();
+  LocationService get _locationService => widget.locationService ?? GeolocatorLocationService();
 
   @override
   void initState() {
@@ -166,9 +164,7 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
   }
 
   void _confirmPinnedLocation() {
-    Navigator.of(context).pop(
-      PickedLocation(latitude: _center.latitude, longitude: _center.longitude),
-    );
+    Navigator.of(context).pop(PickedLocation(latitude: _center.latitude, longitude: _center.longitude));
   }
 
   @override
@@ -180,12 +176,7 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AmansiSpacing.m,
-              AmansiSpacing.s,
-              AmansiSpacing.m,
-              AmansiSpacing.s,
-            ),
+            padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.s, AmansiSpacing.m, AmansiSpacing.s),
             child: AmansiSearchBar(
               hintText: l10n.searchAddressHint,
               controller: _searchController,
@@ -204,22 +195,13 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
                     decoration: const BoxDecoration(
                       color: AmansiColors.surface,
                       shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Color(0x33000000),
-                          blurRadius: 6,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
+                      boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 2))],
                     ),
                     child: AmansiTappable(
                       onTap: _useCurrentPosition,
                       child: const Padding(
                         padding: EdgeInsets.all(AmansiSpacing.s),
-                        child: AmansiIcon(
-                          AmansiIcons.myLocation,
-                          color: AmansiColors.primary,
-                        ),
+                        child: AmansiIcon(AmansiIcons.myLocation, color: AmansiColors.primary),
                       ),
                     ),
                   ),
@@ -237,13 +219,7 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
     return Container(
       constraints: const BoxConstraints(maxHeight: 280),
       decoration: const BoxDecoration(
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x14000000),
-            blurRadius: 12,
-            offset: Offset(0, -2),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: Color(0x14000000), blurRadius: 12, offset: Offset(0, -2))],
       ),
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
@@ -254,26 +230,18 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
             child: _searchError != null
                 ? Padding(
                     padding: const EdgeInsets.all(AmansiSpacing.m),
-                    child: Text(
-                      _searchError!,
-                      style: const TextStyle(color: AmansiColors.danger),
-                    ),
+                    child: Text(_searchError!, style: const TextStyle(color: AmansiColors.danger)),
                   )
                 : _predictions.isNotEmpty
                 ? ListView.separated(
                     shrinkWrap: true,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AmansiSpacing.s,
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s),
                     itemCount: _predictions.length,
                     separatorBuilder: (context, index) => const AmansiDivider(),
                     itemBuilder: (context, index) {
                       final prediction = _predictions[index];
                       return AmansiListTile(
-                        leading: const AmansiIcon(
-                          AmansiIcons.place,
-                          color: AmansiColors.primary,
-                        ),
+                        leading: const AmansiIcon(AmansiIcons.place, color: AmansiColors.primary),
                         title: Text(prediction.description),
                         onTap: () => _selectPrediction(prediction),
                       );
@@ -283,10 +251,7 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
                     padding: const EdgeInsets.all(AmansiSpacing.m),
                     child: SizedBox(
                       width: double.infinity,
-                      child: AmansiButton(
-                        label: l10n.useThisLocationAction,
-                        onPressed: _confirmPinnedLocation,
-                      ),
+                      child: AmansiButton(label: l10n.useThisLocationAction, onPressed: _confirmPinnedLocation),
                     ),
                   ),
           ),
@@ -298,10 +263,7 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
   Widget? _statusBanner(AppLocalizations l10n) {
     if (!widget.autoLocate) return null;
     if (!_serviceEnabled) {
-      return _StatusBannerContent(
-        icon: AmansiIcons.locationOff,
-        message: l10n.gpsDisabledMessage,
-      );
+      return _StatusBannerContent(icon: AmansiIcons.locationOff, message: l10n.gpsDisabledMessage);
     }
     switch (_permission) {
       case LocationPermissionStatus.notRequested:
@@ -352,18 +314,9 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
             decoration: BoxDecoration(
               color: AmansiColors.surface,
               borderRadius: BorderRadius.circular(16),
-              boxShadow: const [
-                BoxShadow(
-                  color: Colors.black26,
-                  blurRadius: 12,
-                  offset: Offset(0, 4),
-                ),
-              ],
+              boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 12, offset: Offset(0, 4))],
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(AmansiSpacing.l),
-              child: banner,
-            ),
+            child: Padding(padding: const EdgeInsets.all(AmansiSpacing.l), child: banner),
           ),
         ),
       ],
@@ -372,34 +325,22 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
 
   Widget _defaultMapBuilder(LatLng center, ValueChanged<LatLng> onPinMoved) {
     return maps.GoogleMap(
-      initialCameraPosition: maps.CameraPosition(
-        target: maps.LatLng(center.latitude, center.longitude),
-        zoom: 16,
-      ),
+      initialCameraPosition: maps.CameraPosition(target: maps.LatLng(center.latitude, center.longitude), zoom: 16),
       markers: {
         maps.Marker(
           markerId: const maps.MarkerId('picked'),
           position: maps.LatLng(center.latitude, center.longitude),
           draggable: true,
-          onDragEnd: (position) => onPinMoved(
-            LatLng(latitude: position.latitude, longitude: position.longitude),
-          ),
+          onDragEnd: (position) => onPinMoved(LatLng(latitude: position.latitude, longitude: position.longitude)),
         ),
       },
-      onTap: (position) => onPinMoved(
-        LatLng(latitude: position.latitude, longitude: position.longitude),
-      ),
+      onTap: (position) => onPinMoved(LatLng(latitude: position.latitude, longitude: position.longitude)),
     );
   }
 }
 
 class _StatusBannerContent extends StatelessWidget {
-  const _StatusBannerContent({
-    required this.icon,
-    required this.message,
-    this.actionLabel,
-    this.onAction,
-  });
+  const _StatusBannerContent({required this.icon, required this.message, this.actionLabel, this.onAction});
 
   final AmansiIconData icon;
   final String message;

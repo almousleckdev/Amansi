@@ -1215,3 +1215,11 @@ Do not silently invent these values. Confirm them before implementation:
 Every screen must use the same brand identity, design system, and interaction standards. Restaurant discovery must always respect the customer's active delivery address, and every order must be validated against real backend availability.
 
 Use Meituan and GrabFood to understand proven UX patterns, but build an original Amansi experience tailored to Mali.
+
+## Guest browsing (confirmed 2026-10-10)
+
+The customer app opens straight on the home screen. A visitor without an account can browse home, explore, restaurants, menus, reviews and offers, and sees a guest Profile and Orders tab.
+
+Anything that touches private data asks to sign in first and opens the auth screens full screen: add to cart, save a restaurant, chat, table booking, saved addresses, notifications, invitations and scanning, orders, and the account screens. After signing in the customer returns to the screen they came from. The cart lives on the server, so there is no local guest cart.
+
+The backend exposes only read endpoints without a token: `GET /api/v1/customer/storefront/locations`, its `menu`, `reviews` and `booking-slots`, `/api/v1/customer/offers`, `/pricing` and `/promotions/active`. Every other `/api/v1/customer/**` route still needs a customer token. Logging out, deleting the account or an expired session restarts the app as a guest with every cached provider cleared.

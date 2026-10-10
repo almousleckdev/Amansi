@@ -62,8 +62,7 @@ import 'app_localizations_fr.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,8 +70,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -84,19 +82,15 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('fr'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('fr')];
 
   /// No description provided for @appName.
   ///
@@ -893,8 +887,176 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountConfirmContent.
   ///
   /// In fr, this message translates to:
-  /// **'Cela supprime définitivement votre compte. Cette action est irréversible.'**
+  /// **'Cela efface définitivement votre compte et vos données personnelles : nom, numéro de téléphone, adresses, messages, restaurants enregistrés et photos. Vos commandes passées sont conservées sous forme anonyme pour la comptabilité. Cette action est irréversible.'**
   String get deleteAccountConfirmContent;
+
+  /// No description provided for @deleteAccountBlockedActiveOrders.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas supprimer votre compte tant qu\'une commande est en cours. Attendez qu\'elle soit livrée ou annulée, puis réessayez.'**
+  String get deleteAccountBlockedActiveOrders;
+
+  /// No description provided for @deleteAccountBlockedOpenBookings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas supprimer votre compte tant qu\'une réservation est en attente ou acceptée. Annulez-la d\'abord, puis réessayez.'**
+  String get deleteAccountBlockedOpenBookings;
+
+  /// No description provided for @deleteAccountPasswordContent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cela efface définitivement votre compte et vos données personnelles. Saisissez votre mot de passe pour confirmer. Cette action est irréversible.'**
+  String get deleteAccountPasswordContent;
+
+  /// No description provided for @deleteAccountPasswordLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe'**
+  String get deleteAccountPasswordLabel;
+
+  /// No description provided for @errorPasswordConfirmationFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le mot de passe est incorrect. Votre compte n’a pas été supprimé.'**
+  String get errorPasswordConfirmationFailed;
+
+  /// No description provided for @signInOrCreateAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se connecter ou créer un compte'**
+  String get signInOrCreateAccount;
+
+  /// No description provided for @guestOrdersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos commandes apparaîtront ici'**
+  String get guestOrdersTitle;
+
+  /// No description provided for @guestOrdersMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour passer commande, suivre vos livraisons et retrouver votre historique.'**
+  String get guestOrdersMessage;
+
+  /// No description provided for @guestProfileTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bienvenue sur Amansi'**
+  String get guestProfileTitle;
+
+  /// No description provided for @guestProfileMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour gérer votre compte, vos adresses et vos restaurants enregistrés.'**
+  String get guestProfileMessage;
+
+  /// No description provided for @guestLocationLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez votre adresse'**
+  String get guestLocationLabel;
+
+  /// No description provided for @notificationSettingsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications'**
+  String get notificationSettingsTitle;
+
+  /// No description provided for @pushToggleTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications push'**
+  String get pushToggleTitle;
+
+  /// No description provided for @pushToggleSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivi des commandes, livraisons, offres et messages'**
+  String get pushToggleSubtitle;
+
+  /// No description provided for @pushStatusAllowed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisées sur ce téléphone'**
+  String get pushStatusAllowed;
+
+  /// No description provided for @pushStatusBlocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bloquées dans les réglages du téléphone'**
+  String get pushStatusBlocked;
+
+  /// No description provided for @pushStatusNotAsked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre téléphone n\'a pas encore été sollicité'**
+  String get pushStatusNotAsked;
+
+  /// No description provided for @pushBlockedHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les notifications sont bloquées pour Amansi sur ce téléphone. Activez-les dans les réglages du téléphone pour les recevoir.'**
+  String get pushBlockedHint;
+
+  /// No description provided for @openPhoneSettingsAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir les réglages du téléphone'**
+  String get openPhoneSettingsAction;
+
+  /// No description provided for @troubleTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un problème pour vous connecter ?'**
+  String get troubleTitle;
+
+  /// No description provided for @troubleTipCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez que le numéro comporte 8 chiffres et qu\'il s\'agit de celui de votre carte SIM.'**
+  String get troubleTipCode;
+
+  /// No description provided for @troubleTipWait.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le code peut mettre jusqu\'à une minute. Vous pourrez en demander un nouveau après le compte à rebours.'**
+  String get troubleTipWait;
+
+  /// No description provided for @troubleTipPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe oublié ? Connectez-vous avec un code à la place.'**
+  String get troubleTipPassword;
+
+  /// No description provided for @troubleContactTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parlez-nous'**
+  String get troubleContactTitle;
+
+  /// No description provided for @callSupportAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler Amansi'**
+  String get callSupportAction;
+
+  /// No description provided for @whatsappSupportAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire sur WhatsApp'**
+  String get whatsappSupportAction;
+
+  /// No description provided for @emailSupportAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer un e-mail'**
+  String get emailSupportAction;
+
+  /// No description provided for @linkOpenFailedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir le lien.'**
+  String get linkOpenFailedMessage;
 
   /// No description provided for @logOutAction.
   ///
@@ -1010,11 +1172,149 @@ abstract class AppLocalizations {
   /// **'Empreintes'**
   String get footprintTitle;
 
+  /// No description provided for @footprintEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun restaurant consulté'**
+  String get footprintEmpty;
+
+  /// No description provided for @footprintEmptyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les restaurants que vous ouvrez apparaissent ici pour les retrouver facilement.'**
+  String get footprintEmptyMessage;
+
+  /// No description provided for @footprintViewedAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Consulté le {date}'**
+  String footprintViewedAt(String date);
+
+  /// No description provided for @footprintRemoveAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer de l’historique'**
+  String get footprintRemoveAction;
+
+  /// No description provided for @footprintClearAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer'**
+  String get footprintClearAction;
+
+  /// No description provided for @footprintClearConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer votre historique ?'**
+  String get footprintClearConfirmTitle;
+
+  /// No description provided for @footprintClearConfirmContent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cela retire tous les restaurants de la liste. Vos commandes ne sont pas concernées.'**
+  String get footprintClearConfirmContent;
+
   /// No description provided for @tipHistoryTitle.
   ///
   /// In fr, this message translates to:
   /// **'Historique des pourboires'**
   String get tipHistoryTitle;
+
+  /// No description provided for @tipRiderAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Laisser un pourboire'**
+  String get tipRiderAction;
+
+  /// No description provided for @tipSheetTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Laisser un pourboire au livreur'**
+  String get tipSheetTitle;
+
+  /// No description provided for @tipSheetMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'100 % du pourboire va au livreur. Vous pouvez en laisser jusqu’à 24 h après la livraison, et un pourboire n’est pas remboursable.'**
+  String get tipSheetMessage;
+
+  /// No description provided for @tipCustomAmountHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre montant (FCFA)'**
+  String get tipCustomAmountHint;
+
+  /// No description provided for @tipChooseAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un montant'**
+  String get tipChooseAmount;
+
+  /// No description provided for @tipPayAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donner {amount}'**
+  String tipPayAction(String amount);
+
+  /// No description provided for @tipAmountRange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez un montant entre {min} et {max}'**
+  String tipAmountRange(String min, String max);
+
+  /// No description provided for @tipThanks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci ! Votre livreur a reçu le pourboire.'**
+  String get tipThanks;
+
+  /// No description provided for @tipGivenLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez donné {amount}'**
+  String tipGivenLabel(String amount);
+
+  /// No description provided for @tipHistoryEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun pourboire'**
+  String get tipHistoryEmpty;
+
+  /// No description provided for @tipHistoryEmptyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les pourboires donnés aux livreurs après une livraison apparaissent ici.'**
+  String get tipHistoryEmptyMessage;
+
+  /// No description provided for @errorTipOrderNotDelivered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez laisser un pourboire une fois la commande livrée.'**
+  String get errorTipOrderNotDelivered;
+
+  /// No description provided for @errorTipNoRider.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette commande n’avait pas de livreur.'**
+  String get errorTipNoRider;
+
+  /// No description provided for @errorTipWindowClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le délai pour laisser un pourboire sur cette commande est dépassé.'**
+  String get errorTipWindowClosed;
+
+  /// No description provided for @errorTipAlreadyGiven.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà laissé un pourboire pour cette commande.'**
+  String get errorTipAlreadyGiven;
+
+  /// No description provided for @errorTipAmountInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce montant de pourboire n’est pas autorisé.'**
+  String get errorTipAmountInvalid;
 
   /// No description provided for @recommendationsTitle.
   ///
@@ -1025,7 +1325,7 @@ abstract class AppLocalizations {
   /// No description provided for @inviteTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Inviter'**
+  /// **'Inviter des amis'**
   String get inviteTitle;
 
   /// No description provided for @openShopTitle.
@@ -1171,6 +1471,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La commande {reference} a été livrée. Bon appétit !'**
   String notificationOrderDeliveredBody(Object reference);
+
+  /// No description provided for @notificationRiderAssignedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un livreur a votre commande'**
+  String get notificationRiderAssignedTitle;
+
+  /// No description provided for @notificationRiderAssignedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un livreur est en route pour récupérer la commande {reference}.'**
+  String notificationRiderAssignedBody(Object reference);
+
+  /// No description provided for @notificationOrderPickedUpTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre commande est en route'**
+  String get notificationOrderPickedUpTitle;
+
+  /// No description provided for @notificationOrderPickedUpBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre livreur a récupéré la commande {reference}.'**
+  String notificationOrderPickedUpBody(Object reference);
+
+  /// No description provided for @notificationRiderArrivedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre livreur est arrivé'**
+  String get notificationRiderArrivedTitle;
+
+  /// No description provided for @notificationRiderArrivedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donnez le code de livraison à votre livreur pour la commande {reference}.'**
+  String notificationRiderArrivedBody(Object reference);
+
+  /// No description provided for @notificationOrderRefundedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursement envoyé'**
+  String get notificationOrderRefundedTitle;
+
+  /// No description provided for @notificationOrderRefundedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} vous ont été remboursés.'**
+  String notificationOrderRefundedBody(Object amount);
 
   /// No description provided for @notificationOrderCancelledTitle.
   ///
@@ -1532,11 +1880,41 @@ abstract class AppLocalizations {
   /// **'Service client'**
   String get customerSupportTitle;
 
-  /// No description provided for @featureComingSoonMessage.
+  /// No description provided for @supportIntro.
   ///
   /// In fr, this message translates to:
-  /// **'Cette fonctionnalité arrive bientôt'**
-  String get featureComingSoonMessage;
+  /// **'Dites-nous ce qui s’est passé et nous vous aiderons. Le chat est le moyen le plus rapide de joindre l’équipe.'**
+  String get supportIntro;
+
+  /// No description provided for @supportChatRow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discuter avec Amansi'**
+  String get supportChatRow;
+
+  /// No description provided for @supportChatRowHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire à l’équipe d’assistance dans l’application'**
+  String get supportChatRowHint;
+
+  /// No description provided for @supportHelpCenterRow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Centre d’aide'**
+  String get supportHelpCenterRow;
+
+  /// No description provided for @supportHelpCenterRowHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les réponses aux questions courantes sur notre site'**
+  String get supportHelpCenterRowHint;
+
+  /// No description provided for @supportFeedbackRowHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler un problème ou proposer une amélioration'**
+  String get supportFeedbackRowHint;
 
   /// No description provided for @settingsTitle.
   ///
@@ -1562,29 +1940,89 @@ abstract class AppLocalizations {
   /// **'Diagnostic réseau'**
   String get networkDiagnosticsTitle;
 
+  /// No description provided for @termsOfUseTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditions d\'utilisation'**
+  String get termsOfUseTitle;
+
+  /// No description provided for @cookiesPolicyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Politique relative aux cookies'**
+  String get cookiesPolicyTitle;
+
+  /// No description provided for @personalInfoDownloadSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandez à l\'équipe Amansi une copie de vos données'**
+  String get personalInfoDownloadSubtitle;
+
+  /// No description provided for @dataCopyRequestSubject.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande de copie de mes données'**
+  String get dataCopyRequestSubject;
+
+  /// No description provided for @dataCopyRequestBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour l\'équipe Amansi,\n\nJe souhaite recevoir une copie des données personnelles que vous détenez à mon sujet. Merci de m\'indiquer comment vous vérifierez mon identité.\n\nMerci.'**
+  String get dataCopyRequestBody;
+
+  /// No description provided for @diagnosticsAllGood.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout fonctionne'**
+  String get diagnosticsAllGood;
+
+  /// No description provided for @diagnosticsProblemFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de joindre Amansi'**
+  String get diagnosticsProblemFound;
+
+  /// No description provided for @diagnosticsServerRow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Serveurs Amansi'**
+  String get diagnosticsServerRow;
+
+  /// No description provided for @diagnosticsServerUnreachable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Injoignables'**
+  String get diagnosticsServerUnreachable;
+
+  /// No description provided for @diagnosticsNotificationsRow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications'**
+  String get diagnosticsNotificationsRow;
+
+  /// No description provided for @diagnosticsLocationRow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position'**
+  String get diagnosticsLocationRow;
+
+  /// No description provided for @diagnosticsRunAgain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relancer la vérification'**
+  String get diagnosticsRunAgain;
+
+  /// No description provided for @diagnosticsServerReachable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joignables · {milliseconds} ms'**
+  String diagnosticsServerReachable(int milliseconds);
+
   /// No description provided for @privacyManagementTitle.
   ///
   /// In fr, this message translates to:
   /// **'Gestion de la confidentialité'**
   String get privacyManagementTitle;
-
-  /// No description provided for @personalInfoCollectionListTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Liste de collecte des informations personnelles'**
-  String get personalInfoCollectionListTitle;
-
-  /// No description provided for @thirdPartyDataSharingTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Partage de données avec des tiers'**
-  String get thirdPartyDataSharingTitle;
-
-  /// No description provided for @generalSettingsTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Général'**
-  String get generalSettingsTitle;
 
   /// No description provided for @rateUsTitle.
   ///
@@ -1615,12 +2053,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Gestion de la confidentialité'**
   String get privacyTitle;
-
-  /// No description provided for @privacyPolicyPendingMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Notre politique de confidentialité est en cours de finalisation et sera bientôt disponible ici.'**
-  String get privacyPolicyPendingMessage;
 
   /// No description provided for @personalInformationSectionTitle.
   ///
@@ -1664,71 +2096,11 @@ abstract class AppLocalizations {
   /// **'Gérez les autorisations système accordées à cette application'**
   String get systemPermissionsSubtitle;
 
-  /// No description provided for @recommendationManagementSectionTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Recommandations'**
-  String get recommendationManagementSectionTitle;
-
-  /// No description provided for @personalizedContentTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Contenu personnalisé'**
-  String get personalizedContentTitle;
-
-  /// No description provided for @personalizedContentSubtitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Désactiver ceci peut rendre les recommandations moins pertinentes.'**
-  String get personalizedContentSubtitle;
-
-  /// No description provided for @personalizedAdsTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Publicités personnalisées'**
-  String get personalizedAdsTitle;
-
-  /// No description provided for @personalizedAdsSubtitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Désactiver ceci n\'arrête pas les publicités, mais elles seront moins pertinentes.'**
-  String get personalizedAdsSubtitle;
-
-  /// No description provided for @privacyProtectionSectionTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Protection de la vie privée'**
-  String get privacyProtectionSectionTitle;
-
-  /// No description provided for @recordingProtectionTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Protection par enregistrement à la livraison'**
-  String get recordingProtectionTitle;
-
-  /// No description provided for @recordingProtectionSubtitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aide à protéger vos droits pendant la livraison.'**
-  String get recordingProtectionSubtitle;
-
   /// No description provided for @privacyNoticesSectionTitle.
   ///
   /// In fr, this message translates to:
   /// **'Mentions de confidentialité'**
   String get privacyNoticesSectionTitle;
-
-  /// No description provided for @privacyPolicySummaryTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Résumé de la politique de confidentialité'**
-  String get privacyPolicySummaryTitle;
-
-  /// No description provided for @appPermissionsExplainedTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Explication des autorisations de l\'application'**
-  String get appPermissionsExplainedTitle;
 
   /// No description provided for @homeTabLabel.
   ///
@@ -1951,6 +2323,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ajouter aux favoris'**
   String get favoriteAction;
+
+  /// No description provided for @chatListAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages'**
+  String get chatListAction;
+
+  /// No description provided for @trackingChatInApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discuter dans l\'application'**
+  String get trackingChatInApp;
+
+  /// No description provided for @chatUnavailableMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette conversation n\'est pas disponible pour le moment.'**
+  String get chatUnavailableMessage;
 
   /// No description provided for @chatAction.
   ///
@@ -3811,10 +4201,579 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Montant remboursé : {amount}'**
   String refundAmountLabel(String amount);
+
+  /// No description provided for @wishlistTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Liste de souhaits'**
+  String get wishlistTitle;
+
+  /// No description provided for @wishlistEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun restaurant enregistré'**
+  String get wishlistEmpty;
+
+  /// No description provided for @wishlistEmptyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez le cœur d\'un restaurant pour l\'enregistrer ici.'**
+  String get wishlistEmptyMessage;
+
+  /// No description provided for @wishlistAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouté à votre liste de souhaits'**
+  String get wishlistAdded;
+
+  /// No description provided for @wishlistRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retiré de votre liste de souhaits'**
+  String get wishlistRemoved;
+
+  /// No description provided for @wishlistUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indisponible pour le moment'**
+  String get wishlistUnavailable;
+
+  /// No description provided for @wishlistRemoveAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer de la liste de souhaits'**
+  String get wishlistRemoveAction;
+
+  /// No description provided for @wishlistAddAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter à la liste de souhaits'**
+  String get wishlistAddAction;
+
+  /// No description provided for @errorWishlistFull.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre liste de souhaits est pleine. Retirez un restaurant avant d\'en ajouter un autre.'**
+  String get errorWishlistFull;
+
+  /// No description provided for @chatNoOrderMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passez une commande pour discuter avec ce restaurant.'**
+  String get chatNoOrderMessage;
+
+  /// No description provided for @inviteLockedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitez vos amis après votre première commande'**
+  String get inviteLockedTitle;
+
+  /// No description provided for @inviteLockedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dès que votre première commande est livrée, vous pouvez générer un QR code pour inviter des amis et gagner des réductions.'**
+  String get inviteLockedMessage;
+
+  /// No description provided for @inviteGenerateAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Générer une invitation'**
+  String get inviteGenerateAction;
+
+  /// No description provided for @inviteGenerateMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créez un QR code que vos amis scannent pour rejoindre Amansi.'**
+  String get inviteGenerateMessage;
+
+  /// No description provided for @inviteQrTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scannez pour rejoindre Amansi'**
+  String get inviteQrTitle;
+
+  /// No description provided for @inviteQrSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrez l\'application Amansi et scannez ce code'**
+  String get inviteQrSubtitle;
+
+  /// No description provided for @inviteExpiresIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expire dans {time}'**
+  String inviteExpiresIn(Object time);
+
+  /// No description provided for @inviteExpired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expirée'**
+  String get inviteExpired;
+
+  /// No description provided for @inviteTimeDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days} j {hours} h'**
+  String inviteTimeDays(int days, int hours);
+
+  /// No description provided for @inviteTimeHours.
+  ///
+  /// In fr, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String inviteTimeHours(int hours, int minutes);
+
+  /// No description provided for @inviteTimeMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{minutes} min'**
+  String inviteTimeMinutes(int minutes);
+
+  /// No description provided for @inviteSlotsUsed.
+  ///
+  /// In fr, this message translates to:
+  /// **'{used} amis sur {max} ont rejoint'**
+  String inviteSlotsUsed(int used, int max);
+
+  /// No description provided for @inviteSlotsRemaining.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} places restantes'**
+  String inviteSlotsRemaining(int count);
+
+  /// No description provided for @inviteShareAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager l\'invitation'**
+  String get inviteShareAction;
+
+  /// No description provided for @inviteShareText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoins-moi sur Amansi et profite d\'une réduction sur ta première commande ! {link}'**
+  String inviteShareText(Object link);
+
+  /// No description provided for @inviteShareFileName.
+  ///
+  /// In fr, this message translates to:
+  /// **'invitation-amansi.png'**
+  String get inviteShareFileName;
+
+  /// No description provided for @inviteNextAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pourrez créer une nouvelle invitation le {date}'**
+  String inviteNextAt(Object date);
+
+  /// No description provided for @inviteYouEarn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous gagnez : {reward}'**
+  String inviteYouEarn(Object reward);
+
+  /// No description provided for @inviteFriendEarns.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre ami gagne : {reward}'**
+  String inviteFriendEarns(Object reward);
+
+  /// No description provided for @inviteRewardWhen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les récompenses sont données après la livraison de la première commande de votre ami.'**
+  String get inviteRewardWhen;
+
+  /// No description provided for @inviteRewardsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récompenses gagnées'**
+  String get inviteRewardsTitle;
+
+  /// No description provided for @inviteRewardsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos récompenses apparaissent ici après la première commande d\'un ami.'**
+  String get inviteRewardsEmpty;
+
+  /// No description provided for @inviteHistoryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos amis'**
+  String get inviteHistoryTitle;
+
+  /// No description provided for @inviteHistoryEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun ami n\'a encore rejoint.'**
+  String get inviteHistoryEmpty;
+
+  /// No description provided for @inviteFriendFallback.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un ami'**
+  String get inviteFriendFallback;
+
+  /// No description provided for @inviteStatusPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de sa première commande'**
+  String get inviteStatusPending;
+
+  /// No description provided for @inviteStatusRegistered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Première commande en cours'**
+  String get inviteStatusRegistered;
+
+  /// No description provided for @inviteStatusQualified.
+  ///
+  /// In fr, this message translates to:
+  /// **'Première commande livrée'**
+  String get inviteStatusQualified;
+
+  /// No description provided for @inviteStatusRewarded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récompense gagnée'**
+  String get inviteStatusRewarded;
+
+  /// No description provided for @inviteStatusRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non éligible'**
+  String get inviteStatusRejected;
+
+  /// No description provided for @inviteStatusExpired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expirée'**
+  String get inviteStatusExpired;
+
+  /// No description provided for @rewardAvailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponible'**
+  String get rewardAvailable;
+
+  /// No description provided for @rewardUsed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisée'**
+  String get rewardUsed;
+
+  /// No description provided for @rewardExpired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expirée'**
+  String get rewardExpired;
+
+  /// No description provided for @rewardValidUntil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valable jusqu\'au {date}'**
+  String rewardValidUntil(Object date);
+
+  /// No description provided for @rewardUseAtCheckout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez ce code au paiement'**
+  String get rewardUseAtCheckout;
+
+  /// No description provided for @rewardCopyCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier le code'**
+  String get rewardCopyCode;
+
+  /// No description provided for @rewardCodeCopied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code copié'**
+  String get rewardCodeCopied;
+
+  /// No description provided for @rewardFixedOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} de réduction'**
+  String rewardFixedOff(Object amount);
+
+  /// No description provided for @rewardPercentOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'{percent} % de réduction'**
+  String rewardPercentOff(Object percent);
+
+  /// No description provided for @rewardUpTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'jusqu\'à {amount}'**
+  String rewardUpTo(Object amount);
+
+  /// No description provided for @rewardMinimumOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'dès {amount} de commande'**
+  String rewardMinimumOrder(Object amount);
+
+  /// No description provided for @rewardValidDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'valable {days} jours'**
+  String rewardValidDays(int days);
+
+  /// No description provided for @rewardAsInviter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour avoir invité un ami'**
+  String get rewardAsInviter;
+
+  /// No description provided for @rewardAsInvitee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cadeau de bienvenue'**
+  String get rewardAsInvitee;
+
+  /// No description provided for @inviteReferredByTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez rejoint via {name}'**
+  String inviteReferredByTitle(Object name);
+
+  /// No description provided for @inviteReferredByPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faites livrer votre première commande pour gagner votre récompense : {reward}.'**
+  String inviteReferredByPending(Object reward);
+
+  /// No description provided for @inviteReferredByPendingNoReward.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faites livrer votre première commande pour finaliser votre invitation.'**
+  String get inviteReferredByPendingNoReward;
+
+  /// No description provided for @inviteReferredByRewarded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre récompense est prête. Retrouvez-la dans Récompenses gagnées.'**
+  String get inviteReferredByRewarded;
+
+  /// No description provided for @inviteScanAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanner le code d\'un ami'**
+  String get inviteScanAction;
+
+  /// No description provided for @scanTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanner une invitation'**
+  String get scanTitle;
+
+  /// No description provided for @scanHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pointez la caméra vers le QR code Amansi d\'un ami'**
+  String get scanHint;
+
+  /// No description provided for @scanEnterCodeAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisir le code à la place'**
+  String get scanEnterCodeAction;
+
+  /// No description provided for @scanCameraUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'La caméra n\'est pas disponible. Vous pouvez saisir le code à la place.'**
+  String get scanCameraUnavailable;
+
+  /// No description provided for @scanCameraDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'accès à la caméra est nécessaire pour scanner. Vous pouvez l\'autoriser dans les réglages ou saisir le code.'**
+  String get scanCameraDenied;
+
+  /// No description provided for @enterCodeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisir le code d\'invitation'**
+  String get enterCodeTitle;
+
+  /// No description provided for @enterCodeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collez le code ou le lien'**
+  String get enterCodeHint;
+
+  /// No description provided for @enterCodeAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoindre'**
+  String get enterCodeAction;
+
+  /// No description provided for @attachSuccessTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez rejoint l\'invitation'**
+  String get attachSuccessTitle;
+
+  /// No description provided for @attachSuccessFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} vous a invité sur Amansi.'**
+  String attachSuccessFrom(Object name);
+
+  /// No description provided for @attachSuccessReward.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faites livrer votre première commande pour gagner {reward}.'**
+  String attachSuccessReward(Object reward);
+
+  /// No description provided for @attachSuccessNoReward.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faites livrer votre première commande pour finaliser votre invitation.'**
+  String get attachSuccessNoReward;
+
+  /// No description provided for @attachInvalidCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce n\'est pas une invitation Amansi.'**
+  String get attachInvalidCode;
+
+  /// No description provided for @errorReferralNotUnlocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faites livrer votre première commande pour inviter des amis.'**
+  String get errorReferralNotUnlocked;
+
+  /// No description provided for @errorReferralCooldown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pourrez créer une nouvelle invitation plus tard.'**
+  String get errorReferralCooldown;
+
+  /// No description provided for @errorReferralInvalidCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce code d\'invitation n\'est pas valide.'**
+  String get errorReferralInvalidCode;
+
+  /// No description provided for @errorReferralExpired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette invitation a expiré.'**
+  String get errorReferralExpired;
+
+  /// No description provided for @errorReferralRevoked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette invitation n\'est plus valide.'**
+  String get errorReferralRevoked;
+
+  /// No description provided for @errorReferralFull.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette invitation a atteint son nombre maximum d\'amis.'**
+  String get errorReferralFull;
+
+  /// No description provided for @errorReferralAlreadyReferred.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà rejoint via une invitation.'**
+  String get errorReferralAlreadyReferred;
+
+  /// No description provided for @errorReferralOwnInvitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas utiliser votre propre invitation.'**
+  String get errorReferralOwnInvitation;
+
+  /// No description provided for @errorReferralNotNewCustomer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les invitations sont réservées aux clients qui n\'ont pas encore commandé.'**
+  String get errorReferralNotNewCustomer;
+
+  /// No description provided for @errorReferralInviterUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette invitation n\'est plus valide.'**
+  String get errorReferralInviterUnavailable;
+
+  /// No description provided for @scanQrAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanner une invitation'**
+  String get scanQrAction;
+
+  /// No description provided for @notificationReferralUnlockedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitez vos amis'**
+  String get notificationReferralUnlockedTitle;
+
+  /// No description provided for @notificationReferralUnlockedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre première commande est livrée. Vous pouvez inviter des amis et gagner des réductions.'**
+  String get notificationReferralUnlockedBody;
+
+  /// No description provided for @notificationReferralJoinedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un ami vous a rejoint'**
+  String get notificationReferralJoinedTitle;
+
+  /// No description provided for @notificationReferralJoinedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un ami a utilisé votre invitation. Votre récompense arrive après sa première commande livrée.'**
+  String get notificationReferralJoinedBody;
+
+  /// No description provided for @notificationReferralRewardedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réduction gagnée'**
+  String get notificationReferralRewardedTitle;
+
+  /// No description provided for @notificationReferralRewardedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez gagné une réduction grâce à une invitation. Retrouvez-la dans Récompenses gagnées.'**
+  String get notificationReferralRewardedBody;
+
+  /// No description provided for @attachDoneAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get attachDoneAction;
+
+  /// No description provided for @loadMoreAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir plus'**
+  String get loadMoreAction;
+
+  /// No description provided for @inviteDownloadAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Télécharger le QR code'**
+  String get inviteDownloadAction;
+
+  /// No description provided for @inviteDownloadDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'QR code enregistré dans vos photos.'**
+  String get inviteDownloadDone;
+
+  /// No description provided for @inviteDownloadFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'enregistrer le QR code. Autorisez l\'accès aux photos puis réessayez.'**
+  String get inviteDownloadFailed;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -3823,8 +4782,7 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'fr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'fr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

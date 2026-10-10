@@ -10,8 +10,6 @@ import '../../providers/rider_onboarding_state.dart';
 
 class SetPasswordStep extends ConsumerStatefulWidget {
   const SetPasswordStep({super.key});
-  
-  
 
   @override
   ConsumerState<SetPasswordStep> createState() => _SetPasswordStepState();
@@ -40,13 +38,15 @@ class _SetPasswordStepState extends ConsumerState<SetPasswordStep> {
   }
 
   Future<void> _handleSubmit() async {
-    await ref.read(riderOnboardingProvider.notifier).setPasswordAndSubmit(
-      _passwordController.text,
-      terms: _terms,
-      privacy: _privacy,
-      codeOfConduct: _codeOfConduct,
-      goodStanding: _goodStanding,
-    );
+    await ref
+        .read(riderOnboardingProvider.notifier)
+        .setPasswordAndSubmit(
+          _passwordController.text,
+          terms: _terms,
+          privacy: _privacy,
+          codeOfConduct: _codeOfConduct,
+          goodStanding: _goodStanding,
+        );
   }
 
   @override
@@ -54,26 +54,26 @@ class _SetPasswordStepState extends ConsumerState<SetPasswordStep> {
     ref.listen<RiderOnboardingState>(riderOnboardingProvider, (previous, next) {
       if (next.successEvent == 'setPasswordAndSubmit') {
         ref.read(riderOnboardingProvider.notifier).clearSuccess();
-        
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(
-            builder: (_) => const WaitingApprovalStep(),
-          ),
-          (route) => false,
-        );
 
+        Navigator.of(
+          context,
+        ).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const WaitingApprovalStep()), (route) => false);
       }
     });
 
     final authState = ref.watch(riderOnboardingProvider);
     final l10n = AppLocalizations.of(context);
-    
-    bool canSubmit = !authState.isLoading && 
-      _passwordController.text.isNotEmpty && 
-      _confirmController.text.isNotEmpty &&
-      _passwordController.text == _confirmController.text &&
-      _passwordController.text.length >= 8 &&
-      _terms && _privacy && _codeOfConduct && _goodStanding;
+
+    bool canSubmit =
+        !authState.isLoading &&
+        _passwordController.text.isNotEmpty &&
+        _confirmController.text.isNotEmpty &&
+        _passwordController.text == _confirmController.text &&
+        _passwordController.text.length >= 8 &&
+        _terms &&
+        _privacy &&
+        _codeOfConduct &&
+        _goodStanding;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -90,21 +90,14 @@ class _SetPasswordStepState extends ConsumerState<SetPasswordStep> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: 12),
-                      const Text(
-                        'Create Password',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black,
-                        ),
+                      Text(
+                        l10n.onbCreatePassword,
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w400, color: Colors.black),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
-                        'This password will be used to log into your driver account.',
-                        style: TextStyle(color: AmansiColors.textMuted),
-                      ),
+                      Text(l10n.onbPasswordIntro, style: TextStyle(color: AmansiColors.textMuted)),
                       const SizedBox(height: 32),
-                      
+
                       if (authState.error != null)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 16.0),
@@ -114,45 +107,43 @@ class _SetPasswordStepState extends ConsumerState<SetPasswordStep> {
                           ),
                         ),
 
-                      PasswordField(
-                        controller: _passwordController,
-                        placeholder: l10n.passwordHint,
-                      ),
+                      PasswordField(controller: _passwordController, placeholder: l10n.passwordHint),
                       const SizedBox(height: 16),
                       PasswordField(
                         controller: _confirmController,
-                        placeholder: 'Confirm Password',
-                        errorText: (_passwordController.text.isNotEmpty && _confirmController.text.isNotEmpty && _passwordController.text != _confirmController.text) ? 'Passwords do not match' : null,
+                        placeholder: l10n.onbConfirmPassword,
+                        errorText:
+                            (_passwordController.text.isNotEmpty &&
+                                _confirmController.text.isNotEmpty &&
+                                _passwordController.text != _confirmController.text)
+                            ? l10n.onbPasswordMismatch
+                            : null,
                       ),
                       const SizedBox(height: 32),
                       const Text(
                         'Agreements & Consents',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black,
-                        ),
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: Colors.black),
                       ),
                       const SizedBox(height: 16),
                       AmansiConsentCheckbox(
                         value: _terms,
                         onChanged: (v) => setState(() => _terms = v ?? false),
-                        label: const TextSpan(text: 'I agree to the Terms of Service'),
+                        label: TextSpan(text: l10n.onbAgreeTerms),
                       ),
                       AmansiConsentCheckbox(
                         value: _privacy,
                         onChanged: (v) => setState(() => _privacy = v ?? false),
-                        label: const TextSpan(text: 'I agree to the Privacy Policy'),
+                        label: TextSpan(text: l10n.onbAgreePrivacy),
                       ),
                       AmansiConsentCheckbox(
                         value: _codeOfConduct,
                         onChanged: (v) => setState(() => _codeOfConduct = v ?? false),
-                        label: const TextSpan(text: 'I agree to the Code of Conduct'),
+                        label: TextSpan(text: l10n.onbAgreeConduct),
                       ),
                       AmansiConsentCheckbox(
                         value: _goodStanding,
                         onChanged: (v) => setState(() => _goodStanding = v ?? false),
-                        label: const TextSpan(text: 'I declare that I am in good standing'),
+                        label: TextSpan(text: l10n.onbAgreeStanding),
                       ),
                       const SizedBox(height: 48),
                     ],
@@ -164,7 +155,7 @@ class _SetPasswordStepState extends ConsumerState<SetPasswordStep> {
                 child: SizedBox(
                   width: double.infinity,
                   child: AmansiButton(
-                    label: 'Submit Registration',
+                    label: l10n.onbSubmit,
                     loading: authState.isLoading,
                     onPressed: canSubmit ? _handleSubmit : null,
                   ),

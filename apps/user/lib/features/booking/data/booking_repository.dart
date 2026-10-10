@@ -11,12 +11,7 @@ class BookingRepository {
   final ApiClient _client;
   static const _pageSize = 20;
 
-  Future<List<SlotDto>> fetchSlots(
-    String locationId,
-    DateTime day,
-    int partySize, {
-    String? excludingBookingId,
-  }) async {
+  Future<List<SlotDto>> fetchSlots(String locationId, DateTime day, int partySize, {String? excludingBookingId}) async {
     final response = await _client.get(
       '/api/v1/customer/storefront/locations/$locationId/booking-slots',
       queryParameters: {

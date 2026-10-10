@@ -50,9 +50,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     try {
       final order = await placeOrder(ref, quote);
       if (!mounted) return;
-      await Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => PaymentScreen(order: order)),
-      );
+      await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => PaymentScreen(order: order)));
     } on ApiException catch (error) {
       if (!mounted) return;
       if (error.code == 'TOTAL_CHANGED') {
@@ -91,7 +89,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     final quoted = quote.valueOrNull;
 
     return Scaffold(
-      backgroundColor: AmansiColors.surfaceMuted,
+      backgroundColor: AmansiColors.surface,
       body: Stack(
         children: [
           Positioned(
@@ -202,7 +200,11 @@ class _CartScreenState extends ConsumerState<CartScreen> {
           ),
         Container(
           padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.m, AmansiSpacing.m, AmansiSpacing.s),
-          decoration: BoxDecoration(color: AmansiColors.surface, borderRadius: BorderRadius.circular(16)),
+          decoration: BoxDecoration(
+            color: AmansiColors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AmansiColors.shimmerBase),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -257,7 +259,11 @@ class _EmptyCart extends StatelessWidget {
             const SizedBox(height: AmansiSpacing.m),
             Text(l10n.cartEmptyMessage, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: AmansiSpacing.xs),
-            Text(l10n.cartEmptyHint, textAlign: TextAlign.center, style: const TextStyle(color: AmansiColors.textMuted)),
+            Text(
+              l10n.cartEmptyHint,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AmansiColors.textMuted),
+            ),
           ],
         ),
       ),

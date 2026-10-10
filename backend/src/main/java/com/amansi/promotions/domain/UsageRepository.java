@@ -1,5 +1,6 @@
 package com.amansi.promotions.domain;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -13,9 +14,9 @@ public interface UsageRepository {
 
     void lockOffers(Collection<UUID> offerIds);
 
-    void reserve(UUID orderId, UUID customerId, List<AppliedDiscount> discounts, java.time.Instant now);
+    void reserve(UUID orderId, UUID customerId, List<AppliedDiscount> discounts, Instant now);
 
-    int consume(UUID orderId, java.time.Instant now);
+    int consume(UUID orderId, Instant now);
 
-    int release(UUID orderId, java.time.Instant now);
+    int release(UUID orderId, Instant now);
 }

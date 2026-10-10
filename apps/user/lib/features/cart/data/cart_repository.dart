@@ -20,12 +20,7 @@ class CartRepository {
   }) async {
     final response = await _client.post(
       '$_basePath/items',
-      data: {
-        'locationId': locationId,
-        'productId': productId,
-        'optionIds': optionIds,
-        'quantity': quantity,
-      },
+      data: {'locationId': locationId, 'productId': productId, 'optionIds': optionIds, 'quantity': quantity},
     );
     return CartDto.fromJson(response.data as Map<String, dynamic>);
   }

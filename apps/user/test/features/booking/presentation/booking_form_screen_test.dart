@@ -120,7 +120,9 @@ void main() {
     }
   });
 
-  testWidgets('marks the day and time, the guests and the phone as required, and the dishes and note as optional', (tester) async {
+  testWidgets('marks the day and time, the guests and the phone as required, and the dishes and note as optional', (
+    tester,
+  ) async {
     await _pump(tester, FakeBookingRepository());
     final l10n = _l10n(tester);
 
@@ -198,7 +200,9 @@ void main() {
     expect(find.text(_l10n(tester).bookingNoSlotsMessage), findsOneWidget);
   });
 
-  testWidgets('changing the guests asks for the times again and keeps the chosen time when it is still open', (tester) async {
+  testWidgets('changing the guests asks for the times again and keeps the chosen time when it is still open', (
+    tester,
+  ) async {
     final repository = FakeBookingRepository();
     await _pump(tester, repository);
     await _chooseDateAndSlot(tester);
@@ -212,12 +216,11 @@ void main() {
     expect(find.text(_l10n(tester).bookingMissingTime), findsNothing);
   });
 
-  testWidgets('adding guests drops the chosen time and says why when that time is full for the bigger party', (tester) async {
+  testWidgets('adding guests drops the chosen time and says why when that time is full for the bigger party', (
+    tester,
+  ) async {
     final repository = FakeBookingRepository()
-      ..slotsForParty = (party) => [
-            buildSlot(hour: 12),
-            buildSlot(hour: 19, available: party <= 2),
-          ];
+      ..slotsForParty = (party) => [buildSlot(hour: 12), buildSlot(hour: 19, available: party <= 2)];
     await _pump(tester, repository);
     await _chooseDateAndSlot(tester);
     expect(_selected(tester, '19:00'), isTrue);
@@ -357,12 +360,15 @@ void main() {
 
   group('changing an existing booking', () {
     BookingDto existing({BookingStatus status = BookingStatus.pending}) => buildBooking(
-          status: status,
-          startsAt: DateTime.now().toUtc().add(const Duration(days: 5)).copyWith(minute: 0, second: 0, millisecond: 0, microsecond: 0),
-          partySize: 6,
-          occasion: Occasion.anniversary,
-          note: 'Près de la fenêtre',
-        );
+      status: status,
+      startsAt: DateTime.now()
+          .toUtc()
+          .add(const Duration(days: 5))
+          .copyWith(minute: 0, second: 0, millisecond: 0, microsecond: 0),
+      partySize: 6,
+      occasion: Occasion.anniversary,
+      note: 'Près de la fenêtre',
+    );
 
     testWidgets('opens with the current details and is ready to be sent', (tester) async {
       await _pump(tester, FakeBookingRepository(), existing: existing());
@@ -394,7 +400,9 @@ void main() {
       expect(repository.requestedExclusions, ['b-1']);
     });
 
-    testWidgets('sends the changed time, guests, note and dishes to that booking and closes with success', (tester) async {
+    testWidgets('sends the changed time, guests, note and dishes to that booking and closes with success', (
+      tester,
+    ) async {
       final repository = FakeBookingRepository();
       final run = await _pump(tester, repository, existing: existing());
       await tester.tap(find.byKey(AmansiQuantityStepper.incrementKey));

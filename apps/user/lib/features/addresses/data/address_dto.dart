@@ -37,33 +37,37 @@ class AddressDto {
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  String get shortAddress => [street, neighborhood, city, landmark]
-      .whereType<String>()
-      .map((part) => part.trim())
-      .firstWhere((part) => part.isNotEmpty, orElse: () => label);
+  String get shortAddress => [
+    street,
+    neighborhood,
+    city,
+    landmark,
+  ].whereType<String>().map((part) => part.trim()).firstWhere((part) => part.isNotEmpty, orElse: () => label);
 
-  String get fullAddress => [landmark, buildingDetails, street, neighborhood, city]
-      .whereType<String>()
-      .map((part) => part.trim())
-      .where((part) => part.isNotEmpty)
-      .join(', ');
+  String get fullAddress => [
+    landmark,
+    buildingDetails,
+    street,
+    neighborhood,
+    city,
+  ].whereType<String>().map((part) => part.trim()).where((part) => part.isNotEmpty).join(', ');
 
   factory AddressDto.fromJson(Map<String, dynamic> json) => AddressDto(
-        id: json['id'] as String,
-        label: json['label'] as String,
-        latitude: (json['latitude'] as num).toDouble(),
-        longitude: (json['longitude'] as num).toDouble(),
-        landmark: json['landmark'] as String,
-        deliveryNote: json['deliveryNote'] as String?,
-        recipientName: json['recipientName'] as String,
-        recipientPhone: json['recipientPhone'] as String,
-        recipientGender: RecipientGender.parse(json['recipientGender'] as String?),
-        street: json['street'] as String?,
-        neighborhood: json['neighborhood'] as String?,
-        city: json['city'] as String?,
-        buildingDetails: json['buildingDetails'] as String?,
-        isDefault: json['isDefault'] as bool,
-        createdAt: DateTime.parse(json['createdAt'] as String),
-        updatedAt: DateTime.parse(json['updatedAt'] as String),
-      );
+    id: json['id'] as String,
+    label: json['label'] as String,
+    latitude: (json['latitude'] as num).toDouble(),
+    longitude: (json['longitude'] as num).toDouble(),
+    landmark: json['landmark'] as String,
+    deliveryNote: json['deliveryNote'] as String?,
+    recipientName: json['recipientName'] as String,
+    recipientPhone: json['recipientPhone'] as String,
+    recipientGender: RecipientGender.parse(json['recipientGender'] as String?),
+    street: json['street'] as String?,
+    neighborhood: json['neighborhood'] as String?,
+    city: json['city'] as String?,
+    buildingDetails: json['buildingDetails'] as String?,
+    isDefault: json['isDefault'] as bool,
+    createdAt: DateTime.parse(json['createdAt'] as String),
+    updatedAt: DateTime.parse(json['updatedAt'] as String),
+  );
 }

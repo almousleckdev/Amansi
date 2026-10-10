@@ -90,6 +90,19 @@ class PublicLocationReaderImpl implements PublicLocationReader {
     }
 
     @Override
+    public List<PublicLocationSnapshot> findOfBusinesses(Collection<UUID> businessIds, @Nullable GeoPoint pin) {
+        if (businessIds.isEmpty()) {
+            return List.of();
+        }
+        var params = parametersFor(pin).addValue("businessIds", businessIds);
+        var order = pin == null ? "l.name, l.id" : "distance_meters, l.id";
+        var rows = jdbc.query(
+            selectFor(pin) + " where l.business_id in (:businessIds) order by " + order, params,
+            PublicLocationReaderImpl::mapRow);
+        return snapshotsOf(rows);
+    }
+
+    @Override
     public Optional<PublicLocationSnapshot> findById(UUID locationId, @Nullable GeoPoint pin) {
         var params = parametersFor(pin).addValue("id", locationId);
         var rows = jdbc.query(selectFor(pin) + " where l.id = :id", params, PublicLocationReaderImpl::mapRow);

@@ -50,4 +50,17 @@ public record DriverIdentityDocuments(
                 commercialPermitUrl, url);
         };
     }
+
+    public @Nullable String urlOf(DocumentType type) {
+        return switch (type) {
+            case PROFILE_PHOTO -> profilePhotoUrl;
+            case NATIONAL_ID_FRONT -> nationalIdFrontUrl;
+            case NATIONAL_ID_BACK -> nationalIdBackUrl;
+            case LICENSE_FRONT -> drivingLicenseFrontUrl;
+            case LICENSE_BACK -> drivingLicenseBackUrl;
+            case VEHICLE_REGISTRATION -> vehicleRegistrationUrl;
+            case COMMERCIAL_PERMIT -> commercialPermitUrl;
+            case INSURANCE -> insuranceUrl;
+        };
+    }
 }

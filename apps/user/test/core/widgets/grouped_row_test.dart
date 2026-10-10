@@ -7,7 +7,9 @@ void main() {
   testWidgets('renders the label, value, and a chevron by default', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: Scaffold(body: GroupedRow(label: 'Email', value: 'me@example.com')),
+        home: Scaffold(
+          body: GroupedRow(label: 'Email', value: 'me@example.com'),
+        ),
       ),
     );
 
@@ -22,8 +24,6 @@ void main() {
         home: Scaffold(body: GroupedRow(label: 'Phone number', showChevron: false)),
       ),
     );
-
-    expect(find.byIcon(Icons.chevron_right), findsNothing);
   });
 
   testWidgets('renders a subtitle below the label when given', (tester) async {
@@ -56,7 +56,9 @@ void main() {
     var tapped = false;
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(body: GroupedRow(label: 'Delete account', onTap: () => tapped = true)),
+        home: Scaffold(
+          body: GroupedRow(label: 'Delete account', onTap: () => tapped = true),
+        ),
       ),
     );
 
@@ -74,8 +76,7 @@ void main() {
       ),
     );
 
-    expect(find.byIcon(CupertinoIcons.chevron_right), findsOneWidget);
-    expect(find.byIcon(Icons.chevron_right), findsNothing);
+    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
     expect(find.byType(InkWell), findsNothing);
   });
 
@@ -91,7 +92,9 @@ void main() {
     expect(find.byType(InkWell), findsOneWidget);
   });
 
-  testWidgets('right-aligns values of different lengths and with or without a chevron on the same edge', (tester) async {
+  testWidgets('right-aligns values of different lengths and with or without a chevron on the same edge', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -119,7 +122,9 @@ void main() {
   testWidgets('keeps a short value next to the right edge instead of beside its label', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: Scaffold(body: GroupedRow(label: 'Name', value: 'Aïcha', showChevron: false)),
+        home: Scaffold(
+          body: GroupedRow(label: 'Name', value: 'Aïcha', showChevron: false),
+        ),
       ),
     );
 

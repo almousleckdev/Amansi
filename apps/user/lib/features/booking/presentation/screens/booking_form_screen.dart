@@ -70,9 +70,9 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
   }
 
   void _edit(VoidCallback change) => setState(() {
-        change();
-        _errorMessage = null;
-      });
+    change();
+    _errorMessage = null;
+  });
 
   SlotsQuery? get _slotsQuery {
     final day = _draft.date;
@@ -173,7 +173,7 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
       _settleSlotCheck(ref.watch(bookingSlotsProvider(slotsQuery)));
     }
     return Scaffold(
-      backgroundColor: AmansiColors.surfaceMuted,
+      backgroundColor: AmansiColors.surface,
       appBar: AmansiAppBar(title: _editing ? l10n.editBookingTitle : l10n.newBookingTitle),
       body: Column(
         children: [
@@ -187,10 +187,7 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
                 ],
                 BookingRestaurantCard(location: widget.menu.location),
                 const SizedBox(height: AmansiSpacing.m),
-                BookingGuestsSection(
-                  partySize: _draft.partySize,
-                  onChanged: _changeGuests,
-                ),
+                BookingGuestsSection(partySize: _draft.partySize, onChanged: _changeGuests),
                 const SizedBox(height: AmansiSpacing.m),
                 BookingWhenSection(
                   locationId: widget.locationId,
@@ -228,7 +225,11 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
                 AmansiSectionCard(
                   title: l10n.bookingPhoneLabel,
                   trailing: const BookingFieldTag(isRequired: true),
-                  child: PhoneNumberField(controller: _phone, placeholder: l10n.bookingPhoneHint, showCountryCode: false),
+                  child: PhoneNumberField(
+                    controller: _phone,
+                    placeholder: l10n.bookingPhoneHint,
+                    showCountryCode: false,
+                  ),
                 ),
                 const SizedBox(height: AmansiSpacing.m),
               ],
@@ -266,7 +267,9 @@ class _EditNotice extends StatelessWidget {
         children: [
           const AmansiIcon(AmansiIcons.info, color: AmansiColors.primary, size: 20),
           const SizedBox(width: AmansiSpacing.s),
-          Expanded(child: Text(message, style: const TextStyle(color: AmansiColors.primary, fontSize: 13))),
+          Expanded(
+            child: Text(message, style: const TextStyle(color: AmansiColors.primary, fontSize: 13)),
+          ),
         ],
       ),
     );

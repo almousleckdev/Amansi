@@ -76,7 +76,7 @@ class _OfferScreenState extends ConsumerState<OfferScreen> {
     final offer = current?.id == widget.offerId ? current : null;
     if (offer == null) {
       return const Scaffold(
-        backgroundColor: AmansiColors.surfaceMuted,
+        backgroundColor: AmansiColors.surface,
         body: Padding(padding: EdgeInsets.all(AmansiSpacing.m), child: ShimmerCard()),
       );
     }
@@ -94,7 +94,7 @@ class _OfferScreenState extends ConsumerState<OfferScreen> {
       showDriverLocation: false,
     );
     return Scaffold(
-      backgroundColor: AmansiColors.surfaceMuted,
+      backgroundColor: AmansiColors.surface,
       body: Column(
         children: [
           OfferCountdownHeader(

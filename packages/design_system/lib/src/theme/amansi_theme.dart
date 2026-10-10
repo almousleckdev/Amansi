@@ -14,9 +14,23 @@ class AmansiTheme {
 
   static ThemeData material() {
     final base = ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: AmansiColors.primary, primary: AmansiColors.primary),
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: AmansiColors.primary,
+        primary: AmansiColors.primary,
+        surface: AmansiColors.surface,
+        surfaceDim: AmansiColors.surface,
+        surfaceBright: AmansiColors.surface,
+        surfaceContainerLowest: AmansiColors.surface,
+        surfaceContainerLow: AmansiColors.surface,
+        surfaceContainer: AmansiColors.surface,
+        surfaceContainerHigh: AmansiColors.surface,
+        surfaceContainerHighest: AmansiColors.surface,
+        surfaceTint: Colors.transparent,
+      ),
       useMaterial3: true,
       scaffoldBackgroundColor: AmansiColors.surface,
+      canvasColor: AmansiColors.surface,
+      cardColor: AmansiColors.surface,
       cupertinoOverrideTheme: cupertino(),
     );
     final text = base.textTheme.copyWith(
@@ -41,6 +55,8 @@ class AmansiTheme {
     return base.copyWith(
       textTheme: text,
       appBarTheme: AppBarTheme(
+        backgroundColor: AmansiColors.surface,
+        surfaceTintColor: Colors.transparent,
         toolbarHeight: 48,
         titleTextStyle: text.titleLarge?.copyWith(fontWeight: FontWeight.w600, color: AmansiColors.textPrimary),
       ),
@@ -76,7 +92,20 @@ class AmansiTheme {
           side: const BorderSide(color: AmansiColors.shimmerBase),
         ),
       ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AmansiColors.surface,
+        surfaceTintColor: Colors.transparent,
+        modalBackgroundColor: AmansiColors.surface,
+      ),
+      navigationBarTheme: const NavigationBarThemeData(
+        backgroundColor: AmansiColors.surface,
+        surfaceTintColor: Colors.transparent,
+      ),
+      popupMenuTheme: const PopupMenuThemeData(color: AmansiColors.surface, surfaceTintColor: Colors.transparent),
+      cardTheme: const CardThemeData(color: AmansiColors.surface, surfaceTintColor: Colors.transparent),
       dialogTheme: const DialogThemeData(
+        backgroundColor: AmansiColors.surface,
+        surfaceTintColor: Colors.transparent,
         titleTextStyle: TextStyle(fontSize: _appBarTitle, fontWeight: FontWeight.w600, color: AmansiColors.textPrimary),
         contentTextStyle: TextStyle(fontSize: _body, color: AmansiColors.textPrimary),
       ),

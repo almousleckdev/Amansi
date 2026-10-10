@@ -1,8 +1,12 @@
+import 'package:amansi_chat/amansi_chat.dart';
+import 'package:amansi_chat/testing.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
+import 'package:user_app/features/user_auth/presentation/screens/phone_entry_screen.dart';
 import 'package:user_app/core/config/env_config.dart';
 import 'package:user_app/core/network/api_error_kind.dart';
 import 'package:user_app/core/network/api_exception.dart';
@@ -31,6 +35,8 @@ import '../../cart/support/fakes.dart';
 import '../../checkout/support/fakes.dart' show FakeCheckoutRepository, FakePaymentRepository, FakeCardPaymentLauncher;
 import '../../promotions/support/fake_promotions_repository.dart';
 import '../../home/support/fakes.dart';
+import '../../wishlist/support/fake_wishlist_repository.dart';
+import '../../../support/chat_test_overrides.dart';
 import '../support/fakes.dart';
 
 class _Setup {
@@ -39,15 +45,21 @@ class _Setup {
     FakeCartRepository? cart,
     FakeReviewRepository? reviews,
     FakeExternalActions? actions,
-  })  : storefront = storefront ?? (FakeStorefrontRepository()..menu = buildMenu()),
-        cart = cart ?? FakeCartRepository(),
-        reviews = reviews ?? FakeReviewRepository(),
-        actions = actions ?? FakeExternalActions();
+    FakeWishlistRepository? wishlist,
+    FakeChatApi? chatApi,
+  }) : wishlist = wishlist ?? FakeWishlistRepository(),
+       chatApi = chatApi ?? FakeChatApi(),
+       storefront = storefront ?? (FakeStorefrontRepository()..menu = buildMenu()),
+       cart = cart ?? FakeCartRepository(),
+       reviews = reviews ?? FakeReviewRepository(),
+       actions = actions ?? FakeExternalActions();
 
   final FakeStorefrontRepository storefront;
   final FakeCartRepository cart;
   final FakeReviewRepository reviews;
   final FakeExternalActions actions;
+  final FakeWishlistRepository wishlist;
+  final FakeChatApi chatApi;
 }
 
 Future<void> _pump(
@@ -62,6 +74,7 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        isSignedInProvider.overrideWithValue(true),
         envConfigProvider.overrideWithValue(
           const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'k'),
         ),
@@ -72,6 +85,8 @@ Future<void> _pump(
         reviewRepositoryProvider.overrideWithValue(setup.reviews),
         externalActionsProvider.overrideWithValue(setup.actions),
         promotionsRepositoryProvider.overrideWithValue(FakePromotionsRepository()),
+        wishlistRepositoryProvider.overrideWithValue(setup.wishlist),
+        ...chatTestOverrides(api: setup.chatApi),
         ...extraOverrides,
       ],
       child: MaterialApp(
@@ -85,8 +100,7 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
-AppLocalizations _l10n(WidgetTester tester) =>
-    AppLocalizations.of(tester.element(find.byType(RestaurantScreen)));
+AppLocalizations _l10n(WidgetTester tester) => AppLocalizations.of(tester.element(find.byType(RestaurantScreen)));
 
 Future<void> _openBurger(WidgetTester tester) async {
   await tester.tap(find.text('Cheeseburger'));
@@ -114,7 +128,10 @@ void main() {
 
   testWidgets('shows the uncategorized products under an Other section', (tester) async {
     final storefront = FakeStorefrontRepository()
-      ..menu = buildMenu(menuGroups: const [], uncategorized: [buildProduct(name: 'Special')]);
+      ..menu = buildMenu(
+        menuGroups: const [],
+        uncategorized: [buildProduct(name: 'Special')],
+      );
     await _pump(tester, _Setup(storefront: storefront));
 
     expect(find.text(_l10n(tester).uncategorizedGroupTitle), findsOneWidget);
@@ -395,7 +412,7 @@ void main() {
     await _pump(tester, _Setup());
     final l10n = _l10n(tester);
 
-    expect(find.byTooltip(l10n.favoriteAction), findsOneWidget);
+    expect(find.byTooltip(l10n.wishlistAddAction), findsOneWidget);
     expect(find.byTooltip(l10n.chatAction), findsOneWidget);
     expect(find.byTooltip(l10n.shareAction), findsOneWidget);
     final share = tester.getTopRight(find.byTooltip(l10n.shareAction)).dx;
@@ -418,18 +435,86 @@ void main() {
     expect(text, contains('https://www.google.com/maps/search/?api=1&query=12.6392%2C-8.0029'));
   });
 
-  testWidgets('favorite and chat tell the customer they are coming soon', (tester) async {
-    await _pump(tester, _Setup());
+  testWidgets('the heart saves the restaurant to the wishlist and confirms', (tester) async {
+    final setup = _Setup();
+    await _pump(tester, setup);
     final l10n = _l10n(tester);
 
-    await tester.tap(find.byTooltip(l10n.favoriteAction));
+    await tester.tap(find.byTooltip(l10n.wishlistAddAction));
     await tester.pump();
-    expect(find.text(l10n.featureComingSoonMessage), findsOneWidget);
-    await tester.pumpAndSettle(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(setup.wishlist.saved, {'business-1'});
+    expect(find.text(l10n.wishlistAdded), findsOneWidget);
+    expect(find.byTooltip(l10n.wishlistRemoveAction), findsOneWidget);
+    expect(find.byIcon(Icons.favorite), findsOneWidget);
+  });
+
+  testWidgets('a restaurant that is already saved shows a filled heart and tapping removes it', (tester) async {
+    final setup = _Setup(wishlist: FakeWishlistRepository()..saved.add('business-1'));
+    await _pump(tester, setup);
+    final l10n = _l10n(tester);
+    expect(find.byIcon(Icons.favorite), findsOneWidget);
+
+    await tester.tap(find.byTooltip(l10n.wishlistRemoveAction));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(setup.wishlist.saved, isEmpty);
+    expect(find.text(l10n.wishlistRemoved), findsOneWidget);
+    expect(find.byIcon(Icons.favorite_border), findsOneWidget);
+  });
+
+  testWidgets('a full wishlist is explained and the heart stays empty', (tester) async {
+    final setup = _Setup(
+      wishlist: FakeWishlistRepository()
+        ..addFailure = const ApiException(kind: ApiErrorKind.domainRuleViolated, code: 'WISHLIST_FULL'),
+    );
+    await _pump(tester, setup);
+    final l10n = _l10n(tester);
+
+    await tester.tap(find.byTooltip(l10n.wishlistAddAction));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text(l10n.errorWishlistFull), findsOneWidget);
+    expect(find.byIcon(Icons.favorite_border), findsOneWidget);
+  });
+
+  testWidgets('the chat button opens the conversation with the restaurant', (tester) async {
+    final chat = FakeChatApi()..detail = chatConversation(id: 'chat-1', name: 'Chez Awa', orderReference: null);
+    final setup = _Setup(chatApi: chat);
+    await _pump(tester, setup);
+
+    await tester.tap(find.byTooltip(_l10n(tester).chatAction));
+    await tester.pumpAndSettle();
+
+    expect(chat.calls, contains('restaurant:business-1'));
+    expect(find.byType(ChatConversationScreen), findsOneWidget);
+  });
+
+  testWidgets('chatting before ever ordering asks the customer to place an order', (tester) async {
+    final chat = FakeChatApi()
+      ..openFailure = const ChatApiException(status: 409, code: ChatApiException.noOrderCode, message: 'no order');
+    await _pump(tester, _Setup(chatApi: chat));
+    final l10n = _l10n(tester);
 
     await tester.tap(find.byTooltip(l10n.chatAction));
-    await tester.pump();
-    expect(find.text(l10n.featureComingSoonMessage), findsOneWidget);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ChatConversationScreen), findsNothing);
+    expect(find.text(l10n.chatNoOrderMessage), findsOneWidget);
+  });
+
+  testWidgets('says so when the chat cannot be opened for another reason', (tester) async {
+    final chat = FakeChatApi()..openFailure = const ChatApiException(status: 500, message: 'down');
+    await _pump(tester, _Setup(chatApi: chat));
+    final l10n = _l10n(tester);
+
+    await tester.tap(find.byTooltip(l10n.chatAction));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.chatUnavailableMessage), findsOneWidget);
   });
 
   testWidgets('the cover buttons use Material icons on Android', (tester) async {
@@ -437,15 +522,13 @@ void main() {
 
     expect(find.byIcon(Icons.share_outlined), findsOneWidget);
     expect(find.byIcon(Icons.chat_bubble_outline), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.share), findsNothing);
   });
 
   testWidgets('the cover buttons use Cupertino icons on iOS', (tester) async {
     await _pump(tester, _Setup(), platform: TargetPlatform.iOS);
 
-    expect(find.byIcon(CupertinoIcons.share), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.chat_bubble), findsOneWidget);
-    expect(find.byIcon(Icons.share_outlined), findsNothing);
+    expect(find.byIcon(Icons.share_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.chat_bubble_outline), findsOneWidget);
   });
 
   testWidgets('the item sheet shows every picture of the product and lets them be swiped', (tester) async {
@@ -471,11 +554,19 @@ void main() {
     expect(find.text('2/6'), findsOneWidget);
   });
 
-  testWidgets('the item sheet photo spans the whole width of the sheet and is tall enough to be appreciated', (tester) async {
+  testWidgets('the item sheet photo spans the whole width of the sheet and is tall enough to be appreciated', (
+    tester,
+  ) async {
     final storefront = FakeStorefrontRepository()
       ..menu = buildMenu(
         menuGroups: [
-          MenuGroupDto(id: 'g-1', name: 'Burgers', products: [buildProduct(images: ['https://img.test/1.png'])]),
+          MenuGroupDto(
+            id: 'g-1',
+            name: 'Burgers',
+            products: [
+              buildProduct(images: ['https://img.test/1.png']),
+            ],
+          ),
         ],
       );
     await _pump(tester, _Setup(storefront: storefront));
@@ -494,7 +585,13 @@ void main() {
     final storefront = FakeStorefrontRepository()
       ..menu = buildMenu(
         menuGroups: [
-          MenuGroupDto(id: 'g-1', name: 'Burgers', products: [buildProduct(images: ['https://img.test/1.png'])]),
+          MenuGroupDto(
+            id: 'g-1',
+            name: 'Burgers',
+            products: [
+              buildProduct(images: ['https://img.test/1.png']),
+            ],
+          ),
         ],
       );
     await _pump(tester, _Setup(storefront: storefront));
@@ -517,7 +614,9 @@ void main() {
     expect(find.byKey(AmansiImageGallery.pageViewKey), findsNothing);
   });
 
-  testWidgets('each option group is a card with its rule, whether it is required, and the price of each option', (tester) async {
+  testWidgets('each option group is a card with its rule, whether it is required, and the price of each option', (
+    tester,
+  ) async {
     await _pump(tester, _Setup());
 
     await _openBurger(tester);
@@ -597,12 +696,19 @@ void main() {
 
   testWidgets('the cart bar opens the cart when it is tapped', (tester) async {
     final setup = _Setup();
-    setup.cart.cart = buildCart(lines: [buildLine(id: 'l1', quantity: 2)], locationId: 'loc-1');
-    await _pump(tester, setup, extraOverrides: [
-      checkoutRepositoryProvider.overrideWithValue(FakeCheckoutRepository()),
-      paymentRepositoryProvider.overrideWithValue(FakePaymentRepository()),
-      cardPaymentLauncherProvider.overrideWithValue(FakeCardPaymentLauncher()),
-    ]);
+    setup.cart.cart = buildCart(
+      lines: [buildLine(id: 'l1', quantity: 2)],
+      locationId: 'loc-1',
+    );
+    await _pump(
+      tester,
+      setup,
+      extraOverrides: [
+        checkoutRepositoryProvider.overrideWithValue(FakeCheckoutRepository()),
+        paymentRepositoryProvider.overrideWithValue(FakePaymentRepository()),
+        cardPaymentLauncherProvider.overrideWithValue(FakeCardPaymentLauncher()),
+      ],
+    );
 
     await tester.tap(find.byType(CartSummaryBar));
     await tester.pumpAndSettle();
@@ -612,10 +718,46 @@ void main() {
 
   testWidgets('the cart bar is also shown for a cart from another restaurant and names it', (tester) async {
     final setup = _Setup();
-    setup.cart.cart = buildCart(lines: [buildLine(id: 'l1')], locationId: 'loc-2', businessDisplayName: 'Chez Bakary');
+    setup.cart.cart = buildCart(
+      lines: [buildLine(id: 'l1')],
+      locationId: 'loc-2',
+      businessDisplayName: 'Chez Bakary',
+    );
     await _pump(tester, setup);
 
     expect(find.byType(CartSummaryBar), findsOneWidget);
     expect(find.text(_l10n(tester).viewCartOfRestaurant('Chez Bakary')), findsOneWidget);
+  });
+
+  group('as a guest', () {
+    testWidgets('saving the restaurant asks to sign in and does not touch the wishlist', (tester) async {
+      final setup = _Setup();
+      await _pump(tester, setup, extraOverrides: [isSignedInProvider.overrideWithValue(false)]);
+
+      await tester.tap(find.byTooltip(_l10n(tester).wishlistAddAction));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PhoneEntryScreen), findsOneWidget);
+      expect(setup.wishlist.calls, isEmpty);
+    });
+
+    testWidgets('opening the chat asks to sign in', (tester) async {
+      final setup = _Setup();
+      await _pump(tester, setup, extraOverrides: [isSignedInProvider.overrideWithValue(false)]);
+
+      await tester.tap(find.byTooltip(_l10n(tester).chatAction));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PhoneEntryScreen), findsOneWidget);
+    });
+
+    testWidgets('the menu is readable and the cart is never fetched', (tester) async {
+      final setup = _Setup();
+      await _pump(tester, setup, extraOverrides: [isSignedInProvider.overrideWithValue(false)]);
+
+      expect(find.byType(RestaurantScreen), findsOneWidget);
+      expect(find.byType(CartSummaryBar), findsNothing);
+      expect(setup.cart.addCalls, isEmpty);
+    });
   });
 }

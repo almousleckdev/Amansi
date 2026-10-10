@@ -30,35 +30,17 @@ class AddressFormScreen extends ConsumerStatefulWidget {
 class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
   late double _latitude = widget.existing?.latitude ?? 12.6392;
   late double _longitude = widget.existing?.longitude ?? -8.0029;
-  late final _recipientNameController = TextEditingController(
-    text: widget.existing?.recipientName ?? '',
-  );
-  late final _recipientPhoneController = TextEditingController(
-    text: localDigitsOf(widget.existing?.recipientPhone),
-  );
-  late final _landmarkController = TextEditingController(
-    text: widget.existing?.landmark ?? '',
-  );
+  late final _recipientNameController = TextEditingController(text: widget.existing?.recipientName ?? '');
+  late final _recipientPhoneController = TextEditingController(text: localDigitsOf(widget.existing?.recipientPhone));
+  late final _landmarkController = TextEditingController(text: widget.existing?.landmark ?? '');
   late final _customLabelController = TextEditingController(
-    text: widget.existing != null && _initialLabelKind == AddressLabel.custom
-        ? widget.existing!.label
-        : '',
+    text: widget.existing != null && _initialLabelKind == AddressLabel.custom ? widget.existing!.label : '',
   );
-  late final _streetController = TextEditingController(
-    text: widget.existing?.street ?? '',
-  );
-  late final _neighborhoodController = TextEditingController(
-    text: widget.existing?.neighborhood ?? '',
-  );
-  late final _cityController = TextEditingController(
-    text: widget.existing?.city ?? '',
-  );
-  late final _buildingDetailsController = TextEditingController(
-    text: widget.existing?.buildingDetails ?? '',
-  );
-  late final _deliveryNoteController = TextEditingController(
-    text: widget.existing?.deliveryNote ?? '',
-  );
+  late final _streetController = TextEditingController(text: widget.existing?.street ?? '');
+  late final _neighborhoodController = TextEditingController(text: widget.existing?.neighborhood ?? '');
+  late final _cityController = TextEditingController(text: widget.existing?.city ?? '');
+  late final _buildingDetailsController = TextEditingController(text: widget.existing?.buildingDetails ?? '');
+  late final _deliveryNoteController = TextEditingController(text: widget.existing?.deliveryNote ?? '');
   late AddressLabel _labelKind = _initialLabelKind;
   late RecipientGender? _recipientGender = widget.existing?.recipientGender;
   late bool _locationChosen = widget.existing != null;
@@ -110,8 +92,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
         _cityController.text.trim().length <= 100 &&
         _buildingDetailsController.text.trim().length <= 200 &&
         _deliveryNoteController.text.trim().length <= 200 &&
-        (_labelKind != AddressLabel.custom ||
-            (customLabel.isNotEmpty && customLabel.length <= 50));
+        (_labelKind != AddressLabel.custom || (customLabel.isNotEmpty && customLabel.length <= 50));
   }
 
   String _resolvedLabel(AppLocalizations l10n) {
@@ -148,13 +129,9 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
     final result = await Navigator.of(context).push<PickedLocation>(
       MaterialPageRoute<PickedLocation>(
         builder: (_) => LocationSearchScreen(
-          title: widget.isEditing
-              ? l10n.editAddressTitle
-              : l10n.newAddressTitle,
+          title: widget.isEditing ? l10n.editAddressTitle : l10n.newAddressTitle,
           initial: LatLng(latitude: _latitude, longitude: _longitude),
-          autoLocate:
-              !widget.isEditing &&
-              ref.read(envConfigProvider).useDeviceLocation,
+          autoLocate: !widget.isEditing && ref.read(envConfigProvider).useDeviceLocation,
           locationService: ref.read(locationServiceProvider),
           placeService: ref.read(placeAutocompleteServiceProvider),
         ),
@@ -233,9 +210,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
     } on ApiException catch (error) {
       setState(() {
         _saving = false;
-        _errorText = error.code == 'CONFLICT'
-            ? l10n.addressLimitReached
-            : localizeApiError(context, error);
+        _errorText = error.code == 'CONFLICT' ? l10n.addressLimitReached : localizeApiError(context, error);
       });
     }
   }
@@ -245,9 +220,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AmansiAppBar(
-        title: widget.isEditing ? l10n.editAddressTitle : l10n.newAddressTitle,
-      ),
+      appBar: AmansiAppBar(title: widget.isEditing ? l10n.editAddressTitle : l10n.newAddressTitle),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AmansiSpacing.m),
         child: Column(
@@ -256,10 +229,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
               onTap: _openLocationSearch,
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AmansiSpacing.m,
-                  vertical: AmansiSpacing.m,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: AmansiSpacing.m),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: AmansiColors.primary),
@@ -268,20 +238,12 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        _locationChosen
-                            ? _locationSummary(l10n)
-                            : l10n.selectDeliveryAddressAction,
+                        _locationChosen ? _locationSummary(l10n) : l10n.selectDeliveryAddressAction,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AmansiColors.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: const TextStyle(color: AmansiColors.primary, fontWeight: FontWeight.w600),
                       ),
                     ),
-                    const AmansiIcon(
-                      AmansiIcons.chevronRight,
-                      color: AmansiColors.primary,
-                    ),
+                    const AmansiIcon(AmansiIcons.chevronRight, color: AmansiColors.primary),
                   ],
                 ),
               ),
@@ -300,20 +262,17 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                 AmansiChip(
                   label: l10n.labelHome,
                   selected: _labelKind == AddressLabel.home,
-                  onPressed: () =>
-                      setState(() => _labelKind = AddressLabel.home),
+                  onPressed: () => setState(() => _labelKind = AddressLabel.home),
                 ),
                 AmansiChip(
                   label: l10n.labelOffice,
                   selected: _labelKind == AddressLabel.office,
-                  onPressed: () =>
-                      setState(() => _labelKind = AddressLabel.office),
+                  onPressed: () => setState(() => _labelKind = AddressLabel.office),
                 ),
                 AmansiChip(
                   label: l10n.labelCustom,
                   selected: _labelKind == AddressLabel.custom,
-                  onPressed: () =>
-                      setState(() => _labelKind = AddressLabel.custom),
+                  onPressed: () => setState(() => _labelKind = AddressLabel.custom),
                 ),
               ],
             ),
@@ -339,10 +298,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
               showCountryCode: false,
             ),
             const SizedBox(height: AmansiSpacing.m),
-            Text(
-              l10n.recipientGenderLabel,
-              style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13),
-            ),
+            Text(l10n.recipientGenderLabel, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13)),
             const SizedBox(height: AmansiSpacing.s),
             Wrap(
               spacing: AmansiSpacing.s,
@@ -351,37 +307,20 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                   AmansiChip(
                     label: recipientGenderLabel(l10n, gender),
                     selected: _recipientGender == gender,
-                    onPressed: () => setState(
-                      () => _recipientGender = _recipientGender == gender ? null : gender,
-                    ),
+                    onPressed: () => setState(() => _recipientGender = _recipientGender == gender ? null : gender),
                   ),
               ],
             ),
             const SizedBox(height: AmansiSpacing.m),
-            AmansiTextField(
-              hintText: l10n.streetHint,
-              controller: _streetController,
-            ),
+            AmansiTextField(hintText: l10n.streetHint, controller: _streetController),
             const SizedBox(height: AmansiSpacing.m),
-            AmansiTextField(
-              hintText: l10n.neighborhoodHint,
-              controller: _neighborhoodController,
-            ),
+            AmansiTextField(hintText: l10n.neighborhoodHint, controller: _neighborhoodController),
             const SizedBox(height: AmansiSpacing.m),
-            AmansiTextField(
-              hintText: l10n.cityHint,
-              controller: _cityController,
-            ),
+            AmansiTextField(hintText: l10n.cityHint, controller: _cityController),
             const SizedBox(height: AmansiSpacing.m),
-            AmansiTextField(
-              hintText: l10n.buildingDetailsHint,
-              controller: _buildingDetailsController,
-            ),
+            AmansiTextField(hintText: l10n.buildingDetailsHint, controller: _buildingDetailsController),
             const SizedBox(height: AmansiSpacing.m),
-            AmansiTextField(
-              hintText: l10n.deliveryNoteHint,
-              controller: _deliveryNoteController,
-            ),
+            AmansiTextField(hintText: l10n.deliveryNoteHint, controller: _deliveryNoteController),
             if (_errorText != null) ...[
               const SizedBox(height: AmansiSpacing.m),
               Text(_errorText!, style: const TextStyle(color: Colors.red)),
@@ -389,11 +328,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
             const SizedBox(height: AmansiSpacing.l),
             SizedBox(
               width: double.infinity,
-              child: AmansiButton(
-                label: l10n.saveAction,
-                loading: _saving,
-                onPressed: _isValid ? _save : null,
-              ),
+              child: AmansiButton(label: l10n.saveAction, loading: _saving, onPressed: _isValid ? _save : null),
             ),
           ],
         ),

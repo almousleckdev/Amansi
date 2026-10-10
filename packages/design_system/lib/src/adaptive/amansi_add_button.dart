@@ -24,7 +24,7 @@ class AmansiAddButton extends StatelessWidget {
     final cupertino = isCupertinoPlatform(context);
     final enabledColor = onPressed == null ? AmansiColors.textMuted : AmansiColors.primary;
     final icon = Icon(
-      cupertino ? CupertinoIcons.add : Icons.add,
+      Icons.add,
       color: outlined ? enabledColor : AmansiColors.surface,
       size: iconSize,
     );

@@ -18,6 +18,8 @@ class DeliveryDetailsSheet extends StatelessWidget {
     required this.onCallRestaurant,
     required this.onCallCustomer,
     required this.controller,
+    this.onChatRestaurant,
+    this.onChatCustomer,
   });
 
   static const _handleWidth = 40.0;
@@ -29,6 +31,8 @@ class DeliveryDetailsSheet extends StatelessWidget {
   final VoidCallback onGiveUp;
   final VoidCallback? onCallRestaurant;
   final VoidCallback? onCallCustomer;
+  final VoidCallback? onChatRestaurant;
+  final VoidCallback? onChatCustomer;
   final ScrollController controller;
 
   @override
@@ -57,18 +61,23 @@ class DeliveryDetailsSheet extends StatelessWidget {
           const SizedBox(height: AmansiSpacing.m),
           DeliveryPartyRow(
             icon: AmansiIcons.restaurant,
+            imageUrl: delivery.restaurantLogoUrl,
             role: l10n.restaurantLabel,
             name: delivery.pickup.name,
             leg: delivery.status.headsToCustomer ? null : delivery.remaining,
             onCall: onCallRestaurant,
+            onChat: onChatRestaurant,
           ),
           const AmansiDivider(spacing: AmansiSpacing.m),
           DeliveryPartyRow(
             icon: AmansiIcons.profile,
+            imageUrl: delivery.customerPhotoUrl,
+            showContact: delivery.status.headsToCustomer,
             role: l10n.clientLabel,
             name: delivery.dropoff.recipientName ?? delivery.dropoff.landmark,
             leg: delivery.status.headsToCustomer ? delivery.remaining : delivery.delivery,
             onCall: onCallCustomer,
+            onChat: onChatCustomer,
           ),
           if (note != null) ...[
             const AmansiDivider(spacing: AmansiSpacing.m),
@@ -89,7 +98,11 @@ class DeliveryDetailsSheet extends StatelessWidget {
           if (delivery.status.canBeGivenUp) ...[
             const SizedBox(height: _actionToGiveUpGap),
             Center(
-              child: AmansiTextButton(label: l10n.giveUpDeliveryAction, color: AmansiColors.danger, onPressed: onGiveUp),
+              child: AmansiTextButton(
+                label: l10n.giveUpDeliveryAction,
+                color: AmansiColors.danger,
+                onPressed: onGiveUp,
+              ),
             ),
           ],
         ],

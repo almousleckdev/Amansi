@@ -7,6 +7,7 @@ const AREAS: { prefix: string; label: string }[] = [
   { prefix: "ADMIN_USER_", label: "Admin users" },
   { prefix: "ROLE_", label: "Roles" },
   { prefix: "AUDIT_LOG_", label: "Audit log" },
+  { prefix: "REFERRAL_", label: "Referrals" },
 ];
 
 export type PermissionGroup = { label: string; permissions: { value: Permission; label: string }[] };

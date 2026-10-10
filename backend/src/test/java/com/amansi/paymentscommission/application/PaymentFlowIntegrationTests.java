@@ -39,6 +39,8 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -67,6 +69,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 @SpringBootTest
+@RecordApplicationEvents
 class PaymentFlowIntegrationTests extends PostgresIntegrationTest {
 
     @TestConfiguration
@@ -98,6 +101,9 @@ class PaymentFlowIntegrationTests extends PostgresIntegrationTest {
 
     @Autowired
     RefundService refunds;
+
+    @Autowired
+    ApplicationEvents recordedEvents;
 
     @Autowired
     OrderService orders;
@@ -573,6 +579,8 @@ class PaymentFlowIntegrationTests extends PostgresIntegrationTest {
         assertThat(seed.orderStatus(orderId)).isEqualTo("CANCELLED");
         assertThat(payment.status()).isEqualTo(PaymentStatus.REFUNDED);
         assertThat(provider.refundKeys()).containsExactly("refund-" + payment.id());
+        assertThat(recordedEvents.stream(PaymentRefunded.class)).singleElement()
+            .satisfies(refunded -> assertThat(refunded.customerId()).isEqualTo(customer));
     }
 
     @Test
@@ -647,6 +655,9 @@ class PaymentFlowIntegrationTests extends PostgresIntegrationTest {
         assertThat(payment.refundReference()).isNotNull();
         refundWebhook("evt_2", PaymentEventType.REFUND_SUCCEEDED, reference, payment.refundReference());
         assertThat(system.findByProviderReferenceForUpdate(reference).orElseThrow().status()).isEqualTo(PaymentStatus.REFUNDED);
+        assertThat(recordedEvents.stream(PaymentRefunded.class)).hasSize(1);
+        refundWebhook("evt_3", PaymentEventType.REFUND_SUCCEEDED, reference, payment.refundReference());
+        assertThat(recordedEvents.stream(PaymentRefunded.class)).hasSize(1);
     }
 
     @Test

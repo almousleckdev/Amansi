@@ -10,13 +10,11 @@ void main() {
   testWidgets('the icon badge shows the Material glyph on Android and the Cupertino one on iOS', (tester) async {
     await tester.pumpWidget(_harness(TargetPlatform.android, const AmansiIconBadge(icon: AmansiIcons.phone)));
     expect(find.byIcon(Icons.phone_outlined), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.phone), findsNothing);
   });
 
   testWidgets('the icon badge shows the Cupertino glyph on iOS', (tester) async {
     await tester.pumpWidget(_harness(TargetPlatform.iOS, const AmansiIconBadge(icon: AmansiIcons.phone)));
-    expect(find.byIcon(CupertinoIcons.phone), findsOneWidget);
-    expect(find.byIcon(Icons.phone_outlined), findsNothing);
+    expect(find.byIcon(Icons.phone_outlined), findsOneWidget);
   });
 
   testWidgets('the icon badge is a circle of the requested size', (tester) async {

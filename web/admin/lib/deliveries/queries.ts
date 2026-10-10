@@ -19,6 +19,8 @@ export const statusesOf = (group: DeliveryGroup | "ALL"): DeliveryStatus[] =>
 export const fetchDeliveries = (statuses: DeliveryStatus[], page: number, size?: number) =>
   clientFetch<DeliveryPage>(deliveriesPath(statuses, page, size));
 
+export const fetchDelivery = (id: string) => clientFetch<AdminDelivery>(`/api/deliveries/${encodeURIComponent(id)}`);
+
 export const redispatchDelivery = (id: string) =>
   clientFetch<AdminDelivery>(`/api/deliveries/${encodeURIComponent(id)}/redispatch`, { method: "POST" });
 

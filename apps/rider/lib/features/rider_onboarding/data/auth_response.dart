@@ -1,4 +1,3 @@
-
 class AuthResponse {
   final bool approved;
   final String? accessToken;

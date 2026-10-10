@@ -1,0 +1,112 @@
+# Deployment
+
+The backend, PostgreSQL (PostGIS) and Redis run on Railway. The Next.js apps and the Android apps are built by GitHub Actions.
+
+## Railway
+
+Create one Railway project with three services.
+
+| Service | Source | Notes |
+|---|---|---|
+| `postgres` | Railway PostGIS template (`ghcr.io/railwayapp-templates/postgis-ssl`) | The migrations run `create extension postgis`, so a plain Postgres image will not work. |
+| `redis` | Railway Redis | Holds OTP codes, rate limits and chat presence. |
+| `backend` | This repository, root directory `backend` | Builds `backend/Dockerfile`; `backend/railway.json` sets the health check on `/actuator/health/readiness`. |
+
+Turn on "Wait for CI" on the `backend` service so a deploy starts only after the `backend` workflow passes.
+
+### One-time database roles
+
+The migrations grant privileges to two roles by name, so both must exist before the first deploy.
+
+```sh
+export DATABASE_URL="<postgres service DATABASE_PUBLIC_URL>"
+export AMANSI_APP_DB_PASSWORD="<new strong password>"
+export AMANSI_ADMIN_DB_PASSWORD="<another strong password>"
+backend/deploy/create-roles.sh
+```
+
+The script is idempotent and also rotates the two passwords when run again.
+
+### Backend variables
+
+Set these on the `backend` service. `${{postgres.X}}` and `${{redis.X}}` are Railway reference variables.
+
+| Variable | Value |
+|---|---|
+| `SPRING_PROFILES_ACTIVE` | `prod` |
+| `SPRING_DATASOURCE_URL` | `jdbc:postgresql://${{postgres.RAILWAY_PRIVATE_DOMAIN}}:5432/${{postgres.PGDATABASE}}` |
+| `SPRING_DATASOURCE_USERNAME` | `amansi_app` |
+| `SPRING_DATASOURCE_PASSWORD` | the `AMANSI_APP_DB_PASSWORD` used above |
+| `SPRING_FLYWAY_URL` | same as `SPRING_DATASOURCE_URL` |
+| `SPRING_FLYWAY_USER` | `${{postgres.PGUSER}}` |
+| `SPRING_FLYWAY_PASSWORD` | `${{postgres.PGPASSWORD}}` |
+| `AMANSI_ADMIN_DATASOURCE_USERNAME` | `amansi_admin` |
+| `AMANSI_ADMIN_DATASOURCE_PASSWORD` | the `AMANSI_ADMIN_DB_PASSWORD` used above |
+| `SPRING_DATA_REDIS_URL` | `${{redis.REDIS_URL}}` |
+| `AMANSI_JWT_SECRET` | 32+ random characters |
+| `AMANSI_SUPER_ADMIN_USERNAME`, `AMANSI_SUPER_ADMIN_PASSWORD` | first platform admin, used only while the admin table is empty |
+| `AMANSI_GOOGLE_CLIENT_ID` | the Web OAuth client ID the apps request ID tokens for (see Google Sign-In) |
+| `AMANSI_APPLE_CLIENT_ID` | Apple Services ID or bundle ID |
+| `AMANSI_CLOUDINARY_CLOUD_NAME`, `AMANSI_CLOUDINARY_API_KEY`, `AMANSI_CLOUDINARY_API_SECRET` | image storage |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PUBLISHABLE_KEY` | payments |
+| `AMANSI_FIREBASE_CREDENTIALS_JSON` | the whole Firebase service account JSON, pasted as the value |
+| `AMANSI_MAIL_HOST`, `AMANSI_MAIL_PORT`, `AMANSI_MAIL_USERNAME`, `AMANSI_MAIL_PASSWORD`, `AMANSI_MAIL_FROM_ADDRESS`, `AMANSI_MAIL_FROM_NAME` | SMTP server used for restaurant emails (application received, approved, rejected, suspended, reactivated, deactivated). Without a host, emails are only logged. Gmail needs smtp.gmail.com, port 587 and an app password. |
+| `AMANSI_VENDOR_PANEL_URL`, `AMANSI_SUPPORT_EMAIL` | the "Open my dashboard" link in those emails and the support address they mention |
+| `AMANSI_SUPPORT_PHONE`, `AMANSI_SUPPORT_EMERGENCY_PHONE` | support numbers shown in the apps |
+| `AMANSI_ROUTING_PROVIDER` | `google` with `AMANSI_GOOGLE_ROUTES_API_KEY`, or `osrm` |
+| `AMANSI_REFERRAL_LINK_BASE_URL`, `AMANSI_REFERRAL_TOKEN_SECRET` | invitation links and signing key |
+| `AMANSI_ENFORCE_DELIVERY_AREA` | `true` |
+| `AMANSI_ARRIVAL_RADIUS_METERS` | `200` |
+
+The `prod` profile refuses to start while the JWT secret or a database password is still a development default. Railway injects `PORT`; the profile binds to it.
+
+Stripe webhook endpoint: `https://<backend domain>/api/v1/payments/webhooks/stripe`; set `STRIPE_WEBHOOK_SECRET` from that endpoint.
+
+## Google Sign-In (Android)
+
+Google Sign-In uses Google Cloud project `484281872426`. It holds the Android OAuth client for `com.amansi.user` (debug SHA-1 `2A:33:F0:B8:05:67:95:41:B5:F7:E4:E9:CA:EA:70:63:6E:B4:33:D6`) (client `484281872426-kn2qju5g347u6cvqbi819c405a8qs9f7`) and the Web client `484281872426-solemale7mac4dt1rie7pqalh4dt1uhm`.
+
+1. Put the Web client ID in `apps/user/env/*.json` as `GOOGLE_SERVER_CLIENT_ID` and in `AMANSI_GOOGLE_CLIENT_ID` on the backend (`backend/.env`, Railway). They must be identical, because the backend checks the token audience.
+2. For each release keystore and for the Play App Signing certificate, create an Android OAuth client in the same project with package `com.amansi.user` and that SHA-1.
+3. In APIs & Services, OAuth consent screen, add test users while the app is in Testing, or publish it.
+
+Firebase does not need the Google provider enabled for this flow; the `oauth_client` list in `google-services.json` can stay empty.
+
+## Maps
+
+`MAPS_API_KEY` (`apps/*/android/local.properties` or the environment) feeds the Android manifest. Restrict the key in Google Cloud to the Android package names and signing SHA-1 fingerprints, and enable Maps SDK for Android. `PLACES_API_KEY` (dart define) needs the Places API.
+
+## Push notifications
+
+- Backend: `AMANSI_FIREBASE_CREDENTIALS_JSON`. Without it the backend logs pushes instead of sending them.
+- Android: the notification channel `amansi_alerts`, the small icon `ic_stat_notification` and the accent colour are declared in the manifest. Replace the placeholder vector with the monochrome Amansi mark before release.
+- Send a test from Firebase console → Messaging to a device token to confirm delivery.
+
+## Android release
+
+Create a keystore once and keep it out of the repository:
+
+```sh
+keytool -genkeypair -v -keystore amansi-release.keystore -alias amansi -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Locally, put `storeFile`, `storePassword`, `keyAlias` and `keyPassword` in `apps/<app>/android/key.properties`. In CI the `android-release` workflow reads these GitHub secrets:
+
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `GOOGLE_SERVICES_JSON` (base64), `FIREBASE_OPTIONS_DART` (base64), `MAPS_API_KEY`, `PLACES_API_KEY`
+
+and these environment variables: `API_BASE_URL`, `GOOGLE_SERVER_CLIENT_ID`.
+
+The `flutter` workflow needs `USER_GOOGLE_SERVICES_JSON`, `USER_FIREBASE_OPTIONS_DART`, `RIDER_GOOGLE_SERVICES_JSON`, `RIDER_FIREBASE_OPTIONS_DART` and `MAPS_API_KEY`, because those files are not committed.
+
+## Local stack
+
+```sh
+cp .env.example .env
+docker compose up --build
+```
+
+Backend on 8080, admin on 3000, vendor panel on 3001, public site on 3002.
+
+## Crash reporting
+
+Both mobile apps send crashes and uncaught errors to Firebase Crashlytics (shared package `packages/crash_reporting`). Collection is on only in release builds; debug runs report nothing. Android uploads its mapping file through the `com.google.firebase.crashlytics` Gradle plugin on release builds. For iOS, add the Crashlytics "Upload dSYMs" run script phase in Xcode before the first App Store build so stack traces are readable. Crashes then appear in Firebase console → Crashlytics for project `amansi-401c3`. Test once with a release build by forcing a crash and checking the console. The backend and the web apps have no error monitoring yet.

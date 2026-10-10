@@ -17,7 +17,11 @@ class RiderCard extends StatelessWidget {
     final details = [?vehicle, ?plate].join(' · ');
     return Container(
       padding: const EdgeInsets.all(AmansiSpacing.m),
-      decoration: BoxDecoration(color: AmansiColors.surface, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(
+        color: AmansiColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AmansiColors.shimmerBase),
+      ),
       child: Row(
         children: [
           AmansiAvatar(

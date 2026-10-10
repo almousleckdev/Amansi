@@ -1,4 +1,3 @@
-
 enum PaymentStatus {
   pending('PENDING'),
   captured('CAPTURED'),

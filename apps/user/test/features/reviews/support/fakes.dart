@@ -11,20 +11,19 @@ ReviewDto buildReview({
   int rating = 5,
   String? comment = 'Très bon repas.',
   DateTime? createdAt,
-}) =>
-    ReviewDto(
-      id: id,
-      reviewerName: reviewerName,
-      rating: rating,
-      comment: comment,
-      createdAt: createdAt ?? DateTime.now().subtract(const Duration(days: 2)),
-    );
+}) => ReviewDto(
+  id: id,
+  reviewerName: reviewerName,
+  rating: rating,
+  comment: comment,
+  createdAt: createdAt ?? DateTime.now().subtract(const Duration(days: 2)),
+);
 
 LocationReviewsDto buildReviews({List<ReviewDto>? items, RatingSummaryDto? summary}) {
-  final reviews = items ?? [buildReview(), buildReview(id: 'r-2', reviewerName: 'Moussa K.', rating: 4, comment: 'Bon.')];
+  final reviews =
+      items ?? [buildReview(), buildReview(id: 'r-2', reviewerName: 'Moussa K.', rating: 4, comment: 'Bon.')];
   return LocationReviewsDto(
-    summary: summary ??
-        const RatingSummaryDto(average: 4.5, count: 2, distribution: {5: 1, 4: 1, 3: 0, 2: 0, 1: 0}),
+    summary: summary ?? const RatingSummaryDto(average: 4.5, count: 2, distribution: {5: 1, 4: 1, 3: 0, 2: 0, 1: 0}),
     items: reviews,
     total: reviews.length,
   );

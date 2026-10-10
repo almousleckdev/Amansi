@@ -45,7 +45,6 @@ public class DriverProfileJpaEntity {
     private Instant submittedAt;
     private Instant createdAt;
 
-    // Getters
     public UUID getId() { return id; }
     public UUID getDriverAccountId() { return driverAccountId; }
     public String getFirstName() { return firstName; }
@@ -81,7 +80,6 @@ public class DriverProfileJpaEntity {
     public Instant getSubmittedAt() { return submittedAt; }
     public Instant getCreatedAt() { return createdAt; }
 
-    // Setters
     public void setId(UUID id) { this.id = id; }
     public void setDriverAccountId(UUID driverAccountId) { this.driverAccountId = driverAccountId; }
     public void setFirstName(String firstName) { this.firstName = firstName; }

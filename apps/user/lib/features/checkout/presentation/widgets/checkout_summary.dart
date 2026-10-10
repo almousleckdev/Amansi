@@ -45,10 +45,19 @@ class CheckoutSummary extends StatelessWidget {
         ] else if (!hasAddress)
           _Hint(text: l10n.checkoutChooseAddress)
         else if (quote.hasError)
-          AmansiTappable(onTap: onRetry, child: _Hint(text: l10n.checkoutQuoteFailed, color: AmansiColors.danger))
+          AmansiTappable(
+            onTap: onRetry,
+            child: _Hint(text: l10n.checkoutQuoteFailed, color: AmansiColors.danger),
+          )
         else
-          const Padding(padding: EdgeInsets.only(top: AmansiSpacing.s), child: ShimmerLine(width: 160)),
-        const Padding(padding: EdgeInsets.only(top: AmansiSpacing.s), child: AmansiDivider()),
+          const Padding(
+            padding: EdgeInsets.only(top: AmansiSpacing.s),
+            child: ShimmerLine(width: 160),
+          ),
+        const Padding(
+          padding: EdgeInsets.only(top: AmansiSpacing.s),
+          child: AmansiDivider(),
+        ),
         _TotalRow(
           label: quoted == null ? l10n.cartSubtotalLabel : l10n.checkoutTotalLabel,
           value: (quoted?.total ?? subtotal).format(localeName),
@@ -58,8 +67,7 @@ class CheckoutSummary extends StatelessWidget {
   }
 }
 
-String _kilometers(int meters, String localeName) =>
-    '${NumberFormat('0.0', localeName).format(meters / 1000)} km';
+String _kilometers(int meters, String localeName) => '${NumberFormat('0.0', localeName).format(meters / 1000)} km';
 
 class _SummaryRow extends StatelessWidget {
   const _SummaryRow({required this.label, required this.value, this.color = AmansiColors.textPrimary});
@@ -74,7 +82,9 @@ class _SummaryRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: TextStyle(fontSize: 14, color: color))),
+          Expanded(
+            child: Text(label, style: TextStyle(fontSize: 14, color: color)),
+          ),
           Text(value, style: TextStyle(fontSize: 14, color: color)),
         ],
       ),
@@ -97,8 +107,14 @@ class _TotalRow extends StatelessWidget {
         child: Text.rich(
           TextSpan(
             children: [
-              TextSpan(text: '$label  ', style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14)),
-              TextSpan(text: value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+              TextSpan(
+                text: '$label  ',
+                style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14),
+              ),
+              TextSpan(
+                text: value,
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+              ),
             ],
           ),
         ),
@@ -117,7 +133,10 @@ class _Hint extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: AmansiSpacing.s),
-      child: Align(alignment: AlignmentDirectional.centerStart, child: Text(text, style: TextStyle(color: color, fontSize: 13))),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(text, style: TextStyle(color: color, fontSize: 13)),
+      ),
     );
   }
 }

@@ -46,7 +46,9 @@ void main() {
     expect(find.text('Partager la facture'), findsOneWidget);
   });
 
-  testWidgets('the invoice list asks for removed orders too, so an invoice survives removing the order', (tester) async {
+  testWidgets('the invoice list asks for removed orders too, so an invoice survives removing the order', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1170, 3600);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);

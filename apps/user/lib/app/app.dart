@@ -17,21 +17,9 @@ class CustomerApp extends ConsumerWidget {
       title: 'Amansi',
       debugShowCheckedModeBanner: false,
       theme: AmansiTheme.material(),
-      locale: locale,
+      locale: locale ?? const Locale('fr'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      localeListResolutionCallback: (deviceLocales, supportedLocales) {
-        if (deviceLocales != null) {
-          for (final deviceLocale in deviceLocales) {
-            for (final supportedLocale in supportedLocales) {
-              if (supportedLocale.languageCode == deviceLocale.languageCode) {
-                return supportedLocale;
-              }
-            }
-          }
-        }
-        return const Locale('fr');
-      },
       home: const SplashScreen(),
     );
   }

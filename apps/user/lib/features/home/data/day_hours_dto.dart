@@ -1,12 +1,11 @@
-
 class DayHoursDto {
   const DayHoursDto({required this.weekday, required this.opensAt, required this.closesAt});
 
   factory DayHoursDto.fromJson(Map<String, dynamic> json) => DayHoursDto(
-        weekday: _weekdays[json['day'] as String]!,
-        opensAt: _clock(json['opensAt'] as String),
-        closesAt: _clock(json['closesAt'] as String),
-      );
+    weekday: _weekdays[json['day'] as String]!,
+    opensAt: _clock(json['opensAt'] as String),
+    closesAt: _clock(json['closesAt'] as String),
+  );
 
   static const _weekdays = {
     'MONDAY': DateTime.monday,

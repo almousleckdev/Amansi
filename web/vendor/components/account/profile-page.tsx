@@ -2,6 +2,7 @@
 
 import { useAuth } from "@/components/providers/auth-provider";
 import { ChangePasswordForm } from "@/components/account/change-password-form";
+import { DeleteAccountSection } from "@/components/account/delete-account-section";
 import { ROLE_LABELS } from "@/components/restaurant/staff-invite-dialog";
 import { Badge } from "@/components/ui/badge";
 
@@ -38,6 +39,8 @@ export function ProfilePage() {
         <h2 className="mb-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Change password</h2>
         <ChangePasswordForm />
       </section>
+
+      <DeleteAccountSection />
     </div>
   );
 }

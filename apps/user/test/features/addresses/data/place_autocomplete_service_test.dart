@@ -41,24 +41,16 @@ class _FixedAdapter implements HttpClientAdapter {
 }
 
 void main() {
-  test(
-    'suggest returns an empty list for a blank query without calling the API',
-    () async {
-      final adapter = _FixedAdapter(const {'suggestions': []});
-      final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))
-        ..httpClientAdapter = adapter;
-      final service = PlaceAutocompleteService(apiKey: 'test-key', identity: const FixedAppIdentityHeaders(), dio: dio);
+  test('suggest returns an empty list for a blank query without calling the API', () async {
+    final adapter = _FixedAdapter(const {'suggestions': []});
+    final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))..httpClientAdapter = adapter;
+    final service = PlaceAutocompleteService(apiKey: 'test-key', identity: const FixedAppIdentityHeaders(), dio: dio);
 
-      final results = await service.suggest(
-        '   ',
-        biasLatitude: 12.6,
-        biasLongitude: -8.0,
-      );
+    final results = await service.suggest('   ', biasLatitude: 12.6, biasLongitude: -8.0);
 
-      expect(results, isEmpty);
-      expect(adapter.lastPath, isNull);
-    },
-  );
+    expect(results, isEmpty);
+    expect(adapter.lastPath, isNull);
+  });
 
   test('suggest sends the API key header and maps predictions', () async {
     final adapter = _FixedAdapter({
@@ -71,15 +63,10 @@ void main() {
         },
       ],
     });
-    final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))
-      ..httpClientAdapter = adapter;
+    final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))..httpClientAdapter = adapter;
     final service = PlaceAutocompleteService(apiKey: 'test-key', identity: const FixedAppIdentityHeaders(), dio: dio);
 
-    final results = await service.suggest(
-      'ACI',
-      biasLatitude: 12.6,
-      biasLongitude: -8.0,
-    );
+    final results = await service.suggest('ACI', biasLatitude: 12.6, biasLongitude: -8.0);
 
     expect(adapter.lastPath, '/places:autocomplete');
     expect(adapter.lastHeaders?['X-Goog-Api-Key'], 'test-key');
@@ -106,8 +93,7 @@ void main() {
         },
       ],
     });
-    final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))
-      ..httpClientAdapter = adapter;
+    final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))..httpClientAdapter = adapter;
     final service = PlaceAutocompleteService(apiKey: 'test-key', identity: const FixedAppIdentityHeaders(), dio: dio);
 
     final resolved = await service.details('place-1');
@@ -121,8 +107,7 @@ void main() {
 
   test('suggest sends a non-empty sessionToken', () async {
     final adapter = _FixedAdapter(const {'suggestions': []});
-    final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))
-      ..httpClientAdapter = adapter;
+    final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))..httpClientAdapter = adapter;
     final service = PlaceAutocompleteService(apiKey: 'test-key', identity: const FixedAppIdentityHeaders(), dio: dio);
 
     await service.suggest('ACI', biasLatitude: 12.6, biasLongitude: -8.0);
@@ -132,40 +117,28 @@ void main() {
     expect((data['sessionToken'] as String).isNotEmpty, isTrue);
   });
 
-  test(
-    'details reuses the same sessionToken as the preceding suggest, then a new one starts',
-    () async {
-      final adapter = _FixedAdapter({'suggestions': []});
-      final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))
-        ..httpClientAdapter = adapter;
-      final service = PlaceAutocompleteService(apiKey: 'test-key', identity: const FixedAppIdentityHeaders(), dio: dio);
+  test('details reuses the same sessionToken as the preceding suggest, then a new one starts', () async {
+    final adapter = _FixedAdapter({'suggestions': []});
+    final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))..httpClientAdapter = adapter;
+    final service = PlaceAutocompleteService(apiKey: 'test-key', identity: const FixedAppIdentityHeaders(), dio: dio);
 
-      await service.suggest('ACI', biasLatitude: 12.6, biasLongitude: -8.0);
-      final suggestToken =
-          (adapter.lastData as Map<String, dynamic>)['sessionToken'] as String;
+    await service.suggest('ACI', biasLatitude: 12.6, biasLongitude: -8.0);
+    final suggestToken = (adapter.lastData as Map<String, dynamic>)['sessionToken'] as String;
 
-      adapter.body['location'] = {'latitude': 12.65, 'longitude': -8.01};
-      adapter.body['addressComponents'] = const [];
-      await service.details('place-1');
-      final detailsToken =
-          adapter.lastQueryParameters?['sessionToken'] as String?;
-      expect(detailsToken, suggestToken);
+    adapter.body['location'] = {'latitude': 12.65, 'longitude': -8.01};
+    adapter.body['addressComponents'] = const [];
+    await service.details('place-1');
+    final detailsToken = adapter.lastQueryParameters?['sessionToken'] as String?;
+    expect(detailsToken, suggestToken);
 
-      await service.suggest(
-        'Hamdallaye',
-        biasLatitude: 12.6,
-        biasLongitude: -8.0,
-      );
-      final nextSuggestToken =
-          (adapter.lastData as Map<String, dynamic>)['sessionToken'] as String;
-      expect(nextSuggestToken, isNot(suggestToken));
-    },
-  );
+    await service.suggest('Hamdallaye', biasLatitude: 12.6, biasLongitude: -8.0);
+    final nextSuggestToken = (adapter.lastData as Map<String, dynamic>)['sessionToken'] as String;
+    expect(nextSuggestToken, isNot(suggestToken));
+  });
 
   test('a failing request throws PlaceLookupException', () async {
     final adapter = _FixedAdapter(const {'error': 'boom'}, statusCode: 500);
-    final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))
-      ..httpClientAdapter = adapter;
+    final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))..httpClientAdapter = adapter;
     final service = PlaceAutocompleteService(apiKey: 'test-key', identity: const FixedAppIdentityHeaders(), dio: dio);
 
     await expectLater(

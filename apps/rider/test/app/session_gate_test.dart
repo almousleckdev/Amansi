@@ -6,6 +6,9 @@ import 'package:rider_app/app/session_gate.dart';
 import 'package:rider_app/core/network/auth_token_store.dart';
 import 'package:rider_app/core/session/session_controller.dart';
 import 'package:rider_app/core/session/session_state.dart';
+import 'package:rider_app/features/guest/presentation/guest_home_screen.dart';
+import 'package:rider_app/features/guest/presentation/guest_profile_screen.dart';
+import 'package:rider_app/features/home/presentation/screens/home_screen.dart';
 import 'package:rider_app/features/rider_onboarding/presentation/screens/steps/phone_entry_step.dart';
 
 import '../support/fake_auth_token_store.dart';
@@ -30,23 +33,56 @@ void main() {
     expect(find.byType(PhoneEntryStep), findsNothing);
   });
 
-  testWidgets('a driver without tokens sees the sign-in flow', (tester) async {
+  testWidgets('a visitor without tokens sees the guest home, not the sign-in flow', (tester) async {
     (app.tokenStore as FakeAuthTokenStore).accessToken = null;
     await app.pump(tester, const SessionGate(), surface: const Size(3600, 3600));
     await settle(tester);
 
-    expect(find.byType(PhoneEntryStep), findsOneWidget);
-    expect(find.byType(RiderShell), findsNothing);
+    expect(find.byType(RiderShell), findsOneWidget);
+    expect(find.byType(GuestHomeScreen), findsOneWidget);
+    expect(find.byType(PhoneEntryStep), findsNothing);
+    expect(find.byType(HomeScreen), findsNothing);
   });
 
-  testWidgets('an expired session sends the driver back to sign in', (tester) async {
+  testWidgets('the guest home invites the visitor to sign in or apply and opens the sign-in flow', (tester) async {
+    (app.tokenStore as FakeAuthTokenStore).accessToken = null;
+    await app.pump(tester, const SessionGate(), surface: const Size(3600, 3600));
+    await settle(tester);
+
+    await tester.tap(find.text('Se connecter ou postuler'));
+    await settle(tester);
+
+    expect(find.byType(PhoneEntryStep), findsOneWidget);
+  });
+
+  testWidgets('the guest tabs ask for a sign-in and never call the server', (tester) async {
+    (app.tokenStore as FakeAuthTokenStore).accessToken = null;
+    await app.pump(tester, const SessionGate(), surface: const Size(3600, 3600));
+    await settle(tester);
+
+    await tester.tap(find.text('Commandes'));
+    await settle(tester);
+    expect(find.text('Vos livraisons apparaîtront ici'), findsOneWidget);
+
+    await tester.tap(find.text('Gains'));
+    await settle(tester);
+    expect(find.text('Vos gains apparaîtront ici'), findsOneWidget);
+
+    await tester.tap(find.text('Profil'));
+    await settle(tester);
+    expect(find.byType(GuestProfileScreen), findsOneWidget);
+    expect(app.profile.deleteCalls, 0);
+  });
+
+  testWidgets('an expired session returns the driver to the guest home', (tester) async {
     await app.pump(tester, const SessionGate(), surface: const Size(3600, 3600));
     await settle(tester);
 
     ProviderScope.containerOf(tester.element(find.byType(SessionGate))).read(sessionProvider.notifier).expire();
     await settle(tester);
 
-    expect(find.byType(PhoneEntryStep), findsOneWidget);
+    expect(find.byType(GuestHomeScreen), findsOneWidget);
+    expect(find.byType(HomeScreen), findsNothing);
   });
 
   testWidgets('signing in opens the app', (tester) async {

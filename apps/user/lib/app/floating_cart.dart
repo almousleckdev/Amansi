@@ -15,9 +15,7 @@ class FloatingCart extends ConsumerWidget {
     return AmansiFloatingCartButton(
       count: cart.itemCount,
       tooltip: AppLocalizations.of(context).viewCartAction,
-      onPressed: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const CartScreen()),
-      ),
+      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CartScreen())),
     );
   }
 }

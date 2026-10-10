@@ -14,6 +14,7 @@ import com.amansi.platformadmin.application.RequiresPermission;
 import com.amansi.platformadmin.domain.Permission;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,12 +35,13 @@ public class AdminDeliveryService {
     private final AuditLogService auditLog;
     private final DispatchPolicy policy;
     private final DeliveryCompletionRecorder completion;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     public AdminDeliveryService(
             DeliveryTaskRepository tasks, DeliveryAssignmentRepository assignments,
             DriverAvailabilityService availability, DeliveryOfferRepository offers, DispatchService dispatch, AuditLogService auditLog,
-            DispatchPolicy policy, DeliveryCompletionRecorder completion, Clock clock) {
+            DispatchPolicy policy, DeliveryCompletionRecorder completion, ApplicationEventPublisher events, Clock clock) {
         this.tasks = tasks;
         this.assignments = assignments;
         this.availability = availability;
@@ -48,6 +50,7 @@ public class AdminDeliveryService {
         this.auditLog = auditLog;
         this.policy = policy;
         this.completion = completion;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -88,6 +91,9 @@ public class AdminDeliveryService {
         save(task);
         offers.withdrawAll(task.id(), now);
         assignments.open(task.id(), driverId, now);
+        events.publishEvent(new DeliveryMilestoneReached(
+            task.customerId(), task.orderReference(), DeliveryMilestone.RIDER_ASSIGNED));
+        events.publishEvent(new DeliveryAssignedByAdmin(driverId, task.orderReference()));
         auditLog.recordAdminAction("DELIVERY_ASSIGN_MANUALLY", RESOURCE_TYPE, taskId.toString(), driverId.toString());
         return task;
     }
@@ -98,6 +104,9 @@ public class AdminDeliveryService {
         var task = lock(taskId);
         task.unlockDeliveryCode(policy.maxCodeFailures(), clock.instant());
         save(task);
+        if (task.driverId() != null) {
+            events.publishEvent(new DeliveryCodeUnlocked(task.driverId(), task.orderReference()));
+        }
         auditLog.recordAdminAction("DELIVERY_CODE_UNLOCKED", RESOURCE_TYPE, taskId.toString(), reason);
         return task;
     }

@@ -2,6 +2,7 @@ import 'set_password_step.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../../l10n/generated/app_localizations.dart';
 import '../../../../../core/network/api_error_localizer.dart';
 import '../../providers/rider_onboarding_provider.dart';
 import '../../widgets/document_path_picker.dart';
@@ -9,8 +10,7 @@ import 'document_requirement.dart';
 
 class DocumentsStep extends ConsumerStatefulWidget {
   const DocumentsStep({super.key, required this.vehicleType});
-  
-  
+
   final String vehicleType;
 
   @override
@@ -19,21 +19,21 @@ class DocumentsStep extends ConsumerStatefulWidget {
 
 class _DocumentsStepState extends ConsumerState<DocumentsStep> {
   final Map<String, bool> _uploadedDocs = {};
-  
-  List<DocumentRequirement> get _requirements {
+
+  List<DocumentRequirement> _requirements(AppLocalizations l10n) {
     final list = [
-      DocumentRequirement('PROFILE_PHOTO', 'Personal Photo', 'A clear photo of your face'),
-      DocumentRequirement('NATIONAL_ID_FRONT', 'ID Card - Front', 'Front side of your valid ID'),
-      DocumentRequirement('NATIONAL_ID_BACK', 'ID Card - Back', 'Back side of your valid ID'),
-      DocumentRequirement('LICENSE_FRONT', 'Driver\'s License - Front', 'Front of your valid driver\'s license'),
-      DocumentRequirement('LICENSE_BACK', 'Driver\'s License - Back', 'Back of your valid driver\'s license'),
+      DocumentRequirement('PROFILE_PHOTO', l10n.onbDocPhoto, l10n.onbDocPhotoHint),
+      DocumentRequirement('NATIONAL_ID_FRONT', l10n.onbDocIdFront, l10n.onbDocIdFrontHint),
+      DocumentRequirement('NATIONAL_ID_BACK', l10n.onbDocIdBack, l10n.onbDocIdBackHint),
+      DocumentRequirement('LICENSE_FRONT', l10n.onbDocLicenseFront, l10n.onbDocLicenseFrontHint),
+      DocumentRequirement('LICENSE_BACK', l10n.onbDocLicenseBack, l10n.onbDocLicenseBackHint),
     ];
-    
+
     if (widget.vehicleType != 'BICYCLE') {
-      list.add(DocumentRequirement('VEHICLE_REGISTRATION', 'Vehicle Registration', 'Official registration document'));
-      list.add(DocumentRequirement('INSURANCE', 'Vehicle Insurance', 'Valid insurance document', required: false));
+      list.add(DocumentRequirement('VEHICLE_REGISTRATION', l10n.onbDocRegistration, l10n.onbDocRegistrationHint));
+      list.add(DocumentRequirement('INSURANCE', l10n.onbDocInsurance, l10n.onbDocInsuranceHint, required: false));
     }
-    
+
     return list;
   }
 
@@ -51,10 +51,11 @@ class _DocumentsStepState extends ConsumerState<DocumentsStep> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final authState = ref.watch(riderOnboardingProvider);
-    
+
     bool allRequiredUploaded = true;
-    for (var req in _requirements) {
+    for (var req in _requirements(l10n)) {
       if (req.required && _uploadedDocs[req.id] != true) {
         allRequiredUploaded = false;
         break;
@@ -72,21 +73,14 @@ class _DocumentsStepState extends ConsumerState<DocumentsStep> {
                 padding: const EdgeInsets.symmetric(horizontal: 24.0),
                 children: [
                   const SizedBox(height: 12),
-                  const Text(
-                    'Upload Documents',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w400,
-                      color: Colors.black,
-                    ),
+                  Text(
+                    l10n.onbDocsTitle,
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w400, color: Colors.black),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Please provide clear photos of the following documents.',
-                    style: TextStyle(color: AmansiColors.textMuted),
-                  ),
+                  Text(l10n.onbDocsIntro, style: TextStyle(color: AmansiColors.textMuted)),
                   const SizedBox(height: 32),
-                  
+
                   if (authState.error != null)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 16.0),
@@ -96,7 +90,7 @@ class _DocumentsStepState extends ConsumerState<DocumentsStep> {
                       ),
                     ),
 
-                  ..._requirements.map((req) => _buildDocCard(req)),
+                  ..._requirements(l10n).map((req) => _buildDocCard(req)),
                 ],
               ),
             ),
@@ -105,17 +99,15 @@ class _DocumentsStepState extends ConsumerState<DocumentsStep> {
               child: SizedBox(
                 width: double.infinity,
                 child: AmansiButton(
-                  label: 'Continue',
+                  label: l10n.onbContinue,
                   loading: authState.isLoading,
-                  onPressed: allRequiredUploaded ? 
-          () {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(
-                builder: (_) => const SetPasswordStep(),
-              ),
-            );
-          }
- : null,
+                  onPressed: allRequiredUploaded
+                      ? () {
+                          Navigator.of(
+                            context,
+                          ).pushReplacement(MaterialPageRoute(builder: (_) => const SetPasswordStep()));
+                        }
+                      : null,
                 ),
               ),
             ),
@@ -127,9 +119,10 @@ class _DocumentsStepState extends ConsumerState<DocumentsStep> {
 
   Widget _buildDocCard(DocumentRequirement req) {
     final isUploaded = _uploadedDocs[req.id] == true;
-    final isUploading = ref.watch(riderOnboardingProvider).isLoading && 
-                       ref.watch(riderOnboardingProvider).successEvent?.contains(req.id) == true;
-    
+    final isUploading =
+        ref.watch(riderOnboardingProvider).isLoading &&
+        ref.watch(riderOnboardingProvider).successEvent?.contains(req.id) == true;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(8),
@@ -140,11 +133,11 @@ class _DocumentsStepState extends ConsumerState<DocumentsStep> {
       child: AmansiListTile(
         title: Text(req.title, style: const TextStyle(fontWeight: FontWeight.w600)),
         subtitle: Text(req.description, style: const TextStyle(fontSize: 12)),
-        trailing: isUploading 
+        trailing: isUploading
             ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator.adaptive(strokeWidth: 2))
-            : isUploaded 
-                ? const AmansiIcon(AmansiIcons.done, color: AmansiColors.primary)
-                : const AmansiIcon(AmansiIcons.upload, color: Colors.grey),
+            : isUploaded
+            ? const AmansiIcon(AmansiIcons.done, color: AmansiColors.primary)
+            : const AmansiIcon(AmansiIcons.upload, color: Colors.grey),
         onTap: isUploading ? null : () => _pickAndUpload(req.id),
       ),
     );

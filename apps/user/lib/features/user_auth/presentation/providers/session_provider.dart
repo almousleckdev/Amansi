@@ -6,3 +6,5 @@ final hasStoredSessionProvider = FutureProvider<bool>((ref) async {
   final token = await store.readAccessToken();
   return token != null;
 });
+
+final isSignedInProvider = Provider<bool>((ref) => ref.watch(hasStoredSessionProvider).valueOrNull ?? false);

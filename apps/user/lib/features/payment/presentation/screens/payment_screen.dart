@@ -48,7 +48,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         _fail(l10n.paymentUnavailable);
         return;
       }
-      final result = await ref.read(cardPaymentLauncherProvider).pay(
+      final result = await ref
+          .read(cardPaymentLauncherProvider)
+          .pay(
             publishableKey: publishableKey,
             clientSecret: started.clientSecret,
             merchantName: l10n.paymentCardMerchantName,
@@ -88,9 +90,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     await showPaymentSuccessSheet(context, order: widget.order, methodName: methodName(l10n, _method));
     if (!mounted) return;
     ref.invalidate(activeOrderIdProvider);
-    await Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => OrderPreparingScreen(order: widget.order)),
-    );
+    await Navigator.of(
+      context,
+    ).pushReplacement(MaterialPageRoute<void>(builder: (_) => OrderPreparingScreen(order: widget.order)));
   }
 
   void _select(PaymentMethod method) {
@@ -126,7 +128,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     final localeName = Localizations.localeOf(context).languageCode;
     final deadline = widget.order.paymentDeadline;
     return Scaffold(
-      backgroundColor: AmansiColors.surfaceMuted,
+      backgroundColor: AmansiColors.surface,
       appBar: AmansiAppBar(
         title: l10n.paymentTitle,
         backgroundColor: AmansiColors.surfaceMuted,
@@ -145,14 +147,14 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               padding: const EdgeInsets.all(AmansiSpacing.m),
               children: [
                 const SizedBox(height: AmansiSpacing.s),
-                if (deadline != null) Center(child: PaymentCountdown(deadline: deadline, onExpired: _expired)),
+                if (deadline != null)
+                  Center(
+                    child: PaymentCountdown(deadline: deadline, onExpired: _expired),
+                  ),
                 const SizedBox(height: AmansiSpacing.xs),
                 PaymentAmount(money: widget.order.total, localeName: localeName),
                 const SizedBox(height: AmansiSpacing.l),
-                Text(
-                  l10n.paymentMethodsTitle,
-                  style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14),
-                ),
+                Text(l10n.paymentMethodsTitle, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14)),
                 const SizedBox(height: AmansiSpacing.s),
                 PaymentMethodsCard(selected: _method, onTap: _select),
               ],
@@ -166,7 +168,11 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (_errorText != null) ...[
-                    Text(_errorText!, textAlign: TextAlign.center, style: const TextStyle(color: AmansiColors.danger)),
+                    Text(
+                      _errorText!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AmansiColors.danger),
+                    ),
                     const SizedBox(height: AmansiSpacing.s),
                   ],
                   SizedBox(

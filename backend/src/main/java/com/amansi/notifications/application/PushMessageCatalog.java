@@ -1,0 +1,165 @@
+package com.amansi.notifications.application;
+
+import com.amansi.notifications.domain.Notification;
+import com.amansi.notifications.domain.NotificationType;
+import com.amansi.notifications.domain.PushMessage;
+import org.springframework.stereotype.Component;
+
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Optional;
+
+@Component
+class PushMessageCatalog {
+
+    private static final int OFFER_TIME_TO_LIVE_SECONDS = 30;
+    private static final String DEFAULT_LANGUAGE = "fr";
+
+    PushMessage messageFor(Notification notification, String locale) {
+        var text = textOf(notification.type());
+        var language = languageOf(locale);
+        var timeToLive = notification.type() == NotificationType.NEW_DELIVERY_OFFER ? OFFER_TIME_TO_LIVE_SECONDS : 0;
+        var data = new HashMap<String, String>();
+        data.put("type", notification.type().name());
+        data.put("notificationId", notification.id().toString());
+        pathOf(notification.type()).ifPresent(path -> data.put("path", path));
+        var conversationId = notification.params().get("conversationId");
+        if (conversationId != null) {
+            data.put("conversationId", conversationId);
+            data.put("path", "/chat?conversation=" + conversationId);
+        }
+        var lockedDeliveryId = notification.params().get("deliveryId");
+        if (notification.type() == NotificationType.DELIVERY_CODE_LOCKED && lockedDeliveryId != null) {
+            data.put("path", "/deliveries?delivery=" + lockedDeliveryId);
+        }
+        return new PushMessage(text.title(language), text.body(language), data, timeToLive);
+    }
+
+    static Optional<String> pathOf(NotificationType type) {
+        return switch (type) {
+            case NEW_ORDER -> Optional.of("/orders/active");
+            case ORDER_CANCELLED_BY_CUSTOMER -> Optional.of("/orders/history");
+            case NEW_BOOKING_REQUEST -> Optional.of("/bookings");
+            case REVIEW_RECEIVED -> Optional.of("/reviews");
+            case SUBSCRIPTION_LAPSED, SUBSCRIPTION_PAYMENT_RECORDED -> Optional.of("/subscription");
+            case DELIVERY_CODE_LOCKED, DISPATCH_FAILED -> Optional.of("/delivery/live");
+            default -> Optional.empty();
+        };
+    }
+
+    private static String languageOf(String locale) {
+        var language = locale.toLowerCase(Locale.ROOT);
+        return language.length() >= 2 ? language.substring(0, 2) : DEFAULT_LANGUAGE;
+    }
+
+    static LocalizedPushText textOf(NotificationType type) {
+        return switch (type) {
+            case NEW_DELIVERY_OFFER -> text(
+                "Nouvelle livraison", "Une livraison vous attend. Répondez vite.",
+                "New delivery", "A delivery is waiting for you. Reply quickly.");
+            case EARNING_ADDED -> text(
+                "Gain ajouté", "Un gain a été ajouté à votre compte.",
+                "Earning added", "An earning was added to your account.");
+            case TIP_RECEIVED -> text(
+                "Pourboire reçu", "Un client vous a laissé un pourboire.",
+                "Tip received", "A customer left you a tip.");
+            case WITHDRAWAL_PAID -> text(
+                "Retrait payé", "Votre retrait a été payé.",
+                "Withdrawal paid", "Your withdrawal has been paid.");
+            case WITHDRAWAL_REJECTED -> text(
+                "Retrait refusé", "Ouvrez l'application pour voir la raison.",
+                "Withdrawal declined", "Open the app to see the reason.");
+            case DELIVERY_CANCELLED -> text(
+                "Livraison annulée", "Une de vos livraisons a été annulée.",
+                "Delivery cancelled", "One of your deliveries was cancelled.");
+            case NEW_ORDER -> text(
+                "Nouvelle commande", "Vous avez reçu une nouvelle commande.",
+                "New order", "You received a new order.");
+            case ORDER_CANCELLED_BY_CUSTOMER -> text(
+                "Commande annulée", "Un client a annulé sa commande.",
+                "Order cancelled", "A customer cancelled an order.");
+            case NEW_BOOKING_REQUEST -> text(
+                "Demande de table", "Un client demande une table.",
+                "Table request", "A customer asked for a table.");
+            case REVIEW_RECEIVED -> text(
+                "Nouvel avis", "Un client a laissé un avis.",
+                "New review", "A customer left a review.");
+            case SUBSCRIPTION_LAPSED -> text(
+                "Abonnement expiré", "Votre abonnement a expiré.",
+                "Subscription expired", "Your subscription has expired.");
+            case SUBSCRIPTION_PAYMENT_RECORDED -> text(
+                "Paiement enregistré", "Le paiement de votre abonnement est enregistré.",
+                "Payment recorded", "Your subscription payment was recorded.");
+            case ORDER_ACCEPTED -> text(
+                "Commande acceptée", "Le restaurant a accepté votre commande.",
+                "Order accepted", "The restaurant accepted your order.");
+            case ORDER_REJECTED -> text(
+                "Commande refusée", "Le restaurant a refusé votre commande. Vous serez remboursé.",
+                "Order declined", "The restaurant declined your order. You will be refunded.");
+            case ORDER_PREPARING -> text(
+                "En préparation", "Votre commande est en préparation.",
+                "Being prepared", "Your order is being prepared.");
+            case ORDER_READY -> text(
+                "Commande prête", "Votre commande est prête, un livreur la récupère.",
+                "Order ready", "Your order is ready for pickup by a rider.");
+            case ORDER_DELIVERED -> text(
+                "Commande livrée", "Bon appétit ! Votre commande a été livrée.",
+                "Order delivered", "Enjoy your meal! Your order was delivered.");
+            case ORDER_CANCELLED_BY_RESTAURANT -> text(
+                "Commande annulée", "Le restaurant a annulé votre commande. Vous serez remboursé.",
+                "Order cancelled", "The restaurant cancelled your order. You will be refunded.");
+            case BOOKING_ACCEPTED -> text(
+                "Réservation acceptée", "Le restaurant a accepté votre réservation.",
+                "Booking accepted", "The restaurant accepted your booking.");
+            case BOOKING_DECLINED -> text(
+                "Réservation refusée", "Le restaurant a refusé votre réservation.",
+                "Booking declined", "The restaurant declined your booking.");
+            case BOOKING_CANCELLED_BY_RESTAURANT -> text(
+                "Réservation annulée", "Le restaurant a annulé votre réservation.",
+                "Booking cancelled", "The restaurant cancelled your booking.");
+            case REVIEW_REPLY -> text(
+                "Réponse à votre avis", "Le restaurant a répondu à votre avis.",
+                "Reply to your review", "The restaurant replied to your review.");
+            case DELIVERY_CODE_LOCKED -> text(
+                "Code de livraison bloqué", "Une livraison est bloquée et demande votre attention.",
+                "Delivery code locked", "A delivery is locked and needs your attention.");
+            case RIDER_ASSIGNED -> text(
+                "Livreur assigné", "Un livreur a pris en charge votre commande.",
+                "Rider assigned", "A rider has taken your order.");
+            case ORDER_PICKED_UP -> text(
+                "Commande récupérée", "Votre livreur a récupéré votre commande et arrive.",
+                "Order picked up", "Your rider has your order and is on the way.");
+            case RIDER_ARRIVED -> text(
+                "Votre livreur est arrivé", "Ouvrez l'application pour lui donner votre code de livraison.",
+                "Your rider has arrived", "Open the app to give your rider the delivery code.");
+            case ORDER_REFUNDED -> text(
+                "Remboursement effectué", "Votre remboursement a été envoyé.",
+                "Refund sent", "Your refund has been sent.");
+            case DELIVERY_ASSIGNED_BY_ADMIN -> text(
+                "Livraison assignée", "Amansi vous a assigné une livraison. Ouvrez l'application.",
+                "Delivery assigned", "Amansi assigned you a delivery. Open the app.");
+            case DELIVERY_CODE_UNLOCKED -> text(
+                "Code de livraison débloqué", "Vous pouvez saisir de nouveau le code de livraison.",
+                "Delivery code unlocked", "You can enter the delivery code again.");
+            case REFERRAL_UNLOCKED -> text(
+                "Invitez vos amis", "Votre première commande est livrée. Vous pouvez maintenant inviter des amis et gagner des réductions.",
+                "Invite your friends", "Your first order is delivered. You can now invite friends and earn discounts.");
+            case REFERRAL_JOINED -> text(
+                "Un ami vous a rejoint", "Un ami a utilisé votre invitation. Votre récompense arrive après sa première commande.",
+                "A friend joined", "A friend used your invitation. Your reward comes after their first order.");
+            case REFERRAL_REWARDED -> text(
+                "Réduction gagnée", "Vous avez gagné une réduction grâce à une invitation. Ouvrez l'application pour la voir.",
+                "Discount earned", "You earned a discount through an invitation. Open the app to see it.");
+            case CHAT_MESSAGE -> text(
+                "Nouveau message", "Vous avez reçu un nouveau message.",
+                "New message", "You have a new message.");
+            case DISPATCH_FAILED -> text(
+                "Aucun livreur trouvé", "Une livraison n'a trouvé aucun livreur et demande votre attention.",
+                "No rider found", "A delivery found no rider and needs your attention.");
+        };
+    }
+
+    private static LocalizedPushText text(String frenchTitle, String frenchBody, String englishTitle, String englishBody) {
+        return new LocalizedPushText(frenchTitle, frenchBody, englishTitle, englishBody);
+    }
+}

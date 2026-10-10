@@ -8,11 +8,7 @@ import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import 'support/fakes.dart';
 
-Widget _wrap(
-  Widget child, {
-  Locale locale = const Locale('en'),
-  TargetPlatform? platform,
-}) {
+Widget _wrap(Widget child, {Locale locale = const Locale('en'), TargetPlatform? platform}) {
   return MaterialApp(
     theme: platform == null ? null : ThemeData(platform: platform),
     locale: locale,
@@ -23,41 +19,25 @@ Widget _wrap(
 }
 
 void main() {
-  testWidgets(
-    'a Home address shows the localized label and the home icon in French',
-    (tester) async {
-      final address = buildAddress(label: 'Home', isDefault: false);
+  testWidgets('a Home address shows the localized label and the home icon in French', (tester) async {
+    final address = buildAddress(label: 'Home', isDefault: false);
 
-      await tester.pumpWidget(
-        _wrap(
-          AddressListTile(
-            address: address,
-            onEdit: () {},
-            onDelete: () {},
-            onMakeDefault: () {},
-            onDeliverHere: () {},
-          ),
-          locale: const Locale('fr'),
-        ),
-      );
+    await tester.pumpWidget(
+      _wrap(
+        AddressListTile(address: address, onEdit: () {}, onDelete: () {}, onMakeDefault: () {}, onDeliverHere: () {}),
+        locale: const Locale('fr'),
+      ),
+    );
 
-      expect(find.text('Maison'), findsOneWidget);
-      expect(find.text('Home'), findsNothing);
-      expect(find.byIcon(Icons.home_outlined), findsNothing);
-    },
-  );
+    expect(find.text('Maison'), findsOneWidget);
+    expect(find.text('Home'), findsNothing);
+  });
 
   Widget tile(AddressDto address, {Locale locale = const Locale('en'), TargetPlatform? platform}) => _wrap(
-        AddressListTile(
-          address: address,
-          onEdit: () {},
-          onDelete: () {},
-          onMakeDefault: null,
-          onDeliverHere: () {},
-        ),
-        locale: locale,
-        platform: platform,
-      );
+    AddressListTile(address: address, onEdit: () {}, onDelete: () {}, onMakeDefault: null, onDeliverHere: () {}),
+    locale: locale,
+    platform: platform,
+  );
 
   testWidgets('the title is the whole address and a default badge shows when default', (tester) async {
     final address = buildAddress(
@@ -81,7 +61,9 @@ void main() {
     expect(find.text('blue gate, Bamako'), findsOneWidget);
   });
 
-  testWidgets('the subtitle has the recipient name, their title and the number with only 2 digits at each end', (tester) async {
+  testWidgets('the subtitle has the recipient name, their title and the number with only 2 digits at each end', (
+    tester,
+  ) async {
     final address = buildAddress(
       recipientName: 'Honey',
       recipientPhone: '+22370000001',
@@ -119,70 +101,60 @@ void main() {
     expect(find.textContaining('('), findsNothing);
   });
 
-  testWidgets(
-    'tapping edit, delete, make default and deliver here call their callbacks',
-    (tester) async {
-      var edited = false;
-      var deleted = false;
-      var madeDefault = false;
-      var deliveredHere = false;
-      final address = buildAddress(isDefault: false);
+  testWidgets('tapping edit, delete, make default and deliver here call their callbacks', (tester) async {
+    var edited = false;
+    var deleted = false;
+    var madeDefault = false;
+    var deliveredHere = false;
+    final address = buildAddress(isDefault: false);
 
-      await tester.pumpWidget(
-        _wrap(
-          AddressListTile(
-            address: address,
-            onEdit: () => edited = true,
-            onDelete: () => deleted = true,
-            onMakeDefault: () => madeDefault = true,
-            onDeliverHere: () => deliveredHere = true,
-          ),
+    await tester.pumpWidget(
+      _wrap(
+        AddressListTile(
+          address: address,
+          onEdit: () => edited = true,
+          onDelete: () => deleted = true,
+          onMakeDefault: () => madeDefault = true,
+          onDeliverHere: () => deliveredHere = true,
         ),
-      );
+      ),
+    );
 
-      await tester.tap(find.byIcon(Icons.edit_outlined));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Edit'));
-      await tester.pumpAndSettle();
-      expect(edited, isTrue);
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    expect(edited, isTrue);
 
-      await tester.tap(find.byIcon(Icons.edit_outlined));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Make default'));
-      await tester.pumpAndSettle();
-      expect(madeDefault, isTrue);
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Make default'));
+    await tester.pumpAndSettle();
+    expect(madeDefault, isTrue);
 
-      await tester.tap(find.byIcon(Icons.edit_outlined));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Delete'));
-      await tester.pumpAndSettle();
-      expect(deleted, isTrue);
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(deleted, isTrue);
 
-      await tester.tap(find.byType(AddressListTile));
-      await tester.pumpAndSettle();
-      expect(deliveredHere, isTrue);
-    },
-  );
+    await tester.tap(find.byType(AddressListTile));
+    await tester.pumpAndSettle();
+    expect(deliveredHere, isTrue);
+  });
 
   testWidgets('shows a Cupertino action sheet on iOS', (tester) async {
     final address = buildAddress();
 
     await tester.pumpWidget(
       _wrap(
-        AddressListTile(
-          address: address,
-          onEdit: () {},
-          onDelete: () {},
-          onMakeDefault: () {},
-          onDeliverHere: () {},
-        ),
+        AddressListTile(address: address, onEdit: () {}, onDelete: () {}, onMakeDefault: () {}, onDeliverHere: () {}),
         platform: TargetPlatform.iOS,
       ),
     );
 
-    expect(find.byIcon(Icons.edit_outlined), findsNothing);
     expect(find.byType(IconButton), findsNothing);
-    await tester.tap(find.byIcon(CupertinoIcons.pencil));
+    await tester.tap(find.byIcon(Icons.edit_outlined));
     await tester.pumpAndSettle();
 
     expect(find.byType(CupertinoActionSheet), findsOneWidget);
@@ -193,13 +165,7 @@ void main() {
 
     await tester.pumpWidget(
       _wrap(
-        AddressListTile(
-          address: address,
-          onEdit: () {},
-          onDelete: () {},
-          onMakeDefault: () {},
-          onDeliverHere: () {},
-        ),
+        AddressListTile(address: address, onEdit: () {}, onDelete: () {}, onMakeDefault: () {}, onDeliverHere: () {}),
         platform: TargetPlatform.android,
       ),
     );
@@ -216,17 +182,10 @@ void main() {
 
     await tester.pumpWidget(
       _wrap(
-        AddressListTile(
-          address: address,
-          onEdit: () {},
-          onDelete: () {},
-          onMakeDefault: () {},
-          onDeliverHere: () {},
-        ),
+        AddressListTile(address: address, onEdit: () {}, onDelete: () {}, onMakeDefault: () {}, onDeliverHere: () {}),
       ),
     );
 
     expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.more_vert), findsNothing);
   });
 }

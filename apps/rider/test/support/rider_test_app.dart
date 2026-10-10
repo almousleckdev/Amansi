@@ -1,3 +1,5 @@
+import 'package:amansi_chat/testing.dart';
+import 'package:amansi_push/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,9 +10,13 @@ import 'package:rider_app/core/providers/driver_map_builder_provider.dart';
 import 'package:rider_app/core/providers/external_actions_provider.dart';
 import 'package:rider_app/core/providers/location_service_provider.dart';
 import 'package:rider_app/core/providers/network_providers.dart';
+import 'package:rider_app/core/push/alert_presenter_provider.dart';
+import 'package:rider_app/core/push/push_gateway_provider.dart';
+import 'package:rider_app/core/push/push_token_api_provider.dart';
 import 'package:rider_app/core/time/clock_provider.dart';
 import 'package:rider_app/l10n/generated/app_localizations.dart';
 
+import 'chat_test_overrides.dart';
 import 'fake_auth_token_store.dart';
 import 'fake_dispatch_repository.dart';
 import 'fake_earnings_repository.dart';
@@ -35,9 +41,15 @@ class RiderTestApp {
   final FakeSupportRepository support = FakeSupportRepository();
   final FakeLocationService location = FakeLocationService();
   final FakeExternalActions external = FakeExternalActions();
+  final FakeChatApi chatApi = FakeChatApi();
+  final FakeChatSocket chatSocket = FakeChatSocket();
+  final FakePushGateway pushGateway = FakePushGateway();
+  final FakePushTokenApi pushApi = FakePushTokenApi();
+  final FakeAlertPresenter alerts = FakeAlertPresenter();
   final AuthTokenStore tokenStore = FakeAuthTokenStore(accessToken: 'access', refreshToken: 'refresh');
 
   List<Override> get overrides => [
+    ...chatTestOverrides(api: chatApi, socket: chatSocket),
     dispatchRepositoryProvider.overrideWithValue(repository),
     earningsRepositoryProvider.overrideWithValue(earnings),
     profileRepositoryProvider.overrideWithValue(profile),
@@ -47,6 +59,9 @@ class RiderTestApp {
     externalActionsProvider.overrideWithValue(external),
     driverMapBuilderProvider.overrideWithValue(fakeDriverMap),
     authTokenStoreProvider.overrideWithValue(tokenStore),
+    alertPresenterProvider.overrideWithValue(alerts),
+    pushGatewayProvider.overrideWithValue(pushGateway),
+    pushTokenApiProvider.overrideWithValue(pushApi),
     clockProvider.overrideWithValue(() => testNow),
   ];
 
@@ -56,16 +71,22 @@ class RiderTestApp {
     return container;
   }
 
-  Future<void> pump(WidgetTester tester, Widget home, {Size surface = const Size(1170, 3600)}) async {
+  Future<void> pump(
+    WidgetTester tester,
+    Widget home, {
+    Size surface = const Size(1170, 3600),
+    List<Override> extraOverrides = const [],
+    Map<String, Object> preferences = const {},
+  }) async {
     renderedMaps.clear();
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues(preferences);
     await initializeDateFormatting();
     tester.view.physicalSize = surface;
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: overrides,
+        overrides: [...overrides, ...extraOverrides],
         child: MaterialApp(
           theme: ThemeData(platform: platform),
           locale: locale,

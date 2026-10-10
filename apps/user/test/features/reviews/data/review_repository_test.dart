@@ -8,7 +8,11 @@ void main() {
   test('fetches the reviews of a location with the filter and paging', () async {
     final adapter = RecordingHttpAdapter()
       ..nextResponse = {
-        'summary': {'average': 5.0, 'count': 1, 'distribution': {'5': 1}},
+        'summary': {
+          'average': 5.0,
+          'count': 1,
+          'distribution': {'5': 1},
+        },
         'reviews': {
           'items': [
             {'id': 'r-1', 'reviewerName': 'Awa T.', 'rating': 5, 'comment': 'Top', 'createdAt': '2026-10-02T10:00:00Z'},

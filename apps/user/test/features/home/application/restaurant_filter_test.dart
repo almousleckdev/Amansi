@@ -10,20 +10,20 @@ StorefrontLocationDto _location(
   double? rating,
   String address = 'ACI 2000',
   String branch = 'Main',
-}) =>
-    StorefrontLocationDto(
-      id: name,
-      name: branch,
-      address: address,
-      latitude: 12.6,
-      longitude: -8.0,
-      phoneNumber: '+22370000000',
-      businessDisplayName: name,
-      availability: availability,
-      acceptsBookings: acceptsBookings,
-      rating: rating == null ? null : RatingSummaryDto(average: rating, count: 10),
-      canOrder: true,
-    );
+}) => StorefrontLocationDto(
+  businessId: 'business-1',
+  id: name,
+  name: branch,
+  address: address,
+  latitude: 12.6,
+  longitude: -8.0,
+  phoneNumber: '+22370000000',
+  businessDisplayName: name,
+  availability: availability,
+  acceptsBookings: acceptsBookings,
+  rating: rating == null ? null : RatingSummaryDto(average: rating, count: 10),
+  canOrder: true,
+);
 
 List<String> _names(RestaurantFilter filter, List<StorefrontLocationDto> all) =>
     filter.apply(all).map((location) => location.businessDisplayName).toList();
@@ -62,7 +62,12 @@ void main() {
   test('the search looks at the restaurant name, the branch and the address, ignoring case', () {
     expect(_names(const RestaurantFilter(query: 'baobab'), all), ['Le Baobab']);
     expect(_names(const RestaurantFilter(query: 'HAMDALLAYE'), all), ['Café Bamako']);
-    expect(_names(const RestaurantFilter(query: 'main'), all), ['Chez Fatou', 'Le Baobab', 'Café Bamako', 'Grill Express']);
+    expect(_names(const RestaurantFilter(query: 'main'), all), [
+      'Chez Fatou',
+      'Le Baobab',
+      'Café Bamako',
+      'Grill Express',
+    ]);
   });
 
   test('a search of only spaces is no search', () {

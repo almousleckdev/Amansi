@@ -5,6 +5,7 @@ import com.amansi.paymentscommission.domain.CancelResult;
 import com.amansi.paymentscommission.domain.Payment;
 import com.amansi.paymentscommission.domain.PaymentProvider;
 import com.amansi.paymentscommission.domain.PaymentStatus;
+import com.amansi.paymentscommission.domain.TipSystemRepository;
 import com.amansi.paymentscommission.domain.PaymentSystemRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,24 +34,30 @@ public class PaymentReconciler {
     private final PaymentProvider provider;
     private final RefundService refundService;
     private final PaymentSettlement settlement;
+    private final TipSystemRepository tips;
+    private final TipSettlement tipSettlement;
     private final TransactionTemplate transaction;
     private final Clock clock;
 
     public PaymentReconciler(
             PaymentSystemRepository payments, OrderPaymentQuery orderPaymentQuery, PaymentProvider provider,
-            RefundService refundService, PaymentSettlement settlement,
+            RefundService refundService, PaymentSettlement settlement, TipSystemRepository tips,
+            TipSettlement tipSettlement,
             @Qualifier("adminTransactionTemplate") TransactionTemplate transaction, Clock clock) {
         this.payments = payments;
         this.orderPaymentQuery = orderPaymentQuery;
         this.provider = provider;
         this.refundService = refundService;
         this.settlement = settlement;
+        this.tips = tips;
+        this.tipSettlement = tipSettlement;
         this.transaction = transaction;
         this.clock = clock;
     }
 
     public void runOnce() {
         settleUnconfirmedPayments();
+        settleUnconfirmedTips();
         sweepCancelledOrders(PaymentStatus.PENDING, this::cancelAtProvider);
         sweepCancelledOrders(PaymentStatus.CAPTURED, captured -> refundService.refund(captured.id()));
         payments.findStuckRefunds(clock.instant().minus(RefundService.STUCK_REFUND_AGE), BATCH_SIZE).forEach(
@@ -62,6 +69,16 @@ public class PaymentReconciler {
         payments.findByStatus(PaymentStatus.PENDING, BATCH_SIZE).stream()
             .filter(payment -> payment.createdAt().isBefore(waitingSince))
             .forEach(payment -> isolated(payment, unconfirmed -> settlement.settle(unconfirmed.id())));
+    }
+
+    private void settleUnconfirmedTips() {
+        tips.findPendingCreatedBefore(clock.instant().minus(UNCONFIRMED_AGE), BATCH_SIZE).forEach(tip -> {
+            try {
+                tipSettlement.settle(tip.id());
+            } catch (RuntimeException failure) {
+                LOGGER.warn("tip reconciliation failed for {}: {}", tip.id(), failure.getClass().getSimpleName());
+            }
+        });
     }
 
     private void sweepCancelledOrders(PaymentStatus status, Consumer<Payment> action) {

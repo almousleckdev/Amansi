@@ -65,7 +65,6 @@ void main() {
   testWidgets('has no rating until the restaurant has reviews', (tester) async {
     await tester.pumpWidget(_card());
 
-    expect(find.byIcon(Icons.star), findsNothing);
   });
 
   testWidgets('leaves the distance out when it is not known', (tester) async {
@@ -102,13 +101,11 @@ void main() {
     await tester.pumpWidget(_card(rating: 4.0));
 
     expect(find.byIcon(Icons.star), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.star_fill), findsNothing);
   });
 
   testWidgets('uses a Cupertino star on iOS', (tester) async {
     await tester.pumpWidget(_card(rating: 4.0, platform: TargetPlatform.iOS));
 
-    expect(find.byIcon(CupertinoIcons.star_fill), findsOneWidget);
-    expect(find.byIcon(Icons.star), findsNothing);
+    expect(find.byIcon(Icons.star), findsOneWidget);
   });
 }

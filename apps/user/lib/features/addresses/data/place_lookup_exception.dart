@@ -1,4 +1,3 @@
-
 class PlaceLookupException implements Exception {
   const PlaceLookupException(this.message);
 

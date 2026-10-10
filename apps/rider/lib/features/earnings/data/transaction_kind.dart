@@ -1,5 +1,6 @@
 enum TransactionKind {
   earning('EARNING'),
+  tip('TIP'),
   withdrawal('WITHDRAWAL');
 
   const TransactionKind(this.apiValue);

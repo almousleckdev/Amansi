@@ -43,11 +43,14 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     ref.listen<int>(exploreSearchRequestProvider, (_, _) => _searchFocus.requestFocus());
-    ref.listen<int>(exploreOffersRequestProvider, (_, _) => setState(() => _filter = _filter.copyWith(withOffers: true)));
+    ref.listen<int>(
+      exploreOffersRequestProvider,
+      (_, _) => setState(() => _filter = _filter.copyWith(withOffers: true)),
+    );
     final coupon = bestListedCoupon(ref.watch(nearbyOffersProvider).valueOrNull ?? const {});
 
     return Scaffold(
-      backgroundColor: AmansiColors.surfaceMuted,
+      backgroundColor: AmansiColors.surface,
       body: Column(
         children: [
           ColoredBox(

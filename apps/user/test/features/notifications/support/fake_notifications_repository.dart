@@ -9,13 +9,13 @@ NotificationDto buildNotification({
   Map<String, String> params = const {'orderReference': 'AMS-1', 'businessName': 'Chez Awa'},
   bool read = false,
   DateTime? createdAt,
-}) =>
-    NotificationDto(id: id, type: type, params: params, createdAt: createdAt ?? DateTime.now(), read: read);
+}) => NotificationDto(id: id, type: type, params: params, createdAt: createdAt ?? DateTime.now(), read: read);
 
 class FakeNotificationsRepository implements NotificationsRepository {
   List<NotificationDto> items = [buildNotification()];
   int unread = 1;
   int markAllReadCalls = 0;
+  int unreadCountCalls = 0;
   Exception? error;
 
   @override
@@ -25,7 +25,10 @@ class FakeNotificationsRepository implements NotificationsRepository {
   }
 
   @override
-  Future<int> unreadCount() async => unread;
+  Future<int> unreadCount() async {
+    unreadCountCalls++;
+    return unread;
+  }
 
   @override
   Future<void> markAllRead() async {

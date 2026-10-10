@@ -54,6 +54,10 @@ public class DriverAccountJpaEntity {
 
     public UUID getId() { return id; }
     public String getPhoneNumber() { return phoneNumber; }
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
+    }
+
     public String getStatus() { return status; }
     public String getAvailability() { return availability; }
     public String getPasswordHash() { return passwordHash; }

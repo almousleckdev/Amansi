@@ -7,9 +7,9 @@ class CategoryDto {
   final String? iconUrl;
 
   factory CategoryDto.fromJson(Map<String, dynamic> json) => CategoryDto(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        slug: json['slug'] as String,
-        iconUrl: json['iconUrl'] as String?,
-      );
+    id: json['id'] as String,
+    name: json['name'] as String,
+    slug: json['slug'] as String,
+    iconUrl: json['iconUrl'] as String?,
+  );
 }

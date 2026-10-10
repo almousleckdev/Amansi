@@ -12,14 +12,9 @@ import '../../providers/rider_onboarding_provider.dart';
 import '../../providers/rider_onboarding_state.dart';
 
 class OtpVerifyStep extends ConsumerStatefulWidget {
-  const OtpVerifyStep({
-    super.key,
-    required this.phoneNumber,
-    
-  });
+  const OtpVerifyStep({super.key, required this.phoneNumber});
 
   final String phoneNumber;
-  
 
   @override
   ConsumerState<OtpVerifyStep> createState() => _OtpVerifyStepState();
@@ -39,10 +34,7 @@ class _OtpVerifyStepState extends ConsumerState<OtpVerifyStep> {
   }
 
   Future<void> _handleCompleted(String code) async {
-    await ref.read(riderOnboardingProvider.notifier).verifyOtp(
-      widget.phoneNumber,
-      code,
-    );
+    await ref.read(riderOnboardingProvider.notifier).verifyOtp(widget.phoneNumber, code);
   }
 
   Future<void> _handleResend() async {
@@ -61,24 +53,18 @@ class _OtpVerifyStepState extends ConsumerState<OtpVerifyStep> {
     ref.listen<RiderOnboardingState>(riderOnboardingProvider, (previous, next) {
       if (next.successEvent == 'verifyOtp') {
         ref.read(riderOnboardingProvider.notifier).clearSuccess();
-        
+
         if (next.hasAccessToken) {
           ref.read(sessionProvider.notifier).signIn();
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute<void>(builder: (_) => const SessionGate()),
-            (route) => false,
-          );
+          Navigator.of(
+            context,
+          ).pushAndRemoveUntil(MaterialPageRoute<void>(builder: (_) => const SessionGate()), (route) => false);
         } else if (next.onboardingCompleted) {
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (_) => const WaitingApprovalStep()),
-            (route) => false,
-          );
+          Navigator.of(
+            context,
+          ).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const WaitingApprovalStep()), (route) => false);
         } else {
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
-              builder: (_) => const PersonalInfoStep(),
-            ),
-          );
+          Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const PersonalInfoStep()));
         }
       }
     });
@@ -98,26 +84,17 @@ class _OtpVerifyStepState extends ConsumerState<OtpVerifyStep> {
               const SizedBox(height: 24),
               Text(
                 l10n.otpTitle,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w400,
-                  color: Colors.black,
-                ),
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w400, color: Colors.black),
               ),
               const SizedBox(height: 8),
-              Text(
-                l10n.otpSentTo(_maskedPhone),
-                style: const TextStyle(color: AmansiColors.textMuted),
-              ),
+              Text(l10n.otpSentTo(_maskedPhone), style: const TextStyle(color: AmansiColors.textMuted)),
               const SizedBox(height: 56.0),
               AmansiOtpInput(
                 controller: _otpController,
                 length: 4,
-                errorText: authState.error != null ? localizeApiError(
-                  context, 
-                  authState.error!,
-                  invalidCredentialsMessage: l10n.otpIncorrect,
-                ) : null,
+                errorText: authState.error != null
+                    ? localizeApiError(context, authState.error!, invalidCredentialsMessage: l10n.otpIncorrect)
+                    : null,
                 onCompleted: authState.isLoading ? (_) {} : _handleCompleted,
               ),
               const SizedBox(height: AmansiSpacing.l),
@@ -129,8 +106,7 @@ class _OtpVerifyStepState extends ConsumerState<OtpVerifyStep> {
                 child: AmansiCountdownLink(
                   label: l10n.resendCode,
                   duration: const Duration(seconds: 60),
-                  countdownLabelBuilder:
-                      (seconds) => l10n.resendCodeCountdown(seconds),
+                  countdownLabelBuilder: (seconds) => l10n.resendCodeCountdown(seconds),
                   onPressed: authState.isLoading ? null : _handleResend,
                 ),
               ),

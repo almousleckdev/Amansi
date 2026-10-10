@@ -28,7 +28,7 @@ class AmansiSelectionTile extends StatelessWidget {
       return CupertinoListTile(
         title: Text(title),
         additionalInfo: trailing,
-        trailing: Icon(_cupertinoIcon, color: _markColor),
+        trailing: Icon(_materialIcon, color: _markColor),
         onTap: onChanged,
       );
     }
@@ -45,11 +45,6 @@ class AmansiSelectionTile extends StatelessWidget {
   }
 
   Color get _markColor => selected ? AmansiColors.primary : AmansiColors.textMuted;
-
-  IconData get _cupertinoIcon {
-    if (multiple) return selected ? CupertinoIcons.checkmark_square_fill : CupertinoIcons.square;
-    return selected ? CupertinoIcons.checkmark_circle_fill : CupertinoIcons.circle;
-  }
 
   IconData get _materialIcon {
     if (multiple) return selected ? Icons.check_box : Icons.check_box_outline_blank;

@@ -48,7 +48,9 @@ void main() {
       await open(tester, [
         buildTrackedOrder(
           status: OrderStatus.delivered,
-          lines: [for (final name in ['Burger', 'Pizza', 'Pasta', 'Salad', 'Cake', 'Juice']) _line(name)],
+          lines: [
+            for (final name in ['Burger', 'Pizza', 'Pasta', 'Salad', 'Cake', 'Juice']) _line(name),
+          ],
         ),
       ]);
 
@@ -61,7 +63,10 @@ void main() {
 
     testWidgets('a short order shows only its own items and no counter', (tester) async {
       await open(tester, [
-        buildTrackedOrder(status: OrderStatus.delivered, lines: [_line('Burger', image: 'https://img.test/b.jpg')]),
+        buildTrackedOrder(
+          status: OrderStatus.delivered,
+          lines: [_line('Burger', image: 'https://img.test/b.jpg')],
+        ),
       ]);
 
       expect(
@@ -71,7 +76,9 @@ void main() {
       expect(find.textContaining('+'), findsNothing);
     });
 
-    testWidgets('the order details show every item with its picture, options, unit price and line total', (tester) async {
+    testWidgets('the order details show every item with its picture, options, unit price and line total', (
+      tester,
+    ) async {
       final harness = OrdersHarness();
       await tester.pumpWidget(
         harness.app(
@@ -83,7 +90,10 @@ void main() {
                   status: OrderStatus.delivered,
                   deliveredAt: DateTime.utc(2026, 9, 26, 13),
                   paidAt: DateTime.utc(2026, 9, 26, 12, 5),
-                  lines: [_line('Burger', image: 'https://img.test/b.jpg', quantity: 2), _line('Pizza')],
+                  lines: [
+                    _line('Burger', image: 'https://img.test/b.jpg', quantity: 2),
+                    _line('Pizza'),
+                  ],
                 ),
               ),
               child: const Text('open'),

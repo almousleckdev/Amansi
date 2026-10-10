@@ -21,6 +21,9 @@ class JdbcDriverTransactionRepository implements DriverTransactionRepository {
                null::text as withdrawal_status, earned_at as occurred_at
         from paymentscommission.driver_earning where driver_id = ?
         union all
+        select id, 'TIP', order_reference, amount_minor_units, currency, null::text, captured_at
+        from paymentscommission.tip where driver_id = ? and status = 'CAPTURED'
+        union all
         select id, 'WITHDRAWAL', provider, amount_minor_units, currency, status, requested_at
         from paymentscommission.driver_withdrawal where driver_id = ?
         """;
@@ -33,7 +36,7 @@ class JdbcDriverTransactionRepository implements DriverTransactionRepository {
 
     @Override
     public Page<DriverTransaction> pageOf(UUID driverId, PageRequest pageRequest) {
-        var total = jdbc.queryForObject("select count(*) from (" + UNION + ") t", Long.class, driverId, driverId);
+        var total = jdbc.queryForObject("select count(*) from (" + UNION + ") t", Long.class, driverId, driverId, driverId);
         var items = jdbc.query(
             "select * from (" + UNION + ") t order by occurred_at desc, id limit ? offset ?",
             (rs, rowNum) -> {
@@ -44,7 +47,7 @@ class JdbcDriverTransactionRepository implements DriverTransactionRepository {
                     Money.of(rs.getLong("amount_minor_units"), CurrencyCode.valueOf(rs.getString("currency"))),
                     status == null ? null : WithdrawalStatus.valueOf(status), rs.getTimestamp("occurred_at").toInstant());
             },
-            driverId, driverId, pageRequest.size(), pageRequest.offset());
+            driverId, driverId, driverId, pageRequest.size(), pageRequest.offset());
         return new Page<>(items, pageRequest.page(), pageRequest.size(), total == null ? 0 : total);
     }
 }

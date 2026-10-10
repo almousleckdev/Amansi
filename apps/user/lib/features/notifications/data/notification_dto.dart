@@ -10,12 +10,12 @@ class NotificationDto {
   });
 
   factory NotificationDto.fromJson(Map<String, dynamic> json) => NotificationDto(
-        id: json['id'] as String,
-        type: NotificationType.tryParse(json['type'] as String),
-        params: (json['params'] as Map<String, dynamic>).map((key, value) => MapEntry(key, value as String)),
-        createdAt: DateTime.parse(json['createdAt'] as String),
-        read: json['read'] as bool,
-      );
+    id: json['id'] as String,
+    type: NotificationType.tryParse(json['type'] as String),
+    params: (json['params'] as Map<String, dynamic>).map((key, value) => MapEntry(key, value as String)),
+    createdAt: DateTime.parse(json['createdAt'] as String),
+    read: json['read'] as bool,
+  );
 
   final String id;
   final NotificationType? type;

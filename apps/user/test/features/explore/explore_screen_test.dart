@@ -30,10 +30,14 @@ Widget _harness(FakeStorefrontRepository repository, {TargetPlatform platform = 
 }
 
 List<StorefrontLocationDto> _three() => [
-      buildLocation(id: 'a').copyForTest(name: 'Chez Fatou', rating: const RatingSummaryDto(average: 4.8, count: 40), acceptsBookings: true),
-      buildLocation(id: 'b').copyForTest(name: 'Le Baobab', availability: 'CLOSED', acceptsBookings: false),
-      buildLocation(id: 'c').copyForTest(name: 'Café Bamako', rating: const RatingSummaryDto(average: 3.5, count: 8), acceptsBookings: false),
-    ];
+  buildLocation(
+    id: 'a',
+  ).copyForTest(name: 'Chez Fatou', rating: const RatingSummaryDto(average: 4.8, count: 40), acceptsBookings: true),
+  buildLocation(id: 'b').copyForTest(name: 'Le Baobab', availability: 'CLOSED', acceptsBookings: false),
+  buildLocation(
+    id: 'c',
+  ).copyForTest(name: 'Café Bamako', rating: const RatingSummaryDto(average: 3.5, count: 8), acceptsBookings: false),
+];
 
 AppLocalizations _l10n(WidgetTester tester) => AppLocalizations.of(tester.element(find.byType(ExploreScreen)));
 
@@ -43,20 +47,20 @@ extension on StorefrontLocationDto {
     String? availability,
     RatingSummaryDto? rating,
     bool? acceptsBookings,
-  }) =>
-      StorefrontLocationDto(
-        id: id,
-        name: this.name,
-        address: address,
-        latitude: latitude,
-        longitude: longitude,
-        phoneNumber: phoneNumber,
-        businessDisplayName: name ?? businessDisplayName,
-        rating: rating ?? this.rating,
-        acceptsBookings: acceptsBookings ?? this.acceptsBookings,
-        availability: availability ?? this.availability,
-        canOrder: canOrder,
-      );
+  }) => StorefrontLocationDto(
+    businessId: 'business-1',
+    id: id,
+    name: this.name,
+    address: address,
+    latitude: latitude,
+    longitude: longitude,
+    phoneNumber: phoneNumber,
+    businessDisplayName: name ?? businessDisplayName,
+    rating: rating ?? this.rating,
+    acceptsBookings: acceptsBookings ?? this.acceptsBookings,
+    availability: availability ?? this.availability,
+    canOrder: canOrder,
+  );
 }
 
 void main() {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Truck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +23,7 @@ import {
   DELIVERY_STATUS_LABELS,
   deliveryStatusVariant,
 } from "@/lib/deliveries/presentation";
-import { DELIVERIES_KEY, fetchDeliveries, statusesOf } from "@/lib/deliveries/queries";
+import { DELIVERIES_KEY, fetchDelivery, fetchDeliveries, statusesOf } from "@/lib/deliveries/queries";
 import type { AdminDelivery } from "@/lib/deliveries/admin-delivery";
 import type { DeliveryGroup } from "@/lib/deliveries/delivery-group";
 import { formatMoney } from "@/lib/orders/presentation";
@@ -33,7 +34,20 @@ export function DeliveryListPage() {
   const { nameOf } = useDrivers();
   const [group, setGroup] = useState<DeliveryGroup | typeof ALL_OPTIONS>(ALL_OPTIONS);
   const [page, setPage] = useState(0);
-  const [selected, setSelected] = useState<AdminDelivery | null>(null);
+  const [picked, setPicked] = useState<AdminDelivery | null>(null);
+  const [dismissedLink, setDismissedLink] = useState<string | null>(null);
+  const linkedId = useSearchParams().get("delivery");
+  const linked = useQuery({
+    queryKey: [...DELIVERIES_KEY, "one", linkedId],
+    queryFn: () => fetchDelivery(linkedId as string),
+    enabled: linkedId !== null && linkedId !== dismissedLink,
+    refetchInterval: DELIVERIES_REFETCH_INTERVAL_MS,
+  });
+  const selected = picked ?? (linkedId !== dismissedLink ? (linked.data ?? null) : null);
+  const closeSheet = () => {
+    setPicked(null);
+    setDismissedLink(linkedId);
+  };
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: [...DELIVERIES_KEY, "list", group, page],
@@ -92,7 +106,7 @@ export function DeliveryListPage() {
             </TableHeader>
             <TableBody>
               {deliveries.map((delivery) => (
-                <TableRow key={delivery.id} onClick={() => setSelected(delivery)} className="cursor-pointer">
+                <TableRow key={delivery.id} onClick={() => setPicked(delivery)} className="cursor-pointer">
                   <TableCell className="font-medium">{delivery.orderReference}</TableCell>
                   <TableCell>
                     <Badge variant={deliveryStatusVariant(delivery.status)}>{DELIVERY_STATUS_LABELS[delivery.status]}</Badge>
@@ -116,7 +130,7 @@ export function DeliveryListPage() {
         delivery={selected}
         riderName={nameOf(selected?.driverId ?? null)}
         canManage={can("DELIVERY_MANAGE")}
-        onClose={() => setSelected(null)}
+        onClose={closeSheet}
       />
     </div>
   );

@@ -33,7 +33,10 @@ class _CheckoutNoteScreenState extends ConsumerState<CheckoutNoteScreen> {
     final current = _controller.text.trim();
     final next = current.isEmpty ? tag : '$current, $tag';
     if (next.length > CheckoutNoteScreen.maxLength) return;
-    _controller.value = TextEditingValue(text: next, selection: TextSelection.collapsed(offset: next.length));
+    _controller.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
   }
 
   void _done() {
@@ -62,10 +65,7 @@ class _CheckoutNoteScreenState extends ConsumerState<CheckoutNoteScreen> {
           children: [
             Container(
               padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.s, AmansiSpacing.m, AmansiSpacing.s),
-              decoration: BoxDecoration(
-                color: AmansiColors.surfaceMuted,
-                borderRadius: BorderRadius.circular(12),
-              ),
+              decoration: BoxDecoration(color: AmansiColors.surfaceMuted, borderRadius: BorderRadius.circular(12)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -100,7 +100,12 @@ class _CheckoutNoteScreenState extends ConsumerState<CheckoutNoteScreen> {
               runSpacing: AmansiSpacing.s,
               children: [
                 for (final tag in tags)
-                  AmansiFilterChip(label: tag, selected: false, onTap: () => _addTag(tag), backgroundColor: AmansiColors.surfaceMuted),
+                  AmansiFilterChip(
+                    label: tag,
+                    selected: false,
+                    onTap: () => _addTag(tag),
+                    backgroundColor: AmansiColors.surfaceMuted,
+                  ),
               ],
             ),
           ],

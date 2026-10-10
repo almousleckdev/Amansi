@@ -15,7 +15,11 @@ class CartAddressCard extends ConsumerWidget {
     final address = ref.watch(selectedAddressProvider).valueOrNull;
     return Container(
       padding: const EdgeInsets.all(AmansiSpacing.m),
-      decoration: BoxDecoration(color: AmansiColors.surface, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(
+        color: AmansiColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AmansiColors.shimmerBase),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -29,7 +33,11 @@ class CartAddressCard extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           l10n.cartAddDeliveryAddress,
-                          style: const TextStyle(color: AmansiColors.primary, fontSize: 14, fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            color: AmansiColors.primary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],

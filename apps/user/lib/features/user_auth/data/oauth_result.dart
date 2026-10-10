@@ -10,9 +10,8 @@ sealed class OAuthResult {
     if (json['phoneVerificationRequired'] == true) {
       return OAuthPhoneVerificationRequired(json['verificationToken'] as String);
     }
-    return OAuthAuthenticated(TokenPair(
-      accessToken: json['accessToken'] as String,
-      refreshToken: json['refreshToken'] as String,
-    ));
+    return OAuthAuthenticated(
+      TokenPair(accessToken: json['accessToken'] as String, refreshToken: json['refreshToken'] as String),
+    );
   }
 }

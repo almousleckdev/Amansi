@@ -29,7 +29,8 @@ Two Postgres roles back every environment: `amansi_app` (RLS-restricted, used by
 except Platform Admin) and `amansi_admin` (RLS-bypass, used only by the Platform Admin module).
 Both are created by `src/test/resources/db-init/roles.sql`, run automatically as a Postgres init
 script by both Testcontainers and docker-compose — never by a Flyway migration, since the app's
-own datasource depends on `amansi_app` already existing before it can connect.
+own datasource depends on `amansi_app` already existing before it can connect. On Railway they are
+created once with `deploy/create-roles.sh`, which takes real passwords; see `../docs/DEPLOYMENT.md`.
 
 ## Environment variables for deployment
 

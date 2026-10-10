@@ -30,5 +30,5 @@ class TransactionDto {
   final WithdrawalStatus? withdrawalStatus;
   final DateTime occurredAt;
 
-  bool get isCredit => kind == TransactionKind.earning;
+  bool get isCredit => kind == TransactionKind.earning || kind == TransactionKind.tip;
 }

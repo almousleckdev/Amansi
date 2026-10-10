@@ -15,9 +15,7 @@ class BookingDishesSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final localeName = Localizations.localeOf(context).languageCode;
-    final total = dishes.isEmpty
-        ? null
-        : dishes.map((dish) => dish.lineTotal).reduce((sum, line) => sum + line);
+    final total = dishes.isEmpty ? null : dishes.map((dish) => dish.lineTotal).reduce((sum, line) => sum + line);
     return AmansiSectionCard(
       title: l10n.bookingDishesTitle,
       subtitle: l10n.bookingDishesHint,
@@ -57,12 +55,7 @@ class BookingDishesSection extends StatelessWidget {
 }
 
 class _DishRow extends StatelessWidget {
-  const _DishRow({
-    required this.dish,
-    required this.localeName,
-    required this.removeLabel,
-    required this.onRemove,
-  });
+  const _DishRow({required this.dish, required this.localeName, required this.removeLabel, required this.onRemove});
 
   final DraftDish dish;
   final String localeName;

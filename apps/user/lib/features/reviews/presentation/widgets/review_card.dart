@@ -46,10 +46,7 @@ class ReviewCard extends StatelessWidget {
               ),
             ],
           ),
-          if (comment != null) ...[
-            const SizedBox(height: AmansiSpacing.s),
-            Text(comment),
-          ],
+          if (comment != null) ...[const SizedBox(height: AmansiSpacing.s), Text(comment)],
           if (review.imageUrls.isNotEmpty) ...[
             const SizedBox(height: AmansiSpacing.s),
             ReviewPhotoStrip(urls: review.imageUrls),
@@ -59,10 +56,7 @@ class ReviewCard extends StatelessWidget {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(AmansiSpacing.s + AmansiSpacing.xs),
-              decoration: BoxDecoration(
-                color: AmansiColors.surfaceMuted,
-                borderRadius: BorderRadius.circular(12),
-              ),
+              decoration: BoxDecoration(color: AmansiColors.surfaceMuted, borderRadius: BorderRadius.circular(12)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -97,15 +91,13 @@ class _Reviewer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (avatarUrl != null) return AmansiAvatar(imageUrl: avatarUrl, size: 44, backgroundColor: AmansiColors.surfaceMuted);
+    if (avatarUrl != null)
+      return AmansiAvatar(imageUrl: avatarUrl, size: 44, backgroundColor: AmansiColors.surfaceMuted);
     return Container(
       width: 44,
       height: 44,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: AmansiColors.primary.withValues(alpha: 0.12),
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: AmansiColors.primary.withValues(alpha: 0.12), shape: BoxShape.circle),
       child: Text(
         name.characters.first.toUpperCase(),
         style: const TextStyle(color: AmansiColors.primary, fontWeight: FontWeight.w600, fontSize: 15),

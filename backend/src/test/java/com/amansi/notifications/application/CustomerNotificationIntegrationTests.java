@@ -7,7 +7,10 @@ import com.amansi.cartordering.domain.OrderStatus;
 import com.amansi.notifications.domain.Notification;
 import com.amansi.notifications.domain.NotificationType;
 import com.amansi.platform.api.ResourceNotFoundException;
+import com.amansi.paymentscommission.application.PaymentRefunded;
 import com.amansi.reviews.application.ReviewReplied;
+import com.amansi.sharedkernel.CurrencyCode;
+import com.amansi.sharedkernel.Money;
 import com.amansi.sharedkernel.PageRequest;
 import com.amansi.testsupport.PostgresIntegrationTest;
 import com.amansi.testsupport.StorefrontSeed;
@@ -73,10 +76,11 @@ class CustomerNotificationIntegrationTests extends PostgresIntegrationTest {
         publish(new OrderStatusChanged(customer, "AMS-1", "Chez Awa", OrderStatus.READY_FOR_PICKUP, null));
         publish(new OrderStatusChanged(customer, "AMS-1", "Chez Awa", OrderStatus.DELIVERED, null));
 
-        var types = inboxWhenAtLeast(customer, 3).stream().map(Notification::type).toList();
+        var types = inboxWhenAtLeast(customer, 4).stream().map(Notification::type).toList();
 
         assertThat(types).containsExactlyInAnyOrder(
-            NotificationType.ORDER_ACCEPTED, NotificationType.ORDER_READY, NotificationType.ORDER_DELIVERED);
+            NotificationType.ORDER_ACCEPTED, NotificationType.ORDER_READY, NotificationType.ORDER_DELIVERED,
+            NotificationType.REFERRAL_UNLOCKED);
     }
 
     @Test
@@ -108,6 +112,17 @@ class CustomerNotificationIntegrationTests extends PostgresIntegrationTest {
 
         assertThat(inbox).extracting(Notification::type)
             .containsExactlyInAnyOrder(NotificationType.BOOKING_ACCEPTED, NotificationType.BOOKING_DECLINED);
+    }
+
+    @Test
+    void aRefundThatWasSentTellsTheCustomerHowMuch() {
+        publish(new PaymentRefunded(customer, UUID.randomUUID(), Money.of(6890, CurrencyCode.XOF)));
+
+        assertThat(inboxWhenAtLeast(customer, 1)).singleElement().satisfies(notification -> {
+            assertThat(notification.type()).isEqualTo(NotificationType.ORDER_REFUNDED);
+            assertThat(notification.params()).containsEntry("amountMinorUnits", "6890").containsEntry("currency", "XOF");
+        });
+        assertThat(inboxWhenAtLeast(otherCustomer, 0)).isEmpty();
     }
 
     @Test

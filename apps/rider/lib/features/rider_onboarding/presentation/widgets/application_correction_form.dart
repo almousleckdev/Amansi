@@ -42,8 +42,18 @@ class _ApplicationCorrectionFormState extends ConsumerState<ApplicationCorrectio
   late final _color = TextEditingController(text: widget.profile.vehicleColor);
   late String? _vehicleType = widget.profile.vehicleType;
 
-  List<TextEditingController> get _controllers =>
-      [_firstName, _lastName, _province, _city, _emergencyName, _emergencyRelationship, _emergencyPhone, _nationalId, _plate, _color];
+  List<TextEditingController> get _controllers => [
+    _firstName,
+    _lastName,
+    _province,
+    _city,
+    _emergencyName,
+    _emergencyRelationship,
+    _emergencyPhone,
+    _nationalId,
+    _plate,
+    _color,
+  ];
 
   @override
   void initState() {
@@ -63,13 +73,24 @@ class _ApplicationCorrectionFormState extends ConsumerState<ApplicationCorrectio
 
   bool get _needsVehicleDetails => _vehicleType != null && _vehicleType != 'BICYCLE';
 
-  Map<String, String> _documentUrls(ApplicationCorrectionState state) =>
-      {...widget.profile.documentUrls, ...state.uploadedUrls};
+  Map<String, String> _documentUrls(ApplicationCorrectionState state) => {
+    ...widget.profile.documentUrls,
+    ...state.uploadedUrls,
+  };
 
   bool _canSubmit(ApplicationCorrectionState state) {
-    final textsFilled = [_firstName, _lastName, _province, _city, _emergencyName, _emergencyRelationship, _emergencyPhone, _nationalId]
-        .every((controller) => controller.text.trim().isNotEmpty);
-    final vehicleFilled = _vehicleType != null &&
+    final textsFilled = [
+      _firstName,
+      _lastName,
+      _province,
+      _city,
+      _emergencyName,
+      _emergencyRelationship,
+      _emergencyPhone,
+      _nationalId,
+    ].every((controller) => controller.text.trim().isNotEmpty);
+    final vehicleFilled =
+        _vehicleType != null &&
         (!_needsVehicleDetails || (_plate.text.trim().isNotEmpty && _color.text.trim().isNotEmpty));
     final urls = _documentUrls(state);
     final documentsComplete = RequiredDocuments.typesFor(_vehicleType).every(urls.containsKey);
@@ -83,7 +104,9 @@ class _ApplicationCorrectionFormState extends ConsumerState<ApplicationCorrectio
   }
 
   Future<void> _resubmit() async {
-    await ref.read(applicationCorrectionProvider(widget.token).notifier).resubmit(
+    await ref
+        .read(applicationCorrectionProvider(widget.token).notifier)
+        .resubmit(
           ApplicationCorrection(
             firstName: _firstName.text.trim(),
             lastName: _lastName.text.trim(),
@@ -101,13 +124,13 @@ class _ApplicationCorrectionFormState extends ConsumerState<ApplicationCorrectio
   }
 
   String _documentTitle(AppLocalizations l10n, String type) => switch (type) {
-        'PROFILE_PHOTO' => l10n.resubmitDocProfilePhoto,
-        'NATIONAL_ID_FRONT' => l10n.resubmitDocIdFront,
-        'NATIONAL_ID_BACK' => l10n.resubmitDocIdBack,
-        'LICENSE_FRONT' => l10n.resubmitDocLicenseFront,
-        'LICENSE_BACK' => l10n.resubmitDocLicenseBack,
-        _ => l10n.resubmitDocVehicleRegistration,
-      };
+    'PROFILE_PHOTO' => l10n.resubmitDocProfilePhoto,
+    'NATIONAL_ID_FRONT' => l10n.resubmitDocIdFront,
+    'NATIONAL_ID_BACK' => l10n.resubmitDocIdBack,
+    'LICENSE_FRONT' => l10n.resubmitDocLicenseFront,
+    'LICENSE_BACK' => l10n.resubmitDocLicenseBack,
+    _ => l10n.resubmitDocVehicleRegistration,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -211,7 +234,7 @@ class _ApplicationCorrectionFormState extends ConsumerState<ApplicationCorrectio
   }
 
   Widget _section(String title) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-      );
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+  );
 }

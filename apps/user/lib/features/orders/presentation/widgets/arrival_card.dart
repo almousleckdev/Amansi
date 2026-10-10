@@ -37,7 +37,11 @@ class ArrivalCard extends StatelessWidget {
     final localeName = Localizations.localeOf(context).languageCode;
     final hasEstimate = tracking.arrival != null || tracking.order.deliveredAt != null;
     return Container(
-      decoration: BoxDecoration(color: AmansiColors.surface, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(
+        color: AmansiColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AmansiColors.shimmerBase),
+      ),
       padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.m, AmansiSpacing.m, AmansiSpacing.xs),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

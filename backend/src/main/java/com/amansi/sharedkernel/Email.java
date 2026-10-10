@@ -1,5 +1,6 @@
 package com.amansi.sharedkernel;
 
+import java.util.UUID;
 import java.util.regex.Pattern;
 
 public record Email(String value) {
@@ -14,5 +15,9 @@ public record Email(String value) {
 
     public static Email of(String value) {
         return new Email(value);
+    }
+
+    public static Email erasedFor(UUID ownerId) {
+        return new Email("erased-" + ownerId + "@amansi.invalid");
     }
 }

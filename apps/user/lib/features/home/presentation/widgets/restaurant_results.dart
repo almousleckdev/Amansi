@@ -19,13 +19,13 @@ class RestaurantResults extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final offers = ref.watch(nearbyOffersProvider).valueOrNull ?? const {};
-    return ref.watch(nearbyStorefrontListProvider).when(
+    return ref
+        .watch(nearbyStorefrontListProvider)
+        .when(
           skipLoadingOnReload: true,
           loading: () => const Column(children: [ShimmerCard(), ShimmerCard()]),
-          error: (error, _) => ErrorRetryView(
-            error: error,
-            onRetry: () => ref.invalidate(nearbyStorefrontListProvider),
-          ),
+          error: (error, _) =>
+              ErrorRetryView(error: error, onRetry: () => ref.invalidate(nearbyStorefrontListProvider)),
           data: (locations) {
             if (locations.isEmpty) return ResultsMessage(text: l10n.noNearbyRestaurantsMessage);
             final shown = filter.apply(locations, offers: offers);

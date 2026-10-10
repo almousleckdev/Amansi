@@ -119,6 +119,7 @@ void main() {
 
       expect(notification.type, isNull);
       expect(NotificationType.tryParse('EARNING_ADDED'), NotificationType.earningAdded);
+      expect(NotificationType.tryParse('TIP_RECEIVED'), NotificationType.tipReceived);
     });
   });
 

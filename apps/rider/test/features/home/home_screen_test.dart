@@ -1,3 +1,5 @@
+import 'package:amansi_chat/amansi_chat.dart';
+import 'package:amansi_chat/testing.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +15,7 @@ import 'package:rider_app/features/dispatch/data/delivery_dto.dart';
 import 'package:rider_app/features/dispatch/data/offer_dto.dart';
 import 'package:rider_app/features/dispatch/data/presence_dto.dart';
 import 'package:rider_app/features/home/presentation/screens/home_screen.dart';
+import 'package:rider_app/features/home/presentation/widgets/chat_bell.dart';
 import 'package:rider_app/features/home/presentation/widgets/notification_bell.dart';
 
 import '../../support/dispatch_json.dart';
@@ -36,6 +39,34 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
+
+  testWidgets('the chat button opens the messages with Amansi Support first', (tester) async {
+    app.chatApi.list = [chatConversation(id: 'support', isSupport: true)];
+    await app.pump(tester, const HomeScreen());
+    await settle(tester);
+
+    await tester.tap(find.byType(ChatBell));
+    await settle(tester);
+    await settle(tester);
+
+    expect(find.byType(ChatListScreen), findsOneWidget);
+    expect(find.text('Amansi Support'), findsOneWidget);
+  });
+
+  testWidgets('the chat button shows how many messages are unread', (tester) async {
+    app.chatApi.unread = 5;
+    await app.pump(tester, const HomeScreen());
+    await settle(tester);
+
+    expect(find.descendant(of: find.byKey(ChatBell.badgeKey), matching: find.text('5')), findsOneWidget);
+  });
+
+  testWidgets('the chat button shows no badge when nothing is unread', (tester) async {
+    await app.pump(tester, const HomeScreen());
+    await settle(tester);
+
+    expect(find.byKey(ChatBell.badgeKey), findsNothing);
+  });
 
   testWidgets('the refresh button reloads the presence, the offer and the delivery', (tester) async {
     await app.pump(tester, const HomeScreen());

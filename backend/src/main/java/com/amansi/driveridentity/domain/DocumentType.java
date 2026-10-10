@@ -8,5 +8,10 @@ public enum DocumentType {
     LICENSE_BACK,
     VEHICLE_REGISTRATION,
     COMMERCIAL_PERMIT,
-    INSURANCE
+    INSURANCE;
+
+    public boolean renewable() {
+        return this == LICENSE_FRONT || this == LICENSE_BACK || this == VEHICLE_REGISTRATION
+            || this == COMMERCIAL_PERMIT || this == INSURANCE;
+    }
 }

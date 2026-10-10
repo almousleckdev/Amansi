@@ -9,6 +9,7 @@ class DeliveryDto {
   const DeliveryDto({
     required this.id,
     required this.orderReference,
+    this.orderId,
     required this.status,
     required this.itemCount,
     required this.pickup,
@@ -19,10 +20,13 @@ class DeliveryDto {
     required this.delivery,
     required this.reachedAt,
     this.route = const [],
+    this.restaurantLogoUrl,
+    this.customerPhotoUrl,
   });
 
   factory DeliveryDto.fromJson(Map<String, dynamic> json) => DeliveryDto(
     id: json['id'] as String,
+    orderId: json['orderId'] as String?,
     orderReference: json['orderReference'] as String,
     status: DeliveryStatus.parse(json['status'] as String),
     itemCount: (json['itemCount'] as num).toInt(),
@@ -40,9 +44,12 @@ class DeliveryDto {
       for (final point in (json['route'] as List<dynamic>? ?? const []))
         RoutePointDto.fromJson(point as Map<String, dynamic>),
     ],
+    restaurantLogoUrl: json['restaurantLogoUrl'] as String?,
+    customerPhotoUrl: json['customerPhotoUrl'] as String?,
   );
 
   final String id;
+  final String? orderId;
   final String orderReference;
   final DeliveryStatus status;
   final int itemCount;
@@ -54,6 +61,8 @@ class DeliveryDto {
   final LegDto delivery;
   final Map<DeliveryStatus, DateTime> reachedAt;
   final List<RoutePointDto> route;
+  final String? restaurantLogoUrl;
+  final String? customerPhotoUrl;
 
   DateTime? get assignedAt => reachedAt[DeliveryStatus.assigned];
 }

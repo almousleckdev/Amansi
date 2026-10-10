@@ -66,6 +66,7 @@ cart-ordering
 payments-commission
 delivery-dispatch
 promotions
+referrals               (invitations, referrals, reward policy; rewards are personal coupons issued through promotions)
 reviews
 booking                 (table reservations: customer requests, restaurant accepts or declines, guests-per-slot capacity)
 notifications

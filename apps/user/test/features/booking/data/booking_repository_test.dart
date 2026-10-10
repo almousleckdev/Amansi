@@ -10,22 +10,22 @@ import 'package:user_app/features/booking/data/new_booking_request.dart';
 import '../../../support/recording_http_adapter.dart';
 
 Map<String, dynamic> _booking() => {
-      'id': 'b-1',
-      'locationId': 'loc-1',
-      'locationName': 'ACI 2000',
-      'businessDisplayName': 'Chez Fatou',
-      'startsAt': '2026-10-10T19:00:00Z',
-      'partySize': 4,
-      'occasion': 'DINNER',
-      'note': null,
-      'contactPhone': '+22370000001',
-      'status': 'PENDING',
-      'reason': null,
-      'items': [],
-      'estimatedTotal': {'amountMinorUnits': 0, 'currency': 'XOF'},
-      'respondedAt': null,
-      'createdAt': '2026-10-04T10:00:00Z',
-    };
+  'id': 'b-1',
+  'locationId': 'loc-1',
+  'locationName': 'ACI 2000',
+  'businessDisplayName': 'Chez Fatou',
+  'startsAt': '2026-10-10T19:00:00Z',
+  'partySize': 4,
+  'occasion': 'DINNER',
+  'note': null,
+  'contactPhone': '+22370000001',
+  'status': 'PENDING',
+  'reason': null,
+  'items': [],
+  'estimatedTotal': {'amountMinorUnits': 0, 'currency': 'XOF'},
+  'respondedAt': null,
+  'createdAt': '2026-10-04T10:00:00Z',
+};
 
 const _details = BookingDetails(
   date: '2026-10-10',
@@ -107,7 +107,9 @@ void main() {
       occasion: Occasion.anniversary,
       note: 'Près de la fenêtre',
       contactPhone: '+22370000002',
-      items: [NewBookingItem(productId: 'p-1', optionIds: ['o-1'], quantity: 2)],
+      items: [
+        NewBookingItem(productId: 'p-1', optionIds: ['o-1'], quantity: 2),
+      ],
     );
 
     final booking = await repository.revise('b-1', details);
@@ -122,7 +124,11 @@ void main() {
       'note': 'Près de la fenêtre',
       'contactPhone': '+22370000002',
       'items': [
-        {'productId': 'p-1', 'optionIds': ['o-1'], 'quantity': 2},
+        {
+          'productId': 'p-1',
+          'optionIds': ['o-1'],
+          'quantity': 2,
+        },
       ],
     });
     expect(booking.id, 'b-1');

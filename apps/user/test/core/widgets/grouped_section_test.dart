@@ -46,7 +46,9 @@ void main() {
   testWidgets('renders no dividers for a single row', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: Scaffold(body: GroupedSection(rows: [GroupedRow(label: 'Only row')])),
+        home: Scaffold(
+          body: GroupedSection(rows: [GroupedRow(label: 'Only row')]),
+        ),
       ),
     );
 

@@ -13,11 +13,14 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { getBreadcrumbs } from "@/components/navigation/nav-config";
+import { ChatHeaderButton } from "@/components/chat/chat-header-button";
+import { useAuth } from "@/components/providers/auth-provider";
 import { NotificationsPopover } from "./notifications-popover";
 import { UserMenu } from "./user-menu";
 
 export function AppHeader() {
   const pathname = usePathname();
+  const { can } = useAuth();
   const breadcrumbs = getBreadcrumbs(pathname);
 
   return (
@@ -57,6 +60,7 @@ export function AppHeader() {
             className="h-8 w-full rounded-md border bg-transparent pl-8 pr-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
+        {can("SUPPORT_READ") ? <ChatHeaderButton /> : null}
         <NotificationsPopover />
         <Separator orientation="vertical" className="mx-1 h-6" />
         <UserMenu />

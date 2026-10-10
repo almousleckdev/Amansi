@@ -4,7 +4,7 @@ import { clearSessionCookies, getAccessToken, getRefreshToken, setSessionCookies
 import { ApiError } from "@/types/api-error";
 import { type ProblemDetail } from "@/types/problem-detail";
 
-type ApiRequestOptions = Omit<RequestInit, "body"> & { body?: unknown };
+type ApiRequestOptions = Omit<RequestInit, "body"> & { body?: unknown; refreshOnUnauthorized?: boolean };
 
 function encodeBody(body: unknown): BodyInit | undefined {
   if (body === undefined) return undefined;
@@ -12,8 +12,10 @@ function encodeBody(body: unknown): BodyInit | undefined {
 }
 
 async function rawFetch(path: string, accessToken: string | undefined, options: ApiRequestOptions) {
+  const fetchOptions = { ...options };
+  delete fetchOptions.refreshOnUnauthorized;
   return fetch(`${env.NEXT_PUBLIC_API_BASE_URL}${path}`, {
-    ...options,
+    ...fetchOptions,
     headers: {
       ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
       ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
@@ -34,7 +36,7 @@ async function parseBody<T>(response: Response): Promise<T> {
   return (text.length > 0 ? JSON.parse(text) : undefined) as T;
 }
 
-async function refreshAccessToken(): Promise<string | undefined> {
+export async function refreshAccessToken(): Promise<string | undefined> {
   const refreshToken = await getRefreshToken();
   if (!refreshToken) return undefined;
 
@@ -63,7 +65,7 @@ export async function apiFetch<T>(path: string, options: ApiRequestOptions = {})
   let accessToken = await getAccessToken();
   let response = await rawFetch(path, accessToken, options);
 
-  if (response.status === 401 && accessToken) {
+  if (response.status === 401 && accessToken && options.refreshOnUnauthorized !== false) {
     accessToken = await refreshAccessToken();
     if (accessToken) {
       response = await rawFetch(path, accessToken, options);

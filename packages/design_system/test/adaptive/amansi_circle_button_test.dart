@@ -26,7 +26,6 @@ void main() {
     expect(decoration.shape, BoxShape.circle);
     expect(decoration.color, Colors.black);
     expect(find.byIcon(Icons.share_outlined), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.share), findsNothing);
     expect(find.byType(IconButton), findsOneWidget);
     expect(tester.widget<Icon>(find.byType(Icon)).color, Colors.white);
   });
@@ -36,8 +35,7 @@ void main() {
       _harness(TargetPlatform.iOS, AmansiCircleButton(icon: AmansiIcons.share, onPressed: () {})),
     );
 
-    expect(find.byIcon(CupertinoIcons.share), findsOneWidget);
-    expect(find.byIcon(Icons.share_outlined), findsNothing);
+    expect(find.byIcon(Icons.share_outlined), findsOneWidget);
     expect(find.byType(CupertinoButton), findsOneWidget);
     expect(find.byType(IconButton), findsNothing);
   });

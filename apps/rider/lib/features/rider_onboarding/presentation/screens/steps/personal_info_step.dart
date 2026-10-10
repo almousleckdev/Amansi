@@ -2,6 +2,7 @@ import 'vehicle_type_step.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../../l10n/generated/app_localizations.dart';
 
 import '../../../../../core/network/api_error_localizer.dart';
 import '../../providers/rider_onboarding_provider.dart';
@@ -9,8 +10,6 @@ import '../../providers/rider_onboarding_state.dart';
 
 class PersonalInfoStep extends ConsumerStatefulWidget {
   const PersonalInfoStep({super.key});
-  
-  
 
   @override
   ConsumerState<PersonalInfoStep> createState() => _PersonalInfoStepState();
@@ -50,36 +49,38 @@ class _PersonalInfoStepState extends ConsumerState<PersonalInfoStep> {
   }
 
   Future<void> _handleSubmit() async {
-    await ref.read(riderOnboardingProvider.notifier).submitPersonalInfo(
-      _firstNameController.text.trim(),
-      _lastNameController.text.trim(),
-      _provinceController.text.trim(),
-      _cityController.text.trim(),
-      _emergencyNameController.text.trim(),
-      _emergencyRelationshipController.text.trim(),
-      _emergencyPhoneController.text.trim(),
-    );
+    await ref
+        .read(riderOnboardingProvider.notifier)
+        .submitPersonalInfo(
+          _firstNameController.text.trim(),
+          _lastNameController.text.trim(),
+          _provinceController.text.trim(),
+          _cityController.text.trim(),
+          _emergencyNameController.text.trim(),
+          _emergencyRelationshipController.text.trim(),
+          _emergencyPhoneController.text.trim(),
+        );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     ref.listen<RiderOnboardingState>(riderOnboardingProvider, (previous, next) {
       if (next.successEvent == 'submitPersonalInfo') {
         ref.read(riderOnboardingProvider.notifier).clearSuccess();
-        
+
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(
             builder: (_) => const VehicleTypeStep(), // Vehicle info first, then docs!
           ),
         );
-
       }
     });
 
     final authState = ref.watch(riderOnboardingProvider);
-    // final l10n = AppLocalizations.of(context)!;
-    
-    final canSubmit = !authState.isLoading &&
+
+    final canSubmit =
+        !authState.isLoading &&
         _firstNameController.text.trim().isNotEmpty &&
         _lastNameController.text.trim().isNotEmpty &&
         _provinceController.text.trim().isNotEmpty &&
@@ -103,21 +104,14 @@ class _PersonalInfoStepState extends ConsumerState<PersonalInfoStep> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: 12),
-                      const Text(
-                        'Personal Information',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black,
-                        ),
+                      Text(
+                        l10n.onbPersonalTitle,
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w400, color: Colors.black),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
-                        'Please enter your first and last name exactly as they appear on your ID card or passport.',
-                        style: TextStyle(color: AmansiColors.textMuted),
-                      ),
+                      Text(l10n.onbPersonalIntro, style: TextStyle(color: AmansiColors.textMuted)),
                       const SizedBox(height: 32),
-                      
+
                       if (authState.error != null)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 16.0),
@@ -127,48 +121,26 @@ class _PersonalInfoStepState extends ConsumerState<PersonalInfoStep> {
                           ),
                         ),
 
-                      AmansiTextField(
-                        controller: _firstNameController,
-                        hintText: 'First Name',
-                      ),
+                      AmansiTextField(controller: _firstNameController, hintText: l10n.onbFirstName),
                       const SizedBox(height: 16),
-                      AmansiTextField(
-                        controller: _lastNameController,
-                        hintText: 'Last Name',
-                      ),
+                      AmansiTextField(controller: _lastNameController, hintText: l10n.onbLastName),
                       const SizedBox(height: 16),
-                      AmansiTextField(
-                        controller: _provinceController,
-                        hintText: 'Province',
-                      ),
+                      AmansiTextField(controller: _provinceController, hintText: l10n.onbProvince),
                       const SizedBox(height: 16),
-                      AmansiTextField(
-                        controller: _cityController,
-                        hintText: 'City',
-                      ),
+                      AmansiTextField(controller: _cityController, hintText: l10n.onbCity),
                       const SizedBox(height: 32),
-                      const Text(
-                        'Emergency Contact',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black,
-                        ),
+                      Text(
+                        l10n.onbEmergencyTitle,
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: Colors.black),
                       ),
                       const SizedBox(height: 16),
-                      AmansiTextField(
-                        controller: _emergencyNameController,
-                        hintText: 'Contact Name',
-                      ),
+                      AmansiTextField(controller: _emergencyNameController, hintText: l10n.onbContactName),
                       const SizedBox(height: 16),
-                      AmansiTextField(
-                        controller: _emergencyRelationshipController,
-                        hintText: 'Relationship (e.g., Brother)',
-                      ),
+                      AmansiTextField(controller: _emergencyRelationshipController, hintText: l10n.onbRelationship),
                       const SizedBox(height: 16),
                       AmansiTextField(
                         controller: _emergencyPhoneController,
-                        hintText: 'Contact Phone Number',
+                        hintText: l10n.onbContactPhone,
                         keyboardType: TextInputType.phone,
                       ),
                       const SizedBox(height: 48),
@@ -181,7 +153,7 @@ class _PersonalInfoStepState extends ConsumerState<PersonalInfoStep> {
                 child: SizedBox(
                   width: double.infinity,
                   child: AmansiButton(
-                    label: 'Continue',
+                    label: l10n.onbContinue,
                     loading: authState.isLoading,
                     onPressed: canSubmit ? _handleSubmit : null,
                   ),

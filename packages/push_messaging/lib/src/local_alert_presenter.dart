@@ -1,0 +1,64 @@
+import 'dart:async';
+
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+
+import 'alert_payload.dart';
+import 'alert_presenter.dart';
+import 'push_tap.dart';
+
+class LocalAlertPresenter implements AlertPresenter {
+  LocalAlertPresenter({FlutterLocalNotificationsPlugin? plugin}) : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+
+  static const channelId = 'amansi_alerts';
+  static const channelName = 'Alerts';
+  static const _smallIcon = '@drawable/ic_stat_notification';
+
+  final FlutterLocalNotificationsPlugin _plugin;
+  final StreamController<PushTap> _taps = StreamController<PushTap>.broadcast();
+  Future<void>? _ready;
+
+  @override
+  Stream<PushTap> get taps => _taps.stream;
+
+  Future<void> _initialize() {
+    return _ready ??= _plugin.initialize(
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings(_smallIcon),
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
+        ),
+      ),
+      onDidReceiveNotificationResponse: (response) {
+        final tap = AlertPayload.decode(response.payload);
+        if (tap != null) _taps.add(tap);
+      },
+    );
+  }
+
+  @override
+  Future<void> show(PushTap alert) async {
+    final title = alert.title;
+    if (title == null) return;
+    await _initialize();
+    await _plugin.show(
+      id: _idOf(alert),
+      title: title,
+      body: alert.body,
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          channelId,
+          channelName,
+          importance: Importance.high,
+          priority: Priority.high,
+          icon: _smallIcon,
+        ),
+        iOS: DarwinNotificationDetails(presentAlert: true, presentSound: true),
+      ),
+      payload: AlertPayload.encode(alert),
+    );
+  }
+
+  static int _idOf(PushTap alert) => (alert.conversationId ?? alert.notificationId ?? alert.type).hashCode & 0x7fffffff;
+}

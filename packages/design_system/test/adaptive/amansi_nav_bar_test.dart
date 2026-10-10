@@ -60,15 +60,13 @@ void main() {
     await tester.pumpWidget(_bar());
 
     expect(find.byIcon(Icons.home_outlined), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.house), findsNothing);
     expect(find.byType(NavigationBar), findsNothing);
   });
 
   testWidgets('uses Cupertino icons and no ripple on iOS', (tester) async {
     await tester.pumpWidget(_bar(platform: TargetPlatform.iOS));
 
-    expect(find.byIcon(CupertinoIcons.house), findsOneWidget);
-    expect(find.byIcon(Icons.home_outlined), findsNothing);
+    expect(find.byIcon(Icons.home_outlined), findsOneWidget);
     expect(find.byType(InkWell), findsNothing);
   });
 

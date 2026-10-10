@@ -1,6 +1,12 @@
+import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/push/alert_presenter_provider.dart';
+import '../core/push/customer_push_reactions.dart';
+import '../core/push/push_preference.dart';
+import '../core/push/push_registration_provider.dart';
 import '../core/time/periodic_refresh.dart';
 import '../features/explore/presentation/screens/explore_screen.dart';
 import '../features/notifications/presentation/providers/unread_count_provider.dart';
@@ -9,6 +15,7 @@ import '../features/home/presentation/screens/home_screen.dart';
 import '../features/orders/presentation/providers/active_order_id_provider.dart';
 import '../features/orders/presentation/widgets/active_order_banner.dart';
 import '../features/orders/presentation/screens/orders_screen.dart';
+import '../features/user_auth/presentation/providers/session_provider.dart';
 import '../features/profile/presentation/screens/profile_screen.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'floating_cart.dart';
@@ -42,37 +49,51 @@ class _AppShellState extends ConsumerState<AppShell> with PeriodicRefresh<AppShe
     });
     final l10n = AppLocalizations.of(context);
     final tab = ref.watch(shellTabProvider);
-    return Scaffold(
-      body: Stack(
-        children: [
-          IndexedStack(index: tab.index, children: _screens),
-          Positioned(
-            left: AmansiSpacing.m,
-            right: AmansiSpacing.m,
-            bottom: AmansiSpacing.m,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                if (_tabsWithCart.contains(tab)) const FloatingCart(),
-                if (_tabsWithActiveOrder.contains(tab)) ...[
-                  const SizedBox(height: AmansiSpacing.s),
-                  const ActiveOrderBanner(),
-                ],
-              ],
-            ),
+    final signedIn = ref.watch(isSignedInProvider);
+    final pushAllowed = ref.watch(pushPreferenceProvider).valueOrNull ?? false;
+    final reactions = CustomerPushReactions(context: context, ref: ref);
+    return PushListener(
+      enabled: signedIn && pushAllowed,
+      presenter: ref.watch(alertPresenterProvider),
+      shouldDisplay: reactions.shouldDisplay,
+      registration: ref.watch(pushRegistrationProvider),
+      onArrival: reactions.onArrival,
+      onTap: reactions.onTap,
+      child: ChatConnectionScope(
+        enabled: signedIn,
+        child: Scaffold(
+          body: Stack(
+            children: [
+              IndexedStack(index: tab.index, children: _screens),
+              Positioned(
+                left: AmansiSpacing.m,
+                right: AmansiSpacing.m,
+                bottom: AmansiSpacing.m,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    if (_tabsWithCart.contains(tab)) const FloatingCart(),
+                    if (_tabsWithActiveOrder.contains(tab)) ...[
+                      const SizedBox(height: AmansiSpacing.s),
+                      const ActiveOrderBanner(),
+                    ],
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-      bottomNavigationBar: AmansiNavBar(
-        currentIndex: tab.index,
-        onTap: (index) => ref.read(shellTabProvider.notifier).state = ShellTab.values[index],
-        items: [
-          AmansiNavItem(icon: AmansiIcons.home, label: l10n.homeTabLabel),
-          AmansiNavItem(icon: AmansiIcons.explore, label: l10n.exploreTabLabel),
-          AmansiNavItem(icon: AmansiIcons.orders, label: l10n.ordersTabLabel),
-          AmansiNavItem(icon: AmansiIcons.profile, label: l10n.profileTabLabel),
-        ],
+          bottomNavigationBar: AmansiNavBar(
+            currentIndex: tab.index,
+            onTap: (index) => ref.read(shellTabProvider.notifier).state = ShellTab.values[index],
+            items: [
+              AmansiNavItem(icon: AmansiIcons.home, label: l10n.homeTabLabel),
+              AmansiNavItem(icon: AmansiIcons.explore, label: l10n.exploreTabLabel),
+              AmansiNavItem(icon: AmansiIcons.orders, label: l10n.ordersTabLabel),
+              AmansiNavItem(icon: AmansiIcons.profile, label: l10n.profileTabLabel),
+            ],
+          ),
+        ),
       ),
     );
   }

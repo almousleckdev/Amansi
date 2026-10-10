@@ -1,0 +1,108 @@
+import 'chat_strings.dart';
+
+class FrenchChatStrings extends ChatStrings {
+  const FrenchChatStrings();
+
+  @override
+  String get messagesTitle => 'Messages';
+  @override
+  String get typing => 'écrit…';
+  @override
+  String get online => 'En ligne';
+  @override
+  String get offline => 'Hors ligne';
+  @override
+  String get writeMessage => 'Écrire un message';
+  @override
+  String get sendTooltip => 'Envoyer';
+  @override
+  String get attachTooltip => 'Ajouter une photo';
+  @override
+  String get takePhoto => 'Prendre une photo';
+  @override
+  String get choosePhoto => 'Choisir dans la galerie';
+  @override
+  String get cancel => 'Annuler';
+  @override
+  String get today => "Aujourd'hui";
+  @override
+  String get yesterday => 'Hier';
+  @override
+  String get photo => 'Photo';
+  @override
+  String get tapToRetry => 'Non envoyé. Touchez pour réessayer';
+  @override
+  String get sending => 'Envoi…';
+  @override
+  String get endedNotice => 'Cette commande est terminée. Vous pouvez consulter l\'historique de la conversation.';
+  @override
+  String get riderNotAssignedNotice => 'Aucun livreur n\'a encore accepté cette commande.';
+  @override
+  String get beforePickupNotice => 'Vous pourrez discuter avec le livreur une fois la commande récupérée au restaurant.';
+  @override
+  String get cannotSendNotice => 'Vous ne pouvez pas envoyer de messages dans cette conversation.';
+  @override
+  String get loadError => 'Impossible de charger vos messages.';
+  @override
+  String get tryAgain => 'Réessayer';
+  @override
+  String get startTheConversation => 'Aucun message pour le moment. Dites bonjour.';
+  @override
+  String get noOlderMessages => 'Début de la conversation';
+  @override
+  String get ended => 'Terminée';
+  @override
+  String get you => 'Vous';
+  @override
+  String get imageUnavailable => 'Photo indisponible';
+  @override
+  String get sendFailed => 'Le message n\'a pas pu être envoyé.';
+  @override
+  String get deleteConversation => 'Supprimer';
+  @override
+  String get deleteConversationTitle => 'Supprimer cette conversation ?';
+  @override
+  String get deleteConversationMessage =>
+      'Elle disparaîtra de vos messages. L\'autre personne garde sa copie et la conversation revient si elle vous écrit à nouveau.';
+  @override
+  String get deleteFailed => 'La conversation n\'a pas pu être supprimée. Réessayez.';
+  @override
+  String get noOrderToChat => 'Passez une commande pour discuter avec ce restaurant.';
+  @override
+  String pastOrders(int count) => 'Commandes passées ($count)';
+  @override
+  String orderLabel(String reference) => 'Commande $reference';
+  @override
+  String shortDate(DateTime date) => '${date.day} ${_shortMonths[date.month - 1]}';
+  @override
+  String longDate(DateTime date) => '${date.day} ${_months[date.month - 1]} ${date.year}';
+
+  static const _shortMonths = [
+    'janv.',
+    'févr.',
+    'mars',
+    'avr.',
+    'mai',
+    'juin',
+    'juil.',
+    'août',
+    'sept.',
+    'oct.',
+    'nov.',
+    'déc.',
+  ];
+  static const _months = [
+    'janvier',
+    'février',
+    'mars',
+    'avril',
+    'mai',
+    'juin',
+    'juillet',
+    'août',
+    'septembre',
+    'octobre',
+    'novembre',
+    'décembre',
+  ];
+}

@@ -38,22 +38,22 @@ class _RecordingAdapter implements HttpClientAdapter {
 }
 
 Map<String, dynamic> _address({bool isDefault = false}) => {
-      'id': 'addr-1',
-      'label': 'Home',
-      'latitude': 12.6392,
-      'longitude': -8.0029,
-      'landmark': 'blue gate near Total station',
-      'deliveryNote': null,
-      'recipientName': 'Awa Traore',
-      'recipientPhone': '+22370000000',
-      'street': null,
-      'neighborhood': null,
-      'city': null,
-      'buildingDetails': null,
-      'isDefault': isDefault,
-      'createdAt': '2026-09-27T12:00:00Z',
-      'updatedAt': '2026-09-27T12:00:00Z',
-    };
+  'id': 'addr-1',
+  'label': 'Home',
+  'latitude': 12.6392,
+  'longitude': -8.0029,
+  'landmark': 'blue gate near Total station',
+  'deliveryNote': null,
+  'recipientName': 'Awa Traore',
+  'recipientPhone': '+22370000000',
+  'street': null,
+  'neighborhood': null,
+  'city': null,
+  'buildingDetails': null,
+  'isDefault': isDefault,
+  'createdAt': '2026-09-27T12:00:00Z',
+  'updatedAt': '2026-09-27T12:00:00Z',
+};
 
 void main() {
   test('list GETs the addresses endpoint and maps every address', () async {

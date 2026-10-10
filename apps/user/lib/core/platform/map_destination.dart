@@ -1,4 +1,3 @@
-
 class MapDestination {
   const MapDestination({required this.latitude, required this.longitude});
 

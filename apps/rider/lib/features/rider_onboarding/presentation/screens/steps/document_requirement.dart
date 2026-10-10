@@ -1,4 +1,3 @@
-
 class DocumentRequirement {
   final String id;
   final String title;

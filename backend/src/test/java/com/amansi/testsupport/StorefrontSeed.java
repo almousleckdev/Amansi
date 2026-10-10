@@ -19,7 +19,7 @@ public class StorefrontSeed {
 
     public void reset() {
         jdbc.execute("""
-            truncate paymentscommission.payment_webhook_event, paymentscommission.payment,
+            truncate paymentscommission.payment_webhook_event, paymentscommission.payment, paymentscommission.tip,
                 promotions.coupon_redemption, promotions.promotion_application, promotions.promotion_location,
                 promotions.coupon, promotions.promotion, promotions.campaign,
                 cartordering.order_discount, cartordering.order_line_option, cartordering.order_line, cartordering.orders,
@@ -32,7 +32,10 @@ public class StorefrontSeed {
                 booking.booking_item_option, booking.booking_item, booking.booking,
                 driveridentity.driver_support_request, notifications.notification, paymentscommission.driver_earning, paymentscommission.driver_payout_account, paymentscommission.driver_withdrawal,
                 deliverydispatch.driver_online_session, deliverydispatch.delivery_assignment, deliverydispatch.delivery_offer,
-                deliverydispatch.delivery_task
+                deliverydispatch.delivery_task, notifications.device_token,
+                chat.conversation_event, chat.image_upload, chat.participant_state, chat.message, chat.conversation,
+                wishlist.item, referrals.event, referrals.reward, referrals.referral, referrals.invitation,
+                referrals.reward_policy, referrals.unlock
             """);
     }
 
@@ -83,6 +86,28 @@ public class StorefrontSeed {
             """, id, customerId, businessId, locationId, reference, status, totalXof, Timestamp.from(placedAt),
             Timestamp.from(placedAt));
         return id;
+    }
+
+    public UUID deliveredOrderWithRider(
+            UUID customerId, UUID businessId, UUID locationId, String reference, UUID driverId, Instant deliveredAt) {
+        var orderId = orderWithTotal(
+            customerId, businessId, locationId, reference, "DELIVERED", 6890, deliveredAt.minus(java.time.Duration.ofHours(1)));
+        jdbc.update("update cartordering.orders set delivered_at = ?, paid_at = ? where id = ?",
+            Timestamp.from(deliveredAt), Timestamp.from(deliveredAt.minus(java.time.Duration.ofHours(1))), orderId);
+        jdbc.update("""
+            insert into deliverydispatch.delivery_task (id, order_id, business_id, customer_id, order_reference, status, delivery_code,
+              pickup_name, pickup_address, pickup_latitude, pickup_longitude, dropoff_landmark, dropoff_latitude, dropoff_longitude,
+              item_count, delivery_distance_meters, delivery_fee_minor_units, driver_earning_minor_units, currency, created_at,
+              updated_at, driver_id)
+            values (?, ?, ?, ?, ?, 'DELIVERED', '1234', 'Chez Awa', 'Rue 1', 12.6, -8.0, 'Mosque', 12.6, -8.0, 1, 1000, 500, 400,
+              'XOF', now(), now(), ?)
+            """, UUID.randomUUID(), orderId, businessId, customerId, reference, driverId);
+        return orderId;
+    }
+
+    public void ageTipsOfOrder(UUID orderId, java.time.Duration age) {
+        jdbc.update("update paymentscommission.tip set created_at = created_at - make_interval(secs => ?) where order_id = ?",
+            age.toSeconds(), orderId);
     }
 
     public String orderStatus(UUID orderId) {

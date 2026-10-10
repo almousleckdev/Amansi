@@ -1,9 +1,12 @@
+import 'package:amansi_crash/amansi_crash.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'app/app.dart';
+import 'core/chat/rider_chat_overrides.dart';
 import 'core/config/env_config.dart';
 import 'core/providers/env_config_provider.dart';
 import 'firebase_options.dart';
@@ -15,11 +18,15 @@ Future<void> main() async {
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
+  final crashReporter = CrashlyticsReporter();
+  await crashReporter.configure(enabled: kReleaseMode);
+  CrashReporting.install(crashReporter);
+
   final envConfig = EnvConfig.fromDartDefines();
 
   runApp(
     ProviderScope(
-      overrides: [envConfigProvider.overrideWithValue(envConfig)],
+      overrides: [envConfigProvider.overrideWithValue(envConfig), ...riderChatOverrides()],
       child: const RiderApp(),
     ),
   );

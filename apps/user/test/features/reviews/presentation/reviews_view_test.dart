@@ -33,7 +33,9 @@ Future<void> _pump(
         locale: const Locale('fr'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const Scaffold(body: SingleChildScrollView(child: ReviewsView(locationId: 'loc-1'))),
+        home: const Scaffold(
+          body: SingleChildScrollView(child: ReviewsView(locationId: 'loc-1')),
+        ),
       ),
     ),
   );
@@ -60,8 +62,7 @@ void main() {
   });
 
   testWidgets('a review without a comment still shows its author and stars', (tester) async {
-    final repository = FakeReviewRepository()
-      ..reviews = buildReviews(items: [buildReview(comment: null)]);
+    final repository = FakeReviewRepository()..reviews = buildReviews(items: [buildReview(comment: null)]);
     await _pump(tester, repository);
 
     expect(find.text('Awa T.'), findsOneWidget);
@@ -110,7 +111,7 @@ void main() {
 
   testWidgets('uses Cupertino stars and chips on iOS and Material ones on Android', (tester) async {
     await _pump(tester, FakeReviewRepository(), platform: TargetPlatform.iOS);
-    expect(find.byIcon(CupertinoIcons.star_fill), findsWidgets);
+    expect(find.byIcon(Icons.star), findsWidgets);
     expect(find.byType(ActionChip), findsNothing);
     expect(find.byType(CupertinoButton), findsWidgets);
   });
@@ -124,16 +125,20 @@ void main() {
 
   testWidgets('shows the restaurant reply under the review it answers', (tester) async {
     final repository = FakeReviewRepository()
-      ..reviews = buildReviews(items: [
-        buildReview(id: 'r-1', comment: 'Trop long'),
-      ].map((review) => ReviewDto(
-            id: review.id,
-            reviewerName: review.reviewerName,
-            rating: review.rating,
-            comment: review.comment,
-            createdAt: review.createdAt,
-            reply: ReviewReplyDto(body: 'Désolé, nous renforçons l\'équipe.', repliedAt: DateTime.now()),
-          )).toList());
+      ..reviews = buildReviews(
+        items: [buildReview(id: 'r-1', comment: 'Trop long')]
+            .map(
+              (review) => ReviewDto(
+                id: review.id,
+                reviewerName: review.reviewerName,
+                rating: review.rating,
+                comment: review.comment,
+                createdAt: review.createdAt,
+                reply: ReviewReplyDto(body: 'Désolé, nous renforçons l\'équipe.', repliedAt: DateTime.now()),
+              ),
+            )
+            .toList(),
+      );
     await _pump(tester, repository);
 
     expect(find.text('Réponse du restaurant'), findsOneWidget);

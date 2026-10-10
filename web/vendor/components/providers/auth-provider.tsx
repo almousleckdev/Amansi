@@ -35,6 +35,7 @@ export function AuthProvider({ profile, children }: { profile: VendorProfile; ch
   const logout = useCallback(async () => {
     setIsLoggingOut(true);
     try {
+      await import("@/lib/push/web-push").then(({ disablePush }) => disablePush()).catch(() => undefined);
       await clientFetch("/api/auth/logout", { method: "POST" });
     } finally {
       router.push(LOGIN_PATH);

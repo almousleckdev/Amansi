@@ -8,13 +8,13 @@ import 'package:user_app/l10n/generated/app_localizations.dart';
 import '../support/fakes.dart';
 
 OptionGroupDto _group({required bool required, required int min, required int max}) => OptionGroupDto(
-      id: 'g',
-      name: 'Extras',
-      required: required,
-      minSelections: min,
-      maxSelections: max,
-      options: [OptionDto(id: 'o', name: 'Egg', priceDelta: xof(0))],
-    );
+  id: 'g',
+  name: 'Extras',
+  required: required,
+  minSelections: min,
+  maxSelections: max,
+  options: [OptionDto(id: 'o', name: 'Egg', priceDelta: xof(0))],
+);
 
 Future<AppLocalizations> _l10n(WidgetTester tester, String locale) async {
   late AppLocalizations l10n;
@@ -23,10 +23,12 @@ Future<AppLocalizations> _l10n(WidgetTester tester, String locale) async {
       locale: Locale(locale),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: Builder(builder: (context) {
-        l10n = AppLocalizations.of(context);
-        return const SizedBox();
-      }),
+      home: Builder(
+        builder: (context) {
+          l10n = AppLocalizations.of(context);
+          return const SizedBox();
+        },
+      ),
     ),
   );
   return l10n;

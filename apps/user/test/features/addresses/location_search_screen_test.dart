@@ -91,8 +91,7 @@ Widget _harness({
                     autoLocate: autoLocate,
                     locationService: locationService,
                     placeService: placeService,
-                    mapBuilder: (center, onPinMoved) =>
-                        Text('map:${center.latitude},${center.longitude}'),
+                    mapBuilder: (center, onPinMoved) => Text('map:${center.latitude},${center.longitude}'),
                   ),
                 ),
               );
@@ -108,9 +107,7 @@ Widget _harness({
 void main() {
   testWidgets('asks for location permission with the system dialog as soon as the screen opens', (tester) async {
     final locationService = _FakeLocationService();
-    await tester.pumpWidget(
-      _harness(locationService: locationService, placeService: _FakePlaceAutocompleteService()),
-    );
+    await tester.pumpWidget(_harness(locationService: locationService, placeService: _FakePlaceAutocompleteService()));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
@@ -121,9 +118,7 @@ void main() {
 
   testWidgets('shows the prompt with Try again only after the system dialog was refused', (tester) async {
     final locationService = _FakeLocationService()..answerToRequest = LocationPermissionStatus.denied;
-    await tester.pumpWidget(
-      _harness(locationService: locationService, placeService: _FakePlaceAutocompleteService()),
-    );
+    await tester.pumpWidget(_harness(locationService: locationService, placeService: _FakePlaceAutocompleteService()));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
@@ -155,9 +150,7 @@ void main() {
     final locationService = _FakeLocationService()
       ..permission = LocationPermissionStatus.granted
       ..serviceEnabled = false;
-    await tester.pumpWidget(
-      _harness(locationService: locationService, placeService: _FakePlaceAutocompleteService()),
-    );
+    await tester.pumpWidget(_harness(locationService: locationService, placeService: _FakePlaceAutocompleteService()));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
@@ -166,9 +159,7 @@ void main() {
 
   testWidgets('shows the open-settings action when permission is denied forever', (tester) async {
     final locationService = _FakeLocationService()..permission = LocationPermissionStatus.deniedForever;
-    await tester.pumpWidget(
-      _harness(locationService: locationService, placeService: _FakePlaceAutocompleteService()),
-    );
+    await tester.pumpWidget(_harness(locationService: locationService, placeService: _FakePlaceAutocompleteService()));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
@@ -177,18 +168,14 @@ void main() {
 
   testWidgets('renders the map when permission is granted and GPS is on', (tester) async {
     final locationService = _FakeLocationService()..permission = LocationPermissionStatus.granted;
-    await tester.pumpWidget(
-      _harness(locationService: locationService, placeService: _FakePlaceAutocompleteService()),
-    );
+    await tester.pumpWidget(_harness(locationService: locationService, placeService: _FakePlaceAutocompleteService()));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('map:12.6392,-8.0029'), findsOneWidget);
   });
 
-  testWidgets('typing a search query shows predictions and selecting one pops with the resolved place', (
-    tester,
-  ) async {
+  testWidgets('typing a search query shows predictions and selecting one pops with the resolved place', (tester) async {
     final locationService = _FakeLocationService()..permission = LocationPermissionStatus.granted;
     final placeService = _FakePlaceAutocompleteService()
       ..predictions = const [PlacePrediction(placeId: 'p1', description: 'ACI 2000, Bamako')];
@@ -213,9 +200,7 @@ void main() {
     final locationService = _FakeLocationService()
       ..permission = LocationPermissionStatus.granted
       ..position = const LatLng(latitude: 12.7, longitude: -8.2);
-    await tester.pumpWidget(
-      _harness(locationService: locationService, placeService: _FakePlaceAutocompleteService()),
-    );
+    await tester.pumpWidget(_harness(locationService: locationService, placeService: _FakePlaceAutocompleteService()));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
@@ -229,11 +214,7 @@ void main() {
   testWidgets('does not auto-locate when autoLocate is false', (tester) async {
     final locationService = _FakeLocationService()..permission = LocationPermissionStatus.granted;
     await tester.pumpWidget(
-      _harness(
-        locationService: locationService,
-        placeService: _FakePlaceAutocompleteService(),
-        autoLocate: false,
-      ),
+      _harness(locationService: locationService, placeService: _FakePlaceAutocompleteService(), autoLocate: false),
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();

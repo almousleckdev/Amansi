@@ -21,6 +21,7 @@ import com.amansi.vendormanagement.domain.OwnerIdentity;
 import com.amansi.vendormanagement.domain.VendorDocumentType;
 import com.amansi.vendormanagement.domain.VendorStaffAccountAuthRepository;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -40,13 +41,15 @@ public class VendorRegistrationService {
     private final DocumentStorageService storageService;
     private final TokenService tokenService;
     private final PasswordEncoder passwordEncoder;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     public VendorRegistrationService(
             VendorStaffAccountAuthRepository staffAccountRepository, BusinessRepository businessRepository,
             BusinessCategorySelector categorySelector, CategorySuggestionService categorySuggestionService,
             DocumentStorageService storageService,
-            TokenService tokenService, PasswordEncoder passwordEncoder, Clock clock) {
+            TokenService tokenService, PasswordEncoder passwordEncoder, ApplicationEventPublisher events, Clock clock) {
+        this.events = events;
         this.staffAccountRepository = staffAccountRepository;
         this.businessRepository = businessRepository;
         this.categorySelector = categorySelector;
@@ -106,6 +109,8 @@ public class VendorRegistrationService {
         for (String suggestion : suggestedCategories) {
             categorySuggestionService.submit(CategorySuggestionKind.BUSINESS, suggestion, business.id().value());
         }
+
+        events.publishEvent(new VendorApplicationSubmitted(business.id().value(), displayName, businessEmail.value()));
 
         var tokenPair = tokenService.issueTokenPair(staffAccount.id(), ActorType.VENDOR_STAFF);
         return new VendorRegistrationResult(business, tokenPair);

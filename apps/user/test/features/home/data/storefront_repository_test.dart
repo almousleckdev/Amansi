@@ -4,23 +4,23 @@ import 'package:user_app/features/home/data/storefront_repository.dart';
 import '../../../support/recording_http_adapter.dart';
 
 Map<String, dynamic> _location() => {
-      'id': 'loc-1',
-      'name': 'Chez Fatou - ACI 2000',
-      'address': 'ACI 2000',
-      'city': 'Bamako',
-      'province': 'District',
-      'latitude': 12.6392,
-      'longitude': -8.0029,
-      'phoneNumber': '+22370000000',
-      'openingHours': [],
-      'business': {'id': 'biz-1', 'displayName': 'Chez Fatou', 'logoUrl': null, 'type': 'RESTAURANT'},
-      'availability': 'OPEN',
-      'nextOpensAt': null,
-      'distanceMeters': 1200.0,
-      'deliverable': true,
-      'canOrder': true,
-      'cannotOrderReason': null,
-    };
+  'id': 'loc-1',
+  'name': 'Chez Fatou - ACI 2000',
+  'address': 'ACI 2000',
+  'city': 'Bamako',
+  'province': 'District',
+  'latitude': 12.6392,
+  'longitude': -8.0029,
+  'phoneNumber': '+22370000000',
+  'openingHours': [],
+  'business': {'id': 'biz-1', 'displayName': 'Chez Fatou', 'logoUrl': null, 'type': 'RESTAURANT'},
+  'availability': 'OPEN',
+  'nextOpensAt': null,
+  'distanceMeters': 1200.0,
+  'deliverable': true,
+  'canOrder': true,
+  'cannotOrderReason': null,
+};
 
 void main() {
   late RecordingHttpAdapter adapter;
@@ -32,7 +32,12 @@ void main() {
   });
 
   test('lists nearby locations mapping every item', () async {
-    adapter.nextResponse = {'items': [_location()], 'page': 0, 'size': 20, 'total': 1};
+    adapter.nextResponse = {
+      'items': [_location()],
+      'page': 0,
+      'size': 20,
+      'total': 1,
+    };
 
     final result = await repository.listNearby(latitude: 12.6392, longitude: -8.0029);
 

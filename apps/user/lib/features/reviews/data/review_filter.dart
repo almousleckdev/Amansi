@@ -1,4 +1,3 @@
-
 enum ReviewFilter {
   all('ALL'),
   recent('RECENT'),

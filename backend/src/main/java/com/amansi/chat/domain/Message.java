@@ -1,0 +1,35 @@
+package com.amansi.chat.domain;
+
+import org.jspecify.annotations.Nullable;
+
+import java.time.Instant;
+import java.util.UUID;
+
+public record Message(
+    UUID id,
+    UUID conversationId,
+    long sequence,
+    Party sender,
+    UUID senderAccountId,
+    UUID clientMessageId,
+    MessageKind kind,
+    @Nullable String body,
+    @Nullable String imageUrl,
+    Instant createdAt,
+    @Nullable UUID orderId,
+    @Nullable String orderReference) {
+
+    public static final int MAX_BODY_LENGTH = 2000;
+
+    public Message {
+        if (kind == MessageKind.TEXT && (body == null || body.isBlank())) {
+            throw new IllegalArgumentException("a text message needs a body");
+        }
+        if (kind == MessageKind.IMAGE && imageUrl == null) {
+            throw new IllegalArgumentException("an image message needs an image");
+        }
+        if (body != null && body.length() > MAX_BODY_LENGTH) {
+            throw new IllegalArgumentException("a message can be at most " + MAX_BODY_LENGTH + " characters");
+        }
+    }
+}

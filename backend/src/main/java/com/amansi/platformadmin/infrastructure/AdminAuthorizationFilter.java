@@ -21,12 +21,6 @@ import java.util.EnumSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * Resolves the authenticated Platform Admin's effective permission set (the union of every
- * granted role's permissions) once per request, mirroring
- * {@code VendorTenantContextFilter}'s shape and its ordering requirement — must run after
- * {@code ActorTypeAuthenticationFilter} has populated {@link AuthenticatedActorContext}.
- */
 @Component
 @Order(Ordered.LOWEST_PRECEDENCE)
 public class AdminAuthorizationFilter extends OncePerRequestFilter {

@@ -30,7 +30,7 @@ class _CategoryBrowseScreenState extends ConsumerState<CategoryBrowseScreen> {
     final subcategories = ref.watch(categoryChildrenProvider(widget.category.id)).valueOrNull ?? const [];
     final results = ref.watch(categoryStorefrontListProvider(_browsedId));
     return Scaffold(
-      backgroundColor: AmansiColors.surfaceMuted,
+      backgroundColor: AmansiColors.surface,
       appBar: AmansiAppBar(title: widget.category.name),
       body: AmansiRefreshableList(
         onRefresh: () async {

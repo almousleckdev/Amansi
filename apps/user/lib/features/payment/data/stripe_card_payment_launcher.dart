@@ -22,9 +22,7 @@ class StripeCardPaymentLauncher implements CardPaymentLauncher {
           paymentIntentClientSecret: clientSecret,
           merchantDisplayName: merchantName,
           style: ThemeMode.light,
-          appearance: const PaymentSheetAppearance(
-            colors: PaymentSheetAppearanceColors(primary: AmansiColors.primary),
-          ),
+          appearance: const PaymentSheetAppearance(colors: PaymentSheetAppearanceColors(primary: AmansiColors.primary)),
         ),
       );
       await Stripe.instance.presentPaymentSheet();
@@ -34,7 +32,10 @@ class StripeCardPaymentLauncher implements CardPaymentLauncher {
         return const CardPaymentResult(CardPaymentOutcome.cancelled);
       }
       debugPrint('Stripe payment sheet failed: ${error.error.code} ${error.error.message}');
-      return CardPaymentResult(CardPaymentOutcome.failed, failureMessage: error.error.localizedMessage ?? error.error.message);
+      return CardPaymentResult(
+        CardPaymentOutcome.failed,
+        failureMessage: error.error.localizedMessage ?? error.error.message,
+      );
     } on Object catch (error) {
       debugPrint('Card payment failed: $error');
       return CardPaymentResult(CardPaymentOutcome.failed, failureMessage: error.toString());

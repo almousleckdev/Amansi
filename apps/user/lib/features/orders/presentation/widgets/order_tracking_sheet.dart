@@ -17,6 +17,7 @@ import 'arrival_card.dart';
 import 'delivery_code_card.dart';
 import 'delivery_info_card.dart';
 import 'order_items_card.dart';
+import '../../../tips/presentation/widgets/tip_action_tile.dart';
 import 'review_action_tile.dart';
 import 'rider_card.dart';
 
@@ -76,9 +77,9 @@ class OrderTrackingSheet extends ConsumerWidget {
               onEditAddress: tracking.canEditAddress ? () => editDeliveryDetails(context, ref, order) : null,
               onExpedite: tracking.canExpedite ? () => expediteOrder(context, ref, order.id) : null,
               onCallRestaurant: restaurantPhone == null ? null : () => callPhone(context, ref, restaurantPhone),
-              onContactRider: driver == null || tracking.stage.isClosed
+              onContactRider: driver == null || tracking.stage.isClosed || !tracking.hasBeenPickedUp
                   ? null
-                  : () => contactRider(context, ref, driver.phoneNumber),
+                  : () => contactRider(context, ref, orderId: order.id, phoneNumber: driver.phoneNumber),
             ),
             if (tracking.showsDeliveryCode && code != null) ...[
               const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
@@ -106,6 +107,7 @@ class OrderTrackingSheet extends ConsumerWidget {
               if (order.status == OrderStatus.delivered) ...[
                 ReviewActionTile(order: order, hasRider: driver != null),
                 const SizedBox(height: AmansiSpacing.s),
+                if (driver != null) ...[TipActionTile(orderId: order.id), const SizedBox(height: AmansiSpacing.s)],
               ],
               AmansiButton(label: l10n.orderAgainAction, onPressed: () => reorderOrder(context, ref, order)),
             ],

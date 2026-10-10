@@ -55,8 +55,8 @@ class DeliveryControllersIntegrationTests extends PostgresRedisIntegrationTest {
         "id", "expiresAt", "deliveryId", "orderReference", "pickup", "dropoff", "itemCount", "deliveryFee",
         "driverEarning", "toPickup", "delivery");
     private static final Set<String> DELIVERY_KEYS = Set.of(
-        "id", "orderReference", "status", "itemCount", "pickup", "dropoff", "deliveryFee", "driverEarning",
-        "remaining", "delivery", "reachedAt", "route");
+        "id", "orderId", "orderReference", "status", "itemCount", "pickup", "dropoff", "deliveryFee", "driverEarning",
+        "remaining", "delivery", "reachedAt", "route", "restaurantLogoUrl", "customerPhotoUrl");
     private static final Set<String> PICKUP_KEYS = Set.of("name", "address", "phoneNumber", "latitude", "longitude");
     private static final Set<String> DROPOFF_KEYS = Set.of(
         "landmark", "address", "note", "recipientName", "recipientPhone", "latitude", "longitude");
@@ -262,6 +262,7 @@ class DeliveryControllersIntegrationTests extends PostgresRedisIntegrationTest {
         var delivery = body(post(DRIVER + "/offers/" + offer.get("id").asString() + "/accept").header("Authorization", driver));
         assertExactKeys(delivery, DELIVERY_KEYS);
         assertThat(delivery.get("status").asString()).isEqualTo("ASSIGNED");
+        assertThat(delivery.get("restaurantLogoUrl").asString()).isEqualTo("https://img.test/logo.png");
         var deliveryId = delivery.get("id").asString();
         mockMvc.perform(post(DRIVER + "/offers/" + offer.get("id").asString() + "/accept").header("Authorization", driver))
             .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("OFFER_NO_LONGER_AVAILABLE"));

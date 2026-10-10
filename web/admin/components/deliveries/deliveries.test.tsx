@@ -11,6 +11,8 @@ vi.mock("@/lib/api/client", () => ({ clientFetch: vi.fn() }));
 vi.mock("@/components/deliveries/live-map", () => ({
   LiveMap: ({ deliveries }: { deliveries: unknown[] }) => <div data-testid="live-map">{deliveries.length} pins</div>,
 }));
+const navigation = vi.hoisted(() => ({ delivery: null as string | null }));
+vi.mock("next/navigation", () => ({ useSearchParams: () => ({ get: () => navigation.delivery }) }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const permissions = new Set<string>(["DELIVERY_READ", "DELIVERY_MANAGE"]);
@@ -73,6 +75,7 @@ beforeAll(() => {
 });
 
 beforeEach(() => {
+  navigation.delivery = null;
   fetchMock.mockReset();
   permissions.clear();
   permissions.add("DELIVERY_READ");
@@ -80,6 +83,24 @@ beforeEach(() => {
 });
 
 describe("DeliveryListPage", () => {
+  it("opens the delivery named in the link, with its recovery actions", async () => {
+    navigation.delivery = "t9";
+    permissions.add("DELIVERY_MANAGE");
+    fetchMock.mockImplementation(async (path: string) => {
+      const url = String(path);
+      if (url.startsWith("/api/drivers")) return drivers;
+      if (url === "/api/deliveries/t9") return delivery({ id: "t9", orderReference: "AMS-LOCKED01", status: "ARRIVED_AT_CUSTOMER", driverId: "d1", deliveryCodeFailures: 3, codeLocked: true });
+      return page([]);
+    });
+
+    renderWith(<DeliveryListPage />);
+
+    expect(await screen.findByText("AMS-LOCKED01")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Unlock code" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Complete without code" })).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith("/api/deliveries/t9");
+  });
+
   it("lists the deliveries with the rider's name", async () => {
     mockApi([delivery({}), delivery({ id: "t2", orderReference: "AMS-BBBB0002", status: "PICKED_UP", driverId: "d1" })]);
     renderWith(<DeliveryListPage />);

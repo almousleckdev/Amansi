@@ -26,7 +26,17 @@ void main() {
   });
 
   test('no two of the common categories share an icon by mistake', () {
-    final names = ['Desserts', 'Drinks', 'Fast food', 'Grilled food', 'Breakfast', 'Sandwiches', 'African cuisine', 'Pizza', 'Seafood'];
+    final names = [
+      'Desserts',
+      'Drinks',
+      'Fast food',
+      'Grilled food',
+      'Breakfast',
+      'Sandwiches',
+      'African cuisine',
+      'Pizza',
+      'Seafood',
+    ];
 
     expect(names.map(categoryIconFor).toSet(), hasLength(names.length));
   });

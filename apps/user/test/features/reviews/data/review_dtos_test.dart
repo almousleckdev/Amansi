@@ -40,7 +40,11 @@ void main() {
 
   test('parses a page of reviews with optional comments', () {
     final reviews = LocationReviewsDto.fromJson({
-      'summary': {'average': 3.5, 'count': 2, 'distribution': {'5': 1, '2': 1}},
+      'summary': {
+        'average': 3.5,
+        'count': 2,
+        'distribution': {'5': 1, '2': 1},
+      },
       'reviews': {
         'items': [
           {

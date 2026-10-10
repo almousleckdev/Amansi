@@ -22,7 +22,11 @@ public final class PricingEngine {
         var rejected = new ArrayList<RejectedCode>();
         var candidates = new ArrayList<Candidate>();
         bestPromotionPerTarget(context, promotions, promotionUsage).forEach((target, promotion) -> candidates.add(Candidate.of(promotion, usageOf(promotionUsage, promotion.id()))));
-        acceptedCoupon(context, couponsByCode, couponUsage, rejected).ifPresent(coupon -> candidates.add(Candidate.of(coupon)));
+        var accepted = acceptedCoupon(context, couponsByCode, couponUsage, rejected);
+        if (accepted.isPresent() && accepted.get().source() == CouponSource.REFERRAL && !candidates.isEmpty()) {
+            accepted = referralOrPromotions(accepted.get(), candidates, context, rejected);
+        }
+        accepted.ifPresent(coupon -> candidates.add(Candidate.of(coupon)));
         candidates.sort(Comparator.comparingInt((Candidate candidate) -> candidate.terms().target().ordinal()).thenComparing(Candidate::isCoupon));
 
         var remaining = new EnumMap<DiscountTarget, Long>(DiscountTarget.class);
@@ -53,6 +57,17 @@ public final class PricingEngine {
         }
         var discount = applied.stream().mapToLong(AppliedDiscount::amount).sum();
         return new PricedOrder(applied, limits, rejected, context.undiscountedTotal() - discount);
+    }
+
+    private static Optional<Coupon> referralOrPromotions(
+            Coupon referral, List<Candidate> promotionCandidates, PricingContext context, List<RejectedCode> rejected) {
+        var promotionSaving = promotionCandidates.stream().mapToLong(candidate -> saving(candidate.terms(), context)).sum();
+        if (saving(referral.terms(), context) > promotionSaving) {
+            promotionCandidates.clear();
+            return Optional.of(referral);
+        }
+        rejected.add(new RejectedCode(referral.code(), CouponRejection.CANNOT_COMBINE));
+        return Optional.empty();
     }
 
     private static Map<DiscountTarget, Promotion> bestPromotionPerTarget(
@@ -127,6 +142,9 @@ public final class PricingEngine {
         }
         if (!coupon.window().contains(context.now())) {
             return CouponRejection.EXPIRED;
+        }
+        if (!coupon.isHeldBy(context.customerId())) {
+            return CouponRejection.UNKNOWN_CODE;
         }
         if (coupon.owner() == PromotionOwner.VENDOR && !context.businessId().equals(coupon.businessId())) {
             return CouponRejection.NOT_FOR_THIS_RESTAURANT;

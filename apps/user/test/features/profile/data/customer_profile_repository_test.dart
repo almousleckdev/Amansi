@@ -100,9 +100,10 @@ void main() {
     final client = ApiClient(baseUrl: 'http://unused.invalid')..dio.httpClientAdapter = adapter;
     final repository = CustomerProfileRepository(client);
 
-    await repository.deleteAccount();
+    await repository.deleteAccount(password: 'Secret123!');
 
     expect(adapter.method, 'POST');
     expect(adapter.path, '/api/v1/customer/account/delete');
+    expect((adapter.data as Map<String, dynamic>)['password'], 'Secret123!');
   });
 }

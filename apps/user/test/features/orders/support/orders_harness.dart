@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/core/config/env_config.dart';
 import 'package:user_app/core/platform/external_actions.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
@@ -37,6 +38,7 @@ class OrdersHarness {
   Widget app(Widget home, {TargetPlatform? platform, List<Override> overrides = const []}) {
     return ProviderScope(
       overrides: [
+        isSignedInProvider.overrideWithValue(true),
         envConfigProvider.overrideWithValue(
           const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'test-key'),
         ),

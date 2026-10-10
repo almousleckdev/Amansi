@@ -1,11 +1,13 @@
 package com.amansi.notifications.application;
 
+import com.amansi.deliverydispatch.application.DeliveryAssignedByAdmin;
 import com.amansi.deliverydispatch.application.DeliveryCancelled;
+import com.amansi.deliverydispatch.application.DeliveryCodeUnlocked;
 import com.amansi.deliverydispatch.application.DeliveryCompleted;
 import com.amansi.deliverydispatch.application.DeliveryOfferMade;
 import com.amansi.notifications.domain.Notification;
-import com.amansi.notifications.domain.NotificationRepository;
 import com.amansi.notifications.domain.NotificationType;
+import com.amansi.paymentscommission.application.TipReceived;
 import com.amansi.paymentscommission.application.WithdrawalResolved;
 import com.amansi.paymentscommission.application.WithdrawalOutcome;
 import org.springframework.modulith.events.ApplicationModuleListener;
@@ -19,10 +21,10 @@ import java.util.UUID;
 @Component
 class DriverNotificationRecorder {
 
-    private final NotificationRepository notifications;
+    private final NotificationPublisher notifications;
     private final Clock clock;
 
-    DriverNotificationRecorder(NotificationRepository notifications, Clock clock) {
+    DriverNotificationRecorder(NotificationPublisher notifications, Clock clock) {
         this.notifications = notifications;
         this.clock = clock;
     }
@@ -39,11 +41,29 @@ class DriverNotificationRecorder {
     }
 
     @ApplicationModuleListener
+    void on(DeliveryAssignedByAdmin event) {
+        record(event.driverId(), NotificationType.DELIVERY_ASSIGNED_BY_ADMIN, Map.of("orderReference", event.orderReference()));
+    }
+
+    @ApplicationModuleListener
+    void on(DeliveryCodeUnlocked event) {
+        record(event.driverId(), NotificationType.DELIVERY_CODE_UNLOCKED, Map.of("orderReference", event.orderReference()));
+    }
+
+    @ApplicationModuleListener
     void on(DeliveryCompleted event) {
         record(event.driverId(), NotificationType.EARNING_ADDED, Map.of(
             "orderReference", event.orderReference(),
             "amountMinorUnits", Long.toString(event.earning().amountMinorUnits()),
             "currency", event.earning().currency().name()));
+    }
+
+    @ApplicationModuleListener
+    void on(TipReceived event) {
+        record(event.driverId(), NotificationType.TIP_RECEIVED, Map.of(
+            "orderReference", event.orderReference(),
+            "amountMinorUnits", Long.toString(event.amount().amountMinorUnits()),
+            "currency", event.amount().currency().name()));
     }
 
     @ApplicationModuleListener
@@ -61,6 +81,6 @@ class DriverNotificationRecorder {
     }
 
     private void record(UUID driverId, NotificationType type, Map<String, String> params) {
-        notifications.insert(Notification.create(driverId, type, params, clock.instant()));
+        notifications.publish(Notification.create(driverId, type, params, clock.instant()));
     }
 }

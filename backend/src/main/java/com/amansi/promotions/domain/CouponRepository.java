@@ -3,10 +3,8 @@ package com.amansi.promotions.domain;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
 
-import java.util.Collection;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.time.Instant;
+import java.util.*;
 
 public interface CouponRepository {
 
@@ -16,9 +14,13 @@ public interface CouponRepository {
 
     Optional<Coupon> findById(UUID id);
 
+    Optional<Coupon> findOfReferral(UUID referralId, UUID holderCustomerId);
+
+    List<CouponView> findViews(Collection<UUID> ids);
+
     Map<String, Coupon> findByCodes(Collection<String> codes);
 
-    java.util.List<Coupon> liveListed(java.time.Instant now);
+    List<Coupon> liveListed(Instant now);
 
     Page<CouponView> search(OfferFilter filter, PageRequest pageRequest);
 }

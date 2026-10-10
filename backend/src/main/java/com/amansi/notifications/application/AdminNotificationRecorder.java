@@ -1,10 +1,10 @@
 package com.amansi.notifications.application;
 
 import com.amansi.deliverydispatch.application.DeliveryCodeLocked;
+import com.amansi.deliverydispatch.application.DispatchFailed;
 import com.amansi.driveridentity.application.DriverCard;
 import com.amansi.driveridentity.application.DriverCardQueryService;
 import com.amansi.notifications.domain.Notification;
-import com.amansi.notifications.domain.NotificationRepository;
 import com.amansi.notifications.domain.NotificationType;
 import com.amansi.platformadmin.application.ActiveAdminQuery;
 import org.springframework.modulith.events.ApplicationModuleListener;
@@ -17,13 +17,13 @@ import java.util.Map;
 @Component
 class AdminNotificationRecorder {
 
-    private final NotificationRepository notifications;
+    private final NotificationPublisher notifications;
     private final ActiveAdminQuery admins;
     private final DriverCardQueryService drivers;
     private final Clock clock;
 
     AdminNotificationRecorder(
-            NotificationRepository notifications, ActiveAdminQuery admins, DriverCardQueryService drivers, Clock clock) {
+            NotificationPublisher notifications, ActiveAdminQuery admins, DriverCardQueryService drivers, Clock clock) {
         this.notifications = notifications;
         this.admins = admins;
         this.drivers = drivers;
@@ -49,8 +49,19 @@ class AdminNotificationRecorder {
         params.put("failedAttempts", Integer.toString(event.failedAttempts()));
         params.put("lockedAt", event.lockedAt().toString());
         var now = clock.instant();
-        admins.activeAdminIds().forEach(adminId -> notifications.insert(
+        admins.activeAdminIds().forEach(adminId -> notifications.publish(
             Notification.create(adminId, NotificationType.DELIVERY_CODE_LOCKED, Map.copyOf(params), now)));
+    }
+
+    @ApplicationModuleListener
+    void on(DispatchFailed event) {
+        var params = Map.of(
+            "deliveryId", event.deliveryId().toString(), "orderId", event.orderId().toString(),
+            "orderReference", event.orderReference(), "businessId", event.businessId().toString(),
+            "vendorName", event.vendorName());
+        var now = clock.instant();
+        admins.activeAdminIds().forEach(adminId -> notifications.publish(
+            Notification.create(adminId, NotificationType.DISPATCH_FAILED, params, now)));
     }
 
     private static void putDriver(Map<String, String> params, DriverCard driver) {

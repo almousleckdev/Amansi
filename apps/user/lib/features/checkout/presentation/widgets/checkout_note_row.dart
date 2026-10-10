@@ -14,7 +14,11 @@ class CheckoutNoteRow extends ConsumerWidget {
     final note = ref.watch(checkoutNoteProvider);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: AmansiSpacing.s),
-      decoration: BoxDecoration(color: AmansiColors.surface, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(
+        color: AmansiColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AmansiColors.shimmerBase),
+      ),
       child: AmansiTappable(
         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CheckoutNoteScreen())),
         child: Padding(
@@ -29,7 +33,10 @@ class CheckoutNoteRow extends ConsumerWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.end,
-                  style: TextStyle(color: note.isEmpty ? AmansiColors.textMuted : AmansiColors.textPrimary, fontSize: 14),
+                  style: TextStyle(
+                    color: note.isEmpty ? AmansiColors.textMuted : AmansiColors.textPrimary,
+                    fontSize: 14,
+                  ),
                 ),
               ),
               const SizedBox(width: AmansiSpacing.xs),

@@ -18,17 +18,17 @@ admin driver-application review with a required rejection reason), `identityinfr
 hours, VendorStaff, self-service vendor registration, admin vendor-application review),
 `platformadmin` (admin auth, roles/permissions, the hierarchical Category taxonomy for businesses, the flat product categories and category suggestions,
 audit log), `reviews` (restaurant reviews with an optional driver dimension, public reads and summaries, restaurant replies, report and admin hide/restore moderation, platform reviews, issues and improvements from customers, restaurants and riders, a development seed; writing a review waits for Delivery & Dispatch), `booking` (table bookings: customer requests, restaurant accepts or declines, guests-per-slot capacity), `catalog` (Product, OptionGroup/Option, MenuGroup — no Location-level
-price/availability overrides yet, see PRQ-5), `deliverydispatch` (driver presence and location heartbeat, delivery tasks created when an order is ready, one-at-a-time offers, exclusive claim, the driver delivery steps with a customer code, admin re-dispatch and manual assignment; polling only, no push), `notifications` (driver notifications, and restaurant notifications for new paid orders, customer cancellations, table requests, reviews and subscription changes), driver earnings, payout account and withdrawals inside `paymentscommission`, driver support requests inside `driveridentity`, `platform` (cross-cutting: exceptions, tenancy,
+price/availability overrides yet, see PRQ-5), `deliverydispatch` (driver presence and location heartbeat, delivery tasks created when an order is ready, one-at-a-time offers, exclusive claim, the driver delivery steps with a customer code, admin re-dispatch and manual assignment; polling only, no push), `notifications` (driver notifications, and restaurant notifications for new paid orders, customer cancellations, table requests, reviews and subscription changes; push through Firebase Cloud Messaging for the customer and rider apps and the vendor and admin panels, see `docs/PUSH_NOTIFICATIONS.md`), driver earnings, payout account and withdrawals inside `paymentscommission`, driver support requests inside `driveridentity`, `chat` (a permanent customer–restaurant thread, per-order rider chats and Amansi Support over WebSocket/STOMP with text and image messages, read state, typing, presence, per-party soft delete, push fallback and the admin support inbox, see `docs/CHAT.md`; the first WebSocket in the system), `wishlist` (a customer saves restaurants, see `docs/DOMAIN_MODEL.md` §22), `footprint` (the restaurants a customer recently opened, §24), tips for riders inside `paymentscommission` (a separate Stripe payment after delivery, 100% to the rider, §25), `platform` (cross-cutting: exceptions, tenancy,
 storage), `sharedkernel`, and the customer-facing slice: `addressesgeo`, `storefront`,
 `cartordering` (cart, order placement, vendor order handling) and `paymentscommission` (Stripe Test
-Mode), and `promotions` (promotions, coupons and campaigns with the pricing engine; referrals are not built). Everything else described in the governing documents — referrals,
-wishlist, customer and admin notifications, chat, and review writing — is domain-design-only: scaffolded
+Mode), and `promotions` (promotions, coupons and campaigns with the pricing engine), `referrals` (invitations with a QR, attach by scan, admin-set reward policy, qualification on the first delivered order, personal reward coupons; see `docs/PROMOTIONS_REFERRALS.md`). Everything else described in the governing documents —
+customer and admin notifications, and review writing — is domain-design-only: scaffolded
 module packages with no implementation. Nothing in those areas should be treated as built until code
 exists that matches it.
 
 Client surfaces: the `apps/user` (customer) and `apps/rider` (driver) Flutter apps have their
 first real features (phone/OTP/password auth for `apps/user`; a multi-step onboarding flow plus
-application-status and rejection-reason display for `apps/rider`). `web/admin` has auth, dashboard
+application-status and rejection-reason display for `apps/rider`). `web/admin` (including the Growth → Referrals area) has auth, dashboard
 shell, vendor and driver application review, catalog taxonomy management, customers
 (read-only), Administration (admin users, roles and permissions, audit log), orders, subscriptions, review moderation, platform feedback, deliveries, live deliveries, rider support, service areas and a read-only view of the platform rules. `web/vendor` has auth, a multi-step registration
 wizard (business, location with Google Maps picker and opening hours, owner ID, documents), and a
@@ -58,8 +58,9 @@ tenant isolation is ambiguous, it must be flagged as an open question — never 
 | `docs/PLATFORM_ADMIN_BRIEF.md`, `docs/PlatformAdminDashboard.md` | Platform Admin panel scope and dashboard specification |
 | `docs/VendorDashboard.md` | Vendor dashboard and registration specification |
 | `docs/RIDER.md` | Driver app post-registration experience specification (blocked on Delivery & Dispatch) |
-| `docs/PROMOTIONS_REFERRALS.md` | Promotions, coupons, referrals, the pricing engine and stacking rules (approved; promotions, coupons and campaigns built, referrals not) |
+| `docs/PROMOTIONS_REFERRALS.md` | Promotions, coupons, referrals, the pricing engine and stacking rules (approved; promotions, coupons, campaigns and referrals built) |
 | `docs/FINANCIAL_LEDGER.md` | Order allocation, double-entry ledger and settlement design (awaiting Project Owner approval; fee-model conflict open) |
+| `docs/ACCOUNT_DELETION.md` | Self-service account deletion for customers, riders and restaurant staff: what is erased, what is kept anonymously, when it is refused, and the open retention questions (confirmed 2026-10-10) |
 
 Read `DOMAIN_MODEL.md` and `MULTI_TENANCY.md` before touching anything related to vendors,
 orders, or tenant-scoped data. Read `ARCHITECTURE.md` before creating any new module, service,
@@ -127,6 +128,7 @@ or app.
 - **Strict platform-adaptive UI.** iOS renders Cupertino patterns; Android renders Material
   patterns. Showing the wrong platform's UI conventions on either OS is a defect, not a style
   choice.
+- Icons are the one exception: every icon is the Material glyph on both platforms (Android is the reference), so iOS and Android look the same. Controls, dialogs, sheets and navigation stay native per platform.
 - Both apps consume a single shared Amansi design system package (tokens, adaptive primitives,
   shared widgets), which renders per-platform correctly rather than forcing one look on both.
 - Mobbin MCP is used to research UX/UI reference patterns (e.g. Meituan Takeaway) during design

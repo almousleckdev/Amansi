@@ -44,7 +44,11 @@ class PromotionBanners extends ConsumerWidget {
                       children: [
                         Text(
                           describePromotion(l10n, promotion, localeName),
-                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AmansiColors.primary),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AmansiColors.primary,
+                          ),
                         ),
                         if (describePromotionCondition(l10n, promotion, localeName) case final condition?)
                           Text(condition, style: const TextStyle(fontSize: 12, color: AmansiColors.textMuted)),
@@ -57,7 +61,10 @@ class PromotionBanners extends ConsumerWidget {
           if (offers.coupons.isNotEmpty) ...[
             Padding(
               padding: const EdgeInsets.only(top: AmansiSpacing.xs, bottom: AmansiSpacing.s),
-              child: Text(l10n.restaurantCouponsTitle, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+              child: Text(
+                l10n.restaurantCouponsTitle,
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              ),
             ),
             for (final coupon in offers.coupons) _CouponTile(coupon: coupon, localeName: localeName),
           ],
@@ -95,10 +102,19 @@ class _CouponTile extends ConsumerWidget {
               children: [
                 Text(
                   coupon.code,
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AmansiColors.danger, letterSpacing: 0.5),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AmansiColors.danger,
+                    letterSpacing: 0.5,
+                  ),
                 ),
-                Text(describeCoupon(l10n, coupon, localeName), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                if (condition != null) Text(condition, style: const TextStyle(fontSize: 12, color: AmansiColors.textMuted)),
+                Text(
+                  describeCoupon(l10n, coupon, localeName),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
+                if (condition != null)
+                  Text(condition, style: const TextStyle(fontSize: 12, color: AmansiColors.textMuted)),
                 if (coupon.description case final description?)
                   Text(description, style: const TextStyle(fontSize: 12, color: AmansiColors.textMuted)),
               ],

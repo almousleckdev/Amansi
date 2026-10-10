@@ -169,16 +169,14 @@ void main() {
 
     expect(find.byIcon(Icons.phone_outlined), findsWidgets);
     expect(find.byIcon(Icons.directions_outlined), findsWidgets);
-    expect(find.byIcon(CupertinoIcons.phone), findsNothing);
     expect(find.byType(CupertinoButton), findsNothing);
   });
 
   testWidgets('uses Cupertino icons and buttons on iOS', (tester) async {
     await _pump(tester, buildLocation(), platform: TargetPlatform.iOS);
 
-    expect(find.byIcon(CupertinoIcons.phone), findsWidgets);
-    expect(find.byIcon(CupertinoIcons.location_north), findsWidgets);
-    expect(find.byIcon(Icons.phone_outlined), findsNothing);
+    expect(find.byIcon(Icons.phone_outlined), findsWidgets);
+    expect(find.byIcon(Icons.directions_outlined), findsWidgets);
     expect(find.byType(IconButton), findsNothing);
   });
 

@@ -40,10 +40,10 @@ class PaymentMethodsCard extends StatelessWidget {
 }
 
 String methodName(AppLocalizations l10n, PaymentMethod method) => switch (method) {
-      PaymentMethod.card => l10n.paymentMethodCard,
-      PaymentMethod.orangeMoney => l10n.paymentMethodOrangeMoney,
-      PaymentMethod.moovMoney => l10n.paymentMethodMoovMoney,
-    };
+  PaymentMethod.card => l10n.paymentMethodCard,
+  PaymentMethod.orangeMoney => l10n.paymentMethodOrangeMoney,
+  PaymentMethod.moovMoney => l10n.paymentMethodMoovMoney,
+};
 
 class _PaymentMethodRow extends StatelessWidget {
   const _PaymentMethodRow({
@@ -68,10 +68,7 @@ class _PaymentMethodRow extends StatelessWidget {
       child: AmansiTappable(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: PaymentMethodsCard._rowPadding,
-            vertical: AmansiSpacing.m,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: PaymentMethodsCard._rowPadding, vertical: AmansiSpacing.m),
           child: Row(
             children: [
               Container(

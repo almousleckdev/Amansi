@@ -35,14 +35,16 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       }
     });
     return Scaffold(
-      backgroundColor: AmansiColors.surfaceMuted,
+      backgroundColor: AmansiColors.surface,
       appBar: AmansiAppBar(title: l10n.notificationsTitle),
       body: list.when(
         loading: () => const Padding(padding: EdgeInsets.all(AmansiSpacing.m), child: ShimmerCard()),
         error: (error, _) => ErrorRetryView(error: error, onRetry: () => ref.invalidate(notificationsProvider)),
         data: (page) {
           if (page.items.isEmpty) {
-            return Center(child: Text(l10n.noNotifications, style: const TextStyle(color: AmansiColors.textMuted)));
+            return Center(
+              child: Text(l10n.noNotifications, style: const TextStyle(color: AmansiColors.textMuted)),
+            );
           }
           final now = DateTime.now();
           return AmansiRefreshableList(

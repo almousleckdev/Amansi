@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/cart/presentation/providers/cart_provider.dart';
 
@@ -12,7 +13,7 @@ void main() {
   setUp(() {
     repository = FakeCartRepository();
     container = ProviderContainer(
-      overrides: [cartRepositoryProvider.overrideWithValue(repository)],
+      overrides: [isSignedInProvider.overrideWithValue(true), cartRepositoryProvider.overrideWithValue(repository)],
     );
     addTearDown(container.dispose);
   });
@@ -28,12 +29,9 @@ void main() {
   test('adding an item replaces the state with the cart the backend returns', () async {
     await container.read(cartProvider.future);
 
-    await container.read(cartProvider.notifier).addItem(
-          locationId: 'loc-1',
-          productId: 'p-1',
-          optionIds: const ['o-1'],
-          quantity: 3,
-        );
+    await container
+        .read(cartProvider.notifier)
+        .addItem(locationId: 'loc-1', productId: 'p-1', optionIds: const ['o-1'], quantity: 3);
 
     expect(container.read(cartProvider).requireValue.itemCount, 3);
     expect(repository.addCalls.single.optionIds, ['o-1']);
@@ -45,12 +43,9 @@ void main() {
     repository.addError = Exception('boom');
 
     await expectLater(
-      container.read(cartProvider.notifier).addItem(
-            locationId: 'loc-1',
-            productId: 'p-1',
-            optionIds: const [],
-            quantity: 1,
-          ),
+      container
+          .read(cartProvider.notifier)
+          .addItem(locationId: 'loc-1', productId: 'p-1', optionIds: const [], quantity: 1),
       throwsException,
     );
 
@@ -68,7 +63,12 @@ void main() {
   });
 
   test('changing a quantity replaces the state with the cart the backend returns', () async {
-    repository.cart = buildCart(lines: [buildLine(id: 'l1'), buildLine(id: 'l2')]);
+    repository.cart = buildCart(
+      lines: [
+        buildLine(id: 'l1'),
+        buildLine(id: 'l2'),
+      ],
+    );
     await container.read(cartProvider.future);
 
     await container.read(cartProvider.notifier).changeQuantity('l1', 4);
@@ -78,7 +78,12 @@ void main() {
   });
 
   test('removing a line leaves the others', () async {
-    repository.cart = buildCart(lines: [buildLine(id: 'l1'), buildLine(id: 'l2')]);
+    repository.cart = buildCart(
+      lines: [
+        buildLine(id: 'l1'),
+        buildLine(id: 'l2'),
+      ],
+    );
     await container.read(cartProvider.future);
 
     await container.read(cartProvider.notifier).removeLine('l1');

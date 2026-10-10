@@ -62,8 +62,7 @@ import 'app_localizations_fr.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,8 +70,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -84,19 +82,15 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('fr'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('fr')];
 
   /// No description provided for @appName.
   ///
@@ -350,12 +344,6 @@ abstract class AppLocalizations {
   /// **'Pour continuer, veuillez vérifier votre numéro de téléphone.'**
   String get linkPhoneDescription;
 
-  /// No description provided for @featureComingSoonMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Cette fonctionnalité arrive bientôt'**
-  String get featureComingSoonMessage;
-
   /// No description provided for @homeTabLabel.
   ///
   /// In fr, this message translates to:
@@ -584,6 +572,24 @@ abstract class AppLocalizations {
   /// **'Le code est incorrect. Demandez-le de nouveau au client.'**
   String get errorWrongDeliveryCode;
 
+  /// No description provided for @deliveryCodeLockedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code de livraison verrouillé'**
+  String get deliveryCodeLockedTitle;
+
+  /// No description provided for @deliveryCodeLockedChatSupport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discuter avec le support Amansi'**
+  String get deliveryCodeLockedChatSupport;
+
+  /// No description provided for @deliveryCodeLockedCallSupport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler le support'**
+  String get deliveryCodeLockedCallSupport;
+
   /// No description provided for @errorDeliveryCodeLocked.
   ///
   /// In fr, this message translates to:
@@ -721,6 +727,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Raison'**
   String get deliveryDetailsReason;
+
+  /// No description provided for @chatAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message'**
+  String get chatAction;
+
+  /// No description provided for @chatTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages'**
+  String get chatTooltip;
+
+  /// No description provided for @chatUnavailableMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette conversation n\'est pas disponible pour le moment.'**
+  String get chatUnavailableMessage;
 
   /// No description provided for @cancelAction.
   ///
@@ -1106,6 +1130,30 @@ abstract class AppLocalizations {
   /// **'Livraison #{reference}'**
   String transactionDelivery(String reference);
 
+  /// No description provided for @transactionTip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourboire · #{reference}'**
+  String transactionTip(String reference);
+
+  /// No description provided for @earningsTipsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourboires {amount}'**
+  String earningsTipsLabel(String amount);
+
+  /// No description provided for @notificationTipTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourboire reçu'**
+  String get notificationTipTitle;
+
+  /// No description provided for @notificationTipBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison #{reference} • {amount}'**
+  String notificationTipBody(String reference, String amount);
+
   /// No description provided for @transactionWithdrawal.
   ///
   /// In fr, this message translates to:
@@ -1364,6 +1412,12 @@ abstract class AppLocalizations {
   /// **'Conditions d\'utilisation'**
   String get termsTitle;
 
+  /// No description provided for @linkOpenFailedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir le lien. Vérifiez votre connexion et réessayez.'**
+  String get linkOpenFailedMessage;
+
   /// No description provided for @logoutAction.
   ///
   /// In fr, this message translates to:
@@ -1381,6 +1435,720 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Voulez-vous vraiment vous déconnecter ?'**
   String get logoutConfirmMessage;
+
+  /// No description provided for @deleteAccountAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer le compte'**
+  String get deleteAccountAction;
+
+  /// No description provided for @deleteAccountConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer votre compte ?'**
+  String get deleteAccountConfirmTitle;
+
+  /// No description provided for @deleteAccountConfirmMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cela efface définitivement votre compte et vos données personnelles : nom, numéro de téléphone, pièces d\'identité et documents du véhicule, photos, messages et coordonnées de paiement. Vos livraisons et paiements passés sont conservés sous forme anonyme pour la comptabilité. Cette action est irréversible.'**
+  String get deleteAccountConfirmMessage;
+
+  /// No description provided for @deleteAccountPasswordMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cela efface définitivement votre compte et vos données personnelles. Saisissez votre mot de passe pour confirmer. Cette action est irréversible.'**
+  String get deleteAccountPasswordMessage;
+
+  /// No description provided for @deleteAccountPasswordLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe'**
+  String get deleteAccountPasswordLabel;
+
+  /// No description provided for @errorPasswordConfirmationFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le mot de passe est incorrect. Votre compte n’a pas été supprimé.'**
+  String get errorPasswordConfirmationFailed;
+
+  /// No description provided for @errorDeleteBlockedActiveDelivery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas supprimer votre compte pendant une livraison. Terminez-la d\'abord, puis réessayez.'**
+  String get errorDeleteBlockedActiveDelivery;
+
+  /// No description provided for @errorDeleteBlockedUnpaidEarnings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas supprimer votre compte tant que des gains attendent d\'être versés. Retirez votre solde et attendez que les retraits en cours soient payés, puis réessayez.'**
+  String get errorDeleteBlockedUnpaidEarnings;
+
+  /// No description provided for @guestSignInAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se connecter ou postuler'**
+  String get guestSignInAction;
+
+  /// No description provided for @guestHomeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gagnez de l\'argent en livrant avec Amansi'**
+  String get guestHomeTitle;
+
+  /// No description provided for @guestHomeSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez vos horaires, livrez des repas autour de vous et retirez vos gains.'**
+  String get guestHomeSubtitle;
+
+  /// No description provided for @guestStepApply.
+  ///
+  /// In fr, this message translates to:
+  /// **'Postulez avec votre numéro de téléphone et vos documents'**
+  String get guestStepApply;
+
+  /// No description provided for @guestStepReview.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notre équipe vérifie votre candidature'**
+  String get guestStepReview;
+
+  /// No description provided for @guestStepEarn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passez en ligne, acceptez des livraisons et soyez payé'**
+  String get guestStepEarn;
+
+  /// No description provided for @guestOrdersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos livraisons apparaîtront ici'**
+  String get guestOrdersTitle;
+
+  /// No description provided for @guestOrdersMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour voir les livraisons que vous avez effectuées.'**
+  String get guestOrdersMessage;
+
+  /// No description provided for @guestEarningsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos gains apparaîtront ici'**
+  String get guestEarningsTitle;
+
+  /// No description provided for @guestEarningsMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour suivre votre solde et retirer vos gains.'**
+  String get guestEarningsMessage;
+
+  /// No description provided for @guestProfileTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bienvenue sur Amansi'**
+  String get guestProfileTitle;
+
+  /// No description provided for @guestProfileMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous ou postulez pour devenir livreur.'**
+  String get guestProfileMessage;
+
+  /// No description provided for @editProfileTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier mon profil'**
+  String get editProfileTitle;
+
+  /// No description provided for @editProfileRow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier mon profil'**
+  String get editProfileRow;
+
+  /// No description provided for @profilePhotoChangeAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer la photo'**
+  String get profilePhotoChangeAction;
+
+  /// No description provided for @photoFromCamera.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre une photo'**
+  String get photoFromCamera;
+
+  /// No description provided for @photoFromGallery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir dans la galerie'**
+  String get photoFromGallery;
+
+  /// No description provided for @profileLocationTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où vous travaillez'**
+  String get profileLocationTitle;
+
+  /// No description provided for @provinceLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Province'**
+  String get provinceLabel;
+
+  /// No description provided for @cityLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville'**
+  String get cityLabel;
+
+  /// No description provided for @profileVehicleTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Véhicule'**
+  String get profileVehicleTitle;
+
+  /// No description provided for @vehicleColorLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couleur du véhicule'**
+  String get vehicleColorLabel;
+
+  /// No description provided for @emergencyContactTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contact d\'urgence'**
+  String get emergencyContactTitle;
+
+  /// No description provided for @emergencyNameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get emergencyNameLabel;
+
+  /// No description provided for @emergencyRelationshipLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien de parenté'**
+  String get emergencyRelationshipLabel;
+
+  /// No description provided for @emergencyPhoneLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de téléphone'**
+  String get emergencyPhoneLabel;
+
+  /// No description provided for @emergencyAddressLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse (facultatif)'**
+  String get emergencyAddressLabel;
+
+  /// No description provided for @profileSavedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil mis à jour'**
+  String get profileSavedMessage;
+
+  /// No description provided for @photoUpdatedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo mise à jour'**
+  String get photoUpdatedMessage;
+
+  /// No description provided for @checkedInfoTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifié par Amansi'**
+  String get checkedInfoTitle;
+
+  /// No description provided for @checkedInfoNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre nom, votre pièce d\'identité, le type de véhicule, la plaque et vos documents ont été vérifiés par notre équipe. Pour les modifier, envoyez une demande et nous vérifierons les nouvelles informations.'**
+  String get checkedInfoNote;
+
+  /// No description provided for @checkedNameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get checkedNameLabel;
+
+  /// No description provided for @checkedPhoneLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone'**
+  String get checkedPhoneLabel;
+
+  /// No description provided for @checkedVehicleLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Véhicule'**
+  String get checkedVehicleLabel;
+
+  /// No description provided for @requestChangeAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demander une modification'**
+  String get requestChangeAction;
+
+  /// No description provided for @requestChangeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demander une modification'**
+  String get requestChangeTitle;
+
+  /// No description provided for @requestChangeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dites-nous ce qu\'il faut changer, par exemple votre plaque ou votre pièce d\'identité.'**
+  String get requestChangeHint;
+
+  /// No description provided for @requiredFieldMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Obligatoire'**
+  String get requiredFieldMessage;
+
+  /// No description provided for @onbDocCommercialPermit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Permis commercial'**
+  String get onbDocCommercialPermit;
+
+  /// No description provided for @docStatusValid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valide'**
+  String get docStatusValid;
+
+  /// No description provided for @docStatusExpiringSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expire bientôt'**
+  String get docStatusExpiringSoon;
+
+  /// No description provided for @docStatusExpired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expiré'**
+  String get docStatusExpired;
+
+  /// No description provided for @docStatusNoExpiry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans date d\'expiration'**
+  String get docStatusNoExpiry;
+
+  /// No description provided for @docStatusMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manquant'**
+  String get docStatusMissing;
+
+  /// No description provided for @docExpiresOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expire le {date}'**
+  String docExpiresOn(Object date);
+
+  /// No description provided for @docUploadNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer un nouveau'**
+  String get docUploadNew;
+
+  /// No description provided for @docAddExpiry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter la date d\'expiration'**
+  String get docAddExpiry;
+
+  /// No description provided for @docPickExpiryDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get docPickExpiryDone;
+
+  /// No description provided for @docRenewedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Document envoyé. Notre équipe a été prévenue.'**
+  String get docRenewedMessage;
+
+  /// No description provided for @docExpirySavedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date d\'expiration enregistrée'**
+  String get docExpirySavedMessage;
+
+  /// No description provided for @docsIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gardez vos documents à jour pour pouvoir continuer à livrer. Envoyez un nouveau document dès qu\'il est renouvelé.'**
+  String get docsIntro;
+
+  /// No description provided for @docIdentityNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre pièce d\'identité a été vérifiée par notre équipe. Pour la changer, envoyez une demande.'**
+  String get docIdentityNote;
+
+  /// No description provided for @notificationSettingsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages des notifications'**
+  String get notificationSettingsTitle;
+
+  /// No description provided for @pushToggleTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications push'**
+  String get pushToggleTitle;
+
+  /// No description provided for @pushToggleSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelles livraisons, gains, retraits et messages'**
+  String get pushToggleSubtitle;
+
+  /// No description provided for @pushStatusAllowed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisées sur ce téléphone'**
+  String get pushStatusAllowed;
+
+  /// No description provided for @pushStatusBlocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bloquées dans les réglages du téléphone'**
+  String get pushStatusBlocked;
+
+  /// No description provided for @pushStatusNotAsked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre téléphone n\'a pas encore été sollicité'**
+  String get pushStatusNotAsked;
+
+  /// No description provided for @pushBlockedHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les notifications sont bloquées pour Amansi Livreur sur ce téléphone. Activez-les dans les réglages du téléphone pour recevoir les nouvelles livraisons.'**
+  String get pushBlockedHint;
+
+  /// No description provided for @pushOffWarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tant que les notifications sont désactivées, vous ne serez pas prévenu des nouvelles livraisons lorsque l\'application est fermée.'**
+  String get pushOffWarning;
+
+  /// No description provided for @openPhoneSettingsAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir les réglages du téléphone'**
+  String get openPhoneSettingsAction;
+
+  /// No description provided for @onbContinue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer'**
+  String get onbContinue;
+
+  /// No description provided for @onbPersonalTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations personnelles'**
+  String get onbPersonalTitle;
+
+  /// No description provided for @onbPersonalIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez votre prénom et votre nom exactement comme sur votre carte d\'identité ou votre passeport.'**
+  String get onbPersonalIntro;
+
+  /// No description provided for @onbFirstName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prénom'**
+  String get onbFirstName;
+
+  /// No description provided for @onbLastName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get onbLastName;
+
+  /// No description provided for @onbProvince.
+  ///
+  /// In fr, this message translates to:
+  /// **'Province'**
+  String get onbProvince;
+
+  /// No description provided for @onbCity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville'**
+  String get onbCity;
+
+  /// No description provided for @onbEmergencyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contact d\'urgence'**
+  String get onbEmergencyTitle;
+
+  /// No description provided for @onbContactName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du contact'**
+  String get onbContactName;
+
+  /// No description provided for @onbRelationship.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien de parenté (ex. : frère)'**
+  String get onbRelationship;
+
+  /// No description provided for @onbContactPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de téléphone du contact'**
+  String get onbContactPhone;
+
+  /// No description provided for @onbNationalId.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de carte d\'identité'**
+  String get onbNationalId;
+
+  /// No description provided for @onbVehicleType.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type de véhicule'**
+  String get onbVehicleType;
+
+  /// No description provided for @onbVehicleBike.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moto / Scooter'**
+  String get onbVehicleBike;
+
+  /// No description provided for @onbPlate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de plaque'**
+  String get onbPlate;
+
+  /// No description provided for @onbColor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couleur du véhicule'**
+  String get onbColor;
+
+  /// No description provided for @onbDocsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer vos documents'**
+  String get onbDocsTitle;
+
+  /// No description provided for @onbDocsIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fournissez des photos nettes des documents suivants.'**
+  String get onbDocsIntro;
+
+  /// No description provided for @onbDocPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo personnelle'**
+  String get onbDocPhoto;
+
+  /// No description provided for @onbDocPhotoHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une photo nette de votre visage'**
+  String get onbDocPhotoHint;
+
+  /// No description provided for @onbDocIdFront.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte d\'identité - Recto'**
+  String get onbDocIdFront;
+
+  /// No description provided for @onbDocIdFrontHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recto de votre pièce d\'identité valide'**
+  String get onbDocIdFrontHint;
+
+  /// No description provided for @onbDocIdBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte d\'identité - Verso'**
+  String get onbDocIdBack;
+
+  /// No description provided for @onbDocIdBackHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Verso de votre pièce d\'identité valide'**
+  String get onbDocIdBackHint;
+
+  /// No description provided for @onbDocLicenseFront.
+  ///
+  /// In fr, this message translates to:
+  /// **'Permis de conduire - Recto'**
+  String get onbDocLicenseFront;
+
+  /// No description provided for @onbDocLicenseFrontHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recto de votre permis de conduire valide'**
+  String get onbDocLicenseFrontHint;
+
+  /// No description provided for @onbDocLicenseBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Permis de conduire - Verso'**
+  String get onbDocLicenseBack;
+
+  /// No description provided for @onbDocLicenseBackHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Verso de votre permis de conduire valide'**
+  String get onbDocLicenseBackHint;
+
+  /// No description provided for @onbDocRegistration.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte grise'**
+  String get onbDocRegistration;
+
+  /// No description provided for @onbDocRegistrationHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Document d\'immatriculation officiel'**
+  String get onbDocRegistrationHint;
+
+  /// No description provided for @onbDocInsurance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Assurance du véhicule'**
+  String get onbDocInsurance;
+
+  /// No description provided for @onbDocInsuranceHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attestation d\'assurance valide'**
+  String get onbDocInsuranceHint;
+
+  /// No description provided for @onbCreatePassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un mot de passe'**
+  String get onbCreatePassword;
+
+  /// No description provided for @onbPasswordIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce mot de passe servira à vous connecter à votre compte livreur.'**
+  String get onbPasswordIntro;
+
+  /// No description provided for @onbConfirmPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer le mot de passe'**
+  String get onbConfirmPassword;
+
+  /// No description provided for @onbPasswordMismatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les mots de passe ne correspondent pas'**
+  String get onbPasswordMismatch;
+
+  /// No description provided for @onbAgreeTerms.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'accepte les Conditions d\'utilisation'**
+  String get onbAgreeTerms;
+
+  /// No description provided for @onbAgreePrivacy.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'accepte la Politique de confidentialité'**
+  String get onbAgreePrivacy;
+
+  /// No description provided for @onbAgreeConduct.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'accepte le Code de conduite'**
+  String get onbAgreeConduct;
+
+  /// No description provided for @onbAgreeStanding.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je déclare être en règle'**
+  String get onbAgreeStanding;
+
+  /// No description provided for @onbSubmit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer ma candidature'**
+  String get onbSubmit;
+
+  /// No description provided for @onbRejectedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Candidature refusée'**
+  String get onbRejectedTitle;
+
+  /// No description provided for @onbRejectedIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre candidature n\'a pas été approuvée pour la raison suivante :'**
+  String get onbRejectedIntro;
+
+  /// No description provided for @onbSuspendedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte suspendu'**
+  String get onbSuspendedTitle;
+
+  /// No description provided for @onbSuspendedIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte a été suspendu pour la raison suivante :'**
+  String get onbSuspendedIntro;
+
+  /// No description provided for @onbDeactivatedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte désactivé'**
+  String get onbDeactivatedTitle;
+
+  /// No description provided for @onbDeactivatedIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte a été désactivé pour la raison suivante :'**
+  String get onbDeactivatedIntro;
+
+  /// No description provided for @onbContactSupport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez contacter le support pour plus de détails.'**
+  String get onbContactSupport;
+
+  /// No description provided for @onbWaitingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente d\'approbation'**
+  String get onbWaitingTitle;
+
+  /// No description provided for @onbWaitingMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre inscription a été envoyée et vos documents sont en cours de vérification.\n\nVous serez prévenu dès que votre compte sera approuvé. Vous ne pouvez pas faire de livraisons avant l\'approbation.'**
+  String get onbWaitingMessage;
 
   /// No description provided for @languageFrench.
   ///
@@ -1459,6 +2227,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Le client a annulé cette livraison.'**
   String get deliveryCancelledMessage;
+
+  /// No description provided for @notificationDeliveryAssignedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison assignée'**
+  String get notificationDeliveryAssignedTitle;
+
+  /// No description provided for @notificationDeliveryAssignedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Amansi vous a assigné la commande {reference}.'**
+  String notificationDeliveryAssignedBody(Object reference);
+
+  /// No description provided for @notificationCodeUnlockedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code de livraison débloqué'**
+  String get notificationCodeUnlockedTitle;
+
+  /// No description provided for @notificationCodeUnlockedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez saisir de nouveau le code de la commande {reference}.'**
+  String notificationCodeUnlockedBody(Object reference);
 
   /// No description provided for @notificationUnknownTitle.
   ///
@@ -1718,72 +2510,6 @@ abstract class AppLocalizations {
   /// **'Ouvrez Profil > Aide et support, puis appelez-nous ou décrivez votre problème.'**
   String get faqAnswer4;
 
-  /// No description provided for @termsSection1.
-  ///
-  /// In fr, this message translates to:
-  /// **'1. Acceptation des conditions'**
-  String get termsSection1;
-
-  /// No description provided for @termsSection2.
-  ///
-  /// In fr, this message translates to:
-  /// **'2. Règles de sécurité'**
-  String get termsSection2;
-
-  /// No description provided for @termsSection3.
-  ///
-  /// In fr, this message translates to:
-  /// **'3. Responsabilités du conducteur'**
-  String get termsSection3;
-
-  /// No description provided for @termsSection4.
-  ///
-  /// In fr, this message translates to:
-  /// **'4. Paiements et commissions'**
-  String get termsSection4;
-
-  /// No description provided for @termsSection5.
-  ///
-  /// In fr, this message translates to:
-  /// **'5. Résiliation'**
-  String get termsSection5;
-
-  /// No description provided for @termsBody1.
-  ///
-  /// In fr, this message translates to:
-  /// **'En utilisant l\'application Amansi Livreur, vous acceptez les présentes conditions.'**
-  String get termsBody1;
-
-  /// No description provided for @termsBody2.
-  ///
-  /// In fr, this message translates to:
-  /// **'Respectez le code de la route et les règles de sécurité à chaque livraison.'**
-  String get termsBody2;
-
-  /// No description provided for @termsBody3.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous livrez les commandes complètes, dans les délais, et traitez les clients et les restaurants avec respect.'**
-  String get termsBody3;
-
-  /// No description provided for @termsBody4.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vos gains correspondent aux frais de livraison moins la commission Amansi indiquée dans l\'application.'**
-  String get termsBody4;
-
-  /// No description provided for @termsBody5.
-  ///
-  /// In fr, this message translates to:
-  /// **'Amansi peut suspendre ou clore un compte en cas de non-respect des conditions.'**
-  String get termsBody5;
-
-  /// No description provided for @termsDraftNote.
-  ///
-  /// In fr, this message translates to:
-  /// **'Texte provisoire, en attente de validation.'**
-  String get termsDraftNote;
-
   /// No description provided for @emergencyTitle.
   ///
   /// In fr, this message translates to:
@@ -2025,8 +2751,7 @@ abstract class AppLocalizations {
   String get resubmitUploadFailed;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -2035,8 +2760,7 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'fr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'fr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

@@ -13,14 +13,10 @@ class AuthInterceptor extends Interceptor {
   Future<void>? _expiryInFlight;
 
   static bool _needsAutoAuth(RequestOptions options) =>
-      options.path.startsWith('/api/v1/customer/') &&
-      !options.path.contains('/customer/auth/');
+      options.path.startsWith('/api/v1/customer/') && !options.path.contains('/customer/auth/');
 
   @override
-  void onRequest(
-    RequestOptions options,
-    RequestInterceptorHandler handler,
-  ) async {
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
     if (_needsAutoAuth(options) && options.headers['Authorization'] == null) {
       final token = await _tokenStore.readAccessToken();
       if (token != null) {
@@ -85,9 +81,7 @@ class AuthInterceptor extends Interceptor {
   }
 
   Future<TokenPair> _refresh() {
-    return _refreshInFlight ??= _performRefresh().whenComplete(
-      () => _refreshInFlight = null,
-    );
+    return _refreshInFlight ??= _performRefresh().whenComplete(() => _refreshInFlight = null);
   }
 
   Future<TokenPair> _performRefresh() async {
@@ -95,15 +89,9 @@ class AuthInterceptor extends Interceptor {
     if (refreshToken == null) {
       throw StateError('no refresh token stored');
     }
-    final response = await _dio.post<dynamic>(
-      '/api/v1/customer/auth/refresh',
-      data: {'refreshToken': refreshToken},
-    );
+    final response = await _dio.post<dynamic>('/api/v1/customer/auth/refresh', data: {'refreshToken': refreshToken});
     final pair = TokenPair.fromJson(response.data as Map<String, dynamic>);
-    await _tokenStore.saveTokenPair(
-      accessToken: pair.accessToken,
-      refreshToken: pair.refreshToken,
-    );
+    await _tokenStore.saveTokenPair(accessToken: pair.accessToken, refreshToken: pair.refreshToken);
     return pair;
   }
 }

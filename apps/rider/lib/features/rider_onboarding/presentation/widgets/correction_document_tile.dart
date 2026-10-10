@@ -36,7 +36,10 @@ class CorrectionDocumentTile extends StatelessWidget {
         ),
         trailing: uploading
             ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator.adaptive(strokeWidth: 2))
-            : Text(actionLabel, style: const TextStyle(color: AmansiColors.primary, fontWeight: FontWeight.w600)),
+            : Text(
+                actionLabel,
+                style: const TextStyle(color: AmansiColors.primary, fontWeight: FontWeight.w600),
+              ),
         onTap: uploading ? null : onTap,
       ),
     );

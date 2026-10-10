@@ -13,15 +13,15 @@ class BookingItemDto {
   });
 
   factory BookingItemDto.fromJson(Map<String, dynamic> json) => BookingItemDto(
-        productId: json['productId'] as String,
-        productName: json['productName'] as String,
-        imageUrl: json['imageUrl'] as String?,
-        optionIds: _optionField(json, 'id'),
-        optionNames: _optionField(json, 'name'),
-        quantity: (json['quantity'] as num).toInt(),
-        unitPrice: MoneyDto.fromJson(json['unitPrice'] as Map<String, dynamic>),
-        lineTotal: MoneyDto.fromJson(json['lineTotal'] as Map<String, dynamic>),
-      );
+    productId: json['productId'] as String,
+    productName: json['productName'] as String,
+    imageUrl: json['imageUrl'] as String?,
+    optionIds: _optionField(json, 'id'),
+    optionNames: _optionField(json, 'name'),
+    quantity: (json['quantity'] as num).toInt(),
+    unitPrice: MoneyDto.fromJson(json['unitPrice'] as Map<String, dynamic>),
+    lineTotal: MoneyDto.fromJson(json['lineTotal'] as Map<String, dynamic>),
+  );
 
   static List<String> _optionField(Map<String, dynamic> json, String field) =>
       (json['options'] as List).map((option) => (option as Map<String, dynamic>)[field] as String).toList();

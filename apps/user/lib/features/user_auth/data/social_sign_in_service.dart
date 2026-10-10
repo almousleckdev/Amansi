@@ -3,8 +3,13 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'social_sign_in_cancelled_exception.dart';
 
 class SocialSignInService {
-  SocialSignInService({GoogleSignIn? googleSignIn})
-      : _googleSignIn = googleSignIn ?? GoogleSignIn(scopes: const ['email']);
+  SocialSignInService({String serverClientId = '', GoogleSignIn? googleSignIn})
+    : _googleSignIn =
+          googleSignIn ??
+          GoogleSignIn(
+            scopes: const ['email', 'profile'],
+            serverClientId: serverClientId.isEmpty ? null : serverClientId,
+          );
 
   final GoogleSignIn _googleSignIn;
 

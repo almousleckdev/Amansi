@@ -19,8 +19,7 @@ class OffersSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final localeName = Localizations.localeOf(context).languageCode;
-    final locations =
-        ref.watch(nearbyStorefrontListProvider).valueOrNull ?? const [];
+    final locations = ref.watch(nearbyStorefrontListProvider).valueOrNull ?? const [];
     final offers = ref.watch(nearbyOffersProvider).valueOrNull ?? const {};
     final featured = featuredOffers(l10n, locations, offers, localeName);
     if (featured.isEmpty) return const SizedBox.shrink();
@@ -28,12 +27,7 @@ class OffersSection extends ConsumerWidget {
     final others = featured.skip(1).toList();
     return Container(
       key: const Key('offers-section'),
-      margin: const EdgeInsets.fromLTRB(
-        AmansiSpacing.m,
-        AmansiSpacing.m,
-        AmansiSpacing.m,
-        0,
-      ),
+      margin: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.m, AmansiSpacing.m, 0),
       padding: const EdgeInsets.fromLTRB(
         AmansiSpacing.m - 4,
         AmansiSpacing.m,
@@ -72,14 +66,8 @@ class OffersSection extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         for (var index = 0; index < others.length; index++) ...[
-                          if (index > 0)
-                            const SizedBox(
-                              height: AmansiSpacing.s + AmansiSpacing.xs,
-                            ),
-                          SizedBox(
-                            height: 108,
-                            child: _DealCard(offer: others[index]),
-                          ),
+                          if (index > 0) const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
+                          SizedBox(height: 108, child: _DealCard(offer: others[index])),
                         ],
                       ],
                     ),
@@ -95,11 +83,7 @@ class OffersSection extends ConsumerWidget {
 }
 
 void _open(BuildContext context, FeaturedOffer offer) {
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => RestaurantScreen(locationId: offer.location.id),
-    ),
-  );
+  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RestaurantScreen(locationId: offer.location.id)));
 }
 
 class _Header extends StatelessWidget {
@@ -113,11 +97,7 @@ class _Header extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Row(
       children: [
-        const AmansiIcon(
-          AmansiIcons.speed,
-          color: AmansiColors.danger,
-          size: 24,
-        ),
+        const AmansiIcon(AmansiIcons.speed, color: AmansiColors.danger, size: 24),
         const SizedBox(width: 2),
         Flexible(
           flex: 2,
@@ -145,28 +125,17 @@ class _Header extends StatelessWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   color: AmansiColors.danger.withValues(alpha: 0.07),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: AmansiColors.danger.withValues(alpha: 0.3),
-                  ),
+                  border: Border.all(color: AmansiColors.danger.withValues(alpha: 0.3)),
                 ),
                 child: Text(
-                  best.code == null
-                      ? best.label
-                      : l10n.offersUseCode(best.code!),
+                  best.code == null ? best.label : l10n.offersUseCode(best.code!),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AmansiColors.danger,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: const TextStyle(color: AmansiColors.danger, fontSize: 13, fontWeight: FontWeight.w700),
                 ),
               ),
             ),
@@ -176,18 +145,8 @@ class _Header extends StatelessWidget {
           onTap: onSeeAll,
           child: Row(
             children: [
-              Text(
-                l10n.offersSectionMore,
-                style: const TextStyle(
-                  color: AmansiColors.textMuted,
-                  fontSize: 14,
-                ),
-              ),
-              const AmansiIcon(
-                AmansiIcons.chevronRight,
-                color: AmansiColors.textMuted,
-                size: 18,
-              ),
+              Text(l10n.offersSectionMore, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14)),
+              const AmansiIcon(AmansiIcons.chevronRight, color: AmansiColors.textMuted, size: 18),
             ],
           ),
         ),
@@ -204,8 +163,7 @@ class _FeaturedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final logo =
-        offer.location.businessLogoUrl ?? offer.location.businessCoverImageUrl;
+    final logo = offer.location.businessLogoUrl ?? offer.location.businessCoverImageUrl;
     return AmansiTappable(
       onTap: () => _open(context, offer),
       child: Container(
@@ -221,11 +179,7 @@ class _FeaturedCard extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              AmansiColors.primarySoft,
-              AmansiColors.primary,
-              _deepGreen,
-            ],
+            colors: [AmansiColors.primarySoft, AmansiColors.primary, _deepGreen],
             stops: [0, 0.45, 1],
           ),
         ),
@@ -234,17 +188,10 @@ class _FeaturedCard extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: _gold,
-                borderRadius: BorderRadius.circular(5),
-              ),
+              decoration: BoxDecoration(color: _gold, borderRadius: BorderRadius.circular(5)),
               child: Text(
                 l10n.offersTopDeal,
-                style: const TextStyle(
-                  color: _deepGreen,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: const TextStyle(color: _deepGreen, fontSize: 11, fontWeight: FontWeight.w800),
               ),
             ),
             const SizedBox(height: AmansiSpacing.s),
@@ -252,12 +199,7 @@ class _FeaturedCard extends StatelessWidget {
               offer.location.businessDisplayName,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: _gold,
-                fontSize: 19,
-                fontWeight: FontWeight.w800,
-                height: 1.15,
-              ),
+              style: const TextStyle(color: _gold, fontSize: 19, fontWeight: FontWeight.w800, height: 1.15),
             ),
             const SizedBox(height: AmansiSpacing.s),
             Container(
@@ -270,11 +212,7 @@ class _FeaturedCard extends StatelessWidget {
                 offer.label,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AmansiColors.surface,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: const TextStyle(color: AmansiColors.surface, fontSize: 13, fontWeight: FontWeight.w700),
               ),
             ),
             const Spacer(),
@@ -295,24 +233,16 @@ class _FeaturedCard extends StatelessWidget {
                         color: _deepGreen,
                         border: Border.all(color: _gold, width: 2),
                       ),
-                      child: ClipOval(
-                        child: AmansiImageTile(url: logo, size: 74),
-                      ),
+                      child: ClipOval(child: AmansiImageTile(url: logo, size: 74)),
                     ),
                     Positioned(
                       bottom: 0,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 2,
-                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
                         decoration: BoxDecoration(
                           color: AmansiColors.danger,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: AmansiColors.surface,
-                            width: 1.5,
-                          ),
+                          border: Border.all(color: AmansiColors.surface, width: 1.5),
                         ),
                         child: Text(
                           l10n.openStatusLabel,
@@ -341,19 +271,11 @@ class _FeaturedCard extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const AmansiIcon(
-                      AmansiIcons.restaurant,
-                      color: _gold,
-                      size: 18,
-                    ),
+                    const AmansiIcon(AmansiIcons.restaurant, color: _gold, size: 18),
                     const SizedBox(width: 6),
                     Text(
                       l10n.offersOrderNow,
-                      style: const TextStyle(
-                        color: AmansiColors.surface,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: const TextStyle(color: AmansiColors.surface, fontSize: 14, fontWeight: FontWeight.w700),
                     ),
                   ],
                 ),
@@ -374,9 +296,7 @@ class _DealCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final badge = offer.code != null
-        ? l10n.offerChipCode(offer.code!)
-        : _until(context, l10n, offer.until);
+    final badge = offer.code != null ? l10n.offerChipCode(offer.code!) : _until(context, l10n, offer.until);
     return AmansiTappable(
       onTap: () => _open(context, offer),
       child: Container(
@@ -385,9 +305,7 @@ class _DealCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xFFF5F9F8),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: AmansiColors.primary.withValues(alpha: 0.1),
-          ),
+          border: Border.all(color: AmansiColors.primary.withValues(alpha: 0.1)),
         ),
         child: Row(
           children: [
@@ -400,9 +318,7 @@ class _DealCard extends StatelessWidget {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(12),
                       child: AmansiImageTile(
-                        url:
-                            offer.location.businessCoverImageUrl ??
-                            offer.location.businessLogoUrl,
+                        url: offer.location.businessCoverImageUrl ?? offer.location.businessLogoUrl,
                         size: 76,
                       ),
                     ),
@@ -412,26 +328,16 @@ class _DealCard extends StatelessWidget {
                     left: 0,
                     child: Container(
                       constraints: const BoxConstraints(maxWidth: 70),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: const BoxDecoration(
                         color: AmansiColors.primary,
-                        borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(12),
-                          bottomRight: Radius.circular(8),
-                        ),
+                        borderRadius: BorderRadius.only(topLeft: Radius.circular(12), bottomRight: Radius.circular(8)),
                       ),
                       child: Text(
                         offer.location.businessDisplayName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AmansiColors.surface,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: const TextStyle(color: AmansiColors.surface, fontSize: 10, fontWeight: FontWeight.w700),
                       ),
                     ),
                   ),
@@ -458,10 +364,7 @@ class _DealCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   if (badge != null)
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
                         color: AmansiColors.danger.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(5),
@@ -470,11 +373,7 @@ class _DealCard extends StatelessWidget {
                         badge,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AmansiColors.danger,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: const TextStyle(color: AmansiColors.danger, fontSize: 11, fontWeight: FontWeight.w700),
                       ),
                     ),
                   const SizedBox(height: 2),
@@ -482,11 +381,7 @@ class _DealCard extends StatelessWidget {
                     offer.shortLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AmansiColors.danger,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: const TextStyle(color: AmansiColors.danger, fontSize: 20, fontWeight: FontWeight.w800),
                   ),
                 ],
               ),
@@ -499,8 +394,6 @@ class _DealCard extends StatelessWidget {
 
   String? _until(BuildContext context, AppLocalizations l10n, DateTime? until) {
     if (until == null) return null;
-    return l10n.offerEnds(
-      MaterialLocalizations.of(context).formatShortDate(until.toLocal()),
-    );
+    return l10n.offerEnds(MaterialLocalizations.of(context).formatShortDate(until.toLocal()));
   }
 }

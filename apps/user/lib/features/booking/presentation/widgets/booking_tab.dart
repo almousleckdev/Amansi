@@ -1,3 +1,4 @@
+import '../../../user_auth/presentation/guest/require_sign_in.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,11 +22,9 @@ class BookingTab extends ConsumerWidget {
   final String locationId;
   final RestaurantMenuDto menu;
 
-  Future<void> _openForm(
-    BuildContext context,
-    WidgetRef ref, {
-    BookingDto? existing,
-  }) async {
+  Future<void> _openForm(BuildContext context, WidgetRef ref, {BookingDto? existing}) async {
+    if (!await requireSignIn(context, ref)) return;
+    if (!context.mounted) return;
     final phone = localDigitsOf(ref.read(customerProfileProvider).valueOrNull?.phoneNumber);
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
@@ -99,10 +98,8 @@ class BookingTab extends ConsumerWidget {
           const SizedBox(height: AmansiSpacing.l),
           bookings.when(
             loading: () => const ShimmerCard(),
-            error: (error, _) => ErrorRetryView(
-              error: error,
-              onRetry: () => ref.invalidate(locationBookingsProvider(locationId)),
-            ),
+            error: (error, _) =>
+                ErrorRetryView(error: error, onRetry: () => ref.invalidate(locationBookingsProvider(locationId))),
             data: (items) {
               final upcoming = items.where((booking) => booking.status.isOpen && booking.startsAt.isAfter(now));
               final past = items.where((booking) => !(booking.status.isOpen && booking.startsAt.isAfter(now)));

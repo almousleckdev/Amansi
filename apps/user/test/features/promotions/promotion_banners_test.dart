@@ -28,7 +28,9 @@ Future<ProviderContainer> _pump(
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const Scaffold(body: SingleChildScrollView(child: PromotionBanners(locationId: 'loc-1'))),
+        home: const Scaffold(
+          body: SingleChildScrollView(child: PromotionBanners(locationId: 'loc-1')),
+        ),
       ),
     ),
   );
@@ -36,18 +38,20 @@ Future<ProviderContainer> _pump(
   return container;
 }
 
-Finder _text(String expected) => find.byWidgetPredicate(
-      (widget) => widget is Text && widget.data?.replaceAll(RegExp(r'\s'), ' ') == expected,
-    );
+Finder _text(String expected) =>
+    find.byWidgetPredicate((widget) => widget is Text && widget.data?.replaceAll(RegExp(r'\s'), ' ') == expected);
 
 void main() {
   testWidgets('says what each automatic offer takes off', (tester) async {
-    await _pump(tester, promotions: [
-      buildPromotion(id: 'a', value: 1500),
-      buildPromotion(id: 'b', kind: 'FIXED', value: 1000, minimumOrder: 8000),
-      buildPromotion(id: 'c', target: 'DELIVERY_FEE', value: 10000),
-      buildPromotion(id: 'd', target: 'DELIVERY_FEE', kind: 'FIXED', value: 500, newCustomersOnly: true),
-    ]);
+    await _pump(
+      tester,
+      promotions: [
+        buildPromotion(id: 'a', value: 1500),
+        buildPromotion(id: 'b', kind: 'FIXED', value: 1000, minimumOrder: 8000),
+        buildPromotion(id: 'c', target: 'DELIVERY_FEE', value: 10000),
+        buildPromotion(id: 'd', target: 'DELIVERY_FEE', kind: 'FIXED', value: 500, newCustomersOnly: true),
+      ],
+    );
 
     expect(find.text('15 % de réduction sur votre commande'), findsOneWidget);
     expect(_text('1 000 FCFA de réduction sur votre commande'), findsOneWidget);
@@ -66,7 +70,10 @@ void main() {
   testWidgets('lists the codes of the restaurant and uses one for the next order', (tester) async {
     final container = await _pump(
       tester,
-      coupons: [buildCouponOffer(code: 'AWA10', description: 'Merci !'), buildCouponOffer(code: 'FREESHIP', target: 'DELIVERY_FEE', value: 10000)],
+      coupons: [
+        buildCouponOffer(code: 'AWA10', description: 'Merci !'),
+        buildCouponOffer(code: 'FREESHIP', target: 'DELIVERY_FEE', value: 10000),
+      ],
       locale: const Locale('en'),
     );
 

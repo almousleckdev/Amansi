@@ -43,8 +43,8 @@ class BottomActionBar extends StatelessWidget {
                     color: errorText != null
                         ? AmansiColors.danger
                         : summary != null
-                            ? AmansiColors.textPrimary
-                            : AmansiColors.textMuted,
+                        ? AmansiColors.textPrimary
+                        : AmansiColors.textMuted,
                   ),
                 ),
                 const SizedBox(height: AmansiSpacing.s),

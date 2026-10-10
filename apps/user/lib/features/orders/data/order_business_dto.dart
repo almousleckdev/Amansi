@@ -1,4 +1,3 @@
-
 class OrderBusinessDto {
   const OrderBusinessDto({required this.id, required this.displayName, this.logoUrl});
 

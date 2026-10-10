@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/app_shell.dart';
 import '../providers/session_provider.dart';
-import 'phone_entry_screen.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -20,16 +19,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   }
 
   Future<void> _resolveDestination() async {
-    final hasSession = await ref.read(hasStoredSessionProvider.future);
+    await ref.read(hasStoredSessionProvider.future);
     await Future<void>.delayed(const Duration(milliseconds: 900));
     if (!mounted) return;
 
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (context) =>
-            hasSession ? const AppShell() : const PhoneEntryScreen(),
-      ),
-    );
+    Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (context) => const AppShell()));
   }
 
   @override
@@ -42,12 +36,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(24),
-              child: Image.asset(
-                'assets/logo/image.png',
-                width: 220,
-                height: 220,
-                fit: BoxFit.cover,
-              ),
+              child: Image.asset('assets/logo/image.png', width: 220, height: 220, fit: BoxFit.cover),
             ),
             const SizedBox(height: AmansiSpacing.xl),
             const AmansiLogo(height: 64),

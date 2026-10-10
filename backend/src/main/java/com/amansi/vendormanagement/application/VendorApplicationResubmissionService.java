@@ -13,6 +13,7 @@ import com.amansi.vendormanagement.domain.VendorStaffAccount;
 import com.amansi.vendormanagement.domain.VendorStaffAccountAuthRepository;
 import com.amansi.vendormanagement.domain.VendorStaffRole;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -31,12 +32,14 @@ public class VendorApplicationResubmissionService {
     private final BusinessCategorySelector categorySelector;
     private final DocumentStorageService storageService;
     private final AdminActionAuditor auditor;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     public VendorApplicationResubmissionService(
             VendorStaffAccountAuthRepository staffAccounts, BusinessRepository businesses,
             BusinessCategorySelector categorySelector, DocumentStorageService storageService, AdminActionAuditor auditor,
-            Clock clock) {
+            ApplicationEventPublisher events, Clock clock) {
+        this.events = events;
         this.staffAccounts = staffAccounts;
         this.businesses = businesses;
         this.categorySelector = categorySelector;
@@ -85,6 +88,8 @@ public class VendorApplicationResubmissionService {
         businesses.saveCategories(business.id(), resubmission.primaryCategoryId(), additionalIds);
         staffAccounts.save(account);
         auditor.recordSystem("BUSINESS_RESUBMITTED", BUSINESS_RESOURCE, business.id().value().toString(), null);
+        events.publishEvent(new VendorApplicationSubmitted(
+            business.id().value(), business.displayName(), business.businessEmail().value()));
     }
 
     private OwnerIdentity reviseIdentity(VendorStaffAccount account, VendorResubmission resubmission) {

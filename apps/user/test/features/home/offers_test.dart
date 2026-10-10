@@ -30,14 +30,18 @@ final _locations = [
 ];
 
 Map<String, LocationOffersDto> _offers() => {
-      'a': LocationOffersDto(
-        locationId: 'a',
-        promotions: [buildPromotion(id: 'p1', value: 2000)],
-        coupons: [buildCouponOffer(code: 'AWA10')],
-      ),
-      'b': LocationOffersDto(locationId: 'b', promotions: [buildPromotion(id: 'p2', target: 'DELIVERY_FEE', value: 10000)], coupons: const []),
-      'c': const LocationOffersDto(locationId: 'c', promotions: [], coupons: []),
-    };
+  'a': LocationOffersDto(
+    locationId: 'a',
+    promotions: [buildPromotion(id: 'p1', value: 2000)],
+    coupons: [buildCouponOffer(code: 'AWA10')],
+  ),
+  'b': LocationOffersDto(
+    locationId: 'b',
+    promotions: [buildPromotion(id: 'p2', target: 'DELIVERY_FEE', value: 10000)],
+    coupons: const [],
+  ),
+  'c': const LocationOffersDto(locationId: 'c', promotions: [], coupons: []),
+};
 
 Future<ProviderContainer> _pump(WidgetTester tester, Widget screen, {Map<String, LocationOffersDto>? offers}) async {
   tester.view.physicalSize = const Size(800, 3200);
@@ -80,7 +84,9 @@ void main() {
     addTearDown(tester.view.reset);
     final container = ProviderContainer(
       overrides: [
-        envConfigProvider.overrideWithValue(const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'k')),
+        envConfigProvider.overrideWithValue(
+          const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'k'),
+        ),
         addressRepositoryProvider.overrideWithValue(FakeAddressRepository()),
         selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
         categoryRepositoryProvider.overrideWithValue(FakeCategoryRepository()),
@@ -98,7 +104,9 @@ void main() {
           locale: const Locale('fr'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: SingleChildScrollView(child: OffersSection(onSeeAll: () {}))),
+          home: Scaffold(
+            body: SingleChildScrollView(child: OffersSection(onSeeAll: () {})),
+          ),
         ),
       ),
     );
@@ -123,7 +131,9 @@ void main() {
     expect(find.descendant(of: section, matching: find.text('Chez Fatou')), findsWidgets);
   });
 
-  testWidgets('the restaurant cards show their offers as chips and a restaurant without one shows none', (tester) async {
+  testWidgets('the restaurant cards show their offers as chips and a restaurant without one shows none', (
+    tester,
+  ) async {
     await _pump(tester, const HomeScreen());
 
     expect(find.text('-20%'), findsNWidgets(2));
@@ -169,16 +179,23 @@ void main() {
   });
 
   testWidgets('explore keeps the table booking banner when there is no code', (tester) async {
-    await _pump(tester, const ExploreScreen(), offers: {
-      'a': LocationOffersDto(locationId: 'a', promotions: [buildPromotion()], coupons: const []),
-    });
+    await _pump(
+      tester,
+      const ExploreScreen(),
+      offers: {
+        'a': LocationOffersDto(locationId: 'a', promotions: [buildPromotion()], coupons: const []),
+      },
+    );
 
     expect(find.byKey(const Key('coupon-banner')), findsNothing);
   });
 
   test('featured offers rank free delivery, then percentages, and skip closed restaurants', () {
     final closed = buildLocation(id: 'z', availability: 'CLOSED');
-    final offers = {..._offers(), 'z': LocationOffersDto(locationId: 'z', promotions: [buildPromotion(value: 9000)], coupons: const [])};
+    final offers = {
+      ..._offers(),
+      'z': LocationOffersDto(locationId: 'z', promotions: [buildPromotion(value: 9000)], coupons: const []),
+    };
     final l10n = AppLocalizationsEn();
 
     final featured = featuredOffers(l10n, [..._locations, closed], offers, 'en');

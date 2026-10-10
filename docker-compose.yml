@@ -1,0 +1,114 @@
+services:
+  postgres:
+    image: postgis/postgis:18-3.6-alpine
+    platform: linux/amd64
+    environment:
+      POSTGRES_DB: amansi
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d amansi"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  roles:
+    image: postgis/postgis:18-3.6-alpine
+    platform: linux/amd64
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/amansi
+      AMANSI_APP_DB_PASSWORD: ${AMANSI_APP_DB_PASSWORD:?set AMANSI_APP_DB_PASSWORD in .env}
+      AMANSI_ADMIN_DB_PASSWORD: ${AMANSI_ADMIN_DB_PASSWORD:?set AMANSI_ADMIN_DB_PASSWORD in .env}
+    volumes:
+      - ./backend/deploy:/deploy:ro
+    entrypoint: ["sh", "/deploy/create-roles.sh"]
+    restart: "no"
+
+  backend:
+    build: ./backend
+    depends_on:
+      roles:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/amansi
+      SPRING_DATASOURCE_USERNAME: amansi_app
+      SPRING_DATASOURCE_PASSWORD: ${AMANSI_APP_DB_PASSWORD}
+      SPRING_FLYWAY_URL: jdbc:postgresql://postgres:5432/amansi
+      SPRING_FLYWAY_USER: postgres
+      SPRING_FLYWAY_PASSWORD: ${POSTGRES_PASSWORD}
+      AMANSI_ADMIN_DATASOURCE_USERNAME: amansi_admin
+      AMANSI_ADMIN_DATASOURCE_PASSWORD: ${AMANSI_ADMIN_DB_PASSWORD}
+      SPRING_DATA_REDIS_HOST: redis
+      AMANSI_JWT_SECRET: ${AMANSI_JWT_SECRET:?set AMANSI_JWT_SECRET in .env}
+      AMANSI_SUPER_ADMIN_USERNAME: ${AMANSI_SUPER_ADMIN_USERNAME:-}
+      AMANSI_SUPER_ADMIN_PASSWORD: ${AMANSI_SUPER_ADMIN_PASSWORD:-}
+      AMANSI_MAIL_HOST: ${AMANSI_MAIL_HOST:-}
+      AMANSI_MAIL_PORT: ${AMANSI_MAIL_PORT:-587}
+      AMANSI_MAIL_USERNAME: ${AMANSI_MAIL_USERNAME:-}
+      AMANSI_MAIL_PASSWORD: ${AMANSI_MAIL_PASSWORD:-}
+      AMANSI_MAIL_FROM_ADDRESS: ${AMANSI_MAIL_FROM_ADDRESS:-}
+      AMANSI_VENDOR_PANEL_URL: ${AMANSI_VENDOR_PANEL_URL:-}
+    ports:
+      - "8080:8080"
+
+  admin:
+    build:
+      context: .
+      dockerfile: web/Dockerfile.panel
+      args:
+        APP: admin
+        NEXT_PUBLIC_API_BASE_URL: http://backend:8080
+        NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${NEXT_PUBLIC_GOOGLE_MAPS_API_KEY:-}
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://backend:8080
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+
+  vendor:
+    build:
+      context: .
+      dockerfile: web/Dockerfile.panel
+      args:
+        APP: vendor
+        NEXT_PUBLIC_API_BASE_URL: http://backend:8080
+        NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${NEXT_PUBLIC_GOOGLE_MAPS_API_KEY:-}
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://backend:8080
+    depends_on:
+      - backend
+    ports:
+      - "3001:3000"
+
+  site:
+    build:
+      context: web/amansi
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://backend:8080
+        NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${NEXT_PUBLIC_GOOGLE_MAPS_API_KEY:-}
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://backend:8080
+    depends_on:
+      - backend
+    ports:
+      - "3002:3000"
+
+volumes:
+  postgres_data:

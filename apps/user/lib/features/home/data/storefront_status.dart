@@ -1,11 +1,7 @@
 import 'package:intl/intl.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
-String describeAvailability(
-  AppLocalizations l10n, {
-  required String availability,
-  required DateTime? nextOpensAt,
-}) {
+String describeAvailability(AppLocalizations l10n, {required String availability, required DateTime? nextOpensAt}) {
   if (availability == 'OPEN') return l10n.openStatusLabel;
   if (nextOpensAt != null) {
     return l10n.closedOpensAtLabel(DateFormat.Hm().format(nextOpensAt));

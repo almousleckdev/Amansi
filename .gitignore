@@ -55,3 +55,12 @@ apps/ui-design/
 
 # Subagent-driven-development scratch workspace
 .superpowers/
+
+# Firebase / Google service account keys
+*service-account*.json
+*firebase-adminsdk*.json
+
+# Android signing
+apps/*/android/key.properties
+*.keystore
+*.jks

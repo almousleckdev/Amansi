@@ -41,6 +41,12 @@ class NotificationTile extends StatelessWidget {
         l10n.notificationEarningTitle,
         l10n.notificationEarningBody(params['orderReference'] ?? '', amount().format(localeName)),
       ),
+      NotificationType.tipReceived => (
+        AmansiIcons.favoriteFilled,
+        AmansiColors.success,
+        l10n.notificationTipTitle,
+        l10n.notificationTipBody(params['orderReference'] ?? '', amount().format(localeName)),
+      ),
       NotificationType.withdrawalPaid => (
         AmansiIcons.card,
         AmansiColors.success,
@@ -58,6 +64,18 @@ class NotificationTile extends StatelessWidget {
         AmansiColors.danger,
         l10n.notificationDeliveryCancelledTitle,
         l10n.notificationDeliveryCancelledBody(params['orderReference'] ?? ''),
+      ),
+      NotificationType.deliveryAssignedByAdmin => (
+        AmansiIcons.deliveries,
+        AmansiColors.primary,
+        l10n.notificationDeliveryAssignedTitle,
+        l10n.notificationDeliveryAssignedBody(params['orderReference'] ?? ''),
+      ),
+      NotificationType.deliveryCodeUnlocked => (
+        AmansiIcons.check,
+        AmansiColors.success,
+        l10n.notificationCodeUnlockedTitle,
+        l10n.notificationCodeUnlockedBody(params['orderReference'] ?? ''),
       ),
       null => (AmansiIcons.notifications, AmansiColors.primary, l10n.notificationUnknownTitle, ''),
     };

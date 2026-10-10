@@ -1,0 +1,16 @@
+package com.amansi.referrals.domain;
+
+public enum ReferralEventType {
+    INVITATION_CREATED,
+    INVITATION_EXHAUSTED,
+    INVITATION_EXPIRED,
+    INVITATION_REVOKED,
+    ATTACHED,
+    ORDER_REGISTERED,
+    ORDER_WITHDRAWN,
+    QUALIFIED,
+    REWARD_ISSUED,
+    REWARDED,
+    REJECTED,
+    EXPIRED
+}

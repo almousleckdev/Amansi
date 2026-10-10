@@ -18,24 +18,24 @@ class CheckoutQuoteDto {
   });
 
   factory CheckoutQuoteDto.fromJson(Map<String, dynamic> json) => CheckoutQuoteDto(
-        subtotal: MoneyDto.fromJson(json['subtotal'] as Map<String, dynamic>),
-        deliveryFee: MoneyDto.fromJson(json['deliveryFee'] as Map<String, dynamic>),
-        serviceFee: MoneyDto.fromJson(json['commission'] as Map<String, dynamic>),
-        total: MoneyDto.fromJson(json['total'] as Map<String, dynamic>),
-        distanceMeters: (json['distanceMeters'] as num).toInt(),
-        canOrder: json['canOrder'] as bool,
-        cannotOrderReason: json['cannotOrderReason'] as String?,
-        minimumOrder: json['minimumOrder'] == null ? null : MoneyDto.fromJson(json['minimumOrder'] as Map<String, dynamic>),
-        discount: json['discount'] == null
-            ? MoneyDto.zero('XOF')
-            : MoneyDto.fromJson(json['discount'] as Map<String, dynamic>),
-        discounts: ((json['discounts'] as List?) ?? const [])
-            .map((line) => DiscountLineDto.fromJson(line as Map<String, dynamic>))
-            .toList(),
-        rejectedCodes: ((json['rejectedCodes'] as List?) ?? const [])
-            .map((code) => RejectedCodeDto.fromJson(code as Map<String, dynamic>))
-            .toList(),
-      );
+    subtotal: MoneyDto.fromJson(json['subtotal'] as Map<String, dynamic>),
+    deliveryFee: MoneyDto.fromJson(json['deliveryFee'] as Map<String, dynamic>),
+    serviceFee: MoneyDto.fromJson(json['commission'] as Map<String, dynamic>),
+    total: MoneyDto.fromJson(json['total'] as Map<String, dynamic>),
+    distanceMeters: (json['distanceMeters'] as num).toInt(),
+    canOrder: json['canOrder'] as bool,
+    cannotOrderReason: json['cannotOrderReason'] as String?,
+    minimumOrder: json['minimumOrder'] == null ? null : MoneyDto.fromJson(json['minimumOrder'] as Map<String, dynamic>),
+    discount: json['discount'] == null
+        ? MoneyDto.zero('XOF')
+        : MoneyDto.fromJson(json['discount'] as Map<String, dynamic>),
+    discounts: ((json['discounts'] as List?) ?? const [])
+        .map((line) => DiscountLineDto.fromJson(line as Map<String, dynamic>))
+        .toList(),
+    rejectedCodes: ((json['rejectedCodes'] as List?) ?? const [])
+        .map((code) => RejectedCodeDto.fromJson(code as Map<String, dynamic>))
+        .toList(),
+  );
 
   final MoneyDto subtotal;
   final MoneyDto deliveryFee;

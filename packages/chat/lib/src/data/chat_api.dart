@@ -1,0 +1,37 @@
+import '../models/chat_conversation.dart';
+import '../models/chat_message.dart';
+import '../models/chat_message_kind.dart';
+import '../models/chat_messages_page.dart';
+import '../models/chat_role.dart';
+import '../models/chat_ticket.dart';
+import '../models/chat_uploaded_image.dart';
+
+abstract class ChatApi {
+  Future<List<ChatConversation>> conversations();
+
+  Future<ChatConversation> conversation(String conversationId);
+
+  Future<void> deleteConversation(String conversationId);
+
+  Future<ChatConversation> openRestaurantChat(String businessId);
+
+  Future<ChatConversation> openOrderChat({required String orderId, required ChatRole counterpart});
+
+  Future<ChatMessagesPage> messages(String conversationId, {int? before, int? after, int limit = 30});
+
+  Future<ChatMessage> send(
+    String conversationId, {
+    required String clientMessageId,
+    required ChatMessageKind kind,
+    String? body,
+    String? imageId,
+  });
+
+  Future<void> markRead(String conversationId, int upToSequence);
+
+  Future<ChatUploadedImage> uploadImage(String conversationId, String filePath);
+
+  Future<ChatTicket> ticket();
+
+  Future<int> unreadCount();
+}

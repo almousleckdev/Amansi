@@ -14,10 +14,14 @@ import 'package:flutter_test/flutter_test.dart';
 import '../addresses/support/fakes.dart' as address_fakes;
 import '../home/support/fakes.dart' as home_fakes;
 import 'support/fakes.dart';
+import '../../support/push_test_overrides.dart';
+import '../../support/chat_test_overrides.dart';
 
 Widget _wrap(FakeUserAuthRepository repository, FakeAuthTokenStore tokenStore) {
   return ProviderScope(
     overrides: [
+      ...pushTestOverrides(),
+      ...chatTestOverrides(),
       userAuthRepositoryProvider.overrideWithValue(repository),
       authTokenStoreProvider.overrideWithValue(tokenStore),
       envConfigProvider.overrideWithValue(
@@ -55,6 +59,8 @@ void main() {
 
     expect(await tokenStore.readAccessToken(), 'access-token');
     expect(find.byType(AppShell), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(minutes: 2));
   });
 
   testWidgets('an incorrect password shows the generic invalid-credentials message', (tester) async {

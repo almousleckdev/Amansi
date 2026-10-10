@@ -1,6 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/features/orders/data/order_status.dart';
 import 'package:user_app/features/orders/presentation/providers/review_photo_picker_provider.dart';
 import 'package:user_app/features/orders/presentation/screens/orders_screen.dart';
@@ -19,9 +20,13 @@ void main() {
     final harness = OrdersHarness();
     harness.orders.orders = [buildTrackedOrder(status: OrderStatus.delivered)];
     var next = 0;
-    PickReviewPhoto picker() => () async => next < offered.length ? offered[next++] : null;
+    PickReviewPhoto picker() =>
+        () async => next < offered.length ? offered[next++] : null;
     await tester.pumpWidget(
-      harness.app(const OrdersScreen(), overrides: [reviewPhotoPickerProvider.overrideWithValue(picker())]),
+      harness.app(
+        const OrdersScreen(),
+        overrides: [isSignedInProvider.overrideWithValue(true), reviewPhotoPickerProvider.overrideWithValue(picker())],
+      ),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('À évaluer'));

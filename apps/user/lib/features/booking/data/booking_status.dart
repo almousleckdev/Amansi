@@ -1,4 +1,3 @@
-
 enum BookingStatus {
   pending('PENDING'),
   accepted('ACCEPTED'),

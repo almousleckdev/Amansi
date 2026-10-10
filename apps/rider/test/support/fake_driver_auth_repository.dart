@@ -16,6 +16,11 @@ class FakeDriverAuthRepository implements DriverAuthRepository {
   }
 
   @override
+  Future<void> deleteAccount(String onboardingToken, String password) async {
+    calls.add('deleteAccount');
+  }
+
+  @override
   Future<DriverProfileDto> fetchProfile(String token) async => profile;
 
   @override
@@ -32,7 +37,13 @@ class FakeDriverAuthRepository implements DriverAuthRepository {
   }
 
   @override
-  Future<void> updateEmergencyContact(String name, String relationship, String phone, String address, String token) async {
+  Future<void> updateEmergencyContact(
+    String name,
+    String relationship,
+    String phone,
+    String address,
+    String token,
+  ) async {
     calls.add('emergency:$name');
   }
 

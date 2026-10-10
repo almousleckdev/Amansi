@@ -81,6 +81,11 @@ class DevelopmentReviewSeederTests {
             }
 
             @Override
+            public java.util.List<PublicLocationSnapshot> findOfBusinesses(java.util.Collection<UUID> businessIds, @Nullable GeoPoint pin) {
+                return java.util.List.of();
+            }
+
+            @Override
             public Optional<PublicLocationSnapshot> findById(UUID locationId, @Nullable GeoPoint pin) {
                 return snapshots.stream().filter(snapshot -> snapshot.id().equals(locationId)).findFirst();
             }

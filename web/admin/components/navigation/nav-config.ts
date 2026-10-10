@@ -1,4 +1,4 @@
-import { BarChart3, Bell, BellRing, Car, CreditCard, Flag, Globe, LayoutDashboard, LifeBuoy, Megaphone, MessageSquare, Network, Percent, Receipt, RotateCcw, Rocket, ScrollText, Settings, ShieldCheck, ShoppingCart, Star, Store, Tag, Ticket, Truck, UserCog, Users, Lightbulb, MapPin, Wallet, CalendarClock } from "lucide-react";
+import { UserPlus, BarChart3, Bell, BellRing, Car, CreditCard, Flag, Globe, LayoutDashboard, LifeBuoy, Megaphone, MessageSquare, Network, Percent, Receipt, RotateCcw, Rocket, ScrollText, Settings, ShieldCheck, ShoppingCart, Star, Store, Tag, Ticket, Truck, UserCog, Users, Lightbulb, MapPin, Wallet, CalendarClock } from "lucide-react";
 import type { NavLeaf } from "./nav-leaf";
 import type { NavGroup } from "./nav-group";
 import type { Breadcrumb } from "./breadcrumb";
@@ -54,6 +54,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Promotions", href: "/growth/promotions", icon: Megaphone, permission: "PROMOTION_READ" },
       { label: "Coupons", href: "/growth/coupons", icon: Ticket, permission: "PROMOTION_READ" },
       { label: "Campaigns", href: "/growth/campaigns", icon: Rocket, permission: "PROMOTION_READ" },
+      { label: "Referrals", href: "/growth/referrals", icon: UserPlus, permission: "REFERRAL_READ" },
     ],
   },
   {
@@ -68,7 +69,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: "Notifications", href: "/communication/notifications", icon: Bell },
       { label: "Support", href: "/communication/support", icon: LifeBuoy, permission: "SUPPORT_READ" },
-      { label: "Chat", href: "/communication/chat", icon: MessageSquare },
+      { label: "Chat", href: "/communication/chat", icon: MessageSquare, permission: "SUPPORT_READ" },
     ],
   },
   {

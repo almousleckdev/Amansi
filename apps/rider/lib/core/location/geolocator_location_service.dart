@@ -25,10 +25,9 @@ class GeolocatorLocationService implements LocationService {
   }
 
   @override
-  Stream<GeoPosition> positionStream() =>
-      Geolocator.getPositionStream(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: _distanceFilterMeters),
-      ).map((position) => GeoPosition(latitude: position.latitude, longitude: position.longitude));
+  Stream<GeoPosition> positionStream() => Geolocator.getPositionStream(
+    locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: _distanceFilterMeters),
+  ).map((position) => GeoPosition(latitude: position.latitude, longitude: position.longitude));
 
   @override
   Future<void> openAppSettings() => Geolocator.openAppSettings();

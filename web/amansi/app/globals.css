@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-forest-950: #0a2a22;
+  --color-forest-900: #113a2f;
+  --color-forest-800: #17493b;
+  --color-forest-700: #1f6150;
+  --color-forest-200: #bcd6cb;
+  --color-forest-100: #dcebe3;
+  --color-mist: #f2f6f1;
+  --color-paper: #fcfcf8;
+  --color-ink: #0f1f1a;
+  --color-muted: #52655d;
+  --color-line: #d9e2dc;
+  --color-ochre-500: #eaa31f;
+  --color-ochre-400: #f2b84a;
+  --color-ochre-100: #fbecc9;
+  --color-clay-500: #c4553b;
+  --font-display: var(--font-bricolage);
+  --font-sans: var(--font-figtree);
+  --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-drift: drift 7s ease-in-out infinite;
+  --animate-drift-slow: drift 9s ease-in-out infinite reverse;
+  --animate-slide: slide 14s linear infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slide {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-80px);
+    }
+  }
+
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ochre-500);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+[data-reveal][data-from="left"] {
+  transform: translateX(-48px);
+}
+
+[data-reveal][data-from="right"] {
+  transform: translateX(48px);
+}
+
+[data-reveal][data-from="zoom"] {
+  transform: scale(0.92) translateY(24px);
+}
+
+[data-reveal="in"] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  * {
+    animation: none !important;
+  }
+}

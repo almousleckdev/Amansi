@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -66,6 +67,15 @@ public class StorefrontLocationQueryService {
         var now = clock.instant();
         return reader.findById(locationId, pin)
             .map(snapshot -> viewOf(snapshot, now, !subscriptions.lapsedAmong(List.of(snapshot.businessId())).isEmpty()));
+    }
+
+    @Transactional(readOnly = true)
+    @StorefrontRead
+    public List<PublicLocation> findOfBusinesses(Collection<UUID> businessIds, @Nullable GeoPoint pin) {
+        var now = clock.instant();
+        var snapshots = reader.findOfBusinesses(businessIds, pin);
+        var lapsed = subscriptions.lapsedAmong(snapshots.stream().map(PublicLocationSnapshot::businessId).distinct().toList());
+        return snapshots.stream().map(snapshot -> viewOf(snapshot, now, lapsed.contains(snapshot.businessId()))).toList();
     }
 
     private PublicLocation viewOf(PublicLocationSnapshot snapshot, Instant now, boolean subscriptionLapsed) {

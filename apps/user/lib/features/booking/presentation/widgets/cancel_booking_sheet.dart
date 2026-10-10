@@ -62,11 +62,7 @@ class _CancelBookingSheetState extends State<_CancelBookingSheet> {
               runSpacing: AmansiSpacing.s,
               children: [
                 for (final reason in quickReasons)
-                  AmansiChip(
-                    label: reason,
-                    selected: _trimmed == reason,
-                    onPressed: () => _reason.text = reason,
-                  ),
+                  AmansiChip(label: reason, selected: _trimmed == reason, onPressed: () => _reason.text = reason),
               ],
             ),
             const SizedBox(height: AmansiSpacing.m),

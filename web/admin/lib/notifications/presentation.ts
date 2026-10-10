@@ -26,8 +26,8 @@ function lockedView(params: Record<string, string>): NotificationView {
       { label: "Pickup", value: params.vendorAddress ?? "" },
       { label: "Drop-off", value: params.dropoffAddress ?? "" },
     ].filter((place) => place.value !== ""),
-    actionHref: "/deliveries",
-    actionLabel: "Open deliveries",
+    actionHref: params.deliveryId ? `/deliveries?delivery=${encodeURIComponent(params.deliveryId)}` : "/deliveries",
+    actionLabel: "Open delivery",
   };
 }
 

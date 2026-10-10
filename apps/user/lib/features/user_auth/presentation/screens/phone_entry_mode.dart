@@ -1,2 +1,1 @@
-
 enum PhoneEntryMode { initial, linkAfterOAuth }

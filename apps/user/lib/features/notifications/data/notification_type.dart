@@ -3,12 +3,19 @@ enum NotificationType {
   orderRejected('ORDER_REJECTED'),
   orderPreparing('ORDER_PREPARING'),
   orderReady('ORDER_READY'),
+  riderAssigned('RIDER_ASSIGNED'),
+  orderPickedUp('ORDER_PICKED_UP'),
+  riderArrived('RIDER_ARRIVED'),
   orderDelivered('ORDER_DELIVERED'),
+  orderRefunded('ORDER_REFUNDED'),
   orderCancelledByRestaurant('ORDER_CANCELLED_BY_RESTAURANT'),
   bookingAccepted('BOOKING_ACCEPTED'),
   bookingDeclined('BOOKING_DECLINED'),
   bookingCancelledByRestaurant('BOOKING_CANCELLED_BY_RESTAURANT'),
-  reviewReply('REVIEW_REPLY');
+  reviewReply('REVIEW_REPLY'),
+  referralUnlocked('REFERRAL_UNLOCKED'),
+  referralJoined('REFERRAL_JOINED'),
+  referralRewarded('REFERRAL_REWARDED');
 
   const NotificationType(this.apiValue);
 

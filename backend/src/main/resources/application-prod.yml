@@ -1,0 +1,22 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: native
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+    include-message: never
+
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  datasource:
+    hikari:
+      maximum-pool-size: ${AMANSI_DB_POOL_SIZE:10}
+      connection-timeout: 10000
+  jpa:
+    show-sql: false
+
+management:
+  endpoint:
+    health:
+      show-details: never

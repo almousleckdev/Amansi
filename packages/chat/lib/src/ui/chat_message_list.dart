@@ -1,0 +1,106 @@
+import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:flutter/material.dart';
+
+import '../models/chat_message.dart';
+import '../state/conversation_state.dart';
+import '../strings/chat_strings.dart';
+import 'chat_day_separator.dart';
+import 'chat_message_bubble.dart';
+import 'chat_order_separator.dart';
+import 'chat_time_format.dart';
+
+class ChatMessageList extends StatefulWidget {
+  const ChatMessageList({
+    super.key,
+    required this.state,
+    required this.now,
+    required this.onLoadOlder,
+    required this.onRetry,
+  });
+
+  static const listKey = Key('chat_message_list');
+  static const loadMoreThreshold = 240.0;
+
+  final ConversationState state;
+  final DateTime Function() now;
+  final VoidCallback onLoadOlder;
+  final void Function(String clientMessageId) onRetry;
+
+  @override
+  State<ChatMessageList> createState() => _ChatMessageListState();
+}
+
+class _ChatMessageListState extends State<ChatMessageList> {
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_nearTop);
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _nearTop() {
+    if (_scroll.hasClients && _scroll.position.extentAfter < ChatMessageList.loadMoreThreshold) {
+      widget.onLoadOlder();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final messages = widget.state.messages;
+    final strings = ChatStrings.of(context);
+    if (messages.isEmpty) {
+      return Center(
+        child: Text(strings.startTheConversation, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13)),
+      );
+    }
+    final entries = _entries(context, messages);
+    return ListView.builder(
+      key: ChatMessageList.listKey,
+      controller: _scroll,
+      reverse: true,
+      padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s),
+      itemCount: entries.length + (widget.state.loadingOlder ? 1 : 0),
+      itemBuilder: (context, index) {
+        if (index == entries.length) {
+          return const Padding(
+            padding: EdgeInsets.all(AmansiSpacing.m),
+            child: Center(child: ShimmerCircle(diameter: 18)),
+          );
+        }
+        return entries[index];
+      },
+    );
+  }
+
+  List<Widget> _entries(BuildContext context, List<ChatMessage> messages) {
+    final now = widget.now();
+    final widgets = <Widget>[];
+    for (var index = 0; index < messages.length; index++) {
+      final message = messages[index];
+      widgets.add(
+        ChatMessageBubble(
+          key: ValueKey(message.clientMessageId),
+          message: message,
+          onRetry: () => widget.onRetry(message.clientMessageId),
+        ),
+      );
+      final nextDay = index == 0 || !ChatTimeFormat.sameDay(messages[index - 1].createdAt, message.createdAt);
+      final reference = message.orderReference;
+      final previousReference = index == 0 ? null : messages[index - 1].orderReference;
+      if (reference != null && reference != previousReference) {
+        widgets.add(ChatOrderSeparator(label: ChatStrings.of(context).orderLabel(reference)));
+      }
+      if (nextDay) {
+        widgets.add(ChatDaySeparator(label: ChatTimeFormat.dayLabel(context, message.createdAt, now)));
+      }
+    }
+    return widgets.reversed.toList(growable: false);
+  }
+}

@@ -11,6 +11,7 @@ import java.util.UUID;
 
 public record DeliveryResponse(
     UUID id,
+    UUID orderId,
     String orderReference,
     String status,
     int itemCount,
@@ -21,13 +22,16 @@ public record DeliveryResponse(
     @Nullable LegResponse remaining,
     LegResponse delivery,
     Map<String, Instant> reachedAt,
-    List<RoutePointResponse> route) {
+    List<RoutePointResponse> route,
+    @Nullable String restaurantLogoUrl,
+    @Nullable String customerPhotoUrl) {
 
     static DeliveryResponse from(DriverDeliveryView view) {
         var task = view.task();
         return new DeliveryResponse(
-            task.id(), task.orderReference(), task.status().name(), task.itemCount(), PickupResponse.from(task),
+            task.id(), task.orderId(), task.orderReference(), task.status().name(), task.itemCount(), PickupResponse.from(task),
             DropoffResponse.from(task), task.deliveryFee(), task.driverEarning(), LegResponse.from(view.remaining()),
-            LegResponse.from(view.delivery()), DeliveryTimeline.of(task), RoadRouteMapper.pointsOf(view.route()));
+            LegResponse.from(view.delivery()), DeliveryTimeline.of(task), RoadRouteMapper.pointsOf(view.route()),
+            view.pictures().restaurantLogoUrl(), view.pictures().customerPhotoUrl());
     }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'external_actions.dart';
@@ -15,6 +16,12 @@ class DeviceExternalActions implements ExternalActions {
 
   @override
   Future<bool> openDirections(MapDestination destination) => _open(directionsUri(_platform, destination));
+
+  @override
+  Future<bool> openAppSettings() => Geolocator.openAppSettings();
+
+  @override
+  Future<bool> openLink(Uri uri) => _open(uri);
 
   Future<bool> _open(Uri uri) async {
     try {

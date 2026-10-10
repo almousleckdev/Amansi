@@ -13,6 +13,7 @@ class AmansiColors {
   static const Color shimmerHighlight = Color(0xFFF4F4F5);
   static const Color accent = Color(0xFFFACC15);
   static const Color accentDeep = Color(0xFFF59E0B);
+  static const Color invitationRed = Color(0xFFC8102E);
   static const Color danger = Color(0xFFDC2626);
   static const Color success = Color(0xFF16A34A);
 }

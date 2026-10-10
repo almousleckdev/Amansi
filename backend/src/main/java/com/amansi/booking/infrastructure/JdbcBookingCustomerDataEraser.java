@@ -1,0 +1,25 @@
+package com.amansi.booking.infrastructure;
+
+import com.amansi.booking.domain.BookingCustomerDataEraser;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import java.util.UUID;
+
+@Repository
+class JdbcBookingCustomerDataEraser implements BookingCustomerDataEraser {
+
+    private final JdbcTemplate jdbc;
+
+    JdbcBookingCustomerDataEraser(@Qualifier("adminJdbcTemplate") JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    @Override
+    public void eraseFor(UUID customerId) {
+        jdbc.update(
+            "update booking.booking set contact_phone = '', note = null where customer_id = ?",
+            customerId);
+    }
+}

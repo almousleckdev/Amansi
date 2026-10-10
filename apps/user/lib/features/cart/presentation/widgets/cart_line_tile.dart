@@ -28,8 +28,8 @@ class CartLineTile extends StatelessWidget {
     final warning = !line.available
         ? l10n.cartLineUnavailable
         : line.priceChanged
-            ? l10n.cartLinePriceChanged
-            : null;
+        ? l10n.cartLinePriceChanged
+        : null;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s + AmansiSpacing.xs),
       child: Row(
@@ -61,7 +61,11 @@ class CartLineTile extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s),
                     child: Text(
                       l10n.cartRemoveLine,
-                      style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13, decoration: TextDecoration.underline),
+                      style: const TextStyle(
+                        color: AmansiColors.textMuted,
+                        fontSize: 13,
+                        decoration: TextDecoration.underline,
+                      ),
                     ),
                   ),
                 ),
