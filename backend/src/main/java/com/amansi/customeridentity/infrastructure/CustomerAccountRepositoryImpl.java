@@ -5,6 +5,7 @@ import com.amansi.customeridentity.domain.CustomerAccountRepository;
 import com.amansi.customeridentity.domain.CustomerAccountStatus;
 import com.amansi.customeridentity.domain.CustomerPage;
 import com.amansi.customeridentity.domain.CustomerSignInMethod;
+import com.amansi.sharedkernel.Email;
 import com.amansi.sharedkernel.PhoneNumber;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.PageRequest;
@@ -64,7 +65,10 @@ class CustomerAccountRepositoryImpl implements CustomerAccountRepository {
             account.status().name(),
             account.statusReason(),
             account.statusChangedAt(),
-            account.createdAt());
+            account.createdAt(),
+            account.name(),
+            account.email() != null ? account.email().value() : null,
+            account.avatarUrl());
         var saved = jpaRepository.save(entity);
         return toDomain(saved);
     }
@@ -80,6 +84,9 @@ class CustomerAccountRepositoryImpl implements CustomerAccountRepository {
             CustomerAccountStatus.valueOf(entity.getStatus()),
             entity.getStatusReason(),
             entity.getStatusChangedAt(),
-            entity.getCreatedAt());
+            entity.getCreatedAt(),
+            entity.getName(),
+            entity.getEmail() != null ? Email.of(entity.getEmail()) : null,
+            entity.getAvatarUrl());
     }
 }

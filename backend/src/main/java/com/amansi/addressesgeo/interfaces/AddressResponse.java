@@ -14,6 +14,12 @@ public record AddressResponse(
     double longitude,
     String landmark,
     @Nullable String deliveryNote,
+    @Nullable String recipientName,
+    @Nullable String recipientPhone,
+    @Nullable String street,
+    @Nullable String neighborhood,
+    @Nullable String city,
+    @Nullable String buildingDetails,
     @JsonProperty("isDefault") boolean isDefault,
     Instant createdAt,
     Instant updatedAt) {
@@ -21,6 +27,8 @@ public record AddressResponse(
     public static AddressResponse from(Address address) {
         return new AddressResponse(
             address.id(), address.label(), address.pin().latitude(), address.pin().longitude(),
-            address.landmark(), address.deliveryNote(), address.isDefault(), address.createdAt(), address.updatedAt());
+            address.landmark(), address.deliveryNote(), address.recipientName(), address.recipientPhone(),
+            address.street(), address.neighborhood(), address.city(), address.buildingDetails(),
+            address.isDefault(), address.createdAt(), address.updatedAt());
     }
 }

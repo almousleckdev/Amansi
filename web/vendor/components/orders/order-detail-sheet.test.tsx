@@ -1,0 +1,108 @@
+import { render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { OrderDetailSheet } from "./order-detail-sheet";
+import { fetchOrder } from "@/lib/orders/queries";
+import type { VendorOrder } from "@/lib/orders/types";
+
+vi.mock("@/lib/orders/queries", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/orders/queries")>("@/lib/orders/queries");
+  return { ...actual, fetchOrder: vi.fn() };
+});
+vi.mock("@/lib/orders/actions", () => ({ runOrderAction: vi.fn() }));
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+
+const permissions = new Set<string>(["ORDER_UPDATE"]);
+vi.mock("@/components/providers/auth-provider", () => ({
+  useAuth: () => ({ can: (permission: string) => permissions.has(permission) }),
+}));
+
+const mockedFetchOrder = vi.mocked(fetchOrder);
+
+function buildOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
+  return {
+    id: "order-1",
+    reference: "ORD-1001",
+    status: "REJECTED",
+    statusReason: "Out of stock",
+    location: { id: "loc-1", name: "Bamako Center" },
+    delivery: {
+      recipientName: "Awa Traore",
+      recipientPhone: "+22370000000",
+      landmark: "blue gate near Total",
+      street: "Rue 1",
+      neighborhood: "ACI 2000",
+      city: "Bamako",
+      buildingDetails: "Gate 1",
+    },
+    lines: [
+      {
+        productName: "Jollof Rice",
+        options: [{ name: "Extra spicy" }],
+        quantity: 2,
+        unitPrice: { amountMinorUnits: 2500, currency: "XOF" },
+        lineTotal: { amountMinorUnits: 5000, currency: "XOF" },
+      },
+    ],
+    subtotal: { amountMinorUnits: 5000, currency: "XOF" },
+    placedAt: "2026-09-26T12:00:00Z",
+    paidAt: "2026-09-26T12:00:00Z",
+    acceptedAt: null,
+    preparingAt: null,
+    readyAt: null,
+    rejectedAt: "2026-09-26T12:05:00Z",
+    cancelledAt: null,
+    respondBy: null,
+    ...overrides,
+  };
+}
+
+function renderWithClient(ui: React.ReactElement) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
+}
+
+describe("OrderDetailSheet", () => {
+  beforeEach(() => {
+    mockedFetchOrder.mockReset();
+    permissions.clear();
+    permissions.add("ORDER_UPDATE");
+  });
+
+  it("renders nothing when orderId is null", () => {
+    const { container } = renderWithClient(<OrderDetailSheet orderId={null} onClose={() => {}} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("shows a loading skeleton before the order loads", () => {
+    mockedFetchOrder.mockReturnValue(new Promise(() => {}));
+    renderWithClient(<OrderDetailSheet orderId="order-1" onClose={() => {}} />);
+    expect(document.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0);
+  });
+
+  it("shows an error state when the fetch rejects", async () => {
+    mockedFetchOrder.mockRejectedValue(new Error("boom"));
+    renderWithClient(<OrderDetailSheet orderId="order-1" onClose={() => {}} />);
+    expect(await screen.findByText(/Something went wrong/)).toBeInTheDocument();
+  });
+
+  it("shows the reference, items with options and quantity, the subtotal, the reason, and the customer's contact and delivery address", async () => {
+    mockedFetchOrder.mockResolvedValue(buildOrder());
+    renderWithClient(<OrderDetailSheet orderId="order-1" onClose={() => {}} />);
+
+    expect(await screen.findByText("ORD-1001")).toBeInTheDocument();
+    expect(screen.getByText("Jollof Rice")).toBeInTheDocument();
+    expect(screen.getByText("Extra spicy")).toBeInTheDocument();
+    expect(screen.getByText("Qty 2")).toBeInTheDocument();
+    expect(screen.getAllByText((_, element) => (element?.textContent ?? "").replace(/\s+/g, " ").trim() === "5 000 FCFA").length).toBe(2);
+    expect(screen.getByText("Out of stock")).toBeInTheDocument();
+    expect(screen.getByText("Awa Traore")).toBeInTheDocument();
+    expect(screen.getByText("+22370000000")).toBeInTheDocument();
+    expect(screen.getByText(/Rue 1, ACI 2000, Bamako, Gate 1, blue gate near Total/)).toBeInTheDocument();
+
+    const text = (document.body.textContent ?? "").toLowerCase();
+    expect(text).not.toMatch(/customerid/);
+    expect(text).not.toMatch(/latitude/);
+    expect(text).not.toMatch(/longitude/);
+  });
+});

@@ -1,3 +1,9 @@
 amansi:
   security:
     jwt-secret: test-only-jwt-signing-secret-not-for-production-use
+  jobs:
+    enabled: false
+  payments:
+    stripe:
+      secret-key: sk_test_placeholder_not_a_real_key
+      webhook-secret: whsec_test_placeholder_not_a_real_secret

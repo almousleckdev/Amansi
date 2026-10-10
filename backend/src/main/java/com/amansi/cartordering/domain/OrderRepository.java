@@ -10,7 +10,7 @@ public interface OrderRepository {
 
     boolean insert(Order order);
 
-    void update(Order order);
+    boolean update(Order order, OrderStatus expectedStatus);
 
     Optional<Order> findByIdAndCustomerId(UUID orderId, UUID customerId);
 

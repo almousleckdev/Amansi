@@ -2,17 +2,13 @@ package com.amansi.customeridentity.infrastructure;
 
 import com.amansi.customeridentity.domain.CustomerAccount;
 import com.amansi.customeridentity.domain.CustomerAccountRepository;
+import com.amansi.sharedkernel.Email;
 import com.amansi.sharedkernel.PhoneNumber;
+import com.amansi.testsupport.PostgresIntegrationTest;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.utility.DockerImageName;
 
 import java.time.Instant;
 import java.util.Optional;
@@ -20,26 +16,8 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@Testcontainers
 @SpringBootTest
-class CustomerAccountRepositoryImplIntegrationTests {
-
-    @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgis/postgis:18-3.6-alpine").asCompatibleSubstituteFor("postgres"))
-        .withUsername("postgres")
-        .withPassword("postgres")
-        .withDatabaseName("amansi")
-        .withInitScript("db-init/roles.sql");
-
-    @DynamicPropertySource
-    static void properties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", () -> "amansi_app");
-        registry.add("spring.datasource.password", () -> "amansi_app");
-        registry.add("spring.flyway.url", postgres::getJdbcUrl);
-        registry.add("spring.flyway.user", () -> "postgres");
-        registry.add("spring.flyway.password", () -> "postgres");
-    }
+class CustomerAccountRepositoryImplIntegrationTests extends PostgresIntegrationTest {
 
     @Autowired
     CustomerAccountRepository repository;
@@ -121,5 +99,21 @@ class CustomerAccountRepositoryImplIntegrationTests {
         assertThat(found).isPresent();
         assertThat(found.get().hasPassword()).isTrue();
         assertThat(found.get().passwordHash()).isEqualTo("a-bcrypt-hash");
+    }
+
+    @Test
+    void updatingTheProfileAndAvatarPersistsAcrossASaveAndReload() {
+        var account = CustomerAccount.registerViaPhone(PhoneNumber.of("+22370000024"), Instant.now());
+        repository.save(account);
+
+        account.updateProfile("Aïcha Traoré", Email.of("aicha@example.com"));
+        account.attachAvatar("https://storage.example.com/avatars/1.png");
+        repository.save(account);
+
+        Optional<CustomerAccount> found = repository.findById(account.id());
+        assertThat(found).isPresent();
+        assertThat(found.get().name()).isEqualTo("Aïcha Traoré");
+        assertThat(found.get().email()).isEqualTo(Email.of("aicha@example.com"));
+        assertThat(found.get().avatarUrl()).isEqualTo("https://storage.example.com/avatars/1.png");
     }
 }

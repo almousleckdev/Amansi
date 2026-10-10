@@ -3,6 +3,7 @@ package com.amansi.cartordering.interfaces;
 import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
+import com.amansi.testsupport.PostgresRedisIntegrationTest;
 import com.amansi.testsupport.StorefrontSeed;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,20 +15,14 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.utility.DockerImageName;
 
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
@@ -40,34 +35,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@Testcontainers
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-class OrderControllerIntegrationTests {
-
-    @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgis/postgis:18-3.6-alpine").asCompatibleSubstituteFor("postgres"))
-        .withUsername("postgres")
-        .withPassword("postgres")
-        .withDatabaseName("amansi")
-        .withInitScript("db-init/roles.sql");
-
-    @Container
-    static GenericContainer<?> redis = new GenericContainer<>(DockerImageName.parse("redis:7-alpine"))
-        .withExposedPorts(6379);
-
-    @DynamicPropertySource
-    static void properties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", () -> "amansi_app");
-        registry.add("spring.datasource.password", () -> "amansi_app");
-        registry.add("spring.flyway.url", postgres::getJdbcUrl);
-        registry.add("spring.flyway.user", () -> "postgres");
-        registry.add("spring.flyway.password", () -> "postgres");
-        registry.add("spring.data.redis.host", redis::getHost);
-        registry.add("spring.data.redis.port", () -> redis.getMappedPort(6379));
-    }
+class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
 
     @TestConfiguration
     static class FixedNoon {
@@ -84,7 +55,9 @@ class OrderControllerIntegrationTests {
     private static final String ORDERS = "/api/v1/customer/orders";
     private static final Pattern ORDER_ID = Pattern.compile("\"id\"\\s*:\\s*\"([0-9a-f-]{36})\"");
     private static final Pattern TOTAL = Pattern.compile("\"total\"\\s*:\\s*\\{\\s*\"amountMinorUnits\"\\s*:\\s*(\\d+)");
-    private static final String ONE_OFF = "\"latitude\":12.6968,\"longitude\":-8.0029,\"landmark\":\"blue gate near Total\"";
+    private static final String ONE_OFF =
+        "\"latitude\":12.6968,\"longitude\":-8.0029,\"landmark\":\"blue gate near Total\","
+            + "\"recipientName\":\"Awa Traore\",\"recipientPhone\":\"+22370000000\"";
 
     @Autowired
     MockMvc mockMvc;
@@ -93,6 +66,7 @@ class OrderControllerIntegrationTests {
     TokenService tokenService;
 
     StorefrontSeed seed;
+    UUID customerId;
     String customerToken;
     String otherCustomerToken;
     UUID business;
@@ -101,14 +75,19 @@ class OrderControllerIntegrationTests {
     UUID regular;
 
     private String tokenFor(ActorType type) {
-        return "Bearer " + tokenService.issueAccessToken(UUID.randomUUID(), type, TokenPurpose.ACCESS, Duration.ofMinutes(15));
+        return tokenFor(UUID.randomUUID(), type);
+    }
+
+    private String tokenFor(UUID accountId, ActorType type) {
+        return "Bearer " + tokenService.issueAccessToken(accountId, type, TokenPurpose.ACCESS, Duration.ofMinutes(15));
     }
 
     @BeforeEach
     void seedRestaurant() {
         seed = new StorefrontSeed(postgres.getJdbcUrl());
         seed.reset();
-        customerToken = tokenFor(ActorType.CUSTOMER);
+        customerId = UUID.randomUUID();
+        customerToken = tokenFor(customerId, ActorType.CUSTOMER);
         otherCustomerToken = tokenFor(ActorType.CUSTOMER);
         business = seed.business("Chez Awa", "ACTIVE");
         location = seed.location(business, "Awa Hamdallaye", 12.6392, -8.0029, "OPEN", 10000);
@@ -210,7 +189,7 @@ class OrderControllerIntegrationTests {
                 .contentType(MediaType.APPLICATION_JSON).content(placeBody(ONE_OFF, total)))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.reference").value(matchesPattern("AMS-[A-Z2-9]{8}")))
-            .andExpect(jsonPath("$.status").value("PLACED"))
+            .andExpect(jsonPath("$.status").value("PENDING_PAYMENT"))
             .andExpect(jsonPath("$.business.displayName").value("Chez Awa"))
             .andExpect(jsonPath("$.location.name").value("Awa Hamdallaye"))
             .andExpect(jsonPath("$.delivery.landmark").value("blue gate near Total"))
@@ -223,6 +202,7 @@ class OrderControllerIntegrationTests {
             .andExpect(jsonPath("$.commissionRateBasisPoints").value(1500))
             .andExpect(jsonPath("$.total.amountMinorUnits").value(total))
             .andExpect(jsonPath("$.placedAt").exists())
+            .andExpect(jsonPath("$.paidAt").doesNotExist())
             .andExpect(jsonPath("$.cancelledAt").doesNotExist())
             .andExpect(jsonPath("$.customerId").doesNotExist());
 
@@ -272,7 +252,10 @@ class OrderControllerIntegrationTests {
 
         mockMvc.perform(post(ORDERS).header("Authorization", customerToken)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(placeBody("\"latitude\":13.2,\"longitude\":-8.0029,\"landmark\":\"far away place\"", 1000)))
+                .content(placeBody(
+                    "\"latitude\":13.2,\"longitude\":-8.0029,\"landmark\":\"far away place\","
+                        + "\"recipientName\":\"Awa Traore\",\"recipientPhone\":\"+22370000000\"",
+                    1000)))
             .andExpect(status().isUnprocessableEntity())
             .andExpect(jsonPath("$.detail").value(containsString("OUTSIDE_DELIVERY_AREA")));
     }
@@ -318,7 +301,10 @@ class OrderControllerIntegrationTests {
         fillCart(customerToken, 1);
 
         mockMvc.perform(post(QUOTE).header("Authorization", customerToken)
-                .contentType(MediaType.APPLICATION_JSON).content("{\"addressId\":\"%s\"}".formatted(UUID.randomUUID())))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"addressId\":\"%s\",\"recipientName\":\"Awa Traore\",\"recipientPhone\":\"+22370000000\"}"
+                        .formatted(UUID.randomUUID())))
             .andExpect(status().isNotFound());
     }
 
@@ -332,7 +318,7 @@ class OrderControllerIntegrationTests {
         mockMvc.perform(post(ORDERS).header("Authorization", customerToken)
                 .contentType(MediaType.APPLICATION_JSON).content(json))
             .andExpect(status().isCreated())
-            .andExpect(jsonPath("$.status").value("PLACED"))
+            .andExpect(jsonPath("$.status").value("PENDING_PAYMENT"))
             .andExpect(jsonPath("$.total.amountMinorUnits").value(total));
         mockMvc.perform(get(ORDERS).header("Authorization", otherCustomerToken))
             .andExpect(jsonPath("$.items.length()").value(0));
@@ -373,6 +359,18 @@ class OrderControllerIntegrationTests {
     }
 
     @Test
+    void aPaidOrderShowsWhenItWasPaid() throws Exception {
+        fillCart(customerToken, 1);
+        var id = orderId(place(customerToken, quotedTotal(customerToken)));
+        seed.markOrderPaid(UUID.fromString(id), Instant.parse("2026-09-26T12:00:00Z"));
+
+        mockMvc.perform(get(ORDERS + "/" + id).header("Authorization", customerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("PLACED"))
+            .andExpect(jsonPath("$.paidAt").value("2026-09-26T12:00:00Z"));
+    }
+
+    @Test
     void invalidPagingIsABadRequest() throws Exception {
         mockMvc.perform(get(ORDERS).param("page", "-1").header("Authorization", customerToken)).andExpect(status().isBadRequest());
         mockMvc.perform(get(ORDERS).param("size", "0").header("Authorization", customerToken)).andExpect(status().isBadRequest());
@@ -391,6 +389,68 @@ class OrderControllerIntegrationTests {
                 .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("RESOURCE_NOT_FOUND"));
         }
         mockMvc.perform(get(ORDERS + "/" + mine).header("Authorization", customerToken))
-            .andExpect(jsonPath("$.status").value("PLACED"));
+            .andExpect(jsonPath("$.status").value("PENDING_PAYMENT"));
+    }
+
+    private UUID seedOrderFor(UUID owner, String status) {
+        var id = seed.orderWithTotal(owner, business, location, "AMS-" + UUID.randomUUID().toString().substring(0, 8),
+            "PENDING_PAYMENT", 6890, Instant.now());
+        seed.orderLine(id, business, riz, 1, 2500);
+        seed.markOrderPaid(id, Instant.now());
+        seed.setOrderStatus(id, status);
+        return id;
+    }
+
+    @Test
+    void aRejectedOrderShowsItsStatusAndReasonToTheCustomer() throws Exception {
+        var id = seedOrderFor(customerId, "REJECTED");
+        seed.setOrderStatusReason(id, "closed early");
+
+        mockMvc.perform(get(ORDERS + "/" + id).header("Authorization", customerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("REJECTED"))
+            .andExpect(jsonPath("$.statusReason").value("closed early"));
+    }
+
+    @Test
+    void aVendorCancelledOrderShowsItsReason() throws Exception {
+        var id = seedOrderFor(customerId, "CANCELLED");
+        seed.setOrderStatusReason(id, "out of rice");
+
+        mockMvc.perform(get(ORDERS + "/" + id).header("Authorization", customerToken))
+            .andExpect(jsonPath("$.status").value("CANCELLED"))
+            .andExpect(jsonPath("$.statusReason").value("out of rice"));
+    }
+
+    @Test
+    void theCustomerCannotCancelAfterTheVendorAccepted() throws Exception {
+        for (var status : List.of("ACCEPTED", "PREPARING", "READY_FOR_PICKUP", "REJECTED")) {
+            var id = seedOrderFor(customerId, status);
+
+            mockMvc.perform(post(ORDERS + "/" + id + "/cancel").header("Authorization", customerToken))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CONFLICT"));
+            assertThat(seed.orderStatus(id)).isEqualTo(status);
+        }
+    }
+
+    @Test
+    void thePlacedOrderCanStillBeCancelledByTheCustomer() throws Exception {
+        var id = seedOrderFor(customerId, "PLACED");
+
+        mockMvc.perform(post(ORDERS + "/" + id + "/cancel").header("Authorization", customerToken))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CANCELLED"));
+    }
+
+    @Test
+    void theAcceptedTimestampIsExposedAndTheOtherVendorTimestampsAreNot() throws Exception {
+        var id = seedOrderFor(customerId, "ACCEPTED");
+        seed.setOrderAcceptedAt(id, Instant.parse("2026-09-26T12:30:00Z"));
+
+        mockMvc.perform(get(ORDERS + "/" + id).header("Authorization", customerToken))
+            .andExpect(jsonPath("$.acceptedAt").value("2026-09-26T12:30:00Z"))
+            .andExpect(jsonPath("$.preparingAt").doesNotExist())
+            .andExpect(jsonPath("$.readyAt").doesNotExist())
+            .andExpect(jsonPath("$.rejectedAt").doesNotExist())
+            .andExpect(jsonPath("$.statusReason").doesNotExist());
     }
 }

@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_error_localizer.dart';
 import '../providers/auth_notifier.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../home/presentation/screens/home_screen.dart';
+import '../../../../app/app_shell.dart';
 
 
 class SetInitialPasswordScreen extends ConsumerStatefulWidget {
@@ -58,7 +58,7 @@ class _SetInitialPasswordScreenState extends ConsumerState<SetInitialPasswordScr
       if (next.successEvent == 'createInitialPassword') {
         ref.read(authNotifierProvider.notifier).clearSuccess();
         Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute<void>(builder: (context) => const HomeScreen()),
+          MaterialPageRoute<void>(builder: (context) => const AppShell()),
           (route) => false,
         );
       }

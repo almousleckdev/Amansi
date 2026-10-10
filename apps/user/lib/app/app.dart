@@ -1,13 +1,16 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/providers/locale_provider.dart';
 import '../features/user_auth/presentation/screens/splash_screen.dart';
 import '../l10n/generated/app_localizations.dart';
 
-class CustomerApp extends StatelessWidget {
+class CustomerApp extends ConsumerWidget {
   const CustomerApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final locale = ref.watch(localeProvider).value;
     return MaterialApp(
       title: 'Amansi',
       debugShowCheckedModeBanner: false,
@@ -19,6 +22,7 @@ class CustomerApp extends StatelessWidget {
         useMaterial3: true,
         scaffoldBackgroundColor: AmansiColors.surface,
       ),
+      locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       localeListResolutionCallback: (deviceLocales, supportedLocales) {

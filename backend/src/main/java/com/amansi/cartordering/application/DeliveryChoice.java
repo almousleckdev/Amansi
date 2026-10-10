@@ -10,5 +10,11 @@ public record DeliveryChoice(
     @Nullable Double longitude,
     @Nullable String landmark,
     @Nullable String label,
-    @Nullable String deliveryNote) {
+    @Nullable String deliveryNote,
+    @Nullable String recipientName,
+    @Nullable String recipientPhone,
+    @Nullable String street,
+    @Nullable String neighborhood,
+    @Nullable String city,
+    @Nullable String buildingDetails) {
 }

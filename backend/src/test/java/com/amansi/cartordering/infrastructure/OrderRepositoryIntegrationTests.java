@@ -1,5 +1,6 @@
 package com.amansi.cartordering.infrastructure;
 
+import com.amansi.cartordering.domain.CancelReason;
 import com.amansi.cartordering.domain.DeliveryAddress;
 import com.amansi.cartordering.domain.Order;
 import com.amansi.cartordering.domain.OrderDraft;
@@ -21,6 +22,7 @@ import com.amansi.sharedkernel.Money;
 import com.amansi.sharedkernel.PageRequest;
 import com.amansi.sharedkernel.TenantId;
 import com.amansi.testsupport.CustomerScopedRunner;
+import com.amansi.testsupport.PostgresIntegrationTest;
 import com.amansi.testsupport.StorefrontSeed;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,17 +30,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.jdbc.BadSqlGrammarException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.utility.DockerImageName;
 
 import java.time.Instant;
 import java.util.List;
@@ -48,26 +45,12 @@ import java.util.function.Supplier;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@Testcontainers
 @SpringBootTest
 @Import(CustomerScopedRunner.class)
-class OrderRepositoryIntegrationTests {
-
-    @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgis/postgis:18-3.6-alpine").asCompatibleSubstituteFor("postgres"))
-        .withUsername("postgres")
-        .withPassword("postgres")
-        .withDatabaseName("amansi")
-        .withInitScript("db-init/roles.sql");
+class OrderRepositoryIntegrationTests extends PostgresIntegrationTest {
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", () -> "amansi_app");
-        registry.add("spring.datasource.password", () -> "amansi_app");
-        registry.add("spring.flyway.url", postgres::getJdbcUrl);
-        registry.add("spring.flyway.user", () -> "postgres");
-        registry.add("spring.flyway.password", () -> "postgres");
         registry.add("spring.datasource.hikari.maximum-pool-size", () -> "1");
     }
 
@@ -155,7 +138,7 @@ class OrderRepositoryIntegrationTests {
         assertThat(loaded.businessDisplayName()).isEqualTo("Chez Awa");
         assertThat(loaded.locationName()).isEqualTo("Awa Hamdallaye");
         assertThat(loaded.reference()).isEqualTo("AMS-ABCDEFGH");
-        assertThat(loaded.status()).isEqualTo(OrderStatus.PLACED);
+        assertThat(loaded.status()).isEqualTo(OrderStatus.PENDING_PAYMENT);
         assertThat(loaded.delivery().pin()).isEqualTo(GeoPoint.of(12.6968, -8.0029));
         assertThat(loaded.delivery().landmark()).isEqualTo("blue gate near Total");
         assertThat(loaded.delivery().label()).isEqualTo("Home");
@@ -211,13 +194,11 @@ class OrderRepositoryIntegrationTests {
         var order = order(customer, businessA, locationA, "AMS-ABCDEFGH", NOON);
         asCustomer(customer, () -> repository.insert(order));
         var later = NOON.plusSeconds(90);
-        order.cancel(later);
+        order.cancel(later, CancelReason.CUSTOMER_REQUEST);
 
-        asCustomer(customer, () -> {
-            repository.update(order);
-            return null;
-        });
+        var updated = asCustomer(customer, () -> repository.update(order, OrderStatus.PENDING_PAYMENT));
 
+        assertThat(updated).isTrue();
         var loaded = asCustomer(customer, () -> repository.findByIdAndCustomerId(order.id(), customer)).orElseThrow();
         assertThat(loaded.status()).isEqualTo(OrderStatus.CANCELLED);
         assertThat(loaded.cancelledAt()).isEqualTo(later);
@@ -225,24 +206,93 @@ class OrderRepositoryIntegrationTests {
     }
 
     @Test
-    void updatingAnotherCustomersOrderFailsLoudlyAndChangesNothing() {
+    void updatingAnotherCustomersOrderReturnsFalseAndChangesNothing() {
         var owner = UUID.randomUUID();
         var stranger = UUID.randomUUID();
         var order = order(owner, businessA, locationA, "AMS-ABCDEFGH", NOON);
         asCustomer(owner, () -> repository.insert(order));
         var hijack = Order.reconstitute(
             order.id(), stranger, businessA, locationA, "Chez Awa", "Awa Hamdallaye", "AMS-ABCDEFGH", OrderStatus.CANCELLED,
-            order.delivery(), order.quote(), order.lines(), NOON, NOON.plusSeconds(60), NOON.plusSeconds(60));
+            order.delivery(), order.quote(), order.lines(), NOON, null, null, null, null, null,
+            NOON.plusSeconds(60), CancelReason.CUSTOMER_REQUEST, null, NOON.plusSeconds(60));
 
-        assertThatThrownBy(() -> asCustomer(stranger, () -> {
-            repository.update(hijack);
-            return null;
-        })).isInstanceOf(InvalidDataAccessApiUsageException.class)
-            .hasMessageContaining("does not belong to this customer");
+        var updated = asCustomer(stranger, () -> repository.update(hijack, OrderStatus.PENDING_PAYMENT));
+
+        assertThat(updated).isFalse();
 
         var reloaded = asCustomer(owner, () -> repository.findByIdAndCustomerId(order.id(), owner)).orElseThrow();
-        assertThat(reloaded.status()).isEqualTo(OrderStatus.PLACED);
+        assertThat(reloaded.status()).isEqualTo(OrderStatus.PENDING_PAYMENT);
         assertThat(reloaded.cancelledAt()).isNull();
+    }
+
+    @Test
+    void aStaleExpectedStatusLosesTheUpdate() {
+        var customer = UUID.randomUUID();
+        var order = order(customer, businessA, locationA, "AMS-ABCDEFGH", NOON);
+        asCustomer(customer, () -> repository.insert(order));
+        order.cancel(NOON.plusSeconds(30), CancelReason.CUSTOMER_REQUEST);
+
+        var lost = asCustomer(customer, () -> repository.update(order, OrderStatus.PLACED));
+        var won = asCustomer(customer, () -> repository.update(order, OrderStatus.PENDING_PAYMENT));
+
+        assertThat(lost).isFalse();
+        assertThat(won).isTrue();
+        var loaded = asCustomer(customer, () -> repository.findByIdAndCustomerId(order.id(), customer)).orElseThrow();
+        assertThat(loaded.status()).isEqualTo(OrderStatus.CANCELLED);
+        assertThat(loaded.cancelReason()).isEqualTo(CancelReason.CUSTOMER_REQUEST);
+    }
+
+    @Test
+    void paidAtAndCancelReasonRoundTrip() {
+        var customer = UUID.randomUUID();
+        var paid = order(customer, businessA, locationA, "AMS-BCDEFGHJ", NOON);
+        paid.markPaid(NOON.plusSeconds(10));
+        asCustomer(customer, () -> repository.insert(paid));
+
+        var loaded = asCustomer(customer, () -> repository.findByIdAndCustomerId(paid.id(), customer)).orElseThrow();
+
+        assertThat(loaded.status()).isEqualTo(OrderStatus.PLACED);
+        assertThat(loaded.paidAt()).isEqualTo(NOON.plusSeconds(10));
+        assertThat(loaded.cancelReason()).isNull();
+    }
+
+    @Test
+    void theVendorFieldsRoundTripThroughInsertAndUpdate() {
+        var customer = UUID.randomUUID();
+        var base = order(customer, businessA, locationA, "AMS-VVVVVVVV", NOON);
+        var accepted = NOON.plusSeconds(10);
+        var preparing = NOON.plusSeconds(20);
+        var ready = NOON.plusSeconds(30);
+        var rejected = NOON.plusSeconds(40);
+        var stored = Order.reconstitute(
+            base.id(), customer, businessA, locationA, "Chez Awa", "Awa Hamdallaye", "AMS-VVVVVVVV", OrderStatus.PLACED,
+            base.delivery(), base.quote(), base.lines(), NOON, NOON, accepted, preparing, ready, rejected, null, null,
+            "out of rice", NOON);
+
+        asCustomer(customer, () -> repository.insert(stored));
+        var loaded = asCustomer(customer, () -> repository.findByIdAndCustomerId(stored.id(), customer)).orElseThrow();
+
+        assertThat(loaded.acceptedAt()).isEqualTo(accepted);
+        assertThat(loaded.preparingAt()).isEqualTo(preparing);
+        assertThat(loaded.readyAt()).isEqualTo(ready);
+        assertThat(loaded.rejectedAt()).isEqualTo(rejected);
+        assertThat(loaded.statusReason()).isEqualTo("out of rice");
+
+        var changed = Order.reconstitute(
+            base.id(), customer, businessA, locationA, "Chez Awa", "Awa Hamdallaye", "AMS-VVVVVVVV", OrderStatus.REJECTED,
+            base.delivery(), base.quote(), base.lines(), NOON, NOON, accepted.plusSeconds(1), preparing.plusSeconds(1),
+            ready.plusSeconds(1), rejected.plusSeconds(1), null, null, "closed early", NOON.plusSeconds(50));
+
+        var updated = asCustomer(customer, () -> repository.update(changed, OrderStatus.PLACED));
+        var reloaded = asCustomer(customer, () -> repository.findByIdAndCustomerId(stored.id(), customer)).orElseThrow();
+
+        assertThat(updated).isTrue();
+        assertThat(reloaded.status()).isEqualTo(OrderStatus.REJECTED);
+        assertThat(reloaded.acceptedAt()).isEqualTo(accepted.plusSeconds(1));
+        assertThat(reloaded.preparingAt()).isEqualTo(preparing.plusSeconds(1));
+        assertThat(reloaded.readyAt()).isEqualTo(ready.plusSeconds(1));
+        assertThat(reloaded.rejectedAt()).isEqualTo(rejected.plusSeconds(1));
+        assertThat(reloaded.statusReason()).isEqualTo("closed early");
     }
 
     @Test

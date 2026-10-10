@@ -10,6 +10,8 @@ import java.util.UUID;
 
 public class Order {
 
+    private static final int MAX_REASON_LENGTH = 200;
+
     private final UUID id;
     private final UUID customerId;
     private final UUID businessId;
@@ -22,13 +24,23 @@ public class Order {
     private final OrderQuote quote;
     private final List<OrderLine> lines;
     private final Instant placedAt;
+    private @Nullable Instant paidAt;
+    private @Nullable Instant acceptedAt;
+    private @Nullable Instant preparingAt;
+    private @Nullable Instant readyAt;
+    private @Nullable Instant rejectedAt;
     private @Nullable Instant cancelledAt;
+    private @Nullable CancelReason cancelReason;
+    private @Nullable String statusReason;
     private Instant updatedAt;
 
     private Order(
             UUID id, UUID customerId, UUID businessId, UUID locationId, String businessDisplayName,
             String locationName, String reference, OrderStatus status, DeliveryAddress delivery, OrderQuote quote,
-            List<OrderLine> lines, Instant placedAt, @Nullable Instant cancelledAt, Instant updatedAt) {
+            List<OrderLine> lines, Instant placedAt, @Nullable Instant paidAt, @Nullable Instant acceptedAt,
+            @Nullable Instant preparingAt, @Nullable Instant readyAt, @Nullable Instant rejectedAt,
+            @Nullable Instant cancelledAt, @Nullable CancelReason cancelReason, @Nullable String statusReason,
+            Instant updatedAt) {
         this.id = id;
         this.customerId = customerId;
         this.businessId = businessId;
@@ -41,33 +53,108 @@ public class Order {
         this.quote = quote;
         this.lines = List.copyOf(lines);
         this.placedAt = placedAt;
+        this.paidAt = paidAt;
+        this.acceptedAt = acceptedAt;
+        this.preparingAt = preparingAt;
+        this.readyAt = readyAt;
+        this.rejectedAt = rejectedAt;
         this.cancelledAt = cancelledAt;
+        this.cancelReason = cancelReason;
+        this.statusReason = statusReason;
         this.updatedAt = updatedAt;
     }
 
     public static Order place(OrderDraft draft, String reference, Instant now) {
         return new Order(
             UUID.randomUUID(), draft.customerId(), draft.businessId(), draft.locationId(),
-            draft.businessDisplayName(), draft.locationName(), reference, OrderStatus.PLACED, draft.delivery(),
-            draft.quote(), draft.lines(), now, null, now);
+            draft.businessDisplayName(), draft.locationName(), reference, OrderStatus.PENDING_PAYMENT,
+            draft.delivery(), draft.quote(), draft.lines(), now, null, null, null, null, null, null, null, null, now);
     }
 
     public static Order reconstitute(
             UUID id, UUID customerId, UUID businessId, UUID locationId, String businessDisplayName,
             String locationName, String reference, OrderStatus status, DeliveryAddress delivery, OrderQuote quote,
-            List<OrderLine> lines, Instant placedAt, @Nullable Instant cancelledAt, Instant updatedAt) {
+            List<OrderLine> lines, Instant placedAt, @Nullable Instant paidAt, @Nullable Instant acceptedAt,
+            @Nullable Instant preparingAt, @Nullable Instant readyAt, @Nullable Instant rejectedAt,
+            @Nullable Instant cancelledAt, @Nullable CancelReason cancelReason, @Nullable String statusReason,
+            Instant updatedAt) {
         return new Order(
             id, customerId, businessId, locationId, businessDisplayName, locationName, reference, status, delivery,
-            quote, lines, placedAt, cancelledAt, updatedAt);
+            quote, lines, placedAt, paidAt, acceptedAt, preparingAt, readyAt, rejectedAt, cancelledAt, cancelReason,
+            statusReason, updatedAt);
     }
 
-    public void cancel(Instant now) {
-        if (status != OrderStatus.PLACED) {
-            throw new ConflictException("only a placed order can be cancelled");
+    public void markPaid(Instant now) {
+        if (status != OrderStatus.PENDING_PAYMENT) {
+            throw new ConflictException("this order cannot be paid");
+        }
+        this.status = OrderStatus.PLACED;
+        this.paidAt = now;
+        this.updatedAt = now;
+    }
+
+    public void cancel(Instant now, CancelReason reason) {
+        if (status != OrderStatus.PENDING_PAYMENT && status != OrderStatus.PLACED) {
+            throw new ConflictException("this order can no longer be cancelled");
         }
         this.status = OrderStatus.CANCELLED;
         this.cancelledAt = now;
+        this.cancelReason = reason;
         this.updatedAt = now;
+    }
+
+    public void accept(Instant now) {
+        requireStatus(OrderStatus.PLACED, "accepted");
+        this.status = OrderStatus.ACCEPTED;
+        this.acceptedAt = now;
+        this.updatedAt = now;
+    }
+
+    public void reject(Instant now, String reason) {
+        requireStatus(OrderStatus.PLACED, "rejected");
+        var normalized = normalizedReason(reason);
+        this.status = OrderStatus.REJECTED;
+        this.rejectedAt = now;
+        this.statusReason = normalized;
+        this.updatedAt = now;
+    }
+
+    public void startPreparing(Instant now) {
+        requireStatus(OrderStatus.ACCEPTED, "prepared");
+        this.status = OrderStatus.PREPARING;
+        this.preparingAt = now;
+        this.updatedAt = now;
+    }
+
+    public void markReady(Instant now) {
+        requireStatus(OrderStatus.PREPARING, "marked ready");
+        this.status = OrderStatus.READY_FOR_PICKUP;
+        this.readyAt = now;
+        this.updatedAt = now;
+    }
+
+    public void cancelByVendor(Instant now, String reason) {
+        requireStatus(OrderStatus.ACCEPTED, "cancelled by the vendor");
+        var normalized = normalizedReason(reason);
+        this.status = OrderStatus.CANCELLED;
+        this.cancelledAt = now;
+        this.cancelReason = CancelReason.VENDOR_CANCELLED;
+        this.statusReason = normalized;
+        this.updatedAt = now;
+    }
+
+    private void requireStatus(OrderStatus expected, String action) {
+        if (status != expected) {
+            throw new ConflictException("this order cannot be " + action + " from its current status");
+        }
+    }
+
+    private static String normalizedReason(String reason) {
+        var trimmed = reason.trim();
+        if (trimmed.isEmpty() || trimmed.length() > MAX_REASON_LENGTH) {
+            throw new IllegalArgumentException("the reason must be 1 to " + MAX_REASON_LENGTH + " characters");
+        }
+        return trimmed;
     }
 
     public UUID id() {
@@ -118,8 +205,36 @@ public class Order {
         return placedAt;
     }
 
+    public @Nullable Instant paidAt() {
+        return paidAt;
+    }
+
+    public @Nullable CancelReason cancelReason() {
+        return cancelReason;
+    }
+
     public @Nullable Instant cancelledAt() {
         return cancelledAt;
+    }
+
+    public @Nullable Instant acceptedAt() {
+        return acceptedAt;
+    }
+
+    public @Nullable Instant preparingAt() {
+        return preparingAt;
+    }
+
+    public @Nullable Instant readyAt() {
+        return readyAt;
+    }
+
+    public @Nullable Instant rejectedAt() {
+        return rejectedAt;
+    }
+
+    public @Nullable String statusReason() {
+        return statusReason;
     }
 
     public Instant updatedAt() {

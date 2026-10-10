@@ -1,40 +1,20 @@
 package com.amansi.addressesgeo.application;
 
 import com.amansi.sharedkernel.GeoPoint;
+import com.amansi.testsupport.PostgresIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.utility.DockerImageName;
 
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@Testcontainers
 @SpringBootTest
-class AddressQueryServiceIntegrationTests {
+class AddressQueryServiceIntegrationTests extends PostgresIntegrationTest {
 
-    @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgis/postgis:18-3.6-alpine").asCompatibleSubstituteFor("postgres"))
-        .withUsername("postgres")
-        .withPassword("postgres")
-        .withDatabaseName("amansi")
-        .withInitScript("db-init/roles.sql");
-
-    @DynamicPropertySource
-    static void properties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", () -> "amansi_app");
-        registry.add("spring.datasource.password", () -> "amansi_app");
-        registry.add("spring.flyway.url", postgres::getJdbcUrl);
-        registry.add("spring.flyway.user", () -> "postgres");
-        registry.add("spring.flyway.password", () -> "postgres");
-    }
+    private static final String RECIPIENT_NAME = "Awa Traore";
+    private static final String RECIPIENT_PHONE = "+22370000000";
 
     @Autowired
     AddressService addresses;
@@ -45,7 +25,9 @@ class AddressQueryServiceIntegrationTests {
     @Test
     void aCustomersOwnAddressIsReturnedAsASnapshot() {
         var customer = UUID.randomUUID();
-        var saved = addresses.create(customer, "Home", GeoPoint.of(12.6392, -8.0029), "blue gate near Total", "call on arrival");
+        var saved = addresses.create(
+            customer, "Home", GeoPoint.of(12.6392, -8.0029), "blue gate near Total", "call on arrival",
+            RECIPIENT_NAME, RECIPIENT_PHONE, "rue 1", "ACI 2000", "Bamako", "gate 1");
 
         var snapshot = query.find(customer, saved.id()).orElseThrow();
 
@@ -54,21 +36,30 @@ class AddressQueryServiceIntegrationTests {
         assertThat(snapshot.longitude()).isEqualTo(-8.0029);
         assertThat(snapshot.landmark()).isEqualTo("blue gate near Total");
         assertThat(snapshot.deliveryNote()).isEqualTo("call on arrival");
+        assertThat(snapshot.street()).isEqualTo("rue 1");
+        assertThat(snapshot.neighborhood()).isEqualTo("ACI 2000");
+        assertThat(snapshot.city()).isEqualTo("Bamako");
+        assertThat(snapshot.buildingDetails()).isEqualTo("gate 1");
     }
 
     @Test
     void anAddressWithoutANoteHasANullNote() {
         var customer = UUID.randomUUID();
-        var saved = addresses.create(customer, "Work", GeoPoint.of(12.6, -8.0), "green door", null);
+        var saved = addresses.create(
+            customer, "Work", GeoPoint.of(12.6, -8.0), "green door", null, RECIPIENT_NAME, RECIPIENT_PHONE, null,
+            null, null, null);
 
         assertThat(query.find(customer, saved.id()).orElseThrow().deliveryNote()).isNull();
+        assertThat(query.find(customer, saved.id()).orElseThrow().street()).isNull();
     }
 
     @Test
     void anotherCustomersAddressAndAMissingOneAreBothEmpty() {
         var owner = UUID.randomUUID();
         var stranger = UUID.randomUUID();
-        var saved = addresses.create(owner, "Home", GeoPoint.of(12.6392, -8.0029), "blue gate", null);
+        var saved = addresses.create(
+            owner, "Home", GeoPoint.of(12.6392, -8.0029), "blue gate", null, RECIPIENT_NAME, RECIPIENT_PHONE, null,
+            null, null, null);
 
         assertThat(query.find(stranger, saved.id())).isEmpty();
         assertThat(query.find(owner, UUID.randomUUID())).isEmpty();

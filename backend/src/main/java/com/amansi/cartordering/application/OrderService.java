@@ -101,21 +101,36 @@ public class OrderService {
     }
 
     private DeliveryAddress resolve(UUID customerId, DeliveryChoice choice) {
+        requireContact(choice);
         if (choice.addressId() != null) {
             if (choice.latitude() != null || choice.longitude() != null || choice.landmark() != null
-                    || choice.label() != null || choice.deliveryNote() != null) {
+                    || choice.label() != null || choice.deliveryNote() != null || choice.street() != null
+                    || choice.neighborhood() != null || choice.city() != null || choice.buildingDetails() != null) {
                 throw new IllegalArgumentException("give either a saved address or a delivery pin, not both");
             }
             var saved = addresses.find(customerId, choice.addressId())
                 .orElseThrow(() -> new ResourceNotFoundException("address not found"));
             return new DeliveryAddress(
-                GeoPoint.of(saved.latitude(), saved.longitude()), saved.landmark(), saved.label(), saved.deliveryNote());
+                GeoPoint.of(saved.latitude(), saved.longitude()), saved.landmark(), saved.label(), saved.deliveryNote(),
+                choice.recipientName(), choice.recipientPhone(), saved.street(), saved.neighborhood(), saved.city(),
+                saved.buildingDetails());
         }
         if (choice.latitude() == null || choice.longitude() == null || choice.landmark() == null) {
             throw new IllegalArgumentException("give a saved address or a delivery pin with a landmark");
         }
         return new DeliveryAddress(
-            GeoPoint.of(choice.latitude(), choice.longitude()), choice.landmark(), choice.label(), choice.deliveryNote());
+            GeoPoint.of(choice.latitude(), choice.longitude()), choice.landmark(), choice.label(), choice.deliveryNote(),
+            choice.recipientName(), choice.recipientPhone(), choice.street(), choice.neighborhood(), choice.city(),
+            choice.buildingDetails());
+    }
+
+    private static void requireContact(DeliveryChoice choice) {
+        if (choice.recipientName() == null || choice.recipientName().isBlank()) {
+            throw new IllegalArgumentException("a recipient name is required");
+        }
+        if (choice.recipientPhone() == null || choice.recipientPhone().isBlank()) {
+            throw new IllegalArgumentException("a recipient phone number is required");
+        }
     }
 
     private Optional<Priced> price(UUID customerId, DeliveryAddress delivery) {

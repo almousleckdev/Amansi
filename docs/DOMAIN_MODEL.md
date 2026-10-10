@@ -225,21 +225,54 @@ The Order snapshot holds the customer, Business and Location (with the restauran
 names), a human-readable reference (`AMS-` plus 8 characters), the delivery pin, landmark, label and
 note, the distance, each line's product and option names and prices at placement, the menu
 subtotal, the delivery fee, the commission amount and the rate used, and the total. Until the
-payment and vendor slices exist an Order is created `PLACED` and the customer may cancel it while
-it is `PLACED`.
+vendor slice exists the customer may cancel an Order while it is `PENDING_PAYMENT` or `PLACED`.
 
 State machine:
 
 ```
+PENDING_PAYMENT (created; the customer has not paid yet)
+  → PLACED (paid, confirmed by the payment provider's verified webhook)
+  → CANCELLED (customer, or PAYMENT_EXPIRED after the payment window)
 PLACED
-  → ACCEPTED (vendor)         → PREPARING → READY_FOR_PICKUP → OUT_FOR_DELIVERY → DELIVERED
-  → REJECTED (vendor)
-  → CANCELLED (customer, only while PLACED; or admin, any state before DELIVERED)
+  → ACCEPTED (vendor)
+  → REJECTED (vendor, reason required)
+  → CANCELLED (customer, before vendor acceptance; or system, VENDOR_NO_RESPONSE 15 minutes
+    after payment, configurable)
+ACCEPTED
+  → PREPARING (vendor)
+  → CANCELLED (vendor, reason required, before preparation starts)
+PREPARING
+  → READY_FOR_PICKUP (vendor)         → OUT_FOR_DELIVERY → DELIVERED
 FAILED_DELIVERY  (terminal, reached from OUT_FOR_DELIVERY)
 ```
 
+The vendor performs accept, reject (reason required), prepare, ready and, before preparation
+starts, cancel (reason required). A paid order the vendor has not answered within 15 minutes of
+payment (configurable) is cancelled by the system with the reason `VENDOR_NO_RESPONSE` and
+refunded in full. A rejected or cancelled paid order is refunded in full by the payment
+reconciler. **(Confirmed 2026-09-27, reversing an earlier decision.)** The vendor sees the order
+reference, the items with options and quantities, the subtotal, statuses, reasons, timestamps, and
+the delivery recipient's **name, phone number, and full delivery address** (landmark, street,
+neighborhood, city, building details) — so the vendor can call the customer directly, for example
+when an ordered item has sold out. The vendor never sees the customer's account id, the raw GPS
+pin (reserved for the future driver), or the commission breakdown. A printable per-order receipt
+carrying the assigned driver's details is planned but blocked on Delivery & Dispatch (§11), which
+is domain-design-only today. Vendor reads and changes cover paid statuses only; `PENDING_PAYMENT`
+orders are excluded in the queries because row-level security alone does not hide them.
+`READY_FOR_PICKUP` is the hand-off to Delivery & Dispatch.
+
+A driver likewise only ever sees a paid order: every driver read (a later slice) MUST filter to
+paid statuses (`PLACED` and later), because row-level security alone does not hide
+`PENDING_PAYMENT` orders.
+Placing an order creates it `PENDING_PAYMENT`. An order that is not paid within a configurable
+window (default 15 minutes) is cancelled with the reason `PAYMENT_EXPIRED`. Status changes are
+compare-and-set, so a payment and a cancel that race have exactly one winner. The cart is
+converted when the order is created and is not restored if the payment expires or the customer
+cancels.
+
 Authority per the confirmed tiered model:
-- **Customer** may cancel only while status is `PLACED` (before vendor acceptance).
+- **Customer** may cancel while the order is `PENDING_PAYMENT` or `PLACED` (before vendor
+  acceptance).
 - **Vendor** may reject/cancel only before `PREPARING` begins.
 - **Platform Admin** may cancel or force-refund at any stage.
 
@@ -265,9 +298,43 @@ not a change to the domain. The structures below are drawn regardless of custody
 models need the same records; what differs is which party's system of record is authoritative for
 the money movement.
 
-**Payment** attributes: id, `order_id`, amount breakdown (subtotal, delivery fee, promotion
-discount, commission amount, total charged to customer), status (`PENDING`, `CAPTURED`,
-`REFUNDED`, `FAILED`), provider identifier and provider reference (opaque to the domain).
+**Payment** attributes: id, `order_id`, the order total charged to the customer (the breakdown of
+subtotal, delivery fee, promotion discount and commission lives on the Order snapshot, not on the
+Payment), status (`PENDING`, `CAPTURED`, `FAILED`, `REFUND_PENDING`, `REFUNDED`,
+`REFUND_FAILED`), provider identifier and provider reference (opaque to the domain), the
+provider refund reference and the refund attempt number.
+
+One Payment per Order. A payment is captured **only** by a signature-verified provider webhook,
+never by a client statement, and the amount and currency in the webhook must equal the Payment's;
+a mismatch changes nothing. Money is charged immediately at payment (no authorise-then-capture
+hold). A paid order that is cancelled, and a payment that arrives for an order that is already
+cancelled or expired, is refunded **in full** (food, delivery fee and commission). The refund is
+issued by a scheduled reconciler (about every 10 seconds) using a refund idempotency key per
+Payment, so it happens at most once; a refund that fails is visible to Platform Admin and can be
+retried. Cancellation windows and partial refunds remain open (`PRQ-6`).
+
+Payment transitions (anything else is a domain error): `PENDING → CAPTURED`, `FAILED → CAPTURED`
+(captured money is always recorded), `PENDING → FAILED`, `CAPTURED → REFUND_PENDING`,
+`REFUND_FAILED → REFUND_PENDING` (retry), `REFUND_PENDING → REFUNDED`, `REFUND_PENDING →
+REFUND_FAILED`, and, because a verified refund event is the truth, `REFUNDED → REFUND_FAILED` and
+`REFUND_FAILED → REFUNDED`. A verified refund event overrides the refund state recorded from the
+provider's answer to the refund call: a refund reported as succeeded that later fails moves the
+Payment to `REFUND_FAILED` (and onto the admin list), and a refund recorded as failed after a
+timeout that the provider reports as succeeded moves it to `REFUNDED`. An event whose refund id
+differs from the Payment's recorded refund reference is ignored; when no reference is recorded
+yet, the event's refund id is adopted.
+
+Refund idempotency keys: the first attempt uses `refund-<paymentId>`; each retry after a
+provider-confirmed failure (a verified failure event, which leaves a refund reference on the
+Payment) is a new provider refund with `refund-<paymentId>-<n>`. A retry after a timeout or
+outage, where the provider never confirmed a refund, reuses the same key so the provider replays
+the original request. Only one caller at a time may drive a refund: a refund stuck without a
+provider reference is re-claimed only after it has been untouched for a minute.
+
+The Stripe webhook endpoint must be subscribed to `payment_intent.succeeded`,
+`payment_intent.payment_failed`, `payment_intent.canceled`, `refund.updated` and `refund.failed`
+(not `charge.refunded`). The reconciler runs about every 10 seconds and never polls Stripe: a
+payment that succeeds late is only learned through the webhook.
 
 **CommissionRule** attributes: id, `business_id`, percentage, effective date range. The platform
 default rate for V1 is **15% of the menu subtotal** (never of the delivery fee) and is
@@ -429,8 +496,19 @@ Confirmed: **GPS-pin-first.** **Address** (a saved delivery address, owned by ex
 CustomerAccount) attributes: id, `customer_id`, GeoPoint (lat/lng — the source of truth, required
 and finite), label (required, 1 to 50 characters, e.g. "Home"), landmark description (required, 3
 to 200 characters, e.g. "blue gate near Total station, Hamdallaye"), optional delivery note (up
-to 200 characters), default flag, timestamps. There are no street, postal, city or neighborhood
-fields and nothing relies on them for delivery routing.
+to 200 characters), default flag, timestamps. Delivery routing still relies on the pin, not on
+street/city text.
+
+**Recipient contact and free-text address details (confirmed 2026-09-27):** every Address also
+carries a recipient name (required, 1 to 100 characters) and recipient phone (required, E.164),
+plus optional free-text street (200 chars), neighborhood (100 chars), city (100 chars) and building
+details (200 chars) — added per `docs/USER.md` §5.2. These are informational only: nothing in
+delivery routing depends on them. Recipient name and phone are not really properties of the saved
+address itself — they are supplied fresh on every checkout (see §9), because who receives a given
+order can differ from who owns the saved address (e.g. an office delivery); a saved Address simply
+offers its own contact as the default to prefill. Rows created before this decision have these
+fields absent (nullable at the type level), which is tolerated on read; the fields are mandatory
+for anything created or edited going forward.
 
 Rules (confirmed 2026-09-25): a customer has at most 10 saved addresses; the first saved address
 is the default; choosing a default clears the previous one, so there is never more than one;

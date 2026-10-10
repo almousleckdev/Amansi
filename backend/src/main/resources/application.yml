@@ -25,6 +25,9 @@ spring:
     redis:
       host: localhost
       port: 6379
+  modulith:
+    moments:
+      enabled: false
 
 amansi:
   admin-datasource:
@@ -55,6 +58,19 @@ amansi:
     delivery-fee-per-km: 100
     delivery-max-fee: 3000
     commission-rate-basis-points: 1500
+  jobs:
+    enabled: true
+  orders:
+    payment-expiry-minutes: 15
+    expiry-scan-interval: PT60S
+    vendor-response-minutes: 15
+    vendor-response-scan-interval: PT30S
+  payments:
+    provider: stripe
+    reconcile-interval: PT10S
+    stripe:
+      secret-key: ${STRIPE_SECRET_KEY:}
+      webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
 
 management:
   endpoints:

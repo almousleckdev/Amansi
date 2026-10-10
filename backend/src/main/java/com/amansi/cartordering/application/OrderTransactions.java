@@ -1,5 +1,6 @@
 package com.amansi.cartordering.application;
 
+import com.amansi.cartordering.domain.CancelReason;
 import com.amansi.cartordering.domain.CartRepository;
 import com.amansi.cartordering.domain.Order;
 import com.amansi.cartordering.domain.OrderDraft;
@@ -18,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
 
@@ -65,8 +67,11 @@ public class OrderTransactions {
         carts.lockCartsOf(customerId);
         var order = orders.findByIdAndCustomerId(orderId, customerId)
             .orElseThrow(() -> new ResourceNotFoundException("order not found"));
-        order.cancel(clock.instant());
-        orders.update(order);
+        var previous = order.status();
+        order.cancel(clock.instant(), CancelReason.CUSTOMER_REQUEST);
+        if (!orders.update(order, previous)) {
+            throw new ConflictException("the order changed while it was being cancelled, please try again");
+        }
         return order;
     }
 
@@ -74,6 +79,12 @@ public class OrderTransactions {
     @CustomerScoped
     public Page<Order> list(UUID customerId, PageRequest pageRequest) {
         return orders.findByCustomerId(customerId, pageRequest);
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    @CustomerScoped
+    public Optional<Order> find(UUID customerId, UUID orderId) {
+        return orders.findByIdAndCustomerId(orderId, customerId);
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)

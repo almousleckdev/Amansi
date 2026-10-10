@@ -16,7 +16,7 @@ import '../widgets/legal_consent_row.dart';
 import 'otp_verify_screen.dart';
 import 'phone_entry_screen.dart';
 import 'set_initial_password_screen.dart';
-import '../../../home/presentation/screens/home_screen.dart';
+import '../../../../app/app_shell.dart';
 
 
 
@@ -120,7 +120,7 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
         );
         if (mounted) {
           Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
+            MaterialPageRoute<void>(builder: (_) => const AppShell()),
             (route) => false,
           );
         }
@@ -137,7 +137,7 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
       if (next.successEvent == 'loginWithPassword') {
         ref.read(authNotifierProvider.notifier).clearSuccess();
         Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
+          MaterialPageRoute<void>(builder: (_) => const AppShell()),
           (route) => false,
         );
       } else if (next.error != null) {

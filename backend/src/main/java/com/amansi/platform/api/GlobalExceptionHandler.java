@@ -56,6 +56,11 @@ public class GlobalExceptionHandler {
         return problemDetail(request, HttpStatus.TOO_MANY_REQUESTS, "Rate Limited", "RATE_LIMITED", exception.getMessage());
     }
 
+    @ExceptionHandler(PayloadTooLargeException.class)
+    public ProblemDetail handlePayloadTooLarge(PayloadTooLargeException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.CONTENT_TOO_LARGE, "Payload Too Large", "PAYLOAD_TOO_LARGE", exception.getMessage());
+    }
+
     @ExceptionHandler(ExpiredResourceException.class)
     public ProblemDetail handleExpiredResource(ExpiredResourceException exception, HttpServletRequest request) {
         return problemDetail(request, HttpStatus.GONE, "Resource Expired", "RESOURCE_EXPIRED", exception.getMessage());
@@ -111,6 +116,11 @@ public class GlobalExceptionHandler {
         var problem = problemDetail(request, HttpStatus.CONFLICT, "Conflict", exception.code(), exception.getMessage());
         exception.properties().forEach(problem::setProperty);
         return problem;
+    }
+
+    @ExceptionHandler(ProviderUnavailableException.class)
+    public ProblemDetail handleProviderUnavailable(ProviderUnavailableException exception, HttpServletRequest request) {
+        return problemDetail(request, HttpStatus.BAD_GATEWAY, "Bad Gateway", "PROVIDER_UNAVAILABLE", exception.getMessage());
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

@@ -43,12 +43,22 @@ public class CustomerAccountJpaEntity {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    @Column(name = "name")
+    private @Nullable String name;
+
+    @Column(name = "email")
+    private @Nullable String email;
+
+    @Column(name = "avatar_url")
+    private @Nullable String avatarUrl;
+
     protected CustomerAccountJpaEntity() {
     }
 
     public CustomerAccountJpaEntity(UUID id, @Nullable String phoneNumber, boolean phoneVerified,
             @Nullable String googleSubject, @Nullable String appleSubject, @Nullable String passwordHash,
-            String status, @Nullable String statusReason, @Nullable Instant statusChangedAt, Instant createdAt) {
+            String status, @Nullable String statusReason, @Nullable Instant statusChangedAt, Instant createdAt,
+            @Nullable String name, @Nullable String email, @Nullable String avatarUrl) {
         this.id = id;
         this.phoneNumber = phoneNumber;
         this.phoneVerified = phoneVerified;
@@ -59,6 +69,9 @@ public class CustomerAccountJpaEntity {
         this.statusReason = statusReason;
         this.statusChangedAt = statusChangedAt;
         this.createdAt = createdAt;
+        this.name = name;
+        this.email = email;
+        this.avatarUrl = avatarUrl;
     }
 
     public String getStatus() {
@@ -99,5 +112,17 @@ public class CustomerAccountJpaEntity {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public @Nullable String getName() {
+        return name;
+    }
+
+    public @Nullable String getEmail() {
+        return email;
+    }
+
+    public @Nullable String getAvatarUrl() {
+        return avatarUrl;
     }
 }
