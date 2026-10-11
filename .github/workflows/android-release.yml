@@ -59,6 +59,10 @@ jobs:
             https://*) ;;
             *) echo "::error::API_BASE_URL must be an https address, got '$API_BASE_URL'"; exit 1 ;;
           esac
+      - name: Limit Gradle memory to fit the runner
+        run: |
+          mkdir -p ~/.gradle
+          printf 'org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g\norg.gradle.workers.max=2\norg.gradle.daemon=false\n' >> ~/.gradle/gradle.properties
       - run: flutter pub get
       - name: Build app bundle
         env:
