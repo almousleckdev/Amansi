@@ -194,7 +194,43 @@ guarantees a customer account can never be used to log into the Driver app and v
   prior convention suggests. If one is added by mistake, it must be removed before the commit
   is considered acceptable.
 
-- Prefer feature branches and pull requests once `main` exists on the remote.
+- **The Project Owner is the only person who commits and pushes.** Claude never runs `git commit`,
+  `git push`, `git merge`, `git rebase` or `git reset`, never creates or merges a pull request and
+  never edits `.github` settings on its own. It prepares the change in the working tree, lists
+  what changed and proposes the commit message; the Project Owner commits and pushes.
+- All work goes through a feature branch and a pull request into `main`. `main` is protected:
+  required checks, no direct pushes (see `docs/ENGINEERING_PROCESS.md`).
+
+## Engineering Process (strict)
+
+The full procedure is in `docs/ENGINEERING_PROCESS.md`. The rules Claude must follow every time:
+
+1. **Spec before code.** Any feature, and any change touching money, orders, delivery, deletion,
+   authentication or tenant isolation, starts with a short written spec the Project Owner approves.
+   An unknown rule is an open question, asked and recorded, never a default.
+2. **Small changes.** One concern per branch and per pull request, at most about 400 changed
+   lines. A larger piece of work is split into ordered steps, each shippable on its own.
+3. **Tests are part of the change.** Behaviour and failure paths, not only the happy path. Money,
+   login, deletion and tenant isolation get the strictest tests. A test must not depend on the
+   machine: time zone, local services, local data, installed tools or the network.
+4. **CI is the judge.** "It passes on my machine" is not a result. Before calling a change ready,
+   Claude runs the same commands as CI in a clean checkout and, when the Project Owner has pushed,
+   reads the real CI result. A failing check is fixed at its cause; a test is never weakened or
+   deleted to get green.
+5. **Honest reporting.** Every report has three separate parts: what was **verified** (and how),
+   what was **not verified**, and what was **assumed**. Nothing is called done, working or
+   tested without evidence. Mistakes are stated plainly.
+6. **No unreviewed risk.** Changes to payments, authentication, deletion and permissions are
+   listed for human review with the exact files and the risk, and wait for the Project Owner's
+   approval before anything is released.
+7. **Environments.** Local, staging and production use separate secrets. A secret is never
+   printed, pasted into a conversation, committed or put in a log. Database changes are new
+   migrations only, applied to staging first.
+8. **Releases are traceable.** A version, release notes, a rollback note and the commit that was
+   built. Real-device testing of the main flows happens before a release, using the checklist in
+   `docs/ENGINEERING_PROCESS.md`.
+9. **Known gaps are tracked.** What is unproven or missing is kept in `docs/RISK_REGISTER.md`
+   with an owner, and is updated whenever something is verified or found.
 
 ## Working Agreement
 

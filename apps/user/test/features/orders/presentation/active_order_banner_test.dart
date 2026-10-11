@@ -6,6 +6,7 @@ import 'package:user_app/features/orders/data/order_dto.dart';
 import 'package:user_app/features/orders/presentation/screens/order_tracking_screen.dart';
 import 'package:user_app/features/orders/presentation/widgets/active_order_banner.dart';
 
+import '../support/arrival_clock.dart';
 import '../support/order_fixtures.dart';
 import '../support/orders_harness.dart';
 
@@ -31,7 +32,7 @@ void main() {
     ], delivery: DeliveryStatus.enRouteToCustomer);
 
     expect(find.text('Livraison en cours'), findsOneWidget);
-    expect(find.text('Arrivée 13:29 – 13:44'), findsOneWidget);
+    expect(find.text('Arrivée ${arrivalClock(12, 29)} – ${arrivalClock(12, 44)}'), findsOneWidget);
   });
 
   testWidgets('falls back to the restaurant name while there is no estimate', (tester) async {

@@ -9,6 +9,7 @@ import 'package:user_app/features/orders/presentation/screens/order_tracking_scr
 import 'package:user_app/features/orders/presentation/widgets/tracking_top_bar.dart';
 
 import '../../../core/platform/support/fake_external_actions.dart';
+import '../support/arrival_clock.dart';
 import '../support/order_fixtures.dart';
 import '../support/orders_harness.dart';
 import 'package:amansi_chat/amansi_chat.dart';
@@ -69,7 +70,7 @@ void main() {
       ),
     );
 
-    expect(find.text('13:40–13:55'), findsWidgets);
+    expect(find.text('${arrivalClock(12, 40)}–${arrivalClock(12, 55)}'), findsWidgets);
     expect(find.text("L'estimation s'affichera dès que le restaurant aura accepté votre commande"), findsNothing);
   });
 
@@ -84,8 +85,8 @@ void main() {
       ),
     );
 
-    expect(find.text('13:29–13:44'), findsWidgets);
-    expect(find.text('13:40–13:55'), findsNothing);
+    expect(find.text('${arrivalClock(12, 29)}–${arrivalClock(12, 44)}'), findsWidgets);
+    expect(find.text('${arrivalClock(12, 40)}–${arrivalClock(12, 55)}'), findsNothing);
   });
 
   testWidgets('keeps the map on screen and moves the rider each time the tracking refreshes', (tester) async {
@@ -128,7 +129,7 @@ void main() {
     await open(tester, status: OrderStatus.readyForPickup, delivery: DeliveryStatus.enRouteToVendor);
 
     expect(find.text('Le livreur se rend au restaurant'), findsWidgets);
-    expect(find.text('13:29–13:44'), findsWidgets);
+    expect(find.text('${arrivalClock(12, 29)}–${arrivalClock(12, 44)}'), findsWidgets);
     expect(find.text('Code de livraison'), findsOneWidget);
     expect(find.text('4 8 2 1'), findsOneWidget);
     expect(find.text('Moussa Diarra'), findsOneWidget);

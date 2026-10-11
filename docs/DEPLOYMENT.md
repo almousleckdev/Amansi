@@ -58,6 +58,8 @@ Set these on the `backend` service. `${{postgres.X}}` and `${{redis.X}}` are Rai
 | `AMANSI_ENFORCE_DELIVERY_AREA` | `true` |
 | `AMANSI_ARRIVAL_RADIUS_METERS` | `200` |
 
+**SMS codes.** There is no SMS provider yet, so the `prod` profile has no OTP sender and the backend will not start. For a test deployment add the `otp-log` profile: `SPRING_PROFILES_ACTIVE=prod,otp-log`. Codes are then written to the backend logs (never use this with real users). Replace it with a real SMS sender before a public launch.
+
 The `prod` profile refuses to start while the JWT secret or a database password is still a development default. Railway injects `PORT`; the profile binds to it.
 
 Stripe webhook endpoint: `https://<backend domain>/api/v1/payments/webhooks/stripe`; set `STRIPE_WEBHOOK_SECRET` from that endpoint.
@@ -92,7 +94,7 @@ keytool -genkeypair -v -keystore amansi-release.keystore -alias amansi -keyalg R
 
 Locally, put `storeFile`, `storePassword`, `keyAlias` and `keyPassword` in `apps/<app>/android/key.properties`. In CI the `android-release` workflow reads these GitHub secrets:
 
-`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `GOOGLE_SERVICES_JSON` (base64), `FIREBASE_OPTIONS_DART` (base64), `MAPS_API_KEY`, `PLACES_API_KEY`
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `user_GOOGLE_SERVICES_JSON`, `user_FIREBASE_OPTIONS_DART`, `rider_GOOGLE_SERVICES_JSON`, `rider_FIREBASE_OPTIONS_DART` (base64 each), `MAPS_API_KEY`, `PLACES_API_KEY`
 
 and these environment variables: `API_BASE_URL`, `GOOGLE_SERVER_CLIENT_ID`.
 
