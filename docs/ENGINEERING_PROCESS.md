@@ -79,3 +79,5 @@ Run on one Android and one iOS device, with staging.
 ## Branch protection and pull requests
 
 Settings are applied by the Project Owner in GitHub (Settings → Rules → Rulesets): protect `main`, require a pull request and these checks: `verify` (backend), `apps (user)`, `apps (rider)`, `packages (chat)`, `packages (design_system)`, `packages (env_config)`, `packages (push_messaging)`, `panels (admin)`, `panels (vendor)`, `site`. Block direct pushes and force pushes, require the branch to be up to date, and delete merged branches. The pull request template is `.github/pull_request_template.md`.
+
+GitHub enforces these rules on a private repository only with a paid plan (Pro or Team). Until then the ruleset is saved but inactive, and the rule is kept by discipline plus a local hook: `git config core.hooksPath scripts/git-hooks` installs `scripts/git-hooks/pre-push`, which refuses any push to `main`. The hook protects one machine only; move to a paid plan to enforce it for real.
