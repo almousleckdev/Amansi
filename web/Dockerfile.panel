@@ -9,7 +9,7 @@ WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY web/admin/package.json web/admin/package.json
 COPY web/vendor/package.json web/vendor/package.json
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --filter ./web/${APP}...
+RUN pnpm install --frozen-lockfile --filter ./web/${APP}...
 COPY web/${APP} web/${APP}
 ARG NEXT_PUBLIC_API_BASE_URL
 ARG NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
