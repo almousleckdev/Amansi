@@ -56,6 +56,14 @@ amansi:
       jwks-uri: https://appleid.apple.com/auth/keys
       issuer: https://appleid.apple.com
       client-id: ${AMANSI_APPLE_CLIENT_ID:}
+  sms:
+    provider: ${AMANSI_SMS_PROVIDER:log}
+    orange:
+      authorization-header: ${AMANSI_ORANGE_AUTHORIZATION_HEADER:}
+      token-url: ${AMANSI_ORANGE_TOKEN_URL:}
+      sms-url: ${AMANSI_ORANGE_SMS_URL:}
+      sender-number: ${AMANSI_ORANGE_SENDER_NUMBER:}
+      sender-name: ${AMANSI_ORANGE_SENDER_NAME:}
   push:
     firebase-credentials-path: ${AMANSI_FIREBASE_CREDENTIALS_PATH:}
     firebase-credentials-json: ${AMANSI_FIREBASE_CREDENTIALS_JSON:}
