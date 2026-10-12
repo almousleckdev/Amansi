@@ -5,7 +5,7 @@ export function OrganizationJsonLd({ description }: { description: string }) {
   const data = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "Amansi",
+    name: "Naddina",
     url: SITE_URL,
     logo: `${SITE_URL}/brand/logo.png`,
     description,

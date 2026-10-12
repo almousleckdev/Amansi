@@ -36,7 +36,7 @@ export function OverviewPage() {
     <div className="flex flex-1 flex-col gap-6">
       <ReportHeader
         title="Overview"
-        description="How the marketplace is doing: what customers ordered, what Amansi earned, and where orders are right now."
+        description="How the marketplace is doing: what customers ordered, what Naddina earned, and where orders are right now."
         action={<PeriodPicker period={period} onChange={setPeriod} />}
       />
 
@@ -94,7 +94,7 @@ export function OverviewPage() {
               label="New customers"
               value={formatNumber(report.customers.newCustomers)}
               delta={deltaBetween(report.customers.newCustomers, report.previousCustomers.newCustomers)}
-              caption="Their first paid order on Amansi"
+              caption="Their first paid order on Naddina"
             />
             <KpiTile
               label="Refunded food sales"
@@ -145,11 +145,11 @@ export function OverviewPage() {
                   label: business.name,
                   value: business.foodSales,
                   valueLabel: formatFranc(business.foodSales),
-                  detail: `${formatNumber(business.orders)} ${business.orders === 1 ? "order" : "orders"} · ${formatFranc(business.serviceFees + business.driverFees)} earned by Amansi`,
+                  detail: `${formatNumber(business.orders)} ${business.orders === 1 ? "order" : "orders"} · ${formatFranc(business.serviceFees + business.driverFees)} earned by Naddina`,
                 }))}
               />
             </ChartCard>
-            <ChartCard title="New or returning" description="Whether customers had ordered on Amansi before." className="lg:col-span-2">
+            <ChartCard title="New or returning" description="Whether customers had ordered on Naddina before." className="lg:col-span-2">
               <CompositionBar
                 emptyMessage="No customers ordered in this period."
                 segments={[

@@ -215,7 +215,7 @@ export function BusinessProfilePage() {
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <PageHeader title="Business profile" description="How your restaurant appears to customers on Amansi." />
+      <PageHeader title="Business profile" description="How your restaurant appears to customers on Naddina." />
 
       {profile.isLoading ? (
         <div className="flex flex-col gap-3">
@@ -256,7 +256,7 @@ export function BusinessProfilePage() {
               </Badge>
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
-              Legal details are verified by Amansi. Contact support to change them.
+              Legal details are verified by Naddina. Contact support to change them.
             </p>
             </div>
           </aside>

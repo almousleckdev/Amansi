@@ -13,7 +13,7 @@ export function TransactionsPage() {
   return (
     <LedgerView
       title="Transactions"
-      description="Every customer payment on the platform, with its restaurant and the commission Amansi earned."
+      description="Every customer payment on the platform, with its restaurant and the commission Naddina earned."
       filters={FILTERS}
       emptyTitle="No transactions"
       emptyDescription="Payments appear here as soon as customers pay. Try another period or filter."

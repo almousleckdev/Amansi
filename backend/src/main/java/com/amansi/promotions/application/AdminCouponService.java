@@ -79,7 +79,7 @@ public class AdminCouponService {
     public Coupon activate(UUID id) {
         return act(id, "COUPON_ACTIVATED", null, (coupon, now) -> {
             if (coupon.owner() != PromotionOwner.PLATFORM) {
-                throw new DomainException("only Amansi's own coupons are activated here", "VENDOR_OFFER_READ_ONLY");
+                throw new DomainException("only Naddina's own coupons are activated here", "VENDOR_OFFER_READ_ONLY");
             }
             coupon.activate(adminId(), now);
         });
@@ -138,7 +138,7 @@ public class AdminCouponService {
         }
         var campaign = campaigns.findById(details.campaignId()).orElseThrow(() -> new ResourceNotFoundException("campaign not found"));
         if (campaign.owner() != PromotionOwner.PLATFORM) {
-            throw new DomainException("a coupon from Amansi can only join a campaign from Amansi");
+            throw new DomainException("a coupon from Naddina can only join a campaign from Naddina");
         }
     }
 

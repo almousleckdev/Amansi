@@ -1,7 +1,5 @@
 package com.amansi.cartordering.application;
 
-import com.amansi.cartordering.application.LineView;
-import com.amansi.cartordering.application.OptionView;
 import com.amansi.cartordering.domain.CartLine;
 import com.amansi.catalog.application.PublicOption;
 import com.amansi.catalog.application.PublicProduct;

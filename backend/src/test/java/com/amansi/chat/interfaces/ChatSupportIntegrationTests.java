@@ -38,7 +38,7 @@ class ChatSupportIntegrationTests extends ChatTestBase {
         for (var actor : new String[] {customer, vendor, rider}) {
             var first = conversations(actor).get(0);
             assertThat(first.get("kind").asText()).isEqualTo("SUPPORT");
-            assertThat(first.get("counterpart").get("displayName").asText()).isEqualTo("Amansi Support");
+            assertThat(first.get("counterpart").get("displayName").asText()).isEqualTo("Naddina Support");
             assertThat(first.get("canSend").asBoolean()).isTrue();
         }
         var newcomer = bearer(UUID.randomUUID(), com.amansi.identityinfrastructure.domain.ActorType.CUSTOMER);

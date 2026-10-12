@@ -113,7 +113,7 @@ public class VendorStaffAuthenticationService {
             throw new AccountLockedException("this staff account has been deactivated");
         }
         if (account.isLinkedToBusiness() && isBusinessDeleted(account)) {
-            throw new AccountLockedException("this business has been removed from Amansi");
+            throw new AccountLockedException("this business has been removed from Naddina");
         }
     }
 

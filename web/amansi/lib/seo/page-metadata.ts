@@ -14,7 +14,7 @@ export function pageMetadata(lang: Locale, path: string, title: string, descript
       description,
       locale: lang === "fr" ? "fr_ML" : "en_US",
       type: "website",
-      siteName: "Amansi",
+      siteName: "Naddina",
     },
   };
 }

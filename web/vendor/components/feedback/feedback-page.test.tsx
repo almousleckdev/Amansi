@@ -52,10 +52,10 @@ describe("FeedbackPage", () => {
     );
   });
 
-  it("needs a rating to rate Amansi, and the comment is optional", async () => {
+  it("needs a rating to rate Naddina, and the comment is optional", async () => {
     renderPage();
 
-    fireEvent.click(screen.getByRole("button", { name: /Rate Amansi/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Rate Naddina/ }));
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
     fireEvent.click(screen.getByRole("radio", { name: "4 stars" }));
     fireEvent.click(screen.getByRole("button", { name: "Send" }));

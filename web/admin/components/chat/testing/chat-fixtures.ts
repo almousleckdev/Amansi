@@ -45,7 +45,7 @@ export function supportConversation(overrides: Partial<ChatConversation> = {}): 
     kind: "SUPPORT",
     orderId: null,
     orderReference: null,
-    counterpart: { role: "SUPPORT", displayName: "Amansi Support", avatarUrl: null, online: true },
+    counterpart: { role: "SUPPORT", displayName: "Naddina Support", avatarUrl: null, online: true },
     ...overrides,
   });
 }

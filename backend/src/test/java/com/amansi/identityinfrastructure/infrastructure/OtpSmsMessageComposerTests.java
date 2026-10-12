@@ -11,7 +11,7 @@ class OtpSmsMessageComposerTests {
     @Test
     void composesTheFrenchVerificationMessageWithTheCode() {
         assertThat(composer.compose("1234")).isEqualTo(
-            "Bienvenue chez Amansi! Votre code de vérification est 1234. "
+            "Bienvenue chez Naddina! Votre code de vérification est 1234. "
                 + "Valable pendant 5 minutes. Ne le partagez avec personne.");
     }
 

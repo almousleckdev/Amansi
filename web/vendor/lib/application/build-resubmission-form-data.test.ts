@@ -3,8 +3,8 @@ import type { ResubmissionFormValues } from "@/lib/validation/resubmission-form-
 import { buildResubmissionFormData } from "./build-resubmission-form-data";
 
 const BASE: ResubmissionFormValues = {
-  legalName: "Amansi SARL",
-  displayName: "Amansi Grill",
+  legalName: "Naddina SARL",
+  displayName: "Naddina Grill",
   businessPhoneNumber: "+22370001111",
   businessEmail: "owner@amansigrill.ml",
   businessType: "RESTAURANT",
@@ -18,7 +18,7 @@ describe("buildResubmissionFormData", () => {
   it("sends every detail and each additional category", () => {
     const form = buildResubmissionFormData(BASE);
 
-    expect(form.get("displayName")).toBe("Amansi Grill");
+    expect(form.get("displayName")).toBe("Naddina Grill");
     expect(form.get("primaryCategoryId")).toBe("cat-1");
     expect(form.getAll("categoryIds")).toEqual(["cat-2", "cat-3"]);
   });

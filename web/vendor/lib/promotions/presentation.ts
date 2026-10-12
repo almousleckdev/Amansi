@@ -7,7 +7,7 @@ export const OFFERS_PAGE_SIZE = 20;
 
 export const OFFER_STATUS_LABELS: Record<OfferStatus, string> = {
   DRAFT: "Draft",
-  PENDING_APPROVAL: "Waiting for Amansi",
+  PENDING_APPROVAL: "Waiting for Naddina",
   ACTIVE: "Live",
   PAUSED: "Paused",
   ENDED: "Ended",
@@ -23,7 +23,7 @@ export const CAMPAIGN_STATUS_LABELS: Record<CampaignStatus, string> = {
 export const TARGET_LABELS: Record<DiscountTarget, string> = {
   FOOD: "Your food",
   DELIVERY_FEE: "The delivery fee",
-  SERVICE_FEE: "The Amansi commission",
+  SERVICE_FEE: "The Naddina commission",
 };
 
 export const KIND_LABELS: Record<DiscountKind, string> = { PERCENTAGE: "A percentage", FIXED: "A fixed amount" };

@@ -24,16 +24,16 @@ export const CAMPAIGN_STATUS_LABELS: Record<CampaignStatus, string> = {
   ENDED: "Ended",
 };
 
-export const OWNER_LABELS: Record<OfferOwner, string> = { PLATFORM: "Amansi", VENDOR: "Restaurant" };
+export const OWNER_LABELS: Record<OfferOwner, string> = { PLATFORM: "Naddina", VENDOR: "Restaurant" };
 export const FUNDING_LABELS: Record<FundingParty, string> = {
-  PLATFORM: "Paid by Amansi",
+  PLATFORM: "Paid by Naddina",
   VENDOR: "Paid by the restaurant",
   SPLIT: "Shared",
 };
 export const TARGET_LABELS: Record<DiscountTarget, string> = {
   FOOD: "The food",
   DELIVERY_FEE: "The delivery fee",
-  SERVICE_FEE: "The Amansi commission",
+  SERVICE_FEE: "The Naddina commission",
 };
 export const KIND_LABELS: Record<DiscountKind, string> = { PERCENTAGE: "A percentage", FIXED: "A fixed amount" };
 export const AUDIENCE_LABELS: Record<PromotionAudience, string> = { EVERYONE: "Everyone", NEW_CUSTOMERS: "New customers only" };

@@ -33,7 +33,7 @@ export function PayoutsPage() {
     <div className="flex flex-1 flex-col gap-6">
       <ReportHeader
         title="Payouts"
-        description="What Amansi owes each restaurant for the dishes of paid orders, minus refunds. Select a restaurant to see the orders behind its balance. No payout has been issued yet."
+        description="What Naddina owes each restaurant for the dishes of paid orders, minus refunds. Select a restaurant to see the orders behind its balance. No payout has been issued yet."
       />
 
       {query.isLoading ? <Skeleton className="h-32 w-full" /> : null}
@@ -46,7 +46,7 @@ export function PayoutsPage() {
               <p className="text-sm text-muted-foreground">Owed to restaurants</p>
               <p className="text-5xl leading-none font-semibold tracking-tight tabular-nums">{formatFranc(report.awaitingPayoutTotal)}</p>
               <p className="max-w-lg text-sm text-muted-foreground">
-                Every restaurant keeps the full price of its dishes. Delivery fees and Amansi&rsquo;s commission are not part of this balance.
+                Every restaurant keeps the full price of its dishes. Delivery fees and Naddina&rsquo;s commission are not part of this balance.
               </p>
             </Card>
             <Card className="justify-center gap-2 p-6">

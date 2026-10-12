@@ -27,7 +27,7 @@ export function CommissionsPage() {
     <div className="flex flex-1 flex-col gap-6">
       <ReportHeader
         title="Commissions"
-        description="What Amansi earns on each paid order: the commission the customer pays on top of the food price."
+        description="What Naddina earns on each paid order: the commission the customer pays on top of the food price."
         action={<PeriodPicker period={period} onChange={setPeriod} />}
       />
 

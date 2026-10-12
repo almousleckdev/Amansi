@@ -22,8 +22,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Amansi Admin Panel",
-  description: "Amansi platform admin panel.",
+  title: "Naddina Admin",
+  description: "Naddina platform admin panel.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

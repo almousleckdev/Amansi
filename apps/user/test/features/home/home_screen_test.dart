@@ -396,7 +396,7 @@ void main() {
     expect(chat.dx, lessThanOrEqualTo(tester.view.physicalSize.width / tester.view.devicePixelRatio));
   });
 
-  testWidgets('the chat button opens the messages with Amansi Support first', (tester) async {
+  testWidgets('the chat button opens the messages with Naddina Support first', (tester) async {
     final chatApi = FakeChatApi()
       ..list = [chatConversation(id: 'support', isSupport: true), chatConversation(id: 'c-1')];
     await tester.pumpWidget(_harness(chatApi: chatApi));
@@ -406,7 +406,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ChatListScreen), findsOneWidget);
-    expect(find.text('Amansi Support'), findsOneWidget);
+    expect(find.text('Naddina Support'), findsOneWidget);
   });
 
   testWidgets('the chat button shows how many messages are unread', (tester) async {

@@ -74,7 +74,7 @@ describe("OverviewPage", () => {
     fetchOverview.mockResolvedValue(overviewReport());
   });
 
-  it("shows what customers paid and what Amansi earned", async () => {
+  it("shows what customers paid and what Naddina earned", async () => {
     renderPage(<OverviewPage />);
 
     expect(await screen.findByText("Average order")).toBeInTheDocument();
@@ -98,7 +98,7 @@ describe("OverviewPage", () => {
     renderPage(<OverviewPage />);
 
     expect(await screen.findByText("Chez Bakary")).toBeInTheDocument();
-    expect(screen.getByText(/4 orders · 3 600 FCFA earned by Amansi/)).toBeInTheDocument();
+    expect(screen.getByText(/4 orders · 3 600 FCFA earned by Naddina/)).toBeInTheDocument();
   });
 
   it("switches the chart between order value, orders and fees", async () => {
@@ -146,7 +146,7 @@ describe("CommissionsPage", () => {
     fetchCommissions.mockResolvedValue(commissionsReport());
   });
 
-  it("shows what Amansi earned, split into commission and driver fees", async () => {
+  it("shows what Naddina earned, split into commission and driver fees", async () => {
     renderPage(<CommissionsPage />);
 
     expect(await screen.findByText("Kept from drivers, the same for every order")).toBeInTheDocument();
@@ -164,7 +164,7 @@ describe("CommissionsPage", () => {
     expect(await screen.findByText(/Delivery fees collected in this period: 4 000 FCFA/)).toBeInTheDocument();
   });
 
-  it("lists restaurants by what they earn Amansi", async () => {
+  it("lists restaurants by what they earn Naddina", async () => {
     renderPage(<CommissionsPage />);
 
     await screen.findByText("By restaurant");

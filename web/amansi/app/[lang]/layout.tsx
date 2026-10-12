@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   const { dict } = await resolvePage(params);
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: `Amansi · ${dict.meta.tagline}`, template: "%s · Amansi" },
+    title: { default: `Naddina · ${dict.meta.tagline}`, template: "%s · Naddina" },
     description: dict.meta.description,
   };
 }

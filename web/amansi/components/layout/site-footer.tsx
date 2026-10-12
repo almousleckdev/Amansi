@@ -59,7 +59,7 @@ export function SiteFooter({ lang, dict }: LocalizedPage) {
       </Container>
       <Container className="flex flex-col items-start justify-between gap-4 border-t border-white/10 py-6 text-sm text-forest-200 sm:flex-row sm:items-center">
         <p>
-          © <CopyrightYear /> Amansi. {footer.rights}
+          © <CopyrightYear /> Naddina. {footer.rights}
         </p>
         <LanguageSwitcher lang={lang} label={dict.common.language} tone="dark" />
       </Container>

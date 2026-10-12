@@ -141,7 +141,7 @@ export function EarningsPage() {
             <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
               <li>Earnings are the price of the dishes in paid orders. You keep the full price of every dish.</li>
               <li>Orders that were cancelled or rejected after payment are refunded to the customer and taken out.</li>
-              <li>The delivery fee and Amansi&rsquo;s commission are paid by the customer on top. You keep 100% of the price of your dishes.</li>
+              <li>The delivery fee and Naddina&rsquo;s commission are paid by the customer on top. You keep 100% of the price of your dishes.</li>
               <li>An order counts on the day it is paid, not the day it is prepared.</li>
             </ul>
           </Card>

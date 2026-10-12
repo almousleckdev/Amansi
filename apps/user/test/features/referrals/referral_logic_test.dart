@@ -14,13 +14,13 @@ void main() {
     });
 
     test('takes the token out of the shared link', () {
-      expect(InvitationTokenParser.parse('https://amansi.app/r/$sampleToken'), sampleToken);
-      expect(InvitationTokenParser.parse('https://amansi.app/r/$sampleToken/'), sampleToken);
+      expect(InvitationTokenParser.parse('https://naddinaexpress.com/r/$sampleToken'), sampleToken);
+      expect(InvitationTokenParser.parse('https://naddinaexpress.com/r/$sampleToken/'), sampleToken);
       expect(InvitationTokenParser.parse('https://anything.test/some/path/$sampleToken?utm=1'), sampleToken);
     });
 
     test('takes the token from a token query parameter', () {
-      expect(InvitationTokenParser.parse('https://amansi.app/join?token=$sampleToken'), sampleToken);
+      expect(InvitationTokenParser.parse('https://naddinaexpress.com/join?token=$sampleToken'), sampleToken);
     });
 
     test('ignores surrounding whitespace from pasting', () {
@@ -35,9 +35,9 @@ void main() {
         'hello',
         'short-token',
         'a' * 121,
-        'https://amansi.app/',
-        'https://amansi.app/r/short',
-        'https://amansi.app/r/token with spaces ${'a' * 30}',
+        'https://naddinaexpress.com/',
+        'https://naddinaexpress.com/r/short',
+        'https://naddinaexpress.com/r/token with spaces ${'a' * 30}',
         'javascript:alert(1)',
         '${'a' * 50}!!!',
         '1234567890' * 80,

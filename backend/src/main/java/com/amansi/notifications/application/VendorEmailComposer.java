@@ -23,14 +23,14 @@ class VendorEmailComposer {
 
     VendorEmailComposer(
             @Value("${amansi.mail.vendor-panel-url:}") String panelUrl,
-            @Value("${amansi.mail.support-email:info@amansi.com}") String supportEmail) {
+            @Value("${amansi.mail.support-email:support@naddinaexpress.com}") String supportEmail) {
         this.panelUrl = panelUrl;
         this.supportEmail = supportEmail;
     }
 
     EmailMessage submitted(VendorApplicationSubmitted event) {
         return layout.render(event.email(), new EmailContent(
-            "Amansi : candidature reçue / application received",
+            "Naddina : candidature reçue / application received",
             new EmailSection("Nous avons reçu votre candidature", List.of(
                 "Bonjour,",
                 "Nous avons bien reçu la candidature de " + event.displayName() + ". Notre équipe l'examine et vous recevrez un e-mail dès qu'une décision est prise.",
@@ -44,12 +44,12 @@ class VendorEmailComposer {
 
     EmailMessage approved(VendorApplicationApproved event) {
         return layout.render(event.email(), new EmailContent(
-            "Amansi : votre restaurant est approuvé / your restaurant is approved",
+            "Naddina : votre restaurant est approuvé / your restaurant is approved",
             new EmailSection("Votre restaurant est approuvé", List.of(
-                "Bonne nouvelle : " + event.displayName() + " est approuvé sur Amansi.",
+                "Bonne nouvelle : " + event.displayName() + " est approuvé sur Naddina.",
                 "Vous pouvez maintenant ajouter votre menu, régler vos horaires et recevoir des commandes depuis votre espace restaurant.")),
             new EmailSection("Your restaurant is approved", List.of(
-                "Good news: " + event.displayName() + " is now approved on Amansi.",
+                "Good news: " + event.displayName() + " is now approved on Naddina.",
                 "You can now add your menu, set your opening hours and start receiving orders from your restaurant dashboard.")),
             panelAction()));
     }
@@ -62,7 +62,7 @@ class VendorEmailComposer {
             ? "You can fix your application and send it again from your restaurant dashboard."
             : "This decision is final. For any question, write to " + supportEmail + ".";
         return layout.render(event.email(), new EmailContent(
-            "Amansi : candidature non approuvée / application not approved",
+            "Naddina : candidature non approuvée / application not approved",
             new EmailSection("Votre candidature n'a pas été approuvée", List.of(
                 "La candidature de " + event.displayName() + " n'a pas été approuvée.",
                 "Motif : " + event.reason(),
@@ -76,13 +76,13 @@ class VendorEmailComposer {
 
     EmailMessage suspended(VendorBusinessSuspended event) {
         return layout.render(event.email(), new EmailContent(
-            "Amansi : restaurant suspendu / restaurant suspended",
+            "Naddina : restaurant suspendu / restaurant suspended",
             new EmailSection("Votre restaurant est suspendu", List.of(
-                event.displayName() + " est suspendu sur Amansi : il ne reçoit plus de commandes.",
+                event.displayName() + " est suspendu sur Naddina : il ne reçoit plus de commandes.",
                 "Motif : " + event.reason(),
                 "Pour toute question, écrivez à " + supportEmail + ".")),
             new EmailSection("Your restaurant is suspended", List.of(
-                event.displayName() + " is suspended on Amansi and no longer receives orders.",
+                event.displayName() + " is suspended on Naddina and no longer receives orders.",
                 "Reason: " + event.reason(),
                 "For any question, write to " + supportEmail + ".")),
             null));
@@ -90,23 +90,23 @@ class VendorEmailComposer {
 
     EmailMessage reactivated(VendorBusinessReactivated event) {
         return layout.render(event.email(), new EmailContent(
-            "Amansi : restaurant réactivé / restaurant reactivated",
+            "Naddina : restaurant réactivé / restaurant reactivated",
             new EmailSection("Votre restaurant est réactivé", List.of(
-                event.displayName() + " est de nouveau actif sur Amansi. Vous pouvez recevoir des commandes.")),
+                event.displayName() + " est de nouveau actif sur Naddina. Vous pouvez recevoir des commandes.")),
             new EmailSection("Your restaurant is active again", List.of(
-                event.displayName() + " is active on Amansi again. You can receive orders.")),
+                event.displayName() + " is active on Naddina again. You can receive orders.")),
             panelAction()));
     }
 
     EmailMessage deactivated(VendorBusinessDeactivated event) {
         return layout.render(event.email(), new EmailContent(
-            "Amansi : restaurant désactivé / restaurant deactivated",
+            "Naddina : restaurant désactivé / restaurant deactivated",
             new EmailSection("Votre restaurant est désactivé", List.of(
-                event.displayName() + " a été désactivé sur Amansi.",
+                event.displayName() + " a été désactivé sur Naddina.",
                 "Motif : " + event.reason(),
                 "Pour toute question, écrivez à " + supportEmail + ".")),
             new EmailSection("Your restaurant is deactivated", List.of(
-                event.displayName() + " has been deactivated on Amansi.",
+                event.displayName() + " has been deactivated on Naddina.",
                 "Reason: " + event.reason(),
                 "For any question, write to " + supportEmail + ".")),
             null));

@@ -2,7 +2,6 @@ package com.amansi.cartordering.interfaces;
 
 import com.amansi.cartordering.domain.ArrivalEstimate;
 import com.amansi.cartordering.domain.Order;
-import com.amansi.cartordering.interfaces.CartPriceResponse;
 import com.amansi.vendormanagement.application.PublicLocation;
 import org.jspecify.annotations.Nullable;
 

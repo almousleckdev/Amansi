@@ -20,7 +20,7 @@ class OtpSenderSelectionTests {
         "amansi.sms.orange.token-url=https://api.orange.com/oauth/v3/token",
         "amansi.sms.orange.sms-url=https://api.orange.com/smsmessaging/v1/outbound/{sender}/requests",
         "amansi.sms.orange.sender-number=tel:+22370000000",
-        "amansi.sms.orange.sender-name=Amansi"
+        "amansi.sms.orange.sender-name=Naddina"
     };
 
     @Test

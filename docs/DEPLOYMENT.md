@@ -64,6 +64,21 @@ The `prod` profile refuses to start while the JWT secret or a database password 
 
 Stripe webhook endpoint: `https://<backend domain>/api/v1/payments/webhooks/stripe`; set `STRIPE_WEBHOOK_SECRET` from that endpoint.
 
+## Domain and services
+
+The domain is `naddinaexpress.com`, bought and managed on Railway. Each service has its own custom domain, a DNS record on the Railway DNS page, and the target port that its deploy log prints (`8080` for all of them).
+
+| Service | Address | Source |
+|---|---|---|
+| `website` | `naddinaexpress.com` and `www.naddinaexpress.com` | Root directory `/web/amansi`, Dockerfile builder |
+| `admin` | `admin.naddinaexpress.com` | Repository root, `RAILWAY_DOCKERFILE_PATH=web/Dockerfile.panel`, `APP=admin` |
+| `vendor` | `vendor.naddinaexpress.com` | Repository root, `RAILWAY_DOCKERFILE_PATH=web/Dockerfile.panel`, `APP=vendor` |
+| backend | `api.naddinaexpress.com` | Root directory `/backend`, Dockerfile builder |
+
+The `NEXT_PUBLIC_*` variables are baked in when a web service is built. Change one, then redeploy that service. The admin and vendor builds need `NEXT_PUBLIC_API_BASE_URL=https://api.naddinaexpress.com`.
+
+Backend variables for the new domain: `AMANSI_VENDOR_PANEL_URL=https://vendor.naddinaexpress.com`, `AMANSI_SUPPORT_EMAIL=support@naddinaexpress.com`, `AMANSI_SUPPORT_PHONE=+22369654108`, `AMANSI_SUPPORT_EMERGENCY_PHONE=+22394448996`, `AMANSI_REFERRAL_LINK_BASE_URL=https://naddinaexpress.com/r`. The Stripe webhook address must be changed to the new backend address, and the `API_BASE_URL` variable of the GitHub `staging` environment too.
+
 ## Google Sign-In (Android)
 
 Google Sign-In uses Google Cloud project `484281872426`. It holds the Android OAuth client for `com.amansi.user` (debug SHA-1 `2A:33:F0:B8:05:67:95:41:B5:F7:E4:E9:CA:EA:70:63:6E:B4:33:D6`) (client `484281872426-kn2qju5g347u6cvqbi819c405a8qs9f7`) and the Web client `484281872426-solemale7mac4dt1rie7pqalh4dt1uhm`.

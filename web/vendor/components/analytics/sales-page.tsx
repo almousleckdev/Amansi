@@ -135,7 +135,7 @@ export function SalesPage() {
 
           <Card className="border-dashed bg-transparent p-4 text-sm text-muted-foreground shadow-none">
             Food sales count the dishes of paid orders that were not cancelled or rejected, at the moment they were paid.
-            Delivery fees and Amansi&rsquo;s commission are not part of your sales.
+            Delivery fees and Naddina&rsquo;s commission are not part of your sales.
           </Card>
         </>
       ) : null}

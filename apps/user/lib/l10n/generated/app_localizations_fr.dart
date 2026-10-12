@@ -9,7 +9,7 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appName => 'Amansi';
+  String get appName => 'Naddina';
 
   @override
   String get errorGeneric => 'Une erreur s\'est produite. Veuillez réessayer.';
@@ -87,7 +87,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get locationPermissionRationale =>
-      'Amansi utilise votre position pour vous trouver plus vite.';
+      'Naddina utilise votre position pour vous trouver plus vite.';
 
   @override
   String get tryAgainAction => 'Réessayer';
@@ -175,14 +175,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get logInAgainAction => 'Se reconnecter';
 
   @override
-  String get authWelcomeTitle => 'Bienvenue sur Amansi';
+  String get authWelcomeTitle => 'Bienvenue sur Naddina';
 
   @override
   String get phoneNumberHint => 'Entrez votre numéro de téléphone';
 
   @override
   String get phoneAutoCreateHint =>
-      'Un compte Amansi sera créé automatiquement si ce numéro n\'est pas déjà enregistré.';
+      'Un compte Naddina sera créé automatiquement si ce numéro n\'est pas déjà enregistré.';
 
   @override
   String get consentAgreementPrefix => 'J\'ai lu et j\'accepte les ';
@@ -467,7 +467,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Connectez-vous pour passer commande, suivre vos livraisons et retrouver votre historique.';
 
   @override
-  String get guestProfileTitle => 'Bienvenue sur Amansi';
+  String get guestProfileTitle => 'Bienvenue sur Naddina';
 
   @override
   String get guestProfileMessage =>
@@ -498,7 +498,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pushBlockedHint =>
-      'Les notifications sont bloquées pour Amansi sur ce téléphone. Activez-les dans les réglages du téléphone pour les recevoir.';
+      'Les notifications sont bloquées pour Naddina sur ce téléphone. Activez-les dans les réglages du téléphone pour les recevoir.';
 
   @override
   String get openPhoneSettingsAction => 'Ouvrir les réglages du téléphone';
@@ -522,7 +522,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get troubleContactTitle => 'Parlez-nous';
 
   @override
-  String get callSupportAction => 'Appeler Amansi';
+  String get callSupportAction => 'Appeler Naddina';
 
   @override
   String get whatsappSupportAction => 'Écrire sur WhatsApp';
@@ -710,7 +710,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get feedbackImprovementTitle => 'Suggérer une amélioration';
 
   @override
-  String get feedbackReviewTitle => 'Noter Amansi';
+  String get feedbackReviewTitle => 'Noter Naddina';
 
   @override
   String get feedbackIssueHint => 'Décrivez ce qui s\'est mal passé';
@@ -723,7 +723,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get feedbackSentMessage =>
-      'Merci. Votre message est arrivé à l\'équipe Amansi.';
+      'Merci. Votre message est arrivé à l\'équipe Naddina.';
 
   @override
   String get notificationsTitle => 'Notifications';
@@ -1042,7 +1042,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Dites-nous ce qui s’est passé et nous vous aiderons. Le chat est le moyen le plus rapide de joindre l’équipe.';
 
   @override
-  String get supportChatRow => 'Discuter avec Amansi';
+  String get supportChatRow => 'Discuter avec Naddina';
 
   @override
   String get supportChatRowHint =>
@@ -1079,23 +1079,23 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get personalInfoDownloadSubtitle =>
-      'Demandez à l\'équipe Amansi une copie de vos données';
+      'Demandez à l\'équipe Naddina une copie de vos données';
 
   @override
   String get dataCopyRequestSubject => 'Demande de copie de mes données';
 
   @override
   String get dataCopyRequestBody =>
-      'Bonjour l\'équipe Amansi,\n\nJe souhaite recevoir une copie des données personnelles que vous détenez à mon sujet. Merci de m\'indiquer comment vous vérifierez mon identité.\n\nMerci.';
+      'Bonjour l\'équipe Naddina,\n\nJe souhaite recevoir une copie des données personnelles que vous détenez à mon sujet. Merci de m\'indiquer comment vous vérifierez mon identité.\n\nMerci.';
 
   @override
   String get diagnosticsAllGood => 'Tout fonctionne';
 
   @override
-  String get diagnosticsProblemFound => 'Impossible de joindre Amansi';
+  String get diagnosticsProblemFound => 'Impossible de joindre Naddina';
 
   @override
-  String get diagnosticsServerRow => 'Serveurs Amansi';
+  String get diagnosticsServerRow => 'Serveurs Naddina';
 
   @override
   String get diagnosticsServerUnreachable => 'Injoignables';
@@ -1118,10 +1118,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get privacyManagementTitle => 'Gestion de la confidentialité';
 
   @override
-  String get rateUsTitle => 'Vous aimez Amansi ? Notez-nous';
+  String get rateUsTitle => 'Vous aimez Naddina ? Notez-nous';
 
   @override
-  String get aboutAmansiTitle => 'À propos d\'Amansi';
+  String get aboutAmansiTitle => 'À propos d\'Naddina';
 
   @override
   String appVersionLabel(String version) {
@@ -1900,7 +1900,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Votre paiement est en cours de confirmation. Cela peut prendre quelques secondes.';
 
   @override
-  String get paymentCardMerchantName => 'Amansi';
+  String get paymentCardMerchantName => 'Naddina';
 
   @override
   String get paymentDoneAction => 'Terminé';
@@ -2423,14 +2423,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get inviteGenerateMessage =>
-      'Créez un QR code que vos amis scannent pour rejoindre Amansi.';
+      'Créez un QR code que vos amis scannent pour rejoindre Naddina.';
 
   @override
-  String get inviteQrTitle => 'Scannez pour rejoindre Amansi';
+  String get inviteQrTitle => 'Scannez pour rejoindre Naddina';
 
   @override
   String get inviteQrSubtitle =>
-      'Ouvrez l\'application Amansi et scannez ce code';
+      'Ouvrez l\'application Naddina et scannez ce code';
 
   @override
   String inviteExpiresIn(Object time) {
@@ -2470,7 +2470,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String inviteShareText(Object link) {
-    return 'Rejoins-moi sur Amansi et profite d\'une réduction sur ta première commande ! $link';
+    return 'Rejoins-moi sur Naddina et profite d\'une réduction sur ta première commande ! $link';
   }
 
   @override
@@ -2608,7 +2608,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get scanTitle => 'Scanner une invitation';
 
   @override
-  String get scanHint => 'Pointez la caméra vers le QR code Amansi d\'un ami';
+  String get scanHint => 'Pointez la caméra vers le QR code Naddina d\'un ami';
 
   @override
   String get scanEnterCodeAction => 'Saisir le code à la place';
@@ -2635,7 +2635,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String attachSuccessFrom(Object name) {
-    return '$name vous a invité sur Amansi.';
+    return '$name vous a invité sur Naddina.';
   }
 
   @override
@@ -2648,7 +2648,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Faites livrer votre première commande pour finaliser votre invitation.';
 
   @override
-  String get attachInvalidCode => 'Ce n\'est pas une invitation Amansi.';
+  String get attachInvalidCode => 'Ce n\'est pas une invitation Naddina.';
 
   @override
   String get errorReferralNotUnlocked =>

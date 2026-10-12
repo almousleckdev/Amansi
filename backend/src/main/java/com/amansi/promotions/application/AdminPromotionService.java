@@ -72,7 +72,7 @@ public class AdminPromotionService {
     public Promotion activate(UUID id) {
         return act(id, "PROMOTION_ACTIVATED", null, (promotion, now) -> {
             if (promotion.owner() != PromotionOwner.PLATFORM) {
-                throw new DomainException("only Amansi's own offers are activated here", "VENDOR_OFFER_READ_ONLY");
+                throw new DomainException("only Naddina's own offers are activated here", "VENDOR_OFFER_READ_ONLY");
             }
             promotion.activate(adminId(), now);
         });
@@ -127,7 +127,7 @@ public class AdminPromotionService {
         }
         var campaign = campaigns.findById(details.campaignId()).orElseThrow(() -> new ResourceNotFoundException("campaign not found"));
         if (campaign.owner() != PromotionOwner.PLATFORM) {
-            throw new DomainException("an offer from Amansi can only join a campaign from Amansi");
+            throw new DomainException("an offer from Naddina can only join a campaign from Naddina");
         }
     }
 

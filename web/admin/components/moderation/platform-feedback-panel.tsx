@@ -129,7 +129,7 @@ export function PlatformFeedbackPanel({ mode, leading }: PlatformFeedbackPanelPr
           title={reviewsMode ? "No review of the platform yet" : "Nothing to look at"}
           description={
             reviewsMode
-              ? "Customers, restaurants and riders can rate Amansi from their apps."
+              ? "Customers, restaurants and riders can rate Naddina from their apps."
               : "Issues and ideas sent from the apps appear here."
           }
         />

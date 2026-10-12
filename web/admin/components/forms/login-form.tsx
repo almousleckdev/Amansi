@@ -65,7 +65,7 @@ export function LoginForm() {
     <div className="rounded-xl border bg-card p-8">
       <div className="space-y-1">
         <h2 className="text-2xl font-semibold tracking-tight">Admin sign in</h2>
-        <p className="text-sm text-muted-foreground">Access the Amansi platform admin panel.</p>
+        <p className="text-sm text-muted-foreground">Access the Naddina platform admin panel.</p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="mt-6 flex flex-col gap-5" noValidate>

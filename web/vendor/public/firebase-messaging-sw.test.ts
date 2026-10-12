@@ -99,7 +99,7 @@ describe("push service worker", () => {
     });
     await Promise.all(waits);
 
-    expect(showNotification.mock.calls[0][0]).toBe("Amansi");
+    expect(showNotification.mock.calls[0][0]).toBe("Naddina");
   });
 
   it("never lets a push send the tab to another site", async () => {

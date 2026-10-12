@@ -16,7 +16,7 @@ export function ReviewModerationPage() {
     <div className="flex flex-1 flex-col gap-5">
       <PageHeader
         title="Reviews"
-        description="What customers say about restaurants and riders, and what customers, restaurants and riders say about Amansi."
+        description="What customers say about restaurants and riders, and what customers, restaurants and riders say about Naddina."
       />
       {about === "PLATFORM" ? (
         <PlatformFeedbackPanel key="platform" mode="REVIEWS" leading={aboutSelect} />

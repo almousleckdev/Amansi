@@ -16,7 +16,7 @@ export function ModerationReportsPage() {
     <div className="flex flex-1 flex-col gap-5">
       <PageHeader
         title="Reports"
-        description="Reviews that were reported, and the issues and ideas that customers, restaurants and riders send about Amansi."
+        description="Reviews that were reported, and the issues and ideas that customers, restaurants and riders send about Naddina."
       />
       {type === "FEEDBACK" ? (
         <PlatformFeedbackPanel key="feedback" mode="REPORTS" leading={typeSelect} />
