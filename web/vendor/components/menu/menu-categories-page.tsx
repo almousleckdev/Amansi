@@ -39,7 +39,7 @@ export function MenuCategoriesPage() {
     <div className="flex flex-1 flex-col gap-6">
       <PageHeader
         title="Categories"
-        description="Platform categories you can assign to your products. They are managed by Amansi. To organise your own menu, use menu groups."
+        description="Platform categories you can assign to your products. They are managed by Naddina. To organise your own menu, use menu groups."
         actions={canUpdate ? (
           <Button onClick={() => setIsRequesting(true)}>
             <Plus className="size-4" />
@@ -58,7 +58,7 @@ export function MenuCategoriesPage() {
       ) : null}
 
       {categories.data && categories.data.length === 0 ? (
-        <EmptyState icon={Tag} title="No categories yet" description="Amansi has not published any categories." />
+        <EmptyState icon={Tag} title="No categories yet" description="Naddina has not published any categories." />
       ) : null}
 
       {categories.data && categories.data.length > 0 ? (

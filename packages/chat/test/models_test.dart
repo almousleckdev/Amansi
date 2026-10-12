@@ -93,7 +93,7 @@ void main() {
         'kind': 'SUPPORT',
         'status': 'ACTIVE',
         'canSend': true,
-        'counterpart': {'role': 'SUPPORT', 'displayName': 'Amansi Support', 'online': true},
+        'counterpart': {'role': 'SUPPORT', 'displayName': 'Naddina Support', 'online': true},
         'unreadCount': 0,
         'lastSequence': 0,
       });

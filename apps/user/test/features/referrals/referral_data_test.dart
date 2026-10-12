@@ -9,7 +9,7 @@ import '../../support/recording_http_adapter.dart';
 Map<String, dynamic> _invitationJson() => {
   'id': 'inv-1',
   'token': 'tok',
-  'link': 'https://amansi.app/r/tok',
+  'link': 'https://naddinaexpress.com/r/tok',
   'status': 'ACTIVE',
   'createdAt': '2026-10-10T12:00:00Z',
   'expiresAt': '2026-10-25T12:00:00Z',

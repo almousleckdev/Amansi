@@ -5,7 +5,6 @@ import com.amansi.paymentscommission.domain.Payment;
 import com.amansi.paymentscommission.domain.PaymentProvider;
 import com.amansi.paymentscommission.domain.PaymentStatus;
 import com.amansi.paymentscommission.domain.PaymentSystemRepository;
-import com.amansi.paymentscommission.domain.ProviderPaymentState;
 import com.amansi.platform.api.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;

@@ -63,7 +63,7 @@ export function PromotionsPage() {
     <div className="flex flex-1 flex-col gap-5">
       <PageHeader
         title="Promotions"
-        description="Discounts that apply by themselves when an order qualifies. A very generous promotion waits for Amansi to approve it."
+        description="Discounts that apply by themselves when an order qualifies. A very generous promotion waits for Naddina to approve it."
         actions={
           can("PROMOTION_MANAGE") ? (
             <Button size="sm" onClick={() => setEditing("new")}>
@@ -115,7 +115,7 @@ export function PromotionsPage() {
                 Used {promotion.uses} {promotion.uses === 1 ? "time" : "times"}, {formatFcfa(promotion.amountGiven)} taken off your sales
               </p>
               {promotion.rejectionReason ? (
-                <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm">Amansi refused it: {promotion.rejectionReason}</p>
+                <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm">Naddina refused it: {promotion.rejectionReason}</p>
               ) : null}
               <OfferActions
                 status={promotion.status}

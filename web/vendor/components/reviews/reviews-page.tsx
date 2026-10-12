@@ -42,7 +42,7 @@ export function ReviewsPage() {
     <div className="flex flex-1 flex-col gap-5">
       <PageHeader
         title="Customer reviews"
-        description="What customers say about your restaurant. Answer them in public, and report the ones that break Amansi's rules."
+        description="What customers say about your restaurant. Answer them in public, and report the ones that break Naddina's rules."
       />
 
       {data ? <RatingSummaryCard summary={data.summary} /> : null}

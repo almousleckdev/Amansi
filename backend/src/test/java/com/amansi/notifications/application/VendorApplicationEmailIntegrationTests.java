@@ -76,7 +76,7 @@ class VendorApplicationEmailIntegrationTests extends PostgresRedisIntegrationTes
         var account = VendorStaffAccount.registerViaPhone(PhoneNumber.of("+2237091%04d".formatted(number)), Instant.now());
         staffAccounts.save(account);
         var result = registrationService.submitRegistration(
-            account.id(), "Secret-Pass-1", "Amansi SARL", "Amansi Grill", PhoneNumber.of("+22370001111"),
+            account.id(), "Secret-Pass-1", "Naddina SARL", "Naddina Grill", PhoneNumber.of("+22370001111"),
             Email.of(email), BusinessType.RESTAURANT, file("certificate"), "Ibrahim Traore",
             IdDocumentType.PASSPORT, file("idFront"), file("idBack"), null,
             categories.activeTopLevel().get(0).id(), List.of(), List.of());
@@ -91,8 +91,8 @@ class VendorApplicationEmailIntegrationTests extends PostgresRedisIntegrationTes
             assertThat(emails.sentTo(applicant.email())).hasSize(1));
         var message = emails.sentTo(applicant.email()).get(0);
         assertThat(message.subject()).contains("candidature reçue").contains("application received");
-        assertThat(message.textBody()).contains("Amansi Grill");
-        assertThat(message.htmlBody()).contains("Amansi Grill");
+        assertThat(message.textBody()).contains("Naddina Grill");
+        assertThat(message.htmlBody()).contains("Naddina Grill");
     }
 
     @Test

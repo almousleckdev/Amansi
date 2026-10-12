@@ -33,7 +33,7 @@ InvitationDto invitation({int used = 0, int max = 5, Duration expiresIn = const 
     InvitationDto(
       id: 'inv-1',
       token: sampleToken,
-      link: 'https://amansi.app/r/$sampleToken',
+      link: 'https://naddinaexpress.com/r/$sampleToken',
       status: 'ACTIVE',
       createdAt: referralNow.subtract(const Duration(days: 1)),
       expiresAt: referralNow.add(expiresIn),

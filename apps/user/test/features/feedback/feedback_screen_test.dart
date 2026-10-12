@@ -59,11 +59,11 @@ void main() {
     expect(repository.sent, ['IMPROVEMENT::Payer par Orange Money']);
   });
 
-  testWidgets('rating Amansi needs a star rating and the comment is optional', (tester) async {
+  testWidgets('rating Naddina needs a star rating and the comment is optional', (tester) async {
     final repository = FakeFeedbackRepository();
     await _pump(tester, repository);
 
-    await tester.tap(find.text('Noter Amansi'));
+    await tester.tap(find.text('Noter Naddina'));
     await tester.pump();
     expect(_sendEnabled(tester), isFalse);
     await tester.tap(find.byKey(const Key('rating-5')));
@@ -72,7 +72,7 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 5));
 
     expect(repository.sent, ['REVIEW:5:']);
-    expect(find.text('Merci. Votre message est arrivé à l\'équipe Amansi.'), findsNothing);
+    expect(find.text('Merci. Votre message est arrivé à l\'équipe Naddina.'), findsNothing);
   });
 
   testWidgets('keeps the form open and tells the customer when sending fails', (tester) async {
@@ -94,6 +94,6 @@ void main() {
     expect(find.byType(AmansiTabBar), findsOneWidget);
     expect(find.text('Signaler un problème'), findsOneWidget);
     expect(find.text('Suggérer une amélioration'), findsOneWidget);
-    expect(find.text('Noter Amansi'), findsOneWidget);
+    expect(find.text('Noter Naddina'), findsOneWidget);
   });
 }

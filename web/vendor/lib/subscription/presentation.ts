@@ -21,7 +21,7 @@ export function subscriptionNotice(subscription: Subscription, now: number): Sub
     return {
       tone: "suspended",
       title: "Your subscription is unpaid",
-      message: `Your restaurant is hidden from customers and cannot take orders. Pay ${fee} FCFA to Amansi and it is reactivated as soon as the payment is recorded.`,
+      message: `Your restaurant is hidden from customers and cannot take orders. Pay ${fee} FCFA to Naddina and it is reactivated as soon as the payment is recorded.`,
     };
   }
   if (subscription.status === "GRACE") {

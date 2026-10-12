@@ -78,7 +78,7 @@ void main() {
   testWidgets('scanning a shared link sends only the token to the backend and confirms the join', (tester) async {
     final l10n = await pump(tester);
 
-    scan('https://amansi.app/r/$sampleToken');
+    scan('https://naddinaexpress.com/r/$sampleToken');
     await tester.pumpAndSettle();
 
     expect(repository.attachedTokens, [sampleToken]);
@@ -186,7 +186,7 @@ void main() {
 
     await tester.tap(find.byKey(ScanInvitationScreen.manualKey));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(EnterCodeSheet.inputKey), 'https://amansi.app/r/$sampleToken');
+    await tester.enterText(find.byKey(EnterCodeSheet.inputKey), 'https://naddinaexpress.com/r/$sampleToken');
     await tester.pump();
     await tester.tap(find.byKey(EnterCodeSheet.submitKey));
     await tester.pumpAndSettle();
@@ -241,7 +241,7 @@ void main() {
     await pump(tester, locale: const Locale('fr'));
 
     expect(find.text('Scanner une invitation'), findsOneWidget);
-    expect(find.text("Pointez la caméra vers le QR code Amansi d'un ami"), findsOneWidget);
+    expect(find.text("Pointez la caméra vers le QR code Naddina d'un ami"), findsOneWidget);
   });
 
   testWidgets('works with the iPhone style too', (tester) async {

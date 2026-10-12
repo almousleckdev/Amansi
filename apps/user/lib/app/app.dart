@@ -14,7 +14,7 @@ class CustomerApp extends ConsumerWidget {
     final locale = ref.watch(localeProvider).value;
     return MaterialApp(
       navigatorKey: ref.watch(rootNavigatorKeyProvider),
-      title: 'Amansi',
+      title: 'Naddina',
       debugShowCheckedModeBanner: false,
       theme: AmansiTheme.material(),
       locale: locale ?? const Locale('fr'),

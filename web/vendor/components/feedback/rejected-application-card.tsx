@@ -23,7 +23,7 @@ export function RejectedApplicationCard({
 
   return (
     <div className="flex min-h-svh flex-col items-center justify-center gap-8 px-4 py-12">
-      <Image src="/logo/icon.png" alt="Amansi" width={319} height={319} className="size-12 object-contain" />
+      <Image src="/logo/icon.png" alt="Naddina" width={319} height={319} className="size-12 object-contain" />
 
       <div className="w-full max-w-md rounded-xl border bg-card p-8 text-center">
         <XCircle className="mx-auto size-8 text-destructive" />
@@ -58,7 +58,7 @@ export function RejectedApplicationCard({
 
         <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-center">
           <Button variant="outline" size="sm" asChild>
-            <a href="mailto:support@amansi.com" className="gap-2">
+            <a href="mailto:support@naddinaexpress.com" className="gap-2">
               <LifeBuoy className="size-4" />
               Contact support
             </a>

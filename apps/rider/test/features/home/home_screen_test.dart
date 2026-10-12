@@ -40,7 +40,7 @@ void main() {
     }
   }
 
-  testWidgets('the chat button opens the messages with Amansi Support first', (tester) async {
+  testWidgets('the chat button opens the messages with Naddina Support first', (tester) async {
     app.chatApi.list = [chatConversation(id: 'support', isSupport: true)];
     await app.pump(tester, const HomeScreen());
     await settle(tester);
@@ -50,7 +50,7 @@ void main() {
     await settle(tester);
 
     expect(find.byType(ChatListScreen), findsOneWidget);
-    expect(find.text('Amansi Support'), findsOneWidget);
+    expect(find.text('Naddina Support'), findsOneWidget);
   });
 
   testWidgets('the chat button shows how many messages are unread', (tester) async {
@@ -127,7 +127,7 @@ void main() {
 
       await tester.tap(find.text('Hors ligne'));
       await settle(tester);
-      expect(find.text('La localisation est désactivée pour Amansi. Activez-la dans les réglages.'), findsOneWidget);
+      expect(find.text('La localisation est désactivée pour Naddina. Activez-la dans les réglages.'), findsOneWidget);
       await tester.tap(find.text('Réglages'));
       await settle(tester);
 
@@ -300,7 +300,7 @@ void main() {
     await settle(tester);
 
     expect(find.text('Moussa Diarra'), findsNothing);
-    expect(find.text('Amansi'), findsNothing);
+    expect(find.text('Naddina'), findsNothing);
     expect(find.text('Livraison • Rapide • Fiable'), findsNothing);
     final container = ProviderScope.containerOf(tester.element(find.byType(HomeScreen)));
     expect(container.read(riderTabProvider), RiderTab.home);

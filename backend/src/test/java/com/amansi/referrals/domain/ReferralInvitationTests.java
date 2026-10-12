@@ -14,7 +14,7 @@ class ReferralInvitationTests {
 
     private static final Instant NOW = Instant.parse("2026-10-10T12:00:00Z");
     private static final ReferralSettings SETTINGS = new ReferralSettings(
-        Duration.ofDays(15), 5, Duration.ofDays(15), Duration.ofDays(30), 0, "https://amansi.app/r/");
+        Duration.ofDays(15), 5, Duration.ofDays(15), Duration.ofDays(30), 0, "https://naddinaexpress.com/r/");
 
     private static ReferralInvitation invitation() {
         return ReferralInvitation.create(UUID.randomUUID(), SETTINGS, NOW);
@@ -85,9 +85,9 @@ class ReferralInvitationTests {
 
     @Test
     void theLinkIsTheBaseAddressAndTheTokenWhateverTheTrailingSlash() {
-        assertThat(SETTINGS.linkFor("abc")).isEqualTo("https://amansi.app/r/abc");
-        assertThat(new ReferralSettings(Duration.ofDays(1), 1, Duration.ZERO, Duration.ofDays(1), 0, "https://amansi.app/r").linkFor("abc"))
-            .isEqualTo("https://amansi.app/r/abc");
+        assertThat(SETTINGS.linkFor("abc")).isEqualTo("https://naddinaexpress.com/r/abc");
+        assertThat(new ReferralSettings(Duration.ofDays(1), 1, Duration.ZERO, Duration.ofDays(1), 0, "https://naddinaexpress.com/r").linkFor("abc"))
+            .isEqualTo("https://naddinaexpress.com/r/abc");
     }
 
     @Test

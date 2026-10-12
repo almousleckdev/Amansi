@@ -136,8 +136,8 @@ class PushMessageCatalog {
                 "Remboursement effectué", "Votre remboursement a été envoyé.",
                 "Refund sent", "Your refund has been sent.");
             case DELIVERY_ASSIGNED_BY_ADMIN -> text(
-                "Livraison assignée", "Amansi vous a assigné une livraison. Ouvrez l'application.",
-                "Delivery assigned", "Amansi assigned you a delivery. Open the app.");
+                "Livraison assignée", "Naddina vous a assigné une livraison. Ouvrez l'application.",
+                "Delivery assigned", "Naddina assigned you a delivery. Open the app.");
             case DELIVERY_CODE_UNLOCKED -> text(
                 "Code de livraison débloqué", "Vous pouvez saisir de nouveau le code de livraison.",
                 "Delivery code unlocked", "You can enter the delivery code again.");

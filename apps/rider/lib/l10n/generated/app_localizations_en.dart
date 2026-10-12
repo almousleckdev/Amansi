@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'Amansi';
+  String get appName => 'Naddina Rider';
 
   @override
   String get errorGeneric => 'Something went wrong. Please try again.';
@@ -33,7 +33,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneAutoCreateHint =>
-      'An Amansi account will be created automatically if this number isn\'t already registered.';
+      'An Naddina account will be created automatically if this number isn\'t already registered.';
 
   @override
   String get consentAgreementPrefix => 'I have read and agree to the ';
@@ -238,7 +238,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationPermissionBlocked =>
-      'Location is turned off for Amansi. Turn it on in settings.';
+      'Location is turned off for Naddina. Turn it on in settings.';
 
   @override
   String get locationServiceOff =>
@@ -274,7 +274,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deliveryCodeLockedTitle => 'Delivery code locked';
 
   @override
-  String get deliveryCodeLockedChatSupport => 'Chat with Amansi Support';
+  String get deliveryCodeLockedChatSupport => 'Chat with Naddina Support';
 
   @override
   String get deliveryCodeLockedCallSupport => 'Call support';
@@ -778,7 +778,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guestSignInAction => 'Sign in or apply';
 
   @override
-  String get guestHomeTitle => 'Earn money delivering with Amansi';
+  String get guestHomeTitle => 'Earn money delivering with Naddina';
 
   @override
   String get guestHomeSubtitle =>
@@ -809,7 +809,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sign in to follow your balance and withdraw your earnings.';
 
   @override
-  String get guestProfileTitle => 'Welcome to Amansi';
+  String get guestProfileTitle => 'Welcome to Naddina';
 
   @override
   String get guestProfileMessage => 'Sign in or apply to become a rider.';
@@ -866,7 +866,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoUpdatedMessage => 'Photo updated';
 
   @override
-  String get checkedInfoTitle => 'Checked by Amansi';
+  String get checkedInfoTitle => 'Checked by Naddina';
 
   @override
   String get checkedInfoNote =>
@@ -961,7 +961,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pushBlockedHint =>
-      'Notifications are blocked for Amansi Rider on this phone. Turn them on in the phone settings to receive new deliveries.';
+      'Notifications are blocked for Naddina Rider on this phone. Turn them on in the phone settings to receive new deliveries.';
 
   @override
   String get pushOffWarning =>
@@ -1033,25 +1033,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onbDocPhotoHint => 'A clear photo of your face';
 
   @override
-  String get onbDocIdFront => 'ID Card - Front';
+  String get onbDocIdFront => 'ID card front';
 
   @override
   String get onbDocIdFrontHint => 'Front side of your valid ID';
 
   @override
-  String get onbDocIdBack => 'ID Card - Back';
+  String get onbDocIdBack => 'ID card back';
 
   @override
   String get onbDocIdBackHint => 'Back side of your valid ID';
 
   @override
-  String get onbDocLicenseFront => 'Driver\'s License - Front';
+  String get onbDocLicenseFront => 'Driver\'s license front';
 
   @override
   String get onbDocLicenseFrontHint => 'Front of your valid driver\'s license';
 
   @override
-  String get onbDocLicenseBack => 'Driver\'s License - Back';
+  String get onbDocLicenseBack => 'Driver\'s license back';
 
   @override
   String get onbDocLicenseBackHint => 'Back of your valid driver\'s license';
@@ -1182,7 +1182,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notificationDeliveryAssignedBody(Object reference) {
-    return 'Amansi assigned you order $reference.';
+    return 'Naddina assigned you order $reference.';
   }
 
   @override
@@ -1287,13 +1287,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedbackImprovementTitle => 'Suggest an improvement';
 
   @override
-  String get feedbackImprovementSubtitle => 'An idea to make Amansi better';
+  String get feedbackImprovementSubtitle => 'An idea to make Naddina better';
 
   @override
   String get feedbackImprovementHint => 'Describe your idea';
 
   @override
-  String get feedbackReviewTitle => 'Rate Amansi';
+  String get feedbackReviewTitle => 'Rate Naddina';
 
   @override
   String get feedbackReviewSubtitle => 'Tell us what you think of the app';
@@ -1303,7 +1303,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedbackSentMessage =>
-      'Thank you. Your message reached the Amansi team.';
+      'Thank you. Your message reached the Naddina team.';
 
   @override
   String get reportSentMessage => 'Your message was sent to support.';
@@ -1323,14 +1323,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faqAnswer2 =>
-      'Your earnings are added to your balance as soon as the delivery is completed. Request a withdrawal from the Earnings tab; the Amansi team then processes it.';
+      'Your earnings are added to your balance as soon as the delivery is completed. Request a withdrawal from the Earnings tab; the Naddina team then processes it.';
 
   @override
   String get faqQuestion3 => 'What are the delivery fees?';
 
   @override
   String get faqAnswer3 =>
-      'The customer pays a delivery fee based on distance. Amansi keeps 150 XOF per delivery; the rest is yours.';
+      'The customer pays a delivery fee based on distance. Naddina keeps 150 XOF per delivery; the rest is yours.';
 
   @override
   String get faqQuestion4 => 'How do I contact support?';

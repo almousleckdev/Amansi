@@ -1,7 +1,6 @@
 package com.amansi.cartordering.interfaces;
 
 import com.amansi.cartordering.domain.OrderDiscount;
-import com.amansi.cartordering.interfaces.CartPriceResponse;
 
 public record OrderDiscountResponse(String source, String label, String target, CartPriceResponse amount) {
 

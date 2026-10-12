@@ -72,7 +72,7 @@ export const DRIVER_ACTION_COPY: Record<DriverAction, { label: string; title: st
     label: "Deactivate",
     title: "Deactivate this driver?",
     description:
-      "This ends the driver's participation on Amansi and cannot be reversed from this panel. The reason below is shown to the driver.",
+      "This ends the driver's participation on Naddina and cannot be reversed from this panel. The reason below is shown to the driver.",
     destructive: true,
   },
   delete: {

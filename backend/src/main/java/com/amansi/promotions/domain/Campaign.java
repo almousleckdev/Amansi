@@ -34,7 +34,7 @@ public final class Campaign {
             throw new IllegalArgumentException("the budget must be positive");
         }
         if (owner == PromotionOwner.VENDOR && businessId == null || owner == PromotionOwner.PLATFORM && businessId != null) {
-            throw new IllegalArgumentException("a campaign belongs to its restaurant, or to Amansi alone");
+            throw new IllegalArgumentException("a campaign belongs to its restaurant, or to Naddina alone");
         }
         this.id = id;
         this.owner = owner;

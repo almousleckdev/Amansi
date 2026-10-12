@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In fr, this message translates to:
-  /// **'Amansi'**
+  /// **'Naddina Rider'**
   String get appName;
 
   /// No description provided for @errorGeneric.
@@ -143,7 +143,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneAutoCreateHint.
   ///
   /// In fr, this message translates to:
-  /// **'Un compte Amansi sera créé automatiquement si ce numéro n\'est pas déjà enregistré.'**
+  /// **'Un compte Naddina sera créé automatiquement si ce numéro n\'est pas déjà enregistré.'**
   String get phoneAutoCreateHint;
 
   /// No description provided for @consentAgreementPrefix.
@@ -527,7 +527,7 @@ abstract class AppLocalizations {
   /// No description provided for @locationPermissionBlocked.
   ///
   /// In fr, this message translates to:
-  /// **'La localisation est désactivée pour Amansi. Activez-la dans les réglages.'**
+  /// **'La localisation est désactivée pour Naddina. Activez-la dans les réglages.'**
   String get locationPermissionBlocked;
 
   /// No description provided for @locationServiceOff.
@@ -587,7 +587,7 @@ abstract class AppLocalizations {
   /// No description provided for @deliveryCodeLockedChatSupport.
   ///
   /// In fr, this message translates to:
-  /// **'Discuter avec le support Amansi'**
+  /// **'Discuter avec le support Naddina'**
   String get deliveryCodeLockedChatSupport;
 
   /// No description provided for @deliveryCodeLockedCallSupport.
@@ -1499,7 +1499,7 @@ abstract class AppLocalizations {
   /// No description provided for @guestHomeTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Gagnez de l\'argent en livrant avec Amansi'**
+  /// **'Gagnez de l\'argent en livrant avec Naddina'**
   String get guestHomeTitle;
 
   /// No description provided for @guestHomeSubtitle.
@@ -1553,7 +1553,7 @@ abstract class AppLocalizations {
   /// No description provided for @guestProfileTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Bienvenue sur Amansi'**
+  /// **'Bienvenue sur Naddina'**
   String get guestProfileTitle;
 
   /// No description provided for @guestProfileMessage.
@@ -1667,7 +1667,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkedInfoTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Vérifié par Amansi'**
+  /// **'Vérifié par Naddina'**
   String get checkedInfoTitle;
 
   /// No description provided for @checkedInfoNote.
@@ -1841,7 +1841,7 @@ abstract class AppLocalizations {
   /// No description provided for @pushBlockedHint.
   ///
   /// In fr, this message translates to:
-  /// **'Les notifications sont bloquées pour Amansi Livreur sur ce téléphone. Activez-les dans les réglages du téléphone pour recevoir les nouvelles livraisons.'**
+  /// **'Les notifications sont bloquées pour Naddina Livreur sur ce téléphone. Activez-les dans les réglages du téléphone pour recevoir les nouvelles livraisons.'**
   String get pushBlockedHint;
 
   /// No description provided for @pushOffWarning.
@@ -1979,7 +1979,7 @@ abstract class AppLocalizations {
   /// No description provided for @onbDocIdFront.
   ///
   /// In fr, this message translates to:
-  /// **'Carte d\'identité - Recto'**
+  /// **'Carte d\'identité recto'**
   String get onbDocIdFront;
 
   /// No description provided for @onbDocIdFrontHint.
@@ -1991,7 +1991,7 @@ abstract class AppLocalizations {
   /// No description provided for @onbDocIdBack.
   ///
   /// In fr, this message translates to:
-  /// **'Carte d\'identité - Verso'**
+  /// **'Carte d\'identité verso'**
   String get onbDocIdBack;
 
   /// No description provided for @onbDocIdBackHint.
@@ -2003,7 +2003,7 @@ abstract class AppLocalizations {
   /// No description provided for @onbDocLicenseFront.
   ///
   /// In fr, this message translates to:
-  /// **'Permis de conduire - Recto'**
+  /// **'Permis de conduire recto'**
   String get onbDocLicenseFront;
 
   /// No description provided for @onbDocLicenseFrontHint.
@@ -2015,7 +2015,7 @@ abstract class AppLocalizations {
   /// No description provided for @onbDocLicenseBack.
   ///
   /// In fr, this message translates to:
-  /// **'Permis de conduire - Verso'**
+  /// **'Permis de conduire verso'**
   String get onbDocLicenseBack;
 
   /// No description provided for @onbDocLicenseBackHint.
@@ -2243,7 +2243,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationDeliveryAssignedBody.
   ///
   /// In fr, this message translates to:
-  /// **'Amansi vous a assigné la commande {reference}.'**
+  /// **'Naddina vous a assigné la commande {reference}.'**
   String notificationDeliveryAssignedBody(Object reference);
 
   /// No description provided for @notificationCodeUnlockedTitle.
@@ -2423,7 +2423,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedbackImprovementSubtitle.
   ///
   /// In fr, this message translates to:
-  /// **'Une idée pour améliorer Amansi'**
+  /// **'Une idée pour améliorer Naddina'**
   String get feedbackImprovementSubtitle;
 
   /// No description provided for @feedbackImprovementHint.
@@ -2435,7 +2435,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedbackReviewTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Noter Amansi'**
+  /// **'Noter Naddina'**
   String get feedbackReviewTitle;
 
   /// No description provided for @feedbackReviewSubtitle.
@@ -2453,7 +2453,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedbackSentMessage.
   ///
   /// In fr, this message translates to:
-  /// **'Merci. Votre message est arrivé à l\'équipe Amansi.'**
+  /// **'Merci. Votre message est arrivé à l\'équipe Naddina.'**
   String get feedbackSentMessage;
 
   /// No description provided for @reportSentMessage.
@@ -2489,7 +2489,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqAnswer2.
   ///
   /// In fr, this message translates to:
-  /// **'Vos gains s\'ajoutent à votre solde dès la livraison terminée. Demandez un retrait depuis l\'onglet Gains ; l\'équipe Amansi le traite ensuite.'**
+  /// **'Vos gains s\'ajoutent à votre solde dès la livraison terminée. Demandez un retrait depuis l\'onglet Gains ; l\'équipe Naddina le traite ensuite.'**
   String get faqAnswer2;
 
   /// No description provided for @faqQuestion3.
@@ -2501,7 +2501,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqAnswer3.
   ///
   /// In fr, this message translates to:
-  /// **'Le client paie des frais de livraison selon la distance. Amansi retient 150 XOF par livraison ; le reste est pour vous.'**
+  /// **'Le client paie des frais de livraison selon la distance. Naddina retient 150 XOF par livraison ; le reste est pour vous.'**
   String get faqAnswer3;
 
   /// No description provided for @faqQuestion4.

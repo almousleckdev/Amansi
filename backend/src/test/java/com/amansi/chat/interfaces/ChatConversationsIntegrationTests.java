@@ -20,7 +20,7 @@ class ChatConversationsIntegrationTests extends ChatTestBase {
 
         assertThat(list).hasSize(2);
         assertThat(list.get(0).get("kind").asText()).isEqualTo("SUPPORT");
-        assertThat(list.get(0).get("counterpart").get("displayName").asText()).isEqualTo("Amansi Support");
+        assertThat(list.get(0).get("counterpart").get("displayName").asText()).isEqualTo("Naddina Support");
         assertThat(list.get(0).get("counterpart").get("role").asText()).isEqualTo("SUPPORT");
         assertThat(list.get(0).get("canSend").asBoolean()).isTrue();
         assertThat(list.get(1).get("kind").asText()).isEqualTo("CUSTOMER_VENDOR");

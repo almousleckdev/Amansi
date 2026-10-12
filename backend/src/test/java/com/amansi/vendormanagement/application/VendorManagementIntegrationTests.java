@@ -99,7 +99,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void aLocationCreatedUnderOneBusinessIsInvisibleToAnotherBusinessesContext() {
-        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        var business = businessAdminService.registerPendingReview("Naddina SARL", "Naddina Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
         var otherBusinessId = TenantId.generate();
 
         TenantContext.set(business.id());
@@ -119,7 +119,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void aLocationCannotOpenUntilItsBusinessIsApproved() {
-        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        var business = businessAdminService.registerPendingReview("Naddina SARL", "Naddina Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
 
         TenantContext.set(business.id());
         actAs(VendorStaffRole.OWNER);
@@ -141,7 +141,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void aBusinessCanOnlyHaveOneOwner() {
-        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        var business = businessAdminService.registerPendingReview("Naddina SARL", "Naddina Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
 
         TenantContext.set(business.id());
         vendorStaffService.create(business.id(), PhoneNumber.of("+22370000040"), VendorStaffRole.OWNER, new AllLocations());
@@ -154,7 +154,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void invitingAStaffMemberWithOwnerRoleIsRejected() {
-        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        var business = businessAdminService.registerPendingReview("Naddina SARL", "Naddina Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
 
         TenantContext.set(business.id());
         actAs(VendorStaffRole.OWNER);
@@ -166,7 +166,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void invitedManagersAndStaffAppearInTheBusinessListing() {
-        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        var business = businessAdminService.registerPendingReview("Naddina SARL", "Naddina Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
 
         TenantContext.set(business.id());
         actAs(VendorStaffRole.OWNER);
@@ -182,7 +182,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void createdLocationsAppearInTheBusinessListing() {
-        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        var business = businessAdminService.registerPendingReview("Naddina SARL", "Naddina Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
 
         TenantContext.set(business.id());
         actAs(VendorStaffRole.OWNER);
@@ -208,7 +208,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
         var additionalCategoryId = categoryQueryService.activeTopLevel().get(1).id();
 
         var registrationResult = vendorRegistrationService.submitRegistration(
-            staffAccountId, "Secret-Pass-1", "Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT,
+            staffAccountId, "Secret-Pass-1", "Naddina SARL", "Naddina Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT,
             new MockMultipartFile("certificate", "certificate.pdf", "application/pdf", "certificate-bytes".getBytes()),
             "Ibrahim Traore", IdDocumentType.PASSPORT,
             new MockMultipartFile("idFront", "id-front.jpg", "image/jpeg", "front-bytes".getBytes()),
@@ -235,7 +235,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
         var staffAccountId = ((VendorStaffRegistrationPending) result).staffAccountId();
 
         assertThatThrownBy(() -> vendorRegistrationService.submitRegistration(
-                staffAccountId, "Secret-Pass-1", "Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL,
+                staffAccountId, "Secret-Pass-1", "Naddina SARL", "Naddina Grill", BUSINESS_PHONE, BUSINESS_EMAIL,
                 BusinessType.RESTAURANT,
                 new MockMultipartFile("certificate", "certificate.pdf", "application/pdf", "certificate-bytes".getBytes()),
                 "Ibrahim Traore", IdDocumentType.PASSPORT,
@@ -247,7 +247,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void staffCannotInviteOtherStaff() {
-        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        var business = businessAdminService.registerPendingReview("Naddina SARL", "Naddina Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
 
         TenantContext.set(business.id());
         actAs(VendorStaffRole.STAFF);
@@ -258,7 +258,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void managerCanInviteStaffButOnlyOwnerCanChangeRoles() {
-        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        var business = businessAdminService.registerPendingReview("Naddina SARL", "Naddina Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
 
         TenantContext.set(business.id());
         actAs(VendorStaffRole.MANAGER);
@@ -274,7 +274,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void staffCannotCreateALocation() {
-        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        var business = businessAdminService.registerPendingReview("Naddina SARL", "Naddina Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
 
         TenantContext.set(business.id());
         actAs(VendorStaffRole.STAFF);
@@ -284,7 +284,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void aRoleCheckedOperationWithNoAuthenticatedVendorStaffContextIsDenied() {
-        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        var business = businessAdminService.registerPendingReview("Naddina SARL", "Naddina Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
 
         TenantContext.set(business.id());
         assertThatThrownBy(() -> locationService.create(business.id(), "Downtown", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6392, -8.0029), 5000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0))))
@@ -293,7 +293,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void aLinkedStaffAccountCanReadItsOwnProfileAndBusinessStatus() {
-        var business = businessAdminService.registerPendingReview("Amansi SARL", "Amansi Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
+        var business = businessAdminService.registerPendingReview("Naddina SARL", "Naddina Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
 
         TenantContext.set(business.id());
         actAs(VendorStaffRole.OWNER);

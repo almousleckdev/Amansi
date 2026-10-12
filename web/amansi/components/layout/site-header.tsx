@@ -12,7 +12,7 @@ export function SiteHeader({ lang, dict }: LocalizedPage) {
   const items = buildNavItems(lang, dict.nav);
   const applyHref = localizedPath(lang, "/apply");
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-paper/90 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-line bg-paper lg:bg-paper/90 lg:backdrop-blur-md">
       <Container className="flex h-[72px] items-center justify-between gap-6">
         <BrandMark href={localizedPath(lang)} label={dict.nav.home} />
         <nav aria-label={dict.nav.primary} className="hidden items-center gap-8 lg:flex">

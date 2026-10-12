@@ -32,7 +32,7 @@ export function PayoutDetailSheet({ businessId, onClose }: PayoutDetailSheetProp
           <SheetTitle>{detail ? detail.balance.name : "Restaurant payout"}</SheetTitle>
           <SheetDescription>
             {detail
-              ? `${formatNumber(detail.balance.orders)} orders kept. Delivery fees and Amansi's commission are not part of this balance.`
+              ? `${formatNumber(detail.balance.orders)} orders kept. Delivery fees and Naddina's commission are not part of this balance.`
               : "Loading the balance."}
           </SheetDescription>
         </SheetHeader>

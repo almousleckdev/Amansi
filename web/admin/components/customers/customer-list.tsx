@@ -65,7 +65,7 @@ export function CustomerList() {
 
   return (
     <div className="flex flex-1 flex-col gap-5">
-      <PageHeader title="Customers" description="Customer accounts registered on the Amansi app." />
+      <PageHeader title="Customers" description="Customer accounts registered on the Naddina app." />
 
       <FilterBar
         search={

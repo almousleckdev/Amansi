@@ -26,7 +26,7 @@ export function PlatformRulesPage() {
     <div className="flex flex-1 flex-col gap-5">
       <PageHeader
         title="Platform rules"
-        description="The rules the platform applies to every order and every restaurant. They are set by the Amansi team in the platform configuration, and every app and panel reads them from there."
+        description="The rules the platform applies to every order and every restaurant. They are set by the Naddina team in the platform configuration, and every app and panel reads them from there."
       />
 
       {rules.isLoading ? <Skeleton className="h-48 w-full rounded-2xl" /> : null}
@@ -39,7 +39,7 @@ export function PlatformRulesPage() {
         <div className="grid max-w-4xl gap-4">
           <DetailSection title="Orders">
             <DetailField label="Minimum order" value={formatFcfa(rules.data.minimumOrder)} />
-            <DetailField label="Amansi commission, added on top of the food" value={formatPercent(rules.data.commissionBasisPoints)} />
+            <DetailField label="Naddina commission, added on top of the food" value={formatPercent(rules.data.commissionBasisPoints)} />
             <DetailField label="Restaurant receives" value="100 % of the food" />
             <DetailField label="Rider earns" value={rules.data.driverFee === 0 ? "The whole delivery fee" : formatFcfa(rules.data.driverFee)} />
           </DetailSection>

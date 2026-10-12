@@ -20,7 +20,7 @@ export function DeliverySettingsPage() {
     <div className="flex flex-1 flex-col gap-5">
       <PageHeader
         title="Delivery Settings"
-        description="Amansi riders deliver your orders. The delivery fee is set by the platform. You choose how far each location delivers."
+        description="Naddina riders deliver your orders. The delivery fee is set by the platform. You choose how far each location delivers."
       />
 
       {locations.isLoading ? (

@@ -98,7 +98,7 @@ export function PromotionFormDialog({ promotion, onClose }: PromotionFormDialogP
           <DialogHeader>
             <DialogTitle>{promotion ? "Edit the promotion" : "New promotion"}</DialogTitle>
             <DialogDescription>
-              A promotion applies by itself when an order qualifies. Amansi pays for the discounts it creates here.
+              A promotion applies by itself when an order qualifies. Naddina pays for the discounts it creates here.
             </DialogDescription>
           </DialogHeader>
 

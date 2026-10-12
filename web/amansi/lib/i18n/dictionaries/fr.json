@@ -1,8 +1,8 @@
 {
   "meta": {
-    "siteName": "Amansi",
+    "siteName": "Naddina",
     "tagline": "Restauration et marketplace, made in Mali",
-    "description": "Amansi relie les restaurants du Mali à leurs clients et à un réseau de livreurs. Commandez, développez votre restaurant ou gagnez votre vie comme livreur."
+    "description": "Naddina relie les restaurants du Mali à leurs clients et à un réseau de livreurs. Commandez, développez votre restaurant ou gagnez votre vie comme livreur."
   },
   "nav": {
     "customers": "Commander",
@@ -13,7 +13,7 @@
     "contact": "Contact",
     "apply": "Postuler",
     "primary": "Navigation principale",
-    "home": "Accueil Amansi"
+    "home": "Accueil Naddina"
   },
   "common": {
     "comingSoon": "Bientôt disponible",
@@ -27,8 +27,8 @@
     "closeMenu": "Fermer le menu",
     "skipToContent": "Aller au contenu",
     "language": "Langue",
-    "whatsappLabel": "Discuter avec Amansi sur WhatsApp",
-    "whatsappGreeting": "Bonjour Amansi, j'ai une question.",
+    "whatsappLabel": "Discuter avec Naddina sur WhatsApp",
+    "whatsappGreeting": "Bonjour Naddina, j'ai une question.",
     "callUs": "Appelez-nous",
     "emailUs": "Écrivez-nous",
     "chatWhatsapp": "WhatsApp",
@@ -38,11 +38,11 @@
     "hero": {
       "eyebrow": "Restauration et marketplace, made in Mali",
       "title": "Les cuisines de votre ville, à votre porte.",
-      "body": "Amansi réunit les restaurants, les livreurs et les clients du Mali sur une seule plateforme. Commandez un repas, réservez une table ou développez votre activité.",
+      "body": "Naddina réunit les restaurants, les livreurs et les clients du Mali sur une seule plateforme. Commandez un repas, réservez une table ou développez votre activité.",
       "primaryCta": "Devenir restaurant partenaire",
-      "secondaryCta": "Livrer avec Amansi",
-      "appLabel": "Télécharger l'application Amansi",
-      "imageAlt": "L'application client Amansi affichant les restaurants proches et les catégories",
+      "secondaryCta": "Livrer avec Naddina",
+      "appLabel": "Télécharger l'application Naddina",
+      "imageAlt": "L'application client Naddina affichant les restaurants proches et les catégories",
       "chips": {
         "rider": "Votre livreur est en route",
         "code": "Code de livraison"
@@ -62,7 +62,7 @@
           "key": "business",
           "title": "Je tiens un restaurant",
           "body": "Touchez de nouveaux clients, gérez menu et commandes depuis un seul espace, et gardez 100 % du prix de votre menu.",
-          "cta": "Grandir avec Amansi"
+          "cta": "Grandir avec Naddina"
         },
         {
           "key": "partners",
@@ -122,7 +122,7 @@
         },
         {
           "title": "Un chat qui reste dans l'application",
-          "body": "Échangez avec le restaurant, votre livreur ou le support Amansi sans partager votre numéro."
+          "body": "Échangez avec le restaurant, votre livreur ou le support Naddina sans partager votre numéro."
         },
         {
           "title": "Des avis honnêtes",
@@ -147,14 +147,14 @@
   },
   "customers": {
     "meta": {
-      "title": "Commandez avec Amansi",
-      "description": "Commandez auprès des restaurants près de chez vous, suivez votre livraison, discutez avec le restaurant et réservez une table avec l'application Amansi."
+      "title": "Commandez avec Naddina",
+      "description": "Commandez auprès des restaurants près de chez vous, suivez votre livraison, discutez avec le restaurant et réservez une table avec l'application Naddina."
     },
     "hero": {
       "eyebrow": "Pour les clients",
       "title": "De bons plats, à prix juste, livrés avec soin.",
       "body": "Parcourez les restaurants près de chez vous, commandez en quelques gestes et suivez chaque étape jusqu'à ce que votre livreur arrive à votre porte.",
-      "imageAlt": "L'application Amansi affichant le menu d'un restaurant avec photos, prix et options"
+      "imageAlt": "L'application Naddina affichant le menu d'un restaurant avec photos, prix et options"
     },
     "features": {
       "title": "Tout pour bien manger",
@@ -186,32 +186,32 @@
       ]
     },
     "download": {
-      "title": "L'application Amansi arrive bientôt sur les stores.",
+      "title": "L'application Naddina arrive bientôt sur les stores.",
       "body": "Nous terminons les dernières vérifications pour l'App Store et Google Play. Laissez-nous votre numéro sur WhatsApp et nous vous préviendrons dès l'ouverture."
     },
     "showcase": {
       "tracking": {
         "title": "Sachez exactement où est votre repas.",
         "body": "Voyez votre livreur sur la carte, votre heure d'arrivée estimée et votre code de livraison sur un seul écran. Appelez le restaurant ou écrivez à votre livreur d'un geste.",
-        "alt": "L'application Amansi suivant une livraison avec le code de livraison et le récapitulatif de la commande"
+        "alt": "L'application Naddina suivant une livraison avec le code de livraison et le récapitulatif de la commande"
       },
       "chat": {
         "title": "Une question ? Demandez.",
-        "body": "Discutez avec le restaurant, votre livreur ou le support Amansi. Envoyez du texte et des photos, et voyez quand votre message est lu.",
-        "alt": "Le chat du support Amansi avec des messages texte et photo"
+        "body": "Discutez avec le restaurant, votre livreur ou le support Naddina. Envoyez du texte et des photos, et voyez quand votre message est lu.",
+        "alt": "Le chat du support Naddina avec des messages texte et photo"
       }
     }
   },
   "business": {
     "meta": {
-      "title": "Amansi pour les restaurants",
-      "description": "Touchez plus de clients, gérez votre menu et vos commandes depuis un seul espace et gardez 100 % du prix de votre menu avec Amansi."
+      "title": "Naddina pour les restaurants",
+      "description": "Touchez plus de clients, gérez votre menu et vos commandes depuis un seul espace et gardez 100 % du prix de votre menu avec Naddina."
     },
     "hero": {
       "eyebrow": "Pour les restaurants et les commerces",
       "title": "Plus de tables remplies. Plus de sacs partis.",
-      "body": "Amansi met votre restaurant devant des clients prêts à commander, et envoie un livreur à votre porte.",
-      "imageAlt": "Le tableau de bord de l'espace vendeur Amansi avec les ventes, les commandes et les meilleurs restaurants"
+      "body": "Naddina met votre restaurant devant des clients prêts à commander, et envoie un livreur à votre porte.",
+      "imageAlt": "Le tableau de bord de l'espace vendeur Naddina avec les ventes, les commandes et les meilleurs restaurants"
     },
     "keep": {
       "figure": "100 %",
@@ -269,7 +269,7 @@
       ]
     },
     "cta": {
-      "title": "Prêt à mettre votre restaurant sur Amansi ?",
+      "title": "Prêt à mettre votre restaurant sur Naddina ?",
       "body": "Vérifiez votre numéro de téléphone, parlez-nous de votre activité et envoyez vos documents. Notre équipe examine chaque candidature.",
       "panel": "Ouvrir l'espace vendeur",
       "form": "Inscrire votre restaurant"
@@ -277,19 +277,19 @@
     "showcase": {
       "title": "Tout votre restaurant, dans un seul espace.",
       "body": "Ouvrez l'espace vendeur et tout est là : menu, commandes, établissements et équipe.",
-      "alt": "L'écran de connexion de l'espace vendeur Amansi sur un ordinateur portable"
+      "alt": "L'écran de connexion de l'espace vendeur Naddina sur un ordinateur portable"
     }
   },
   "partners": {
     "meta": {
-      "title": "Livrer avec Amansi",
-      "description": "Devenez livreur Amansi. Choisissez quand vous travaillez, suivez des étapes de livraison claires et retirez vos gains."
+      "title": "Livrer avec Naddina",
+      "description": "Devenez livreur Naddina. Choisissez quand vous travaillez, suivez des étapes de livraison claires et retirez vos gains."
     },
     "hero": {
       "eyebrow": "Pour les livreurs",
       "title": "Votre temps, votre zone, votre revenu.",
       "body": "Connectez-vous quand cela vous arrange, acceptez les livraisons que vous voulez et soyez payé pour chacune d'elles.",
-      "imageAlt": "L'application livreur Amansi affichant une livraison sur la carte et l'écran d'accueil en ligne"
+      "imageAlt": "L'application livreur Naddina affichant une livraison sur la carte et l'écran d'accueil en ligne"
     },
     "features": {
       "title": "Pensé pour la route",
@@ -308,7 +308,7 @@
         },
         {
           "title": "Un soutien en cas de besoin",
-          "body": "Mauvaise adresse, code verrouillé ou souci sur la route : joignez le support Amansi depuis l'application."
+          "body": "Mauvaise adresse, code verrouillé ou souci sur la route : joignez le support Naddina depuis l'application."
         }
       ]
     },
@@ -348,22 +348,22 @@
       "earnings": {
         "title": "Vos gains, toujours sous les yeux.",
         "body": "Voyez votre solde, ce que chaque livraison a rapporté et tout votre historique. Quand vous voulez, retirez vers votre compte de paiement.",
-        "alt": "L'application livreur Amansi affichant le solde des gains et le profil du livreur"
+        "alt": "L'application livreur Naddina affichant le solde des gains et le profil du livreur"
       }
     }
   },
   "about": {
     "meta": {
-      "title": "À propos d'Amansi",
-      "description": "Amansi est une marketplace de restauration pensée d'abord pour le Mali, qui relie restaurants indépendants, clients et livreurs."
+      "title": "À propos d'Naddina",
+      "description": "Naddina est une marketplace de restauration pensée d'abord pour le Mali, qui relie restaurants indépendants, clients et livreurs."
     },
     "hero": {
       "eyebrow": "À propos",
       "title": "Une marketplace qui commence par le Mali.",
-      "body": "Amansi est une marketplace de restauration pensée d'abord pour le Mali. Nous relions les restaurants indépendants à leurs clients, grâce à un réseau de livreurs que nous gérons."
+      "body": "Naddina est une marketplace de restauration pensée d'abord pour le Mali. Nous relions les restaurants indépendants à leurs clients, grâce à un réseau de livreurs que nous gérons."
     },
     "story": {
-      "title": "Pourquoi Amansi",
+      "title": "Pourquoi Naddina",
       "paragraphs": [
         "Il y a déjà d'excellentes cuisines dans chaque quartier. Ce qui manquait, c'est un moyen simple et juste d'amener ces plats à ceux qui les veulent, et un revenu fiable pour ceux qui les transportent.",
         "Nous construisons cette couche : une application pour les clients, une application pour les livreurs et un espace pour les restaurants, le tout reposant sur une plateforme qui traite l'argent, les commandes et les livraisons avec soin."
@@ -397,13 +397,13 @@
   },
   "contact": {
     "meta": {
-      "title": "Contacter Amansi",
-      "description": "Joignez l'équipe Amansi par téléphone, WhatsApp ou e-mail."
+      "title": "Contacter Naddina",
+      "description": "Joignez l'équipe Naddina par téléphone, WhatsApp ou e-mail."
     },
     "hero": {
       "eyebrow": "Contact",
       "title": "Parlez à une vraie personne.",
-      "body": "Une question sur une commande, un partenariat ou pour rejoindre Amansi ? Écrivez-nous ou appelez, nous répondons aussi vite que possible."
+      "body": "Une question sur une commande, un partenariat ou pour rejoindre Naddina ? Écrivez-nous ou appelez, nous répondons aussi vite que possible."
     },
     "channels": {
       "phone": "Téléphone",
@@ -430,13 +430,13 @@
       "sendWhatsapp": "Envoyer sur WhatsApp",
       "sendEmail": "Envoyer par e-mail",
       "note": "Votre message s'ouvre dans WhatsApp ou votre application e-mail, prêt à être envoyé. Rien n'est conservé sur ce site.",
-      "greetingLine": "Nouveau message depuis le site Amansi"
+      "greetingLine": "Nouveau message depuis le site Naddina"
     }
   },
   "help": {
     "meta": {
       "title": "Aide et questions",
-      "description": "Réponses aux questions courantes sur la commande, la livraison, les remboursements, les restaurants et les livreurs sur Amansi."
+      "description": "Réponses aux questions courantes sur la commande, la livraison, les remboursements, les restaurants et les livreurs sur Naddina."
     },
     "hero": {
       "eyebrow": "Aide",
@@ -473,7 +473,7 @@
             "a": "Créez votre compte dans l'espace vendeur, ajoutez votre entreprise, votre établissement et vos documents, puis soumettez. Notre équipe examine le dossier et vous communique la décision."
           },
           {
-            "q": "Que prélève Amansi auprès des restaurants ?",
+            "q": "Que prélève Naddina auprès des restaurants ?",
             "a": "Les restaurants reçoivent 100 % du prix de leur menu. Les clients paient les frais de livraison et des frais de service fixes en plus."
           },
           {
@@ -507,12 +507,12 @@
   },
   "apply": {
     "meta": {
-      "title": "Postuler chez Amansi",
-      "description": "Postulez comme restaurant ou comme livreur sur Amansi."
+      "title": "Postuler chez Naddina",
+      "description": "Postulez comme restaurant ou comme livreur sur Naddina."
     },
     "hub": {
       "eyebrow": "Rejoignez-nous",
-      "title": "Comment voulez-vous rejoindre Amansi ?",
+      "title": "Comment voulez-vous rejoindre Naddina ?",
       "vendor": {
         "title": "Restaurant ou commerce",
         "body": "Présentez votre menu et recevez des commandes.",
@@ -527,7 +527,7 @@
     "vendor": {
       "meta": {
         "title": "Postuler comme restaurant",
-        "description": "Inscrivez votre restaurant ou votre commerce sur Amansi."
+        "description": "Inscrivez votre restaurant ou votre commerce sur Naddina."
       },
       "eyebrow": "Restaurants et commerces",
       "title": "Parlez-nous de votre activité.",
@@ -537,7 +537,7 @@
     "rider": {
       "meta": {
         "title": "Postuler comme livreur",
-        "description": "Postulez pour livrer avec Amansi."
+        "description": "Postulez pour livrer avec Naddina."
       },
       "eyebrow": "Livreurs",
       "title": "Parlez-nous de vous et de votre véhicule.",
@@ -546,16 +546,16 @@
   },
   "legal": {
     "updated": "Dernière mise à jour : 10 octobre 2026",
-    "draftNote": "Cette page décrit le fonctionnement actuel d'Amansi et sera mise à jour avant le lancement public.",
+    "draftNote": "Cette page décrit le fonctionnement actuel d'Naddina et sera mise à jour avant le lancement public.",
     "privacy": {
       "title": "Politique de confidentialité",
-      "description": "Quelles données personnelles Amansi collecte, comment et pourquoi, qui les voit et comment les supprimer.",
+      "description": "Quelles données personnelles Naddina collecte, comment et pourquoi, qui les voit et comment les supprimer.",
       "sections": [
         {
           "heading": "Qui sommes-nous",
           "body": [
-            "Amansi est une plateforme de restauration au Mali. Elle met en relation les clients, des restaurants indépendants et des livreurs, à travers l'application client Amansi, l'application livreur, le panneau restaurant et ce site. Amansi décide pourquoi et comment vos données personnelles sont utilisées : nous en sommes responsables.",
-            "Questions ou demandes sur vos données : info@amansi.com."
+            "Naddina est une plateforme de restauration au Mali. Elle met en relation les clients, des restaurants indépendants et des livreurs, à travers l'application client Naddina, l'application livreur, le panneau restaurant et ce site. Naddina décide pourquoi et comment vos données personnelles sont utilisées : nous en sommes responsables.",
+            "Questions ou demandes sur vos données : info@naddinaexpress.com."
           ]
         },
         {
@@ -570,7 +570,7 @@
             "Vos adresses de livraison : rue, repère, position GPS, consignes de livraison, ainsi que le nom et le numéro de la personne qui reçoit la commande.",
             "Vos commandes : ce que vous avez commandé, chez quel restaurant, les montants, frais, remises et coupons, le statut et l'heure de chaque étape.",
             "Votre paiement : il est effectué auprès de notre prestataire de paiement. Nous conservons le statut et la référence du prestataire, jamais votre numéro de carte complet.",
-            "Vos messages et photos envoyés dans les discussions avec les restaurants, les livreurs et le support Amansi, vos avis et leurs photos, vos réservations de table (téléphone, nombre de personnes, note), les restaurants que vous enregistrez et vos invitations de parrainage.",
+            "Vos messages et photos envoyés dans les discussions avec les restaurants, les livreurs et le support Naddina, vos avis et leurs photos, vos réservations de table (téléphone, nombre de personnes, note), les restaurants que vous enregistrez et vos invitations de parrainage.",
             "Le jeton de notification de votre appareil et votre langue, pour vous envoyer les mises à jour de vos commandes."
           ]
         },
@@ -596,7 +596,7 @@
           "list": [
             "Le nom, le téléphone et les photos des pièces d'identité du propriétaire, ainsi que les téléphones et rôles du personnel.",
             "Les informations de l'établissement : raison sociale et nom commercial, téléphone, e-mail, certificat d'enregistrement, logo, image de couverture, description, adresses, horaires et menu.",
-            "Les commandes, réservations et avis reçus, les paiements d'abonnement, et les messages avec les clients, les livreurs et le support Amansi.",
+            "Les commandes, réservations et avis reçus, les paiements d'abonnement, et les messages avec les clients, les livreurs et le support Naddina.",
             "Les informations de notification du navigateur, si vous activez les alertes dans le panneau restaurant."
           ]
         },
@@ -627,8 +627,8 @@
         {
           "heading": "Qui voit vos données",
           "body": [
-            "Les restaurants voient ce dont ils ont besoin pour préparer et livrer votre commande : la commande, votre nom, votre téléphone et votre adresse de livraison. Les livreurs voient les informations de retrait et de livraison, et votre téléphone, pour les livraisons qu'ils acceptent. Les messages d'une discussion sont visibles par ses participants et par le support Amansi. Le personnel d'Amansi n'accède aux données personnelles que selon son rôle, et ses actions sont journalisées.",
-            "Des entreprises qui nous aident à faire fonctionner Amansi traitent des données pour nous, et uniquement dans ce but :"
+            "Les restaurants voient ce dont ils ont besoin pour préparer et livrer votre commande : la commande, votre nom, votre téléphone et votre adresse de livraison. Les livreurs voient les informations de retrait et de livraison, et votre téléphone, pour les livraisons qu'ils acceptent. Les messages d'une discussion sont visibles par ses participants et par le support Naddina. Le personnel d'Naddina n'accède aux données personnelles que selon son rôle, et ses actions sont journalisées.",
+            "Des entreprises qui nous aident à faire fonctionner Naddina traitent des données pour nous, et uniquement dans ce but :"
           ],
           "list": [
             "Stripe, qui traite les paiements par carte et les remboursements.",
@@ -695,7 +695,7 @@
         {
           "heading": "Ce que nous conservons, et pourquoi",
           "body": [
-            "Les commandes, paiements, remboursements, livraisons, gains, montants de retrait et les écritures comptables qui en découlent sont conservés, car les restaurants, les livreurs et Amansi en ont encore besoin pour la comptabilité, les impôts et les litiges. Après la suppression, ils ne renvoient plus à aucune personne : ils sont rattachés à un compte supprimé anonyme. Le nom commercial d'un restaurant reste sur les commandes passées. Nous les conservons aussi longtemps que les règles comptables et fiscales l'exigent.",
+            "Les commandes, paiements, remboursements, livraisons, gains, montants de retrait et les écritures comptables qui en découlent sont conservés, car les restaurants, les livreurs et Naddina en ont encore besoin pour la comptabilité, les impôts et les litiges. Après la suppression, ils ne renvoient plus à aucune personne : ils sont rattachés à un compte supprimé anonyme. Le nom commercial d'un restaurant reste sur les commandes passées. Nous les conservons aussi longtemps que les règles comptables et fiscales l'exigent.",
             "Les copies présentes dans nos sauvegardes sont écrasées au fil de leur rotation : elles peuvent donc subsister un temps limité après la suppression. Nous ne les utilisons pas pour restaurer un compte supprimé."
           ]
         },
@@ -713,31 +713,31 @@
         {
           "heading": "Vos autres droits",
           "body": [
-            "Vous pouvez demander l'accès à vos données, leur correction ou la limitation de leur usage, ou vous y opposer, en écrivant à info@amansi.com. Vous pouvez modifier la plupart des informations dans l'application, et couper les notifications ou la position dans les réglages de votre téléphone."
+            "Vous pouvez demander l'accès à vos données, leur correction ou la limitation de leur usage, ou vous y opposer, en écrivant à info@naddinaexpress.com. Vous pouvez modifier la plupart des informations dans l'application, et couper les notifications ou la position dans les réglages de votre téléphone."
           ]
         },
         {
           "heading": "Sécurité",
           "body": [
-            "Les connexions à Amansi sont chiffrées. Les mots de passe sont stockés sous forme protégée. Chaque compte n'est connecté que sur un appareil à la fois, et les clients, livreurs et restaurants ne peuvent pas utiliser les accès des autres. Les codes de livraison sont protégés contre les essais répétés. Aucun système n'est parfaitement sûr : gardez votre téléphone et vos codes privés."
+            "Les connexions à Naddina sont chiffrées. Les mots de passe sont stockés sous forme protégée. Chaque compte n'est connecté que sur un appareil à la fois, et les clients, livreurs et restaurants ne peuvent pas utiliser les accès des autres. Les codes de livraison sont protégés contre les essais répétés. Aucun système n'est parfaitement sûr : gardez votre téléphone et vos codes privés."
           ]
         },
         {
           "heading": "Modifications et contact",
           "body": [
-            "Nous mettrons à jour cette politique quand le service évolue et changerons la date en haut de page. Pour toute question sur vos données : info@amansi.com."
+            "Nous mettrons à jour cette politique quand le service évolue et changerons la date en haut de page. Pour toute question sur vos données : info@naddinaexpress.com."
           ]
         }
       ]
     },
     "terms": {
       "title": "Conditions d'utilisation",
-      "description": "Les conditions qui s'appliquent lorsque vous utilisez Amansi comme client, livreur ou restaurant.",
+      "description": "Les conditions qui s'appliquent lorsque vous utilisez Naddina comme client, livreur ou restaurant.",
       "sections": [
         {
-          "heading": "Utiliser Amansi",
+          "heading": "Utiliser Naddina",
           "body": [
-            "Amansi est une plateforme qui met en relation des clients, des restaurants indépendants et des livreurs. Les restaurants préparent et sont responsables de leur cuisine. Les livreurs livrent. Amansi gère la plateforme, le paiement et le support.",
+            "Naddina est une plateforme qui met en relation des clients, des restaurants indépendants et des livreurs. Les restaurants préparent et sont responsables de leur cuisine. Les livreurs livrent. Naddina gère la plateforme, le paiement et le support.",
             "En créant un compte ou en passant une commande, vous acceptez ces conditions et la politique de confidentialité."
           ]
         },
@@ -751,7 +751,7 @@
         {
           "heading": "Commandes et prix",
           "body": [
-            "Le total affiché avant le paiement comprend la cuisine, les frais de livraison et des frais de service forfaitaires. Une commande est un accord entre vous et le restaurant, exécuté via Amansi. Le restaurant fixe ses prix et son menu et peut refuser une commande.",
+            "Le total affiché avant le paiement comprend la cuisine, les frais de livraison et des frais de service forfaitaires. Une commande est un accord entre vous et le restaurant, exécuté via Naddina. Le restaurant fixe ses prix et son menu et peut refuser une commande.",
             "Votre carte est débitée au paiement, et la commande n'est transmise au restaurant qu'une fois le paiement confirmé. Une commande non payée dans les 15 minutes expire. Si le restaurant ne répond pas à une commande payée dans les 15 minutes, elle est annulée et remboursée intégralement."
           ]
         },
@@ -764,7 +764,7 @@
         {
           "heading": "Livraison et code de livraison",
           "body": [
-            "Chaque commande a un code de livraison. Ne le donnez qu'au livreur qui vous remet votre commande, et pas avant. Trois essais erronés verrouillent la livraison et Amansi est alerté. Vous devez être joignable à l'adresse de livraison et par téléphone. Indiquez une adresse exacte."
+            "Chaque commande a un code de livraison. Ne le donnez qu'au livreur qui vous remet votre commande, et pas avant. Trois essais erronés verrouillent la livraison et Naddina est alerté. Vous devez être joignable à l'adresse de livraison et par téléphone. Indiquez une adresse exacte."
           ]
         },
         {
@@ -776,25 +776,25 @@
         {
           "heading": "Avis et messages",
           "body": [
-            "Soyez honnête et respectueux. Ne publiez pas de contenu illégal, injurieux, trompeur ou privé. Un avis que vous écrivez peut être affiché avec votre nom aux autres clients et au restaurant. Amansi peut masquer un avis ou un message qui enfreint ces conditions. Les restaurants peuvent répondre aux avis."
+            "Soyez honnête et respectueux. Ne publiez pas de contenu illégal, injurieux, trompeur ou privé. Un avis que vous écrivez peut être affiché avec votre nom aux autres clients et au restaurant. Naddina peut masquer un avis ou un message qui enfreint ces conditions. Les restaurants peuvent répondre aux avis."
           ]
         },
         {
           "heading": "Restaurants",
           "body": [
-            "Les comptes restaurant sont approuvés par Amansi après examen de l'établissement et des documents du propriétaire. Le restaurant doit garder son menu, ses prix, ses horaires et sa disponibilité exacts, préparer les commandes qu'il accepte, respecter les règles d'hygiène alimentaire et payer son abonnement lorsqu'il s'applique. Amansi peut suspendre un restaurant qui ne le fait pas."
+            "Les comptes restaurant sont approuvés par Naddina après examen de l'établissement et des documents du propriétaire. Le restaurant doit garder son menu, ses prix, ses horaires et sa disponibilité exacts, préparer les commandes qu'il accepte, respecter les règles d'hygiène alimentaire et payer son abonnement lorsqu'il s'applique. Naddina peut suspendre un restaurant qui ne le fait pas."
           ]
         },
         {
           "heading": "Livreurs",
           "body": [
-            "Les comptes livreur sont approuvés par Amansi après examen des documents d'identité et du véhicule. Un livreur doit avoir des documents valides, respecter le code de la route, manipuler les commandes avec soin, suivre les étapes de livraison et le code de conduite, et laisser la position activée dans l'application pendant qu'il travaille. Les gains et retraits suivent les règles affichées dans l'application."
+            "Les comptes livreur sont approuvés par Naddina après examen des documents d'identité et du véhicule. Un livreur doit avoir des documents valides, respecter le code de la route, manipuler les commandes avec soin, suivre les étapes de livraison et le code de conduite, et laisser la position activée dans l'application pendant qu'il travaille. Les gains et retraits suivent les règles affichées dans l'application."
           ]
         },
         {
           "heading": "Usage acceptable",
           "body": [
-            "N'utilisez pas Amansi de façon abusive : fraude, fausses commandes ou faux avis, partage de votre compte, tentative de contourner la sécurité, collecte des données d'autres personnes, harcèlement, ou toute activité illégale. Nous pouvons limiter, suspendre ou fermer un compte qui enfreint ces conditions ou les règles de la plateforme, en donnant le motif lorsque c'est possible."
+            "N'utilisez pas Naddina de façon abusive : fraude, fausses commandes ou faux avis, partage de votre compte, tentative de contourner la sécurité, collecte des données d'autres personnes, harcèlement, ou toute activité illégale. Nous pouvons limiter, suspendre ou fermer un compte qui enfreint ces conditions ou les règles de la plateforme, en donnant le motif lorsque c'est possible."
           ]
         },
         {
@@ -806,13 +806,13 @@
         {
           "heading": "Disponibilité et responsabilité",
           "body": [
-            "Nous faisons notre possible pour qu'Amansi reste disponible, mais nous ne pouvons pas promettre qu'il sera toujours ininterrompu ou sans erreur. Les restaurants sont responsables de leur cuisine et les livreurs de leur conduite. Rien dans ces conditions ne limite les droits que la loi ne permet pas de limiter."
+            "Nous faisons notre possible pour qu'Naddina reste disponible, mais nous ne pouvons pas promettre qu'il sera toujours ininterrompu ou sans erreur. Les restaurants sont responsables de leur cuisine et les livreurs de leur conduite. Rien dans ces conditions ne limite les droits que la loi ne permet pas de limiter."
           ]
         },
         {
           "heading": "Modifications et contact",
           "body": [
-            "Nous pouvons mettre à jour ces conditions quand le service évolue. Nous changerons la date en haut de page et vous préviendrons dans l'application si le changement est important. Si vous continuez à utiliser Amansi après un changement, vous l'acceptez. Questions sur ces conditions : info@amansi.com."
+            "Nous pouvons mettre à jour ces conditions quand le service évolue. Nous changerons la date en haut de page et vous préviendrons dans l'application si le changement est important. Si vous continuez à utiliser Naddina après un changement, vous l'acceptez. Questions sur ces conditions : info@naddinaexpress.com."
           ]
         }
       ]
@@ -835,7 +835,7 @@
             "Le restaurant refuse ou annule la commande.",
             "Le restaurant ne répond pas à une commande payée dans les 15 minutes, et elle est annulée automatiquement.",
             "Votre paiement nous parvient alors que la commande a déjà expiré ou été annulée.",
-            "Amansi annule la commande et la rembourse pour une autre raison."
+            "Naddina annule la commande et la rembourse pour une autre raison."
           ]
         },
         {
@@ -859,19 +859,19 @@
         {
           "heading": "Après le retrait",
           "body": [
-            "Une fois la commande récupérée par le livreur, elle n'est plus remboursée automatiquement. Si la commande est incorrecte, manquante, abîmée ou non livrée, signalez-le depuis l'application (Support) ou écrivez à info@amansi.com avec votre référence de commande. Amansi examinera le problème et pourra annuler ou rembourser la commande lorsque c'est justifié."
+            "Une fois la commande récupérée par le livreur, elle n'est plus remboursée automatiquement. Si la commande est incorrecte, manquante, abîmée ou non livrée, signalez-le depuis l'application (Support) ou écrivez à info@naddinaexpress.com avec votre référence de commande. Naddina examinera le problème et pourra annuler ou rembourser la commande lorsque c'est justifié."
           ]
         },
         {
           "heading": "Réservations de table",
           "body": [
-            "Les réservations ne sont pas payées via Amansi : il n'y a donc rien à rembourser. Vous pouvez annuler une réservation depuis l'application."
+            "Les réservations ne sont pas payées via Naddina : il n'y a donc rien à rembourser. Vous pouvez annuler une réservation depuis l'application."
           ]
         },
         {
           "heading": "Contact",
           "body": [
-            "Pour tout ce qui concerne un paiement ou un remboursement : info@amansi.com, avec votre référence de commande."
+            "Pour tout ce qui concerne un paiement ou un remboursement : support@naddinaexpress.com, avec votre référence de commande."
           ]
         }
       ]
@@ -924,7 +924,7 @@
         {
           "heading": "Contact",
           "body": [
-            "Questions sur les cookies : info@amansi.com."
+            "Questions sur les cookies : info@naddinaexpress.com."
           ]
         }
       ]
@@ -986,7 +986,7 @@
     },
     "verify": {
       "title": "Vérifiez votre numéro de téléphone",
-      "body": "Nous envoyons un code à 4 chiffres par SMS. Votre numéro devient votre identifiant Amansi.",
+      "body": "Nous envoyons un code à 4 chiffres par SMS. Votre numéro devient votre identifiant Naddina.",
       "phoneLabel": "Numéro de téléphone",
       "phoneHint": "70 00 00 00",
       "consentPrefix": "J'accepte les ",
@@ -1062,7 +1062,7 @@
         "alsoSell": "Vendez-vous aussi autre chose ?",
         "alsoSellHint": "Par exemple, un restaurant qui vend aussi des boissons peut ajouter Café et thé. Facultatif.",
         "suggestTitle": "Suggérer une catégorie",
-        "suggestHint": "Vous ne trouvez pas la vôtre ? Suggérez-la et l'équipe Amansi l'examinera avant de la rendre disponible.",
+        "suggestHint": "Vous ne trouvez pas la vôtre ? Suggérez-la et l'équipe Naddina l'examinera avant de la rendre disponible.",
         "suggestPlaceholder": "ex. Éthiopienne",
         "suggest": "Suggérer",
         "pendingReview": "en attente d'examen",
@@ -1146,7 +1146,7 @@
         "home": "Retour à l'accueil"
       },
       "linked": {
-        "title": "Vous avez déjà un compte vendeur Amansi",
+        "title": "Vous avez déjà un compte vendeur Naddina",
         "body": "Ce numéro de téléphone est déjà lié à une entreprise. Connectez-vous à l'espace vendeur pour la gérer.",
         "panel": "Ouvrir l'espace vendeur"
       }
@@ -1238,7 +1238,7 @@
       "status": {
         "pending": {
           "title": "Candidature reçue",
-          "body": "Notre équipe examine vos documents. Vous serez informé de la décision. Une fois approuvé, connectez-vous à l'application livreur Amansi avec votre numéro de téléphone."
+          "body": "Notre équipe examine vos documents. Vous serez informé de la décision. Une fois approuvé, connectez-vous à l'application livreur Naddina avec votre numéro de téléphone."
         },
         "rejected": {
           "title": "Candidature non approuvée",
@@ -1253,11 +1253,11 @@
           "intro": "Votre compte a été désactivé pour le motif suivant :"
         },
         "approved": {
-          "title": "Vous êtes déjà livreur Amansi",
-          "body": "Ce numéro de téléphone correspond à un compte livreur approuvé. Connectez-vous à l'application livreur Amansi pour passer en ligne."
+          "title": "Vous êtes déjà livreur Naddina",
+          "body": "Ce numéro de téléphone correspond à un compte livreur approuvé. Connectez-vous à l'application livreur Naddina pour passer en ligne."
         },
         "noReason": "Veuillez contacter le support pour plus de détails.",
-        "correction": "Pour corriger votre candidature, ouvrez l'application livreur Amansi et connectez-vous avec votre numéro de téléphone.",
+        "correction": "Pour corriger votre candidature, ouvrez l'application livreur Naddina et connectez-vous avec votre numéro de téléphone.",
         "home": "Retour à l'accueil",
         "support": "Contacter le support"
       }
@@ -1265,13 +1265,13 @@
   },
   "partnerUp": {
     "meta": {
-      "title": "Devenir partenaire d'Amansi",
-      "description": "Entreprises, marques, flottes et institutions : construisez un partenariat avec Amansi, la place de marché alimentaire made in Mali."
+      "title": "Devenir partenaire d'Naddina",
+      "description": "Entreprises, marques, flottes et institutions : construisez un partenariat avec Naddina, la place de marché alimentaire made in Mali."
     },
     "hero": {
       "eyebrow": "Devenir partenaire",
-      "title": "Grandissons avec Amansi.",
-      "body": "Amansi relie restaurants, livreurs et clients partout au Mali. Si votre organisation peut nous aider à mieux les servir, ou à les atteindre, parlons-en."
+      "title": "Grandissons avec Naddina.",
+      "body": "Naddina relie restaurants, livreurs et clients partout au Mali. Si votre organisation peut nous aider à mieux les servir, ou à les atteindre, parlons-en."
     },
     "ways": {
       "title": "Les façons de s'associer",
@@ -1282,7 +1282,7 @@
         },
         {
           "title": "Marques et fournisseurs",
-          "body": "Présentez vos produits aux restaurants et aux clients d'Amansi, ou approvisionnez les cuisines qui vendent chez nous."
+          "body": "Présentez vos produits aux restaurants et aux clients d'Naddina, ou approvisionnez les cuisines qui vendent chez nous."
         },
         {
           "title": "Flottes et associations de transport",
@@ -1347,12 +1347,34 @@
       "sendWhatsapp": "Envoyer sur WhatsApp",
       "sendEmail": "Envoyer par e-mail",
       "note": "Votre message s'ouvre dans WhatsApp ou votre application e-mail, prêt à envoyer. Rien n'est enregistré sur ce site.",
-      "greetingLine": "Nouvelle demande de partenariat depuis le site Amansi"
+      "greetingLine": "Nouvelle demande de partenariat depuis le site Naddina"
     },
     "cta": {
       "title": "Vous préférez parler d'abord ?",
       "body": "Appelez-nous ou écrivez-nous, nous répondons le plus vite possible.",
       "contact": "Contacter l'équipe"
+    }
+  },
+  "invite": {
+    "meta": {
+      "title": "Vous êtes invité",
+      "description": "Un ami vous a invité sur Naddina. Ouvrez l'application pour recevoir votre récompense de bienvenue."
+    },
+    "hero": {
+      "eyebrow": "Invitation",
+      "title": "Un ami vous a invité sur Naddina.",
+      "body": "Rejoignez-nous avec son invitation et profitez d'une réduction sur votre première commande, dès qu'elle est livrée."
+    },
+    "stepsTitle": "Comment utiliser votre invitation",
+    "steps": [
+      "Installez l'application Naddina sur votre téléphone.",
+      "Créez votre compte ou connectez-vous.",
+      "Ouvrez Inviter des amis dans votre profil, touchez Saisir un code et collez le code ci-dessous."
+    ],
+    "codeLabel": "Votre code d'invitation",
+    "waitlist": {
+      "title": "Obtenez l'application Naddina",
+      "body": "L'application arrive bientôt sur les stores. Écrivez-nous sur WhatsApp et nous vous dirons le jour de sa sortie."
     }
   }
 }

@@ -180,7 +180,7 @@ void main() {
     expect(find.byType(IconButton), findsNothing);
   });
 
-  testWidgets('the map card shows the directions icon in the Amansi primary color', (tester) async {
+  testWidgets('the map card shows the directions icon in the Naddina primary color', (tester) async {
     await _pump(tester, buildLocation());
 
     final circle = tester.widget<DecoratedBox>(

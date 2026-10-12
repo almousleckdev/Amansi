@@ -61,12 +61,12 @@ void main() {
       ];
     });
 
-    testWidgets('shows Amansi Support first, with the Amansi logo, then the order chats', (tester) async {
+    testWidgets('shows Naddina Support first, with the Naddina logo, then the order chats', (tester) async {
       await pumpList(tester, showPast: true);
 
       final tiles = tester.widgetList<ChatConversationTile>(find.byType(ChatConversationTile)).toList();
       expect(tiles.map((tile) => tile.conversation.id), ['support', 'c-1', 'c-2']);
-      expect(find.text('Amansi Support'), findsOneWidget);
+      expect(find.text('Naddina Support'), findsOneWidget);
       expect(find.byKey(ChatAvatar.supportKey), findsOneWidget);
       expect(find.byType(AmansiLogo), findsOneWidget);
     });

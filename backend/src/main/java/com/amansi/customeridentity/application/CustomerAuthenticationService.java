@@ -16,7 +16,6 @@ import com.amansi.identityinfrastructure.domain.TokenPurpose;
 import com.amansi.platform.api.AccountBlockedException;
 import com.amansi.platform.api.AccountDeletedException;
 import com.amansi.platform.api.AccountNotFoundException;
-import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.InvalidCredentialsException;
 import com.amansi.platform.api.PasswordNotSetException;
 import com.amansi.platform.api.RateLimitedException;

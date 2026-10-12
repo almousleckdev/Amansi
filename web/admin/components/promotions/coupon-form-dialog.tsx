@@ -93,7 +93,7 @@ export function CouponFormDialog({ coupon, onClose }: CouponFormDialogProps) {
         >
           <DialogHeader>
             <DialogTitle>{coupon ? "Edit the coupon" : "New coupon"}</DialogTitle>
-            <DialogDescription>A coupon is a code the customer types at checkout. Amansi pays for the discounts it creates here.</DialogDescription>
+            <DialogDescription>A coupon is a code the customer types at checkout. Naddina pays for the discounts it creates here.</DialogDescription>
           </DialogHeader>
 
           <div className="flex flex-col gap-1.5">

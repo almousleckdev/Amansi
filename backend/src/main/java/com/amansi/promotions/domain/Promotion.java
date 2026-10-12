@@ -140,7 +140,7 @@ public final class Promotion {
 
     private static void requireScopeFits(PromotionOwner owner, PromotionScope scope, List<UUID> locationIds) {
         if (owner == PromotionOwner.PLATFORM && scope != PromotionScope.PLATFORM_WIDE) {
-            throw new IllegalArgumentException("an offer from Amansi applies to every restaurant");
+            throw new IllegalArgumentException("an offer from Naddina applies to every restaurant");
         }
         if (owner == PromotionOwner.VENDOR && scope == PromotionScope.PLATFORM_WIDE) {
             throw new IllegalArgumentException("a restaurant cannot make an offer for every restaurant");

@@ -23,8 +23,8 @@ const APPLICATION: VendorApplication = {
   rejectionReason: "Please add your logo",
   canResubmit: true,
   resubmissionCount: 0,
-  legalName: "Amansi SARL",
-  displayName: "Amansi Grill",
+  legalName: "Naddina SARL",
+  displayName: "Naddina Grill",
   businessPhoneNumber: "+22370001111",
   businessEmail: "owner@amansigrill.ml",
   businessType: "RESTAURANT",
@@ -63,7 +63,7 @@ describe("ResubmitApplicationForm", () => {
   it("starts with the details that were submitted and links the documents on record", () => {
     renderForm();
 
-    expect(screen.getByLabelText("Display name")).toHaveValue("Amansi Grill");
+    expect(screen.getByLabelText("Display name")).toHaveValue("Naddina Grill");
     expect(screen.getByLabelText("Owner full name")).toHaveValue("Ibrahim Traore");
     expect(screen.getAllByText("View the file on record")).toHaveLength(3);
     expect(screen.getByText("No file on record. Please upload one.")).toBeInTheDocument();
@@ -73,7 +73,7 @@ describe("ResubmitApplicationForm", () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
     renderForm();
 
-    fireEvent.change(screen.getByLabelText("Display name"), { target: { value: "Amansi Grill Hamdallaye" } });
+    fireEvent.change(screen.getByLabelText("Display name"), { target: { value: "Naddina Grill Hamdallaye" } });
     fireEvent.click(screen.getByRole("button", { name: "Resubmit application" }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
@@ -81,7 +81,7 @@ describe("ResubmitApplicationForm", () => {
     expect(url).toBe("/api/vendor/application");
     expect(init.method).toBe("PUT");
     const body = init.body as FormData;
-    expect(body.get("displayName")).toBe("Amansi Grill Hamdallaye");
+    expect(body.get("displayName")).toBe("Naddina Grill Hamdallaye");
     expect(body.get("primaryCategoryId")).toBe("cat-1");
     expect(body.has("certificate")).toBe(false);
     await waitFor(() => expect(push).toHaveBeenCalledWith("/waiting"));

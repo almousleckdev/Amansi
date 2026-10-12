@@ -1,8 +1,6 @@
 package com.amansi.cartordering.domain;
 
 import com.amansi.sharedkernel.ReportPeriod;
-import com.amansi.cartordering.domain.BalancePage;
-import com.amansi.cartordering.domain.BusinessSales;
 import com.amansi.sharedkernel.PageRequest;
 
 import java.util.List;

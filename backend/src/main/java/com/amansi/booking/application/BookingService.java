@@ -1,6 +1,5 @@
 package com.amansi.booking.application;
 
-import com.amansi.booking.application.RequestedItem;
 import com.amansi.booking.domain.Booking;
 import com.amansi.booking.domain.BookingCapacityReader;
 import com.amansi.booking.domain.BookingItem;

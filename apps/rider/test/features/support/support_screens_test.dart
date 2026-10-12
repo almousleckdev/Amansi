@@ -86,17 +86,17 @@ void main() {
         await settle(tester);
 
         expect(app.support.feedback.last, '${entry.value}:La carte se fige');
-        expect(find.text('Merci. Votre message est arrivé à l\'équipe Amansi.'), findsOneWidget);
+        expect(find.text('Merci. Votre message est arrivé à l\'équipe Naddina.'), findsOneWidget);
         await tester.pumpWidget(const SizedBox());
       }
     });
 
-    testWidgets('rating Amansi needs a rating and the comment is optional', (tester) async {
+    testWidgets('rating Naddina needs a rating and the comment is optional', (tester) async {
       await app.pump(tester, const SupportScreen());
       await settle(tester);
 
-      await tester.dragUntilVisible(find.text('Noter Amansi'), find.byType(ListView), const Offset(0, -200));
-      await tester.tap(find.text('Noter Amansi'));
+      await tester.dragUntilVisible(find.text('Noter Naddina'), find.byType(ListView), const Offset(0, -200));
+      await tester.tap(find.text('Noter Naddina'));
       await settle(tester);
       await settle(tester);
       expect(tester.widget<AmansiButton>(find.widgetWithText(AmansiButton, 'Envoyer')).onPressed, isNull);

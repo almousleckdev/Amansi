@@ -45,7 +45,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     PackageInfo.setMockInitialValues(
-      appName: 'Amansi',
+      appName: 'Naddina',
       packageName: 'com.amansi.user',
       version: '1.0.0',
       buildNumber: '1',
@@ -92,8 +92,8 @@ void main() {
     await tester.pump();
 
     expect(external.openedLinks.map((uri) => uri.toString()), [
-      'https://amansi.com/en/legal/terms',
-      'https://amansi.com/en/legal/privacy',
+      'https://naddinaexpress.com/en/legal/terms',
+      'https://naddinaexpress.com/en/legal/privacy',
     ]);
   });
 

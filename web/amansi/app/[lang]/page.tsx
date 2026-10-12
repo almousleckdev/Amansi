@@ -13,8 +13,8 @@ import { pageMetadata } from "@/lib/seo/page-metadata";
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { lang, dict } = await resolvePage(params);
   return {
-    ...pageMetadata(lang, "", `Amansi · ${dict.meta.tagline}`, dict.meta.description),
-    title: { absolute: `Amansi · ${dict.meta.tagline}` },
+    ...pageMetadata(lang, "", `Naddina · ${dict.meta.tagline}`, dict.meta.description),
+    title: { absolute: `Naddina · ${dict.meta.tagline}` },
   };
 }
 

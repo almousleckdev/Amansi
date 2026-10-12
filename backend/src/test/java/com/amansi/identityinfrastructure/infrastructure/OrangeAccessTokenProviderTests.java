@@ -28,7 +28,7 @@ class OrangeAccessTokenProviderTests {
         var client = OrangeSmsRestClientFactory.create(Duration.ofMillis(500));
         var properties = new OrangeSmsProperties(
             "Basic c2VjcmV0", orange.baseUrl() + "/oauth/v3/token", orange.baseUrl() + "/sms/{sender}/requests",
-            "tel:+22370000000", "Amansi");
+            "tel:+22370000000", "Naddina");
         provider = new OrangeAccessTokenProvider(client, properties, clock);
     }
 

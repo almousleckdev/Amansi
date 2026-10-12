@@ -20,7 +20,7 @@ class EmailConfiguration {
             @Value("${amansi.mail.username:}") String username,
             @Value("${amansi.mail.password:}") String password,
             @Value("${amansi.mail.from-address:}") String fromAddress,
-            @Value("${amansi.mail.from-name:Amansi}") String fromName) {
+            @Value("${amansi.mail.from-name:Naddina}") String fromName) {
         if (host.isBlank()) {
             return new LoggingEmailSender();
         }

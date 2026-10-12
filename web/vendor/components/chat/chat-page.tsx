@@ -20,7 +20,7 @@ function ChatLayout() {
 
   return (
     <div className="flex min-h-[28rem] flex-1 flex-col gap-4">
-      <PageHeader title="Messages" description="Talk to your customers and riders about an order, or contact Amansi Support." />
+      <PageHeader title="Messages" description="Talk to your customers and riders about an order, or contact Naddina Support." />
       <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] overflow-hidden rounded-xl border bg-card md:grid-cols-[20rem_1fr]">
         <aside className={selectedId ? "hidden overflow-y-auto border-r md:block" : "overflow-y-auto border-r"}>
           <ConversationList

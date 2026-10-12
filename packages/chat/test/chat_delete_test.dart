@@ -102,7 +102,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Le Jardin'), findsNothing);
-      expect(find.text('Amansi Support'), findsOneWidget);
+      expect(find.text('Naddina Support'), findsOneWidget);
       expect(harness.api.deleted, ['c-1']);
     });
 
@@ -130,7 +130,7 @@ void main() {
       expect(find.text('Le Jardin'), findsOneWidget);
     });
 
-    testWidgets('the Amansi Support chat cannot be swiped or deleted', (tester) async {
+    testWidgets('the Naddina Support chat cannot be swiped or deleted', (tester) async {
       await pumpList(tester);
 
       expect(find.byKey(const ValueKey('swipe_support')), findsNothing);

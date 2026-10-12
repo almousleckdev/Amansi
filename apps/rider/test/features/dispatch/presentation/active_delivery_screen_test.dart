@@ -327,12 +327,12 @@ void main() {
       expect(app.external.calls, ['+22370000100']);
     });
 
-    testWidgets('a locked delivery lets the driver chat with Amansi Support', (tester) async {
+    testWidgets('a locked delivery lets the driver chat with Naddina Support', (tester) async {
       app.chatApi.list = [chatConversation(id: 'support', isSupport: true)];
       app.chatApi.detail = chatConversation(id: 'support', isSupport: true);
       await lockTheDelivery(tester);
 
-      await tester.tap(find.text('Discuter avec le support Amansi'));
+      await tester.tap(find.text('Discuter avec le support Naddina'));
       await settle(tester);
       await settle(tester);
 

@@ -9,6 +9,6 @@ public class ChatSupportNotDeletableException extends ConflictException {
     public static final String CODE = "CHAT_SUPPORT_NOT_DELETABLE";
 
     public ChatSupportNotDeletableException() {
-        super("The Amansi Support chat cannot be deleted.", CODE, Map.of());
+        super("The Naddina Support chat cannot be deleted.", CODE, Map.of());
     }
 }

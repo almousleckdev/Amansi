@@ -14,7 +14,7 @@ class ReferralTests {
 
     private static final Instant NOW = Instant.parse("2026-10-10T12:00:00Z");
     private static final ReferralSettings SETTINGS = new ReferralSettings(
-        Duration.ofDays(15), 5, Duration.ofDays(15), Duration.ofDays(30), 0, "https://amansi.app/r");
+        Duration.ofDays(15), 5, Duration.ofDays(15), Duration.ofDays(30), 0, "https://naddinaexpress.com/r");
     private static final UUID INVITER = UUID.randomUUID();
 
     private static Referral referral() {

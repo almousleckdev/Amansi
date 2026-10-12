@@ -12,7 +12,7 @@ import {
 } from "@/lib/chat/chat-api";
 import type { ChatEvent } from "@/lib/chat/chat-event";
 import type { ChatMessage } from "@/lib/chat/chat-message";
-import { CHAT_CONVERSATIONS_KEY, CHAT_UNREAD_KEY } from "@/lib/chat/chat-queries";
+import { CHAT_CONVERSATIONS_KEY, CHAT_THREADS_KEY, CHAT_UNREAD_KEY } from "@/lib/chat/chat-queries";
 import { mergeChatMessages } from "@/lib/chat/merge-chat-messages";
 import { INITIAL_THREAD, type ThreadState } from "./thread-state";
 import { useChat } from "./use-chat";
@@ -52,6 +52,7 @@ export function useConversationThread(conversationId: string) {
       return;
     }
     void queryClient.invalidateQueries({ queryKey: CHAT_CONVERSATIONS_KEY });
+    void queryClient.invalidateQueries({ queryKey: CHAT_THREADS_KEY });
     void queryClient.invalidateQueries({ queryKey: CHAT_UNREAD_KEY });
   }, [conversationId, queryClient]);
 
