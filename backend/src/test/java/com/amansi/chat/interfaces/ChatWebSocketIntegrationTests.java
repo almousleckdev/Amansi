@@ -3,7 +3,9 @@ package com.amansi.chat.interfaces;
 import com.amansi.chat.domain.ChatPresence;
 import com.amansi.chat.domain.Party;
 import com.amansi.identityinfrastructure.domain.ActorType;
+import com.amansi.platform.realtime.SocketSessionSweeper;
 import com.amansi.platformadmin.domain.Permission;
+import com.amansi.testsupport.StompTestSocket;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,11 +34,11 @@ class ChatWebSocketIntegrationTests extends ChatTestBase {
     private static final Duration SHORT = Duration.ofMillis(700);
 
     @LocalServerPort int port;
-    @Autowired ChatSocketSessionGuard guard;
+    @Autowired SocketSessionSweeper guard;
     @Autowired ChatPresence presence;
     @Autowired StringRedisTemplate redis;
 
-    final List<ChatTestSocket> open = new ArrayList<>();
+    final List<StompTestSocket> open = new ArrayList<>();
     UUID withRestaurant;
 
     @BeforeEach
@@ -47,7 +49,7 @@ class ChatWebSocketIntegrationTests extends ChatTestBase {
 
     @AfterEach
     void closeSockets() {
-        open.forEach(ChatTestSocket::close);
+        open.forEach(StompTestSocket::close);
     }
 
     private String ticketOf(String authorization) throws Exception {
@@ -63,13 +65,13 @@ class ChatWebSocketIntegrationTests extends ChatTestBase {
             .andReturn().getResponse().getContentAsString());
     }
 
-    private ChatTestSocket socketOf(String authorization) throws Exception {
+    private StompTestSocket socketOf(String authorization) throws Exception {
         return socketOf(authorization, base(authorization));
     }
 
-    private ChatTestSocket socketOf(String authorization, String basePath) throws Exception {
+    private StompTestSocket socketOf(String authorization, String basePath) throws Exception {
         var ticket = ticketBody(authorization, basePath + "/ws-ticket");
-        var socket = ChatTestSocket.connect(port, ticket.get("ticket").asText(), objectMapper);
+        var socket = StompTestSocket.connect(port, ticket.get("ticket").asText(), objectMapper);
         socket.subscribe(ticket.get("partyTopic").asText());
         open.add(socket);
         return socket;
@@ -131,9 +133,9 @@ class ChatWebSocketIntegrationTests extends ChatTestBase {
     void aTicketWorksOnceOnly() throws Exception {
         var ticket = ticketOf(customer);
 
-        var first = ChatTestSocket.connect(port, ticket, objectMapper);
+        var first = StompTestSocket.connect(port, ticket, objectMapper);
         open.add(first);
-        var second = ChatTestSocket.attempt(port, ticket, objectMapper);
+        var second = StompTestSocket.attempt(port, ticket, objectMapper);
         open.add(second);
 
         assertThat(first.isConnected()).isTrue();
@@ -142,8 +144,8 @@ class ChatWebSocketIntegrationTests extends ChatTestBase {
 
     @Test
     void aMissingOrMadeUpTicketIsRefused() throws Exception {
-        var made = ChatTestSocket.attempt(port, "not-a-real-ticket", objectMapper);
-        var none = ChatTestSocket.attempt(port, null, objectMapper);
+        var made = StompTestSocket.attempt(port, "not-a-real-ticket", objectMapper);
+        var none = StompTestSocket.attempt(port, null, objectMapper);
         open.add(made);
         open.add(none);
 
@@ -153,7 +155,7 @@ class ChatWebSocketIntegrationTests extends ChatTestBase {
 
     @Test
     void aLoginTokenCannotBeUsedInPlaceOfATicket() throws Exception {
-        var socket = ChatTestSocket.attempt(port, customer.substring("Bearer ".length()), objectMapper);
+        var socket = StompTestSocket.attempt(port, customer.substring("Bearer ".length()), objectMapper);
         open.add(socket);
 
         assertThat(socket.isConnected()).isFalse();
@@ -161,7 +163,7 @@ class ChatWebSocketIntegrationTests extends ChatTestBase {
 
     @Test
     void listeningToSomeoneElsesTopicIsRefusedAndEndsTheConnection() throws Exception {
-        var socket = ChatTestSocket.connect(port, ticketOf(customer), objectMapper);
+        var socket = StompTestSocket.connect(port, ticketOf(customer), objectMapper);
         open.add(socket);
 
         socket.subscribe("/topic/chat.party.VENDOR." + businessId);
@@ -172,7 +174,7 @@ class ChatWebSocketIntegrationTests extends ChatTestBase {
 
     @Test
     void aCustomerCannotListenToTheSupportTopic() throws Exception {
-        var socket = ChatTestSocket.connect(port, ticketOf(customer), objectMapper);
+        var socket = StompTestSocket.connect(port, ticketOf(customer), objectMapper);
         open.add(socket);
 
         socket.subscribe(Party.support().topic());
@@ -367,7 +369,7 @@ class ChatWebSocketIntegrationTests extends ChatTestBase {
 
         bearer(customerId, ActorType.CUSTOMER);
 
-        var socket = ChatTestSocket.attempt(port, oldTicket, objectMapper);
+        var socket = StompTestSocket.attempt(port, oldTicket, objectMapper);
         open.add(socket);
         assertThat(socket.isConnected()).isFalse();
     }
@@ -377,7 +379,7 @@ class ChatWebSocketIntegrationTests extends ChatTestBase {
         var support = supportConversationOf(customer);
         var agent = adminBearer(Set.of(Permission.SUPPORT_READ, Permission.SUPPORT_MANAGE));
         var adminTicket = ticketBody(agent, "/api/v1/admin/chat/ws-ticket");
-        var staffSocket = ChatTestSocket.connect(port, adminTicket.get("ticket").asText(), objectMapper);
+        var staffSocket = StompTestSocket.connect(port, adminTicket.get("ticket").asText(), objectMapper);
         open.add(staffSocket);
         staffSocket.subscribe(adminTicket.get("partyTopic").asText());
         var buyer = socketOf(customer);

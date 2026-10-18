@@ -1,3 +1,4 @@
+import 'package:rider_app/core/location/geo_position.dart';
 import 'package:rider_app/core/network/api_exception.dart';
 import 'package:rider_app/features/dispatch/data/day_summary_dto.dart';
 import 'package:rider_app/features/dispatch/data/delivery_dto.dart';
@@ -17,6 +18,8 @@ class FakeDispatchRepository implements DispatchRepository {
   DaySummaryDto summary = DaySummaryDto.fromJson(daySummaryJson());
   final Map<HistoryOutcome, List<HistoryPageDto>> historyPages = {};
   final List<String> calls = [];
+  final List<GeoPosition> onlineFixes = [];
+  final List<GeoPosition> reportedFixes = [];
   ApiException? failNextWith;
 
   void _record(String call) {
@@ -35,8 +38,9 @@ class FakeDispatchRepository implements DispatchRepository {
   }
 
   @override
-  Future<PresenceDto> goOnline({required double latitude, required double longitude}) async {
-    _record('goOnline:$latitude,$longitude');
+  Future<PresenceDto> goOnline(GeoPosition fix) async {
+    _record('goOnline:${fix.latitude},${fix.longitude}');
+    onlineFixes.add(fix);
     presenceState = PresenceDto.fromJson(presenceJson());
     return presenceState;
   }
@@ -49,8 +53,9 @@ class FakeDispatchRepository implements DispatchRepository {
   }
 
   @override
-  Future<PresenceDto> reportLocation({required double latitude, required double longitude}) async {
-    _record('reportLocation:$latitude,$longitude');
+  Future<PresenceDto> reportLocation(GeoPosition fix) async {
+    _record('reportLocation:${fix.latitude},${fix.longitude}');
+    reportedFixes.add(fix);
     return presenceState;
   }
 

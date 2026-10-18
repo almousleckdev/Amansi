@@ -10,4 +10,5 @@ export const DELIVERY_STATUS_LABELS: Record<DeliveryStatus, string> = {
   ARRIVED_AT_CUSTOMER: "At the customer",
   DELIVERED: "Delivered",
   DISPATCH_FAILED: "No rider found",
+  CANCELLED: "Cancelled",
 };

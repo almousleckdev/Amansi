@@ -7,4 +7,5 @@ export type DeliveryStatus =
   | "EN_ROUTE_TO_CUSTOMER"
   | "ARRIVED_AT_CUSTOMER"
   | "DELIVERED"
-  | "DISPATCH_FAILED";
+  | "DISPATCH_FAILED"
+  | "CANCELLED";

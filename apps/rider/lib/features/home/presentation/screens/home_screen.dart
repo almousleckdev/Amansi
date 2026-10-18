@@ -22,7 +22,9 @@ import '../../../dispatch/presentation/providers/dispatch_actions.dart';
 import '../../../dispatch/presentation/providers/go_online_outcome.dart';
 import '../../../dispatch/presentation/providers/presence_controller.dart';
 import '../../../../core/widgets/glass_panel.dart';
+import '../../../dispatch/presentation/providers/location_disclosure_controller.dart';
 import '../widgets/home_map.dart';
+import '../widgets/location_problem_banner.dart';
 import '../widgets/online_status_pill.dart';
 import '../widgets/home_offer_section.dart';
 import '../widgets/driver_profile_chip.dart';
@@ -61,9 +63,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       await ref.read(presenceProvider.notifier).goOffline();
       return;
     }
+    if (!await _locationDisclosed()) return;
     final outcome = await ref.read(presenceProvider.notifier).goOnline();
     if (mounted) await _explain(outcome);
   });
+
+  Future<bool> _locationDisclosed() async {
+    if (await ref.read(locationDisclosureProvider.future)) return true;
+    if (!mounted) return false;
+    final l10n = AppLocalizations.of(context);
+    final understood = await showAmansiConfirmationDialog(
+      context: context,
+      title: l10n.locationDisclosureTitle,
+      content: l10n.locationDisclosureBody,
+      confirmText: l10n.locationDisclosureAccept,
+      cancelText: l10n.cancelAction,
+    );
+    if (understood) await ref.read(locationDisclosureProvider.notifier).accept();
+    return understood;
+  }
 
   Future<void> _explain(GoOnlineOutcome outcome) async {
     final l10n = AppLocalizations.of(context);
@@ -169,6 +187,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                       const SizedBox(height: AmansiSpacing.s),
                       OnlineStatusPill(online: current.isOnline, busy: _busy, onPressed: _toggleOnline),
+                      const LocationProblemBanner(),
                     ],
                   ),
                 ),

@@ -360,4 +360,32 @@ class DeliveryTaskTests {
         assertThatThrownBy(() -> task.changeDropoffDetails(task.dropoff(), NOW.plusSeconds(500)))
             .isInstanceOfSatisfying(ConflictException.class, conflict -> assertThat(conflict.code()).isEqualTo("ORDER_ALREADY_PICKED_UP"));
     }
+
+    @Test
+    void aNewTaskHasNoUnpersistedStatusChange() {
+        assertThat(newTask().hasUnpersistedStatusChange()).isFalse();
+    }
+
+    @Test
+    void aStatusMoveIsUnpersistedUntilTheTaskIsMarkedPersisted() {
+        var task = newTask();
+
+        task.assignTo(UUID.randomUUID(), NOW.plusSeconds(10));
+
+        assertThat(task.hasUnpersistedStatusChange()).isTrue();
+        task.markPersisted();
+        assertThat(task.hasUnpersistedStatusChange()).isFalse();
+    }
+
+    @Test
+    void releasingAnAssignedTaskIsAStatusChange() {
+        var task = newTask();
+        task.assignTo(UUID.randomUUID(), NOW.plusSeconds(10));
+        task.markPersisted();
+
+        task.release(NOW.plusSeconds(20));
+
+        assertThat(task.status()).isEqualTo(DeliveryStatus.UNASSIGNED);
+        assertThat(task.hasUnpersistedStatusChange()).isTrue();
+    }
 }

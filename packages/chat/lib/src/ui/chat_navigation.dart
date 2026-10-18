@@ -29,7 +29,11 @@ class ChatNavigation {
     }
   }
 
-  static Future<ChatApiException?> openRestaurant(BuildContext context, WidgetRef ref, {required String businessId}) async {
+  static Future<ChatApiException?> openRestaurant(
+    BuildContext context,
+    WidgetRef ref, {
+    required String businessId,
+  }) async {
     try {
       final conversation = await ref.read(chatApiProvider).openRestaurantChat(businessId);
       if (context.mounted) await openConversation(context, conversation.id);

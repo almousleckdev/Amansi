@@ -1,6 +1,6 @@
 # Risk register
 
-What is unproven or missing today, ordered by risk. Updated whenever something is verified or found. Owner means the person who decides or acts: **PO** is the Project Owner, **Claude** prepares and tests. Last review: 2026-10-11.
+What is unproven or missing today, ordered by risk. Updated whenever something is verified or found. Owner means the person who decides or acts: **PO** is the Project Owner, **Claude** prepares and tests. Last review: 2026-10-18.
 
 | # | Risk | Why it matters | Evidence today | Owner | Next action |
 |---|---|---|---|---|---|
@@ -16,7 +16,9 @@ What is unproven or missing today, ordered by risk. Updated whenever something i
 | 10 | **`main` is unprotected and CI was often red** | Broken code can be merged | Backend check failed on a missing Redis until fixed on 2026-10-11 | PO | Apply the branch protection in `docs/ENGINEERING_PROCESS.md`; merge only with green checks |
 | 11 | **The mailboxes of `naddinaexpress.com` must exist** | The apps, website, panels and emails show `info@`, `support@` and `contact@naddinaexpress.com`; mail sent to a missing mailbox is lost | Addresses are set in the apps, website, panels and backend | PO | Create the three mailboxes and test one message to each; set the backend `AMANSI_SUPPORT_EMAIL`, `AMANSI_SUPPORT_PHONE` and `AMANSI_SUPPORT_EMERGENCY_PHONE` in Railway |
 | 12 | **iOS never built, signed or tested** | The customer and rider apps target iOS too; push needs a paid Apple developer account | Run only on a simulator; a personal team cannot use push | PO | Enrol in the Apple developer programme, build and test with TestFlight |
-| 13 | **Performance and scale never measured** | Dispatch polling, location heartbeats and chat WebSockets may not hold under load | No load test | Claude plans, PO approves | Write and run a load test against staging; set limits |
+| 13 | **Performance and scale never measured** | Dispatch polling, location heartbeats and chat WebSockets may not hold under load | No load test | Claude plans, PO approves | Plan written in `docs/LOAD_TEST_PLAN.md`; PO approves it, then Claude builds and runs it against staging and sets limits |
 | 14 | **Push notifications unverified on real devices** | Order and chat alerts are central | Firebase credentials just set on staging; delivery never confirmed | PO and testers | Send and receive each notification type on Android and iOS with the app closed |
 | 15 | **Admin and vendor panels are not deployed to staging** | Restaurants cannot register or manage orders; the vendor email link is empty | Backend only is on Railway | PO, Claude drafts the steps | Deploy both panels, set `AMANSI_VENDOR_PANEL_URL` |
 | 16 | **Store listings and compliance forms incomplete** | Needed before public release | Data safety, content rating and store assets not submitted; the app icon source is low resolution | PO, Claude drafts text | Complete the forms from `docs/PLAY_STORE.md`; supply a high-resolution logo |
+| 17 | **Background location never run on real devices** | Live tracking depends on an Android foreground service and the iOS background mode; manufacturers (Xiaomi, Tecno, Infinix, Samsung battery savers) kill background apps, and iOS has never been built (risk 12) | Automated tests with fakes only | PO and testers, Claude fixes | Run the tracking items of the real-device checklist on at least three Android makes common in Mali and one iPhone; record screen-off gaps |
+| 18 | **Rider location is visible to the vendor after pickup** | The vendor can infer roughly where the customer lives | Assumption PRQ-58 in `docs/PRODUCT_REQUIREMENTS.md` | PO decides | Confirm or limit the vendor view to before pickup |

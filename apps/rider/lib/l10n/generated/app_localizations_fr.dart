@@ -15,16 +15,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errorGeneric => 'Une erreur s\'est produite. Veuillez réessayer.';
 
   @override
-  String get accountRemoved =>
-      'Ce compte a été supprimé. Veuillez contacter le support.';
+  String get accountRemoved => 'Ce compte a été supprimé. Veuillez contacter le support.';
 
   @override
-  String get networkError =>
-      'Impossible de se connecter. Vérifiez votre connexion internet.';
+  String get networkError => 'Impossible de se connecter. Vérifiez votre connexion internet.';
 
   @override
-  String get rateLimited =>
-      'Trop de tentatives. Réessayez dans quelques minutes.';
+  String get rateLimited => 'Trop de tentatives. Réessayez dans quelques minutes.';
 
   @override
   String get authWelcomeTitle => 'Bienvenue, Rider !';
@@ -52,8 +49,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get consentAgreementSuffix => '.';
 
   @override
-  String get consentPromptMessage =>
-      'Veuillez d\'abord accepter les conditions';
+  String get consentPromptMessage => 'Veuillez d\'abord accepter les conditions';
 
   @override
   String get sendCodeButton => 'Envoyer le code';
@@ -77,8 +73,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get continueWithApple => 'Continuer avec Apple';
 
   @override
-  String get invalidPhoneNumber =>
-      'Veuillez entrer un numéro de téléphone valide';
+  String get invalidPhoneNumber => 'Veuillez entrer un numéro de téléphone valide';
 
   @override
   String get otpTitle => 'Entrez le code de vérification';
@@ -112,8 +107,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get loginButton => 'Se connecter';
 
   @override
-  String get incorrectPhoneOrPassword =>
-      'Numéro de téléphone ou mot de passe incorrect';
+  String get incorrectPhoneOrPassword => 'Numéro de téléphone ou mot de passe incorrect';
 
   @override
   String get setPasswordTitle => 'Créer un mot de passe';
@@ -132,8 +126,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get passwordsDoNotMatch => 'Les mots de passe ne correspondent pas';
 
   @override
-  String get passwordTooShort =>
-      'Le mot de passe doit contenir au moins 8 caractères';
+  String get passwordTooShort => 'Le mot de passe doit contenir au moins 8 caractères';
 
   @override
   String get savePasswordButton => 'Enregistrer';
@@ -145,8 +138,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get linkPhoneTitle => 'Vérifiez votre numéro';
 
   @override
-  String get linkPhoneDescription =>
-      'Pour continuer, veuillez vérifier votre numéro de téléphone.';
+  String get linkPhoneDescription => 'Pour continuer, veuillez vérifier votre numéro de téléphone.';
 
   @override
   String get homeTabLabel => 'Accueil';
@@ -219,8 +211,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noOffersTitle => 'Aucune demande pour le moment';
 
   @override
-  String get noOffersMessage =>
-      'Restez en ligne pour recevoir de nouvelles livraisons.';
+  String get noOffersMessage => 'Restez en ligne pour recevoir de nouvelles livraisons.';
 
   @override
   String get offlineTitle => 'Vous êtes hors ligne';
@@ -240,60 +231,73 @@ class AppLocalizationsFr extends AppLocalizations {
   String get viewAction => 'Voir';
 
   @override
-  String get locationPermissionDenied =>
-      'Autorisez la localisation pour passer en ligne.';
+  String get locationPermissionDenied => 'Autorisez la localisation pour passer en ligne.';
 
   @override
-  String get locationPermissionBlocked =>
-      'La localisation est désactivée pour Naddina. Activez-la dans les réglages.';
+  String get locationPermissionBlocked => 'La localisation est désactivée pour Naddina. Activez-la dans les réglages.';
 
   @override
-  String get locationServiceOff =>
-      'Activez la localisation de votre téléphone pour passer en ligne.';
+  String get locationServiceOff => 'Activez la localisation de votre téléphone pour passer en ligne.';
+
+  @override
+  String get trackingNoticeTitle => 'Livraison en cours';
+
+  @override
+  String get trackingNoticeText => 'Naddina partage votre position avec le client et le restaurant.';
+
+  @override
+  String get locationProblemMocked =>
+      'Votre téléphone signale une position simulée. Désactivez les positions fictives pour continuer à travailler.';
+
+  @override
+  String get locationProblemClock =>
+      'La date et l\'heure de votre téléphone sont incorrectes. Activez la date et l\'heure automatiques.';
+
+  @override
+  String get locationDisclosureTitle => 'Partager votre position';
+
+  @override
+  String get locationDisclosureBody =>
+      'Lorsque vous êtes en ligne et pendant une livraison, Naddina utilise la position de votre téléphone, même quand l\'application est fermée ou l\'écran éteint, afin que le client et le restaurant puissent suivre votre livraison. Votre position n\'est partagée que pendant les livraisons et n\'est jamais conservée en historique.';
+
+  @override
+  String get locationDisclosureAccept => 'J\'ai compris';
 
   @override
   String get openSettingsAction => 'Réglages';
 
   @override
-  String get errorDriverNotApproved =>
-      'Votre compte n\'est pas encore approuvé.';
+  String get errorDriverNotApproved => 'Votre compte n\'est pas encore approuvé.';
 
   @override
-  String get errorDriverOnDelivery =>
-      'Terminez la livraison en cours avant de passer hors ligne.';
+  String get errorDriverOnDelivery => 'Terminez la livraison en cours avant de passer hors ligne.';
 
   @override
   String get errorOfferUnavailable => 'Cette demande n\'est plus disponible.';
 
   @override
-  String get errorDriverNotAvailable =>
-      'Vous n\'êtes pas disponible pour cette livraison.';
+  String get errorDriverNotAvailable => 'Vous n\'êtes pas disponible pour cette livraison.';
 
   @override
-  String get errorDeliveryStateConflict =>
-      'Cette livraison a changé. Elle a été actualisée.';
+  String get errorDeliveryStateConflict => 'Cette livraison a changé. Elle a été actualisée.';
 
   @override
-  String get errorWrongDeliveryCode =>
-      'Le code est incorrect. Demandez-le de nouveau au client.';
+  String get errorWrongDeliveryCode => 'Le code est incorrect. Demandez-le de nouveau au client.';
 
   @override
   String get deliveryCodeLockedTitle => 'Code de livraison verrouillé';
 
   @override
-  String get deliveryCodeLockedChatSupport =>
-      'Discuter avec le support Naddina';
+  String get deliveryCodeLockedChatSupport => 'Discuter avec le support Naddina';
 
   @override
   String get deliveryCodeLockedCallSupport => 'Appeler le support';
 
   @override
-  String get errorDeliveryCodeLocked =>
-      'Trop de codes incorrects. Contactez le support pour terminer cette livraison.';
+  String get errorDeliveryCodeLocked => 'Trop de codes incorrects. Contactez le support pour terminer cette livraison.';
 
   @override
-  String get errorNotAtPickup =>
-      'Vous n\'êtes pas encore au restaurant. Rapprochez-vous pour confirmer votre arrivée.';
+  String get errorNotAtPickup => 'Vous n\'êtes pas encore au restaurant. Rapprochez-vous pour confirmer votre arrivée.';
 
   @override
   String get errorNotAtDropoff =>
@@ -304,8 +308,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Votre position est indisponible. Vérifiez que le partage de position est activé.';
 
   @override
-  String get errorDeliveryNotReleasable =>
-      'Cette livraison ne peut plus être abandonnée.';
+  String get errorDeliveryNotReleasable => 'Cette livraison ne peut plus être abandonnée.';
 
   @override
   String get errorSessionExpired => 'Votre session a expiré. Reconnectez-vous.';
@@ -326,8 +329,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get historyRemoveTitle => 'Retirer cette livraison ?';
 
   @override
-  String get historyRemoveMessage =>
-      'Elle disparaît de votre liste. Vos gains ne changent pas.';
+  String get historyRemoveMessage => 'Elle disparaît de votre liste. Vos gains ne changent pas.';
 
   @override
   String get historyRemoveAction => 'Retirer';
@@ -369,8 +371,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chatTooltip => 'Messages';
 
   @override
-  String get chatUnavailableMessage =>
-      'Cette conversation n\'est pas disponible pour le moment.';
+  String get chatUnavailableMessage => 'Cette conversation n\'est pas disponible pour le moment.';
 
   @override
   String get cancelAction => 'Annuler';
@@ -487,12 +488,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String itemsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count articles',
-      one: '$count article',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count articles', one: '$count article');
     return '$_temp0';
   }
 
@@ -521,12 +517,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noActiveDeliveries => 'Aucune livraison en cours.';
 
   @override
-  String get noActiveDeliveriesHint =>
-      'Restez en ligne pour recevoir de nouvelles livraisons.';
+  String get noActiveDeliveriesHint => 'Restez en ligne pour recevoir de nouvelles livraisons.';
 
   @override
-  String get noCompletedDeliveries =>
-      'Aucune livraison terminée pour le moment.';
+  String get noCompletedDeliveries => 'Aucune livraison terminée pour le moment.';
 
   @override
   String get noCancelledDeliveries => 'Aucune livraison annulée.';
@@ -620,8 +614,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noEarningsTitle => 'Pas encore de gains.';
 
   @override
-  String get noEarningsMessage =>
-      'Terminez votre première livraison pour commencer à gagner.';
+  String get noEarningsMessage => 'Terminez votre première livraison pour commencer à gagner.';
 
   @override
   String get withdrawalTitle => 'Retrait des gains';
@@ -649,16 +642,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get errorWithdrawalBelowMinimum =>
-      'Le montant est inférieur au minimum de retrait.';
+  String get errorWithdrawalBelowMinimum => 'Le montant est inférieur au minimum de retrait.';
 
   @override
-  String get errorInsufficientBalance =>
-      'Le montant dépasse votre solde disponible.';
+  String get errorInsufficientBalance => 'Le montant dépasse votre solde disponible.';
 
   @override
-  String get errorPayoutAccountRequired =>
-      'Ajoutez d\'abord un compte de paiement.';
+  String get errorPayoutAccountRequired => 'Ajoutez d\'abord un compte de paiement.';
 
   @override
   String get payoutAccountTitle => 'Compte de paiement';
@@ -695,8 +685,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get saveAction => 'Enregistrer';
 
   @override
-  String get payoutTestModeNote =>
-      'Mode test : aucun vrai paiement n\'est effectué.';
+  String get payoutTestModeNote => 'Mode test : aucun vrai paiement n\'est effectué.';
 
   @override
   String get noPayoutAccount => 'Aucun compte de paiement';
@@ -746,8 +735,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get termsTitle => 'Conditions d\'utilisation';
 
   @override
-  String get linkOpenFailedMessage =>
-      'Impossible d\'ouvrir le lien. Vérifiez votre connexion et réessayez.';
+  String get linkOpenFailedMessage => 'Impossible d\'ouvrir le lien. Vérifiez votre connexion et réessayez.';
 
   @override
   String get logoutAction => 'Se déconnecter';
@@ -776,8 +764,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deleteAccountPasswordLabel => 'Mot de passe';
 
   @override
-  String get errorPasswordConfirmationFailed =>
-      'Le mot de passe est incorrect. Votre compte n’a pas été supprimé.';
+  String get errorPasswordConfirmationFailed => 'Le mot de passe est incorrect. Votre compte n’a pas été supprimé.';
 
   @override
   String get errorDeleteBlockedActiveDelivery =>
@@ -794,40 +781,34 @@ class AppLocalizationsFr extends AppLocalizations {
   String get guestHomeTitle => 'Gagnez de l\'argent en livrant avec Naddina';
 
   @override
-  String get guestHomeSubtitle =>
-      'Choisissez vos horaires, livrez des repas autour de vous et retirez vos gains.';
+  String get guestHomeSubtitle => 'Choisissez vos horaires, livrez des repas autour de vous et retirez vos gains.';
 
   @override
-  String get guestStepApply =>
-      'Postulez avec votre numéro de téléphone et vos documents';
+  String get guestStepApply => 'Postulez avec votre numéro de téléphone et vos documents';
 
   @override
   String get guestStepReview => 'Notre équipe vérifie votre candidature';
 
   @override
-  String get guestStepEarn =>
-      'Passez en ligne, acceptez des livraisons et soyez payé';
+  String get guestStepEarn => 'Passez en ligne, acceptez des livraisons et soyez payé';
 
   @override
   String get guestOrdersTitle => 'Vos livraisons apparaîtront ici';
 
   @override
-  String get guestOrdersMessage =>
-      'Connectez-vous pour voir les livraisons que vous avez effectuées.';
+  String get guestOrdersMessage => 'Connectez-vous pour voir les livraisons que vous avez effectuées.';
 
   @override
   String get guestEarningsTitle => 'Vos gains apparaîtront ici';
 
   @override
-  String get guestEarningsMessage =>
-      'Connectez-vous pour suivre votre solde et retirer vos gains.';
+  String get guestEarningsMessage => 'Connectez-vous pour suivre votre solde et retirer vos gains.';
 
   @override
   String get guestProfileTitle => 'Bienvenue sur Naddina';
 
   @override
-  String get guestProfileMessage =>
-      'Connectez-vous ou postulez pour devenir livreur.';
+  String get guestProfileMessage => 'Connectez-vous ou postulez pour devenir livreur.';
 
   @override
   String get editProfileTitle => 'Modifier mon profil';
@@ -942,8 +923,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get docPickExpiryDone => 'Valider';
 
   @override
-  String get docRenewedMessage =>
-      'Document envoyé. Notre équipe a été prévenue.';
+  String get docRenewedMessage => 'Document envoyé. Notre équipe a été prévenue.';
 
   @override
   String get docExpirySavedMessage => 'Date d\'expiration enregistrée';
@@ -963,8 +943,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pushToggleTitle => 'Notifications push';
 
   @override
-  String get pushToggleSubtitle =>
-      'Nouvelles livraisons, gains, retraits et messages';
+  String get pushToggleSubtitle => 'Nouvelles livraisons, gains, retraits et messages';
 
   @override
   String get pushStatusAllowed => 'Autorisées sur ce téléphone';
@@ -973,8 +952,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pushStatusBlocked => 'Bloquées dans les réglages du téléphone';
 
   @override
-  String get pushStatusNotAsked =>
-      'Votre téléphone n\'a pas encore été sollicité';
+  String get pushStatusNotAsked => 'Votre téléphone n\'a pas encore été sollicité';
 
   @override
   String get pushBlockedHint =>
@@ -1040,8 +1018,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onbDocsTitle => 'Envoyer vos documents';
 
   @override
-  String get onbDocsIntro =>
-      'Fournissez des photos nettes des documents suivants.';
+  String get onbDocsIntro => 'Fournissez des photos nettes des documents suivants.';
 
   @override
   String get onbDocPhoto => 'Photo personnelle';
@@ -1065,15 +1042,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onbDocLicenseFront => 'Permis de conduire recto';
 
   @override
-  String get onbDocLicenseFrontHint =>
-      'Recto de votre permis de conduire valide';
+  String get onbDocLicenseFrontHint => 'Recto de votre permis de conduire valide';
 
   @override
   String get onbDocLicenseBack => 'Permis de conduire verso';
 
   @override
-  String get onbDocLicenseBackHint =>
-      'Verso de votre permis de conduire valide';
+  String get onbDocLicenseBackHint => 'Verso de votre permis de conduire valide';
 
   @override
   String get onbDocRegistration => 'Carte grise';
@@ -1091,8 +1066,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onbCreatePassword => 'Créer un mot de passe';
 
   @override
-  String get onbPasswordIntro =>
-      'Ce mot de passe servira à vous connecter à votre compte livreur.';
+  String get onbPasswordIntro => 'Ce mot de passe servira à vous connecter à votre compte livreur.';
 
   @override
   String get onbConfirmPassword => 'Confirmer le mot de passe';
@@ -1119,26 +1093,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onbRejectedTitle => 'Candidature refusée';
 
   @override
-  String get onbRejectedIntro =>
-      'Votre candidature n\'a pas été approuvée pour la raison suivante :';
+  String get onbRejectedIntro => 'Votre candidature n\'a pas été approuvée pour la raison suivante :';
 
   @override
   String get onbSuspendedTitle => 'Compte suspendu';
 
   @override
-  String get onbSuspendedIntro =>
-      'Votre compte a été suspendu pour la raison suivante :';
+  String get onbSuspendedIntro => 'Votre compte a été suspendu pour la raison suivante :';
 
   @override
   String get onbDeactivatedTitle => 'Compte désactivé';
 
   @override
-  String get onbDeactivatedIntro =>
-      'Votre compte a été désactivé pour la raison suivante :';
+  String get onbDeactivatedIntro => 'Votre compte a été désactivé pour la raison suivante :';
 
   @override
-  String get onbContactSupport =>
-      'Veuillez contacter le support pour plus de détails.';
+  String get onbContactSupport => 'Veuillez contacter le support pour plus de détails.';
 
   @override
   String get onbWaitingTitle => 'En attente d\'approbation';
@@ -1315,22 +1285,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get feedbackReviewTitle => 'Noter Naddina';
 
   @override
-  String get feedbackReviewSubtitle =>
-      'Dites-nous ce que vous pensez de l\'app';
+  String get feedbackReviewSubtitle => 'Dites-nous ce que vous pensez de l\'app';
 
   @override
   String get feedbackReviewHint => 'Ajoutez un commentaire (facultatif)';
 
   @override
-  String get feedbackSentMessage =>
-      'Merci. Votre message est arrivé à l\'équipe Naddina.';
+  String get feedbackSentMessage => 'Merci. Votre message est arrivé à l\'équipe Naddina.';
 
   @override
   String get reportSentMessage => 'Votre message a été envoyé au support.';
 
   @override
-  String get supportPhoneUnavailable =>
-      'Le numéro du support n\'est pas disponible.';
+  String get supportPhoneUnavailable => 'Le numéro du support n\'est pas disponible.';
 
   @override
   String get faqQuestion1 => 'Comment recevoir une livraison ?';
@@ -1357,22 +1324,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get faqQuestion4 => 'Comment contacter le support ?';
 
   @override
-  String get faqAnswer4 =>
-      'Ouvrez Profil > Aide et support, puis appelez-nous ou décrivez votre problème.';
+  String get faqAnswer4 => 'Ouvrez Profil > Aide et support, puis appelez-nous ou décrivez votre problème.';
 
   @override
   String get emergencyTitle => 'Urgence';
 
   @override
-  String get emergencyMessage =>
-      'En cas d\'accident ou de danger immédiat, contactez-nous.';
+  String get emergencyMessage => 'En cas d\'accident ou de danger immédiat, contactez-nous.';
 
   @override
   String get callNowAction => 'Appeler maintenant';
 
   @override
-  String get emergencyUnavailable =>
-      'Le numéro d\'urgence n\'est pas encore configuré.';
+  String get emergencyUnavailable => 'Le numéro d\'urgence n\'est pas encore configuré.';
 
   @override
   String get viewAllAction => 'Tout voir';
@@ -1482,6 +1446,5 @@ class AppLocalizationsFr extends AppLocalizations {
   String get resubmitInReviewTitle => 'Dossier renvoyé';
 
   @override
-  String get resubmitUploadFailed =>
-      'Le document n\'a pas pu être envoyé. Vérifiez votre connexion et réessayez.';
+  String get resubmitUploadFailed => 'Le document n\'a pas pu être envoyé. Vérifiez votre connexion et réessayez.';
 }

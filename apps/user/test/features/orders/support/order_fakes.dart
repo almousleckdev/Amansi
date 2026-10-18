@@ -10,9 +10,11 @@ import 'package:user_app/features/orders/presentation/map/tracking_map_data.dart
 class FakeDeliveryTrackingRepository implements DeliveryTrackingRepository {
   final Map<String, TrackingDto?> trackings = {};
   Duration latency = Duration.zero;
+  int fetches = 0;
 
   @override
   Future<TrackingDto?> fetch(String orderId) async {
+    fetches++;
     if (latency > Duration.zero) await Future<void>.delayed(latency);
     return trackings[orderId];
   }

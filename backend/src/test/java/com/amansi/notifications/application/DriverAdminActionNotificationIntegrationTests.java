@@ -14,6 +14,7 @@ import com.amansi.platformadmin.domain.AdminUserRepository;
 import com.amansi.platformadmin.domain.Permission;
 import com.amansi.platformadmin.domain.RoleRepository;
 import com.amansi.sharedkernel.PageRequest;
+import com.amansi.testsupport.DriverFixes;
 import com.amansi.testsupport.AdminTokens;
 import com.amansi.testsupport.DispatchScenario;
 import com.amansi.testsupport.PostgresRedisIntegrationTest;
@@ -58,6 +59,7 @@ class DriverAdminActionNotificationIntegrationTests extends PostgresRedisIntegra
     @Autowired AdminUserRepository adminUserRepository;
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired Clock clock;
+    final DriverFixes fixes = new DriverFixes(() -> clock);
 
     DispatchScenario scenario;
     UUID driverId;
@@ -92,7 +94,7 @@ class DriverAdminActionNotificationIntegrationTests extends PostgresRedisIntegra
 
     @Test
     void theRiderIsToldWhenAnAdminAssignsAnUnassignedDeliveryToThem() throws Exception {
-        presence.goOnline(driverId, ONE_KM_AWAY);
+        presence.goOnline(driverId, fixes.at(ONE_KM_AWAY));
         var event = scenario.readyOrder(UUID.randomUUID(), Instant.now());
         dispatch.createTaskFor(event);
         var task = tasks.findByOrderId(event.orderId()).orElseThrow();
@@ -112,7 +114,7 @@ class DriverAdminActionNotificationIntegrationTests extends PostgresRedisIntegra
 
     @Test
     void theRiderIsToldWhenAnAdminUnlocksTheirLockedDeliveryCode() throws Exception {
-        presence.goOnline(driverId, ONE_KM_AWAY);
+        presence.goOnline(driverId, fixes.at(ONE_KM_AWAY));
         var event = scenario.readyOrder(UUID.randomUUID(), Instant.now());
         dispatch.createTaskFor(event);
         var task = tasks.findByOrderId(event.orderId()).orElseThrow();

@@ -28,8 +28,8 @@ public class DriverPresenceController {
     }
 
     @PostMapping("/online")
-    public PresenceResponse goOnline(@Valid @RequestBody LocationRequest request) {
-        return PresenceResponse.from(service.goOnline(currentDriverId(), request.toPoint()));
+    public PresenceResponse goOnline(@Valid @RequestBody LocationReportRequest request) {
+        return PresenceResponse.from(service.goOnline(currentDriverId(), request.toFix()));
     }
 
     @PostMapping("/offline")
@@ -38,8 +38,8 @@ public class DriverPresenceController {
     }
 
     @PutMapping("/location")
-    public PresenceResponse reportLocation(@Valid @RequestBody LocationRequest request) {
-        return PresenceResponse.from(service.reportLocation(currentDriverId(), request.toPoint()));
+    public PresenceResponse reportLocation(@Valid @RequestBody LocationReportRequest request) {
+        return PresenceResponse.from(service.reportLocation(currentDriverId(), request.toFix()));
     }
 
     private static UUID currentDriverId() {

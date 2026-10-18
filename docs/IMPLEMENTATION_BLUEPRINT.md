@@ -290,7 +290,8 @@ WebSocket connections (a customer watching their DeliveryTask's driver position 
 chat messages) are served by a thin real-time gateway that subscribes to the relevant Redis
 pub/sub channels and Modulith domain events. It holds no business logic of its own — it only
 pushes state other modules already computed. Real-time is a delivery mechanism here, not a
-bounded context of its own.
+bounded context of its own. **Built 2026-10-18** as `com.amansi.platform.realtime` (`ARCHITECTURE.md`
+§4a); chat and live rider tracking (`LIVE_TRACKING.md`) are its two users.
 
 ### 7.4 Observability
 

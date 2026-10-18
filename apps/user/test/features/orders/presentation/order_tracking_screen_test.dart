@@ -5,6 +5,7 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:user_app/features/orders/data/delivery_status.dart';
 import 'package:user_app/features/orders/data/geo_position_dto.dart';
 import 'package:user_app/features/orders/data/order_status.dart';
+import 'package:user_app/features/orders/presentation/providers/order_tracking_provider.dart';
 import 'package:user_app/features/orders/presentation/screens/order_tracking_screen.dart';
 import 'package:user_app/features/orders/presentation/widgets/tracking_top_bar.dart';
 
@@ -97,7 +98,7 @@ void main() {
       status: DeliveryStatus.enRouteToVendor,
       riderPosition: const GeoPositionDto(latitude: 12.655, longitude: -8.015),
     );
-    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(trackingFallbackRefreshInterval);
 
     expect(find.byType(ShimmerCard), findsNothing);
     expect(find.byKey(const Key('tracking_map')), findsOneWidget);
@@ -116,7 +117,7 @@ void main() {
       riderPosition: const GeoPositionDto(latitude: 12.655, longitude: -8.015),
     );
 
-    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(trackingFallbackRefreshInterval);
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.byType(ShimmerCard), findsNothing);

@@ -51,7 +51,7 @@ Set these on the `backend` service. `${{postgres.X}}` and `${{redis.X}}` are Rai
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PUBLISHABLE_KEY` | payments |
 | `AMANSI_FIREBASE_CREDENTIALS_JSON` | the whole Firebase service account JSON, pasted as the value |
 | `AMANSI_MAIL_HOST`, `AMANSI_MAIL_PORT`, `AMANSI_MAIL_USERNAME`, `AMANSI_MAIL_PASSWORD`, `AMANSI_MAIL_FROM_ADDRESS`, `AMANSI_MAIL_FROM_NAME` | SMTP server used for restaurant emails (application received, approved, rejected, suspended, reactivated, deactivated). Without a host, emails are only logged. Gmail needs smtp.gmail.com, port 587 and an app password. |
-| `AMANSI_VENDOR_PANEL_URL`, `AMANSI_SUPPORT_EMAIL` | the "Open my dashboard" link in those emails and the support address they mention |
+| `AMANSI_VENDOR_PANEL_URL`, `AMANSI_SUPPORT_EMAIL` | the "Open my dashboard" link in those emails and the support address they mention. The URL must be the public `https` address of the vendor panel: with the `prod` profile the backend refuses to start if it points to `localhost`, a local address or plain `http`. Left empty, the emails simply have no button |
 | `AMANSI_SUPPORT_PHONE`, `AMANSI_SUPPORT_EMERGENCY_PHONE` | support numbers shown in the apps |
 | `AMANSI_ROUTING_PROVIDER` | `google` with `AMANSI_GOOGLE_ROUTES_API_KEY`, or `osrm` |
 | `AMANSI_REFERRAL_LINK_BASE_URL`, `AMANSI_REFERRAL_TOKEN_SECRET` | invitation links and signing key |

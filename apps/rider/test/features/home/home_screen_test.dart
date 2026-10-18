@@ -14,6 +14,8 @@ import 'package:rider_app/features/dispatch/data/day_summary_dto.dart';
 import 'package:rider_app/features/dispatch/data/delivery_dto.dart';
 import 'package:rider_app/features/dispatch/data/offer_dto.dart';
 import 'package:rider_app/features/dispatch/data/presence_dto.dart';
+import 'package:rider_app/features/dispatch/presentation/providers/location_problem.dart';
+import 'package:rider_app/features/dispatch/presentation/providers/location_problem_provider.dart';
 import 'package:rider_app/features/home/presentation/screens/home_screen.dart';
 import 'package:rider_app/features/home/presentation/widgets/chat_bell.dart';
 import 'package:rider_app/features/home/presentation/widgets/notification_bell.dart';
@@ -102,6 +104,87 @@ void main() {
       expect(app.repository.calls, contains('goOnline:12.64,-8.0'));
       expect(find.text('En ligne'), findsOneWidget);
       expect(find.text('Aucune demande pour le moment'), findsNothing);
+    });
+
+    testWidgets('the first time online a dialog explains that the position is shared during deliveries', (
+      tester,
+    ) async {
+      await app.pump(tester, const HomeScreen(), preferences: {'amansi.driver.location_disclosure_accepted': false});
+      await settle(tester);
+
+      await tester.tap(find.text('Hors ligne'));
+      await settle(tester);
+
+      expect(find.text('Partager votre position'), findsOneWidget);
+      expect(find.textContaining('même quand l\'application est fermée'), findsOneWidget);
+      expect(app.repository.calls.where((call) => call.startsWith('goOnline')), isEmpty);
+
+      await tester.tap(find.text('J\'ai compris'));
+      await settle(tester);
+
+      expect(app.repository.calls, contains('goOnline:12.64,-8.0'));
+      expect(find.text('En ligne'), findsOneWidget);
+    });
+
+    testWidgets('refusing the explanation keeps the driver offline and asks nothing from the phone', (tester) async {
+      await app.pump(tester, const HomeScreen(), preferences: {'amansi.driver.location_disclosure_accepted': false});
+      await settle(tester);
+
+      await tester.tap(find.text('Hors ligne'));
+      await settle(tester);
+      await tester.tap(find.text('Annuler'));
+      await settle(tester);
+
+      expect(app.repository.calls.where((call) => call.startsWith('goOnline')), isEmpty);
+      expect(app.location.requests, 0);
+      expect(find.text('Hors ligne'), findsOneWidget);
+    });
+
+    testWidgets('the explanation is shown only once', (tester) async {
+      await app.pump(tester, const HomeScreen(), preferences: {'amansi.driver.location_disclosure_accepted': false});
+      await settle(tester);
+      await tester.tap(find.text('Hors ligne'));
+      await settle(tester);
+      await tester.tap(find.text('J\'ai compris'));
+      await settle(tester);
+      await tester.tap(find.text('En ligne'));
+      await settle(tester);
+
+      await tester.tap(find.text('Hors ligne'));
+      await settle(tester);
+
+      expect(find.text('Partager votre position'), findsNothing);
+      expect(find.text('En ligne'), findsOneWidget);
+    });
+
+    testWidgets('a simulated location is explained on the home screen', (tester) async {
+      await app.pump(
+        tester,
+        const HomeScreen(),
+        extraOverrides: [locationProblemProvider.overrideWith((ref) => LocationProblem.mockedLocation)],
+      );
+      await settle(tester);
+
+      expect(find.textContaining('position simulée'), findsOneWidget);
+    });
+
+    testWidgets('a wrong phone clock is explained on the home screen', (tester) async {
+      await app.pump(
+        tester,
+        const HomeScreen(),
+        extraOverrides: [locationProblemProvider.overrideWith((ref) => LocationProblem.wrongPhoneClock)],
+      );
+      await settle(tester);
+
+      expect(find.textContaining('date et l\'heure'), findsOneWidget);
+    });
+
+    testWidgets('no location warning is shown when there is no problem', (tester) async {
+      await app.pump(tester, const HomeScreen());
+      await settle(tester);
+
+      expect(find.textContaining('position simulée'), findsNothing);
+      expect(find.textContaining('date et l\'heure'), findsNothing);
     });
 
     testWidgets('a refused permission keeps the driver offline and explains why', (tester) async {

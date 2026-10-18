@@ -1,12 +1,16 @@
 package com.amansi.deliverydispatch.application;
 
+import com.amansi.deliverydispatch.domain.DeliveryTaskRepository;
 import com.amansi.deliverydispatch.domain.DispatchPolicy;
+import com.amansi.deliverydispatch.domain.DriverFix;
 import com.amansi.deliverydispatch.domain.DriverLocationStore;
+import com.amansi.deliverydispatch.domain.FixOutcome;
+import com.amansi.deliverydispatch.domain.LocationFixPolicy;
 import com.amansi.deliverydispatch.domain.OnlineSessionRepository;
 import com.amansi.driveridentity.application.DriverAvailabilityService;
 import com.amansi.driveridentity.domain.DriverAvailability;
 import com.amansi.platform.api.ConflictException;
-import com.amansi.sharedkernel.GeoPoint;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,15 +26,22 @@ public class DriverPresenceService {
     private final OnlineSessionRepository sessions;
     private final DispatchPolicy policy;
     private final Clock clock;
+    private final MeterRegistry meters;
+    private final DeliveryTaskRepository tasks;
+    private final TrackingBroadcaster tracking;
 
     public DriverPresenceService(
             DriverAvailabilityService availability, DriverLocationStore locations, OnlineSessionRepository sessions,
-            DispatchPolicy policy, Clock clock) {
+            DispatchPolicy policy, Clock clock, MeterRegistry meters, DeliveryTaskRepository tasks,
+            TrackingBroadcaster tracking) {
         this.availability = availability;
         this.locations = locations;
         this.sessions = sessions;
         this.policy = policy;
         this.clock = clock;
+        this.meters = meters;
+        this.tasks = tasks;
+        this.tracking = tracking;
     }
 
     @Transactional(readOnly = true)
@@ -40,10 +51,11 @@ public class DriverPresenceService {
     }
 
     @Transactional
-    public DriverPresenceView goOnline(UUID driverId, GeoPoint point) {
-        availability.goOnline(driverId);
+    public DriverPresenceView goOnline(UUID driverId, DriverFix fix) {
         var now = clock.instant();
-        locations.report(driverId, point, now);
+        LocationFixPolicy.requireTrustworthy(fix, now);
+        availability.goOnline(driverId);
+        store(driverId, fix);
         sessions.openIfNone(driverId, now);
         return presenceOf(driverId);
     }
@@ -56,17 +68,39 @@ public class DriverPresenceService {
         return presenceOf(driverId);
     }
 
-    public DriverPresenceView reportLocation(UUID driverId, GeoPoint point) {
-        if (availability.availabilityOf(driverId) == DriverAvailability.OFFLINE) {
+    public DriverPresenceView reportLocation(UUID driverId, DriverFix fix) {
+        var current = availability.availabilityOf(driverId);
+        if (current == DriverAvailability.OFFLINE) {
             throw new ConflictException("go online before sharing your location", "DRIVER_OFFLINE", Map.of());
         }
         var now = clock.instant();
+        LocationFixPolicy.requireTrustworthy(fix, now);
         var wasReachable = locations.positionOf(driverId).isPresent();
-        locations.report(driverId, point, now);
-        if (!wasReachable) {
-            sessions.openIfNone(driverId, now);
+        var outcome = store(driverId, fix);
+        if (outcome == FixOutcome.STORED) {
+            if (!wasReachable) {
+                sessions.openIfNone(driverId, now);
+            }
+            if (current == DriverAvailability.ON_DELIVERY) {
+                tasks.findInProgressByDriver(driverId).ifPresent(task -> tracking.positionAccepted(task.id(), fix));
+            }
         }
         return presenceOf(driverId);
+    }
+
+    private FixOutcome store(UUID driverId, DriverFix fix) {
+        if (!LocationFixPolicy.isAccurateEnough(fix)) {
+            return ignored(FixOutcome.IGNORED_INACCURATE);
+        }
+        if (!locations.report(driverId, fix)) {
+            return ignored(FixOutcome.IGNORED_NOT_NEWER);
+        }
+        return FixOutcome.STORED;
+    }
+
+    private FixOutcome ignored(FixOutcome outcome) {
+        meters.counter("dispatch.location.ignored", "reason", outcome.name()).increment();
+        return outcome;
     }
 
     public int closeLapsedSessions() {

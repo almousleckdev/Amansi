@@ -38,7 +38,8 @@ class FrenchChatStrings extends ChatStrings {
   @override
   String get riderNotAssignedNotice => 'Aucun livreur n\'a encore accepté cette commande.';
   @override
-  String get beforePickupNotice => 'Vous pourrez discuter avec le livreur une fois la commande récupérée au restaurant.';
+  String get beforePickupNotice =>
+      'Vous pourrez discuter avec le livreur une fois la commande récupérée au restaurant.';
   @override
   String get cannotSendNotice => 'Vous ne pouvez pas envoyer de messages dans cette conversation.';
   @override

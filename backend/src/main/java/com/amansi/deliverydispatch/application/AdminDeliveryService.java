@@ -7,7 +7,6 @@ import com.amansi.deliverydispatch.domain.DeliveryTask;
 import com.amansi.deliverydispatch.domain.DeliveryTaskRepository;
 import com.amansi.deliverydispatch.domain.DispatchPolicy;
 import com.amansi.driveridentity.application.DriverAvailabilityService;
-import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platformadmin.application.AuditLogService;
 import com.amansi.platformadmin.application.RequiresPermission;
@@ -37,11 +36,13 @@ public class AdminDeliveryService {
     private final DeliveryCompletionRecorder completion;
     private final ApplicationEventPublisher events;
     private final Clock clock;
+    private final DeliveryTaskWriter writer;
 
     public AdminDeliveryService(
             DeliveryTaskRepository tasks, DeliveryAssignmentRepository assignments,
             DriverAvailabilityService availability, DeliveryOfferRepository offers, DispatchService dispatch, AuditLogService auditLog,
-            DispatchPolicy policy, DeliveryCompletionRecorder completion, ApplicationEventPublisher events, Clock clock) {
+            DispatchPolicy policy, DeliveryCompletionRecorder completion, ApplicationEventPublisher events, Clock clock,
+            DeliveryTaskWriter writer) {
         this.tasks = tasks;
         this.assignments = assignments;
         this.availability = availability;
@@ -52,6 +53,7 @@ public class AdminDeliveryService {
         this.completion = completion;
         this.events = events;
         this.clock = clock;
+        this.writer = writer;
     }
 
     public int maxCodeFailures() {
@@ -75,7 +77,7 @@ public class AdminDeliveryService {
     public DeliveryTask redispatch(UUID taskId) {
         var task = lock(taskId);
         task.redispatch(clock.instant());
-        save(task);
+        writer.save(task);
         auditLog.recordAdminAction("DELIVERY_REDISPATCH", RESOURCE_TYPE, taskId.toString(), null);
         dispatch.offerTo(task);
         return task;
@@ -88,7 +90,7 @@ public class AdminDeliveryService {
         var now = clock.instant();
         availability.claim(driverId);
         task.assignManually(driverId, now);
-        save(task);
+        writer.save(task);
         offers.withdrawAll(task.id(), now);
         assignments.open(task.id(), driverId, now);
         events.publishEvent(new DeliveryMilestoneReached(
@@ -103,7 +105,7 @@ public class AdminDeliveryService {
     public DeliveryTask unlockDeliveryCode(UUID taskId, String reason) {
         var task = lock(taskId);
         task.unlockDeliveryCode(policy.maxCodeFailures(), clock.instant());
-        save(task);
+        writer.save(task);
         if (task.driverId() != null) {
             events.publishEvent(new DeliveryCodeUnlocked(task.driverId(), task.orderReference()));
         }
@@ -117,7 +119,7 @@ public class AdminDeliveryService {
         var task = lock(taskId);
         var now = clock.instant();
         task.completeWithoutCode(now);
-        save(task);
+        writer.save(task);
         completion.recordDelivered(task, now);
         auditLog.recordAdminAction("DELIVERY_FORCE_COMPLETED", RESOURCE_TYPE, taskId.toString(), reason);
         return task;
@@ -127,9 +129,4 @@ public class AdminDeliveryService {
         return tasks.findByIdForUpdate(taskId).orElseThrow(() -> new ResourceNotFoundException("delivery not found"));
     }
 
-    private void save(DeliveryTask task) {
-        if (!tasks.save(task)) {
-            throw new ConflictException("the delivery changed while it was being updated, please refresh");
-        }
-    }
 }

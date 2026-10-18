@@ -100,7 +100,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repository.calls, contains('create'));
-      expect(tester.widget<InvitationQrCard>(find.byType(InvitationQrCard)).link, 'https://naddinaexpress.com/r/$sampleToken');
+      expect(
+        tester.widget<InvitationQrCard>(find.byType(InvitationQrCard)).link,
+        'https://naddinaexpress.com/r/$sampleToken',
+      );
       expect(find.byKey(InvitationQrCard.qrKey), findsOneWidget);
       expect(find.byKey(InvitationSection.generateKey), findsNothing);
     });

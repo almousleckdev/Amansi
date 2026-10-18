@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rider_app/core/location/geo_position.dart';
 import 'package:rider_app/core/network/api_exception.dart';
 import 'package:rider_app/features/dispatch/data/api_dispatch_repository.dart';
 import 'package:rider_app/features/dispatch/data/delivery_status.dart';
 import 'package:rider_app/features/dispatch/data/history_outcome.dart';
 
 import '../../../support/dispatch_json.dart';
+import '../../../support/fake_location_service.dart';
 import '../../../support/recording_http_adapter.dart';
 
 void main() {
@@ -29,11 +31,17 @@ void main() {
   test('goes online with the position', () async {
     adapter.nextResponse = presenceJson();
 
-    await repository.goOnline(latitude: 12.6, longitude: -8.1);
+    await repository.goOnline(fixAt(12.6, -8.1, accuracy: 8));
 
     expect(adapter.method, 'POST');
     expect(adapter.path, '/api/v1/driver/presence/online');
-    expect(adapter.body, {'latitude': 12.6, 'longitude': -8.1});
+    expect(adapter.body, {
+      'latitude': 12.6,
+      'longitude': -8.1,
+      'accuracyMeters': 8.0,
+      'recordedAt': '2026-09-26T12:00:00.000Z',
+      'mocked': false,
+    });
   });
 
   test('goes offline', () async {
@@ -49,11 +57,51 @@ void main() {
   test('reports the location with a put', () async {
     adapter.nextResponse = presenceJson();
 
-    await repository.reportLocation(latitude: 12.7, longitude: -8.2);
+    await repository.reportLocation(fixAt(12.7, -8.2, second: 4, speed: 6.5, heading: 270));
 
     expect(adapter.method, 'PUT');
     expect(adapter.path, '/api/v1/driver/presence/location');
-    expect(adapter.body, {'latitude': 12.7, 'longitude': -8.2});
+    expect(adapter.body, {
+      'latitude': 12.7,
+      'longitude': -8.2,
+      'accuracyMeters': 5.0,
+      'recordedAt': '2026-09-26T12:00:04.000Z',
+      'mocked': false,
+      'speedMetersPerSecond': 6.5,
+      'headingDegrees': 270.0,
+    });
+  });
+
+  test('leaves out the speed and the heading when the phone gives none', () async {
+    adapter.nextResponse = presenceJson();
+
+    await repository.reportLocation(fixAt(12.7, -8.2));
+
+    final body = adapter.body as Map<String, dynamic>;
+    expect(body.containsKey('speedMetersPerSecond'), isFalse);
+    expect(body.containsKey('headingDegrees'), isFalse);
+  });
+
+  test('tells the server when the phone says the location is simulated', () async {
+    adapter.nextResponse = presenceJson();
+
+    await repository.reportLocation(fixAt(12.7, -8.2, mocked: true));
+
+    expect((adapter.body as Map<String, dynamic>)['mocked'], isTrue);
+  });
+
+  test('sends the fix time in UTC whatever the time zone of the phone', () async {
+    adapter.nextResponse = presenceJson();
+    final local = GeoPosition(
+      latitude: 12.7,
+      longitude: -8.2,
+      accuracyMeters: 5,
+      recordedAt: DateTime.parse('2026-09-26T14:00:00+02:00'),
+    );
+
+    await repository.reportLocation(local);
+
+    expect((adapter.body as Map<String, dynamic>)['recordedAt'], '2026-09-26T12:00:00.000Z');
   });
 
   test('reads the current offer', () async {

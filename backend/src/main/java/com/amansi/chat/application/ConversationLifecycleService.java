@@ -9,6 +9,7 @@ import com.amansi.chat.domain.ConversationEventRepository;
 import com.amansi.chat.domain.ConversationEventType;
 import com.amansi.chat.domain.ConversationRepository;
 import com.amansi.chat.domain.OrderChatContextProvider;
+import com.amansi.platform.transaction.AfterCommit;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

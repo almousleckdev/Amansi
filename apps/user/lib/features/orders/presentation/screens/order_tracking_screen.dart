@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/widgets/error_retry_view.dart';
+import '../providers/live_order_tracking_provider.dart';
 import '../providers/order_tracking_provider.dart';
 import '../widgets/order_tracking_body.dart';
 
@@ -13,7 +14,7 @@ class OrderTrackingScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tracking = ref.watch(orderTrackingProvider(orderId));
+    final tracking = ref.watch(liveOrderTrackingProvider(orderId));
     return Scaffold(
       backgroundColor: AmansiColors.surface,
       body: tracking.when(

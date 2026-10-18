@@ -12,6 +12,7 @@ import com.amansi.identityinfrastructure.domain.AuthenticatedToken;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
 import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
 import com.amansi.platform.api.ConflictException;
+import com.amansi.testsupport.DriverFixes;
 import com.amansi.testsupport.DispatchScenario;
 import com.amansi.testsupport.PostgresRedisIntegrationTest;
 import com.amansi.testsupport.SharedContainers;
@@ -23,6 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -38,6 +40,8 @@ class CustomerCancellationVersusPickupIntegrationTests extends PostgresRedisInte
     @Autowired DispatchService dispatch;
     @Autowired DriverDeliveryService deliveries;
     @Autowired DriverPresenceService presence;
+    @Autowired Clock clock;
+    final DriverFixes fixes = new DriverFixes(() -> clock);
     @Autowired DeliveryTaskRepository tasks;
     @Autowired DriverAccountRepository accounts;
     @Autowired DriverAvailabilityService availability;
@@ -55,7 +59,7 @@ class CustomerCancellationVersusPickupIntegrationTests extends PostgresRedisInte
         var scenario = new DispatchScenario(accounts, seed);
         customerId = UUID.randomUUID();
         driverId = scenario.approvedDriver();
-        presence.goOnline(driverId, ONE_KM_AWAY);
+        presence.goOnline(driverId, fixes.at(ONE_KM_AWAY));
         var event = scenario.readyOrder(customerId, Instant.now());
         dispatch.createTaskFor(event);
         task = tasks.findByOrderId(event.orderId()).orElseThrow();

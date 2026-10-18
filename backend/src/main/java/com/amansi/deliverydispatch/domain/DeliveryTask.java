@@ -18,6 +18,7 @@ public class DeliveryTask {
     private final UUID customerId;
     private final String orderReference;
     private DeliveryStatus status;
+    private DeliveryStatus persistedStatus;
     private @Nullable UUID driverId;
     private final String deliveryCode;
     private int deliveryCodeFailures;
@@ -45,6 +46,7 @@ public class DeliveryTask {
         this.customerId = customerId;
         this.orderReference = orderReference;
         this.status = status;
+        this.persistedStatus = status;
         this.driverId = driverId;
         this.deliveryCode = deliveryCode;
         this.deliveryCodeFailures = deliveryCodeFailures;
@@ -205,6 +207,11 @@ public class DeliveryTask {
 
     public void markPersisted() {
         version++;
+        persistedStatus = status;
+    }
+
+    public boolean hasUnpersistedStatusChange() {
+        return status != persistedStatus;
     }
 
     public boolean isAssignedTo(UUID driver) {

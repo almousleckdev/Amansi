@@ -62,8 +62,7 @@ import 'app_localizations_fr.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,8 +70,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -84,19 +82,15 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('fr'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('fr')];
 
   /// No description provided for @appName.
   ///
@@ -535,6 +529,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Activez la localisation de votre téléphone pour passer en ligne.'**
   String get locationServiceOff;
+
+  /// No description provided for @trackingNoticeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison en cours'**
+  String get trackingNoticeTitle;
+
+  /// No description provided for @trackingNoticeText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Naddina partage votre position avec le client et le restaurant.'**
+  String get trackingNoticeText;
+
+  /// No description provided for @locationProblemMocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre téléphone signale une position simulée. Désactivez les positions fictives pour continuer à travailler.'**
+  String get locationProblemMocked;
+
+  /// No description provided for @locationProblemClock.
+  ///
+  /// In fr, this message translates to:
+  /// **'La date et l\'heure de votre téléphone sont incorrectes. Activez la date et l\'heure automatiques.'**
+  String get locationProblemClock;
+
+  /// No description provided for @locationDisclosureTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager votre position'**
+  String get locationDisclosureTitle;
+
+  /// No description provided for @locationDisclosureBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lorsque vous êtes en ligne et pendant une livraison, Naddina utilise la position de votre téléphone, même quand l\'application est fermée ou l\'écran éteint, afin que le client et le restaurant puissent suivre votre livraison. Votre position n\'est partagée que pendant les livraisons et n\'est jamais conservée en historique.'**
+  String get locationDisclosureBody;
+
+  /// No description provided for @locationDisclosureAccept.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai compris'**
+  String get locationDisclosureAccept;
 
   /// No description provided for @openSettingsAction.
   ///
@@ -2757,8 +2793,7 @@ abstract class AppLocalizations {
   String get resubmitUploadFailed;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -2767,8 +2802,7 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'fr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'fr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

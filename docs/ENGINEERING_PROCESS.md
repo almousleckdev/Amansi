@@ -31,6 +31,8 @@ How Amansi changes are specified, built, reviewed, released and operated. `CLAUD
 | Web panels | `pnpm install --frozen-lockfile`, then `lint`, `next typegen`, `typecheck`, `test`, `build` with `NEXT_PUBLIC_API_BASE_URL` set |
 | Website | the same in `web/amansi` with `tsc --noEmit` and `build` |
 
+Backend integration tests share one Postgres and one Redis container for the whole run. A test helper never opens a new database connection per statement (that costs a full password handshake each time and made the suite more than twice as slow): seed helpers use `SeedDataSource`, a small shared pool. A new helper that talks to the database follows the same rule.
+
 A test never relies on the machine it runs on: no time zone, no local Redis or Postgres, no local files, no network.
 
 ## Tests that must exist
@@ -61,6 +63,7 @@ Run on one Android and one iOS device, with staging.
 - [ ] Refund path: cancel an order before pickup.
 - [ ] Chat between customer, restaurant, rider and support; push notifications arrive with the app closed.
 - [ ] Delete an account with the password, and check the data is gone and the phone number can register again.
+- [ ] Live tracking: with a delivery active, lock the rider phone for 10 minutes and use another app; the customer app and the vendor panel keep showing the rider moving (the scooter glides, no jumps backwards). Turn on airplane mode for 20 seconds and turn it off: the marker catches up. Deliver: the vendor map closes.
 - [ ] Both languages (French first) and a small phone screen.
 - [ ] Airplane mode and a slow connection show a clear message.
 
