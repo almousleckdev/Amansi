@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/location/geo_position.dart';
 import '../../../core/network/api_client.dart';
 import 'day_summary_dto.dart';
 import 'delivery_dto.dart';
@@ -7,6 +8,7 @@ import 'delivery_status.dart';
 import 'dispatch_repository.dart';
 import 'history_outcome.dart';
 import 'history_page_dto.dart';
+import 'location_fix_json.dart';
 import 'offer_dto.dart';
 import 'presence_dto.dart';
 
@@ -23,15 +25,15 @@ class ApiDispatchRepository implements DispatchRepository {
   Future<PresenceDto> presence() async => PresenceDto.fromJson(_json(await _client.get(_presence)));
 
   @override
-  Future<PresenceDto> goOnline({required double latitude, required double longitude}) async =>
-      PresenceDto.fromJson(_json(await _client.post('$_presence/online', data: _point(latitude, longitude))));
+  Future<PresenceDto> goOnline(GeoPosition fix) async =>
+      PresenceDto.fromJson(_json(await _client.post('$_presence/online', data: LocationFixJson.of(fix))));
 
   @override
   Future<PresenceDto> goOffline() async => PresenceDto.fromJson(_json(await _client.post('$_presence/offline')));
 
   @override
-  Future<PresenceDto> reportLocation({required double latitude, required double longitude}) async =>
-      PresenceDto.fromJson(_json(await _client.put('$_presence/location', data: _point(latitude, longitude))));
+  Future<PresenceDto> reportLocation(GeoPosition fix) async =>
+      PresenceDto.fromJson(_json(await _client.put('$_presence/location', data: LocationFixJson.of(fix))));
 
   @override
   Future<OfferDto?> currentOffer() async {
@@ -89,6 +91,4 @@ class ApiDispatchRepository implements DispatchRepository {
       DaySummaryDto.fromJson(_json(await _client.get('/api/v1/driver/summary/today')));
 
   Map<String, dynamic> _json(Response<dynamic> response) => response.data as Map<String, dynamic>;
-
-  Map<String, double> _point(double latitude, double longitude) => {'latitude': latitude, 'longitude': longitude};
 }

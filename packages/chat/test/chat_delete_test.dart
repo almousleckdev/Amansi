@@ -175,7 +175,10 @@ void main() {
     });
 
     testWidgets('the restaurant thread stays in the main list even when its last order ended', (tester) async {
-      harness.api.list = [support, chatConversation(id: 'c-1', name: 'Le Jardin', ended: true, canSend: false, orderReference: null)];
+      harness.api.list = [
+        support,
+        chatConversation(id: 'c-1', name: 'Le Jardin', ended: true, canSend: false, orderReference: null),
+      ];
       await pumpList(tester);
 
       expect(find.text('Le Jardin'), findsOneWidget);
@@ -210,7 +213,9 @@ void main() {
     });
   });
 
-  testWidgets('opening the restaurant chat goes to the conversation and reports why it is not possible', (tester) async {
+  testWidgets('opening the restaurant chat goes to the conversation and reports why it is not possible', (
+    tester,
+  ) async {
     harness.api.detail = chatConversation(id: 'c-1', name: 'Le Jardin', orderReference: null);
     ChatApiException? failure;
     await tester.pumpWidget(
@@ -232,7 +237,11 @@ void main() {
 
     tester.state<NavigatorState>(find.byType(Navigator)).pop();
     await tester.pumpAndSettle();
-    harness.api.openFailure = const ChatApiException(status: 409, code: ChatApiException.noOrderCode, message: 'no order');
+    harness.api.openFailure = const ChatApiException(
+      status: 409,
+      code: ChatApiException.noOrderCode,
+      message: 'no order',
+    );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(failure?.code, ChatApiException.noOrderCode);

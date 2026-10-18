@@ -1,13 +1,15 @@
+import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
+import 'background_tracking_notice.dart';
 import 'geo_position.dart';
+import 'geo_position_mapper.dart';
+import 'geolocator_location_settings.dart';
 import 'location_permission_status.dart';
 import 'location_service.dart';
 
 class GeolocatorLocationService implements LocationService {
   const GeolocatorLocationService();
-
-  static const _distanceFilterMeters = 5;
 
   @override
   Future<LocationPermissionStatus> checkPermission() async => _map(await Geolocator.checkPermission());
@@ -19,15 +21,17 @@ class GeolocatorLocationService implements LocationService {
   Future<bool> isLocationServiceEnabled() => Geolocator.isLocationServiceEnabled();
 
   @override
-  Future<GeoPosition> currentPosition() async {
-    final position = await Geolocator.getCurrentPosition();
-    return GeoPosition(latitude: position.latitude, longitude: position.longitude);
-  }
+  Future<GeoPosition> currentPosition() async => GeoPositionMapper.fromPosition(
+    await Geolocator.getCurrentPosition(locationSettings: GeolocatorLocationSettings.current()),
+  );
 
   @override
-  Stream<GeoPosition> positionStream() => Geolocator.getPositionStream(
-    locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: _distanceFilterMeters),
-  ).map((position) => GeoPosition(latitude: position.latitude, longitude: position.longitude));
+  Stream<GeoPosition> positionStream({BackgroundTrackingNotice? backgroundNotice}) => Geolocator.getPositionStream(
+    locationSettings: GeolocatorLocationSettings.stream(
+      platform: defaultTargetPlatform,
+      backgroundNotice: backgroundNotice,
+    ),
+  ).map(GeoPositionMapper.fromPosition);
 
   @override
   Future<void> openAppSettings() => Geolocator.openAppSettings();

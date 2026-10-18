@@ -13,7 +13,6 @@ export 'src/models/chat_role.dart';
 export 'src/models/chat_send_state.dart';
 export 'src/models/chat_ticket.dart';
 export 'src/models/chat_uploaded_image.dart';
-export 'src/realtime/chat_backoff.dart';
 export 'src/realtime/chat_socket.dart';
 export 'src/realtime/stomp_chat_socket.dart';
 export 'src/state/chat_api_provider.dart';

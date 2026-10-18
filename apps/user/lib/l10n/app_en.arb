@@ -870,6 +870,7 @@
   "trackingDeliveryCodeTitle": "Delivery code",
   "trackingDeliveryCodeHint": "Give this code to the rider when they reach you",
   "trackingRiderTitle": "Your rider",
+  "trackingRiderPositionStale": "The rider's position is not updating at the moment.",
   "trackingRiderVehicle": "{vehicle} · {plate}",
   "@trackingRiderVehicle": {
     "placeholders": {

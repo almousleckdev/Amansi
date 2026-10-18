@@ -49,10 +49,10 @@ Chat is its own bounded context. It is not part of Notifications: a chat message
 
 ## Real time
 
-The backend serves STOMP over WebSocket at `/ws` (Spring messaging with the simple broker). Events fan out through Redis pub/sub (`chat:events`), so several backend instances each deliver to their own connections.
+The backend serves STOMP over WebSocket at `/ws` (Spring messaging with the simple broker). The socket infrastructure (endpoint, tickets, authentication, registry, session sweep) is shared platform code in `com.amansi.platform.realtime` (`ARCHITECTURE.md` §4a); chat supplies its destinations and presence. Events fan out through Redis pub/sub (`chat:events`), so several backend instances each deliver to their own connections.
 
 1. The client calls `POST /api/v1/{customer|driver|vendor}/chat/ws-ticket` (staff: `POST /api/v1/admin/chat/ws-ticket`, needs `SUPPORT_READ`) with its normal login. The answer holds a single-use `ticket` valid for 30 seconds, the `endpoint` and the one `partyTopic` the client may listen to.
-2. The client opens the WebSocket and sends STOMP `CONNECT` with the header `ticket`. The ticket is redeemed once and bound to the login session; a new login elsewhere invalidates the connection (checked on every frame and every 30 seconds).
+2. The client opens the WebSocket and sends STOMP `CONNECT` with the header `ticket`. The ticket is redeemed once and bound to the login session and to the scope `chat` (a ticket issued for another feature, such as live tracking, cannot subscribe to chat); a new login elsewhere invalidates the connection (checked on every frame and every 30 seconds).
 3. The client subscribes to its `partyTopic` only (`/topic/chat.party.{ROLE}.{id}`); any other destination ends the connection. The restaurant topic is shared by every logged-in staff member of the business.
 4. Events (JSON in the frame body) have `type`: `MESSAGE` (with `message`), `DELIVERED` and `READ` (with `role` of who and `sequence`), `TYPING` (with `role`), `PRESENCE` (with `role` and `online`) and `CONVERSATION_ENDED`.
 5. Typing is the only thing a client sends over the socket: `SEND /app/chat/conversations/{id}/typing` (throttled to one event per 2 seconds, only for participants of an active conversation). Everything else (send, read, history, upload) goes through the REST endpoints, so it shares authentication, validation, idempotency and error handling.
@@ -102,7 +102,7 @@ Errors: `404` not found or not yours, `409` with code `CHAT_ENDED`, `CHAT_RIDER_
 
 ## Operations and limits
 
-- The WebSocket endpoint allows the origins in `amansi.chat.allowed-origin-patterns` (default `http://localhost:*,http://127.0.0.1:*`); mobile clients send no origin. Set it to the real panel origins in production, behind HTTPS (`wss`).
+- The WebSocket endpoint allows the origins in `amansi.realtime.allowed-origin-patterns` (default `http://localhost:*,http://127.0.0.1:*`); mobile clients send no origin. Set it to the real panel origins in production, behind HTTPS (`wss`). The former name `amansi.chat.allowed-origin-patterns` still works as a fallback so an existing deployment keeps its value; set the new name and remove the old one (the fallback will be removed in a later release).
 - The simple broker keeps subscriptions in memory per instance; cross-instance delivery goes through Redis. A dedicated broker is not needed at the current scale.
 - Chat tables carry no row-level security because their parties are platform users and businesses at once; isolation is enforced in the application layer by the participant check on every call, and `business_id` is stored on order and vendor conversations.
 - Not built: message editing or deletion of single messages, group chats, voice, reporting or moderation of messages, retention rules, translation. These need a Project Owner decision.

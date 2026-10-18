@@ -559,6 +559,12 @@ The UI must always make the current location context clear.
 
 Display useful operational information.
 
+### Live rider map
+
+Each active order that has a rider assigned opens a live map: the restaurant pin, the rider moving in real
+time, the rider's first name and the delivery step. The map closes by itself when the delivery ends. The
+vendor never sees the customer's pin, the route or the arrival time (`LIVE_TRACKING.md`).
+
 ### KPI cards
 
 * Today's Orders

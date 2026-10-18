@@ -1,11 +1,14 @@
 import 'package:amansi_chat/testing.dart';
 import 'package:amansi_push/testing.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:rider_app/core/network/auth_token_store.dart';
+import 'package:rider_app/core/providers/app_resume_provider.dart';
 import 'package:rider_app/core/providers/driver_map_builder_provider.dart';
 import 'package:rider_app/core/providers/external_actions_provider.dart';
 import 'package:rider_app/core/providers/location_service_provider.dart';
@@ -40,6 +43,7 @@ class RiderTestApp {
   final FakeNotificationsRepository notifications = FakeNotificationsRepository();
   final FakeSupportRepository support = FakeSupportRepository();
   final FakeLocationService location = FakeLocationService();
+  final StreamController<void> resumes = StreamController<void>.broadcast();
   final FakeExternalActions external = FakeExternalActions();
   final FakeChatApi chatApi = FakeChatApi();
   final FakeChatSocket chatSocket = FakeChatSocket();
@@ -56,6 +60,7 @@ class RiderTestApp {
     notificationsRepositoryProvider.overrideWithValue(notifications),
     supportRepositoryProvider.overrideWithValue(support),
     locationServiceProvider.overrideWithValue(location),
+    appResumeProvider.overrideWithValue(resumes.stream),
     externalActionsProvider.overrideWithValue(external),
     driverMapBuilderProvider.overrideWithValue(fakeDriverMap),
     authTokenStoreProvider.overrideWithValue(tokenStore),
@@ -79,7 +84,7 @@ class RiderTestApp {
     Map<String, Object> preferences = const {},
   }) async {
     renderedMaps.clear();
-    SharedPreferences.setMockInitialValues(preferences);
+    SharedPreferences.setMockInitialValues({'amansi.driver.location_disclosure_accepted': true, ...preferences});
     await initializeDateFormatting();
     tester.view.physicalSize = surface;
     tester.view.devicePixelRatio = 3;

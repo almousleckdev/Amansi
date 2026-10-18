@@ -6,6 +6,7 @@ import com.amansi.deliverydispatch.domain.DeliveryTaskRepository;
 import com.amansi.driveridentity.domain.DriverAccountRepository;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.sharedkernel.GeoPoint;
+import com.amansi.testsupport.DriverFixes;
 import com.amansi.testsupport.DispatchScenario;
 import com.amansi.testsupport.PostgresRedisIntegrationTest;
 import com.amansi.testsupport.SharedContainers;
@@ -16,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -33,6 +35,8 @@ class ArrivalGeofenceIntegrationTests extends PostgresRedisIntegrationTest {
     @Autowired DispatchService dispatch;
     @Autowired DriverDeliveryService deliveries;
     @Autowired DriverPresenceService presence;
+    @Autowired Clock clock;
+    final DriverFixes fixes = new DriverFixes(() -> clock);
     @Autowired DeliveryTaskRepository tasks;
     @Autowired DriverAccountRepository accounts;
 
@@ -46,7 +50,7 @@ class ArrivalGeofenceIntegrationTests extends PostgresRedisIntegrationTest {
         seed.reset();
         var scenario = new DispatchScenario(accounts, seed);
         driverId = scenario.approvedDriver();
-        presence.goOnline(driverId, ONE_KM_AWAY);
+        presence.goOnline(driverId, fixes.at(ONE_KM_AWAY));
         var event = scenario.readyOrder(UUID.randomUUID(), Instant.now());
         dispatch.createTaskFor(event);
         task = tasks.findByOrderId(event.orderId()).orElseThrow();
@@ -64,7 +68,7 @@ class ArrivalGeofenceIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void aRiderAtTheRestaurantAndThenAtTheCustomerCanMarkArrivedAtBoth() {
-        presence.reportLocation(driverId, RESTAURANT);
+        presence.reportLocation(driverId, fixes.at(RESTAURANT));
         deliveries.advance(driverId, task.id(), DeliveryStatus.EN_ROUTE_TO_VENDOR);
         deliveries.advance(driverId, task.id(), DeliveryStatus.ARRIVED_AT_VENDOR);
         deliveries.advance(driverId, task.id(), DeliveryStatus.PICKED_UP);
@@ -73,7 +77,7 @@ class ArrivalGeofenceIntegrationTests extends PostgresRedisIntegrationTest {
             .isInstanceOfSatisfying(ConflictException.class,
                 conflict -> assertThat(conflict.code()).isEqualTo("NOT_AT_DROPOFF"));
 
-        presence.reportLocation(driverId, CUSTOMER_HOME);
+        presence.reportLocation(driverId, fixes.at(CUSTOMER_HOME));
         deliveries.advance(driverId, task.id(), DeliveryStatus.EN_ROUTE_TO_CUSTOMER);
 
         assertThat(tasks.findById(task.id()).orElseThrow().status()).isEqualTo(DeliveryStatus.ARRIVED_AT_CUSTOMER);

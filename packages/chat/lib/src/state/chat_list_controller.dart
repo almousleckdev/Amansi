@@ -35,7 +35,10 @@ class ChatListController extends AutoDisposeAsyncNotifier<List<ChatConversation>
   Future<void> delete(String conversationId) async {
     final before = state.value;
     if (before == null) return;
-    state = AsyncData([for (final conversation in before) if (conversation.id != conversationId) conversation]);
+    state = AsyncData([
+      for (final conversation in before)
+        if (conversation.id != conversationId) conversation,
+    ]);
     try {
       await ref.read(chatApiProvider).deleteConversation(conversationId);
     } catch (_) {

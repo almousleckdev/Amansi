@@ -1,14 +1,11 @@
 import { Client, ReconnectionTimeMode } from "@stomp/stompjs";
 import { ApiError } from "@/types/api-error";
+import { realtimeSocketUrl } from "@/lib/realtime/realtime-socket-url";
+import { SOCKET_FIRST_RETRY_MS, SOCKET_HEARTBEAT_MS, SOCKET_LONGEST_RETRY_MS } from "@/lib/realtime/reconnect-timing";
 import { fetchChatTicket } from "./chat-api";
 import type { ChatRole } from "./chat-role";
-import { chatSocketUrl } from "./chat-socket-url";
 import { parseChatEvent } from "./parse-chat-event";
 import type { ChatSocketListener } from "./chat-socket-listener";
-
-const HEARTBEAT_MS = 10_000;
-const FIRST_RETRY_MS = 1_000;
-const LONGEST_RETRY_MS = 30_000;
 
 export class ChatSocket {
   private client: Client | null = null;
@@ -39,15 +36,15 @@ export class ChatSocket {
   start(): void {
     if (this.client) return;
     const client = new Client({
-      reconnectDelay: FIRST_RETRY_MS,
-      maxReconnectDelay: LONGEST_RETRY_MS,
+      reconnectDelay: SOCKET_FIRST_RETRY_MS,
+      maxReconnectDelay: SOCKET_LONGEST_RETRY_MS,
       reconnectTimeMode: ReconnectionTimeMode.EXPONENTIAL,
-      heartbeatIncoming: HEARTBEAT_MS,
-      heartbeatOutgoing: HEARTBEAT_MS,
+      heartbeatIncoming: SOCKET_HEARTBEAT_MS,
+      heartbeatOutgoing: SOCKET_HEARTBEAT_MS,
       beforeConnect: async () => {
         try {
           const ticket = await fetchChatTicket();
-          client.brokerURL = chatSocketUrl(this.apiBaseUrl, ticket.endpoint);
+          client.brokerURL = realtimeSocketUrl(this.apiBaseUrl, ticket.endpoint);
           client.connectHeaders = { ticket: ticket.ticket };
           this.partyTopic = ticket.partyTopic;
         } catch (failure) {

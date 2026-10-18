@@ -15,6 +15,7 @@ import com.amansi.chat.domain.OrderChatContextProvider;
 import com.amansi.chat.domain.ParticipantStateRepository;
 import com.amansi.platform.api.RateLimitedException;
 import com.amansi.platform.api.ResourceNotFoundException;
+import com.amansi.platform.transaction.AfterCommit;
 import com.amansi.sharedkernel.RateLimiter;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;

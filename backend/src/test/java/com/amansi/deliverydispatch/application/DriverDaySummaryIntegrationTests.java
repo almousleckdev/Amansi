@@ -4,6 +4,7 @@ import com.amansi.deliverydispatch.domain.DeliveryStatus;
 import com.amansi.deliverydispatch.domain.DeliveryTaskRepository;
 import com.amansi.deliverydispatch.domain.DriverLocationStore;
 import com.amansi.driveridentity.domain.DriverAccountRepository;
+import com.amansi.testsupport.DriverFixes;
 import com.amansi.testsupport.DispatchScenario;
 import com.amansi.testsupport.MutableClock;
 import com.amansi.testsupport.MutableClockConfiguration;
@@ -33,6 +34,7 @@ class DriverDaySummaryIntegrationTests extends PostgresRedisIntegrationTest {
     @Autowired DispatchJob job;
     @Autowired DriverDeliveryService deliveries;
     @Autowired DriverPresenceService presence;
+    final DriverFixes fixes = new DriverFixes(() -> clock);
     @Autowired DriverDaySummaryService summary;
     @Autowired DriverLocationStore locations;
     @Autowired DriverAccountRepository accounts;
@@ -75,7 +77,7 @@ class DriverDaySummaryIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void onlineTimeCountsFromGoingOnlineUntilGoingOffline() {
-        presence.goOnline(driver, ONE_KM_AWAY);
+        presence.goOnline(driver, fixes.at(ONE_KM_AWAY));
         clock.advance(Duration.ofMinutes(30));
         assertThat(summary.today(driver).onlineSeconds()).isEqualTo(1800);
 
@@ -87,12 +89,12 @@ class DriverDaySummaryIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void goingOnlineTwiceKeepsOneSessionAndAddsUpSeveralSessions() {
-        presence.goOnline(driver, ONE_KM_AWAY);
-        presence.goOnline(driver, ONE_KM_AWAY);
+        presence.goOnline(driver, fixes.at(ONE_KM_AWAY));
+        presence.goOnline(driver, fixes.at(ONE_KM_AWAY));
         clock.advance(Duration.ofMinutes(10));
         presence.goOffline(driver);
         clock.advance(Duration.ofMinutes(5));
-        presence.goOnline(driver, ONE_KM_AWAY);
+        presence.goOnline(driver, fixes.at(ONE_KM_AWAY));
         clock.advance(Duration.ofMinutes(15));
 
         assertThat(summary.today(driver).onlineSeconds()).isEqualTo(25 * 60);
@@ -100,9 +102,9 @@ class DriverDaySummaryIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void aDriverWhoStopsSendingLocationStopsCountingAfterTheHeartbeatTimeout() {
-        presence.goOnline(driver, ONE_KM_AWAY);
+        presence.goOnline(driver, fixes.at(ONE_KM_AWAY));
         clock.advance(Duration.ofMinutes(10));
-        presence.reportLocation(driver, ONE_KM_AWAY);
+        presence.reportLocation(driver, fixes.at(ONE_KM_AWAY));
         clock.advance(Duration.ofMinutes(10));
 
         redisForgetsPosition();
@@ -116,12 +118,12 @@ class DriverDaySummaryIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void sendingLocationAgainAfterALapseOpensANewSession() {
-        presence.goOnline(driver, ONE_KM_AWAY);
+        presence.goOnline(driver, fixes.at(ONE_KM_AWAY));
         redisForgetsPosition();
         job.runOnce();
         clock.advance(Duration.ofMinutes(5));
 
-        presence.reportLocation(driver, ONE_KM_AWAY);
+        presence.reportLocation(driver, fixes.at(ONE_KM_AWAY));
         clock.advance(Duration.ofMinutes(5));
 
         assertThat(summary.today(driver).onlineSeconds()).isBetween(5 * 60L, 5 * 60L + 5);
@@ -129,7 +131,7 @@ class DriverDaySummaryIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void deliveriesAndEarningsCountOnlyTodaysCompletedDeliveries() {
-        presence.goOnline(driver, ONE_KM_AWAY);
+        presence.goOnline(driver, fixes.at(ONE_KM_AWAY));
         deliverOne();
         deliverOne();
 
@@ -147,7 +149,7 @@ class DriverDaySummaryIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void anotherDriversDeliveriesAreNotCounted() {
-        presence.goOnline(driver, ONE_KM_AWAY);
+        presence.goOnline(driver, fixes.at(ONE_KM_AWAY));
         deliverOne();
 
         assertThat(summary.today(scenario.approvedDriver()).deliveries()).isZero();

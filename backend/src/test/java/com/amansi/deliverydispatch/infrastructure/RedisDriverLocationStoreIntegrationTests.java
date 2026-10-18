@@ -1,6 +1,7 @@
 package com.amansi.deliverydispatch.infrastructure;
 
 import com.amansi.deliverydispatch.domain.DispatchPolicy;
+import com.amansi.deliverydispatch.domain.DriverFix;
 import com.amansi.deliverydispatch.domain.NearbyDriver;
 import com.amansi.sharedkernel.GeoPoint;
 import com.amansi.testsupport.PostgresRedisIntegrationTest;
@@ -13,7 +14,13 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Random;
 import java.util.UUID;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.IntStream;
 
 import static com.amansi.testsupport.DispatchScenario.FAR_AWAY;
 import static com.amansi.testsupport.DispatchScenario.ONE_KM_AWAY;
@@ -35,6 +42,10 @@ class RedisDriverLocationStoreIntegrationTests extends PostgresRedisIntegrationT
         SharedContainers.flushRedis();
     }
 
+    private static DriverFix fixAt(GeoPoint point, Instant recordedAt) {
+        return new DriverFix(point, 10, recordedAt, null, null, false);
+    }
+
     private RedisDriverLocationStore storeWithHeartbeat(Duration heartbeat) {
         return new RedisDriverLocationStore(redis, new DispatchPolicy(
             10_000, Duration.ofSeconds(30), 3, Duration.ofMinutes(10), heartbeat, 5, 20, 200));
@@ -45,7 +56,7 @@ class RedisDriverLocationStoreIntegrationTests extends PostgresRedisIntegrationT
         var store = storeWithHeartbeat(Duration.ofSeconds(90));
         var driver = UUID.randomUUID();
 
-        store.report(driver, ONE_KM_AWAY, NOW);
+        store.report(driver, fixAt(ONE_KM_AWAY, NOW));
 
         var position = store.positionOf(driver).orElseThrow();
         assertThat(position.point().latitude()).isEqualTo(ONE_KM_AWAY.latitude());
@@ -59,8 +70,8 @@ class RedisDriverLocationStoreIntegrationTests extends PostgresRedisIntegrationT
         var store = storeWithHeartbeat(Duration.ofSeconds(90));
         var driver = UUID.randomUUID();
 
-        store.report(driver, ONE_KM_AWAY, NOW);
-        store.report(driver, TWO_KM_AWAY, NOW.plusSeconds(10));
+        store.report(driver, fixAt(ONE_KM_AWAY, NOW));
+        store.report(driver, fixAt(TWO_KM_AWAY, NOW.plusSeconds(10)));
 
         assertThat(store.positionOf(driver).orElseThrow().point().latitude()).isEqualTo(TWO_KM_AWAY.latitude());
         assertThat(store.nearest(RESTAURANT, 10_000, 10)).hasSize(1);
@@ -73,10 +84,10 @@ class RedisDriverLocationStoreIntegrationTests extends PostgresRedisIntegrationT
         var mid = UUID.randomUUID();
         var far = UUID.randomUUID();
         var outside = UUID.randomUUID();
-        store.report(far, THREE_KM_AWAY, NOW);
-        store.report(near, ONE_KM_AWAY, NOW);
-        store.report(mid, TWO_KM_AWAY, NOW);
-        store.report(outside, FAR_AWAY, NOW);
+        store.report(far, fixAt(THREE_KM_AWAY, NOW));
+        store.report(near, fixAt(ONE_KM_AWAY, NOW));
+        store.report(mid, fixAt(TWO_KM_AWAY, NOW));
+        store.report(outside, fixAt(FAR_AWAY, NOW));
 
         var found = store.nearest(RESTAURANT, 10_000, 10);
 
@@ -91,11 +102,11 @@ class RedisDriverLocationStoreIntegrationTests extends PostgresRedisIntegrationT
         var store = storeWithHeartbeat(Duration.ofSeconds(1));
         var silent = UUID.randomUUID();
         var active = UUID.randomUUID();
-        store.report(silent, ONE_KM_AWAY, NOW);
-        store.report(active, TWO_KM_AWAY, NOW);
+        store.report(silent, fixAt(ONE_KM_AWAY, NOW));
+        store.report(active, fixAt(TWO_KM_AWAY, NOW));
 
         Thread.sleep(1200);
-        store.report(active, TWO_KM_AWAY, NOW.plusSeconds(2));
+        store.report(active, fixAt(TWO_KM_AWAY, NOW.plusSeconds(2)));
 
         assertThat(store.positionOf(silent)).isEmpty();
         assertThat(store.nearest(RESTAURANT, 10_000, 10)).extracting(NearbyDriver::driverId).containsExactly(active);
@@ -106,11 +117,97 @@ class RedisDriverLocationStoreIntegrationTests extends PostgresRedisIntegrationT
     void forgettingADriverRemovesThemEverywhere() {
         var store = storeWithHeartbeat(Duration.ofSeconds(90));
         var driver = UUID.randomUUID();
-        store.report(driver, ONE_KM_AWAY, NOW);
+        store.report(driver, fixAt(ONE_KM_AWAY, NOW));
 
         store.forget(driver);
 
         assertThat(store.positionOf(driver)).isEmpty();
         assertThat(store.nearest(RESTAURANT, 10_000, 10)).isEmpty();
+    }
+
+    @Test
+    void anOlderFixNeverReplacesANewerOne() {
+        var store = storeWithHeartbeat(Duration.ofSeconds(90));
+        var driver = UUID.randomUUID();
+        store.report(driver, fixAt(TWO_KM_AWAY, NOW.plusSeconds(10)));
+
+        var accepted = store.report(driver, fixAt(ONE_KM_AWAY, NOW));
+
+        assertThat(accepted).isFalse();
+        var position = store.positionOf(driver).orElseThrow();
+        assertThat(position.point().latitude()).isEqualTo(TWO_KM_AWAY.latitude());
+        assertThat(position.reportedAt()).isEqualTo(NOW.plusSeconds(10));
+    }
+
+    @Test
+    void aFixWithTheSameTimeIsIgnored() {
+        var store = storeWithHeartbeat(Duration.ofSeconds(90));
+        var driver = UUID.randomUUID();
+        store.report(driver, fixAt(ONE_KM_AWAY, NOW));
+
+        assertThat(store.report(driver, fixAt(TWO_KM_AWAY, NOW))).isFalse();
+        assertThat(store.positionOf(driver).orElseThrow().point().latitude()).isEqualTo(ONE_KM_AWAY.latitude());
+    }
+
+    @Test
+    void aFixLessThanOneSecondAfterTheLastIsIgnoredAndOneSecondIsAccepted() {
+        var store = storeWithHeartbeat(Duration.ofSeconds(90));
+        var driver = UUID.randomUUID();
+        store.report(driver, fixAt(ONE_KM_AWAY, NOW));
+
+        assertThat(store.report(driver, fixAt(TWO_KM_AWAY, NOW.plusMillis(999)))).isFalse();
+        assertThat(store.report(driver, fixAt(TWO_KM_AWAY, NOW.plusMillis(1000)))).isTrue();
+        assertThat(store.positionOf(driver).orElseThrow().point().latitude()).isEqualTo(TWO_KM_AWAY.latitude());
+    }
+
+    @Test
+    void concurrentFixesLeaveTheNewestOneWithItsOwnPosition() throws Exception {
+        var store = storeWithHeartbeat(Duration.ofSeconds(90));
+        var driver = UUID.randomUUID();
+        var count = 120;
+        var order = new ArrayList<Integer>(IntStream.range(0, count).boxed().toList());
+        Collections.shuffle(order, new Random(7));
+        var pool = Executors.newFixedThreadPool(8);
+        try {
+            var futures = order.stream().map(index -> pool.submit(() -> store.report(
+                driver, fixAt(GeoPoint.of(12.0 + index / 1000.0, -8.0), NOW.plusSeconds(2L * index))))).toList();
+            for (var future : futures) {
+                future.get(10, TimeUnit.SECONDS);
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+
+        var position = store.positionOf(driver).orElseThrow();
+        assertThat(position.reportedAt()).isEqualTo(NOW.plusSeconds(2L * (count - 1)));
+        assertThat(position.point().latitude()).isEqualTo(12.0 + (count - 1) / 1000.0);
+        assertThat(store.nearest(GeoPoint.of(12.0 + (count - 1) / 1000.0, -8.0), 100, 10)).hasSize(1);
+    }
+
+    @Test
+    void onlyTheCurrentPositionIsKeptNeverAHistory() {
+        var store = storeWithHeartbeat(Duration.ofSeconds(90));
+        var driver = UUID.randomUUID();
+        for (var index = 0; index < 50; index++) {
+            store.report(driver, fixAt(ONE_KM_AWAY, NOW.plusSeconds(2L * index)));
+        }
+
+        assertThat(redis.keys("*")).containsExactlyInAnyOrder(
+            "dispatch:driver-locations", "dispatch:driver-position:" + driver);
+        assertThat(redis.opsForGeo().search("dispatch:driver-locations",
+            org.springframework.data.redis.domain.geo.GeoReference.fromCoordinate(ONE_KM_AWAY.longitude(), ONE_KM_AWAY.latitude()),
+            new org.springframework.data.geo.Distance(1, org.springframework.data.redis.connection.RedisGeoCommands.DistanceUnit.METERS)).getContent())
+            .hasSize(1);
+    }
+
+    @Test
+    void theStoredPositionExpiresWithTheHeartbeatTimeout() {
+        var store = storeWithHeartbeat(Duration.ofSeconds(90));
+        var driver = UUID.randomUUID();
+        store.report(driver, fixAt(ONE_KM_AWAY, NOW));
+
+        var remaining = redis.getExpire("dispatch:driver-position:" + driver, TimeUnit.MILLISECONDS);
+
+        assertThat(remaining).isBetween(1L, 90_000L);
     }
 }

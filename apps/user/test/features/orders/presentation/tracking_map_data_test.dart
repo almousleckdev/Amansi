@@ -45,6 +45,7 @@ void main() {
 
   test('reads the road route of the tracking response', () {
     final tracking = TrackingDto.fromJson({
+      'id': 'delivery-1',
       'status': 'EN_ROUTE_TO_VENDOR',
       'route': [
         {'latitude': 12.66, 'longitude': -8.02},
@@ -56,10 +57,10 @@ void main() {
   });
 
   test('a tracking response without a route has none', () {
-    expect(TrackingDto.fromJson({'status': 'ASSIGNED'}).route, isEmpty);
+    expect(TrackingDto.fromJson({'id': 'delivery-1', 'status': 'ASSIGNED'}).route, isEmpty);
   });
 
   test('understands a delivery cancelled by the customer', () {
-    expect(TrackingDto.fromJson({'status': 'CANCELLED'}).status.hasBeenPickedUp, isFalse);
+    expect(TrackingDto.fromJson({'id': 'delivery-1', 'status': 'CANCELLED'}).status.hasBeenPickedUp, isFalse);
   });
 }
