@@ -44,13 +44,14 @@ public class DispatchService {
     private final DriverAvailabilityService availability;
     private final DispatchPolicy policy;
     private final Clock clock;
+    private final DeliveryTaskWriter writer;
     private final ApplicationEventPublisher events;
     private final RandomGenerator random = new SecureRandom();
 
     public DispatchService(
             DeliveryTaskRepository tasks, DeliveryOfferRepository offers, DeliveryAssignmentRepository assignments,
             DriverLocationStore locations, DriverAvailabilityService availability, DispatchPolicy policy,
-            Clock clock, ApplicationEventPublisher events) {
+            Clock clock, ApplicationEventPublisher events, DeliveryTaskWriter writer) {
         this.tasks = tasks;
         this.offers = offers;
         this.assignments = assignments;
@@ -59,6 +60,7 @@ public class DispatchService {
         this.policy = policy;
         this.clock = clock;
         this.events = events;
+        this.writer = writer;
     }
 
     @Transactional
@@ -86,7 +88,7 @@ public class DispatchService {
             var driverId = task.driverId();
             var now = clock.instant();
             task.cancel(now);
-            saveTask(task);
+            writer.save(task);
             offers.withdrawAll(task.id(), now);
             if (driverId != null) {
                 assignments.close(task.id(), AssignmentOutcome.RELEASED, ORDER_CANCELLED_REASON, now);
@@ -106,7 +108,7 @@ public class DispatchService {
                     current.point(), details.landmark(), details.street(), details.neighborhood(), details.city(),
                     details.buildingDetails(), details.note(), details.recipientName(), details.recipientPhone()),
                 clock.instant());
-            saveTask(task);
+            writer.save(task);
         });
     }
 
@@ -135,7 +137,7 @@ public class DispatchService {
         }
         availability.claim(driverId);
         task.assignTo(driverId, now);
-        saveTask(task);
+        writer.save(task);
         offers.save(offer);
         offers.withdrawOthers(task.id(), offer.id(), now);
         assignments.open(task.id(), driverId, now);
@@ -170,7 +172,7 @@ public class DispatchService {
             events.publishEvent(new DeliveryOfferMade(
                 offer.id(), offer.driverId(), task.pickup().name(), offer.pickupDistanceMeters(), offer.expiresAt()));
             task.recordOffer(now);
-            saveTask(task);
+            writer.save(task);
         }, () -> {
             if (task.hasWaitedLongerThan(policy.noDriverTimeout(), now)) {
                 failDispatch(task);
@@ -180,7 +182,7 @@ public class DispatchService {
 
     private void failDispatch(DeliveryTask task) {
         task.failDispatch(clock.instant());
-        saveTask(task);
+        writer.save(task);
         events.publishEvent(new DispatchFailed(
             task.id(), task.orderId(), task.orderReference(), task.businessId(), task.pickup().name()));
     }
@@ -205,11 +207,6 @@ public class DispatchService {
             .orElseThrow(() -> new ResourceNotFoundException("delivery request not found"));
     }
 
-    private void saveTask(DeliveryTask task) {
-        if (!tasks.save(task)) {
-            throw new ConflictException("the delivery changed while it was being updated, please refresh");
-        }
-    }
 
     List<UUID> unassignedTaskIds() {
         return tasks.findUnassignedIds();

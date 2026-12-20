@@ -35,7 +35,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       <section className="bg-mist py-20 sm:py-28">
         <Container className="grid items-center gap-12 lg:grid-cols-2">
           <div className="rounded-[32px] bg-white p-10 ring-1 ring-line">
-            <Image src="/brand/logo.png" alt="Amansi" width={677} height={369} className="mx-auto h-auto w-full max-w-md" />
+            <Image src="/brand/logo.png" alt="Naddina" width={677} height={369} className="mx-auto h-auto w-full max-w-md" />
           </div>
           <SectionHeading title={about.name.title} body={about.name.body} />
         </Container>

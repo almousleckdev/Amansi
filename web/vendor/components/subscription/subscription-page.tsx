@@ -24,7 +24,7 @@ export function SubscriptionPage() {
     <div className="flex flex-1 flex-col gap-5">
       <PageHeader
         title="Subscription"
-        description="Every restaurant pays a monthly subscription to Amansi. It is separate from your order earnings."
+        description="Every restaurant pays a monthly subscription to Naddina. It is separate from your order earnings."
       />
 
       {query.isLoading ? <Skeleton className="h-40 w-full rounded-2xl" /> : null}
@@ -53,7 +53,7 @@ export function SubscriptionPage() {
           </div>
 
           <p className="max-w-prose text-sm text-muted-foreground">
-            To pay, contact Amansi. Once your payment is recorded your next due date moves forward and, if your restaurant was
+            To pay, contact Naddina. Once your payment is recorded your next due date moves forward and, if your restaurant was
             suspended for an unpaid subscription, it is reactivated straight away.
           </p>
 

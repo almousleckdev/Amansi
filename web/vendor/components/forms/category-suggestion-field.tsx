@@ -26,7 +26,7 @@ export function CategorySuggestionField({
     <div className="flex flex-col gap-2">
       <p className="text-sm font-medium">Suggest a category</p>
       <p className="text-xs text-muted-foreground">
-        Can&apos;t find yours? Suggest it and the Amansi team will review it before it becomes available.
+        Can&apos;t find yours? Suggest it and the Naddina team will review it before it becomes available.
       </p>
       <div className="flex gap-2">
         <Input

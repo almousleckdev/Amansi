@@ -12,6 +12,7 @@ import com.amansi.platformadmin.domain.RoleRepository;
 import com.amansi.driveridentity.domain.DriverAccountRepository;
 import com.amansi.testsupport.AdminTokens;
 import com.amansi.testsupport.DispatchScenario;
+import com.amansi.testsupport.DriverFixes;
 import com.amansi.testsupport.PostgresRedisIntegrationTest;
 import com.amansi.testsupport.SharedContainers;
 import com.amansi.testsupport.StorefrontSeed;
@@ -30,6 +31,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -75,6 +77,7 @@ class DeliveryControllersIntegrationTests extends PostgresRedisIntegrationTest {
     @Autowired AdminUserRepository adminUserRepository;
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired Clock clock;
+    final DriverFixes fixes = new DriverFixes(() -> clock);
 
     StorefrontSeed seed;
     DispatchScenario scenario;
@@ -116,7 +119,12 @@ class DeliveryControllersIntegrationTests extends PostgresRedisIntegrationTest {
     }
 
     private String location(double latitude, double longitude) {
-        return "{\"latitude\":" + latitude + ",\"longitude\":" + longitude + "}";
+        return fix(latitude, longitude, 10, fixes.nextInstant(), false);
+    }
+
+    private static String fix(double latitude, double longitude, double accuracy, Instant recordedAt, boolean mocked) {
+        return "{\"latitude\":" + latitude + ",\"longitude\":" + longitude + ",\"accuracyMeters\":" + accuracy
+            + ",\"recordedAt\":\"" + recordedAt + "\",\"mocked\":" + mocked + "}";
     }
 
     private void goOnlineAt(double latitude, double longitude) throws Exception {
@@ -189,6 +197,87 @@ class DeliveryControllersIntegrationTests extends PostgresRedisIntegrationTest {
         mockMvc.perform(json(post(DRIVER + "/presence/online"), driver, "{}")).andExpect(status().isBadRequest());
         mockMvc.perform(json(put(DRIVER + "/presence/location"), driver, location(12.6, -8.0)))
             .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("DRIVER_OFFLINE"));
+    }
+
+    @Test
+    void aSimulatedLocationIsRefusedWithAnExplicitCode() throws Exception {
+        goOnlineAt(12.6482, -8.0029);
+
+        mockMvc.perform(json(put(DRIVER + "/presence/location"), driver, fix(12.65, -8.0, 10, fixes.nextInstant(), true)))
+            .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("LOCATION_MOCKED"));
+        mockMvc.perform(get(DRIVER + "/presence").header("Authorization", driver))
+            .andExpect(jsonPath("$.position.latitude").value(12.6482));
+    }
+
+    @Test
+    void aFixFromAPhoneClockFarFromTheServerIsRefused() throws Exception {
+        goOnlineAt(12.6482, -8.0029);
+        var tooOld = clock.instant().minusSeconds(121);
+        var tooNew = clock.instant().plusSeconds(121);
+
+        mockMvc.perform(json(put(DRIVER + "/presence/location"), driver, fix(12.65, -8.0, 10, tooOld, false)))
+            .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("LOCATION_CLOCK_SKEW"));
+        mockMvc.perform(json(put(DRIVER + "/presence/location"), driver, fix(12.65, -8.0, 10, tooNew, false)))
+            .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("LOCATION_CLOCK_SKEW"));
+    }
+
+    @Test
+    void anInaccurateFixIsAnsweredButDoesNotMoveTheDriver() throws Exception {
+        goOnlineAt(12.6482, -8.0029);
+
+        mockMvc.perform(json(put(DRIVER + "/presence/location"), driver, fix(12.7, -8.1, 101, fixes.nextInstant(), false)))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.position.latitude").value(12.6482));
+    }
+
+    @Test
+    void anOlderFixIsAnsweredButDoesNotMoveTheDriverBackwards() throws Exception {
+        goOnlineAt(12.6482, -8.0029);
+        var newer = fixes.nextInstant().plusSeconds(10);
+        mockMvc.perform(json(put(DRIVER + "/presence/location"), driver, fix(12.66, -8.0, 10, newer, false)))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.position.latitude").value(12.66));
+
+        mockMvc.perform(json(put(DRIVER + "/presence/location"), driver, fix(12.65, -8.0, 10, newer.minusSeconds(5), false)))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.position.latitude").value(12.66));
+    }
+
+    @Test
+    void theAccuracyTheFixTimeAndTheMockFlagAreRequired() throws Exception {
+        goOnlineAt(12.6482, -8.0029);
+        var base = "\"latitude\":12.65,\"longitude\":-8.0";
+
+        mockMvc.perform(json(put(DRIVER + "/presence/location"), driver, "{" + base + ",\"recordedAt\":\"" + fixes.nextInstant() + "\",\"mocked\":false}"))
+            .andExpect(status().isBadRequest());
+        mockMvc.perform(json(put(DRIVER + "/presence/location"), driver, "{" + base + ",\"accuracyMeters\":10,\"mocked\":false}"))
+            .andExpect(status().isBadRequest());
+        mockMvc.perform(json(put(DRIVER + "/presence/location"), driver, "{" + base + ",\"accuracyMeters\":10,\"recordedAt\":\"" + fixes.nextInstant() + "\"}"))
+            .andExpect(status().isBadRequest());
+        mockMvc.perform(json(put(DRIVER + "/presence/location"), driver, fix(12.65, -8.0, 0, fixes.nextInstant(), false)))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void theExactBodyTheRiderAppSendsIsAcceptedWithItsMillisecondsSpeedAndHeading() throws Exception {
+        goOnlineAt(12.6482, -8.0029);
+        var recordedAt = fixes.nextInstant().truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString().replace("Z", ".000Z");
+        var body = "{\"latitude\":12.7,\"longitude\":-8.2,\"accuracyMeters\":5.0,\"recordedAt\":\"" + recordedAt
+            + "\",\"mocked\":false,\"speedMetersPerSecond\":6.5,\"headingDegrees\":270.0}";
+
+        mockMvc.perform(json(put(DRIVER + "/presence/location"), driver, body))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.position.latitude").value(12.7))
+            .andExpect(jsonPath("$.position.longitude").value(-8.2));
+    }
+
+    @Test
+    void aSpeedBelowZeroAndAHeadingAboveACircleAreRefused() throws Exception {
+        goOnlineAt(12.6482, -8.0029);
+        var recordedAt = fixes.nextInstant();
+        var base = "\"latitude\":12.7,\"longitude\":-8.2,\"accuracyMeters\":5,\"recordedAt\":\"" + recordedAt + "\",\"mocked\":false";
+
+        mockMvc.perform(json(put(DRIVER + "/presence/location"), driver, "{" + base + ",\"speedMetersPerSecond\":-1}"))
+            .andExpect(status().isBadRequest());
+        mockMvc.perform(json(put(DRIVER + "/presence/location"), driver, "{" + base + ",\"headingDegrees\":361}"))
+            .andExpect(status().isBadRequest());
     }
 
     @Test

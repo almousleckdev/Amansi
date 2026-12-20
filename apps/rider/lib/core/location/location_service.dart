@@ -1,3 +1,4 @@
+import 'background_tracking_notice.dart';
 import 'geo_position.dart';
 import 'location_permission_status.dart';
 
@@ -10,7 +11,7 @@ abstract interface class LocationService {
 
   Future<GeoPosition> currentPosition();
 
-  Stream<GeoPosition> positionStream();
+  Stream<GeoPosition> positionStream({BackgroundTrackingNotice? backgroundNotice});
 
   Future<void> openAppSettings();
 }

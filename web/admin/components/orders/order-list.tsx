@@ -63,7 +63,7 @@ export function OrderList() {
 
   return (
     <div className="flex flex-1 flex-col gap-5">
-      <PageHeader title="Orders" description="Every order placed on Amansi, across all restaurants." />
+      <PageHeader title="Orders" description="Every order placed on Naddina, across all restaurants." />
 
       <FilterBar
         search={

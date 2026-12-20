@@ -54,7 +54,7 @@ void main() {
     expect(find.byType(MyAccountScreen), findsOneWidget);
   });
 
-  testWidgets('asking for a copy of my data opens an email to the Amansi team', (tester) async {
+  testWidgets('asking for a copy of my data opens an email to the Naddina team', (tester) async {
     final external = FakeExternalActions();
     await tester.pumpWidget(_harness(external));
     await tester.pumpAndSettle();
@@ -64,7 +64,7 @@ void main() {
 
     final link = external.openedLinks.single;
     expect(link.scheme, 'mailto');
-    expect(link.path, 'info@amansi.com');
+    expect(link.path, 'info@naddinaexpress.com');
     expect(link.queryParameters['subject'], _l10n(tester).dataCopyRequestSubject);
   });
 
@@ -92,9 +92,9 @@ void main() {
     }
 
     expect(external.openedLinks.map((uri) => uri.toString()), [
-      'https://amansi.com/en/legal/privacy',
-      'https://amansi.com/en/legal/terms',
-      'https://amansi.com/en/legal/cookies',
+      'https://naddinaexpress.com/en/legal/privacy',
+      'https://naddinaexpress.com/en/legal/terms',
+      'https://naddinaexpress.com/en/legal/cookies',
     ]);
   });
 }

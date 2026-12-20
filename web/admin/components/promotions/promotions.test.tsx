@@ -165,7 +165,7 @@ describe("PromotionsPage", () => {
     );
   });
 
-  it("offers Go live on a draft of Amansi and Edit, but never Edit on a restaurant's promotion", async () => {
+  it("offers Go live on a draft of Naddina and Edit, but never Edit on a restaurant's promotion", async () => {
     mockList([
       promotion({ status: "DRAFT" }),
       promotion({ id: "p2", name: "Awa paused", owner: "VENDOR", funding: "VENDOR", status: "PAUSED" }),

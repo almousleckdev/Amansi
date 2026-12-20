@@ -30,7 +30,7 @@ void main() {
   testWidgets('shows every document with its state and expiry', (tester) async {
     await open(tester);
 
-    expect(find.text('Permis de conduire - Recto'), findsOneWidget);
+    expect(find.text('Permis de conduire recto'), findsOneWidget);
     expect(find.text('Expiré'), findsOneWidget);
     expect(find.text('Valide'), findsOneWidget);
     expect(find.text('Sans date d\'expiration'), findsWidgets);
@@ -41,7 +41,7 @@ void main() {
     await open(tester);
 
     expect(find.text('Envoyer un nouveau'), findsNWidgets(3));
-    expect(find.text('Carte d\'identité - Recto'), findsOneWidget);
+    expect(find.text('Carte d\'identité recto'), findsOneWidget);
   });
 
   testWidgets('uploading a new document asks for its expiry date and sends both', (tester) async {

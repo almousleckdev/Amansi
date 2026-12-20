@@ -43,6 +43,7 @@ public class DriverDeliveryService {
     private final TravelEstimator estimator;
     private final DispatchPolicy policy;
     private final Clock clock;
+    private final DeliveryTaskWriter writer;
     private final ApplicationEventPublisher events;
     private final DeliveryCompletionRecorder completion;
     private final ArrivalGeofence geofence;
@@ -53,7 +54,7 @@ public class DriverDeliveryService {
             DriverLocationStore locations, DriverAvailabilityService availability,
             DispatchService dispatch, TravelEstimator estimator, DispatchPolicy policy, Clock clock,
             ApplicationEventPublisher events, DeliveryCompletionRecorder completion,
-            ArrivalGeofence geofence, DeliveryPartyDirectory parties) {
+            ArrivalGeofence geofence, DeliveryPartyDirectory parties, DeliveryTaskWriter writer) {
         this.tasks = tasks;
         this.offers = offers;
         this.assignments = assignments;
@@ -67,6 +68,7 @@ public class DriverDeliveryService {
         this.completion = completion;
         this.geofence = geofence;
         this.parties = parties;
+        this.writer = writer;
     }
 
     @Transactional(readOnly = true)
@@ -97,7 +99,7 @@ public class DriverDeliveryService {
         }
         var before = task.status();
         task.advance(expected, clock.instant());
-        save(task);
+        writer.save(task);
         if (task.status() != before) {
             milestoneOf(task.status()).ifPresent(milestone -> events.publishEvent(
                 new DeliveryMilestoneReached(task.customerId(), task.orderReference(), milestone)));
@@ -119,7 +121,7 @@ public class DriverDeliveryService {
         var now = clock.instant();
         var failuresBefore = task.deliveryCodeFailures();
         var result = task.complete(code, policy.maxCodeFailures(), now);
-        save(task);
+        writer.save(task);
         if (result == CompletionResult.LOCKED && failuresBefore < policy.maxCodeFailures()) {
             events.publishEvent(lockedEventOf(task, driverId, now));
         }
@@ -138,7 +140,7 @@ public class DriverDeliveryService {
         var task = ownTask(driverId, tasks.findByIdForUpdate(taskId));
         var now = clock.instant();
         task.release(now);
-        save(task);
+        writer.save(task);
         assignments.close(task.id(), AssignmentOutcome.RELEASED, normalized, now);
         availability.release(driverId);
         dispatch.offerTo(task);
@@ -203,9 +205,4 @@ public class DriverDeliveryService {
             .orElseThrow(() -> new ResourceNotFoundException("delivery not found"));
     }
 
-    private void save(DeliveryTask task) {
-        if (!tasks.save(task)) {
-            throw new ConflictException("the delivery changed while it was being updated, please refresh");
-        }
-    }
 }

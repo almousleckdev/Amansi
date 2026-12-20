@@ -436,7 +436,7 @@ coupon the customer entered, so the customer is told why.
 
 1. **Customer A** opens Profile → *Invite a Friend*. The backend returns A's active invitation (or
    creates one if A is allowed to, §3.5). The app shows a QR code and a share link:
-   `https://amansi.app/r/<token>` (and the short code for manual entry). The token is a 256-bit
+   `https://naddinaexpress.com/r/<token>` (and the short code for manual entry). The token is a 256-bit
    random value shown only in the link; the database holds only its hash.
 2. **Customer B** opens the link/scans the QR. Before B has an account the app stores the token; at
    registration (or at first sign-in if B has no earlier paid order) the app calls

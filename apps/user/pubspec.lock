@@ -44,6 +44,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  amansi_realtime:
+    dependency: "direct main"
+    description:
+      path: "../../packages/realtime"
+      relative: true
+    source: path
+    version: "0.1.0"
   archive:
     dependency: transitive
     description:

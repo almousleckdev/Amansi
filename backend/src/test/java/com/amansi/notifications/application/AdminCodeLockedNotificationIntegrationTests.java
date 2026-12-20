@@ -11,6 +11,7 @@ import com.amansi.notifications.domain.NotificationType;
 import com.amansi.platformadmin.domain.AdminUser;
 import com.amansi.platformadmin.domain.AdminUserRepository;
 import com.amansi.sharedkernel.PageRequest;
+import com.amansi.testsupport.DriverFixes;
 import com.amansi.testsupport.DispatchScenario;
 import com.amansi.testsupport.PostgresRedisIntegrationTest;
 import com.amansi.testsupport.SharedContainers;
@@ -21,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -36,6 +38,8 @@ class AdminCodeLockedNotificationIntegrationTests extends PostgresRedisIntegrati
     @Autowired DispatchService dispatch;
     @Autowired DriverDeliveryService deliveries;
     @Autowired DriverPresenceService presence;
+    @Autowired Clock clock;
+    final DriverFixes fixes = new DriverFixes(() -> clock);
     @Autowired DeliveryTaskRepository tasks;
     @Autowired DriverAccountRepository accounts;
     @Autowired AdminUserRepository admins;
@@ -59,7 +63,7 @@ class AdminCodeLockedNotificationIntegrationTests extends PostgresRedisIntegrati
 
     @Test
     void lockingTheDeliveryCodeNotifiesEveryActiveAdminOnceWithTheOrderVendorCustomerAndRider() {
-        presence.goOnline(driverId, ONE_KM_AWAY);
+        presence.goOnline(driverId, fixes.at(ONE_KM_AWAY));
         var event = scenario.readyOrder(UUID.randomUUID(), Instant.now());
         dispatch.createTaskFor(event);
         var task = tasks.findByOrderId(event.orderId()).orElseThrow();

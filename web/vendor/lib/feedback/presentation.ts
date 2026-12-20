@@ -3,8 +3,8 @@ import type { FeedbackTopic } from "./feedback-topic";
 
 export const FEEDBACK_KIND_CHOICES: { value: FeedbackKind; label: string; hint: string }[] = [
   { value: "ISSUE", label: "Report a problem", hint: "Something is broken or went wrong." },
-  { value: "IMPROVEMENT", label: "Suggest an improvement", hint: "Something that would make Amansi better for you." },
-  { value: "REVIEW", label: "Rate Amansi", hint: "Tell us how the platform works for your restaurant." },
+  { value: "IMPROVEMENT", label: "Suggest an improvement", hint: "Something that would make Naddina better for you." },
+  { value: "REVIEW", label: "Rate Naddina", hint: "Tell us how the platform works for your restaurant." },
 ];
 
 export const FEEDBACK_TOPIC_LABELS: Record<FeedbackTopic, string> = {

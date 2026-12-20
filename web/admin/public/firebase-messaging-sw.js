@@ -1,4 +1,4 @@
-const FALLBACK_TITLE = "Amansi";
+const FALLBACK_TITLE = "Naddina";
 const ICON_PATH = "/logo/icon.png";
 
 function readData(event) {

@@ -44,7 +44,7 @@ export function CategoryRequestDialog({ onClose }: { onClose: () => void }) {
           <DialogHeader>
             <DialogTitle>Request a category</DialogTitle>
             <DialogDescription>
-              Can&apos;t find the category you need? Ask the Amansi team to add it. You will see the outcome on this page.
+              Can&apos;t find the category you need? Ask the Naddina team to add it. You will see the outcome on this page.
             </DialogDescription>
           </DialogHeader>
 

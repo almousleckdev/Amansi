@@ -10,7 +10,7 @@ export default function NotFound() {
         This page does not exist. · Cette page n&apos;existe pas.
       </p>
       <Link href="/" className="mt-8 inline-flex rounded-full bg-forest-900 px-5 py-2.5 text-sm font-semibold text-white">
-        Amansi
+        Naddina
       </Link>
     </Container>
   );

@@ -104,7 +104,7 @@ void main() {
     expect(container.read(riderTabProvider), RiderTab.home);
   });
 
-  testWidgets('tapping a push about a delivery Amansi assigned or unlocked brings the rider to the home tab', (
+  testWidgets('tapping a push about a delivery Naddina assigned or unlocked brings the rider to the home tab', (
     tester,
   ) async {
     await openShell(tester);

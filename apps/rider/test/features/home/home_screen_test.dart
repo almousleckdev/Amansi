@@ -14,6 +14,8 @@ import 'package:rider_app/features/dispatch/data/day_summary_dto.dart';
 import 'package:rider_app/features/dispatch/data/delivery_dto.dart';
 import 'package:rider_app/features/dispatch/data/offer_dto.dart';
 import 'package:rider_app/features/dispatch/data/presence_dto.dart';
+import 'package:rider_app/features/dispatch/presentation/providers/location_problem.dart';
+import 'package:rider_app/features/dispatch/presentation/providers/location_problem_provider.dart';
 import 'package:rider_app/features/home/presentation/screens/home_screen.dart';
 import 'package:rider_app/features/home/presentation/widgets/chat_bell.dart';
 import 'package:rider_app/features/home/presentation/widgets/notification_bell.dart';
@@ -40,7 +42,7 @@ void main() {
     }
   }
 
-  testWidgets('the chat button opens the messages with Amansi Support first', (tester) async {
+  testWidgets('the chat button opens the messages with Naddina Support first', (tester) async {
     app.chatApi.list = [chatConversation(id: 'support', isSupport: true)];
     await app.pump(tester, const HomeScreen());
     await settle(tester);
@@ -50,7 +52,7 @@ void main() {
     await settle(tester);
 
     expect(find.byType(ChatListScreen), findsOneWidget);
-    expect(find.text('Amansi Support'), findsOneWidget);
+    expect(find.text('Naddina Support'), findsOneWidget);
   });
 
   testWidgets('the chat button shows how many messages are unread', (tester) async {
@@ -104,6 +106,87 @@ void main() {
       expect(find.text('Aucune demande pour le moment'), findsNothing);
     });
 
+    testWidgets('the first time online a dialog explains that the position is shared during deliveries', (
+      tester,
+    ) async {
+      await app.pump(tester, const HomeScreen(), preferences: {'amansi.driver.location_disclosure_accepted': false});
+      await settle(tester);
+
+      await tester.tap(find.text('Hors ligne'));
+      await settle(tester);
+
+      expect(find.text('Partager votre position'), findsOneWidget);
+      expect(find.textContaining('même quand l\'application est fermée'), findsOneWidget);
+      expect(app.repository.calls.where((call) => call.startsWith('goOnline')), isEmpty);
+
+      await tester.tap(find.text('J\'ai compris'));
+      await settle(tester);
+
+      expect(app.repository.calls, contains('goOnline:12.64,-8.0'));
+      expect(find.text('En ligne'), findsOneWidget);
+    });
+
+    testWidgets('refusing the explanation keeps the driver offline and asks nothing from the phone', (tester) async {
+      await app.pump(tester, const HomeScreen(), preferences: {'amansi.driver.location_disclosure_accepted': false});
+      await settle(tester);
+
+      await tester.tap(find.text('Hors ligne'));
+      await settle(tester);
+      await tester.tap(find.text('Annuler'));
+      await settle(tester);
+
+      expect(app.repository.calls.where((call) => call.startsWith('goOnline')), isEmpty);
+      expect(app.location.requests, 0);
+      expect(find.text('Hors ligne'), findsOneWidget);
+    });
+
+    testWidgets('the explanation is shown only once', (tester) async {
+      await app.pump(tester, const HomeScreen(), preferences: {'amansi.driver.location_disclosure_accepted': false});
+      await settle(tester);
+      await tester.tap(find.text('Hors ligne'));
+      await settle(tester);
+      await tester.tap(find.text('J\'ai compris'));
+      await settle(tester);
+      await tester.tap(find.text('En ligne'));
+      await settle(tester);
+
+      await tester.tap(find.text('Hors ligne'));
+      await settle(tester);
+
+      expect(find.text('Partager votre position'), findsNothing);
+      expect(find.text('En ligne'), findsOneWidget);
+    });
+
+    testWidgets('a simulated location is explained on the home screen', (tester) async {
+      await app.pump(
+        tester,
+        const HomeScreen(),
+        extraOverrides: [locationProblemProvider.overrideWith((ref) => LocationProblem.mockedLocation)],
+      );
+      await settle(tester);
+
+      expect(find.textContaining('position simulée'), findsOneWidget);
+    });
+
+    testWidgets('a wrong phone clock is explained on the home screen', (tester) async {
+      await app.pump(
+        tester,
+        const HomeScreen(),
+        extraOverrides: [locationProblemProvider.overrideWith((ref) => LocationProblem.wrongPhoneClock)],
+      );
+      await settle(tester);
+
+      expect(find.textContaining('date et l\'heure'), findsOneWidget);
+    });
+
+    testWidgets('no location warning is shown when there is no problem', (tester) async {
+      await app.pump(tester, const HomeScreen());
+      await settle(tester);
+
+      expect(find.textContaining('position simulée'), findsNothing);
+      expect(find.textContaining('date et l\'heure'), findsNothing);
+    });
+
     testWidgets('a refused permission keeps the driver offline and explains why', (tester) async {
       app.location
         ..permission = LocationPermissionStatus.denied
@@ -127,7 +210,7 @@ void main() {
 
       await tester.tap(find.text('Hors ligne'));
       await settle(tester);
-      expect(find.text('La localisation est désactivée pour Amansi. Activez-la dans les réglages.'), findsOneWidget);
+      expect(find.text('La localisation est désactivée pour Naddina. Activez-la dans les réglages.'), findsOneWidget);
       await tester.tap(find.text('Réglages'));
       await settle(tester);
 
@@ -300,7 +383,7 @@ void main() {
     await settle(tester);
 
     expect(find.text('Moussa Diarra'), findsNothing);
-    expect(find.text('Amansi'), findsNothing);
+    expect(find.text('Naddina'), findsNothing);
     expect(find.text('Livraison • Rapide • Fiable'), findsNothing);
     final container = ProviderScope.containerOf(tester.element(find.byType(HomeScreen)));
     expect(container.read(riderTabProvider), RiderTab.home);

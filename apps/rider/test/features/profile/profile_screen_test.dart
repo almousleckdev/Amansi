@@ -185,7 +185,7 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
   });
 
-  testWidgets('Terms and Privacy Policy open the matching pages of the Amansi website in French', (tester) async {
+  testWidgets('Terms and Privacy Policy open the matching pages of the Naddina website in French', (tester) async {
     await open(tester);
 
     await tester.scrollUntilVisible(find.text('Politique de confidentialité'), 200);
@@ -195,8 +195,8 @@ void main() {
     await settle(tester);
 
     expect(app.external.openedLinks.map((uri) => uri.toString()), [
-      'https://amansi.com/fr/legal/terms',
-      'https://amansi.com/fr/legal/privacy',
+      'https://naddinaexpress.com/fr/legal/terms',
+      'https://naddinaexpress.com/fr/legal/privacy',
     ]);
   });
 }

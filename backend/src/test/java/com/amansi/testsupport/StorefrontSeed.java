@@ -1,7 +1,6 @@
 package com.amansi.testsupport;
 
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 import java.sql.Timestamp;
 import java.time.DayOfWeek;
@@ -14,11 +13,11 @@ public class StorefrontSeed {
     private final JdbcTemplate jdbc;
 
     public StorefrontSeed(String jdbcUrl) {
-        this.jdbc = new JdbcTemplate(new DriverManagerDataSource(jdbcUrl, "postgres", "postgres"));
+        this.jdbc = new JdbcTemplate(SeedDataSource.of(jdbcUrl));
     }
 
     public void reset() {
-        jdbc.execute("""
+        DeadlockRetry.run(() -> jdbc.execute("""
             truncate paymentscommission.payment_webhook_event, paymentscommission.payment, paymentscommission.tip,
                 promotions.coupon_redemption, promotions.promotion_application, promotions.promotion_location,
                 promotions.coupon, promotions.promotion, promotions.campaign,
@@ -36,7 +35,7 @@ public class StorefrontSeed {
                 chat.conversation_event, chat.image_upload, chat.participant_state, chat.message, chat.conversation,
                 wishlist.item, referrals.event, referrals.reward, referrals.referral, referrals.invitation,
                 referrals.reward_policy, referrals.unlock
-            """);
+            """));
     }
 
     public UUID cart(UUID customerId, UUID businessId, UUID locationId, String status) {

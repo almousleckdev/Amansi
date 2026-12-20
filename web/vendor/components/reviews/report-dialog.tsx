@@ -28,7 +28,7 @@ export function ReportDialog({ review, onClose }: ReportDialogProps) {
   const mutation = useMutation({
     mutationFn: () => reportReview(review.id, reason as ReportReason, details),
     onSuccess: async () => {
-      toast.success("Thank you. Amansi will look at this review.");
+      toast.success("Thank you. Naddina will look at this review.");
       await queryClient.invalidateQueries({ queryKey: REVIEWS_KEY });
       onClose();
     },
@@ -48,7 +48,7 @@ export function ReportDialog({ review, onClose }: ReportDialogProps) {
           <DialogHeader>
             <DialogTitle>Report this review</DialogTitle>
             <DialogDescription>
-              Amansi checks reported reviews and removes the ones that break its rules. A low rating alone is not a reason to remove a
+              Naddina checks reported reviews and removes the ones that break its rules. A low rating alone is not a reason to remove a
               review.
             </DialogDescription>
           </DialogHeader>

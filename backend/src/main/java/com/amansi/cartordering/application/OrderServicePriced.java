@@ -1,6 +1,5 @@
 package com.amansi.cartordering.application;
 
-import com.amansi.cartordering.application.LineView;
 import com.amansi.cartordering.domain.Cart;
 import com.amansi.cartordering.domain.DeliveryAddress;
 import com.amansi.cartordering.domain.OrderQuote;

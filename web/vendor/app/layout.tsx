@@ -22,8 +22,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Amansi Vendor Panel",
-  description: "Amansi vendor dashboard.",
+  title: "Naddina Vendor",
+  description: "Naddina vendor dashboard.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

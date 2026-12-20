@@ -61,11 +61,11 @@ describe("conversation list", () => {
     toast.error.mockReset();
   });
 
-  it("shows Amansi Support first with the Amansi logo", () => {
+  it("shows Naddina Support first with the Naddina logo", () => {
     renderList();
 
     const items = screen.getAllByRole("listitem");
-    expect(within(items[0]).getByText("Amansi Support")).toBeInTheDocument();
+    expect(within(items[0]).getByText("Naddina Support")).toBeInTheDocument();
     expect(within(items[0]).getByTestId("chat-support-logo")).toBeInTheDocument();
     expect(within(items[1]).getByText("Awa")).toBeInTheDocument();
   });
@@ -134,10 +134,10 @@ describe("conversation list", () => {
     expect(onDeleted).not.toHaveBeenCalled();
   });
 
-  it("offers no delete for Amansi Support", () => {
+  it("offers no delete for Naddina Support", () => {
     renderList();
 
-    expect(screen.queryByRole("button", { name: /Delete conversation with Amansi Support/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Delete conversation with Naddina Support/ })).toBeNull();
   });
 
   it("offers a retry when the list cannot be loaded", async () => {

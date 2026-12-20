@@ -488,8 +488,11 @@ delivery code is stored with the task and shown only to its customer while the d
 progress. Driver positions live in Redis and expire with the heartbeat timeout.
 
 **Location reporting.** Driver location is ephemeral and never stored as a domain record. It is
-reported only while online, about every 5-10 seconds during a delivery and about every 30 seconds
-while idle, with background location required during an active delivery. The heartbeat timeout
+reported only while online, every 4 seconds during a delivery and about every 30 seconds while idle,
+with background location required during an active delivery. Only the current position is kept (Redis,
+with the heartbeat timeout as time to live); an older fix never replaces a newer one. While a delivery
+is in progress the position is also pushed in real time to the delivery's customer and to the business
+that owns the order (`LIVE_TRACKING.md`). The heartbeat timeout
 that makes a silent driver unavailable is configurable (**[OPEN: PRQ-25]** value).
 
 The ranking of eligible drivers (nearest first, load balancing and so on) remains out of scope for

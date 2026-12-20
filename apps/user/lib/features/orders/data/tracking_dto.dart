@@ -6,6 +6,7 @@ import 'travel_leg_dto.dart';
 
 class TrackingDto {
   const TrackingDto({
+    required this.id,
     required this.status,
     this.deliveryCode,
     this.driver,
@@ -16,6 +17,7 @@ class TrackingDto {
   });
 
   factory TrackingDto.fromJson(Map<String, dynamic> json) => TrackingDto(
+    id: json['id'] as String,
     status: DeliveryStatus.parse(json['status'] as String),
     deliveryCode: json['deliveryCode'] as String?,
     driver: _optional(json['driver'], TrackingDriverDto.fromJson),
@@ -28,6 +30,7 @@ class TrackingDto {
     ],
   );
 
+  final String id;
   final DeliveryStatus status;
   final String? deliveryCode;
   final TrackingDriverDto? driver;
@@ -35,6 +38,17 @@ class TrackingDto {
   final TravelLegDto? remaining;
   final ArrivalWindowDto? arrival;
   final List<GeoPositionDto> route;
+
+  TrackingDto withDriverPosition(GeoPositionDto position) => TrackingDto(
+    id: id,
+    status: status,
+    deliveryCode: deliveryCode,
+    driver: driver,
+    driverPosition: position,
+    remaining: remaining,
+    arrival: arrival,
+    route: route,
+  );
 
   static T? _optional<T>(Object? json, T Function(Map<String, dynamic>) parse) =>
       json == null ? null : parse(json as Map<String, dynamic>);

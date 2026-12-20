@@ -61,12 +61,12 @@ void main() {
       ];
     });
 
-    testWidgets('shows Amansi Support first, with the Amansi logo, then the order chats', (tester) async {
+    testWidgets('shows Naddina Support first, with the Naddina logo, then the order chats', (tester) async {
       await pumpList(tester, showPast: true);
 
       final tiles = tester.widgetList<ChatConversationTile>(find.byType(ChatConversationTile)).toList();
       expect(tiles.map((tile) => tile.conversation.id), ['support', 'c-1', 'c-2']);
-      expect(find.text('Amansi Support'), findsOneWidget);
+      expect(find.text('Naddina Support'), findsOneWidget);
       expect(find.byKey(ChatAvatar.supportKey), findsOneWidget);
       expect(find.byType(AmansiLogo), findsOneWidget);
     });
@@ -186,9 +186,7 @@ void main() {
         tester.view.physicalSize = const Size(1170, 2400);
         tester.view.devicePixelRatio = 3;
         addTearDown(tester.view.reset);
-        await tester.pumpWidget(
-          harness.app(const ChatConversationScreen(conversationId: 'c-1'), platform: platform),
-        );
+        await tester.pumpWidget(harness.app(const ChatConversationScreen(conversationId: 'c-1'), platform: platform));
         await tester.pumpAndSettle();
 
         harness.socket.emit(const ChatEvent(type: ChatEventType.typing, conversationId: 'c-1', role: ChatRole.vendor));
@@ -212,9 +210,9 @@ void main() {
             Builder(
               builder: (context) => Center(
                 child: TextButton(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const ChatConversationScreen(conversationId: 'c-1')),
-                  ),
+                  onPressed: () => Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute<void>(builder: (_) => const ChatConversationScreen(conversationId: 'c-1'))),
                   child: const Text('open'),
                 ),
               ),
@@ -227,7 +225,10 @@ void main() {
 
         expect(find.byType(AmansiBackButton), findsOneWidget);
         expect(find.byType(ChatAvatar), findsOneWidget);
-        expect(tester.getRect(find.byType(ChatAvatar)).left, greaterThan(tester.getRect(find.byType(AmansiBackButton)).left));
+        expect(
+          tester.getRect(find.byType(ChatAvatar)).left,
+          greaterThan(tester.getRect(find.byType(AmansiBackButton)).left),
+        );
         expect(tester.takeException(), isNull);
       });
     }
@@ -397,7 +398,9 @@ void main() {
       final alerted = <String>[];
       await tester.pumpWidget(_scopeWithHandler(harness, alerted.add));
 
-      harness.socket.emit(ChatEvent(type: ChatEventType.message, conversationId: 'c-9', message: chatMessage(sequence: 1)));
+      harness.socket.emit(
+        ChatEvent(type: ChatEventType.message, conversationId: 'c-9', message: chatMessage(sequence: 1)),
+      );
       await tester.pump();
 
       expect(alerted, ['c-9']);
@@ -410,8 +413,12 @@ void main() {
       final open = container.listen(conversationProvider('c-9'), (_, _) {});
       addTearDown(open.close);
 
-      harness.socket.emit(ChatEvent(type: ChatEventType.message, conversationId: 'c-9', message: chatMessage(sequence: 1)));
-      harness.socket.emit(ChatEvent(type: ChatEventType.message, conversationId: 'c-8', message: chatMessage(sequence: 1, mine: true)));
+      harness.socket.emit(
+        ChatEvent(type: ChatEventType.message, conversationId: 'c-9', message: chatMessage(sequence: 1)),
+      );
+      harness.socket.emit(
+        ChatEvent(type: ChatEventType.message, conversationId: 'c-8', message: chatMessage(sequence: 1, mine: true)),
+      );
       await tester.pump();
 
       expect(alerted, isEmpty);

@@ -149,7 +149,7 @@ export function TransactionsPage() {
       {ledger && ledger.total > 0 ? <PaginationBar page={page} size={PAGE_SIZE} total={ledger.total} onPageChange={setPage} /> : null}
 
       <p className="text-xs text-muted-foreground">
-        &ldquo;Customer paid&rdquo; includes the delivery fee and Amansi&rsquo;s commission. &ldquo;Your share&rdquo; is the price of your dishes.
+        &ldquo;Customer paid&rdquo; includes the delivery fee and Naddina&rsquo;s commission. &ldquo;Your share&rdquo; is the price of your dishes.
       </p>
 
       <OrderDetailSheet orderId={selectedOrderId} onClose={() => setSelectedOrderId(null)} />

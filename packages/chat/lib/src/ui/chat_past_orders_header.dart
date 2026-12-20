@@ -25,7 +25,11 @@ class ChatPastOrdersHeader extends StatelessWidget {
                 style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AmansiColors.textMuted),
               ),
             ),
-            AmansiIcon(expanded ? AmansiIcons.chevronUp : AmansiIcons.chevronDown, size: 20, color: AmansiColors.textMuted),
+            AmansiIcon(
+              expanded ? AmansiIcons.chevronUp : AmansiIcons.chevronDown,
+              size: 20,
+              color: AmansiColors.textMuted,
+            ),
           ],
         ),
       ),

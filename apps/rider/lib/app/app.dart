@@ -13,7 +13,7 @@ class RiderApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      onGenerateTitle: (context) => 'Amansi Driver',
+      onGenerateTitle: (context) => 'Naddina Rider',
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       locale: ref.watch(localeProvider).valueOrNull,
       supportedLocales: AppLocalizations.supportedLocales,

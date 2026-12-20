@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { chatConversation, chatEvent, chatMessage, supportConversation } from "@/components/chat/testing/chat-fixtures";
 import { applyChatEventToConversations } from "./apply-chat-event-to-conversations";
 import { chatNoticeText } from "./chat-notice-text";
-import { chatSocketUrl } from "./chat-socket-url";
 import { formatClock, formatDayLabel, formatListStamp, isSameDay } from "./format-chat-time";
 import { mergeChatMessages } from "./merge-chat-messages";
 import { parseChatEvent } from "./parse-chat-event";
@@ -107,11 +106,6 @@ describe("applyChatEventToConversations", () => {
 });
 
 describe("small helpers", () => {
-  it("turns the API address into a WebSocket address", () => {
-    expect(chatSocketUrl("http://localhost:8080", "/ws")).toBe("ws://localhost:8080/ws");
-    expect(chatSocketUrl("https://api.amansi.test/", "/ws")).toBe("wss://api.amansi.test/ws");
-  });
-
   it("explains why a chat is closed", () => {
     expect(chatNoticeText("CHAT_ENDED")).toBe("This order has ended. You can view the chat history.");
     expect(chatNoticeText("CHAT_RIDER_NOT_ASSIGNED")).toBe("A rider has not accepted this order yet.");

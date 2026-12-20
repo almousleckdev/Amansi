@@ -18,7 +18,7 @@ class ReferralSettingsConfiguration {
             @Value("${amansi.referral.invitation-cooldown:P15D}") Duration invitationCooldown,
             @Value("${amansi.referral.qualification-window:P30D}") Duration qualificationWindow,
             @Value("${amansi.referral.minimum-qualifying-order-minor-units:0}") long minimumQualifyingOrder,
-            @Value("${amansi.referral.link-base-url:https://amansi.app/r}") String linkBaseUrl) {
+            @Value("${amansi.referral.link-base-url:https://naddinaexpress.com/r}") String linkBaseUrl) {
         return new ReferralSettings(
             invitationValidity, maxReferrals, invitationCooldown, qualificationWindow, minimumQualifyingOrder, linkBaseUrl);
     }

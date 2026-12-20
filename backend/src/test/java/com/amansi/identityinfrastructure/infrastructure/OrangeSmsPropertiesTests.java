@@ -13,7 +13,7 @@ class OrangeSmsPropertiesTests {
     private OrangeSmsProperties valid() {
         return new OrangeSmsProperties(
             "Basic abc", "https://api.orange.com/oauth/v3/token",
-            "https://api.orange.com/smsmessaging/v1/outbound/{sender}/requests", "tel:+22370000000", "Amansi");
+            "https://api.orange.com/smsmessaging/v1/outbound/{sender}/requests", "tel:+22370000000", "Naddina");
     }
 
     @Test

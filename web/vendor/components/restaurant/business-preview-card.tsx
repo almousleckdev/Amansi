@@ -25,7 +25,7 @@ export function BusinessPreviewCard({ profile }: { profile: BusinessProfile }) {
           {profile.description ?? "Add a description so customers know what to expect."}
         </p>
       </div>
-      <p className="border-t bg-muted/40 px-4 py-2 text-xs text-muted-foreground">How customers see you in the Amansi app.</p>
+      <p className="border-t bg-muted/40 px-4 py-2 text-xs text-muted-foreground">How customers see you in the Naddina app.</p>
     </section>
   );
 }

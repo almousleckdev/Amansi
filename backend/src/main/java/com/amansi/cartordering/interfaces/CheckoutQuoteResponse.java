@@ -1,7 +1,6 @@
 package com.amansi.cartordering.interfaces;
 
 import com.amansi.cartordering.application.CheckoutQuote;
-import com.amansi.cartordering.interfaces.CartPriceResponse;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;

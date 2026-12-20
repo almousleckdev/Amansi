@@ -28,7 +28,7 @@ Actions → **android-release** → Run workflow → pick `user` or `rider` and 
 
 1. Create the app (free, default language French).
 2. **App access:** give reviewers a test phone number and how to sign in (login is phone and OTP or password).
-3. **Privacy policy:** `https://amansi.com/en/legal/privacy`.
+3. **Privacy policy:** `https://naddinaexpress.com/en/legal/privacy`.
 4. **Data safety:** use the tables below.
 5. **Content rating**, **Target audience** (18 and over), **Ads** (none), **Government apps** (no), **Financial features** (none declared: payments go through Stripe).
 6. **Testing → Closed testing** (or **Internal testing**, up to 100 people, no review): create the track, upload the `.aab`, add release notes.
@@ -47,7 +47,7 @@ All data is encrypted in transit (HTTPS). Users can ask for deletion in the app 
 | Phone number, name, email | Yes | Account, sign-in, order contact |
 | Approximate and precise location | Yes (only while the app is open, when the customer picks or uses their position) | Delivery address, nearby restaurants |
 | Delivery addresses | Yes | Delivery |
-| Purchase history, payment info | Order history yes; card data is handled by Stripe and never stored by Amansi | Orders, refunds |
+| Purchase history, payment info | Order history yes; card data is handled by Stripe and never stored by Naddina | Orders, refunds |
 | Photos | Optional (profile picture, review photos, chat images) | Profile, reviews, chat |
 | Messages | Yes (chat with restaurants, riders, support) | Chat |
 | App activity | Restaurants viewed (footprint), searches not stored | Footprint |
@@ -73,8 +73,8 @@ Neither app requests background location, contacts, SMS or call logs.
 
 **Customer app, French.** Commandez auprès des restaurants près de chez vous au Mali et suivez votre livraison en direct.
 **Customer app, English.** Order from restaurants near you in Mali and follow your delivery live.
-**Rider app, French.** Recevez des livraisons, suivez chaque étape et retirez vos gains avec Amansi Livreur.
-**Rider app, English.** Receive deliveries, follow each step and withdraw your earnings with Amansi Rider.
+**Rider app, French.** Recevez des livraisons, suivez chaque étape et retirez vos gains avec Naddina Rider.
+**Rider app, English.** Receive deliveries, follow each step and withdraw your earnings with Naddina Rider.
 
 ## Release notes for testers
 

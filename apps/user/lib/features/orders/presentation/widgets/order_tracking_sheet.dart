@@ -20,6 +20,7 @@ import 'order_items_card.dart';
 import '../../../tips/presentation/widgets/tip_action_tile.dart';
 import 'review_action_tile.dart';
 import 'rider_card.dart';
+import 'rider_position_stale_hint.dart';
 
 class OrderTrackingSheet extends ConsumerWidget {
   const OrderTrackingSheet({super.key, required this.tracking, required this.initialSize});
@@ -88,6 +89,8 @@ class OrderTrackingSheet extends ConsumerWidget {
             if (driver != null && tracking.stage.isRiderAssigned) ...[
               const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
               RiderCard(driver: driver),
+              if (tracking.delivery != null && !tracking.stage.isClosed)
+                RiderPositionStaleHint(deliveryId: tracking.delivery!.id),
             ],
             if (tracking.canCancel) ...[
               const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),

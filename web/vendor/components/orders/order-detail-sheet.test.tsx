@@ -10,6 +10,9 @@ vi.mock("@/lib/orders/queries", async () => {
   return { ...actual, fetchOrder: vi.fn() };
 });
 vi.mock("@/lib/orders/actions", () => ({ runOrderAction: vi.fn() }));
+vi.mock("@/components/orders/live-tracking-panel", () => ({
+  LiveTrackingPanel: ({ orderId }: { orderId: string }) => <div data-testid="live-tracking-panel">{orderId}</div>,
+}));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const permissions = new Set<string>(["ORDER_UPDATE"]);
@@ -175,4 +178,22 @@ describe("OrderDetailSheet", () => {
     expect(pictures).toHaveLength(1);
     expect(pictures[0]).toHaveAttribute("src", "https://img.test/jollof.png");
   });
+
+  it("opens the live rider map inside an order that is ready for pickup", async () => {
+    mockedFetchOrder.mockResolvedValue(buildOrder({ status: "READY_FOR_PICKUP", statusReason: null }));
+    renderWithClient(<OrderDetailSheet orderId="order-1" onClose={() => {}} />);
+
+    expect(await screen.findByTestId("live-tracking-panel")).toHaveTextContent("order-1");
+  });
+
+  it.each(["PLACED", "ACCEPTED", "PREPARING", "DELIVERED", "REJECTED", "CANCELLED"] as const)(
+    "shows no live rider map for an order that is %s",
+    async (status) => {
+      mockedFetchOrder.mockResolvedValue(buildOrder({ status }));
+      renderWithClient(<OrderDetailSheet orderId="order-1" onClose={() => {}} />);
+
+      await screen.findByText("ORD-1001");
+      expect(screen.queryByTestId("live-tracking-panel")).not.toBeInTheDocument();
+    },
+  );
 });

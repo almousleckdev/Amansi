@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { resubmissionSchema } from "./resubmission-schema";
 
 const VALID = {
-  legalName: "Amansi SARL",
-  displayName: "Amansi Grill",
+  legalName: "Naddina SARL",
+  displayName: "Naddina Grill",
   businessPhoneNumber: "+22370001111",
   businessEmail: "owner@amansigrill.ml",
   businessType: "RESTAURANT",

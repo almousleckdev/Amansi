@@ -9,6 +9,7 @@ import { OrderCustomerCard } from "@/components/orders/order-customer-card";
 import { ProductThumbnail } from "@/components/menu/product-thumbnail";
 import { ExpediteBadge } from "@/components/orders/expedite-badge";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
+import { LiveTrackingPanel } from "@/components/orders/live-tracking-panel";
 import { OrderTimeline } from "@/components/orders/order-timeline";
 import { formatMoney } from "@/lib/menu/format";
 import { ORDERS_KEY, ORDERS_REFETCH_INTERVAL_MS, fetchOrder } from "@/lib/orders/queries";
@@ -70,6 +71,8 @@ export function OrderDetailSheet({ orderId, onClose }: OrderDetailSheetProps) {
                   <p className="text-sm">{order.statusReason}</p>
                 </div>
               ) : null}
+
+              {order.status === "READY_FOR_PICKUP" ? <LiveTrackingPanel orderId={order.id} /> : null}
 
               <OrderCustomerCard order={order} />
 

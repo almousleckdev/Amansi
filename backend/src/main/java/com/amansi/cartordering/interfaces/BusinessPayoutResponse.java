@@ -1,7 +1,6 @@
 package com.amansi.cartordering.interfaces;
 
 import com.amansi.cartordering.domain.BusinessPayoutDetail;
-import com.amansi.cartordering.interfaces.BalanceReportResponse;
 
 import java.util.List;
 

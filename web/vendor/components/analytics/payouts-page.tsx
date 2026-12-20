@@ -20,7 +20,7 @@ export function PayoutsPage() {
     <div className="flex flex-1 flex-col gap-6">
       <ReportHeader
         title="Payouts"
-        description="The money Amansi owes your restaurant, and the payouts made to you."
+        description="The money Naddina owes your restaurant, and the payouts made to you."
       />
 
       {query.isLoading ? <ReportLoading tiles={2} /> : null}
@@ -62,7 +62,7 @@ export function PayoutsPage() {
             </Card>
           </div>
 
-          <ChartCard title="Payout history" description="Each payout that Amansi sends to your restaurant.">
+          <ChartCard title="Payout history" description="Each payout that Naddina sends to your restaurant.">
             <EmptyState
               icon={Landmark}
               title="No payouts yet"

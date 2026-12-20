@@ -100,7 +100,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repository.calls, contains('create'));
-      expect(tester.widget<InvitationQrCard>(find.byType(InvitationQrCard)).link, 'https://amansi.app/r/$sampleToken');
+      expect(
+        tester.widget<InvitationQrCard>(find.byType(InvitationQrCard)).link,
+        'https://naddinaexpress.com/r/$sampleToken',
+      );
       expect(find.byKey(InvitationQrCard.qrKey), findsOneWidget);
       expect(find.byKey(InvitationSection.generateKey), findsNothing);
     });
@@ -119,7 +122,7 @@ void main() {
   });
 
   group('the QR code', () {
-    testWidgets('is on the Amansi red card with the Amansi logo in the middle of a white scannable square', (
+    testWidgets('is on the Naddina red card with the Naddina logo in the middle of a white scannable square', (
       tester,
     ) async {
       repository.overviewData = overviewOf(invitationDto: invitation());
@@ -150,7 +153,7 @@ void main() {
       await pump(tester);
 
       final link = tester.widget<InvitationQrCard>(find.byType(InvitationQrCard)).link;
-      expect(link, startsWith('https://amansi.app/r/'));
+      expect(link, startsWith('https://naddinaexpress.com/r/'));
       expect(link, endsWith(sampleToken));
     });
 
@@ -197,7 +200,7 @@ void main() {
 
       expect(actions.sharedImages, hasLength(1));
       final shared = actions.sharedImages.single;
-      expect(shared.text, contains('https://amansi.app/r/$sampleToken'));
+      expect(shared.text, contains('https://naddinaexpress.com/r/$sampleToken'));
       expect(shared.fileName, 'amansi-invitation.png');
       expect(shared.bytes.length, greaterThan(100));
       expect(shared.bytes.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47]);

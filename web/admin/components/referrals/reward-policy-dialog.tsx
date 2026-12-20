@@ -54,7 +54,7 @@ export function RewardPolicyDialog({ side, policy, onClose }: RewardPolicyDialog
           <DialogHeader>
             <DialogTitle>Reward: {REWARD_SIDE_LABELS[side].toLowerCase()}</DialogTitle>
             <DialogDescription>
-              Each change is a new version. Rewards already given keep the terms they were given with. Amansi pays for these rewards.
+              Each change is a new version. Rewards already given keep the terms they were given with. Naddina pays for these rewards.
             </DialogDescription>
           </DialogHeader>
 

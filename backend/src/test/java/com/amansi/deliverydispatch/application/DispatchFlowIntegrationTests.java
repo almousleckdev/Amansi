@@ -21,6 +21,7 @@ import com.amansi.platformadmin.application.ResolvedAdminActor;
 import com.amansi.platformadmin.domain.Permission;
 import com.amansi.sharedkernel.GeoPoint;
 import com.amansi.sharedkernel.PageRequest;
+import com.amansi.testsupport.DriverFixes;
 import com.amansi.testsupport.DispatchScenario;
 import com.amansi.testsupport.MutableClock;
 import com.amansi.testsupport.MutableClockConfiguration;
@@ -63,6 +64,7 @@ class DispatchFlowIntegrationTests extends PostgresRedisIntegrationTest {
     @Autowired DispatchJob job;
     @Autowired DriverDeliveryService deliveries;
     @Autowired DriverPresenceService presence;
+    final DriverFixes fixes = new DriverFixes(() -> clock);
     @Autowired CustomerDeliveryService customerDeliveries;
     @Autowired AdminDeliveryService admin;
     @Autowired DriverAvailabilityService availability;
@@ -94,7 +96,7 @@ class DispatchFlowIntegrationTests extends PostgresRedisIntegrationTest {
 
     private UUID onlineDriverAt(GeoPoint point) {
         var driver = scenario.approvedDriver();
-        presence.goOnline(driver, point);
+        presence.goOnline(driver, fixes.at(point));
         return driver;
     }
 
@@ -586,16 +588,16 @@ class DispatchFlowIntegrationTests extends PostgresRedisIntegrationTest {
         var pending = scenario.pendingDriver();
         var approved = scenario.approvedDriver();
 
-        assertThatThrownBy(() -> presence.goOnline(pending, ONE_KM_AWAY))
+        assertThatThrownBy(() -> presence.goOnline(pending, fixes.at(ONE_KM_AWAY)))
             .isInstanceOfSatisfying(ConflictException.class, e -> assertThat(e.code()).isEqualTo("DRIVER_NOT_APPROVED"));
-        assertThatThrownBy(() -> presence.reportLocation(approved, ONE_KM_AWAY))
+        assertThatThrownBy(() -> presence.reportLocation(approved, fixes.at(ONE_KM_AWAY)))
             .isInstanceOfSatisfying(ConflictException.class, e -> assertThat(e.code()).isEqualTo("DRIVER_OFFLINE"));
 
-        var online = presence.goOnline(approved, ONE_KM_AWAY);
+        var online = presence.goOnline(approved, fixes.at(ONE_KM_AWAY));
         assertThat(online.availability()).isEqualTo(DriverAvailability.ONLINE_AVAILABLE);
         assertThat(online.reachable()).isTrue();
 
-        var moved = presence.reportLocation(approved, TWO_KM_AWAY);
+        var moved = presence.reportLocation(approved, fixes.at(TWO_KM_AWAY));
         assertThat(moved.position().point()).isEqualTo(TWO_KM_AWAY);
 
         var offline = presence.goOffline(approved);
@@ -608,7 +610,7 @@ class DispatchFlowIntegrationTests extends PostgresRedisIntegrationTest {
     void goingOnlineTwiceIsHarmless() {
         var driver = onlineDriverAt(ONE_KM_AWAY);
 
-        assertThat(presence.goOnline(driver, TWO_KM_AWAY).availability()).isEqualTo(DriverAvailability.ONLINE_AVAILABLE);
+        assertThat(presence.goOnline(driver, fixes.at(TWO_KM_AWAY)).availability()).isEqualTo(DriverAvailability.ONLINE_AVAILABLE);
     }
 
     @Test
@@ -683,7 +685,7 @@ class DispatchFlowIntegrationTests extends PostgresRedisIntegrationTest {
         assertThat(waiting.driver()).isNull();
 
         accept(driver);
-        presence.reportLocation(driver, TWO_KM_AWAY);
+        presence.reportLocation(driver, fixes.at(TWO_KM_AWAY));
 
         var assigned = customerDeliveries.trackingOf(customer, task.orderId());
         assertThat(assigned.deliveryCode()).isEqualTo(task.deliveryCode());
@@ -718,7 +720,7 @@ class DispatchFlowIntegrationTests extends PostgresRedisIntegrationTest {
         var toRestaurant = deliveries.delivery(driver, task.id()).remaining();
         assertThat(toRestaurant.distanceMeters()).isBetween(950L, 1050L);
 
-        presence.reportLocation(driver, TWO_KM_AWAY);
+        presence.reportLocation(driver, fixes.at(TWO_KM_AWAY));
         assertThat(deliveries.delivery(driver, task.id()).remaining().distanceMeters()).isBetween(1950L, 2050L);
 
         for (var step : List.of(
