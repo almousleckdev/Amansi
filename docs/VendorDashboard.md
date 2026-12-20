@@ -1,5 +1,7 @@
 # Amansi Vendor Dashboard
 
+> **Status note (2026-10-25).** There is no Kafka in the system. Wherever this document says "Kafka", read "the backend domain event bus" (Spring Modulith, in-process, persisted in `event_publication`; see `docs/ARCHITECTURE.md`). The rule that the browser never connects to the event layer directly still holds. The panel is deployed on Railway (`docs/DEPLOYMENT.md`).
+
 ## 1. Purpose
 
 The Amansi Vendor Dashboard is the web platform used by restaurants/businesses operating on Amansi.
@@ -558,6 +560,12 @@ The UI must always make the current location context clear.
 # 18. Dashboard Home
 
 Display useful operational information.
+
+### Live rider map
+
+Each active order that has a rider assigned opens a live map: the restaurant pin, the rider moving in real
+time, the rider's first name and the delivery step. The map closes by itself when the delivery ends. The
+vendor never sees the customer's pin, the route or the arrival time (`LIVE_TRACKING.md`).
 
 ### KPI cards
 

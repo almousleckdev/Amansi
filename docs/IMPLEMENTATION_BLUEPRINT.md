@@ -290,7 +290,8 @@ WebSocket connections (a customer watching their DeliveryTask's driver position 
 chat messages) are served by a thin real-time gateway that subscribes to the relevant Redis
 pub/sub channels and Modulith domain events. It holds no business logic of its own — it only
 pushes state other modules already computed. Real-time is a delivery mechanism here, not a
-bounded context of its own.
+bounded context of its own. **Built 2026-10-18** as `com.amansi.platform.realtime` (`ARCHITECTURE.md`
+§4a); chat and live rider tracking (`LIVE_TRACKING.md`) are its two users.
 
 ### 7.4 Observability
 
@@ -410,6 +411,8 @@ Expands `ARCHITECTURE.md` §12:
 ## 13. Deployment Architecture
 
 ### 13.1 Initial: Railway + Vercel
+
+> **Correction (2026-10-25).** The web panels and the marketing site are deployed on Railway, not Vercel, and no Vercel configuration exists in the repository. `docs/DEPLOYMENT.md` is authoritative for what runs where. The Vercel wording below is the original plan, kept as history.
 
 - **Backend:** a Railway service running a plain Docker image (not Railway-specific build magic)
   so the same image is portable to another host later without rework (§13.2). Railway-managed

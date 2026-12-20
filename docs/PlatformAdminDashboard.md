@@ -652,6 +652,8 @@ The final enum list must follow the backend notification/domain model.
 
 # 19. Notification Delivery Architecture
 
+> **Status note (2026-10-25).** There is no Kafka in the system. Domain events travel through Spring Modulith's in-process event bus, persisted in the `event_publication` table (`docs/ARCHITECTURE.md`). Read "Kafka" below as "the domain event bus". Introducing a broker needs evidence and the Project Owner's approval (`CLAUDE.md`, "Scalability and Performance").
+
 Kafka is the event backbone.
 
 It is NOT the notification UI and NOT the WebSocket transport.

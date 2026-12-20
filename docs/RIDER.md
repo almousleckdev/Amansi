@@ -1,5 +1,7 @@
 # Amansi Driver App
 
+> **Status note (2026-10-25).** There is no Kafka in the system. Wherever this document says "Kafka", read "the backend domain event bus" (Spring Modulith, in-process, persisted in `event_publication`; see `docs/ARCHITECTURE.md`). The rule that the app never connects to the event layer directly still holds. Real-time delivery to the app is described in `docs/LIVE_TRACKING.md` and `docs/CHAT.md`.
+
 ## 1. Purpose
 
 The Amansi Driver App is the operational mobile application used by approved drivers to receive, accept, and complete delivery tasks.
@@ -701,9 +703,12 @@ Driver location is operationally sensitive.
 
 Follow the backend location/privacy rules.
 
-Only collect location when required: only while the driver is online, about every 5-10 seconds
-during a delivery and about every 30 seconds while idle. Background location is required while a
-delivery is active.
+Only collect location when required: only while the driver is online, every 4 seconds during a
+delivery and about every 30 seconds while idle. Background location is required while a delivery is
+active: an Android foreground service with a persistent notification and the iOS background location
+mode run only for the duration of the delivery, after an explanation screen that precedes the system
+permission prompt. The app sends accuracy, fix time and the mock flag with every position, drops poor
+fixes, retries a failed send and keeps only the newest unsent one (`LIVE_TRACKING.md`).
 
 Handle:
 

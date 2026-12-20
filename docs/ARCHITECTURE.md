@@ -74,6 +74,7 @@ chat
 addresses-geo
 wishlist
 storefront               (read-only customer browsing: composes vendor-management and catalog queries; no aggregates or tables)
+platform                 (cross-cutting, an open module: exceptions, tenancy, storage, real-time sockets — see §4a)
 ```
 
 Rule: a module may depend on `shared-kernel`. No other cross-module dependency is direct — see
@@ -98,6 +99,42 @@ services later (an event consumer becomes a message-queue consumer with no domai
 (§6) — it verifies module boundaries automatically rather than relying on code review discipline
 alone, and provides the in-process event bus with an externalization path to a real message
 broker later without changing application code.
+
+## 4a. Real-time infrastructure (platform)
+
+WebSocket/STOMP infrastructure is cross-cutting and lives in the `platform` module, package
+`com.amansi.platform.realtime`. It is not part of any bounded context: `chat` and
+`deliverydispatch` (live rider tracking, see `LIVE_TRACKING.md`) are two users of it, and neither
+depends on the other's sockets.
+
+What `platform.realtime` owns:
+
+- The STOMP endpoint `/ws`, the simple broker on `/topic`, the application prefix `/app`, the
+  heartbeat scheduler, the frame size limit and the allowed origins
+  (`amansi.realtime.allowed-origin-patterns`, with the older `amansi.chat.allowed-origin-patterns` as a fallback until deployments are updated).
+- Single-use socket tickets (30 seconds, stored hashed in Redis, bound to the login session and to a
+  **scope** such as `chat` or `tracking`), and the authentication of the `CONNECT` frame.
+- The registry of open sockets, the 30-second sweep that closes sockets whose login session was
+  replaced, and the check of the session on every frame.
+- Two extension points that features implement; platform knows no feature:
+  - `SocketDestinationAuthorizer`: a feature declares for its scope which destinations it handles
+    for `SUBSCRIBE` and which for `SEND` (two separate answers, so a client can never publish into
+    a topic it may only listen to), and decides whether a given identity may subscribe. A
+    destination no authorizer of the identity's scope handles is refused, with the same answer as
+    one the identity may not use, so destinations cannot be probed. A socket holds at most 20
+    subscriptions.
+  - `SocketSessionObserver`: told when an identity connects, stays alive and disconnects (chat uses
+    it for presence).
+  - `SocketSessionVerifier`: answers whether a login session is still the current one. It is
+    implemented in `identityinfrastructure`, which owns tokens, so `platform` does not depend on it.
+
+What it does not own: any event payload, any topic name, any business rule. A feature publishes
+through its own port in its own domain layer and implements it over Redis pub/sub; the shared piece
+is the relay that turns a Redis message into a broker message.
+
+Dependency direction: `chat` -> `platform.realtime`, `deliverydispatch` -> `platform.realtime`,
+`identityinfrastructure` -> `platform.realtime` (to implement `SocketSessionVerifier`). Never the
+reverse. `ModularityTests` verifies it.
 
 ## 5. Shared Kernel Scope
 
@@ -128,13 +165,13 @@ documented tradeoff) or one module exposes it through its application interface 
   platform-adaptive requirement (§9).
 
 ### Vendor panel & Platform Admin panel — **Confirmed: Next.js**
-- **Next.js + TypeScript**, deployed on Vercel (§13). Two separate Next.js applications
+- **Next.js + TypeScript**, deployed on Railway (`docs/DEPLOYMENT.md`; the original plan named Vercel, and no Vercel configuration exists in the repository). Two separate Next.js applications
   (`vendor-panel`, `admin-panel`), not one app with a role switch — this mirrors the same
   separation-of-identity principle as §8: an admin session and a vendor session are never the
   same app instance. Both consume the backend API only; neither talks to the database directly.
   Server-rendering is used where it earns its cost (initial dashboard loads, SEO is irrelevant
   for either panel) but most interactive screens (order boards, catalog editors) are client-
-  rendered against the API, same as a SPA would be — Next.js is chosen here for its Vercel
+  rendered against the API, same as a SPA would be — Next.js is chosen here for its
   deployment fit and shared React tooling with a future public storefront, not because these
   panels need SSR for content reasons.
 
@@ -263,6 +300,8 @@ independent scaling or an independent team, the module boundary and event-based 
 (§4) mean extraction is a deployment change, not a redesign — the module's domain/application
 code doesn't need to change, only how its events/interfaces are transported (in-process → message
 broker). This is a reason for the module discipline now, not a plan being executed now.
+Today there is no message broker: events travel through Spring Modulith's in-process bus, persisted
+in the `event_publication` table and re-submitted when incomplete (at-least-once delivery).
 
 ## 14. Risks
 
