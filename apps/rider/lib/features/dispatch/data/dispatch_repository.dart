@@ -1,3 +1,4 @@
+import '../../../core/location/geo_position.dart';
 import 'day_summary_dto.dart';
 import 'delivery_dto.dart';
 import 'delivery_status.dart';
@@ -9,11 +10,11 @@ import 'presence_dto.dart';
 abstract interface class DispatchRepository {
   Future<PresenceDto> presence();
 
-  Future<PresenceDto> goOnline({required double latitude, required double longitude});
+  Future<PresenceDto> goOnline(GeoPosition fix);
 
   Future<PresenceDto> goOffline();
 
-  Future<PresenceDto> reportLocation({required double latitude, required double longitude});
+  Future<PresenceDto> reportLocation(GeoPosition fix);
 
   Future<OfferDto?> currentOffer();
 

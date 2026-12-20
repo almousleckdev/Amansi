@@ -17,6 +17,7 @@ import com.amansi.paymentscommission.application.DriverWithdrawalService;
 import com.amansi.platformadmin.application.AdminActorContext;
 import com.amansi.platformadmin.application.ResolvedAdminActor;
 import com.amansi.platformadmin.domain.Permission;
+import com.amansi.testsupport.DriverFixes;
 import com.amansi.testsupport.DispatchScenario;
 import com.amansi.testsupport.PostgresRedisIntegrationTest;
 import com.amansi.testsupport.SharedContainers;
@@ -32,6 +33,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -59,6 +61,8 @@ class DriverNotificationsIntegrationTests extends PostgresRedisIntegrationTest {
     @Autowired DispatchService dispatch;
     @Autowired DriverDeliveryService deliveries;
     @Autowired DriverPresenceService presence;
+    @Autowired Clock clock;
+    final DriverFixes fixes = new DriverFixes(() -> clock);
     @Autowired DeliveryTaskRepository tasks;
     @Autowired DriverPayoutAccountService payoutAccounts;
     @Autowired DriverWithdrawalService withdrawals;
@@ -147,7 +151,7 @@ class DriverNotificationsIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void anOfferACompletedDeliveryAndAPaidWithdrawalEachNotifyTheDriver() throws Exception {
-        presence.goOnline(driverId, ONE_KM_AWAY);
+        presence.goOnline(driverId, fixes.at(ONE_KM_AWAY));
 
         deliverOne();
         awaitCondition(() -> {
@@ -191,7 +195,7 @@ class DriverNotificationsIntegrationTests extends PostgresRedisIntegrationTest {
     @Test
     void aRejectedWithdrawalNotifiesWithTheReason() throws Exception {
         payoutAccounts.save(driverId, "moussa@email.com");
-        presence.goOnline(driverId, ONE_KM_AWAY);
+        presence.goOnline(driverId, fixes.at(ONE_KM_AWAY));
         deliverOne();
         awaitCondition(() -> {
             try {
@@ -222,7 +226,7 @@ class DriverNotificationsIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void readingOneOrAllClearsTheUnreadCountAndOtherDriversAreUntouched() throws Exception {
-        presence.goOnline(driverId, ONE_KM_AWAY);
+        presence.goOnline(driverId, fixes.at(ONE_KM_AWAY));
         var other = scenario.approvedDriver();
         var otherToken = bearer(other, ActorType.DRIVER);
         deliverOne();

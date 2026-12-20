@@ -46,6 +46,8 @@ dependencies:
     path: ../../packages/crash_reporting
   amansi_chat:
     path: ../../packages/chat
+  amansi_realtime:
+    path: ../../packages/realtime
 
   flutter_riverpod: ^2.6.1
   intl: any

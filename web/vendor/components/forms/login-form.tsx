@@ -244,7 +244,7 @@ export function LoginForm() {
     <div className="rounded-xl border bg-card p-8">
       <div className="space-y-1">
         <h2 className="text-2xl font-semibold tracking-tight">Vendor sign in</h2>
-        <p className="text-sm text-muted-foreground">Access your Amansi vendor dashboard.</p>
+        <p className="text-sm text-muted-foreground">Access your Naddina vendor dashboard.</p>
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-sm font-medium">

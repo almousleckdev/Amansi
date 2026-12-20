@@ -66,6 +66,10 @@ public final class TestDatabase {
     }
 
     private void truncateAndRestoreSeeds() {
+        DeadlockRetry.run(this::truncateAndRestoreSeedsOnce);
+    }
+
+    private void truncateAndRestoreSeedsOnce() {
         transaction.executeWithoutResult(status -> {
             jdbc.execute("set local session_replication_role = replica");
             jdbc.execute("truncate table " + String.join(", ", applicationTables));

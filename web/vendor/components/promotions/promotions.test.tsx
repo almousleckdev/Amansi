@@ -120,14 +120,14 @@ describe("PromotionsPage", () => {
     expect(screen.getByText(/Used 4 times, 4 000 FCFA taken off your sales/)).toBeInTheDocument();
   });
 
-  it("publishes a draft, and sends a refused one again with Amansi's reason shown", async () => {
+  it("publishes a draft, and sends a refused one again with Naddina's reason shown", async () => {
     mockList([
       promotion({ status: "DRAFT" }),
       promotion({ id: "p2", name: "Half price", status: "REJECTED", rejectionReason: "Too generous" }),
     ]);
     renderWith(<PromotionsPage />);
 
-    expect(await screen.findByText("Amansi refused it: Too generous")).toBeInTheDocument();
+    expect(await screen.findByText("Naddina refused it: Too generous")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Publish" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/promotions/p1/submit", { method: "POST", body: undefined }));
     expect(screen.getByRole("button", { name: "Send again" })).toBeInTheDocument();

@@ -1,7 +1,6 @@
 package com.amansi.cartordering.application;
 
 import com.amansi.addressesgeo.application.AddressQueryService;
-import com.amansi.cartordering.application.LineView;
 import com.amansi.cartordering.domain.DeliveryAddress;
 import com.amansi.cartordering.domain.Order;
 import com.amansi.cartordering.domain.OrderDiscount;

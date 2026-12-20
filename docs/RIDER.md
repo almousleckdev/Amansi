@@ -701,9 +701,12 @@ Driver location is operationally sensitive.
 
 Follow the backend location/privacy rules.
 
-Only collect location when required: only while the driver is online, about every 5-10 seconds
-during a delivery and about every 30 seconds while idle. Background location is required while a
-delivery is active.
+Only collect location when required: only while the driver is online, every 4 seconds during a
+delivery and about every 30 seconds while idle. Background location is required while a delivery is
+active: an Android foreground service with a persistent notification and the iOS background location
+mode run only for the duration of the delivery, after an explanation screen that precedes the system
+permission prompt. The app sends accuracy, fix time and the mock flag with every position, drops poor
+fixes, retries a failed send and keeps only the newest unsent one (`LIVE_TRACKING.md`).
 
 Handle:
 

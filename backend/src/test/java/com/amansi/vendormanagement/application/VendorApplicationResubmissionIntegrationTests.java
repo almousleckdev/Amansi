@@ -87,7 +87,7 @@ class VendorApplicationResubmissionIntegrationTests extends PostgresRedisIntegra
         var account = VendorStaffAccount.registerViaPhone(phone, Instant.now());
         staffAccounts.save(account);
         var result = registrationService.submitRegistration(
-            account.id(), "Secret-Pass-1", "Amansi SARL", "Amansi Grill", PhoneNumber.of("+22370001111"),
+            account.id(), "Secret-Pass-1", "Naddina SARL", "Naddina Grill", PhoneNumber.of("+22370001111"),
             Email.of("owner@amansigrill.ml"), BusinessType.RESTAURANT, file("certificate"), "Ibrahim Traore",
             IdDocumentType.PASSPORT, file("idFront"), file("idBack"), null, topLevelCategory(0), List.of(), List.of());
         return new Registered(account.id(), result.business().id().value());
@@ -95,7 +95,7 @@ class VendorApplicationResubmissionIntegrationTests extends PostgresRedisIntegra
 
     private VendorResubmission correction(UUID primaryCategoryId) {
         return new VendorResubmission(
-            "Amansi SARL", "Amansi Grill Hamdallaye", PhoneNumber.of("+22370001111"), Email.of("owner@amansigrill.ml"),
+            "Naddina SARL", "Naddina Grill Hamdallaye", PhoneNumber.of("+22370001111"), Email.of("owner@amansigrill.ml"),
             BusinessType.RESTAURANT, primaryCategoryId, List.of(), "Ibrahim Traore", IdDocumentType.PASSPORT,
             null, file("logo"), null, null);
     }
@@ -115,7 +115,7 @@ class VendorApplicationResubmissionIntegrationTests extends PostgresRedisIntegra
         assertThat(view.status()).isEqualTo(BusinessStatus.REJECTED);
         assertThat(view.rejectionReason()).isEqualTo("The business certificate is not readable");
         assertThat(view.canResubmit()).isTrue();
-        assertThat(view.displayName()).isEqualTo("Amansi Grill");
+        assertThat(view.displayName()).isEqualTo("Naddina Grill");
         assertThat(view.primaryCategoryId()).isEqualTo(topLevelCategory(0));
         assertThat(view.certificateUrl()).isNotNull();
         assertThat(view.ownerIdFrontUrl()).isNotNull();
@@ -132,7 +132,7 @@ class VendorApplicationResubmissionIntegrationTests extends PostgresRedisIntegra
         var business = businesses.findById(TenantId.of(registered.businessId())).orElseThrow();
         assertThat(business.status()).isEqualTo(BusinessStatus.PENDING_REVIEW);
         assertThat(business.rejectionReason()).isNull();
-        assertThat(business.displayName()).isEqualTo("Amansi Grill Hamdallaye");
+        assertThat(business.displayName()).isEqualTo("Naddina Grill Hamdallaye");
         assertThat(business.logoUrl()).isNotNull();
         assertThat(business.resubmissionCount()).isEqualTo(1);
         assertThat(businesses.findCategoryIds(business.id())).containsExactly(topLevelCategory(1));
@@ -175,7 +175,7 @@ class VendorApplicationResubmissionIntegrationTests extends PostgresRedisIntegra
 
         assertThatThrownBy(() -> resubmissionService.resubmit(registered.staffAccountId(), correction(topLevelCategory(0))))
             .isInstanceOf(DomainException.class);
-        assertThat(businesses.findById(TenantId.of(registered.businessId())).orElseThrow().displayName()).isEqualTo("Amansi Grill");
+        assertThat(businesses.findById(TenantId.of(registered.businessId())).orElseThrow().displayName()).isEqualTo("Naddina Grill");
     }
 
     @Test

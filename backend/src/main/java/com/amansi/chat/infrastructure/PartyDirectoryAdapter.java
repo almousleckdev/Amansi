@@ -18,7 +18,7 @@ import java.util.UUID;
 @Component
 class PartyDirectoryAdapter implements PartyDirectory {
 
-    static final String SUPPORT_NAME = "Amansi Support";
+    static final String SUPPORT_NAME = "Naddina Support";
     private static final String CUSTOMER_FALLBACK = "Customer";
     private static final String RIDER_FALLBACK = "Rider";
     private static final String VENDOR_FALLBACK = "Restaurant";

@@ -39,7 +39,10 @@ class FakeChatApi implements ChatApi {
     calls.add('delete:$conversationId');
     if (deleteFailure != null) throw deleteFailure!;
     deleted.add(conversationId);
-    list = [for (final conversation in list) if (conversation.id != conversationId) conversation];
+    list = [
+      for (final conversation in list)
+        if (conversation.id != conversationId) conversation,
+    ];
   }
 
   @override

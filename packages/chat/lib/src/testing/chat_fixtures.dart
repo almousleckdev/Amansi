@@ -52,7 +52,7 @@ ChatConversation chatConversation({
   blockedCode: blockedCode,
   counterpart: ChatCounterpart(
     role: isSupport ? ChatRole.support : counterpartRole,
-    displayName: isSupport ? 'Amansi Support' : name,
+    displayName: isSupport ? 'Naddina Support' : name,
     online: isSupport || online,
   ),
   lastMessage: last,

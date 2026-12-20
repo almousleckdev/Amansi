@@ -1,0 +1,3 @@
+export const SOCKET_HEARTBEAT_MS = 10_000;
+export const SOCKET_FIRST_RETRY_MS = 1_000;
+export const SOCKET_LONGEST_RETRY_MS = 30_000;

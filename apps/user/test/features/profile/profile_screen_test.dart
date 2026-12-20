@@ -187,7 +187,7 @@ void main() {
     }
   });
 
-  testWidgets('Open shop, Join rider and Partner up open the matching Amansi website page', (tester) async {
+  testWidgets('Open shop, Join rider and Partner up open the matching Naddina website page', (tester) async {
     final external = FakeExternalActions();
     final l10n = await _pumpProfile(tester, external: external);
 
@@ -197,9 +197,9 @@ void main() {
     }
 
     expect(external.openedLinks.map((uri) => uri.toString()), [
-      'https://amansi.com/en/apply/vendor',
-      'https://amansi.com/en/apply/rider',
-      'https://amansi.com/en/partner-up',
+      'https://naddinaexpress.com/en/apply/vendor',
+      'https://naddinaexpress.com/en/apply/rider',
+      'https://naddinaexpress.com/en/partner-up',
     ]);
   });
 

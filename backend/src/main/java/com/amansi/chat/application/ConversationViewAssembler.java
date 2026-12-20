@@ -54,6 +54,6 @@ class ConversationViewAssembler {
     }
 
     private static PartyProfile fallbackProfile(Party party) {
-        return new PartyProfile(party, party.isSupport() ? "Amansi Support" : party.role().name(), null);
+        return new PartyProfile(party, party.isSupport() ? "Naddina Support" : party.role().name(), null);
     }
 }

@@ -113,7 +113,7 @@ export function CouponsPage() {
                 {coupon.usageLimitTotal ? ` of ${coupon.usageLimitTotal}` : ""} {coupon.uses === 1 ? "time" : "times"}, {formatFcfa(coupon.amountGiven)} taken off your sales
               </p>
               {coupon.rejectionReason ? (
-                <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm">Amansi refused it: {coupon.rejectionReason}</p>
+                <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm">Naddina refused it: {coupon.rejectionReason}</p>
               ) : null}
               <OfferActions
                 status={coupon.status}

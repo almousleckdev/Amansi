@@ -69,12 +69,14 @@ OrderDto buildTrackedOrder({
 );
 
 TrackingDto buildTracking({
+  String id = 'delivery-1',
   DeliveryStatus status = DeliveryStatus.assigned,
   String? code = '4821',
   bool withArrival = true,
   GeoPositionDto riderPosition = const GeoPositionDto(latitude: 12.66, longitude: -8.02),
   List<GeoPositionDto> route = const [],
 }) => TrackingDto(
+  id: id,
   status: status,
   deliveryCode: code,
   driver: const TrackingDriverDto(

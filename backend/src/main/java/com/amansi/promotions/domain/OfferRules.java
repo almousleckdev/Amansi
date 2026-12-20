@@ -15,7 +15,7 @@ public final class OfferRules {
             throw new IllegalArgumentException("a restaurant's offer belongs to its business");
         }
         if (owner == PromotionOwner.PLATFORM && businessId != null) {
-            throw new IllegalArgumentException("an offer from Amansi belongs to no business");
+            throw new IllegalArgumentException("an offer from Naddina belongs to no business");
         }
         if (owner == PromotionOwner.VENDOR && funding.party() != FundingParty.VENDOR) {
             throw new DomainException("a restaurant can only fund its own offers");
@@ -24,7 +24,7 @@ public final class OfferRules {
             throw new DomainException("a restaurant can only discount its food");
         }
         if (owner == PromotionOwner.PLATFORM && funding.party() != FundingParty.PLATFORM) {
-            throw new DomainException("an offer from Amansi that charges a restaurant needs that restaurant's consent, which is not available yet");
+            throw new DomainException("an offer from Naddina that charges a restaurant needs that restaurant's consent, which is not available yet");
         }
     }
 }

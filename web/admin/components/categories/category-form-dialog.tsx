@@ -134,7 +134,7 @@ export function CategoryFormDialog({ category, initialParentId, tree, onClose }:
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription>
-              Categories are how Amansi classifies and surfaces businesses. Vendors can only pick from this list.
+              Categories are how Naddina classifies and surfaces businesses. Vendors can only pick from this list.
             </DialogDescription>
           </DialogHeader>
 

@@ -35,7 +35,7 @@ export function ReviewCard({ review, canRespond, onReply, onReport }: ReviewCard
 
       {review.hidden ? (
         <Badge variant="secondary" className="self-start">
-          Removed by Amansi
+          Removed by Naddina
         </Badge>
       ) : null}
 

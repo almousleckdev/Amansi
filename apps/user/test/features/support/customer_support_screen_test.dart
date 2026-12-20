@@ -35,14 +35,14 @@ void main() {
     return AppLocalizations.of(tester.element(find.byType(CustomerSupportScreen)));
   }
 
-  testWidgets('calls the Amansi support number', (tester) async {
+  testWidgets('calls the Naddina support number', (tester) async {
     final external = FakeExternalActions();
     final l10n = await pump(tester, external);
 
     await tester.tap(find.text(l10n.callSupportAction));
     await tester.pump();
 
-    expect(external.calls, ['+22371765809']);
+    expect(external.calls, ['+22369654108']);
   });
 
   testWidgets('opens WhatsApp on the support number', (tester) async {
@@ -52,7 +52,7 @@ void main() {
     await tester.tap(find.text(l10n.whatsappSupportAction));
     await tester.pump();
 
-    expect(external.openedLinks.single.toString(), 'https://wa.me/22371765809');
+    expect(external.openedLinks.single.toString(), 'https://wa.me/22369654108');
   });
 
   testWidgets('opens an email to the support address', (tester) async {
@@ -62,7 +62,7 @@ void main() {
     await tester.tap(find.text(l10n.emailSupportAction));
     await tester.pump();
 
-    expect(external.openedLinks.single.toString(), 'mailto:info@amansi.com');
+    expect(external.openedLinks.single.toString(), 'mailto:support@naddinaexpress.com');
   });
 
   testWidgets('the help centre opens the website help page', (tester) async {
@@ -72,7 +72,7 @@ void main() {
     await tester.tap(find.text(l10n.supportHelpCenterRow));
     await tester.pump();
 
-    expect(external.openedLinks.single.toString(), 'https://amansi.com/en/help');
+    expect(external.openedLinks.single.toString(), 'https://naddinaexpress.com/en/help');
   });
 
   testWidgets('Help and feedback opens the feedback screen', (tester) async {

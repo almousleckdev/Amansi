@@ -64,7 +64,7 @@ public class VendorReviewService {
         var review = reviews.findOwned(businessId, reviewId)
             .orElseThrow(() -> new ResourceNotFoundException("review not found"));
         if (review.hidden()) {
-            throw new ConflictException("this review was removed by Amansi and can no longer be answered", "REVIEW_HIDDEN", Map.of());
+            throw new ConflictException("this review was removed by Naddina and can no longer be answered", "REVIEW_HIDDEN", Map.of());
         }
         var normalized = VendorReply.normalized(body);
         var now = clock.instant();

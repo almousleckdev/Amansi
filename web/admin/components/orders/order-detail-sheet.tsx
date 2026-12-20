@@ -56,7 +56,7 @@ export function OrderDetailSheet({ orderId, onClose }: { orderId: string | null;
                   title="Why it was cancelled"
                   reason={[CANCEL_REASON_LABELS[data.cancelReason] ?? data.cancelReason, order.statusReason]
                     .filter(Boolean)
-                    .join(" — ")}
+                    .join(", ")}
                 />
               ) : order.statusReason ? (
                 <RejectionReasonNotice title="Reason given" reason={order.statusReason} />

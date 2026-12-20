@@ -112,7 +112,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(locationService.requestPermissionCallCount, 1);
-    expect(find.text('Amansi uses your location to find you faster.'), findsNothing);
+    expect(find.text('Naddina uses your location to find you faster.'), findsNothing);
     expect(locationService.currentPositionCallCount, 1);
   });
 
@@ -123,7 +123,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(locationService.requestPermissionCallCount, 1);
-    expect(find.text('Amansi uses your location to find you faster.'), findsOneWidget);
+    expect(find.text('Naddina uses your location to find you faster.'), findsOneWidget);
 
     locationService.answerToRequest = LocationPermissionStatus.granted;
     await tester.tap(find.text('Try again'));
@@ -142,7 +142,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(locationService.requestPermissionCallCount, 0);
-    expect(find.text('Amansi uses your location to find you faster.'), findsNothing);
+    expect(find.text('Naddina uses your location to find you faster.'), findsNothing);
     expect(find.text('Try again'), findsNothing);
   });
 

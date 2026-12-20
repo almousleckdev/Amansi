@@ -22,7 +22,7 @@ class BrandedEmailLayout {
         if (content.action() != null) {
             builder.append("\n").append(content.action().label()).append(": ").append(content.action().url()).append("\n");
         }
-        builder.append("\nAmansi");
+        builder.append("\nNaddina");
         return builder.toString();
     }
 
@@ -38,9 +38,9 @@ class BrandedEmailLayout {
             <html><body style="margin:0;background:#f4f6f5;font-family:Arial,Helvetica,sans-serif;color:#1f2a28;">
             <table role="presentation" width="100%%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px;">
             <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;">
-            <tr><td style="background:%s;padding:20px 28px;color:#ffffff;font-size:20px;font-weight:bold;">Amansi</td></tr>
+            <tr><td style="background:%s;padding:20px 28px;color:#ffffff;font-size:20px;font-weight:bold;">Naddina</td></tr>
             <tr><td style="padding:28px;">%s%s<hr style="border:none;border-top:1px solid #e3e8e6;margin:24px 0;">%s%s</td></tr>
-            <tr><td style="padding:16px 28px;background:#f4f6f5;color:#6b7774;font-size:12px;">Amansi, Mali</td></tr>
+            <tr><td style="padding:16px 28px;background:#f4f6f5;color:#6b7774;font-size:12px;">Naddina, Mali</td></tr>
             </table></td></tr></table></body></html>
             """.formatted(BRAND_COLOR, section(content.french()), "", section(content.english()), action);
     }

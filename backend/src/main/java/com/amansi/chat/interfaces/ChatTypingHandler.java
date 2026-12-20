@@ -1,7 +1,7 @@
 package com.amansi.chat.interfaces;
 
 import com.amansi.chat.application.TypingService;
-import com.amansi.chat.domain.ChatSocketIdentity;
+import com.amansi.platform.realtime.SocketPrincipal;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
@@ -20,9 +20,9 @@ class ChatTypingHandler {
 
     @MessageMapping("/chat/conversations/{conversationId}/typing")
     void typing(@DestinationVariable UUID conversationId, SimpMessageHeaderAccessor headers) {
-        var attributes = headers.getSessionAttributes();
-        if (attributes != null && attributes.get(ChatSocketAttributes.IDENTITY) instanceof ChatSocketIdentity identity) {
-            typing.typing(identity.actor(), conversationId);
+        if (headers.getUser() instanceof SocketPrincipal principal
+                && ChatSocketScope.NAME.equals(principal.identity().scope())) {
+            typing.typing(ChatSocketActors.of(principal.identity()), conversationId);
         }
     }
 }

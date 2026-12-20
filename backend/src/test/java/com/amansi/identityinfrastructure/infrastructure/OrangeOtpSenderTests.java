@@ -30,7 +30,7 @@ class OrangeOtpSenderTests {
         var client = OrangeSmsRestClientFactory.create(Duration.ofMillis(500));
         var properties = new OrangeSmsProperties(
             "Basic c2VjcmV0", orange.baseUrl() + "/oauth/v3/token", orange.baseUrl() + "/sms/{sender}/requests",
-            "tel:+22370000000", "Amansi");
+            "tel:+22370000000", "Naddina");
         var tokens = new OrangeAccessTokenProvider(client, properties, new MutableClock(Instant.parse("2026-10-12T10:00:00Z")));
         sender = new OrangeOtpSender(client, tokens, properties, new OtpSmsMessageComposer());
         orange.stubFor(post("/oauth/v3/token").willReturn(okJson(
@@ -48,10 +48,10 @@ class OrangeOtpSenderTests {
             .withHeader("Content-Type", containing("application/json"))
             .withRequestBody(matchingJsonPath("$.outboundSMSMessageRequest.address", equalTo("tel:+22376123456")))
             .withRequestBody(matchingJsonPath("$.outboundSMSMessageRequest.senderAddress", equalTo("tel:+22370000000")))
-            .withRequestBody(matchingJsonPath("$.outboundSMSMessageRequest.senderName", equalTo("Amansi")))
+            .withRequestBody(matchingJsonPath("$.outboundSMSMessageRequest.senderName", equalTo("Naddina")))
             .withRequestBody(matchingJsonPath(
                 "$.outboundSMSMessageRequest.outboundSMSTextMessage.message",
-                equalTo("Bienvenue chez Amansi! Votre code de vérification est 4821. "
+                equalTo("Bienvenue chez Naddina! Votre code de vérification est 4821. "
                     + "Valable pendant 5 minutes. Ne le partagez avec personne."))));
     }
 

@@ -23,7 +23,7 @@ class PrivacyScreen extends ConsumerWidget {
 
   Future<void> _requestCopy(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
-    final email = ref.read(envConfigProvider).supportEmail;
+    final email = ref.read(envConfigProvider).privacyEmail;
     final uri = Uri(
       scheme: 'mailto',
       path: email,

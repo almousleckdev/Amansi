@@ -23,7 +23,9 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
   bool _pastExpanded = false;
 
   void _open(String conversationId) {
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ChatConversationScreen(conversationId: conversationId)));
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => ChatConversationScreen(conversationId: conversationId)));
   }
 
   @override

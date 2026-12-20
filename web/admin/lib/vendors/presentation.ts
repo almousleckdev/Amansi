@@ -70,7 +70,7 @@ export const ACTION_COPY: Record<
   approve: {
     label: "Approve application",
     title: "Approve this application?",
-    description: "The vendor gains access to the dashboard and can start operating on Amansi.",
+    description: "The vendor gains access to the dashboard and can start operating on Naddina.",
     destructive: false,
   },
   reject: {
@@ -95,7 +95,7 @@ export const ACTION_COPY: Record<
     label: "Deactivate",
     title: "Deactivate this vendor?",
     description:
-      "This ends the vendor's presence on Amansi and cannot be undone from this panel. They are shown the reason below.",
+      "This ends the vendor's presence on Naddina and cannot be undone from this panel. They are shown the reason below.",
     destructive: true,
   },
   delete: {

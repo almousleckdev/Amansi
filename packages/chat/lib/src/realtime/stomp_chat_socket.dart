@@ -1,22 +1,21 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:amansi_realtime/amansi_realtime.dart';
 import 'package:stomp_dart_client/stomp_dart_client.dart';
 
 import '../data/chat_api.dart';
 import '../models/chat_api_exception.dart';
 import '../models/chat_event.dart';
 import '../models/chat_role.dart';
-import 'chat_backoff.dart';
 import 'chat_socket.dart';
-import 'chat_socket_url.dart';
 
 class StompChatSocket implements ChatSocket {
   StompChatSocket({
     required this.api,
     required this.serverUrl,
     required this.selfRole,
-    this.backoff = const ChatBackoff(),
+    this.backoff = const RealtimeBackoff(),
   });
 
   static const _heartbeat = Duration(seconds: 10);
@@ -25,7 +24,7 @@ class StompChatSocket implements ChatSocket {
   final ChatApi api;
   final String serverUrl;
   final ChatRole selfRole;
-  final ChatBackoff backoff;
+  final RealtimeBackoff backoff;
 
   final _events = StreamController<ChatEvent>.broadcast();
   final _connection = StreamController<bool>.broadcast();
@@ -56,7 +55,7 @@ class StompChatSocket implements ChatSocket {
   Future<void> stop() async {
     _wanted = false;
     _retry?.cancel();
-    _client?.deactivate();
+    _release(_client);
     _client = null;
     _connecting = false;
     _setConnected(false);
@@ -80,7 +79,7 @@ class StompChatSocket implements ChatSocket {
       late final StompClient client;
       client = StompClient(
         config: StompConfig(
-          url: chatSocketUrl(serverUrl, ticket.endpoint),
+          url: realtimeSocketUrl(serverUrl, ticket.endpoint),
           stompConnectHeaders: {'ticket': ticket.ticket},
           reconnectDelay: Duration.zero,
           heartbeatIncoming: _heartbeat,
@@ -112,11 +111,19 @@ class StompChatSocket implements ChatSocket {
 
   void _lost(StompClient client) {
     if (!identical(_client, client)) return;
-    client.deactivate();
+    _release(client);
     _client = null;
     _connecting = false;
     _setConnected(false);
     if (_wanted) _scheduleRetry();
+  }
+
+  void _release(StompClient? client) {
+    try {
+      client?.deactivate();
+    } on StompBadStateException {
+      return;
+    }
   }
 
   void _scheduleRetry() {

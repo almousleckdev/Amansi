@@ -51,7 +51,7 @@ Set these on the `backend` service. `${{postgres.X}}` and `${{redis.X}}` are Rai
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PUBLISHABLE_KEY` | payments |
 | `AMANSI_FIREBASE_CREDENTIALS_JSON` | the whole Firebase service account JSON, pasted as the value |
 | `AMANSI_MAIL_HOST`, `AMANSI_MAIL_PORT`, `AMANSI_MAIL_USERNAME`, `AMANSI_MAIL_PASSWORD`, `AMANSI_MAIL_FROM_ADDRESS`, `AMANSI_MAIL_FROM_NAME` | SMTP server used for restaurant emails (application received, approved, rejected, suspended, reactivated, deactivated). Without a host, emails are only logged. Gmail needs smtp.gmail.com, port 587 and an app password. |
-| `AMANSI_VENDOR_PANEL_URL`, `AMANSI_SUPPORT_EMAIL` | the "Open my dashboard" link in those emails and the support address they mention |
+| `AMANSI_VENDOR_PANEL_URL`, `AMANSI_SUPPORT_EMAIL` | the "Open my dashboard" link in those emails and the support address they mention. The URL must be the public `https` address of the vendor panel: with the `prod` profile the backend refuses to start if it points to `localhost`, a local address or plain `http`. Left empty, the emails simply have no button |
 | `AMANSI_SUPPORT_PHONE`, `AMANSI_SUPPORT_EMERGENCY_PHONE` | support numbers shown in the apps |
 | `AMANSI_ROUTING_PROVIDER` | `google` with `AMANSI_GOOGLE_ROUTES_API_KEY`, or `osrm` |
 | `AMANSI_REFERRAL_LINK_BASE_URL`, `AMANSI_REFERRAL_TOKEN_SECRET` | invitation links and signing key |
@@ -63,6 +63,21 @@ Set these on the `backend` service. `${{postgres.X}}` and `${{redis.X}}` are Rai
 The `prod` profile refuses to start while the JWT secret or a database password is still a development default. Railway injects `PORT`; the profile binds to it.
 
 Stripe webhook endpoint: `https://<backend domain>/api/v1/payments/webhooks/stripe`; set `STRIPE_WEBHOOK_SECRET` from that endpoint.
+
+## Domain and services
+
+The domain is `naddinaexpress.com`, bought and managed on Railway. Each service has its own custom domain, a DNS record on the Railway DNS page, and the target port that its deploy log prints (`8080` for all of them).
+
+| Service | Address | Source |
+|---|---|---|
+| `website` | `naddinaexpress.com` and `www.naddinaexpress.com` | Root directory `/web/amansi`, Dockerfile builder |
+| `admin` | `admin.naddinaexpress.com` | Repository root, `RAILWAY_DOCKERFILE_PATH=web/Dockerfile.panel`, `APP=admin` |
+| `vendor` | `vendor.naddinaexpress.com` | Repository root, `RAILWAY_DOCKERFILE_PATH=web/Dockerfile.panel`, `APP=vendor` |
+| backend | `api.naddinaexpress.com` | Root directory `/backend`, Dockerfile builder |
+
+The `NEXT_PUBLIC_*` variables are baked in when a web service is built. Change one, then redeploy that service. The admin and vendor builds need `NEXT_PUBLIC_API_BASE_URL=https://api.naddinaexpress.com`.
+
+Backend variables for the new domain: `AMANSI_VENDOR_PANEL_URL=https://vendor.naddinaexpress.com`, `AMANSI_SUPPORT_EMAIL=support@naddinaexpress.com`, `AMANSI_SUPPORT_PHONE=+22369654108`, `AMANSI_SUPPORT_EMERGENCY_PHONE=+22394448996`, `AMANSI_REFERRAL_LINK_BASE_URL=https://naddinaexpress.com/r`. The Stripe webhook address must be changed to the new backend address, and the `API_BASE_URL` variable of the GitHub `staging` environment too.
 
 ## Google Sign-In (Android)
 

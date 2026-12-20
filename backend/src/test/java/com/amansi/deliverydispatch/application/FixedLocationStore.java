@@ -1,5 +1,6 @@
 package com.amansi.deliverydispatch.application;
 
+import com.amansi.deliverydispatch.domain.DriverFix;
 import com.amansi.deliverydispatch.domain.DriverLocationStore;
 import com.amansi.deliverydispatch.domain.DriverPosition;
 import com.amansi.deliverydispatch.domain.NearbyDriver;
@@ -14,7 +15,8 @@ import java.util.UUID;
 record FixedLocationStore(@Nullable GeoPoint position) implements DriverLocationStore {
 
     @Override
-    public void report(UUID driverId, GeoPoint point, Instant now) {
+    public boolean report(UUID driverId, DriverFix fix) {
+        return true;
     }
 
     @Override

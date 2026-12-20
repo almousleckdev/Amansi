@@ -1,10 +1,6 @@
 package com.amansi.cartordering.interfaces;
 
 import com.amansi.cartordering.application.AdminReportService;
-import com.amansi.cartordering.interfaces.BalancesResponse;
-import com.amansi.cartordering.interfaces.CommissionsResponse;
-import com.amansi.cartordering.interfaces.OverviewResponse;
-import com.amansi.cartordering.interfaces.PlatformSalesResponse;
 import com.amansi.sharedkernel.PageRequest;
 import com.amansi.sharedkernel.ReportPeriod;
 import org.jspecify.annotations.Nullable;

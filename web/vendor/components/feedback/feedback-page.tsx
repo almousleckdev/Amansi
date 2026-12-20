@@ -26,7 +26,7 @@ export function FeedbackPage() {
   const mutation = useMutation({
     mutationFn: () => sendFeedback({ kind, topic, rating, message }),
     onSuccess: () => {
-      toast.success("Thank you. Your message reached the Amansi team.");
+      toast.success("Thank you. Your message reached the Naddina team.");
       setRating(null);
       setMessage("");
     },
@@ -38,7 +38,7 @@ export function FeedbackPage() {
 
   return (
     <div className="flex flex-1 flex-col gap-5">
-      <PageHeader title="Support" description="Report a problem, suggest an improvement or tell us how Amansi works for your restaurant." />
+      <PageHeader title="Support" description="Report a problem, suggest an improvement or tell us how Naddina works for your restaurant." />
 
       <form
         onSubmit={(event) => {

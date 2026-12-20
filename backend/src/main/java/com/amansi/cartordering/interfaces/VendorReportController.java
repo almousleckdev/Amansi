@@ -1,9 +1,6 @@
 package com.amansi.cartordering.interfaces;
 
 import com.amansi.cartordering.application.VendorReportService;
-import com.amansi.cartordering.interfaces.CustomersResponse;
-import com.amansi.cartordering.interfaces.EarningsResponse;
-import com.amansi.cartordering.interfaces.SalesResponse;
 import com.amansi.sharedkernel.ReportPeriod;
 import org.jspecify.annotations.Nullable;
 import org.springframework.format.annotation.DateTimeFormat;

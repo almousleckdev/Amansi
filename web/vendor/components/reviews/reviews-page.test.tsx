@@ -139,7 +139,7 @@ describe("ReviewsPage", () => {
     );
     renderPage();
 
-    expect(await screen.findByText("Removed by Amansi")).toBeInTheDocument();
+    expect(await screen.findByText("Removed by Naddina")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reported" })).toBeDisabled();
     expect(screen.getAllByRole("button", { name: "Reply" })).toHaveLength(1);
   });

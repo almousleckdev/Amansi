@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest
 @TestPropertySource(properties = {
     "AMANSI_SUPER_ADMIN_USERNAME=test-super-admin",
-    "AMANSI_SUPER_ADMIN_PASSWORD=Amansi2026#"
+    "AMANSI_SUPER_ADMIN_PASSWORD=Naddina2026#"
 })
 class SuperAdminBootstrapRunnerIntegrationTests extends PostgresIntegrationTest {
 
@@ -36,7 +36,7 @@ class SuperAdminBootstrapRunnerIntegrationTests extends PostgresIntegrationTest 
     void startupCreatesExactlyOneSuperAdminWithEveryPermission() {
         var admin = adminUserRepository.findByUsername("test-super-admin").orElseThrow();
         assertThat(admin.mustChangePassword()).isTrue();
-        assertThat(passwordEncoder.matches("Amansi2026#", admin.passwordHash())).isTrue();
+        assertThat(passwordEncoder.matches("Naddina2026#", admin.passwordHash())).isTrue();
 
         var role = roleRepository.findById(admin.roleIds().iterator().next()).orElseThrow();
         assertThat(role.permissions()).containsExactlyInAnyOrder(Permission.values());

@@ -105,7 +105,7 @@ void main() {
       await tester.pumpWidget(_app(const ProfileScreen(), overrides: [isSignedInProvider.overrideWithValue(false)]));
       await tester.pumpAndSettle();
 
-      expect(find.text('Welcome to Amansi'), findsOneWidget);
+      expect(find.text('Welcome to Naddina'), findsOneWidget);
       expect(find.text('Log out'), findsNothing);
       expect(find.text('Delete account'), findsNothing);
       expect(find.text('Sign in or create an account'), findsWidgets);

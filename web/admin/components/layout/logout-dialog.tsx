@@ -24,7 +24,7 @@ export function LogoutDialog({ open, onOpenChange }: LogoutDialogProps) {
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Log out of Amansi Admin?</AlertDialogTitle>
+          <AlertDialogTitle>Log out of Naddina Admin?</AlertDialogTitle>
           <AlertDialogDescription>
             You will be signed out on this device. You can log back in at any time.
           </AlertDialogDescription>

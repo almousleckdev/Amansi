@@ -14,6 +14,7 @@ import com.amansi.platformadmin.domain.AdminUserRepository;
 import com.amansi.platformadmin.domain.Permission;
 import com.amansi.platformadmin.domain.RoleRepository;
 import com.amansi.sharedkernel.PageRequest;
+import com.amansi.testsupport.DriverFixes;
 import com.amansi.testsupport.AdminTokens;
 import com.amansi.testsupport.DispatchScenario;
 import com.amansi.testsupport.PostgresRedisIntegrationTest;
@@ -59,6 +60,7 @@ class CustomerDeliveryNotificationIntegrationTests extends PostgresRedisIntegrat
     @Autowired AdminUserRepository adminUserRepository;
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired Clock clock;
+    final DriverFixes fixes = new DriverFixes(() -> clock);
 
     DispatchScenario scenario;
     UUID driverId;
@@ -98,7 +100,7 @@ class CustomerDeliveryNotificationIntegrationTests extends PostgresRedisIntegrat
 
     @Test
     void theCustomerIsToldWhenARiderTakesTheOrderPicksItUpAndArrives() {
-        presence.goOnline(driverId, ONE_KM_AWAY);
+        presence.goOnline(driverId, fixes.at(ONE_KM_AWAY));
         var event = scenario.readyOrder(customerId, Instant.now());
         dispatch.createTaskFor(event);
         var task = tasks.findByOrderId(event.orderId()).orElseThrow();
@@ -120,7 +122,7 @@ class CustomerDeliveryNotificationIntegrationTests extends PostgresRedisIntegrat
 
     @Test
     void aRefusedRepeatOfAStepNeverNotifiesTwice() {
-        presence.goOnline(driverId, ONE_KM_AWAY);
+        presence.goOnline(driverId, fixes.at(ONE_KM_AWAY));
         var event = scenario.readyOrder(customerId, Instant.now());
         dispatch.createTaskFor(event);
         var task = tasks.findByOrderId(event.orderId()).orElseThrow();
@@ -139,7 +141,7 @@ class CustomerDeliveryNotificationIntegrationTests extends PostgresRedisIntegrat
 
     @Test
     void anAdminAssigningARiderByHandTellsTheCustomerToo() throws Exception {
-        presence.goOnline(driverId, ONE_KM_AWAY);
+        presence.goOnline(driverId, fixes.at(ONE_KM_AWAY));
         var event = scenario.readyOrder(customerId, Instant.now());
         dispatch.createTaskFor(event);
         var task = tasks.findByOrderId(event.orderId()).orElseThrow();

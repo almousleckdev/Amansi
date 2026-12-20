@@ -9,25 +9,22 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'Amansi';
+  String get appName => 'Naddina';
 
   @override
   String get errorGeneric => 'Something went wrong. Please try again.';
 
   @override
-  String get networkError =>
-      'Couldn\'t connect. Check your internet connection.';
+  String get networkError => 'Couldn\'t connect. Check your internet connection.';
 
   @override
   String get rateLimited => 'Too many attempts. Try again in a few minutes.';
 
   @override
-  String get accountBlocked =>
-      'Your account has been blocked. Contact support.';
+  String get accountBlocked => 'Your account has been blocked. Contact support.';
 
   @override
-  String get accountDeleted =>
-      'This account has been deleted. Contact support.';
+  String get accountDeleted => 'This account has been deleted. Contact support.';
 
   @override
   String get sessionExpired => 'Your session expired. Please sign in again.';
@@ -84,8 +81,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancelAction => 'Cancel';
 
   @override
-  String get locationPermissionRationale =>
-      'Amansi uses your location to find you faster.';
+  String get locationPermissionRationale => 'Naddina uses your location to find you faster.';
 
   @override
   String get tryAgainAction => 'Try again';
@@ -151,15 +147,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveAction => 'Save';
 
   @override
-  String get addressLimitReached =>
-      'You\'ve reached the 10 saved addresses limit. Delete one to add another.';
+  String get addressLimitReached => 'You\'ve reached the 10 saved addresses limit. Delete one to add another.';
 
   @override
   String get setActiveAddressTitle => 'Set as active delivery address?';
 
   @override
-  String get setActiveAddressContent =>
-      'Your next orders will be delivered to this address.';
+  String get setActiveAddressContent => 'Your next orders will be delivered to this address.';
 
   @override
   String get setActiveAddressConfirm => 'Yes';
@@ -171,14 +165,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logInAgainAction => 'Log in again';
 
   @override
-  String get authWelcomeTitle => 'Welcome to Amansi';
+  String get authWelcomeTitle => 'Welcome to Naddina';
 
   @override
   String get phoneNumberHint => 'Enter your phone number';
 
   @override
   String get phoneAutoCreateHint =>
-      'An Amansi account will be created automatically if this number isn\'t already registered.';
+      'An Naddina account will be created automatically if this number isn\'t already registered.';
 
   @override
   String get consentAgreementPrefix => 'I have read and agree to the ';
@@ -260,12 +254,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setPasswordTitle => 'Create a password';
 
   @override
-  String get setPasswordDescription =>
-      'Add a password to log in faster next time. You can also skip this step.';
+  String get setPasswordDescription => 'Add a password to log in faster next time. You can also skip this step.';
 
   @override
-  String get createPasswordDescription =>
-      'Add a password to log in faster next time.';
+  String get createPasswordDescription => 'Add a password to log in faster next time.';
 
   @override
   String get newPasswordHint => 'New password';
@@ -286,8 +278,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changePasswordTitle => 'Change password';
 
   @override
-  String get changePasswordDescription =>
-      'Enter your current password, then choose a new one.';
+  String get changePasswordDescription => 'Enter your current password, then choose a new one.';
 
   @override
   String get currentPasswordHint => 'Current password';
@@ -305,8 +296,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get linkPhoneTitle => 'Verify your number';
 
   @override
-  String get linkPhoneDescription =>
-      'To continue, please verify your phone number.';
+  String get linkPhoneDescription => 'To continue, please verify your phone number.';
 
   @override
   String get searchRestaurantOrDishHint => 'Search for a restaurant or dish';
@@ -318,8 +308,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryAllSubcategories => 'All';
 
   @override
-  String get noRestaurantsInCategoryMessage =>
-      'No restaurants in this category yet';
+  String get noRestaurantsInCategoryMessage => 'No restaurants in this category yet';
 
   @override
   String get nearbyRestaurantsTitle => 'Nearby restaurants';
@@ -373,8 +362,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ordersComingSoonTitle => 'Orders';
 
   @override
-  String get ordersComingSoonMessage =>
-      'Your orders will appear here once you place one';
+  String get ordersComingSoonMessage => 'Your orders will appear here once you place one';
 
   @override
   String get profileTitle => 'Profile';
@@ -441,8 +429,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccountPasswordLabel => 'Password';
 
   @override
-  String get errorPasswordConfirmationFailed =>
-      'The password is incorrect. Your account was not deleted.';
+  String get errorPasswordConfirmationFailed => 'The password is incorrect. Your account was not deleted.';
 
   @override
   String get signInOrCreateAccount => 'Sign in or create an account';
@@ -451,15 +438,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guestOrdersTitle => 'Your orders will appear here';
 
   @override
-  String get guestOrdersMessage =>
-      'Sign in to place orders, follow your deliveries and see your order history.';
+  String get guestOrdersMessage => 'Sign in to place orders, follow your deliveries and see your order history.';
 
   @override
-  String get guestProfileTitle => 'Welcome to Amansi';
+  String get guestProfileTitle => 'Welcome to Naddina';
 
   @override
-  String get guestProfileMessage =>
-      'Sign in to manage your account, addresses and saved restaurants.';
+  String get guestProfileMessage => 'Sign in to manage your account, addresses and saved restaurants.';
 
   @override
   String get guestLocationLabel => 'Choose your address';
@@ -471,8 +456,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pushToggleTitle => 'Push notifications';
 
   @override
-  String get pushToggleSubtitle =>
-      'Order updates, deliveries, offers and messages';
+  String get pushToggleSubtitle => 'Order updates, deliveries, offers and messages';
 
   @override
   String get pushStatusAllowed => 'Allowed on this phone';
@@ -485,7 +469,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pushBlockedHint =>
-      'Notifications are blocked for Amansi on this phone. Turn them on in the phone settings to receive them.';
+      'Notifications are blocked for Naddina on this phone. Turn them on in the phone settings to receive them.';
 
   @override
   String get openPhoneSettingsAction => 'Open phone settings';
@@ -494,22 +478,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get troubleTitle => 'Having trouble signing in?';
 
   @override
-  String get troubleTipCode =>
-      'Check that the number has 8 digits and is the one on your SIM card.';
+  String get troubleTipCode => 'Check that the number has 8 digits and is the one on your SIM card.';
 
   @override
-  String get troubleTipWait =>
-      'The code can take up to a minute. You can ask for a new one after the countdown.';
+  String get troubleTipWait => 'The code can take up to a minute. You can ask for a new one after the countdown.';
 
   @override
-  String get troubleTipPassword =>
-      'Forgot your password? Sign in with a code instead.';
+  String get troubleTipPassword => 'Forgot your password? Sign in with a code instead.';
 
   @override
   String get troubleContactTitle => 'Talk to us';
 
   @override
-  String get callSupportAction => 'Call Amansi';
+  String get callSupportAction => 'Call Naddina';
 
   @override
   String get whatsappSupportAction => 'Write on WhatsApp';
@@ -527,8 +508,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logOutConfirmTitle => 'Log out?';
 
   @override
-  String get logOutConfirmContent =>
-      'You\'ll need to sign in again to place orders.';
+  String get logOutConfirmContent => 'You\'ll need to sign in again to place orders.';
 
   @override
   String get myFeaturesTitle => 'My features';
@@ -546,8 +526,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myReviewsEmpty => 'You have not reviewed any order yet';
 
   @override
-  String get myReviewsEmptyMessage =>
-      'Reviews you leave after a delivery show up here.';
+  String get myReviewsEmptyMessage => 'Reviews you leave after a delivery show up here.';
 
   @override
   String get myReviewsRiderLabel => 'Rider';
@@ -556,8 +535,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invoicesEmpty => 'No invoices yet';
 
   @override
-  String get invoicesEmptyMessage =>
-      'An invoice is available once an order has been delivered.';
+  String get invoicesEmptyMessage => 'An invoice is available once an order has been delivered.';
 
   @override
   String get invoiceTitle => 'Invoice';
@@ -588,8 +566,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get footprintEmpty => 'No restaurants viewed yet';
 
   @override
-  String get footprintEmptyMessage =>
-      'Restaurants you open will appear here so you can find them again.';
+  String get footprintEmptyMessage => 'Restaurants you open will appear here so you can find them again.';
 
   @override
   String footprintViewedAt(String date) {
@@ -650,12 +627,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tipHistoryEmpty => 'No tips yet';
 
   @override
-  String get tipHistoryEmptyMessage =>
-      'Tips you give to riders after a delivery appear here.';
+  String get tipHistoryEmptyMessage => 'Tips you give to riders after a delivery appear here.';
 
   @override
-  String get errorTipOrderNotDelivered =>
-      'You can tip once the order has been delivered.';
+  String get errorTipOrderNotDelivered => 'You can tip once the order has been delivered.';
 
   @override
   String get errorTipNoRider => 'This order had no rider to tip.';
@@ -694,7 +669,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedbackImprovementTitle => 'Suggest an improvement';
 
   @override
-  String get feedbackReviewTitle => 'Rate Amansi';
+  String get feedbackReviewTitle => 'Rate Naddina';
 
   @override
   String get feedbackIssueHint => 'Describe what went wrong';
@@ -706,8 +681,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedbackReviewHint => 'Add a comment (optional)';
 
   @override
-  String get feedbackSentMessage =>
-      'Thank you. Your message reached the Amansi team.';
+  String get feedbackSentMessage => 'Thank you. Your message reached the Naddina team.';
 
   @override
   String get notificationsTitle => 'Notifications';
@@ -791,8 +765,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get notificationOrderCancelledTitle =>
-      'Order cancelled by the restaurant';
+  String get notificationOrderCancelledTitle => 'Order cancelled by the restaurant';
 
   @override
   String get notificationBookingAcceptedTitle => 'Table confirmed';
@@ -806,16 +779,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationBookingDeclinedTitle => 'Table request declined';
 
   @override
-  String get notificationBookingCancelledTitle =>
-      'Booking cancelled by the restaurant';
+  String get notificationBookingCancelledTitle => 'Booking cancelled by the restaurant';
 
   @override
-  String get notificationReviewReplyTitle =>
-      'The restaurant replied to your review';
+  String get notificationReviewReplyTitle => 'The restaurant replied to your review';
 
   @override
-  String get notificationReviewReplyBody =>
-      'Open the restaurant page to read it.';
+  String get notificationReviewReplyBody => 'Open the restaurant page to read it.';
 
   @override
   String get checkoutCouponLabel => 'Promo code';
@@ -848,8 +818,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couponExpired => 'This code has expired.';
 
   @override
-  String get couponMinimumOrder =>
-      'Your order is below the minimum for this code.';
+  String get couponMinimumOrder => 'Your order is below the minimum for this code.';
 
   @override
   String get couponUsageLimit => 'This code can no longer be used.';
@@ -983,8 +952,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get couponStillPromotion =>
-      'The restaurant\'s promotion still applies.';
+  String get couponStillPromotion => 'The restaurant\'s promotion still applies.';
 
   @override
   String checkoutDeliveryFeeAt(Object distance) {
@@ -1019,11 +987,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customerSupportTitle => 'Customer support';
 
   @override
-  String get supportIntro =>
-      'Tell us what happened and we will help. Chat is the fastest way to reach the team.';
+  String get supportIntro => 'Tell us what happened and we will help. Chat is the fastest way to reach the team.';
 
   @override
-  String get supportChatRow => 'Chat with Amansi';
+  String get supportChatRow => 'Chat with Naddina';
 
   @override
   String get supportChatRowHint => 'Write to the support team in the app';
@@ -1032,12 +999,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportHelpCenterRow => 'Help centre';
 
   @override
-  String get supportHelpCenterRowHint =>
-      'Answers to common questions on our website';
+  String get supportHelpCenterRowHint => 'Answers to common questions on our website';
 
   @override
-  String get supportFeedbackRowHint =>
-      'Report a problem or suggest an improvement';
+  String get supportFeedbackRowHint => 'Report a problem or suggest an improvement';
 
   @override
   String get settingsTitle => 'Settings';
@@ -1058,24 +1023,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cookiesPolicyTitle => 'Cookies policy';
 
   @override
-  String get personalInfoDownloadSubtitle =>
-      'Ask the Amansi team for a copy of your data';
+  String get personalInfoDownloadSubtitle => 'Ask the Naddina team for a copy of your data';
 
   @override
   String get dataCopyRequestSubject => 'Request for a copy of my data';
 
   @override
   String get dataCopyRequestBody =>
-      'Hello Amansi team,\n\nI would like to receive a copy of the personal data you hold about me. Please confirm how you will verify my identity.\n\nThank you.';
+      'Hello Naddina team,\n\nI would like to receive a copy of the personal data you hold about me. Please confirm how you will verify my identity.\n\nThank you.';
 
   @override
   String get diagnosticsAllGood => 'Everything is working';
 
   @override
-  String get diagnosticsProblemFound => 'We could not reach Amansi';
+  String get diagnosticsProblemFound => 'We could not reach Naddina';
 
   @override
-  String get diagnosticsServerRow => 'Amansi servers';
+  String get diagnosticsServerRow => 'Naddina servers';
 
   @override
   String get diagnosticsServerUnreachable => 'Unreachable';
@@ -1098,10 +1062,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyManagementTitle => 'Privacy management';
 
   @override
-  String get rateUsTitle => 'Enjoying Amansi? Rate us';
+  String get rateUsTitle => 'Enjoying Naddina? Rate us';
 
   @override
-  String get aboutAmansiTitle => 'About Amansi';
+  String get aboutAmansiTitle => 'About Naddina';
 
   @override
   String appVersionLabel(String version) {
@@ -1121,8 +1085,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get personalInfoReviewTitle => 'Review & manage my information';
 
   @override
-  String get personalInfoReviewSubtitle =>
-      'View and manage your personal information by category';
+  String get personalInfoReviewSubtitle => 'View and manage your personal information by category';
 
   @override
   String get personalInfoDownloadTitle => 'Download my information';
@@ -1134,8 +1097,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get systemPermissionsTitle => 'System permissions';
 
   @override
-  String get systemPermissionsSubtitle =>
-      'Manage the system permissions you\'ve granted this app';
+  String get systemPermissionsSubtitle => 'Manage the system permissions you\'ve granted this app';
 
   @override
   String get privacyNoticesSectionTitle => 'Privacy notices';
@@ -1167,15 +1129,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get reasonBusinessNotActiveMessage =>
-      'This restaurant isn\'t taking orders right now';
+  String get reasonBusinessNotActiveMessage => 'This restaurant isn\'t taking orders right now';
 
   @override
   String get reasonLocationClosedMessage => 'Closed';
 
   @override
-  String get reasonLocationTemporarilyUnavailableMessage =>
-      'Temporarily unavailable';
+  String get reasonLocationTemporarilyUnavailableMessage => 'Temporarily unavailable';
 
   @override
   String get reasonOutsideOpeningHoursMessage => 'Outside opening hours';
@@ -1189,8 +1149,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get avatarUpdateFailedMessage =>
-      'Couldn\'t update your photo. Please try a JPG, PNG, or WebP image.';
+  String get avatarUpdateFailedMessage => 'Couldn\'t update your photo. Please try a JPG, PNG, or WebP image.';
 
   @override
   String get menuEmptyMessage => 'This menu is empty for now.';
@@ -1231,15 +1190,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get switchRestaurantTitle => 'Start a new cart?';
 
   @override
-  String get switchRestaurantMessage =>
-      'Your cart has items from another restaurant. Adding this item will empty it.';
+  String get switchRestaurantMessage => 'Your cart has items from another restaurant. Adding this item will empty it.';
 
   @override
   String get switchRestaurantConfirm => 'Start new cart';
 
   @override
-  String get addToCartUnavailableMessage =>
-      'This restaurant can\'t take orders right now.';
+  String get addToCartUnavailableMessage => 'This restaurant can\'t take orders right now.';
 
   @override
   String priceDeltaLabel(String amount) {
@@ -1337,8 +1294,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cartClearTitle => 'Clear your cart?';
 
   @override
-  String get cartClearMessage =>
-      'All the dishes will be removed from your cart.';
+  String get cartClearMessage => 'All the dishes will be removed from your cart.';
 
   @override
   String get cartSubtotalLabel => 'Subtotal';
@@ -1437,45 +1393,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String relativeDaysAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count days ago',
-      one: '1 day ago',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count days ago', one: '1 day ago');
     return '$_temp0';
   }
 
   @override
   String relativeWeeksAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count weeks ago',
-      one: '1 week ago',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count weeks ago', one: '1 week ago');
     return '$_temp0';
   }
 
   @override
   String relativeMonthsAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count months ago',
-      one: '1 month ago',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count months ago', one: '1 month ago');
     return '$_temp0';
   }
 
   @override
   String relativeYearsAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count years ago',
-      one: '1 year ago',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count years ago', one: '1 year ago');
     return '$_temp0';
   }
 
@@ -1492,8 +1428,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newBookingTitle => 'Book a table';
 
   @override
-  String get bookingNotAcceptingMessage =>
-      'This restaurant doesn\'t take table bookings yet.';
+  String get bookingNotAcceptingMessage => 'This restaurant doesn\'t take table bookings yet.';
 
   @override
   String get bookingDateLabel => 'Date';
@@ -1511,8 +1446,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingTimeLabel => 'Time';
 
   @override
-  String get bookingPickDateFirst =>
-      'Choose a date to see the available times.';
+  String get bookingPickDateFirst => 'Choose a date to see the available times.';
 
   @override
   String get bookingNoSlotsMessage => 'No tables are open on this day.';
@@ -1554,8 +1488,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingDishesTitle => 'Dishes in advance';
 
   @override
-  String get bookingDishesHint =>
-      'Optional. Tell the restaurant what you would like. Nothing is paid now.';
+  String get bookingDishesHint => 'Optional. Tell the restaurant what you would like. Nothing is paid now.';
 
   @override
   String get bookingAddDishAction => 'Add a dish';
@@ -1573,8 +1506,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingSendAction => 'Send request';
 
   @override
-  String get bookingSentMessage =>
-      'Request sent. The restaurant will answer soon.';
+  String get bookingSentMessage => 'Request sent. The restaurant will answer soon.';
 
   @override
   String get bookingStatusPending => 'Awaiting answer';
@@ -1595,12 +1527,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bookingGuestsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count guests',
-      one: '1 guest',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count guests', one: '1 guest');
     return '$_temp0';
   }
 
@@ -1614,79 +1541,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingCancelTitle => 'Cancel this booking?';
 
   @override
-  String get bookingCancelMessage =>
-      'The restaurant will be told your table is no longer needed.';
+  String get bookingCancelMessage => 'The restaurant will be told your table is no longer needed.';
 
   @override
   String get bookingKeepAction => 'Keep it';
 
   @override
-  String get bookingErrorSlotFull =>
-      'That time is full. Please choose another time.';
+  String get bookingErrorSlotFull => 'That time is full. Please choose another time.';
 
   @override
   String get bookingErrorClosed => 'The restaurant is closed at that time.';
 
   @override
-  String get bookingErrorTooSoon =>
-      'Bookings must be made a little earlier. Please choose a later time.';
+  String get bookingErrorTooSoon => 'Bookings must be made a little earlier. Please choose a later time.';
 
   @override
-  String get bookingErrorTooFar =>
-      'That day is too far ahead. Please choose an earlier date.';
+  String get bookingErrorTooFar => 'That day is too far ahead. Please choose an earlier date.';
 
   @override
-  String get bookingErrorPartySize =>
-      'That number of guests can\'t be booked online.';
+  String get bookingErrorPartySize => 'That number of guests can\'t be booked online.';
 
   @override
-  String get bookingErrorNotAccepting =>
-      'This restaurant doesn\'t take table bookings right now.';
+  String get bookingErrorNotAccepting => 'This restaurant doesn\'t take table bookings right now.';
 
   @override
-  String get bookingErrorUnknownDish =>
-      'One of the dishes is no longer on the menu.';
+  String get bookingErrorUnknownDish => 'One of the dishes is no longer on the menu.';
 
   @override
-  String get bookingErrorInvalidOptions =>
-      'One of the dishes has options that are no longer valid.';
+  String get bookingErrorInvalidOptions => 'One of the dishes has options that are no longer valid.';
 
   @override
-  String get bookingErrorAlreadyBooked =>
-      'You already have a booking here at that time.';
+  String get bookingErrorAlreadyBooked => 'You already have a booking here at that time.';
 
   @override
   String get bookingHeroTitle => 'Reserve a table';
 
   @override
-  String get bookingHeroSubtitle =>
-      'Choose a day, a time and your guests. The restaurant confirms your request.';
+  String get bookingHeroSubtitle => 'Choose a day, a time and your guests. The restaurant confirms your request.';
 
   @override
   String get bookingHeroAction => 'Book a table';
 
   @override
-  String get bookingHeroPointConfirmed =>
-      'The restaurant confirms your request';
+  String get bookingHeroPointConfirmed => 'The restaurant confirms your request';
 
   @override
-  String get bookingHeroPointFlexible =>
-      'Change or cancel before the booking time';
+  String get bookingHeroPointFlexible => 'Change or cancel before the booking time';
 
   @override
   String bookingTimeUnavailableForGuests(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count guests',
-      one: '1 guest',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count guests', one: '1 guest');
     return 'That time is not open for $_temp0. Please choose another time.';
   }
 
   @override
-  String get bookingCheckingAvailability =>
-      'Checking that time for your guests…';
+  String get bookingCheckingAvailability => 'Checking that time for your guests…';
 
   @override
   String get bookingRestaurantSectionHint => 'Your table at';
@@ -1708,8 +1617,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Changing the day, time, guests or dishes sends your request back to the restaurant for confirmation.';
 
   @override
-  String get bookingChangesSentMessage =>
-      'Changes sent. The restaurant will confirm again.';
+  String get bookingChangesSentMessage => 'Changes sent. The restaurant will confirm again.';
 
   @override
   String get bookingSaveChangesAction => 'Send changes';
@@ -1757,20 +1665,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingDeleteTitle => 'Delete this booking?';
 
   @override
-  String get bookingDeleteMessage =>
-      'It will disappear from your list. The restaurant keeps its own record of it.';
+  String get bookingDeleteMessage => 'It will disappear from your list. The restaurant keeps its own record of it.';
 
   @override
   String get bookingDeletedMessage => 'Booking deleted';
 
   @override
   String bookingDishesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count dishes',
-      one: '1 dish',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count dishes', one: '1 dish');
     return '$_temp0';
   }
 
@@ -1799,8 +1701,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutNoteDone => 'Done';
 
   @override
-  String get checkoutNotePlaceholder =>
-      'Contactless delivery, leave it at the door, call me when you arrive';
+  String get checkoutNotePlaceholder => 'Contactless delivery, leave it at the door, call me when you arrive';
 
   @override
   String get checkoutNoteTagsTitle => 'Quick tags';
@@ -1818,12 +1719,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutNoteTagNoCutlery => 'No cutlery needed';
 
   @override
-  String get checkoutChooseAddress =>
-      'Choose a delivery address to see the total';
+  String get checkoutChooseAddress => 'Choose a delivery address to see the total';
 
   @override
-  String get checkoutTotalChanged =>
-      'The prices have changed. Please check the new total.';
+  String get checkoutTotalChanged => 'The prices have changed. Please check the new total.';
 
   @override
   String get checkoutQuoteFailed => 'We could not calculate the total.';
@@ -1858,12 +1757,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentConfirm => 'Confirm payment';
 
   @override
-  String get paymentExpired =>
-      'The time to pay is over and the order was cancelled.';
+  String get paymentExpired => 'The time to pay is over and the order was cancelled.';
 
   @override
-  String get paymentFailed =>
-      'The payment did not go through. Please try again.';
+  String get paymentFailed => 'The payment did not go through. Please try again.';
 
   @override
   String get paymentUnavailable => 'Card payment is not available right now.';
@@ -1872,15 +1769,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentSuccessTitle => 'Payment successful';
 
   @override
-  String get paymentSuccessMessage =>
-      'The restaurant has been notified of your order.';
+  String get paymentSuccessMessage => 'The restaurant has been notified of your order.';
 
   @override
-  String get paymentPending =>
-      'Your payment is being confirmed. This can take a few seconds.';
+  String get paymentPending => 'Your payment is being confirmed. This can take a few seconds.';
 
   @override
-  String get paymentCardMerchantName => 'Amansi';
+  String get paymentCardMerchantName => 'Naddina';
 
   @override
   String get paymentDoneAction => 'Done';
@@ -1906,8 +1801,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderDetailsAmounts => 'Amounts';
 
   @override
-  String get errorOrderNotRemovable =>
-      'An order that is still in progress cannot be removed.';
+  String get errorOrderNotRemovable => 'An order that is still in progress cannot be removed.';
 
   @override
   String get ordersSwipeDetails => 'Details';
@@ -1919,8 +1813,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderRemoveTitle => 'Remove this order?';
 
   @override
-  String get orderRemoveMessage =>
-      'It disappears from your orders list. Your invoices keep it.';
+  String get orderRemoveMessage => 'It disappears from your orders list. Your invoices keep it.';
 
   @override
   String get orderRemoveAction => 'Remove';
@@ -1970,8 +1863,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewAddPhoto => 'Add a photo';
 
   @override
-  String get reviewPhotosHint =>
-      'Up to 4 photos. Swipe a photo to the left to remove it.';
+  String get reviewPhotosHint => 'Up to 4 photos. Swipe a photo to the left to remove it.';
 
   @override
   String reviewPhotoLabel(int number) {
@@ -2018,21 +1910,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderAgainAction => 'Order again';
 
   @override
-  String get orderReorderPartial =>
-      'Some items are no longer available and were not added';
+  String get orderReorderPartial => 'Some items are no longer available and were not added';
 
   @override
-  String get orderReorderUnavailable =>
-      'None of the items in this order are available right now';
+  String get orderReorderUnavailable => 'None of the items in this order are available right now';
 
   @override
   String orderItemsSummary(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items',
-      one: '$count item',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count items', one: '$count item');
     return '$_temp0';
   }
 
@@ -2073,8 +1958,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackingEstimatedArrival => 'Estimated arrival';
 
   @override
-  String get trackingNoEstimate =>
-      'The estimate appears once the restaurant accepts your order';
+  String get trackingNoEstimate => 'The estimate appears once the restaurant accepts your order';
 
   @override
   String trackingDeliveredAt(String time) {
@@ -2112,11 +1996,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackingDeliveryCodeTitle => 'Delivery code';
 
   @override
-  String get trackingDeliveryCodeHint =>
-      'Give this code to the rider when they reach you';
+  String get trackingDeliveryCodeHint => 'Give this code to the rider when they reach you';
 
   @override
   String get trackingRiderTitle => 'Your rider';
+
+  @override
+  String get trackingRiderPositionStale => 'The rider\'s position is not updating at the moment.';
 
   @override
   String trackingRiderVehicle(String vehicle, String plate) {
@@ -2212,8 +2098,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackingExpediteSent => 'The restaurant knows you are in a hurry';
 
   @override
-  String get trackingExpediteAlreadySent =>
-      'You already asked the restaurant to hurry';
+  String get trackingExpediteAlreadySent => 'You already asked the restaurant to hurry';
 
   @override
   String get trackingEditAddressTitle => 'Edit delivery details';
@@ -2287,27 +2172,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderReasonTooLong => 'Taking too long';
 
   @override
-  String get trackingCancelDone =>
-      'Order cancelled. Your refund is on its way.';
+  String get trackingCancelDone => 'Order cancelled. Your refund is on its way.';
 
   @override
-  String get trackingCancelLocked =>
-      'The rider already picked up your order, it can no longer be cancelled';
+  String get trackingCancelLocked => 'The rider already picked up your order, it can no longer be cancelled';
 
   @override
   String get trackingItemsTitle => 'Your order';
 
   @override
-  String get errorOrderAlreadyPickedUp =>
-      'The rider already picked up this order';
+  String get errorOrderAlreadyPickedUp => 'The rider already picked up this order';
 
   @override
-  String get errorOrderDetailsLocked =>
-      'The delivery details can no longer be changed';
+  String get errorOrderDetailsLocked => 'The delivery details can no longer be changed';
 
   @override
-  String get errorOrderNotBeingPrepared =>
-      'The restaurant is not preparing this order';
+  String get errorOrderNotBeingPrepared => 'The restaurant is not preparing this order';
 
   @override
   String get reviewAction => 'Leave a review';
@@ -2360,8 +2240,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wishlistEmpty => 'No saved restaurants yet';
 
   @override
-  String get wishlistEmptyMessage =>
-      'Tap the heart on a restaurant to save it here.';
+  String get wishlistEmptyMessage => 'Tap the heart on a restaurant to save it here.';
 
   @override
   String get wishlistAdded => 'Saved to your wishlist';
@@ -2379,12 +2258,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wishlistAddAction => 'Add to wishlist';
 
   @override
-  String get errorWishlistFull =>
-      'Your wishlist is full. Remove a restaurant before adding another.';
+  String get errorWishlistFull => 'Your wishlist is full. Remove a restaurant before adding another.';
 
   @override
-  String get chatNoOrderMessage =>
-      'Place an order to chat with this restaurant.';
+  String get chatNoOrderMessage => 'Place an order to chat with this restaurant.';
 
   @override
   String get inviteLockedTitle => 'Invite friends after your first order';
@@ -2397,14 +2274,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inviteGenerateAction => 'Generate invitation';
 
   @override
-  String get inviteGenerateMessage =>
-      'Create a QR code your friends can scan to join Amansi.';
+  String get inviteGenerateMessage => 'Create a QR code your friends can scan to join Naddina.';
 
   @override
-  String get inviteQrTitle => 'Scan to join Amansi';
+  String get inviteQrTitle => 'Scan to join Naddina';
 
   @override
-  String get inviteQrSubtitle => 'Open the Amansi app and scan this code';
+  String get inviteQrSubtitle => 'Open the Naddina app and scan this code';
 
   @override
   String inviteExpiresIn(Object time) {
@@ -2444,7 +2320,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String inviteShareText(Object link) {
-    return 'Join me on Amansi and get a discount on your first order! $link';
+    return 'Join me on Naddina and get a discount on your first order! $link';
   }
 
   @override
@@ -2466,15 +2342,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get inviteRewardWhen =>
-      'Rewards are given after a friend\'s first order is delivered.';
+  String get inviteRewardWhen => 'Rewards are given after a friend\'s first order is delivered.';
 
   @override
   String get inviteRewardsTitle => 'Rewards earned';
 
   @override
-  String get inviteRewardsEmpty =>
-      'Rewards you earn appear here after a friend\'s first order.';
+  String get inviteRewardsEmpty => 'Rewards you earn appear here after a friend\'s first order.';
 
   @override
   String get inviteHistoryTitle => 'Your friends';
@@ -2568,12 +2442,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get inviteReferredByPendingNoReward =>
-      'Get your first order delivered to complete your invitation.';
+  String get inviteReferredByPendingNoReward => 'Get your first order delivered to complete your invitation.';
 
   @override
-  String get inviteReferredByRewarded =>
-      'Your reward is ready. Find it in Rewards earned.';
+  String get inviteReferredByRewarded => 'Your reward is ready. Find it in Rewards earned.';
 
   @override
   String get inviteScanAction => 'Scan a friend\'s code';
@@ -2582,14 +2454,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanTitle => 'Scan invitation';
 
   @override
-  String get scanHint => 'Point the camera at a friend\'s Amansi QR code';
+  String get scanHint => 'Point the camera at a friend\'s Naddina QR code';
 
   @override
   String get scanEnterCodeAction => 'Enter code instead';
 
   @override
-  String get scanCameraUnavailable =>
-      'The camera is not available. You can enter the code instead.';
+  String get scanCameraUnavailable => 'The camera is not available. You can enter the code instead.';
 
   @override
   String get scanCameraDenied =>
@@ -2609,7 +2480,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String attachSuccessFrom(Object name) {
-    return '$name invited you to Amansi.';
+    return '$name invited you to Naddina.';
   }
 
   @override
@@ -2618,15 +2489,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get attachSuccessNoReward =>
-      'Get your first order delivered to complete your invitation.';
+  String get attachSuccessNoReward => 'Get your first order delivered to complete your invitation.';
 
   @override
-  String get attachInvalidCode => 'This is not an Amansi invitation.';
+  String get attachInvalidCode => 'This is not an Naddina invitation.';
 
   @override
-  String get errorReferralNotUnlocked =>
-      'Get your first order delivered to invite friends.';
+  String get errorReferralNotUnlocked => 'Get your first order delivered to invite friends.';
 
   @override
   String get errorReferralCooldown => 'You can create a new invitation later.';
@@ -2641,24 +2510,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorReferralRevoked => 'This invitation is no longer valid.';
 
   @override
-  String get errorReferralFull =>
-      'This invitation has already reached its maximum number of friends.';
+  String get errorReferralFull => 'This invitation has already reached its maximum number of friends.';
 
   @override
-  String get errorReferralAlreadyReferred =>
-      'You have already joined through an invitation.';
+  String get errorReferralAlreadyReferred => 'You have already joined through an invitation.';
 
   @override
-  String get errorReferralOwnInvitation =>
-      'You cannot use your own invitation.';
+  String get errorReferralOwnInvitation => 'You cannot use your own invitation.';
 
   @override
-  String get errorReferralNotNewCustomer =>
-      'Invitations are only for customers who have not ordered yet.';
+  String get errorReferralNotNewCustomer => 'Invitations are only for customers who have not ordered yet.';
 
   @override
-  String get errorReferralInviterUnavailable =>
-      'This invitation is no longer valid.';
+  String get errorReferralInviterUnavailable => 'This invitation is no longer valid.';
 
   @override
   String get scanQrAction => 'Scan an invitation';
@@ -2697,6 +2561,5 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inviteDownloadDone => 'QR code saved to your photos.';
 
   @override
-  String get inviteDownloadFailed =>
-      'Could not save the QR code. Allow photo access and try again.';
+  String get inviteDownloadFailed => 'Could not save the QR code. Allow photo access and try again.';
 }

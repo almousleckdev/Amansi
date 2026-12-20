@@ -1,7 +1,5 @@
 package com.amansi.cartordering.application;
 
-import com.amansi.cartordering.application.LineView;
-import com.amansi.cartordering.application.LocationSummary;
 import com.amansi.cartordering.domain.Cart;
 import com.amansi.catalog.application.StorefrontMenuQueryService;
 import com.amansi.platform.api.DomainException;

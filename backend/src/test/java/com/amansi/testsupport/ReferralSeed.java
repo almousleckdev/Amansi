@@ -1,7 +1,6 @@
 package com.amansi.testsupport;
 
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 import java.sql.Timestamp;
 import java.time.Duration;
@@ -13,7 +12,7 @@ public final class ReferralSeed {
     private final JdbcTemplate jdbc;
 
     public ReferralSeed(String jdbcUrl) {
-        this.jdbc = new JdbcTemplate(new DriverManagerDataSource(jdbcUrl, "postgres", "postgres"));
+        this.jdbc = new JdbcTemplate(SeedDataSource.of(jdbcUrl));
     }
 
     public void markDelivered(UUID orderId, long foodSubtotalMinorUnits) {

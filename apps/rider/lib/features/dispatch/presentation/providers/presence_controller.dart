@@ -25,9 +25,7 @@ class PresenceController extends AutoDisposeAsyncNotifier<PresenceDto> {
         return GoOnlineOutcome.permissionDenied;
     }
     final position = await location.currentPosition();
-    final presence = await ref
-        .read(dispatchRepositoryProvider)
-        .goOnline(latitude: position.latitude, longitude: position.longitude);
+    final presence = await ref.read(dispatchRepositoryProvider).goOnline(position);
     state = AsyncData(presence);
     return GoOnlineOutcome.online;
   }

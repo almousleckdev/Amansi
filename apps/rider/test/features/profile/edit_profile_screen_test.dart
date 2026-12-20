@@ -38,13 +38,13 @@ void main() {
     await settle(tester);
   }
 
-  testWidgets('shows what the rider can change, filled in, and what Amansi checked', (tester) async {
+  testWidgets('shows what the rider can change, filled in, and what Naddina checked', (tester) async {
     await open(tester);
 
     expect(find.text('Modifier mon profil'), findsOneWidget);
     expect(tester.widget<TextField>(find.byType(TextField).at(0)).controller?.text, 'Bamako');
     expect(find.text('Couleur du véhicule'), findsWidgets);
-    expect(find.text('Vérifié par Amansi'), findsOneWidget);
+    expect(find.text('Vérifié par Naddina'), findsOneWidget);
     expect(find.text('Moussa Diarra'), findsOneWidget);
     expect(find.textContaining('BL 1234 MD'), findsWidgets);
   });

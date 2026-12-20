@@ -52,7 +52,7 @@ class ReferralInvitationIntegrationTests extends ReferralTestBase {
         var invitation = createInvitation(inviter);
 
         assertThat(invitation.get("token").asText()).matches("[A-Za-z0-9_-]{54}");
-        assertThat(invitation.get("link").asText()).isEqualTo("https://amansi.app/r/" + invitation.get("token").asText());
+        assertThat(invitation.get("link").asText()).isEqualTo("https://naddinaexpress.com/r/" + invitation.get("token").asText());
         assertThat(invitation.get("status").asText()).isEqualTo("ACTIVE");
         assertThat(invitation.get("maxReferrals").asInt()).isEqualTo(5);
         assertThat(invitation.get("usedSlots").asInt()).isZero();

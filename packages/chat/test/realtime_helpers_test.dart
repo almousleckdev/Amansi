@@ -1,36 +1,12 @@
 import 'dart:math';
 
 import 'package:amansi_chat/amansi_chat.dart';
-import 'package:amansi_chat/src/realtime/chat_socket_url.dart';
 import 'package:amansi_chat/src/state/chat_message_ordering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:amansi_chat/testing.dart';
 
 void main() {
-  group('reconnection delay', () {
-    test('starts at one second and doubles up to a ceiling', () {
-      const backoff = ChatBackoff();
-
-      expect(
-        [for (var attempt = 0; attempt < 8; attempt++) backoff.delay(attempt).inSeconds],
-        [1, 2, 4, 8, 16, 30, 30, 30],
-      );
-    });
-
-    test('never overflows however long the outage lasts', () {
-      expect(const ChatBackoff().delay(10000), const Duration(seconds: 30));
-    });
-  });
-
-  group('socket address', () {
-    test('turns the API address into a WebSocket address', () {
-      expect(chatSocketUrl('http://localhost:8080', '/ws'), 'ws://localhost:8080/ws');
-      expect(chatSocketUrl('https://api.amansi.test', '/ws'), 'wss://api.amansi.test/ws');
-      expect(chatSocketUrl('https://api.amansi.test/', '/ws'), 'wss://api.amansi.test/ws');
-    });
-  });
-
   group('message ids', () {
     test('are version 4 UUIDs and do not repeat', () {
       final generator = ChatIdGenerator(Random(7));

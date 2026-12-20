@@ -52,7 +52,7 @@ export function RecordPaymentDialog({ subscription, onClose }: RecordPaymentDial
             <DialogTitle>Record a payment</DialogTitle>
             <DialogDescription>
               {subscription.businessName} pays {formatFranc(subscription.monthlyFee)} a month. Record the money you received outside
-              Amansi, for example by mobile money or bank transfer.
+              Naddina, for example by mobile money or bank transfer.
             </DialogDescription>
           </DialogHeader>
 

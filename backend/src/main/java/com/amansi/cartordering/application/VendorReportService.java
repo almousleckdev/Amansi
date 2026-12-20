@@ -1,8 +1,5 @@
 package com.amansi.cartordering.application;
 
-import com.amansi.cartordering.application.SalesReportsCustomers;
-import com.amansi.cartordering.application.SalesReportsEarnings;
-import com.amansi.cartordering.application.SalesReportsSales;
 import com.amansi.sharedkernel.ReportPeriod;
 import com.amansi.cartordering.domain.TenantOrderReports;
 import com.amansi.platform.tenancy.TenantScoped;

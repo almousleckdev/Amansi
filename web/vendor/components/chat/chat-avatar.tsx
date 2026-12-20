@@ -20,7 +20,7 @@ export function ChatAvatar({ counterpart, size = "default", showOnline = false }
       <Avatar size={size}>
         {counterpart.role === "SUPPORT" ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src="/logo/icon.png" alt="Amansi" className="size-full bg-white object-contain p-1" data-testid="chat-support-logo" />
+          <img src="/logo/icon.png" alt="Naddina" className="size-full bg-white object-contain p-1" data-testid="chat-support-logo" />
         ) : counterpart.avatarUrl ? (
           <AvatarImage src={counterpart.avatarUrl} alt={counterpart.displayName} />
         ) : null}

@@ -62,8 +62,7 @@ import 'app_localizations_fr.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,8 +70,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -84,24 +82,20 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('fr'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('fr')];
 
   /// No description provided for @appName.
   ///
   /// In fr, this message translates to:
-  /// **'Amansi'**
+  /// **'Naddina'**
   String get appName;
 
   /// No description provided for @errorGeneric.
@@ -245,7 +239,7 @@ abstract class AppLocalizations {
   /// No description provided for @locationPermissionRationale.
   ///
   /// In fr, this message translates to:
-  /// **'Amansi utilise votre position pour vous trouver plus vite.'**
+  /// **'Naddina utilise votre position pour vous trouver plus vite.'**
   String get locationPermissionRationale;
 
   /// No description provided for @tryAgainAction.
@@ -413,7 +407,7 @@ abstract class AppLocalizations {
   /// No description provided for @authWelcomeTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Bienvenue sur Amansi'**
+  /// **'Bienvenue sur Naddina'**
   String get authWelcomeTitle;
 
   /// No description provided for @phoneNumberHint.
@@ -425,7 +419,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneAutoCreateHint.
   ///
   /// In fr, this message translates to:
-  /// **'Un compte Amansi sera créé automatiquement si ce numéro n\'est pas déjà enregistré.'**
+  /// **'Un compte Naddina sera créé automatiquement si ce numéro n\'est pas déjà enregistré.'**
   String get phoneAutoCreateHint;
 
   /// No description provided for @consentAgreementPrefix.
@@ -947,7 +941,7 @@ abstract class AppLocalizations {
   /// No description provided for @guestProfileTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Bienvenue sur Amansi'**
+  /// **'Bienvenue sur Naddina'**
   String get guestProfileTitle;
 
   /// No description provided for @guestProfileMessage.
@@ -1001,7 +995,7 @@ abstract class AppLocalizations {
   /// No description provided for @pushBlockedHint.
   ///
   /// In fr, this message translates to:
-  /// **'Les notifications sont bloquées pour Amansi sur ce téléphone. Activez-les dans les réglages du téléphone pour les recevoir.'**
+  /// **'Les notifications sont bloquées pour Naddina sur ce téléphone. Activez-les dans les réglages du téléphone pour les recevoir.'**
   String get pushBlockedHint;
 
   /// No description provided for @openPhoneSettingsAction.
@@ -1043,7 +1037,7 @@ abstract class AppLocalizations {
   /// No description provided for @callSupportAction.
   ///
   /// In fr, this message translates to:
-  /// **'Appeler Amansi'**
+  /// **'Appeler Naddina'**
   String get callSupportAction;
 
   /// No description provided for @whatsappSupportAction.
@@ -1373,7 +1367,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedbackReviewTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Noter Amansi'**
+  /// **'Noter Naddina'**
   String get feedbackReviewTitle;
 
   /// No description provided for @feedbackIssueHint.
@@ -1397,7 +1391,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedbackSentMessage.
   ///
   /// In fr, this message translates to:
-  /// **'Merci. Votre message est arrivé à l\'équipe Amansi.'**
+  /// **'Merci. Votre message est arrivé à l\'équipe Naddina.'**
   String get feedbackSentMessage;
 
   /// No description provided for @notificationsTitle.
@@ -1895,7 +1889,7 @@ abstract class AppLocalizations {
   /// No description provided for @supportChatRow.
   ///
   /// In fr, this message translates to:
-  /// **'Discuter avec Amansi'**
+  /// **'Discuter avec Naddina'**
   String get supportChatRow;
 
   /// No description provided for @supportChatRowHint.
@@ -1961,7 +1955,7 @@ abstract class AppLocalizations {
   /// No description provided for @personalInfoDownloadSubtitle.
   ///
   /// In fr, this message translates to:
-  /// **'Demandez à l\'équipe Amansi une copie de vos données'**
+  /// **'Demandez à l\'équipe Naddina une copie de vos données'**
   String get personalInfoDownloadSubtitle;
 
   /// No description provided for @dataCopyRequestSubject.
@@ -1973,7 +1967,7 @@ abstract class AppLocalizations {
   /// No description provided for @dataCopyRequestBody.
   ///
   /// In fr, this message translates to:
-  /// **'Bonjour l\'équipe Amansi,\n\nJe souhaite recevoir une copie des données personnelles que vous détenez à mon sujet. Merci de m\'indiquer comment vous vérifierez mon identité.\n\nMerci.'**
+  /// **'Bonjour l\'équipe Naddina,\n\nJe souhaite recevoir une copie des données personnelles que vous détenez à mon sujet. Merci de m\'indiquer comment vous vérifierez mon identité.\n\nMerci.'**
   String get dataCopyRequestBody;
 
   /// No description provided for @diagnosticsAllGood.
@@ -1985,13 +1979,13 @@ abstract class AppLocalizations {
   /// No description provided for @diagnosticsProblemFound.
   ///
   /// In fr, this message translates to:
-  /// **'Impossible de joindre Amansi'**
+  /// **'Impossible de joindre Naddina'**
   String get diagnosticsProblemFound;
 
   /// No description provided for @diagnosticsServerRow.
   ///
   /// In fr, this message translates to:
-  /// **'Serveurs Amansi'**
+  /// **'Serveurs Naddina'**
   String get diagnosticsServerRow;
 
   /// No description provided for @diagnosticsServerUnreachable.
@@ -2033,13 +2027,13 @@ abstract class AppLocalizations {
   /// No description provided for @rateUsTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Vous aimez Amansi ? Notez-nous'**
+  /// **'Vous aimez Naddina ? Notez-nous'**
   String get rateUsTitle;
 
   /// No description provided for @aboutAmansiTitle.
   ///
   /// In fr, this message translates to:
-  /// **'À propos d\'Amansi'**
+  /// **'À propos d\'Naddina'**
   String get aboutAmansiTitle;
 
   /// No description provided for @appVersionLabel.
@@ -3353,7 +3347,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentCardMerchantName.
   ///
   /// In fr, this message translates to:
-  /// **'Amansi'**
+  /// **'Naddina'**
   String get paymentCardMerchantName;
 
   /// No description provided for @paymentDoneAction.
@@ -3769,6 +3763,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre livreur'**
   String get trackingRiderTitle;
+
+  /// No description provided for @trackingRiderPositionStale.
+  ///
+  /// In fr, this message translates to:
+  /// **'La position du livreur ne se met pas à jour pour le moment.'**
+  String get trackingRiderPositionStale;
 
   /// No description provided for @trackingRiderVehicle.
   ///
@@ -4289,19 +4289,19 @@ abstract class AppLocalizations {
   /// No description provided for @inviteGenerateMessage.
   ///
   /// In fr, this message translates to:
-  /// **'Créez un QR code que vos amis scannent pour rejoindre Amansi.'**
+  /// **'Créez un QR code que vos amis scannent pour rejoindre Naddina.'**
   String get inviteGenerateMessage;
 
   /// No description provided for @inviteQrTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Scannez pour rejoindre Amansi'**
+  /// **'Scannez pour rejoindre Naddina'**
   String get inviteQrTitle;
 
   /// No description provided for @inviteQrSubtitle.
   ///
   /// In fr, this message translates to:
-  /// **'Ouvrez l\'application Amansi et scannez ce code'**
+  /// **'Ouvrez l\'application Naddina et scannez ce code'**
   String get inviteQrSubtitle;
 
   /// No description provided for @inviteExpiresIn.
@@ -4355,7 +4355,7 @@ abstract class AppLocalizations {
   /// No description provided for @inviteShareText.
   ///
   /// In fr, this message translates to:
-  /// **'Rejoins-moi sur Amansi et profite d\'une réduction sur ta première commande ! {link}'**
+  /// **'Rejoins-moi sur Naddina et profite d\'une réduction sur ta première commande ! {link}'**
   String inviteShareText(Object link);
 
   /// No description provided for @inviteShareFileName.
@@ -4577,7 +4577,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanHint.
   ///
   /// In fr, this message translates to:
-  /// **'Pointez la caméra vers le QR code Amansi d\'un ami'**
+  /// **'Pointez la caméra vers le QR code Naddina d\'un ami'**
   String get scanHint;
 
   /// No description provided for @scanEnterCodeAction.
@@ -4625,7 +4625,7 @@ abstract class AppLocalizations {
   /// No description provided for @attachSuccessFrom.
   ///
   /// In fr, this message translates to:
-  /// **'{name} vous a invité sur Amansi.'**
+  /// **'{name} vous a invité sur Naddina.'**
   String attachSuccessFrom(Object name);
 
   /// No description provided for @attachSuccessReward.
@@ -4643,7 +4643,7 @@ abstract class AppLocalizations {
   /// No description provided for @attachInvalidCode.
   ///
   /// In fr, this message translates to:
-  /// **'Ce n\'est pas une invitation Amansi.'**
+  /// **'Ce n\'est pas une invitation Naddina.'**
   String get attachInvalidCode;
 
   /// No description provided for @errorReferralNotUnlocked.
@@ -4779,8 +4779,7 @@ abstract class AppLocalizations {
   String get inviteDownloadFailed;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -4789,8 +4788,7 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'fr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'fr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

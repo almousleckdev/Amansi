@@ -6,6 +6,7 @@ import com.amansi.chat.application.MessagePageView;
 import com.amansi.chat.application.MessageView;
 import com.amansi.chat.application.RiderNotAssignedException;
 import com.amansi.chat.application.ChatTicket;
+import com.amansi.platform.realtime.RealtimeEndpoint;
 import com.amansi.chat.domain.ChatImage;
 import org.springframework.stereotype.Component;
 
@@ -40,7 +41,7 @@ class ChatResponseMapper {
     }
 
     TicketResponse ticket(ChatTicket ticket) {
-        return new TicketResponse(ticket.ticket(), ticket.expiresInSeconds(), WebSocketConfiguration.ENDPOINT, ticket.partyTopic());
+        return new TicketResponse(ticket.ticket(), ticket.expiresInSeconds(), RealtimeEndpoint.PATH, ticket.partyTopic());
     }
 
     ChatImageResponse image(ChatImage image) {
