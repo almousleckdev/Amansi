@@ -18,7 +18,7 @@ export function ScreenPicture({ screen, alt, sizes, priority = false, className 
       height={screen.height}
       sizes={sizes}
       priority={priority}
-      quality={95}
+      quality={85}
       className={`h-auto w-full drop-shadow-[0_30px_50px_rgba(10,42,34,0.28)] ${className}`}
     />
   );

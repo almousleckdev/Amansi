@@ -35,7 +35,7 @@ spring:
 
 amansi:
   referral:
-    link-base-url: ${AMANSI_REFERRAL_LINK_BASE_URL:https://amansi.app/r}
+    link-base-url: ${AMANSI_REFERRAL_LINK_BASE_URL:https://naddinaexpress.com/r}
     token-secret: ${AMANSI_REFERRAL_TOKEN_SECRET:}
   dispatch:
     arrival-radius-meters: ${AMANSI_ARRIVAL_RADIUS_METERS:200}
@@ -73,8 +73,9 @@ amansi:
     username: ${AMANSI_MAIL_USERNAME:}
     password: ${AMANSI_MAIL_PASSWORD:}
     from-address: ${AMANSI_MAIL_FROM_ADDRESS:}
-    from-name: ${AMANSI_MAIL_FROM_NAME:Amansi}
-    support-email: ${AMANSI_SUPPORT_EMAIL:info@amansi.com}
+    from-name: ${AMANSI_MAIL_FROM_NAME:Naddina}
+    support-email: ${AMANSI_SUPPORT_EMAIL:support@naddinaexpress.com}
+    contact-recipient: ${AMANSI_CONTACT_RECIPIENT:contact@naddinaexpress.com}
     vendor-panel-url: ${AMANSI_VENDOR_PANEL_URL:}
   cloudinary:
     cloud-name: ${AMANSI_CLOUDINARY_CLOUD_NAME:}

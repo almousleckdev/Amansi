@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    qualities: [75, 85],
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -3,6 +3,8 @@ import { Check } from "lucide-react";
 import { RiderApplication } from "@/components/apply/rider/rider-application";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { InfoSplit } from "@/components/ui/info-split";
+import { ScreenPicture } from "@/components/ui/screen-picture";
+import { SCREENS } from "@/lib/config/screens";
 import { PageHero } from "@/components/ui/page-hero";
 import { resolvePage } from "@/lib/i18n/resolve-page";
 import { pageMetadata } from "@/lib/seo/page-metadata";
@@ -17,7 +19,14 @@ export default async function RiderApplyPage({ params }: PageProps<"/[lang]/appl
   const { apply } = dict;
   return (
     <>
-      <PageHero eyebrow={apply.rider.eyebrow} title={apply.rider.title} body={apply.rider.body} />
+      <PageHero
+        eyebrow={apply.rider.eyebrow}
+        title={apply.rider.title}
+        body={apply.rider.body}
+        visual={
+          <ScreenPicture screen={SCREENS.riderMap} alt={apply.rider.imageAlt} sizes="(min-width: 1024px) 680px, 94vw" priority className="mx-auto max-w-[620px] drop-shadow-[0_30px_60px_rgba(0,0,0,0.45)]" />
+        }
+      />
       <InfoSplit
         aside={
           <>

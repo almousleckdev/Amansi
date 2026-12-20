@@ -32,6 +32,9 @@ class SmtpEmailSender implements EmailSender {
             var helper = new MimeMessageHelper(mime, true, ENCODING);
             helper.setFrom(new InternetAddress(fromAddress, fromName, ENCODING));
             helper.setTo(message.to());
+            if (message.replyTo() != null) {
+                helper.setReplyTo(message.replyTo());
+            }
             helper.setSubject(message.subject());
             helper.setText(message.textBody(), message.htmlBody());
             mailSender.send(mime);

@@ -3,6 +3,8 @@ import { VendorApplication } from "@/components/apply/vendor/vendor-application"
 import { ButtonLink } from "@/components/ui/button-link";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { InfoSplit } from "@/components/ui/info-split";
+import { ScreenPicture } from "@/components/ui/screen-picture";
+import { SCREENS } from "@/lib/config/screens";
 import { PageHero } from "@/components/ui/page-hero";
 import { VENDOR_PANEL_URL } from "@/lib/config/site";
 import { resolvePage } from "@/lib/i18n/resolve-page";
@@ -18,7 +20,14 @@ export default async function VendorApplyPage({ params }: PageProps<"/[lang]/app
   const { apply } = dict;
   return (
     <>
-      <PageHero eyebrow={apply.vendor.eyebrow} title={apply.vendor.title} body={apply.vendor.body}>
+      <PageHero
+        eyebrow={apply.vendor.eyebrow}
+        title={apply.vendor.title}
+        body={apply.vendor.body}
+        visual={
+          <ScreenPicture screen={SCREENS.vendorLaptop} alt={apply.vendor.imageAlt} sizes="(min-width: 1024px) 680px, 94vw" priority className="mx-auto max-w-[760px] drop-shadow-[0_30px_60px_rgba(0,0,0,0.45)]" />
+        }
+      >
         {VENDOR_PANEL_URL ? (
           <ButtonLink href={VENDOR_PANEL_URL} variant="outlineLight" external>
             {apply.vendor.panelCta}

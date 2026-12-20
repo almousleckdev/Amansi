@@ -1,8 +1,8 @@
 {
   "meta": {
-    "siteName": "Amansi",
+    "siteName": "Naddina",
     "tagline": "Food & marketplace, made in Mali",
-    "description": "Amansi connects Mali's restaurants with customers and a network of delivery riders. Order food, grow your restaurant or earn as a rider."
+    "description": "Naddina connects Mali's restaurants with customers and a network of delivery riders. Order food, grow your restaurant or earn as a rider."
   },
   "nav": {
     "customers": "Order food",
@@ -13,7 +13,7 @@
     "contact": "Contact",
     "apply": "Apply",
     "primary": "Main navigation",
-    "home": "Amansi home"
+    "home": "Naddina home"
   },
   "common": {
     "comingSoon": "Coming soon",
@@ -27,22 +27,26 @@
     "closeMenu": "Close menu",
     "skipToContent": "Skip to content",
     "language": "Language",
-    "whatsappLabel": "Chat with Amansi on WhatsApp",
-    "whatsappGreeting": "Hello Amansi, I have a question.",
+    "whatsappLabel": "Chat with Naddina on WhatsApp",
+    "whatsappGreeting": "Hello Naddina, I have a question.",
     "callUs": "Call us",
     "emailUs": "Email us",
     "chatWhatsapp": "WhatsApp",
-    "estimate": "Estimate"
+    "estimate": "Estimate",
+    "formSending": "Sending…",
+    "formSent": "Thank you, your message was sent. We will reply to the address you gave.",
+    "formFailed": "Your message could not be sent. Please try again or write to us on WhatsApp.",
+    "formRateLimited": "You have sent too many messages. Try again in an hour or use WhatsApp."
   },
   "home": {
     "hero": {
       "eyebrow": "Food & marketplace, made in Mali",
       "title": "The kitchens of your city, at your door.",
-      "body": "Amansi brings Mali's restaurants, riders and customers onto one platform. Order a meal, book a table, or build your business on it.",
+      "body": "Naddina brings Mali's restaurants, riders and customers onto one platform. Order a meal, book a table, or build your business on it.",
       "primaryCta": "Become a restaurant partner",
-      "secondaryCta": "Ride with Amansi",
-      "appLabel": "Get the Amansi app",
-      "imageAlt": "The Amansi customer app showing nearby restaurants and categories",
+      "secondaryCta": "Ride with Naddina",
+      "appLabel": "Get the Naddina app",
+      "imageAlt": "The Naddina customer app showing nearby restaurants and categories",
       "chips": {
         "rider": "Your rider is on the way",
         "code": "Delivery code"
@@ -62,7 +66,7 @@
           "key": "business",
           "title": "I run a restaurant",
           "body": "Reach new customers, manage your menu and orders from one panel, and keep 100% of your menu price.",
-          "cta": "Grow with Amansi"
+          "cta": "Grow with Naddina"
         },
         {
           "key": "partners",
@@ -122,7 +126,7 @@
         },
         {
           "title": "Chat that stays in the app",
-          "body": "Talk to the restaurant, your rider or Amansi Support without sharing your phone number."
+          "body": "Talk to the restaurant, your rider or Naddina Support without sharing your phone number."
         },
         {
           "title": "Honest reviews",
@@ -147,14 +151,14 @@
   },
   "customers": {
     "meta": {
-      "title": "Order food with Amansi",
-      "description": "Order from restaurants near you, follow your delivery, chat with the restaurant and book a table with the Amansi app."
+      "title": "Order food with Naddina",
+      "description": "Order from restaurants near you, follow your delivery, chat with the restaurant and book a table with the Naddina app."
     },
     "hero": {
       "eyebrow": "For customers",
       "title": "Good food, fairly priced, delivered with care.",
       "body": "Browse restaurants near you, order in a few taps and follow every step until your rider reaches your door.",
-      "imageAlt": "The Amansi app showing a restaurant menu with photos, prices and options"
+      "imageAlt": "The Naddina app showing a restaurant menu with photos, prices and options"
     },
     "features": {
       "title": "Everything you need to eat well",
@@ -186,32 +190,32 @@
       ]
     },
     "download": {
-      "title": "The Amansi app is on its way to the stores.",
+      "title": "The Naddina app is on its way to the stores.",
       "body": "We are finishing the last checks for the App Store and Google Play. Leave your number on WhatsApp and we will tell you the day it opens."
     },
     "showcase": {
       "tracking": {
         "title": "Know exactly where your meal is.",
         "body": "See your rider on the map, your estimated arrival time and your delivery code on one screen. Call the restaurant or message your rider with a single tap.",
-        "alt": "The Amansi app tracking a delivery with the delivery code and the order summary"
+        "alt": "The Naddina app tracking a delivery with the delivery code and the order summary"
       },
       "chat": {
         "title": "Questions? Just ask.",
-        "body": "Chat with the restaurant, your rider or Amansi Support. Send text and photos, and see when your message has been read.",
-        "alt": "The Amansi support chat with text and photo messages"
+        "body": "Chat with the restaurant, your rider or Naddina Support. Send text and photos, and see when your message has been read.",
+        "alt": "The Naddina support chat with text and photo messages"
       }
     }
   },
   "business": {
     "meta": {
-      "title": "Amansi for restaurants",
-      "description": "Reach more customers, manage your menu and orders from one panel and keep 100% of your menu price with Amansi."
+      "title": "Naddina for restaurants",
+      "description": "Reach more customers, manage your menu and orders from one panel and keep 100% of your menu price with Naddina."
     },
     "hero": {
       "eyebrow": "For restaurants and businesses",
       "title": "Fill more tables. Fill more bags.",
-      "body": "Amansi puts your restaurant in front of customers who are ready to order, and brings a rider to your door.",
-      "imageAlt": "The Amansi vendor panel dashboard showing sales, orders and top restaurants"
+      "body": "Naddina puts your restaurant in front of customers who are ready to order, and brings a rider to your door.",
+      "imageAlt": "The Naddina vendor panel dashboard showing sales, orders and top restaurants"
     },
     "keep": {
       "figure": "100%",
@@ -269,7 +273,7 @@
       ]
     },
     "cta": {
-      "title": "Ready to put your restaurant on Amansi?",
+      "title": "Ready to put your restaurant on Naddina?",
       "body": "Verify your phone number, tell us about your business and send your documents. Our team reviews every application.",
       "panel": "Open the vendor panel",
       "form": "Register your restaurant"
@@ -277,19 +281,19 @@
     "showcase": {
       "title": "Your whole restaurant, one panel.",
       "body": "Open the vendor panel and everything is there: menu, orders, locations and your team.",
-      "alt": "The Amansi vendor panel sign-in screen on a laptop"
+      "alt": "The Naddina vendor panel sign-in screen on a laptop"
     }
   },
   "partners": {
     "meta": {
-      "title": "Ride with Amansi",
-      "description": "Become an Amansi delivery rider. Choose when you work, follow clear delivery steps and withdraw your earnings."
+      "title": "Ride with Naddina",
+      "description": "Become an Naddina delivery rider. Choose when you work, follow clear delivery steps and withdraw your earnings."
     },
     "hero": {
       "eyebrow": "For riders",
       "title": "Your time, your zone, your income.",
       "body": "Go online when it suits you, accept the deliveries you want and get paid for every one you complete.",
-      "imageAlt": "The Amansi rider app showing a delivery on the map and the online home screen"
+      "imageAlt": "The Naddina rider app showing a delivery on the map and the online home screen"
     },
     "features": {
       "title": "Made for the road",
@@ -308,7 +312,7 @@
         },
         {
           "title": "Support when you need it",
-          "body": "Wrong address, locked code or a problem on the road: reach Amansi Support from the app."
+          "body": "Wrong address, locked code or a problem on the road: reach Naddina Support from the app."
         }
       ]
     },
@@ -348,22 +352,23 @@
       "earnings": {
         "title": "Your earnings, always in view.",
         "body": "See your balance, what each delivery paid and your full history. When you are ready, withdraw to your payout account.",
-        "alt": "The Amansi rider app showing the earnings balance and the rider profile"
+        "alt": "The Naddina rider app showing the earnings balance and the rider profile"
       }
     }
   },
   "about": {
     "meta": {
-      "title": "About Amansi",
-      "description": "Amansi is a Mali-first food marketplace connecting independent restaurants, customers and delivery riders."
+      "title": "About Naddina",
+      "description": "Naddina is a Mali-first food marketplace connecting independent restaurants, customers and delivery riders."
     },
     "hero": {
       "eyebrow": "About us",
       "title": "A marketplace that starts with Mali.",
-      "body": "Amansi is a Mali-first food marketplace. We connect independent restaurants with their customers, through a network of delivery riders we manage."
+      "body": "Naddina is a Mali-first food marketplace. We connect independent restaurants with their customers, through a network of delivery riders we manage.",
+      "imageAlt": "An elephant holding a basket in front of the Naddina customer app"
     },
     "story": {
-      "title": "Why Amansi",
+      "title": "Why Naddina",
       "paragraphs": [
         "Great kitchens already exist in every neighbourhood. What has been missing is a simple, fair way to get their food to the people who want it, and a dependable income for the people who carry it.",
         "We are building that layer: an app for customers, an app for riders and a panel for restaurants, all backed by one platform that treats money, orders and deliveries with care."
@@ -397,13 +402,14 @@
   },
   "contact": {
     "meta": {
-      "title": "Contact Amansi",
-      "description": "Reach the Amansi team by phone, WhatsApp or email."
+      "title": "Contact Naddina",
+      "description": "Reach the Naddina team by phone, WhatsApp or email."
     },
     "hero": {
       "eyebrow": "Contact",
       "title": "Talk to a person.",
-      "body": "Questions about an order, a partnership or joining Amansi? Write to us or call, we reply as quickly as we can."
+      "body": "Questions about an order, a partnership or joining Naddina? Write to us or call, we reply as quickly as we can.",
+      "imageAlt": "The Naddina app support chat on a phone"
     },
     "channels": {
       "phone": "Phone",
@@ -429,14 +435,14 @@
       },
       "sendWhatsapp": "Send on WhatsApp",
       "sendEmail": "Send by email",
-      "note": "Your message opens in WhatsApp or your email app, ready to send. Nothing is stored on this website.",
-      "greetingLine": "New message from the Amansi website"
+      "note": "The email button sends your message straight to the Naddina team, who reply to the address you gave. WhatsApp opens the app with your message ready. Nothing is kept on this website.",
+      "greetingLine": "New message from the Naddina website"
     }
   },
   "help": {
     "meta": {
       "title": "Help and questions",
-      "description": "Answers to common questions about ordering, delivery, refunds, restaurants and riders on Amansi."
+      "description": "Answers to common questions about ordering, delivery, refunds, restaurants and riders on Naddina."
     },
     "hero": {
       "eyebrow": "Help",
@@ -473,7 +479,7 @@
             "a": "Create your account in the vendor panel, add your business, location and documents, and submit. Our team reviews it and tells you the decision."
           },
           {
-            "q": "What does Amansi charge restaurants?",
+            "q": "What does Naddina charge restaurants?",
             "a": "Restaurants receive 100% of their menu price. Customers pay the delivery fee and a flat service fee on top."
           },
           {
@@ -507,12 +513,12 @@
   },
   "apply": {
     "meta": {
-      "title": "Apply to join Amansi",
-      "description": "Apply as a restaurant or a delivery rider on Amansi."
+      "title": "Apply to join Naddina",
+      "description": "Apply as a restaurant or a delivery rider on Naddina."
     },
     "hub": {
       "eyebrow": "Join us",
-      "title": "How do you want to join Amansi?",
+      "title": "How do you want to join Naddina?",
       "vendor": {
         "title": "Restaurant or business",
         "body": "List your menu and receive orders.",
@@ -522,40 +528,43 @@
         "title": "Delivery rider",
         "body": "Deliver orders and earn.",
         "cta": "Apply as a rider"
-      }
+      },
+      "imageAlt": "The Naddina customer app on a phone"
     },
     "vendor": {
       "meta": {
         "title": "Apply as a restaurant",
-        "description": "Register your restaurant or business on Amansi."
+        "description": "Register your restaurant or business on Naddina."
       },
       "eyebrow": "Restaurants and businesses",
       "title": "Tell us about your business.",
       "body": "Verify your phone number, then tell us about your business, your location and your documents. These are the same steps as in the vendor panel, and your application goes straight to our review team.",
-      "panelCta": "Already registered? Open the vendor panel"
+      "panelCta": "Already registered? Open the vendor panel",
+      "imageAlt": "The Naddina restaurant dashboard on a laptop"
     },
     "rider": {
       "meta": {
         "title": "Apply as a rider",
-        "description": "Apply to deliver with Amansi."
+        "description": "Apply to deliver with Naddina."
       },
       "eyebrow": "Riders",
       "title": "Tell us about you and your ride.",
-      "body": "Verify your phone number, then give us your details, your vehicle and your documents. Your application goes straight to our review team, the same as in the rider app."
+      "body": "Verify your phone number, then give us your details, your vehicle and your documents. Your application goes straight to our review team, the same as in the rider app.",
+      "imageAlt": "The Naddina rider app showing the delivery map"
     }
   },
   "legal": {
     "updated": "Last updated: 10 October 2026",
-    "draftNote": "This page describes how Amansi works today and will be updated before public launch.",
+    "draftNote": "This page describes how Naddina works today and will be updated before public launch.",
     "privacy": {
       "title": "Privacy policy",
-      "description": "What personal data Amansi collects, how and why, who sees it, and how you can delete it.",
+      "description": "What personal data Naddina collects, how and why, who sees it, and how you can delete it.",
       "sections": [
         {
           "heading": "Who we are",
           "body": [
-            "Amansi is a food marketplace in Mali. It connects customers, independent restaurants and delivery riders through the Amansi customer app, the Amansi rider app, the restaurant panel and this website. Amansi decides why and how your personal data is used, so we are responsible for it.",
-            "Questions or requests about your data: info@amansi.com."
+            "Naddina is a food marketplace in Mali. It connects customers, independent restaurants and delivery riders through the Naddina customer app, the Naddina rider app, the restaurant panel and this website. Naddina decides why and how your personal data is used, so we are responsible for it.",
+            "Questions or requests about your data: info@naddinaexpress.com."
           ]
         },
         {
@@ -570,7 +579,7 @@
             "Your delivery addresses: street, landmark, GPS position, delivery notes, and the name and phone number of the person receiving the order.",
             "Your orders: what you ordered, from which restaurant, the amounts, fees, discounts and coupons, the status and the time of each step.",
             "Your payment: the payment is made with our payment provider. We keep the status and the provider's reference, never your full card number.",
-            "Your messages and photos sent in chats with restaurants, riders and Amansi Support, your reviews and their photos, your table bookings (phone number, party size, note), the restaurants you save, and your referral invitations.",
+            "Your messages and photos sent in chats with restaurants, riders and Naddina Support, your reviews and their photos, your table bookings (phone number, party size, note), the restaurants you save, and your referral invitations.",
             "Your device notification token and language, so we can send you order updates."
           ]
         },
@@ -596,7 +605,7 @@
           "list": [
             "The owner's name, phone number and identity document photos, and the staff phone numbers and roles.",
             "The business details: legal and display name, phone, email, registration certificate, logo, cover image, description, locations, opening hours and menu.",
-            "The orders, bookings and reviews the business receives, its subscription payments, and its messages with customers, riders and Amansi Support.",
+            "The orders, bookings and reviews the business receives, its subscription payments, and its messages with customers, riders and Naddina Support.",
             "Browser notification details, if you turn browser alerts on in the restaurant panel."
           ]
         },
@@ -627,8 +636,8 @@
         {
           "heading": "Who sees your data",
           "body": [
-            "Restaurants see what they need to prepare and deliver your order: the order, your name, phone number and delivery address. Riders see the pickup and delivery details, and your phone number, for the deliveries they accept. Chat messages are visible to the people in the conversation and to Amansi Support. Amansi staff access personal data only as needed for their role, and their actions are logged.",
-            "Companies that help us run Amansi process data for us, and only for that purpose:"
+            "Restaurants see what they need to prepare and deliver your order: the order, your name, phone number and delivery address. Riders see the pickup and delivery details, and your phone number, for the deliveries they accept. Chat messages are visible to the people in the conversation and to Naddina Support. Naddina staff access personal data only as needed for their role, and their actions are logged.",
+            "Companies that help us run Naddina process data for us, and only for that purpose:"
           ],
           "list": [
             "Stripe, which processes card payments and refunds.",
@@ -695,7 +704,7 @@
         {
           "heading": "What we keep, and why",
           "body": [
-            "Orders, payments, refunds, deliveries, earnings, withdrawal amounts and the accounting records built from them are kept, because the restaurants, riders and Amansi still need them for accounting, tax and disputes. After deletion they no longer point to any person: they are linked to an anonymous deleted account. A restaurant's business name stays on past orders. We keep them for as long as accounting and tax rules require.",
+            "Orders, payments, refunds, deliveries, earnings, withdrawal amounts and the accounting records built from them are kept, because the restaurants, riders and Naddina still need them for accounting, tax and disputes. After deletion they no longer point to any person: they are linked to an anonymous deleted account. A restaurant's business name stays on past orders. We keep them for as long as accounting and tax rules require.",
             "Copies in our backups are overwritten as backups rotate, so they can outlast the deletion for a limited time. We do not use them to restore a deleted account."
           ]
         },
@@ -713,31 +722,31 @@
         {
           "heading": "Your other rights",
           "body": [
-            "You can ask us to access, correct or restrict the use of your data, or to object to it, by writing to info@amansi.com. You can edit most details in the app, and you can switch off notifications or location in your phone settings."
+            "You can ask us to access, correct or restrict the use of your data, or to object to it, by writing to info@naddinaexpress.com. You can edit most details in the app, and you can switch off notifications or location in your phone settings."
           ]
         },
         {
           "heading": "Security",
           "body": [
-            "Connections to Amansi are encrypted. Passwords are stored in protected form. Each account is signed in on one device at a time, and customers, riders and restaurants cannot use each other's access. Delivery codes are protected against guessing. No system is perfectly secure, so please keep your phone and codes private."
+            "Connections to Naddina are encrypted. Passwords are stored in protected form. Each account is signed in on one device at a time, and customers, riders and restaurants cannot use each other's access. Delivery codes are protected against guessing. No system is perfectly secure, so please keep your phone and codes private."
           ]
         },
         {
           "heading": "Changes and contact",
           "body": [
-            "We will update this policy when the service changes, and change the date at the top. For anything about your data: info@amansi.com."
+            "We will update this policy when the service changes, and change the date at the top. For anything about your data: info@naddinaexpress.com."
           ]
         }
       ]
     },
     "terms": {
       "title": "Terms of use",
-      "description": "The terms that apply when you use Amansi as a customer, rider or restaurant.",
+      "description": "The terms that apply when you use Naddina as a customer, rider or restaurant.",
       "sections": [
         {
-          "heading": "Using Amansi",
+          "heading": "Using Naddina",
           "body": [
-            "Amansi is a marketplace that connects customers, independent restaurants and delivery riders. Restaurants prepare and are responsible for their food. Riders deliver. Amansi runs the platform, the payment and the support.",
+            "Naddina is a marketplace that connects customers, independent restaurants and delivery riders. Restaurants prepare and are responsible for their food. Riders deliver. Naddina runs the platform, the payment and the support.",
             "By creating an account or placing an order you accept these terms and the privacy policy."
           ]
         },
@@ -751,7 +760,7 @@
         {
           "heading": "Orders and prices",
           "body": [
-            "The total shown before you pay includes the food, the delivery fee and a flat service fee. An order is an agreement between you and the restaurant, fulfilled through Amansi. The restaurant sets its prices and menu and can reject an order.",
+            "The total shown before you pay includes the food, the delivery fee and a flat service fee. An order is an agreement between you and the restaurant, fulfilled through Naddina. The restaurant sets its prices and menu and can reject an order.",
             "Your card is charged when you pay, and the order is sent to the restaurant only once the payment is confirmed. An order that is not paid within 15 minutes expires. If the restaurant does not answer a paid order within 15 minutes, it is cancelled and refunded in full."
           ]
         },
@@ -764,7 +773,7 @@
         {
           "heading": "Delivery and the delivery code",
           "body": [
-            "Each order has a delivery code. Give it only to the rider who hands you your order, and not before. Three wrong attempts lock the delivery and Amansi is alerted. You must be reachable at the delivery address and by phone. Provide an accurate address."
+            "Each order has a delivery code. Give it only to the rider who hands you your order, and not before. Three wrong attempts lock the delivery and Naddina is alerted. You must be reachable at the delivery address and by phone. Provide an accurate address."
           ]
         },
         {
@@ -776,25 +785,25 @@
         {
           "heading": "Reviews and messages",
           "body": [
-            "Be honest and respectful. Do not post unlawful, abusive, misleading or private content. A review you write may be shown with your name to other customers and to the restaurant. Amansi may hide a review or a message that breaks these terms. Restaurants may reply to reviews."
+            "Be honest and respectful. Do not post unlawful, abusive, misleading or private content. A review you write may be shown with your name to other customers and to the restaurant. Naddina may hide a review or a message that breaks these terms. Restaurants may reply to reviews."
           ]
         },
         {
           "heading": "Restaurants",
           "body": [
-            "Restaurant accounts are approved by Amansi after review of the business and the owner's documents. The restaurant must keep its menu, prices, hours and availability accurate, prepare orders as accepted, respect food safety rules, and pay its subscription when it applies. Amansi may suspend a restaurant that fails to do so."
+            "Restaurant accounts are approved by Naddina after review of the business and the owner's documents. The restaurant must keep its menu, prices, hours and availability accurate, prepare orders as accepted, respect food safety rules, and pay its subscription when it applies. Naddina may suspend a restaurant that fails to do so."
           ]
         },
         {
           "heading": "Riders",
           "body": [
-            "Rider accounts are approved by Amansi after review of identity and vehicle documents. A rider must carry valid documents, follow the traffic rules, handle orders with care, follow the delivery steps and the code of conduct, and keep the app's location on while working. Earnings and withdrawals follow the rules shown in the app."
+            "Rider accounts are approved by Naddina after review of identity and vehicle documents. A rider must carry valid documents, follow the traffic rules, handle orders with care, follow the delivery steps and the code of conduct, and keep the app's location on while working. Earnings and withdrawals follow the rules shown in the app."
           ]
         },
         {
           "heading": "Acceptable use",
           "body": [
-            "Do not misuse Amansi. This includes fraud, fake orders or reviews, sharing your account, trying to break the security, collecting other people's data, harassing others, or using the service for anything unlawful. We may limit, suspend or close an account that breaks these terms or the platform rules, and we will give the reason where we can."
+            "Do not misuse Naddina. This includes fraud, fake orders or reviews, sharing your account, trying to break the security, collecting other people's data, harassing others, or using the service for anything unlawful. We may limit, suspend or close an account that breaks these terms or the platform rules, and we will give the reason where we can."
           ]
         },
         {
@@ -806,13 +815,13 @@
         {
           "heading": "Availability and liability",
           "body": [
-            "We work to keep Amansi available, but we cannot promise it will always be uninterrupted or error-free. Restaurants are responsible for their food and riders for their conduct. Nothing in these terms limits rights that the law does not allow to be limited."
+            "We work to keep Naddina available, but we cannot promise it will always be uninterrupted or error-free. Restaurants are responsible for their food and riders for their conduct. Nothing in these terms limits rights that the law does not allow to be limited."
           ]
         },
         {
           "heading": "Changes and contact",
           "body": [
-            "We may update these terms when the service changes. We will change the date at the top, and tell you in the app if the change is important. If you keep using Amansi after a change, you accept it. Questions about these terms: info@amansi.com."
+            "We may update these terms when the service changes. We will change the date at the top, and tell you in the app if the change is important. If you keep using Naddina after a change, you accept it. Questions about these terms: info@naddinaexpress.com."
           ]
         }
       ]
@@ -835,7 +844,7 @@
             "The restaurant rejects or cancels the order.",
             "The restaurant does not answer a paid order within 15 minutes, and it is cancelled automatically.",
             "Your payment reaches us after the order has already expired or been cancelled.",
-            "Amansi cancels the order and refunds it for another reason."
+            "Naddina cancels the order and refunds it for another reason."
           ]
         },
         {
@@ -859,19 +868,19 @@
         {
           "heading": "After pickup",
           "body": [
-            "After the rider has picked up your order, it is no longer refunded automatically. If the order is wrong, missing, damaged or not delivered, report it from the app (Support) or write to info@amansi.com with your order reference. Amansi will look into the problem and may cancel or refund the order when it is justified."
+            "After the rider has picked up your order, it is no longer refunded automatically. If the order is wrong, missing, damaged or not delivered, report it from the app (Support) or write to support@naddinaexpress.com with your order reference. Naddina will look into the problem and may cancel or refund the order when it is justified."
           ]
         },
         {
           "heading": "Table bookings",
           "body": [
-            "Bookings are not paid through Amansi, so there is nothing to refund. You can cancel a booking from the app."
+            "Bookings are not paid through Naddina, so there is nothing to refund. You can cancel a booking from the app."
           ]
         },
         {
           "heading": "Contact",
           "body": [
-            "For anything about a payment or a refund: info@amansi.com, with your order reference."
+            "For anything about a payment or a refund: support@naddinaexpress.com, with your order reference."
           ]
         }
       ]
@@ -924,7 +933,7 @@
         {
           "heading": "Contact",
           "body": [
-            "Questions about cookies: info@amansi.com."
+            "Questions about cookies: info@naddinaexpress.com."
           ]
         }
       ]
@@ -986,7 +995,7 @@
     },
     "verify": {
       "title": "Verify your phone number",
-      "body": "We send a 4-digit code by SMS. Your number becomes your Amansi login.",
+      "body": "We send a 4-digit code by SMS. Your number becomes your Naddina login.",
       "phoneLabel": "Phone number",
       "phoneHint": "70 00 00 00",
       "consentPrefix": "I agree to the ",
@@ -1062,7 +1071,7 @@
         "alsoSell": "Do you also sell something else?",
         "alsoSellHint": "For example a restaurant that also sells drinks can add Coffee and Tea. Optional.",
         "suggestTitle": "Suggest a category",
-        "suggestHint": "Can't find yours? Suggest it and the Amansi team will review it before it becomes available.",
+        "suggestHint": "Can't find yours? Suggest it and the Naddina team will review it before it becomes available.",
         "suggestPlaceholder": "e.g. Ethiopian",
         "suggest": "Suggest",
         "pendingReview": "pending review",
@@ -1146,7 +1155,7 @@
         "home": "Back to home"
       },
       "linked": {
-        "title": "You already have an Amansi vendor account",
+        "title": "You already have an Naddina vendor account",
         "body": "This phone number is already linked to a business. Sign in to the vendor panel to manage it.",
         "panel": "Open the vendor panel"
       }
@@ -1238,7 +1247,7 @@
       "status": {
         "pending": {
           "title": "Application received",
-          "body": "Our team is reviewing your documents. You will be told the decision. Once approved, sign in to the Amansi rider app with your phone number."
+          "body": "Our team is reviewing your documents. You will be told the decision. Once approved, sign in to the Naddina rider app with your phone number."
         },
         "rejected": {
           "title": "Application not approved",
@@ -1253,11 +1262,11 @@
           "intro": "Your account has been deactivated for the following reason:"
         },
         "approved": {
-          "title": "You are already an Amansi rider",
-          "body": "This phone number belongs to an approved rider account. Sign in to the Amansi rider app to go online."
+          "title": "You are already an Naddina rider",
+          "body": "This phone number belongs to an approved rider account. Sign in to the Naddina rider app to go online."
         },
         "noReason": "Please contact support for details.",
-        "correction": "To correct your application, open the Amansi rider app and sign in with your phone number.",
+        "correction": "To correct your application, open the Naddina rider app and sign in with your phone number.",
         "home": "Back to home",
         "support": "Contact support"
       }
@@ -1265,13 +1274,13 @@
   },
   "partnerUp": {
     "meta": {
-      "title": "Partner up with Amansi",
-      "description": "Companies, brands, fleets and institutions: build a partnership with Amansi, the food marketplace made in Mali."
+      "title": "Partner up with Naddina",
+      "description": "Companies, brands, fleets and institutions: build a partnership with Naddina, the food marketplace made in Mali."
     },
     "hero": {
       "eyebrow": "Partner up",
-      "title": "Grow with Amansi.",
-      "body": "Amansi connects restaurants, riders and customers across Mali. If your organisation can help us serve them better, or reach them, let's talk."
+      "title": "Grow with Naddina.",
+      "body": "Naddina connects restaurants, riders and customers across Mali. If your organisation can help us serve them better, or reach them, let's talk."
     },
     "ways": {
       "title": "Ways to partner",
@@ -1282,7 +1291,7 @@
         },
         {
           "title": "Brands and suppliers",
-          "body": "Put your products in front of Amansi restaurants and customers, or supply the kitchens that sell through us."
+          "body": "Put your products in front of Naddina restaurants and customers, or supply the kitchens that sell through us."
         },
         {
           "title": "Fleets and transport associations",
@@ -1346,13 +1355,35 @@
       "message": "What would you like to do together?",
       "sendWhatsapp": "Send on WhatsApp",
       "sendEmail": "Send by email",
-      "note": "Your message opens in WhatsApp or your email app, ready to send. Nothing is stored on this website.",
-      "greetingLine": "New partnership enquiry from the Amansi website"
+      "note": "The email button sends your enquiry straight to the Naddina team, who reply to the address you gave. WhatsApp opens the app with your message ready. Nothing is kept on this website.",
+      "greetingLine": "New partnership enquiry from the Naddina website"
     },
     "cta": {
       "title": "Prefer to talk first?",
       "body": "Call or write to us, we reply as quickly as we can.",
       "contact": "Contact the team"
+    }
+  },
+  "invite": {
+    "meta": {
+      "title": "You are invited",
+      "description": "A friend invited you to Naddina. Open the app to claim your welcome reward."
+    },
+    "hero": {
+      "eyebrow": "Invitation",
+      "title": "A friend invited you to Naddina.",
+      "body": "Join with their invitation and get a reduction on your first order, as soon as it is delivered."
+    },
+    "stepsTitle": "How to use your invitation",
+    "steps": [
+      "Install the Naddina app on your phone.",
+      "Create your account or sign in.",
+      "Open Invite friends in your profile, tap Enter a code and paste the code below."
+    ],
+    "codeLabel": "Your invitation code",
+    "waitlist": {
+      "title": "Get the Naddina app",
+      "body": "The app is coming soon to the stores. Message us on WhatsApp and we will tell you the day it lands."
     }
   }
 }

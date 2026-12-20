@@ -33,7 +33,7 @@ export default async function PartnerUpPage({ params }: PageProps<"/[lang]/partn
               fields={partnerUpFields(partnerUp.form)}
               messages={dict.application.validation}
               greeting={partnerUp.form.greetingLine}
-              emailSubject={partnerUp.form.greetingLine}
+              statusMessages={{ sending: dict.common.formSending, sent: dict.common.formSent, failed: dict.common.formFailed, limited: dict.common.formRateLimited }}
               whatsappLabel={partnerUp.form.sendWhatsapp}
               emailLabel={partnerUp.form.sendEmail}
               note={partnerUp.form.note}
