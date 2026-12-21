@@ -412,6 +412,8 @@ Expands `ARCHITECTURE.md` §12:
 
 ### 13.1 Initial: Railway + Vercel
 
+> **Correction (2026-10-25).** The web panels and the marketing site are deployed on Railway, not Vercel, and no Vercel configuration exists in the repository. `docs/DEPLOYMENT.md` is authoritative for what runs where. The Vercel wording below is the original plan, kept as history.
+
 - **Backend:** a Railway service running a plain Docker image (not Railway-specific build magic)
   so the same image is portable to another host later without rework (§13.2). Railway-managed
   PostgreSQL with the **PostGIS extension enabled** — flagged as an operational check to confirm

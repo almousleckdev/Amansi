@@ -58,7 +58,9 @@ Set these on the `backend` service. `${{postgres.X}}` and `${{redis.X}}` are Rai
 | `AMANSI_ENFORCE_DELIVERY_AREA` | `true` |
 | `AMANSI_ARRIVAL_RADIUS_METERS` | `200` |
 
-**SMS codes.** There is no SMS provider yet, so the `prod` profile has no OTP sender and the backend will not start. For a test deployment add the `otp-log` profile: `SPRING_PROFILES_ACTIVE=prod,otp-log`. Codes are then written to the backend logs (never use this with real users). Replace it with a real SMS sender before a public launch.
+**SMS codes.** Codes are sent by the Orange SMS API when `AMANSI_SMS_PROVIDER=orange` with `AMANSI_ORANGE_AUTHORIZATION_HEADER`, `AMANSI_ORANGE_TOKEN_URL`, `AMANSI_ORANGE_SMS_URL`, `AMANSI_ORANGE_SENDER_NUMBER` and `AMANSI_ORANGE_SENDER_NAME` set. The `otp-log` profile (`SPRING_PROFILES_ACTIVE=prod,otp-log`) writes codes to the backend logs instead; never use it with real users. Whether staging already runs the Orange sender is not recorded here: confirm it (`docs/RISK_REGISTER.md` risk 2). OTP request limits are an open finding (`REVIEW.md` SEC-004).
+
+**WebSocket origins.** The browser panels open WebSocket connections (chat, live rider map). The backend accepts only the origins in `AMANSI_REALTIME_ALLOWED_ORIGIN_PATTERNS` (property `amansi.realtime.allowed-origin-patterns`), which defaults to localhost. Set it to the admin and vendor panel origins (`https://admin.naddinaexpress.com`, `https://vendor.naddinaexpress.com`). Mobile apps send no origin and are not affected. Whether staging has it set is unverified (`REVIEW.md` WS-001).
 
 The `prod` profile refuses to start while the JWT secret or a database password is still a development default. Railway injects `PORT`; the profile binds to it.
 

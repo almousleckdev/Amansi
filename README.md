@@ -1,6 +1,6 @@
-# Amansi
+# Naddina
 
-Amansi is a Mali-first, multi-tenant food marketplace. The platform connects independent
+Naddina is a Mali-first, multi-tenant food marketplace. The platform connects independent
 vendors (restaurants and, eventually, other retail verticals) with customers, through a
 platform-managed delivery driver network.
 
@@ -12,7 +12,7 @@ features are implemented yet — this repository is the platform's engineering f
 
 ## Architecture
 
-Amansi is one unified Git repository containing an independent backend service and four client
+Naddina is one unified Git repository containing an independent backend service and four client
 applications, organized as:
 
 - **Backend** — a Clean Architecture + DDD + Modular Monolith, built with Spring Boot and Spring
@@ -159,7 +159,8 @@ Postgres rather than a mock.
 ## Build and deployment
 
 The backend is a single deployable Spring Boot application (see `backend/Dockerfile`). Initial
-deployment targets are Railway (backend) and Vercel (web apps); the mobile apps build via the
+deployment target is Railway for the backend, PostgreSQL, Redis and the web apps (see
+`docs/DEPLOYMENT.md`); the mobile apps build via the
 standard Flutter release pipelines per platform. Deployment architecture, environment
 promotion, and observability are detailed in `docs/IMPLEMENTATION_BLUEPRINT.md`.
 

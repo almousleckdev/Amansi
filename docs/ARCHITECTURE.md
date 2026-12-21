@@ -165,13 +165,13 @@ documented tradeoff) or one module exposes it through its application interface 
   platform-adaptive requirement (§9).
 
 ### Vendor panel & Platform Admin panel — **Confirmed: Next.js**
-- **Next.js + TypeScript**, deployed on Vercel (§13). Two separate Next.js applications
+- **Next.js + TypeScript**, deployed on Railway (`docs/DEPLOYMENT.md`; the original plan named Vercel, and no Vercel configuration exists in the repository). Two separate Next.js applications
   (`vendor-panel`, `admin-panel`), not one app with a role switch — this mirrors the same
   separation-of-identity principle as §8: an admin session and a vendor session are never the
   same app instance. Both consume the backend API only; neither talks to the database directly.
   Server-rendering is used where it earns its cost (initial dashboard loads, SEO is irrelevant
   for either panel) but most interactive screens (order boards, catalog editors) are client-
-  rendered against the API, same as a SPA would be — Next.js is chosen here for its Vercel
+  rendered against the API, same as a SPA would be — Next.js is chosen here for its
   deployment fit and shared React tooling with a future public storefront, not because these
   panels need SSR for content reasons.
 
@@ -300,6 +300,8 @@ independent scaling or an independent team, the module boundary and event-based 
 (§4) mean extraction is a deployment change, not a redesign — the module's domain/application
 code doesn't need to change, only how its events/interfaces are transported (in-process → message
 broker). This is a reason for the module discipline now, not a plan being executed now.
+Today there is no message broker: events travel through Spring Modulith's in-process bus, persisted
+in the `event_publication` table and re-submitted when incomplete (at-least-once delivery).
 
 ## 14. Risks
 

@@ -17,12 +17,12 @@ admin driver-application review with a required rejection reason), `identityinfr
 `vendormanagement` (Business with business type and logo, Location with address and opening
 hours, VendorStaff, self-service vendor registration, admin vendor-application review),
 `platformadmin` (admin auth, roles/permissions, the hierarchical Category taxonomy for businesses, the flat product categories and category suggestions,
-audit log), `reviews` (restaurant reviews with an optional driver dimension, public reads and summaries, restaurant replies, report and admin hide/restore moderation, platform reviews, issues and improvements from customers, restaurants and riders, a development seed; writing a review waits for Delivery & Dispatch), `booking` (table bookings: customer requests, restaurant accepts or declines, guests-per-slot capacity), `catalog` (Product, OptionGroup/Option, MenuGroup — no Location-level
+audit log), `reviews` (restaurant reviews with an optional driver dimension, public reads and summaries, restaurant replies, report and admin hide/restore moderation, platform reviews, issues and improvements from customers, restaurants and riders, a development seed; a customer writes one review per delivered order through `POST /api/v1/customer/orders/{orderId}/review`, verified 2026-10-25 in `ReviewService.write` with its tests), `booking` (table bookings: customer requests, restaurant accepts or declines, guests-per-slot capacity), `catalog` (Product, OptionGroup/Option, MenuGroup — no Location-level
 price/availability overrides yet, see PRQ-5), `deliverydispatch` (driver presence and location heartbeat, delivery tasks created when an order is ready, one-at-a-time offers, exclusive claim, the driver delivery steps with a customer code, admin re-dispatch and manual assignment; polling for offers; the rider's position is pushed live to the customer app and the vendor panel over WebSocket, see `docs/LIVE_TRACKING.md`), `notifications` (driver notifications, and restaurant notifications for new paid orders, customer cancellations, table requests, reviews and subscription changes; push through Firebase Cloud Messaging for the customer and rider apps and the vendor and admin panels, see `docs/PUSH_NOTIFICATIONS.md`), driver earnings, payout account and withdrawals inside `paymentscommission`, driver support requests inside `driveridentity`, `chat` (a permanent customer–restaurant thread, per-order rider chats and Amansi Support over WebSocket/STOMP with text and image messages, read state, typing, presence, per-party soft delete, push fallback and the admin support inbox, see `docs/CHAT.md`; the first WebSocket in the system), `wishlist` (a customer saves restaurants, see `docs/DOMAIN_MODEL.md` §22), `footprint` (the restaurants a customer recently opened, §24), tips for riders inside `paymentscommission` (a separate Stripe payment after delivery, 100% to the rider, §25), `platform` (cross-cutting: exceptions, tenancy,
 storage, the shared WebSocket/STOMP infrastructure in `platform.realtime`), `sharedkernel`, and the customer-facing slice: `addressesgeo`, `storefront`,
 `cartordering` (cart, order placement, vendor order handling) and `paymentscommission` (Stripe Test
-Mode), and `promotions` (promotions, coupons and campaigns with the pricing engine), `referrals` (invitations with a QR, attach by scan, admin-set reward policy, qualification on the first delivered order, personal reward coupons; see `docs/PROMOTIONS_REFERRALS.md`). Everything else described in the governing documents —
-customer and admin notifications, and review writing — is domain-design-only: scaffolded
+Mode), and `promotions` (promotions, coupons and campaigns with the pricing engine), `referrals` (invitations with a QR, attach by scan, admin-set reward policy, qualification on the first delivered order, personal reward coupons; see `docs/PROMOTIONS_REFERRALS.md`). Customer, driver, restaurant and admin notification endpoints exist (checked 2026-10-25). Anything else described in the governing documents
+but not listed above is domain-design-only: scaffolded
 module packages with no implementation. Nothing in those areas should be treated as built until code
 exists that matches it.
 
@@ -46,6 +46,20 @@ off. Work on the already-implemented identity slice (bug fixes, refactors, harde
 require re-triggering that sign-off. When a business rule affecting money, orders, delivery, or
 tenant isolation is ambiguous, it must be flagged as an open question — never assumed.
 
+**Approved remediation sequence (Project Owner, 2026-10-25).** The 2026-10-24 audit in `REVIEW.md`
+is the basis for the next phase of work, in this order: (1) dependency vulnerabilities, (2) the
+financial ledger design, (3) rider payouts, (4) chargebacks and disputes, (5) sensitive document
+security. The detail, the findings each step covers, and what each step needs from the Project Owner
+are in `REVIEW.md` section 16, which is the only place the sequence is maintained. Each step still
+needs its own approved spec before any code, and none has started. Standing constraints:
+
+- Ledger implementation, rider payouts and chargebacks stay blocked until the Project Owner approves
+  the decisions in `docs/FINANCIAL_LEDGER.md` §12 and vendor payout rule Q34.
+- Admin second-factor authentication is undecided. Do not change the authentication implementation
+  for it until the Project Owner decides (`REVIEW.md` SEC-002).
+- Automated CI dependency, secret and static-analysis scanning belongs to the separately approved
+  DevOps phase, not to the dependency remediation in step 1.
+
 ## Governing Documents
 
 | Document | Purpose |
@@ -62,10 +76,53 @@ tenant isolation is ambiguous, it must be flagged as an open question — never 
 | `docs/FINANCIAL_LEDGER.md` | Order allocation, double-entry ledger and settlement design (awaiting Project Owner approval; fee-model conflict open) |
 | `docs/LIVE_TRACKING.md` | Live rider tracking: the 4-second rider uplink, accuracy and ordering rules, the WebSocket downlink to the customer app and the vendor panel, who may subscribe, the shared real-time infrastructure in `platform` (approved 2026-10-18; building) |
 | `docs/ACCOUNT_DELETION.md` | Self-service account deletion for customers, riders and restaurant staff: what is erased, what is kept anonymously, when it is refused, and the open retention questions (confirmed 2026-10-10) |
+| `REVIEW.md` | Central security, financial-integrity and production-readiness audit: findings with IDs, severity, evidence, remediation roadmap, unverified areas. A living document, governed by "Audit-Driven Workflow" below |
 
 Read `DOMAIN_MODEL.md` and `MULTI_TENANCY.md` before touching anything related to vendors,
 orders, or tenant-scoped data. Read `ARCHITECTURE.md` before creating any new module, service,
-or app.
+or app. Read the relevant sections of `REVIEW.md` before any change, as set out below.
+
+## Audit-Driven Workflow (mandatory)
+
+`REVIEW.md` is the single source of truth for known security, financial and operational risk.
+
+**Before** implementing a feature, fixing a bug, refactoring, upgrading a dependency or changing
+configuration:
+
+- Read the `REVIEW.md` findings that touch the affected module, workflow or dependency. A targeted
+  read is enough; skipping a relevant finding is not allowed.
+- Inspect the affected code, tests, architecture and documentation.
+- Name the security, financial, data-integrity, performance and scalability risks of the change, and
+  whether it touches or worsens an existing finding.
+- Define the expected behaviour and write the tests first (see "Test-first development").
+
+**After** implementing:
+
+- Run the relevant tests and static checks, then review the result for security, correctness,
+  duplication, architectural violations and regressions.
+- Update `REVIEW.md` whenever the change resolves a finding, changes its severity or status,
+  introduces a new risk, or changes what has been verified.
+- A finding is marked resolved only with evidence: the files changed, the regression test that
+  covers it, and the command and result that proved it. Record only tests that were actually
+  executed. Unresolved findings stay visible until the fix is verified.
+
+## Definition of Done
+
+A change is not done because it works on one machine. The lifecycle, CI commands and release steps
+are in `docs/ENGINEERING_PROCESS.md`. Before calling a task complete, confirm each applicable item,
+and report any that were not executed:
+
+- Acceptance criteria are met and were written down before the code.
+- Tests were written first where practical, and relevant regression tests pass.
+- Linting, typechecking, builds and static analysis that apply to the touched code pass, using the
+  same commands as CI.
+- Authorization, input validation and tenant isolation are verified by tests.
+- Money, ordering and data-integrity invariants still hold.
+- No duplicated logic and no architectural or module-boundary violation was introduced.
+- iOS and Android conventions are still correct for any UI touched.
+- Documentation and configuration are updated, and `REVIEW.md` reflects the new state.
+- Unexecuted checks, unresolved findings and known limitations are stated explicitly. Never claim a
+  test, build, scan or deployment check passed if it was not run.
 
 ## Core Engineering Principles
 
@@ -120,6 +177,16 @@ or app.
 - Domain entities never cross a module or API boundary directly. Boundaries speak in DTOs.
 - Enums and value objects express the ubiquitous language and live in the domain layer, not in
   infrastructure or presentation code.
+- Files above 300 lines are mandatory review candidates for decomposition. Length alone is not a
+  reason to split; mixed responsibilities are. Avoid giant services, oversized React components and
+  long conditional chains. Avoid premature abstractions and needless indirection.
+- Business rules stay out of controllers, UI components and persistence code. Financial
+  calculations, authorization rules and validation invariants live in exactly one place and are
+  never re-implemented in another module.
+- Remove dead code, unused dependencies and obsolete implementations when that is safely justified.
+  Do not refactor unrelated modules without a clear technical reason.
+- Never put static, random or hardcoded data in production code to simulate real functionality.
+- Never hide errors, suppress warnings, or weaken a test to get a build green.
 - Every tenant-owned table/entity carries an explicit `business_id`. See
   `docs/MULTI_TENANCY.md` for enforcement rules — this is never optional and never inferred.
 
@@ -130,6 +197,13 @@ or app.
   patterns. Showing the wrong platform's UI conventions on either OS is a defect, not a style
   choice.
 - Icons are the one exception: every icon is the Material glyph on both platforms (Android is the reference), so iOS and Android look the same. Controls, dialogs, sheets and navigation stay native per platform.
+- Shared screens use deliberate platform-aware composition over shared business logic; never
+  duplicate a whole app per platform. Platform-specific code lives in its own widgets, files or
+  adapters. Test platform behaviour on the relevant platform whenever the environment allows.
+- Preserve accessibility, responsive layout, navigation conventions, loading and error states and
+  lifecycle correctness.
+- Riverpod providers have explicit lifecycles and predictable state transitions. Cached state is
+  isolated per account and per tenant and is cleared on sign-out and account switch.
 - Both apps consume a single shared Amansi design system package (tokens, adaptive primitives,
   shared widgets), which renders per-platform correctly rather than forcing one look on both.
 - Mobbin MCP is used to research UX/UI reference patterns (e.g. Meituan Takeaway) during design
@@ -155,6 +229,23 @@ or app.
 - The no-comments rule applies to web and Flutter source as well. Generated shadcn/ui files are
   the only exception.
 
+### Test-first development
+
+Use test-driven development wherever practical:
+
+1. Define the requirement, acceptance criteria, business invariants, edge cases, failure scenarios
+   and security boundaries.
+2. Write tests that express the expected behaviour.
+3. Run them and confirm the new tests fail for the expected reason.
+4. Implement the smallest correct solution, then confirm they pass.
+5. Refactor with the tests green, then run the regression suite and the relevant static analysis.
+6. Document the outcome and update `REVIEW.md` where required.
+
+A bug fix starts with a regression test that reproduces the defect. Tests cover observable
+behaviour, business rules, security boundaries, concurrency and failure handling; a test written
+only to raise coverage is not acceptable. When the architecture or environment prevents a step,
+say so in the report instead of claiming full TDD.
+
 ### Testing & quality gates
 
 - Domain and application layers are unit-testable without any framework or infrastructure
@@ -163,6 +254,67 @@ or app.
   `docs/ARCHITECTURE.md` for the proposed mechanism).
 - Money, commission, order-state-transition, and tenant-isolation logic require the highest
   test rigor in the system — these are the places a silent bug costs real money or leaks data.
+
+## Financial Integrity and Security (release requirement)
+
+Before changing any financial workflow, read the related `REVIEW.md` findings and
+`docs/FINANCIAL_LEDGER.md`. Mandatory controls:
+
+- Integer minor-unit money with explicit currency. Prices, delivery fees, commissions, discounts and
+  balances are computed by the server and never accepted from a client.
+- Transactions and concurrency control chosen per invariant. Idempotency for payments, refunds,
+  payouts, webhooks and retried events. Strict validation of every financial state transition.
+- No duplicate payout, double spend, lost update or inconsistent balance. Webhooks are
+  signature-verified and replay-protected.
+- Financial records are auditable and reconcilable; administrative adjustments are authorized,
+  attributed and logged.
+- The approved double-entry ledger is evaluated before touching vendor settlement, rider earnings,
+  commissions or refunds. Never create a second source of truth for a balance or a second copy of a
+  calculation.
+- Every sensitive operation is authorized by the backend, never by the client or the route guard.
+  Queries are parameterized; untrusted input is validated.
+- Secrets, identity documents, tokens and personal data are handled per `REVIEW.md`, never logged,
+  never committed. Abuse prevention, rate limiting and failure recovery are part of the design.
+- Tests never process real money unless the Project Owner authorizes a controlled procedure.
+
+## Scalability and Performance
+
+Design for sustained growth without distributing early. Keep the Spring Modulith modular monolith
+unless measured requirements justify otherwise.
+
+- Look for missing indexes, N+1 queries and unbounded result sets; paginate and cap everything.
+- Give concurrent order, dispatch, payment and financial flows explicit consistency guarantees.
+- Event consumers tolerate duplicate delivery and recover from failure. Scheduled work is safe when
+  more than one instance runs.
+- Account for connection pools, memory, timeouts, retries and backpressure. Avoid retry storms,
+  unbounded queues and slow synchronous work on critical request paths.
+- A claim of "million-user ready" needs measured requirements and load tests of the critical
+  workflows (`docs/LOAD_TEST_PLAN.md`). Do not add Kafka, microservices, Kubernetes or similar
+  because growth is expected; add complexity only when evidence justifies it.
+
+## DevOps and Observability (separate approved phase)
+
+Monitoring, Grafana and related infrastructure are planned and introduced in their own phase. Until
+the Project Owner approves it:
+
+- Do not install or deploy monitoring or extra services as part of other work. Propose the
+  architecture and plan separately.
+- Record observability and operational gaps in `REVIEW.md`.
+- Keep deployment configuration reproducible and per environment; no hardcoded credentials, no
+  committed secrets; migrations stay safe and forward-only.
+- The target for that phase: centralized logs, application metrics, tracing where useful,
+  dashboards, alerts, uptime checks, incident response, automated backups with tested restores,
+  dependency, secret and static-analysis scanning in CI, and defined service-level indicators and
+  objectives for availability, latency, error rate and financial-workflow reliability.
+- Never log payment credentials, tokens, identity documents or unneeded personal data.
+
+## Dependency and Configuration Changes
+
+Before changing a dependency or production configuration: read the related `REVIEW.md` findings and
+current advisories; check compatibility, maintenance status, breaking changes and transitive
+dependencies; prefer supported security patches and controlled upgrades; run the relevant tests,
+builds, typechecks and security scans; document remaining vulnerabilities and temporary
+mitigations. A successful install or compile does not make a dependency safe.
 
 ## Multi-Tenancy Non-Negotiables
 
@@ -182,7 +334,7 @@ Full detail: `docs/MULTI_TENANCY.md`.
 | Customer | Phone + OTP, Google Sign-In, Apple Sign-In, Phone + Password | Password is always tied to the phone-verified account (set from within the app after establishing identity via OTP/OAuth) — there is no separate email/password identity. Cannot authenticate into the Driver app. |
 | Driver | Phone + OTP, Phone + Password | No social login. Password is always tied to the phone-verified account, set from within the app (mirrors the customer model). Account must be platform-approved before the app grants access, even after successful authentication. Cannot authenticate into the Customer app. |
 | Vendor staff | Phone + OTP, Phone + Password | Mirrors customer/driver. A prospective Owner registers via phone before any Business exists; the account starts unlinked, then registration (business + owner documents) links it to a newly created Business (`PENDING_REVIEW`). Manager/Staff accounts are instead created by an existing Owner/Manager for an already-linked Business — no self-registration for those roles. |
-| Platform admin | Not yet confirmed | See open questions in `docs/PRODUCT_REQUIREMENTS.md`. |
+| Platform admin | Username + password (implemented, with account lockout) | Whether this is the confirmed final method and whether a second factor is required are open decisions: `docs/PRODUCT_REQUIREMENTS.md` and `REVIEW.md` SEC-002. |
 
 Customer and Driver identities are modeled as separate accounts in separate bounded contexts
 (see `docs/ARCHITECTURE.md`), not as one account with a role flag — this is what structurally
@@ -231,7 +383,8 @@ The full procedure is in `docs/ENGINEERING_PROCESS.md`. The rules Claude must fo
    built. Real-device testing of the main flows happens before a release, using the checklist in
    `docs/ENGINEERING_PROCESS.md`.
 9. **Known gaps are tracked.** What is unproven or missing is kept in `docs/RISK_REGISTER.md`
-   with an owner, and is updated whenever something is verified or found.
+   with an owner, and is updated whenever something is verified or found. Findings with evidence
+   live in `REVIEW.md`; the two are kept consistent and neither is allowed to contradict the other.
 
 ## Working Agreement
 
@@ -240,3 +393,17 @@ The full procedure is in `docs/ENGINEERING_PROCESS.md`. The rules Claude must fo
 - When in doubt about a business rule that touches money, tenant isolation, orders, or delivery,
   stop and ask rather than assume a default.
 - Implementation begins only after the Project Owner has approved the documents above.
+
+### Working rules for Claude Code
+
+- Inspect before editing. Explain the approach before a substantial or risky change.
+- Ask when a requirement or financial rule is ambiguous.
+- Make the smallest complete change that solves the actual problem. Do not touch unrelated files or
+  add unnecessary dependencies.
+- Never silently change a business rule, commission percentage, price, permission or financial
+  state transition.
+- Never mark a security finding resolved without verifiable evidence.
+- Never commit, push or deploy; the Project Owner does (see "Git Conventions").
+- End every task with the report defined in Engineering Process rule 5 (verified, not verified,
+  assumed), and include files changed, tests executed and their results, security implications and
+  remaining risks.

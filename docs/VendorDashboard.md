@@ -1,5 +1,7 @@
 # Amansi Vendor Dashboard
 
+> **Status note (2026-10-25).** There is no Kafka in the system. Wherever this document says "Kafka", read "the backend domain event bus" (Spring Modulith, in-process, persisted in `event_publication`; see `docs/ARCHITECTURE.md`). The rule that the browser never connects to the event layer directly still holds. The panel is deployed on Railway (`docs/DEPLOYMENT.md`).
+
 ## 1. Purpose
 
 The Amansi Vendor Dashboard is the web platform used by restaurants/businesses operating on Amansi.

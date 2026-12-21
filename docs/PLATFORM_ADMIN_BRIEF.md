@@ -20,7 +20,8 @@ The original request assumed some infrastructure exists that doesn't:
   a real broker is an explicit *future* step for when a module needs to become its own
   deployable — not something to introduce speculatively now, with no consumer built yet.
 - **No WebSocket/STOMP anywhere** — planned for live driver tracking and chat (`ARCHITECTURE.md`),
-  zero lines exist.
+  zero lines exist. *(Superseded: the shared STOMP infrastructure now exists in `platform.realtime`,
+  used by `chat` and live tracking. This section is a dated snapshot of 2026-09-23; Kafka still does not exist.)*
 - **Redis does exist and is real infrastructure to build on** — `identityinfrastructure` already
   uses it for OTP codes, refresh tokens, and rate limiting (`RedisConfig`, `RedisRateLimiter`).
 - **Exception handling already exists** — `platform.api.GlobalExceptionHandler`, RFC7807
