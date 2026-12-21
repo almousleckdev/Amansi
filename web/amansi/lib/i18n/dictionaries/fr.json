@@ -32,7 +32,11 @@
     "callUs": "Appelez-nous",
     "emailUs": "Écrivez-nous",
     "chatWhatsapp": "WhatsApp",
-    "estimate": "Estimation"
+    "estimate": "Estimation",
+    "formSending": "Envoi en cours…",
+    "formSent": "Merci, votre message a bien été envoyé. Nous vous répondons à l'adresse indiquée.",
+    "formFailed": "Le message n'a pas pu être envoyé. Réessayez ou écrivez-nous sur WhatsApp.",
+    "formRateLimited": "Vous avez envoyé trop de messages. Réessayez dans une heure ou utilisez WhatsApp."
   },
   "home": {
     "hero": {
@@ -360,7 +364,8 @@
     "hero": {
       "eyebrow": "À propos",
       "title": "Une marketplace qui commence par le Mali.",
-      "body": "Naddina est une marketplace de restauration pensée d'abord pour le Mali. Nous relions les restaurants indépendants à leurs clients, grâce à un réseau de livreurs que nous gérons."
+      "body": "Naddina est une marketplace de restauration pensée d'abord pour le Mali. Nous relions les restaurants indépendants à leurs clients, grâce à un réseau de livreurs que nous gérons.",
+      "imageAlt": "Un éléphant tenant un panier devant l'application client Naddina"
     },
     "story": {
       "title": "Pourquoi Naddina",
@@ -403,7 +408,8 @@
     "hero": {
       "eyebrow": "Contact",
       "title": "Parlez à une vraie personne.",
-      "body": "Une question sur une commande, un partenariat ou pour rejoindre Naddina ? Écrivez-nous ou appelez, nous répondons aussi vite que possible."
+      "body": "Une question sur une commande, un partenariat ou pour rejoindre Naddina ? Écrivez-nous ou appelez, nous répondons aussi vite que possible.",
+      "imageAlt": "Le chat d'assistance de l'application Naddina sur un téléphone"
     },
     "channels": {
       "phone": "Téléphone",
@@ -429,7 +435,7 @@
       },
       "sendWhatsapp": "Envoyer sur WhatsApp",
       "sendEmail": "Envoyer par e-mail",
-      "note": "Votre message s'ouvre dans WhatsApp ou votre application e-mail, prêt à être envoyé. Rien n'est conservé sur ce site.",
+      "note": "Le bouton e-mail envoie votre message directement à l'équipe Naddina, qui vous répond à l'adresse indiquée. WhatsApp ouvre l'application avec votre message prêt. Nous ne conservons rien sur ce site.",
       "greetingLine": "Nouveau message depuis le site Naddina"
     }
   },
@@ -522,7 +528,8 @@
         "title": "Livreur",
         "body": "Livrez des commandes et gagnez de l'argent.",
         "cta": "Postuler comme livreur"
-      }
+      },
+      "imageAlt": "L'application client Naddina sur un téléphone"
     },
     "vendor": {
       "meta": {
@@ -532,7 +539,8 @@
       "eyebrow": "Restaurants et commerces",
       "title": "Parlez-nous de votre activité.",
       "body": "Vérifiez votre numéro de téléphone, puis parlez-nous de votre activité, de votre établissement et de vos documents. Ce sont les mêmes étapes que dans l'espace vendeur, et votre candidature arrive directement à notre équipe d'examen.",
-      "panelCta": "Déjà inscrit ? Ouvrir l'espace vendeur"
+      "panelCta": "Déjà inscrit ? Ouvrir l'espace vendeur",
+      "imageAlt": "Le tableau de bord restaurant Naddina sur un ordinateur portable"
     },
     "rider": {
       "meta": {
@@ -541,7 +549,8 @@
       },
       "eyebrow": "Livreurs",
       "title": "Parlez-nous de vous et de votre véhicule.",
-      "body": "Vérifiez votre numéro de téléphone, puis donnez-nous vos informations, votre véhicule et vos documents. Votre candidature arrive directement à notre équipe d'examen, comme dans l'application livreur."
+      "body": "Vérifiez votre numéro de téléphone, puis donnez-nous vos informations, votre véhicule et vos documents. Votre candidature arrive directement à notre équipe d'examen, comme dans l'application livreur.",
+      "imageAlt": "L'application livreur Naddina avec la carte de livraison"
     }
   },
   "legal": {
@@ -1346,7 +1355,7 @@
       "message": "Que souhaitez-vous faire ensemble ?",
       "sendWhatsapp": "Envoyer sur WhatsApp",
       "sendEmail": "Envoyer par e-mail",
-      "note": "Votre message s'ouvre dans WhatsApp ou votre application e-mail, prêt à envoyer. Rien n'est enregistré sur ce site.",
+      "note": "Le bouton e-mail envoie votre demande directement à l'équipe Naddina, qui vous répond à l'adresse indiquée. WhatsApp ouvre l'application avec votre message prêt. Nous ne conservons rien sur ce site.",
       "greetingLine": "Nouvelle demande de partenariat depuis le site Naddina"
     },
     "cta": {

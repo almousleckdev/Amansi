@@ -3,6 +3,7 @@ import { StoreBadges } from "@/components/ui/store-badges";
 import { WhatsappGlyph } from "@/components/layout/whatsapp-glyph";
 import { WHATSAPP_NUMBER } from "@/lib/config/contact";
 import type { Dictionary } from "@/lib/i18n/dictionary";
+import { Reveal } from "@/components/ui/reveal";
 
 type AppWaitlistSectionProps = {
   title: string;
@@ -15,7 +16,7 @@ export function AppWaitlistSection({ title, body, common }: AppWaitlistSectionPr
   return (
     <section className="bg-ochre-100 py-20 sm:py-24">
       <Container className="grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
-        <div>
+        <Reveal from="left">
           <h2 className="text-3xl font-extrabold text-forest-950 sm:text-5xl">{title}</h2>
           <p className="mt-5 max-w-xl text-lg text-forest-900/80">{body}</p>
           <a
@@ -27,10 +28,10 @@ export function AppWaitlistSection({ title, body, common }: AppWaitlistSectionPr
             <WhatsappGlyph className="size-5" />
             {common.chatWhatsapp}
           </a>
-        </div>
-        <div className="lg:justify-self-end">
+        </Reveal>
+        <Reveal from="right" delay={120} className="lg:justify-self-end">
           <StoreBadges common={common} tone="light" />
-        </div>
+        </Reveal>
       </Container>
     </section>
   );

@@ -46,4 +46,24 @@ class SmtpEmailSenderTests {
 
         assertThatThrownBy(() -> sender.send(message)).isInstanceOf(ProviderUnavailableException.class);
     }
+
+    @Test
+    void aReplyToAddressIsSetWhenTheMessageHasOne() throws Exception {
+        var mime = new MimeMessage(Session.getInstance(new Properties()));
+        when(mailSender.createMimeMessage()).thenReturn(mime);
+
+        sender.send(new EmailMessage("team@example.com", "Sujet", "texte", "<p>html</p>", "visitor@example.com"));
+
+        assertThat(mime.getReplyTo()[0].toString()).isEqualTo("visitor@example.com");
+    }
+
+    @Test
+    void theReplyToAddressIsTheFromAddressWhenTheMessageHasNone() throws Exception {
+        var mime = new MimeMessage(Session.getInstance(new Properties()));
+        when(mailSender.createMimeMessage()).thenReturn(mime);
+
+        sender.send(message);
+
+        assertThat(mime.getReplyTo()[0].toString()).contains("noreply@amansi.test");
+    }
 }

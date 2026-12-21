@@ -75,6 +75,7 @@ amansi:
     from-address: ${AMANSI_MAIL_FROM_ADDRESS:}
     from-name: ${AMANSI_MAIL_FROM_NAME:Naddina}
     support-email: ${AMANSI_SUPPORT_EMAIL:support@naddinaexpress.com}
+    contact-recipient: ${AMANSI_CONTACT_RECIPIENT:contact@naddinaexpress.com}
     vendor-panel-url: ${AMANSI_VENDOR_PANEL_URL:}
   cloudinary:
     cloud-name: ${AMANSI_CLOUDINARY_CLOUD_NAME:}

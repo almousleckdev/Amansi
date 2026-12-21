@@ -32,7 +32,11 @@
     "callUs": "Call us",
     "emailUs": "Email us",
     "chatWhatsapp": "WhatsApp",
-    "estimate": "Estimate"
+    "estimate": "Estimate",
+    "formSending": "Sending…",
+    "formSent": "Thank you, your message was sent. We will reply to the address you gave.",
+    "formFailed": "Your message could not be sent. Please try again or write to us on WhatsApp.",
+    "formRateLimited": "You have sent too many messages. Try again in an hour or use WhatsApp."
   },
   "home": {
     "hero": {
@@ -360,7 +364,8 @@
     "hero": {
       "eyebrow": "About us",
       "title": "A marketplace that starts with Mali.",
-      "body": "Naddina is a Mali-first food marketplace. We connect independent restaurants with their customers, through a network of delivery riders we manage."
+      "body": "Naddina is a Mali-first food marketplace. We connect independent restaurants with their customers, through a network of delivery riders we manage.",
+      "imageAlt": "An elephant holding a basket in front of the Naddina customer app"
     },
     "story": {
       "title": "Why Naddina",
@@ -403,7 +408,8 @@
     "hero": {
       "eyebrow": "Contact",
       "title": "Talk to a person.",
-      "body": "Questions about an order, a partnership or joining Naddina? Write to us or call, we reply as quickly as we can."
+      "body": "Questions about an order, a partnership or joining Naddina? Write to us or call, we reply as quickly as we can.",
+      "imageAlt": "The Naddina app support chat on a phone"
     },
     "channels": {
       "phone": "Phone",
@@ -429,7 +435,7 @@
       },
       "sendWhatsapp": "Send on WhatsApp",
       "sendEmail": "Send by email",
-      "note": "Your message opens in WhatsApp or your email app, ready to send. Nothing is stored on this website.",
+      "note": "The email button sends your message straight to the Naddina team, who reply to the address you gave. WhatsApp opens the app with your message ready. Nothing is kept on this website.",
       "greetingLine": "New message from the Naddina website"
     }
   },
@@ -522,7 +528,8 @@
         "title": "Delivery rider",
         "body": "Deliver orders and earn.",
         "cta": "Apply as a rider"
-      }
+      },
+      "imageAlt": "The Naddina customer app on a phone"
     },
     "vendor": {
       "meta": {
@@ -532,7 +539,8 @@
       "eyebrow": "Restaurants and businesses",
       "title": "Tell us about your business.",
       "body": "Verify your phone number, then tell us about your business, your location and your documents. These are the same steps as in the vendor panel, and your application goes straight to our review team.",
-      "panelCta": "Already registered? Open the vendor panel"
+      "panelCta": "Already registered? Open the vendor panel",
+      "imageAlt": "The Naddina restaurant dashboard on a laptop"
     },
     "rider": {
       "meta": {
@@ -541,7 +549,8 @@
       },
       "eyebrow": "Riders",
       "title": "Tell us about you and your ride.",
-      "body": "Verify your phone number, then give us your details, your vehicle and your documents. Your application goes straight to our review team, the same as in the rider app."
+      "body": "Verify your phone number, then give us your details, your vehicle and your documents. Your application goes straight to our review team, the same as in the rider app.",
+      "imageAlt": "The Naddina rider app showing the delivery map"
     }
   },
   "legal": {
@@ -1346,7 +1355,7 @@
       "message": "What would you like to do together?",
       "sendWhatsapp": "Send on WhatsApp",
       "sendEmail": "Send by email",
-      "note": "Your message opens in WhatsApp or your email app, ready to send. Nothing is stored on this website.",
+      "note": "The email button sends your enquiry straight to the Naddina team, who reply to the address you gave. WhatsApp opens the app with your message ready. Nothing is kept on this website.",
       "greetingLine": "New partnership enquiry from the Naddina website"
     },
     "cta": {
