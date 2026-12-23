@@ -13,7 +13,7 @@ class MenuCategoryRail extends StatelessWidget {
     required this.onSelected,
   });
 
-  static const width = 84.0;
+  static const width = 72.0;
   static const itemExtent = 44.0;
 
   final List<MenuSection> sections;

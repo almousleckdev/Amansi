@@ -42,7 +42,7 @@ class DriverAuthenticationServiceIntegrationTests extends PostgresRedisIntegrati
     @Test
     void aNewDriverPhoneAuthenticationReturnsAStatusPendingResultNotAFullToken() {
         var phone = PhoneNumber.of("+22374000001");
-        service.requestPhoneOtp(phone);
+        service.requestPhoneOtp(phone, null);
 
         var result = service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000001"));
 
@@ -53,14 +53,14 @@ class DriverAuthenticationServiceIntegrationTests extends PostgresRedisIntegrati
     @Test
     void anApprovedDriverReceivesAFullTokenPair() {
         var phone = PhoneNumber.of("+22374000002");
-        service.requestPhoneOtp(phone);
+        service.requestPhoneOtp(phone, null);
         service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000002"));
 
         var account = accountRepository.findByPhoneNumber(phone).orElseThrow();
         account.approve();
         accountRepository.save(account);
 
-        service.requestPhoneOtp(phone);
+        service.requestPhoneOtp(phone, null);
         var result = service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000002"));
 
         assertThat(result).isInstanceOf(DriverAuthenticated.class);
@@ -69,7 +69,7 @@ class DriverAuthenticationServiceIntegrationTests extends PostgresRedisIntegrati
     @Test
     void statusOfReturnsTheCurrentStatus() {
         var phone = PhoneNumber.of("+22374000003");
-        service.requestPhoneOtp(phone);
+        service.requestPhoneOtp(phone, null);
         service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000003"));
         var accountId = accountRepository.findByPhoneNumber(phone).orElseThrow().id();
 
@@ -82,13 +82,13 @@ class DriverAuthenticationServiceIntegrationTests extends PostgresRedisIntegrati
     @Test
     void refreshingADriverTokenPairIssuesANewOne() {
         var phone = PhoneNumber.of("+22374000004");
-        service.requestPhoneOtp(phone);
+        service.requestPhoneOtp(phone, null);
         service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000004"));
         var account = accountRepository.findByPhoneNumber(phone).orElseThrow();
         account.approve();
         accountRepository.save(account);
 
-        service.requestPhoneOtp(phone);
+        service.requestPhoneOtp(phone, null);
         var result = (DriverAuthenticated) service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000004"));
 
         var refreshed = service.refresh(result.tokenPair().refreshToken());
@@ -100,13 +100,13 @@ class DriverAuthenticationServiceIntegrationTests extends PostgresRedisIntegrati
     @Test
     void refreshingASuspendedDriverAccountsTokenIsRejected() {
         var phone = PhoneNumber.of("+22374000005");
-        service.requestPhoneOtp(phone);
+        service.requestPhoneOtp(phone, null);
         service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000005"));
         var account = accountRepository.findByPhoneNumber(phone).orElseThrow();
         account.approve();
         accountRepository.save(account);
 
-        service.requestPhoneOtp(phone);
+        service.requestPhoneOtp(phone, null);
         var result = (DriverAuthenticated) service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000005"));
         var refreshToken = result.tokenPair().refreshToken();
 
@@ -120,14 +120,14 @@ class DriverAuthenticationServiceIntegrationTests extends PostgresRedisIntegrati
     @Test
     void aDeletedDriverCannotSignInOrReRegisterWithTheSamePhoneNumber() {
         var phone = PhoneNumber.of("+22374000020");
-        service.requestPhoneOtp(phone);
+        service.requestPhoneOtp(phone, null);
         service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000020"));
         var account = accountRepository.findByPhoneNumber(phone).orElseThrow();
         account.approve();
         account.delete("Fraud.");
         accountRepository.save(account);
 
-        service.requestPhoneOtp(phone);
+        service.requestPhoneOtp(phone, null);
         assertThatThrownBy(() -> service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000020")))
             .isInstanceOf(AccountRemovedException.class);
         assertThat(accountRepository.findByPhoneNumber(phone)).isPresent();
@@ -136,14 +136,14 @@ class DriverAuthenticationServiceIntegrationTests extends PostgresRedisIntegrati
     @Test
     void aDeactivatedDriverGetsAStatusTokenInsteadOfSessionTokens() {
         var phone = PhoneNumber.of("+22374000021");
-        service.requestPhoneOtp(phone);
+        service.requestPhoneOtp(phone, null);
         service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000021"));
         var account = accountRepository.findByPhoneNumber(phone).orElseThrow();
         account.approve();
         account.deactivate("Left the platform.");
         accountRepository.save(account);
 
-        service.requestPhoneOtp(phone);
+        service.requestPhoneOtp(phone, null);
         var result = service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000021"));
 
         assertThat(result).isInstanceOf(DriverStatusPending.class);
@@ -155,7 +155,7 @@ class DriverAuthenticationServiceIntegrationTests extends PostgresRedisIntegrati
     @Test
     void settingAPasswordThenLoggingInWithItIssuesAResult() {
         var phone = PhoneNumber.of("+22374000006");
-        service.requestPhoneOtp(phone);
+        service.requestPhoneOtp(phone, null);
         service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000006"));
         var accountId = accountRepository.findByPhoneNumber(phone).orElseThrow().id();
 
@@ -168,7 +168,7 @@ class DriverAuthenticationServiceIntegrationTests extends PostgresRedisIntegrati
     @Test
     void loggingInWithTheWrongPasswordIsRejected() {
         var phone = PhoneNumber.of("+22374000007");
-        service.requestPhoneOtp(phone);
+        service.requestPhoneOtp(phone, null);
         service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000007"));
         var accountId = accountRepository.findByPhoneNumber(phone).orElseThrow().id();
         service.setPassword(accountId, "a-strong-password");
@@ -180,7 +180,7 @@ class DriverAuthenticationServiceIntegrationTests extends PostgresRedisIntegrati
     @Test
     void settingATooShortPasswordIsRejected() {
         var phone = PhoneNumber.of("+22374000008");
-        service.requestPhoneOtp(phone);
+        service.requestPhoneOtp(phone, null);
         service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22374000008"));
         var accountId = accountRepository.findByPhoneNumber(phone).orElseThrow().id();
 

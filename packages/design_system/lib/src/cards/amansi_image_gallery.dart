@@ -9,15 +9,18 @@ class AmansiImageGallery extends StatefulWidget {
     this.height = 220,
     this.borderRadius = 12,
     this.initialPage = 0,
+    this.peek = false,
   });
 
   static const pageViewKey = Key('amansi_image_gallery_pages');
   static const dotsKey = Key('amansi_image_gallery_dots');
+  static const peekViewportFraction = 0.86;
 
   final List<String> urls;
   final double height;
   final double borderRadius;
   final int initialPage;
+  final bool peek;
 
   @override
   State<AmansiImageGallery> createState() => _AmansiImageGalleryState();
@@ -25,7 +28,10 @@ class AmansiImageGallery extends StatefulWidget {
 
 class _AmansiImageGalleryState extends State<AmansiImageGallery> {
   late int _page = widget.initialPage.clamp(0, widget.urls.isEmpty ? 0 : widget.urls.length - 1);
-  late final PageController _controller = PageController(initialPage: _page);
+  late final PageController _controller = PageController(
+    initialPage: _page,
+    viewportFraction: widget.peek && widget.urls.length > 1 ? AmansiImageGallery.peekViewportFraction : 1.0,
+  );
 
   @override
   void dispose() {

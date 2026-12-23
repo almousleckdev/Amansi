@@ -56,6 +56,12 @@ amansi:
       jwks-uri: https://appleid.apple.com/auth/keys
       issuer: https://appleid.apple.com
       client-id: ${AMANSI_APPLE_CLIENT_ID:}
+  otp:
+    per-ip-limit: ${AMANSI_OTP_PER_IP_LIMIT:10}
+    per-ip-window: ${AMANSI_OTP_PER_IP_WINDOW:PT10M}
+    global-limit: ${AMANSI_OTP_GLOBAL_LIMIT:300}
+    global-window: ${AMANSI_OTP_GLOBAL_WINDOW:PT10M}
+    daily-send-ceiling: ${AMANSI_OTP_DAILY_SEND_CEILING:2000}
   sms:
     provider: ${AMANSI_SMS_PROVIDER:log}
     orange:
@@ -87,6 +93,7 @@ amansi:
     enforce-delivery-area: ${AMANSI_ENFORCE_DELIVERY_AREA:true}
   dev-seed:
     reviews: ${AMANSI_DEV_SEED_REVIEWS:false}
+    restaurants: ${AMANSI_DEV_SEED_RESTAURANTS:false}
   cart:
     max-quantity-per-line: 20
     max-lines: 30

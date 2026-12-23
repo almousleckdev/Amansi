@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 
@@ -26,6 +27,7 @@ import java.util.UUID;
 public class VendorApplicationResubmissionService {
 
     private static final String BUSINESS_RESOURCE = "Business";
+    private static final Duration SIGNED_DOCUMENT_URL_TTL = Duration.ofMinutes(5);
 
     private final VendorStaffAccountAuthRepository staffAccounts;
     private final BusinessRepository businesses;
@@ -60,9 +62,9 @@ public class VendorApplicationResubmissionService {
             business.businessEmail().value(), business.businessType(),
             categoryIds.isEmpty() ? null : categoryIds.get(0),
             categoryIds.isEmpty() ? List.of() : categoryIds.subList(1, categoryIds.size()),
-            business.certificateDocumentUrl(), business.logoUrl(),
+            signed(business.certificateDocumentUrl()), business.logoUrl(),
             identity == null ? null : identity.fullName(), identity == null ? null : identity.idDocumentType(),
-            identity == null ? null : identity.idFrontUrl(), identity == null ? null : identity.idBackUrl());
+            identity == null ? null : signed(identity.idFrontUrl()), identity == null ? null : signed(identity.idBackUrl()));
     }
 
     @Transactional
@@ -106,7 +108,14 @@ public class VendorApplicationResubmissionService {
         if (file == null || file.isEmpty()) {
             return java.util.Optional.empty();
         }
-        return java.util.Optional.of(storageService.upload(ownerId, type.name(), file));
+        var storedReference = type.sensitive()
+            ? storageService.uploadSensitive(ownerId, type.name(), file)
+            : storageService.upload(ownerId, type.name(), file);
+        return java.util.Optional.of(storedReference);
+    }
+
+    private @Nullable String signed(@Nullable String storedReference) {
+        return storageService.signedUrlFor(storedReference, SIGNED_DOCUMENT_URL_TTL);
     }
 
     private VendorStaffAccount ownerAccount(UUID staffAccountId) {

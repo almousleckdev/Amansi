@@ -20,8 +20,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.util.Set;
 import java.util.UUID;
 
@@ -300,7 +302,22 @@ class AdminAdministrationIntegrationTests extends PostgresIntegrationTest {
         @Bean
         @Primary
         DocumentStorageService documentStorageService() {
-            return (ownerId, docType, file) -> "in-memory://%s/%s".formatted(docType, ownerId);
+            return new DocumentStorageService() {
+                @Override
+                public String upload(UUID ownerId, String docType, MultipartFile file) {
+                    return "in-memory://%s/%s".formatted(docType, ownerId);
+                }
+
+                @Override
+                public String uploadSensitive(UUID ownerId, String docType, MultipartFile file) {
+                    return "in-memory://%s/%s".formatted(docType, ownerId);
+                }
+
+                @Override
+                public String signedUrlFor(String storedReference, Duration ttl) {
+                    return storedReference;
+                }
+            };
         }
     }
 }

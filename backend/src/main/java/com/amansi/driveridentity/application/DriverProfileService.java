@@ -11,15 +11,19 @@ import com.amansi.platform.api.AccountRemovedException;
 import com.amansi.platform.api.StateTransitions;
 import com.amansi.platformadmin.application.AdminActionAuditor;
 import com.amansi.platform.storage.DocumentStorageService;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.util.UUID;
 
 @Service
 public class DriverProfileService {
+    private static final Duration SIGNED_DOCUMENT_URL_TTL = Duration.ofMinutes(5);
+
     private final DriverProfileRepository repository;
     private final DriverAccountRepository accountRepository;
     private final AdminActionAuditor auditor;
@@ -59,10 +63,12 @@ public class DriverProfileService {
     @Transactional
     public String uploadDocument(UUID accountId, DocumentType type, MultipartFile file) {
         var profile = repository.findByAccountId(accountId).orElseThrow(() -> new AccountNotFoundException(accountId.toString()));
-        String url = storageService.upload(accountId, type.name(), file);
-        profile.attachDocument(type, url);
+        var storedReference = type.sensitive()
+            ? storageService.uploadSensitive(accountId, type.name(), file)
+            : storageService.upload(accountId, type.name(), file);
+        profile.attachDocument(type, storedReference);
         repository.save(profile);
-        return url;
+        return storageService.signedUrlFor(storedReference, SIGNED_DOCUMENT_URL_TTL);
     }
 
     @Transactional
@@ -105,12 +111,17 @@ public class DriverProfileService {
             personal == null ? null : personal.province(), personal == null ? null : personal.city(),
             documents.nationalIdNumber(), vehicle == null ? null : vehicle.vehicleType(),
             vehicle == null ? null : vehicle.plateNumber(), vehicle == null ? null : vehicle.color(),
-            documents.profilePhotoUrl(), documents.nationalIdFrontUrl(), documents.nationalIdBackUrl(),
-            documents.drivingLicenseFrontUrl(), documents.drivingLicenseBackUrl(), documents.vehicleRegistrationUrl(),
+            documents.profilePhotoUrl(), signed(documents.nationalIdFrontUrl()), signed(documents.nationalIdBackUrl()),
+            signed(documents.drivingLicenseFrontUrl()), signed(documents.drivingLicenseBackUrl()),
+            signed(documents.vehicleRegistrationUrl()),
             contact == null ? null : contact.name(), contact == null ? null : contact.relationship(),
             contact == null ? null : contact.phone(),
             consents.acceptedTermsAt() != null, consents.acceptedPrivacyAt() != null,
             consents.acceptedCodeOfConductAt() != null, consents.declaredGoodStanding());
+    }
+
+    private @Nullable String signed(@Nullable String storedReference) {
+        return storageService.signedUrlFor(storedReference, SIGNED_DOCUMENT_URL_TTL);
     }
 
     @Transactional

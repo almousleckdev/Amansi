@@ -74,6 +74,28 @@ void main() {
     expect(find.text('3/3'), findsOneWidget);
   });
 
+  testWidgets('peek mode narrows the viewport so neighbor pages show', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(home: Scaffold(body: AmansiImageGallery(urls: _urls(3), height: 200, peek: true))),
+    );
+    final pageView = tester.widget<PageView>(find.byKey(AmansiImageGallery.pageViewKey));
+    expect(pageView.controller!.viewportFraction, AmansiImageGallery.peekViewportFraction);
+  });
+
+  testWidgets('peek has no effect with a single image, so it fills the width with no blank strips', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(home: Scaffold(body: AmansiImageGallery(urls: _urls(1), height: 200, peek: true))),
+    );
+    final pageView = tester.widget<PageView>(find.byKey(AmansiImageGallery.pageViewKey));
+    expect(pageView.controller!.viewportFraction, 1.0);
+  });
+
+  testWidgets('peek defaults to off, unchanged for every existing caller', (tester) async {
+    await _pump(tester, _urls(3));
+    final pageView = tester.widget<PageView>(find.byKey(AmansiImageGallery.pageViewKey));
+    expect(pageView.controller!.viewportFraction, 1.0);
+  });
+
   testWidgets('an out of range start falls back to the nearest photo', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

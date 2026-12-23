@@ -11,7 +11,9 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "menu_group", schema = "catalog")
@@ -61,7 +63,11 @@ public class MenuGroupJpaEntity {
         products.add(product);
     }
 
-    public void clearProducts() {
-        products.clear();
+    public void retainProductsWithIds(Set<UUID> productIdsToKeep) {
+        products.removeIf(product -> !productIdsToKeep.contains(product.getProductId()));
+    }
+
+    public Set<UUID> productIds() {
+        return products.stream().map(MenuGroupProductJpaEntity::getProductId).collect(Collectors.toSet());
     }
 }

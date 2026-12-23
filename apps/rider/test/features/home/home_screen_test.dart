@@ -94,6 +94,27 @@ void main() {
       expect(find.text('Nouvelle offre de livraison'), findsNothing);
     });
 
+    testWidgets('while offline with no offer, the map centers on the device GPS position, not the hardcoded default', (
+      tester,
+    ) async {
+      await app.pump(tester, const HomeScreen());
+      await settle(tester);
+
+      expect(renderedMaps.last.centerLatitude, app.location.position.latitude);
+      expect(renderedMaps.last.centerLongitude, app.location.position.longitude);
+    });
+
+    testWidgets('while offline with no offer and no GPS fix, the map falls back to the hardcoded default', (
+      tester,
+    ) async {
+      app.location.serviceEnabled = false;
+      await app.pump(tester, const HomeScreen());
+      await settle(tester);
+
+      expect(renderedMaps.last.centerLatitude, 12.6392);
+      expect(renderedMaps.last.centerLongitude, -8.0029);
+    });
+
     testWidgets('going online sends the device position and shows the online state', (tester) async {
       await app.pump(tester, const HomeScreen());
       await settle(tester);

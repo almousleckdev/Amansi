@@ -4,9 +4,7 @@ import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.platform.api.AccountNotFoundException;
 import com.amansi.platform.api.DomainException;
-import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platform.storage.DocumentStorageService;
-import com.amansi.platformadmin.application.CategoryQueryService;
 import com.amansi.platformadmin.application.CategorySuggestionService;
 import com.amansi.platformadmin.domain.CategorySuggestionKind;
 import com.amansi.sharedkernel.RawPassword;
@@ -29,7 +27,6 @@ import org.springframework.web.multipart.MultipartFile;
 import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Stream;
 
 @Service
 public class VendorRegistrationService {
@@ -82,7 +79,7 @@ public class VendorRegistrationService {
         var now = clock.instant();
         var business = Business.registerPendingReview(legalName, displayName, businessPhoneNumber, businessEmail, businessType, now);
 
-        String certificateUrl = storageService.upload(
+        String certificateUrl = storageService.uploadSensitive(
             business.id().value(), VendorDocumentType.BUSINESS_CERTIFICATE.name(), certificateFile);
         business.attachCertificate(certificateUrl, now);
 
@@ -91,9 +88,9 @@ public class VendorRegistrationService {
                 storageService.upload(business.id().value(), VendorDocumentType.BUSINESS_LOGO.name(), logoFile), now);
         }
 
-        String idFrontUrl = storageService.upload(
+        String idFrontUrl = storageService.uploadSensitive(
             staffAccount.id(), VendorDocumentType.OWNER_ID_FRONT.name(), ownerIdFrontFile);
-        String idBackUrl = storageService.upload(
+        String idBackUrl = storageService.uploadSensitive(
             staffAccount.id(), VendorDocumentType.OWNER_ID_BACK.name(), ownerIdBackFile);
         staffAccount.recordOwnerIdentity(new OwnerIdentity(ownerFullName, ownerIdDocumentType, idFrontUrl, idBackUrl));
         staffAccount.setPasswordHash(passwordEncoder.encode(rawPassword.value()));

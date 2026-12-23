@@ -2,17 +2,23 @@ package com.amansi.identityinfrastructure.application;
 
 import com.amansi.identityinfrastructure.domain.OtpPurpose;
 import com.amansi.identityinfrastructure.domain.OtpSender;
+import com.amansi.identityinfrastructure.infrastructure.OtpRateLimitProperties;
 import com.amansi.platform.api.ExpiredResourceException;
 import com.amansi.platform.api.InvalidCredentialsException;
 import com.amansi.platform.api.RateLimitedException;
 import com.amansi.sharedkernel.PhoneNumber;
+import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.time.Clock;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.Map;
 
 @Service
@@ -24,17 +30,42 @@ public class OtpService {
     private static final int MAX_VERIFY_ATTEMPTS = 5;
     private static final Duration FAILED_VERIFICATION_WINDOW = Duration.ofHours(1);
     private static final int MAX_FAILED_VERIFICATIONS_PER_WINDOW = 5;
+    private static final Duration DAILY_CEILING_KEY_TTL = Duration.ofHours(25);
 
     private final RedisTemplate<String, String> redisTemplate;
     private final OtpSender otpSender;
+    private final OtpRateLimitProperties rateLimits;
+    private final ApplicationEventPublisher events;
+    private final Clock clock;
     private final SecureRandom random = new SecureRandom();
 
-    public OtpService(RedisTemplate<String, String> redisTemplate, OtpSender otpSender) {
+    public OtpService(
+            RedisTemplate<String, String> redisTemplate, OtpSender otpSender, OtpRateLimitProperties rateLimits,
+            ApplicationEventPublisher events, Clock clock) {
         this.redisTemplate = redisTemplate;
         this.otpSender = otpSender;
+        this.rateLimits = rateLimits;
+        this.events = events;
+        this.clock = clock;
     }
 
+    @Transactional
     public void requestOtp(PhoneNumber phoneNumber, OtpPurpose purpose) {
+        requestOtp(phoneNumber, purpose, null);
+    }
+
+    @Transactional
+    public void requestOtp(PhoneNumber phoneNumber, OtpPurpose purpose, @Nullable String ipAddress) {
+        if (ipAddress != null) {
+            enforceSlidingWindowLimit(
+                "otp-rate:ip:%s".formatted(ipAddress), rateLimits.perIpWindow(), rateLimits.perIpLimit(),
+                "too many OTP requests from this network, try again later");
+        }
+        enforceSlidingWindowLimit(
+            "otp-rate:global", rateLimits.globalWindow(), rateLimits.globalLimit(),
+            "too many OTP requests right now, try again later");
+        enforceDailySendCeiling();
+
         String rateLimitKey = "otp-rate:%s".formatted(phoneNumber.value());
         Long requestCount = redisTemplate.opsForValue().increment(rateLimitKey);
         if (redisTemplate.getExpire(rateLimitKey) < 0) {
@@ -50,6 +81,32 @@ public class OtpService {
         redisTemplate.expire(codeKey, CODE_TTL);
 
         otpSender.send(phoneNumber, code);
+    }
+
+    private void enforceSlidingWindowLimit(String key, Duration window, int limit, String message) {
+        long nowMillis = clock.millis();
+        redisTemplate.opsForZSet().removeRangeByScore(key, 0, nowMillis - window.toMillis());
+        redisTemplate.opsForZSet().add(key, nowMillis + ":" + random.nextLong(), nowMillis);
+        redisTemplate.expire(key, window);
+        Long count = redisTemplate.opsForZSet().zCard(key);
+        if (count != null && count > limit) {
+            throw new RateLimitedException(message);
+        }
+    }
+
+    private void enforceDailySendCeiling() {
+        String date = LocalDate.now(clock).toString();
+        String key = "otp-rate:daily:%s".formatted(date);
+        Long sendCount = redisTemplate.opsForValue().increment(key);
+        if (redisTemplate.getExpire(key) < 0) {
+            redisTemplate.expire(key, DAILY_CEILING_KEY_TTL);
+        }
+        if (sendCount != null && sendCount == rateLimits.dailySendCeiling()) {
+            events.publishEvent(new OtpDailySendCeilingReached(date, sendCount, rateLimits.dailySendCeiling()));
+        }
+        if (sendCount != null && sendCount > rateLimits.dailySendCeiling()) {
+            throw new RateLimitedException("daily OTP send ceiling reached, try again tomorrow");
+        }
     }
 
     public void verifyOtp(PhoneNumber phoneNumber, OtpPurpose purpose, String suppliedCode) {

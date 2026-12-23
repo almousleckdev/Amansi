@@ -59,6 +59,7 @@ Widget _harness({
       selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
       categoryRepositoryProvider.overrideWithValue(FakeCategoryRepository()),
       storefrontRepositoryProvider.overrideWithValue(storefront ?? FakeStorefrontRepository()),
+      locationServiceProvider.overrideWithValue(FakeLocationService()),
       customerProfileRepositoryProvider.overrideWithValue(FakeCustomerProfileRepository()),
       cartRepositoryProvider.overrideWithValue(cart ?? FakeCartRepository()),
       orderRepositoryProvider.overrideWithValue(FakeOrderRepository()),

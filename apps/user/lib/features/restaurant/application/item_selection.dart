@@ -26,6 +26,18 @@ class ItemSelection {
 
   bool get isValid => missingRequiredGroups.isEmpty;
 
+  OptionGroupDto? get mergedSizeGroup {
+    for (final group in product.optionGroups) {
+      if (group.required && group.isSingleChoice && group.options.length <= 4) return group;
+    }
+    return null;
+  }
+
+  List<OptionGroupDto> get remainingOptionGroups {
+    final merged = mergedSizeGroup;
+    return product.optionGroups.where((group) => group.id != merged?.id).toList();
+  }
+
   void toggle(OptionGroupDto group, String optionId) {
     if (isSelected(optionId)) {
       _selectedOptionIds.remove(optionId);

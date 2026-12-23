@@ -21,6 +21,7 @@ public abstract class PostgresIntegrationTest {
         registry.add("spring.data.redis.port", () -> SharedContainers.redis().getMappedPort(6379));
         registry.add("amansi.storefront.enforce-delivery-area", () -> "true");
         registry.add("amansi.dev-seed.reviews", () -> "false");
+        registry.add("amansi.dev-seed.restaurants", () -> "false");
     }
 
     @BeforeAll

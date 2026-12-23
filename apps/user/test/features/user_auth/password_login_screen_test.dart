@@ -31,6 +31,7 @@ Widget _wrap(FakeUserAuthRepository repository, FakeAuthTokenStore tokenStore) {
       selectedAddressStoreProvider.overrideWithValue(address_fakes.FakeSelectedAddressStore()),
       categoryRepositoryProvider.overrideWithValue(home_fakes.FakeCategoryRepository()),
       storefrontRepositoryProvider.overrideWithValue(home_fakes.FakeStorefrontRepository()),
+      locationServiceProvider.overrideWithValue(home_fakes.FakeLocationService()),
     ],
     child: MaterialApp(
       locale: const Locale('en'),

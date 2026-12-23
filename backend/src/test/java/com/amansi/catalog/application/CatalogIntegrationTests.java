@@ -33,9 +33,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Clock;
 import java.util.Set;
+import java.time.Duration;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -195,6 +197,24 @@ class CatalogIntegrationTests extends PostgresIntegrationTest {
     }
 
     @Test
+    void addingASecondProductToAMenuGroupThatAlreadyHasOneDoesNotConflict() {
+        var businessId = TenantId.generate();
+        var categoryId = createMenuCategory("Beverages");
+
+        TenantContext.set(businessId);
+        var first = productService.create(businessId, categoryId, "Bissap", null, Money.of(500, CurrencyCode.XOF));
+        var second = productService.create(businessId, categoryId, "Ginger Juice", null, Money.of(600, CurrencyCode.XOF));
+        var menuGroup = menuGroupService.create(businessId, "Drinks", 0);
+
+        menuGroupService.addProduct(menuGroup.id(), first.id());
+        menuGroupService.addProduct(menuGroup.id(), second.id());
+        var reloaded = menuGroupService.findById(menuGroup.id());
+        TenantContext.clear();
+
+        assertThat(reloaded.productIds()).containsExactlyInAnyOrder(first.id(), second.id());
+    }
+
+    @Test
     void uploadedImagesAreStoredInOrderAndCanBeRemoved() {
         var businessId = TenantId.generate();
         var categoryId = createMenuCategory("Starters");
@@ -268,7 +288,22 @@ class CatalogIntegrationTests extends PostgresIntegrationTest {
         @Bean
         @Primary
         DocumentStorageService documentStorageService() {
-            return (ownerId, docType, file) -> "in-memory://%s/%s".formatted(docType, ownerId);
+            return new DocumentStorageService() {
+                @Override
+                public String upload(UUID ownerId, String docType, MultipartFile file) {
+                    return "in-memory://%s/%s".formatted(docType, ownerId);
+                }
+
+                @Override
+                public String uploadSensitive(UUID ownerId, String docType, MultipartFile file) {
+                    return "in-memory://%s/%s".formatted(docType, ownerId);
+                }
+
+                @Override
+                public String signedUrlFor(String storedReference, Duration ttl) {
+                    return storedReference;
+                }
+            };
         }
     }
 

@@ -156,6 +156,9 @@ class PushMessageCatalog {
             case DISPATCH_FAILED -> text(
                 "Aucun livreur trouvé", "Une livraison n'a trouvé aucun livreur et demande votre attention.",
                 "No rider found", "A delivery found no rider and needs your attention.");
+            case OTP_DAILY_CEILING_REACHED -> text(
+                "Plafond OTP atteint", "Le plafond quotidien d'envoi de codes OTP a été atteint.",
+                "OTP ceiling reached", "The daily OTP send ceiling has been reached.");
         };
     }
 

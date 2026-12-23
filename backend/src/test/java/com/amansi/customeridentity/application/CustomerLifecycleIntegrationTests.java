@@ -151,12 +151,12 @@ class CustomerLifecycleIntegrationTests extends PostgresRedisIntegrationTest {
     @Test
     void aBlockedCustomerCannotRequestOrVerifyAnOtp() {
         var phone = PhoneNumber.of("+22377000005");
-        authenticationService.requestPhoneOtp(phone);
+        authenticationService.requestPhoneOtp(phone, null);
         var account = repository.save(CustomerAccount.registerViaPhone(phone, Instant.now()));
         var code = otpCode("CUSTOMER_PHONE_AUTH", phone.value());
         block(account);
 
-        assertThatThrownBy(() -> authenticationService.requestPhoneOtp(phone)).isInstanceOf(AccountBlockedException.class);
+        assertThatThrownBy(() -> authenticationService.requestPhoneOtp(phone, null)).isInstanceOf(AccountBlockedException.class);
         assertThatThrownBy(() -> authenticationService.verifyPhoneOtpAndAuthenticate(phone, code))
             .isInstanceOf(AccountBlockedException.class);
     }
@@ -228,7 +228,7 @@ class CustomerLifecycleIntegrationTests extends PostgresRedisIntegrationTest {
 
         assertThatThrownBy(() -> authenticationService.authenticateWithPassword(phone, "a-strong-password"))
             .isInstanceOf(AccountDeletedException.class);
-        assertThatThrownBy(() -> authenticationService.requestPhoneOtp(phone)).isInstanceOf(AccountDeletedException.class);
+        assertThatThrownBy(() -> authenticationService.requestPhoneOtp(phone, null)).isInstanceOf(AccountDeletedException.class);
         assertThat(repository.findByPhoneNumber(phone)).isPresent();
     }
 

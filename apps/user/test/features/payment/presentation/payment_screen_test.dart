@@ -49,6 +49,7 @@ Future<_Harness> _pump(
         storefrontRepositoryProvider.overrideWithValue(FakeStorefrontRepository()..locations = [buildLocation()]),
         addressRepositoryProvider.overrideWithValue(FakeAddressRepository()),
         selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
+        locationServiceProvider.overrideWithValue(FakeLocationService()),
         paymentRepositoryProvider.overrideWithValue(harness.payments),
         cardPaymentLauncherProvider.overrideWithValue(harness.launcher),
         clockProvider.overrideWithValue(() => now ?? _placedAt.add(const Duration(seconds: 5))),

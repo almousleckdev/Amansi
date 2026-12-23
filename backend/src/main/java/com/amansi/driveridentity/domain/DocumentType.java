@@ -14,4 +14,8 @@ public enum DocumentType {
         return this == LICENSE_FRONT || this == LICENSE_BACK || this == VEHICLE_REGISTRATION
             || this == COMMERCIAL_PERMIT || this == INSURANCE;
     }
+
+    public boolean sensitive() {
+        return this != PROFILE_PHOTO;
+    }
 }

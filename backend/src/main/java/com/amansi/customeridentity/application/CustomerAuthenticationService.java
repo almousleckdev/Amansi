@@ -22,6 +22,7 @@ import com.amansi.platform.api.RateLimitedException;
 import com.amansi.sharedkernel.PhoneNumber;
 import com.amansi.sharedkernel.RateLimiter;
 import com.amansi.sharedkernel.RawPassword;
+import org.jspecify.annotations.Nullable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -61,9 +62,9 @@ public class CustomerAuthenticationService {
     }
 
     @Transactional(readOnly = true)
-    public void requestPhoneOtp(PhoneNumber phoneNumber) {
+    public void requestPhoneOtp(PhoneNumber phoneNumber, @Nullable String ipAddress) {
         accountRepository.findByPhoneNumber(phoneNumber).ifPresent(CustomerAuthenticationService::requireSignInAllowed);
-        otpService.requestOtp(phoneNumber, OtpPurpose.CUSTOMER_PHONE_AUTH);
+        otpService.requestOtp(phoneNumber, OtpPurpose.CUSTOMER_PHONE_AUTH, ipAddress);
     }
 
     @Transactional

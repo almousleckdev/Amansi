@@ -79,7 +79,7 @@ void main() {
   testWidgets('follows the products as they are scrolled', (tester) async {
     await _pump(tester, sections: _tallSections);
 
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -720));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -1200));
     await tester.pumpAndSettle();
 
     expect(_isSelected(tester, 'Pizza'), isTrue);

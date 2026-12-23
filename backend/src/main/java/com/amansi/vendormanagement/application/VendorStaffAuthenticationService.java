@@ -21,6 +21,7 @@ import com.amansi.vendormanagement.domain.VendorStaffAuthenticated;
 import com.amansi.vendormanagement.domain.VendorStaffAuthenticationResult;
 import com.amansi.vendormanagement.domain.VendorStaffRegistrationPending;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -54,8 +55,8 @@ public class VendorStaffAuthenticationService {
         this.clock = clock;
     }
 
-    public void requestPhoneOtp(PhoneNumber phoneNumber) {
-        otpService.requestOtp(phoneNumber, OtpPurpose.VENDOR_STAFF_PHONE_AUTH);
+    public void requestPhoneOtp(PhoneNumber phoneNumber, @Nullable String ipAddress) {
+        otpService.requestOtp(phoneNumber, OtpPurpose.VENDOR_STAFF_PHONE_AUTH, ipAddress);
     }
 
     @Transactional

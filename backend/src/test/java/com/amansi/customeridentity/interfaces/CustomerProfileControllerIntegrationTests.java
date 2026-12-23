@@ -23,9 +23,11 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -45,7 +47,22 @@ class CustomerProfileControllerIntegrationTests extends PostgresRedisIntegration
         @Bean
         @Primary
         DocumentStorageService documentStorageService() {
-            return (ownerId, docType, file) -> "in-memory://%s/%s".formatted(docType, ownerId);
+            return new DocumentStorageService() {
+                @Override
+                public String upload(UUID ownerId, String docType, MultipartFile file) {
+                    return "in-memory://%s/%s".formatted(docType, ownerId);
+                }
+
+                @Override
+                public String uploadSensitive(UUID ownerId, String docType, MultipartFile file) {
+                    return "in-memory://%s/%s".formatted(docType, ownerId);
+                }
+
+                @Override
+                public String signedUrlFor(String storedReference, Duration ttl) {
+                    return storedReference;
+                }
+            };
         }
     }
 

@@ -45,6 +45,7 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
   List<PlacePrediction> _predictions = const [];
   Timer? _debounce;
   final _searchController = TextEditingController();
+  maps.GoogleMapController? _mapController;
 
   LocationService get _locationService => widget.locationService ?? GeolocatorLocationService();
 
@@ -93,6 +94,7 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
         _center = position;
         _resolvingGps = false;
       });
+      _moveCameraTo(position);
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -161,6 +163,10 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
 
   void _onPinMoved(LatLng point) {
     setState(() => _center = point);
+  }
+
+  void _moveCameraTo(LatLng target) {
+    _mapController?.animateCamera(maps.CameraUpdate.newLatLng(maps.LatLng(target.latitude, target.longitude)));
   }
 
   void _confirmPinnedLocation() {
@@ -326,6 +332,10 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
   Widget _defaultMapBuilder(LatLng center, ValueChanged<LatLng> onPinMoved) {
     return maps.GoogleMap(
       initialCameraPosition: maps.CameraPosition(target: maps.LatLng(center.latitude, center.longitude), zoom: 16),
+      onMapCreated: (controller) {
+        _mapController = controller;
+        _moveCameraTo(_center);
+      },
       markers: {
         maps.Marker(
           markerId: const maps.MarkerId('picked'),

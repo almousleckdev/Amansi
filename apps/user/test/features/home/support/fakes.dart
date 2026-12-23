@@ -1,8 +1,38 @@
+import 'package:user_app/features/addresses/data/lat_lng.dart';
+import 'package:user_app/features/addresses/data/location_permission_status.dart';
+import 'package:user_app/features/addresses/data/location_service.dart';
 import 'package:user_app/features/home/data/category_dto.dart';
 import 'package:user_app/features/home/data/category_repository.dart';
 import 'package:user_app/features/home/data/storefront_location_dto.dart';
 import 'package:user_app/features/home/data/storefront_repository.dart';
 import 'package:user_app/features/restaurant/data/restaurant_menu_dto.dart';
+
+class FakeLocationService implements LocationService {
+  FakeLocationService({
+    this.permission = LocationPermissionStatus.denied,
+    this.serviceEnabled = true,
+    this.position = const LatLng(latitude: 12.6392, longitude: -8.0029),
+  });
+
+  LocationPermissionStatus permission;
+  bool serviceEnabled;
+  LatLng position;
+
+  @override
+  Future<LocationPermissionStatus> checkPermission() async => permission;
+
+  @override
+  Future<LocationPermissionStatus> requestPermission() async => permission;
+
+  @override
+  Future<bool> isLocationServiceEnabled() async => serviceEnabled;
+
+  @override
+  Future<LatLng> currentPosition() async => position;
+
+  @override
+  Future<void> openAppSettings() async {}
+}
 
 class FakeCategoryRepository implements CategoryRepository {
   List<CategoryDto> categories = [];

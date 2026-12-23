@@ -101,6 +101,24 @@ class DriverApplicationReviewIntegrationTests extends PostgresRedisIntegrationTe
     }
 
     @Test
+    void sensitiveDocumentsAreServedAsShortLivedSignedUrlsNotTheirStoredReference() {
+        var account = accountRepository.save(DriverAccount.registerViaPhone(PhoneNumber.of("+22370100099"), Instant.now()));
+        var profile = DriverProfile.startFor(account.id(), Instant.now());
+        var storedReference = "cld-auth:image:jpg:amansi/driver/" + account.id() + "/NATIONAL_ID_FRONT_1";
+        profile.attachDocument(DocumentType.NATIONAL_ID_FRONT, storedReference);
+        profileRepository.save(profile);
+        actAsAdmin(ALL_DRIVER_PERMISSIONS);
+
+        var signedUrl = reviewService.detail(account.id()).documents().nationalIdFrontUrl();
+
+        assertThat(signedUrl).isNotEqualTo(storedReference);
+        assertThat(signedUrl).startsWith("https://api.cloudinary.com/");
+        assertThat(signedUrl).contains("expires_at=");
+        assertThat(signedUrl).contains("signature=");
+        assertThat(signedUrl).doesNotContain("cld-auth:");
+    }
+
+    @Test
     void aSubmittedApplicationCanBeApprovedSuspendedAndReactivated() {
         var account = newAccount("+22370100002", true);
         actAsAdmin(ALL_DRIVER_PERMISSIONS);

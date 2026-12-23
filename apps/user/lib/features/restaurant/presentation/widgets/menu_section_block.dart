@@ -1,7 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import '../../data/menu_product_dto.dart';
-import 'menu_product_tile.dart';
+import 'menu_product_grid_card.dart';
 import 'menu_section.dart';
 
 class MenuSectionBlock extends StatelessWidget {
@@ -11,9 +11,12 @@ class MenuSectionBlock extends StatelessWidget {
   final String localeName;
   final ValueChanged<MenuProductDto>? onProductTap;
 
+  static const _baseMainAxisExtent = 238.0;
+
   @override
   Widget build(BuildContext context) {
     final tap = onProductTap;
+    final mainAxisExtent = MediaQuery.textScalerOf(context).scale(_baseMainAxisExtent);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -29,10 +32,28 @@ class MenuSectionBlock extends StatelessWidget {
             child: Text(section.title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           ),
         ),
-        for (final (index, product) in section.products.indexed) ...[
-          if (index > 0) const AmansiDivider(indent: AmansiSpacing.s + 4),
-          MenuProductTile(product: product, localeName: localeName, onTap: tap == null ? null : () => tap(product)),
-        ],
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.s + 4),
+          child: GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: section.products.length,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: AmansiSpacing.s,
+              mainAxisSpacing: AmansiSpacing.s,
+              mainAxisExtent: mainAxisExtent,
+            ),
+            itemBuilder: (context, index) {
+              final product = section.products[index];
+              return MenuProductGridCard(
+                product: product,
+                localeName: localeName,
+                onTap: tap == null ? null : () => tap(product),
+              );
+            },
+          ),
+        ),
       ],
     );
   }
