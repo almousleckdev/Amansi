@@ -11,14 +11,14 @@ class _FakeLocationService implements LocationService {
     this.permission = LocationPermissionStatus.notRequested,
     this.answerToRequest = LocationPermissionStatus.granted,
     this.serviceEnabled = true,
-    this.position = const LatLng(latitude: 12.65, longitude: -7.99),
     this.positionThrows = false,
   });
+
+  static const _position = LatLng(latitude: 12.65, longitude: -7.99);
 
   LocationPermissionStatus permission;
   final LocationPermissionStatus answerToRequest;
   final bool serviceEnabled;
-  final LatLng position;
   final bool positionThrows;
   int requestPermissionCallCount = 0;
 
@@ -38,7 +38,7 @@ class _FakeLocationService implements LocationService {
   @override
   Future<LatLng> currentPosition() async {
     if (positionThrows) throw StateError('location unavailable');
-    return position;
+    return _position;
   }
 
   @override
