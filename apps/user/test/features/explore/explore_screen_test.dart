@@ -19,6 +19,7 @@ Widget _harness(FakeStorefrontRepository repository, {TargetPlatform platform = 
     overrides: [
       storefrontRepositoryProvider.overrideWithValue(repository),
       addressRepositoryProvider.overrideWithValue(FakeAddressRepository()),
+      locationServiceProvider.overrideWithValue(FakeLocationService()),
     ],
     child: MaterialApp(
       theme: ThemeData(platform: platform),

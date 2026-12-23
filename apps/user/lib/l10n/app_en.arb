@@ -478,6 +478,7 @@
   "switchRestaurantMessage": "Your cart has items from another restaurant. Adding this item will empty it.",
   "switchRestaurantConfirm": "Start new cart",
   "addToCartUnavailableMessage": "This restaurant can't take orders right now.",
+  "moreFromVendorHeading": "More from this vendor",
   "priceDeltaLabel": "+{amount}",
   "@priceDeltaLabel": {
     "placeholders": {

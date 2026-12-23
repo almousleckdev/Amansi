@@ -117,8 +117,8 @@ class VendorApplicationResubmissionIntegrationTests extends PostgresRedisIntegra
         assertThat(view.canResubmit()).isTrue();
         assertThat(view.displayName()).isEqualTo("Naddina Grill");
         assertThat(view.primaryCategoryId()).isEqualTo(topLevelCategory(0));
-        assertThat(view.certificateUrl()).isNotNull();
-        assertThat(view.ownerIdFrontUrl()).isNotNull();
+        assertThat(view.certificateUrl()).isNotNull().endsWith("?signed=true");
+        assertThat(view.ownerIdFrontUrl()).isNotNull().endsWith("?signed=true");
     }
 
     @Test
@@ -147,14 +147,15 @@ class VendorApplicationResubmissionIntegrationTests extends PostgresRedisIntegra
         var registered = registerBusiness();
         actAsAdmin(Permission.BUSINESS_REJECT);
         reviewService.reject(registered.businessId(), "Fix the name");
-        var before = resubmissionService.viewOf(registered.staffAccountId());
+        var beforeCertificate = businesses.findById(TenantId.of(registered.businessId())).orElseThrow().certificateDocumentUrl();
+        var beforeIdFront = staffAccounts.findById(registered.staffAccountId()).orElseThrow().ownerIdentity().idFrontUrl();
 
         resubmissionService.resubmit(registered.staffAccountId(), correction(topLevelCategory(0)));
 
         var after = businesses.findById(TenantId.of(registered.businessId())).orElseThrow();
-        assertThat(after.certificateDocumentUrl()).isEqualTo(before.certificateUrl());
+        assertThat(after.certificateDocumentUrl()).isEqualTo(beforeCertificate);
         assertThat(staffAccounts.findById(registered.staffAccountId()).orElseThrow().ownerIdentity().idFrontUrl())
-            .isEqualTo(before.ownerIdFrontUrl());
+            .isEqualTo(beforeIdFront);
     }
 
     @Test

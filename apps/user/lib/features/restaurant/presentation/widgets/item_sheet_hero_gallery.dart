@@ -1,35 +1,149 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
-class ItemSheetHeroGallery extends StatelessWidget {
+class ItemSheetHeroGallery extends StatefulWidget {
   const ItemSheetHeroGallery({super.key, required this.urls});
 
-  static const _sheetRadius = Radius.circular(16);
-  static const _widthRatio = 0.75;
-  static const _minHeight = 240.0;
-  static const _maxHeight = 360.0;
+  static const _heightRatio = 0.85;
+  static const _minHeight = 280.0;
+  static const _maxHeight = 400.0;
+  static const pageViewKey = Key('item_sheet_hero_gallery_page_view');
 
   final List<String> urls;
 
   @override
+  State<ItemSheetHeroGallery> createState() => _ItemSheetHeroGalleryState();
+}
+
+class _ItemSheetHeroGalleryState extends State<ItemSheetHeroGallery> {
+  int _page = 0;
+  late final PageController _controller = PageController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  bool get _hasSeveral => widget.urls.length > 1;
+
+  @override
   Widget build(BuildContext context) {
-    final height = (MediaQuery.sizeOf(context).width * _widthRatio).clamp(_minHeight, _maxHeight);
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: _sheetRadius),
+    final height = (MediaQuery.sizeOf(context).width * ItemSheetHeroGallery._heightRatio).clamp(
+      ItemSheetHeroGallery._minHeight,
+      ItemSheetHeroGallery._maxHeight,
+    );
+    return ColoredBox(
+      color: AmansiColors.surface,
       child: Stack(
         children: [
-          AmansiImageGallery(urls: urls, height: height, borderRadius: 0),
+          Column(
+            children: [
+              SizedBox(
+                height: height,
+                width: double.infinity,
+                child: _hasSeveral
+                    ? PageView.builder(
+                        key: ItemSheetHeroGallery.pageViewKey,
+                        controller: _controller,
+                        itemCount: widget.urls.length,
+                        onPageChanged: (page) => setState(() => _page = page),
+                        itemBuilder: (_, index) => _HeroImage(url: widget.urls[index]),
+                      )
+                    : _HeroImage(url: widget.urls.first),
+              ),
+              if (_hasSeveral) ...[
+                const SizedBox(height: AmansiSpacing.s),
+                _Dots(count: widget.urls.length, current: _page),
+              ],
+            ],
+          ),
           Positioned(
-            top: AmansiSpacing.s + AmansiSpacing.xs,
+            top: MediaQuery.paddingOf(context).top + AmansiSpacing.s,
             left: AmansiSpacing.s + AmansiSpacing.xs,
-            child: AmansiCircleButton(
+            child: _FloatingCircleButton(
               icon: AmansiIcons.close,
-              diameter: 40,
-              iconSize: 20,
               onPressed: () => Navigator.of(context).maybePop(),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _HeroImage extends StatelessWidget {
+  const _HeroImage({required this.url});
+
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.network(
+      url,
+      width: double.infinity,
+      height: double.infinity,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => const ColoredBox(color: AmansiColors.surfaceMuted),
+    );
+  }
+}
+
+class _Dots extends StatelessWidget {
+  const _Dots({required this.count, required this.current});
+
+  final int count;
+  final int current;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (var index = 0; index < count; index++)
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            margin: const EdgeInsets.symmetric(horizontal: 3),
+            width: index == current ? 16 : 6,
+            height: 6,
+            decoration: BoxDecoration(
+              color: index == current
+                  ? AmansiColors.primary
+                  : AmansiColors.surfaceMuted,
+              borderRadius: BorderRadius.circular(3),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _FloatingCircleButton extends StatelessWidget {
+  const _FloatingCircleButton({required this.icon, required this.onPressed});
+
+  final AmansiIconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.12),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: AmansiCircleButton(
+        icon: icon,
+        diameter: 40,
+        iconSize: 20,
+        backgroundColor: AmansiColors.surface,
+        iconColor: AmansiColors.textPrimary,
+        onPressed: onPressed,
       ),
     );
   }

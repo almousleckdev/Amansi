@@ -48,6 +48,9 @@ pnpm-debug.log*
 
 # OS
 .DS_Store
+
+# Design assets
+/design
 Thumbs.db
 
 # Design references (not source)

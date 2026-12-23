@@ -42,7 +42,7 @@ class CustomerAuthenticationServiceIntegrationTests extends PostgresRedisIntegra
     @Test
     void phoneOtpFlowCreatesANewVerifiedAccountAndIssuesATokenPair() {
         var phone = PhoneNumber.of("+22371000001");
-        service.requestPhoneOtp(phone);
+        service.requestPhoneOtp(phone, null);
         String code = currentOtpCode("CUSTOMER_PHONE_AUTH", "+22371000001");
 
         var tokenPair = service.verifyPhoneOtpAndAuthenticate(phone, code);
@@ -56,11 +56,11 @@ class CustomerAuthenticationServiceIntegrationTests extends PostgresRedisIntegra
     @Test
     void phoneOtpFlowFindsTheExistingAccountOnASecondAuthentication() {
         var phone = PhoneNumber.of("+22371000002");
-        service.requestPhoneOtp(phone);
+        service.requestPhoneOtp(phone, null);
         var firstPair = service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("CUSTOMER_PHONE_AUTH", "+22371000002"));
         var firstAccountId = tokenService.validateAccessToken(firstPair.accessToken(), ActorType.CUSTOMER, TokenPurpose.ACCESS).accountId();
 
-        service.requestPhoneOtp(phone);
+        service.requestPhoneOtp(phone, null);
         var secondPair = service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("CUSTOMER_PHONE_AUTH", "+22371000002"));
         var secondAccountId = tokenService.validateAccessToken(secondPair.accessToken(), ActorType.CUSTOMER, TokenPurpose.ACCESS).accountId();
 
@@ -95,7 +95,7 @@ class CustomerAuthenticationServiceIntegrationTests extends PostgresRedisIntegra
     @Test
     void linkingAPhoneAlreadyOwnedByAnotherAccountThrowsDataIntegrityViolation() {
         var phone = PhoneNumber.of("+22371000005");
-        service.requestPhoneOtp(phone);
+        service.requestPhoneOtp(phone, null);
         service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("CUSTOMER_PHONE_AUTH", "+22371000005"));
 
         var result = (PhoneVerificationRequiredResult) service.authenticateWithGoogle(fakeVerifiedGoogleIdToken("google-sub-conflict"));
@@ -111,7 +111,7 @@ class CustomerAuthenticationServiceIntegrationTests extends PostgresRedisIntegra
     @Test
     void refreshingATokenPairIssuesANewOne() {
         var phone = PhoneNumber.of("+22371000004");
-        service.requestPhoneOtp(phone);
+        service.requestPhoneOtp(phone, null);
         var original = service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("CUSTOMER_PHONE_AUTH", "+22371000004"));
 
         var refreshed = service.refresh(original.refreshToken());
@@ -122,7 +122,7 @@ class CustomerAuthenticationServiceIntegrationTests extends PostgresRedisIntegra
     @Test
     void settingAPasswordThenLoggingInWithItIssuesATokenPair() {
         var phone = PhoneNumber.of("+22371000006");
-        service.requestPhoneOtp(phone);
+        service.requestPhoneOtp(phone, null);
         var pair = service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("CUSTOMER_PHONE_AUTH", "+22371000006"));
         var accountId = tokenService.validateAccessToken(pair.accessToken(), ActorType.CUSTOMER, TokenPurpose.ACCESS).accountId();
 
@@ -136,7 +136,7 @@ class CustomerAuthenticationServiceIntegrationTests extends PostgresRedisIntegra
     @Test
     void loggingInWithTheWrongPasswordIsRejected() {
         var phone = PhoneNumber.of("+22371000007");
-        service.requestPhoneOtp(phone);
+        service.requestPhoneOtp(phone, null);
         var pair = service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("CUSTOMER_PHONE_AUTH", "+22371000007"));
         var accountId = tokenService.validateAccessToken(pair.accessToken(), ActorType.CUSTOMER, TokenPurpose.ACCESS).accountId();
         service.setPassword(accountId, "a-strong-password");
@@ -148,7 +148,7 @@ class CustomerAuthenticationServiceIntegrationTests extends PostgresRedisIntegra
     @Test
     void settingATooShortPasswordIsRejected() {
         var phone = PhoneNumber.of("+22371000010");
-        service.requestPhoneOtp(phone);
+        service.requestPhoneOtp(phone, null);
         var pair = service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("CUSTOMER_PHONE_AUTH", "+22371000010"));
         var accountId = tokenService.validateAccessToken(pair.accessToken(), ActorType.CUSTOMER, TokenPurpose.ACCESS).accountId();
 

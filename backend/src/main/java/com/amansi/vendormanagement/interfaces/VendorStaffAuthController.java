@@ -3,6 +3,7 @@ package com.amansi.vendormanagement.interfaces;
 import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
 import com.amansi.sharedkernel.PhoneNumber;
 import com.amansi.vendormanagement.application.VendorStaffAuthenticationService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -19,8 +20,8 @@ public class VendorStaffAuthController {
 
     @PostMapping("/otp/request")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    public void requestOtp(@Valid @RequestBody PhoneOtpRequest request) {
-        service.requestPhoneOtp(PhoneNumber.of(request.phoneNumber()));
+    public void requestOtp(@Valid @RequestBody PhoneOtpRequest request, HttpServletRequest httpRequest) {
+        service.requestPhoneOtp(PhoneNumber.of(request.phoneNumber()), httpRequest.getRemoteAddr());
     }
 
     @PostMapping("/otp/verify")

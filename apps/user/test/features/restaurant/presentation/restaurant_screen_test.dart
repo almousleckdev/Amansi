@@ -25,7 +25,9 @@ import 'package:user_app/features/reviews/data/rating_summary_dto.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/cart_summary_bar.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/item_sheet_body.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/item_sheet_hero_gallery.dart';
+import 'package:user_app/features/restaurant/presentation/widgets/item_size_quantity_bar.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/menu_category_rail.dart';
+import 'package:user_app/features/restaurant/presentation/widgets/more_from_vendor_row.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../../../core/platform/support/fake_external_actions.dart';
@@ -100,7 +102,7 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
-AppLocalizations _l10n(WidgetTester tester) => AppLocalizations.of(tester.element(find.byType(RestaurantScreen)));
+AppLocalizations _l10n(WidgetTester tester) => AppLocalizations.of(tester.element(find.byType(Scaffold).first));
 
 Future<void> _openBurger(WidgetTester tester) async {
   await tester.tap(find.text('Cheeseburger'));
@@ -180,7 +182,6 @@ void main() {
     await _openBurger(tester);
 
     final l10n = _l10n(tester);
-    expect(find.text(l10n.requiredOptionLabel), findsOneWidget);
     expect(tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed, isNull);
 
     await tester.tap(find.text('Large'));
@@ -240,7 +241,7 @@ void main() {
 
     expect(setup.cart.clearCalls, 0);
     expect(setup.cart.addCalls, hasLength(1));
-    expect(find.byType(AmansiSelectionTile), findsWidgets);
+    expect(find.byType(ItemSizeQuantityBar), findsOneWidget);
   });
 
   testWidgets('a rejected add shows a localized message and keeps the sheet open', (tester) async {
@@ -256,7 +257,7 @@ void main() {
 
     expect(find.text(_l10n(tester).addToCartUnavailableMessage), findsOneWidget);
     expect(find.textContaining('LOCATION_CLOSED'), findsNothing);
-    expect(find.byType(AmansiSelectionTile), findsWidgets);
+    expect(find.byType(ItemSizeQuantityBar), findsOneWidget);
   });
 
   testWidgets('opens the item sheet from the add button too', (tester) async {
@@ -265,7 +266,7 @@ void main() {
     await tester.tap(find.byKey(AmansiAddButton.buttonKey).first);
     await tester.pumpAndSettle();
 
-    expect(find.byType(AmansiSelectionTile), findsWidgets);
+    expect(find.byType(ItemSizeQuantityBar), findsOneWidget);
   });
 
   testWidgets('the reviews tab loads the real reviews of the restaurant', (tester) async {
@@ -376,7 +377,7 @@ void main() {
     expect(find.text(_l10n(tester).openStatusLabel), findsOneWidget);
   });
 
-  testWidgets('uses Cupertino controls and a popup on iOS only', (tester) async {
+  testWidgets('opens item details on a new page, with Cupertino size controls, on iOS', (tester) async {
     await _pump(tester, _Setup(), platform: TargetPlatform.iOS);
 
     expect(find.byType(CupertinoSlidingSegmentedControl<int>), findsOneWidget);
@@ -386,13 +387,14 @@ void main() {
 
     await _openBurger(tester);
 
-    expect(find.byType(CupertinoPopupSurface), findsOneWidget);
+    expect(find.byType(CupertinoPopupSurface), findsNothing);
     expect(find.byType(BottomSheet), findsNothing);
-    expect(find.byType(CupertinoListTile), findsWidgets);
-    expect(find.byType(ListTile), findsNothing);
+    expect(find.byType(ItemSheetBody), findsOneWidget);
+    expect(find.byType(CupertinoSlidingSegmentedControl<String>), findsOneWidget);
+    expect(find.byType(SegmentedButton<String>), findsNothing);
   });
 
-  testWidgets('uses Material controls and a bottom sheet on Android only', (tester) async {
+  testWidgets('opens item details on a new page, with Material size controls, on Android', (tester) async {
     await _pump(tester, _Setup());
 
     expect(find.byKey(AmansiTabBar.underlineKey), findsOneWidget);
@@ -402,10 +404,11 @@ void main() {
 
     await _openBurger(tester);
 
-    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
     expect(find.byType(CupertinoPopupSurface), findsNothing);
-    expect(find.byType(ListTile), findsWidgets);
-    expect(find.byType(CupertinoListTile), findsNothing);
+    expect(find.byType(ItemSheetBody), findsOneWidget);
+    expect(find.byType(SegmentedButton<String>), findsOneWidget);
+    expect(find.byType(CupertinoSlidingSegmentedControl<String>), findsNothing);
   });
 
   testWidgets('the cover shows a favorite, a chat and a share button next to the back button', (tester) async {
@@ -548,15 +551,14 @@ void main() {
 
     await _openBurger(tester);
 
-    expect(find.text('1/6'), findsOneWidget);
-    await tester.fling(find.byKey(AmansiImageGallery.pageViewKey), const Offset(-400, 0), 1000);
+    final pageView = tester.widget<PageView>(find.byKey(ItemSheetHeroGallery.pageViewKey));
+    expect(pageView.controller!.page, 0);
+    await tester.fling(find.byKey(ItemSheetHeroGallery.pageViewKey), const Offset(-400, 0), 1000);
     await tester.pumpAndSettle();
-    expect(find.text('2/6'), findsOneWidget);
+    expect(pageView.controller!.page, 1);
   });
 
-  testWidgets('the item sheet photo spans the whole width of the sheet and is tall enough to be appreciated', (
-    tester,
-  ) async {
+  testWidgets('the item sheet photo spans the full width of the page', (tester) async {
     final storefront = FakeStorefrontRepository()
       ..menu = buildMenu(
         menuGroups: [
@@ -574,11 +576,11 @@ void main() {
     await _openBurger(tester);
 
     final sheet = tester.getRect(find.byType(ItemSheetBody));
-    final gallery = tester.getRect(find.byType(AmansiImageGallery));
-    expect(gallery.left, sheet.left);
-    expect(gallery.right, sheet.right);
-    expect(gallery.top, sheet.top);
-    expect(gallery.height, greaterThanOrEqualTo(240));
+    final photo = tester.getRect(
+      find.descendant(of: find.byType(ItemSheetHeroGallery), matching: find.byType(Image)),
+    );
+    expect(photo.left, sheet.left);
+    expect(photo.right, sheet.right);
   });
 
   testWidgets('the item sheet shows the name and the price together and can be closed from the photo', (tester) async {
@@ -598,12 +600,12 @@ void main() {
 
     await _openBurger(tester);
 
-    final sheet = find.byType(BottomSheet);
-    expect(find.descendant(of: sheet, matching: find.text('Cheeseburger')), findsOneWidget);
-    expect(find.descendant(of: sheet, matching: find.textContaining('2')), findsWidgets);
+    final page = find.byType(ItemSheetBody);
+    expect(find.descendant(of: page, matching: find.text('Cheeseburger')), findsOneWidget);
+    expect(find.descendant(of: page, matching: find.textContaining('2')), findsWidgets);
     await tester.tap(find.descendant(of: find.byType(ItemSheetHeroGallery), matching: find.byType(AmansiCircleButton)));
     await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byType(ItemSheetBody), findsNothing);
   });
 
   testWidgets('the item sheet has no gallery for a product without pictures', (tester) async {
@@ -611,23 +613,67 @@ void main() {
 
     await _openBurger(tester);
 
-    expect(find.byKey(AmansiImageGallery.pageViewKey), findsNothing);
+    expect(find.byType(ItemSheetHeroGallery), findsNothing);
   });
 
-  testWidgets('each option group is a card with its rule, whether it is required, and the price of each option', (
-    tester,
-  ) async {
+  testWidgets('a size-eligible group shows its options and their price delta in the merged bar', (tester) async {
     await _pump(tester, _Setup());
 
     await _openBurger(tester);
 
     final l10n = _l10n(tester);
-    expect(find.text('Size'), findsOneWidget);
-    expect(find.text(l10n.chooseOneLabel), findsOneWidget);
+    expect(find.text('Regular'), findsOneWidget);
+    expect(find.text('Large'), findsOneWidget);
+    expect(find.text(l10n.priceDeltaLabel('500 FCFA')), findsOneWidget);
+    expect(find.text('Size'), findsNothing);
+  });
+
+  testWidgets('a group that is not size-eligible still renders as an option card', (tester) async {
+    final manyOptions = OptionGroupDto(
+      id: 'variant',
+      name: 'Variant',
+      required: true,
+      minSelections: 1,
+      maxSelections: 1,
+      options: [for (var i = 0; i < 5; i++) OptionDto(id: 'v-$i', name: 'Variant $i', priceDelta: xof(0))],
+    );
+    final storefront = FakeStorefrontRepository()
+      ..menu = buildMenu(
+        menuGroups: [
+          MenuGroupDto(id: 'g-1', name: 'Burgers', products: [buildProduct(optionGroups: [manyOptions])]),
+        ],
+      );
+    await _pump(tester, _Setup(storefront: storefront));
+
+    await _openBurger(tester);
+
+    final l10n = _l10n(tester);
+    expect(find.text('Variant'), findsOneWidget);
     expect(find.byType(AmansiStatusPill), findsWidgets);
     expect(find.text(l10n.requiredOptionLabel), findsOneWidget);
-    expect(find.text('Regular'), findsOneWidget);
-    expect(find.text(l10n.priceDeltaLabel('500 FCFA')), findsOneWidget);
+  });
+
+  testWidgets('more-from-vendor excludes the product currently open', (tester) async {
+    await _pump(tester, _Setup());
+
+    await _openBurger(tester);
+
+    expect(find.byType(MoreFromVendorRow), findsOneWidget);
+    expect(find.descendant(of: find.byType(MoreFromVendorRow), matching: find.text('Water')), findsOneWidget);
+    expect(find.descendant(of: find.byType(MoreFromVendorRow), matching: find.text('Cheeseburger')), findsNothing);
+  });
+
+  testWidgets('tapping a more-from-vendor card opens that product on its own item details page', (tester) async {
+    await _pump(tester, _Setup());
+
+    await _openBurger(tester);
+
+    await tester.tap(find.descendant(of: find.byType(MoreFromVendorRow), matching: find.text('Water')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ItemSheetBody), findsOneWidget);
+    expect(tester.widget<ItemSheetBody>(find.byType(ItemSheetBody)).product.name, 'Water');
+    expect(find.descendant(of: find.byType(MoreFromVendorRow), matching: find.text('Cheeseburger')), findsOneWidget);
   });
 
   testWidgets('an optional group says it is optional', (tester) async {

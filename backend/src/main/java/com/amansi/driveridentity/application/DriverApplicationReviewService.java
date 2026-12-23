@@ -10,6 +10,7 @@ import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platform.api.StateTransitions;
+import com.amansi.platform.storage.DocumentStorageService;
 import com.amansi.platformadmin.application.AdminActionAuditor;
 import com.amansi.platformadmin.application.RequiresPermission;
 import com.amansi.platformadmin.domain.Permission;
@@ -17,6 +18,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
@@ -25,18 +27,22 @@ import java.util.function.Consumer;
 @Service
 public class DriverApplicationReviewService {
 
+    private static final Duration SIGNED_DOCUMENT_URL_TTL = Duration.ofMinutes(5);
+
     private final DriverAccountRepository accountRepository;
     private final DriverProfileRepository profileRepository;
     private final AdminActionAuditor auditor;
     private final TokenService tokenService;
+    private final DocumentStorageService storage;
 
     public DriverApplicationReviewService(
             DriverAccountRepository accountRepository, DriverProfileRepository profileRepository,
-            AdminActionAuditor auditor, TokenService tokenService) {
+            AdminActionAuditor auditor, TokenService tokenService, DocumentStorageService storage) {
         this.accountRepository = accountRepository;
         this.profileRepository = profileRepository;
         this.auditor = auditor;
         this.tokenService = tokenService;
+        this.storage = storage;
     }
 
     @RequiresPermission(Permission.DRIVER_READ)
@@ -65,9 +71,10 @@ public class DriverApplicationReviewService {
             summaryOf(account, profile),
             vehicle == null ? null : new DriverApplicationReviewServiceVehicle(vehicle.vehicleType().name(), vehicle.plateNumber(), vehicle.color()),
             new DriverApplicationReviewServiceDocuments(
-                documents.nationalIdNumber(), documents.profilePhotoUrl(), documents.nationalIdFrontUrl(),
-                documents.nationalIdBackUrl(), documents.drivingLicenseFrontUrl(), documents.drivingLicenseBackUrl(),
-                documents.vehicleRegistrationUrl(), documents.commercialPermitUrl(), documents.insuranceUrl()),
+                documents.nationalIdNumber(), documents.profilePhotoUrl(), signed(documents.nationalIdFrontUrl()),
+                signed(documents.nationalIdBackUrl()), signed(documents.drivingLicenseFrontUrl()),
+                signed(documents.drivingLicenseBackUrl()), signed(documents.vehicleRegistrationUrl()),
+                signed(documents.commercialPermitUrl()), signed(documents.insuranceUrl())),
             contact == null ? null : new EmergencyContact(contact.name(), contact.relationship(), contact.phone(), contact.address()),
             new DriverApplicationReviewServiceConsents(
                 consents.acceptedTermsAt(), consents.acceptedPrivacyAt(), consents.acceptedCodeOfConductAt(),
@@ -139,6 +146,10 @@ public class DriverApplicationReviewService {
         StateTransitions.run(() -> action.accept(account));
         accountRepository.save(account);
         auditor.record(auditAction, "DriverAccount", account.id().toString(), reason);
+    }
+
+    private @Nullable String signed(@Nullable String storedReference) {
+        return storage.signedUrlFor(storedReference, SIGNED_DOCUMENT_URL_TTL);
     }
 
     private DriverAccount findAccount(UUID driverAccountId) {

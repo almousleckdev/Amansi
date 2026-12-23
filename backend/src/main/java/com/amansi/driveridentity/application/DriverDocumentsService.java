@@ -75,7 +75,7 @@ public class DriverDocumentsService {
             throw new DomainException("the document must be a JPG, PNG, WebP or PDF file");
         }
         var profile = profileOf(driverId);
-        var url = storage.upload(driverId, type.name(), file);
+        var url = storage.uploadSensitive(driverId, type.name(), file);
         var previous = profile.renewDocument(type, url);
         profiles.save(profile);
         expiries.save(driverId, type, expiresOn, clock.instant());

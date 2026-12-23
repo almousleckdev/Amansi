@@ -3,6 +3,7 @@ package com.amansi.vendormanagement.application;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platform.api.StateTransitions;
+import com.amansi.platform.storage.DocumentStorageService;
 import com.amansi.platformadmin.application.AdminActionAuditor;
 import com.amansi.platformadmin.application.CategoryQueryService;
 import com.amansi.platformadmin.application.CategoryRef;
@@ -14,10 +15,12 @@ import com.amansi.vendormanagement.domain.BusinessRepository;
 import com.amansi.vendormanagement.domain.BusinessStatus;
 import com.amansi.vendormanagement.domain.LocationAdminRepository;
 import com.amansi.vendormanagement.domain.VendorStaffAccountAuthRepository;
+import org.jspecify.annotations.Nullable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -27,6 +30,7 @@ import java.util.UUID;
 public class VendorApplicationReviewService {
 
     private static final String BUSINESS_RESOURCE = "Business";
+    private static final Duration SIGNED_DOCUMENT_URL_TTL = Duration.ofMinutes(5);
 
     private final BusinessRepository businessRepository;
     private final VendorStaffAccountAuthRepository staffAccountRepository;
@@ -36,12 +40,13 @@ public class VendorApplicationReviewService {
     private final AdminActionAuditor auditor;
     private final SubscriptionService subscriptionService;
     private final ApplicationEventPublisher events;
+    private final DocumentStorageService storage;
 
     public VendorApplicationReviewService(
             BusinessRepository businessRepository, VendorStaffAccountAuthRepository staffAccountRepository,
             LocationAdminRepository locationAdminRepository, BusinessAdminService businessAdminService, CategoryQueryService categoryQueryService,
             AdminActionAuditor auditor, SubscriptionService subscriptionService,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events, DocumentStorageService storage) {
         this.events = events;
         this.subscriptionService = subscriptionService;
         this.businessRepository = businessRepository;
@@ -50,6 +55,7 @@ public class VendorApplicationReviewService {
         this.businessAdminService = businessAdminService;
         this.categoryQueryService = categoryQueryService;
         this.auditor = auditor;
+        this.storage = storage;
     }
 
     @RequiresPermission(Permission.BUSINESS_READ)
@@ -75,8 +81,8 @@ public class VendorApplicationReviewService {
                         account.phoneNumber().value(),
                         identity == null ? null : identity.fullName(),
                         identity == null ? null : identity.idDocumentType().name(),
-                        identity == null ? null : identity.idFrontUrl(),
-                        identity == null ? null : identity.idBackUrl());
+                        identity == null ? null : signed(identity.idFrontUrl()),
+                        identity == null ? null : signed(identity.idBackUrl()));
                 })
                 .orElse(null);
         }
@@ -97,7 +103,11 @@ public class VendorApplicationReviewService {
 
         return new VendorApplicationDetail(
             summaryOf(business), business.businessPhoneNumber().value(), business.businessEmail().value(),
-            business.certificateDocumentUrl(), business.logoUrl(), owner, categoryNames, locations);
+            signed(business.certificateDocumentUrl()), business.logoUrl(), owner, categoryNames, locations);
+    }
+
+    private @Nullable String signed(@Nullable String storedReference) {
+        return storage.signedUrlFor(storedReference, SIGNED_DOCUMENT_URL_TTL);
     }
 
     @RequiresPermission(Permission.BUSINESS_APPROVE)

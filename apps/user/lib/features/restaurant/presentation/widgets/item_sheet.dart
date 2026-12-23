@@ -8,6 +8,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../cart/presentation/providers/cart_provider.dart';
 import '../../application/item_selection.dart';
 import '../../data/menu_product_dto.dart';
+import '../providers/restaurant_menu_provider.dart';
 import 'item_sheet_body.dart';
 import 'item_submission.dart';
 
@@ -16,9 +17,8 @@ Future<void> showItemSheet({
   required String locationId,
   required MenuProductDto product,
 }) {
-  return showAmansiModalSheet<void>(
-    context: context,
-    builder: (_) => ItemSheet(locationId: locationId, product: product),
+  return Navigator.of(context).push<void>(
+    MaterialPageRoute(builder: (_) => ItemSheet(locationId: locationId, product: product)),
   );
 }
 
@@ -78,10 +78,22 @@ class ItemSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ItemSheetBody(
-      product: product,
-      actionLabel: (l10n, total) => l10n.addToCartAction(total),
-      onSubmit: (sheetContext, selection) => _addToCart(sheetContext, ref, selection),
+    final menu = ref.watch(restaurantMenuProvider(locationId)).valueOrNull;
+    return Scaffold(
+      backgroundColor: AmansiColors.surface,
+      body: SafeArea(
+        top: false,
+        child: ItemSheetBody(
+          product: product,
+          actionLabel: (l10n, total) => l10n.addToCartAction(total),
+          onSubmit: (sheetContext, selection) => _addToCart(sheetContext, ref, selection),
+          vendorName: menu?.location.businessDisplayName,
+          vendorLogoUrl: menu?.location.businessLogoUrl,
+          vendorRating: menu?.location.rating,
+          otherProducts: menu?.allProducts.where((other) => other.id != product.id).toList() ?? const [],
+          onRelatedProductTap: (related) => showItemSheet(context: context, locationId: locationId, product: related),
+        ),
+      ),
     );
   }
 }

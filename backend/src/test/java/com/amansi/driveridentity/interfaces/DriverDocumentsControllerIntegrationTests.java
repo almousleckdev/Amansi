@@ -132,7 +132,7 @@ class DriverDocumentsControllerIntegrationTests extends PostgresRedisIntegration
             .andExpect(status().isNoContent());
 
         assertThat(profiles.findByAccountId(id).orElseThrow().documents().drivingLicenseFrontUrl())
-            .isEqualTo("in-memory://LICENSE_FRONT/" + id);
+            .isEqualTo("in-memory-sensitive://LICENSE_FRONT/" + id);
         mockMvc.perform(get(ENDPOINT).header("Authorization", bearer(id)))
             .andExpect(jsonPath("$[?(@.type=='LICENSE_FRONT')].status").value("VALID"))
             .andExpect(jsonPath("$[?(@.type=='LICENSE_FRONT')].expiresOn").value(newExpiry.toString()));

@@ -42,6 +42,7 @@ Widget _harness({
   FakeStorefrontRepository? storefrontRepository,
   FakeNotificationsRepository? notifications,
   FakeChatApi? chatApi,
+  FakeLocationService? locationService,
   List<Override> extraOverrides = const [],
 }) {
   final categoryRepo = categoryRepository ?? (FakeCategoryRepository()..categories = categories);
@@ -56,6 +57,7 @@ Widget _harness({
       ),
       addressRepositoryProvider.overrideWithValue(addressRepository ?? FakeAddressRepository()),
       selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
+      locationServiceProvider.overrideWithValue(locationService ?? FakeLocationService()),
       categoryRepositoryProvider.overrideWithValue(categoryRepo),
       storefrontRepositoryProvider.overrideWithValue(storefrontRepo),
       cartRepositoryProvider.overrideWithValue(FakeCartRepository()),

@@ -4,7 +4,6 @@ import com.amansi.platform.api.AuthorizationDeniedException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platformadmin.domain.Category;
 import com.amansi.platformadmin.domain.CategorySuggestionKind;
-import com.amansi.platformadmin.domain.CategoryTreeNode;
 import com.amansi.platformadmin.domain.Permission;
 import com.amansi.sharedkernel.BusinessType;
 import com.amansi.testsupport.InMemoryDocumentStorageConfiguration;

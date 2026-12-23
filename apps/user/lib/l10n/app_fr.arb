@@ -630,6 +630,7 @@
   "switchRestaurantMessage": "Votre panier contient des articles d'un autre restaurant. Ajouter cet article le videra.",
   "switchRestaurantConfirm": "Nouveau panier",
   "addToCartUnavailableMessage": "Ce restaurant ne prend pas de commandes pour le moment.",
+  "moreFromVendorHeading": "Plus de ce vendeur",
   "priceDeltaLabel": "+{amount}",
   "@priceDeltaLabel": {
     "placeholders": {

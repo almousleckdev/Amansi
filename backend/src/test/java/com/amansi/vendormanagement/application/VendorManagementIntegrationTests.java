@@ -37,7 +37,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -198,7 +200,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
     @Test
     void anOwnerRegisteringViaPhoneThenSubmittingRegistrationCreatesAPendingReviewBusiness() {
         var phone = PhoneNumber.of("+22370000060");
-        vendorStaffAuthenticationService.requestPhoneOtp(phone);
+        vendorStaffAuthenticationService.requestPhoneOtp(phone, null);
         var result = vendorStaffAuthenticationService.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22370000060"));
 
         assertThat(result).isInstanceOf(VendorStaffRegistrationPending.class);
@@ -230,7 +232,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
     @Test
     void registrationRejectsAPrimaryCategoryThatIsNotAnActivePlatformCategory() {
         var phone = PhoneNumber.of("+22370000061");
-        vendorStaffAuthenticationService.requestPhoneOtp(phone);
+        vendorStaffAuthenticationService.requestPhoneOtp(phone, null);
         var result = vendorStaffAuthenticationService.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22370000061"));
         var staffAccountId = ((VendorStaffRegistrationPending) result).staffAccountId();
 
@@ -599,7 +601,22 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
         @Bean
         @Primary
         DocumentStorageService documentStorageService() {
-            return (ownerId, docType, file) -> "in-memory://%s/%s".formatted(docType, ownerId);
+            return new DocumentStorageService() {
+                @Override
+                public String upload(UUID ownerId, String docType, MultipartFile file) {
+                    return "in-memory://%s/%s".formatted(docType, ownerId);
+                }
+
+                @Override
+                public String uploadSensitive(UUID ownerId, String docType, MultipartFile file) {
+                    return "in-memory://%s/%s".formatted(docType, ownerId);
+                }
+
+                @Override
+                public String signedUrlFor(String storedReference, Duration ttl) {
+                    return storedReference;
+                }
+            };
         }
     }
 
@@ -779,14 +796,14 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
 
         vendorStaffService.deactivate(invited.id());
         TenantContext.clear();
-        vendorStaffAuthenticationService.requestPhoneOtp(phone);
+        vendorStaffAuthenticationService.requestPhoneOtp(phone, null);
         assertThatThrownBy(() -> vendorStaffAuthenticationService.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22370000081")))
             .isInstanceOf(AccountLockedException.class);
 
         TenantContext.set(business.id());
         vendorStaffService.reactivate(invited.id());
         TenantContext.clear();
-        vendorStaffAuthenticationService.requestPhoneOtp(phone);
+        vendorStaffAuthenticationService.requestPhoneOtp(phone, null);
         assertThat(vendorStaffAuthenticationService.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22370000081")))
             .isInstanceOf(com.amansi.vendormanagement.domain.VendorStaffAuthenticated.class);
     }

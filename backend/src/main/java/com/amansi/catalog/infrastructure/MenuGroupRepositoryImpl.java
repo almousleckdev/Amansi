@@ -38,14 +38,17 @@ class MenuGroupRepositoryImpl implements MenuGroupRepository {
             entity = existingOpt.get();
             entity.setName(menuGroup.name());
             entity.setDisplayOrder(menuGroup.displayOrder());
-            entity.clearProducts();
+            entity.retainProductsWithIds(menuGroup.productIds());
         } else {
             entity = new MenuGroupJpaEntity(
                 menuGroup.id(), menuGroup.businessId().value(), menuGroup.name(), menuGroup.displayOrder(),
                 menuGroup.createdAt());
         }
+        var persistedProductIds = entity.productIds();
         for (var productId : menuGroup.productIds()) {
-            entity.addProduct(new MenuGroupProductJpaEntity(UUID.randomUUID(), menuGroup.businessId().value(), productId));
+            if (!persistedProductIds.contains(productId)) {
+                entity.addProduct(new MenuGroupProductJpaEntity(UUID.randomUUID(), menuGroup.businessId().value(), productId));
+            }
         }
         jpaRepository.save(entity);
     }

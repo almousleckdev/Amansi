@@ -4,6 +4,7 @@ import com.amansi.deliverydispatch.application.DeliveryCodeLocked;
 import com.amansi.deliverydispatch.application.DispatchFailed;
 import com.amansi.driveridentity.application.DriverCard;
 import com.amansi.driveridentity.application.DriverCardQueryService;
+import com.amansi.identityinfrastructure.application.OtpDailySendCeilingReached;
 import com.amansi.notifications.domain.Notification;
 import com.amansi.notifications.domain.NotificationType;
 import com.amansi.platformadmin.application.ActiveAdminQuery;
@@ -62,6 +63,15 @@ class AdminNotificationRecorder {
         var now = clock.instant();
         admins.activeAdminIds().forEach(adminId -> notifications.publish(
             Notification.create(adminId, NotificationType.DISPATCH_FAILED, params, now)));
+    }
+
+    @ApplicationModuleListener
+    void on(OtpDailySendCeilingReached event) {
+        var params = Map.of(
+            "date", event.date(), "sendCount", Long.toString(event.sendCount()), "ceiling", Integer.toString(event.ceiling()));
+        var now = clock.instant();
+        admins.activeAdminIds().forEach(adminId -> notifications.publish(
+            Notification.create(adminId, NotificationType.OTP_DAILY_CEILING_REACHED, params, now)));
     }
 
     private static void putDriver(Map<String, String> params, DriverCard driver) {
