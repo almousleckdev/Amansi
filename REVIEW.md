@@ -3,7 +3,7 @@
 Audit date: 2026-10-24
 Branch audited: `feat/live-rider-tracking` (working tree at audit time, which includes uncommitted changes to `notifications`, `web/amansi` and `apps/rider`)
 Auditor: Claude (read-only audit; no application code was modified; this file is the only artifact written)
-Status: **Living document. As of 2026-10-25 every finding below was Open, with the one exception of OPS-004 (documentation corrected). On 2026-12-22, DEP-001 and DEP-002 were fixed and verified, SEC-001 moved to In progress (driver-side fixed and verified, vendor-side and asset migration still open), and SEC-004 moved to In progress (per-IP/global/daily-ceiling limits fixed and verified, device attestation still open) — see their entries; all other findings remain Open and unchanged since the original audit.**
+Status: **Living document. As of 2026-10-25 every finding below was Open, with the one exception of OPS-004 (documentation corrected). On 2026-12-22, DEP-001 and DEP-002 were fixed and verified, SEC-001 moved to In progress (driver-side fixed and verified, vendor-side and asset migration still open), and SEC-004 moved to In progress (per-IP/global/daily-ceiling limits fixed and verified, device attestation still open) — see their entries. On 2026-12-23, a new finding OPS-007 (cross-instance realtime relay could reorder events) was discovered, fixed and awaits CI re-verification — see its entry; all other findings remain Open and unchanged since the original audit.**
 
 Document control:
 
@@ -464,6 +464,16 @@ I reviewed token storage, manifests, logging and certificate handling, and ran s
 - Single Redis, single Postgres, single backend: no redundancy. Acceptable for staging; define availability targets before launch.
 - Google Routes / OSRM outage: pricing falls back to straight-line distance from storefront data (`OrderService.deliveryDistance`), which is safe but undercharges long routes. Acceptable degradation; confirm that is intended.
 - Stripe and Cloudinary outages: payment start and refund return `ProviderUnavailableException` (502) and are retried by the reconciler. Verified by tests.
+
+### OPS-007 — Cross-instance realtime relay could deliver events out of order
+- **Severity:** Medium. **Confidence:** High.
+- **Evidence:** `RealtimeRelayConfiguration` built its `RedisMessageListenerContainer` without a `taskExecutor`. Spring Data Redis then defaults to a `SimpleAsyncTaskExecutor`, which runs every incoming pub/sub message on a brand-new thread. Two events published back-to-back for the same delivery (`TrackingBroadcaster.statusChanged` publishes `STATUS: DELIVERED` immediately followed by `ENDED`, both inside the same `afterCommit` callback) can therefore race each other through the relay and reach STOMP subscribers in the wrong order. This affects every consumer of the shared `platform.realtime` module: live rider tracking (`docs/LIVE_TRACKING.md`) and chat (`docs/CHAT.md`), not just delivery dispatch.
+- **How it surfaced:** `DeliveryTrackingIntegrationTests.theDeliveryStepsAndTheEndAreAnnouncedInOrder` failed intermittently in CI (`backend / verify`, run 51332778885, 2026-12-23): the customer socket observed `[ARRIVED_AT_VENDOR, PICKED_UP, EN_ROUTE_TO_CUSTOMER, ARRIVED_AT_CUSTOMER]` then `ENDED`, missing the `DELIVERED` status event — it had been reordered after `ENDED` instead of before it. The same branch's backend job had passed on an earlier run (51330676973) against the same code, confirming a race rather than a deterministic bug.
+- **Fix:** `RealtimeRelayConfiguration` now sets `container.setTaskExecutor(new SyncTaskExecutor())`, so relay dispatch to STOMP runs synchronously, in the order Redis delivered the messages, instead of on a new thread per message.
+- **Trade-off accepted:** this serializes relay dispatch for every realtime event system-wide (deliveries and chat share one Redis channel) onto a single thread. Acceptable at current scale; revisit under `docs/LOAD_TEST_PLAN.md` if load testing shows relay latency becoming a bottleneck — the fix would then be a small pool of executors keyed by delivery/thread id rather than reverting to unordered dispatch.
+- **Files changed:** `backend/src/main/java/com/amansi/platform/realtime/RealtimeRelayConfiguration.java`.
+- **Verification:** Not yet independently verified — no Docker/Testcontainers available in this environment to re-run `DeliveryTrackingIntegrationTests` locally. The fix is mechanically sound (Spring's `SyncTaskExecutor` runs the listener on the calling thread, preserving per-channel delivery order) but needs the `backend / verify` CI job to pass, and ideally several repeated CI runs given the bug was timing-dependent, before this is marked Resolved.
+- **Priority:** P2 (correctness bug in shipped, approved functionality — not a release blocker by itself, but should not be left as "usually fine").
 
 ## 14. Testing and Verification Results
 
