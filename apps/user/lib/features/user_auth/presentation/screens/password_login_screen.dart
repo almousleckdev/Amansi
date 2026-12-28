@@ -1,25 +1,19 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/network/api_error_localizer.dart';
 import '../../../../core/network/api_error_kind.dart';
-import '../../../../core/providers/network_providers.dart';
+import '../../data/social_provider.dart';
+import '../guest/follow_auth_state.dart';
 import '../providers/auth_notifier.dart';
 import '../providers/auth_state.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../data/oauth_result.dart';
-import '../../data/social_sign_in_cancelled_exception.dart';
 
 import '../guest/show_trouble_sheet.dart';
 import '../widgets/legal_consent_row.dart';
 import '../widgets/social_sign_in_section.dart';
 import 'otp_verify_mode.dart';
 import 'otp_verify_screen.dart';
-import 'phone_entry_mode.dart';
-import 'phone_entry_screen.dart';
-import '../guest/complete_sign_in.dart';
 
 class PasswordLoginScreen extends ConsumerStatefulWidget {
   const PasswordLoginScreen({super.key});
@@ -31,8 +25,6 @@ class PasswordLoginScreen extends ConsumerStatefulWidget {
 class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
-
-  bool _isSocialSigningIn = false;
 
   bool _consentAccepted = false;
   final _consentController = AmansiConsentCheckboxController();
@@ -67,176 +59,78 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
     await ref.read(authNotifierProvider.notifier).loginWithPassword(phone, _passwordController.text);
   }
 
-  Future<void> _handleGoogleSignIn() => _handleSocialSignIn(isGoogle: true);
-  Future<void> _handleAppleSignIn() => _handleSocialSignIn(isGoogle: false);
-
-  Future<void> _handleSocialSignIn({required bool isGoogle}) async {
+  Future<void> _signInWith(SocialProvider provider) async {
     if (!_consentAccepted) {
       _consentController.promptForConsent();
       return;
     }
-    if (_isSocialSigningIn) return;
-    setState(() => _isSocialSigningIn = true);
-
-    try {
-      final social = ref.read(socialSignInServiceProvider);
-      final repository = ref.read(userAuthRepositoryProvider);
-      final result = isGoogle
-          ? await repository.authenticateWithGoogle(await social.signInWithGoogle())
-          : await repository.authenticateWithApple(await social.signInWithApple());
-      _handleOAuthResult(result);
-    } on SocialSignInCancelledException {
-      return;
-    } catch (e) {
-      if (kDebugMode) debugPrint('Social sign-in failed: $e');
-      if (mounted) {
-        showAmansiMessage(context, AppLocalizations.of(context).errorGeneric);
-      }
-    } finally {
-      if (mounted) setState(() => _isSocialSigningIn = false);
-    }
+    await ref.read(authNotifierProvider.notifier).signInWithSocial(provider);
   }
 
-  Future<void> _handleOAuthResult(OAuthResult result) async {
-    switch (result) {
-      case OAuthPhoneVerificationRequired(verificationToken: final token):
-        if (mounted) {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (context) => PhoneEntryScreen(mode: PhoneEntryMode.linkAfterOAuth, verificationToken: token),
-            ),
-          );
-        }
-        break;
-      case OAuthAuthenticated(tokenPair: final pair):
-        await ref
-            .read(authTokenStoreProvider)
-            .saveTokenPair(accessToken: pair.accessToken, refreshToken: pair.refreshToken);
-        if (mounted) completeSignIn(context, ref);
-        break;
-    }
+  bool _needsCode(AuthState state) =>
+      state.error?.kind == ApiErrorKind.passwordNotSet || state.error?.kind == ApiErrorKind.accountNotFound;
+
+  void _verifyWithCode() {
+    final phone = toE164(_phoneController.text);
+    ref.read(authNotifierProvider.notifier).requestOtp(phone);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            OtpVerifyScreen(phoneNumber: phone, mode: OtpVerifyMode.login, initialPassword: _passwordController.text),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final authState = ref.watch(authNotifierProvider);
-    final phone = toE164(_phoneController.text);
-
     ref.listen<AuthState>(authNotifierProvider, (previous, next) {
-      if (next.successEvent == 'loginWithPassword') {
-        ref.read(authNotifierProvider.notifier).clearSuccess();
-        completeSignIn(context, ref);
-      } else if (next.error != null) {
-        if (next.error!.kind == ApiErrorKind.passwordNotSet || next.error!.kind == ApiErrorKind.accountNotFound) {
-          ref.read(authNotifierProvider.notifier).requestOtp(phone);
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => OtpVerifyScreen(
-                phoneNumber: phone,
-                mode: OtpVerifyMode.login,
-                initialPassword: _passwordController.text,
-              ),
-            ),
-          );
-          ref.read(authNotifierProvider.notifier).clearError();
-        }
+      if (_needsCode(next) && (ModalRoute.of(context)?.isCurrent ?? false)) {
+        _verifyWithCode();
+      } else {
+        followAuthState(context, ref, next, invalidCredentialsMessage: l10n.incorrectPhoneOrPassword);
       }
     });
-
-    final l10n = AppLocalizations.of(context);
-    final isSubmitDisabled = authState.isLoading || _isSocialSigningIn;
     final canLogin =
-        !isSubmitDisabled &&
+        !authState.isLoading &&
         isValidMaliPhoneDigits(_phoneController.text.trim()) &&
         _passwordController.text.isNotEmpty;
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: GestureDetector(
-          onTap: () => FocusScope.of(context).unfocus(),
-          child: CustomScrollView(
-            physics: const ClampingScrollPhysics(),
-            slivers: [
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 12),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          GestureDetector(
-                            onTap: () => Navigator.of(context).canPop() ? Navigator.of(context).pop() : null,
-                            child: const AmansiIcon(AmansiIcons.close, color: AmansiColors.primary, size: 32),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 60),
-                      Text(
-                        l10n.passwordLoginTitle,
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w400, color: Colors.black),
-                      ),
-                      const SizedBox(height: 60),
-                      PhoneNumberField(controller: _phoneController, placeholder: l10n.phoneNumberHint),
-                      const SizedBox(height: 16),
-                      PasswordField(
-                        controller: _passwordController,
-                        placeholder: l10n.passwordHint,
-                        errorText:
-                            (authState.error != null &&
-                                authState.error!.kind != ApiErrorKind.passwordNotSet &&
-                                authState.error!.kind != ApiErrorKind.accountNotFound)
-                            ? localizeApiError(
-                                context,
-                                authState.error!,
-                                invalidCredentialsMessage: l10n.incorrectPhoneOrPassword,
-                              )
-                            : null,
-                        textInputAction: TextInputAction.done,
-                        onSubmitted: (_) => _handleSubmit(),
-                      ),
-                      const SizedBox(height: 16),
-                      GestureDetector(
-                        onTap: () => showTroubleSheet(context, onUseCode: _useCodeInstead),
-                        child: Text(
-                          l10n.troubleLink,
-                          style: const TextStyle(color: AmansiColors.primary, fontSize: 13),
-                        ),
-                      ),
-                      const SizedBox(height: 48),
-                      LegalConsentRow(
-                        value: _consentAccepted,
-                        controller: _consentController,
-                        onChanged: (value) => setState(() => _consentAccepted = value),
-                      ),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        width: double.infinity,
-                        child: AmansiButton(
-                          label: l10n.loginButton,
-                          loading: authState.isLoading,
-                          onPressed: canLogin ? _handleSubmit : null,
-                        ),
-                      ),
-                      const Spacer(),
-                      SocialSignInSection(
-                        onGoogle: isSubmitDisabled ? null : _handleGoogleSignIn,
-                        onApple: isSubmitDisabled ? null : _handleAppleSignIn,
-                      ),
-                      const SizedBox(height: 40),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+    return AmansiAuthLayout(
+      title: l10n.passwordLoginTitle,
+      footer: SocialSignInSection(state: authState, onSelected: _signInWith),
+      children: [
+        PhoneNumberField(controller: _phoneController, placeholder: l10n.phoneNumberHint),
+        const SizedBox(height: AmansiSpacing.m),
+        PasswordField(
+          controller: _passwordController,
+          placeholder: l10n.passwordHint,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => canLogin ? _handleSubmit() : null,
+        ),
+        const SizedBox(height: AmansiSpacing.l),
+        LegalConsentRow(
+          value: _consentAccepted,
+          controller: _consentController,
+          onChanged: (value) => setState(() => _consentAccepted = value),
+        ),
+        const SizedBox(height: AmansiSpacing.m),
+        AmansiButton(
+          label: l10n.loginButton,
+          loading: authState.isSubmittingForm,
+          onPressed: canLogin ? _handleSubmit : null,
+        ),
+        const SizedBox(height: AmansiSpacing.s),
+        Align(
+          alignment: Alignment.centerRight,
+          child: AmansiTextButton(
+            fontSize: 14,
+            label: l10n.troubleLink,
+            onPressed: () => showTroubleSheet(context, onUseCode: _useCodeInstead),
           ),
         ),
-      ),
+      ],
     );
   }
 }

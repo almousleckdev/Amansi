@@ -19,13 +19,15 @@ class CustomerSupportScreen extends ConsumerWidget {
     if (!context.mounted) return;
     final failure = await ChatNavigation.openSupport(context, ref);
     if (failure != null && context.mounted) {
-      showAmansiMessage(context, AppLocalizations.of(context).chatUnavailableMessage);
+      showAmansiMessage(context, AppLocalizations.of(context).chatUnavailableMessage, tone: AmansiMessageTone.error);
     }
   }
 
   Future<void> _open(BuildContext context, WidgetRef ref, Uri uri) async {
     final opened = await ref.read(externalActionsProvider).openLink(uri);
-    if (!opened && context.mounted) showAmansiMessage(context, AppLocalizations.of(context).linkOpenFailedMessage);
+    if (!opened && context.mounted) {
+      showAmansiMessage(context, AppLocalizations.of(context).linkOpenFailedMessage, tone: AmansiMessageTone.error);
+    }
   }
 
   Future<void> _feedback(BuildContext context, WidgetRef ref) async {

@@ -648,5 +648,15 @@
   "resubmitDocLicenseBack": "Permis de conduire, verso",
   "resubmitDocVehicleRegistration": "Carte grise",
   "resubmitInReviewTitle": "Dossier renvoyé",
-  "resubmitUploadFailed": "Le document n'a pas pu être envoyé. Vérifiez votre connexion et réessayez."
+  "resubmitUploadFailed": "Le document n'a pas pu être envoyé. Vérifiez votre connexion et réessayez.",
+  "troubleTitle": "Un problème pour vous connecter ?",
+  "troubleTipCode": "Vérifiez que le numéro comporte 8 chiffres et qu'il s'agit de celui de votre carte SIM.",
+  "troubleTipWait": "Le code peut mettre jusqu'à une minute. Vous pourrez en demander un nouveau après le compte à rebours.",
+  "troubleTipPassword": "Mot de passe oublié ? Connectez-vous avec un code à la place.",
+  "troubleContactTitle": "Parlez-nous",
+  "callSupportAction": "Appeler Naddina",
+  "whatsappSupportAction": "Écrire sur WhatsApp",
+  "emailSupportAction": "Envoyer un e-mail",
+  "onbVehicleTitle": "Véhicule et pièce d'identité",
+  "onbConsentsTitle": "Accords et consentements"
 }

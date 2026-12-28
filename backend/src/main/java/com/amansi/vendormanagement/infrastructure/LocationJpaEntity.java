@@ -45,9 +45,6 @@ public class LocationJpaEntity {
     @Column(name = "status", nullable = false)
     private String status;
 
-    @Column(name = "delivery_radius_meters", nullable = false)
-    private int deliveryRadiusMeters;
-
     @Column(name = "booking_capacity_per_slot", nullable = false)
     private int bookingCapacityPerSlot;
 
@@ -65,7 +62,7 @@ public class LocationJpaEntity {
 
     public LocationJpaEntity(
             UUID id, UUID businessId, String name, String address, String city, String province, double latitude,
-            double longitude, String status, int deliveryRadiusMeters, List<OpeningHoursEntry> openingHours,
+            double longitude, String status, List<OpeningHoursEntry> openingHours,
             int bookingCapacityPerSlot, Instant createdAt) {
         this.id = id;
         this.businessId = businessId;
@@ -76,7 +73,6 @@ public class LocationJpaEntity {
         this.latitude = latitude;
         this.longitude = longitude;
         this.status = status;
-        this.deliveryRadiusMeters = deliveryRadiusMeters;
         this.openingHours = new ArrayList<>(openingHours);
         this.bookingCapacityPerSlot = bookingCapacityPerSlot;
         this.createdAt = createdAt;
@@ -92,7 +88,6 @@ public class LocationJpaEntity {
     public double getLatitude() { return latitude; }
     public double getLongitude() { return longitude; }
     public String getStatus() { return status; }
-    public int getDeliveryRadiusMeters() { return deliveryRadiusMeters; }
     public int getBookingCapacityPerSlot() { return bookingCapacityPerSlot; }
     public Instant getCreatedAt() { return createdAt; }
 
@@ -100,15 +95,13 @@ public class LocationJpaEntity {
     public void setBookingCapacityPerSlot(int capacity) { this.bookingCapacityPerSlot = capacity; }
 
     public void updateDetails(
-            String name, String address, String city, String province, double latitude, double longitude,
-            int deliveryRadiusMeters) {
+            String name, String address, String city, String province, double latitude, double longitude) {
         this.name = name;
         this.address = address;
         this.city = city;
         this.province = province;
         this.latitude = latitude;
         this.longitude = longitude;
-        this.deliveryRadiusMeters = deliveryRadiusMeters;
     }
 
     public void replaceOpeningHours(List<OpeningHoursEntry> entries) {

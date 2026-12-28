@@ -16,4 +16,7 @@ class AmansiColors {
   static const Color invitationRed = Color(0xFFC8102E);
   static const Color danger = Color(0xFFDC2626);
   static const Color success = Color(0xFF16A34A);
+  static const Color messageSuccess = Color(0xFF15803D);
+  static const Color messageError = Color(0xFFC81E1E);
+  static const Color messageWarning = Color(0xFFB45309);
 }

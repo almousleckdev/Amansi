@@ -8,7 +8,7 @@ import org.jspecify.annotations.Nullable;
 
 record LocationRow(
     UUID id, UUID businessId, String name, String address, String city, String province, double latitude,
-    double longitude, LocationStatus status, int deliveryRadiusMeters, int bookingCapacityPerSlot,
+    double longitude, LocationStatus status, int bookingCapacityPerSlot,
     String businessDisplayName, String businessPhoneNumber,
     @Nullable String businessLogoUrl, @Nullable String businessCoverImageUrl, BusinessType businessType, BusinessStatus businessStatus,
     @Nullable Double distanceMeters) {

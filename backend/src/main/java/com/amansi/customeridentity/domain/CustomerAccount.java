@@ -1,5 +1,6 @@
 package com.amansi.customeridentity.domain;
 
+import com.amansi.platform.api.ConflictException;
 import com.amansi.sharedkernel.Email;
 import com.amansi.sharedkernel.InvalidStateTransitionException;
 import com.amansi.sharedkernel.PhoneNumber;
@@ -8,6 +9,7 @@ import org.jspecify.annotations.Nullable;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public class CustomerAccount {
@@ -80,6 +82,19 @@ public class CustomerAccount {
     public void verifyPhone(PhoneNumber phoneNumber) {
         this.phoneNumber = phoneNumber;
         this.phoneVerified = true;
+    }
+
+    public void absorbSocialIdentityOf(CustomerAccount pending) {
+        this.googleSubject = combined(googleSubject, pending.googleSubject);
+        this.appleSubject = combined(appleSubject, pending.appleSubject);
+    }
+
+    private static @Nullable String combined(@Nullable String current, @Nullable String added) {
+        if (current != null && added != null && !current.equals(added)) {
+            throw new ConflictException(
+                "this phone number is already linked to another social account", "SOCIAL_ACCOUNT_ALREADY_LINKED", Map.of());
+        }
+        return current != null ? current : added;
     }
 
     public void setPasswordHash(String passwordHash) {

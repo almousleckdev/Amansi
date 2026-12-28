@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:user_app/features/user_auth/presentation/providers/auth_state.dart';
 import 'package:user_app/features/user_auth/presentation/widgets/social_sign_in_section.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
@@ -10,7 +11,7 @@ Widget _host(TargetPlatform platform) {
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
-      body: SocialSignInSection(onGoogle: () {}, onApple: () {}),
+      body: SocialSignInSection(state: const AuthState(), onSelected: (_) {}),
     ),
   );
 }

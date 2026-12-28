@@ -136,6 +136,9 @@ class _ApplicationCorrectionFormState extends ConsumerState<ApplicationCorrectio
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     ref.listen(applicationCorrectionProvider(widget.token), (previous, next) {
+      if (next.error != null && next.error != previous?.error) {
+        showAmansiMessage(context, localizeApiError(context, next.error!), tone: AmansiMessageTone.error);
+      }
       if (next.resubmitted && !(previous?.resubmitted ?? false)) {
         ref.read(riderOnboardingProvider.notifier).markResubmitted();
         Navigator.of(context).pop();
@@ -157,11 +160,6 @@ class _ApplicationCorrectionFormState extends ConsumerState<ApplicationCorrectio
                 const SizedBox(height: 16),
                 Text(l10n.resubmitIntro, style: const TextStyle(color: AmansiColors.textMuted, height: 1.4)),
                 const SizedBox(height: 24),
-                if (state.error != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: Text(localizeApiError(context, state.error!), style: const TextStyle(color: Colors.red)),
-                  ),
                 _section(l10n.resubmitPersonalSection),
                 AmansiTextField(controller: _firstName, hintText: l10n.resubmitFirstName),
                 const SizedBox(height: 12),

@@ -33,7 +33,7 @@ Future<void> tipRider(BuildContext context, WidgetRef ref, String orderId, Order
     final started = await ref.read(tipRepositoryProvider).start(orderId, amount);
     final publishableKey = started.publishableKey;
     if (publishableKey == null) {
-      if (context.mounted) showAmansiMessage(context, l10n.paymentUnavailable);
+      if (context.mounted) showAmansiMessage(context, l10n.paymentUnavailable, tone: AmansiMessageTone.error);
       return;
     }
     final result = await ref
@@ -48,13 +48,13 @@ Future<void> tipRider(BuildContext context, WidgetRef ref, String orderId, Order
       case CardPaymentOutcome.cancelled:
         return;
       case CardPaymentOutcome.failed:
-        showAmansiMessage(context, result.failureMessage ?? l10n.paymentFailed);
+        showAmansiMessage(context, result.failureMessage ?? l10n.paymentFailed, tone: AmansiMessageTone.error);
       case CardPaymentOutcome.succeeded:
         await _awaitConfirmation(context, ref, orderId, l10n);
     }
   } on ApiException catch (error) {
     ref.invalidate(orderTipStatusProvider(orderId));
-    if (context.mounted) showAmansiMessage(context, localizeApiError(context, error));
+    if (context.mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
   }
 }
 
@@ -64,15 +64,15 @@ Future<void> _awaitConfirmation(BuildContext context, WidgetRef ref, String orde
     if (tip.status == TipStatus.captured) {
       ref.invalidate(orderTipStatusProvider(orderId));
       ref.invalidate(tipHistoryProvider);
-      if (context.mounted) showAmansiMessage(context, l10n.tipThanks);
+      if (context.mounted) showAmansiMessage(context, l10n.tipThanks, tone: AmansiMessageTone.success);
       return;
     }
     if (tip.status == TipStatus.failed) {
-      if (context.mounted) showAmansiMessage(context, l10n.paymentFailed);
+      if (context.mounted) showAmansiMessage(context, l10n.paymentFailed, tone: AmansiMessageTone.error);
       return;
     }
     await Future<void>.delayed(_confirmationInterval);
   }
   ref.invalidate(orderTipStatusProvider(orderId));
-  if (context.mounted) showAmansiMessage(context, l10n.paymentPending);
+  if (context.mounted) showAmansiMessage(context, l10n.paymentPending, tone: AmansiMessageTone.warning);
 }

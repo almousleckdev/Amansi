@@ -9,5 +9,7 @@ Future<void> openWebsitePage(BuildContext context, WidgetRef ref, String path) a
   final base = ref.read(envConfigProvider).websiteUrl;
   final language = Localizations.localeOf(context).languageCode;
   final opened = await ref.read(externalActionsProvider).openLink(Uri.parse('$base/$language$path'));
-  if (!opened && context.mounted) showAmansiMessage(context, AppLocalizations.of(context).linkOpenFailedMessage);
+  if (!opened && context.mounted) {
+    showAmansiMessage(context, AppLocalizations.of(context).linkOpenFailedMessage, tone: AmansiMessageTone.error);
+  }
 }

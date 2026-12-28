@@ -104,7 +104,6 @@ export const registrationSchema = z
   province: z.string().min(1, "Province is required"),
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),
-  deliveryRadiusMeters: z.number().int().positive("Delivery radius must be greater than zero"),
 })
   .superRefine((values, context) => {
     if (!passwordsMatch(values.password, values.confirmPassword)) {

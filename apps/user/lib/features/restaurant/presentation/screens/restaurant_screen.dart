@@ -60,9 +60,11 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> with Period
     final l10n = AppLocalizations.of(context);
     try {
       final saved = await ref.read(wishlistStatusProvider(location.businessId).notifier).toggle();
-      if (mounted) showAmansiMessage(context, saved ? l10n.wishlistAdded : l10n.wishlistRemoved);
+      if (mounted) {
+        showAmansiMessage(context, saved ? l10n.wishlistAdded : l10n.wishlistRemoved, tone: AmansiMessageTone.success);
+      }
     } on ApiException catch (error) {
-      if (mounted) showAmansiMessage(context, localizeApiError(context, error));
+      if (mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
     }
   }
 
@@ -75,6 +77,7 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> with Period
     showAmansiMessage(
       context,
       failure.code == ChatApiException.noOrderCode ? l10n.chatNoOrderMessage : l10n.chatUnavailableMessage,
+      tone: AmansiMessageTone.error,
     );
   }
 

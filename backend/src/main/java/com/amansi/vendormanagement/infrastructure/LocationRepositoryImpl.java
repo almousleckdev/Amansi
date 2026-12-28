@@ -43,13 +43,13 @@ class LocationRepositoryImpl implements LocationRepository {
             entity.setBookingCapacityPerSlot(location.bookingCapacityPerSlot());
             entity.updateDetails(
                 location.name(), location.address(), location.city(), location.province(),
-                location.geoPoint().latitude(), location.geoPoint().longitude(), location.deliveryRadiusMeters());
+                location.geoPoint().latitude(), location.geoPoint().longitude());
             entity.replaceOpeningHours(entriesOf(location));
         } else {
             entity = new LocationJpaEntity(
                 location.id(), location.businessId().value(), location.name(), location.address(), location.city(),
                 location.province(), location.geoPoint().latitude(), location.geoPoint().longitude(),
-                location.status().name(), location.deliveryRadiusMeters(), entriesOf(location),
+                location.status().name(), entriesOf(location),
                 location.bookingCapacityPerSlot(), location.createdAt());
         }
         jpaRepository.save(entity);
@@ -65,7 +65,6 @@ class LocationRepositoryImpl implements LocationRepository {
             entity.getProvince(),
             new GeoPoint(entity.getLatitude(), entity.getLongitude()),
             LocationStatus.valueOf(entity.getStatus()),
-            entity.getDeliveryRadiusMeters(),
             new OpeningHours(entity.getOpeningHours().stream()
                 .map(entry -> new DaySchedule(
                     DayOfWeek.valueOf(entry.getDayOfWeek()), entry.getOpensAt(), entry.getClosesAt()))

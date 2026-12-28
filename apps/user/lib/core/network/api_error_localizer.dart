@@ -24,6 +24,10 @@ String localizeApiError(BuildContext context, ApiException exception, {String? i
     case ApiErrorKind.validation:
     case ApiErrorKind.domainRuleViolated:
       return switch (exception.code) {
+        'GOOGLE_SIGN_IN_FAILED' => l10n.googleSignInFailed,
+        'APPLE_SIGN_IN_FAILED' => l10n.appleSignInFailed,
+        'SOCIAL_ACCOUNT_ALREADY_LINKED' => l10n.errorSocialAccountAlreadyLinked,
+        'PHONE_ALREADY_USED' => l10n.errorPhoneAlreadyUsed,
         'ORDER_ALREADY_PICKED_UP' => l10n.errorOrderAlreadyPickedUp,
         'ORDER_DETAILS_LOCKED' => l10n.errorOrderDetailsLocked,
         'ORDER_NOT_BEING_PREPARED' => l10n.errorOrderNotBeingPrepared,

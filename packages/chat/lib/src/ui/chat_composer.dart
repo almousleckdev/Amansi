@@ -81,9 +81,9 @@ class _ChatComposerState extends ConsumerState<ChatComposer> {
       case ChatRecordingStart.started:
         FocusScope.of(context).unfocus();
       case ChatRecordingStart.refused:
-        showAmansiMessage(context, strings.microphoneRefused);
+        showAmansiMessage(context, strings.microphoneRefused, tone: AmansiMessageTone.warning);
       case ChatRecordingStart.failed:
-        showAmansiMessage(context, strings.recordingFailed);
+        showAmansiMessage(context, strings.recordingFailed, tone: AmansiMessageTone.error);
     }
   }
 
@@ -92,15 +92,17 @@ class _ChatComposerState extends ConsumerState<ChatComposer> {
     final elapsed = ref.watch(chatRecordingProvider);
     return SafeArea(
       top: false,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(AmansiSpacing.s, AmansiSpacing.s, AmansiSpacing.s, AmansiSpacing.s),
-        decoration: const BoxDecoration(
-          color: AmansiColors.surface,
-          border: Border(top: BorderSide(color: AmansiColors.shimmerBase)),
+      child: TextFieldTapRegion(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(AmansiSpacing.s, AmansiSpacing.s, AmansiSpacing.s, AmansiSpacing.s),
+          decoration: const BoxDecoration(
+            color: AmansiColors.surface,
+            border: Border(top: BorderSide(color: AmansiColors.shimmerBase)),
+          ),
+          child: elapsed == null
+              ? _writing(ChatStrings.of(context))
+              : ChatRecordingBar(elapsed: elapsed, onRecorded: widget.onVoice),
         ),
-        child: elapsed == null
-            ? _writing(ChatStrings.of(context))
-            : ChatRecordingBar(elapsed: elapsed, onRecorded: widget.onVoice),
       ),
     );
   }

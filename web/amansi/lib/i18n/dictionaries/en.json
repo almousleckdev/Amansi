@@ -235,7 +235,7 @@
         },
         {
           "title": "Several locations, one business",
-          "body": "Add each location with its own address, opening hours and delivery radius."
+          "body": "Add each location with its own address and opening hours."
         },
         {
           "title": "Your team, the right access",
@@ -484,7 +484,7 @@
           },
           {
             "q": "Can I have several locations?",
-            "a": "Yes. One business can have several locations, each with its own address, hours and delivery radius."
+            "a": "Yes. One business can have several locations, each with its own address and hours."
           }
         ]
       },
@@ -989,7 +989,6 @@
       "imageType": "Logo must be a JPG, PNG or WebP image",
       "noOpenDay": "Select at least one opening day",
       "invalidHours": "Opening and closing time must be different",
-      "radius": "Delivery radius must be greater than zero",
       "locationPin": "Search your address or move the map to set your business location.",
       "minTwo": "Enter at least 2 characters"
     },
@@ -1081,7 +1080,6 @@
       "location": {
         "name": "Location name",
         "namePlaceholder": "Main branch",
-        "radius": "Delivery radius (meters)",
         "city": "City",
         "province": "Province",
         "address": "Address",
@@ -1133,7 +1131,6 @@
         "city": "City",
         "province": "Province",
         "coordinates": "Coordinates",
-        "radius": "Delivery radius",
         "hours": "Opening hours",
         "ownerName": "Owner name",
         "idType": "ID type",

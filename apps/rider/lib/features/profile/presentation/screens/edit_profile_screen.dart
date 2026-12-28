@@ -99,12 +99,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       ref.invalidate(selfProfileProvider);
       ref.invalidate(profileProvider);
       if (!mounted) return;
-      showAmansiMessage(context, l10n.profileSavedMessage);
+      showAmansiMessage(context, l10n.profileSavedMessage, tone: AmansiMessageTone.success);
       Navigator.of(context).pop();
     } on ApiException catch (error) {
       if (mounted) {
         setState(() => _saving = false);
-        showAmansiMessage(context, localizeApiError(context, error));
+        showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
       }
     }
   }
@@ -118,9 +118,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       await ref.read(profileRepositoryProvider).replacePhoto(path);
       ref.invalidate(selfProfileProvider);
       ref.invalidate(profileProvider);
-      if (mounted) showAmansiMessage(context, l10n.photoUpdatedMessage);
+      if (mounted) showAmansiMessage(context, l10n.photoUpdatedMessage, tone: AmansiMessageTone.success);
     } on ApiException catch (error) {
-      if (mounted) showAmansiMessage(context, localizeApiError(context, error));
+      if (mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
     } finally {
       if (mounted) setState(() => _uploading = false);
     }

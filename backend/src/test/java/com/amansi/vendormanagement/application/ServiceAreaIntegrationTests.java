@@ -46,13 +46,13 @@ class ServiceAreaIntegrationTests extends PostgresIntegrationTest {
         AdminActorContext.clear();
     }
 
-    private ServiceAreaFilter filter(LocationStatus status, String search, Integer minRadius) {
-        return new ServiceAreaFilter(status, search, minRadius);
+    private ServiceAreaFilter filter(LocationStatus status, String search) {
+        return new ServiceAreaFilter(status, search);
     }
 
     @Test
     void listsEveryLocationOfEveryRestaurantExceptDeletedOnes() {
-        var page = serviceAreas.search(filter(null, null, null), PageRequest.of(0, 20, 100));
+        var page = serviceAreas.search(filter(null, null), PageRequest.of(0, 20, 100));
 
         assertThat(page.total()).isEqualTo(3);
         assertThat(page.items()).extracting(area -> area.locationName())
@@ -62,26 +62,20 @@ class ServiceAreaIntegrationTests extends PostgresIntegrationTest {
     }
 
     @Test
-    void filtersByStatusSearchAndMinimumRadius() {
+    void filtersByStatusAndSearch() {
         var paging = PageRequest.of(0, 20, 100);
 
-        assertThat(serviceAreas.search(filter(LocationStatus.OPEN, null, null), paging).total()).isEqualTo(2);
-        assertThat(serviceAreas.search(filter(null, "moussa", null), paging).items()).singleElement()
-            .satisfies(area -> assertThat(area.deliveryRadiusMeters()).isEqualTo(6000));
-        assertThat(serviceAreas.search(filter(null, null, 6000), paging).total()).isEqualTo(2);
-        assertThat(serviceAreas.search(filter(null, "100%", null), paging).total()).isZero();
+        assertThat(serviceAreas.search(filter(LocationStatus.OPEN, null), paging).total()).isEqualTo(2);
+        assertThat(serviceAreas.search(filter(null, "moussa"), paging).items()).singleElement()
+            .satisfies(area -> assertThat(area.locationName()).isEqualTo("Moussa Kalaban"));
+        assertThat(serviceAreas.search(filter(null, "100%"), paging).total()).isZero();
     }
 
     @Test
     void anAdminWithoutTheBusinessReadPermissionCannotSeeThem() {
         AdminActorContext.set(new ResolvedAdminActor(UUID.randomUUID(), Set.of()));
 
-        assertThatThrownBy(() -> serviceAreas.search(filter(null, null, null), PageRequest.of(0, 20, 100)))
+        assertThatThrownBy(() -> serviceAreas.search(filter(null, null), PageRequest.of(0, 20, 100)))
             .isInstanceOf(AuthorizationDeniedException.class);
-    }
-
-    @Test
-    void aNegativeMinimumRadiusIsRefused() {
-        assertThatThrownBy(() -> filter(null, null, -1)).isInstanceOf(IllegalArgumentException.class);
     }
 }

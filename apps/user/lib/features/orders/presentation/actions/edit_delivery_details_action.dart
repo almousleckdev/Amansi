@@ -22,9 +22,9 @@ Future<void> editDeliveryDetails(BuildContext context, WidgetRef ref, OrderDto o
   try {
     await ref.read(orderRepositoryProvider).changeDeliveryDetails(order.id, change);
     ref.invalidate(orderTrackingProvider(order.id));
-    if (context.mounted) showAmansiMessage(context, l10n.trackingEditSaved);
+    if (context.mounted) showAmansiMessage(context, l10n.trackingEditSaved, tone: AmansiMessageTone.success);
   } on ApiException catch (error) {
     ref.invalidate(orderTrackingProvider(order.id));
-    if (context.mounted) showAmansiMessage(context, localizeApiError(context, error));
+    if (context.mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
   }
 }

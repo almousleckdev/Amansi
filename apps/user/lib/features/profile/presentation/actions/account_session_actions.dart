@@ -43,7 +43,7 @@ Future<void> confirmAndDeleteAccount(BuildContext context, WidgetRef ref) async 
   try {
     profile = await ref.read(customerProfileProvider.future);
   } on ApiException catch (error) {
-    if (context.mounted) showAmansiMessage(context, localizeApiError(context, error));
+    if (context.mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
     return;
   }
   if (!context.mounted) return;
@@ -78,6 +78,6 @@ Future<void> confirmAndDeleteAccount(BuildContext context, WidgetRef ref) async 
   } on ApiException catch (error) {
     if (!context.mounted) return;
     await ref.read(pushRegistrationProvider).start(locale: Localizations.localeOf(context).languageCode);
-    if (context.mounted) showAmansiMessage(context, localizeApiError(context, error));
+    if (context.mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
   }
 }

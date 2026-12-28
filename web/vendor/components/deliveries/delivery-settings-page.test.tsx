@@ -27,7 +27,6 @@ function location(overrides: Partial<RestaurantLocation> = {}): RestaurantLocati
     latitude: 12.6,
     longitude: -8,
     status: "OPEN",
-    deliveryRadiusMeters: 3000,
     bookingCapacityPerSlot: 10,
     openingHours: [],
     ...overrides,
@@ -49,21 +48,22 @@ describe("DeliverySettingsPage", () => {
     mockedFetch.mockReset();
   });
 
-  it("shows the delivery radius of every location", async () => {
-    mockedFetch.mockResolvedValue([location(), location({ id: "l-2", name: "ACI", deliveryRadiusMeters: 1500 })]);
+  it("shows the pickup address of every location without a delivery radius", async () => {
+    mockedFetch.mockResolvedValue([location(), location({ id: "l-2", name: "ACI", address: "Rue 5" })]);
 
     renderPage();
 
-    expect(await screen.findByText("Delivers within 3 km")).toBeInTheDocument();
-    expect(screen.getByText("Delivers within 1.5 km")).toBeInTheDocument();
+    expect(await screen.findByText("Rue 20, Bamako")).toBeInTheDocument();
+    expect(screen.getByText("Rue 5, Bamako")).toBeInTheDocument();
+    expect(screen.queryByText(/delivers within|radius/i)).toBeNull();
   });
 
-  it("links to the locations page to change the radius when the staff member may manage locations", async () => {
+  it("links to the locations page to change the address when the staff member may manage locations", async () => {
     mockedFetch.mockResolvedValue([location()]);
 
     renderPage();
 
-    expect(await screen.findByRole("link", { name: "Change radius" })).toHaveAttribute("href", "/restaurant/locations");
+    expect(await screen.findByRole("link", { name: "Change address" })).toHaveAttribute("href", "/restaurant/locations");
   });
 
   it("hides the link from staff who cannot manage locations", async () => {
@@ -72,16 +72,16 @@ describe("DeliverySettingsPage", () => {
 
     renderPage();
 
-    await screen.findByText("Delivers within 3 km");
-    expect(screen.queryByRole("link", { name: "Change radius" })).toBeNull();
+    await screen.findByText("Rue 20, Bamako");
+    expect(screen.queryByRole("link", { name: "Change address" })).toBeNull();
   });
 
-  it("explains that the platform sets the delivery fee", async () => {
+  it("explains that the platform sets the delivery fee and area", async () => {
     mockedFetch.mockResolvedValue([]);
 
     renderPage();
 
-    expect(screen.getByText(/delivery fee is set by the platform/i)).toBeInTheDocument();
+    expect(screen.getByText(/delivery fee and the delivery area are set by the platform/i)).toBeInTheDocument();
     expect(await screen.findByText("No locations")).toBeInTheDocument();
   });
 });

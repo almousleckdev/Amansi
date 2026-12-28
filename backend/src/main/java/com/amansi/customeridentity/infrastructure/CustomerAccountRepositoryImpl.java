@@ -80,6 +80,12 @@ class CustomerAccountRepositoryImpl implements CustomerAccountRepository {
         return toDomain(saved);
     }
 
+    @Override
+    public void remove(CustomerAccount account) {
+        jpaRepository.deleteById(account.id());
+        jpaRepository.flush();
+    }
+
     private CustomerAccount toDomain(CustomerAccountJpaEntity entity) {
         return CustomerAccount.reconstitute(
             entity.getId(),

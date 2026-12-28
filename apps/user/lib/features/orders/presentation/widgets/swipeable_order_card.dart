@@ -39,9 +39,9 @@ class SwipeableOrderCard extends ConsumerWidget {
     try {
       await ref.read(orderRepositoryProvider).removeFromHistory(order.id);
       ref.invalidate(orderHistoryProvider);
-      if (context.mounted) showAmansiMessage(context, l10n.orderRemovedMessage);
+      if (context.mounted) showAmansiMessage(context, l10n.orderRemovedMessage, tone: AmansiMessageTone.success);
     } on ApiException catch (error) {
-      if (context.mounted) showAmansiMessage(context, localizeApiError(context, error));
+      if (context.mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
     }
   }
 

@@ -30,7 +30,7 @@ class AddressListScreen extends ConsumerWidget {
       ref.invalidate(addressListProvider);
     } on ApiException catch (error) {
       if (context.mounted) {
-        showAmansiMessage(context, localizeApiError(context, error));
+        showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
       }
     }
   }
@@ -41,7 +41,7 @@ class AddressListScreen extends ConsumerWidget {
       ref.invalidate(addressListProvider);
     } on ApiException catch (error) {
       if (context.mounted) {
-        showAmansiMessage(context, localizeApiError(context, error));
+        showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
       }
     }
   }

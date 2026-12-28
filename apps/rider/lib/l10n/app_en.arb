@@ -648,5 +648,15 @@
   "resubmitDocLicenseBack": "Driver's license, back",
   "resubmitDocVehicleRegistration": "Vehicle registration",
   "resubmitInReviewTitle": "Application resubmitted",
-  "resubmitUploadFailed": "The document could not be uploaded. Check your connection and try again."
+  "resubmitUploadFailed": "The document could not be uploaded. Check your connection and try again.",
+  "troubleTitle": "Having trouble signing in?",
+  "troubleTipCode": "Check that the number has 8 digits and is the one on your SIM card.",
+  "troubleTipWait": "The code can take up to a minute. You can ask for a new one after the countdown.",
+  "troubleTipPassword": "Forgot your password? Sign in with a code instead.",
+  "troubleContactTitle": "Talk to us",
+  "callSupportAction": "Call Naddina",
+  "whatsappSupportAction": "Write on WhatsApp",
+  "emailSupportAction": "Send an email",
+  "onbVehicleTitle": "Vehicle and ID information",
+  "onbConsentsTitle": "Agreements and consents"
 }

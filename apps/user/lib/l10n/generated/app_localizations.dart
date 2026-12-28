@@ -665,7 +665,7 @@ abstract class AppLocalizations {
   /// No description provided for @linkPhoneDescription.
   ///
   /// In fr, this message translates to:
-  /// **'Pour continuer, veuillez vérifier votre numéro de téléphone.'**
+  /// **'Votre numéro sert à vos livraisons et protège votre compte. Nous vous enverrons un code par SMS.'**
   String get linkPhoneDescription;
 
   /// No description provided for @searchRestaurantOrDishHint.
@@ -4831,6 +4831,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Impossible d\'enregistrer le QR code. Autorisez l\'accès aux photos puis réessayez.'**
   String get inviteDownloadFailed;
+
+  /// No description provided for @firstPasswordDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernière étape : choisissez un mot de passe pour pouvoir aussi vous connecter avec votre numéro.'**
+  String get firstPasswordDescription;
+
+  /// No description provided for @googleSignInFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'La connexion avec Google n\'est pas disponible pour le moment. Utilisez votre numéro de téléphone.'**
+  String get googleSignInFailed;
+
+  /// No description provided for @appleSignInFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'La connexion avec Apple n\'est pas disponible pour le moment. Utilisez votre numéro de téléphone.'**
+  String get appleSignInFailed;
+
+  /// No description provided for @errorSocialAccountAlreadyLinked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce numéro est déjà lié à un autre compte Google ou Apple. Connectez-vous avec votre numéro.'**
+  String get errorSocialAccountAlreadyLinked;
+
+  /// No description provided for @errorPhoneAlreadyUsed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce numéro appartient déjà à un autre compte.'**
+  String get errorPhoneAlreadyUsed;
 }
 
 class _AppLocalizationsDelegate

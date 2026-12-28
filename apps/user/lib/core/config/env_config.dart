@@ -1,3 +1,6 @@
+import 'package:amansi_env_config/amansi_env_config.dart';
+import 'package:flutter/foundation.dart';
+
 class EnvConfig {
   const EnvConfig({
     required this.apiBaseUrl,
@@ -27,10 +30,13 @@ class EnvConfig {
 
   factory EnvConfig.fromDartDefines() {
     return EnvConfig(
-      apiBaseUrl: const String.fromEnvironment('API_BASE_URL', defaultValue: 'http://localhost:8080'),
+      apiBaseUrl: resolveApiBaseUrl(configured: const String.fromEnvironment('API_BASE_URL'), isRelease: kReleaseMode),
       environment: const String.fromEnvironment('ENVIRONMENT', defaultValue: 'development'),
       placesApiKey: const String.fromEnvironment('PLACES_API_KEY'),
-      googleServerClientId: const String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID'),
+      googleServerClientId: const String.fromEnvironment(
+        'GOOGLE_SERVER_CLIENT_ID',
+        defaultValue: '484281872426-solemale7mac4dt1rie7pqalh4dt1uhm.apps.googleusercontent.com',
+      ),
       useDeviceLocation: const bool.fromEnvironment('USE_DEVICE_LOCATION', defaultValue: true),
       websiteUrl: const String.fromEnvironment('WEBSITE_URL', defaultValue: 'https://naddinaexpress.com'),
       supportPhone: const String.fromEnvironment('SUPPORT_PHONE', defaultValue: '+22369654108'),

@@ -38,12 +38,12 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
           .read(supportRepositoryProvider)
           .report(category: widget.category, message: _controller.text.trim(), deliveryId: widget.deliveryId);
       if (!mounted) return;
-      showAmansiMessage(context, AppLocalizations.of(context).reportSentMessage);
+      showAmansiMessage(context, AppLocalizations.of(context).reportSentMessage, tone: AmansiMessageTone.success);
       Navigator.of(context).pop();
     } on ApiException catch (error) {
       if (mounted) {
         setState(() => _sending = false);
-        showAmansiMessage(context, localizeApiError(context, error));
+        showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
       }
     }
   }

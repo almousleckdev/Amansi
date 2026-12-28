@@ -88,7 +88,7 @@ public class StorefrontLocationQueryService {
         var distanceToEnforce = deliveryAreaPolicy.enforced() ? distance : null;
         var businessStatus = subscriptionLapsed ? BusinessStatus.SUSPENDED : snapshot.businessStatus();
         var blockedBy = OrderingEligibility.blockedBy(
-            businessStatus, availability, snapshot.deliveryRadiusMeters(), distanceToEnforce);
+            businessStatus, availability, nearbyPolicy.radiusMeters(), distanceToEnforce);
         var nextOpensAt = availability == LocationAvailability.OPEN || hours == null
             ? null
             : hours.nextOpeningAfter(now, OperatingZone.MALI);
@@ -97,7 +97,7 @@ public class StorefrontLocationQueryService {
             snapshot.province(), snapshot.latitude(), snapshot.longitude(), snapshot.businessDisplayName(),
             snapshot.businessPhoneNumber(), snapshot.businessLogoUrl(), snapshot.businessCoverImageUrl(),
             snapshot.businessType(), dayHoursOf(hours), snapshot.bookingCapacityPerSlot() > 0, availability.name(), nextOpensAt, distance,
-            distance == null ? null : isDeliverable(snapshot, distance),
+            distance == null ? null : isDeliverable(distance),
             blockedBy == null, blockedBy == null ? null : blockedBy.name());
     }
 
@@ -109,9 +109,9 @@ public class StorefrontLocationQueryService {
                 .toList();
     }
 
-    private boolean isDeliverable(PublicLocationSnapshot snapshot, double distance) {
+    private boolean isDeliverable(double distance) {
         return !deliveryAreaPolicy.enforced()
-            || OrderingEligibility.isDeliverable(snapshot.deliveryRadiusMeters(), distance);
+            || OrderingEligibility.isDeliverable(nearbyPolicy.radiusMeters(), distance);
     }
 
 }

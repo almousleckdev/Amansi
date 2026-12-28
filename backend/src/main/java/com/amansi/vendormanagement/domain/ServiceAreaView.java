@@ -10,6 +10,5 @@ public record ServiceAreaView(
     String city,
     String province,
     String address,
-    LocationStatus status,
-    int deliveryRadiusMeters) {
+    LocationStatus status) {
 }

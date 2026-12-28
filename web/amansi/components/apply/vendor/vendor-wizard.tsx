@@ -39,7 +39,6 @@ const STEP_COMPONENTS: Record<VendorStepKey, ComponentType<VendorStepProps>> = {
   review: VendorReviewStep,
 };
 
-const DEFAULT_RADIUS_METERS = 3000;
 
 type VendorWizardProps = {
   copy: ApplicationCopy;
@@ -58,7 +57,6 @@ export function VendorWizard({ copy, onSubmitted, onSessionExpired }: VendorWiza
       openingHours: DEFAULT_OPENING_HOURS,
       categoryIds: [],
       suggestedCategories: [],
-      deliveryRadiusMeters: DEFAULT_RADIUS_METERS,
     },
   });
   const [stepIndex, setStepIndex] = useState(0);

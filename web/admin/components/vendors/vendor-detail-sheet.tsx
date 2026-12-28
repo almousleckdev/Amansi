@@ -73,7 +73,6 @@ function LocationCard({ location }: { location: VendorApplicationLocation }) {
         label="Coordinates"
         value={`${location.latitude.toFixed(5)}, ${location.longitude.toFixed(5)}`}
       />
-      <DetailField label="Delivery radius" value={`${location.deliveryRadiusMeters} m`} />
       <div className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
         {location.openingHours.map((day) => (
           <div key={day.dayOfWeek} className="contents">

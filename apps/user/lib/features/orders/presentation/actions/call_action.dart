@@ -8,5 +8,5 @@ import '../../../../l10n/generated/app_localizations.dart';
 Future<void> callPhone(BuildContext context, WidgetRef ref, String phoneNumber) async {
   final message = AppLocalizations.of(context).trackingCallFailed;
   final started = await ref.read(externalActionsProvider).call(phoneNumber);
-  if (!started && context.mounted) showAmansiMessage(context, message);
+  if (!started && context.mounted) showAmansiMessage(context, message, tone: AmansiMessageTone.error);
 }

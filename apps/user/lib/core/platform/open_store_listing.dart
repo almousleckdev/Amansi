@@ -11,5 +11,7 @@ Future<void> openStoreListing(BuildContext context, WidgetRef ref) async {
   final storeUrl = defaultTargetPlatform == TargetPlatform.iOS ? env.appStoreUrl : env.playStoreUrl;
   final target = storeUrl.isEmpty ? env.websiteUrl : storeUrl;
   final opened = await ref.read(externalActionsProvider).openLink(Uri.parse(target));
-  if (!opened && context.mounted) showAmansiMessage(context, AppLocalizations.of(context).linkOpenFailedMessage);
+  if (!opened && context.mounted) {
+    showAmansiMessage(context, AppLocalizations.of(context).linkOpenFailedMessage, tone: AmansiMessageTone.error);
+  }
 }

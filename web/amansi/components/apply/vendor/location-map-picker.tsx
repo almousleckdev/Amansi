@@ -16,7 +16,6 @@ type LocationMapPickerProps = {
   copy: ApplicationCopy["vendor"]["location"];
   latitude: number | null;
   longitude: number | null;
-  deliveryRadiusMeters: number;
   onPositionChange: (latitude: number, longitude: number) => void;
   onLocationResolved: (result: ResolvedLocation) => void;
   onAddressResolved: (address: string) => void;
@@ -26,7 +25,6 @@ export function LocationMapPicker({
   copy,
   latitude,
   longitude,
-  deliveryRadiusMeters,
   onPositionChange,
   onLocationResolved,
   onAddressResolved,
@@ -56,7 +54,6 @@ export function LocationMapPicker({
         />
         <DraggableMapCanvas
           position={position}
-          deliveryRadiusMeters={deliveryRadiusMeters}
           panTarget={panTarget}
           onPositionChange={({ lat, lng }) => onPositionChange(lat, lng)}
         />

@@ -108,7 +108,7 @@
   "passwordSavedMessage": "Mot de passe enregistré",
   "skipForNow": "Plus tard",
   "linkPhoneTitle": "Vérifiez votre numéro",
-  "linkPhoneDescription": "Pour continuer, veuillez vérifier votre numéro de téléphone.",
+  "linkPhoneDescription": "Votre numéro sert à vos livraisons et protège votre compte. Nous vous enverrons un code par SMS.",
   "searchRestaurantOrDishHint": "Rechercher un restaurant ou un plat",
   "searchComingSoonMessage": "La recherche arrive bientôt",
   "categoryAllSubcategories": "Tout",
@@ -1358,5 +1358,10 @@
   "loadMoreAction": "Voir plus",
   "inviteDownloadAction": "Télécharger le QR code",
   "inviteDownloadDone": "QR code enregistré dans vos photos.",
-  "inviteDownloadFailed": "Impossible d'enregistrer le QR code. Autorisez l'accès aux photos puis réessayez."
+  "inviteDownloadFailed": "Impossible d'enregistrer le QR code. Autorisez l'accès aux photos puis réessayez.",
+  "firstPasswordDescription": "Dernière étape : choisissez un mot de passe pour pouvoir aussi vous connecter avec votre numéro.",
+  "googleSignInFailed": "La connexion avec Google n'est pas disponible pour le moment. Utilisez votre numéro de téléphone.",
+  "appleSignInFailed": "La connexion avec Apple n'est pas disponible pour le moment. Utilisez votre numéro de téléphone.",
+  "errorSocialAccountAlreadyLinked": "Ce numéro est déjà lié à un autre compte Google ou Apple. Connectez-vous avec votre numéro.",
+  "errorPhoneAlreadyUsed": "Ce numéro appartient déjà à un autre compte."
 }

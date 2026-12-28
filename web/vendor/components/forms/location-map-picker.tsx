@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { APIProvider, Circle, Map, useMap, useMapsLibrary } from "@vis.gl/react-google-maps";
+import { APIProvider, Map, useMap, useMapsLibrary } from "@vis.gl/react-google-maps";
 import { MapPin, TriangleAlert } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { GOOGLE_MAPS_API_KEY } from "@/lib/config/public-env";
@@ -196,12 +196,10 @@ function PanToController({ target }: { target: LatLng | null }) {
 
 function DraggableMapCanvas({
   position,
-  deliveryRadiusMeters,
   panTarget,
   onPositionChange,
 }: {
   position: LatLng;
-  deliveryRadiusMeters: number;
   panTarget: LatLng | null;
   onPositionChange: (position: LatLng) => void;
 }) {
@@ -220,17 +218,7 @@ function DraggableMapCanvas({
           onPositionChange(event.detail.center);
         }}
         onDragend={() => setIsDragging(false)}
-      >
-        <Circle
-          center={position}
-          radius={deliveryRadiusMeters}
-          strokeColor="var(--primary)"
-          strokeOpacity={0.4}
-          strokeWeight={1}
-          fillColor="var(--primary)"
-          fillOpacity={0.08}
-        />
-      </Map>
+      />
       <PanToController target={panTarget} />
 
       <div
@@ -249,14 +237,12 @@ function DraggableMapCanvas({
 export function LocationMapPicker({
   latitude,
   longitude,
-  deliveryRadiusMeters,
   onPositionChange,
   onLocationResolved,
   onAddressResolved,
 }: {
   latitude: number | null;
   longitude: number | null;
-  deliveryRadiusMeters: number;
   onPositionChange: (latitude: number, longitude: number) => void;
   onLocationResolved?: (result: ResolvedLocation) => void;
   onAddressResolved?: (address: string) => void;
@@ -286,7 +272,6 @@ export function LocationMapPicker({
 
         <DraggableMapCanvas
           position={position}
-          deliveryRadiusMeters={deliveryRadiusMeters}
           panTarget={panTarget}
           onPositionChange={({ lat, lng }) => onPositionChange(lat, lng)}
         />

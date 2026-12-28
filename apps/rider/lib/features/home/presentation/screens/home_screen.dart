@@ -53,7 +53,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     try {
       await action();
     } on ApiException catch (error) {
-      if (mounted) showAmansiMessage(context, localizeApiError(context, error));
+      if (mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -109,9 +109,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       case GoOnlineOutcome.online:
         return;
       case GoOnlineOutcome.permissionDenied:
-        showAmansiMessage(context, l10n.locationPermissionDenied);
+        showAmansiMessage(context, l10n.locationPermissionDenied, tone: AmansiMessageTone.warning);
       case GoOnlineOutcome.locationServiceOff:
-        showAmansiMessage(context, l10n.locationServiceOff);
+        showAmansiMessage(context, l10n.locationServiceOff, tone: AmansiMessageTone.warning);
       case GoOnlineOutcome.permissionBlocked:
         final openSettings = await showAmansiConfirmationDialog(
           context: context,

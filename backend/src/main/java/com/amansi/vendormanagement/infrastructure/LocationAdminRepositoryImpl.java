@@ -41,7 +41,7 @@ class LocationAdminRepositoryImpl implements LocationAdminRepository {
                     locationId, businessId, rs.getString("name"), rs.getString("address"), rs.getString("city"),
                     rs.getString("province"),
                     new GeoPoint(rs.getDouble("latitude"), rs.getDouble("longitude")),
-                    LocationStatus.valueOf(rs.getString("status")), rs.getInt("delivery_radius_meters"),
+                    LocationStatus.valueOf(rs.getString("status")),
                     new OpeningHours(schedules), rs.getInt("booking_capacity_per_slot"), rs.getTimestamp("created_at").toInstant());
             },
             businessId.value());

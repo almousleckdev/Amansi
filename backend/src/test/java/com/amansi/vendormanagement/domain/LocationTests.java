@@ -16,19 +16,19 @@ class LocationTests {
     private static final GeoPoint BAMAKO = GeoPoint.of(12.6392, -8.0029);
 
     private Location newLocation() {
-        return Location.create(TenantId.generate(), "Downtown Grill", "Rue 1", "Bamako", "Bamako", BAMAKO, 5000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)), NOW);
+        return Location.create(TenantId.generate(), "Downtown Grill", "Rue 1", "Bamako", "Bamako", BAMAKO, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)), NOW);
     }
 
     @Test
     void creatingALocationStartsClosed() {
-        var location = Location.create(TenantId.generate(), "Downtown Grill", "Rue 1", "Bamako", "Bamako", BAMAKO, 5000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)), NOW);
+        var location = Location.create(TenantId.generate(), "Downtown Grill", "Rue 1", "Bamako", "Bamako", BAMAKO, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)), NOW);
 
         assertThat(location.status()).isEqualTo(LocationStatus.CLOSED);
     }
 
     @Test
     void openingWhileTheBusinessIsActiveSucceeds() {
-        var location = Location.create(TenantId.generate(), "Downtown Grill", "Rue 1", "Bamako", "Bamako", BAMAKO, 5000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)), NOW);
+        var location = Location.create(TenantId.generate(), "Downtown Grill", "Rue 1", "Bamako", "Bamako", BAMAKO, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)), NOW);
 
         location.open(NOW, true);
 
@@ -37,7 +37,7 @@ class LocationTests {
 
     @Test
     void openingWhileTheBusinessIsNotActiveThrows() {
-        var location = Location.create(TenantId.generate(), "Downtown Grill", "Rue 1", "Bamako", "Bamako", BAMAKO, 5000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)), NOW);
+        var location = Location.create(TenantId.generate(), "Downtown Grill", "Rue 1", "Bamako", "Bamako", BAMAKO, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)), NOW);
 
         assertThatThrownBy(() -> location.open(NOW, false)).isInstanceOf(DomainException.class);
         assertThat(location.status()).isEqualTo(LocationStatus.CLOSED);
@@ -45,7 +45,7 @@ class LocationTests {
 
     @Test
     void canAcceptOrdersRequiresBothOpenStatusAndAnActiveBusiness() {
-        var location = Location.create(TenantId.generate(), "Downtown Grill", "Rue 1", "Bamako", "Bamako", BAMAKO, 5000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)), NOW);
+        var location = Location.create(TenantId.generate(), "Downtown Grill", "Rue 1", "Bamako", "Bamako", BAMAKO, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)), NOW);
         location.open(NOW, true);
 
         assertThat(location.canAcceptOrders(true)).isTrue();
@@ -54,14 +54,14 @@ class LocationTests {
 
     @Test
     void aClosedLocationNeverAcceptsOrdersEvenIfTheBusinessIsActive() {
-        var location = Location.create(TenantId.generate(), "Downtown Grill", "Rue 1", "Bamako", "Bamako", BAMAKO, 5000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)), NOW);
+        var location = Location.create(TenantId.generate(), "Downtown Grill", "Rue 1", "Bamako", "Bamako", BAMAKO, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)), NOW);
 
         assertThat(location.canAcceptOrders(true)).isFalse();
     }
 
     @Test
     void closingNeedsNoBusinessCheck() {
-        var location = Location.create(TenantId.generate(), "Downtown Grill", "Rue 1", "Bamako", "Bamako", BAMAKO, 5000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)), NOW);
+        var location = Location.create(TenantId.generate(), "Downtown Grill", "Rue 1", "Bamako", "Bamako", BAMAKO, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)), NOW);
         location.open(NOW, true);
 
         location.close(NOW);
@@ -71,7 +71,7 @@ class LocationTests {
 
     @Test
     void markingAnOpenLocationTemporarilyUnavailableSucceeds() {
-        var location = Location.create(TenantId.generate(), "Downtown Grill", "Rue 1", "Bamako", "Bamako", BAMAKO, 5000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)), NOW);
+        var location = Location.create(TenantId.generate(), "Downtown Grill", "Rue 1", "Bamako", "Bamako", BAMAKO, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)), NOW);
         location.open(NOW, true);
 
         location.markTemporarilyUnavailable(NOW);
@@ -81,7 +81,7 @@ class LocationTests {
 
     @Test
     void markingAClosedLocationTemporarilyUnavailableThrows() {
-        var location = Location.create(TenantId.generate(), "Downtown Grill", "Rue 1", "Bamako", "Bamako", BAMAKO, 5000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)), NOW);
+        var location = Location.create(TenantId.generate(), "Downtown Grill", "Rue 1", "Bamako", "Bamako", BAMAKO, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)), NOW);
 
         assertThatThrownBy(() -> location.markTemporarilyUnavailable(NOW)).isInstanceOf(IllegalStateException.class);
     }
@@ -90,24 +90,21 @@ class LocationTests {
     void updatingDetailsAndOpeningHoursReplacesThem() {
         var location = newLocation();
 
-        location.updateDetails("Uptown", "Rue 9", "Sikasso", "Sikasso", GeoPoint.of(11.3176, -5.6664), 2500);
+        location.updateDetails("Uptown", "Rue 9", "Sikasso", "Sikasso", GeoPoint.of(11.3176, -5.6664));
         location.changeOpeningHours(new OpeningHours(java.util.List.of(
             new DaySchedule(java.time.DayOfWeek.FRIDAY, java.time.LocalTime.of(18, 0), java.time.LocalTime.of(2, 0)))));
 
         assertThat(location.name()).isEqualTo("Uptown");
         assertThat(location.city()).isEqualTo("Sikasso");
-        assertThat(location.deliveryRadiusMeters()).isEqualTo(2500);
         assertThat(location.openingHours().days()).hasSize(1);
         assertThat(location.openingHours().days().get(0).closesNextDay()).isTrue();
     }
 
     @Test
-    void updatingDetailsWithABlankNameOrNonPositiveRadiusIsRefused() {
+    void updatingDetailsWithABlankNameIsRefused() {
         var location = newLocation();
 
-        assertThatThrownBy(() -> location.updateDetails(" ", "Rue 9", "Sikasso", "Sikasso", GeoPoint.of(11.3, -5.6), 2500))
-            .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> location.updateDetails("Uptown", "Rue 9", "Sikasso", "Sikasso", GeoPoint.of(11.3, -5.6), 0))
+        assertThatThrownBy(() -> location.updateDetails(" ", "Rue 9", "Sikasso", "Sikasso", GeoPoint.of(11.3, -5.6)))
             .isInstanceOf(IllegalArgumentException.class);
     }
 

@@ -32,7 +32,7 @@ class _ScanInvitationScreenState extends ConsumerState<ScanInvitationScreen> {
       await _showJoined(outcome);
       return;
     }
-    showAmansiMessage(context, outcome.error!);
+    showAmansiMessage(context, outcome.error!, tone: AmansiMessageTone.error);
     await Future<void>.delayed(_retryDelay);
     _handling = false;
   }

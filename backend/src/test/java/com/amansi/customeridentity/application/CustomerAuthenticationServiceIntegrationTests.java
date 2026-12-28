@@ -1,11 +1,15 @@
 package com.amansi.customeridentity.application;
 
+import com.amansi.customeridentity.domain.AuthenticatedResult;
 import com.amansi.customeridentity.domain.CustomerAccountRepository;
 import com.amansi.customeridentity.domain.PhoneVerificationRequiredResult;
 import com.amansi.identityinfrastructure.application.GoogleIdTokenVerifier;
 import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.domain.ActorType;
+import com.amansi.identityinfrastructure.domain.TokenPair;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
+import com.amansi.platform.api.AccountBlockedException;
+import com.amansi.platform.api.ConflictException;
 import com.amansi.sharedkernel.PhoneNumber;
 import com.amansi.testsupport.PostgresRedisIntegrationTest;
 import org.junit.jupiter.api.Test;
@@ -14,8 +18,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.redis.core.RedisTemplate;
+
+import java.time.Instant;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -93,19 +99,88 @@ class CustomerAuthenticationServiceIntegrationTests extends PostgresRedisIntegra
     }
 
     @Test
-    void linkingAPhoneAlreadyOwnedByAnotherAccountThrowsDataIntegrityViolation() {
+    void aSocialSignInWithThePhoneOfAnExistingAccountJoinsThatAccount() {
         var phone = PhoneNumber.of("+22371000005");
+        var existingId = customerWithPhone(phone);
+        var pendingId = pendingGoogleAccount("google-sub-join");
+
+        var tokenPair = linkPhone(pendingId, phone);
+
+        assertThat(accountIdOf(tokenPair)).isEqualTo(existingId);
+        assertThat(accountRepository.findByGoogleSubject("google-sub-join"))
+            .hasValueSatisfying(account -> assertThat(account.id()).isEqualTo(existingId));
+        assertThat(accountRepository.findById(pendingId)).isEmpty();
+        assertThat(service.authenticateWithGoogle(fakeVerifiedGoogleIdToken("google-sub-join")))
+            .isInstanceOf(AuthenticatedResult.class);
+    }
+
+    @Test
+    void joiningKeepsThePasswordOfTheExistingAccount() {
+        var phone = PhoneNumber.of("+22371000015");
+        var existingId = customerWithPhone(phone);
+        service.setPassword(existingId, "a-strong-password");
+
+        linkPhone(pendingGoogleAccount("google-sub-join-password"), phone);
+
+        assertThat(accountIdOf(service.authenticateWithPassword(phone, "a-strong-password"))).isEqualTo(existingId);
+    }
+
+    @Test
+    void joiningRefusesToReplaceAnotherGoogleAccount() {
+        var phone = PhoneNumber.of("+22371000016");
+        linkPhone(pendingGoogleAccount("google-sub-first"), phone);
+        var pendingId = pendingGoogleAccount("google-sub-second");
+
+        assertThatThrownBy(() -> linkPhone(pendingId, phone))
+            .isInstanceOfSatisfying(ConflictException.class,
+                conflict -> assertThat(conflict.code()).isEqualTo("SOCIAL_ACCOUNT_ALREADY_LINKED"));
+        assertThat(accountRepository.findByGoogleSubject("google-sub-first")).isPresent();
+        assertThat(accountRepository.findById(pendingId)).isPresent();
+    }
+
+    @Test
+    void joiningABlockedAccountIsRefused() {
+        var phone = PhoneNumber.of("+22371000017");
+        var existing = accountRepository.findById(customerWithPhone(phone)).orElseThrow();
+        existing.block("fraud", Instant.now());
+        accountRepository.save(existing);
+        var pendingId = pendingGoogleAccount("google-sub-blocked");
+
+        assertThatThrownBy(() -> linkPhone(pendingId, phone)).isInstanceOf(AccountBlockedException.class);
+        assertThat(accountRepository.findById(existing.id()).orElseThrow().googleSubject()).isNull();
+    }
+
+    @Test
+    void anAlreadyVerifiedAccountCannotTakeThePhoneOfAnother() {
+        var taken = PhoneNumber.of("+22371000018");
+        var ownerId = customerWithPhone(taken);
+        var otherId = customerWithPhone(PhoneNumber.of("+22371000019"));
+
+        assertThatThrownBy(() -> linkPhone(otherId, taken))
+            .isInstanceOfSatisfying(ConflictException.class,
+                conflict -> assertThat(conflict.code()).isEqualTo("PHONE_ALREADY_USED"));
+        assertThat(accountRepository.findById(otherId)).isPresent();
+        assertThat(accountRepository.findByPhoneNumber(taken).orElseThrow().id()).isEqualTo(ownerId);
+    }
+
+    private UUID customerWithPhone(PhoneNumber phone) {
         service.requestPhoneOtp(phone, null);
-        service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("CUSTOMER_PHONE_AUTH", "+22371000005"));
+        return accountIdOf(service.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("CUSTOMER_PHONE_AUTH", phone.value())));
+    }
 
-        var result = (PhoneVerificationRequiredResult) service.authenticateWithGoogle(fakeVerifiedGoogleIdToken("google-sub-conflict"));
-        var verified = tokenService.validateAccessToken(result.verificationToken(), ActorType.CUSTOMER, TokenPurpose.PHONE_VERIFICATION);
+    private UUID pendingGoogleAccount(String subject) {
+        var result = (PhoneVerificationRequiredResult) service.authenticateWithGoogle(fakeVerifiedGoogleIdToken(subject));
+        return tokenService.validateAccessToken(
+            result.verificationToken(), ActorType.CUSTOMER, TokenPurpose.PHONE_VERIFICATION).accountId();
+    }
 
-        service.requestLinkPhoneOtp(verified.accountId(), phone);
-        String code = currentOtpCode("CUSTOMER_LINK_PHONE", "+22371000005");
+    private TokenPair linkPhone(UUID accountId, PhoneNumber phone) {
+        service.requestLinkPhoneOtp(accountId, phone);
+        return service.completePhoneLinkAndAuthenticate(accountId, phone, currentOtpCode("CUSTOMER_LINK_PHONE", phone.value()));
+    }
 
-        assertThatThrownBy(() -> service.completePhoneLinkAndAuthenticate(verified.accountId(), phone, code))
-            .isInstanceOf(DataIntegrityViolationException.class);
+    private UUID accountIdOf(TokenPair tokenPair) {
+        return tokenService.validateAccessToken(tokenPair.accessToken(), ActorType.CUSTOMER, TokenPurpose.ACCESS).accountId();
     }
 
     @Test

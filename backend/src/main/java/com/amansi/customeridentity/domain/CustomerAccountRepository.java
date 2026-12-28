@@ -26,4 +26,6 @@ public interface CustomerAccountRepository {
         int page, int size);
 
     CustomerAccount save(CustomerAccount account);
+
+    void remove(CustomerAccount account);
 }

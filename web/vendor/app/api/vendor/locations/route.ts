@@ -9,7 +9,6 @@ type LocationResponse = {
   latitude: number;
   longitude: number;
   status: string;
-  deliveryRadiusMeters: number;
 };
 
 export async function GET() {

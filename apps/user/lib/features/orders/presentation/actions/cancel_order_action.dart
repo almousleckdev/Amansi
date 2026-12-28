@@ -20,9 +20,9 @@ Future<void> cancelOrder(BuildContext context, WidgetRef ref, String orderId) as
     ref.invalidate(orderTrackingProvider(orderId));
     ref.invalidate(activeOrderIdProvider);
     ref.invalidate(orderHistoryProvider);
-    if (context.mounted) showAmansiMessage(context, l10n.trackingCancelDone);
+    if (context.mounted) showAmansiMessage(context, l10n.trackingCancelDone, tone: AmansiMessageTone.success);
   } on ApiException catch (error) {
     ref.invalidate(orderTrackingProvider(orderId));
-    if (context.mounted) showAmansiMessage(context, localizeApiError(context, error));
+    if (context.mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
   }
 }

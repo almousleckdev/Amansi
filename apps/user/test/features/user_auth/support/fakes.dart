@@ -3,6 +3,7 @@ import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/network/auth_token_store.dart';
 import 'package:user_app/features/user_auth/data/user_auth_repository.dart';
 import 'package:user_app/features/user_auth/data/oauth_result.dart';
+import 'package:user_app/features/user_auth/data/social_provider.dart';
 import 'package:user_app/features/user_auth/data/token_pair.dart';
 
 class FakeAuthTokenStore extends AuthTokenStore {
@@ -56,18 +57,48 @@ class FakeUserAuthRepository extends UserAuthRepository {
     return const TokenPair(accessToken: 'access-token', refreshToken: 'refresh-token');
   }
 
+  OAuthResult socialResult = const OAuthAuthenticated(
+    TokenPair(accessToken: 'access-token', refreshToken: 'refresh-token'),
+  );
+  ApiException? socialError;
+  ApiException? completeLinkError;
+  ApiException? profileError;
+  bool passwordIsSet = true;
+  String? lastSocialIdToken;
+  String? lastLinkedPhone;
+  String? firstPassword;
+  String? firstPasswordToken;
+
   @override
-  Future<OAuthResult> authenticateWithGoogle(String idToken) async {
-    return const OAuthAuthenticated(TokenPair(accessToken: 'access-token', refreshToken: 'refresh-token'));
+  Future<OAuthResult> authenticateWithSocial(SocialProvider provider, String idToken) async {
+    lastSocialIdToken = idToken;
+    if (socialError != null) throw socialError!;
+    return socialResult;
   }
 
   @override
-  Future<OAuthResult> authenticateWithApple(String idToken) async {
-    return const OAuthAuthenticated(TokenPair(accessToken: 'access-token', refreshToken: 'refresh-token'));
+  Future<void> requestLinkPhoneOtp(String phoneNumber, String verificationToken) async {
+    lastRequestedOtpPhone = phoneNumber;
   }
 
   @override
-  Future<void> setPassword(String password, String accessToken) async {}
+  Future<TokenPair> completePhoneLink(String phoneNumber, String code, String verificationToken) async {
+    if (completeLinkError != null) throw completeLinkError!;
+    lastLinkedPhone = phoneNumber;
+    return const TokenPair(accessToken: 'linked-token', refreshToken: 'linked-refresh');
+  }
+
+  @override
+  Future<bool> hasPassword(String accessToken) async {
+    if (profileError != null) throw profileError!;
+    return passwordIsSet;
+  }
+
+  @override
+  Future<void> setPassword(String password, String accessToken) async {
+    firstPassword = password;
+    firstPasswordToken = accessToken;
+  }
 
   String? changedFromPassword;
   String? changedToPassword;

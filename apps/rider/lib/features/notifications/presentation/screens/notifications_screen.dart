@@ -26,7 +26,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     try {
       await ref.read(notificationListProvider.notifier).loadMore();
     } on ApiException {
-      if (mounted) showAmansiMessage(context, AppLocalizations.of(context).loadMoreFailed);
+      if (mounted) {
+        showAmansiMessage(context, AppLocalizations.of(context).loadMoreFailed, tone: AmansiMessageTone.error);
+      }
     }
   }
 

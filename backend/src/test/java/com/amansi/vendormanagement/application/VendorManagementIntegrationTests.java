@@ -106,7 +106,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
 
         TenantContext.set(business.id());
         actAs(VendorStaffRole.OWNER);
-        var location = locationService.create(business.id(), "Downtown", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6392, -8.0029), 5000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)));
+        var location = locationService.create(business.id(), "Downtown", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6392, -8.0029), OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)));
         TenantContext.clear();
         VendorStaffActorContext.clear();
 
@@ -125,7 +125,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
 
         TenantContext.set(business.id());
         actAs(VendorStaffRole.OWNER);
-        var location = locationService.create(business.id(), "Downtown", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6392, -8.0029), 5000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)));
+        var location = locationService.create(business.id(), "Downtown", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6392, -8.0029), OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)));
 
         assertThatThrownBy(() -> locationService.open(location.id())).isInstanceOf(DomainException.class);
         TenantContext.clear();
@@ -188,8 +188,8 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
 
         TenantContext.set(business.id());
         actAs(VendorStaffRole.OWNER);
-        locationService.create(business.id(), "Downtown", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6392, -8.0029), 5000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)));
-        locationService.create(business.id(), "Airport Road", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.5340, -7.9497), 3000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)));
+        locationService.create(business.id(), "Downtown", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6392, -8.0029), OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)));
+        locationService.create(business.id(), "Airport Road", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.5340, -7.9497), OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)));
 
         var locations = locationService.listForBusiness(business.id());
         TenantContext.clear();
@@ -280,7 +280,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
 
         TenantContext.set(business.id());
         actAs(VendorStaffRole.STAFF);
-        assertThatThrownBy(() -> locationService.create(business.id(), "Downtown", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6392, -8.0029), 5000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0))))
+        assertThatThrownBy(() -> locationService.create(business.id(), "Downtown", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6392, -8.0029), OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0))))
             .isInstanceOf(AuthorizationDeniedException.class);
     }
 
@@ -289,7 +289,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
         var business = businessAdminService.registerPendingReview("Naddina SARL", "Naddina Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
 
         TenantContext.set(business.id());
-        assertThatThrownBy(() -> locationService.create(business.id(), "Downtown", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6392, -8.0029), 5000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0))))
+        assertThatThrownBy(() -> locationService.create(business.id(), "Downtown", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6392, -8.0029), OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0))))
             .isInstanceOf(AuthorizationDeniedException.class);
     }
 
@@ -330,7 +330,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
         TenantContext.set(business.id());
         actAs(VendorStaffRole.OWNER);
         locationService.create(business.id(), "Main", "Rue 12, Hamdallaye", "Bamako", "District de Bamako",
-            GeoPoint.of(12.6392, -8.0029), 4000,
+            GeoPoint.of(12.6392, -8.0029),
             new OpeningHours(List.of(new com.amansi.vendormanagement.domain.DaySchedule(
                 java.time.DayOfWeek.MONDAY, java.time.LocalTime.of(9, 0), java.time.LocalTime.of(21, 30)))));
         TenantContext.clear();
@@ -381,7 +381,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
         TenantContext.set(business.id());
         actAs(VendorStaffRole.OWNER);
         locationService.create(business.id(), "Truck", "Rue 1", "Bamako", "District de Bamako",
-            GeoPoint.of(12.6392, -8.0029), 3000,
+            GeoPoint.of(12.6392, -8.0029),
             new OpeningHours(List.of(new com.amansi.vendormanagement.domain.DaySchedule(
                 java.time.DayOfWeek.FRIDAY, java.time.LocalTime.of(18, 0), java.time.LocalTime.of(2, 0)))));
         TenantContext.clear();
@@ -695,8 +695,8 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
         TenantContext.set(business.id());
         actAs(VendorStaffRole.MANAGER);
         var hours = OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0));
-        var first = locationService.create(business.id(), "Main", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6, -8.0), 3000, hours);
-        var second = locationService.create(business.id(), "Annex", "Rue 2", "Bamako", "Bamako", GeoPoint.of(12.7, -8.0), 3000, hours);
+        var first = locationService.create(business.id(), "Main", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6, -8.0), hours);
+        var second = locationService.create(business.id(), "Annex", "Rue 2", "Bamako", "Bamako", GeoPoint.of(12.7, -8.0), hours);
         assertThat(first.bookingCapacityPerSlot()).isZero();
 
         var changed = locationService.changeBookingCapacity(first.id(), 30);
@@ -714,7 +714,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
         var business = businessAdminService.registerPendingReview("Denied Seats SARL", "Denied Seats", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
         TenantContext.set(business.id());
         actAs(VendorStaffRole.OWNER);
-        var location = locationService.create(business.id(), "Main", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6, -8.0), 3000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)));
+        var location = locationService.create(business.id(), "Main", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6, -8.0), OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)));
         actAs(VendorStaffRole.STAFF);
 
         assertThatThrownBy(() -> locationService.changeBookingCapacity(location.id(), 30))
@@ -726,7 +726,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
         var business = businessAdminService.registerPendingReview("Limit SARL", "Limit Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
         TenantContext.set(business.id());
         actAs(VendorStaffRole.OWNER);
-        var location = locationService.create(business.id(), "Main", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6, -8.0), 3000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)));
+        var location = locationService.create(business.id(), "Main", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6, -8.0), OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)));
 
         assertThatThrownBy(() -> locationService.changeBookingCapacity(location.id(), -1)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> locationService.changeBookingCapacity(location.id(), 501)).isInstanceOf(IllegalArgumentException.class);
@@ -740,7 +740,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
 
         assertThatThrownBy(() -> businessProfileService.updateProfile("X", null, BUSINESS_PHONE, BUSINESS_EMAIL))
             .isInstanceOf(AuthorizationDeniedException.class);
-        assertThatThrownBy(() -> locationService.create(business.id(), "Main", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6, -8.0), 3000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0))))
+        assertThatThrownBy(() -> locationService.create(business.id(), "Main", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6, -8.0), OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0))))
             .isInstanceOf(AuthorizationDeniedException.class);
         assertThat(locationService.listForBusiness(business.id())).isEmpty();
     }
@@ -750,17 +750,16 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
         var business = businessAdminService.registerPendingReview("Edit SARL", "Edit Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT);
         TenantContext.set(business.id());
         actAs(VendorStaffRole.OWNER);
-        var location = locationService.create(business.id(), "Main", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6392, -8.0029), 3000, OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)));
+        var location = locationService.create(business.id(), "Main", "Rue 1", "Bamako", "Bamako", GeoPoint.of(12.6392, -8.0029), OpeningHours.everyDay(java.time.LocalTime.of(8, 0), java.time.LocalTime.of(22, 0)));
 
         actAs(VendorStaffRole.MANAGER);
-        locationService.updateDetails(location.id(), "Main Street", "Rue 2", "Kayes", "Kayes", GeoPoint.of(14.4469, -11.4445), 4500);
+        locationService.updateDetails(location.id(), "Main Street", "Rue 2", "Kayes", "Kayes", GeoPoint.of(14.4469, -11.4445));
         locationService.changeOpeningHours(location.id(), new OpeningHours(List.of(
             new com.amansi.vendormanagement.domain.DaySchedule(java.time.DayOfWeek.SATURDAY, java.time.LocalTime.of(18, 0), java.time.LocalTime.of(2, 0)))));
 
         var reloaded = locationService.listForBusiness(business.id()).get(0);
         assertThat(reloaded.name()).isEqualTo("Main Street");
         assertThat(reloaded.city()).isEqualTo("Kayes");
-        assertThat(reloaded.deliveryRadiusMeters()).isEqualTo(4500);
         assertThat(reloaded.openingHours().days()).hasSize(1);
         assertThat(reloaded.openingHours().days().get(0).closesNextDay()).isTrue();
     }

@@ -60,11 +60,11 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
             email: _emailController.text.trim().isEmpty ? null : _emailController.text.trim(),
           );
       if (mounted) {
-        showAmansiMessage(context, l10n.profileSaveSuccessMessage);
+        showAmansiMessage(context, l10n.profileSaveSuccessMessage, tone: AmansiMessageTone.success);
       }
     } on ApiException catch (_) {
       if (mounted) {
-        showAmansiMessage(context, l10n.errorGeneric);
+        showAmansiMessage(context, l10n.errorGeneric, tone: AmansiMessageTone.error);
       }
     }
   }
@@ -125,11 +125,11 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
       if (mounted) setState(() => _avatarUrl = profile.avatarUrl);
     } on ApiException catch (_) {
       if (mounted) {
-        showAmansiMessage(context, l10n.avatarUpdateFailedMessage);
+        showAmansiMessage(context, l10n.avatarUpdateFailedMessage, tone: AmansiMessageTone.error);
       }
     } catch (_) {
       if (mounted) {
-        showAmansiMessage(context, l10n.errorGeneric);
+        showAmansiMessage(context, l10n.errorGeneric, tone: AmansiMessageTone.error);
       }
     } finally {
       _pickingAvatar = false;
@@ -200,7 +200,7 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
     ).push<bool>(MaterialPageRoute<bool>(builder: (_) => SetPasswordScreen(changing: hasPassword)));
     if (saved != true || !mounted) return;
     ref.invalidate(customerProfileProvider);
-    showAmansiMessage(context, AppLocalizations.of(context).passwordSavedMessage);
+    showAmansiMessage(context, AppLocalizations.of(context).passwordSavedMessage, tone: AmansiMessageTone.success);
   }
 
   Widget _buildRows(AppLocalizations l10n, {required bool hasPassword}) {

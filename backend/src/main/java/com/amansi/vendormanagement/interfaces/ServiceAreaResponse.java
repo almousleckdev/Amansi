@@ -13,12 +13,11 @@ public record ServiceAreaResponse(
     String city,
     String province,
     String address,
-    LocationStatus status,
-    int deliveryRadiusMeters) {
+    LocationStatus status) {
 
     static ServiceAreaResponse from(ServiceAreaView view) {
         return new ServiceAreaResponse(
             view.locationId(), view.businessId(), view.businessName(), view.locationName(), view.city(), view.province(),
-            view.address(), view.status(), view.deliveryRadiusMeters());
+            view.address(), view.status());
     }
 }

@@ -9,15 +9,20 @@ class AmansiTextButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.color = AmansiColors.primary,
+    this.fontSize,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final Color color;
+  final double? fontSize;
 
   @override
   Widget build(BuildContext context) {
-    final text = Text(label, style: TextStyle(color: onPressed == null ? AmansiColors.textMuted : color));
+    final text = Text(
+      label,
+      style: TextStyle(color: onPressed == null ? AmansiColors.textMuted : color, fontSize: fontSize),
+    );
     if (isCupertinoPlatform(context)) {
       return CupertinoButton(padding: EdgeInsets.zero, minimumSize: Size.zero, onPressed: onPressed, child: text);
     }

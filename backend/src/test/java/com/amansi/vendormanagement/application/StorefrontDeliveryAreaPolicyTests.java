@@ -35,7 +35,7 @@ class StorefrontDeliveryAreaPolicyTests {
     private static PublicLocationSnapshot snapshotAt(@Nullable Double distanceMeters) {
         return new PublicLocationSnapshot(
             LOCATION_ID, UUID.randomUUID(), "Sky Buffet", "ACI 2000", "Bamako", "District", 12.6392, -8.0029,
-            LocationStatus.OPEN, 3000, 0, OpeningHours.everyDay(LocalTime.of(8, 0), LocalTime.of(22, 0)), "Sky Buffet",
+            LocationStatus.OPEN, 0, OpeningHours.everyDay(LocalTime.of(8, 0), LocalTime.of(22, 0)), "Sky Buffet",
             "+22370000000", null, null,
             BusinessType.RESTAURANT, BusinessStatus.ACTIVE, distanceMeters);
     }
@@ -61,7 +61,26 @@ class StorefrontDeliveryAreaPolicyTests {
     }
 
     @Test
-    void enforcingBlocksALocationBeyondItsDeliveryRadius() {
+    void aLocationInsideThePlatformRadiusCanTakeOrders() {
+        var view = serviceWith(DeliveryAreaPolicy.enforcing(), 4_200.0).find(LOCATION_ID, PIN).orElseThrow();
+
+        assertThat(view.canOrder()).isTrue();
+        assertThat(view.cannotOrderReason()).isNull();
+        assertThat(view.deliverable()).isTrue();
+    }
+
+    @Test
+    void thePlatformRadiusIncludesItsOwnEdgeAndNothingBeyondIt() {
+        var edge = serviceWith(DeliveryAreaPolicy.enforcing(), 10_000.0).find(LOCATION_ID, PIN).orElseThrow();
+        var beyond = serviceWith(DeliveryAreaPolicy.enforcing(), 10_000.1).find(LOCATION_ID, PIN).orElseThrow();
+
+        assertThat(edge.canOrder()).isTrue();
+        assertThat(beyond.canOrder()).isFalse();
+        assertThat(beyond.cannotOrderReason()).isEqualTo("OUTSIDE_DELIVERY_AREA");
+    }
+
+    @Test
+    void enforcingBlocksALocationBeyondThePlatformRadius() {
         var view = serviceWith(DeliveryAreaPolicy.enforcing(), 1_000_000.0).find(LOCATION_ID, PIN).orElseThrow();
 
         assertThat(view.canOrder()).isFalse();

@@ -108,7 +108,7 @@
   "passwordSavedMessage": "Password saved",
   "skipForNow": "Skip for now",
   "linkPhoneTitle": "Verify your number",
-  "linkPhoneDescription": "To continue, please verify your phone number.",
+  "linkPhoneDescription": "Your number is used for your deliveries and protects your account. We'll send you a code by SMS.",
   "searchRestaurantOrDishHint": "Search for a restaurant or dish",
   "searchComingSoonMessage": "Search is coming soon",
   "categoryAllSubcategories": "All",
@@ -1206,5 +1206,10 @@
   "loadMoreAction": "Load more",
   "inviteDownloadAction": "Download QR code",
   "inviteDownloadDone": "QR code saved to your photos.",
-  "inviteDownloadFailed": "Could not save the QR code. Allow photo access and try again."
+  "inviteDownloadFailed": "Could not save the QR code. Allow photo access and try again.",
+  "firstPasswordDescription": "Last step: choose a password so you can also log in with your phone number.",
+  "googleSignInFailed": "Google sign-in isn't available right now. Use your phone number instead.",
+  "appleSignInFailed": "Apple sign-in isn't available right now. Use your phone number instead.",
+  "errorSocialAccountAlreadyLinked": "This number is already linked to another Google or Apple account. Log in with your phone number.",
+  "errorPhoneAlreadyUsed": "This number already belongs to another account."
 }

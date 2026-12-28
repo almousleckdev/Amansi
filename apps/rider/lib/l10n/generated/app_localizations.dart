@@ -62,8 +62,7 @@ import 'app_localizations_fr.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,8 +70,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -84,19 +82,15 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('fr'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('fr')];
 
   /// No description provided for @appName.
   ///
@@ -2857,10 +2851,69 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Le document n\'a pas pu être envoyé. Vérifiez votre connexion et réessayez.'**
   String get resubmitUploadFailed;
+
+  /// No description provided for @troubleTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un problème pour vous connecter ?'**
+  String get troubleTitle;
+
+  /// No description provided for @troubleTipCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez que le numéro comporte 8 chiffres et qu\'il s\'agit de celui de votre carte SIM.'**
+  String get troubleTipCode;
+
+  /// No description provided for @troubleTipWait.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le code peut mettre jusqu\'à une minute. Vous pourrez en demander un nouveau après le compte à rebours.'**
+  String get troubleTipWait;
+
+  /// No description provided for @troubleTipPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe oublié ? Connectez-vous avec un code à la place.'**
+  String get troubleTipPassword;
+
+  /// No description provided for @troubleContactTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parlez-nous'**
+  String get troubleContactTitle;
+
+  /// No description provided for @callSupportAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler Naddina'**
+  String get callSupportAction;
+
+  /// No description provided for @whatsappSupportAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire sur WhatsApp'**
+  String get whatsappSupportAction;
+
+  /// No description provided for @emailSupportAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer un e-mail'**
+  String get emailSupportAction;
+
+  /// No description provided for @onbVehicleTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Véhicule et pièce d\'identité'**
+  String get onbVehicleTitle;
+
+  /// No description provided for @onbConsentsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accords et consentements'**
+  String get onbConsentsTitle;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -2869,8 +2922,7 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'fr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'fr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

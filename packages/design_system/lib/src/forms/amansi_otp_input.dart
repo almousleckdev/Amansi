@@ -34,7 +34,7 @@ class _AmansiOtpInputState extends State<AmansiOtpInput> {
       setState(() {});
     });
   }
-  
+
   @override
   void didUpdateWidget(AmansiOtpInput oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -68,57 +68,53 @@ class _AmansiOtpInputState extends State<AmansiOtpInput> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Stack(
-          alignment: Alignment.center,
-          children: [
-            Opacity(
-              opacity: 0,
-              child: AmansiInput(
-                hintText: '',
-                controller: widget.controller.textController,
-                focusNode: _focusNode,
-                keyboardType: TextInputType.number,
-                maxLength: widget.length,
-                autofocus: true,
-                style: AmansiInputStyle.plain,
+        TextFieldTapRegion(
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Opacity(
+                opacity: 0,
+                child: AmansiInput(
+                  hintText: '',
+                  controller: widget.controller.textController,
+                  focusNode: _focusNode,
+                  keyboardType: TextInputType.number,
+                  maxLength: widget.length,
+                  autofocus: true,
+                  style: AmansiInputStyle.plain,
+                ),
               ),
-            ),
-            GestureDetector(
-              onTap: () => _focusNode.requestFocus(),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: List.generate(widget.length, (index) {
-                  final isFocused = _focusNode.hasFocus && _currentText.length == index;
-                  final hasValue = index < _currentText.length;
-                  final char = hasValue ? _currentText[index] : '';
-                  
-                  return Container(
-                    width: 50,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(
-                          color: (hasValue || isFocused) ? Colors.black : Colors.grey.shade400,
-                          width: (hasValue || isFocused) ? 2.0 : 1.0,
+              GestureDetector(
+                onTap: () => _focusNode.requestFocus(),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: List.generate(widget.length, (index) {
+                    final isFocused = _focusNode.hasFocus && _currentText.length == index;
+                    final hasValue = index < _currentText.length;
+                    final char = hasValue ? _currentText[index] : '';
+
+                    return Container(
+                      width: 50,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(
+                            color: (hasValue || isFocused) ? Colors.black : Colors.grey.shade400,
+                            width: (hasValue || isFocused) ? 2.0 : 1.0,
+                          ),
                         ),
                       ),
-                    ),
-                    child: Center(
-                      child: isFocused
-                          ? const _Cursor()
-                          : Text(
-                              char,
-                              style: const TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                    ),
-                  );
-                }),
+                      child: Center(
+                        child: isFocused
+                            ? const _Cursor()
+                            : Text(char, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w400)),
+                      ),
+                    );
+                  }),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         if (widget.errorText != null)
           Padding(
@@ -143,8 +139,7 @@ class _CursorState extends State<_Cursor> with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 500))
-      ..repeat(reverse: true);
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 500))..repeat(reverse: true);
   }
 
   @override
@@ -157,11 +152,7 @@ class _CursorState extends State<_Cursor> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     return FadeTransition(
       opacity: _controller,
-      child: Container(
-        width: 2,
-        height: 32,
-        color: AmansiColors.primary,
-      ),
+      child: Container(width: 2, height: 32, color: AmansiColors.primary),
     );
   }
 }

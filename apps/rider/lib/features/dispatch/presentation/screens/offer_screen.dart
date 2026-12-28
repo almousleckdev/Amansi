@@ -32,7 +32,7 @@ class _OfferScreenState extends ConsumerState<OfferScreen> {
   void _leave(String? message) {
     if (_leaving || !mounted) return;
     _leaving = true;
-    if (message != null) showAmansiMessage(context, message);
+    if (message != null) showAmansiMessage(context, message, tone: AmansiMessageTone.error);
     Navigator.of(context).pop();
   }
 
@@ -60,7 +60,7 @@ class _OfferScreenState extends ConsumerState<OfferScreen> {
     } on ApiException catch (error) {
       if (mounted) {
         setState(() => _busy = false);
-        showAmansiMessage(context, localizeApiError(context, error));
+        showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
       }
     }
   }

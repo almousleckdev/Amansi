@@ -4,9 +4,9 @@ import { serviceAreasPath } from "./queries";
 
 describe("serviceAreasPath", () => {
   it("sends only the filters that are on", () => {
-    expect(serviceAreasPath({ status: "ALL", minRadius: "ALL", search: "", page: 0 })).toBe("/api/service-areas?page=0&size=20");
-    expect(serviceAreasPath({ status: "OPEN", minRadius: "10000", search: " kalaban ", page: 1 })).toBe(
-      "/api/service-areas?page=1&size=20&status=OPEN&minRadiusMeters=10000&search=kalaban",
+    expect(serviceAreasPath({ status: "ALL", search: "", page: 0 })).toBe("/api/service-areas?page=0&size=20");
+    expect(serviceAreasPath({ status: "OPEN", search: " kalaban ", page: 1 })).toBe(
+      "/api/service-areas?page=1&size=20&status=OPEN&search=kalaban",
     );
   });
 });

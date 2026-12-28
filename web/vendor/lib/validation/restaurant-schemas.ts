@@ -16,7 +16,6 @@ export const locationFormSchema = z.object({
   province: z.string().trim().min(1, "Province is required"),
   latitude: z.number({ message: "Choose the location on the map" }).min(-90).max(90),
   longitude: z.number({ message: "Choose the location on the map" }).min(-180).max(180),
-  deliveryRadiusMeters: z.string().trim().regex(/^[1-9]\d*$/, "Enter a delivery radius in metres"),
 });
 
 export const STAFF_INVITE_ROLES = ["STAFF", "MANAGER"] as const;

@@ -23,7 +23,9 @@ class NavigationScreen extends ConsumerWidget {
   Future<void> _call(BuildContext context, WidgetRef ref, String? phoneNumber) async {
     if (phoneNumber == null) return;
     final opened = await ref.read(externalActionsProvider).call(phoneNumber);
-    if (!opened && context.mounted) showAmansiMessage(context, AppLocalizations.of(context).callFailed);
+    if (!opened && context.mounted) {
+      showAmansiMessage(context, AppLocalizations.of(context).callFailed, tone: AmansiMessageTone.error);
+    }
   }
 
   @override

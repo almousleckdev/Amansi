@@ -124,7 +124,7 @@ class _CouponTile extends ConsumerWidget {
           AmansiTappable(
             onTap: () {
               ref.read(checkoutCouponProvider.notifier).state = coupon.code;
-              showAmansiMessage(context, l10n.couponAppliedMessage(coupon.code));
+              showAmansiMessage(context, l10n.couponAppliedMessage(coupon.code), tone: AmansiMessageTone.success);
             },
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: 8),

@@ -1,5 +1,7 @@
 import '../../../core/network/api_client.dart';
+import '../../profile/data/customer_profile_dto.dart';
 import 'oauth_result.dart';
+import 'social_provider.dart';
 import 'token_pair.dart';
 
 class UserAuthRepository {
@@ -23,13 +25,8 @@ class UserAuthRepository {
     return TokenPair.fromJson(response.data as Map<String, dynamic>);
   }
 
-  Future<OAuthResult> authenticateWithGoogle(String idToken) async {
-    final response = await _client.post('/api/v1/customer/auth/google', data: {'idToken': idToken});
-    return OAuthResult.fromJson(response.data as Map<String, dynamic>);
-  }
-
-  Future<OAuthResult> authenticateWithApple(String idToken) async {
-    final response = await _client.post('/api/v1/customer/auth/apple', data: {'idToken': idToken});
+  Future<OAuthResult> authenticateWithSocial(SocialProvider provider, String idToken) async {
+    final response = await _client.post('/api/v1/customer/auth/${provider.name}', data: {'idToken': idToken});
     return OAuthResult.fromJson(response.data as Map<String, dynamic>);
   }
 
@@ -56,6 +53,11 @@ class UserAuthRepository {
       data: {'phoneNumber': phoneNumber, 'password': password},
     );
     return TokenPair.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  Future<bool> hasPassword(String accessToken) async {
+    final response = await _client.get('/api/v1/customer/account/profile', bearerToken: accessToken);
+    return CustomerProfileDto.fromJson(response.data as Map<String, dynamic>).hasPassword;
   }
 
   Future<void> changePassword(String currentPassword, String newPassword, String accessToken) async {

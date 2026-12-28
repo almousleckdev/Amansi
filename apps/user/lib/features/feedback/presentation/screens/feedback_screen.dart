@@ -38,12 +38,12 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
           .read(feedbackRepositoryProvider)
           .send(kind: _kind, rating: _isReview ? _rating : null, message: text.isEmpty ? null : text);
       if (!mounted) return;
-      showAmansiMessage(context, AppLocalizations.of(context).feedbackSentMessage);
+      showAmansiMessage(context, AppLocalizations.of(context).feedbackSentMessage, tone: AmansiMessageTone.success);
       Navigator.of(context).pop();
     } on ApiException catch (error) {
       if (mounted) {
         setState(() => _sending = false);
-        showAmansiMessage(context, localizeApiError(context, error));
+        showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
       }
     }
   }

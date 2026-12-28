@@ -22,7 +22,7 @@ Future<void> reorderOrder(BuildContext context, WidgetRef ref, OrderDto order) a
   try {
     result = await container.read(orderReorderServiceProvider).reorder(order);
   } on ApiException catch (error) {
-    if (context.mounted) showAmansiMessage(context, localizeApiError(context, error));
+    if (context.mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
     return;
   } finally {
     container.read(reorderingOrderIdProvider.notifier).state = null;
@@ -30,9 +30,9 @@ Future<void> reorderOrder(BuildContext context, WidgetRef ref, OrderDto order) a
   }
   if (!context.mounted) return;
   if (result.added == 0) {
-    showAmansiMessage(context, l10n.orderReorderUnavailable);
+    showAmansiMessage(context, l10n.orderReorderUnavailable, tone: AmansiMessageTone.warning);
     return;
   }
-  if (!result.isComplete) showAmansiMessage(context, l10n.orderReorderPartial);
+  if (!result.isComplete) showAmansiMessage(context, l10n.orderReorderPartial, tone: AmansiMessageTone.warning);
   await navigator.push(MaterialPageRoute<void>(builder: (_) => const CartScreen()));
 }

@@ -13,43 +13,30 @@ import { ALL_OPTIONS, FilterSelect } from "@/components/filters/filter-select";
 import { SearchField } from "@/components/filters/search-field";
 import { PageHeader } from "@/components/layout/page-header";
 import { PaginationBar } from "@/components/navigation/pagination-bar";
-import { useAuth } from "@/components/providers/auth-provider";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { clientFetch } from "@/lib/api/client";
 import {
   LOCATION_STATUS_LABELS,
   LOCATION_STATUS_OPTIONS,
-  MIN_RADIUS_OPTIONS,
   SERVICE_AREAS_PAGE_SIZE,
-  formatKilometres,
 } from "@/lib/service-areas/presentation";
 import { fetchServiceAreas } from "@/lib/service-areas/queries";
 import type { LocationStatus } from "@/lib/service-areas/location-status";
-import type { PricingRules } from "@/lib/settings/pricing-rules";
 import { ApiError } from "@/types/api-error";
 
 export function ServiceAreasPage() {
-  const { can } = useAuth();
   const [status, setStatus] = useState<LocationStatus | typeof ALL_OPTIONS>(ALL_OPTIONS);
-  const [minRadius, setMinRadius] = useState<string>(ALL_OPTIONS);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search);
   const [page, setPage] = useState(0);
 
-  const query = { status, minRadius, search: debouncedSearch, page };
+  const query = { status, search: debouncedSearch, page };
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["service-areas", query],
     queryFn: () => fetchServiceAreas(query),
     placeholderData: keepPreviousData,
   });
-  const rules = useQuery({
-    queryKey: ["pricing-rules"],
-    queryFn: () => clientFetch<PricingRules>("/api/settings/pricing"),
-    enabled: can("FINANCE_READ"),
-    staleTime: 5 * 60_000,
-  });
   const areas = data?.items ?? [];
-  const activeCount = (status !== ALL_OPTIONS ? 1 : 0) + (minRadius !== ALL_OPTIONS ? 1 : 0) + (search.trim() !== "" ? 1 : 0);
+  const activeCount = (status !== ALL_OPTIONS ? 1 : 0) + (search.trim() !== "" ? 1 : 0);
 
   function reset<T>(setter: (value: T) => void) {
     return (value: T) => {
@@ -62,11 +49,7 @@ export function ServiceAreasPage() {
     <div className="flex flex-1 flex-col gap-5">
       <PageHeader
         title="Service areas"
-        description={
-          rules.data
-            ? `Where each restaurant location delivers. Whatever its own radius, no order is delivered beyond ${formatKilometres(rules.data.maxDeliveryMetersExclusive)} by road.`
-            : "Where each restaurant location delivers."
-        }
+        description="Where each restaurant location is. The platform sets one delivery area for every restaurant."
       />
 
       <FilterBar
@@ -74,14 +57,12 @@ export function ServiceAreasPage() {
         activeCount={activeCount}
         onClear={() => {
           setStatus(ALL_OPTIONS);
-          setMinRadius(ALL_OPTIONS);
           setSearch("");
           setPage(0);
         }}
         summary={data ? `${data.total} locations` : undefined}
       >
         <FilterSelect label="Status" allLabel="Any status" value={status} options={LOCATION_STATUS_OPTIONS} onChange={reset(setStatus)} />
-        <FilterSelect label="Radius" allLabel="Any radius" value={minRadius} options={MIN_RADIUS_OPTIONS} onChange={reset(setMinRadius)} />
       </FilterBar>
 
       {isLoading ? <Skeleton className="h-40 w-full rounded-2xl" /> : null}
@@ -103,7 +84,6 @@ export function ServiceAreasPage() {
                 <TableHead>Location</TableHead>
                 <TableHead>City</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="text-right">Delivery radius</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -118,7 +98,6 @@ export function ServiceAreasPage() {
                   <TableCell>
                     <Badge variant={area.status === "OPEN" ? "default" : "secondary"}>{LOCATION_STATUS_LABELS[area.status]}</Badge>
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">{formatKilometres(area.deliveryRadiusMeters)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

@@ -133,21 +133,29 @@ class StorefrontLocationQueryIntegrationTests extends PostgresIntegrationTest {
     }
 
     @Test
-    void locationsBeyondTheirDeliveryRadiusAreNotDeliverableAndCannotOrder() {
+    void everyListedRestaurantDeliversWhateverRadiusItChose() {
         var business = seed.business("Chez Awa", "ACTIVE");
         openLocation(business, "Reaches", PIN.latitude() + 0.009, PIN.longitude(), 5000);
-        openLocation(business, "Too short", PIN.latitude() + 0.009, PIN.longitude(), 500);
+        openLocation(business, "Chose 500 m", PIN.latitude() + 0.038, PIN.longitude(), 500);
 
         var items = service.list(PIN, FIRST_PAGE).items();
 
-        var reaches = byName(items, "Reaches");
-        assertThat(reaches.deliverable()).isTrue();
-        assertThat(reaches.canOrder()).isTrue();
-        assertThat(reaches.cannotOrderReason()).isNull();
-        var tooShort = byName(items, "Too short");
-        assertThat(tooShort.deliverable()).isFalse();
-        assertThat(tooShort.canOrder()).isFalse();
-        assertThat(tooShort.cannotOrderReason()).isEqualTo("OUTSIDE_DELIVERY_AREA");
+        assertThat(items).hasSize(2).allSatisfy(item -> {
+            assertThat(item.deliverable()).isTrue();
+            assertThat(item.canOrder()).isTrue();
+            assertThat(item.cannotOrderReason()).isNull();
+        });
+    }
+
+    @Test
+    void aRestaurantOpenedDirectlyBeyondThePlatformRadiusCannotOrder() {
+        var business = seed.business("Chez Awa", "ACTIVE");
+        var far = openLocation(business, "Far", PIN.latitude() + 0.2, PIN.longitude(), 50_000);
+
+        var view = service.find(far, PIN).orElseThrow();
+
+        assertThat(view.deliverable()).isFalse();
+        assertThat(view.cannotOrderReason()).isEqualTo("OUTSIDE_DELIVERY_AREA");
     }
 
     @Test

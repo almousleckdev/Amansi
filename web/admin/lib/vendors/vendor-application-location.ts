@@ -7,6 +7,5 @@ export type VendorApplicationLocation = {
   province: string;
   latitude: number;
   longitude: number;
-  deliveryRadiusMeters: number;
   openingHours: VendorApplicationDayHours[];
 };

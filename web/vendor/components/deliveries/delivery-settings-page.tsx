@@ -8,7 +8,6 @@ import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { PageHeader } from "@/components/layout/page-header";
 import { useAuth } from "@/components/providers/auth-provider";
-import { formatRadius } from "@/lib/restaurant/format-radius";
 import { LOCATIONS_KEY, fetchLocations } from "@/lib/restaurant/queries";
 import { ApiError } from "@/types/api-error";
 
@@ -20,7 +19,7 @@ export function DeliverySettingsPage() {
     <div className="flex flex-1 flex-col gap-5">
       <PageHeader
         title="Delivery Settings"
-        description="Naddina riders deliver your orders. The delivery fee is set by the platform. You choose how far each location delivers."
+        description="Naddina riders deliver your orders. The delivery fee and the delivery area are set by the platform, the same for every restaurant. Riders pick up at these addresses."
       />
 
       {locations.isLoading ? (
@@ -38,7 +37,7 @@ export function DeliverySettingsPage() {
       ) : null}
 
       {locations.data && locations.data.length === 0 ? (
-        <EmptyState icon={MapPin} title="No locations" description="Add a location to set its delivery radius." />
+        <EmptyState icon={MapPin} title="No locations" description="Add a location so riders know where to pick up." />
       ) : null}
 
       <ul className="flex flex-col gap-3">
@@ -50,14 +49,11 @@ export function DeliverySettingsPage() {
                 {location.address}, {location.city}
               </p>
             </div>
-            <div className="shrink-0 text-right">
-              <p className="text-sm font-medium">Delivers within {formatRadius(location.deliveryRadiusMeters)}</p>
-              {can("LOCATION_MANAGE") ? (
-                <Link href="/restaurant/locations" className="text-xs text-primary underline-offset-4 hover:underline">
-                  Change radius
-                </Link>
-              ) : null}
-            </div>
+            {can("LOCATION_MANAGE") ? (
+              <Link href="/restaurant/locations" className="shrink-0 text-xs text-primary underline-offset-4 hover:underline">
+                Change address
+              </Link>
+            ) : null}
           </li>
         ))}
       </ul>

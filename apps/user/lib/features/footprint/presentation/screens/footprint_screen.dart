@@ -25,7 +25,7 @@ class FootprintScreen extends ConsumerWidget {
     try {
       await action();
     } on ApiException catch (error) {
-      if (context.mounted) showAmansiMessage(context, localizeApiError(context, error));
+      if (context.mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
     }
   }
 
@@ -46,7 +46,7 @@ class FootprintScreen extends ConsumerWidget {
   void _open(BuildContext context, FootprintEntryDto entry) {
     final locationId = entry.locationId;
     if (locationId == null) {
-      showAmansiMessage(context, AppLocalizations.of(context).wishlistUnavailable);
+      showAmansiMessage(context, AppLocalizations.of(context).wishlistUnavailable, tone: AmansiMessageTone.error);
       return;
     }
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RestaurantScreen(locationId: locationId)));

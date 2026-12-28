@@ -27,9 +27,8 @@ public class AdminServiceAreaController {
     public Page<ServiceAreaResponse> search(
             @RequestParam(required = false) @Nullable LocationStatus status,
             @RequestParam(required = false) @Nullable String search,
-            @RequestParam(required = false) @Nullable Integer minRadiusMeters,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
-        return service.search(new ServiceAreaFilter(status, search, minRadiusMeters), PageRequest.of(page, size, MAX_PAGE_SIZE))
+        return service.search(new ServiceAreaFilter(status, search), PageRequest.of(page, size, MAX_PAGE_SIZE))
             .map(ServiceAreaResponse::from);
     }
 }

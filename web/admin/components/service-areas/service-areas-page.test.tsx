@@ -36,7 +36,6 @@ const area = {
   province: "Bamako",
   address: "Rue 1",
   status: "OPEN",
-  deliveryRadiusMeters: 10000,
 };
 
 beforeAll(() => {
@@ -65,36 +64,25 @@ beforeEach(() => {
 });
 
 describe("ServiceAreasPage", () => {
-  it("lists each location with its radius and states the delivery limit", async () => {
+  it("lists each location and says the platform sets the delivery area", async () => {
     renderWith(<ServiceAreasPage />);
 
     expect(await screen.findByText("Awa Hamdallaye")).toBeInTheDocument();
-    expect(screen.getByText("10 km")).toBeInTheDocument();
-    expect(await screen.findByText(/beyond 16 km by road/)).toBeInTheDocument();
+    expect(screen.getByText(/one delivery area for every restaurant/)).toBeInTheDocument();
+    expect(screen.queryByText(/radius/i)).toBeNull();
   });
 
-  it("sends the status and radius filters", async () => {
+  it("sends the status filter", async () => {
     renderWith(<ServiceAreasPage />);
     await screen.findByText("Awa Hamdallaye");
 
     fireEvent.click(screen.getByRole("combobox", { name: "Status" }));
     fireEvent.click(await screen.findByRole("option", { name: "Closed" }));
-    fireEvent.click(screen.getByRole("combobox", { name: "Radius" }));
-    fireEvent.click(await screen.findByRole("option", { name: "5 km or more" }));
 
     await waitFor(() => {
       const path = String(fetchMock.mock.calls.filter(([p]) => String(p).startsWith("/api/service-areas")).at(-1)?.[0]);
       expect(path).toContain("status=CLOSED");
-      expect(path).toContain("minRadiusMeters=5000");
     });
-  });
-
-  it("does not ask for the pricing rules without finance access", async () => {
-    permissions.delete("FINANCE_READ");
-    renderWith(<ServiceAreasPage />);
-    await screen.findByText("Awa Hamdallaye");
-
-    expect(fetchMock.mock.calls.some(([path]) => String(path) === "/api/settings/pricing")).toBe(false);
   });
 });
 

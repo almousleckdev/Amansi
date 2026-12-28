@@ -24,7 +24,6 @@ import { BookingCapacityControl } from "@/components/restaurant/booking-capacity
 import { LocationFormSheet } from "@/components/restaurant/location-form-sheet";
 import { useAuth } from "@/components/providers/auth-provider";
 import { clientFetch } from "@/lib/api/client";
-import { formatRadius } from "@/lib/restaurant/format-radius";
 import { LOCATIONS_KEY, fetchLocations } from "@/lib/restaurant/queries";
 import type { LocationStatus } from "@/lib/restaurant/location-status";
 import type { RestaurantLocation } from "@/lib/restaurant/restaurant-location";
@@ -123,7 +122,6 @@ export function LocationsPage() {
                 <p className="text-sm text-muted-foreground">
                   {location.address}, {location.city}, {location.province}
                 </p>
-                <p className="text-xs text-muted-foreground">Delivers within {formatRadius(location.deliveryRadiusMeters)}</p>
               </div>
             </div>
             {canManage ? (

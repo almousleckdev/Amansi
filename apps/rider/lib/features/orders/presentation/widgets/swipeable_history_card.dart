@@ -41,9 +41,9 @@ class SwipeableHistoryCard extends ConsumerWidget {
     if (!confirmed || !context.mounted) return;
     try {
       await ref.read(historyListProvider(entry.outcome).notifier).remove(entry.deliveryId);
-      if (context.mounted) showAmansiMessage(context, l10n.historyRemovedMessage);
+      if (context.mounted) showAmansiMessage(context, l10n.historyRemovedMessage, tone: AmansiMessageTone.success);
     } on ApiException catch (error) {
-      if (context.mounted) showAmansiMessage(context, localizeApiError(context, error));
+      if (context.mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
     }
   }
 

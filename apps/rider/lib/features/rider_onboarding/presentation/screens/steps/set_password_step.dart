@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../l10n/generated/app_localizations.dart';
-import '../../../../../core/network/api_error_localizer.dart';
 import '../../providers/rider_onboarding_provider.dart';
 import '../../providers/rider_onboarding_state.dart';
+import '../../widgets/show_onboarding_error.dart';
 
 class SetPasswordStep extends ConsumerStatefulWidget {
   const SetPasswordStep({super.key});
@@ -52,6 +52,7 @@ class _SetPasswordStepState extends ConsumerState<SetPasswordStep> {
   @override
   Widget build(BuildContext context) {
     ref.listen<RiderOnboardingState>(riderOnboardingProvider, (previous, next) {
+      if (showOnboardingError(context, ref, next)) return;
       if (next.successEvent == 'setPasswordAndSubmit') {
         ref.read(riderOnboardingProvider.notifier).clearSuccess();
 
@@ -98,15 +99,6 @@ class _SetPasswordStepState extends ConsumerState<SetPasswordStep> {
                       Text(l10n.onbPasswordIntro, style: TextStyle(color: AmansiColors.textMuted)),
                       const SizedBox(height: 32),
 
-                      if (authState.error != null)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 16.0),
-                          child: Text(
-                            localizeApiError(context, authState.error!),
-                            style: const TextStyle(color: Colors.red),
-                          ),
-                        ),
-
                       PasswordField(controller: _passwordController, placeholder: l10n.passwordHint),
                       const SizedBox(height: 16),
                       PasswordField(
@@ -120,9 +112,9 @@ class _SetPasswordStepState extends ConsumerState<SetPasswordStep> {
                             : null,
                       ),
                       const SizedBox(height: 32),
-                      const Text(
-                        'Agreements & Consents',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: Colors.black),
+                      Text(
+                        l10n.onbConsentsTitle,
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: Colors.black),
                       ),
                       const SizedBox(height: 16),
                       AmansiConsentCheckbox(

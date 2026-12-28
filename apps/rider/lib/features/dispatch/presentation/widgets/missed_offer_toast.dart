@@ -33,7 +33,12 @@ class _MissedOfferToastState extends ConsumerState<MissedOfferToast> {
   void _announce() {
     if (!mounted || ref.read(missedOfferProvider) == null || !ref.read(appInForegroundProvider)()) return;
     ref.read(missedOfferProvider.notifier).announced();
-    showAmansiMessage(context, AppLocalizations.of(context).offerMissedMessage, icon: AmansiIcons.time);
+    showAmansiMessage(
+      context,
+      AppLocalizations.of(context).offerMissedMessage,
+      icon: AmansiIcons.time,
+      tone: AmansiMessageTone.warning,
+    );
   }
 
   @override

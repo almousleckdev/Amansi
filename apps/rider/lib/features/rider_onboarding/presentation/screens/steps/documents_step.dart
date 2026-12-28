@@ -3,8 +3,9 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../l10n/generated/app_localizations.dart';
-import '../../../../../core/network/api_error_localizer.dart';
 import '../../providers/rider_onboarding_provider.dart';
+import '../../providers/rider_onboarding_state.dart';
+import '../../widgets/show_onboarding_error.dart';
 import '../../widgets/document_path_picker.dart';
 import 'document_requirement.dart';
 
@@ -52,6 +53,7 @@ class _DocumentsStepState extends ConsumerState<DocumentsStep> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    ref.listen<RiderOnboardingState>(riderOnboardingProvider, (_, next) => showOnboardingError(context, ref, next));
     final authState = ref.watch(riderOnboardingProvider);
 
     bool allRequiredUploaded = true;
@@ -80,15 +82,6 @@ class _DocumentsStepState extends ConsumerState<DocumentsStep> {
                   const SizedBox(height: 8),
                   Text(l10n.onbDocsIntro, style: TextStyle(color: AmansiColors.textMuted)),
                   const SizedBox(height: 32),
-
-                  if (authState.error != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16.0),
-                      child: Text(
-                        localizeApiError(context, authState.error!),
-                        style: const TextStyle(color: Colors.red),
-                      ),
-                    ),
 
                   ..._requirements(l10n).map((req) => _buildDocCard(req)),
                 ],

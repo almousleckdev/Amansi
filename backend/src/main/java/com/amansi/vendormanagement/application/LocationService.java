@@ -35,9 +35,9 @@ public class LocationService {
     @RequiresVendorPermission(VendorPermission.LOCATION_MANAGE)
     public Location create(
             TenantId businessId, String name, String address, String city, String province, GeoPoint geoPoint,
-            int deliveryRadiusMeters, OpeningHours openingHours) {
+            OpeningHours openingHours) {
         var location = Location.create(
-            businessId, name, address, city, province, geoPoint, deliveryRadiusMeters, openingHours, clock.instant());
+            businessId, name, address, city, province, geoPoint, openingHours, clock.instant());
         locationRepository.save(location);
         return location;
     }
@@ -46,10 +46,9 @@ public class LocationService {
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.LOCATION_MANAGE)
     public Location updateDetails(
-            UUID locationId, String name, String address, String city, String province, GeoPoint geoPoint,
-            int deliveryRadiusMeters) {
+            UUID locationId, String name, String address, String city, String province, GeoPoint geoPoint) {
         var location = findOrThrow(locationId);
-        location.updateDetails(name, address, city, province, geoPoint, deliveryRadiusMeters);
+        location.updateDetails(name, address, city, province, geoPoint);
         locationRepository.save(location);
         return location;
     }

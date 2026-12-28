@@ -30,7 +30,7 @@ class ChatSwipeableTile extends ConsumerWidget {
     try {
       await ref.read(chatListProvider.notifier).delete(conversation.id);
     } catch (_) {
-      if (context.mounted) showAmansiMessage(context, strings.deleteFailed);
+      if (context.mounted) showAmansiMessage(context, strings.deleteFailed, tone: AmansiMessageTone.error);
     }
   }
 

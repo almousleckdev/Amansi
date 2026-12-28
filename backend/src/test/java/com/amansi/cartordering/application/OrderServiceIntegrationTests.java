@@ -241,34 +241,33 @@ class OrderServiceIntegrationTests extends PostgresIntegrationTest {
     }
 
     @Test
-    void sixteenKilometresOrMoreIsOutsideTheDeliveryAreaEvenForARestaurantWithAWiderRadius() {
+    void beyondTenKilometresIsOutsideTheDeliveryAreaEvenForARestaurantWithAWiderRadius() {
         var wide = seed.location(business, "Awa Faladie", 12.6392, LONGITUDE, "OPEN", 50000);
         seed.hoursEveryDay(wide, business, "08:00", "22:00");
         var customer = UUID.randomUUID();
         asCustomer(customer, () -> carts.addItem(customer, wide, riz, List.of(regular), 2));
 
-        var quote = quote(customer, oneOff(12.6392 + 0.1530));
+        var quote = quote(customer, oneOff(12.6392 + 0.0930));
 
-        assertThat(quote.distanceMeters()).isGreaterThanOrEqualTo(16000L);
+        assertThat(quote.distanceMeters()).isBetween(10_001L, 11_000L);
         assertThat(quote.canOrder()).isFalse();
         assertThat(quote.cannotOrderReason()).isEqualTo("OUTSIDE_DELIVERY_AREA");
-        assertThat(quote.deliveryFee()).isEqualTo(xof(0));
-        assertThatThrownBy(() -> place(customer, oneOff(12.6392 + 0.1530), quote.total()))
+        assertThatThrownBy(() -> place(customer, oneOff(12.6392 + 0.0930), quote.total()))
             .isInstanceOf(DomainException.class).hasMessageContaining("OUTSIDE_DELIVERY_AREA");
     }
 
     @Test
-    void justInsideSixteenKilometresIsDeliveredAtTheTopOfTheRamp() {
-        var wide = seed.location(business, "Awa Faladie", 12.6392, LONGITUDE, "OPEN", 50000);
+    void justInsideTenKilometresIsDeliveredEvenWhenTheRestaurantChoseASmallerRadius() {
+        var wide = seed.location(business, "Awa Faladie", 12.6392, LONGITUDE, "OPEN", 3000);
         seed.hoursEveryDay(wide, business, "08:00", "22:00");
         var customer = UUID.randomUUID();
         asCustomer(customer, () -> carts.addItem(customer, wide, riz, List.of(regular), 2));
 
-        var quote = quote(customer, oneOff(12.6392 + 0.1400));
+        var quote = quote(customer, oneOff(12.6392 + 0.0890));
 
-        assertThat(quote.distanceMeters()).isBetween(15000L, 15999L);
+        assertThat(quote.distanceMeters()).isBetween(9_500L, 10_000L);
         assertThat(quote.canOrder()).isTrue();
-        assertThat(quote.deliveryFee().amountMinorUnits()).isBetween(1900L, 2000L);
+        assertThat(quote.deliveryFee().amountMinorUnits()).isBetween(1650L, 1700L);
     }
 
     @Test

@@ -10,6 +10,7 @@ class SocialSignInButton extends StatelessWidget {
     required this.foregroundColor,
     required this.onPressed,
     this.borderColor,
+    this.loading = false,
   });
 
   final String label;
@@ -18,6 +19,7 @@ class SocialSignInButton extends StatelessWidget {
   final Color foregroundColor;
   final Color? borderColor;
   final VoidCallback? onPressed;
+  final bool loading;
 
   static const _height = 54.0;
   static const _radius = 14.0;
@@ -31,7 +33,7 @@ class SocialSignInButton extends StatelessWidget {
       enabled: enabled,
       label: label,
       child: Opacity(
-        opacity: enabled ? 1 : 0.5,
+        opacity: enabled || loading ? 1 : 0.5,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onPressed,
@@ -46,7 +48,15 @@ class SocialSignInButton extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                SvgPicture.asset(logoAsset, width: _logoSize, height: _logoSize),
+                SizedBox.square(
+                  dimension: _logoSize,
+                  child: loading
+                      ? CircularProgressIndicator.adaptive(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation(foregroundColor),
+                        )
+                      : SvgPicture.asset(logoAsset),
+                ),
                 const SizedBox(width: 12),
                 Text(
                   label,
