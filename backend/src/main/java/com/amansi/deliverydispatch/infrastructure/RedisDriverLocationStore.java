@@ -8,7 +8,6 @@ import com.amansi.deliverydispatch.domain.LocationFixPolicy;
 import com.amansi.deliverydispatch.domain.NearbyDriver;
 import com.amansi.sharedkernel.GeoPoint;
 import org.springframework.data.geo.Distance;
-import org.springframework.data.geo.Point;
 import org.springframework.data.redis.connection.RedisGeoCommands;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;

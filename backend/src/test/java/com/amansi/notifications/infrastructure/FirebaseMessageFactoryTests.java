@@ -45,4 +45,13 @@ class FirebaseMessageFactoryTests {
         assertThat(json(PushPlatform.IOS, ACCEPTED))
             .contains("\"sound\":\"default\"").doesNotContain("time-sensitive").doesNotContain("apns-expiration");
     }
+
+    @Test
+    void aCallReachesAndroidWithoutAnyTextSoTheAppShowsItsOwnCallScreen() throws IOException {
+        var call = new PushMessage("", "", Map.of("type", "INCOMING_CALL", "callId", "1"), 45, PushAlertKind.SILENT);
+
+        assertThat(json(PushPlatform.ANDROID, call))
+            .contains("\"priority\":\"high\"").contains("\"ttl\":\"45s\"").contains("\"callId\":\"1\"")
+            .doesNotContain("\"notification\"").doesNotContain("\"title\"").doesNotContain("\"body\"");
+    }
 }

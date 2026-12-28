@@ -80,7 +80,7 @@ class OrderTrackingSheet extends ConsumerWidget {
               onCallRestaurant: restaurantPhone == null ? null : () => callPhone(context, ref, restaurantPhone),
               onContactRider: driver == null || tracking.stage.isClosed || !tracking.hasBeenPickedUp
                   ? null
-                  : () => contactRider(context, ref, orderId: order.id, phoneNumber: driver.phoneNumber),
+                  : () => contactRider(context, ref, orderId: order.id, driver: driver),
             ),
             if (tracking.showsDeliveryCode && code != null) ...[
               const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),

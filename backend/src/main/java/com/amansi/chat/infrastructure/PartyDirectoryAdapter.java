@@ -5,6 +5,8 @@ import com.amansi.chat.domain.PartyDirectory;
 import com.amansi.chat.domain.PartyProfile;
 import com.amansi.chat.domain.PartyRole;
 import com.amansi.customeridentity.application.CustomerProfileService;
+import com.amansi.customeridentity.application.CustomerStanding;
+import com.amansi.driveridentity.application.DriverCard;
 import com.amansi.driveridentity.application.DriverCardQueryService;
 import com.amansi.vendormanagement.application.BusinessIdentityQuery;
 import org.springframework.stereotype.Component;
@@ -13,6 +15,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 @Component
@@ -59,6 +62,15 @@ class PartyDirectoryAdapter implements PartyDirectory {
             profiles.put(Party.support(), new PartyProfile(Party.support(), SUPPORT_NAME, null));
         }
         return profiles;
+    }
+
+    @Override
+    public Optional<String> phoneNumberOf(Party party) {
+        return switch (party.role()) {
+            case CUSTOMER -> customers.standingOf(party.id()).map(CustomerStanding::phoneNumber);
+            case RIDER -> riders.find(party.id()).map(DriverCard::phoneNumber);
+            case VENDOR, SUPPORT -> Optional.empty();
+        };
     }
 
     private static List<UUID> idsOf(Collection<Party> parties, PartyRole role) {

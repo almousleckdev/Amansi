@@ -6,6 +6,7 @@ import '../models/chat_api_exception.dart';
 import '../state/chat_clock_provider.dart';
 import '../state/conversation_controller.dart';
 import '../strings/chat_strings.dart';
+import 'chat_call_button.dart';
 import 'chat_composer.dart';
 import 'chat_conversation_header.dart';
 import 'chat_error_view.dart';
@@ -35,6 +36,7 @@ class ChatConversationScreen extends ConsumerWidget {
                 typing: async.requireValue.counterpartTyping,
               )
             : const SizedBox.shrink(),
+        actions: [if (async.hasValue) ChatCallButton(conversation: async.requireValue.conversation)],
       ),
       body: async.when(
         loading: () => const ShimmerListView(itemCount: 6),

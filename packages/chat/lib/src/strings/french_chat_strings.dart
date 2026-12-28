@@ -88,6 +88,24 @@ class FrenchChatStrings extends ChatStrings {
   @override
   String get noOrderToChat => 'Passez une commande pour discuter avec ce restaurant.';
   @override
+  String get call => 'Appeler';
+  @override
+  String get callBack => 'Rappeler';
+  @override
+  String get outgoingCall => 'Appel sortant';
+  @override
+  String get incomingCall => 'Appel entrant';
+  @override
+  String get missedCall => 'Appel manqué';
+  @override
+  String get callAnswered => 'Répondu';
+  @override
+  String get callRejected => 'Refusé';
+  @override
+  String get callNoAnswer => 'Sans réponse';
+  @override
+  String get callFailed => 'Échec';
+  @override
   String pastOrders(int count) => 'Commandes passées ($count)';
   @override
   String orderLabel(String reference) => 'Commande $reference';

@@ -3,6 +3,7 @@ import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/widgets/error_retry_view.dart';
 import 'package:user_app/features/orders/presentation/widgets/order_tracking_body.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/orders/data/arrival_window_dto.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
@@ -17,6 +18,8 @@ import '../../../core/platform/support/fake_external_actions.dart';
 import '../support/arrival_clock.dart';
 import '../support/order_fixtures.dart';
 import '../support/orders_harness.dart';
+import 'package:amansi_calls/amansi_calls.dart';
+import 'package:amansi_calls/testing.dart';
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_chat/testing.dart';
 import '../../../support/chat_test_overrides.dart';
@@ -33,6 +36,7 @@ void main() {
     ArrivalWindowDto? estimatedArrival,
     DateTime? expediteRequestedAt,
     FakeChatApi? chat,
+    FakeCallApi? calls,
   }) async {
     tester.view.physicalSize = const Size(1170, 3600);
     tester.view.devicePixelRatio = 3;
@@ -46,7 +50,10 @@ void main() {
       harness.app(
         const OrderTrackingScreen(orderId: 'order-1'),
         platform: platform,
-        overrides: chatTestOverrides(api: chat),
+        overrides: [
+          ...chatTestOverrides(api: chat),
+          ...callTestOverrides(api: calls),
+        ],
       ),
     );
     await tester.pumpAndSettle();
@@ -172,17 +179,30 @@ void main() {
     expect(actions.calls, ['+22370000009', '+22370000042']);
   });
 
-  testWidgets('the rider can also be messaged by SMS', (tester) async {
+  testWidgets('the rider is called inside the app and never by SMS', (tester) async {
     final actions = FakeExternalActions();
-    await open(tester, status: OrderStatus.readyForPickup, delivery: DeliveryStatus.pickedUp, actions: actions);
+    final calls = FakeCallApi();
+    final chat = FakeChatApi()..detail = chatConversation(id: 'rider-chat', counterpartRole: ChatRole.rider);
+    await open(
+      tester,
+      status: OrderStatus.readyForPickup,
+      delivery: DeliveryStatus.pickedUp,
+      actions: actions,
+      chat: chat,
+      calls: calls,
+    );
+    final container = ProviderScope.containerOf(tester.element(find.byType(OrderTrackingScreen)));
+    await container.read(callAvailabilityProvider.notifier).refresh();
 
     await tester.tap(find.text('Message livreur'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Envoyer un SMS'));
-    await tester.pump();
+    expect(find.text('Envoyer un SMS'), findsNothing);
+    await tester.tap(find.text('Appeler le livreur'));
+    await tester.pumpAndSettle();
 
-    expect(actions.messaged, ['+22370000042']);
+    expect(calls.requests, contains('start:rider-chat'));
     expect(actions.calls, isEmpty);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('the rider can be chatted with inside the app', (tester) async {

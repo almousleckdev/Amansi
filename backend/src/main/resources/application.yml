@@ -27,6 +27,8 @@ spring:
     redis:
       host: localhost
       port: 6379
+      timeout: 3s
+      connect-timeout: 3s
   modulith:
     moments:
       enabled: false
@@ -39,6 +41,13 @@ amansi:
     token-secret: ${AMANSI_REFERRAL_TOKEN_SECRET:}
   dispatch:
     arrival-radius-meters: ${AMANSI_ARRIVAL_RADIUS_METERS:200}
+    hide-phone-numbers: ${AMANSI_HIDE_PHONE_NUMBERS:false}
+  calls:
+    enabled: ${AMANSI_CALLS_ENABLED:false}
+  livekit:
+    url: ${AMANSI_LIVEKIT_URL:}
+    api-key: ${AMANSI_LIVEKIT_API_KEY:}
+    api-secret: ${AMANSI_LIVEKIT_API_SECRET:}
   routing:
     provider: ${AMANSI_ROUTING_PROVIDER:osrm}
     google-api-key: ${AMANSI_GOOGLE_ROUTES_API_KEY:}
@@ -73,6 +82,10 @@ amansi:
   push:
     firebase-credentials-path: ${AMANSI_FIREBASE_CREDENTIALS_PATH:}
     firebase-credentials-json: ${AMANSI_FIREBASE_CREDENTIALS_JSON:}
+    apple:
+      key: ${AMANSI_APNS_KEY:}
+      key-id: ${AMANSI_APNS_KEY_ID:}
+      team-id: ${AMANSI_APNS_TEAM_ID:}
   mail:
     host: ${AMANSI_MAIL_HOST:}
     port: ${AMANSI_MAIL_PORT:587}

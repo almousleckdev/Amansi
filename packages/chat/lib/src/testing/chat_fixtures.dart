@@ -14,6 +14,7 @@ ChatMessage chatMessage({
   ChatMessageKind kind = ChatMessageKind.text,
   String? imageUrl,
   ChatVoiceNote? voice,
+  ChatCallNote? call,
   String? orderReference,
 }) => ChatMessage(
   id: 'm-$sequence',
@@ -25,6 +26,7 @@ ChatMessage chatMessage({
   body: body,
   imageUrl: imageUrl,
   voice: voice,
+  call: call,
   createdAt: createdAt ?? chatNow.add(Duration(minutes: sequence)),
   clientMessageId: clientMessageId ?? 'client-$sequence',
   status: status,

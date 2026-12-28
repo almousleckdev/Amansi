@@ -7,12 +7,13 @@ import '../../../../core/map/map_route_point.dart';
 import '../../../../core/network/api_error_localizer.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/driver_position_provider.dart';
-import '../../../../core/providers/external_actions_provider.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../support/presentation/providers/support_contacts_provider.dart';
 import '../../data/delivery_dto.dart';
 import '../../data/delivery_status.dart';
+import '../actions/call_customer_action.dart';
+import '../actions/call_phone_action.dart';
 import '../providers/current_delivery_controller.dart';
 import '../providers/presence_controller.dart';
 import '../widgets/active_delivery_header.dart';
@@ -43,14 +44,6 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
   bool _finishing = false;
   double _sheetFraction = _initialSheetFraction;
 
-  Future<void> _call(String? phoneNumber) async {
-    if (phoneNumber == null) return;
-    final opened = await ref.read(externalActionsProvider).call(phoneNumber);
-    if (!opened && mounted) {
-      showAmansiMessage(context, AppLocalizations.of(context).callFailed, tone: AmansiMessageTone.error);
-    }
-  }
-
   Future<void> _chat(DeliveryDto delivery, ChatRole counterpart) async {
     final orderId = delivery.orderId;
     if (orderId == null) return;
@@ -67,7 +60,7 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
       if (mounted) showAmansiMessage(context, l10n.supportPhoneUnavailable, tone: AmansiMessageTone.warning);
       return;
     }
-    await _call(phone);
+    if (mounted) await callPhone(context, ref, phone);
   }
 
   Future<void> _chatSupport() async {
@@ -202,6 +195,7 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
                   child: LayoutBuilder(
                     builder: (context, constraints) {
                       final bottomInset = constraints.maxHeight * _sheetFraction;
+                      final restaurantPhone = current.pickup.phoneNumber;
                       return NotificationListener<DraggableScrollableNotification>(
                         onNotification: (notification) {
                           setState(() => _sheetFraction = notification.extent);
@@ -229,12 +223,10 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
                                 busy: _busy,
                                 onPrimaryAction: () => _primaryAction(current),
                                 onGiveUp: _giveUp,
-                                onCallRestaurant: current.pickup.phoneNumber == null
+                                onCallRestaurant: restaurantPhone == null
                                     ? null
-                                    : () => _call(current.pickup.phoneNumber),
-                                onCallCustomer: current.dropoff.recipientPhone == null
-                                    ? null
-                                    : () => _call(current.dropoff.recipientPhone),
+                                    : () => callPhone(context, ref, restaurantPhone),
+                                onCallCustomer: () => callCustomer(context, ref, current),
                                 onChatRestaurant: current.orderId == null
                                     ? null
                                     : () => _chat(current, ChatRole.vendor),

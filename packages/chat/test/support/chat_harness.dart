@@ -15,7 +15,10 @@ class ChatHarness {
   int _id = 0;
   DateTime now = chatNow.add(const Duration(hours: 3));
 
+  List<Override> extra = const [];
+
   List<Override> get overrides => [
+    ...extra,
     chatApiProvider.overrideWithValue(api),
     chatSocketProvider.overrideWithValue(socket),
     chatSelfRoleProvider.overrideWithValue(ChatRole.customer),

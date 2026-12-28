@@ -21,12 +21,13 @@ public record TrackingResponse(
     Map<String, Instant> reachedAt,
     List<RoutePointResponse> route) {
 
-    static TrackingResponse from(CustomerDeliveryView view) {
+    static TrackingResponse from(CustomerDeliveryView view, ContactNumbers numbers) {
         var task = view.task();
         return new TrackingResponse(
-            task.id(), task.status().name(), view.deliveryCode(), DriverSummaryResponse.from(view.driver()),
+            task.id(), task.status().name(), view.deliveryCode(), DriverSummaryResponse.from(view.driver(), numbers),
             PositionResponse.from(view.driverPosition()), LegResponse.from(view.remainingLeg()),
-            ArrivalWindowResponse.from(view.arrival()), PickupResponse.from(task), DropoffResponse.from(task),
+            ArrivalWindowResponse.from(view.arrival()), PickupResponse.from(task),
+            DropoffResponse.from(task, task.dropoff().recipientPhone()),
             DeliveryTimeline.of(task), RoadRouteMapper.pointsOf(view.route()));
     }
 }

@@ -183,4 +183,13 @@ class ChatMessagingIntegrationTests extends ChatTestBase {
         postAs(customer, conversationPath() + "/messages", text(UUID.randomUUID(), "one too many"))
             .andExpect(status().isTooManyRequests());
     }
+
+    @Test
+    void aPersonCannotWriteACallEntry() throws Exception {
+        var forged = "{\"clientMessageId\":\"%s\",\"kind\":\"CALL\",\"body\":\"Appel vocal\"}".formatted(UUID.randomUUID());
+
+        postAs(customer, conversationPath() + "/messages", forged).andExpect(status().isBadRequest());
+
+        assertThat(read(getAs(customer, conversationPath() + "/messages")).get("items")).isEmpty();
+    }
 }

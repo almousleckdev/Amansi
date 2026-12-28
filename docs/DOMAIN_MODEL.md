@@ -801,3 +801,42 @@ API (customer): `GET /api/v1/customer/orders/{id}/tip` (eligibility and the exis
 
 **[OPEN]** The amount limits, the 24-hour window and the no-refund rule are the confirmed or proposed defaults of 2026-10-10 (see `PRODUCT_REQUIREMENTS.md` section 7). Whether a tip dispute may be refunded by an admin is not decided.
 
+## 26. Voice Calls
+
+Approved 2026-12-28; the full specification is `docs/superpowers/specs/2026-12-28-in-app-voice-calls-design.md`. The backend rules, the LiveKit rooms and the backend side of ringing exist, and so do the call screens and the ringing inside the customer and rider apps (`packages/calls`). Everything is switched off (`amansi.calls.enabled`): the apps show no call button until `GET /availability` says calls work.
+
+A **VoiceCall** belongs to one Customer↔Driver conversation. Attributes: id, `conversation_id`, order reference, caller and callee, client call id (idempotency), status, end reason, times (created, answered, connected, ended) and a deadline while live. No phone number and no audio is stored.
+
+Lifecycle: `RINGING` -> `CONNECTING` (accepted) -> `CONNECTED` -> `ENDED`. End reasons: `REJECTED`, `MISSED`, `CANCELLED`, `FAILED`, `HUNG_UP`, `TIME_LIMIT`, `ORDER_ENDED`, `CONNECTION_LOST`.
+
+Rules:
+- A call is allowed exactly when a message may be sent in that conversation: after pickup, with the assigned rider, until the order ends. Checked when the call starts and again when it is accepted.
+- Ringing lasts at most 45 seconds, connecting 20 seconds and the call 180 seconds. The backend enforces them.
+- A person is in at most one live call (`409 CALL_BUSY`), enforced by a primary key.
+- At most 5 calls per 10 minutes per person and conversation (`429`). Repeating a start with the same client call id returns the same call.
+- The end of the order ends a live call at once. A finished call is written once into the conversation, in the same transaction.
+- Calls are erased with the account of either person.
+- An accepted call has one LiveKit room, named after the call, for two people. A join key opens that room only, for one person's microphone, for 60 seconds, and at most 10 are given per minute. A key is never given while the call rings or after it ends (`409 CALL_NOT_JOINABLE`).
+- A LiveKit event is only a hint: the backend asks LiveKit who is in the room and decides. The 180 seconds count from the moment the second person reached the room, usually a moment before both have sound.
+- When the backend learns that somebody is missing, the call ends after 20 seconds without them (`CONNECTION_LOST`). A short network cut does not end it.
+- Every end closes the room; while LiveKit does not answer, the backend tries again every 5 seconds. When LiveKit did not answer while a room was being opened, the close is sent 10 seconds later, in case the room was created late. The people are free at once.
+- An account rings on one phone, the last one that registered it (`notifications.call_device`). It rings only while the sign-in it was registered with is the current one, so a phone that was signed out, or replaced by a sign-in on another phone, stops ringing at once. Without such a phone the start answers `409 CALL_NOT_SUPPORTED`, and the attempt is not counted as a call.
+- Ringing starts after the call is stored, by a push (Android: Firebase data message; iPhone: Apple VoIP push sent directly by the backend) and by a live update. A push holds only its type, the call id and the end of the ringing. A call that is already over is not rung.
+- When a call ends before an answer, the other phone is told by the live update, and an Android phone also by a push. An iPhone gets no stop push, because Apple requires every VoIP push to show a call.
+- A push or live update is sent after the commit, away from the request, and is never stored to be sent later. One that is slow or fails never changes or delays the call. If the call ends while its push is on its way, the stop message is sent again after it.
+
+In the apps:
+- The backend decides everything; a push, a live update or the sound connection is only a reason to read the call again. The apps also ask every 3 seconds (10 while talking) and close a call by themselves 5 seconds after its limit when the backend cannot be reached.
+- A phone rings while the person is signed in and notifications are on in the app. iPhone always uses Apple's own call screen; Android shows the system call notice and, when the app is open, also our screen with answer and decline.
+- The microphone is asked for once, when calls become available, because the question cannot be shown on a locked phone. Without it no call starts, and an answered call is declined with an explanation.
+- When both people call at the same moment, one call wins and the other phone shows it as an incoming call.
+- The call screen shows the name and, until the call is answered, the hidden number of the other person (`7******8`).
+- Pressing "call" on an order calls in the app. The ordinary phone call is offered only when that is not possible (calls switched off, the other app too old, no internet) and the app holds a complete number. SMS between customer and rider no longer exists. Calling the restaurant, support and emergency services stays an ordinary call.
+- After a call nobody answered, or that failed, the rider app offers Naddina Support for 10 seconds.
+- The screen has mute, speaker and hang up, tells the person 15 seconds before the limit, and cannot be hidden while the call runs. Voice messages neither play nor record during a call.
+
+Phone numbers:
+- `AMANSI_HIDE_PHONE_NUMBERS=true` makes every rider and customer answer about a delivery carry `7******8` instead of the other person's number: first and last digit of the local number, no country code. It is off by default; the Project Owner switches it on after most people have updated, because an older app would dial the hidden number.
+- The customer keeps seeing the recipient number they entered. The restaurant and the admin panel keep the full number. A call answer always carries the hidden number.
+
+API, under `/api/v1/customer/calls` and `/api/v1/driver/calls`: `POST /`, `GET /active`, `GET /{id}`, `POST /{id}/accept`, `POST /{id}/reject`, `POST /{id}/hang-up`, `POST /{id}/join-key`, `GET /availability` (whether calls work, and the live topic of this person). The phone is registered with `PUT` and `DELETE /api/v1/{customer|driver}/devices/call-token` (`platform`, `token`, and for an iPhone `environment`: `SANDBOX` or `PRODUCTION`). Live updates (`CALL_CHANGED`: call id, conversation id, status, end reason) arrive on `/topic/calls.party.<ROLE>.<id>` over the chat connection. LiveKit sends its events to `POST /api/v1/webhooks/livekit`; the signature and the checksum of the body are verified.

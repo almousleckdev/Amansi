@@ -20,7 +20,7 @@ public record AdminDeliveryResponse(
     int deliveryCodeFailures,
     boolean codeLocked,
     PickupResponse pickup,
-    DropoffResponse dropoff,
+    AdminDropoffResponse dropoff,
     Money deliveryFee,
     Money driverEarning,
     Instant createdAt,
@@ -30,7 +30,7 @@ public record AdminDeliveryResponse(
         return new AdminDeliveryResponse(
             task.id(), task.orderId(), task.businessId(), task.customerId(), task.orderReference(),
             task.status().name(), task.driverId(), task.offersMade(), task.deliveryCodeFailures(),
-            task.isCodeLocked(maxCodeFailures), PickupResponse.from(task), DropoffResponse.from(task),
+            task.isCodeLocked(maxCodeFailures), PickupResponse.from(task), AdminDropoffResponse.from(task.dropoff()),
             task.deliveryFee(), task.driverEarning(), task.createdAt(), DeliveryTimeline.of(task));
     }
 }

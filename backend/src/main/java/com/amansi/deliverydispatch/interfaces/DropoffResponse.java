@@ -23,13 +23,10 @@ public record DropoffResponse(
             Math.round(dropoff.point().longitude() * COARSE_GRID) / COARSE_GRID);
     }
 
-    static DropoffResponse from(DeliveryTask task) {
+    static DropoffResponse from(DeliveryTask task, @Nullable String recipientPhone) {
         var dropoff = task.dropoff();
-        var address = Stream.of(dropoff.buildingDetails(), dropoff.street(), dropoff.neighborhood(), dropoff.city())
-            .filter(Objects::nonNull)
-            .collect(Collectors.joining(", "));
         return new DropoffResponse(
-            dropoff.landmark(), address, dropoff.note(), dropoff.recipientName(), dropoff.recipientPhone(),
+            dropoff.landmark(), dropoff.address(), dropoff.note(), dropoff.recipientName(), recipientPhone,
             dropoff.point().latitude(), dropoff.point().longitude());
     }
 }

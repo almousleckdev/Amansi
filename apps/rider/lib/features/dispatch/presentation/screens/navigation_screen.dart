@@ -9,6 +9,8 @@ import '../../../../core/providers/driver_position_provider.dart';
 import '../../../../core/platform/map_destination.dart';
 import '../../../../core/providers/external_actions_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../actions/call_customer_action.dart';
+import '../actions/call_phone_action.dart';
 import '../providers/current_delivery_controller.dart';
 import '../providers/presence_controller.dart';
 import '../widgets/delivery_map_data_factory.dart';
@@ -19,14 +21,6 @@ class NavigationScreen extends ConsumerWidget {
   const NavigationScreen({super.key});
 
   static const _headerHeight = 56.0;
-
-  Future<void> _call(BuildContext context, WidgetRef ref, String? phoneNumber) async {
-    if (phoneNumber == null) return;
-    final opened = await ref.read(externalActionsProvider).call(phoneNumber);
-    if (!opened && context.mounted) {
-      showAmansiMessage(context, AppLocalizations.of(context).callFailed, tone: AmansiMessageTone.error);
-    }
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,6 +35,7 @@ class NavigationScreen extends ConsumerWidget {
         ? null
         : MapRoutePoint(latitude: reported.latitude, longitude: reported.longitude);
     final toCustomer = delivery.status.headsToCustomer;
+    final restaurantPhone = delivery.pickup.phoneNumber;
     final title = toCustomer ? l10n.enRouteToCustomerTitle : l10n.enRouteToRestaurantTitle;
     final (destinationLatitude, destinationLongitude) = toCustomer
         ? (delivery.dropoff.latitude, delivery.dropoff.longitude)
@@ -103,8 +98,11 @@ class NavigationScreen extends ConsumerWidget {
             ),
             NavigationPartyCard(
               delivery: delivery,
-              onCall: () =>
-                  _call(context, ref, toCustomer ? delivery.dropoff.recipientPhone : delivery.pickup.phoneNumber),
+              onCall: toCustomer
+                  ? () => callCustomer(context, ref, delivery)
+                  : restaurantPhone == null
+                  ? null
+                  : () => callPhone(context, ref, restaurantPhone),
             ),
           ],
         ),

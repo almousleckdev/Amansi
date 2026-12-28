@@ -2,8 +2,10 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
 import '../models/chat_message.dart';
+import '../models/chat_message_kind.dart';
 import '../state/conversation_state.dart';
 import '../strings/chat_strings.dart';
+import 'chat_call_entry.dart';
 import 'chat_day_separator.dart';
 import 'chat_message_bubble.dart';
 import 'chat_order_separator.dart';
@@ -85,11 +87,17 @@ class _ChatMessageListState extends State<ChatMessageList> {
     for (var index = 0; index < messages.length; index++) {
       final message = messages[index];
       widgets.add(
-        ChatMessageBubble(
-          key: ValueKey(message.clientMessageId),
-          message: message,
-          onRetry: () => widget.onRetry(message.clientMessageId),
-        ),
+        message.kind == ChatMessageKind.call
+            ? ChatCallEntry(
+                key: ValueKey(message.clientMessageId),
+                message: message,
+                conversation: widget.state.conversation,
+              )
+            : ChatMessageBubble(
+                key: ValueKey(message.clientMessageId),
+                message: message,
+                onRetry: () => widget.onRetry(message.clientMessageId),
+              ),
       );
       final nextDay = index == 0 || !ChatTimeFormat.sameDay(messages[index - 1].createdAt, message.createdAt);
       final reference = message.orderReference;

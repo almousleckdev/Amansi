@@ -1089,8 +1089,6 @@
   "trackingExpedite": "Accélérer",
   "trackingChatRider": "Message livreur",
   "trackingCallRider": "Appeler le livreur",
-  "trackingSmsRider": "Envoyer un SMS",
-  "trackingSmsFailed": "Impossible d'ouvrir les messages",
   "trackingExpediteSent": "Le restaurant sait que vous êtes pressé",
   "trackingExpediteAlreadySent": "Vous avez déjà demandé au restaurant de se dépêcher",
   "trackingEditAddressTitle": "Modifier les détails de livraison",

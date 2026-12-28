@@ -1,3 +1,5 @@
+import 'chat_call_note.dart';
+import 'chat_call_outcome.dart';
 import 'chat_message_kind.dart';
 import 'chat_message_status.dart';
 import 'chat_role.dart';
@@ -17,6 +19,7 @@ class ChatMessage {
     this.body,
     this.imageUrl,
     this.voice,
+    this.call,
     this.status = ChatMessageStatus.sent,
     this.sendState = ChatSendState.sent,
     this.localImagePath,
@@ -35,6 +38,7 @@ class ChatMessage {
       body: json['body'] as String?,
       imageUrl: json['imageUrl'] as String?,
       voice: ChatVoiceNote.fromJson(json),
+      call: ChatCallNote.fromJson(json),
       createdAt: DateTime.parse(json['createdAt'] as String),
       clientMessageId: json['clientMessageId'] as String,
       status: ChatMessageStatus.parse(json['status'] as String?),
@@ -75,6 +79,7 @@ class ChatMessage {
   final String? body;
   final String? imageUrl;
   final ChatVoiceNote? voice;
+  final ChatCallNote? call;
   final DateTime createdAt;
   final String clientMessageId;
   final ChatMessageStatus status;
@@ -83,6 +88,10 @@ class ChatMessage {
   final String? orderReference;
 
   bool get isConfirmed => sequence != null;
+
+  bool get isMissedCall => !mine && call?.outcome == ChatCallOutcome.missed;
+
+  bool get needsAttention => !mine && (kind != ChatMessageKind.call || isMissedCall);
 
   ChatMessage copyWith({ChatMessageStatus? status, ChatSendState? sendState}) => ChatMessage(
     id: id,
@@ -96,6 +105,7 @@ class ChatMessage {
     body: body,
     imageUrl: imageUrl,
     voice: voice,
+    call: call,
     status: status ?? this.status,
     sendState: sendState ?? this.sendState,
     localImagePath: localImagePath,

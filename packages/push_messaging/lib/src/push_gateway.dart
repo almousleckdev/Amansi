@@ -14,5 +14,7 @@ abstract class PushGateway {
 
   Stream<PushTap> get arrivals;
 
+  Stream<Map<String, dynamic>> get callArrivals;
+
   Future<void> deleteToken();
 }

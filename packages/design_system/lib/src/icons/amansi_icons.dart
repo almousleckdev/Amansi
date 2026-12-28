@@ -75,12 +75,18 @@ class AmansiIcons {
   static const refresh = AmansiIconData(Icons.refresh);
   static const starOutline = AmansiIconData(Icons.star_border);
   static const microphone = AmansiIconData(Icons.mic_none_outlined);
+  static const microphoneOff = AmansiIconData(Icons.mic_off_outlined);
+  static const speaker = AmansiIconData(Icons.volume_up_outlined);
+  static const endCall = AmansiIconData(Icons.call_end);
+  static const outgoingCall = AmansiIconData(Icons.call_made);
+  static const incomingCall = AmansiIconData(Icons.call_received);
+  static const missedCall = AmansiIconData(Icons.call_missed);
   static const play = AmansiIconData(Icons.play_arrow_rounded);
   static const pause = AmansiIconData(Icons.pause_rounded);
 
   static const all = <AmansiIconData>[
     home, explore, orders, profile, settings, chevronRight, error, warning, close, add, back, search, edit, help, history,
     favorite, favoriteFilled, chat, send, attach, gift, language, support, review, place, locationOn, locationOff, myLocation, camera,
-    photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, partner, delete, share, phone, directions, calendar, time, guests, check, card, mobileMoney, note, info, cart, star, starOutline, notifications, deliveries, wallet, logout, shield, chevronUp, chevronDown, chart, refresh, microphone, play, pause,
+    photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, partner, delete, share, phone, directions, calendar, time, guests, check, card, mobileMoney, note, info, cart, star, starOutline, notifications, deliveries, wallet, logout, shield, chevronUp, chevronDown, chart, refresh, microphone, microphoneOff, speaker, endCall, outgoingCall, incomingCall, missedCall, play, pause,
   ];
 }

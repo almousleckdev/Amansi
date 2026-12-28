@@ -1,3 +1,4 @@
+import 'package:amansi_calls/testing.dart';
 import 'package:amansi_chat/testing.dart';
 import 'package:amansi_push/testing.dart';
 import 'dart:async';
@@ -49,6 +50,7 @@ class RiderTestApp {
   DateTime now = testNow;
   final FakeExternalActions external = FakeExternalActions();
   final FakeChatApi chatApi = FakeChatApi();
+  final FakeCallApi callApi = FakeCallApi();
   final FakeChatSocket chatSocket = FakeChatSocket();
   final FakePushGateway pushGateway = FakePushGateway();
   final FakePushTokenApi pushApi = FakePushTokenApi();
@@ -57,6 +59,7 @@ class RiderTestApp {
 
   List<Override> get overrides => [
     ...chatTestOverrides(api: chatApi, socket: chatSocket),
+    ...callTestOverrides(api: callApi),
     dispatchRepositoryProvider.overrideWithValue(repository),
     earningsRepositoryProvider.overrideWithValue(earnings),
     profileRepositoryProvider.overrideWithValue(profile),

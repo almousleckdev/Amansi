@@ -18,8 +18,12 @@ class MessageTests {
     }
 
     private static Message message(MessageKind kind, String body, String imageUrl, VoiceNote voice) {
+        return message(kind, body, imageUrl, voice, null);
+    }
+
+    private static Message message(MessageKind kind, String body, String imageUrl, VoiceNote voice, CallNote call) {
         return new Message(
-            UUID.randomUUID(), UUID.randomUUID(), 1, SENDER, SENDER.id(), UUID.randomUUID(), kind, body, imageUrl, voice,
+            UUID.randomUUID(), UUID.randomUUID(), 1, SENDER, SENDER.id(), UUID.randomUUID(), kind, body, imageUrl, voice, call,
             Instant.parse("2026-10-08T12:00:00Z"), null, null);
     }
 
@@ -59,5 +63,16 @@ class MessageTests {
         assertThat(new VoiceNote("u", Duration.ofMinutes(2))).isNotNull();
         assertThatThrownBy(() -> new VoiceNote("u", Duration.ofMillis(999))).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new VoiceNote("u", Duration.ofMillis(120_001))).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void aCallMessageNeedsACallAndNothingElseMayCarryOne() {
+        var call = new CallNote(CallOutcome.MISSED, null);
+
+        assertThat(message(MessageKind.CALL, "Appel vocal", null, null, call).call()).isEqualTo(call);
+        assertThatThrownBy(() -> message(MessageKind.CALL, "Appel vocal", null, null, null))
+            .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> message(MessageKind.TEXT, "Hello", null, null, call))
+            .isInstanceOf(IllegalArgumentException.class);
     }
 }

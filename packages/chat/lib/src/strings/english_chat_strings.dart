@@ -87,6 +87,24 @@ class EnglishChatStrings extends ChatStrings {
   @override
   String get noOrderToChat => 'Place an order to chat with this restaurant.';
   @override
+  String get call => 'Call';
+  @override
+  String get callBack => 'Call back';
+  @override
+  String get outgoingCall => 'Outgoing call';
+  @override
+  String get incomingCall => 'Incoming call';
+  @override
+  String get missedCall => 'Missed call';
+  @override
+  String get callAnswered => 'Answered';
+  @override
+  String get callRejected => 'Declined';
+  @override
+  String get callNoAnswer => 'No answer';
+  @override
+  String get callFailed => 'Failed';
+  @override
   String pastOrders(int count) => 'Past orders ($count)';
   @override
   String orderLabel(String reference) => 'Order $reference';

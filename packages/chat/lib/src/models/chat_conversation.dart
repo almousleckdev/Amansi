@@ -1,5 +1,6 @@
 import 'chat_counterpart.dart';
 import 'chat_message.dart';
+import 'chat_role.dart';
 
 class ChatConversation {
   const ChatConversation({
@@ -53,6 +54,9 @@ class ChatConversation {
   final DateTime? lastMessageAt;
 
   bool get isPastOrder => ended && !isSupport && orderReference != null;
+
+  bool get canCall =>
+      canSend && !isSupport && (counterpart.role == ChatRole.rider || counterpart.role == ChatRole.customer);
 
   ChatConversation copyWith({
     bool? ended,

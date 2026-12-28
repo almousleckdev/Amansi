@@ -35,7 +35,8 @@ Chat is its own bounded context. It is not part of Notifications: a chat message
 
 ## Messages
 
-- `TEXT` (1 to 2000 characters after trimming), `IMAGE` (an uploaded image with an optional caption) and `VOICE` (one recording, no text). Messages are immutable and never deleted: the table is append-only for the application role, which is also the audit trail (sender role, sender account, time).
+- `TEXT` (1 to 2000 characters after trimming), `IMAGE` (an uploaded image with an optional caption) and `VOICE` (one recording, no text). `CALL` is a finished voice call with its outcome (`ANSWERED`, `REJECTED`, `MISSED`, `FAILED`) and, when answered, its duration; only the platform writes it, a client that sends it gets `400`, and only a missed call counts as unread. Messages are immutable and never deleted: the table is append-only for the application role, which is also the audit trail (sender role, sender account, time).
+- In the apps a `CALL` is a small line in the conversation with "Call back", and the call button sits in the header of a customer–rider conversation. Both are hidden when calls are unavailable or the conversation is closed.
 - Order inside a conversation is the `sequence`, allocated under a row lock on the conversation, so it is gapless and strictly increasing.
 - Idempotency: the client generates `clientMessageId` for every message. Sending the same id again returns the stored message (`200` instead of `201`) and nothing is sent twice, even after the conversation ended or during a retry after a network drop.
 - Status of your own messages: `SENT`, `DELIVERED` (the other side was connected, or has fetched it) and `READ` (the other side marked it read). Replying counts as having read everything before.

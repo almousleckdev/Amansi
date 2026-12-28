@@ -1,5 +1,7 @@
 package com.amansi.chat.infrastructure;
 
+import com.amansi.chat.domain.CallNote;
+import com.amansi.chat.domain.CallOutcome;
 import com.amansi.chat.domain.Message;
 import com.amansi.chat.domain.MessageKind;
 import com.amansi.chat.domain.MessageRepository;
@@ -29,14 +31,14 @@ class JdbcMessageRepository implements MessageRepository {
 
     private static final String COLUMNS = """
         id, conversation_id, sequence, sender_role, sender_id, sender_account_id, client_message_id, kind, body, image_url,
-        voice_url, voice_duration_ms, created_at, order_id, order_reference
+        voice_url, voice_duration_ms, call_outcome, call_duration_ms, created_at, order_id, order_reference
         """;
     private static final RowMapper<Message> MAPPER = (rs, rowNum) -> new Message(
         rs.getObject("id", UUID.class), rs.getObject("conversation_id", UUID.class), rs.getLong("sequence"),
         new Party(PartyRole.valueOf(rs.getString("sender_role")), rs.getObject("sender_id", UUID.class)),
         rs.getObject("sender_account_id", UUID.class), rs.getObject("client_message_id", UUID.class),
         MessageKind.valueOf(rs.getString("kind")), rs.getString("body"), rs.getString("image_url"),
-        voiceOf(rs),
+        voiceOf(rs), callOf(rs),
         rs.getTimestamp("created_at").toInstant(), rs.getObject("order_id", UUID.class), rs.getString("order_reference"));
 
     private final JdbcTemplate jdbc;
@@ -50,16 +52,18 @@ class JdbcMessageRepository implements MessageRepository {
     @Override
     public void insert(Message message) {
         var voice = message.voice();
+        var call = message.call();
         jdbc.update("""
             insert into chat.message (
                 id, conversation_id, sequence, sender_role, sender_id, sender_account_id, client_message_id, kind, body,
-                image_url, voice_url, voice_duration_ms, created_at, order_id, order_reference)
-            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                image_url, voice_url, voice_duration_ms, call_outcome, call_duration_ms, created_at, order_id, order_reference)
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             message.id(), message.conversationId(), message.sequence(), message.sender().role().name(),
             message.sender().id(), message.senderAccountId(), message.clientMessageId(), message.kind().name(),
             message.body(), message.imageUrl(), voice == null ? null : voice.url(),
-            voice == null ? null : voice.duration().toMillis(), Timestamp.from(message.createdAt()), message.orderId(),
+            voice == null ? null : voice.duration().toMillis(), call == null ? null : call.outcome().name(),
+            call == null || call.duration() == null ? null : call.duration().toMillis(), Timestamp.from(message.createdAt()), message.orderId(),
             message.orderReference());
     }
 
@@ -99,6 +103,15 @@ class JdbcMessageRepository implements MessageRepository {
             new MapSqlParameterSource("ids", conversationIds), MAPPER)
             .forEach(message -> latest.put(message.conversationId(), message));
         return latest;
+    }
+
+    private static @Nullable CallNote callOf(ResultSet rs) throws SQLException {
+        var outcome = rs.getString("call_outcome");
+        if (outcome == null) {
+            return null;
+        }
+        var durationMs = rs.getObject("call_duration_ms", Integer.class);
+        return new CallNote(CallOutcome.valueOf(outcome), durationMs == null ? null : Duration.ofMillis(durationMs));
     }
 
     private static @Nullable VoiceNote voiceOf(ResultSet rs) throws SQLException {

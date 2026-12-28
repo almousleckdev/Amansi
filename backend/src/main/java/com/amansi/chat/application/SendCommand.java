@@ -7,4 +7,10 @@ import java.util.UUID;
 
 public record SendCommand(
     UUID clientMessageId, MessageKind kind, @Nullable String body, @Nullable UUID imageId, @Nullable UUID voiceId) {
+
+    public SendCommand {
+        if (kind == MessageKind.CALL) {
+            throw new IllegalArgumentException("a call entry is written by the platform");
+        }
+    }
 }

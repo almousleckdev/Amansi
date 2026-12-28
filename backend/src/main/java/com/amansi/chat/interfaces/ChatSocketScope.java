@@ -1,8 +1,11 @@
 package com.amansi.chat.interfaces;
 
-final class ChatSocketScope {
+import org.springframework.modulith.NamedInterface;
 
-    static final String NAME = "chat";
+@NamedInterface
+public final class ChatSocketScope {
+
+    public static final String NAME = "chat";
 
     private ChatSocketScope() {
     }

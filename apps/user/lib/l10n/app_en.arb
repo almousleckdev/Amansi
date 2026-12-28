@@ -937,8 +937,6 @@
   "trackingExpedite": "Speed up",
   "trackingChatRider": "Message rider",
   "trackingCallRider": "Call the rider",
-  "trackingSmsRider": "Send an SMS",
-  "trackingSmsFailed": "Could not open messages",
   "trackingExpediteSent": "The restaurant knows you are in a hurry",
   "trackingExpediteAlreadySent": "You already asked the restaurant to hurry",
   "trackingEditAddressTitle": "Edit delivery details",

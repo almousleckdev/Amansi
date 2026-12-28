@@ -26,11 +26,12 @@ public record DeliveryResponse(
     @Nullable String restaurantLogoUrl,
     @Nullable String customerPhotoUrl) {
 
-    static DeliveryResponse from(DriverDeliveryView view) {
+    static DeliveryResponse from(DriverDeliveryView view, ContactNumbers numbers) {
         var task = view.task();
         return new DeliveryResponse(
             task.id(), task.orderId(), task.orderReference(), task.status().name(), task.itemCount(), PickupResponse.from(task),
-            DropoffResponse.from(task), task.deliveryFee(), task.driverEarning(), LegResponse.from(view.remaining()),
+            DropoffResponse.from(task, numbers.shown(task.dropoff().recipientPhone())), task.deliveryFee(),
+            task.driverEarning(), LegResponse.from(view.remaining()),
             LegResponse.from(view.delivery()), DeliveryTimeline.of(task), RoadRouteMapper.pointsOf(view.route()),
             view.pictures().restaurantLogoUrl(), view.pictures().customerPhotoUrl());
     }

@@ -14,14 +14,16 @@ import java.util.UUID;
 public class CustomerDeliveryController {
 
     private final CustomerDeliveryService service;
+    private final ContactNumbers numbers;
 
-    public CustomerDeliveryController(CustomerDeliveryService service) {
+    public CustomerDeliveryController(CustomerDeliveryService service, ContactNumbers numbers) {
         this.service = service;
+        this.numbers = numbers;
     }
 
     @GetMapping
     public TrackingResponse get(@PathVariable UUID orderId) {
         var customerId = AuthenticatedActorContext.current().orElseThrow().accountId();
-        return TrackingResponse.from(service.trackingOf(customerId, orderId));
+        return TrackingResponse.from(service.trackingOf(customerId, orderId), numbers);
     }
 }

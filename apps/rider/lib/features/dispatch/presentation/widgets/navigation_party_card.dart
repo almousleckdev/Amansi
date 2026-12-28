@@ -10,7 +10,7 @@ class NavigationPartyCard extends StatelessWidget {
   const NavigationPartyCard({super.key, required this.delivery, required this.onCall});
 
   final DeliveryDto delivery;
-  final VoidCallback onCall;
+  final VoidCallback? onCall;
 
   @override
   Widget build(BuildContext context) {

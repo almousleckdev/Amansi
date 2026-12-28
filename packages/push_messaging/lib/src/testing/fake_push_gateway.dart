@@ -12,6 +12,7 @@ class FakePushGateway implements PushGateway {
   final refreshController = StreamController<String>.broadcast();
   final tapController = StreamController<PushTap>.broadcast();
   final arrivalController = StreamController<PushTap>.broadcast();
+  final callController = StreamController<Map<String, dynamic>>.broadcast();
 
   @override
   Future<bool> requestPermission() async {
@@ -34,6 +35,9 @@ class FakePushGateway implements PushGateway {
 
   @override
   Stream<PushTap> get arrivals => arrivalController.stream;
+
+  @override
+  Stream<Map<String, dynamic>> get callArrivals => callController.stream;
 
   @override
   Future<void> deleteToken() async {

@@ -1,11 +1,13 @@
 enum ChatMessageKind {
   text,
   image,
-  voice;
+  voice,
+  call;
 
   static ChatMessageKind parse(String? value) => switch (value) {
     'IMAGE' => image,
     'VOICE' => voice,
+    'CALL' => call,
     _ => text,
   };
 

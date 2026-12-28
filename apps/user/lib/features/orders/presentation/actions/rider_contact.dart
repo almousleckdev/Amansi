@@ -1,0 +1,1 @@
+enum RiderContact { chat, call }

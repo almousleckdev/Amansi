@@ -26,6 +26,7 @@ class JdbcParticipantStateRepository implements ParticipantStateRepository {
             on m.conversation_id = c.id
             and m.sequence > greatest(coalesce(s.last_read_sequence, 0), coalesce(s.cleared_through_sequence, 0))
             and not (m.sender_role = :role and m.sender_id = :party)
+            and (m.kind <> 'CALL' or m.call_outcome = 'MISSED')
         """;
 
     private final JdbcTemplate jdbc;

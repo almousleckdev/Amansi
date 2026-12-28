@@ -1,0 +1,40 @@
+name: amansi_calls
+description: Shared customer-rider voice calls (ringing, call screens, audio) for the Amansi Flutter apps.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.6.1
+  dio: ^5.7.0
+  livekit_client: ^2.16.0
+  flutter_callkit_incoming: ^3.1.6
+  record: ^7.2.0
+  shared_preferences: ^2.3.0
+  amansi_chat:
+    path: ../chat
+  amansi_design_system:
+    path: ../design_system
+  amansi_push:
+    path: ../push_messaging
+  amansi_realtime:
+    path: ../realtime
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  fake_async: any
+  flutter_localizations:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      ios:
+        pluginClass: AmansiCallsPlugin

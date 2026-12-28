@@ -2258,12 +2258,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trackingCallRider => 'Appeler le livreur';
 
   @override
-  String get trackingSmsRider => 'Envoyer un SMS';
-
-  @override
-  String get trackingSmsFailed => 'Impossible d\'ouvrir les messages';
-
-  @override
   String get trackingExpediteSent => 'Le restaurant sait que vous êtes pressé';
 
   @override

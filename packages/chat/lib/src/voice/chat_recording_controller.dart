@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/chat_voice_note.dart';
+import '../state/chat_audio_busy_provider.dart';
 import '../state/chat_clock_provider.dart';
 import 'chat_playback_controller.dart';
 import 'chat_recording_start.dart';
@@ -24,12 +25,16 @@ class ChatRecordingController extends AutoDisposeNotifier<Duration?> {
   @override
   Duration? build() {
     _recorder = ref.watch(chatVoiceRecorderProvider);
+    ref.listen(chatAudioBusyProvider, (_, busy) {
+      if (busy) unawaited(cancel());
+    });
     ref.onDispose(() => _timer?.cancel());
     return null;
   }
 
   Future<ChatRecordingStart> start() async {
     if (state != null || _starting) return ChatRecordingStart.started;
+    if (ref.read(chatAudioBusyProvider)) return ChatRecordingStart.failed;
     _starting = true;
     try {
       await ref.read(chatPlaybackProvider.notifier).stop();

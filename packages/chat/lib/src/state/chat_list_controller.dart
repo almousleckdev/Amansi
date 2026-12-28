@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/chat_conversation.dart';
 import '../models/chat_event.dart';
 import '../models/chat_event_type.dart';
+import '../models/chat_message.dart';
+import '../models/chat_message_kind.dart';
 import 'chat_api_provider.dart';
 import 'chat_socket_provider.dart';
 
@@ -82,10 +84,15 @@ class ChatListController extends AutoDisposeAsyncNotifier<List<ChatConversation>
         lastMessage: message,
         lastSequence: message.sequence,
         lastMessageAt: message.createdAt,
-        unreadCount: message.mine ? 0 : conversation.unreadCount + 1,
+        unreadCount: _unreadAfter(message, conversation.unreadCount),
       ),
     );
     _promoteToTop(id);
+  }
+
+  int _unreadAfter(ChatMessage message, int unread) {
+    if (message.needsAttention) return unread + 1;
+    return message.kind == ChatMessageKind.call ? unread : 0;
   }
 
   void _promoteToTop(String id) {

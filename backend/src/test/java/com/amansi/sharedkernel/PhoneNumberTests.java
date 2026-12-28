@@ -15,6 +15,19 @@ class PhoneNumberTests {
     }
 
     @Test
+    void aHiddenNumberKeepsOnlyTheFirstAndLastLocalDigit() {
+        assertThat(PhoneNumber.hidden("+22370000008")).isEqualTo("7******8");
+        assertThat(PhoneNumber.hidden("+33612345679")).isEqualTo("3******9");
+    }
+
+    @Test
+    void hidingNeverFailsAndNeverShowsAShortNumber() {
+        assertThat(PhoneNumber.hidden(null)).isNull();
+        assertThat(PhoneNumber.hidden("")).isEqualTo("******");
+        assertThat(PhoneNumber.hidden("+22312")).isEqualTo("******");
+    }
+
+    @Test
     void rejectsANumberWithoutALeadingPlus() {
         assertThatThrownBy(() -> PhoneNumber.of("223701234"))
             .isInstanceOf(IllegalArgumentException.class);
