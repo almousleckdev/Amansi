@@ -835,6 +835,8 @@ In the apps:
 - After a call nobody answered, or that failed, the rider app offers Naddina Support for 10 seconds.
 - The screen has mute, speaker and hang up, tells the person 15 seconds before the limit, and cannot be hidden while the call runs. Voice messages neither play nor record during a call.
 
+- The call button never opens the phone by itself. When a call in the app is not possible, the person is asked first whether to call with the phone.
+
 Phone numbers:
 - `AMANSI_HIDE_PHONE_NUMBERS=true` makes every rider and customer answer about a delivery carry `7******8` instead of the other person's number: first and last digit of the local number, no country code. It is off by default; the Project Owner switches it on after most people have updated, because an older app would dial the hidden number.
 - The customer keeps seeing the recipient number they entered. The restaurant and the admin panel keep the full number. A call answer always carries the hidden number.

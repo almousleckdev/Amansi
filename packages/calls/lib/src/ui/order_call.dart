@@ -15,6 +15,7 @@ class OrderCall {
   const OrderCall._();
 
   static final _completeNumber = RegExp(r'^\+[1-9]\d{7,14}$');
+  static const _availabilityWait = Duration(seconds: 4);
   static const _solvedByPhone = {CallProblem.notSupported, CallProblem.unavailable, CallProblem.network};
 
   static Future<void> start(
@@ -28,8 +29,8 @@ class OrderCall {
   }) async {
     final container = ProviderScope.containerOf(context, listen: false);
     final number = phoneNumber != null && _completeNumber.hasMatch(phoneNumber) ? phoneNumber : null;
-    final inApp = orderId != null && (container.read(callAvailabilityProvider)?.available ?? false);
-    if (!inApp && number != null) return dial(number);
+    final inApp = orderId != null && await _isAvailable(container);
+    if (!context.mounted) return;
     final problem = inApp
         ? await container
               .read(callProvider.notifier)
@@ -53,6 +54,15 @@ class OrderCall {
       cancelText: strings.notNow,
     );
     if (confirmed && context.mounted) await dial(number);
+  }
+
+  static Future<bool> _isAvailable(ProviderContainer container) async {
+    if (container.read(callAvailabilityProvider)?.available ?? false) return true;
+    final fresh = await container
+        .read(callAvailabilityProvider.notifier)
+        .refresh()
+        .timeout(_availabilityWait, onTimeout: () => null);
+    return fresh?.available ?? false;
   }
 
   static Future<String> _conversationOf(ProviderContainer container, String orderId, ChatRole counterpart) async {

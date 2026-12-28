@@ -70,9 +70,12 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('an ordinary call is made while calls in the app are switched off', (tester) async {
+  testWidgets('the phone never opens by itself while calls in the app are switched off', (tester) async {
     harness.api.available = false;
     await press(tester);
+    expect(dialed, isEmpty);
+    await tester.tap(find.text('Appeler'));
+    await tester.pumpAndSettle();
     expect(dialed, ['+22370000042']);
     expect(chat.calls, isEmpty);
   });
@@ -135,8 +138,24 @@ void main() {
     expect(find.text('L\'appel n\'est plus possible pour cette commande.'), findsOneWidget);
   });
 
-  testWidgets('an order the server did not name is called by phone', (tester) async {
+  testWidgets('calls switched on since the app opened are made in the app', (tester) async {
+    harness.api.available = false;
+    await press(tester);
+    await tester.tap(find.text('Plus tard'));
+    await tester.pumpAndSettle();
+    harness.api.available = true;
+    await tester.tap(find.text('call'));
+    await tester.pumpAndSettle();
+    expect(harness.api.requests, contains('start:rider-chat'));
+    expect(dialed, isEmpty);
+    await close(tester);
+  });
+
+  testWidgets('an order the server did not name is called by phone only once confirmed', (tester) async {
     await press(tester, orderId: null);
+    expect(dialed, isEmpty);
+    await tester.tap(find.text('Appeler'));
+    await tester.pumpAndSettle();
     expect(dialed, ['+22370000042']);
   });
 }
