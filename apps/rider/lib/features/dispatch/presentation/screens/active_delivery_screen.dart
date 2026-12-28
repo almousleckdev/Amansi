@@ -46,21 +46,25 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
   Future<void> _call(String? phoneNumber) async {
     if (phoneNumber == null) return;
     final opened = await ref.read(externalActionsProvider).call(phoneNumber);
-    if (!opened && mounted) showAmansiMessage(context, AppLocalizations.of(context).callFailed);
+    if (!opened && mounted) {
+      showAmansiMessage(context, AppLocalizations.of(context).callFailed, tone: AmansiMessageTone.error);
+    }
   }
 
   Future<void> _chat(DeliveryDto delivery, ChatRole counterpart) async {
     final orderId = delivery.orderId;
     if (orderId == null) return;
     final failure = await ChatNavigation.openOrderChat(context, ref, orderId: orderId, counterpart: counterpart);
-    if (failure != null && mounted) showAmansiMessage(context, AppLocalizations.of(context).chatUnavailableMessage);
+    if (failure != null && mounted) {
+      showAmansiMessage(context, AppLocalizations.of(context).chatUnavailableMessage, tone: AmansiMessageTone.error);
+    }
   }
 
   Future<void> _callSupport() async {
     final l10n = AppLocalizations.of(context);
     final phone = (await ref.read(supportContactsProvider.future)).supportPhone;
     if (phone == null) {
-      if (mounted) showAmansiMessage(context, l10n.supportPhoneUnavailable);
+      if (mounted) showAmansiMessage(context, l10n.supportPhoneUnavailable, tone: AmansiMessageTone.warning);
       return;
     }
     await _call(phone);
@@ -68,7 +72,9 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
 
   Future<void> _chatSupport() async {
     final failure = await ChatNavigation.openSupport(context, ref);
-    if (failure != null && mounted) showAmansiMessage(context, AppLocalizations.of(context).chatUnavailableMessage);
+    if (failure != null && mounted) {
+      showAmansiMessage(context, AppLocalizations.of(context).chatUnavailableMessage, tone: AmansiMessageTone.error);
+    }
   }
 
   Future<void> _primaryAction(DeliveryDto delivery) async {
@@ -80,7 +86,7 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
     try {
       await ref.read(currentDeliveryProvider.notifier).advance();
     } on ApiException catch (error) {
-      if (mounted) showAmansiMessage(context, localizeApiError(context, error));
+      if (mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -95,7 +101,7 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
   }
 
   void _closeCancelled() {
-    showAmansiMessage(context, AppLocalizations.of(context).deliveryCancelledMessage);
+    showAmansiMessage(context, AppLocalizations.of(context).deliveryCancelledMessage, tone: AmansiMessageTone.warning);
     final screen = ModalRoute.of(context);
     Navigator.of(context)
       ..popUntil((route) => route == screen)

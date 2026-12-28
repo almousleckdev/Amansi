@@ -11,6 +11,7 @@ class AmansiIcons {
   static const settings = AmansiIconData(Icons.settings_outlined);
   static const chevronRight = AmansiIconData(Icons.chevron_right);
   static const error = AmansiIconData(Icons.error_outline);
+  static const warning = AmansiIconData(Icons.warning_amber_rounded);
   static const close = AmansiIconData(Icons.close);
   static const add = AmansiIconData(Icons.add);
   static const back = AmansiIconData(Icons.chevron_left_rounded);
@@ -78,7 +79,7 @@ class AmansiIcons {
   static const pause = AmansiIconData(Icons.pause_rounded);
 
   static const all = <AmansiIconData>[
-    home, explore, orders, profile, settings, chevronRight, error, close, add, back, search, edit, help, history,
+    home, explore, orders, profile, settings, chevronRight, error, warning, close, add, back, search, edit, help, history,
     favorite, favoriteFilled, chat, send, attach, gift, language, support, review, place, locationOn, locationOff, myLocation, camera,
     photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, partner, delete, share, phone, directions, calendar, time, guests, check, card, mobileMoney, note, info, cart, star, starOutline, notifications, deliveries, wallet, logout, shield, chevronUp, chevronDown, chart, refresh, microphone, play, pause,
   ];

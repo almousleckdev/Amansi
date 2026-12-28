@@ -26,7 +26,6 @@ import java.util.UUID;
 @Service
 public class DevelopmentBusinessSeeder {
 
-    private static final int DEFAULT_DELIVERY_RADIUS_METERS = 4000;
     private static final LocalTime OPENS_AT = LocalTime.of(8, 0);
     private static final LocalTime CLOSES_AT = LocalTime.of(22, 0);
 
@@ -73,7 +72,7 @@ public class DevelopmentBusinessSeeder {
         var now = clock.instant();
         var location = Location.create(
             businessId, seed.displayName(), seed.address(), seed.city(), seed.province(),
-            GeoPoint.of(seed.latitude(), seed.longitude()), DEFAULT_DELIVERY_RADIUS_METERS,
+            GeoPoint.of(seed.latitude(), seed.longitude()),
             OpeningHours.everyDay(OPENS_AT, CLOSES_AT), now);
         location.open(now, true);
         locations.save(location);

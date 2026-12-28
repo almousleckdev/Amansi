@@ -34,7 +34,9 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
     try {
       await ref.read(transactionListProvider.notifier).loadMore();
     } on ApiException {
-      if (mounted) showAmansiMessage(context, AppLocalizations.of(context).loadMoreFailed);
+      if (mounted) {
+        showAmansiMessage(context, AppLocalizations.of(context).loadMoreFailed, tone: AmansiMessageTone.error);
+      }
     }
   }
 

@@ -39,7 +39,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void _clearCache(BuildContext context) {
     widget.clearCache();
     final l10n = AppLocalizations.of(context);
-    showAmansiMessage(context, l10n.cacheClearedMessage);
+    showAmansiMessage(context, l10n.cacheClearedMessage, tone: AmansiMessageTone.success);
   }
 
   @override

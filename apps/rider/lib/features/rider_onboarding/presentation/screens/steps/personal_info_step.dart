@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../l10n/generated/app_localizations.dart';
 
-import '../../../../../core/network/api_error_localizer.dart';
 import '../../providers/rider_onboarding_provider.dart';
 import '../../providers/rider_onboarding_state.dart';
+import '../../widgets/show_onboarding_error.dart';
 
 class PersonalInfoStep extends ConsumerStatefulWidget {
   const PersonalInfoStep({super.key});
@@ -66,6 +66,7 @@ class _PersonalInfoStepState extends ConsumerState<PersonalInfoStep> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     ref.listen<RiderOnboardingState>(riderOnboardingProvider, (previous, next) {
+      if (showOnboardingError(context, ref, next)) return;
       if (next.successEvent == 'submitPersonalInfo') {
         ref.read(riderOnboardingProvider.notifier).clearSuccess();
 
@@ -111,15 +112,6 @@ class _PersonalInfoStepState extends ConsumerState<PersonalInfoStep> {
                       const SizedBox(height: 8),
                       Text(l10n.onbPersonalIntro, style: TextStyle(color: AmansiColors.textMuted)),
                       const SizedBox(height: 32),
-
-                      if (authState.error != null)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 16.0),
-                          child: Text(
-                            localizeApiError(context, authState.error!),
-                            style: const TextStyle(color: Colors.red),
-                          ),
-                        ),
 
                       AmansiTextField(controller: _firstNameController, hintText: l10n.onbFirstName),
                       const SizedBox(height: 16),

@@ -1,11 +1,10 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/network/api_error_localizer.dart';
 import '../providers/auth_notifier.dart';
 import '../providers/auth_state.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../guest/complete_sign_in.dart';
+import '../guest/follow_auth_state.dart';
 import 'otp_verify_mode.dart';
 
 class OtpVerifyScreen extends ConsumerStatefulWidget {
@@ -29,15 +28,7 @@ class OtpVerifyScreen extends ConsumerStatefulWidget {
 class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
   final _otpController = AmansiOtpInputController();
 
-  String get _maskedPhone {
-    final p = widget.phoneNumber;
-    if (p.length >= 8) {
-      final start = p.substring(0, p.length - 7);
-      final end = p.substring(p.length - 2);
-      return '$start•••••$end';
-    }
-    return p;
-  }
+  String get _maskedPhone => '$maliCountryCode ${maskedLocalDigits(widget.phoneNumber)}';
 
   Future<void> _handleCompleted(String code) async {
     if (widget.mode == OtpVerifyMode.linkAfterOAuth) {
@@ -65,55 +56,39 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authNotifierProvider);
 
+    final l10n = AppLocalizations.of(context);
     ref.listen<AuthState>(authNotifierProvider, (previous, next) {
-      if (next.successEvent == 'verifyOtpAndLogin' || next.successEvent == 'completePhoneLink') {
+      if (next.successEvent == 'requestOtp' || next.successEvent == 'requestLinkPhoneOtp') {
         ref.read(authNotifierProvider.notifier).clearSuccess();
-        completeSignIn(context, ref);
-      } else if (next.successEvent == 'requestOtp' || next.successEvent == 'requestLinkPhoneOtp') {
-        ref.read(authNotifierProvider.notifier).clearSuccess();
+        return;
       }
-
-      if (next.error != null && previous?.error != next.error) {
-        _otpController.clear();
-      }
+      if (next.error != null) _otpController.clear();
+      followAuthState(context, ref, next, invalidCredentialsMessage: l10n.otpIncorrect);
     });
 
-    final l10n = AppLocalizations.of(context);
-
-    return AmansiScaffold(
+    return AmansiAuthLayout(
       title: l10n.otpTitle,
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.l, vertical: AmansiSpacing.xl),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.otpSentTo(_maskedPhone), style: const TextStyle(color: AmansiColors.textMuted)),
-            const SizedBox(height: 56.0),
-            AmansiOtpInput(
-              controller: _otpController,
-              length: 4,
-
-              errorText: authState.error != null
-                  ? localizeApiError(context, authState.error!, invalidCredentialsMessage: l10n.otpIncorrect)
-                  : null,
-              onCompleted: authState.isLoading ? (_) {} : _handleCompleted,
-            ),
-            const SizedBox(height: AmansiSpacing.l),
-            SizedBox(
-              height: 24.0,
-              child: authState.isLoading ? const Center(child: CircularProgressIndicator.adaptive()) : null,
-            ),
-            Center(
-              child: AmansiCountdownLink(
-                label: l10n.resendCode,
-                duration: const Duration(seconds: 60),
-                countdownLabelBuilder: (seconds) => l10n.resendCodeCountdown(seconds),
-                onPressed: authState.isLoading ? null : _handleResend,
-              ),
-            ),
-          ],
+      description: l10n.otpSentTo(_maskedPhone),
+      children: [
+        AmansiOtpInput(
+          controller: _otpController,
+          length: 4,
+          onCompleted: authState.isLoading ? (_) {} : _handleCompleted,
         ),
-      ),
+        const SizedBox(height: AmansiSpacing.l),
+        SizedBox(
+          height: 24,
+          child: authState.isLoading ? const Center(child: CircularProgressIndicator.adaptive()) : null,
+        ),
+        Center(
+          child: AmansiCountdownLink(
+            label: l10n.resendCode,
+            duration: const Duration(seconds: 60),
+            countdownLabelBuilder: (seconds) => l10n.resendCodeCountdown(seconds),
+            onPressed: authState.isLoading ? null : _handleResend,
+          ),
+        ),
+      ],
     );
   }
 }

@@ -1,11 +1,12 @@
+export 'src/api_base_url.dart';
+
 class EnvValidationException implements Exception {
   EnvValidationException(this.missingKeys);
 
   final List<String> missingKeys;
 
   @override
-  String toString() =>
-      'Missing required environment configuration: ${missingKeys.join(', ')}';
+  String toString() => 'Missing required environment configuration: ${missingKeys.join(', ')}';
 }
 
 class EnvValidator {

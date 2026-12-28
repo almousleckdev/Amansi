@@ -24,7 +24,7 @@ domain-design-only (per `CLAUDE.md`) — that section cannot be built yet, not "
 | 3 | Application Navigation | ⏳ Not started | Only a single placeholder Home screen exists; no four-tab bottom nav yet |
 | 4 | Authentication | ✅ Implemented | Phone+OTP, Google Sign-In, Apple Sign-In, password login and set all shipped |
 | 5 | Location and Address Management | ✅ Implemented | List/create/edit/delete/default and the selected-address provider ship in `apps/user`; the Home banner UI itself is sub-project 2's job (§7) |
-| 6 | Nearby Restaurant Discovery | 🚧 Partial backend | Backend does proximity sort + per-location delivery-radius check only; no progressive radius expansion or ranking algorithm exists |
+| 6 | Nearby Restaurant Discovery | 🚧 Partial backend | Backend does proximity sort + one platform delivery radius only; no progressive radius expansion or ranking algorithm exists |
 | 7 | Home Screen | ⏳ Not started | Category grid is backend-ready (`/api/v1/categories`) but the storefront endpoint doesn't filter by category yet; promotions/favorites/recently-ordered/reviews sections are Blocked |
 | 8 | Search and Explore | 🚫 Blocked | No backend search/filter/sort endpoint |
 | 9 | Restaurant Details Page | 🚧 Partial | Cover image, floating info card (name, status, address, rating, distance), tabs Menu, Avis, Infos and Réserver, category chips and product cards ship in `apps/user`. Delivery time, minimum order, delivery fee and the cuisine line are not shown: no rule or data defines them yet (`docs/PRODUCT_REQUIREMENTS.md` question 31). Share and favourite buttons wait for the wishlist module |

@@ -46,7 +46,7 @@ class _ChatRecordingBarState extends ConsumerState<ChatRecordingBar> {
     if (recording != null) {
       onRecorded(recording);
     } else if (screen.mounted) {
-      showAmansiMessage(screen, tooShort);
+      showAmansiMessage(screen, tooShort, tone: AmansiMessageTone.warning);
     }
   }
 

@@ -40,7 +40,7 @@ type StepKey = (typeof STEPS)[number]["key"];
 const STEP_FIELDS: Record<StepKey, FieldPath<RegistrationFormValues>[]> = {
   account: ["password", "confirmPassword"],
   business: ["legalName", "displayName", "businessPhoneNumber", "businessEmail", "businessType", "primaryCategoryId"],
-  location: ["locationName", "address", "city", "province", "latitude", "longitude", "deliveryRadiusMeters", "openingHours"],
+  location: ["locationName", "address", "city", "province", "latitude", "longitude", "openingHours"],
   owner: ["ownerFullName", "ownerIdDocumentType"],
   documents: ["certificate", "ownerIdFront", "ownerIdBack", "logo"],
   review: [],
@@ -122,7 +122,6 @@ export function RegistrationForm() {
       openingHours: DEFAULT_OPENING_HOURS,
       categoryIds: [],
       suggestedCategories: [],
-      deliveryRadiusMeters: 3000,
       latitude: undefined,
       longitude: undefined,
     },
@@ -176,7 +175,6 @@ export function RegistrationForm() {
         province: current.province,
         latitude: current.latitude,
         longitude: current.longitude,
-        deliveryRadiusMeters: current.deliveryRadiusMeters,
         openingHours: current.openingHours
           .filter((day) => day.isOpen)
           .map((day) => ({ dayOfWeek: day.day, opensAt: day.opensAt, closesAt: day.closesAt })),
@@ -401,20 +399,6 @@ export function RegistrationForm() {
               {errors.locationName ? <p className="text-sm text-destructive">{errors.locationName.message}</p> : null}
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="deliveryRadiusMeters">Delivery radius (meters)</Label>
-              <Input
-                id="deliveryRadiusMeters"
-                type="number"
-                min={1}
-                className="h-11"
-                {...register("deliveryRadiusMeters", { valueAsNumber: true })}
-                aria-invalid={Boolean(errors.deliveryRadiusMeters)}
-              />
-              {errors.deliveryRadiusMeters ? (
-                <p className="text-sm text-destructive">{errors.deliveryRadiusMeters.message}</p>
-              ) : null}
-            </div>
-            <div className="flex flex-col gap-2">
               <Label htmlFor="city">City</Label>
               <Input id="city" className="h-11" {...register("city")} aria-invalid={Boolean(errors.city)} />
               {errors.city ? <p className="text-sm text-destructive">{errors.city.message}</p> : null}
@@ -429,7 +413,6 @@ export function RegistrationForm() {
           <LocationMapPicker
             latitude={values.latitude ?? null}
             longitude={values.longitude ?? null}
-            deliveryRadiusMeters={values.deliveryRadiusMeters || 3000}
             onPositionChange={(latitude, longitude) => {
               setValue("latitude", latitude, { shouldValidate: true });
               setValue("longitude", longitude, { shouldValidate: true });
@@ -579,7 +562,6 @@ export function RegistrationForm() {
               label="Coordinates"
               value={values.latitude && values.longitude ? `${values.latitude.toFixed(5)}, ${values.longitude.toFixed(5)}` : "—"}
             />
-            <ReviewRow label="Delivery radius" value={`${values.deliveryRadiusMeters} m`} />
             <ReviewRow
               label="Opening hours"
               value={

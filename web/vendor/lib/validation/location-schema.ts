@@ -8,7 +8,6 @@ export const createLocationSchema = z.object({
   province: z.string().min(1, "Province is required"),
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),
-  deliveryRadiusMeters: z.number().int().positive("Delivery radius must be greater than zero"),
   openingHours: z
     .array(
       z.object({

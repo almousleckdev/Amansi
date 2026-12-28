@@ -74,6 +74,8 @@ class AmansiInput extends StatelessWidget {
 
   static const _searchLineHeight = 18.0;
 
+  static void _closeKeyboard(PointerDownEvent _) => FocusManager.instance.primaryFocus?.unfocus();
+
   @override
   Widget build(BuildContext context) {
     final field = isCupertinoPlatform(context) ? _cupertino() : _material();
@@ -95,6 +97,7 @@ class AmansiInput extends StatelessWidget {
           onChanged: onChanged,
           onSubmitted: onSubmitted,
           onTap: onTap,
+          onTapOutside: _closeKeyboard,
           textInputAction: textInputAction,
           focusNode: focusNode,
           readOnly: readOnly,
@@ -136,6 +139,7 @@ class AmansiInput extends StatelessWidget {
       focusNode: focusNode,
       readOnly: readOnly,
       onTap: onTap,
+      onTapOutside: _closeKeyboard,
       minLines: minLines,
       maxLines: obscureText ? 1 : maxLines,
       maxLength: maxLength,

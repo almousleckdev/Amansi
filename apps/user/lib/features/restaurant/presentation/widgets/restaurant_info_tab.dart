@@ -22,7 +22,7 @@ class RestaurantInfoTab extends ConsumerWidget {
   Future<void> _reportIfFailed(BuildContext context, Future<bool> action) async {
     final opened = await action;
     if (!opened && context.mounted) {
-      showAmansiMessage(context, AppLocalizations.of(context).couldNotOpenMessage);
+      showAmansiMessage(context, AppLocalizations.of(context).couldNotOpenMessage, tone: AmansiMessageTone.error);
     }
   }
 

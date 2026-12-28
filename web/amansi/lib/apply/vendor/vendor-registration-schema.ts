@@ -45,7 +45,6 @@ export function createVendorRegistrationSchema(messages: ApplicationCopy["valida
       province: text.min(1, messages.required),
       latitude: z.number({ message: messages.locationPin }).min(-90).max(90),
       longitude: z.number({ message: messages.locationPin }).min(-180).max(180),
-      deliveryRadiusMeters: z.number({ message: messages.radius }).int().positive(messages.radius),
     })
     .superRefine((values, context) => {
       if (values.password !== values.confirmPassword) {

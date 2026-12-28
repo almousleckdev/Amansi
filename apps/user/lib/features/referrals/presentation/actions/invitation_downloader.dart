@@ -12,5 +12,9 @@ Future<void> downloadInvitation(BuildContext context, WidgetRef ref, GlobalKey c
   final bytes = await captureInvitationCard(cardKey);
   final saved = bytes != null && await actions.saveImage(bytes: bytes, fileName: l10n.inviteShareFileName);
   if (!context.mounted) return;
-  showAmansiMessage(context, saved ? l10n.inviteDownloadDone : l10n.inviteDownloadFailed);
+  showAmansiMessage(
+    context,
+    saved ? l10n.inviteDownloadDone : l10n.inviteDownloadFailed,
+    tone: saved ? AmansiMessageTone.success : AmansiMessageTone.error,
+  );
 }

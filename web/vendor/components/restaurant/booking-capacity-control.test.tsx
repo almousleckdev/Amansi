@@ -22,7 +22,6 @@ function location(capacity: number): RestaurantLocation {
     latitude: 12.6,
     longitude: -8,
     status: "OPEN",
-    deliveryRadiusMeters: 3000,
     bookingCapacityPerSlot: capacity,
     openingHours: [],
   };

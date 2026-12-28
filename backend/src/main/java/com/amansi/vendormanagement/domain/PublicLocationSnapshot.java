@@ -15,7 +15,6 @@ public record PublicLocationSnapshot(
     double latitude,
     double longitude,
     LocationStatus status,
-    int deliveryRadiusMeters,
     int bookingCapacityPerSlot,
     @Nullable OpeningHours openingHours,
     String businessDisplayName,

@@ -25,11 +25,11 @@ class SupportScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final phone = (await ref.read(supportContactsProvider.future)).supportPhone;
     if (phone == null) {
-      if (context.mounted) showAmansiMessage(context, l10n.supportPhoneUnavailable);
+      if (context.mounted) showAmansiMessage(context, l10n.supportPhoneUnavailable, tone: AmansiMessageTone.warning);
       return;
     }
     final opened = await ref.read(externalActionsProvider).call(phone);
-    if (!opened && context.mounted) showAmansiMessage(context, l10n.callFailed);
+    if (!opened && context.mounted) showAmansiMessage(context, l10n.callFailed, tone: AmansiMessageTone.error);
   }
 
   @override

@@ -315,7 +315,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get linkPhoneDescription =>
-      'Pour continuer, veuillez vérifier votre numéro de téléphone.';
+      'Votre numéro sert à vos livraisons et protège votre compte. Nous vous enverrons un code par SMS.';
 
   @override
   String get searchRestaurantOrDishHint =>
@@ -2760,4 +2760,24 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get inviteDownloadFailed =>
       'Impossible d\'enregistrer le QR code. Autorisez l\'accès aux photos puis réessayez.';
+
+  @override
+  String get firstPasswordDescription =>
+      'Dernière étape : choisissez un mot de passe pour pouvoir aussi vous connecter avec votre numéro.';
+
+  @override
+  String get googleSignInFailed =>
+      'La connexion avec Google n\'est pas disponible pour le moment. Utilisez votre numéro de téléphone.';
+
+  @override
+  String get appleSignInFailed =>
+      'La connexion avec Apple n\'est pas disponible pour le moment. Utilisez votre numéro de téléphone.';
+
+  @override
+  String get errorSocialAccountAlreadyLinked =>
+      'Ce numéro est déjà lié à un autre compte Google ou Apple. Connectez-vous avec votre numéro.';
+
+  @override
+  String get errorPhoneAlreadyUsed =>
+      'Ce numéro appartient déjà à un autre compte.';
 }

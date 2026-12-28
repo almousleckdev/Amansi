@@ -37,7 +37,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     try {
       await action();
     } on ApiException catch (error) {
-      if (mounted) showAmansiMessage(context, localizeApiError(context, error));
+      if (mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -55,9 +55,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       if (!mounted) return;
       if (error.code == 'TOTAL_CHANGED') {
         ref.invalidate(checkoutQuoteProvider);
-        showAmansiMessage(context, AppLocalizations.of(context).checkoutTotalChanged);
+        showAmansiMessage(context, AppLocalizations.of(context).checkoutTotalChanged, tone: AmansiMessageTone.warning);
       } else {
-        showAmansiMessage(context, localizeApiError(context, error));
+        showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
       }
     } finally {
       if (mounted) setState(() => _busy = false);

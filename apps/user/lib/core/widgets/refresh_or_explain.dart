@@ -8,6 +8,6 @@ Future<void> refreshOrExplain(BuildContext context, Future<void> Function() refr
   try {
     await refresh();
   } on ApiException catch (error) {
-    if (context.mounted) showAmansiMessage(context, localizeApiError(context, error));
+    if (context.mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
   }
 }

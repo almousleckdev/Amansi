@@ -8,7 +8,6 @@ export function buildLocationPayload(values: VendorFormValues) {
     province: values.province,
     latitude: values.latitude,
     longitude: values.longitude,
-    deliveryRadiusMeters: values.deliveryRadiusMeters,
     openingHours: values.openingHours
       .filter((day) => day.isOpen)
       .map((day) => ({ dayOfWeek: day.day, opensAt: day.opensAt, closesAt: day.closesAt })),

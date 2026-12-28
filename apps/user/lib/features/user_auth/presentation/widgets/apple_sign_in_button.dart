@@ -4,9 +4,10 @@ import '../../../../l10n/generated/app_localizations.dart';
 import 'social_sign_in_button.dart';
 
 class AppleSignInButton extends StatelessWidget {
-  const AppleSignInButton({super.key, required this.onPressed});
+  const AppleSignInButton({super.key, required this.onPressed, this.loading = false});
 
   final VoidCallback? onPressed;
+  final bool loading;
 
   @override
   Widget build(BuildContext context) {
@@ -17,6 +18,7 @@ class AppleSignInButton extends StatelessWidget {
       foregroundColor: Colors.white,
       borderColor: Colors.black,
       onPressed: onPressed,
+      loading: loading,
     );
   }
 }

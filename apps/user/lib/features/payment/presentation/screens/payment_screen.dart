@@ -101,7 +101,11 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       return;
     }
     final l10n = AppLocalizations.of(context);
-    showAmansiMessage(context, l10n.paymentMethodComingSoonMessage(methodName(l10n, method)));
+    showAmansiMessage(
+      context,
+      l10n.paymentMethodComingSoonMessage(methodName(l10n, method)),
+      tone: AmansiMessageTone.info,
+    );
   }
 
   void _stop() {
@@ -118,7 +122,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   }
 
   void _expired() {
-    showAmansiMessage(context, AppLocalizations.of(context).paymentExpired);
+    showAmansiMessage(context, AppLocalizations.of(context).paymentExpired, tone: AmansiMessageTone.warning);
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 

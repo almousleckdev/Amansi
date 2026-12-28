@@ -34,7 +34,11 @@ class BookingTab extends ConsumerWidget {
     if (saved != true || !context.mounted) return;
     ref.invalidate(locationBookingsProvider(locationId));
     final l10n = AppLocalizations.of(context);
-    showAmansiMessage(context, existing == null ? l10n.bookingSentMessage : l10n.bookingChangesSentMessage);
+    showAmansiMessage(
+      context,
+      existing == null ? l10n.bookingSentMessage : l10n.bookingChangesSentMessage,
+      tone: AmansiMessageTone.success,
+    );
   }
 
   Future<void> _cancel(BuildContext context, WidgetRef ref, BookingDto booking) async {
@@ -43,9 +47,11 @@ class BookingTab extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     try {
       await ref.read(bookingRepositoryProvider).cancel(booking.id, reason);
-      if (context.mounted) showAmansiMessage(context, l10n.bookingCancelledMessage);
+      if (context.mounted) showAmansiMessage(context, l10n.bookingCancelledMessage, tone: AmansiMessageTone.success);
     } on ApiException catch (error) {
-      if (context.mounted) showAmansiMessage(context, describeBookingError(context, error));
+      if (context.mounted) {
+        showAmansiMessage(context, describeBookingError(context, error), tone: AmansiMessageTone.error);
+      }
     }
     ref.invalidate(locationBookingsProvider(locationId));
   }
@@ -63,9 +69,11 @@ class BookingTab extends ConsumerWidget {
     if (!confirmed || !context.mounted) return;
     try {
       await ref.read(bookingRepositoryProvider).delete(booking.id);
-      if (context.mounted) showAmansiMessage(context, l10n.bookingDeletedMessage);
+      if (context.mounted) showAmansiMessage(context, l10n.bookingDeletedMessage, tone: AmansiMessageTone.success);
     } on ApiException catch (error) {
-      if (context.mounted) showAmansiMessage(context, describeBookingError(context, error));
+      if (context.mounted) {
+        showAmansiMessage(context, describeBookingError(context, error), tone: AmansiMessageTone.error);
+      }
     }
     ref.invalidate(locationBookingsProvider(locationId));
   }

@@ -46,7 +46,7 @@ Set these on the `backend` service. `${{postgres.X}}` and `${{redis.X}}` are Rai
 | `AMANSI_JWT_SECRET` | 32+ random characters |
 | `AMANSI_SUPER_ADMIN_USERNAME`, `AMANSI_SUPER_ADMIN_PASSWORD` | first platform admin, used only while the admin table is empty |
 | `AMANSI_GOOGLE_CLIENT_ID` | the Web OAuth client ID the apps request ID tokens for (see Google Sign-In) |
-| `AMANSI_APPLE_CLIENT_ID` | Apple Services ID or bundle ID |
+| `AMANSI_APPLE_CLIENT_ID` | `com.amansi.user`, the bundle ID of the iOS app. When it is empty, Apple sign-in answers with an internal error |
 | `AMANSI_CLOUDINARY_CLOUD_NAME`, `AMANSI_CLOUDINARY_API_KEY`, `AMANSI_CLOUDINARY_API_SECRET` | image storage |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PUBLISHABLE_KEY` | payments |
 | `AMANSI_FIREBASE_CREDENTIALS_JSON` | the whole Firebase service account JSON, pasted as the value |
@@ -56,7 +56,7 @@ Set these on the `backend` service. `${{postgres.X}}` and `${{redis.X}}` are Rai
 | `AMANSI_ROUTING_PROVIDER` | `google` with `AMANSI_GOOGLE_ROUTES_API_KEY`, or `osrm` |
 | `AMANSI_REFERRAL_LINK_BASE_URL`, `AMANSI_REFERRAL_TOKEN_SECRET` | invitation links and signing key |
 | `AMANSI_ENFORCE_DELIVERY_AREA` | `true` |
-| `AMANSI_NEARBY_RADIUS_METERS` | `10000`, how far a restaurant may be to appear in the customer list |
+| `AMANSI_NEARBY_RADIUS_METERS` | `10000`, how far a restaurant may be to appear in the customer list and to deliver. It replaces each restaurant's own radius |
 | `AMANSI_ARRIVAL_RADIUS_METERS` | `200` |
 
 **SMS codes.** Codes are sent by the Orange SMS API when `AMANSI_SMS_PROVIDER=orange` with `AMANSI_ORANGE_AUTHORIZATION_HEADER`, `AMANSI_ORANGE_TOKEN_URL`, `AMANSI_ORANGE_SMS_URL`, `AMANSI_ORANGE_SENDER_NUMBER` and `AMANSI_ORANGE_SENDER_NAME` set. The `otp-log` profile (`SPRING_PROFILES_ACTIVE=prod,otp-log`) writes codes to the backend logs instead; never use it with real users. Whether staging already runs the Orange sender is not recorded here: confirm it (`docs/RISK_REGISTER.md` risk 2). OTP request limits are an open finding (`REVIEW.md` SEC-004).
@@ -89,6 +89,13 @@ Google Sign-In uses Google Cloud project `484281872426`. It holds the Android OA
 1. Put the Web client ID in `apps/user/env/*.json` as `GOOGLE_SERVER_CLIENT_ID` and in `AMANSI_GOOGLE_CLIENT_ID` on the backend (`backend/.env`, Railway). They must be identical, because the backend checks the token audience.
 2. For each release keystore and for the Play App Signing certificate, create an Android OAuth client in the same project with package `com.amansi.user` and that SHA-1.
 3. In APIs & Services, OAuth consent screen, add test users while the app is in Testing, or publish it.
+
+The Web client ID is public and is the app's default, so a plain `flutter build --release` has it too.
+
+## Apple Sign-In (iOS)
+
+1. In the Apple Developer account, enable "Sign in with Apple" for the App ID `com.amansi.user`. The app already declares it (`apps/user/ios/Runner/Runner.entitlements`).
+2. Set `AMANSI_APPLE_CLIENT_ID=com.amansi.user` on the backend.
 
 Firebase does not need the Google provider enabled for this flow; the `oauth_client` list in `google-services.json` can stay empty.
 

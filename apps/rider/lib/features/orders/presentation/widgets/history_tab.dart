@@ -21,7 +21,9 @@ class HistoryTab extends ConsumerWidget {
     try {
       await ref.read(historyListProvider(outcome).notifier).loadMore();
     } on ApiException {
-      if (context.mounted) showAmansiMessage(context, AppLocalizations.of(context).loadMoreFailed);
+      if (context.mounted) {
+        showAmansiMessage(context, AppLocalizations.of(context).loadMoreFailed, tone: AmansiMessageTone.error);
+      }
     }
   }
 

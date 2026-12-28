@@ -27,9 +27,9 @@ Future<void> reviewOrder(BuildContext context, WidgetRef ref, OrderDto order, {r
   try {
     await ref.read(orderReviewRepositoryProvider).write(order.id, submission);
     ref.invalidate(orderReviewProvider(order.id));
-    if (context.mounted) showAmansiMessage(context, l10n.reviewThanks);
+    if (context.mounted) showAmansiMessage(context, l10n.reviewThanks, tone: AmansiMessageTone.success);
   } on ApiException catch (error) {
     ref.invalidate(orderReviewProvider(order.id));
-    if (context.mounted) showAmansiMessage(context, localizeApiError(context, error));
+    if (context.mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
   }
 }

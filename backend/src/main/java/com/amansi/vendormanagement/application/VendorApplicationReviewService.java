@@ -94,7 +94,7 @@ public class VendorApplicationReviewService {
         var locations = locationAdminRepository.findByBusinessId(business.id()).stream()
             .map(location -> new VendorApplicationLocation(
                 location.name(), location.address(), location.city(), location.province(),
-                location.geoPoint().latitude(), location.geoPoint().longitude(), location.deliveryRadiusMeters(),
+                location.geoPoint().latitude(), location.geoPoint().longitude(),
                 location.openingHours().days().stream()
                     .sorted(Comparator.comparing(schedule -> schedule.day()))
                     .map(schedule -> new VendorApplicationDayHours(schedule.day(), schedule.opensAt(), schedule.closesAt()))

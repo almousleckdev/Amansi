@@ -26,7 +26,9 @@ class ReferralRewardTile extends StatelessWidget {
     final code = reward.code;
     if (code == null) return;
     await Clipboard.setData(ClipboardData(text: code));
-    if (context.mounted) showAmansiMessage(context, AppLocalizations.of(context).rewardCodeCopied);
+    if (context.mounted) {
+      showAmansiMessage(context, AppLocalizations.of(context).rewardCodeCopied, tone: AmansiMessageTone.success);
+    }
   }
 
   @override

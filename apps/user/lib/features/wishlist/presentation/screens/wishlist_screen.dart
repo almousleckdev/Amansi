@@ -24,16 +24,16 @@ class WishlistScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     try {
       await ref.read(wishlistListProvider.notifier).remove(entry.businessId);
-      if (context.mounted) showAmansiMessage(context, l10n.wishlistRemoved);
+      if (context.mounted) showAmansiMessage(context, l10n.wishlistRemoved, tone: AmansiMessageTone.success);
     } on ApiException catch (error) {
-      if (context.mounted) showAmansiMessage(context, localizeApiError(context, error));
+      if (context.mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
     }
   }
 
   void _open(BuildContext context, WishlistEntryDto entry) {
     final locationId = entry.locationId;
     if (locationId == null) {
-      showAmansiMessage(context, AppLocalizations.of(context).wishlistUnavailable);
+      showAmansiMessage(context, AppLocalizations.of(context).wishlistUnavailable, tone: AmansiMessageTone.error);
       return;
     }
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RestaurantScreen(locationId: locationId)));

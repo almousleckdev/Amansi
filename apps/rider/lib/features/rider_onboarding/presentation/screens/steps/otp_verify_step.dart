@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../l10n/generated/app_localizations.dart';
-import '../../../../../core/network/api_error_localizer.dart';
 import '../../../../../app/session_gate.dart';
 import '../../../../../core/session/session_controller.dart';
 import '../../providers/rider_onboarding_provider.dart';
 import '../../providers/rider_onboarding_state.dart';
+import '../../widgets/show_onboarding_error.dart';
 
 class OtpVerifyStep extends ConsumerStatefulWidget {
   const OtpVerifyStep({super.key, required this.phoneNumber});
@@ -23,15 +23,7 @@ class OtpVerifyStep extends ConsumerStatefulWidget {
 class _OtpVerifyStepState extends ConsumerState<OtpVerifyStep> {
   final _otpController = AmansiOtpInputController();
 
-  String get _maskedPhone {
-    final p = widget.phoneNumber;
-    if (p.length >= 8) {
-      final start = p.substring(0, p.length - 7);
-      final end = p.substring(p.length - 2);
-      return '$start•••••$end';
-    }
-    return p;
-  }
+  String get _maskedPhone => '$maliCountryCode ${maskedLocalDigits(widget.phoneNumber)}';
 
   Future<void> _handleCompleted(String code) async {
     await ref.read(riderOnboardingProvider.notifier).verifyOtp(widget.phoneNumber, code);
@@ -44,13 +36,11 @@ class _OtpVerifyStepState extends ConsumerState<OtpVerifyStep> {
   }
 
   @override
-  void dispose() {
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     ref.listen<RiderOnboardingState>(riderOnboardingProvider, (previous, next) {
+      if (next.error != null) _otpController.clear();
+      if (showOnboardingError(context, ref, next, invalidCredentialsMessage: l10n.otpIncorrect)) return;
       if (next.successEvent == 'verifyOtp') {
         ref.read(riderOnboardingProvider.notifier).clearSuccess();
 
@@ -70,50 +60,30 @@ class _OtpVerifyStepState extends ConsumerState<OtpVerifyStep> {
     });
 
     final authState = ref.watch(riderOnboardingProvider);
-    final l10n = AppLocalizations.of(context);
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: const AmansiAppBar(backgroundColor: Colors.white),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 24),
-              Text(
-                l10n.otpTitle,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w400, color: Colors.black),
-              ),
-              const SizedBox(height: 8),
-              Text(l10n.otpSentTo(_maskedPhone), style: const TextStyle(color: AmansiColors.textMuted)),
-              const SizedBox(height: 56.0),
-              AmansiOtpInput(
-                controller: _otpController,
-                length: 4,
-                errorText: authState.error != null
-                    ? localizeApiError(context, authState.error!, invalidCredentialsMessage: l10n.otpIncorrect)
-                    : null,
-                onCompleted: authState.isLoading ? (_) {} : _handleCompleted,
-              ),
-              const SizedBox(height: AmansiSpacing.l),
-              SizedBox(
-                height: 24.0,
-                child: authState.isLoading ? const Center(child: CircularProgressIndicator.adaptive()) : null,
-              ),
-              Center(
-                child: AmansiCountdownLink(
-                  label: l10n.resendCode,
-                  duration: const Duration(seconds: 60),
-                  countdownLabelBuilder: (seconds) => l10n.resendCodeCountdown(seconds),
-                  onPressed: authState.isLoading ? null : _handleResend,
-                ),
-              ),
-            ],
+    return AmansiAuthLayout(
+      title: l10n.otpTitle,
+      description: l10n.otpSentTo(_maskedPhone),
+      children: [
+        AmansiOtpInput(
+          controller: _otpController,
+          length: 4,
+          onCompleted: authState.isLoading ? (_) {} : _handleCompleted,
+        ),
+        const SizedBox(height: AmansiSpacing.l),
+        SizedBox(
+          height: 24,
+          child: authState.isLoading ? const Center(child: CircularProgressIndicator.adaptive()) : null,
+        ),
+        Center(
+          child: AmansiCountdownLink(
+            label: l10n.resendCode,
+            duration: const Duration(seconds: 60),
+            countdownLabelBuilder: (seconds) => l10n.resendCodeCountdown(seconds),
+            onPressed: authState.isLoading ? null : _handleResend,
           ),
         ),
-      ),
+      ],
     );
   }
 }

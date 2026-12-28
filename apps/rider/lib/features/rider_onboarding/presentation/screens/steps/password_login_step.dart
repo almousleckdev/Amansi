@@ -3,11 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../l10n/generated/app_localizations.dart';
-import '../../../../../core/network/api_error_localizer.dart';
 import '../../../../../app/session_gate.dart';
 import '../../../../../core/session/session_controller.dart';
 import '../../providers/rider_onboarding_provider.dart';
 import '../../providers/rider_onboarding_state.dart';
+import '../../widgets/show_onboarding_error.dart';
+import '../../widgets/show_trouble_sheet.dart';
 import '../../widgets/legal_consent_row.dart';
 
 import 'waiting_approval_step.dart';
@@ -52,7 +53,9 @@ class _PasswordLoginStepState extends ConsumerState<PasswordLoginStep> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     ref.listen<RiderOnboardingState>(riderOnboardingProvider, (previous, next) {
+      if (showOnboardingError(context, ref, next, invalidCredentialsMessage: l10n.incorrectPhoneOrPassword)) return;
       if (next.successEvent == 'loginWithPassword') {
         ref.read(riderOnboardingProvider.notifier).clearSuccess();
 
@@ -70,91 +73,40 @@ class _PasswordLoginStepState extends ConsumerState<PasswordLoginStep> {
     });
 
     final authState = ref.watch(riderOnboardingProvider);
-    final l10n = AppLocalizations.of(context);
-
     final canSubmit =
-        !authState.isLoading && _phoneController.text.trim().isNotEmpty && _passwordController.text.isNotEmpty;
+        !authState.isLoading &&
+        isValidMaliPhoneDigits(_phoneController.text.trim()) &&
+        _passwordController.text.isNotEmpty;
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: GestureDetector(
-          onTap: () => FocusScope.of(context).unfocus(),
-          child: CustomScrollView(
-            physics: const ClampingScrollPhysics(),
-            slivers: [
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 12),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          GestureDetector(
-                            onTap: () => Navigator.of(context).canPop() ? Navigator.of(context).pop() : null,
-                            child: const AmansiIcon(AmansiIcons.close, color: AmansiColors.primary, size: 32),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 60),
-                      Text(
-                        l10n.passwordLoginTitle,
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w400, color: Colors.black),
-                      ),
-                      const SizedBox(height: 60),
-
-                      PhoneNumberField(controller: _phoneController, placeholder: l10n.phoneNumberHint),
-                      const SizedBox(height: 16),
-
-                      PasswordField(
-                        controller: _passwordController,
-                        placeholder: l10n.passwordHint,
-                        errorText: authState.error != null ? localizeApiError(context, authState.error!) : null,
-                        textInputAction: TextInputAction.done,
-                        onSubmitted: (_) => canSubmit ? _handleLogin() : null,
-                      ),
-
-                      const SizedBox(height: 16),
-                      GestureDetector(
-                        onTap: () {
-                          showAmansiMessage(context, l10n.troubleLink);
-                        },
-                        child: Text(
-                          l10n.troubleLink,
-                          style: const TextStyle(color: AmansiColors.primary, fontSize: 13),
-                        ),
-                      ),
-
-                      const SizedBox(height: 48),
-                      LegalConsentRow(
-                        value: _consentAccepted,
-                        controller: _consentController,
-                        onChanged: (value) => setState(() => _consentAccepted = value),
-                      ),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        width: double.infinity,
-                        child: AmansiButton(
-                          label: l10n.loginButton,
-                          loading: authState.isLoading,
-                          onPressed: canSubmit ? _handleLogin : null,
-                        ),
-                      ),
-
-                      const Spacer(),
-                      const SizedBox(height: 40),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+    return AmansiAuthLayout(
+      title: l10n.passwordLoginTitle,
+      children: [
+        PhoneNumberField(controller: _phoneController, placeholder: l10n.phoneNumberHint),
+        const SizedBox(height: AmansiSpacing.m),
+        PasswordField(
+          controller: _passwordController,
+          placeholder: l10n.passwordHint,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => canSubmit ? _handleLogin() : null,
+        ),
+        const SizedBox(height: AmansiSpacing.l),
+        LegalConsentRow(
+          value: _consentAccepted,
+          controller: _consentController,
+          onChanged: (value) => setState(() => _consentAccepted = value),
+        ),
+        const SizedBox(height: AmansiSpacing.m),
+        AmansiButton(label: l10n.loginButton, loading: authState.isLoading, onPressed: canSubmit ? _handleLogin : null),
+        const SizedBox(height: AmansiSpacing.s),
+        Align(
+          alignment: Alignment.centerRight,
+          child: AmansiTextButton(
+            fontSize: 14,
+            label: l10n.troubleLink,
+            onPressed: () => showTroubleSheet(context, onUseCode: () => Navigator.of(context).maybePop()),
           ),
         ),
-      ),
+      ],
     );
   }
 }

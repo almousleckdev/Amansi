@@ -235,7 +235,7 @@
         },
         {
           "title": "Plusieurs adresses, une seule entreprise",
-          "body": "Ajoutez chaque adresse avec ses horaires et son rayon de livraison."
+          "body": "Ajoutez chaque adresse avec ses horaires d'ouverture."
         },
         {
           "title": "Votre équipe, les bons accès",
@@ -484,7 +484,7 @@
           },
           {
             "q": "Puis-je avoir plusieurs établissements ?",
-            "a": "Oui. Une entreprise peut avoir plusieurs établissements, chacun avec son adresse, ses horaires et son rayon de livraison."
+            "a": "Oui. Une entreprise peut avoir plusieurs établissements, chacun avec son adresse et ses horaires."
           }
         ]
       },
@@ -989,7 +989,6 @@
       "imageType": "Le logo doit être une image JPG, PNG ou WebP",
       "noOpenDay": "Sélectionnez au moins un jour d'ouverture",
       "invalidHours": "L'heure d'ouverture et de fermeture doivent être différentes",
-      "radius": "Le rayon de livraison doit être supérieur à zéro",
       "locationPin": "Recherchez votre adresse ou déplacez la carte pour placer votre établissement.",
       "minTwo": "Saisissez au moins 2 caractères"
     },
@@ -1081,7 +1080,6 @@
       "location": {
         "name": "Nom de l'établissement",
         "namePlaceholder": "Établissement principal",
-        "radius": "Rayon de livraison (mètres)",
         "city": "Ville",
         "province": "Province",
         "address": "Adresse",
@@ -1133,7 +1131,6 @@
         "city": "Ville",
         "province": "Province",
         "coordinates": "Coordonnées",
-        "radius": "Rayon de livraison",
         "hours": "Horaires d'ouverture",
         "ownerName": "Nom du propriétaire",
         "idType": "Type de pièce",

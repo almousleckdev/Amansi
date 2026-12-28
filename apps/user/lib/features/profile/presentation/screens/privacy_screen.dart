@@ -30,7 +30,9 @@ class PrivacyScreen extends ConsumerWidget {
       queryParameters: {'subject': l10n.dataCopyRequestSubject, 'body': l10n.dataCopyRequestBody},
     );
     final opened = await ref.read(externalActionsProvider).openLink(uri);
-    if (!opened && context.mounted) showAmansiMessage(context, l10n.linkOpenFailedMessage);
+    if (!opened && context.mounted) {
+      showAmansiMessage(context, l10n.linkOpenFailedMessage, tone: AmansiMessageTone.error);
+    }
   }
 
   Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {

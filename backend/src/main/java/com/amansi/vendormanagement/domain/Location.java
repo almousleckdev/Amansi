@@ -19,14 +19,13 @@ public class Location {
     private String province;
     private GeoPoint geoPoint;
     private LocationStatus status;
-    private int deliveryRadiusMeters;
     private OpeningHours openingHours;
     private int bookingCapacityPerSlot;
     private final Instant createdAt;
 
     private Location(
             UUID id, TenantId businessId, String name, String address, String city, String province,
-            GeoPoint geoPoint, LocationStatus status, int deliveryRadiusMeters, OpeningHours openingHours,
+            GeoPoint geoPoint, LocationStatus status, OpeningHours openingHours,
             int bookingCapacityPerSlot, Instant createdAt) {
         this.id = id;
         this.businessId = businessId;
@@ -36,7 +35,6 @@ public class Location {
         this.province = province;
         this.geoPoint = geoPoint;
         this.status = status;
-        this.deliveryRadiusMeters = deliveryRadiusMeters;
         this.openingHours = openingHours;
         this.bookingCapacityPerSlot = bookingCapacityPerSlot;
         this.createdAt = createdAt;
@@ -44,34 +42,30 @@ public class Location {
 
     public static Location create(
             TenantId businessId, String name, String address, String city, String province, GeoPoint geoPoint,
-            int deliveryRadiusMeters, OpeningHours openingHours, Instant now) {
+            OpeningHours openingHours, Instant now) {
         return new Location(UUID.randomUUID(), businessId, name, address, city, province, geoPoint,
-            LocationStatus.CLOSED, deliveryRadiusMeters, openingHours, 0, now);
+            LocationStatus.CLOSED, openingHours, 0, now);
     }
 
     public static Location reconstitute(
             UUID id, TenantId businessId, String name, String address, String city, String province,
-            GeoPoint geoPoint, LocationStatus status, int deliveryRadiusMeters, OpeningHours openingHours,
+            GeoPoint geoPoint, LocationStatus status, OpeningHours openingHours,
             int bookingCapacityPerSlot, Instant createdAt) {
         return new Location(
-            id, businessId, name, address, city, province, geoPoint, status, deliveryRadiusMeters, openingHours,
+            id, businessId, name, address, city, province, geoPoint, status, openingHours,
             bookingCapacityPerSlot, createdAt);
     }
 
     public void updateDetails(
-            String name, String address, String city, String province, GeoPoint geoPoint, int deliveryRadiusMeters) {
+            String name, String address, String city, String province, GeoPoint geoPoint) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("location name must not be blank");
-        }
-        if (deliveryRadiusMeters <= 0) {
-            throw new IllegalArgumentException("delivery radius must be positive");
         }
         this.name = name.trim();
         this.address = address;
         this.city = city;
         this.province = province;
         this.geoPoint = geoPoint;
-        this.deliveryRadiusMeters = deliveryRadiusMeters;
     }
 
     public void changeOpeningHours(OpeningHours openingHours) {
@@ -149,10 +143,6 @@ public class Location {
 
     public LocationStatus status() {
         return status;
-    }
-
-    public int deliveryRadiusMeters() {
-        return deliveryRadiusMeters;
     }
 
     public Instant createdAt() {

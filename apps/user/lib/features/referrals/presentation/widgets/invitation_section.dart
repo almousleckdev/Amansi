@@ -38,7 +38,7 @@ class _InvitationSectionState extends ConsumerState<InvitationSection> {
     try {
       await ref.read(invitationOverviewProvider.notifier).create();
     } on ApiException catch (error) {
-      if (mounted) showAmansiMessage(context, localizeApiError(context, error));
+      if (mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
       await ref.read(invitationOverviewProvider.notifier).refresh();
     } finally {
       if (mounted) setState(() => _generating = false);

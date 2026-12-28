@@ -38,10 +38,6 @@ class ServiceAreaRepositoryImpl implements ServiceAreaRepository {
             conditions.append(" and l.status = :status");
             parameters.addValue("status", filter.status().name());
         }
-        if (filter.minRadiusMeters() != null) {
-            conditions.append(" and l.delivery_radius_meters >= :minRadius");
-            parameters.addValue("minRadius", filter.minRadiusMeters());
-        }
         if (filter.search() != null && !filter.search().isBlank()) {
             conditions.append("""
                  and (b.display_name ilike :text escape '\\' or l.name ilike :text escape '\\'
@@ -51,13 +47,13 @@ class ServiceAreaRepositoryImpl implements ServiceAreaRepository {
         }
         var items = jdbc.query("""
             select l.id, l.business_id, b.display_name as business_name, l.name, l.city, l.province, l.address,
-                   l.status, l.delivery_radius_meters
+                   l.status
             """ + FROM + conditions + " order by b.display_name, l.name, l.id limit :limit offset :offset",
             parameters,
             (rs, rowNum) -> new ServiceAreaView(
                 (UUID) rs.getObject("id"), (UUID) rs.getObject("business_id"), rs.getString("business_name"),
                 rs.getString("name"), rs.getString("city"), rs.getString("province"), rs.getString("address"),
-                LocationStatus.valueOf(rs.getString("status")), rs.getInt("delivery_radius_meters")));
+                LocationStatus.valueOf(rs.getString("status"))));
         var total = jdbc.queryForObject("select count(*) " + FROM + conditions, parameters, Long.class);
         return new Page<>(items, pageRequest.page(), pageRequest.size(), total == null ? 0 : total);
     }

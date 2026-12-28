@@ -25,8 +25,8 @@ Future<void> reportReview(BuildContext context, WidgetRef ref, String reviewId) 
   if (reason == null || !context.mounted) return;
   try {
     await ref.read(reviewRepositoryProvider).report(reviewId, reason);
-    if (context.mounted) showAmansiMessage(context, l10n.reviewReportDone);
+    if (context.mounted) showAmansiMessage(context, l10n.reviewReportDone, tone: AmansiMessageTone.success);
   } on ApiException catch (error) {
-    if (context.mounted) showAmansiMessage(context, localizeApiError(context, error));
+    if (context.mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
   }
 }

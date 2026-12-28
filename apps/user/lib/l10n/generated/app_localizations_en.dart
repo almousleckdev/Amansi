@@ -306,7 +306,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkPhoneDescription =>
-      'To continue, please verify your phone number.';
+      'Your number is used for your deliveries and protects your account. We\'ll send you a code by SMS.';
 
   @override
   String get searchRestaurantOrDishHint => 'Search for a restaurant or dish';
@@ -2732,4 +2732,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get inviteDownloadFailed =>
       'Could not save the QR code. Allow photo access and try again.';
+
+  @override
+  String get firstPasswordDescription =>
+      'Last step: choose a password so you can also log in with your phone number.';
+
+  @override
+  String get googleSignInFailed =>
+      'Google sign-in isn\'t available right now. Use your phone number instead.';
+
+  @override
+  String get appleSignInFailed =>
+      'Apple sign-in isn\'t available right now. Use your phone number instead.';
+
+  @override
+  String get errorSocialAccountAlreadyLinked =>
+      'This number is already linked to another Google or Apple account. Log in with your phone number.';
+
+  @override
+  String get errorPhoneAlreadyUsed =>
+      'This number already belongs to another account.';
 }

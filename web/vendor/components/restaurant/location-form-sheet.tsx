@@ -20,8 +20,6 @@ import { locationFormSchema } from "@/lib/validation/restaurant-schemas";
 import { type LocationFormValues } from "@/lib/validation/location-form-values";
 import { ApiError } from "@/types/api-error";
 
-const DEFAULT_RADIUS_METERS = "3000";
-
 function LocationForm({ location, onSaved }: { location: RestaurantLocation | null; onSaved: () => void }) {
   const queryClient = useQueryClient();
   const [addressChosenManually, setAddressChosenManually] = useState(false);
@@ -41,7 +39,6 @@ function LocationForm({ location, onSaved }: { location: RestaurantLocation | nu
       province: location?.province ?? "",
       latitude: location?.latitude,
       longitude: location?.longitude,
-      deliveryRadiusMeters: String(location?.deliveryRadiusMeters ?? DEFAULT_RADIUS_METERS),
     },
   });
 
@@ -56,7 +53,6 @@ function LocationForm({ location, onSaved }: { location: RestaurantLocation | nu
         province: form.province,
         latitude: form.latitude,
         longitude: form.longitude,
-        deliveryRadiusMeters: Number(form.deliveryRadiusMeters),
       };
       if (location) {
         return clientFetch(`/api/restaurant/locations/${location.id}`, { method: "PUT", body: details });
@@ -87,7 +83,6 @@ function LocationForm({ location, onSaved }: { location: RestaurantLocation | nu
         <LocationMapPicker
           latitude={values.latitude ?? null}
           longitude={values.longitude ?? null}
-          deliveryRadiusMeters={Number(values.deliveryRadiusMeters) || Number(DEFAULT_RADIUS_METERS)}
           onPositionChange={(latitude, longitude) => {
             setValue("latitude", latitude, { shouldValidate: true });
             setValue("longitude", longitude, { shouldValidate: true });
@@ -131,12 +126,6 @@ function LocationForm({ location, onSaved }: { location: RestaurantLocation | nu
         </div>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="location-radius">Delivery radius (metres)</Label>
-        <Input id="location-radius" className="h-11" inputMode="numeric" {...register("deliveryRadiusMeters")} />
-        {errors.deliveryRadiusMeters ? <p className="text-sm text-destructive">{errors.deliveryRadiusMeters.message}</p> : null}
-      </div>
-
       <Button type="submit" className="h-11" disabled={mutation.isPending}>
         {mutation.isPending ? <Loader2 className="animate-spin" /> : null}
         {location ? "Save changes" : "Create location"}
@@ -160,7 +149,7 @@ export function LocationFormSheet({
         <SheetHeader>
           <SheetTitle>{location ? location.name : "New location"}</SheetTitle>
           <SheetDescription>
-            {location ? "Update this location's details and delivery area." : "Add another location where you serve customers."}
+            {location ? "Update this location's details." : "Add another location where you serve customers."}
           </SheetDescription>
         </SheetHeader>
         {open ? (

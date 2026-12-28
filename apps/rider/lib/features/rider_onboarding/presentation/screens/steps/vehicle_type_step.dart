@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../l10n/generated/app_localizations.dart';
 
-import '../../../../../core/network/api_error_localizer.dart';
 import '../../providers/rider_onboarding_provider.dart';
 import '../../providers/rider_onboarding_state.dart';
+import '../../widgets/show_onboarding_error.dart';
 
 class VehicleTypeStep extends ConsumerStatefulWidget {
   const VehicleTypeStep({super.key});
@@ -52,6 +52,7 @@ class _VehicleTypeStepState extends ConsumerState<VehicleTypeStep> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     ref.listen<RiderOnboardingState>(riderOnboardingProvider, (previous, next) {
+      if (showOnboardingError(context, ref, next)) return;
       if (next.successEvent == 'submitVehicleInfo') {
         ref.read(riderOnboardingProvider.notifier).clearSuccess();
 
@@ -87,20 +88,11 @@ class _VehicleTypeStepState extends ConsumerState<VehicleTypeStep> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: 12),
-                      const Text(
-                        'Vehicle & ID Information',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w400, color: Colors.black),
+                      Text(
+                        l10n.onbVehicleTitle,
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w400, color: Colors.black),
                       ),
                       const SizedBox(height: 32),
-
-                      if (authState.error != null)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 16.0),
-                          child: Text(
-                            localizeApiError(context, authState.error!),
-                            style: const TextStyle(color: Colors.red),
-                          ),
-                        ),
 
                       AmansiTextField(controller: _nationalIdController, hintText: l10n.onbNationalId),
                       const SizedBox(height: 24),

@@ -28,8 +28,7 @@ public class LocationController {
         var businessId = currentBusinessId();
         var location = service.create(
             businessId, request.name(), request.address(), request.city(), request.province(),
-            GeoPoint.of(request.latitude(), request.longitude()), request.deliveryRadiusMeters(),
-            request.toOpeningHours());
+            GeoPoint.of(request.latitude(), request.longitude()), request.toOpeningHours());
         return LocationResponse.from(location);
     }
 
@@ -42,7 +41,7 @@ public class LocationController {
     public LocationResponse update(@PathVariable UUID locationId, @Valid @RequestBody UpdateLocationRequest request) {
         return LocationResponse.from(service.updateDetails(
             locationId, request.name(), request.address(), request.city(), request.province(),
-            GeoPoint.of(request.latitude(), request.longitude()), request.deliveryRadiusMeters()));
+            GeoPoint.of(request.latitude(), request.longitude())));
     }
 
     @PutMapping("/{locationId}/opening-hours")

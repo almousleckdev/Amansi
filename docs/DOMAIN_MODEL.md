@@ -69,8 +69,9 @@ be independently reactivated around that restriction.
 ## 4. Restaurant/Location Model
 
 **Location** attributes: id, `business_id`, name, GPS-pin address (see §16), operating hours,
-status (`OPEN`, `CLOSED`, `TEMPORARILY_UNAVAILABLE`), delivery zone/radius, catalog availability
-overrides.
+status (`OPEN`, `CLOSED`, `TEMPORARILY_UNAVAILABLE`), catalog availability
+overrides. A Location has no delivery radius of its own: the platform sets one delivery area for every
+restaurant (Project Owner, 2026-12-28).
 
 A Location is never independently a tenant — it inherits Business-level suspension/deactivation.
 A Business may have zero Locations while `PENDING_REVIEW`, and must have at least one `ACTIVE`
@@ -91,8 +92,10 @@ A CustomerAccount is authenticated via phone+OTP, Google, or Apple (see `ARCHITE
 It owns zero or more saved Addresses (§16), a current Cart (§8, at most one active at a time),
 Order history, Reviews it has authored, and a Wishlist of saved Products (§22).
 
-**[OPEN: PRQ-3]** Whether phone verification is mandatory even for Google/Apple sign-in, and at
-what point in onboarding it's collected.
+A verified phone is mandatory for Google/Apple sign-in too, collected at the first sign-in together
+with a password (PRQ-3, resolved 2026-12-28). An account without a verified phone is only a pending
+one: when its phone turns out to belong to an existing account, the Google/Apple identity moves to
+the existing account and the pending account is removed.
 
 ## 6. Driver/Delivery Domain
 
@@ -309,7 +312,9 @@ cancelled automatically.
 >    (the configured routing service; the straight-line distance is used only when routing is
 >    unavailable), by whole kilometres: under 3 km **500 XOF**; 3 km up to under 6 km **1,000 XOF**;
 >    6 km up to under 16 km a fee rising evenly from **1,500 to 2,000 XOF**, rounded to the nearest
->    50 XOF; **16 km or more is not delivered** (`OUTSIDE_DELIVERY_AREA`). The calculated distance
+>    50 XOF; **16 km or more is not delivered** (`OUTSIDE_DELIVERY_AREA`). Since 2026-12-28 the platform
+>    delivery radius (10 km in a straight line) is checked first, so the fees above it are not reached
+>    unless that setting is raised. The calculated distance
 >    and the applied fee are stored on the order. The fee never exceeds the configured maximum.
 > 5. **Driver:** earns the whole delivery fee (the driver fee is 0, still configurable), credited
 >    **only when the order reaches `DELIVERED`**, never when the delivery is accepted.

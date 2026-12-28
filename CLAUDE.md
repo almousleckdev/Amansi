@@ -34,7 +34,7 @@ shell, vendor and driver application review, catalog taxonomy management, custom
 wizard (business, location with Google Maps picker and opening hours, owner ID, documents), and a
 dashboard shell with working Menu pages (products with image and options, menu groups, platform
 categories, options), and the Restaurant section (business profile, locations, opening hours,
-staff with a fixed role-to-permission matrix, see PRQ-18), Delivery Settings (read-only delivery radius per location) and Delivery History (the business's own deliveries with the rider's first name); its other feature pages are still empty.
+staff with a fixed role-to-permission matrix, see PRQ-18), Delivery Settings (read-only pickup address per location; the platform sets the delivery area) and Delivery History (the business's own deliveries with the rider's first name); its other feature pages are still empty.
 
 The rider app's post-registration experience (`docs/RIDER.md`) depends on Delivery & Dispatch.
 The first backend slice exists; the app may only be built on endpoints that exist (presence, offers,

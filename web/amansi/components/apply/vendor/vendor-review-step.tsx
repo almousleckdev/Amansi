@@ -39,7 +39,6 @@ export function VendorReviewStep({ copy, form }: VendorStepProps) {
         <ReviewRow label={review.city} value={values.city ?? EMPTY} />
         <ReviewRow label={review.province} value={values.province ?? EMPTY} />
         <ReviewRow label={review.coordinates} value={coordinates} />
-        <ReviewRow label={review.radius} value={`${values.deliveryRadiusMeters ?? EMPTY} m`} />
         <ReviewRow label={review.hours} value={hours || EMPTY} />
       </ReviewSection>
       <ReviewSection title={review.ownerDocuments}>

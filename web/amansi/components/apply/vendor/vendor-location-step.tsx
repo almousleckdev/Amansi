@@ -8,8 +8,6 @@ import { LocationMapPicker } from "./location-map-picker";
 import { OpeningHoursEditor } from "./opening-hours-editor";
 import type { VendorStepProps } from "./vendor-step-props";
 
-const DEFAULT_RADIUS_METERS = 3000;
-
 export function VendorLocationStep({ copy, form }: VendorStepProps) {
   const { register, control, setValue, formState } = form;
   const { errors } = formState;
@@ -17,21 +15,12 @@ export function VendorLocationStep({ copy, form }: VendorStepProps) {
   const [addressChosenManually, setAddressChosenManually] = useState(false);
   const latitude = useWatch({ control, name: "latitude" });
   const longitude = useWatch({ control, name: "longitude" });
-  const radius = useWatch({ control, name: "deliveryRadiusMeters" });
   const address = register("address");
 
   return (
     <section className="space-y-6">
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField id="locationName" label={location.name} placeholder={location.namePlaceholder} error={errors.locationName?.message} {...register("locationName")} />
-        <TextField
-          id="deliveryRadiusMeters"
-          type="number"
-          min={1}
-          label={location.radius}
-          error={errors.deliveryRadiusMeters?.message}
-          {...register("deliveryRadiusMeters", { valueAsNumber: true })}
-        />
         <TextField id="city" label={location.city} error={errors.city?.message} {...register("city")} />
         <TextField id="province" label={location.province} error={errors.province?.message} {...register("province")} />
       </div>
@@ -40,7 +29,6 @@ export function VendorLocationStep({ copy, form }: VendorStepProps) {
         copy={location}
         latitude={latitude ?? null}
         longitude={longitude ?? null}
-        deliveryRadiusMeters={radius || DEFAULT_RADIUS_METERS}
         onPositionChange={(lat, lng) => {
           setValue("latitude", lat, { shouldValidate: true });
           setValue("longitude", lng, { shouldValidate: true });

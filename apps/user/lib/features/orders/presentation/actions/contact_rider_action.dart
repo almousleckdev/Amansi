@@ -28,7 +28,9 @@ Future<void> contactRider(
   if (choice == null || !context.mounted) return;
   if (choice == _RiderContact.chat) {
     final failure = await ChatNavigation.openOrderChat(context, ref, orderId: orderId, counterpart: ChatRole.rider);
-    if (failure != null && context.mounted) showAmansiMessage(context, l10n.chatUnavailableMessage);
+    if (failure != null && context.mounted) {
+      showAmansiMessage(context, l10n.chatUnavailableMessage, tone: AmansiMessageTone.error);
+    }
     return;
   }
   final actions = ref.read(externalActionsProvider);
@@ -38,5 +40,9 @@ Future<void> contactRider(
     _RiderContact.chat => true,
   };
   if (started || !context.mounted) return;
-  showAmansiMessage(context, choice == _RiderContact.call ? l10n.trackingCallFailed : l10n.trackingSmsFailed);
+  showAmansiMessage(
+    context,
+    choice == _RiderContact.call ? l10n.trackingCallFailed : l10n.trackingSmsFailed,
+    tone: AmansiMessageTone.error,
+  );
 }

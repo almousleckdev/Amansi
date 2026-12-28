@@ -45,12 +45,12 @@ class _WithdrawalScreenState extends ConsumerState<WithdrawalScreen> {
     try {
       await ref.read(earningsActionsProvider).requestWithdrawal(amount);
       if (!mounted) return;
-      showAmansiMessage(context, AppLocalizations.of(context).withdrawalSentMessage);
+      showAmansiMessage(context, AppLocalizations.of(context).withdrawalSentMessage, tone: AmansiMessageTone.success);
       Navigator.of(context).pop();
     } on ApiException catch (error) {
       if (mounted) {
         setState(() => _busy = false);
-        showAmansiMessage(context, localizeApiError(context, error));
+        showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
       }
     }
   }

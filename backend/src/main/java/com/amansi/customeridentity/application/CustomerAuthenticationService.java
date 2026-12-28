@@ -16,6 +16,7 @@ import com.amansi.identityinfrastructure.domain.TokenPurpose;
 import com.amansi.platform.api.AccountBlockedException;
 import com.amansi.platform.api.AccountDeletedException;
 import com.amansi.platform.api.AccountNotFoundException;
+import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.InvalidCredentialsException;
 import com.amansi.platform.api.PasswordNotSetException;
 import com.amansi.platform.api.RateLimitedException;
@@ -29,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -136,10 +138,26 @@ public class CustomerAuthenticationService {
 
         var account = findAccount(accountId);
         requireSignInAllowed(account);
+        var owner = accountRepository.findByPhoneNumber(phoneNumber)
+            .filter(found -> !found.id().equals(account.id()));
+        if (owner.isPresent()) {
+            return joinExistingAccount(account, owner.get());
+        }
         account.verifyPhone(phoneNumber);
         accountRepository.save(account);
 
         return tokenService.issueTokenPair(account.id(), ActorType.CUSTOMER);
+    }
+
+    private TokenPair joinExistingAccount(CustomerAccount pending, CustomerAccount owner) {
+        if (pending.phoneVerified()) {
+            throw new ConflictException("this phone number belongs to another account", "PHONE_ALREADY_USED", Map.of());
+        }
+        requireSignInAllowed(owner);
+        owner.absorbSocialIdentityOf(pending);
+        accountRepository.remove(pending);
+        accountRepository.save(owner);
+        return tokenService.issueTokenPair(owner.id(), ActorType.CUSTOMER);
     }
 
     @Transactional(readOnly = true)

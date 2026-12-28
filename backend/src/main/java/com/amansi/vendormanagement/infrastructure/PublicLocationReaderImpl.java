@@ -42,7 +42,7 @@ class PublicLocationReaderImpl implements PublicLocationReader {
 
     private static final String SELECT = """
         select l.id, l.business_id, l.name, l.address, l.city, l.province, l.latitude, l.longitude, l.status,
-               l.delivery_radius_meters, l.booking_capacity_per_slot, b.display_name, b.business_phone_number, b.logo_url, b.cover_image_url, b.business_type,
+               l.booking_capacity_per_slot, b.display_name, b.business_phone_number, b.logo_url, b.cover_image_url, b.business_type,
                b.status as business_status, %s as distance_meters
         from vendormanagement.location l
         join vendormanagement.business b on b.id = l.business_id
@@ -142,7 +142,6 @@ class PublicLocationReaderImpl implements PublicLocationReader {
             rs.getDouble("latitude"),
             rs.getDouble("longitude"),
             LocationStatus.valueOf(rs.getString("status")),
-            rs.getInt("delivery_radius_meters"),
             rs.getInt("booking_capacity_per_slot"),
             rs.getString("display_name"),
             rs.getString("business_phone_number"),
@@ -158,7 +157,7 @@ class PublicLocationReaderImpl implements PublicLocationReader {
         return rows.stream()
             .map(row -> new PublicLocationSnapshot(
                 row.id(), row.businessId(), row.name(), row.address(), row.city(), row.province(), row.latitude(),
-                row.longitude(), row.status(), row.deliveryRadiusMeters(), row.bookingCapacityPerSlot(),
+                row.longitude(), row.status(), row.bookingCapacityPerSlot(),
                 hours.get(row.id()), row.businessDisplayName(), row.businessPhoneNumber(), row.businessLogoUrl(), row.businessCoverImageUrl(), row.businessType(), row.businessStatus(),
                 row.distanceMeters()))
             .toList();

@@ -103,7 +103,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                     coupon: coupon,
                     onAction: () {
                       ref.read(checkoutCouponProvider.notifier).state = coupon.code;
-                      showAmansiMessage(context, l10n.couponAppliedMessage(coupon.code));
+                      showAmansiMessage(
+                        context,
+                        l10n.couponAppliedMessage(coupon.code),
+                        tone: AmansiMessageTone.success,
+                      );
                     },
                   )
                 else

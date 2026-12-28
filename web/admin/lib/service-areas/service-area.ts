@@ -9,5 +9,4 @@ export type ServiceArea = {
   province: string;
   address: string;
   status: LocationStatus;
-  deliveryRadiusMeters: number;
 };

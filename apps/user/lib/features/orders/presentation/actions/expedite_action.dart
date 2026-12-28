@@ -13,8 +13,8 @@ Future<void> expediteOrder(BuildContext context, WidgetRef ref, String orderId) 
   try {
     await ref.read(orderRepositoryProvider).requestExpedite(orderId);
     ref.invalidate(orderTrackingProvider(orderId));
-    if (context.mounted) showAmansiMessage(context, l10n.trackingExpediteSent);
+    if (context.mounted) showAmansiMessage(context, l10n.trackingExpediteSent, tone: AmansiMessageTone.success);
   } on ApiException catch (error) {
-    if (context.mounted) showAmansiMessage(context, localizeApiError(context, error));
+    if (context.mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
   }
 }

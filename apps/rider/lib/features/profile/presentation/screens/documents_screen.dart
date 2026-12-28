@@ -44,9 +44,9 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
     try {
       await action();
       ref.invalidate(documentsProvider);
-      if (mounted) showAmansiMessage(context, successMessage);
+      if (mounted) showAmansiMessage(context, successMessage, tone: AmansiMessageTone.success);
     } on ApiException catch (error) {
-      if (mounted) showAmansiMessage(context, localizeApiError(context, error));
+      if (mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

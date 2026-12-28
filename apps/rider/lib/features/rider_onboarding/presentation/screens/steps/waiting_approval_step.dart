@@ -62,7 +62,7 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
     try {
       await ref.read(driverAuthRepositoryProvider).deleteAccount(token, password);
     } on ApiException catch (error) {
-      if (mounted) showAmansiMessage(context, localizeApiError(context, error));
+      if (mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
       return;
     }
     await store.clear();

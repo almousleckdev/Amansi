@@ -45,7 +45,7 @@ class ProfileScreen extends ConsumerWidget {
     try {
       await ref.read(sessionProvider.notifier).deleteAccount(password);
     } on ApiException catch (error) {
-      if (context.mounted) showAmansiMessage(context, localizeApiError(context, error));
+      if (context.mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
     }
   }
 

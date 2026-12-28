@@ -753,6 +753,21 @@ Spec: `docs/superpowers/specs/2026-12-27-order-alerts-and-voice-messages-design.
 - **Limits:** a browser stays silent until the person has clicked once in the page, and the French voice depends on the voices installed. Speech on an iPad is not verified.
 - **Found in review and fixed before delivery:** a change to the delivery milestone event that did not compile (hidden by stale compiled files), a ring that could outlast its offer without network, a double tap that sent a recording twice, a stuck browser voice that silenced later announcements.
 
+### Sign-in, delivery area and messages (2026-12-28)
+
+| ID | Severity | Defect | Fix | Regression test |
+|---|---|---|---|---|
+| AUTH-101 | High | Apple sign-in could not work: the app lacked the entitlement and the production backend has no Apple client ID (`POST /api/v1/customer/auth/apple` answers 500, checked 2026-12-28) | Entitlement added. **Open:** `AMANSI_APPLE_CLIENT_ID` and the App ID capability, both set by the Project Owner | None: needs a real device |
+| AUTH-102 | Medium | A plain release build had no Google Web client ID, and every Google or Apple failure showed the same message | Default client ID (`env_config.dart`), one message per cause (`auth_notifier.dart`). **Open:** the Android OAuth client for the signing certificate | `social_sign_in_flow_test.dart` |
+| AUTH-103 | Medium | A Google or Apple customer whose phone already had an account got a conflict error and could not sign in | The identity joins the existing account (`CustomerAuthenticationService.joinExistingAccount`) | `CustomerAuthenticationServiceIntegrationTests` |
+| ORD-101 | High | Listed restaurants refused orders beyond their own 3 or 4 km radius | The platform radius decides (`StorefrontLocationQueryService`) | `StorefrontDeliveryAreaPolicyTests`, `StorefrontLocationQueryIntegrationTests`, `OrderServiceIntegrationTests` |
+| FLT-009 | Medium | The iPhone number keypad could not be closed | Touching outside a field closes it (`amansi_input.dart`) | `keyboard_dismissal_test.dart` |
+
+- **Controls when accounts join:** the SMS code is checked first; only an account without a verified phone can be absorbed; a blocked account and an account with a different Google or Apple identity are refused.
+- **Residual risk:** whoever receives the SMS code of a number can link their Google or Apple account to it and keep access later. The same code already opened the account before this change. The owner is not notified of the link.
+- **Checks run on 2026-12-28:** backend `./mvnw test` 2435 passed; `flutter test` in `apps/rider` 378, `packages/design_system` 321, `packages/chat` 118, `packages/env_config` 8, all passed; `apps/user` 1016 passed and 3 new tests failed on a wrong wait in the test, corrected and passing in a rerun of `test/features/user_auth` (41); analyzers clean. No real Google or Apple sign-in, no iOS build and no real phone.
+- **Restaurant delivery radius removed (2026-12-28):** gone from the API, the vendor panel, the admin panel and the website. The unused column `vendormanagement.location.delivery_radius_meters` stays with a default (`V91`) so a rollback is safe. Deploy the backend before the web apps: the old backend refuses a location without a radius. Checks: `web/vendor` 633, `web/admin` 444 and `web/amansi` 20 tests passed, `tsc` and `eslint` clean; the full backend suite was still running when this was written, and no web production build was run.
+
 ### Mobile interface pass (2026-12-24)
 
 Found and fixed in the working tree. Each has a regression test that failed before the fix. Not checked on a real device.
