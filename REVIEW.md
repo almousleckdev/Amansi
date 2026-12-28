@@ -808,6 +808,15 @@ Open minors: support is offered after an unanswered or failed call, not when the
 
 Checks run on 2026-12-28: `packages/calls` 85, `apps/user` 1,027, `apps/rider` 390, `design_system` 321, `chat` 129, `push_messaging` 28, `realtime` 13, analyzers clean; backend 2,617 (`./mvnw test`, all passed). Not verified: app builds, real phones, GitHub CI.
 
+### Rider position and call button (2026-12-28)
+
+| ID | Severity | Defect | Fix | Regression test |
+|---|---|---|---|---|
+| RT-006 | High | The rider's position could stay on the idle settings (a fix every 30 s or 50 m) during a delivery, or run without the Android background service. The location plugin keeps one stream for the whole app and ignores the settings of every later request; the rider's map held that stream open | One owner of the phone's stream, where background tracking always decides the settings and the maps only listen (`shared_position_stream.dart`) | `shared_position_stream_test.dart` |
+| CALL-101 | Medium | With calls switched off, or not yet known to be on, the call button opened the phone dialer without asking | The app asks the server again when the button is pressed, and the phone opens only after the person confirms (`order_call.dart`) | `order_call_test.dart`, `active_delivery_screen_test.dart`, `order_tracking_screen_test.dart` |
+
+Checks run: `flutter test` in `packages/calls`, `apps/rider` (396) and `apps/user` (1,027), all passed; analyzers clean. Not verified: real phones, a real call, the production switches. Calls in the app still need `AMANSI_CALLS_ENABLED=true` on the backend.
+
 ### Scheduled jobs share one thread (2026-12-28)
 
 | ID | Severity | Defect | Planned fix | Status |

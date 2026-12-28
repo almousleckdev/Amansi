@@ -168,12 +168,17 @@ void main() {
     }
   });
 
-  testWidgets('calls the restaurant and, after pickup, the customer', (tester) async {
+  testWidgets('without calls in the app, the customer is called by phone only once confirmed', (tester) async {
     atStatus('PICKED_UP');
+    app.callApi.available = false;
     await openScreen(tester);
 
     await tester.tap(find.text('Appeler').first);
     await settle(tester);
+    await tester.tap(find.text('Appeler').last);
+    await settle(tester);
+    expect(app.external.calls, ['+22370000001']);
+
     await tester.tap(find.text('Appeler').last);
     await settle(tester);
 

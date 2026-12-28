@@ -7,10 +7,13 @@ import 'geo_position_mapper.dart';
 import 'geolocator_location_settings.dart';
 import 'location_permission_status.dart';
 import 'location_service.dart';
+import 'shared_position_stream.dart';
 import 'tracking_mode.dart';
 
 class GeolocatorLocationService implements LocationService {
-  const GeolocatorLocationService();
+  GeolocatorLocationService();
+
+  final SharedPositionStream _positions = SharedPositionStream(_openStream);
 
   @override
   Future<LocationPermissionStatus> checkPermission() async => _map(await Geolocator.checkPermission());
@@ -28,6 +31,9 @@ class GeolocatorLocationService implements LocationService {
 
   @override
   Stream<GeoPosition> positionStream({required TrackingMode mode, BackgroundTrackingNotice? backgroundNotice}) =>
+      _positions.listen(mode: mode, backgroundNotice: backgroundNotice);
+
+  static Stream<GeoPosition> _openStream(TrackingMode mode, BackgroundTrackingNotice? backgroundNotice) =>
       Geolocator.getPositionStream(
         locationSettings: GeolocatorLocationSettings.stream(
           platform: defaultTargetPlatform,

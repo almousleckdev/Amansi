@@ -165,16 +165,25 @@ void main() {
     expect(data.route.last.latitude, 12.64);
   });
 
-  testWidgets('calls the restaurant and the rider', (tester) async {
+  testWidgets('without calls in the app, the rider is called by phone only once confirmed', (tester) async {
     final actions = FakeExternalActions();
-    await open(tester, status: OrderStatus.readyForPickup, delivery: DeliveryStatus.pickedUp, actions: actions);
+    await open(
+      tester,
+      status: OrderStatus.readyForPickup,
+      delivery: DeliveryStatus.pickedUp,
+      actions: actions,
+      calls: FakeCallApi()..available = false,
+    );
 
     await tester.tap(find.text('Appeler le restaurant'));
     await tester.pump();
     await tester.tap(find.text('Message livreur'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Appeler le livreur'));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(actions.calls, ['+22370000009']);
+    await tester.tap(find.text('Appeler'));
+    await tester.pumpAndSettle();
 
     expect(actions.calls, ['+22370000009', '+22370000042']);
   });
