@@ -41,10 +41,8 @@ function FitToBothPins({ restaurant, rider }: { restaurant: MapPosition; rider: 
 function RiderMarker({ position }: { position: MapPosition }) {
   return (
     <AdvancedMarker position={position} zIndex={2} title="Rider">
-      <div className="size-12 overflow-hidden rounded-full border-2 border-primary bg-background shadow-md">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icons/delivery-rider.jpeg" alt="Rider" className="size-full scale-150 object-cover" />
-      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/icons/rider_marker.png" alt="Rider" className="size-16" />
     </AdvancedMarker>
   );
 }

@@ -102,13 +102,14 @@ public class DriverDeliveryService {
         writer.save(task);
         if (task.status() != before) {
             milestoneOf(task.status()).ifPresent(milestone -> events.publishEvent(
-                new DeliveryMilestoneReached(task.customerId(), task.orderReference(), milestone)));
+                new DeliveryMilestoneReached(task.customerId(), task.orderId(), task.orderReference(), milestone)));
         }
         return viewFor(task);
     }
 
     private static Optional<DeliveryMilestone> milestoneOf(DeliveryStatus status) {
         return switch (status) {
+            case ARRIVED_AT_VENDOR -> Optional.of(DeliveryMilestone.ARRIVED_AT_RESTAURANT);
             case PICKED_UP -> Optional.of(DeliveryMilestone.PICKED_UP);
             case ARRIVED_AT_CUSTOMER -> Optional.of(DeliveryMilestone.ARRIVED_AT_CUSTOMER);
             default -> Optional.empty();

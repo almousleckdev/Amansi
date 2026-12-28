@@ -35,7 +35,7 @@ void main() {
       expect(storefront.lastLongitude, -7.99);
     });
 
-    test('prefers the saved address over the device GPS position when one exists', () async {
+    test('prefers the device GPS position over a saved address when both exist', () async {
       final storefront = FakeStorefrontRepository();
       final location = FakeLocationService(
         permission: LocationPermissionStatus.granted,
@@ -55,11 +55,32 @@ void main() {
 
       await container.read(nearbyStorefrontListProvider.future);
 
+      expect(storefront.lastLatitude, 12.65);
+      expect(storefront.lastLongitude, -7.99);
+    });
+
+    test('falls back to the saved address when GPS permission is refused', () async {
+      final storefront = FakeStorefrontRepository();
+      final location = FakeLocationService(permission: LocationPermissionStatus.denied);
+      final addressRepository = FakeAddressRepository()..addresses = [buildAddress(isDefault: true)];
+      final container = ProviderContainer(
+        overrides: [
+          isSignedInProvider.overrideWithValue(true),
+          addressRepositoryProvider.overrideWithValue(addressRepository),
+          selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
+          storefrontRepositoryProvider.overrideWithValue(storefront),
+          locationServiceProvider.overrideWithValue(location),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(nearbyStorefrontListProvider.future);
+
       expect(storefront.lastLatitude, buildAddress().latitude);
       expect(storefront.lastLongitude, buildAddress().longitude);
     });
 
-    test('falls back to no coordinates when GPS permission is refused', () async {
+    test('falls back to no coordinates when GPS is refused and there is no saved address either', () async {
       final storefront = FakeStorefrontRepository();
       final location = FakeLocationService(permission: LocationPermissionStatus.denied);
       final container = ProviderContainer(
@@ -80,15 +101,17 @@ void main() {
   });
 
   group('categoryStorefrontListProvider', () {
-    test('uses the device GPS position when the customer has no saved address yet', () async {
+    test('prefers the device GPS position over a saved address when both exist', () async {
       final storefront = FakeStorefrontRepository();
       final location = FakeLocationService(
         permission: LocationPermissionStatus.granted,
         position: const LatLng(latitude: 12.65, longitude: -7.99),
       );
+      final addressRepository = FakeAddressRepository()..addresses = [buildAddress(isDefault: true)];
       final container = ProviderContainer(
         overrides: [
-          addressRepositoryProvider.overrideWithValue(FakeAddressRepository()),
+          isSignedInProvider.overrideWithValue(true),
+          addressRepositoryProvider.overrideWithValue(addressRepository),
           selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
           storefrontRepositoryProvider.overrideWithValue(storefront),
           locationServiceProvider.overrideWithValue(location),
@@ -100,6 +123,27 @@ void main() {
 
       expect(storefront.lastLatitude, 12.65);
       expect(storefront.lastLongitude, -7.99);
+    });
+
+    test('falls back to the saved address when GPS permission is refused', () async {
+      final storefront = FakeStorefrontRepository();
+      final location = FakeLocationService(permission: LocationPermissionStatus.denied);
+      final addressRepository = FakeAddressRepository()..addresses = [buildAddress(isDefault: true)];
+      final container = ProviderContainer(
+        overrides: [
+          isSignedInProvider.overrideWithValue(true),
+          addressRepositoryProvider.overrideWithValue(addressRepository),
+          selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
+          storefrontRepositoryProvider.overrideWithValue(storefront),
+          locationServiceProvider.overrideWithValue(location),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(categoryStorefrontListProvider('food').future);
+
+      expect(storefront.lastLatitude, buildAddress().latitude);
+      expect(storefront.lastLongitude, buildAddress().longitude);
     });
   });
 }

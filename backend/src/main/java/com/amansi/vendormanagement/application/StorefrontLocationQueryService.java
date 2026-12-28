@@ -8,6 +8,7 @@ import com.amansi.sharedkernel.PageRequest;
 import com.amansi.vendormanagement.domain.BusinessStatus;
 import com.amansi.vendormanagement.domain.DeliveryAreaPolicy;
 import com.amansi.vendormanagement.domain.LocationAvailability;
+import com.amansi.vendormanagement.domain.NearbyPolicy;
 import com.amansi.vendormanagement.domain.OpeningHours;
 import com.amansi.vendormanagement.domain.OperatingZone;
 import com.amansi.vendormanagement.domain.OrderingEligibility;
@@ -32,17 +33,19 @@ public class StorefrontLocationQueryService {
     private final PublicLocationReader reader;
     private final Clock clock;
     private final DeliveryAreaPolicy deliveryAreaPolicy;
+    private final NearbyPolicy nearbyPolicy;
     private final SubscriptionService subscriptions;
     private final CategoryQueryService categories;
 
     public StorefrontLocationQueryService(
             PublicLocationReader reader, Clock clock, DeliveryAreaPolicy deliveryAreaPolicy,
-            SubscriptionService subscriptions, CategoryQueryService categories) {
+            NearbyPolicy nearbyPolicy, SubscriptionService subscriptions, CategoryQueryService categories) {
         this.categories = categories;
         this.subscriptions = subscriptions;
         this.reader = reader;
         this.clock = clock;
         this.deliveryAreaPolicy = deliveryAreaPolicy;
+        this.nearbyPolicy = nearbyPolicy;
     }
 
     @Transactional(readOnly = true)
@@ -56,7 +59,7 @@ public class StorefrontLocationQueryService {
     public Page<PublicLocation> list(@Nullable GeoPoint pin, PageRequest pageRequest, @Nullable UUID categoryId) {
         var now = clock.instant();
         var categoryIds = categoryId == null ? null : categories.activeSubtreeIdsOf(categoryId);
-        var page = reader.findPage(pin, pageRequest, categoryIds);
+        var page = reader.findPage(pin, nearbyPolicy.radiusMeters(), pageRequest, categoryIds);
         var lapsed = subscriptions.lapsedAmong(page.items().stream().map(PublicLocationSnapshot::businessId).toList());
         return page.map(snapshot -> viewOf(snapshot, now, lapsed.contains(snapshot.businessId())));
     }

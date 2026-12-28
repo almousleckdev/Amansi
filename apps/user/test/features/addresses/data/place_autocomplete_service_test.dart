@@ -173,6 +173,62 @@ void main() {
     expect(adapter.lastHeaders?['X-Goog-FieldMask'], 'location,addressComponents');
   });
 
+  test('reverseGeocode resolves the address components at a pinned coordinate', () async {
+    final adapter = _FixedAdapter({
+      'results': [
+        {
+          'address_components': [
+            {
+              'long_name': 'Rue 123',
+              'types': ['route'],
+            },
+            {
+              'long_name': 'ACI 2000',
+              'types': ['sublocality'],
+            },
+            {
+              'long_name': 'Bamako',
+              'types': ['locality'],
+            },
+          ],
+        },
+      ],
+    });
+    final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))..httpClientAdapter = adapter;
+    final service = PlaceAutocompleteService(apiKey: 'test-key', identity: const FixedAppIdentityHeaders(), dio: dio);
+
+    final resolved = await service.reverseGeocode(12.65, -8.01);
+
+    expect(adapter.lastPath, 'https://maps.googleapis.com/maps/api/geocode/json');
+    expect(adapter.lastQueryParameters?['latlng'], '12.65,-8.01');
+    expect(adapter.lastQueryParameters?['key'], 'test-key');
+    expect(resolved.latitude, 12.65);
+    expect(resolved.longitude, -8.01);
+    expect(resolved.street, 'Rue 123');
+    expect(resolved.neighborhood, 'ACI 2000');
+    expect(resolved.city, 'Bamako');
+  });
+
+  test('reverseGeocode returns bare coordinates when Google finds no address there', () async {
+    final adapter = _FixedAdapter(const {'results': []});
+    final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))..httpClientAdapter = adapter;
+    final service = PlaceAutocompleteService(apiKey: 'test-key', identity: const FixedAppIdentityHeaders(), dio: dio);
+
+    final resolved = await service.reverseGeocode(12.65, -8.01);
+
+    expect(resolved.latitude, 12.65);
+    expect(resolved.longitude, -8.01);
+    expect(resolved.street, isNull);
+  });
+
+  test('a failing reverseGeocode request throws PlaceLookupException', () async {
+    final adapter = _FixedAdapter(const {'error': 'boom'}, statusCode: 500);
+    final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))..httpClientAdapter = adapter;
+    final service = PlaceAutocompleteService(apiKey: 'test-key', identity: const FixedAppIdentityHeaders(), dio: dio);
+
+    await expectLater(service.reverseGeocode(12.65, -8.01), throwsA(isA<PlaceLookupException>()));
+  });
+
   test('fails fast with a clear error, without calling Google, when no API key is configured', () async {
     final adapter = _FixedAdapter(const {'suggestions': []});
     final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))..httpClientAdapter = adapter;
@@ -183,6 +239,7 @@ void main() {
       throwsA(isA<PlaceLookupException>()),
     );
     await expectLater(service.details('place-1'), throwsA(isA<PlaceLookupException>()));
+    await expectLater(service.reverseGeocode(12.65, -8.01), throwsA(isA<PlaceLookupException>()));
     expect(adapter.lastPath, isNull);
   });
 }

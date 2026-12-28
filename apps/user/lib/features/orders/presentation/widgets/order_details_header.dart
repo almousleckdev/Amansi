@@ -1,9 +1,9 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/order_dto.dart';
+import '../formatting/order_placed_label.dart';
 import '../formatting/order_status_label.dart';
 
 class OrderDetailsHeader extends StatelessWidget {
@@ -15,7 +15,7 @@ class OrderDetailsHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final localeName = Localizations.localeOf(context).languageCode;
-    final placed = DateFormat.yMMMd(localeName).add_Hm().format(order.placedAt.toLocal());
+    final placed = orderPlacedLabel(order.placedAt, localeName);
     return Row(
       children: [
         AmansiAvatar(

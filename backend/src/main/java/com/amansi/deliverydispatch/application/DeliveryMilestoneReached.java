@@ -5,5 +5,5 @@ import org.springframework.modulith.NamedInterface;
 import java.util.UUID;
 
 @NamedInterface
-public record DeliveryMilestoneReached(UUID customerId, String orderReference, DeliveryMilestone milestone) {
+public record DeliveryMilestoneReached(UUID customerId, UUID orderId, String orderReference, DeliveryMilestone milestone) {
 }

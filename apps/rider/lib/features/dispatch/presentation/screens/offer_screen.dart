@@ -9,7 +9,6 @@ import '../../../../core/map/map_view_data.dart';
 import '../../../../core/network/api_error_localizer.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/driver_map_builder_provider.dart';
-import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/offer_dto.dart';
 import '../providers/current_offer_provider.dart';
 import '../providers/dispatch_actions.dart';
@@ -68,16 +67,17 @@ class _OfferScreenState extends ConsumerState<OfferScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     ref.listen(currentOfferProvider, (_, next) {
-      if (next.hasValue && next.valueOrNull?.id != widget.offerId && !_busy) _leave(l10n.errorOfferUnavailable);
+      if (next.hasValue && next.valueOrNull?.id != widget.offerId && !_busy) _leave(null);
     });
     final current = ref.watch(currentOfferProvider).valueOrNull;
     final offer = current?.id == widget.offerId ? current : null;
     if (offer == null) {
       return const Scaffold(
         backgroundColor: AmansiColors.surface,
-        body: Padding(padding: EdgeInsets.all(AmansiSpacing.m), child: ShimmerCard()),
+        body: SafeArea(
+          child: Padding(padding: EdgeInsets.all(AmansiSpacing.m), child: ShimmerCard()),
+        ),
       );
     }
     final data = MapViewData(
@@ -100,7 +100,10 @@ class _OfferScreenState extends ConsumerState<OfferScreen> {
           OfferCountdownHeader(
             expiresAt: offer.expiresAt,
             onClose: () => _leave(null),
-            onExpired: () => _leave(l10n.offerExpiredMessage),
+            onExpired: () {
+              ref.invalidate(currentOfferProvider);
+              _leave(null);
+            },
           ),
           Expanded(
             child: Stack(

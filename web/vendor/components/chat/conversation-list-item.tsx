@@ -2,6 +2,7 @@
 
 import type { ChatConversation } from "@/lib/chat/chat-conversation";
 import { formatListStamp } from "@/lib/chat/format-chat-time";
+import { messagePreview } from "@/lib/chat/message-preview";
 import { cn } from "@/lib/utils";
 import { ChatAvatar } from "./chat-avatar";
 
@@ -10,7 +11,7 @@ type ConversationListItemProps = { conversation: ChatConversation; selected: boo
 function previewOf(conversation: ChatConversation): string {
   const last = conversation.lastMessage;
   if (!last) return conversation.orderReference ? `Order ${conversation.orderReference}` : "";
-  const text = last.kind === "IMAGE" ? "Photo" : (last.body ?? "");
+  const text = messagePreview(last);
   return last.mine ? `You: ${text}` : text;
 }
 

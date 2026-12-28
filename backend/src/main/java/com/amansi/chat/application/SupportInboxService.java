@@ -2,6 +2,7 @@ package com.amansi.chat.application;
 
 import com.amansi.chat.domain.ChatActor;
 import com.amansi.chat.domain.ChatImage;
+import com.amansi.chat.domain.ChatVoiceUpload;
 import com.amansi.chat.domain.ConversationRepository;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.platformadmin.application.AuditLogService;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 
@@ -25,18 +27,20 @@ public class SupportInboxService {
     private final ConversationViewAssembler assembler;
     private final MessageService messageService;
     private final ChatImageService imageService;
+    private final ChatVoiceService voiceService;
     private final ChatTicketService tickets;
     private final AuditLogService auditLog;
 
     SupportInboxService(
             ConversationRepository conversations, ConversationAccessPolicy policy, ConversationViewAssembler assembler,
-            MessageService messageService, ChatImageService imageService, ChatTicketService tickets,
-            AuditLogService auditLog) {
+            MessageService messageService, ChatImageService imageService, ChatVoiceService voiceService,
+            ChatTicketService tickets, AuditLogService auditLog) {
         this.conversations = conversations;
         this.policy = policy;
         this.assembler = assembler;
         this.messageService = messageService;
         this.imageService = imageService;
+        this.voiceService = voiceService;
         this.tickets = tickets;
         this.auditLog = auditLog;
     }
@@ -80,6 +84,11 @@ public class SupportInboxService {
     @RequiresPermission(Permission.SUPPORT_MANAGE)
     public ChatImage uploadImage(UUID conversationId, MultipartFile file) {
         return imageService.upload(staff(), conversationId, file);
+    }
+
+    @RequiresPermission(Permission.SUPPORT_MANAGE)
+    public ChatVoiceUpload uploadVoice(UUID conversationId, MultipartFile file, Duration duration) {
+        return voiceService.upload(staff(), conversationId, file, duration);
     }
 
     @RequiresPermission(Permission.SUPPORT_READ)

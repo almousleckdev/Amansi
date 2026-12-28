@@ -2,6 +2,7 @@ import 'chat_message_kind.dart';
 import 'chat_message_status.dart';
 import 'chat_role.dart';
 import 'chat_send_state.dart';
+import 'chat_voice_note.dart';
 
 class ChatMessage {
   const ChatMessage({
@@ -15,6 +16,7 @@ class ChatMessage {
     required this.clientMessageId,
     this.body,
     this.imageUrl,
+    this.voice,
     this.status = ChatMessageStatus.sent,
     this.sendState = ChatSendState.sent,
     this.localImagePath,
@@ -32,6 +34,7 @@ class ChatMessage {
       kind: ChatMessageKind.parse(json['kind'] as String?),
       body: json['body'] as String?,
       imageUrl: json['imageUrl'] as String?,
+      voice: ChatVoiceNote.fromJson(json),
       createdAt: DateTime.parse(json['createdAt'] as String),
       clientMessageId: json['clientMessageId'] as String,
       status: ChatMessageStatus.parse(json['status'] as String?),
@@ -47,6 +50,7 @@ class ChatMessage {
     required DateTime createdAt,
     String? body,
     String? localImagePath,
+    ChatVoiceNote? voice,
   }) => ChatMessage(
     id: clientMessageId,
     conversationId: conversationId,
@@ -59,6 +63,7 @@ class ChatMessage {
     body: body,
     sendState: ChatSendState.sending,
     localImagePath: localImagePath,
+    voice: voice,
   );
 
   final String id;
@@ -69,6 +74,7 @@ class ChatMessage {
   final ChatMessageKind kind;
   final String? body;
   final String? imageUrl;
+  final ChatVoiceNote? voice;
   final DateTime createdAt;
   final String clientMessageId;
   final ChatMessageStatus status;
@@ -89,6 +95,7 @@ class ChatMessage {
     clientMessageId: clientMessageId,
     body: body,
     imageUrl: imageUrl,
+    voice: voice,
     status: status ?? this.status,
     sendState: sendState ?? this.sendState,
     localImagePath: localImagePath,

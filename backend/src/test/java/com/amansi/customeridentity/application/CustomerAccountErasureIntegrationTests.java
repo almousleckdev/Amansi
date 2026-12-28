@@ -101,6 +101,7 @@ class CustomerAccountErasureIntegrationTests extends PostgresRedisIntegrationTes
         var conversation = UUID.randomUUID();
         seed.update("insert into chat.conversation (id, kind, party_a_role, party_a_id, party_b_role, party_b_id, status, created_at) values (?, 'CUSTOMER_VENDOR', 'CUSTOMER', ?, 'VENDOR', ?, 'ACTIVE', now())", conversation, id, business);
         seed.update("insert into chat.message (id, conversation_id, sequence, sender_role, sender_id, sender_account_id, client_message_id, kind, body, created_at) values (?, ?, 1, 'CUSTOMER', ?, ?, ?, 'TEXT', 'Bonjour', now())", UUID.randomUUID(), conversation, id, id, UUID.randomUUID());
+        seed.update("insert into chat.voice_upload (id, conversation_id, uploader_role, uploader_id, uploader_account_id, url, duration_ms, created_at) values (?, ?, 'CUSTOMER', ?, ?, 'in-memory://voice', 3000, now())", UUID.randomUUID(), conversation, id, id);
         var order = UUID.randomUUID();
         seed.update("""
             insert into cartordering.orders (id, customer_id, business_id, location_id, business_display_name, location_name, reference, status,
@@ -119,6 +120,7 @@ class CustomerAccountErasureIntegrationTests extends PostgresRedisIntegrationTes
             assertThat(count("select count(*) from notifications.notification where recipient_id = ?", id)).isZero();
             assertThat(count("select count(*) from notifications.device_token where account_id = ?", id)).isZero();
             assertThat(count("select count(*) from chat.message where sender_account_id = ?", id)).isZero();
+            assertThat(count("select count(*) from chat.voice_upload where uploader_account_id = ?", id)).isZero();
             assertThat(count("select count(*) from chat.conversation where party_a_id = ?", id)).isZero();
         });
         var remaining = seed.queryForMap(

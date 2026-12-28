@@ -5,6 +5,7 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { ChatAlerts } from "@/components/chat/chat-alerts";
 import { ChatProvider } from "@/components/chat/chat-provider";
+import { NewOrderAlert } from "@/components/orders/new-order-alert";
 import { PushManager } from "@/components/push/push-manager";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import { loadVendorProfile } from "@/lib/auth/load-profile";
@@ -37,6 +38,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <SidebarInset className="h-svh overflow-hidden">
           <AppHeader />
           <PushManager />
+          <NewOrderAlert />
           <main className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 md:p-6">{children}</main>
         </SidebarInset>
       </SidebarProvider>

@@ -345,7 +345,7 @@ class VendorOrderServiceIntegrationTests extends PostgresIntegrationTest {
     }
 
     @Test
-    void aVendorAcceptAndACustomerCancelEndWithExactlyOneWinner() throws Exception {
+    void aRacingVendorAcceptAndCustomerCancelNeverLoseEachOthersChange() throws Exception {
         for (int round = 0; round < 10; round++) {
             var customer = UUID.randomUUID();
             var id = seed.orderWithTotal(customer, businessA, locationA, String.format("AMS-C%07d", round), "PLACED", 6890, NOON);
@@ -377,9 +377,40 @@ class VendorOrderServiceIntegrationTests extends PostgresIntegrationTest {
             var cancelWon = cancelled.get(30, TimeUnit.SECONDS);
             pool.shutdown();
 
-            assertThat(acceptWon ^ cancelWon).as("exactly one winner in round " + round).isTrue();
-            assertThat(seed.orderStatus(id)).isEqualTo(acceptWon ? "ACCEPTED" : "CANCELLED");
+            var order = asVendor(businessA, OWNER, () -> service.get(id)).order();
+            assertThat(acceptWon || cancelWon).as("at least one winner in round " + round).isTrue();
+            assertThat(order.status()).as("status in round " + round)
+                .isEqualTo(cancelWon ? OrderStatus.CANCELLED : OrderStatus.ACCEPTED);
+            assertThat(order.acceptedAt() != null).as("acceptance kept in round " + round).isEqualTo(acceptWon);
+            assertThat(order.cancelledAt() != null).as("cancellation kept in round " + round).isEqualTo(cancelWon);
         }
+    }
+
+    @Test
+    void aCustomerCanCancelRightAfterTheVendorAccepted() {
+        var customer = UUID.randomUUID();
+        var id = seed.orderWithTotal(customer, businessA, locationA, "AMS-CAFTER01", "PLACED", 6890, NOON);
+        seed.markOrderPaid(id, PAID_AT);
+
+        asVendor(businessA, OWNER, () -> service.accept(id, 15));
+        asCustomer(customer, () -> customerOrders.cancel(customer, id, "changed my mind"));
+
+        var order = asVendor(businessA, OWNER, () -> service.get(id)).order();
+        assertThat(order.status()).isEqualTo(OrderStatus.CANCELLED);
+        assertThat(order.acceptedAt()).isEqualTo(NOON);
+    }
+
+    @Test
+    void aVendorCannotAcceptAnOrderTheCustomerCancelled() {
+        var customer = UUID.randomUUID();
+        var id = seed.orderWithTotal(customer, businessA, locationA, "AMS-CAFTER02", "PLACED", 6890, NOON);
+        seed.markOrderPaid(id, PAID_AT);
+
+        asCustomer(customer, () -> customerOrders.cancel(customer, id, "changed my mind"));
+
+        assertThatThrownBy(() -> asVendor(businessA, OWNER, () -> service.accept(id, 15)))
+            .isInstanceOf(ConflictException.class);
+        assertThat(seed.orderStatus(id)).isEqualTo("CANCELLED");
     }
 
     @Test

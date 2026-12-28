@@ -6,7 +6,8 @@ enum NotificationType {
   withdrawalRejected('WITHDRAWAL_REJECTED'),
   deliveryCancelled('DELIVERY_CANCELLED'),
   deliveryAssignedByAdmin('DELIVERY_ASSIGNED_BY_ADMIN'),
-  deliveryCodeUnlocked('DELIVERY_CODE_UNLOCKED');
+  deliveryCodeUnlocked('DELIVERY_CODE_UNLOCKED'),
+  driverSetOffline('DRIVER_SET_OFFLINE');
 
   const NotificationType(this.apiValue);
 

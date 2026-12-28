@@ -8,22 +8,31 @@ import '../../../../core/providers/network_providers.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../cart/presentation/providers/cart_provider.dart';
 import '../../../cart/presentation/screens/cart_screen.dart';
+import '../../application/reorder_result.dart';
 import '../../data/order_dto.dart';
+import '../providers/reordering_order_id_provider.dart';
 
 Future<void> reorderOrder(BuildContext context, WidgetRef ref, OrderDto order) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  if (container.read(reorderingOrderIdProvider) != null) return;
   final l10n = AppLocalizations.of(context);
   final navigator = Navigator.of(context);
+  final ReorderResult result;
+  container.read(reorderingOrderIdProvider.notifier).state = order.id;
   try {
-    final result = await ref.read(orderReorderServiceProvider).reorder(order);
-    ref.invalidate(cartProvider);
-    if (!context.mounted) return;
-    if (result.added == 0) {
-      showAmansiMessage(context, l10n.orderReorderUnavailable);
-      return;
-    }
-    if (!result.isComplete) showAmansiMessage(context, l10n.orderReorderPartial);
-    await navigator.push(MaterialPageRoute<void>(builder: (_) => const CartScreen()));
+    result = await container.read(orderReorderServiceProvider).reorder(order);
   } on ApiException catch (error) {
     if (context.mounted) showAmansiMessage(context, localizeApiError(context, error));
+    return;
+  } finally {
+    container.read(reorderingOrderIdProvider.notifier).state = null;
+    container.invalidate(cartProvider);
   }
+  if (!context.mounted) return;
+  if (result.added == 0) {
+    showAmansiMessage(context, l10n.orderReorderUnavailable);
+    return;
+  }
+  if (!result.isComplete) showAmansiMessage(context, l10n.orderReorderPartial);
+  await navigator.push(MaterialPageRoute<void>(builder: (_) => const CartScreen()));
 }

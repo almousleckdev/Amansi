@@ -49,7 +49,9 @@ class _FakeLocationService implements LocationService {
 class _FakePlaceAutocompleteService implements PlaceAutocompleteService {
   List<PlacePrediction> predictions = const [];
   ResolvedPlace resolved = const ResolvedPlace(latitude: 12.7, longitude: -8.1, street: 'Rue 1');
+  ResolvedPlace? reverseGeocoded;
   bool suggestThrows = false;
+  bool reverseGeocodeThrows = false;
 
   @override
   Future<List<PlacePrediction>> suggest(
@@ -65,6 +67,14 @@ class _FakePlaceAutocompleteService implements PlaceAutocompleteService {
 
   @override
   Future<ResolvedPlace> details(String placeId) async => resolved;
+
+  @override
+  Future<ResolvedPlace> reverseGeocode(double latitude, double longitude) async {
+    if (reverseGeocodeThrows) {
+      throw const PlaceLookupException('boom');
+    }
+    return reverseGeocoded ?? ResolvedPlace(latitude: latitude, longitude: longitude);
+  }
 }
 
 PickedLocation? _lastResult;
@@ -196,11 +206,19 @@ void main() {
     expect(_lastResult?.street, 'Rue 1');
   });
 
-  testWidgets('with no search, confirming the pinned location pops with its coordinates', (tester) async {
+  testWidgets('with no search, confirming the pinned location reverse-geocodes the address fields', (tester) async {
     final locationService = _FakeLocationService()
       ..permission = LocationPermissionStatus.granted
       ..position = const LatLng(latitude: 12.7, longitude: -8.2);
-    await tester.pumpWidget(_harness(locationService: locationService, placeService: _FakePlaceAutocompleteService()));
+    final placeService = _FakePlaceAutocompleteService()
+      ..reverseGeocoded = const ResolvedPlace(
+        latitude: 12.7,
+        longitude: -8.2,
+        street: 'Rue 456',
+        neighborhood: 'Hamdallaye',
+        city: 'Bamako',
+      );
+    await tester.pumpWidget(_harness(locationService: locationService, placeService: placeService));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
@@ -209,6 +227,28 @@ void main() {
 
     expect(_lastResult?.latitude, 12.7);
     expect(_lastResult?.longitude, -8.2);
+    expect(_lastResult?.street, 'Rue 456');
+    expect(_lastResult?.neighborhood, 'Hamdallaye');
+    expect(_lastResult?.city, 'Bamako');
+  });
+
+  testWidgets('confirming the pinned location still pops with its coordinates if reverse geocoding fails', (
+    tester,
+  ) async {
+    final locationService = _FakeLocationService()
+      ..permission = LocationPermissionStatus.granted
+      ..position = const LatLng(latitude: 12.7, longitude: -8.2);
+    final placeService = _FakePlaceAutocompleteService()..reverseGeocodeThrows = true;
+    await tester.pumpWidget(_harness(locationService: locationService, placeService: placeService));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Use this location'));
+    await tester.pumpAndSettle();
+
+    expect(_lastResult?.latitude, 12.7);
+    expect(_lastResult?.longitude, -8.2);
+    expect(_lastResult?.street, isNull);
   });
 
   testWidgets('does not auto-locate when autoLocate is false', (tester) async {

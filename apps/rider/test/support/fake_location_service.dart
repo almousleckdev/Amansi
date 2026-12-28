@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:rider_app/core/location/tracking_mode.dart';
 import 'package:rider_app/core/location/background_tracking_notice.dart';
 import 'package:rider_app/core/location/geo_position.dart';
 import 'package:rider_app/core/location/location_permission_status.dart';
@@ -19,6 +20,7 @@ class FakeLocationService implements LocationService {
   int streamStarts = 0;
   int samples = 0;
   BackgroundTrackingNotice? lastNotice;
+  TrackingMode? lastMode;
 
   @override
   Future<LocationPermissionStatus> checkPermission() async => permission;
@@ -50,10 +52,11 @@ class FakeLocationService implements LocationService {
   StreamController<GeoPosition> positions = StreamController<GeoPosition>.broadcast();
 
   @override
-  Stream<GeoPosition> positionStream({BackgroundTrackingNotice? backgroundNotice}) {
+  Stream<GeoPosition> positionStream({required TrackingMode mode, BackgroundTrackingNotice? backgroundNotice}) {
     final error = streamStartError;
     if (error != null) throw error;
     streamStarts++;
+    lastMode = mode;
     lastNotice = backgroundNotice;
     return positions.stream;
   }

@@ -8,6 +8,7 @@ import com.amansi.vendormanagement.domain.BusinessStatus;
 import com.amansi.vendormanagement.domain.DeliveryAreaPolicy;
 import com.amansi.vendormanagement.domain.LocationStatus;
 import com.amansi.vendormanagement.domain.OpeningHours;
+import com.amansi.vendormanagement.domain.NearbyPolicy;
 import com.amansi.vendormanagement.domain.PublicLocationReader;
 import com.amansi.vendormanagement.domain.PublicLocationSnapshot;
 import org.jspecify.annotations.Nullable;
@@ -38,7 +39,7 @@ class StorefrontCoverImageTests {
             BusinessType.RESTAURANT, BusinessStatus.ACTIVE, null);
         PublicLocationReader reader = new PublicLocationReader() {
             @Override
-            public Page<PublicLocationSnapshot> findPage(@Nullable GeoPoint pin, PageRequest pageRequest, @Nullable Set<UUID> categoryIds) {
+            public Page<PublicLocationSnapshot> findPage(@Nullable GeoPoint pin, int radiusMeters, PageRequest pageRequest, @Nullable Set<UUID> categoryIds) {
                 return new Page<>(List.of(snapshot), 0, 20, 1);
             }
 
@@ -52,7 +53,7 @@ class StorefrontCoverImageTests {
                 return Optional.of(snapshot);
             }
         };
-        return new StorefrontLocationQueryService(reader, NOON, DeliveryAreaPolicy.enforcing(), mock(SubscriptionService.class), mock(com.amansi.platformadmin.application.CategoryQueryService.class));
+        return new StorefrontLocationQueryService(reader, NOON, DeliveryAreaPolicy.enforcing(), new NearbyPolicy(10_000), mock(SubscriptionService.class), mock(com.amansi.platformadmin.application.CategoryQueryService.class));
     }
 
     @Test

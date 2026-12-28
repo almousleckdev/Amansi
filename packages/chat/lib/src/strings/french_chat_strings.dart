@@ -30,6 +30,24 @@ class FrenchChatStrings extends ChatStrings {
   @override
   String get photo => 'Photo';
   @override
+  String get voiceMessage => 'Message vocal';
+  @override
+  String get recordVoice => 'Enregistrer un message vocal';
+  @override
+  String get deleteRecording => 'Supprimer l\'enregistrement';
+  @override
+  String get playVoice => 'Écouter';
+  @override
+  String get pauseVoice => 'Mettre en pause';
+  @override
+  String get voiceUnavailable => 'Message vocal indisponible';
+  @override
+  String get voiceTooShort => 'Message trop court. Enregistrez au moins une seconde.';
+  @override
+  String get microphoneRefused => 'Autorisez le micro dans les réglages du téléphone pour envoyer un message vocal.';
+  @override
+  String get recordingFailed => 'L\'enregistrement n\'a pas pu démarrer. Réessayez.';
+  @override
   String get tapToRetry => 'Non envoyé. Touchez pour réessayer';
   @override
   String get sending => 'Envoi…';

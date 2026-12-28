@@ -1,3 +1,7 @@
+import 'package:user_app/core/network/api_error_kind.dart';
+import 'package:user_app/core/network/api_exception.dart';
+import 'package:user_app/core/widgets/error_retry_view.dart';
+import 'package:user_app/features/orders/presentation/widgets/order_tracking_body.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/orders/data/arrival_window_dto.dart';
@@ -412,5 +416,21 @@ void main() {
     await open(tester, platform: TargetPlatform.iOS);
 
     expect(find.byKey(const Key('tracking_map')), findsOneWidget);
+  });
+
+  testWidgets('a failed update keeps the tracking on screen and tries again', (tester) async {
+    final harness = await open(tester);
+    harness.orders.getError = const ApiException(kind: ApiErrorKind.network);
+
+    await tester.pump(trackingFallbackRefreshInterval);
+    await tester.pump();
+    expect(find.byType(OrderTrackingBody), findsOneWidget);
+    expect(find.byType(ErrorRetryView), findsNothing);
+
+    harness.orders.getError = null;
+    harness.orders.orders = [buildTrackedOrder(status: OrderStatus.delivered)];
+    await tester.pump(trackingFallbackRefreshInterval);
+    await tester.pumpAndSettle();
+    expect(find.text('Commande livrée'), findsWidgets);
   });
 }

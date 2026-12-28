@@ -20,44 +20,41 @@ class _GoogleTrackingMapState extends State<GoogleTrackingMap> with SingleTicker
   static const _routeWidth = 6;
   static const _boundsPadding = 90.0;
   static const _singlePointZoom = 15.0;
-  static const _markerAsset = 'assets/icons/delivery.jpeg';
-  static const _markerSize = 120.0;
-  static const _markerCrop = 0.66;
-  static const _markerLogicalWidth = 52.0;
+  static const _markerAsset = 'assets/icons/rider_marker.png';
   static const _riderGlide = Duration(milliseconds: 4200);
 
-  late final SmoothPositionController _rider = SmoothPositionController(vsync: this, glideDuration: _riderGlide)
+  late final RoadPositionController _rider = RoadPositionController(vsync: this, glideDuration: _riderGlide)
     ..addListener(_onGlide);
   maps.GoogleMapController? _controller;
-  maps.BitmapDescriptor? _riderIcon;
+  maps.BitmapDescriptor? _facingRight;
+  maps.BitmapDescriptor? _facingLeft;
+  maps.BitmapDescriptor? _pointer;
 
   @override
   void initState() {
     super.initState();
+    _syncRoad();
     _syncRider();
     _loadRiderIcon();
   }
 
   Future<void> _loadRiderIcon() async {
-    final source = await rootBundle.load(_markerAsset);
-    final png = await CircularMarkerImage.render(
-      source,
-      size: _markerSize,
-      borderColor: AmansiColors.primary,
-      cropFraction: _markerCrop,
-    );
+    final marker = await MovingRiderMarker.render(await rootBundle.load(_markerAsset));
     if (!mounted) return;
     setState(() {
-      _riderIcon = maps.BitmapDescriptor.bytes(
-        png,
-        width: _markerLogicalWidth,
-        height: _markerLogicalWidth,
-        imagePixelRatio: _markerSize / _markerLogicalWidth,
-      );
+      _facingRight = _icon(marker.facingRight, MovingRiderMarker.riderSize);
+      _facingLeft = _icon(marker.facingLeft, MovingRiderMarker.riderSize);
+      _pointer = _icon(marker.pointer, MovingRiderMarker.pointerSize);
     });
   }
 
+  static maps.BitmapDescriptor _icon(Uint8List png, double size) =>
+      maps.BitmapDescriptor.bytes(png, width: size, height: size, imagePixelRatio: MovingRiderMarker.pixelRatio);
+
   void _onGlide() => setState(() {});
+
+  void _syncRoad() =>
+      _rider.setRoad([for (final point in widget.data.roadRoute) MapPoint(point.latitude, point.longitude)]);
 
   void _syncRider() {
     final rider = widget.data.rider;
@@ -108,6 +105,7 @@ class _GoogleTrackingMapState extends State<GoogleTrackingMap> with SingleTicker
   @override
   void didUpdateWidget(GoogleTrackingMap oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.data.roadRoute, widget.data.roadRoute)) _syncRoad();
     _syncRider();
     final before = oldWidget.data;
     final after = widget.data;
@@ -130,8 +128,14 @@ class _GoogleTrackingMapState extends State<GoogleTrackingMap> with SingleTicker
   @override
   Widget build(BuildContext context) {
     final data = widget.data;
-    final route = data.route;
-    final riderIcon = _riderIcon;
+    final roadAhead = _rider.roadAhead;
+    final route = roadAhead.isEmpty
+        ? data.route.map(_latLng).toList()
+        : [for (final point in roadAhead) maps.LatLng(point.latitude, point.longitude)];
+    final rider = _rider.position;
+    final bearing = _rider.bearing;
+    final pointer = _pointer;
+    final riderIcon = MovingRiderMarker.headsLeft(bearing) ? _facingLeft : _facingRight;
     return maps.GoogleMap(
       initialCameraPosition: maps.CameraPosition(target: _latLng(data.customer), zoom: _singlePointZoom),
       onMapCreated: (controller) {
@@ -142,10 +146,20 @@ class _GoogleTrackingMapState extends State<GoogleTrackingMap> with SingleTicker
       markers: {
         _marker('customer', data.customer, maps.BitmapDescriptor.hueGreen),
         if (data.restaurant != null) _marker('restaurant', data.restaurant!, maps.BitmapDescriptor.hueOrange),
-        if (_rider.hasPosition)
+        if (rider != null && bearing != null && pointer != null)
+          maps.Marker(
+            markerId: const maps.MarkerId('rider-heading'),
+            position: maps.LatLng(rider.latitude, rider.longitude),
+            icon: pointer,
+            anchor: const Offset(0.5, 0.5),
+            rotation: bearing,
+            flat: true,
+            zIndexInt: 1,
+          ),
+        if (rider != null)
           maps.Marker(
             markerId: const maps.MarkerId('rider'),
-            position: maps.LatLng(_rider.latitude, _rider.longitude),
+            position: maps.LatLng(rider.latitude, rider.longitude),
             icon: riderIcon ?? maps.BitmapDescriptor.defaultMarkerWithHue(maps.BitmapDescriptor.hueAzure),
             anchor: const Offset(0.5, 0.5),
             zIndexInt: 2,
@@ -160,7 +174,7 @@ class _GoogleTrackingMapState extends State<GoogleTrackingMap> with SingleTicker
             jointType: maps.JointType.round,
             startCap: maps.Cap.roundCap,
             endCap: maps.Cap.roundCap,
-            points: route.map(_latLng).toList(),
+            points: route,
           ),
       },
       zoomControlsEnabled: false,

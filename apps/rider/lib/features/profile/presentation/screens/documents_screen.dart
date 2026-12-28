@@ -82,7 +82,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
       title: l10n.documentsTitle,
       showBack: true,
       body: documents.when(
-        loading: () => const Padding(padding: EdgeInsets.all(AmansiSpacing.m), child: ShimmerCard()),
+        loading: () => const ShimmerListView(),
         error: (error, _) => ErrorRetryView(error: error, onRetry: () => ref.invalidate(documentsProvider)),
         data: (items) => IgnorePointer(
           ignoring: _busy,

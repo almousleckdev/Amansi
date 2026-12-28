@@ -13,6 +13,8 @@ NotificationDto buildNotification({
 
 class FakeNotificationsRepository implements NotificationsRepository {
   List<NotificationDto> items = [buildNotification()];
+  Duration markLatency = Duration.zero;
+  Exception? markError;
   int unread = 1;
   int markAllReadCalls = 0;
   int unreadCountCalls = 0;
@@ -33,6 +35,8 @@ class FakeNotificationsRepository implements NotificationsRepository {
   @override
   Future<void> markAllRead() async {
     markAllReadCalls++;
+    if (markLatency > Duration.zero) await Future<void>.delayed(markLatency);
+    if (markError != null) throw markError!;
     unread = 0;
   }
 }

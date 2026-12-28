@@ -8,6 +8,7 @@ import com.amansi.vendormanagement.domain.BusinessStatus;
 import com.amansi.vendormanagement.domain.DeliveryAreaPolicy;
 import com.amansi.vendormanagement.domain.LocationStatus;
 import com.amansi.vendormanagement.domain.OpeningHours;
+import com.amansi.vendormanagement.domain.NearbyPolicy;
 import com.amansi.vendormanagement.domain.PublicLocationReader;
 import com.amansi.vendormanagement.domain.PublicLocationSnapshot;
 import org.jspecify.annotations.Nullable;
@@ -42,7 +43,7 @@ class StorefrontDeliveryAreaPolicyTests {
     private static StorefrontLocationQueryService serviceWith(DeliveryAreaPolicy policy, @Nullable Double distance) {
         PublicLocationReader reader = new PublicLocationReader() {
             @Override
-            public Page<PublicLocationSnapshot> findPage(@Nullable GeoPoint pin, PageRequest pageRequest, @Nullable Set<UUID> categoryIds) {
+            public Page<PublicLocationSnapshot> findPage(@Nullable GeoPoint pin, int radiusMeters, PageRequest pageRequest, @Nullable Set<UUID> categoryIds) {
                 return new Page<>(List.of(snapshotAt(distance)), 0, 20, 1);
             }
 
@@ -56,7 +57,7 @@ class StorefrontDeliveryAreaPolicyTests {
                 return Optional.of(snapshotAt(distance));
             }
         };
-        return new StorefrontLocationQueryService(reader, NOON, policy, mock(SubscriptionService.class), mock(com.amansi.platformadmin.application.CategoryQueryService.class));
+        return new StorefrontLocationQueryService(reader, NOON, policy, new NearbyPolicy(10_000), mock(SubscriptionService.class), mock(com.amansi.platformadmin.application.CategoryQueryService.class));
     }
 
     @Test

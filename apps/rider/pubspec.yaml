@@ -37,6 +37,7 @@ dependencies:
   file_selector: ^1.1.0
 
 dev_dependencies:
+  google_maps_flutter_platform_interface: ^2.17.0
   flutter_test:
     sdk: flutter
   flutter_launcher_icons: ^0.14.4
@@ -49,7 +50,7 @@ flutter:
   assets:
     - assets/logo/image.png
     - assets/logo/elephant.png
-    - assets/icons/delivery.jpeg
+    - assets/icons/rider_marker.png
 
 flutter_launcher_icons:
   android: true

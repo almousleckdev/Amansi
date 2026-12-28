@@ -35,7 +35,11 @@ class NotificationListController extends AutoDisposeAsyncNotifier<NotificationLi
   }
 
   Future<void> markAllRead() async {
-    await ref.read(notificationsRepositoryProvider).markAllRead();
+    try {
+      await ref.read(notificationsRepositoryProvider).markAllRead();
+    } on ApiException {
+      return;
+    }
     ref.invalidate(unreadCountProvider);
   }
 }

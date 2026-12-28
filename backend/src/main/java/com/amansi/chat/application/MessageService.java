@@ -3,7 +3,6 @@ package com.amansi.chat.application;
 import com.amansi.chat.domain.ChatActor;
 import com.amansi.chat.domain.ChatEvent;
 import com.amansi.chat.domain.ChatEventPublisher;
-import com.amansi.chat.domain.ChatImageRepository;
 import com.amansi.chat.domain.ChatPresence;
 import com.amansi.chat.domain.Conversation;
 import com.amansi.chat.domain.ConversationRepository;
@@ -40,7 +39,7 @@ public class MessageService {
     private final MessageRepository messages;
     private final ParticipantStateRepository states;
     private final OrderChatContextProvider orders;
-    private final ChatImageRepository images;
+    private final MessageAttachments attachments;
     private final ConversationAccessPolicy policy;
     private final ConversationLifecycleService lifecycle;
     private final MessageViewFactory views;
@@ -54,14 +53,14 @@ public class MessageService {
 
     MessageService(
             ConversationRepository conversations, MessageRepository messages, ParticipantStateRepository states,
-            OrderChatContextProvider orders, ChatImageRepository images, ConversationAccessPolicy policy, ConversationLifecycleService lifecycle,
+            OrderChatContextProvider orders, MessageAttachments attachments, ConversationAccessPolicy policy, ConversationLifecycleService lifecycle,
             MessageViewFactory views, ChatEventPublisher events, ChatPresence presence, ChatOfflinePusher pusher,
             AfterCommit afterCommit, RateLimiter rateLimiter, TransactionTemplate transaction, Clock clock) {
         this.conversations = conversations;
         this.messages = messages;
         this.states = states;
         this.orders = orders;
-        this.images = images;
+        this.attachments = attachments;
         this.policy = policy;
         this.lifecycle = lifecycle;
         this.views = views;
@@ -137,14 +136,15 @@ public class MessageService {
             throw new ChatEndedException();
         }
         var now = clock.instant();
-        var imageUrl = imageUrlOf(actor, conversation, command, now);
+        var imageUrl = attachments.consumeImage(actor, conversationId, command, now);
+        var voice = attachments.consumeVoice(actor, conversationId, command, now);
         var sequence = conversations.allocateSequence(conversationId, now);
         var about = conversation.isRestaurantThread()
             ? orders.activeBetween(conversation.first().id(), conversation.second().id())
             : java.util.Optional.<OrderChatContext>empty();
         var message = new Message(
             UUID.randomUUID(), conversationId, sequence, actor.party(), actor.accountId(), command.clientMessageId(),
-            command.kind(), bodyOf(command), imageUrl, now, about.map(OrderChatContext::orderId).orElse(null),
+            command.kind(), bodyOf(command), imageUrl, voice, now, about.map(OrderChatContext::orderId).orElse(null),
             about.map(OrderChatContext::reference).orElse(null));
         messages.insert(message);
         states.advanceRead(conversationId, actor.party(), sequence);
@@ -161,19 +161,10 @@ public class MessageService {
         return new SendResult(views.viewsOf(conversation, actor, List.of(message)).get(0), false);
     }
 
-    private @Nullable String imageUrlOf(ChatActor actor, Conversation conversation, SendCommand command, Instant now) {
-        if (command.kind() != MessageKind.IMAGE) {
+    private static @Nullable String bodyOf(SendCommand command) {
+        if (command.kind() == MessageKind.VOICE) {
             return null;
         }
-        if (command.imageId() == null) {
-            throw new IllegalArgumentException("an image message needs an uploaded image");
-        }
-        return images.consume(command.imageId(), conversation.id(), actor.party(), now)
-            .orElseThrow(() -> new IllegalArgumentException("this image is unknown or was already sent"))
-            .url();
-    }
-
-    private static @Nullable String bodyOf(SendCommand command) {
         var body = command.body() == null ? null : command.body().strip();
         if (command.kind() == MessageKind.TEXT && (body == null || body.isEmpty())) {
             throw new IllegalArgumentException("the message is empty");

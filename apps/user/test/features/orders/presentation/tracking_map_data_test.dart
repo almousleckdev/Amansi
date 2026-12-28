@@ -43,6 +43,12 @@ void main() {
     expect(data.points, hasLength(3 + road.length));
   });
 
+  test('after pickup the map frames the rider and the customer, not the restaurant left behind', () {
+    const data = TrackingMapData(customer: customer, restaurant: restaurant, rider: rider, riderHeadsToCustomer: true);
+
+    expect(data.points, [customer, rider]);
+  });
+
   test('reads the road route of the tracking response', () {
     final tracking = TrackingDto.fromJson({
       'id': 'delivery-1',

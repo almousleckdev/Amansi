@@ -15,13 +15,14 @@ class BalanceCard extends StatelessWidget {
   });
 
   final MoneyDto available;
-  final MoneyDto periodEarning;
+  final MoneyDto? periodEarning;
   final MoneyDto pending;
   final VoidCallback onWithdraw;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final earned = periodEarning;
     final localeName = Localizations.localeOf(context).languageCode;
     return Container(
       padding: const EdgeInsets.all(AmansiSpacing.m),
@@ -56,7 +57,10 @@ class BalanceCard extends StatelessWidget {
             ],
           ),
           const AmansiDivider(spacing: AmansiSpacing.m),
-          BalanceRow(label: l10n.deliveryEarnings, amount: periodEarning.format(localeName)),
+          if (earned == null)
+            const ShimmerLine(width: double.infinity)
+          else
+            BalanceRow(label: l10n.deliveryEarnings, amount: earned.format(localeName)),
           const SizedBox(height: AmansiSpacing.s),
           BalanceRow(label: l10n.pendingBalance, amount: pending.format(localeName)),
         ],

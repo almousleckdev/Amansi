@@ -113,6 +113,26 @@ class StorefrontLocationQueryIntegrationTests extends PostgresIntegrationTest {
     }
 
     @Test
+    void withAPinOnlyRestaurantsWithinTenKilometresAreListedAndCounted() {
+        var business = seed.business("Chez Awa", "ACTIVE");
+        openLocation(business, "Just inside", PIN.latitude() + 0.089, PIN.longitude(), 20000);
+        openLocation(business, "Just outside", PIN.latitude() + 0.092, PIN.longitude(), 20000);
+
+        var page = service.list(PIN, FIRST_PAGE);
+
+        assertThat(page.items()).extracting(PublicLocation::name).containsExactly("Just inside");
+        assertThat(page.total()).isEqualTo(1);
+    }
+
+    @Test
+    void aRestaurantBeyondTenKilometresStillOpensWhenAskedForDirectly() {
+        var business = seed.business("Chez Awa", "ACTIVE");
+        var far = openLocation(business, "Far", PIN.latitude() + 0.2, PIN.longitude(), 5000);
+
+        assertThat(service.find(far, PIN)).isPresent();
+    }
+
+    @Test
     void locationsBeyondTheirDeliveryRadiusAreNotDeliverableAndCannotOrder() {
         var business = seed.business("Chez Awa", "ACTIVE");
         openLocation(business, "Reaches", PIN.latitude() + 0.009, PIN.longitude(), 5000);

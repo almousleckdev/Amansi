@@ -17,5 +17,7 @@ export type ChatMessage = {
   status: ChatMessageStatus | null;
   sendState: ChatSendState;
   localPreviewUrl?: string;
+  voiceUrl?: string | null;
+  voiceDurationMs?: number | null;
   orderReference?: string | null;
 };

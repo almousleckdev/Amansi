@@ -22,6 +22,15 @@ abstract class ChatStrings {
   String get today;
   String get yesterday;
   String get photo;
+  String get voiceMessage;
+  String get recordVoice;
+  String get deleteRecording;
+  String get playVoice;
+  String get pauseVoice;
+  String get voiceUnavailable;
+  String get voiceTooShort;
+  String get microphoneRefused;
+  String get recordingFailed;
   String get tapToRetry;
   String get sending;
   String get endedNotice;

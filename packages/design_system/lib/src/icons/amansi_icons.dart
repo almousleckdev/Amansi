@@ -73,10 +73,13 @@ class AmansiIcons {
   static const speed = AmansiIconData(Icons.bolt);
   static const refresh = AmansiIconData(Icons.refresh);
   static const starOutline = AmansiIconData(Icons.star_border);
+  static const microphone = AmansiIconData(Icons.mic_none_outlined);
+  static const play = AmansiIconData(Icons.play_arrow_rounded);
+  static const pause = AmansiIconData(Icons.pause_rounded);
 
   static const all = <AmansiIconData>[
     home, explore, orders, profile, settings, chevronRight, error, close, add, back, search, edit, help, history,
     favorite, favoriteFilled, chat, send, attach, gift, language, support, review, place, locationOn, locationOff, myLocation, camera,
-    photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, partner, delete, share, phone, directions, calendar, time, guests, check, card, mobileMoney, note, info, cart, star, starOutline, notifications, deliveries, wallet, logout, shield, chevronUp, chevronDown, chart, refresh,
+    photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, partner, delete, share, phone, directions, calendar, time, guests, check, card, mobileMoney, note, info, cart, star, starOutline, notifications, deliveries, wallet, logout, shield, chevronUp, chevronDown, chart, refresh, microphone, play, pause,
   ];
 }

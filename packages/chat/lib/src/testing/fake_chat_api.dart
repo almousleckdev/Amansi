@@ -17,6 +17,7 @@ class FakeChatApi implements ChatApi {
   final List<String> sentClientIds = [];
   final List<({int? before, int? after})> pageRequests = [];
   int uploads = 0;
+  final List<ChatVoiceNote> voiceNotes = [];
   int nextSequence = 100;
   int markedReadUpTo = 0;
 
@@ -80,6 +81,7 @@ class FakeChatApi implements ChatApi {
     required ChatMessageKind kind,
     String? body,
     String? imageId,
+    String? voiceId,
   }) async {
     calls.add('send:$clientMessageId');
     sentClientIds.add(clientMessageId);
@@ -95,6 +97,9 @@ class FakeChatApi implements ChatApi {
       clientMessageId: clientMessageId,
       kind: kind,
       imageUrl: imageId == null ? null : 'https://img.test/$imageId.png',
+      voice: voiceId == null
+          ? null
+          : ChatVoiceNote.received(url: 'https://audio.test/$voiceId.m4a', duration: voiceNotes.last.duration),
       conversationId: conversationId,
     );
   }
@@ -110,6 +115,13 @@ class FakeChatApi implements ChatApi {
     calls.add('upload');
     uploads++;
     return ChatUploadedImage(imageId: 'img-$uploads', url: 'https://img.test/img-$uploads.png');
+  }
+
+  @override
+  Future<String> uploadVoice(String conversationId, ChatVoiceNote recording) async {
+    calls.add('upload-voice');
+    voiceNotes.add(recording);
+    return 'voice-${voiceNotes.length}';
   }
 
   @override

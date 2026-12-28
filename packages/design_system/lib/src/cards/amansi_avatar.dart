@@ -21,16 +21,25 @@ class AmansiAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final url = imageUrl;
+    final fallback = Center(
+      child: AmansiIcon(placeholder, size: size / 2, color: AmansiColors.primary),
+    );
     return Container(
       width: size,
       height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        shape: BoxShape.circle,
-        image: url == null ? null : DecorationImage(image: NetworkImage(url), fit: BoxFit.cover, onError: (_, _) {}),
-      ),
-      child: url == null ? AmansiIcon(placeholder, size: size / 2, color: AmansiColors.primary) : null,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(color: backgroundColor, shape: BoxShape.circle),
+      child: url == null
+          ? fallback
+          : Image.network(
+              url,
+              width: size,
+              height: size,
+              cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
+              fit: BoxFit.cover,
+              gaplessPlayback: true,
+              errorBuilder: (_, _, _) => fallback,
+            ),
     );
   }
 }

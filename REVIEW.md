@@ -1,4 +1,4 @@
-# Amansi — Production Readiness Audit
+x# Amansi — Production Readiness Audit
 
 Audit date: 2026-10-24
 Branch audited: `feat/live-rider-tracking` (working tree at audit time, which includes uncommitted changes to `notifications`, `web/amansi` and `apps/rider`)
@@ -614,3 +614,167 @@ Evidence for the decision:
 **What was assumed.** That the repository state is what runs on Railway; that the Orange, Firebase and Cloudinary integrations behave as their SDK code suggests; that the deployed Railway configuration follows `docs/DEPLOYMENT.md`.
 
 This audit does not replace the independent human security review already listed as risk 3; it is a preparation for it.
+
+---
+
+## 18. Real-time Dispatch, Tracking, Chat and Push Audit (2026-12-23)
+
+Scope: a targeted follow-up audit, requested by the Project Owner on 2026-12-23, of rider dispatch, live tracking, chat, push notifications and the rider offer alert, from the Flutter apps to the backend and the database. Branch: `feat/customer-storefront-visual-redesign`, working tree with uncommitted changes. Read-only: no application code was changed. Findings that the original audit already covers (SEC-001 to SEC-010, ARCH-001, OPS-*) are not repeated here.
+
+### What was verified as working (for balance)
+
+- **Exactly one rider per delivery** is enforced by the database, not only by code: `delivery_offer_one_pending_per_task_idx`, `delivery_task_one_active_per_driver_idx` and `delivery_assignment_one_open_per_task_idx` (`V55__delivery_dispatch.sql`), together with `select ... for update` on the offer and the task in `DispatchService.acceptOffer`.
+- **Offer expiry is enforced by the backend.** `DeliveryOffer.requireOpen` compares the server clock with `expiresAt`; an expired offer cannot be accepted whatever the app's timer shows.
+- **Events are delivered after commit.** Cross-module listeners are `@ApplicationModuleListener` (after commit, async), stored in the Modulith publication registry and resubmitted by `platform/IncompleteEventResubmissionJob`. Tracking status events use `AfterCommit`.
+- **Tracking ordering and duplicates**: the Redis compare-and-set script in `RedisDriverLocationStore` refuses a fix that is not newer than the stored one; `LocationFixPolicy` refuses mocked and clock-skewed fixes. The customer app drops a `POSITION` that is not newer (`live_rider_provider.dart`).
+- **Tracking isolation**: every `SUBSCRIBE` to `/topic/tracking.delivery.{id}` is checked against the database (`TrackingSocketAuthorizer`, `TrackingAccessService`, `TrackingVisibility`); tickets are single-use, 30 seconds, scoped to `tracking`.
+- **Object-level authorization on dispatch endpoints**: `CustomerDeliveryService.trackingOf` filters by customer, `DriverDeliveryService.ownTask` and `DispatchService.ownOffer` by driver, notifications by recipient.
+- **Chat server**: idempotent send on `(conversation_id, sender_role, sender_id, client_message_id)`, gapless `sequence` allocated under a row lock on the conversation (`MessageService.persist`), participant check on every call, paged catch-up after reconnect (`conversation_controller.dart` `_catchUp`).
+- Concurrency tests exist for two riders accepting at once (`DispatchFlowIntegrationTests.twoSimultaneousAcceptsOfTheSameOfferHaveExactlyOneWinner`, `aDriverCanNeverHoldTwoDeliveriesEvenWhenTwoOffersAreAcceptedAtOnce`) and for concurrent fixes (`RedisDriverLocationStoreIntegrationTests.concurrentFixesLeaveTheNewestOneWithItsOwnPosition`); all three were executed and passed (see "Tests executed").
+
+### RT-001 — An online rider whose app is in the background or whose screen is locked drops out of dispatch
+- **Severity:** High. **Confidence:** High for iOS, Medium for Android (OEM and Doze behaviour not observed on a device).
+- **Files:** `apps/rider/lib/features/dispatch/presentation/providers/location_heartbeat.dart` (`_schedule`: the position stream and its foreground service start only when `availability == onDelivery`; idle uses `Timer.periodic` plus a one-shot `currentPosition()`); `apps/rider/lib/core/location/geolocator_location_settings.dart` (the foreground notification config is only applied with a `backgroundNotice`); `backend/.../deliverydispatch/application/DriverPresenceService.java` `closeLapsedSessions`; `DispatchService.nextCandidate` (candidates come only from the Redis geo set, whose entries expire after the 90-second heartbeat timeout).
+- **Evidence:** While idle, location is reported by a Dart timer. iOS suspends the app shortly after it leaves the foreground because no continuous location updates are running; Android stops Dart timers under Doze and OEM battery savers. With no fix for 90 seconds the position expires, the rider is no longer a dispatch candidate, and `closeLapsedSessions` closes the online session. The design is documented (`LIVE_TRACKING.md`: foreground service "only while a delivery is active").
+- **Impact:** A rider who goes online and puts the phone in a pocket never receives an offer, so the "alert like an incoming call while the app is closed" requirement cannot be met by any notification work alone. Dispatch also fails sooner (at most 3 offers, PRQ confirmed 2026-09-25) because fewer riders are eligible.
+- **Remediation (needs a Project Owner decision):** keep a low-rate location session running for the whole online period, not only during a delivery: an Android foreground service of type `location` with a persistent "You are online" notification and a relaxed idle cadence (for example 30 seconds or 50 metres), and iOS continuous updates with `allowBackgroundLocationUpdates` at reduced accuracy while idle. This changes confirmed decisions (`LIVE_TRACKING.md` decision 1 and client behaviour, `PRODUCT_REQUIREMENTS.md` driver location reporting), the rider disclosure text, battery use and the Play Console foreground-service declaration.
+- **Regression tests:** rider app: going online starts the background session and going offline stops it; a fake clock proves idle fixes keep flowing while the app is reported paused. Real device: the tracking items of the `ENGINEERING_PROCESS.md` checklist with the screen off for 10 minutes on three Android makes common in Mali and one iPhone (risk 17).
+- **Priority:** P1, before any work on the rider alert (RT-002).
+- **Status: In progress, 2026-12-23.** Spec approved by the Project Owner (`docs/superpowers/specs/2026-12-23-rider-online-background-location-design.md`). Implemented on branch `feat/rider-online-background-location` (worktree `../amansi-rt001`) and copied on 2026-12-27 into the main working tree, not committed or merged: the background stream runs for the whole online period (idle: high accuracy, 50 m filter, 30 s beat or immediate send after a 50 m move; delivery unchanged); `DriverPresenceService.closeLapsedSessions` is now transactional and publishes `DriverSessionLapsed` only when a session was actually closed; `DRIVER_SET_OFFLINE` notification and push; one-time Android battery advice dialog. Tests executed and passing: `DriverSessionLapsedNotificationIntegrationTests` (3, confirmed failing without the listener), `PushMessageCatalogTests` (40), `ModularityTests` (2), `DriverDaySummaryIntegrationTests` (7), `DispatchFlowIntegrationTests` (39); full `com.amansi.deliverydispatch.**`, `com.amansi.notifications.**` and `ModularityTests` 333/333, BUILD SUCCESS; rider app `flutter analyze` clean and `flutter test` 344/344. Still open: real-device verification (risk 17), which is the only way to close this finding.
+
+### RT-002 — The delivery offer is delivered as an ordinary notification, not as an urgent alert
+- **Severity:** High (product-critical). **Confidence:** High.
+- **Files:** `backend/.../notifications/infrastructure/FirebasePushSender.java` `toMobile` (every mobile push uses the shared `amansi_alerts` channel, `sound: default`, a `notification` block that the OS renders itself while the app is in the background, no iOS `interruption-level`); `notifications/application/PushMessageCatalog.java` (offer data carries only `type` and `notificationId`, not the offer id or its expiry); `packages/push_messaging/lib/src/local_alert_presenter.dart` (one channel, `Importance.high`); `apps/rider/android/app/src/main/AndroidManifest.xml` (no dedicated offer channel or sound).
+- **Evidence:** An offer sounds exactly like a review or an earning notification, plays the default sound once, and opens the home tab on tap.
+- **Impact:** Offers are easy to miss; the requirement of a call-like audible alert is not met.
+- **Platform constraints (must shape the fix):** Android: a dedicated high-importance channel with its own sound is the supported mechanism; the user can change it. Full-screen intents on Android 14+ (`USE_FULL_SCREEN_INTENT`) are granted by default by Google Play only to calling and alarm apps; other apps must ask the user to allow it in settings, so it can only be an optional extra. iOS: the `time-sensitive` interruption level needs the Time Sensitive Notifications capability and can be turned off by the user; Critical Alerts need a special Apple entitlement intended for health, safety and security use and should not be assumed; VoIP push with CallKit is reserved for real calls and must not be used. No mechanism guarantees a sound in Do Not Disturb or with the volume off. These constraints should be confirmed against the current Google Play and App Store policies when the spec is written.
+- **Remediation:** a dedicated `amansi_offers` channel with a distinct offer sound in both apps' manifests and resources; for `NEW_DELIVERY_OFFER` set that channel, the iOS `interruption-level: time-sensitive` and a bundled sound in `aps`, `apns-push-type: alert`, and put `offerId` and `expiresAt` in the data so a tap opens the offer screen directly; derive the push TTL from `expiresAt` (see RT-003). Depends on RT-001.
+- **Status: Open, 2026-12-24.** Spec drafted, awaiting approval: `docs/superpowers/specs/2026-12-24-rider-offer-ringing-design.md`. Observed the same day in the backend log: Firebase refuses every iOS push with `THIRD_PARTY_AUTH_ERROR` (invalid APNs credential), so no iPhone receives any push until the key in Firebase is replaced (risk 14).
+- **Update, 2026-12-27:** ringing implemented in the working tree after the Project Owner repeated the requirement (`FirebaseMessageFactory.java`, `packages/push_messaging/lib/src/alert_details.dart`, `ring_in_background.dart`; tests `FirebaseMessageFactoryTests`, `ringing_alert_test.dart`, `dispatch_actions_test.dart`, `rider_shell_push_test.dart`). The Project Owner approved the ring sound the same day. Open: real-device checks, the APNs key and the time-sensitive entitlement.
+- **Update, 2026-12-27 (second):** the ring now continues until the rider answers or the offer ends (`offer_ringer.dart`, tests in `rider_shell_ringing_test.dart`): it is raised again when the rider returns to the app, stops with the offer even without network, and rings again when an answer never reached the server. Not checked on a real phone.
+- **Regression tests:** unit tests on the built `Message` for an offer (channel, sound, interruption level, TTL from `expiresAt`, no customer data); rider app test that tapping an offer push opens the offer screen; real-device checks with the app in foreground, background and terminated, screen locked.
+- **Priority:** P1, after RT-001.
+
+### RT-003 — Riders are not told when an offer is gone; the offer push lifetime is a second copy of the offer lifetime
+- **Severity:** Medium. **Confidence:** High.
+- **Files:** `DispatchService` (`expireOffers`, `withdrawDeliveryOf` and `acceptOffer` → `offers.withdrawOthers` publish no event for the rider who loses the offer); `notifications/application/DriverNotificationRecorder.java` (no listener); `PushMessageCatalog.OFFER_TIME_TO_LIVE_SECONDS = 30` versus `amansi.dispatch.offer-lifetime` in `DispatchConfiguration`.
+- **Evidence:** When an offer expires or the order is cancelled during the offer, the lock-screen notification stays until it is tapped. Changing `amansi.dispatch.offer-lifetime` (for example to the 45 seconds now requested) would leave pushes expiring after 30 seconds. `DeliveryOfferMade` already carries `expiresAt`.
+- **Update, 2026-12-27:** the push lifetime now comes from the offer. The rider app shows "Oups ! Vous avez manqué une commande." for an unanswered offer (`missed_offer_controller.dart`, tests in `rider_shell_push_test.dart`). The `OfferClosed` message is not built: an order cancelled during an offer lets the phone ring until the offer ends unless the app is open.
+- **Remediation:** publish an `OfferClosed` event (expired, withdrawn, order cancelled); the rider gets a data message that removes the offer notification and, where the product wants it, a short visible message such as "Oops ! Vous avez manqué une commande." Compute the push TTL from `expiresAt`. In the current sequential model only one rider holds an offer at a time, so "another rider accepted it" cannot happen (see DISP-003).
+- **Priority:** P2 (with RT-002).
+
+### LOC-001 — The customer app showed the saved home address when the phone position was slow or unavailable
+- **Severity:** High (wrong restaurants and distances). **Confidence:** High on code.
+- **Evidence:** `browsingLocationProvider` treated a failed position the same as a refused permission and used the saved address; the Home header showed that address while the position was still loading.
+- **Status: Fixed in the working tree, 2026-12-27.** Failure and refusal are separate (`location_unavailable.dart`, `browsing_source.dart`), network position and a position under 5 minutes old are tried before giving up, then every 15 seconds. Tests: `browsing_location_provider_test.dart`, `geolocator_location_service_test.dart`, `home_screen_test.dart`, `cart_screen_test.dart`. Not checked on a real phone.
+
+### RT-004 — The rider marker moves in straight lines between fixes and does not turn
+- **Severity:** Medium (product quality). **Confidence:** High.
+- **Files:** `apps/user/lib/features/orders/presentation/map/google_tracking_map.dart` (`SmoothPositionController` glides 4.2 s between consecutive positions; no `rotation`); the route polyline is already fetched from `GET /api/v1/customer/orders/{orderId}/delivery`.
+- **Evidence:** At 4-second fixes and urban speeds the marker cuts corners and points the same way at all times.
+- **Remediation:** client-only, no new dependency: project each fix onto the route polyline the app already holds, animate along the polyline between the two projected points, rotate the marker by the bearing of the current segment, and fall back to a straight glide when the fix is more than a set distance from the route (rider off route). Server-side map matching (for example the OSRM `match` service, already the routing provider) is a later option if the projection is not good enough.
+- **Regression tests:** pure Dart unit tests for projection, path between two projections, off-route fallback and bearing; widget test of the marker path.
+- **Status: Fixed in both apps in the working tree, 2026-12-27** (`packages/design_system/lib/src/map/road_position_controller.dart`, `road_path.dart`, `moving_rider_marker.dart`; tests `road_path_test.dart`, `road_position_controller_test.dart`, `moving_rider_marker_test.dart`). The restaurant panel map (`live-rider-map.tsx`) still glides straight. Not checked on a real phone.
+- **Priority:** P2.
+
+### DISP-001 — Lock-order inversion between accepting an offer and cancelling the order can deadlock
+- **Severity:** Medium. **Confidence:** High on code, not reproduced.
+- **Files:** `backend/.../deliverydispatch/application/DispatchService.java`: `acceptOffer` and `declineOffer` lock the offer row (`ownOffer` → `findByIdForUpdate`) and then the task row; `withdrawDeliveryOf` locks the task row and then updates every offer row of the task (`offers.withdrawAll`). `platform/api/GlobalExceptionHandler.java` has no mapping for a deadlock or lock failure.
+- **Failure sequence:** a rider accepts while the customer cancels. Each transaction holds one lock and waits for the other; PostgreSQL aborts one with `40P01`. Data stays consistent because the loser rolls back, but the rider or the customer gets a 500, and the cancel may need a retry.
+- **Remediation:** lock in one order everywhere: in `acceptOffer` and `declineOffer` read the offer without a lock to find its task, lock the task, then lock the offer and re-check that it belongs to the driver. Add an integration test that runs accept and cancel concurrently many times and expects only `200`/`409` and a consistent final state.
+- **Priority:** P2. Small and contained; a good first change once its spec is approved.
+
+### DISP-002 — A retried accept by the winning rider answers "no longer available"
+- **Severity:** Low. **Confidence:** High.
+- **Files:** `DeliveryOffer.accept` → `requireOpen` throws `OFFER_NO_LONGER_AVAILABLE` for an offer already `ACCEPTED`; `apps/rider/.../dispatch_actions.dart` invalidates the offer on error but not the current delivery.
+- **Failure sequence:** the accept succeeds, the response is lost on a weak network, the app retries and receives `409`, and the rider briefly sees the offer as missed until the delivery refresh picks up the assignment.
+- **Remediation:** when the offer is already `ACCEPTED` by the same driver, return the existing delivery (idempotent accept); in the app, refresh the current delivery on a `409` too.
+- **Priority:** P3.
+
+### DISP-003 — The requested dispatch model differs from the confirmed one (decision needed, not a defect)
+- **Informational.** Confirmed decisions (`PRODUCT_REQUIREMENTS.md`, dispatch offer model, 2026-09-25, and question 22): one rider at a time, nearest first, 30 seconds per offer, at most 3 offers, then `DISPATCH_FAILED` and an admin alert. The 2026-12-23 brief asks for 45 seconds, an offer to several eligible riders at once, first accept wins and a "missed" notification for the others. The database constraints above already guarantee one winner if offers become parallel, but `delivery_offer_one_pending_per_task_idx` (one pending offer per task) would have to change, along with the offer count rule and candidate selection. The offer lifetime alone is a configuration value (`amansi.dispatch.offer-lifetime`).
+
+### DISP-004 — The rider's countdown uses the phone clock
+- **Severity:** Low. **Files:** `apps/rider/.../offer_countdown_header.dart:28`, `offer_dto.dart` `remainingAt`. A phone clock off by several seconds shows the wrong time left; the backend still decides. **Remediation:** send the seconds remaining (or the server time) with the offer and count down from the moment it was received. **Priority:** P3.
+
+### RT-005 — Per-fix and per-scan costs grow linearly with online riders
+- **Severity:** Low today, Medium at scale. **Confidence:** High on code, not measured.
+- **Files:** `DriverPresenceService.reportLocation` (one `findInProgressByDriver` database query for every accepted fix); `DriverPresenceService.closeLapsedSessions` (every 5 seconds, all open sessions are loaded and one Redis `GET` is made per driver).
+- **Impact:** about one query per rider on delivery every 4 seconds, plus a full scan of open sessions every 5 seconds. Fine for hundreds of riders; to be checked with `docs/LOAD_TEST_PLAN.md` before thousands.
+- **Remediation (only after measurement):** keep the active delivery id next to the position in Redis, and use a pipelined or `MGET` check in the session sweep.
+- **Priority:** P3, tied to risk 13.
+
+### NOTIF-001 — Push failures are dropped: no retry, no delivery record, shared unbounded executor
+- **Severity:** Medium. **Confidence:** High.
+- **Files:** `notifications/application/PushDispatcher.java` (a `FAILED` outcome is only logged); `FirebasePushSender.send` (transient errors such as `UNAVAILABLE`, `INTERNAL` and `QUOTA_EXCEEDED` become `FAILED`); `NotificationPublisher.publish` (the push runs synchronously in `afterCommit` of the listener transaction, on the async executor shared by the 63 `@ApplicationModuleListener` methods; no dedicated executor is configured in `application*.yml`).
+- **Impact:** a transient Firebase error loses the push (the stored notification remains); there is no way to know whether an offer push was delivered; a burst of notifications queues behind slow network calls and delays offers. A resubmitted event can record and push the same notification twice, because each listener run creates a new notification id (relates to ARCH-001).
+- **Remediation:** a bounded retry with backoff for transient codes, capped by the offer's `expiresAt` for offers; record the outcome per notification and device; a dedicated, bounded executor for push; an idempotency key on notifications derived from the source event.
+- **Priority:** P2.
+
+### CHAT-001 — Unsent chat messages live only in memory
+- **Severity:** Low. **Confidence:** High.
+- **Files:** `packages/chat/lib/src/state/conversation_controller.dart` (`_pending`, `_append`, `retry`).
+- **Evidence:** a message typed while offline is shown as pending, then failed, and needs a manual retry; if the app is killed it is gone. Sent messages are never lost (server-side persistence and catch-up are sound).
+- **Remediation:** persist pending messages per account with their `clientMessageId` and resend them automatically on reconnect (the server is already idempotent); clear them on sign-out.
+- **Priority:** P3.
+
+### Not covered by this pass
+
+The Next.js panels beyond what section 11 already records; a full IDOR sweep of vendor and admin endpoints (section 6 covers authorization); Flutter rebuild performance and memory; WebSocket behaviour with thousands of connections; notification behaviour on real devices (risk 14); background location on real devices (risk 17).
+
+### Tests executed (2026-12-23)
+
+| Command | Result |
+|---|---|
+| `cd backend && ./mvnw -o -q -Dtest='com.amansi.deliverydispatch.domain.**,com.amansi.chat.domain.**' -Dsurefire.failIfNoSpecifiedTests=false test` | 89 tests, 0 failures, 0 errors (surefire reports) |
+| `cd apps/rider && flutter test test/features/dispatch` | 119 passed |
+| `cd packages/chat && flutter test` | 103 passed |
+| `cd apps/user && flutter test test/features/orders` | 130 passed |
+| `cd backend && ./mvnw -o -Dtest='com.amansi.deliverydispatch.**,com.amansi.chat.**,com.amansi.notifications.**,com.amansi.platform.**' -Dsurefire.failIfNoSpecifiedTests=false test` (run later the same day, once Docker was available) | 547 tests, 0 failures, 0 errors, 0 skipped, BUILD SUCCESS; includes `twoSimultaneousAcceptsOfTheSameOfferHaveExactlyOneWinner`, `aDriverCanNeverHoldTwoDeliveriesEvenWhenTwoOffersAreAcceptedAtOnce` and `concurrentFixesLeaveTheNewestOneWithItsOwnPosition` |
+
+Not executed: the backend suites of the other modules, and anything on a real device. No test covers DISP-001 (accept racing a cancel). All runs used the working tree with its uncommitted changes.
+
+### Proposed order (for the Project Owner to place against section 16)
+
+1. Decide RT-001 (background session while online) and DISP-003 (dispatch model, offer lifetime). Both change confirmed decisions.
+2. DISP-001 (lock order) and DISP-002 (idempotent accept): small backend changes, no product decision.
+3. RT-002 and RT-003 (urgent offer alert, offer closed signal), after RT-001.
+4. NOTIF-001 (push retry and delivery record).
+5. RT-004 (road-following marker).
+6. CHAT-001, DISP-004, RT-005.
+
+### Voice messages and order alerts (2026-12-27)
+
+Spec: `docs/superpowers/specs/2026-12-27-order-alerts-and-voice-messages-design.md`. New surface: audio uploads in chat (`ChatVoiceService.java`, `V90__chat_voice_messages.sql`), the French new-order announcement in `web/vendor`, the arrival alert in `apps/user`.
+
+- **Controls:** participant check and 10 uploads per minute shared with images (`ChatUploadGate.java`), 5 MB, type checked against the file's bytes, single-use `voiceId` bound to conversation and uploader, files erased with the account. Tests: `ChatVoiceIntegrationTests`, `CustomerAccountErasureIntegrationTests`.
+- **Residual risk:** like chat images, a voice file is served from a public address that cannot be guessed but does not expire. Anyone given the address can listen.
+- **Residual risk:** the duration is declared by the sender's app; it is only displayed.
+- **Limits:** a browser stays silent until the person has clicked once in the page, and the French voice depends on the voices installed. Speech on an iPad is not verified.
+- **Found in review and fixed before delivery:** a change to the delivery milestone event that did not compile (hidden by stale compiled files), a ring that could outlast its offer without network, a double tap that sent a recording twice, a stuck browser voice that silenced later announcements.
+
+### Mobile interface pass (2026-12-24)
+
+Found and fixed in the working tree. Each has a regression test that failed before the fix. Not checked on a real device.
+
+| ID | Severity | Defect | Fix | Regression test |
+|---|---|---|---|---|
+| FLT-004 | Medium | A second tap on "order again" while the first was still running filled the cart twice | One reorder at a time (`reorder_action.dart`, `reordering_order_id_provider.dart`) | `orders_screen_test.dart` |
+| FLT-005 | Medium | One failed poll replaced the customer's order tracking with an error and stopped the updates | The last state stays on screen and temporary failures are retried after 5 s (`order_tracking_provider.dart`) | `order_tracking_screen_test.dart` |
+| FLT-006 | Medium | After a wrong delivery code or a refused release, a later customer cancellation left the rider on an empty screen | The flag is reset on failure and every page above the delivery is closed (`active_delivery_screen.dart`) | `active_delivery_screen_test.dart` |
+| FLT-007 | Low | On iOS the title of the hidden Orders tab flew into the header when leaving another page | `transitionBetweenRoutes: false` (`amansi_app_bar.dart`) | `amansi_app_bar_transition_test.dart` |
+| FLT-008 | Low | A failed "mark all read" raised an unhandled error in both apps | The failure is caught and the notifications stay unread | `notifications_screen_test.dart` in both apps |
+
+Checks run on 2026-12-27 after LOC-001, RT-001 to RT-004 and the 10 km limit: backend `./mvnw test` 2413 passed; `flutter test` in `apps/user` 1005, `apps/rider` 365, `packages/design_system` 301, `packages/chat` 103, `packages/push_messaging` 26, all passed; `web/vendor` `vitest run` 611 passed; analyzers and `tsc` clean; `flutter build apk --debug` of the rider app succeeded with the ring sound packaged. No iOS build and no real phone.
+
+An expired session still replaces the customer's lists with the way to log in again (`async_value_when_keeping_data.dart`).
+
+Open: the customer's order history loads only the 50 latest orders (`order_history_provider.dart`), with no way to reach older ones.
+
+| Command | Result |
+|---|---|
+| `cd apps/user && flutter test` | 996 passed |
+| `cd apps/rider && flutter test` | 351 passed |
+| `cd packages/chat && flutter test` | 103 passed |
+| `cd packages/design_system && flutter test` | 291 passed |
+| `flutter analyze` in the same four folders | no issues |

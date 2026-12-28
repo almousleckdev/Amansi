@@ -114,10 +114,10 @@ class CustomerDeliveryNotificationIntegrationTests extends PostgresRedisIntegrat
                 DeliveryStatus.PICKED_UP, DeliveryStatus.EN_ROUTE_TO_CUSTOMER)) {
             deliveries.advance(driverId, task.id(), step);
         }
-        awaitInbox(3);
+        awaitInbox(4);
 
         assertThat(customerInbox()).containsExactlyInAnyOrder(
-            NotificationType.RIDER_ASSIGNED, NotificationType.ORDER_PICKED_UP, NotificationType.RIDER_ARRIVED);
+            NotificationType.RIDER_ASSIGNED, NotificationType.RIDER_AT_RESTAURANT, NotificationType.ORDER_PICKED_UP, NotificationType.RIDER_ARRIVED);
     }
 
     @Test
@@ -130,13 +130,14 @@ class CustomerDeliveryNotificationIntegrationTests extends PostgresRedisIntegrat
         for (var step : List.of(DeliveryStatus.ASSIGNED, DeliveryStatus.EN_ROUTE_TO_VENDOR, DeliveryStatus.ARRIVED_AT_VENDOR)) {
             deliveries.advance(driverId, task.id(), step);
         }
-        awaitInbox(2);
+        awaitInbox(3);
 
         assertThatThrownBy(() -> deliveries.advance(driverId, task.id(), DeliveryStatus.ARRIVED_AT_VENDOR))
             .isInstanceOf(ConflictException.class);
         pauseBriefly();
 
-        assertThat(customerInbox()).containsExactlyInAnyOrder(NotificationType.RIDER_ASSIGNED, NotificationType.ORDER_PICKED_UP);
+        assertThat(customerInbox()).containsExactlyInAnyOrder(
+            NotificationType.RIDER_ASSIGNED, NotificationType.RIDER_AT_RESTAURANT, NotificationType.ORDER_PICKED_UP);
     }
 
     @Test

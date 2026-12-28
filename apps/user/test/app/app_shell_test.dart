@@ -41,6 +41,7 @@ import '../support/chat_test_overrides.dart';
 Widget _harness({
   FakeCartRepository? cart,
   FakeStorefrontRepository? storefront,
+  FakeOrderRepository? orders,
   FakePushGateway? pushGateway,
   FakePushTokenApi? pushApi,
   FakeNotificationsRepository? notifications,
@@ -62,7 +63,7 @@ Widget _harness({
       locationServiceProvider.overrideWithValue(FakeLocationService()),
       customerProfileRepositoryProvider.overrideWithValue(FakeCustomerProfileRepository()),
       cartRepositoryProvider.overrideWithValue(cart ?? FakeCartRepository()),
-      orderRepositoryProvider.overrideWithValue(FakeOrderRepository()),
+      orderRepositoryProvider.overrideWithValue(orders ?? FakeOrderRepository()),
       deliveryTrackingRepositoryProvider.overrideWithValue(FakeDeliveryTrackingRepository()),
       promotionsRepositoryProvider.overrideWithValue(FakePromotionsRepository()),
       notificationsRepositoryProvider.overrideWithValue(notifications ?? (FakeNotificationsRepository()..unread = 0)),
@@ -103,6 +104,28 @@ void main() {
     await tester.tap(find.text(l10n.profileTabLabel));
     await tester.pumpAndSettle();
     expect(find.byType(ProfileScreen), findsOneWidget);
+  });
+
+  testWidgets('returning to the Orders tab fetches the order list again instead of showing a stale cache', (
+    tester,
+  ) async {
+    final orders = FakeOrderRepository();
+    await tester.pumpWidget(_harness(orders: orders));
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(AppShell)));
+
+    await tester.tap(find.text(l10n.ordersTabLabel));
+    await tester.pumpAndSettle();
+    final historyCallsAfterFirstVisit = orders.requestedSizes.where((size) => size == 50).length;
+
+    await tester.tap(find.text(l10n.homeTabLabel));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.ordersTabLabel));
+    await tester.pumpAndSettle();
+
+    final historyCallsAfterSecondVisit = orders.requestedSizes.where((size) => size == 50).length;
+    expect(historyCallsAfterSecondVisit, greaterThan(historyCallsAfterFirstVisit));
   });
 
   group('floating cart', () {

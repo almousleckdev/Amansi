@@ -4,6 +4,7 @@ enum NotificationType {
   orderPreparing('ORDER_PREPARING'),
   orderReady('ORDER_READY'),
   riderAssigned('RIDER_ASSIGNED'),
+  riderAtRestaurant('RIDER_AT_RESTAURANT'),
   orderPickedUp('ORDER_PICKED_UP'),
   riderArrived('RIDER_ARRIVED'),
   orderDelivered('ORDER_DELIVERED'),

@@ -67,6 +67,44 @@ class PlaceAutocompleteService {
     throw const PlaceLookupException('PLACES_API_KEY is not configured');
   }
 
+  Future<ResolvedPlace> reverseGeocode(double latitude, double longitude) async {
+    _requireApiKey();
+    try {
+      final response = await _dio.get<dynamic>(
+        'https://maps.googleapis.com/maps/api/geocode/json',
+        queryParameters: {'latlng': '$latitude,$longitude', 'key': _apiKey},
+      );
+      final data = response.data as Map<String, dynamic>;
+      final results = (data['results'] as List?) ?? const [];
+      if (results.isEmpty) {
+        return ResolvedPlace(latitude: latitude, longitude: longitude);
+      }
+      final components = (results.first['address_components'] as List?) ?? const [];
+
+      String? componentOfType(String type) {
+        for (final entry in components) {
+          final component = entry as Map<String, dynamic>;
+          final types = (component['types'] as List).cast<String>();
+          if (types.contains(type)) {
+            return component['long_name'] as String;
+          }
+        }
+        return null;
+      }
+
+      return ResolvedPlace(
+        latitude: latitude,
+        longitude: longitude,
+        street: componentOfType('route'),
+        neighborhood: componentOfType('sublocality') ?? componentOfType('neighborhood'),
+        city: componentOfType('locality'),
+      );
+    } on DioException catch (error) {
+      _logFailure('reverseGeocode', error);
+      throw PlaceLookupException(error.message ?? 'reverse geocoding failed');
+    }
+  }
+
   void _logFailure(String operation, DioException error) {
     debugPrint(
       'PlaceAutocompleteService.$operation failed: '

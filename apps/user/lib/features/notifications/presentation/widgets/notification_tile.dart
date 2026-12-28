@@ -62,6 +62,12 @@ class NotificationTile extends StatelessWidget {
         l10n.notificationRiderAssignedTitle,
         l10n.notificationRiderAssignedBody(reference),
       ),
+      NotificationType.riderAtRestaurant => (
+        AmansiIcons.place,
+        AmansiColors.primary,
+        l10n.notificationRiderAtRestaurantTitle,
+        l10n.notificationRiderAtRestaurantBody(reference),
+      ),
       NotificationType.orderPickedUp => (
         AmansiIcons.deliveries,
         AmansiColors.primary,

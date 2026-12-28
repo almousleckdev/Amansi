@@ -13,6 +13,8 @@ import 'package:user_app/core/config/env_config.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/core/widgets/error_retry_view.dart';
+import 'package:user_app/features/addresses/data/lat_lng.dart';
+import 'package:user_app/features/addresses/data/location_permission_status.dart';
 import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
 import 'package:user_app/features/home/data/category_dto.dart';
 import 'package:user_app/features/home/data/storefront_location_dto.dart';
@@ -73,6 +75,54 @@ Widget _harness({
 }
 
 void main() {
+  testWidgets('shows the current position in the header when the customer is away from the saved address', (
+    tester,
+  ) async {
+    final addressRepository = FakeAddressRepository()
+      ..addresses = [buildAddress(landmark: 'ACI 2000', isDefault: true)];
+    final phone = FakeLocationService(
+      permission: LocationPermissionStatus.granted,
+      position: const LatLng(latitude: 12.58, longitude: -7.93),
+    );
+    await tester.pumpWidget(_harness(addressRepository: addressRepository, locationService: phone));
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+    expect(find.text(l10n.currentPositionLabel), findsOneWidget);
+    expect(find.text('ACI 2000'), findsNothing);
+  });
+
+  testWidgets('never shows the home address while the phone looks for its position', (tester) async {
+    final addressRepository = FakeAddressRepository()
+      ..addresses = [buildAddress(landmark: 'ACI 2000', isDefault: true)];
+    final phone = FakeLocationService(
+      permission: LocationPermissionStatus.granted,
+      position: const LatLng(latitude: 12.58, longitude: -7.93),
+    )..positionLatency = const Duration(seconds: 3);
+    await tester.pumpWidget(_harness(addressRepository: addressRepository, locationService: phone));
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('ACI 2000'), findsNothing);
+
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+    expect(find.text(l10n.currentPositionLabel), findsOneWidget);
+  });
+
+  testWidgets('pull to refresh reads the phone position again', (tester) async {
+    final storefront = FakeStorefrontRepository();
+    final phone = FakeLocationService(permission: LocationPermissionStatus.granted);
+    await tester.pumpWidget(_harness(storefrontRepository: storefront, locationService: phone));
+    await tester.pumpAndSettle();
+
+    phone.position = const LatLng(latitude: 12.58, longitude: -7.93);
+    await tester.widget<AmansiRefreshableList>(find.byType(AmansiRefreshableList)).onRefresh();
+    await tester.pumpAndSettle();
+
+    expect(storefront.lastLatitude, 12.58);
+  });
+
   testWidgets('shows the selected address landmark in the header', (tester) async {
     final addressRepository = FakeAddressRepository()
       ..addresses = [buildAddress(landmark: 'ACI 2000', isDefault: true)];

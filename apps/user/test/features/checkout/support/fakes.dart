@@ -130,6 +130,7 @@ class FakeCheckoutRepository implements CheckoutRepository {
 class FakeOrderRepository implements OrderRepository {
   List<OrderDto> orders = [];
   ApiException? listError;
+  ApiException? getError;
   ApiException? cancelError;
   final List<String> cancelled = [];
   final List<String> cancelReasons = [];
@@ -140,12 +141,16 @@ class FakeOrderRepository implements OrderRepository {
   final List<DeliveryDetailsChange> detailChanges = [];
   ApiException? requestError;
   int listCalls = 0;
+  Duration listLatency = Duration.zero;
   int pageSize = 20;
+  final List<int> requestedSizes = [];
 
   @override
   Future<OrderPage> list({int page = 0, int size = 20, bool includeRemoved = false}) async {
     listCalls++;
+    requestedSizes.add(size);
     includedRemoved.add(includeRemoved);
+    if (listLatency > Duration.zero) await Future<void>.delayed(listLatency);
     if (listError != null) throw listError!;
     final start = page * size;
     final items = orders.skip(start).take(size).toList();
@@ -160,7 +165,10 @@ class FakeOrderRepository implements OrderRepository {
   }
 
   @override
-  Future<OrderDto> get(String orderId) async => orders.firstWhere((order) => order.id == orderId);
+  Future<OrderDto> get(String orderId) async {
+    if (getError != null) throw getError!;
+    return orders.firstWhere((order) => order.id == orderId);
+  }
 
   @override
   Future<OrderDto> requestExpedite(String orderId) async {

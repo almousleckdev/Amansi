@@ -9,6 +9,8 @@ class ChatHarness {
   final FakeChatApi api = FakeChatApi();
   final FakeChatSocket socket = FakeChatSocket();
   final FakeChatImagePicker picker = FakeChatImagePicker();
+  final FakeChatVoiceRecorder recorder = FakeChatVoiceRecorder();
+  final FakeChatVoicePlayer player = FakeChatVoicePlayer();
   final List<String> ids = [];
   int _id = 0;
   DateTime now = chatNow.add(const Duration(hours: 3));
@@ -18,6 +20,8 @@ class ChatHarness {
     chatSocketProvider.overrideWithValue(socket),
     chatSelfRoleProvider.overrideWithValue(ChatRole.customer),
     chatImagePickerProvider.overrideWithValue(picker),
+    chatVoiceRecorderProvider.overrideWithValue(recorder),
+    chatVoicePlayerProvider.overrideWithValue(player),
     chatClockProvider.overrideWithValue(() => now),
     chatIdGeneratorProvider.overrideWithValue(_SequentialIds(() => 'client-new-${++_id}')),
   ];

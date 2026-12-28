@@ -146,7 +146,7 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
       backgroundColor: AmansiColors.surface,
       appBar: AmansiAppBar(title: l10n.myAccountTitle),
       body: profileAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator.adaptive()),
+        loading: () => const ShimmerListView(),
         error: (_, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(AmansiSpacing.l),

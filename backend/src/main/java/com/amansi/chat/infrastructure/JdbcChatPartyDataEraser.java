@@ -16,7 +16,7 @@ class JdbcChatPartyDataEraser implements ChatPartyDataEraser {
     private static final String PARTY_CONVERSATIONS =
         "select id from chat.conversation where (party_a_role = ? and party_a_id = ?) or (party_b_role = ? and party_b_id = ?)";
     private static final List<String> CONVERSATION_TABLES =
-        List.of("chat.message", "chat.participant_state", "chat.conversation_event", "chat.image_upload");
+        List.of("chat.message", "chat.participant_state", "chat.conversation_event", "chat.image_upload", "chat.voice_upload");
 
     private final JdbcTemplate jdbc;
     private final StoredFileRemover fileRemover;
@@ -29,7 +29,7 @@ class JdbcChatPartyDataEraser implements ChatPartyDataEraser {
     @Override
     public void eraseFor(PartyRole role, UUID partyId) {
         var roleName = role.name();
-        removeStoredImages(roleName, partyId);
+        removeStoredFiles(roleName, partyId);
         for (var table : CONVERSATION_TABLES) {
             jdbc.update(
                 "delete from " + table + " where conversation_id in (" + PARTY_CONVERSATIONS + ")",
@@ -40,15 +40,18 @@ class JdbcChatPartyDataEraser implements ChatPartyDataEraser {
             roleName, partyId, roleName, partyId);
     }
 
-    private void removeStoredImages(String roleName, UUID partyId) {
+    private void removeStoredFiles(String roleName, UUID partyId) {
         var urls = jdbc.queryForList(
             """
             select image_url from chat.message
             where image_url is not null and conversation_id in (%s)
             union
             select url from chat.image_upload where conversation_id in (%s)
-            """.formatted(PARTY_CONVERSATIONS, PARTY_CONVERSATIONS),
-            String.class, roleName, partyId, roleName, partyId, roleName, partyId, roleName, partyId);
+            union
+            select url from chat.voice_upload where conversation_id in (%s)
+            """.formatted(PARTY_CONVERSATIONS, PARTY_CONVERSATIONS, PARTY_CONVERSATIONS),
+            String.class, roleName, partyId, roleName, partyId, roleName, partyId, roleName, partyId, roleName, partyId,
+            roleName, partyId);
         urls.forEach(fileRemover::remove);
     }
 }

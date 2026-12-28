@@ -1,3 +1,5 @@
+import 'package:rider_app/features/home/presentation/widgets/today_stats.dart';
+import 'package:rider_app/features/home/presentation/widgets/today_stats_skeleton.dart';
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_chat/testing.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
@@ -176,6 +178,40 @@ void main() {
 
       expect(find.text('Partager votre position'), findsNothing);
       expect(find.text('En ligne'), findsOneWidget);
+    });
+
+    testWidgets('the first time online on Android the rider is shown how to keep the app running', (tester) async {
+      await app.pump(tester, const HomeScreen(), preferences: {'amansi.driver.battery_advice_shown': false});
+      await settle(tester);
+
+      await tester.tap(find.text('Hors ligne'));
+      await settle(tester);
+
+      expect(app.repository.calls, contains('goOnline:12.64,-8.0'));
+      expect(find.text('Restez joignable'), findsOneWidget);
+
+      await tester.tap(find.text('Ouvrir les réglages'));
+      await settle(tester);
+
+      expect(app.external.openedAppSettings, 1);
+      expect(find.text('Restez joignable'), findsNothing);
+    });
+
+    testWidgets('the battery advice is shown only once, even when it was put off', (tester) async {
+      await app.pump(tester, const HomeScreen(), preferences: {'amansi.driver.battery_advice_shown': false});
+      await settle(tester);
+      await tester.tap(find.text('Hors ligne'));
+      await settle(tester);
+      await tester.tap(find.text('Plus tard'));
+      await settle(tester);
+      await tester.tap(find.text('En ligne'));
+      await settle(tester);
+
+      await tester.tap(find.text('Hors ligne'));
+      await settle(tester);
+
+      expect(find.text('Restez joignable'), findsNothing);
+      expect(app.external.openedAppSettings, 0);
     });
 
     testWidgets('a simulated location is explained on the home screen', (tester) async {
@@ -438,6 +474,18 @@ void main() {
 
     setUp(() => ios = RiderTestApp(platform: TargetPlatform.iOS));
 
+    testWidgets('the battery advice is not shown on iOS', (tester) async {
+      ios.repository.presenceState = PresenceDto.fromJson(presenceJson(availability: 'OFFLINE'));
+      await ios.pump(tester, const HomeScreen(), preferences: {'amansi.driver.battery_advice_shown': false});
+      await settle(tester);
+
+      await tester.tap(find.text('Hors ligne'));
+      await settle(tester);
+
+      expect(ios.repository.calls, contains('goOnline:12.64,-8.0'));
+      expect(find.text('Restez joignable'), findsNothing);
+    });
+
     testWidgets('uses Cupertino buttons and no Material ones', (tester) async {
       ios.repository.offer = OfferDto.fromJson(offerJson());
       await ios.pump(tester, const HomeScreen());
@@ -471,5 +519,18 @@ void main() {
       expect(find.byType(CupertinoButton), findsNothing);
       expect(find.byType(ElevatedButton), findsWidgets);
     });
+  });
+
+  testWidgets('says the day could not be loaded and lets the rider try again', (tester) async {
+    app.repository.summaryError = const ApiException(kind: ApiErrorKind.network);
+    await app.pump(tester, const HomeScreen());
+    await settle(tester);
+
+    expect(find.byType(TodayStatsSkeleton), findsNothing);
+    app.repository.summaryError = null;
+    await tester.tap(find.text('Réessayer'));
+    await settle(tester);
+
+    expect(find.byType(TodayStats), findsOneWidget);
   });
 }

@@ -351,6 +351,27 @@ void main() {
     expect(find.text('open'), findsOneWidget);
   });
 
+  testWidgets('still closes when the customer cancels after a wrong code', (tester) async {
+    atStatus('ARRIVED_AT_CUSTOMER');
+    await openScreen(tester);
+    await tester.tap(find.text('Terminer la livraison'));
+    await settle(tester);
+    app.repository.failNextWith = const ApiException(kind: ApiErrorKind.conflict, code: 'WRONG_DELIVERY_CODE');
+    await tester.enterText(find.byType(EditableText), '0000');
+    await tester.pump();
+    await tester.tap(find.text('Confirmer'));
+    await settle(tester);
+
+    app.repository.delivery = null;
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
+    await settle(tester);
+
+    expect(find.text('Le client a annulé cette livraison.'), findsOneWidget);
+    expect(find.byType(ActiveDeliveryScreen), findsNothing);
+    expect(find.text('Code de livraison'), findsNothing);
+  });
+
   group('giving up', () {
     testWidgets('is offered before pickup and needs a reason', (tester) async {
       await openScreen(tester);

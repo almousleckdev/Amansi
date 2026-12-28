@@ -7,10 +7,12 @@ class FakeFootprintRepository implements FootprintRepository {
   List<FootprintEntryDto> entries = [];
   ApiException? removeFailure;
   final List<String> calls = [];
+  double? lastLatitude;
 
   @override
   Future<FootprintPageDto> page({required int page, double? latitude, double? longitude}) async {
     calls.add('page:$page');
+    lastLatitude = latitude;
     return FootprintPageDto(items: entries, page: page, size: 20, total: entries.length);
   }
 

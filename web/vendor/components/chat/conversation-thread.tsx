@@ -49,7 +49,12 @@ export function ConversationThread({ conversationId, onBack }: ConversationThrea
         onOpenImage={setViewing}
       />
       {conversation.canSend ? (
-        <Composer onSend={(text) => void thread.sendText(text)} onImage={(file) => void thread.sendImage(file)} onTyping={thread.notifyTyping} />
+        <Composer
+          onSend={(text) => void thread.sendText(text)}
+          onImage={(file) => void thread.sendImage(file)}
+          onVoice={(recording) => void thread.sendVoice(recording)}
+          onTyping={thread.notifyTyping}
+        />
       ) : (
         <EndedNotice blockedCode={conversation.blockedCode} />
       )}

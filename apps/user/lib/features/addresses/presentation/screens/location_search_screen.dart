@@ -169,8 +169,24 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
     _mapController?.animateCamera(maps.CameraUpdate.newLatLng(maps.LatLng(target.latitude, target.longitude)));
   }
 
-  void _confirmPinnedLocation() {
-    Navigator.of(context).pop(PickedLocation(latitude: _center.latitude, longitude: _center.longitude));
+  Future<void> _confirmPinnedLocation() async {
+    final pinned = _center;
+    try {
+      final resolved = await widget.placeService.reverseGeocode(pinned.latitude, pinned.longitude);
+      if (!mounted) return;
+      Navigator.of(context).pop(
+        PickedLocation(
+          latitude: pinned.latitude,
+          longitude: pinned.longitude,
+          street: resolved.street,
+          neighborhood: resolved.neighborhood,
+          city: resolved.city,
+        ),
+      );
+    } on PlaceLookupException {
+      if (!mounted) return;
+      Navigator.of(context).pop(PickedLocation(latitude: pinned.latitude, longitude: pinned.longitude));
+    }
   }
 
   @override

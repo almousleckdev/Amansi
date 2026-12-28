@@ -8,6 +8,8 @@ import type { VendorOrder } from "./vendor-order";
 export const ORDERS_KEY = ["orders"] as const;
 export const ORDER_COUNTS_KEY = ["orders", "counts"] as const;
 export const ORDERS_REFETCH_INTERVAL_MS = 20_000;
+export const WAITING_ORDERS_KEY = ["orders", "waiting-for-answer"] as const;
+export const WAITING_ORDERS_REFETCH_INTERVAL_MS = 5_000;
 
 export type OrdersQuery = { statuses: OrderStatus[]; sort: OrderSort; page: number; size: number };
 

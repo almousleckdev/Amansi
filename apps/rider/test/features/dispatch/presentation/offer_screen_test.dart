@@ -154,7 +154,8 @@ void main() {
     await settle(tester);
 
     expect(find.text('open'), findsOneWidget);
-    expect(find.text('Cette demande n\'est plus disponible.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(OfferScreen), findsNothing);
   });
 
   testWidgets('on iOS the buttons are Cupertino', (tester) async {

@@ -6,6 +6,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../dispatch/data/offer_dto.dart';
 import '../../../dispatch/presentation/widgets/offer_actions_row.dart';
 import 'offer_address_row.dart';
+import 'offer_countdown_badge.dart';
 
 class OfferCard extends StatelessWidget {
   const OfferCard({
@@ -74,6 +75,7 @@ class OfferCard extends StatelessWidget {
                     ],
                   ),
                 ),
+                OfferCountdownBadge(expiresAt: offer.expiresAt),
               ],
             ),
           ),

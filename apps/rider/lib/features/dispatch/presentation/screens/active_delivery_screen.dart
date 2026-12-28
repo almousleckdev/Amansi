@@ -86,6 +86,22 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
     }
   }
 
+  bool _closedByCustomer() {
+    _finishing = false;
+    final delivery = ref.read(currentDeliveryProvider);
+    if (delivery.isLoading || delivery.valueOrNull != null) return false;
+    _closeCancelled();
+    return true;
+  }
+
+  void _closeCancelled() {
+    showAmansiMessage(context, AppLocalizations.of(context).deliveryCancelledMessage);
+    final screen = ModalRoute.of(context);
+    Navigator.of(context)
+      ..popUntil((route) => route == screen)
+      ..pop();
+  }
+
   Future<void> _askForCode(DeliveryDto delivery) async {
     await showAmansiModalSheet<void>(
       context: context,
@@ -101,7 +117,7 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
             await _celebrate(completed);
             return null;
           } on ApiException catch (error) {
-            if (!sheetContext.mounted) return null;
+            if (!mounted || _closedByCustomer() || !sheetContext.mounted) return null;
             return DeliveryCodeFailure(
               message: localizeApiError(sheetContext, error),
               locked: error.code == _codeLockedCode,
@@ -134,6 +150,7 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
             if (mounted) Navigator.of(context).pop();
             return null;
           } on ApiException catch (error) {
+            if (!mounted || _closedByCustomer()) return null;
             return sheetContext.mounted ? localizeApiError(sheetContext, error) : null;
           }
         },
@@ -147,7 +164,6 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final delivery = ref.watch(currentDeliveryProvider);
     final live = ref.watch(driverPositionProvider).valueOrNull;
     final reported = ref.watch(presenceProvider).valueOrNull?.position;
@@ -159,14 +175,15 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
     ref.listen(currentDeliveryProvider, (previous, next) {
       final wasActive = previous?.valueOrNull != null;
       if (wasActive && !next.isLoading && next.valueOrNull == null && !_finishing && mounted) {
-        showAmansiMessage(context, l10n.deliveryCancelledMessage);
-        Navigator.of(context).pop();
+        _closeCancelled();
       }
     });
     return Scaffold(
       backgroundColor: AmansiColors.primary,
       body: delivery.when(
-        loading: () => const Padding(padding: EdgeInsets.all(AmansiSpacing.m), child: ShimmerCard()),
+        loading: () => const SafeArea(
+          child: Padding(padding: EdgeInsets.all(AmansiSpacing.m), child: ShimmerCard()),
+        ),
         error: (error, _) => ErrorRetryView(error: error, onRetry: () => ref.invalidate(currentDeliveryProvider)),
         data: (current) {
           if (current == null) return const SizedBox.shrink();

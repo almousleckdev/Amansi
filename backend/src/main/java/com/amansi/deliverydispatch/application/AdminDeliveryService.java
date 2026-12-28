@@ -94,7 +94,7 @@ public class AdminDeliveryService {
         offers.withdrawAll(task.id(), now);
         assignments.open(task.id(), driverId, now);
         events.publishEvent(new DeliveryMilestoneReached(
-            task.customerId(), task.orderReference(), DeliveryMilestone.RIDER_ASSIGNED));
+            task.customerId(), task.orderId(), task.orderReference(), DeliveryMilestone.RIDER_ASSIGNED));
         events.publishEvent(new DeliveryAssignedByAdmin(driverId, task.orderReference()));
         auditLog.recordAdminAction("DELIVERY_ASSIGN_MANUALLY", RESOURCE_TYPE, taskId.toString(), driverId.toString());
         return task;

@@ -5,6 +5,7 @@ import '../models/chat_messages_page.dart';
 import '../models/chat_role.dart';
 import '../models/chat_ticket.dart';
 import '../models/chat_uploaded_image.dart';
+import '../models/chat_voice_note.dart';
 
 abstract class ChatApi {
   Future<List<ChatConversation>> conversations();
@@ -25,11 +26,14 @@ abstract class ChatApi {
     required ChatMessageKind kind,
     String? body,
     String? imageId,
+    String? voiceId,
   });
 
   Future<void> markRead(String conversationId, int upToSequence);
 
   Future<ChatUploadedImage> uploadImage(String conversationId, String filePath);
+
+  Future<String> uploadVoice(String conversationId, ChatVoiceNote recording);
 
   Future<ChatTicket> ticket();
 

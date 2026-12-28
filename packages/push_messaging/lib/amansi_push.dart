@@ -1,3 +1,4 @@
+export 'src/alert_details.dart';
 export 'src/alert_payload.dart';
 export 'src/alert_presenter.dart';
 export 'src/chat_alert_text.dart';
@@ -9,3 +10,4 @@ export 'src/push_registration.dart';
 export 'src/push_tap.dart';
 export 'src/push_token_api.dart';
 export 'src/push_listener.dart';
+export 'src/ring_in_background.dart';

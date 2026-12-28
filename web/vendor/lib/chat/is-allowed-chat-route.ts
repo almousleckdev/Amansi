@@ -11,6 +11,7 @@ const ROUTES: Array<{ method: string; pattern: RegExp }> = [
   { method: "POST", pattern: new RegExp(`^conversations/${UUID}/messages$`, "i") },
   { method: "POST", pattern: new RegExp(`^conversations/${UUID}/read$`, "i") },
   { method: "POST", pattern: new RegExp(`^conversations/${UUID}/images$`, "i") },
+  { method: "POST", pattern: new RegExp(`^conversations/${UUID}/voice-notes$`, "i") },
 ];
 
 export function isAllowedChatRoute(method: string, segments: string[]): boolean {

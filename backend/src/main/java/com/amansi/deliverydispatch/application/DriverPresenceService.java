@@ -11,6 +11,7 @@ import com.amansi.driveridentity.application.DriverAvailabilityService;
 import com.amansi.driveridentity.domain.DriverAvailability;
 import com.amansi.platform.api.ConflictException;
 import io.micrometer.core.instrument.MeterRegistry;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,11 +30,12 @@ public class DriverPresenceService {
     private final MeterRegistry meters;
     private final DeliveryTaskRepository tasks;
     private final TrackingBroadcaster tracking;
+    private final ApplicationEventPublisher events;
 
     public DriverPresenceService(
             DriverAvailabilityService availability, DriverLocationStore locations, OnlineSessionRepository sessions,
             DispatchPolicy policy, Clock clock, MeterRegistry meters, DeliveryTaskRepository tasks,
-            TrackingBroadcaster tracking) {
+            TrackingBroadcaster tracking, ApplicationEventPublisher events) {
         this.availability = availability;
         this.locations = locations;
         this.sessions = sessions;
@@ -42,6 +44,7 @@ public class DriverPresenceService {
         this.meters = meters;
         this.tasks = tasks;
         this.tracking = tracking;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -103,12 +106,16 @@ public class DriverPresenceService {
         return outcome;
     }
 
+    @Transactional
     public int closeLapsedSessions() {
         var closeAt = clock.instant().minus(policy.heartbeatTimeout());
-        var lapsed = sessions.driversWithOpenSession().stream()
-            .filter(driverId -> locations.positionOf(driverId).isEmpty())
-            .toList();
-        lapsed.forEach(driverId -> sessions.closeOpen(driverId, closeAt));
-        return lapsed.size();
+        var closed = 0;
+        for (var driverId : sessions.driversWithOpenSession()) {
+            if (locations.positionOf(driverId).isEmpty() && sessions.closeOpen(driverId, closeAt)) {
+                events.publishEvent(new DriverSessionLapsed(driverId));
+                closed++;
+            }
+        }
+        return closed;
     }
 }

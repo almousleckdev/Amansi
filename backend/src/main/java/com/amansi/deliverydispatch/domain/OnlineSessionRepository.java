@@ -8,7 +8,7 @@ public interface OnlineSessionRepository {
 
     void openIfNone(UUID driverId, Instant now);
 
-    void closeOpen(UUID driverId, Instant endedAt);
+    boolean closeOpen(UUID driverId, Instant endedAt);
 
     List<UUID> driversWithOpenSession();
 

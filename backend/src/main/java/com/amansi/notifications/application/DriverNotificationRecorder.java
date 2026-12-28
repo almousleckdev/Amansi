@@ -5,6 +5,7 @@ import com.amansi.deliverydispatch.application.DeliveryCancelled;
 import com.amansi.deliverydispatch.application.DeliveryCodeUnlocked;
 import com.amansi.deliverydispatch.application.DeliveryCompleted;
 import com.amansi.deliverydispatch.application.DeliveryOfferMade;
+import com.amansi.deliverydispatch.application.DriverSessionLapsed;
 import com.amansi.notifications.domain.Notification;
 import com.amansi.notifications.domain.NotificationType;
 import com.amansi.paymentscommission.application.TipReceived;
@@ -14,6 +15,7 @@ import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -32,7 +34,14 @@ class DriverNotificationRecorder {
     @ApplicationModuleListener
     void on(DeliveryOfferMade event) {
         record(event.driverId(), NotificationType.NEW_DELIVERY_OFFER, Map.of(
-            "pickupName", event.pickupName(), "distanceMeters", Long.toString(event.pickupDistanceMeters())));
+            "pickupName", event.pickupName(),
+            "distanceMeters", Long.toString(event.pickupDistanceMeters()),
+            PushMessageCatalog.RING_SECONDS, Long.toString(secondsLeft(event))));
+    }
+
+    @ApplicationModuleListener
+    void on(DriverSessionLapsed event) {
+        record(event.driverId(), NotificationType.DRIVER_SET_OFFLINE, Map.of());
     }
 
     @ApplicationModuleListener
@@ -78,6 +87,10 @@ class DriverNotificationRecorder {
             event.driverId(),
             event.outcome() == WithdrawalOutcome.PAID ? NotificationType.WITHDRAWAL_PAID : NotificationType.WITHDRAWAL_REJECTED,
             params);
+    }
+
+    private long secondsLeft(DeliveryOfferMade offer) {
+        return Math.max(1, Duration.between(clock.instant(), offer.expiresAt()).toSeconds());
     }
 
     private void record(UUID driverId, NotificationType type, Map<String, String> params) {

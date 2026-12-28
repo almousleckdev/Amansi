@@ -2,6 +2,7 @@ package com.amansi.notifications.application;
 
 import com.amansi.notifications.domain.Notification;
 import com.amansi.notifications.domain.NotificationType;
+import com.amansi.notifications.domain.PushAlertKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -53,11 +54,15 @@ class PushMessageCatalogTests {
     }
 
     @Test
-    void onlyADeliveryOfferExpiresQuicklyBecauseItIsOnlyOpenForThirtySeconds() {
-        assertThat(catalog.messageFor(notification(NotificationType.NEW_DELIVERY_OFFER, Map.of()), "fr").timeToLiveSeconds())
-            .isEqualTo(30);
-        assertThat(catalog.messageFor(notification(NotificationType.ORDER_DELIVERED, Map.of()), "fr").timeToLiveSeconds())
-            .isZero();
+    void onlyADeliveryOfferRingsAndItExpiresWithTheOffer() {
+        var offer = catalog.messageFor(notification(NotificationType.NEW_DELIVERY_OFFER, Map.of("ringSeconds", "28")), "fr");
+        var delivered = catalog.messageFor(notification(NotificationType.ORDER_DELIVERED, Map.of()), "fr");
+
+        assertThat(offer.kind()).isEqualTo(PushAlertKind.RINGING);
+        assertThat(offer.timeToLiveSeconds()).isEqualTo(28);
+        assertThat(offer.data()).containsEntry("ringSeconds", "28");
+        assertThat(delivered.kind()).isEqualTo(PushAlertKind.STANDARD);
+        assertThat(delivered.timeToLiveSeconds()).isZero();
     }
 
     @Test

@@ -251,9 +251,10 @@ void main() {
     testWidgets('does not let you send an empty message', (tester) async {
       await pumpConversation(tester);
 
-      await tester.tap(find.byKey(ChatComposer.sendKey));
+      await tester.enterText(find.byKey(ChatComposer.inputKey), '   ');
       await tester.pump();
 
+      expect(find.byKey(ChatComposer.sendKey), findsNothing);
       expect(harness.api.sentClientIds, isEmpty);
     });
 

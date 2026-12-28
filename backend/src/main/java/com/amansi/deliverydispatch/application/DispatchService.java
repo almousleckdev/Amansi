@@ -142,7 +142,7 @@ public class DispatchService {
         offers.withdrawOthers(task.id(), offer.id(), now);
         assignments.open(task.id(), driverId, now);
         events.publishEvent(new DeliveryMilestoneReached(
-            task.customerId(), task.orderReference(), DeliveryMilestone.RIDER_ASSIGNED));
+            task.customerId(), task.orderId(), task.orderReference(), DeliveryMilestone.RIDER_ASSIGNED));
         return task;
     }
 

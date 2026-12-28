@@ -9,11 +9,13 @@ import '../models/chat_message.dart';
 import '../models/chat_message_kind.dart';
 import '../models/chat_message_status.dart';
 import '../models/chat_send_state.dart';
+import '../models/chat_voice_note.dart';
 import 'chat_api_provider.dart';
 import 'chat_clock_provider.dart';
 import 'chat_id_generator_provider.dart';
 import 'chat_list_controller.dart';
 import 'chat_message_ordering.dart';
+import 'chat_message_sender.dart';
 import 'chat_self_role_provider.dart';
 import 'chat_socket_provider.dart';
 import 'chat_unread_controller.dart';
@@ -28,7 +30,7 @@ class ConversationController extends AutoDisposeFamilyAsyncNotifier<Conversation
   DateTime? _lastTypingSent;
   int _readUpTo = 0;
   bool _disposed = false;
-  final Map<String, String> _uploadedImages = {};
+  late ChatMessageSender _sender;
 
   @override
   Future<ConversationState> build(String arg) async {
@@ -45,6 +47,7 @@ class ConversationController extends AutoDisposeFamilyAsyncNotifier<Conversation
       }
     });
     final api = ref.read(chatApiProvider);
+    _sender = ChatMessageSender(api);
     final conversation = await api.conversation(arg);
     final page = await api.messages(arg, limit: pageSize);
     Timer.run(() => unawaited(markRead()));
@@ -53,26 +56,19 @@ class ConversationController extends AutoDisposeFamilyAsyncNotifier<Conversation
 
   Future<void> sendText(String text) async {
     final body = text.trim();
-    final current = state.value;
-    if (body.isEmpty || current == null || !current.conversation.canSend) return;
-    final clientId = ref.read(chatIdGeneratorProvider).next();
-    _append(_pending(clientId, ChatMessageKind.text, body: body));
-    await _deliver(clientId, ChatMessageKind.text, body: body);
+    if (body.isNotEmpty) await _sendNew(ChatMessageKind.text, body: body);
   }
 
-  Future<void> sendImage(String path) async {
-    final current = state.value;
-    if (current == null || !current.conversation.canSend) return;
-    final clientId = ref.read(chatIdGeneratorProvider).next();
-    _append(_pending(clientId, ChatMessageKind.image, localImagePath: path));
-    await _deliver(clientId, ChatMessageKind.image, localImagePath: path);
-  }
+  Future<void> sendImage(String path) => _sendNew(ChatMessageKind.image, localImagePath: path);
+
+  Future<void> sendVoice(ChatVoiceNote recording) => _sendNew(ChatMessageKind.voice, voice: recording);
 
   Future<void> retry(String clientMessageId) async {
     final message = _find(clientMessageId);
     if (message == null || message.sendState != ChatSendState.failed) return;
-    _replace(message.copyWith(sendState: ChatSendState.sending));
-    await _deliver(clientMessageId, message.kind, body: message.body, localImagePath: message.localImagePath);
+    final again = message.copyWith(sendState: ChatSendState.sending);
+    _replace(again);
+    await _deliver(again);
   }
 
   Future<void> loadOlder() async {
@@ -122,36 +118,31 @@ class ConversationController extends AutoDisposeFamilyAsyncNotifier<Conversation
     ref.read(chatSocketProvider).typing(arg);
   }
 
-  ChatMessage _pending(String clientId, ChatMessageKind kind, {String? body, String? localImagePath}) =>
-      ChatMessage.pending(
-        conversationId: arg,
-        clientMessageId: clientId,
-        senderRole: ref.read(chatSelfRoleProvider),
-        kind: kind,
-        createdAt: ref.read(chatClockProvider)(),
-        body: body,
-        localImagePath: localImagePath,
-      );
+  Future<void> _sendNew(ChatMessageKind kind, {String? body, String? localImagePath, ChatVoiceNote? voice}) async {
+    final current = state.value;
+    if (current == null || !current.conversation.canSend) return;
+    final message = ChatMessage.pending(
+      conversationId: arg,
+      clientMessageId: ref.read(chatIdGeneratorProvider).next(),
+      senderRole: ref.read(chatSelfRoleProvider),
+      kind: kind,
+      createdAt: ref.read(chatClockProvider)(),
+      body: body,
+      localImagePath: localImagePath,
+      voice: voice,
+    );
+    _merge(message);
+    await _deliver(message);
+  }
 
-  Future<void> _deliver(String clientId, ChatMessageKind kind, {String? body, String? localImagePath}) async {
-    final api = ref.read(chatApiProvider);
+  Future<void> _deliver(ChatMessage message) async {
     try {
-      String? imageId;
-      if (kind == ChatMessageKind.image) {
-        imageId = _uploadedImages[clientId];
-        if (imageId == null) {
-          imageId = (await api.uploadImage(arg, localImagePath!)).imageId;
-          _uploadedImages[clientId] = imageId;
-        }
-      }
-      final sent = await api.send(arg, clientMessageId: clientId, kind: kind, body: body, imageId: imageId);
-      _uploadedImages.remove(clientId);
-      if (!_disposed) _confirm(sent);
+      final sent = await _sender.send(message);
+      if (!_disposed) _merge(sent);
     } on ChatApiException catch (failure) {
       if (_disposed) return;
       if (failure.isEnded) _markEnded();
-      final message = _find(clientId);
-      if (message != null) _replace(message.copyWith(sendState: ChatSendState.failed));
+      if (_find(message.clientMessageId) != null) _replace(message.copyWith(sendState: ChatSendState.failed));
     }
   }
 
@@ -185,7 +176,7 @@ class ConversationController extends AutoDisposeFamilyAsyncNotifier<Conversation
   void _onMessage(ChatMessage? message) {
     if (message == null) return;
     if (message.mine) {
-      _confirm(message);
+      _merge(message);
       return;
     }
     _typingTimer?.cancel();
@@ -258,12 +249,7 @@ class ConversationController extends AutoDisposeFamilyAsyncNotifier<Conversation
     }
   }
 
-  void _append(ChatMessage message) {
-    final current = state.value!;
-    state = AsyncData(current.copyWith(messages: mergeChatMessages(current.messages, [message])));
-  }
-
-  void _confirm(ChatMessage message) {
+  void _merge(ChatMessage message) {
     final current = state.value!;
     state = AsyncData(current.copyWith(messages: mergeChatMessages(current.messages, [message])));
   }

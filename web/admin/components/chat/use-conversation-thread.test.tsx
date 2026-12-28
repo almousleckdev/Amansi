@@ -59,6 +59,7 @@ describe("useConversationThread", () => {
     );
     api.uploadChatImage.mockResolvedValue({ imageId: "img-1", url: "https://img.test/img-1.png" });
     URL.createObjectURL = vi.fn(() => "blob:preview");
+    URL.revokeObjectURL = vi.fn();
     load();
   });
 

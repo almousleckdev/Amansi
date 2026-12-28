@@ -59,6 +59,7 @@ void main() {
       ..items = [
         buildNotification(id: 'a', type: NotificationType.riderAssigned, params: {'orderReference': 'AMS-7'}),
         buildNotification(id: 'b', type: NotificationType.orderPickedUp, params: {'orderReference': 'AMS-7'}),
+        buildNotification(id: 'r', type: NotificationType.riderAtRestaurant, params: {'orderReference': 'AMS-7'}),
         buildNotification(id: 'c', type: NotificationType.riderArrived, params: {'orderReference': 'AMS-7'}),
       ];
     await _pump(tester, repository);
@@ -67,7 +68,7 @@ void main() {
     expect(find.text('Un livreur est en route pour récupérer la commande AMS-7.'), findsOneWidget);
     expect(find.text('Votre commande est en route'), findsOneWidget);
     expect(find.text('Votre livreur a récupéré la commande AMS-7.'), findsOneWidget);
-    expect(find.text('Votre livreur est arrivé'), findsOneWidget);
+    expect(find.text('Votre commande est arrivée'), findsOneWidget);
     expect(find.text('Donnez le code de livraison à votre livreur pour la commande AMS-7.'), findsOneWidget);
   });
 
@@ -142,5 +143,23 @@ void main() {
     await _pump(tester, repository);
 
     expect(find.byType(ErrorRetryView), findsOneWidget);
+  });
+
+  testWidgets('leaving before the notifications are marked as read does not fail', (tester) async {
+    final repository = FakeNotificationsRepository()..markLatency = const Duration(milliseconds: 300);
+    await _pump(tester, repository);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('being unable to mark the notifications as read does not fail the screen', (tester) async {
+    final repository = FakeNotificationsRepository()..markError = const ApiException(kind: ApiErrorKind.network);
+    await _pump(tester, repository);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Commande acceptée'), findsOneWidget);
   });
 }

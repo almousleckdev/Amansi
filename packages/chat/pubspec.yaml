@@ -18,6 +18,8 @@ dependencies:
     path: ../design_system
   amansi_realtime:
     path: ../realtime
+  record: ^7.2.0
+  audioplayers: ^6.8.1
 
 dev_dependencies:
   flutter_test:

@@ -23,7 +23,9 @@ class SessionGate extends ConsumerWidget {
         .when(
           loading: () => const Scaffold(
             backgroundColor: AmansiColors.surface,
-            body: Padding(padding: EdgeInsets.all(AmansiSpacing.m), child: ShimmerCard()),
+            body: SafeArea(
+              child: Padding(padding: EdgeInsets.all(AmansiSpacing.m), child: ShimmerCard()),
+            ),
           ),
           error: (error, _) => Scaffold(
             body: ErrorRetryView(error: error, onRetry: () => ref.invalidate(sessionProvider)),

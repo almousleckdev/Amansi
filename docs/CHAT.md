@@ -35,17 +35,24 @@ Chat is its own bounded context. It is not part of Notifications: a chat message
 
 ## Messages
 
-- `TEXT` (1 to 2000 characters after trimming) and `IMAGE` (an uploaded image with an optional caption). Messages are immutable and never deleted: the table is append-only for the application role, which is also the audit trail (sender role, sender account, time).
+- `TEXT` (1 to 2000 characters after trimming), `IMAGE` (an uploaded image with an optional caption) and `VOICE` (one recording, no text). Messages are immutable and never deleted: the table is append-only for the application role, which is also the audit trail (sender role, sender account, time).
 - Order inside a conversation is the `sequence`, allocated under a row lock on the conversation, so it is gapless and strictly increasing.
 - Idempotency: the client generates `clientMessageId` for every message. Sending the same id again returns the stored message (`200` instead of `201`) and nothing is sent twice, even after the conversation ended or during a retry after a network drop.
 - Status of your own messages: `SENT`, `DELIVERED` (the other side was connected, or has fetched it) and `READ` (the other side marked it read). Replying counts as having read everything before.
-- Limits: 30 messages and 10 image uploads per minute per person.
+- Limits: 30 messages and 10 uploads (images and voice messages together) per minute per person.
 
 ## Images
 
 - `POST .../conversations/{id}/images` (multipart `file`) checks the caller may send in the conversation, the type (JPEG, PNG or WebP), the size (5 MB) and the file signature (the bytes must match the declared type), then stores the image with the existing storage service (Cloudinary). Only a reference is kept in the database (`chat.image_upload`): never the file.
 - The upload returns an `imageId`. The message carries only that `imageId`, never a URL, so no external address can be injected. The id is single-use and bound to the conversation and to the person who uploaded it.
 - The image folder is named after the conversation id (a random UUID known only to the participants), so the URL cannot be guessed.
+
+## Voice messages (2026-12-27)
+
+- Customers, riders, restaurants and Support staff record in the chat: 1 second to 2 minutes (the 2 minutes are **assumed**, waiting for the Project Owner), 5 MB. MP4/M4A, WebM and Ogg are accepted and the bytes must match the type; the file is stored as M4A so every phone and browser can play it.
+- `POST .../conversations/{id}/voice-notes` (multipart `file` and `durationMs`) follows the same rules as images: may send in the conversation, single-use `voiceId` bound to the conversation and the uploader (`chat.voice_upload`), no address chosen by a client.
+- The duration comes from the sender's app and is only displayed.
+- One voice message plays at a time. A recording that was not sent is deleted and leaves no file on the server.
 
 ## Real time
 
@@ -91,12 +98,13 @@ No phone number, address or other personal data is part of a chat response.
 | `DELETE /conversations/{id}` | delete the conversation from my list (soft, per party) |
 | `GET /conversations/{id}` | one conversation |
 | `GET /conversations/{id}/messages?before=&after=&limit=` | history, oldest first inside a page; `before` loads older, `after` loads what was missed; limit at most 50 |
-| `POST /conversations/{id}/messages` | send `{clientMessageId, kind, body?, imageId?}` |
+| `POST /conversations/{id}/messages` | send `{clientMessageId, kind, body?, imageId?, voiceId?}` |
 | `POST /conversations/{id}/read` | mark read up to `{upToSequence}` |
 | `POST /conversations/{id}/images` | upload an image |
+| `POST /conversations/{id}/voice-notes` | upload a voice message (`file`, `durationMs`) |
 | `GET /unread-count` | total unread messages |
 
-Staff: `/api/v1/admin/chat/` with `ws-ticket`, `threads`, `unread-threads`, `threads/{id}`, `threads/{id}/messages`, `threads/{id}/read`, `threads/{id}/images`.
+Staff: `/api/v1/admin/chat/` with `ws-ticket`, `threads`, `unread-threads`, `threads/{id}`, `threads/{id}/messages`, `threads/{id}/read`, `threads/{id}/images`, `threads/{id}/voice-notes`.
 
 Errors: `404` not found or not yours, `409` with code `CHAT_ENDED`, `CHAT_RIDER_NOT_ASSIGNED`, `CHAT_BEFORE_PICKUP`, `CHAT_NO_ORDER`, `CHAT_SUPPORT_NOT_DELETABLE` or `CHAT_ORDER_NOT_OPEN`, `400` invalid message or image, `429` too fast.
 
@@ -105,4 +113,4 @@ Errors: `404` not found or not yours, `409` with code `CHAT_ENDED`, `CHAT_RIDER_
 - The WebSocket endpoint allows the origins in `amansi.realtime.allowed-origin-patterns` (default `http://localhost:*,http://127.0.0.1:*`); mobile clients send no origin. Set it to the real panel origins in production, behind HTTPS (`wss`). The former name `amansi.chat.allowed-origin-patterns` still works as a fallback so an existing deployment keeps its value; set the new name and remove the old one (the fallback will be removed in a later release).
 - The simple broker keeps subscriptions in memory per instance; cross-instance delivery goes through Redis. A dedicated broker is not needed at the current scale.
 - Chat tables carry no row-level security because their parties are platform users and businesses at once; isolation is enforced in the application layer by the participant check on every call, and `business_id` is stored on order and vendor conversations.
-- Not built: message editing or deletion of single messages, group chats, voice, reporting or moderation of messages, retention rules, translation. These need a Project Owner decision.
+- Not built: message editing or deletion of single messages, group chats, reporting or moderation of messages, retention rules, translation. These need a Project Owner decision.

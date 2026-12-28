@@ -1,6 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../addresses/presentation/providers/current_device_location_provider.dart';
 import '../../../../app/shell_providers.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../checkout/presentation/providers/checkout_providers.dart';
@@ -88,6 +89,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           Expanded(
             child: AmansiRefreshableList(
               onRefresh: () async {
+                await ref.read(currentDeviceLocationProvider.notifier).refresh();
                 ref.invalidate(nearbyOffersProvider);
                 ref.invalidate(nearbyStorefrontListProvider);
                 try {

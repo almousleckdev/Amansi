@@ -76,6 +76,7 @@ needs its own approved spec before any code, and none has started. Standing cons
 | `docs/FINANCIAL_LEDGER.md` | Order allocation, double-entry ledger and settlement design (awaiting Project Owner approval; fee-model conflict open) |
 | `docs/LIVE_TRACKING.md` | Live rider tracking: the 4-second rider uplink, accuracy and ordering rules, the WebSocket downlink to the customer app and the vendor panel, who may subscribe, the shared real-time infrastructure in `platform` (approved 2026-10-18; building) |
 | `docs/ACCOUNT_DELETION.md` | Self-service account deletion for customers, riders and restaurant staff: what is erased, what is kept anonymously, when it is refused, and the open retention questions (confirmed 2026-10-10) |
+| `docs/CHECKOUT_ABANDONMENT.md` | What happens to an order when checkout is abandoned before payment or payment fails: the already-built 15-minute payment window, restaurant invisibility until paid, and the open questions on what the customer sees (draft, awaiting Project Owner approval) |
 | `REVIEW.md` | Central security, financial-integrity and production-readiness audit: findings with IDs, severity, evidence, remediation roadmap, unverified areas. A living document, governed by "Audit-Driven Workflow" below |
 
 Read `DOMAIN_MODEL.md` and `MULTI_TENANCY.md` before touching anything related to vendors,

@@ -73,5 +73,29 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('Toutes les commandes'), findsOneWidget);
     });
+
+    testWidgets('long labels wrap onto a second line instead of shrinking to fit on $platform', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(platform: platform),
+          home: Scaffold(
+            body: AmansiTabBar(
+              labels: const ['Toutes les commandes', 'À évaluer', 'Remboursements'],
+              selectedIndex: 0,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+
+      final label = tester.widget<Text>(find.text('Toutes les commandes'));
+      expect(label.maxLines, 2);
+      expect(label.softWrap, isNot(false));
+    });
   }
 }
