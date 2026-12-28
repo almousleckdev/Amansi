@@ -1,5 +1,7 @@
 import 'package:amansi_crash/amansi_crash.dart';
+import 'package:amansi_push/amansi_push.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +19,8 @@ Future<void> main() async {
   await initializeDateFormatting();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  FirebaseMessaging.onBackgroundMessage(ringInBackground);
 
   final crashReporter = CrashlyticsReporter();
   await crashReporter.configure(enabled: kReleaseMode);

@@ -15,6 +15,7 @@ public record Message(
     MessageKind kind,
     @Nullable String body,
     @Nullable String imageUrl,
+    @Nullable VoiceNote voice,
     Instant createdAt,
     @Nullable UUID orderId,
     @Nullable String orderReference) {
@@ -27,6 +28,9 @@ public record Message(
         }
         if (kind == MessageKind.IMAGE && imageUrl == null) {
             throw new IllegalArgumentException("an image message needs an image");
+        }
+        if ((kind == MessageKind.VOICE) != (voice != null)) {
+            throw new IllegalArgumentException("a voice message, and only a voice message, needs a recording");
         }
         if (body != null && body.length() > MAX_BODY_LENGTH) {
             throw new IllegalArgumentException("a message can be at most " + MAX_BODY_LENGTH + " characters");

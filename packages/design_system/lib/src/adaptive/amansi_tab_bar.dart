@@ -29,13 +29,13 @@ class AmansiTabBar extends StatelessWidget {
         children: {
           for (var i = 0; i < labels.length; i++)
             i: Padding(
-              padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.xs / 2),
+              padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.xs / 2, vertical: AmansiSpacing.xs / 2),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
                   labels[i],
-                  maxLines: 1,
-                  softWrap: false,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 13),
                 ),
               ),
@@ -82,7 +82,7 @@ class _UnderlinedTab extends StatelessWidget {
         ),
         child: Text(
           label,
-          maxLines: 1,
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
           style: TextStyle(

@@ -77,6 +77,12 @@ class NotificationTile extends StatelessWidget {
         l10n.notificationCodeUnlockedTitle,
         l10n.notificationCodeUnlockedBody(params['orderReference'] ?? ''),
       ),
+      NotificationType.driverSetOffline => (
+        AmansiIcons.locationOff,
+        AmansiColors.danger,
+        l10n.notificationSetOfflineTitle,
+        l10n.notificationSetOfflineBody,
+      ),
       null => (AmansiIcons.notifications, AmansiColors.primary, l10n.notificationUnknownTitle, ''),
     };
     return Padding(

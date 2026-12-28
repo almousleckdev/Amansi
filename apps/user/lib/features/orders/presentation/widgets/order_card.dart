@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/order_status.dart';
 import '../../data/order_dto.dart';
+import '../formatting/order_placed_label.dart';
 import '../formatting/order_status_label.dart';
-import 'order_item_thumbnails.dart';
 
 class OrderCard extends StatelessWidget {
   const OrderCard({super.key, required this.order, required this.onOpen, this.actions = const [], this.footer});
@@ -41,45 +41,43 @@ class OrderCard extends StatelessWidget {
               children: [
                 AmansiAvatar(
                   imageUrl: order.business.logoUrl,
-                  size: 40,
+                  size: 48,
                   backgroundColor: AmansiColors.surfaceMuted,
                   placeholder: AmansiIcons.restaurant,
                 ),
                 const SizedBox(width: AmansiSpacing.s + AmansiSpacing.xs),
                 Expanded(
-                  child: Text(
-                    order.business.displayName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                  ),
-                ),
-                const SizedBox(width: AmansiSpacing.s),
-                Flexible(
-                  child: Text(
-                    orderStatusLabel(l10n, order.status),
-                    textAlign: TextAlign.end,
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _statusColor),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        order.business.displayName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        orderPlacedLabel(order.placedAt, localeName),
+                        style: const TextStyle(fontSize: 12, color: AmansiColors.textMuted),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${order.total.format(localeName)} · ${l10n.orderItemsSummary(order.itemCount)}',
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                      ),
+                    ],
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
-            OrderItemThumbnails(lines: order.lines),
-            const SizedBox(height: AmansiSpacing.s),
-            Text(
-              order.lines.map((line) => line.productName).join(', '),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted),
             ),
             const SizedBox(height: AmansiSpacing.s),
             Row(
               children: [
                 Expanded(
                   child: Text(
-                    '${order.total.format(localeName)} · ${l10n.orderItemsSummary(order.itemCount)}',
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                    orderStatusLabel(l10n, order.status),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _statusColor),
                   ),
                 ),
                 for (final (index, action) in actions.indexed) ...[

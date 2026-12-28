@@ -14,7 +14,7 @@ import java.util.UUID;
 public interface PublicLocationReader {
 
     Page<PublicLocationSnapshot> findPage(
-            @Nullable GeoPoint pin, PageRequest pageRequest, @Nullable Set<UUID> categoryIds);
+            @Nullable GeoPoint pin, int radiusMeters, PageRequest pageRequest, @Nullable Set<UUID> categoryIds);
 
     List<PublicLocationSnapshot> findOfBusinesses(Collection<UUID> businessIds, @Nullable GeoPoint pin);
 

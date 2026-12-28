@@ -56,6 +56,7 @@ Set these on the `backend` service. `${{postgres.X}}` and `${{redis.X}}` are Rai
 | `AMANSI_ROUTING_PROVIDER` | `google` with `AMANSI_GOOGLE_ROUTES_API_KEY`, or `osrm` |
 | `AMANSI_REFERRAL_LINK_BASE_URL`, `AMANSI_REFERRAL_TOKEN_SECRET` | invitation links and signing key |
 | `AMANSI_ENFORCE_DELIVERY_AREA` | `true` |
+| `AMANSI_NEARBY_RADIUS_METERS` | `10000`, how far a restaurant may be to appear in the customer list |
 | `AMANSI_ARRIVAL_RADIUS_METERS` | `200` |
 
 **SMS codes.** Codes are sent by the Orange SMS API when `AMANSI_SMS_PROVIDER=orange` with `AMANSI_ORANGE_AUTHORIZATION_HEADER`, `AMANSI_ORANGE_TOKEN_URL`, `AMANSI_ORANGE_SMS_URL`, `AMANSI_ORANGE_SENDER_NUMBER` and `AMANSI_ORANGE_SENDER_NAME` set. The `otp-log` profile (`SPRING_PROFILES_ACTIVE=prod,otp-log`) writes codes to the backend logs instead; never use it with real users. Whether staging already runs the Orange sender is not recorded here: confirm it (`docs/RISK_REGISTER.md` risk 2). OTP request limits are an open finding (`REVIEW.md` SEC-004).

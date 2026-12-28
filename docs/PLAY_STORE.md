@@ -38,7 +38,7 @@ Payments are Stripe test mode, so testers pay with Stripe test cards.
 
 ## Data safety answers
 
-All data is encrypted in transit (HTTPS). Users can ask for deletion in the app (Profile → Delete account) and by email. Nothing is sold. Data is shared only with the service providers that run the app: Stripe (payments), Firebase (push and crash reports), Cloudinary (photos), Google Maps (maps and addresses), and the SMS and email providers.
+All data is encrypted in transit (HTTPS). Users can ask for deletion in the app (Profile → Delete account) and by email. Nothing is sold. Data is shared only with the service providers that run the app: Stripe (payments), Firebase (push and crash reports), Cloudinary (photos and voice messages), Google Maps (maps and addresses), and the SMS and email providers.
 
 ### Customer app
 
@@ -50,6 +50,7 @@ All data is encrypted in transit (HTTPS). Users can ask for deletion in the app 
 | Purchase history, payment info | Order history yes; card data is handled by Stripe and never stored by Naddina | Orders, refunds |
 | Photos | Optional (profile picture, review photos, chat images) | Profile, reviews, chat |
 | Messages | Yes (chat with restaurants, riders, support) | Chat |
+| Voice or sound recordings | Optional (voice messages recorded in a chat) | Chat |
 | App activity | Restaurants viewed (footprint), searches not stored | Footprint |
 | Device or other ids | Push token | Notifications |
 | Crash logs and diagnostics | Yes, release builds only | Stability |
@@ -64,6 +65,7 @@ All data is encrypted in transit (HTTPS). Users can ask for deletion in the app 
 | Payout account reference | Yes (the Stripe account reference) | Withdrawals |
 | Earnings and delivery history | Yes | Earnings |
 | Messages and photos | Yes (chat with customers and support) | Chat |
+| Voice or sound recordings | Optional (voice messages recorded in a chat) | Chat |
 | Device or other ids | Push token | Notifications |
 | Crash logs and diagnostics | Yes, release builds only | Stability |
 

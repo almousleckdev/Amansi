@@ -8,6 +8,7 @@ import 'package:user_app/features/addresses/presentation/providers/selected_addr
 import 'package:user_app/features/wishlist/presentation/providers/wishlist_list_controller.dart';
 import 'package:user_app/features/wishlist/presentation/providers/wishlist_status_controller.dart';
 
+import '../home/support/fakes.dart' as home;
 import '../addresses/support/fakes.dart';
 import 'support/fake_wishlist_repository.dart';
 
@@ -22,6 +23,7 @@ void main() {
         isSignedInProvider.overrideWithValue(true),
         wishlistRepositoryProvider.overrideWithValue(repository),
         selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
+        locationServiceProvider.overrideWithValue(home.FakeLocationService()),
         addressRepositoryProvider.overrideWithValue(FakeAddressRepository()),
       ],
     );

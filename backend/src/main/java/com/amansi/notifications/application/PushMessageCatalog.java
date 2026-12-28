@@ -2,6 +2,7 @@ package com.amansi.notifications.application;
 
 import com.amansi.notifications.domain.Notification;
 import com.amansi.notifications.domain.NotificationType;
+import com.amansi.notifications.domain.PushAlertKind;
 import com.amansi.notifications.domain.PushMessage;
 import org.springframework.stereotype.Component;
 
@@ -12,13 +13,13 @@ import java.util.Optional;
 @Component
 class PushMessageCatalog {
 
-    private static final int OFFER_TIME_TO_LIVE_SECONDS = 30;
+    static final String RING_SECONDS = "ringSeconds";
     private static final String DEFAULT_LANGUAGE = "fr";
 
     PushMessage messageFor(Notification notification, String locale) {
         var text = textOf(notification.type());
         var language = languageOf(locale);
-        var timeToLive = notification.type() == NotificationType.NEW_DELIVERY_OFFER ? OFFER_TIME_TO_LIVE_SECONDS : 0;
+        var ringSeconds = notification.params().get(RING_SECONDS);
         var data = new HashMap<String, String>();
         data.put("type", notification.type().name());
         data.put("notificationId", notification.id().toString());
@@ -28,11 +29,20 @@ class PushMessageCatalog {
             data.put("conversationId", conversationId);
             data.put("path", "/chat?conversation=" + conversationId);
         }
+        var orderId = notification.params().get("orderId");
+        if (orderId != null) {
+            data.put("orderId", orderId);
+        }
         var lockedDeliveryId = notification.params().get("deliveryId");
         if (notification.type() == NotificationType.DELIVERY_CODE_LOCKED && lockedDeliveryId != null) {
             data.put("path", "/deliveries?delivery=" + lockedDeliveryId);
         }
-        return new PushMessage(text.title(language), text.body(language), data, timeToLive);
+        if (ringSeconds == null) {
+            return new PushMessage(text.title(language), text.body(language), data, 0, PushAlertKind.STANDARD);
+        }
+        data.put(RING_SECONDS, ringSeconds);
+        return new PushMessage(
+            text.title(language), text.body(language), data, Integer.parseInt(ringSeconds), PushAlertKind.RINGING);
     }
 
     static Optional<String> pathOf(NotificationType type) {
@@ -126,12 +136,15 @@ class PushMessageCatalog {
             case RIDER_ASSIGNED -> text(
                 "Livreur assigné", "Un livreur a pris en charge votre commande.",
                 "Rider assigned", "A rider has taken your order.");
+            case RIDER_AT_RESTAURANT -> text(
+                "Livreur au restaurant", "Votre livreur est arrivé au restaurant.",
+                "Rider at the restaurant", "Your rider has arrived at the restaurant.");
             case ORDER_PICKED_UP -> text(
                 "Commande récupérée", "Votre livreur a récupéré votre commande et arrive.",
                 "Order picked up", "Your rider has your order and is on the way.");
             case RIDER_ARRIVED -> text(
-                "Votre livreur est arrivé", "Ouvrez l'application pour lui donner votre code de livraison.",
-                "Your rider has arrived", "Open the app to give your rider the delivery code.");
+                "Votre commande est arrivée", "Votre livreur vous attend. Ouvrez l'application pour lui donner votre code de livraison.",
+                "Your order has arrived", "Your rider is waiting for you. Open the app to give them your delivery code.");
             case ORDER_REFUNDED -> text(
                 "Remboursement effectué", "Votre remboursement a été envoyé.",
                 "Refund sent", "Your refund has been sent.");
@@ -153,6 +166,9 @@ class PushMessageCatalog {
             case CHAT_MESSAGE -> text(
                 "Nouveau message", "Vous avez reçu un nouveau message.",
                 "New message", "You have a new message.");
+            case DRIVER_SET_OFFLINE -> text(
+                "Vous êtes hors ligne", "Ouvrez l'app pour recevoir des commandes.",
+                "You are offline", "Open the app to receive orders.");
             case DISPATCH_FAILED -> text(
                 "Aucun livreur trouvé", "Une livraison n'a trouvé aucun livreur et demande votre attention.",
                 "No rider found", "A delivery found no rider and needs your attention.");

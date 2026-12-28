@@ -21,6 +21,7 @@ class FakeDispatchRepository implements DispatchRepository {
   final List<GeoPosition> onlineFixes = [];
   final List<GeoPosition> reportedFixes = [];
   ApiException? failNextWith;
+  ApiException? summaryError;
 
   void _record(String call) {
     calls.add(call);
@@ -131,6 +132,7 @@ class FakeDispatchRepository implements DispatchRepository {
   @override
   Future<DaySummaryDto> daySummary() async {
     _record('daySummary');
+    if (summaryError != null) throw summaryError!;
     return summary;
   }
 }

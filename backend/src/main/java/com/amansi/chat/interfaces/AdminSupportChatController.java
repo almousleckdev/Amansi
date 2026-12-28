@@ -1,6 +1,5 @@
 package com.amansi.chat.interfaces;
 
-import com.amansi.chat.application.SendCommand;
 import com.amansi.chat.application.SupportInboxService;
 import com.amansi.sharedkernel.Page;
 import jakarta.validation.Valid;
@@ -17,6 +16,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.Duration;
 import java.util.UUID;
 
 @RestController
@@ -66,8 +66,7 @@ public class AdminSupportChatController {
     @PostMapping("/threads/{conversationId}/messages")
     public ResponseEntity<MessageResponse> reply(
             @PathVariable UUID conversationId, @Valid @RequestBody SendMessageRequest request) {
-        var result = inbox.reply(conversationId, new SendCommand(
-            request.clientMessageId(), request.kind(), request.body(), request.imageId()));
+        var result = inbox.reply(conversationId, request.toCommand());
         return ResponseEntity.status(result.duplicate() ? HttpStatus.OK : HttpStatus.CREATED)
             .body(mapper.message(result.message()));
     }
@@ -82,5 +81,12 @@ public class AdminSupportChatController {
     @ResponseStatus(HttpStatus.CREATED)
     public ChatImageResponse upload(@PathVariable UUID conversationId, @RequestPart("file") MultipartFile file) {
         return mapper.image(inbox.uploadImage(conversationId, file));
+    }
+
+    @PostMapping("/threads/{conversationId}/voice-notes")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ChatVoiceResponse uploadVoice(
+            @PathVariable UUID conversationId, @RequestPart("file") MultipartFile file, @RequestParam long durationMs) {
+        return mapper.voice(inbox.uploadVoice(conversationId, file, Duration.ofMillis(durationMs)));
     }
 }

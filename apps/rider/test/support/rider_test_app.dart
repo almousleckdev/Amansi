@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:rider_app/core/network/auth_token_store.dart';
+import 'package:rider_app/core/providers/app_foreground_provider.dart';
 import 'package:rider_app/core/providers/app_resume_provider.dart';
 import 'package:rider_app/core/providers/driver_map_builder_provider.dart';
 import 'package:rider_app/core/providers/external_actions_provider.dart';
@@ -44,6 +45,8 @@ class RiderTestApp {
   final FakeSupportRepository support = FakeSupportRepository();
   final FakeLocationService location = FakeLocationService();
   final StreamController<void> resumes = StreamController<void>.broadcast();
+  bool inForeground = true;
+  DateTime now = testNow;
   final FakeExternalActions external = FakeExternalActions();
   final FakeChatApi chatApi = FakeChatApi();
   final FakeChatSocket chatSocket = FakeChatSocket();
@@ -61,13 +64,14 @@ class RiderTestApp {
     supportRepositoryProvider.overrideWithValue(support),
     locationServiceProvider.overrideWithValue(location),
     appResumeProvider.overrideWithValue(resumes.stream),
+    appInForegroundProvider.overrideWithValue(() => inForeground),
     externalActionsProvider.overrideWithValue(external),
     driverMapBuilderProvider.overrideWithValue(fakeDriverMap),
     authTokenStoreProvider.overrideWithValue(tokenStore),
     alertPresenterProvider.overrideWithValue(alerts),
     pushGatewayProvider.overrideWithValue(pushGateway),
     pushTokenApiProvider.overrideWithValue(pushApi),
-    clockProvider.overrideWithValue(() => testNow),
+    clockProvider.overrideWithValue(() => now),
   ];
 
   ProviderContainer container() {
@@ -84,7 +88,11 @@ class RiderTestApp {
     Map<String, Object> preferences = const {},
   }) async {
     renderedMaps.clear();
-    SharedPreferences.setMockInitialValues({'amansi.driver.location_disclosure_accepted': true, ...preferences});
+    SharedPreferences.setMockInitialValues({
+      'amansi.driver.location_disclosure_accepted': true,
+      'amansi.driver.battery_advice_shown': true,
+      ...preferences,
+    });
     await initializeDateFormatting();
     tester.view.physicalSize = surface;
     tester.view.devicePixelRatio = 3;

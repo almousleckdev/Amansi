@@ -29,4 +29,7 @@ class ChatTimeFormat {
   static bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 
   static String _two(int value) => value.toString().padLeft(2, '0');
+
+  static String length(Duration duration) =>
+      '${duration.inMinutes}:${(duration.inSeconds % 60).toString().padLeft(2, '0')}';
 }

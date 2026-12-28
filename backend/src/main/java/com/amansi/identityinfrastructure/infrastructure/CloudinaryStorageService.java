@@ -1,6 +1,7 @@
 package com.amansi.identityinfrastructure.infrastructure;
 
 import com.amansi.platform.api.ProviderUnavailableException;
+import com.amansi.platform.storage.AudioStorageService;
 import com.amansi.platform.storage.DocumentStorageService;
 import com.amansi.platform.storage.StoredFileRemover;
 import com.cloudinary.Cloudinary;
@@ -20,8 +21,9 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 @Service
-public class CloudinaryStorageService implements DocumentStorageService, StoredFileRemover {
+public class CloudinaryStorageService implements DocumentStorageService, AudioStorageService, StoredFileRemover {
     private static final Logger log = LoggerFactory.getLogger(CloudinaryStorageService.class);
+    private static final String PLAYABLE_AUDIO_FORMAT = "m4a";
     private static final Pattern DELIVERY_URL =
         Pattern.compile("^https?://res\\.cloudinary\\.com/[^/]+/(image|video|raw)/upload/(?:v\\d+/)?(.+)$");
 
@@ -43,6 +45,13 @@ public class CloudinaryStorageService implements DocumentStorageService, StoredF
     @Override
     public String upload(UUID ownerId, String docType, MultipartFile file) {
         var uploadResult = uploadToCloudinary(ownerId, docType, file, Map.of());
+        return uploadResult.get("secure_url").toString();
+    }
+
+    @Override
+    public String uploadAudio(UUID ownerId, String docType, MultipartFile file) {
+        var uploadResult = uploadToCloudinary(
+            ownerId, docType, file, Map.of("resource_type", "video", "format", PLAYABLE_AUDIO_FORMAT));
         return uploadResult.get("secure_url").toString();
     }
 

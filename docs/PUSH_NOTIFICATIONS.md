@@ -18,6 +18,7 @@ Status: customer and rider apps, and the vendor and admin web panels (confirmed 
 - Vendor notifications are stored per business, so a restaurant push goes to **every logged-in staff member's browser of that business** (`device_token.business_id`). Admin notifications go to each admin who registered a browser. One browser per account: a new login replaces the previous one.
 - Web pushes are data-only. The service worker `public/firebase-messaging-sw.js` shows the system notification when no tab of the panel is focused. When a tab is focused it only tells the page, which refreshes its data and shows an in-app toast. Clicking a notification focuses or opens the panel on the page named by the `path` the backend sent (`/orders/active`, `/delivery/live`, ...). Paths are checked to start with a single `/`.
 - Events pushed today: vendor new paid order, customer cancellation, table request, new review, subscription changes; admin delivery code locked and dispatch failed (no rider found).
+- Rider: `DRIVER_SET_OFFLINE` (2026-12-23) when the server closes an online session because no position arrived for the heartbeat timeout; a tap opens the home tab.
 - Logging out calls the backend to remove the browser token, then deletes the Firebase token.
 - Configuration lives in each panel's `.env.local` (gitignored, see `.env.example`): `NEXT_PUBLIC_FIREBASE_API_KEY`, `..._AUTH_DOMAIN`, `..._PROJECT_ID`, `..._STORAGE_BUCKET`, `..._MESSAGING_SENDER_ID`, `..._APP_ID` and `NEXT_PUBLIC_FIREBASE_VAPID_KEY` (Firebase console, Project settings, Cloud Messaging, Web Push certificates). Use the vendor web app id for the vendor panel and the admin web app id for the admin panel. Without them the panel shows no banner and registers nothing.
 - Browsers only allow push on HTTPS or `localhost`.
@@ -35,7 +36,23 @@ Apps (each app, once per machine; these files are gitignored):
 
 ## Customer delivery events
 
-The customer is notified (in-app and by push) when a rider is assigned (by accepting an offer or by an admin assigning by hand), when the order is picked up, when the rider has arrived at the customer, and when a refund has been sent. Delivered and cancelled orders were already covered by the order status notifications. A repeated or refused delivery step never notifies twice, and a refund is announced once even if both the provider call and its webhook confirm it. The lock-screen text for "rider arrived" does not contain the delivery code.
+The customer is notified (in-app and by push) when a rider is assigned (by accepting an offer or by an admin assigning by hand), when the rider reaches the restaurant (`RIDER_AT_RESTAURANT`, 2026-12-27), when the order is picked up, when the rider has arrived at the customer, and when a refund has been sent. Delivered and cancelled orders were already covered by the order status notifications. A repeated or refused delivery step never notifies twice, and a refund is announced once even if both the provider call and its webhook confirm it. The lock-screen text for "rider arrived" does not contain the delivery code.
+
+## Delivery offers ring (2026-12-27)
+
+`NEW_DELIVERY_OFFER` carries `ringSeconds`, the time left on the offer, which is also the push lifetime. Android receives a high-priority data message and the rider app raises the alert itself (`ringInBackground` when the app is closed or behind another app): channel `amansi_offers`, ring sound repeated until the rider answers or the offer ends. An iPhone receives an alert with the bundled 27-second `offer_ring.caf`, marked time-sensitive (the entitlement for it is not added yet, so a Focus mode can still silence it). Accepting, declining or losing the offer in the open app stops the ring.
+
+While the rider app is running, `OfferRinger` keeps the ring going: the notification cannot be swiped or tapped away, and the app raises it again when the rider comes back without having answered. It rings only while an offer is unanswered.
+
+An older rider build does not show these data messages in the background on Android, so release the rider app before or together with this backend.
+
+## Arrival at the customer (2026-12-27)
+
+`RIDER_ARRIVED` carries `orderId`. The customer app raises the arrival alert itself while it follows the order, so it also works when no push comes, and a push for the same arrival is not shown twice. Tapping a delivery push opens the tracking of that order.
+
+## The restaurant panel announces new orders (2026-12-27)
+
+While a paid order waits for an answer, `NewOrderAlert` (every page of `web/vendor`) shows a bar, plays a chime and says in French "Vous avez une nouvelle commande de …" with the customer's name, again and again until the order is accepted or rejected. It checks every 5 seconds, also in a background tab, and only one open tab speaks. Browsers block sound until the person has clicked in the page; until then the bar offers "Enable sound". The voice is the one installed on the computer or in the browser. Only staff with `ORDER_READ` hear it.
 
 ## Adding a push for a new event
 

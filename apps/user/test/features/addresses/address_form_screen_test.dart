@@ -54,6 +54,10 @@ class _FakePlaceAutocompleteService implements PlaceAutocompleteService {
 
   @override
   Future<ResolvedPlace> details(String placeId) async => const ResolvedPlace(latitude: 12.7, longitude: -8.1);
+
+  @override
+  Future<ResolvedPlace> reverseGeocode(double latitude, double longitude) async =>
+      ResolvedPlace(latitude: latitude, longitude: longitude);
 }
 
 Widget _wrap(

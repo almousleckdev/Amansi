@@ -1,6 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/widgets/async_value_when_keeping_data.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../promotions/presentation/providers/active_promotions_provider.dart';
@@ -21,8 +22,7 @@ class RestaurantResults extends ConsumerWidget {
     final offers = ref.watch(nearbyOffersProvider).valueOrNull ?? const {};
     return ref
         .watch(nearbyStorefrontListProvider)
-        .when(
-          skipLoadingOnReload: true,
+        .whenKeepingData(
           loading: () => const Column(children: [ShimmerCard(), ShimmerCard()]),
           error: (error, _) =>
               ErrorRetryView(error: error, onRetry: () => ref.invalidate(nearbyStorefrontListProvider)),

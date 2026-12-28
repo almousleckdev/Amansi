@@ -11,6 +11,7 @@ import 'chat_conversation_header.dart';
 import 'chat_error_view.dart';
 import 'chat_message_list.dart';
 import 'chat_notice_banner.dart';
+import '../voice/chat_playback_controller.dart';
 
 class ChatConversationScreen extends ConsumerWidget {
   const ChatConversationScreen({super.key, required this.conversationId});
@@ -22,6 +23,7 @@ class ChatConversationScreen extends ConsumerWidget {
     final provider = conversationProvider(conversationId);
     final async = ref.watch(provider);
     final controller = ref.read(provider.notifier);
+    ref.watch(chatPlaybackProvider.notifier);
     final strings = ChatStrings.of(context);
     return Scaffold(
       backgroundColor: AmansiColors.surface,
@@ -48,7 +50,12 @@ class ChatConversationScreen extends ConsumerWidget {
               ),
             ),
             if (state.conversation.canSend)
-              ChatComposer(onSend: controller.sendText, onImage: controller.sendImage, onTyping: controller.typing)
+              ChatComposer(
+                onSend: controller.sendText,
+                onImage: controller.sendImage,
+                onVoice: controller.sendVoice,
+                onTyping: controller.typing,
+              )
             else
               ChatNoticeBanner(text: _notice(strings, state.conversation.blockedCode)),
           ],

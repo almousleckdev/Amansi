@@ -1,5 +1,6 @@
 package com.amansi.testsupport;
 
+import com.amansi.platform.storage.AudioStorageService;
 import com.amansi.platform.storage.DocumentStorageService;
 import org.jspecify.annotations.Nullable;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -17,6 +18,12 @@ public class InMemoryDocumentStorageConfiguration {
     @Primary
     DocumentStorageService inMemoryDocumentStorage() {
         return new InMemoryDocumentStorageService();
+    }
+
+    @Bean
+    @Primary
+    AudioStorageService inMemoryAudioStorage() {
+        return (ownerId, docType, file) -> "in-memory://%s/%s.m4a".formatted(docType, ownerId);
     }
 
     private static final class InMemoryDocumentStorageService implements DocumentStorageService {

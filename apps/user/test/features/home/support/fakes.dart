@@ -17,6 +17,8 @@ class FakeLocationService implements LocationService {
   LocationPermissionStatus permission;
   bool serviceEnabled;
   LatLng position;
+  Exception? positionError;
+  Duration positionLatency = Duration.zero;
 
   @override
   Future<LocationPermissionStatus> checkPermission() async => permission;
@@ -28,7 +30,11 @@ class FakeLocationService implements LocationService {
   Future<bool> isLocationServiceEnabled() async => serviceEnabled;
 
   @override
-  Future<LatLng> currentPosition() async => position;
+  Future<LatLng> currentPosition() async {
+    if (positionLatency > Duration.zero) await Future<void>.delayed(positionLatency);
+    if (positionError != null) throw positionError!;
+    return position;
+  }
 
   @override
   Future<void> openAppSettings() async {}

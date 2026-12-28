@@ -2,9 +2,12 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../addresses/presentation/providers/current_device_location_provider.dart';
 import '../../../../core/network/api_error_localizer.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/widgets/async_value_when_keeping_data.dart';
 import '../../../../core/widgets/error_retry_view.dart';
+import '../../../../core/widgets/refresh_or_explain.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../orders/presentation/widgets/orders_empty_view.dart';
 import '../../../restaurant/presentation/screens/restaurant_screen.dart';
@@ -63,8 +66,8 @@ class FootprintScreen extends ConsumerWidget {
             AmansiTextButton(key: clearKey, label: l10n.footprintClearAction, onPressed: () => _clear(context, ref)),
         ],
       ),
-      body: state.when(
-        loading: () => const Padding(padding: EdgeInsets.all(AmansiSpacing.m), child: ShimmerCard()),
+      body: state.whenKeepingData(
+        loading: () => const ShimmerListView(),
         error: (error, _) => ErrorRetryView(error: error, onRetry: () => ref.invalidate(footprintListProvider)),
         data: (data) {
           if (data.items.isEmpty) {
@@ -79,10 +82,11 @@ class FootprintScreen extends ConsumerWidget {
             },
             child: AmansiRefreshableList(
               key: listKey,
-              onRefresh: () async {
+              onRefresh: () => refreshOrExplain(context, () async {
+                await ref.read(currentDeviceLocationProvider.notifier).refresh();
                 ref.invalidate(footprintListProvider);
                 await ref.read(footprintListProvider.future);
-              },
+              }),
               padding: const EdgeInsets.all(AmansiSpacing.m),
               children: [
                 for (final entry in data.items)

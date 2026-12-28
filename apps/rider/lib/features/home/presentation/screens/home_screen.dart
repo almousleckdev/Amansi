@@ -7,6 +7,7 @@ import '../../../../app/rider_tab.dart';
 import '../../../../app/rider_tab_provider.dart';
 import '../../../../core/network/api_error_localizer.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/providers/external_actions_provider.dart';
 import '../../../../core/providers/location_service_provider.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../core/widgets/refresh_button.dart';
@@ -15,6 +16,7 @@ import '../../../dispatch/data/delivery_dto.dart';
 import '../../../notifications/presentation/providers/unread_count_provider.dart';
 import '../../../notifications/presentation/screens/notifications_screen.dart';
 import '../../../dispatch/data/offer_dto.dart';
+import '../../../dispatch/presentation/providers/battery_advice_controller.dart';
 import '../../../dispatch/presentation/providers/current_delivery_controller.dart';
 import '../../../dispatch/presentation/providers/current_offer_provider.dart';
 import '../../../dispatch/presentation/providers/day_summary_provider.dart';
@@ -31,6 +33,7 @@ import '../widgets/driver_profile_chip.dart';
 import '../widgets/chat_bell.dart';
 import '../widgets/notification_bell.dart';
 import '../widgets/today_stats.dart';
+import '../widgets/today_stats_error.dart';
 import '../widgets/today_stats_skeleton.dart';
 import '../../../dispatch/presentation/screens/active_delivery_screen.dart';
 import '../../../dispatch/presentation/screens/offer_screen.dart';
@@ -66,7 +69,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (!await _locationDisclosed()) return;
     final outcome = await ref.read(presenceProvider.notifier).goOnline();
     if (mounted) await _explain(outcome);
+    if (mounted && outcome == GoOnlineOutcome.online) await _adviseOnBattery();
   });
+
+  Future<void> _adviseOnBattery() async {
+    if (Theme.of(context).platform != TargetPlatform.android) return;
+    if (await ref.read(batteryAdviceProvider.future)) return;
+    await ref.read(batteryAdviceProvider.notifier).markShown();
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final openSettings = await showAmansiConfirmationDialog(
+      context: context,
+      title: l10n.batteryAdviceTitle,
+      content: l10n.batteryAdviceBody,
+      confirmText: l10n.batteryAdviceOpenSettings,
+      cancelText: l10n.batteryAdviceLater,
+    );
+    if (openSettings) await ref.read(externalActionsProvider).openAppSettings();
+  }
 
   Future<bool> _locationDisclosed() async {
     if (await ref.read(locationDisclosureProvider.future)) return true;
@@ -225,8 +245,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   const SizedBox(height: AmansiSpacing.s),
                   summary.when(
+                    skipError: true,
                     loading: () => const TodayStatsSkeleton(),
-                    error: (_, _) => const TodayStatsSkeleton(),
+                    error: (error, _) =>
+                        TodayStatsError(error: error, onRetry: () => ref.invalidate(daySummaryProvider)),
                     data: (value) => TodayStats(summary: value),
                   ),
                 ],

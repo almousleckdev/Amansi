@@ -1,1 +1,1 @@
-export type ChatMessageKind = "TEXT" | "IMAGE";
+export type ChatMessageKind = "TEXT" | "IMAGE" | "VOICE";

@@ -9,6 +9,7 @@ class AlertPayload {
     'type': alert.type,
     'notificationId': alert.notificationId,
     'conversationId': alert.conversationId,
+    'orderId': alert.orderId,
   });
 
   static PushTap? decode(String? payload) {
@@ -19,6 +20,7 @@ class AlertPayload {
         type: json['type'] as String? ?? '',
         notificationId: json['notificationId'] as String?,
         conversationId: json['conversationId'] as String?,
+        orderId: json['orderId'] as String?,
       );
     } on FormatException {
       return null;

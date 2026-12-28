@@ -34,8 +34,9 @@ import java.util.stream.Collectors;
 @Repository
 class PublicLocationReaderImpl implements PublicLocationReader {
 
-    private static final String DISTANCE_FROM_PIN =
-        "st_distance(l.geo_point, cast(st_setsrid(st_makepoint(:lng, :lat), 4326) as geography))";
+    private static final String PIN = "cast(st_setsrid(st_makepoint(:lng, :lat), 4326) as geography)";
+
+    private static final String DISTANCE_FROM_PIN = "st_distance(l.geo_point, " + PIN + ")";
 
     private static final String NO_DISTANCE = "cast(null as double precision)";
 
@@ -54,10 +55,12 @@ class PublicLocationReaderImpl implements PublicLocationReader {
         """;
 
     private static final String IN_CATEGORIES = """
-        where exists (
+        exists (
             select 1 from vendormanagement.business_category bc
             where bc.business_id = l.business_id and bc.category_id in (:categoryIds))
         """;
+
+    private static final String WITHIN_RADIUS = "st_dwithin(l.geo_point, " + PIN + ", :radius)";
 
     private static final String HOURS = """
         select location_id, day_of_week, opens_at, closes_at
@@ -73,15 +76,20 @@ class PublicLocationReaderImpl implements PublicLocationReader {
 
     @Override
     public Page<PublicLocationSnapshot> findPage(
-            @Nullable GeoPoint pin, PageRequest pageRequest, @Nullable Set<UUID> categoryIds) {
+            @Nullable GeoPoint pin, int radiusMeters, PageRequest pageRequest, @Nullable Set<UUID> categoryIds) {
         var params = parametersFor(pin)
             .addValue("limit", pageRequest.size())
             .addValue("offset", pageRequest.offset());
-        var filter = "";
+        var conditions = new ArrayList<String>();
+        if (pin != null) {
+            params.addValue("radius", radiusMeters);
+            conditions.add(WITHIN_RADIUS);
+        }
         if (categoryIds != null) {
             params.addValue("categoryIds", categoryIds);
-            filter = IN_CATEGORIES;
+            conditions.add(IN_CATEGORIES);
         }
+        var filter = conditions.isEmpty() ? "" : " where " + String.join(" and ", conditions);
         var order = pin == null ? "l.name, l.id" : "distance_meters, l.id";
         var rows = jdbc.query(selectFor(pin) + filter + " order by " + order + " limit :limit offset :offset", params,
             PublicLocationReaderImpl::mapRow);

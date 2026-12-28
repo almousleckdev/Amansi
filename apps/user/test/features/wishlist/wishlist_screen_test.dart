@@ -35,6 +35,7 @@ void main() {
           wishlistRepositoryProvider.overrideWithValue(repository),
           addressRepositoryProvider.overrideWithValue(FakeAddressRepository()),
           selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
+          locationServiceProvider.overrideWithValue(home.FakeLocationService()),
           storefrontRepositoryProvider.overrideWithValue(home.FakeStorefrontRepository()),
         ],
         child: MaterialApp(
@@ -74,6 +75,7 @@ void main() {
           wishlistRepositoryProvider.overrideWithValue(repository),
           addressRepositoryProvider.overrideWithValue(FakeAddressRepository()),
           selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
+          locationServiceProvider.overrideWithValue(home.FakeLocationService()),
         ],
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,

@@ -14,6 +14,7 @@ class FakeEarningsRepository implements EarningsRepository {
   PayoutAccountDto? account;
   final List<String> calls = [];
   ApiException? failNextWith;
+  Duration summaryLatency = Duration.zero;
 
   void _record(String call) {
     calls.add(call);
@@ -27,6 +28,7 @@ class FakeEarningsRepository implements EarningsRepository {
   @override
   Future<EarningsSummaryDto> summary(EarningsPeriod period) async {
     _record('summary:${period.apiValue}');
+    if (summaryLatency > Duration.zero) await Future<void>.delayed(summaryLatency);
     return summaryByPeriod[period] ?? summaryState;
   }
 

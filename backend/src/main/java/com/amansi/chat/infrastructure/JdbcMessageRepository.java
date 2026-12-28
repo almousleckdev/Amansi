@@ -5,13 +5,18 @@ import com.amansi.chat.domain.MessageKind;
 import com.amansi.chat.domain.MessageRepository;
 import com.amansi.chat.domain.Party;
 import com.amansi.chat.domain.PartyRole;
+import com.amansi.chat.domain.VoiceNote;
+import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.Duration;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -24,13 +29,14 @@ class JdbcMessageRepository implements MessageRepository {
 
     private static final String COLUMNS = """
         id, conversation_id, sequence, sender_role, sender_id, sender_account_id, client_message_id, kind, body, image_url,
-        created_at, order_id, order_reference
+        voice_url, voice_duration_ms, created_at, order_id, order_reference
         """;
     private static final RowMapper<Message> MAPPER = (rs, rowNum) -> new Message(
         rs.getObject("id", UUID.class), rs.getObject("conversation_id", UUID.class), rs.getLong("sequence"),
         new Party(PartyRole.valueOf(rs.getString("sender_role")), rs.getObject("sender_id", UUID.class)),
         rs.getObject("sender_account_id", UUID.class), rs.getObject("client_message_id", UUID.class),
         MessageKind.valueOf(rs.getString("kind")), rs.getString("body"), rs.getString("image_url"),
+        voiceOf(rs),
         rs.getTimestamp("created_at").toInstant(), rs.getObject("order_id", UUID.class), rs.getString("order_reference"));
 
     private final JdbcTemplate jdbc;
@@ -43,15 +49,17 @@ class JdbcMessageRepository implements MessageRepository {
 
     @Override
     public void insert(Message message) {
+        var voice = message.voice();
         jdbc.update("""
             insert into chat.message (
                 id, conversation_id, sequence, sender_role, sender_id, sender_account_id, client_message_id, kind, body,
-                image_url, created_at, order_id, order_reference)
-            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                image_url, voice_url, voice_duration_ms, created_at, order_id, order_reference)
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             message.id(), message.conversationId(), message.sequence(), message.sender().role().name(),
             message.sender().id(), message.senderAccountId(), message.clientMessageId(), message.kind().name(),
-            message.body(), message.imageUrl(), Timestamp.from(message.createdAt()), message.orderId(),
+            message.body(), message.imageUrl(), voice == null ? null : voice.url(),
+            voice == null ? null : voice.duration().toMillis(), Timestamp.from(message.createdAt()), message.orderId(),
             message.orderReference());
     }
 
@@ -91,5 +99,10 @@ class JdbcMessageRepository implements MessageRepository {
             new MapSqlParameterSource("ids", conversationIds), MAPPER)
             .forEach(message -> latest.put(message.conversationId(), message));
         return latest;
+    }
+
+    private static @Nullable VoiceNote voiceOf(ResultSet rs) throws SQLException {
+        var url = rs.getString("voice_url");
+        return url == null ? null : new VoiceNote(url, Duration.ofMillis(rs.getLong("voice_duration_ms")));
     }
 }

@@ -9,6 +9,8 @@ import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/addresses/data/recipient_gender.dart';
 import 'package:user_app/features/addresses/data/address_dto.dart';
+import 'package:user_app/features/addresses/data/lat_lng.dart';
+import 'package:user_app/features/addresses/data/location_permission_status.dart';
 import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
 import 'package:user_app/features/addresses/presentation/screens/address_list_screen.dart';
 import 'package:user_app/features/cart/data/cart_dto.dart';
@@ -25,6 +27,7 @@ import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../../addresses/support/fakes.dart';
 import '../../checkout/support/fakes.dart';
+import '../../home/support/fakes.dart' show FakeLocationService;
 import '../../promotions/support/fake_promotions_repository.dart';
 import '../support/fakes.dart';
 import 'package:user_app/features/cart/presentation/widgets/cart_checkout_bar.dart';
@@ -36,6 +39,7 @@ Future<FakeCartRepository> _pump(
   FakeCheckoutRepository? checkout,
   FakePromotionsRepository? promotions,
   TargetPlatform platform = TargetPlatform.android,
+  FakeLocationService? phone,
 }) async {
   final repository = FakeCartRepository()
     ..cart =
@@ -58,6 +62,7 @@ Future<FakeCartRepository> _pump(
         cardPaymentLauncherProvider.overrideWithValue(FakeCardPaymentLauncher()),
         addressRepositoryProvider.overrideWithValue(addresses),
         selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
+        locationServiceProvider.overrideWithValue(phone ?? FakeLocationService()),
       ],
       child: MaterialApp(
         theme: ThemeData(platform: platform),
@@ -110,6 +115,23 @@ void main() {
     expect(find.text(l10n.cartClearAction), findsNothing);
     expect(find.text(l10n.checkoutAction), findsNothing);
   });
+
+  for (final (place, far) in [('at', false), ('far from', true)]) {
+    testWidgets('warns only when the customer is far from the delivery address: $place it', (tester) async {
+      final address = buildAddress(latitude: 12.6392, longitude: -8.0029, isDefault: true);
+      final phone = FakeLocationService(
+        permission: LocationPermissionStatus.granted,
+        position: far
+            ? const LatLng(latitude: 12.58, longitude: -7.93)
+            : const LatLng(latitude: 12.6392, longitude: -8.0029),
+      );
+      await _pump(tester, address: address, phone: phone);
+      final warning = find.text(_l10n(tester).cartAddressFarAway, skipOffstage: false);
+      if (far) await tester.scrollUntilVisible(warning, 200, scrollable: find.byType(Scrollable).first);
+
+      expect(warning, far ? findsOneWidget : findsNothing);
+    });
+  }
 
   testWidgets('the plus button asks for one more of that dish', (tester) async {
     final repository = await _pump(tester);

@@ -12,7 +12,9 @@ type ChatAlertsProps = { openPath: string; selectedParam: string };
 function describe(event: ChatEvent): string {
   const message = event.message;
   if (!message) return "";
-  return message.kind === "IMAGE" ? "Sent a photo" : (message.body ?? "");
+  if (message.kind === "IMAGE") return "Sent a photo";
+  if (message.kind === "VOICE") return "Sent a voice message";
+  return message.body ?? "";
 }
 
 export function ChatAlerts({ openPath, selectedParam }: ChatAlertsProps) {

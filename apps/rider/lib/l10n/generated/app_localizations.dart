@@ -62,7 +62,8 @@ import 'app_localizations_fr.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -70,7 +71,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -82,15 +84,19 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('fr')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('fr'),
+  ];
 
   /// No description provided for @appName.
   ///
@@ -530,6 +536,18 @@ abstract class AppLocalizations {
   /// **'Activez la localisation de votre téléphone pour passer en ligne.'**
   String get locationServiceOff;
 
+  /// No description provided for @onlineNoticeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes en ligne'**
+  String get onlineNoticeTitle;
+
+  /// No description provided for @onlineNoticeText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous recevrez les commandes proches.'**
+  String get onlineNoticeText;
+
   /// No description provided for @trackingNoticeTitle.
   ///
   /// In fr, this message translates to:
@@ -553,6 +571,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La date et l\'heure de votre téléphone sont incorrectes. Activez la date et l\'heure automatiques.'**
   String get locationProblemClock;
+
+  /// No description provided for @batteryAdviceTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restez joignable'**
+  String get batteryAdviceTitle;
+
+  /// No description provided for @batteryAdviceBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Certains téléphones ferment les applications pour économiser la batterie. Pour recevoir les commandes écran éteint, ouvrez les réglages de Naddina, touchez Batterie et choisissez « Sans restriction ».'**
+  String get batteryAdviceBody;
+
+  /// No description provided for @batteryAdviceOpenSettings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir les réglages'**
+  String get batteryAdviceOpenSettings;
+
+  /// No description provided for @batteryAdviceLater.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus tard'**
+  String get batteryAdviceLater;
 
   /// No description provided for @locationDisclosureTitle.
   ///
@@ -818,11 +860,23 @@ abstract class AppLocalizations {
   /// **'Gain total estimé'**
   String get totalEarningLabel;
 
-  /// No description provided for @offerExpiredMessage.
+  /// No description provided for @offerMissedMessage.
   ///
   /// In fr, this message translates to:
-  /// **'Cette demande a expiré.'**
-  String get offerExpiredMessage;
+  /// **'Oups ! Vous avez manqué une commande.'**
+  String get offerMissedMessage;
+
+  /// No description provided for @offerRingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle livraison'**
+  String get offerRingTitle;
+
+  /// No description provided for @offerRingMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une livraison vous attend. Répondez vite.'**
+  String get offerRingMessage;
 
   /// No description provided for @closeTooltip.
   ///
@@ -2282,6 +2336,18 @@ abstract class AppLocalizations {
   /// **'Naddina vous a assigné la commande {reference}.'**
   String notificationDeliveryAssignedBody(Object reference);
 
+  /// No description provided for @notificationSetOfflineTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes hors ligne'**
+  String get notificationSetOfflineTitle;
+
+  /// No description provided for @notificationSetOfflineBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrez l\'app pour recevoir des commandes.'**
+  String get notificationSetOfflineBody;
+
   /// No description provided for @notificationCodeUnlockedTitle.
   ///
   /// In fr, this message translates to:
@@ -2793,7 +2859,8 @@ abstract class AppLocalizations {
   String get resubmitUploadFailed;
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -2802,7 +2869,8 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['en', 'fr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['en', 'fr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

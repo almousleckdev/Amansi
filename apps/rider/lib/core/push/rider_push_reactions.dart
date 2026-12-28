@@ -10,26 +10,25 @@ import '../../features/dispatch/presentation/providers/current_offer_provider.da
 import '../../features/notifications/presentation/providers/notification_list_controller.dart';
 import '../../features/notifications/presentation/providers/unread_count_provider.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
+import 'rider_push_types.dart';
 
 class RiderPushReactions {
   RiderPushReactions({required this.context, required this.ref});
-
-  static const _offerType = 'NEW_DELIVERY_OFFER';
-  static const _homeTypes = {'NEW_DELIVERY_OFFER', 'DELIVERY_ASSIGNED_BY_ADMIN', 'DELIVERY_CODE_UNLOCKED'};
 
   final BuildContext context;
   final WidgetRef ref;
 
   bool shouldDisplay(PushTap push) {
+    if (push.type == RiderPushTypes.newOffer) return false;
     final conversationId = push.conversationId;
-    if (push.type != 'CHAT_MESSAGE' || conversationId == null) return true;
+    if (push.type != RiderPushTypes.chatMessage || conversationId == null) return true;
     return !ref.exists(conversationProvider(conversationId));
   }
 
   void onArrival(PushTap push) {
     ref.invalidate(unreadCountProvider);
     ref.invalidate(notificationListProvider);
-    if (push.type == _offerType) ref.invalidate(currentOfferProvider);
+    if (push.type == RiderPushTypes.newOffer) ref.invalidate(currentOfferProvider);
     ref.invalidate(currentDeliveryProvider);
     ref.invalidate(chatUnreadProvider);
     if (ref.exists(chatListProvider)) ref.read(chatListProvider.notifier).refresh();
@@ -39,11 +38,11 @@ class RiderPushReactions {
     onArrival(push);
     if (!context.mounted) return;
     final conversationId = push.conversationId;
-    if (push.type == 'CHAT_MESSAGE' && conversationId != null) {
+    if (push.type == RiderPushTypes.chatMessage && conversationId != null) {
       ChatNavigation.openConversation(context, conversationId);
       return;
     }
-    if (_homeTypes.contains(push.type)) {
+    if (RiderPushTypes.opensHome(push.type)) {
       ref.read(riderTabProvider.notifier).state = RiderTab.home;
       return;
     }

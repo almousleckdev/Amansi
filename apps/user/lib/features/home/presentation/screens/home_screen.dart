@@ -1,6 +1,5 @@
 import '../../../referrals/presentation/screens/scan_invitation_screen.dart';
 import '../../../user_auth/presentation/guest/require_sign_in.dart';
-import '../../../user_auth/presentation/providers/session_provider.dart';
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
@@ -11,7 +10,7 @@ import '../../../notifications/presentation/screens/notifications_screen.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../addresses/presentation/providers/address_list_provider.dart';
-import '../../../addresses/presentation/providers/selected_address_provider.dart';
+import '../../../addresses/presentation/providers/current_device_location_provider.dart';
 import '../../../addresses/presentation/screens/address_list_screen.dart';
 import '../../application/restaurant_filter.dart';
 import '../../data/category_icon.dart';
@@ -20,6 +19,7 @@ import '../widgets/offers_section.dart';
 import '../providers/category_list_provider.dart';
 import '../providers/nearby_storefront_list_provider.dart';
 import '../widgets/home_header.dart';
+import '../widgets/home_location_label.dart';
 import '../widgets/home_panel_corner_band.dart';
 import 'category_browse_screen.dart';
 import '../widgets/restaurant_filter_bar.dart';
@@ -60,6 +60,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Future<void> _refresh() async {
+    await ref.read(currentDeviceLocationProvider.notifier).refresh();
     ref.invalidate(nearbyOffersProvider);
     ref.invalidate(addressListProvider);
     ref.invalidate(categoryListProvider);
@@ -79,19 +80,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (mounted) ChatNavigation.openList(context);
   }
 
-  Widget _locationText(String text) => Text(
-    text,
-    maxLines: 1,
-    softWrap: false,
-    overflow: TextOverflow.ellipsis,
-    style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
-  );
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final selectedAddress = ref.watch(selectedAddressProvider);
-    final signedIn = ref.watch(isSignedInProvider);
 
     return Scaffold(
       backgroundColor: AmansiColors.surface,
@@ -105,13 +96,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             onChatTap: _openChat,
             onScanTap: () => _openSignedIn(const ScanInvitationScreen()),
             onSearchTap: _openSearch,
-            locationLabel: selectedAddress.when(
-              loading: () => const ShimmerLine(width: 120),
-              error: (_, _) => _locationText(l10n.errorGeneric),
-              data: (address) => _locationText(
-                address?.shortAddress ?? (signedIn ? l10n.noSavedAddressesYet : l10n.guestLocationLabel),
-              ),
-            ),
+            locationLabel: const HomeLocationLabel(),
           ),
           Expanded(
             child: Stack(

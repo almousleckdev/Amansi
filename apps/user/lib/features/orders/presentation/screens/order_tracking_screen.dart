@@ -2,6 +2,7 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/widgets/async_value_when_keeping_data.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../providers/live_order_tracking_provider.dart';
 import '../providers/order_tracking_provider.dart';
@@ -17,7 +18,7 @@ class OrderTrackingScreen extends ConsumerWidget {
     final tracking = ref.watch(liveOrderTrackingProvider(orderId));
     return Scaffold(
       backgroundColor: AmansiColors.surface,
-      body: tracking.when(
+      body: tracking.whenKeepingData(
         loading: () => const SafeArea(
           child: Padding(padding: EdgeInsets.all(AmansiSpacing.m), child: ShimmerCard()),
         ),

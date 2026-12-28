@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../icons/amansi_icon_data.dart';
 import '../tokens/amansi_colors.dart';
 import '../tokens/amansi_spacing.dart';
+import 'amansi_message_content.dart';
 import 'amansi_platform.dart';
 
 const _bannerDuration = Duration(seconds: 3);
@@ -15,14 +17,14 @@ const _messageStyle = TextStyle(
 const _padding = EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: AmansiSpacing.s + AmansiSpacing.xs);
 final _radius = BorderRadius.circular(12);
 
-void showAmansiMessage(BuildContext context, String message) {
+void showAmansiMessage(BuildContext context, String message, {AmansiIconData? icon}) {
   if (isCupertinoPlatform(context)) {
-    _showBanner(context, message);
+    _showBanner(context, message, icon);
     return;
   }
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: Text(message, style: _messageStyle),
+      content: AmansiMessageContent(message: message, style: _messageStyle, icon: icon),
       backgroundColor: AmansiColors.surface,
       behavior: SnackBarBehavior.floating,
       elevation: 6,
@@ -36,10 +38,12 @@ void showAmansiMessage(BuildContext context, String message) {
   );
 }
 
-void _showBanner(BuildContext context, String message) {
+void _showBanner(BuildContext context, String message, AmansiIconData? icon) {
   final overlay = Overlay.of(context);
   late final OverlayEntry entry;
-  entry = OverlayEntry(builder: (_) => _Banner(message: message));
+  entry = OverlayEntry(
+    builder: (_) => _Banner(message: message, icon: icon),
+  );
   overlay.insert(entry);
   Timer(_bannerDuration, () {
     if (entry.mounted) entry.remove();
@@ -47,9 +51,10 @@ void _showBanner(BuildContext context, String message) {
 }
 
 class _Banner extends StatelessWidget {
-  const _Banner({required this.message});
+  const _Banner({required this.message, this.icon});
 
   final String message;
+  final AmansiIconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +81,7 @@ class _Banner extends StatelessWidget {
                 padding: _padding,
                 child: DefaultTextStyle(
                   style: _messageStyle,
-                  child: Text(message, textAlign: TextAlign.center),
+                  child: AmansiMessageContent(message: message, style: _messageStyle, icon: icon),
                 ),
               ),
             ),

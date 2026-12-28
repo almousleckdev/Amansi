@@ -2,9 +2,9 @@ package com.amansi.chat.interfaces;
 
 import com.amansi.chat.application.ChatImageService;
 import com.amansi.chat.application.ChatTicketService;
+import com.amansi.chat.application.ChatVoiceService;
 import com.amansi.chat.application.ConversationService;
 import com.amansi.chat.application.MessageService;
-import com.amansi.chat.application.SendCommand;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 
@@ -31,16 +32,19 @@ public class ChatController {
     private final ConversationService conversations;
     private final MessageService messages;
     private final ChatImageService images;
+    private final ChatVoiceService voices;
     private final ChatTicketService tickets;
     private final ChatResponseMapper mapper;
 
     ChatController(
             ChatActorResolver actors, ConversationService conversations, MessageService messages, ChatImageService images,
+            ChatVoiceService voices,
             ChatTicketService tickets, ChatResponseMapper mapper) {
         this.actors = actors;
         this.conversations = conversations;
         this.messages = messages;
         this.images = images;
+        this.voices = voices;
         this.tickets = tickets;
         this.mapper = mapper;
     }
@@ -86,8 +90,7 @@ public class ChatController {
     @PostMapping("/conversations/{conversationId}/messages")
     public ResponseEntity<MessageResponse> send(
             @PathVariable UUID conversationId, @Valid @RequestBody SendMessageRequest request) {
-        var result = messages.send(actors.current(), conversationId, new SendCommand(
-            request.clientMessageId(), request.kind(), request.body(), request.imageId()));
+        var result = messages.send(actors.current(), conversationId, request.toCommand());
         return ResponseEntity.status(result.duplicate() ? HttpStatus.OK : HttpStatus.CREATED)
             .body(mapper.message(result.message()));
     }
@@ -102,6 +105,13 @@ public class ChatController {
     @ResponseStatus(HttpStatus.CREATED)
     public ChatImageResponse upload(@PathVariable UUID conversationId, @RequestPart("file") MultipartFile file) {
         return mapper.image(images.upload(actors.current(), conversationId, file));
+    }
+
+    @PostMapping("/conversations/{conversationId}/voice-notes")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ChatVoiceResponse uploadVoice(
+            @PathVariable UUID conversationId, @RequestPart("file") MultipartFile file, @RequestParam long durationMs) {
+        return mapper.voice(voices.upload(actors.current(), conversationId, file, Duration.ofMillis(durationMs)));
     }
 
     @GetMapping("/unread-count")

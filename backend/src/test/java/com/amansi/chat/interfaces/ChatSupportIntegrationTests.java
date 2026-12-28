@@ -187,4 +187,23 @@ class ChatSupportIntegrationTests extends ChatTestBase {
                 .formatted(UUID.randomUUID(), upload.get("imageId").asText())))
             .andExpect(status().isCreated()).andExpect(jsonPath("$.kind").value("IMAGE"));
     }
+
+    @Test
+    void staffCanSendVoiceMessagesToo() throws Exception {
+        var support = supportConversationOf(customer);
+        send(customer, support, "here is the problem");
+        var admin = agent();
+
+        var upload = objectMapper.readTree(mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .multipart("/api/v1/admin/chat/threads/" + support + "/voice-notes")
+                .file(new org.springframework.mock.web.MockMultipartFile("file", "v", "audio/webm",
+                    new byte[] {0x1A, 0x45, (byte) 0xDF, (byte) 0xA3, 0, 0, 0, 0}))
+                .param("durationMs", "3000").header("Authorization", admin))
+            .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+
+        mockMvc.perform(post("/api/v1/admin/chat/threads/" + support + "/messages").header("Authorization", admin)
+            .contentType("application/json").content("{\"clientMessageId\":\"%s\",\"kind\":\"VOICE\",\"voiceId\":\"%s\"}"
+                .formatted(UUID.randomUUID(), upload.get("voiceId").asText())))
+            .andExpect(status().isCreated());
+    }
 }

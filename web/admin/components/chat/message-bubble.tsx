@@ -4,6 +4,7 @@ import type { ChatMessage } from "@/lib/chat/chat-message";
 import { formatClock } from "@/lib/chat/format-chat-time";
 import { cn } from "@/lib/utils";
 import { MessageStatusIcon } from "./message-status-icon";
+import { VoiceMessage } from "./voice-message";
 
 type MessageBubbleProps = {
   message: ChatMessage;
@@ -38,6 +39,7 @@ export function MessageBubble({ message, onRetry, onOpenImage }: MessageBubblePr
             )}
           </button>
         ) : null}
+        {message.kind === "VOICE" ? <VoiceMessage message={message} /> : null}
         {message.body ? <p className={cn("whitespace-pre-wrap break-words", message.kind === "IMAGE" && "px-2 pt-1")}>{message.body}</p> : null}
         <span className={cn("mt-0.5 flex items-center justify-end gap-1 text-[10px]", message.mine ? "text-primary-foreground/70" : "text-muted-foreground", message.kind === "IMAGE" && "px-2 pb-1")}>
           {formatClock(message.createdAt)}

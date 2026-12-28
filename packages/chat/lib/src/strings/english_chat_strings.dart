@@ -30,6 +30,24 @@ class EnglishChatStrings extends ChatStrings {
   @override
   String get photo => 'Photo';
   @override
+  String get voiceMessage => 'Voice message';
+  @override
+  String get recordVoice => 'Record a voice message';
+  @override
+  String get deleteRecording => 'Delete the recording';
+  @override
+  String get playVoice => 'Play';
+  @override
+  String get pauseVoice => 'Pause';
+  @override
+  String get voiceUnavailable => 'Voice message unavailable';
+  @override
+  String get voiceTooShort => 'Too short. Record for at least one second.';
+  @override
+  String get microphoneRefused => 'Allow the microphone in your phone settings to send a voice message.';
+  @override
+  String get recordingFailed => 'The recording could not start. Try again.';
+  @override
   String get tapToRetry => 'Not sent. Tap to retry';
   @override
   String get sending => 'Sending…';

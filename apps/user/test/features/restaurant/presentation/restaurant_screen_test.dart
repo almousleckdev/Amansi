@@ -82,6 +82,7 @@ Future<void> _pump(
         ),
         addressRepositoryProvider.overrideWithValue(FakeAddressRepository()),
         selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
+        locationServiceProvider.overrideWithValue(FakeLocationService()),
         storefrontRepositoryProvider.overrideWithValue(setup.storefront),
         cartRepositoryProvider.overrideWithValue(setup.cart),
         reviewRepositoryProvider.overrideWithValue(setup.reviews),
@@ -576,9 +577,7 @@ void main() {
     await _openBurger(tester);
 
     final sheet = tester.getRect(find.byType(ItemSheetBody));
-    final photo = tester.getRect(
-      find.descendant(of: find.byType(ItemSheetHeroGallery), matching: find.byType(Image)),
-    );
+    final photo = tester.getRect(find.descendant(of: find.byType(ItemSheetHeroGallery), matching: find.byType(Image)));
     expect(photo.left, sheet.left);
     expect(photo.right, sheet.right);
   });
@@ -640,7 +639,13 @@ void main() {
     final storefront = FakeStorefrontRepository()
       ..menu = buildMenu(
         menuGroups: [
-          MenuGroupDto(id: 'g-1', name: 'Burgers', products: [buildProduct(optionGroups: [manyOptions])]),
+          MenuGroupDto(
+            id: 'g-1',
+            name: 'Burgers',
+            products: [
+              buildProduct(optionGroups: [manyOptions]),
+            ],
+          ),
         ],
       );
     await _pump(tester, _Setup(storefront: storefront));

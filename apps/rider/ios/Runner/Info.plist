@@ -37,6 +37,12 @@
 			</dict>
 		</dict>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Naddina uses your camera to photograph your documents and to take the photos you send in a chat.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Naddina needs access to your photos so you can choose your documents or a photo to send in a chat.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Naddina uses your microphone to record the voice messages you send in a chat.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Naddina uses your location to provide delivery navigation and real-time order tracking.</string>
 

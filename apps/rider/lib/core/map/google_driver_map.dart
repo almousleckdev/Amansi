@@ -21,42 +21,41 @@ class _GoogleDriverMapState extends State<GoogleDriverMap> with SingleTickerProv
   static const _routeColor = Color(0xFF1E4F8A);
   static const _routeWidth = 6;
   static const _boundsPadding = 70.0;
-  static const _markerAsset = 'assets/icons/delivery.jpeg';
-  static const _markerSize = 120.0;
-  static const _markerCrop = 0.66;
-  static const _markerLogicalWidth = 52.0;
+  static const _driverGlide = Duration(milliseconds: 1800);
+  static const _markerAsset = 'assets/icons/rider_marker.png';
 
-  late final SmoothPositionController _driver = SmoothPositionController(vsync: this)..addListener(_onGlide);
+  late final RoadPositionController _driver = RoadPositionController(vsync: this, glideDuration: _driverGlide)
+    ..addListener(_onGlide);
   maps.GoogleMapController? _controller;
-  maps.BitmapDescriptor? _driverIcon;
+  maps.BitmapDescriptor? _facingRight;
+  maps.BitmapDescriptor? _facingLeft;
+  maps.BitmapDescriptor? _pointer;
 
   @override
   void initState() {
     super.initState();
+    _syncRoad();
     _syncDriver();
     _loadDriverIcon();
   }
 
   Future<void> _loadDriverIcon() async {
-    final source = await rootBundle.load(_markerAsset);
-    final png = await CircularMarkerImage.render(
-      source,
-      size: _markerSize,
-      borderColor: AmansiColors.primary,
-      cropFraction: _markerCrop,
-    );
+    final marker = await MovingRiderMarker.render(await rootBundle.load(_markerAsset));
     if (!mounted) return;
     setState(() {
-      _driverIcon = maps.BitmapDescriptor.bytes(
-        png,
-        width: _markerLogicalWidth,
-        height: _markerLogicalWidth,
-        imagePixelRatio: _markerSize / _markerLogicalWidth,
-      );
+      _facingRight = _icon(marker.facingRight, MovingRiderMarker.riderSize);
+      _facingLeft = _icon(marker.facingLeft, MovingRiderMarker.riderSize);
+      _pointer = _icon(marker.pointer, MovingRiderMarker.pointerSize);
     });
   }
 
+  static maps.BitmapDescriptor _icon(Uint8List png, double size) =>
+      maps.BitmapDescriptor.bytes(png, width: size, height: size, imagePixelRatio: MovingRiderMarker.pixelRatio);
+
   void _onGlide() => setState(() {});
+
+  void _syncRoad() =>
+      _driver.setRoad([for (final point in widget.data.route) MapPoint(point.latitude, point.longitude)]);
 
   void _syncDriver() {
     final driver = widget.data.driver;
@@ -104,6 +103,7 @@ class _GoogleDriverMapState extends State<GoogleDriverMap> with SingleTickerProv
     super.didUpdateWidget(oldWidget);
     final before = oldWidget.data;
     final after = widget.data;
+    if (!identical(before.route, after.route)) _syncRoad();
     _syncDriver();
     final moved =
         before.driver?.latitude != after.driver?.latitude ||
@@ -129,7 +129,11 @@ class _GoogleDriverMapState extends State<GoogleDriverMap> with SingleTickerProv
   @override
   Widget build(BuildContext context) {
     final data = widget.data;
-    final driverIcon = _driverIcon;
+    final driver = _driver.position;
+    final bearing = _driver.bearing;
+    final pointer = _pointer;
+    final driverIcon = MovingRiderMarker.headsLeft(bearing) ? _facingLeft : _facingRight;
+    final roadAhead = _driver.roadAhead;
     return maps.GoogleMap(
       initialCameraPosition: maps.CameraPosition(
         target: maps.LatLng(data.centerLatitude, data.centerLongitude),
@@ -149,17 +153,27 @@ class _GoogleDriverMapState extends State<GoogleDriverMap> with SingleTickerProv
               pin.kind == MapPinKind.restaurant ? maps.BitmapDescriptor.hueOrange : maps.BitmapDescriptor.hueGreen,
             ),
           ),
-        if (_driver.hasPosition && driverIcon != null)
+        if (driver != null && bearing != null && pointer != null)
+          maps.Marker(
+            markerId: const maps.MarkerId('driver-heading'),
+            position: maps.LatLng(driver.latitude, driver.longitude),
+            icon: pointer,
+            anchor: const Offset(0.5, 0.5),
+            rotation: bearing,
+            flat: true,
+            zIndexInt: 1,
+          ),
+        if (driver != null && driverIcon != null)
           maps.Marker(
             markerId: const maps.MarkerId('driver'),
-            position: maps.LatLng(_driver.latitude, _driver.longitude),
+            position: maps.LatLng(driver.latitude, driver.longitude),
             icon: driverIcon,
             anchor: const Offset(0.5, 0.5),
             zIndexInt: 2,
           ),
       },
       polylines: {
-        if (data.route.length > 1)
+        if (roadAhead.length > 1)
           maps.Polyline(
             polylineId: const maps.PolylineId('route'),
             color: _routeColor,
@@ -167,7 +181,7 @@ class _GoogleDriverMapState extends State<GoogleDriverMap> with SingleTickerProv
             jointType: maps.JointType.round,
             startCap: maps.Cap.roundCap,
             endCap: maps.Cap.roundCap,
-            points: [for (final point in data.route) _latLng(point)],
+            points: [for (final point in roadAhead) maps.LatLng(point.latitude, point.longitude)],
           ),
       },
       myLocationEnabled: data.showDriverLocation && driverIcon == null,

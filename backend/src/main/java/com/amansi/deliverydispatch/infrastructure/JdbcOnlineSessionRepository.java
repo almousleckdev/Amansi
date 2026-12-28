@@ -28,12 +28,12 @@ class JdbcOnlineSessionRepository implements OnlineSessionRepository {
     }
 
     @Override
-    public void closeOpen(UUID driverId, Instant endedAt) {
-        jdbc.update("""
+    public boolean closeOpen(UUID driverId, Instant endedAt) {
+        return jdbc.update("""
             update deliverydispatch.driver_online_session
             set ended_at = greatest(started_at, ?)
             where driver_id = ? and ended_at is null
-            """, Timestamp.from(endedAt), driverId);
+            """, Timestamp.from(endedAt), driverId) > 0;
     }
 
     @Override

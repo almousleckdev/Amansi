@@ -161,6 +161,7 @@ describe("conversation thread", () => {
     );
     api.uploadChatImage.mockResolvedValue({ imageId: "img-1", url: "https://img.test/a.png" });
     URL.createObjectURL = vi.fn(() => "blob:preview");
+    URL.revokeObjectURL = vi.fn();
   });
 
   it("shows the messages of both sides with their status", async () => {
@@ -222,7 +223,8 @@ describe("conversation thread", () => {
     renderThread();
     await screen.findByLabelText("Message");
 
-    expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Send" })).toBeNull();
+    expect(api.sendMessage).not.toHaveBeenCalled();
   });
 
   it("tells the other side while you type", async () => {

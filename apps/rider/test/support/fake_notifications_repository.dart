@@ -5,6 +5,8 @@ import 'dispatch_json.dart';
 
 class FakeNotificationsRepository implements NotificationsRepository {
   final List<NotificationPageDto> pages = [NotificationPageDto.fromJson(notificationPageJson([]))];
+  Duration markLatency = Duration.zero;
+  Exception? markError;
   int unread = 0;
   final List<String> calls = [];
 
@@ -23,6 +25,8 @@ class FakeNotificationsRepository implements NotificationsRepository {
   @override
   Future<void> markAllRead() async {
     calls.add('markAllRead');
+    if (markLatency > Duration.zero) await Future<void>.delayed(markLatency);
+    if (markError != null) throw markError!;
     unread = 0;
   }
 }

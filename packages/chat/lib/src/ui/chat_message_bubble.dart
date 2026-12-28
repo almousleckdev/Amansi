@@ -7,6 +7,7 @@ import '../models/chat_send_state.dart';
 import '../strings/chat_strings.dart';
 import 'chat_message_image.dart';
 import 'chat_message_status_icon.dart';
+import 'chat_message_voice.dart';
 import 'chat_time_format.dart';
 
 class ChatMessageBubble extends StatelessWidget {
@@ -40,6 +41,7 @@ class ChatMessageBubble extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (message.kind == ChatMessageKind.image) ChatMessageImage(message: message),
+          if (message.kind == ChatMessageKind.voice) ChatMessageVoice(message: message),
           if (message.body != null && message.body!.isNotEmpty)
             Padding(
               padding: EdgeInsets.only(top: message.kind == ChatMessageKind.image ? 6 : 0, left: 4, right: 4),

@@ -11,6 +11,7 @@ import com.amansi.vendormanagement.application.StorefrontLocationQueryService;
 import com.amansi.vendormanagement.domain.BusinessStatus;
 import com.amansi.vendormanagement.domain.DeliveryAreaPolicy;
 import com.amansi.vendormanagement.domain.LocationStatus;
+import com.amansi.vendormanagement.domain.NearbyPolicy;
 import com.amansi.vendormanagement.domain.PublicLocationReader;
 import com.amansi.vendormanagement.domain.PublicLocationSnapshot;
 import org.jspecify.annotations.Nullable;
@@ -74,7 +75,7 @@ class DevelopmentReviewSeederTests {
         var snapshots = ids.stream().map(DevelopmentReviewSeederTests::snapshot).toList();
         PublicLocationReader reader = new PublicLocationReader() {
             @Override
-            public Page<PublicLocationSnapshot> findPage(@Nullable GeoPoint pin, PageRequest pageRequest, @Nullable Set<UUID> categoryIds) {
+            public Page<PublicLocationSnapshot> findPage(@Nullable GeoPoint pin, int radiusMeters, PageRequest pageRequest, @Nullable Set<UUID> categoryIds) {
                 var from = (int) Math.min(pageRequest.offset(), snapshots.size());
                 var to = Math.min(from + pageRequest.size(), snapshots.size());
                 return new Page<>(snapshots.subList(from, to), pageRequest.page(), pageRequest.size(), snapshots.size());
@@ -91,7 +92,7 @@ class DevelopmentReviewSeederTests {
             }
         };
         return new StorefrontLocationQueryService(
-            reader, Clock.fixed(NOW, ZoneOffset.UTC), DeliveryAreaPolicy.enforcing(), mock(SubscriptionService.class), mock(com.amansi.platformadmin.application.CategoryQueryService.class));
+            reader, Clock.fixed(NOW, ZoneOffset.UTC), DeliveryAreaPolicy.enforcing(), new NearbyPolicy(10_000), mock(SubscriptionService.class), mock(com.amansi.platformadmin.application.CategoryQueryService.class));
     }
 
     private static DevelopmentReviewSeeder seeder(List<UUID> locations, InMemoryReviews reviews) {

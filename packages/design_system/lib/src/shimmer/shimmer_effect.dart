@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../tokens/amansi_colors.dart';
+import 'shimmer_gradient.dart';
 
 class ShimmerEffect extends StatefulWidget {
   const ShimmerEffect({super.key, required this.child});
@@ -17,10 +17,7 @@ class _ShimmerEffectState extends State<ShimmerEffect> with SingleTickerProvider
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1400),
-    );
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
   }
 
   @override
@@ -48,21 +45,9 @@ class _ShimmerEffectState extends State<ShimmerEffect> with SingleTickerProvider
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
-        final sweep = _controller.value;
         return ShaderMask(
           blendMode: BlendMode.srcATop,
-          shaderCallback: (bounds) {
-            return LinearGradient(
-              colors: const [
-                AmansiColors.shimmerBase,
-                AmansiColors.shimmerHighlight,
-                AmansiColors.shimmerBase,
-              ],
-              stops: const [0.35, 0.5, 0.65],
-              begin: Alignment(-1 - sweep * 2, 0),
-              end: Alignment(1 - sweep * 2, 0),
-            ).createShader(bounds);
-          },
+          shaderCallback: (bounds) => shimmerGradient(_controller.value).createShader(bounds),
           child: child,
         );
       },

@@ -58,6 +58,7 @@ class FakeCartRepository implements CartRepository {
   Exception? fetchError;
   Exception? addError;
   final List<AddItemCall> addCalls = [];
+  Duration addLatency = Duration.zero;
   int clearCalls = 0;
   Exception? changeError;
   final Map<String, int> quantityChanges = {};
@@ -76,6 +77,7 @@ class FakeCartRepository implements CartRepository {
     required List<String> optionIds,
     required int quantity,
   }) async {
+    if (addLatency > Duration.zero) await Future<void>.delayed(addLatency);
     addCalls.add(AddItemCall(locationId: locationId, productId: productId, optionIds: optionIds, quantity: quantity));
     if (addError != null) {
       final error = addError!;

@@ -477,6 +477,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get guestLocationLabel => 'Choisissez votre adresse';
 
   @override
+  String get currentPositionLabel => 'Position actuelle';
+
+  @override
+  String get searchingPositionLabel => 'Recherche de votre position…';
+
+  @override
+  String get cartAddressFarAway =>
+      'Cette adresse est loin de votre position actuelle. Vérifiez où vous voulez être livré.';
+
+  @override
   String get notificationSettingsTitle => 'Notifications';
 
   @override
@@ -784,6 +794,15 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get notificationRiderAtRestaurantTitle =>
+      'Votre livreur est au restaurant';
+
+  @override
+  String notificationRiderAtRestaurantBody(String reference) {
+    return 'Votre livreur est arrivé au restaurant pour la commande $reference.';
+  }
+
+  @override
   String get notificationOrderPickedUpTitle => 'Votre commande est en route';
 
   @override
@@ -792,7 +811,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get notificationRiderArrivedTitle => 'Votre livreur est arrivé';
+  String get arrivalAlertTitle => 'Votre commande est arrivée';
+
+  @override
+  String get arrivalAlertMessage =>
+      'Votre livreur vous attend. Donnez-lui votre code de livraison.';
+
+  @override
+  String get notificationRiderArrivedTitle => 'Votre commande est arrivée';
 
   @override
   String notificationRiderArrivedBody(Object reference) {
@@ -2011,7 +2037,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get orderDetailsNote => 'Note';
 
   @override
-  String get ordersTabAll => 'Toutes les commandes';
+  String get ordersTabAll => 'Toutes';
 
   @override
   String get ordersTabToReview => 'À évaluer';

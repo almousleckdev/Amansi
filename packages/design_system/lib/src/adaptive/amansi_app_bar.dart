@@ -49,6 +49,7 @@ class AmansiAppBar extends StatelessWidget implements PreferredSizeWidget {
       return CupertinoNavigationBar(
         backgroundColor: backgroundColor,
         automaticallyImplyLeading: false,
+        transitionBetweenRoutes: false,
         border: null,
         padding: EdgeInsetsDirectional.only(start: AmansiSpacing.xs, end: AmansiSpacing.m),
         leading: centerTitle ? resolvedLeading : _leadingWithTitle(resolvedLeading),

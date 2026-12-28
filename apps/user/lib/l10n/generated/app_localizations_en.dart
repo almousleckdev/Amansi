@@ -465,6 +465,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guestLocationLabel => 'Choose your address';
 
   @override
+  String get currentPositionLabel => 'Current location';
+
+  @override
+  String get searchingPositionLabel => 'Finding your location…';
+
+  @override
+  String get cartAddressFarAway =>
+      'This address is far from where you are now. Check where you want your order delivered.';
+
+  @override
   String get notificationSettingsTitle => 'Notifications';
 
   @override
@@ -767,6 +777,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get notificationRiderAtRestaurantTitle =>
+      'Your rider is at the restaurant';
+
+  @override
+  String notificationRiderAtRestaurantBody(String reference) {
+    return 'Your rider has arrived at the restaurant for order $reference.';
+  }
+
+  @override
   String get notificationOrderPickedUpTitle => 'Your order is on its way';
 
   @override
@@ -775,7 +794,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get notificationRiderArrivedTitle => 'Your rider has arrived';
+  String get arrivalAlertTitle => 'Your order has arrived';
+
+  @override
+  String get arrivalAlertMessage =>
+      'Your rider is waiting for you. Give them your delivery code.';
+
+  @override
+  String get notificationRiderArrivedTitle => 'Your order has arrived';
 
   @override
   String notificationRiderArrivedBody(Object reference) {
@@ -1991,7 +2017,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderDetailsNote => 'Note';
 
   @override
-  String get ordersTabAll => 'All orders';
+  String get ordersTabAll => 'All';
 
   @override
   String get ordersTabToReview => 'To review';

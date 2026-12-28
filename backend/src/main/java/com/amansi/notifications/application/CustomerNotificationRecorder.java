@@ -60,7 +60,8 @@ class CustomerNotificationRecorder {
 
     @ApplicationModuleListener
     void on(DeliveryMilestoneReached event) {
-        record(event.customerId(), milestoneType(event.milestone()), Map.of("orderReference", event.orderReference()));
+        record(event.customerId(), milestoneType(event.milestone()), Map.of(
+            "orderReference", event.orderReference(), "orderId", event.orderId().toString()));
     }
 
     @ApplicationModuleListener
@@ -95,6 +96,7 @@ class CustomerNotificationRecorder {
     private static NotificationType milestoneType(DeliveryMilestone milestone) {
         return switch (milestone) {
             case RIDER_ASSIGNED -> NotificationType.RIDER_ASSIGNED;
+            case ARRIVED_AT_RESTAURANT -> NotificationType.RIDER_AT_RESTAURANT;
             case PICKED_UP -> NotificationType.ORDER_PICKED_UP;
             case ARRIVED_AT_CUSTOMER -> NotificationType.RIDER_ARRIVED;
         };

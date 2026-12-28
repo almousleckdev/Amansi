@@ -9,7 +9,6 @@ import 'package:user_app/features/orders/data/order_line_dto.dart';
 import 'package:user_app/features/orders/data/order_status.dart';
 import 'package:user_app/features/orders/presentation/screens/orders_screen.dart';
 import 'package:user_app/features/orders/presentation/widgets/order_details_dialog.dart';
-import 'package:user_app/features/orders/presentation/widgets/order_item_thumbnails.dart';
 
 import '../support/order_fixtures.dart';
 import '../support/orders_harness.dart';
@@ -44,38 +43,6 @@ void main() {
   }
 
   group('pictures of what was ordered', () {
-    testWidgets('each order card shows a picture for every item up to four, then how many more', (tester) async {
-      await open(tester, [
-        buildTrackedOrder(
-          status: OrderStatus.delivered,
-          lines: [
-            for (final name in ['Burger', 'Pizza', 'Pasta', 'Salad', 'Cake', 'Juice']) _line(name),
-          ],
-        ),
-      ]);
-
-      expect(
-        find.descendant(of: find.byType(OrderItemThumbnails), matching: find.byType(AmansiImageTile)),
-        findsNWidgets(4),
-      );
-      expect(find.text('+2'), findsOneWidget);
-    });
-
-    testWidgets('a short order shows only its own items and no counter', (tester) async {
-      await open(tester, [
-        buildTrackedOrder(
-          status: OrderStatus.delivered,
-          lines: [_line('Burger', image: 'https://img.test/b.jpg')],
-        ),
-      ]);
-
-      expect(
-        find.descendant(of: find.byType(OrderItemThumbnails), matching: find.byType(AmansiImageTile)),
-        findsOneWidget,
-      );
-      expect(find.textContaining('+'), findsNothing);
-    });
-
     testWidgets('the order details show every item with its picture, options, unit price and line total', (
       tester,
     ) async {

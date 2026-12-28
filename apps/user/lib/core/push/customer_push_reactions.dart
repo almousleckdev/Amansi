@@ -7,10 +7,14 @@ import '../../features/notifications/presentation/providers/notifications_provid
 import '../../features/notifications/presentation/providers/unread_count_provider.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../features/orders/presentation/providers/active_order_id_provider.dart';
+import '../../features/orders/presentation/providers/announced_arrivals_provider.dart';
 import '../../features/orders/presentation/providers/order_history_provider.dart';
+import '../../features/orders/presentation/providers/order_tracking_provider.dart';
+import '../../features/orders/presentation/screens/order_tracking_screen.dart';
 import '../../features/referrals/presentation/providers/invitation_overview_controller.dart';
 import '../../features/referrals/presentation/providers/referral_rewards_provider.dart';
 import '../../features/referrals/presentation/screens/invite_friends_screen.dart';
+import 'customer_push_types.dart';
 
 class CustomerPushReactions {
   CustomerPushReactions({required this.context, required this.ref});
@@ -19,8 +23,12 @@ class CustomerPushReactions {
   final WidgetRef ref;
 
   bool shouldDisplay(PushTap push) {
+    final orderId = push.orderId;
+    if (push.type == CustomerPushTypes.riderArrived && orderId != null) {
+      return ref.read(announcedArrivalsProvider).add(orderId);
+    }
     final conversationId = push.conversationId;
-    if (push.type != 'CHAT_MESSAGE' || conversationId == null) return true;
+    if (push.type != CustomerPushTypes.chatMessage || conversationId == null) return true;
     return !ref.exists(conversationProvider(conversationId));
   }
 
@@ -28,6 +36,7 @@ class CustomerPushReactions {
     ref.invalidate(unreadCountProvider);
     ref.invalidate(notificationsProvider);
     ref.invalidate(activeOrderIdProvider);
+    ref.invalidate(orderTrackingProvider);
     ref.invalidate(orderHistoryProvider);
     ref.invalidate(invitationOverviewProvider);
     ref.invalidate(referralRewardsProvider);
@@ -39,8 +48,13 @@ class CustomerPushReactions {
     onArrival(push);
     if (!context.mounted) return;
     final conversationId = push.conversationId;
-    if (push.type == 'CHAT_MESSAGE' && conversationId != null) {
+    if (push.type == CustomerPushTypes.chatMessage && conversationId != null) {
       ChatNavigation.openConversation(context, conversationId);
+      return;
+    }
+    final orderId = push.orderId;
+    if (CustomerPushTypes.isAboutTheDelivery(push.type) && orderId != null) {
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => OrderTrackingScreen(orderId: orderId)));
       return;
     }
     if (push.type.startsWith('REFERRAL_')) {

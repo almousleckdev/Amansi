@@ -158,6 +158,9 @@
   "guestProfileTitle": "Bienvenue sur Naddina",
   "guestProfileMessage": "Connectez-vous pour gérer votre compte, vos adresses et vos restaurants enregistrés.",
   "guestLocationLabel": "Choisissez votre adresse",
+  "currentPositionLabel": "Position actuelle",
+  "searchingPositionLabel": "Recherche de votre position…",
+  "cartAddressFarAway": "Cette adresse est loin de votre position actuelle. Vérifiez où vous voulez être livré.",
   "notificationSettingsTitle": "Notifications",
   "pushToggleTitle": "Notifications push",
   "pushToggleSubtitle": "Suivi des commandes, livraisons, offres et messages",
@@ -324,6 +327,13 @@
       "reference": {}
     }
   },
+  "notificationRiderAtRestaurantTitle": "Votre livreur est au restaurant",
+  "notificationRiderAtRestaurantBody": "Votre livreur est arrivé au restaurant pour la commande {reference}.",
+  "@notificationRiderAtRestaurantBody": {
+    "placeholders": {
+      "reference": { "type": "String" }
+    }
+  },
   "notificationOrderPickedUpTitle": "Votre commande est en route",
   "notificationOrderPickedUpBody": "Votre livreur a récupéré la commande {reference}.",
   "@notificationOrderPickedUpBody": {
@@ -331,7 +341,9 @@
       "reference": {}
     }
   },
-  "notificationRiderArrivedTitle": "Votre livreur est arrivé",
+  "arrivalAlertTitle": "Votre commande est arrivée",
+  "arrivalAlertMessage": "Votre livreur vous attend. Donnez-lui votre code de livraison.",
+  "notificationRiderArrivedTitle": "Votre commande est arrivée",
   "notificationRiderArrivedBody": "Donnez le code de livraison à votre livreur pour la commande {reference}.",
   "@notificationRiderArrivedBody": {
     "placeholders": {
@@ -951,7 +963,7 @@
       }
     }
   },
-  "ordersTabAll": "Toutes les commandes",
+  "ordersTabAll": "Toutes",
   "ordersTabToReview": "À évaluer",
   "ordersTabRefunds": "Remboursements",
   "ordersEmptyTitle": "Aucune commande pour le moment",

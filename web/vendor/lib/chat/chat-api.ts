@@ -1,6 +1,4 @@
 import { clientFetch } from "@/lib/api/client";
-import { ApiError } from "@/types/api-error";
-import { type ProblemDetail } from "@/types/problem-detail";
 import type { ChatConversation } from "./chat-conversation";
 import type { ChatMessage } from "./chat-message";
 import type { ChatMessagePage } from "./chat-message-page";
@@ -8,7 +6,10 @@ import type { ChatRole } from "./chat-role";
 import type { SendChatMessage } from "./send-chat-message";
 import type { ServerMessage } from "./server-message";
 import type { ChatTicket } from "./chat-ticket";
+import type { ChatRecording } from "./chat-recording";
 import type { ChatUploadedImage } from "./chat-uploaded-image";
+import type { ChatUploadedVoice } from "./chat-uploaded-voice";
+import { uploadChatFile } from "./upload-chat-file";
 
 const BASE = "/api/chat";
 
@@ -59,20 +60,11 @@ export const deleteConversation = (conversationId: string) =>
 export const markConversationRead = (conversationId: string, upToSequence: number) =>
   clientFetch<void>(`${BASE}/conversations/${conversationId}/read`, { method: "POST", body: { upToSequence } });
 
-export async function uploadChatImage(conversationId: string, file: File): Promise<ChatUploadedImage> {
-  const form = new FormData();
-  form.append("file", file);
-  const response = await fetch(`${BASE}/conversations/${conversationId}/images`, {
-    method: "POST",
-    body: form,
-    credentials: "same-origin",
-  });
-  if (!response.ok) {
-    const problem = (await response.json().catch(() => null)) as ProblemDetail | null;
-    throw new ApiError(problem ?? { status: response.status, detail: "Request failed" });
-  }
-  return (await response.json()) as ChatUploadedImage;
-}
+export const uploadChatImage = (conversationId: string, file: File) =>
+  uploadChatFile<ChatUploadedImage>(`${BASE}/conversations/${conversationId}/images`, file);
+
+export const uploadChatVoice = (conversationId: string, { file, durationMs }: ChatRecording) =>
+  uploadChatFile<ChatUploadedVoice>(`${BASE}/conversations/${conversationId}/voice-notes`, file, { durationMs: String(Math.round(durationMs)) });
 
 export const fetchChatTicket = () => clientFetch<ChatTicket>(`${BASE}/ws-ticket`, { method: "POST" });
 

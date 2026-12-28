@@ -1,3 +1,5 @@
+import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:rider_app/features/earnings/presentation/widgets/earnings_hero_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/features/earnings/data/earnings_period.dart';
@@ -162,5 +164,21 @@ void main() {
     await settle(tester);
 
     expect(find.text('Retrait des gains'), findsOneWidget);
+  });
+
+  testWidgets('changing the period keeps the page on screen while the new amounts load', (tester) async {
+    await open(tester);
+    app.earnings.summaryLatency = const Duration(milliseconds: 300);
+
+    await tester.tap(find.text('Cette semaine'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.byType(AmansiTabBar), findsOneWidget);
+    expect(find.text('Solde disponible'), findsOneWidget);
+    expect(find.byType(EarningsHeroSkeleton), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 400));
+    await settle(tester);
+    expect(find.byType(EarningsHeroSkeleton), findsNothing);
   });
 }

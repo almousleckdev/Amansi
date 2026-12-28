@@ -4,6 +4,7 @@ import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/addresses/data/lat_lng.dart';
 import 'package:user_app/features/addresses/data/location_permission_status.dart';
 import 'package:user_app/features/addresses/data/location_service.dart';
+import 'package:user_app/features/addresses/data/location_unavailable.dart';
 import 'package:user_app/features/addresses/presentation/providers/current_device_location_provider.dart';
 
 class _FakeLocationService implements LocationService {
@@ -79,14 +80,24 @@ void main() {
     expect(result, isNull);
   });
 
-  test('returns null instead of throwing when the position fetch fails', () async {
+  test('says the position is unavailable when the phone cannot find it', () async {
     final locationService = _FakeLocationService(permission: LocationPermissionStatus.granted, positionThrows: true);
     final container = ProviderContainer(overrides: [locationServiceProvider.overrideWithValue(locationService)]);
     addTearDown(container.dispose);
 
-    final result = await container.read(currentDeviceLocationProvider.future);
+    await expectLater(container.read(currentDeviceLocationProvider.future), throwsA(isA<LocationUnavailable>()));
+  });
 
-    expect(result, isNull);
+  test('refreshing never asks for the permission again', () async {
+    final locationService = _FakeLocationService(answerToRequest: LocationPermissionStatus.denied);
+    final container = ProviderContainer(overrides: [locationServiceProvider.overrideWithValue(locationService)]);
+    addTearDown(container.dispose);
+    container.listen(currentDeviceLocationProvider, (_, _) {});
+    await container.read(currentDeviceLocationProvider.future);
+
+    await container.read(currentDeviceLocationProvider.notifier).refresh();
+
+    expect(locationService.requestPermissionCallCount, 1);
   });
 
   test('returns null when the user refuses the permission request', () async {

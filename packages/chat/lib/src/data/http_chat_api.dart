@@ -8,11 +8,14 @@ import '../models/chat_messages_page.dart';
 import '../models/chat_role.dart';
 import '../models/chat_ticket.dart';
 import '../models/chat_uploaded_image.dart';
+import '../models/chat_voice_note.dart';
 import 'chat_api.dart';
 import 'chat_image_mime_type.dart';
 
 class HttpChatApi implements ChatApi {
   HttpChatApi({required this.dio, required this.basePath});
+
+  static const _recordingMimeType = 'audio/mp4';
 
   final Dio dio;
   final String basePath;
@@ -71,11 +74,18 @@ class HttpChatApi implements ChatApi {
     required ChatMessageKind kind,
     String? body,
     String? imageId,
+    String? voiceId,
   }) async {
     final data = await _call(
       () => dio.post<dynamic>(
         '$basePath/conversations/$conversationId/messages',
-        data: {'clientMessageId': clientMessageId, 'kind': kind.apiValue, 'body': ?body, 'imageId': ?imageId},
+        data: {
+          'clientMessageId': clientMessageId,
+          'kind': kind.apiValue,
+          'body': ?body,
+          'imageId': ?imageId,
+          'voiceId': ?voiceId,
+        },
       ),
     );
     return ChatMessage.fromJson(data as Map<String, dynamic>);
@@ -90,16 +100,25 @@ class HttpChatApi implements ChatApi {
 
   @override
   Future<ChatUploadedImage> uploadImage(String conversationId, String filePath) async {
-    final form = FormData.fromMap({
-      'file': await MultipartFile.fromFile(
-        filePath,
-        filename: filePath.split('/').last,
-        contentType: DioMediaType.parse(chatImageMimeType(filePath)),
-      ),
-    });
+    final form = FormData.fromMap({'file': await _file(filePath, chatImageMimeType(filePath))});
     final data = await _call(() => dio.post<dynamic>('$basePath/conversations/$conversationId/images', data: form));
     return ChatUploadedImage.fromJson(data as Map<String, dynamic>);
   }
+
+  @override
+  Future<String> uploadVoice(String conversationId, ChatVoiceNote recording) async {
+    final form = FormData.fromMap({
+      'file': await _file(recording.localPath!, _recordingMimeType),
+      'durationMs': recording.duration.inMilliseconds,
+    });
+    final data = await _call(
+      () => dio.post<dynamic>('$basePath/conversations/$conversationId/voice-notes', data: form),
+    );
+    return (data as Map<String, dynamic>)['voiceId'] as String;
+  }
+
+  Future<MultipartFile> _file(String path, String mimeType) =>
+      MultipartFile.fromFile(path, filename: path.split('/').last, contentType: DioMediaType.parse(mimeType));
 
   @override
   Future<ChatTicket> ticket() async {

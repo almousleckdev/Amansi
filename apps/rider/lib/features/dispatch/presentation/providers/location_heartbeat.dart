@@ -2,11 +2,14 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/location/geo_distance.dart';
 import '../../../../core/location/geo_position.dart';
 import '../../../../core/location/latest_fix_sender.dart';
 import '../../../../core/location/location_fix_filter.dart';
 import '../../../../core/location/location_permission_status.dart';
+import '../../../../core/location/tracking_mode.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/providers/app_foreground_provider.dart';
 import '../../../../core/providers/app_resume_provider.dart';
 import '../../../../core/providers/location_service_provider.dart';
 import '../../../../core/providers/network_providers.dart';
@@ -25,8 +28,11 @@ class LocationHeartbeat extends AutoDisposeNotifier<void> {
   StreamSubscription<void>? _resumes;
   LatestFixSender? _sender;
   GeoPosition? _latest;
+  GeoPosition? _lastAccepted;
   DriverAvailability? _scheduledFor;
   DateTime? _lastAcceptedAt;
+
+  static const _idleMoveMeters = 50.0;
 
   @override
   void build() {
@@ -37,29 +43,42 @@ class LocationHeartbeat extends AutoDisposeNotifier<void> {
 
   void _schedule(DriverAvailability? availability) {
     if (availability == _scheduledFor) return;
-    _stop();
+    if (availability == null || !availability.isOnline) {
+      _stop();
+      return;
+    }
+    final streamRunning = _movements != null;
     _scheduledFor = availability;
-    if (availability == null || !availability.isOnline) return;
-    _sender = LatestFixSender(send: _upload, shouldRetry: _isTransient, onRejected: _onRejected);
-    final onDelivery = availability == DriverAvailability.onDelivery;
+    _timer?.cancel();
+    _sender ??= LatestFixSender(send: _upload, shouldRetry: _isTransient, onRejected: _onRejected);
     _timer = Timer.periodic(
-      onDelivery ? DispatchTiming.deliveryHeartbeat : DispatchTiming.idleHeartbeat,
+      _modeOf(availability) == TrackingMode.delivery ? DispatchTiming.deliveryHeartbeat : DispatchTiming.idleHeartbeat,
       (_) => unawaited(_beat()),
     );
-    if (onDelivery) _startStream();
+    if (!streamRunning || ref.read(appInForegroundProvider)()) _startStream();
     unawaited(_beat());
   }
+
+  static TrackingMode _modeOf(DriverAvailability availability) =>
+      availability == DriverAvailability.onDelivery ? TrackingMode.delivery : TrackingMode.idle;
 
   Future<void> _beat() async {
     final scheduledFor = _scheduledFor;
     final latest = _latest;
     final fresh =
         latest != null && ref.read(clockProvider)().difference(latest.recordedAt) <= DispatchTiming.freshStreamFix;
-    if (scheduledFor == DriverAvailability.onDelivery && fresh) {
+    if (fresh) {
       _accept(latest);
       return;
     }
     await _sampleCurrentPosition(scheduledFor);
+  }
+
+  void _onMovement(GeoPosition fix) {
+    _latest = fix;
+    if (_scheduledFor != DriverAvailability.onlineAvailable) return;
+    final lastAccepted = _lastAccepted;
+    if (lastAccepted == null || GeoDistance.metersBetween(lastAccepted, fix) >= _idleMoveMeters) _accept(fix);
   }
 
   Future<void> _sampleCurrentPosition(DriverAvailability? scheduledFor) async {
@@ -81,34 +100,35 @@ class LocationHeartbeat extends AutoDisposeNotifier<void> {
     final relaxed = lastAcceptedAt == null || now.difference(lastAcceptedAt) > DispatchTiming.relaxedFilterAfter;
     if (!LocationFixFilter.accepts(fix, relaxed: relaxed)) return;
     _lastAcceptedAt = now;
+    _lastAccepted = fix;
     _sender?.submit(fix);
   }
 
   void _startStream() {
+    final scheduledFor = _scheduledFor;
+    if (scheduledFor == null || !scheduledFor.isOnline) return;
+    final mode = _modeOf(scheduledFor);
     _movements?.cancel();
+    _movements = null;
     _streamRestart?.cancel();
     try {
       _movements = ref
           .read(locationServiceProvider)
-          .positionStream(backgroundNotice: ref.read(backgroundTrackingNoticeProvider))
-          .listen(
-            (fix) => _latest = fix,
-            onError: (Object _) => _scheduleStreamRestart(),
-            onDone: _scheduleStreamRestart,
-          );
+          .positionStream(mode: mode, backgroundNotice: ref.read(backgroundTrackingNoticeProvider(mode)))
+          .listen(_onMovement, onError: (Object _) => _scheduleStreamRestart(), onDone: _scheduleStreamRestart);
     } on Object {
       _scheduleStreamRestart();
     }
   }
 
   void _scheduleStreamRestart() {
-    if (_scheduledFor != DriverAvailability.onDelivery) return;
+    if (_scheduledFor == null || !_scheduledFor!.isOnline) return;
     _streamRestart?.cancel();
     _streamRestart = Timer(DispatchTiming.streamRestartDelay, _startStream);
   }
 
   void _onResume() {
-    if (_scheduledFor != DriverAvailability.onDelivery) return;
+    if (_scheduledFor == null || !_scheduledFor!.isOnline) return;
     _startStream();
     unawaited(_beat());
   }
@@ -147,6 +167,7 @@ class LocationHeartbeat extends AutoDisposeNotifier<void> {
     _sender?.dispose();
     _sender = null;
     _latest = null;
+    _lastAccepted = null;
     _lastAcceptedAt = null;
     _scheduledFor = null;
   }

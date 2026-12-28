@@ -8,6 +8,7 @@ import com.amansi.chat.application.RiderNotAssignedException;
 import com.amansi.chat.application.ChatTicket;
 import com.amansi.platform.realtime.RealtimeEndpoint;
 import com.amansi.chat.domain.ChatImage;
+import com.amansi.chat.domain.ChatVoiceUpload;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -15,9 +16,12 @@ class ChatResponseMapper {
 
     MessageResponse message(MessageView view) {
         var message = view.message();
+        var voice = message.voice();
         return new MessageResponse(
             message.id(), message.conversationId(), message.sequence(), message.sender().role().name(), view.mine(),
-            message.kind().name(), message.body(), message.imageUrl(), message.createdAt(), message.clientMessageId(),
+            message.kind().name(), message.body(), message.imageUrl(),
+            voice == null ? null : voice.url(), voice == null ? null : voice.duration().toMillis(),
+            message.createdAt(), message.clientMessageId(),
             view.status() == null ? null : view.status().name(), message.orderReference());
     }
 
@@ -46,6 +50,10 @@ class ChatResponseMapper {
 
     ChatImageResponse image(ChatImage image) {
         return new ChatImageResponse(image.id(), image.url());
+    }
+
+    ChatVoiceResponse voice(ChatVoiceUpload upload) {
+        return new ChatVoiceResponse(upload.id(), upload.voice().url(), upload.voice().duration().toMillis());
     }
 
     private static String blockedMessage(String code) {

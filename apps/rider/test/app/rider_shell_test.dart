@@ -70,6 +70,62 @@ void main() {
     expect(app.repository.calls.where((call) => call.startsWith('reportLocation')), isNotEmpty);
   });
 
+  testWidgets('returning to the earnings tab fetches fresh data instead of showing a stale cache', (tester) async {
+    await app.pump(tester, const RiderShell());
+    await settle(tester);
+
+    await tester.tap(find.descendant(of: find.byType(AmansiNavBar), matching: find.text('Gains')));
+    await settle(tester);
+    final summaryCallsAfterFirstVisit = app.earnings.calls.where((call) => call.startsWith('summary:')).length;
+    final transactionCallsAfterFirstVisit = app.earnings.calls.where((call) => call.startsWith('transactions:')).length;
+
+    await tester.tap(find.descendant(of: find.byType(AmansiNavBar), matching: find.text('Accueil')));
+    await settle(tester);
+    await tester.tap(find.descendant(of: find.byType(AmansiNavBar), matching: find.text('Gains')));
+    await settle(tester);
+
+    expect(
+      app.earnings.calls.where((call) => call.startsWith('summary:')).length,
+      greaterThan(summaryCallsAfterFirstVisit),
+    );
+    expect(
+      app.earnings.calls.where((call) => call.startsWith('transactions:')).length,
+      greaterThan(transactionCallsAfterFirstVisit),
+    );
+  });
+
+  testWidgets('returning to the orders tab fetches the current delivery again', (tester) async {
+    await app.pump(tester, const RiderShell());
+    await settle(tester);
+
+    await tester.tap(find.descendant(of: find.byType(AmansiNavBar), matching: find.text('Commandes')));
+    await settle(tester);
+    final callsAfterFirstVisit = app.repository.calls.where((call) => call == 'currentDelivery').length;
+
+    await tester.tap(find.descendant(of: find.byType(AmansiNavBar), matching: find.text('Accueil')));
+    await settle(tester);
+    await tester.tap(find.descendant(of: find.byType(AmansiNavBar), matching: find.text('Commandes')));
+    await settle(tester);
+
+    expect(app.repository.calls.where((call) => call == 'currentDelivery').length, greaterThan(callsAfterFirstVisit));
+  });
+
+  testWidgets('returning to the home tab refreshes the presence, the offer and the day summary', (tester) async {
+    await app.pump(tester, const RiderShell());
+    await settle(tester);
+    final daySummaryCallsAfterFirstVisit = app.repository.calls.where((call) => call == 'daySummary').length;
+
+    await tester.tap(find.descendant(of: find.byType(AmansiNavBar), matching: find.text('Gains')));
+    await settle(tester);
+    await tester.tap(find.descendant(of: find.byType(AmansiNavBar), matching: find.text('Accueil')));
+    await settle(tester);
+
+    expect(
+      app.repository.calls.where((call) => call == 'daySummary').length,
+      greaterThan(daySummaryCallsAfterFirstVisit),
+    );
+  });
+
   testWidgets('works on iOS with the Cupertino navigation look', (tester) async {
     final ios = RiderTestApp(platform: TargetPlatform.iOS);
     await ios.pump(tester, const RiderShell());

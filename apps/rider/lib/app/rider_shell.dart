@@ -10,12 +10,22 @@ import '../core/push/push_registration_provider.dart';
 import '../core/session/session_controller.dart';
 import '../core/session/session_state.dart';
 import '../core/push/rider_push_reactions.dart';
+import '../features/dispatch/presentation/providers/current_delivery_controller.dart';
+import '../features/dispatch/presentation/providers/current_offer_provider.dart';
+import '../features/dispatch/presentation/providers/day_summary_provider.dart';
 import '../features/dispatch/presentation/providers/location_heartbeat.dart';
+import '../features/dispatch/presentation/providers/presence_controller.dart';
+import '../features/dispatch/presentation/widgets/missed_offer_toast.dart';
+import '../features/dispatch/presentation/widgets/offer_ringer.dart';
+import '../features/earnings/presentation/providers/earnings_summary_provider.dart';
+import '../features/earnings/presentation/providers/transaction_list_controller.dart';
 import '../features/earnings/presentation/screens/earnings_screen.dart';
 import '../features/guest/presentation/guest_home_screen.dart';
 import '../features/guest/presentation/guest_profile_screen.dart';
 import '../features/guest/presentation/guest_sign_in_tab.dart';
 import '../features/home/presentation/screens/home_screen.dart';
+import '../features/notifications/presentation/providers/unread_count_provider.dart';
+import '../features/orders/presentation/providers/history_list_controller.dart';
 import '../features/orders/presentation/screens/orders_screen.dart';
 import '../features/profile/presentation/screens/profile_screen.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -25,6 +35,32 @@ import 'rider_tab_provider.dart';
 class RiderShell extends ConsumerWidget {
   const RiderShell({super.key});
 
+  void _refreshTab(WidgetRef ref, RiderTab tab) {
+    switch (tab) {
+      case RiderTab.home:
+        ref.invalidate(presenceProvider);
+        ref.invalidate(currentOfferProvider);
+        ref.invalidate(currentDeliveryProvider);
+        ref.invalidate(daySummaryProvider);
+        ref.invalidate(unreadCountProvider);
+      case RiderTab.orders:
+        ref.invalidate(currentDeliveryProvider);
+        ref.invalidate(historyListProvider);
+      case RiderTab.earnings:
+        ref.invalidate(earningsSummaryProvider);
+        ref.invalidate(transactionListProvider);
+      case RiderTab.profile:
+        break;
+    }
+  }
+
+  Widget _withOfferAlerts({required bool signedIn, required bool rings, required Widget child}) => signedIn
+      ? OfferRinger(
+          enabled: rings,
+          child: MissedOfferToast(child: child),
+        )
+      : child;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final signedIn = ref.watch(sessionProvider).valueOrNull == SessionState.signedIn;
@@ -32,6 +68,9 @@ class RiderShell extends ConsumerWidget {
     if (signedIn) ref.watch(locationHeartbeatProvider);
     final l10n = AppLocalizations.of(context);
     final tab = ref.watch(riderTabProvider);
+    ref.listen<RiderTab>(riderTabProvider, (previous, next) {
+      if (signedIn && previous != next) _refreshTab(ref, next);
+    });
     final reactions = RiderPushReactions(context: context, ref: ref);
     return PushListener(
       enabled: signedIn && pushAllowed,
@@ -42,37 +81,41 @@ class RiderShell extends ConsumerWidget {
       onTap: reactions.onTap,
       child: ChatConnectionScope(
         enabled: signedIn,
-        child: Scaffold(
-          body: IndexedStack(
-            index: tab.index,
-            children: signedIn
-                ? [const HomeScreen(), const OrdersScreen(), const EarningsScreen(), const ProfileScreen()]
-                : [
-                    const GuestHomeScreen(),
-                    GuestSignInTab(
-                      pageTitle: l10n.ordersTabLabel,
-                      icon: AmansiIcons.deliveries,
-                      title: l10n.guestOrdersTitle,
-                      message: l10n.guestOrdersMessage,
-                    ),
-                    GuestSignInTab(
-                      pageTitle: l10n.earningsTabLabel,
-                      icon: AmansiIcons.wallet,
-                      title: l10n.guestEarningsTitle,
-                      message: l10n.guestEarningsMessage,
-                    ),
-                    const GuestProfileScreen(),
-                  ],
-          ),
-          bottomNavigationBar: AmansiNavBar(
-            currentIndex: tab.index,
-            onTap: (index) => ref.read(riderTabProvider.notifier).state = RiderTab.values[index],
-            items: [
-              AmansiNavItem(icon: AmansiIcons.home, label: l10n.homeTabLabel),
-              AmansiNavItem(icon: AmansiIcons.deliveries, label: l10n.ordersTabLabel),
-              AmansiNavItem(icon: AmansiIcons.wallet, label: l10n.earningsTabLabel),
-              AmansiNavItem(icon: AmansiIcons.profile, label: l10n.profileTabLabel),
-            ],
+        child: _withOfferAlerts(
+          signedIn: signedIn,
+          rings: pushAllowed,
+          child: Scaffold(
+            body: IndexedStack(
+              index: tab.index,
+              children: signedIn
+                  ? [const HomeScreen(), const OrdersScreen(), const EarningsScreen(), const ProfileScreen()]
+                  : [
+                      const GuestHomeScreen(),
+                      GuestSignInTab(
+                        pageTitle: l10n.ordersTabLabel,
+                        icon: AmansiIcons.deliveries,
+                        title: l10n.guestOrdersTitle,
+                        message: l10n.guestOrdersMessage,
+                      ),
+                      GuestSignInTab(
+                        pageTitle: l10n.earningsTabLabel,
+                        icon: AmansiIcons.wallet,
+                        title: l10n.guestEarningsTitle,
+                        message: l10n.guestEarningsMessage,
+                      ),
+                      const GuestProfileScreen(),
+                    ],
+            ),
+            bottomNavigationBar: AmansiNavBar(
+              currentIndex: tab.index,
+              onTap: (index) => ref.read(riderTabProvider.notifier).state = RiderTab.values[index],
+              items: [
+                AmansiNavItem(icon: AmansiIcons.home, label: l10n.homeTabLabel),
+                AmansiNavItem(icon: AmansiIcons.deliveries, label: l10n.ordersTabLabel),
+                AmansiNavItem(icon: AmansiIcons.wallet, label: l10n.earningsTabLabel),
+                AmansiNavItem(icon: AmansiIcons.profile, label: l10n.profileTabLabel),
+              ],
+            ),
           ),
         ),
       ),

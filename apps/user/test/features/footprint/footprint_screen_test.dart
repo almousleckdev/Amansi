@@ -8,6 +8,7 @@ import 'package:user_app/features/footprint/presentation/screens/footprint_scree
 import 'package:user_app/features/footprint/presentation/widgets/footprint_tile.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
+import '../home/support/fakes.dart' as home;
 import '../../support/chat_test_overrides.dart';
 import '../addresses/support/fakes.dart';
 import 'support/fake_footprint_repository.dart';
@@ -29,6 +30,7 @@ void main() {
           footprintRepositoryProvider.overrideWithValue(repository),
           addressRepositoryProvider.overrideWithValue(FakeAddressRepository()),
           selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
+          locationServiceProvider.overrideWithValue(home.FakeLocationService()),
         ],
         child: MaterialApp(
           locale: locale,

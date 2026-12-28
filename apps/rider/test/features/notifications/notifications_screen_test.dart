@@ -1,3 +1,4 @@
+import 'package:rider_app/core/network/api_exception.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/features/notifications/data/notification_page_dto.dart';
@@ -89,6 +90,16 @@ void main() {
     expect(find.text('Vous pouvez saisir de nouveau le code de la commande AMS-9.'), findsOneWidget);
   });
 
+  testWidgets('tells the driver when the app stopped sending the position and they were set offline', (tester) async {
+    app.notifications.pages[0] = NotificationPageDto.fromJson(
+      notificationPageJson([notificationJson(id: 'c', type: 'DRIVER_SET_OFFLINE', params: {})]),
+    );
+    await open(tester);
+
+    expect(find.text('Vous êtes hors ligne'), findsOneWidget);
+    expect(find.text('Ouvrez l\'app pour recevoir des commandes.'), findsOneWidget);
+  });
+
   testWidgets('opening the screen marks everything as read', (tester) async {
     app.notifications.unread = 3;
     app.notifications.pages[0] = NotificationPageDto.fromJson(notificationPageJson([notificationJson()]));
@@ -126,5 +137,23 @@ void main() {
 
     expect(find.text('New delivery available'), findsOneWidget);
     expect(find.text('5 min ago'), findsOneWidget);
+  });
+
+  testWidgets('leaving before the notifications are marked as read does not fail', (tester) async {
+    app.notifications.markLatency = const Duration(milliseconds: 600);
+    await open(tester);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 700));
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('being unable to mark the notifications as read does not fail the screen', (tester) async {
+    app.notifications.markError = const ApiException(kind: ApiErrorKind.network);
+    await open(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Notifications'), findsOneWidget);
   });
 }

@@ -1,6 +1,7 @@
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_chat/testing.dart';
 import 'package:amansi_push/amansi_push.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/app/rider_shell.dart';
@@ -8,8 +9,11 @@ import 'package:rider_app/app/rider_tab.dart';
 import 'package:rider_app/app/rider_tab_provider.dart';
 import 'package:rider_app/core/push/push_preference.dart';
 import 'package:rider_app/core/session/session_controller.dart';
+import 'package:rider_app/features/dispatch/data/offer_dto.dart';
+import 'package:rider_app/features/dispatch/presentation/providers/dispatch_actions.dart';
 import 'package:rider_app/features/notifications/presentation/screens/notifications_screen.dart';
 
+import '../support/dispatch_json.dart';
 import '../support/rider_test_app.dart';
 
 void main() {
@@ -73,11 +77,67 @@ void main() {
     await openShell(tester);
 
     app.pushGateway.arrivalController.add(
-      const PushTap(type: 'NEW_DELIVERY_OFFER', title: 'Nouvelle livraison', body: 'Une livraison vous attend.'),
+      const PushTap(type: 'EARNING_ADDED', title: 'Gain ajouté', body: 'Un gain a été ajouté.'),
     );
     await settle(tester);
 
-    expect(app.alerts.shown.single.title, 'Nouvelle livraison');
+    expect(app.alerts.shown.single.title, 'Gain ajouté');
+  });
+
+  testWidgets('the ringing stops when the offer is gone', (tester) async {
+    app.repository.offer = OfferDto.fromJson(offerJson());
+    await openShell(tester);
+    expect(app.alerts.stops, 0);
+
+    app.repository.offer = null;
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
+
+    expect(app.alerts.stops, 1);
+  });
+
+  testWidgets('a rider who misses an offer is told so once', (tester) async {
+    app.repository.offer = OfferDto.fromJson(offerJson());
+    await openShell(tester);
+
+    app.repository.offer = null;
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
+    expect(find.text('Oups ! Vous avez manqué une commande.'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    expect(find.text('Oups ! Vous avez manqué une commande.'), findsNothing);
+  });
+
+  testWidgets('a rider who was in another app is told about the missed offer when coming back', (tester) async {
+    app.repository.offer = OfferDto.fromJson(offerJson());
+    await openShell(tester);
+    for (final state in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    app.repository.offer = null;
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
+    expect(find.text('Oups ! Vous avez manqué une commande.'), findsNothing);
+
+    for (final state in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await settle(tester);
+    expect(find.text('Oups ! Vous avez manqué une commande.'), findsOneWidget);
+  });
+
+  testWidgets('a rider who declined an offer did not miss it', (tester) async {
+    app.repository.offer = OfferDto.fromJson(offerJson());
+    await openShell(tester);
+
+    final container = ProviderScope.containerOf(tester.element(find.byType(RiderShell)));
+    await container.read(dispatchActionsProvider).declineOffer('offer-1');
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
+
+    expect(find.text('Oups ! Vous avez manqué une commande.'), findsNothing);
   });
 
   testWidgets('tapping an alert the app showed is handled like a tapped push', (tester) async {
@@ -109,7 +169,7 @@ void main() {
   ) async {
     await openShell(tester);
     final container = ProviderScope.containerOf(tester.element(find.byType(RiderShell)));
-    for (final type in ['DELIVERY_ASSIGNED_BY_ADMIN', 'DELIVERY_CODE_UNLOCKED']) {
+    for (final type in ['DELIVERY_ASSIGNED_BY_ADMIN', 'DELIVERY_CODE_UNLOCKED', 'DRIVER_SET_OFFLINE']) {
       container.read(riderTabProvider.notifier).state = RiderTab.earnings;
       await settle(tester);
 

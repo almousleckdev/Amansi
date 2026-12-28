@@ -15,6 +15,7 @@ describe("isAllowedChatRoute", () => {
     ["POST", ["conversations", ID, "messages"]],
     ["POST", ["conversations", ID, "read"]],
     ["POST", ["conversations", ID, "images"]],
+    ["POST", ["conversations", ID, "voice-notes"]],
   ])("allows %s %j", (method, path) => {
     expect(isAllowedChatRoute(method, path)).toBe(true);
   });

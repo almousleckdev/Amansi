@@ -962,6 +962,24 @@ abstract class AppLocalizations {
   /// **'Choisissez votre adresse'**
   String get guestLocationLabel;
 
+  /// No description provided for @currentPositionLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position actuelle'**
+  String get currentPositionLabel;
+
+  /// No description provided for @searchingPositionLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche de votre position…'**
+  String get searchingPositionLabel;
+
+  /// No description provided for @cartAddressFarAway.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette adresse est loin de votre position actuelle. Vérifiez où vous voulez être livré.'**
+  String get cartAddressFarAway;
+
   /// No description provided for @notificationSettingsTitle.
   ///
   /// In fr, this message translates to:
@@ -1490,6 +1508,18 @@ abstract class AppLocalizations {
   /// **'Un livreur est en route pour récupérer la commande {reference}.'**
   String notificationRiderAssignedBody(Object reference);
 
+  /// No description provided for @notificationRiderAtRestaurantTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre livreur est au restaurant'**
+  String get notificationRiderAtRestaurantTitle;
+
+  /// No description provided for @notificationRiderAtRestaurantBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre livreur est arrivé au restaurant pour la commande {reference}.'**
+  String notificationRiderAtRestaurantBody(String reference);
+
   /// No description provided for @notificationOrderPickedUpTitle.
   ///
   /// In fr, this message translates to:
@@ -1502,10 +1532,22 @@ abstract class AppLocalizations {
   /// **'Votre livreur a récupéré la commande {reference}.'**
   String notificationOrderPickedUpBody(Object reference);
 
+  /// No description provided for @arrivalAlertTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre commande est arrivée'**
+  String get arrivalAlertTitle;
+
+  /// No description provided for @arrivalAlertMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre livreur vous attend. Donnez-lui votre code de livraison.'**
+  String get arrivalAlertMessage;
+
   /// No description provided for @notificationRiderArrivedTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Votre livreur est arrivé'**
+  /// **'Votre commande est arrivée'**
   String get notificationRiderArrivedTitle;
 
   /// No description provided for @notificationRiderArrivedBody.
@@ -3557,7 +3599,7 @@ abstract class AppLocalizations {
   /// No description provided for @ordersTabAll.
   ///
   /// In fr, this message translates to:
-  /// **'Toutes les commandes'**
+  /// **'Toutes'**
   String get ordersTabAll;
 
   /// No description provided for @ordersTabToReview.

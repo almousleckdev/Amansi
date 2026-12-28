@@ -3,6 +3,7 @@
 import type { ChatConversation } from "@/lib/chat/chat-conversation";
 import { chatRoleLabel } from "@/lib/chat/chat-role-label";
 import { formatListStamp } from "@/lib/chat/format-chat-time";
+import { messagePreview } from "@/lib/chat/message-preview";
 import { cn } from "@/lib/utils";
 import { ChatAvatar } from "./chat-avatar";
 
@@ -11,7 +12,7 @@ type ThreadListItemProps = { thread: ChatConversation; selected: boolean; now: D
 function previewOf(thread: ChatConversation): string {
   const last = thread.lastMessage;
   if (!last) return "No messages yet";
-  const text = last.kind === "IMAGE" ? "Photo" : (last.body ?? "");
+  const text = messagePreview(last);
   return last.mine ? `You: ${text}` : text;
 }
 

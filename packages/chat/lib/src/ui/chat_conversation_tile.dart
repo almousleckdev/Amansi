@@ -21,7 +21,11 @@ class ChatConversationTile extends StatelessWidget {
     if (last == null) {
       return conversation.orderReference == null ? '' : strings.orderLabel(conversation.orderReference!);
     }
-    final text = last.kind == ChatMessageKind.image ? strings.photo : (last.body ?? '');
+    final text = switch (last.kind) {
+      ChatMessageKind.image => strings.photo,
+      ChatMessageKind.voice => strings.voiceMessage,
+      ChatMessageKind.text => last.body ?? '',
+    };
     return last.mine ? '${strings.you}: $text' : text;
   }
 

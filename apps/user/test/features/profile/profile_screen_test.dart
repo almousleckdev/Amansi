@@ -20,6 +20,7 @@ import 'package:user_app/features/profile/presentation/screens/settings_screen.d
 import 'package:user_app/features/wishlist/presentation/screens/wishlist_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
+import '../home/support/fakes.dart' as home;
 import '../../core/platform/support/fake_external_actions.dart';
 import '../addresses/support/fakes.dart';
 import '../footprint/support/fake_footprint_repository.dart';
@@ -43,6 +44,7 @@ Widget _harness(
       ...chatTestOverrides(),
       addressRepositoryProvider.overrideWithValue(FakeAddressRepository()),
       selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
+      locationServiceProvider.overrideWithValue(home.FakeLocationService()),
       customerProfileRepositoryProvider.overrideWithValue(repository),
       wishlistRepositoryProvider.overrideWithValue(FakeWishlistRepository()),
       referralRepositoryProvider.overrideWithValue(FakeReferralRepository()),

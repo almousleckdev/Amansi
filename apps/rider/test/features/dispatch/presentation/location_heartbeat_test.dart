@@ -2,6 +2,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/core/location/location_permission_status.dart';
+import 'package:rider_app/core/location/tracking_mode.dart';
 import 'package:rider_app/core/network/api_exception.dart';
 import 'package:rider_app/core/time/clock_provider.dart';
 import 'package:rider_app/features/dispatch/data/presence_dto.dart';
@@ -61,24 +62,39 @@ void main() {
       });
     });
 
-    test('an idle driver does not run the position stream nor the background service', () {
+    test('an idle online driver runs the background stream in idle mode with the online notice', () {
       fakeAsync((async) {
         setPresence('ONLINE_AVAILABLE');
         start(async);
 
-        async.elapse(const Duration(minutes: 2));
-
-        expect(app.location.streamStarts, 0);
+        expect(app.location.streamStarts, 1);
+        expect(app.location.lastMode, TrackingMode.idle);
+        expect(app.location.lastNotice!.title, 'Vous êtes en ligne');
       });
     });
 
-    test('an idle driver is not followed movement by movement', () {
+    test('an idle driver who moves 50 metres or more is sent at once', () {
       fakeAsync((async) {
         setPresence('ONLINE_AVAILABLE');
         start(async);
+        async.elapse(const Duration(seconds: 2));
         final afterStart = reports();
 
-        app.location.positions.add(fixAt(12.65, -8.01, second: 1));
+        app.location.positions.add(fixAt(12.6405, -8.0, second: 3));
+        async.flushMicrotasks();
+
+        expect(reports(), afterStart + 1);
+      });
+    });
+
+    test('an idle driver who moves less than 50 metres waits for the next beat', () {
+      fakeAsync((async) {
+        setPresence('ONLINE_AVAILABLE');
+        start(async);
+        async.elapse(const Duration(seconds: 2));
+        final afterStart = reports();
+
+        app.location.positions.add(fixAt(12.6402, -8.0, second: 3));
         async.flushMicrotasks();
 
         expect(reports(), afterStart);
@@ -146,6 +162,7 @@ void main() {
         start(async);
 
         expect(app.location.streamStarts, 1);
+        expect(app.location.lastMode, TrackingMode.delivery);
         expect(app.location.lastNotice, isNotNull);
         expect(app.location.lastNotice!.title, 'Livraison en cours');
         expect(app.location.lastNotice!.text, contains('Naddina'));
@@ -384,7 +401,7 @@ void main() {
       });
     });
 
-    test('coming back to the app does nothing for a driver who is not on a delivery', () {
+    test('coming back to the app also restarts the stream of an idle driver', () {
       fakeAsync((async) {
         setPresence('ONLINE_AVAILABLE');
         start(async);
@@ -393,24 +410,53 @@ void main() {
         app.resumes.add(null);
         async.flushMicrotasks();
 
-        expect(app.location.streamStarts, 0);
-        expect(reports(), reportsBefore);
+        expect(app.location.streamStarts, 2);
+        expect(app.location.lastMode, TrackingMode.idle);
+        expect(reports(), greaterThan(reportsBefore));
       });
     });
 
-    test('the stream stops when the delivery ends', () {
+    test('the stream returns to the idle mode when the delivery ends', () {
       fakeAsync((async) {
         setPresence('ON_DELIVERY');
         final container = start(async);
-        expect(app.location.positions.hasListener, isTrue);
 
         setPresence('ONLINE_AVAILABLE');
         container.read(presenceProvider.notifier).refresh();
         async.flushMicrotasks();
 
-        expect(app.location.positions.hasListener, isFalse);
+        expect(app.location.streamStarts, 2);
+        expect(app.location.lastMode, TrackingMode.idle);
+        expect(app.location.positions.hasListener, isTrue);
       });
     });
+
+    test(
+      'a delivery that starts while the app is in the background keeps the running stream until the app returns',
+      () {
+        fakeAsync((async) {
+          setPresence('ONLINE_AVAILABLE');
+          final container = start(async);
+          app.inForeground = false;
+
+          setPresence('ON_DELIVERY');
+          container.read(presenceProvider.notifier).refresh();
+          async.flushMicrotasks();
+          expect(app.location.streamStarts, 1);
+          expect(app.location.positions.hasListener, isTrue);
+          final beforeBeats = reports();
+          async.elapse(const Duration(seconds: 8));
+          expect(reports(), greaterThanOrEqualTo(beforeBeats + 2));
+
+          app.inForeground = true;
+          app.resumes.add(null);
+          async.flushMicrotasks();
+
+          expect(app.location.streamStarts, 2);
+          expect(app.location.lastMode, TrackingMode.delivery);
+        });
+      },
+    );
 
     test('the stream stops when the driver goes offline', () {
       fakeAsync((async) {

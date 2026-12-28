@@ -11,10 +11,12 @@ class FakeWishlistRepository implements WishlistRepository {
   ApiException? removeFailure;
   ApiException? loadFailure;
   final List<String> calls = [];
+  double? lastLatitude;
 
   @override
   Future<WishlistPageDto> page({required int page, double? latitude, double? longitude}) async {
     calls.add('page:$page');
+    lastLatitude = latitude;
     if (loadFailure != null) throw loadFailure!;
     final from = page * pageSizeUsed;
     final slice = entries.skip(from).take(pageSizeUsed).toList();
