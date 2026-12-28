@@ -15,9 +15,6 @@ class DeviceExternalActions implements ExternalActions {
   Future<bool> call(String phoneNumber) => _open(phoneUri(phoneNumber));
 
   @override
-  Future<bool> sendSms(String phoneNumber) => _open(smsUri(phoneNumber));
-
-  @override
   Future<bool> openDirections(MapDestination destination) => _open(directionsUri(_platform, destination));
 
   @override

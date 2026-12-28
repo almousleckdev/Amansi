@@ -1,8 +1,10 @@
+import 'package:amansi_calls/amansi_calls.dart';
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_chat/testing.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/core/network/api_exception.dart';
 import 'package:rider_app/core/platform/map_destination.dart';
@@ -176,6 +178,25 @@ void main() {
     await settle(tester);
 
     expect(app.external.calls, ['+22370000001', '+22370000002']);
+  });
+
+  testWidgets('the customer is called inside the app, the restaurant by phone', (tester) async {
+    atStatus('PICKED_UP');
+    app.chatApi.detail = chatConversation(id: 'customer-chat', name: 'Awa');
+    await openScreen(tester);
+    final container = ProviderScope.containerOf(tester.element(find.byType(ActiveDeliveryScreen)));
+    await container.read(callAvailabilityProvider.notifier).refresh();
+
+    await tester.tap(find.text('Appeler').first);
+    await settle(tester);
+    await tester.tap(find.text('Appeler').last);
+    await settle(tester);
+    await settle(tester);
+
+    expect(app.external.calls, ['+22370000001']);
+    expect(app.chatApi.calls, contains('open:order-1:CUSTOMER'));
+    expect(app.callApi.requests, contains('start:customer-chat'));
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('opens the chat with the restaurant, and after pickup with the customer', (tester) async {

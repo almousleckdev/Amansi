@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../models/chat_message.dart';
 import 'english_chat_strings.dart';
 import 'french_chat_strings.dart';
 
@@ -50,8 +51,22 @@ abstract class ChatStrings {
   String get deleteConversationMessage;
   String get deleteFailed;
   String get noOrderToChat;
+  String get call;
+  String get callBack;
+  String get outgoingCall;
+  String get incomingCall;
+  String get missedCall;
+  String get callAnswered;
+  String get callRejected;
+  String get callNoAnswer;
+  String get callFailed;
   String pastOrders(int count);
   String orderLabel(String reference);
   String shortDate(DateTime date);
   String longDate(DateTime date);
+
+  String callTitle(ChatMessage message) {
+    if (message.isMissedCall) return missedCall;
+    return message.mine ? outgoingCall : incomingCall;
+  }
 }

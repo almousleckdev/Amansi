@@ -144,7 +144,7 @@ public class MessageService {
             : java.util.Optional.<OrderChatContext>empty();
         var message = new Message(
             UUID.randomUUID(), conversationId, sequence, actor.party(), actor.accountId(), command.clientMessageId(),
-            command.kind(), bodyOf(command), imageUrl, voice, now, about.map(OrderChatContext::orderId).orElse(null),
+            command.kind(), bodyOf(command), imageUrl, voice, null, now, about.map(OrderChatContext::orderId).orElse(null),
             about.map(OrderChatContext::reference).orElse(null));
         messages.insert(message);
         states.advanceRead(conversationId, actor.party(), sequence);

@@ -1,5 +1,4 @@
 import 'package:amansi_crash/amansi_crash.dart';
-import 'package:amansi_push/amansi_push.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -8,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'app/app.dart';
+import 'core/calls/rider_background_messages.dart';
+import 'core/calls/rider_call_overrides.dart';
 import 'core/chat/rider_chat_overrides.dart';
 import 'core/config/env_config.dart';
 import 'core/providers/env_config_provider.dart';
@@ -20,7 +21,7 @@ Future<void> main() async {
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  FirebaseMessaging.onBackgroundMessage(ringInBackground);
+  FirebaseMessaging.onBackgroundMessage(receiveRiderMessageInBackground);
 
   final crashReporter = CrashlyticsReporter();
   await crashReporter.configure(enabled: kReleaseMode);
@@ -30,7 +31,7 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
-      overrides: [envConfigProvider.overrideWithValue(envConfig), ...riderChatOverrides()],
+      overrides: [envConfigProvider.overrideWithValue(envConfig), ...riderChatOverrides(), ...riderCallOverrides()],
       child: const RiderApp(),
     ),
   );

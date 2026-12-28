@@ -3980,18 +3980,6 @@ abstract class AppLocalizations {
   /// **'Appeler le livreur'**
   String get trackingCallRider;
 
-  /// No description provided for @trackingSmsRider.
-  ///
-  /// In fr, this message translates to:
-  /// **'Envoyer un SMS'**
-  String get trackingSmsRider;
-
-  /// No description provided for @trackingSmsFailed.
-  ///
-  /// In fr, this message translates to:
-  /// **'Impossible d\'ouvrir les messages'**
-  String get trackingSmsFailed;
-
   /// No description provided for @trackingExpediteSent.
   ///
   /// In fr, this message translates to:

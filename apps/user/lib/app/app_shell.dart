@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:amansi_calls/amansi_calls.dart';
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_push/amansi_push.dart';
@@ -75,39 +76,41 @@ class _AppShellState extends ConsumerState<AppShell> with PeriodicRefresh<AppShe
       onTap: reactions.onTap,
       child: ChatConnectionScope(
         enabled: signedIn,
-        child: _withArrivalAlert(
-          enabled: signedIn && pushAllowed,
-          child: Scaffold(
-            body: Stack(
-              children: [
-                IndexedStack(index: tab.index, children: _screens),
-                Positioned(
-                  left: AmansiSpacing.m,
-                  right: AmansiSpacing.m,
-                  bottom: AmansiSpacing.m,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      if (_tabsWithCart.contains(tab)) const FloatingCart(),
-                      if (_tabsWithActiveOrder.contains(tab)) ...[
-                        const SizedBox(height: AmansiSpacing.s),
-                        const ActiveOrderBanner(),
+        child: CallPermissionPrompt(
+          child: _withArrivalAlert(
+            enabled: signedIn && pushAllowed,
+            child: Scaffold(
+              body: Stack(
+                children: [
+                  IndexedStack(index: tab.index, children: _screens),
+                  Positioned(
+                    left: AmansiSpacing.m,
+                    right: AmansiSpacing.m,
+                    bottom: AmansiSpacing.m,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        if (_tabsWithCart.contains(tab)) const FloatingCart(),
+                        if (_tabsWithActiveOrder.contains(tab)) ...[
+                          const SizedBox(height: AmansiSpacing.s),
+                          const ActiveOrderBanner(),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-              ],
-            ),
-            bottomNavigationBar: AmansiNavBar(
-              currentIndex: tab.index,
-              onTap: (index) => ref.read(shellTabProvider.notifier).state = ShellTab.values[index],
-              items: [
-                AmansiNavItem(icon: AmansiIcons.home, label: l10n.homeTabLabel),
-                AmansiNavItem(icon: AmansiIcons.explore, label: l10n.exploreTabLabel),
-                AmansiNavItem(icon: AmansiIcons.orders, label: l10n.ordersTabLabel),
-                AmansiNavItem(icon: AmansiIcons.profile, label: l10n.profileTabLabel),
-              ],
+                ],
+              ),
+              bottomNavigationBar: AmansiNavBar(
+                currentIndex: tab.index,
+                onTap: (index) => ref.read(shellTabProvider.notifier).state = ShellTab.values[index],
+                items: [
+                  AmansiNavItem(icon: AmansiIcons.home, label: l10n.homeTabLabel),
+                  AmansiNavItem(icon: AmansiIcons.explore, label: l10n.exploreTabLabel),
+                  AmansiNavItem(icon: AmansiIcons.orders, label: l10n.ordersTabLabel),
+                  AmansiNavItem(icon: AmansiIcons.profile, label: l10n.profileTabLabel),
+                ],
+              ),
             ),
           ),
         ),

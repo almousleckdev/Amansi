@@ -71,6 +71,7 @@ reviews
 booking                 (table reservations: customer requests, restaurant accepts or declines, guests-per-slot capacity)
 notifications
 chat
+calls                    (customer–rider voice calls: lifecycle, limits, history entry, LiveKit rooms behind the `VoiceRooms` port, ringing behind `CallRinger`; switched off until the last part is released)
 addresses-geo
 wishlist
 storefront               (read-only customer browsing: composes vendor-management and catalog queries; no aggregates or tables)
@@ -135,6 +136,9 @@ is the relay that turns a Redis message into a broker message.
 Dependency direction: `chat` -> `platform.realtime`, `deliverydispatch` -> `platform.realtime`,
 `identityinfrastructure` -> `platform.realtime` (to implement `SocketSessionVerifier`). Never the
 reverse. `ModularityTests` verifies it.
+
+`calls` -> `chat` (`ConversationCallAccess` decides who may call, `ConversationCallLog` stores the finished
+call) and `calls` -> `cartordering` (the order has ended). It also uses `notifications` (`CallPushService` rings a phone) and the chat socket scope for its own live topic. Neither `chat` nor `notifications` depends on `calls`.
 
 ## 5. Shared Kernel Scope
 

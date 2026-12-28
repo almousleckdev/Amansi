@@ -19,6 +19,10 @@ class PushTap {
     ringFor: Duration(seconds: int.tryParse(data['ringSeconds'] as String? ?? '') ?? 0),
   );
 
+  static const _callTypes = {'INCOMING_CALL', 'CALL_ENDED'};
+
+  static bool isCall(Map<String, dynamic> data) => _callTypes.contains(data['type']);
+
   final String type;
   final String? notificationId;
   final String? conversationId;

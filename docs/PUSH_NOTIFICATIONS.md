@@ -6,10 +6,17 @@ Status: customer and rider apps, and the vendor and admin web panels (confirmed 
 
 1. The app asks for notification permission after login, gets its Firebase token and registers it:
    `PUT /api/v1/customer/devices/push-token` or `PUT /api/v1/driver/devices/push-token` with `{token, platform, locale}`.
-2. The backend keeps one token per account in `notifications.device_token` (V80). A new registration replaces the old one, and a token that moves to another account is removed from the first. Logging out calls `DELETE` on the same path.
+2. The backend keeps one token per account in `notifications.device_token` (V80). A new registration replaces the old one, and a token that moves to another account is removed from the first. Logging out calls `DELETE` on the same path. The phone that rings for voice calls is kept apart in `notifications.call_device` (V95), see `docs/DOMAIN_MODEL.md` §26; removing the push token removes it too.
 3. Every notification recorded for a customer or rider (`NotificationPublisher`) is also sent through Firebase after the transaction commits. A token Firebase reports as unregistered is deleted. A push failure never affects the stored notification.
 4. The text comes from `PushMessageCatalog` in French or English by the device locale (French by default). It never contains names, addresses, references, reasons or amounts. The data payload carries only `type` and `notificationId`.
 5. A tap opens the notifications screen, or the home tab for a delivery offer. A push received while the app is open refreshes the unread count and the lists.
+
+## Voice calls in the apps
+
+- `INCOMING_CALL` and `CALL_ENDED` are never shown as ordinary notifications. On Android they arrive as Firebase data messages: a closed app shows the system call notice from its background handler, and declining there tells the backend without opening the app.
+- On iPhone the call arrives as a VoIP push and is shown with Apple's call screen by the small plugin in `packages/calls/ios`. The app registers for it only while signed in with notifications on. The Flutter engine therefore starts at launch (`AppDelegate`), also without a window.
+- The phone is registered on `devices/call-token` after sign-in. An iPhone reports `SANDBOX` or `PRODUCTION` from its own signing profile.
+- iPhone sign-in tokens are readable after the first unlock since the restart, so a call can be answered on a locked phone. Tokens saved by an older version are moved once.
 
 ## Web panels (vendor and admin)
 

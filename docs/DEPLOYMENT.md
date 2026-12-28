@@ -67,6 +67,12 @@ The `prod` profile refuses to start while the JWT secret or a database password 
 
 Stripe webhook endpoint: `https://<backend domain>/api/v1/payments/webhooks/stripe`; set `STRIPE_WEBHOOK_SECRET` from that endpoint.
 
+Voice calls (LiveKit Cloud): set `AMANSI_LIVEKIT_URL` (starts with `wss://`), `AMANSI_LIVEKIT_API_KEY` and `AMANSI_LIVEKIT_API_SECRET` together, or none of them: with only some, the backend refuses to start. Use a separate LiveKit project for each environment. In the project, switch off "Automatically create rooms on participant join" and add the webhook `https://<backend domain>/api/v1/webhooks/livekit`, signed with the same API key. Calls stay off until `AMANSI_CALLS_ENABLED=true`; do not set it before the apps can call.
+
+Switching calls on, in this order: (1) set the LiveKit and Apple push values, (2) publish both apps, (3) set `AMANSI_CALLS_ENABLED=true`, (4) after most people have updated, set `AMANSI_HIDE_PHONE_NUMBERS=true`. From step 4 the customer and the rider no longer receive each other's number, and an app that was not updated can no longer call by phone. Setting it back to `false` undoes step 4. Do not switch calls off while numbers are hidden: the two could then only write to each other.
+
+Ringing on an iPhone: set `AMANSI_APNS_KEY` (the content of the `.p8` file, line breaks may be written as `\n`), `AMANSI_APNS_KEY_ID` and `AMANSI_APNS_TEAM_ID` together, or none of them: with only some, or with an unreadable key, the backend refuses to start. Without them an iPhone cannot be called, Android still can. The key must allow Sandbox and Production. Android ringing uses the Firebase credentials already set.
+
 ## Domain and services
 
 The domain is `naddinaexpress.com`, bought and managed on Railway. Each service has its own custom domain, a DNS record on the Railway DNS page, and the target port that its deploy log prints (`8080` for all of them).

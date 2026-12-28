@@ -1,6 +1,8 @@
+import 'package:amansi_calls/amansi_calls.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/calls/customer_call_scope.dart';
 import '../core/providers/locale_provider.dart';
 import '../core/providers/root_navigator_key_provider.dart';
 import '../features/user_auth/presentation/screens/splash_screen.dart';
@@ -12,15 +14,18 @@ class CustomerApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(localeProvider).value;
-    return MaterialApp(
-      navigatorKey: ref.watch(rootNavigatorKeyProvider),
-      title: 'Naddina',
-      debugShowCheckedModeBanner: false,
-      theme: AmansiTheme.material(),
-      locale: locale ?? const Locale('fr'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: const SplashScreen(),
+    return CustomerCallScope(
+      child: MaterialApp(
+        navigatorKey: ref.watch(rootNavigatorKeyProvider),
+        title: 'Naddina',
+        debugShowCheckedModeBanner: false,
+        theme: AmansiTheme.material(),
+        locale: locale ?? const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => CallOverlay(child: child ?? const SizedBox.shrink()),
+        home: const SplashScreen(),
+      ),
     );
   }
 }

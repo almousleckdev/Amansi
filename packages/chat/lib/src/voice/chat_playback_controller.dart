@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/chat_message.dart';
+import '../state/chat_audio_busy_provider.dart';
 import 'chat_playback_state.dart';
 import 'chat_recording_controller.dart';
 import 'chat_voice_player.dart';
@@ -14,6 +15,9 @@ class ChatPlaybackController extends AutoDisposeNotifier<ChatPlaybackState> {
   @override
   ChatPlaybackState build() {
     _player = ref.watch(chatVoicePlayerProvider);
+    ref.listen(chatAudioBusyProvider, (_, busy) {
+      if (busy) unawaited(stop());
+    });
     final subscriptions = <StreamSubscription<void>>[
       _player.positions.listen((position) {
         if (state.playing) state = state.copyWith(position: position);
@@ -30,7 +34,7 @@ class ChatPlaybackController extends AutoDisposeNotifier<ChatPlaybackState> {
 
   Future<void> toggle(ChatMessage message) async {
     final voice = message.voice;
-    if (voice == null || ref.read(chatRecordingProvider) != null) return;
+    if (voice == null || ref.read(chatAudioBusyProvider) || ref.read(chatRecordingProvider) != null) return;
     final key = message.clientMessageId;
     if (state.messageKey == key && !state.failed) {
       final playing = !state.playing;

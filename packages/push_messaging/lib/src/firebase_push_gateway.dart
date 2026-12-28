@@ -56,7 +56,12 @@ class FirebasePushGateway implements PushGateway {
   }
 
   @override
-  Stream<PushTap> get arrivals => FirebaseMessaging.onMessage.map(_tapOf);
+  Stream<PushTap> get arrivals =>
+      FirebaseMessaging.onMessage.where((message) => !PushTap.isCall(message.data)).map(_tapOf);
+
+  @override
+  Stream<Map<String, dynamic>> get callArrivals =>
+      FirebaseMessaging.onMessage.map((message) => message.data).where(PushTap.isCall);
 
   @override
   Future<void> deleteToken() async {

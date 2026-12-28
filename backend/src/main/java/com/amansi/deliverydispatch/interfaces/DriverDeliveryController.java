@@ -29,16 +29,19 @@ public class DriverDeliveryController {
 
     private final DriverDeliveryService service;
     private final CompletionFailureTranslator completionFailures;
+    private final ContactNumbers numbers;
 
-    public DriverDeliveryController(DriverDeliveryService service, CompletionFailureTranslator completionFailures) {
+    public DriverDeliveryController(
+            DriverDeliveryService service, CompletionFailureTranslator completionFailures, ContactNumbers numbers) {
         this.service = service;
         this.completionFailures = completionFailures;
+        this.numbers = numbers;
     }
 
     @GetMapping("/current")
     public ResponseEntity<DeliveryResponse> current() {
         return service.currentDelivery(currentDriverId())
-            .map(view -> ResponseEntity.ok(DeliveryResponse.from(view)))
+            .map(view -> ResponseEntity.ok(DeliveryResponse.from(view, numbers)))
             .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
@@ -52,7 +55,7 @@ public class DriverDeliveryController {
 
     @GetMapping("/{deliveryId}")
     public DeliveryResponse get(@PathVariable UUID deliveryId) {
-        return DeliveryResponse.from(service.delivery(currentDriverId(), deliveryId));
+        return DeliveryResponse.from(service.delivery(currentDriverId(), deliveryId), numbers);
     }
 
     @DeleteMapping("/{deliveryId}/history")
@@ -63,7 +66,7 @@ public class DriverDeliveryController {
 
     @PostMapping("/{deliveryId}/advance")
     public DeliveryResponse advance(@PathVariable UUID deliveryId, @Valid @RequestBody AdvanceDeliveryRequest request) {
-        return DeliveryResponse.from(service.advance(currentDriverId(), deliveryId, request.expectedStatus()));
+        return DeliveryResponse.from(service.advance(currentDriverId(), deliveryId, request.expectedStatus()), numbers);
     }
 
     @PostMapping("/{deliveryId}/complete")
@@ -71,7 +74,7 @@ public class DriverDeliveryController {
         var driverId = currentDriverId();
         var result = service.complete(driverId, deliveryId, request.code());
         completionFailures.requireDelivered(result);
-        return DeliveryResponse.from(service.delivery(driverId, deliveryId));
+        return DeliveryResponse.from(service.delivery(driverId, deliveryId), numbers);
     }
 
     @PostMapping("/{deliveryId}/release")

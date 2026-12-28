@@ -2236,12 +2236,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackingCallRider => 'Call the rider';
 
   @override
-  String get trackingSmsRider => 'Send an SMS';
-
-  @override
-  String get trackingSmsFailed => 'Could not open messages';
-
-  @override
   String get trackingExpediteSent => 'The restaurant knows you are in a hurry';
 
   @override

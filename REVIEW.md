@@ -753,6 +753,69 @@ Spec: `docs/superpowers/specs/2026-12-27-order-alerts-and-voice-messages-design.
 - **Limits:** a browser stays silent until the person has clicked once in the page, and the French voice depends on the voices installed. Speech on an iPad is not verified.
 - **Found in review and fixed before delivery:** a change to the delivery milestone event that did not compile (hidden by stale compiled files), a ring that could outlast its offer without network, a double tap that sent a recording twice, a stuck browser voice that silenced later announcements.
 
+### Customer and rider phone numbers (2026-12-28)
+
+| ID | Severity | Defect | Planned fix | Status |
+|---|---|---|---|---|
+| PRIV-101 | Medium | The assigned rider receives the recipient's full phone number (`DropoffResponse.recipientPhone`) and the customer receives the rider's (`DriverSummaryResponse.phoneNumber`); both apps open the phone dialer or SMS with it | Masked numbers and in-app calls: `docs/superpowers/specs/2026-12-28-in-app-voice-calls-design.md` | **Open**: built 2026-12-28 behind `AMANSI_HIDE_PHONE_NUMBERS`, off by default. Closed only when it is on in production |
+
+Found by reading the code, not by a test. An offer that is not accepted yet does not carry the number (`DropoffResponse.coarseFrom`).
+
+### Voice calls, part 1: backend rules (2026-12-28)
+
+The `calls` module exists and is switched off (`amansi.calls.enabled=false`). PRIV-101 stays open. Checks run: the full backend test suite in three parallel groups, 2499 passed, 0 failed; `./mvnw verify -DskipTests` succeeded. Not verified: sound, ringing and phones (later parts).
+
+Known limits: a call started in the same milliseconds as the delivery can ring for up to 45 seconds, but it can never be answered. After the first stored call, the backend must not be rolled back to a version that does not know `CALL` messages.
+
+### Voice calls, part 2: LiveKit rooms (2026-12-28)
+
+Rooms, join keys, signed LiveKit events and closing on time exist and are switched off. PRIV-101 stays open. Checks run: all 2555 backend tests passed in groups (767, 935 and 853); the group of 853 was run again after one new test failed because its own 0.3 second time limit was too short on a busy machine, and only that test was changed. `./mvnw verify -DskipTests` succeeded. An independent review found no critical problem; its important finding and three smaller ones are fixed (`CallRoomJobTests`, `VoiceCallTests`, `CallJoinIntegrationTests`). Not verified: the real LiveKit service, its webhook, sound and phones.
+
+Known limits: the 180 seconds start when the second person reaches the room, a moment before sound; a lost "left" event leaves a silent call open until the limit; if LiveKit is down, an account deletion can forget a room that still has to be closed; a call hung up in its first 20 seconds after a lost event is shown as failed. If the webhook address is wrong in LiveKit, every call shows "connecting" for 20 seconds, so its delivery must be checked in the real trial.
+
+### Voice calls, part 3: ringing (2026-12-28)
+
+The backend can ring the other phone (Firebase for Android, Apple VoIP push for iPhone), stop the ringing and send live call updates. Still switched off. PRIV-101 stays open. An independent review found no critical problem. Its four important findings are fixed: a slow Redis delayed the end of other calls, call events were stored and could be repeated later, a phone whose sign-in was replaced kept ringing, and Firebase had no time limit. Three smaller ones are fixed too. With the old faults put back, 13 tests fail (`CallAnnouncerTests`, `CallRingingIntegrationTests`, `CallPushServiceTests`, `ApplePushClientTests`, `PushConfigurationTests`, `CallDeviceEndpointsIntegrationTests`, `RedisTimeoutTests`). Checks run on the final code: all 2611 backend tests passed in three groups (877, 799 and 935); `./mvnw verify -DskipTests` succeeded.
+
+Changed for the whole backend: a Redis command now fails after 3 seconds (before: 60), and a Firebase connection or read after 5 seconds (before: no limit).
+
+Not verified: a real push to Apple or Firebase, and phones. Known limits: two accounts that register the same phone token at the same instant can give one of them a `409`; Android counts as able to ring even when Firebase is not configured on the server; a sign-out without internet does not reach the backend, so the app must cancel its own registration (part 4).
+
+### Voice calls, part 4: the apps (2026-12-28)
+
+Call button, call history, call screens and native ringing exist in the customer and rider apps (`packages/calls`). Still switched off by the backend. PRIV-101 stays open: the phone and SMS buttons are removed in the last part.
+
+An independent review found one critical and five important problems, all changed: the iPhone sound system was used before it existed, so every iPhone call would have failed; a mute pressed while connecting was lost; two people calling at once lost the call; the microphone question could come too late on a locked phone; one failed request at start left a phone without calls; a call taken up after a restart had no sound on iPhone. Regression tests failed first and pass now (`room_call_audio_test.dart`, `call_controller_test.dart`, `call_scope_test.dart`, `call_registration_test.dart`, `call_permission_prompt_test.dart`). The first one is only proven for the order of the steps; the real iPhone sound needs a phone.
+
+Changed outside calls, for human review:
+- **Login storage on iPhone** (`auth_token_store.dart`, both apps): tokens are readable after the first unlock since a restart instead of only while unlocked, so a call can be answered on a locked phone. An older login is moved once; signing out deletes both kinds (`auth_token_store_test.dart`).
+- **iPhone start** (`AppDelegate.swift`, `SceneDelegate.swift`): the Flutter engine starts at launch, also without a window. Maps, payment return links and social sign-in must be tried again on an iPhone.
+- **Permissions:** background modes `voip` and `audio` on iPhone; phone-call and microphone services and full-screen calls on Android.
+
+Checks run: `flutter test` in `packages/calls` 68, `packages/chat` 129, `packages/push_messaging` 28, `packages/realtime` 13, `packages/design_system` 321, `apps/user` 1027, `apps/rider` 386, all passed; analyzers clean in `calls`, `design_system` and both apps; the Swift code type-checks; the Android manifests merge with the call library. Not verified: an app build, real phones, real sound, real pushes, GitHub CI.
+
+Known limits: with the Android app closed, a push that arrives late can ring up to 45 s; a login that expires during a call leaves the other person waiting up to 20 s (45 s while ringing); Bluetooth headsets on Android 12 and later may not be used; the login storage change is written in both apps because they share no storage package; CI does not run the tests of `calls` and `realtime`.
+
+### Voice calls, part 5: hidden numbers (2026-12-28)
+
+With `AMANSI_HIDE_PHONE_NUMBERS=true` the rider and the customer no longer receive each other's number (PRIV-101). `HiddenPhoneNumbersIntegrationTests` checks every step of a delivery, the history, the tracking and the admin answer; it failed while hiding was deliberately disabled. The admin panel has its own response type (`AdminDropoffResponse`). The apps call inside Naddina from the order screens; the SMS code is removed; a hidden number is never handed to the phone dialer (`order_call_test.dart`).
+
+Known limits: numbers stay visible until the switch is on; numbers already stored on a phone or typed into a chat or a delivery note are not hidden; a person with notifications off can neither be called nor call in the app, so once numbers are hidden that person can only write; the call rings the account that ordered, not another recipient.
+
+An independent review found no path that leaks or dials a hidden number. Its three important findings are fixed with tests that failed first: a slow network could keep the call screen open without end (now 10 seconds, then the ordinary call is offered), an unreadable server answer did the same (now closed and reported), and a person who refused the microphone was not offered an ordinary call.
+
+Open minors: support is offered after an unanswered or failed call, not when the call cannot start; with the person's own notifications off and numbers hidden, the message does not say why; nothing warns at startup when numbers are hidden while calls are off; a foreign number shows one digit of its country code; no test pins the default of the switch, nor the call choice on the rider's navigation screen.
+
+Checks run on 2026-12-28: `packages/calls` 85, `apps/user` 1,027, `apps/rider` 390, `design_system` 321, `chat` 129, `push_messaging` 28, `realtime` 13, analyzers clean; backend 2,617 (`./mvnw test`, all passed). Not verified: app builds, real phones, GitHub CI.
+
+### Scheduled jobs share one thread (2026-12-28)
+
+| ID | Severity | Defect | Planned fix | Status |
+|---|---|---|---|---|
+| ARCH-101 | Medium | Every `@Scheduled` job runs on one thread, because the two real-time schedulers stop Spring Boot from creating its own pool. `PaymentReconcilerJob` calls Stripe on that thread without a timeout of ours, so a slow Stripe answer delays offer expiry, order timeouts and event resubmission | A separate pool for the jobs, and a Stripe timeout | **Open** for the existing jobs. The voice call job has its own scheduler (`CallSchedulingConfiguration`, test `CallTimeoutSchedulingTests`) |
+
+Found by an independent review of the voice call code, by reading the code and the Spring sources.
+
 ### Sign-in, delivery area and messages (2026-12-28)
 
 | ID | Severity | Defect | Fix | Regression test |
@@ -766,7 +829,7 @@ Spec: `docs/superpowers/specs/2026-12-27-order-alerts-and-voice-messages-design.
 - **Controls when accounts join:** the SMS code is checked first; only an account without a verified phone can be absorbed; a blocked account and an account with a different Google or Apple identity are refused.
 - **Residual risk:** whoever receives the SMS code of a number can link their Google or Apple account to it and keep access later. The same code already opened the account before this change. The owner is not notified of the link.
 - **Checks run on 2026-12-28:** backend `./mvnw test` 2435 passed; `flutter test` in `apps/rider` 378, `packages/design_system` 321, `packages/chat` 118, `packages/env_config` 8, all passed; `apps/user` 1016 passed and 3 new tests failed on a wrong wait in the test, corrected and passing in a rerun of `test/features/user_auth` (41); analyzers clean. No real Google or Apple sign-in, no iOS build and no real phone.
-- **Restaurant delivery radius removed (2026-12-28):** gone from the API, the vendor panel, the admin panel and the website. The unused column `vendormanagement.location.delivery_radius_meters` stays with a default (`V91`) so a rollback is safe. Deploy the backend before the web apps: the old backend refuses a location without a radius. Checks: `web/vendor` 633, `web/admin` 444 and `web/amansi` 20 tests passed, `tsc` and `eslint` clean; the full backend suite was still running when this was written, and no web production build was run.
+- **Restaurant delivery radius removed (2026-12-28):** gone from the API, the vendor panel, the admin panel and the website. The unused column `vendormanagement.location.delivery_radius_meters` stays with a default (`V91`) so a rollback is safe. Deploy the backend before the web apps: the old backend refuses a location without a radius. Checks: `web/vendor` 633, `web/admin` 444 and `web/amansi` 20 tests passed, `tsc` and `eslint` clean; backend `./mvnw test` 2435 passed; no web production build was run.
 
 ### Mobile interface pass (2026-12-24)
 

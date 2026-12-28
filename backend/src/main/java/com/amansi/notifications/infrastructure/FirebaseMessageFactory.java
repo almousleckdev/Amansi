@@ -26,6 +26,9 @@ final class FirebaseMessageFactory {
     }
 
     static Message messageFor(String token, PushPlatform platform, PushMessage message) {
+        if (message.kind() == PushAlertKind.SILENT) {
+            return toAndroidWithoutText(token, message);
+        }
         return switch (platform) {
             case WEB -> toWeb(token, message);
             case ANDROID -> toAndroid(token, message);
@@ -63,6 +66,17 @@ final class FirebaseMessageFactory {
             .setNotification(alertOf(message))
             .putAllData(message.data())
             .setAndroidConfig(android.build())
+            .build();
+    }
+
+    private static Message toAndroidWithoutText(String token, PushMessage message) {
+        return Message.builder()
+            .setToken(token)
+            .putAllData(message.data())
+            .setAndroidConfig(AndroidConfig.builder()
+                .setPriority(AndroidConfig.Priority.HIGH)
+                .setTtl(message.timeToLiveSeconds() * 1000L)
+                .build())
             .build();
     }
 

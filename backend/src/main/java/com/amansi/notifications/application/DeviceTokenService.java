@@ -1,5 +1,6 @@
 package com.amansi.notifications.application;
 
+import com.amansi.notifications.domain.CallDeviceRepository;
 import com.amansi.notifications.domain.DeviceToken;
 import com.amansi.notifications.domain.DeviceTokenRepository;
 import com.amansi.notifications.domain.PushPlatform;
@@ -13,10 +14,12 @@ import java.util.UUID;
 public class DeviceTokenService {
 
     private final DeviceTokenRepository tokens;
+    private final CallDeviceRepository callDevices;
     private final Clock clock;
 
-    public DeviceTokenService(DeviceTokenRepository tokens, Clock clock) {
+    public DeviceTokenService(DeviceTokenRepository tokens, CallDeviceRepository callDevices, Clock clock) {
         this.tokens = tokens;
+        this.callDevices = callDevices;
         this.clock = clock;
     }
 
@@ -33,5 +36,6 @@ public class DeviceTokenService {
     @Transactional
     public void unregister(UUID accountId) {
         tokens.deleteByAccountId(accountId);
+        callDevices.deleteByAccountId(accountId);
     }
 }

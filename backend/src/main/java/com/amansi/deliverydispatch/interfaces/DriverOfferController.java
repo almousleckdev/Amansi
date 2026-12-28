@@ -20,10 +20,12 @@ public class DriverOfferController {
 
     private final DriverDeliveryService deliveries;
     private final DispatchService dispatch;
+    private final ContactNumbers numbers;
 
-    public DriverOfferController(DriverDeliveryService deliveries, DispatchService dispatch) {
+    public DriverOfferController(DriverDeliveryService deliveries, DispatchService dispatch, ContactNumbers numbers) {
         this.deliveries = deliveries;
         this.dispatch = dispatch;
+        this.numbers = numbers;
     }
 
     @GetMapping("/current")
@@ -37,7 +39,7 @@ public class DriverOfferController {
     public DeliveryResponse accept(@PathVariable UUID offerId) {
         var driverId = currentDriverId();
         var task = dispatch.acceptOffer(driverId, offerId);
-        return DeliveryResponse.from(deliveries.delivery(driverId, task.id()));
+        return DeliveryResponse.from(deliveries.delivery(driverId, task.id()), numbers);
     }
 
     @PostMapping("/{offerId}/decline")

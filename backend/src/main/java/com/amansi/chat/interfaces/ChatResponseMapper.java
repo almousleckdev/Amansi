@@ -17,10 +17,13 @@ class ChatResponseMapper {
     MessageResponse message(MessageView view) {
         var message = view.message();
         var voice = message.voice();
+        var call = message.call();
         return new MessageResponse(
             message.id(), message.conversationId(), message.sequence(), message.sender().role().name(), view.mine(),
             message.kind().name(), message.body(), message.imageUrl(),
             voice == null ? null : voice.url(), voice == null ? null : voice.duration().toMillis(),
+            call == null ? null : call.outcome().name(),
+            call == null || call.duration() == null ? null : call.duration().toMillis(),
             message.createdAt(), message.clientMessageId(),
             view.status() == null ? null : view.status().name(), message.orderReference());
     }

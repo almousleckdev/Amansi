@@ -23,7 +23,6 @@ class FakeExternalActions implements ExternalActions {
 
   final bool canOpen;
   final List<String> calls = [];
-  final List<String> messaged = [];
   final List<MapDestination> directions = [];
   final List<String> shared = [];
   final List<({Uint8List bytes, String fileName, String text})> sharedImages = [];
@@ -33,12 +32,6 @@ class FakeExternalActions implements ExternalActions {
   @override
   Future<bool> call(String phoneNumber) async {
     calls.add(phoneNumber);
-    return canOpen;
-  }
-
-  @override
-  Future<bool> sendSms(String phoneNumber) async {
-    messaged.add(phoneNumber);
     return canOpen;
   }
 

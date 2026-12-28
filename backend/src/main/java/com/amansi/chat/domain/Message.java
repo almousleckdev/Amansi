@@ -16,6 +16,7 @@ public record Message(
     @Nullable String body,
     @Nullable String imageUrl,
     @Nullable VoiceNote voice,
+    @Nullable CallNote call,
     Instant createdAt,
     @Nullable UUID orderId,
     @Nullable String orderReference) {
@@ -31,6 +32,9 @@ public record Message(
         }
         if ((kind == MessageKind.VOICE) != (voice != null)) {
             throw new IllegalArgumentException("a voice message, and only a voice message, needs a recording");
+        }
+        if ((kind == MessageKind.CALL) != (call != null)) {
+            throw new IllegalArgumentException("a call entry, and only a call entry, describes a call");
         }
         if (body != null && body.length() > MAX_BODY_LENGTH) {
             throw new IllegalArgumentException("a message can be at most " + MAX_BODY_LENGTH + " characters");

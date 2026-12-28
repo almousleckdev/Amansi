@@ -16,6 +16,8 @@ public record MessageResponse(
     @Nullable String imageUrl,
     @Nullable String voiceUrl,
     @Nullable Long voiceDurationMs,
+    @Nullable String callOutcome,
+    @Nullable Long callDurationMs,
     Instant createdAt,
     UUID clientMessageId,
     @Nullable String status,

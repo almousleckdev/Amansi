@@ -30,7 +30,7 @@ class _ChatConnectionScopeState extends ConsumerState<ChatConnectionScope> with 
     _socket = ref.read(chatSocketProvider);
     WidgetsBinding.instance.addObserver(this);
     _incoming = _socket.events
-        .where((event) => event.type == ChatEventType.message && event.message?.mine == false)
+        .where((event) => event.type == ChatEventType.message && (event.message?.needsAttention ?? false))
         .listen(_onIncoming);
     if (widget.enabled) unawaited(_socket.start());
   }

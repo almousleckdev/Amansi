@@ -21,6 +21,8 @@
 	<array>
 		<string>location</string>
 		<string>remote-notification</string>
+		<string>voip</string>
+		<string>audio</string>
 	</array>
 	<key>GMSApiKey</key>
 	<string>$(GOOGLE_MAPS_API_KEY)</string>
@@ -42,7 +44,7 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Naddina needs access to your photos so you can choose your documents or a photo to send in a chat.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Naddina uses your microphone to record the voice messages you send in a chat.</string>
+	<string>Naddina uses your microphone to record voice messages and to talk during calls in a chat.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Naddina uses your location to provide delivery navigation and real-time order tracking.</string>
 
@@ -86,8 +88,6 @@
 					<string>flutter</string>
 					<key>UISceneDelegateClassName</key>
 					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
-					<key>UISceneStoryboardFile</key>
-					<string>Main</string>
 				</dict>
 			</array>
 		</dict>
@@ -96,8 +96,6 @@
 	<true/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
-	<key>UIMainStoryboardFile</key>
-	<string>Main</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

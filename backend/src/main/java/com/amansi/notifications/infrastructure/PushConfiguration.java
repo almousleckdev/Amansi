@@ -19,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 class PushConfiguration {
 
     private static final String APP_NAME = "amansi-push";
+    private static final int TIMEOUT_MILLIS = 5_000;
 
     @Bean
     PushSender pushSender(
@@ -28,13 +29,21 @@ class PushConfiguration {
             return new LoggingPushSender();
         }
         try (var credentials = credentialsStream(credentialsJson, credentialsPath)) {
-            var options = FirebaseOptions.builder().setCredentials(GoogleCredentials.fromStream(credentials)).build();
+            var options = optionsFor(GoogleCredentials.fromStream(credentials));
             var app = FirebaseApp.getApps().stream().filter(existing -> APP_NAME.equals(existing.getName())).findFirst()
                 .orElseGet(() -> FirebaseApp.initializeApp(options, APP_NAME));
             return new FirebasePushSender(FirebaseMessaging.getInstance(app));
         } catch (IOException failure) {
             throw new IllegalStateException("the Firebase credentials could not be read", failure);
         }
+    }
+
+    static FirebaseOptions optionsFor(GoogleCredentials credentials) {
+        return FirebaseOptions.builder()
+            .setCredentials(credentials)
+            .setConnectTimeout(TIMEOUT_MILLIS)
+            .setReadTimeout(TIMEOUT_MILLIS)
+            .build();
     }
 
     private InputStream credentialsStream(String credentialsJson, String credentialsPath) throws IOException {

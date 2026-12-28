@@ -26,7 +26,7 @@ class ChatMessageSender {
     final done = _uploads[message.clientMessageId];
     if (done != null) return done;
     final uploadId = switch (message.kind) {
-      ChatMessageKind.text => null,
+      ChatMessageKind.text || ChatMessageKind.call => null,
       ChatMessageKind.image => (await _api.uploadImage(message.conversationId, message.localImagePath!)).imageId,
       ChatMessageKind.voice => await _api.uploadVoice(message.conversationId, message.voice!),
     };
