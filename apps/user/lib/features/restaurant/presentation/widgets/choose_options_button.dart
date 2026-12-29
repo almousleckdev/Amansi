@@ -15,11 +15,11 @@ class ChooseOptionsButton extends StatelessWidget {
         onTap: onPressed,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m - 4, vertical: 6),
-          decoration: BoxDecoration(color: AmansiColors.primary, borderRadius: BorderRadius.circular(16)),
+          decoration: BoxDecoration(color: AmansiColors.accent, borderRadius: BorderRadius.circular(16)),
           child: Text(
             AppLocalizations.of(context).chooseOptionsAction,
             maxLines: 1,
-            style: const TextStyle(color: AmansiColors.surface, fontSize: 12, fontWeight: FontWeight.w600),
+            style: const TextStyle(color: AmansiColors.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
           ),
         ),
       ),

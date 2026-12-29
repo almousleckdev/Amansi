@@ -30,6 +30,7 @@ import 'package:user_app/features/restaurant/presentation/widgets/item_sheet_bod
 import 'package:user_app/features/restaurant/presentation/widgets/item_sheet_hero_gallery.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/menu_category_rail.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/more_from_vendor_row.dart';
+import 'package:user_app/features/restaurant/presentation/widgets/restaurant_top_bar.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../../../core/platform/support/fake_external_actions.dart';
@@ -470,7 +471,7 @@ void main() {
       return ((tester.widget<AnimatedContainer>(item).decoration) as BoxDecoration).color;
     }
 
-    bool selected(String group) => (railColorOf(group)?.a ?? 0) > 0;
+    bool selected(String group) => railColorOf(group) == AmansiColors.surface;
 
     expect(selected('Burgers'), isTrue);
     expect(selected('Drinks'), isFalse);
@@ -480,6 +481,51 @@ void main() {
 
     expect(selected('Drinks'), isTrue);
     expect(selected('Burgers'), isFalse);
+  });
+
+  testWidgets('the back button, the restaurant name and the tabs stay on screen while the menu scrolls', (
+    tester,
+  ) async {
+    final storefront = FakeStorefrontRepository()
+      ..menu = buildMenu(
+        menuGroups: [
+          for (var group = 1; group <= 4; group++)
+            MenuGroupDto(
+              id: 'g-$group',
+              name: 'Group $group',
+              products: [
+                for (var dish = 1; dish <= 8; dish++) buildProduct(id: 'p-$group-$dish', name: 'Dish $group-$dish'),
+              ],
+            ),
+        ],
+      );
+    await _pump(tester, _Setup(storefront: storefront));
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+    await tester.pumpAndSettle();
+
+    final bar = tester.getRect(find.byType(RestaurantTopBar));
+    final tabs = tester.getRect(find.byType(AmansiTabBar));
+    final rail = tester.getRect(find.byType(MenuCategoryRail));
+    expect(bar.top, 0);
+    expect(find.descendant(of: find.byType(RestaurantTopBar), matching: find.text('Chez Fatou')), findsOneWidget);
+    expect(tabs.top, greaterThanOrEqualTo(bar.bottom));
+    expect(rail.top, greaterThanOrEqualTo(tabs.bottom));
+
+    await tester.tap(find.byTooltip(_l10n(tester).wishlistAddAction));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip(_l10n(tester).wishlistRemoveAction), findsOneWidget);
+  });
+
+  testWidgets('the rail counts the dishes added from the menu', (tester) async {
+    await _pump(tester, _Setup());
+    final badge = find.descendant(of: find.byType(MenuCategoryRail), matching: find.byType(AmansiCountBadge));
+    expect(badge, findsNothing);
+
+    await tester.tap(find.byKey(AmansiAddButton.buttonKey));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<AmansiCountBadge>(badge).count, 1);
   });
 
   testWidgets('shows the open pill for an open restaurant', (tester) async {

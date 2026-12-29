@@ -56,6 +56,7 @@ class ItemOrderBar extends StatelessWidget {
             children: [
               AmansiQuantityStepper(
                 compact: true,
+                accent: true,
                 quantity: selection.quantity,
                 onIncrement: submitting ? null : onIncrement,
                 onDecrement: submitting || selection.quantity == 1 ? null : onDecrement,
@@ -65,6 +66,8 @@ class ItemOrderBar extends StatelessWidget {
                 child: AmansiButton(
                   label: actionLabel,
                   loading: submitting,
+                  backgroundColor: AmansiColors.accent,
+                  foregroundColor: selection.isValid ? AmansiColors.textPrimary : null,
                   onPressed: selection.isValid ? onSubmit : null,
                 ),
               ),

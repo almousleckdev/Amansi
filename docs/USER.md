@@ -1236,7 +1236,10 @@ The backend exposes only read endpoints without a token: `GET /api/v1/customer/s
 
 - `GET /api/v1/customer/storefront/locations` returns `previewProducts` for each location: up to three active dishes with a picture, in menu order. They are not presented as popular. A card without such dishes keeps its old shape.
 - Home and Explore show a "no restaurant nearby" page with a drawing, "Change address" and "Open shop".
-- Menu dishes are full-width rows: picture on the left, name and description at the top, price at the bottom left beside the button. When the quantity does not fit beside the price, the price goes above it. A dish already in the cart has the brand outline.
+- The menu follows the layout the Project Owner supplied, in our colours. A light grey category column reaches the bottom of the screen; the open category is white, and a red number shows how many of its dishes are in the cart. Dishes are plain rows without a border: large picture, bold name, one description line, then the price and the yellow + or − quantity + on the same line. The price goes above the quantity only when there is no room, for example with very large text. The name of a dish in the cart is amber.
+- While the menu scrolls, the back button, restaurant name, favourite, chat, share and tabs stay at the top.
+- The cart bar is white: basket with the number of dishes, total, and a yellow "View cart" button. It names the other restaurant when the cart belongs to one.
+- Sales counts, struck-out prices and discount labels from the reference are not shown, because the platform has no such data for a dish.
 - On the menu, a dish without options has a + button, then − quantity +; a dish with options has "Choose", which opens its page. The cart rules are unchanged: one restaurant per cart, with a question before it is replaced.
 - The dish page has chat and share buttons and shows two reviews of the restaurant, labelled as restaurant reviews, with a link to all of them.
 - Not built: a delivery time on the cards. The rule for it is open.

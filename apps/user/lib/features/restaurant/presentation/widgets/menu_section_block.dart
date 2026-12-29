@@ -11,14 +11,16 @@ class MenuSectionBlock extends StatelessWidget {
     required this.localeName,
     required this.onProductTap,
     this.productActionBuilder,
-    this.productIdsInCart = const {},
+    this.quantitiesInCart = const {},
   });
+
+  static const _side = AmansiSpacing.s + 2;
 
   final MenuSection section;
   final String localeName;
   final ValueChanged<MenuProductDto>? onProductTap;
   final Widget Function(MenuProductDto product)? productActionBuilder;
-  final Set<String> productIdsInCart;
+  final Map<String, int> quantitiesInCart;
 
   @override
   Widget build(BuildContext context) {
@@ -29,24 +31,19 @@ class MenuSectionBlock extends StatelessWidget {
         Semantics(
           header: true,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AmansiSpacing.s + 4,
-              AmansiSpacing.m - 4,
-              AmansiSpacing.s + 4,
-              AmansiSpacing.xs,
-            ),
-            child: Text(section.title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            padding: const EdgeInsets.fromLTRB(_side, AmansiSpacing.m - 4, _side, AmansiSpacing.s),
+            child: Text(section.title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
           ),
         ),
         for (final product in section.products)
           Padding(
-            padding: const EdgeInsets.fromLTRB(AmansiSpacing.s + 4, 0, AmansiSpacing.s + 4, AmansiSpacing.s),
+            padding: const EdgeInsets.fromLTRB(_side, 0, _side, AmansiSpacing.m),
             child: MenuProductTile(
               product: product,
               localeName: localeName,
               onTap: tap == null ? null : () => tap(product),
               action: productActionBuilder?.call(product),
-              inCart: productIdsInCart.contains(product.id),
+              inCart: quantitiesInCart.containsKey(product.id),
             ),
           ),
       ],

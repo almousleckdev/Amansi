@@ -10,40 +10,80 @@ class CartSummaryBar extends StatelessWidget {
   final CartDto cart;
   final String? otherRestaurantName;
 
+  void _openCart(BuildContext context) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CartScreen()));
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final localeName = Localizations.localeOf(context).languageCode;
-    const textStyle = TextStyle(color: AmansiColors.surface, fontWeight: FontWeight.w600);
     final other = otherRestaurantName;
-    return SafeArea(
-      child: AmansiTappable(
-        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CartScreen())),
-        child: Container(
-          margin: const EdgeInsets.all(AmansiSpacing.m),
-          padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: AmansiSpacing.m),
-          decoration: BoxDecoration(color: AmansiColors.primary, borderRadius: BorderRadius.circular(16)),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.s, vertical: AmansiSpacing.xs),
-                decoration: BoxDecoration(
-                  color: AmansiColors.surface.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(6),
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AmansiColors.surface,
+        border: Border(top: BorderSide(color: AmansiColors.shimmerBase)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: AmansiTappable(
+          onTap: () => _openCart(context),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: AmansiSpacing.s + 2),
+            child: Row(
+              children: [
+                Badge(
+                  backgroundColor: Colors.transparent,
+                  padding: EdgeInsets.zero,
+                  largeSize: 18,
+                  offset: const Offset(4, -4),
+                  label: AmansiCountBadge(count: cart.itemCount),
+                  child: const AmansiIcon(AmansiIcons.cart, color: AmansiColors.primary, size: 32),
                 ),
-                child: Text('${cart.itemCount}', style: textStyle),
-              ),
-              const SizedBox(width: AmansiSpacing.s),
-              Expanded(
-                child: Text(
-                  other == null ? l10n.viewCartAction.toUpperCase() : l10n.viewCartOfRestaurant(other),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textStyle,
+                const SizedBox(width: AmansiSpacing.m),
+                Expanded(
+                  flex: 2,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          cart.subtotal.format(localeName),
+                          style: const TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                            color: AmansiColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      if (other != null)
+                        Text(
+                          l10n.viewCartOfRestaurant(other),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12, color: AmansiColors.textMuted),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              Text(cart.subtotal.format(localeName), style: textStyle.copyWith(fontSize: 14)),
-            ],
+                const SizedBox(width: AmansiSpacing.s),
+                Expanded(
+                  flex: 3,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: AmansiButton(
+                      label: l10n.viewCartAction,
+                      pill: true,
+                      backgroundColor: AmansiColors.accent,
+                      foregroundColor: AmansiColors.textPrimary,
+                      onPressed: () => _openCart(context),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -10,19 +10,26 @@ class AmansiTabBar extends StatelessWidget {
     required this.labels,
     required this.selectedIndex,
     required this.onChanged,
+    this.selectedColor,
   });
 
+  static const _segmentThumb = CupertinoDynamicColor.withBrightness(
+    color: Color(0xFFFFFFFF),
+    darkColor: Color(0xFF636366),
+  );
   static const underlineKey = Key('amansi_tab_bar_underline');
 
   final List<String> labels;
   final int selectedIndex;
   final ValueChanged<int> onChanged;
+  final Color? selectedColor;
 
   @override
   Widget build(BuildContext context) {
     if (isCupertinoPlatform(context)) {
       return CupertinoSlidingSegmentedControl<int>(
         groupValue: selectedIndex,
+        thumbColor: selectedColor ?? _segmentThumb,
         onValueChanged: (index) {
           if (index != null) onChanged(index);
         },
@@ -50,6 +57,7 @@ class AmansiTabBar extends StatelessWidget {
             child: _UnderlinedTab(
               label: labels[i],
               selected: i == selectedIndex,
+              underlineColor: selectedColor ?? AmansiColors.primary,
               onTap: () => onChanged(i),
             ),
           ),
@@ -59,10 +67,11 @@ class AmansiTabBar extends StatelessWidget {
 }
 
 class _UnderlinedTab extends StatelessWidget {
-  const _UnderlinedTab({required this.label, required this.selected, required this.onTap});
+  const _UnderlinedTab({required this.label, required this.selected, required this.underlineColor, required this.onTap});
 
   final String label;
   final bool selected;
+  final Color underlineColor;
   final VoidCallback onTap;
 
   @override
@@ -75,7 +84,7 @@ class _UnderlinedTab extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: selected ? AmansiColors.primary : AmansiColors.surfaceMuted,
+              color: selected ? underlineColor : AmansiColors.surfaceMuted,
               width: 2,
             ),
           ),

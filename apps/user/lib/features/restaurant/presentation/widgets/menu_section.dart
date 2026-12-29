@@ -6,4 +6,6 @@ class MenuSection {
   final String id;
   final String title;
   final List<MenuProductDto> products;
+
+  int countIn(Map<String, int> quantities) => products.fold(0, (sum, product) => sum + (quantities[product.id] ?? 0));
 }

@@ -83,8 +83,24 @@ void main() {
     expect(find.text('12'), findsOneWidget);
   });
 
-  testWidgets('a dish in the cart has the brand outline', (tester) async {
-    Future<Color> outline({required bool inCart}) async {
+  testWidgets('a dish is a plain row without a card border', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MenuProductTile(product: buildProduct(), localeName: 'fr', onTap: () {}),
+        ),
+      ),
+    );
+
+    final bordered = tester
+        .widgetList<Container>(find.descendant(of: find.byType(MenuProductTile), matching: find.byType(Container)))
+        .where((box) => box.decoration is BoxDecoration && (box.decoration! as BoxDecoration).border != null);
+    expect(bordered, isEmpty);
+    expect(tester.getSize(find.byType(AmansiImageTile)).width, greaterThanOrEqualTo(96));
+  });
+
+  testWidgets('the name of a dish in the cart is highlighted', (tester) async {
+    Future<Color?> nameColor({required bool inCart}) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -92,39 +108,35 @@ void main() {
           ),
         ),
       );
-      final card = tester.widget<Container>(
-        find.descendant(of: find.byType(AmansiTappable), matching: find.byType(Container)).first,
-      );
-      return ((card.decoration! as BoxDecoration).border! as Border).top.color;
+      return tester.widget<Text>(find.text('Cheeseburger')).style!.color;
     }
 
-    expect(await outline(inCart: true), AmansiColors.primary);
-    expect(await outline(inCart: false), AmansiColors.shimmerBase);
+    expect(await nameColor(inCart: true), AmansiColors.messageWarning);
+    expect(await nameColor(inCart: false), AmansiColors.textPrimary);
   });
 
-  testWidgets('the price is beside the button, and above the quantity when there is no room', (tester) async {
-    Future<(Rect, Rect)> priceAndAction(Widget action, {required double width}) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SizedBox(
-              width: width,
-              child: MenuProductTile(product: buildProduct(), localeName: 'fr', onTap: () {}, action: action),
-            ),
+  testWidgets('the price is on the same line as the quantity on a normal phone', (tester) async {
+    final stepper = AmansiQuantityStepper(
+      compact: true,
+      accent: true,
+      quantity: 1,
+      onIncrement: () {},
+      onDecrement: () {},
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 360,
+            child: MenuProductTile(product: buildProduct(), localeName: 'fr', onTap: () {}, action: stepper),
           ),
         ),
-      );
-      return (tester.getRect(find.textContaining('500 FCFA')), tester.getRect(find.byWidget(action)));
-    }
-
-    final (price, button) = await priceAndAction(const AmansiAddButton(onPressed: null, diameter: 32), width: 360);
-    expect(price.right, lessThanOrEqualTo(button.left));
-    expect(price.center.dy, inInclusiveRange(button.top, button.bottom));
-
-    final (raised, quantity) = await priceAndAction(
-      AmansiQuantityStepper(compact: true, quantity: 1, onIncrement: () {}, onDecrement: () {}),
-      width: 260,
+      ),
     );
-    expect(raised.bottom, lessThanOrEqualTo(quantity.top));
+
+    final price = tester.getRect(find.textContaining('500 FCFA'));
+    final quantity = tester.getRect(find.byWidget(stepper));
+    expect(price.right, lessThanOrEqualTo(quantity.left));
+    expect(price.center.dy, inInclusiveRange(quantity.top, quantity.bottom));
   });
 }

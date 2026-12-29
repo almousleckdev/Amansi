@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../tokens/amansi_colors.dart';
 import '../tokens/amansi_spacing.dart';
+import 'amansi_accent_glyph.dart';
 import 'amansi_platform.dart';
 
 class AmansiQuantityStepper extends StatelessWidget {
@@ -11,15 +12,19 @@ class AmansiQuantityStepper extends StatelessWidget {
     required this.onIncrement,
     required this.onDecrement,
     this.compact = false,
+    this.accent = false,
   });
 
   static const incrementKey = Key('amansi_quantity_stepper_increment');
   static const decrementKey = Key('amansi_quantity_stepper_decrement');
 
+  static const _accentNumberWidth = 18.0;
+
   final int quantity;
   final VoidCallback? onIncrement;
   final VoidCallback? onDecrement;
   final bool compact;
+  final bool accent;
 
   @override
   Widget build(BuildContext context) {
@@ -31,11 +36,13 @@ class AmansiQuantityStepper extends StatelessWidget {
           buttonKey: decrementKey,
           cupertino: cupertino,
           compact: compact,
+          accent: accent,
+          accentIcon: Icons.remove,
           materialIcon: Icons.remove_circle_outline,
           onPressed: onDecrement,
         ),
         SizedBox(
-          width: compact ? AmansiSpacing.l : AmansiSpacing.xl,
+          width: accent ? _accentNumberWidth : (compact ? AmansiSpacing.l : AmansiSpacing.xl),
           child: Text(
             '$quantity',
             textAlign: TextAlign.center,
@@ -46,6 +53,9 @@ class AmansiQuantityStepper extends StatelessWidget {
           buttonKey: incrementKey,
           cupertino: cupertino,
           compact: compact,
+          accent: accent,
+          accentFilled: true,
+          accentIcon: Icons.add,
           materialIcon: Icons.add_circle_outline,
           onPressed: onIncrement,
         ),
@@ -59,34 +69,48 @@ class _StepButton extends StatelessWidget {
     required this.buttonKey,
     required this.cupertino,
     required this.compact,
+    required this.accent,
+    required this.accentIcon,
     required this.materialIcon,
+    this.accentFilled = false,
     required this.onPressed,
   });
+
+  static const _accentButtonSize = 28.0;
 
   final Key buttonKey;
   final bool cupertino;
   final bool compact;
+  final bool accent;
+  final IconData accentIcon;
+  final bool accentFilled;
   final IconData materialIcon;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     final color = onPressed == null ? AmansiColors.textMuted : AmansiColors.primary;
+    final icon = accent
+        ? AmansiAccentGlyph(icon: accentIcon, filled: accentFilled, enabled: onPressed != null)
+        : Icon(materialIcon, color: color, size: compact ? 22 : 28);
     if (cupertino) {
       return CupertinoButton(
         key: buttonKey,
         padding: EdgeInsets.zero,
-        minimumSize: Size.square(compact ? 30 : 36),
+        minimumSize: Size.square(accent ? _accentButtonSize : (compact ? 30 : 36)),
         onPressed: onPressed,
-        child: Icon(materialIcon, color: color, size: compact ? 22 : 28),
+        child: icon,
       );
     }
     return IconButton(
       key: buttonKey,
-      icon: Icon(materialIcon, color: color, size: compact ? 22 : 28),
-      visualDensity: compact ? VisualDensity.compact : null,
-      constraints: compact ? const BoxConstraints.tightFor(width: 34, height: 34) : null,
-      padding: compact ? EdgeInsets.zero : const EdgeInsets.all(8),
+      icon: icon,
+      style: accent ? IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap) : null,
+      visualDensity: compact && !accent ? VisualDensity.compact : null,
+      constraints: accent
+          ? const BoxConstraints.tightFor(width: _accentButtonSize, height: _accentButtonSize)
+          : (compact ? const BoxConstraints.tightFor(width: 34, height: 34) : null),
+      padding: compact || accent ? EdgeInsets.zero : const EdgeInsets.all(8),
       onPressed: onPressed,
     );
   }

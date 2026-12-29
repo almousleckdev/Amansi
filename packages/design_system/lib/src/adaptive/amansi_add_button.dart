@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../tokens/amansi_colors.dart';
+import 'amansi_accent_glyph.dart';
 import 'amansi_platform.dart';
 
 class AmansiAddButton extends StatelessWidget {
@@ -10,6 +11,7 @@ class AmansiAddButton extends StatelessWidget {
     this.diameter = 36,
     this.iconSize = 22,
     this.outlined = false,
+    this.accent = false,
   });
 
   static const buttonKey = Key('amansi_add_button');
@@ -18,6 +20,7 @@ class AmansiAddButton extends StatelessWidget {
   final double diameter;
   final double iconSize;
   final bool outlined;
+  final bool accent;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +31,16 @@ class AmansiAddButton extends StatelessWidget {
       color: outlined ? enabledColor : AmansiColors.surface,
       size: iconSize,
     );
+    if (accent) {
+      final glyph = AmansiAccentGlyph(
+        icon: Icons.add,
+        filled: !outlined,
+        enabled: onPressed != null,
+        diameter: diameter,
+        iconSize: iconSize,
+      );
+      return SizedBox.square(dimension: diameter, child: _pressable(cupertino, glyph));
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
@@ -36,10 +49,12 @@ class AmansiAddButton extends StatelessWidget {
       ),
       child: SizedBox.square(
         dimension: diameter,
-        child: cupertino
-            ? CupertinoButton(key: buttonKey, padding: EdgeInsets.zero, onPressed: onPressed, child: icon)
-            : IconButton(key: buttonKey, padding: EdgeInsets.zero, icon: icon, onPressed: onPressed),
+        child: _pressable(cupertino, icon),
       ),
     );
   }
+
+  Widget _pressable(bool cupertino, Widget child) => cupertino
+      ? CupertinoButton(key: buttonKey, padding: EdgeInsets.zero, onPressed: onPressed, child: child)
+      : IconButton(key: buttonKey, padding: EdgeInsets.zero, icon: child, onPressed: onPressed);
 }
