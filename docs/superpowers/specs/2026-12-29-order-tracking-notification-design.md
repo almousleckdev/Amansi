@@ -1,6 +1,6 @@
 # Order tracking notification on the lock screen
 
-Status: draft, awaiting the Project Owner's approval. Nothing is built.
+Status: approved by the Project Owner on 2026-12-29 and built in the working tree. Not yet tried on a real phone. How it works: `docs/PUSH_NOTIFICATIONS.md`, "Order tracking on the lock screen".
 
 ## Goal
 
@@ -10,8 +10,8 @@ From the moment the restaurant cooks until the order is delivered, the customer 
 
 | Order stage | Title | Second line | Picture |
 |---|---|---|---|
-| `preparing` | Le chef de {restaurant} cuisine | Arrival window, when known | Chef stirring a pot |
-| `findingRider` | Votre commande est prête | Nous cherchons un livreur | Bike at the restaurant |
+| `preparing` | Le chef de {restaurant} cuisine | None: no arrival window exists before a rider is assigned | Chef stirring a pot |
+| `findingRider` | Votre commande est prête | Nous cherchons un livreur | Restaurant highlighted, no bike yet |
 | `riderToRestaurant`, `riderAtRestaurant` | Le livreur va au restaurant / est au restaurant | {restaurant} | Bike before the middle |
 | `riderOnTheWay` | Votre commande arrive | Arrival window | Bike after the middle |
 | `riderArrived` | Le livreur est arrivé | Donnez-lui votre code de livraison | Bike at the home |
@@ -38,7 +38,7 @@ The delivery code itself is never shown. A tap opens the order tracking screen. 
 - Registers the phone tokens of an activity, scoped to the customer and the order, erased with the account and when the order closes.
 - Sends an update after each stage change. Duplicate and late events must not move the notification backwards.
 
-## Decisions for the Project Owner
+## Decisions of the Project Owner (both approved 2026-12-29)
 
 1. The restaurant name on the lock screen. Today push texts never contain names; this request changes that for this notification only.
 2. The design.

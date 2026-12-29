@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:amansi_chat/amansi_chat.dart';
+import 'package:amansi_order_progress/amansi_order_progress.dart';
 import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,6 +28,7 @@ class CustomerPushReactions {
   final WidgetRef ref;
 
   bool shouldDisplay(PushTap push) {
+    if (push.type == OrderProgressCard.pushType) return false;
     final orderId = push.orderId;
     if (push.type == CustomerPushTypes.riderArrived && orderId != null) {
       return ref.read(announcedArrivalsProvider).add(orderId);

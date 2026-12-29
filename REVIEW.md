@@ -912,6 +912,14 @@ Arrival with proof, unfinished applications and duplicate numbers (2026-12-29, i
 - A chosen delivery address now decides the restaurants shown, also far from the phone (`browsing_location_provider_test.dart`). The backend still checks the delivery area when the order is placed.
 - Checks run on 2026-12-29: backend `./mvnw verify` 2682 passed; `flutter test` in `apps/user` 1066, `apps/rider` 436, `packages/design_system` 345, `packages/chat` 144, `packages/push_messaging` 34, all passed; `web/admin` 450 passed with `tsc` and `eslint` clean. Not checked: a real phone, a real push, the camera, CI.
 
+Order tracking notification (2026-12-29, in the working tree, spec `docs/superpowers/specs/2026-12-29-order-tracking-notification-design.md`):
+
+- New endpoints under `/api/v1/customer/order-progress` read a card and store Apple Live Activity tokens. Another customer's order answers 404 for both, and a request without a sign-in 401 (`OrderProgressIntegrationTests`). Tokens must be hexadecimal, so they cannot change the address called at Apple.
+- The restaurant name is now readable on a locked phone, approved by the Project Owner. The delivery code is never in the card (same test class).
+- Tokens are erased on sign-out and account deletion, and a new sign-in never updates the previous phone.
+- The push runs after the order change is saved and a failure is only logged, so it cannot block an order or a delivery.
+- Checks run on 2026-12-29: backend `OrderProgressIntegrationTests` 9, `AppleActivityClientTests` 3, `ApplePushClientTests` 11, `CallDeviceEndpointsIntegrationTests` 8 and `ModularityTests` 2 passed, the full `./mvnw verify` had not finished when this was written; `flutter test` in `apps/user` 1077, `apps/rider` 436, `packages/calls` 99, `packages/order_progress` 5, all passed with clean analysis. The Kotlin, Android resources and Swift were compiled outside the app build, and the iPhone card was rendered in light and dark. Not checked: a full Android or iPhone build, a real phone, a real push, CI. CI does not run `packages/order_progress` or `packages/calls`: they are missing from the matrix in `.github/workflows/flutter.yml`.
+
 An expired session still replaces the customer's lists with the way to log in again (`async_value_when_keeping_data.dart`).
 
 Open: the customer's order history loads only the 50 latest orders (`order_history_provider.dart`), with no way to reach older ones.

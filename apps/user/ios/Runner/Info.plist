@@ -37,6 +37,8 @@
 			</dict>
 		</dict>
 	</dict>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Naddina uses your microphone to record voice messages and to talk during calls in a chat.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

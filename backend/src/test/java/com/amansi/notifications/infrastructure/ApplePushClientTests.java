@@ -193,8 +193,8 @@ class ApplePushClientTests {
         var properties = new ApplePushProperties(
             Base64.getEncoder().encodeToString(keys.getPrivate().getEncoded()), "KEY1234567", "TEAM123456", "com.amansi.user",
             "com.amansi.rider", production.baseUrl(), sandbox.baseUrl());
-        return new ApplePushClient(
-            properties, new ApplePushTokens(properties.settings().orElseThrow(), clock), new ObjectMapper(), timeout);
+        return new ApplePushClient(properties, new ApplePushConnection(
+            properties, new ApplePushTokens(properties.settings().orElseThrow(), clock), new ObjectMapper(), timeout));
     }
 
     private static CallDevice phone(CallApp app, ApplePushEnvironment environment) {

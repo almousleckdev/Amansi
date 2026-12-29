@@ -133,6 +133,7 @@ public class DriverDeliveryService {
         writer.save(task);
         assignments.close(task.id(), AssignmentOutcome.RELEASED, normalized, now);
         availability.release(driverId);
+        events.publishEvent(new DeliveryRiderReleased(task.orderId()));
         dispatch.offerTo(task);
     }
 

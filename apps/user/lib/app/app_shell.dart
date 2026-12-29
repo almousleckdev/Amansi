@@ -6,6 +6,7 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/order_progress/order_progress_watcher.dart';
 import '../core/push/alert_presenter_provider.dart';
 import '../core/push/customer_push_reactions.dart';
 import '../core/push/push_preference.dart';
@@ -50,8 +51,8 @@ class _AppShellState extends ConsumerState<AppShell> with PeriodicRefresh<AppShe
     ref.invalidate(orderHistoryProvider);
   }
 
-  Widget _withArrivalAlert({required bool enabled, required Widget child}) =>
-      enabled ? ArrivalAlert(child: child) : child;
+  Widget _withOrderNews({required bool enabled, required Widget child}) =>
+      enabled ? OrderProgressWatcher(child: ArrivalAlert(child: child)) : child;
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +83,7 @@ class _AppShellState extends ConsumerState<AppShell> with PeriodicRefresh<AppShe
         child: ChatConnectionScope(
           enabled: signedIn,
           child: CallPermissionPrompt(
-            child: _withArrivalAlert(
+            child: _withOrderNews(
               enabled: signedIn && pushAllowed,
               child: Scaffold(
                 body: Stack(

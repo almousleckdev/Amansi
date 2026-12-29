@@ -48,6 +48,8 @@ dependencies:
     path: ../../packages/chat
   amansi_calls:
     path: ../../packages/calls
+  amansi_order_progress:
+    path: ../../packages/order_progress
   amansi_realtime:
     path: ../../packages/realtime
 

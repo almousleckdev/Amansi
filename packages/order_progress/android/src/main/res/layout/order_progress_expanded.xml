@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/order_progress_headline"
+            style="@style/TextAppearance.Compat.Notification.Title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2" />
+
+        <TextView
+            android:id="@+id/order_progress_detail"
+            style="@style/TextAppearance.Compat.Notification"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1" />
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/order_progress_chef"
+        android:layout_width="76dp"
+        android:layout_height="76dp"
+        android:layout_marginStart="8dp"
+        android:indeterminate="true"
+        android:indeterminateDrawable="@drawable/order_progress_chef_cooking"
+        android:indeterminateOnly="true"
+        android:maxWidth="76dp"
+        android:maxHeight="76dp"
+        android:minWidth="76dp"
+        android:minHeight="76dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/order_progress_restaurant"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:background="@drawable/order_progress_spot"
+            android:contentDescription="@null"
+            android:padding="6dp"
+            android:src="@drawable/order_progress_storefront" />
+
+        <LinearLayout
+            android:id="@+id/order_progress_track"
+            android:layout_width="0dp"
+            android:layout_height="28dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal" />
+
+        <ImageView
+            android:id="@+id/order_progress_home"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:background="@drawable/order_progress_spot"
+            android:contentDescription="@null"
+            android:padding="6dp"
+            android:src="@drawable/order_progress_house" />
+
+        <ProgressBar
+        android:id="@+id/order_progress_arrived"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:indeterminate="true"
+        android:indeterminateDrawable="@drawable/order_progress_riding_still"
+        android:indeterminateOnly="true"
+        android:maxWidth="28dp"
+        android:maxHeight="28dp"
+        android:minWidth="28dp"
+        android:minHeight="28dp" />
+    </LinearLayout>
+</LinearLayout>

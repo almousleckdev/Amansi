@@ -9,6 +9,17 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('the phone says which Apple push server it uses', () async {
+    const channel = MethodChannel('amansi/calls');
+    addTearDown(() => binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      channel,
+      (call) async => call.method == 'pushEnvironment' ? 'SANDBOX' : null,
+    );
+
+    expect(await ApplePushEnvironment.current(), 'SANDBOX');
+  });
+
   test('Android call notices speak the language of the app and never show a number', () {
     final notice = androidCallNotice('call-1', strings: CallStrings.forLanguage('fr'));
     expect(notice.nameCaller, 'Appel Naddina');

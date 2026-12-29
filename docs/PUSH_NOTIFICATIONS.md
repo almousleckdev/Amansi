@@ -25,6 +25,16 @@ Status: customer and rider apps, and the vendor and admin web panels (confirmed 
 - Android launchers count the alerts still in the notification tray. When everything is read, both apps remove their own alerts (`AlertPresenter.clearAlerts`). Call notices use another channel on Android and stay.
 - Opening a push marks that notification as read, and reading a conversation refreshes the number even when the chat is closed at once.
 
+## Order tracking on the lock screen (2026-12-29)
+
+- One silent card per running order follows it from the kitchen to the door: chef cooking, looking for a rider, rider going to and at the restaurant, rider coming, rider arrived. It is removed when the order is delivered, refused or cancelled. A tap opens the order tracking screen.
+- The backend is the only source of the card. `OrderProgressCards` computes it from the current order and delivery at each change (`OrderProgressed`, `DeliveryMilestoneReached`, `DeliveryRiderReleased`), so a late or repeated event never moves it back. The card names the restaurant, by decision of the Project Owner, and never contains the delivery code.
+- The open app reads the same card on `GET /api/v1/customer/order-progress/{orderId}`, which covers a missed push.
+- Android: a Firebase data message `ORDER_PROGRESS`, shown by the plugin in `packages/order_progress` on its own channel, also while the app is closed. The chef and the bike move continuously. Older messages than the shown card are ignored. The card removes itself after three hours without news.
+- iPhone: a Live Activity (iOS 16.2 or later), drawn by the `OrderProgress` widget extension in `apps/user/ios` and updated directly through Apple with the key already used for calls. The phone registers its start token on `PUT /api/v1/customer/order-progress/iphone` (iOS 17.2 or later) and each activity on `PUT .../{orderId}/iphone`. Apple allows no endless animation there: the picture changes only with the order.
+- Before iOS 17.2 the card starts only when the app is opened during the order. If the person force-quits the app, iOS does not wake it for the new activity, so a card started by push may stay on its first step until the app is opened.
+- Tokens (`notifications.activity_device`, `notifications.order_activity`) belong to one account and one sign-in, and are erased on sign-out and with the account. An activity token is also erased when the order closes, or after a day.
+
 ## Voice calls in the apps
 
 - `MISSED_CALL` is an ordinary notification, sent when a call was not answered and the called person is not in the app. A tap opens the conversation, where the call can be tapped to call back.

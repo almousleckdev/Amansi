@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/network/api_error_kind.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/network_providers.dart';
 import '../../application/order_tracking.dart';
@@ -12,8 +11,6 @@ import 'live_connection_registry_provider.dart';
 const trackingFallbackRefreshInterval = Duration(seconds: 5);
 const trackingLiveRefreshInterval = Duration(seconds: 20);
 const trackingRetryInterval = trackingFallbackRefreshInterval;
-
-const _temporaryFailures = {ApiErrorKind.network, ApiErrorKind.rateLimited, ApiErrorKind.unknown};
 
 final orderTrackingProvider = FutureProvider.autoDispose.family<OrderTracking, String>((ref, orderId) async {
   void refreshAfter(Duration delay) {
@@ -34,7 +31,7 @@ final orderTrackingProvider = FutureProvider.autoDispose.family<OrderTracking, S
     }
     return tracking;
   } on ApiException catch (failure) {
-    if (_temporaryFailures.contains(failure.kind)) refreshAfter(trackingRetryInterval);
+    if (failure.isTemporary) refreshAfter(trackingRetryInterval);
     rethrow;
   }
 });

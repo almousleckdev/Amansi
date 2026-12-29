@@ -27,5 +27,11 @@ class JdbcNotificationAccountDataEraser implements NotificationAccountDataEraser
         jdbc.update(
             "delete from notifications.call_device where account_id = ?",
             accountId);
+        jdbc.update(
+            "delete from notifications.order_activity where account_id = ?",
+            accountId);
+        jdbc.update(
+            "delete from notifications.activity_device where account_id = ?",
+            accountId);
     }
 }

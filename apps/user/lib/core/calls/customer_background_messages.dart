@@ -1,4 +1,5 @@
 import 'package:amansi_calls/amansi_calls.dart';
+import 'package:amansi_order_progress/amansi_order_progress.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,6 +11,8 @@ import 'customer_call_overrides.dart';
 
 @pragma('vm:entry-point')
 Future<void> receiveCustomerMessageInBackground(RemoteMessage message) async {
+  final progress = OrderProgressCard.ofPush(message.data);
+  if (progress != null) return NativeOrderProgressDisplay().show(progress);
   final call = CallPush.of(message.data);
   if (call != null) {
     final container = _container();

@@ -31,6 +31,7 @@ public class OrderDeliveryService {
         }
         system.identityOf(orderId).ifPresent(order -> events.publishEvent(
             new OrderStatusChanged(order.customerId(), order.reference(), order.businessName(), OrderStatus.DELIVERED, null)));
+        events.publishEvent(new OrderProgressed(orderId));
         return true;
     }
 }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="order_progress_channel">Suivi de commande</string>
+    <string name="order_progress_channel_description">Montre l\'avancement de votre commande jusqu\'à la livraison.</string>
+</resources>
