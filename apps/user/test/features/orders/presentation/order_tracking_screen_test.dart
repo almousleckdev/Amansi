@@ -372,7 +372,10 @@ void main() {
     expect(harness.orders.cancelReasons, isEmpty);
   });
 
-  Finder topBarButtons() => find.descendant(of: find.byType(TrackingTopBar), matching: find.byType(AmansiCircleButton));
+  Finder topBarButtons() => find.descendant(
+    of: find.byType(TrackingTopBar),
+    matching: find.byWidgetPredicate((widget) => widget is AmansiCircleButton || widget is AmansiBackButton),
+  );
 
   testWidgets('a cancel button is always in view in the top bar while the restaurant prepares', (tester) async {
     final harness = await open(tester);

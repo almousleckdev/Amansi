@@ -45,9 +45,21 @@ public class CallPushService {
     }
 
     public boolean canRing(UUID accountId) {
-        return signedInPhoneOf(accountId)
-            .filter(device -> device.platform() == PushPlatform.ANDROID || iphones.isConfigured())
-            .isPresent();
+        var registered = devices.findByAccountId(accountId);
+        if (registered.isEmpty()) {
+            LOG.info("{} cannot be rung: no phone is registered for calls", accountId);
+            return false;
+        }
+        var phone = registered.filter(this::isSignedIn);
+        if (phone.isEmpty()) {
+            LOG.info("{} cannot be rung: the phone was registered by an earlier sign-in", accountId);
+            return false;
+        }
+        if (phone.get().platform() == PushPlatform.IOS && !iphones.isConfigured()) {
+            LOG.warn("{} cannot be rung: it is an iPhone and the Apple push settings are missing", accountId);
+            return false;
+        }
+        return true;
     }
 
     public void ring(UUID accountId, UUID callId, Instant expiresAt) {
@@ -65,10 +77,13 @@ public class CallPushService {
     }
 
     private Optional<CallDevice> signedInPhoneOf(UUID accountId) {
-        return devices.findByAccountId(accountId)
-            .filter(device -> sessions.currentSessionId(accountId, device.app().user())
-                .filter(device.sessionId()::equals)
-                .isPresent());
+        return devices.findByAccountId(accountId).filter(this::isSignedIn);
+    }
+
+    private boolean isSignedIn(CallDevice device) {
+        return sessions.currentSessionId(device.accountId(), device.app().user())
+            .filter(device.sessionId()::equals)
+            .isPresent();
     }
 
     private PushOutcome sendToAndroid(CallDevice device, Map<String, String> data, int lifetimeSeconds) {

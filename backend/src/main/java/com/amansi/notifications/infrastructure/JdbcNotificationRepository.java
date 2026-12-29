@@ -42,10 +42,10 @@ class JdbcNotificationRepository implements NotificationRepository {
     @Override
     public Page<Notification> pageOf(UUID recipientId, PageRequest pageRequest) {
         var total = jdbc.queryForObject(
-            "select count(*) from notifications.notification where recipient_id = ?", Long.class, recipientId);
+            "select count(*) from notifications.notification where recipient_id = ? and cleared_at is null", Long.class, recipientId);
         var items = jdbc.query("""
             select id, recipient_id, type, params::text as params, created_at, read_at
-            from notifications.notification where recipient_id = ?
+            from notifications.notification where recipient_id = ? and cleared_at is null
             order by created_at desc, id limit ? offset ?
             """,
             (rs, rowNum) -> {
@@ -63,7 +63,7 @@ class JdbcNotificationRepository implements NotificationRepository {
     @Override
     public long unreadCountOf(UUID recipientId) {
         var count = jdbc.queryForObject(
-            "select count(*) from notifications.notification where recipient_id = ? and read_at is null",
+            "select count(*) from notifications.notification where recipient_id = ? and read_at is null and cleared_at is null",
             Long.class, recipientId);
         return count == null ? 0 : count;
     }
@@ -80,6 +80,13 @@ class JdbcNotificationRepository implements NotificationRepository {
     public int markAllRead(UUID recipientId, Instant now) {
         return jdbc.update("""
             update notifications.notification set read_at = ? where recipient_id = ? and read_at is null
+            """, Timestamp.from(now), recipientId);
+    }
+
+    @Override
+    public int clearAll(UUID recipientId, Instant now) {
+        return jdbc.update("""
+            update notifications.notification set cleared_at = ? where recipient_id = ? and cleared_at is null
             """, Timestamp.from(now), recipientId);
     }
 }

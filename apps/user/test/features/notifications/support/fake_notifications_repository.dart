@@ -16,6 +16,8 @@ class FakeNotificationsRepository implements NotificationsRepository {
   Duration markLatency = Duration.zero;
   Exception? markError;
   int unread = 1;
+  int clearCalls = 0;
+  Exception? clearError;
   int markAllReadCalls = 0;
   int unreadCountCalls = 0;
   Exception? error;
@@ -24,6 +26,14 @@ class FakeNotificationsRepository implements NotificationsRepository {
   Future<NotificationPageDto> page({int page = 0, int size = 20}) async {
     if (error != null) throw error!;
     return NotificationPageDto(items: items, page: 0, size: size, total: items.length);
+  }
+
+  @override
+  Future<void> clear() async {
+    clearCalls++;
+    if (clearError != null) throw clearError!;
+    items = [];
+    unread = 0;
   }
 
   @override

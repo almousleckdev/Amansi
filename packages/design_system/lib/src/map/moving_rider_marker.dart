@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import '../tokens/amansi_colors.dart';
@@ -10,6 +11,7 @@ class MovingRiderMarker {
   static const riderSize = 64.0;
   static const pointerSize = 94.0;
   static const pixelRatio = 3.0;
+  static const _clearlySideways = 0.26;
 
   final Uint8List facingRight;
   final Uint8List facingLeft;
@@ -28,5 +30,9 @@ class MovingRiderMarker {
     return MovingRiderMarker(facingRight: images[0], facingLeft: images[1], pointer: images[2]);
   }
 
-  static bool headsLeft(double? bearing) => bearing != null && bearing > 180 && bearing < 360;
+  static bool facesLeft(double? bearing, {required bool before}) {
+    if (bearing == null) return before;
+    final sideways = math.sin(bearing * math.pi / 180);
+    return sideways.abs() < _clearlySideways ? before : sideways < 0;
+  }
 }

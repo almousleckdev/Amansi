@@ -57,7 +57,7 @@ class CallTimeoutSchedulingTests {
         var asking = new CountDownLatch(1);
         var answer = new CountDownLatch(1);
         when(calls.dueIds(any(), anyInt())).thenReturn(List.of());
-        when(calls.idsToCheck(any(), any(), anyInt())).thenAnswer(question -> {
+        when(calls.idsToCheck(any(), anyInt())).thenAnswer(question -> {
             asking.countDown();
             answer.await(10, TimeUnit.SECONDS);
             return List.of();

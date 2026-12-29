@@ -142,19 +142,19 @@ class JdbcCallRepositoryIntegrationTests extends PostgresRedisIntegrationTest {
     }
 
     @Test
-    void connectingCallsAreCheckedWithLiveKitInsteadOfExpiringBlindly() {
+    void connectingCallsAreCheckedWithLiveKitFromTheMomentTheyAreAnswered() {
         var ringing = placed(customer, rider);
+        assertThat(calls.idsToCheck(T, 1000)).doesNotContain(ringing.id());
         save(ringing.accept(rider, T.plusSeconds(4), LIMITS));
         var late = T.plusSeconds(25);
 
         assertThat(calls.dueIds(late, 1000)).doesNotContain(ringing.id());
-        assertThat(calls.idsToCheck(T.plusSeconds(23), T, 1000)).doesNotContain(ringing.id());
-        assertThat(calls.idsToCheck(late, T, 1000)).contains(ringing.id());
+        assertThat(calls.idsToCheck(T, 1000)).contains(ringing.id());
 
         var absent = connected(ringing).seen(RoomPresence.nobody(), T.plusSeconds(20), LIMITS);
         save(absent);
-        assertThat(calls.idsToCheck(late, T.plusSeconds(19), 1000)).doesNotContain(ringing.id());
-        assertThat(calls.idsToCheck(late, T.plusSeconds(20), 1000)).contains(ringing.id());
+        assertThat(calls.idsToCheck(T.plusSeconds(19), 1000)).doesNotContain(ringing.id());
+        assertThat(calls.idsToCheck(T.plusSeconds(20), 1000)).contains(ringing.id());
     }
 
     @Test

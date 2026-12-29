@@ -10,6 +10,7 @@ Status: customer and rider apps, and the vendor and admin web panels (confirmed 
 3. Every notification recorded for a customer or rider (`NotificationPublisher`) is also sent through Firebase after the transaction commits. A token Firebase reports as unregistered is deleted. A push failure never affects the stored notification.
 4. The text comes from `PushMessageCatalog` in French or English by the device locale (French by default). It never contains names, addresses, references, reasons or amounts. The data payload carries only `type` and `notificationId`.
 5. A tap opens the notifications screen, or the home tab for a delivery offer. A push received while the app is open refreshes the unread count and the lists.
+6. In the customer app a notification opens a detail page, with a button to the order or the invitations when there is one. The bin icon clears the whole list after a confirmation (`DELETE /api/v1/customer/notifications`): the rows are hidden, not deleted, and the account deletion still erases them.
 
 ## Voice calls in the apps
 

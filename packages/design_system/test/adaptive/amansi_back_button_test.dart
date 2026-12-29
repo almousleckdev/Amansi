@@ -84,7 +84,7 @@ void main() {
     expect(find.byType(IconButton), findsNothing);
   });
 
-  testWidgets('has no circle by default', (tester) async {
+  testWidgets('looks the same on every light page: a soft circle behind the arrow', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(platform: TargetPlatform.android),
@@ -92,7 +92,8 @@ void main() {
       ),
     );
 
-    expect(find.byKey(AmansiBackButton.circleKey), findsNothing);
+    final circle = tester.widget<DecoratedBox>(find.byKey(AmansiBackButton.circleKey));
+    expect((circle.decoration as BoxDecoration).color, AmansiColors.surfaceMuted);
   });
 
   for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {

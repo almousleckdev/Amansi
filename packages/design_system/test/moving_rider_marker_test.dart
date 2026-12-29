@@ -5,11 +5,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('faces left only when the rider heads west', () {
-    expect(MovingRiderMarker.headsLeft(270), isTrue);
-    expect(MovingRiderMarker.headsLeft(90), isFalse);
-    expect(MovingRiderMarker.headsLeft(0), isFalse);
-    expect(MovingRiderMarker.headsLeft(null), isFalse);
+  test('faces the side the rider heads to', () {
+    expect(MovingRiderMarker.facesLeft(270, before: false), isTrue);
+    expect(MovingRiderMarker.facesLeft(90, before: true), isFalse);
+  });
+
+  test('keeps its side while the rider heads almost straight up or down', () {
+    for (final bearing in [350.0, 0.0, 10.0, 170.0, 190.0, null]) {
+      expect(MovingRiderMarker.facesLeft(bearing, before: true), isTrue, reason: '$bearing');
+      expect(MovingRiderMarker.facesLeft(bearing, before: false), isFalse, reason: '$bearing');
+    }
   });
 
   testWidgets('draws a different picture for each side', (tester) async {

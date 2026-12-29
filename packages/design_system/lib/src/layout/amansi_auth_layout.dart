@@ -1,18 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../adaptive/amansi_back_button.dart';
 import '../adaptive/amansi_icon_button.dart';
 import '../icons/amansi_icons.dart';
 import '../tokens/amansi_colors.dart';
 import '../tokens/amansi_spacing.dart';
 
 class AmansiAuthLayout extends StatelessWidget {
-  const AmansiAuthLayout({
-    super.key,
-    required this.title,
-    required this.children,
-    this.description,
-    this.footer,
-  });
+  const AmansiAuthLayout({super.key, required this.title, required this.children, this.description, this.footer});
 
   static const _topBarHeight = 48.0;
 
@@ -25,9 +20,10 @@ class AmansiAuthLayout extends StatelessWidget {
     final route = ModalRoute.of(context);
     final labels = MaterialLocalizations.of(context);
     final closes = route is PageRoute && route.fullscreenDialog;
+    if (!closes) return const AmansiBackButton();
     return AmansiIconButton(
-      icon: closes ? AmansiIcons.close : AmansiIcons.back,
-      tooltip: closes ? labels.closeButtonTooltip : labels.backButtonTooltip,
+      icon: AmansiIcons.close,
+      tooltip: labels.closeButtonTooltip,
       color: AmansiColors.primary,
       size: 30,
       onPressed: () => Navigator.of(context).maybePop(),
@@ -86,11 +82,7 @@ class AmansiAuthLayout extends StatelessWidget {
                           ],
                           const SizedBox(height: AmansiSpacing.xl),
                           ...children,
-                          if (footer != null) ...[
-                            const SizedBox(height: AmansiSpacing.xl),
-                            const Spacer(),
-                            footer!,
-                          ],
+                          if (footer != null) ...[const SizedBox(height: AmansiSpacing.xl), const Spacer(), footer!],
                         ],
                       ),
                     ),

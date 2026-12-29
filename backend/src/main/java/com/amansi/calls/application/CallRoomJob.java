@@ -45,9 +45,8 @@ class CallRoomJob {
     }
 
     private void checkCalls() {
-        var now = clock.instant();
         var failuresInARow = 0;
-        for (var callId : calls.idsToCheck(now, now.minus(properties.absence()), BATCH)) {
+        for (var callId : calls.idsToCheck(clock.instant().minus(properties.absence()), BATCH)) {
             try {
                 if (failuresInARow < FAILURES_BEFORE_GIVING_UP && refreshed(callId)) {
                     failuresInARow = 0;

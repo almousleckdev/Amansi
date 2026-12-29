@@ -50,7 +50,7 @@ class CallRoomJobTests {
     void oneFailedAnswerNeverEndsAnotherCall() {
         var failing = UUID.randomUUID();
         var healthy = UUID.randomUUID();
-        when(calls.idsToCheck(any(), any(), anyInt())).thenReturn(List.of(failing, healthy));
+        when(calls.idsToCheck(any(), anyInt())).thenReturn(List.of(failing, healthy));
         doThrow(new ProviderUnavailableException("slow")).when(presence).refresh(failing);
 
         job.runOnce();
@@ -63,7 +63,7 @@ class CallRoomJobTests {
     @Test
     void afterThreeFailuresInARowLiveKitIsNotAskedAgainInThisRun() {
         var waiting = Stream.generate(UUID::randomUUID).limit(10).toList();
-        when(calls.idsToCheck(any(), any(), anyInt())).thenReturn(waiting);
+        when(calls.idsToCheck(any(), anyInt())).thenReturn(waiting);
         doThrow(new ProviderUnavailableException("down")).when(presence).refresh(any());
 
         job.runOnce();

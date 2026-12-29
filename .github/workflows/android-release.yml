@@ -59,6 +59,15 @@ jobs:
             https://*) ;;
             *) echo "::error::API_BASE_URL must be an https address, got '$API_BASE_URL'"; exit 1 ;;
           esac
+      - name: Check the address search key
+        if: inputs.app == 'user'
+        env:
+          PLACES_API_KEY: ${{ secrets.PLACES_API_KEY }}
+        run: |
+          if [ -z "$PLACES_API_KEY" ]; then
+            echo "::error::Missing secret PLACES_API_KEY: the address search would not work"
+            exit 1
+          fi
       - name: Limit Gradle memory to fit the runner
         run: |
           mkdir -p ~/.gradle

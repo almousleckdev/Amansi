@@ -1430,6 +1430,72 @@ abstract class AppLocalizations {
   /// **'Aucune notification pour le moment'**
   String get noNotifications;
 
+  /// No description provided for @notificationsClearAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout effacer'**
+  String get notificationsClearAction;
+
+  /// No description provided for @notificationsClearTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer toutes les notifications ?'**
+  String get notificationsClearTitle;
+
+  /// No description provided for @notificationsClearContent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Elles disparaîtront de votre liste. Vos commandes ne changent pas.'**
+  String get notificationsClearContent;
+
+  /// No description provided for @notificationDetailTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détail'**
+  String get notificationDetailTitle;
+
+  /// No description provided for @notificationFactDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date'**
+  String get notificationFactDate;
+
+  /// No description provided for @notificationFactOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande'**
+  String get notificationFactOrder;
+
+  /// No description provided for @notificationFactRestaurant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurant'**
+  String get notificationFactRestaurant;
+
+  /// No description provided for @notificationFactReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Raison'**
+  String get notificationFactReason;
+
+  /// No description provided for @notificationFactCoupon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code'**
+  String get notificationFactCoupon;
+
+  /// No description provided for @notificationOpenOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la commande'**
+  String get notificationOpenOrder;
+
+  /// No description provided for @notificationOpenInvitations.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir mes invitations'**
+  String get notificationOpenInvitations;
+
   /// No description provided for @notificationUnknownTitle.
   ///
   /// In fr, this message translates to:

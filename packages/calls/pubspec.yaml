@@ -13,6 +13,7 @@ dependencies:
   flutter_riverpod: ^2.6.1
   dio: ^5.7.0
   livekit_client: ^2.16.0
+  audioplayers: ^6.8.1
   flutter_callkit_incoming: ^3.1.6
   record: ^7.2.0
   shared_preferences: ^2.3.0
@@ -34,6 +35,8 @@ dev_dependencies:
     sdk: flutter
 
 flutter:
+  assets:
+    - assets/ringback.wav
   plugin:
     platforms:
       ios:

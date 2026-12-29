@@ -17,4 +17,6 @@ public interface NotificationRepository {
     boolean markRead(UUID recipientId, UUID notificationId, Instant now);
 
     int markAllRead(UUID recipientId, Instant now);
+
+    int clearAll(UUID recipientId, Instant now);
 }

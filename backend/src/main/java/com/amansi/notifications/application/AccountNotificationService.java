@@ -43,4 +43,9 @@ public class AccountNotificationService {
     public void markAllRead(UUID accountId) {
         notifications.markAllRead(accountId, clock.instant());
     }
+
+    @Transactional
+    public void clear(UUID accountId) {
+        notifications.clearAll(accountId, clock.instant());
+    }
 }

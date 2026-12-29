@@ -17,6 +17,8 @@ class TrackingMapData {
   final bool riderHeadsToCustomer;
   final double bottomInset;
 
+  GeoPositionDto? get destination => riderHeadsToCustomer ? customer : restaurant;
+
   List<GeoPositionDto> get points => [customer, ?_restaurantInView, ?rider, ...roadRoute];
 
   GeoPositionDto? get _restaurantInView => riderHeadsToCustomer && rider != null ? null : restaurant;
@@ -24,7 +26,7 @@ class TrackingMapData {
   List<GeoPositionDto> get route {
     if (roadRoute.length > 1) return roadRoute;
     final from = rider;
-    final to = riderHeadsToCustomer ? customer : restaurant;
+    final to = destination;
     return from == null || to == null ? const [] : [from, to];
   }
 }

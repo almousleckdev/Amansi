@@ -25,6 +25,25 @@ void main() {
     expect(api.phones.map((phone) => phone.value), ['one', 'two']);
   });
 
+  test('coming back to the app registers the phone again for the current sign-in', () async {
+    await registration.start();
+    source.emit(token);
+    await registration.start();
+    await pumpEventQueue();
+    expect(api.phones.map((phone) => phone.value), ['one', 'one']);
+  });
+
+  test('a refused registration is tried again when the app comes back', () async {
+    api.fail('phone', status: 401);
+    await registration.start();
+    source.emit(token);
+    await pumpEventQueue();
+    expect(api.phones, isEmpty);
+    await registration.start();
+    await pumpEventQueue();
+    expect(api.phones, hasLength(1));
+  });
+
   test('a token that could not be sent is sent at the next chance', () async {
     api.fail('phone');
     await registration.start();

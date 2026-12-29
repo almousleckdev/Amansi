@@ -25,7 +25,7 @@ class GeolocatorLocationService implements LocationService {
   @override
   Future<LatLng> currentPosition() async {
     final position =
-        await _fix(LocationAccuracy.high, _preciseTimeLimit) ??
+        await _fix(LocationAccuracy.best, _preciseTimeLimit) ??
         await _fix(LocationAccuracy.medium, _networkTimeLimit) ??
         await _recentPosition();
     if (position == null) throw const LocationUnavailable();

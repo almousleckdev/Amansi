@@ -473,6 +473,7 @@ I reviewed token storage, manifests, logging and certificate handling, and ran s
 - **Trade-off accepted:** this serializes relay dispatch for every realtime event system-wide (deliveries and chat share one Redis channel) onto a single thread. Acceptable at current scale; revisit under `docs/LOAD_TEST_PLAN.md` if load testing shows relay latency becoming a bottleneck — the fix would then be a small pool of executors keyed by delivery/thread id rather than reverting to unordered dispatch.
 - **Files changed:** `backend/src/main/java/com/amansi/platform/realtime/RealtimeRelayConfiguration.java`.
 - **Verification:** Not yet independently verified — no Docker/Testcontainers available in this environment to re-run `DeliveryTrackingIntegrationTests` locally. The fix is mechanically sound (Spring's `SyncTaskExecutor` runs the listener on the calling thread, preserving per-channel delivery order) but needs the `backend / verify` CI job to pass, and ideally several repeated CI runs given the bug was timing-dependent, before this is marked Resolved.
+- **Second cause, 2026-12-29:** the same test failed again in CI (run 52478162180). The Redis side was in order, but Spring handed the messages to each socket through a pool of threads, which could swap two messages sent back to back. `WebSocketConfiguration` now sets `setPreservePublishOrder(true)`, which keeps the order per connection. Regression test: `DeliveryTrackingIntegrationTests.eventsSentBackToBackArriveInTheOrderTheyWereSent` (500 messages), which fails without the setting and passes with it. Status: fixed in the working tree, waiting for the CI result.
 - **Priority:** P2 (correctness bug in shipped, approved functionality — not a release blocker by itself, but should not be left as "usually fine").
 
 ## 14. Testing and Verification Results
@@ -816,6 +817,23 @@ Checks run on 2026-12-28: `packages/calls` 85, `apps/user` 1,027, `apps/rider` 3
 | CALL-101 | Medium | With calls switched off, or not yet known to be on, the call button opened the phone dialer without asking | The app asks the server again when the button is pressed, and the phone opens only after the person confirms (`order_call.dart`) | `order_call_test.dart`, `active_delivery_screen_test.dart`, `order_tracking_screen_test.dart` |
 
 Checks run: `flutter test` in `packages/calls`, `apps/rider` (396) and `apps/user` (1,027), all passed; analyzers clean. Not verified: real phones, a real call, the production switches. Calls in the app still need `AMANSI_CALLS_ENABLED=true` on the backend.
+
+### Calls, map movement, address search and notifications (2026-12-28, second pass)
+
+| ID | Severity | Defect | Fix | Regression test |
+|---|---|---|---|---|
+| CALL-102 | High | A person could stay unreachable (`CALL_NOT_SUPPORTED`): the phone was registered once and not again after a new sign-in or a refused registration, and the server log did not say why | The app registers the phone again each time it is opened (`call_registration.dart`); the server logs the reason, without the token (`CallPushService`) | `call_registration_test.dart`, `CallPushServiceTests` |
+| CALL-103 | High | The caller heard nothing while the other phone rang, and Android depended on the phone's own default ringtone | A ringback tone for the caller (`device_call_tone.dart`, `RingbackTone.swift`) and a bundled ringtone (`res/raw/call_ring.wav`) | `call_controller_test.dart` (ringback only) |
+| CALL-104 | High | An answered call could wait up to 20 seconds to be marked connected when the LiveKit webhook did not arrive | Connecting calls are checked with LiveKit every second (`JdbcCallRepository.idsToCheck`), and the app reads the call every second while connecting | `JdbcCallRepositoryIntegrationTests`, `CallRoomJobTests`, `CallTimeoutSchedulingTests` |
+| RT-007 | Medium | The rider icon shook, jumped and flipped, and followed a straight line when no road was known | Small position noise is ignored, a refreshed road no longer moves the icon, the road ends on the exact pin, and the camera moves only when needed (`road_position_controller.dart`, `rider_camera.dart`) | `road_position_controller_test.dart`, `moving_rider_marker_test.dart`, `rider_camera_test.dart` |
+| ADDR-101 | High | An app built without `PLACES_API_KEY` shipped with a dead address search | Release builds stop without the key (`apps/user/tool/require_places_key.sh`, called by Gradle and Xcode), and so does the release workflow | None automated; the script and both release builds were run by hand with and without the key |
+| ADDR-102 | Medium | **Open.** The Places key answers requests that carry no app identity, so a copied key could be used at our cost | Restrict the key in Google Cloud, or move the search behind the backend | None |
+
+After a delivery the server ends a live call and refuses new calls and messages (`CallEndingIntegrationTests`, `CallAuthorizationIntegrationTests`, `ChatLifecycleIntegrationTests`) and stops tracking (`DeliveryTrackingIntegrationTests`). No defect was found there.
+
+"Clear all" in the customer notifications hides them (`cleared_at`, migration V96). The application role keeps no right to delete rows of that table, and deleting the account still erases them.
+
+Not verified: real phones, a real call, the sound of the tones, and the production settings (Apple push keys, LiveKit webhook, road provider).
 
 ### Scheduled jobs share one thread (2026-12-28)
 

@@ -12,6 +12,9 @@ import com.amansi.notifications.domain.PushOutcome;
 import com.amansi.notifications.domain.PushPlatform;
 import com.amansi.testsupport.RecordingPushSender;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -28,6 +31,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@ExtendWith(OutputCaptureExtension.class)
 class CallPushServiceTests {
 
     private static final Instant NOW = Instant.parse("2026-12-28T12:00:00Z");
@@ -92,6 +96,21 @@ class CallPushServiceTests {
         assertThat(service.canRing(account)).isFalse();
         when(iphones.isConfigured()).thenReturn(true);
         assertThat(service.canRing(account)).isTrue();
+    }
+
+    @Test
+    void theLogSaysWhyAPhoneCannotRingWithoutItsToken(CapturedOutput output) {
+        when(devices.findByAccountId(account)).thenReturn(Optional.empty());
+        service.canRing(account);
+        assertThat(output).contains("no phone is registered");
+
+        var iphone = has(PushPlatform.IOS);
+        service.canRing(account);
+        assertThat(output).contains("Apple push settings are missing");
+
+        when(sessions.currentSessionId(account, ActorType.CUSTOMER)).thenReturn(Optional.of("session-2"));
+        service.canRing(account);
+        assertThat(output).contains("earlier sign-in").doesNotContain(iphone.token());
     }
 
     @Test

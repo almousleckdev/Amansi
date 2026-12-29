@@ -11,11 +11,15 @@ class FakeCallAudio implements CallAudio {
   bool muted = false;
   bool speaker = false;
   int failures = 0;
+  int preparations = 0;
 
   void emit(CallAudioState state) => _states.add(state);
 
   @override
   Stream<CallAudioState> get states => _states.stream;
+
+  @override
+  Future<void> prepare() async => preparations++;
 
   @override
   Future<void> join(CallJoinKey key, {required bool muted, required bool speaker}) async {

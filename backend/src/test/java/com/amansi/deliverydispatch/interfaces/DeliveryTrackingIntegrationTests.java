@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import tools.jackson.databind.JsonNode;
 
 import java.time.Duration;
@@ -19,6 +20,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.TreeSet;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -35,6 +37,7 @@ class DeliveryTrackingIntegrationTests extends DeliveryWorldTestBase {
 
     @LocalServerPort int port;
     @Autowired StringRedisTemplate redis;
+    @Autowired SimpMessagingTemplate messaging;
 
     private final List<StompTestSocket> open = new ArrayList<>();
     private int step;
@@ -284,6 +287,23 @@ class DeliveryTrackingIntegrationTests extends DeliveryWorldTestBase {
             assertThat(ended.get("reason").asText()).isEqualTo("DELIVERED");
             assertThat(ended.get("deliveryId").asText()).isEqualTo(taskId.toString());
         }
+    }
+
+    @Test
+    void eventsSentBackToBackArriveInTheOrderTheyWereSent() throws Exception {
+        assignRider();
+        var socket = followingAs(customer, CUSTOMER_TICKET, topic());
+        firstPositionWhileMoving(socket);
+        var sent = IntStream.range(0, 500).boxed().toList();
+
+        sent.forEach(number -> messaging.convertAndSend(
+            topic(), "{\"type\":\"BURST\",\"number\":" + number + "}"));
+
+        var received = new ArrayList<Integer>();
+        while (received.size() < sent.size()) {
+            received.add(socket.nextOfType("BURST", LONG).orElseThrow().get("number").asInt());
+        }
+        assertThat(received).isEqualTo(sent);
     }
 
     @Test
