@@ -44,6 +44,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  amansi_order_progress:
+    dependency: "direct main"
+    description:
+      path: "../../packages/order_progress"
+      relative: true
+    source: path
+    version: "0.1.0"
   amansi_push:
     dependency: "direct main"
     description:

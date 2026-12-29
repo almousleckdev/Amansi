@@ -27,11 +27,15 @@ public class BusinessProfileService {
 
     private final BusinessRepository businessRepository;
     private final DocumentStorageService storageService;
+    private final BusinessPhoneCheck phoneCheck;
     private final Clock clock;
 
-    public BusinessProfileService(BusinessRepository businessRepository, DocumentStorageService storageService, Clock clock) {
+    public BusinessProfileService(
+            BusinessRepository businessRepository, DocumentStorageService storageService, BusinessPhoneCheck phoneCheck,
+            Clock clock) {
         this.businessRepository = businessRepository;
         this.storageService = storageService;
+        this.phoneCheck = phoneCheck;
         this.clock = clock;
     }
 
@@ -41,6 +45,9 @@ public class BusinessProfileService {
     public Business updateProfile(
             String displayName, @Nullable String description, PhoneNumber businessPhoneNumber, Email businessEmail) {
         var business = currentBusiness();
+        if (!business.businessPhoneNumber().equals(businessPhoneNumber)) {
+            phoneCheck.requireUnused(business.id(), businessPhoneNumber);
+        }
         business.updateProfile(displayName, description, businessPhoneNumber, businessEmail, clock.instant());
         businessRepository.save(business);
         return business;

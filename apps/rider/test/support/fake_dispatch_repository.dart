@@ -111,6 +111,15 @@ class FakeDispatchRepository implements DispatchRepository {
   }
 
   @override
+  Future<DeliveryDto> completeWithProof(String deliveryId, String code, String photoPath) async {
+    _record('completeWithProof:$deliveryId:$code:$photoPath');
+    final completed = DeliveryDto.fromJson(deliveryJson(status: 'DELIVERED'));
+    delivery = null;
+    presenceState = PresenceDto.fromJson(presenceJson());
+    return completed;
+  }
+
+  @override
   Future<void> release(String deliveryId, String reason) async {
     _record('release:$deliveryId:$reason');
     delivery = null;

@@ -19,6 +19,7 @@ class AddressLabelPicker extends StatelessWidget {
     };
     return Wrap(
       spacing: AmansiSpacing.s,
+      runSpacing: AmansiSpacing.s,
       children: [
         for (final entry in labels.entries)
           AmansiChip(label: entry.value, selected: selected == entry.key, onPressed: () => onSelected(entry.key)),

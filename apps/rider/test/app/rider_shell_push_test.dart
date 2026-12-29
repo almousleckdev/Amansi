@@ -158,10 +158,11 @@ void main() {
     container.read(riderTabProvider.notifier).state = RiderTab.earnings;
     await settle(tester);
 
-    app.pushGateway.tapController.add(const PushTap(type: 'NEW_DELIVERY_OFFER'));
+    app.pushGateway.tapController.add(const PushTap(type: 'NEW_DELIVERY_OFFER', notificationId: 'n-1'));
     await settle(tester);
 
     expect(container.read(riderTabProvider), RiderTab.home);
+    expect(app.notifications.calls, contains('markRead:n-1'));
   });
 
   testWidgets('tapping a push about a delivery Naddina assigned or unlocked brings the rider to the home tab', (

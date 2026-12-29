@@ -61,6 +61,16 @@ class LocalAlertPresenter implements AlertPresenter {
     await _plugin.cancel(id: _ringingId);
   }
 
+  @override
+  Future<void> clearAlerts() async {
+    await _initialize();
+    if (defaultTargetPlatform == TargetPlatform.iOS) return _plugin.cancelAll();
+    for (final alert in await _plugin.getActiveNotifications()) {
+      final id = alert.id;
+      if (id != null && alert.channelId == AlertDetails.alertChannelId) await _plugin.cancel(id: id, tag: alert.tag);
+    }
+  }
+
   static int _idOf(PushTap alert) =>
       alert.rings ? _ringingId : (alert.conversationId ?? alert.notificationId ?? alert.type).hashCode & 0x7fffffff;
 }

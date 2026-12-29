@@ -273,9 +273,14 @@ Complete Delivery
 ```
 
 Proof of delivery is the customer's OTP: the customer reads a short code to the driver, and the
-backend validates it before the task becomes `DELIVERED` (confirmed 2026-09-24). Photo proof may
-be added later. Do not add other proof mechanisms, such as a signature, unless the backend
-supports them.
+backend validates it before the task becomes `DELIVERED` (confirmed 2026-09-24). Do not add other
+proof mechanisms, such as a signature, unless the backend supports them.
+
+Arrival with proof (confirmed 2026-12-29): when the arrival at the customer is refused because the
+phone's position is too far away or missing, the app offers "Arrived, confirm with proof". The rider
+takes a photo with the camera and enters the customer's code. The right code marks the delivery
+arrived and delivered in one step. See
+`docs/superpowers/specs/2026-12-29-arrival-proof-and-applications-design.md`.
 
 ---
 

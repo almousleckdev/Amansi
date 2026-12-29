@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/addresses/data/lat_lng.dart';
 import 'package:user_app/features/addresses/data/location_permission_status.dart';
-import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
+import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
 import 'package:user_app/features/home/presentation/providers/category_storefront_list_provider.dart';
 import 'package:user_app/features/home/presentation/providers/nearby_storefront_list_provider.dart';
 import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';

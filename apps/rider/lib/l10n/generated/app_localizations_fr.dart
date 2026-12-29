@@ -501,6 +501,34 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deliveryCodeHint => 'Code';
 
   @override
+  String get arrivalProofAction => 'Arrivé, confirmer avec une preuve';
+
+  @override
+  String get arrivalProofTitle => 'Confirmer l\'arrivée';
+
+  @override
+  String get arrivalProofMessage =>
+      'Prenez une photo chez le client et saisissez son code à 4 chiffres. La livraison sera terminée.';
+
+  @override
+  String get arrivalProofPhotoTake => 'Prendre la photo';
+
+  @override
+  String get arrivalProofPhotoRetake => 'Reprendre la photo';
+
+  @override
+  String get arrivalProofCameraFailed =>
+      'L\'appareil photo n\'est pas disponible. Autorisez-le dans les réglages du téléphone.';
+
+  @override
+  String get errorNationalIdTaken =>
+      'Ce numéro de pièce d\'identité est déjà utilisé par un autre livreur.';
+
+  @override
+  String get errorPlateTaken =>
+      'Ce numéro de plaque est déjà utilisé par un autre livreur.';
+
+  @override
   String get confirmAction => 'Confirmer';
 
   @override

@@ -16,14 +16,15 @@ void main() {
       expect(taps, 1);
     });
 
-    testWidgets('a selected chip is bold and framed in the primary color', (tester) async {
+    testWidgets('a selected chip is bold on the second colour', (tester) async {
       await tester.pumpWidget(_harness(AmansiFilterChip(label: 'Open now', selected: true, onTap: () {})));
 
       final text = tester.widget<Text>(find.text('Open now'));
       expect(text.style?.fontWeight, FontWeight.w700);
-      expect(text.style?.color, AmansiColors.primary);
+      expect(text.style?.color, AmansiColors.textPrimary);
       final decoration = tester.widget<Container>(find.byType(Container).first).decoration as BoxDecoration;
-      expect((decoration.border as Border).top.color, AmansiColors.primary);
+      expect(decoration.color, AmansiColors.accent);
+      expect((decoration.border as Border).top.color, AmansiColors.accent);
     });
 
     testWidgets('an unselected chip takes the background it is given', (tester) async {

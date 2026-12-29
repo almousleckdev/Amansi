@@ -21,13 +21,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
-import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Service
 public class DriverDeliveryService {
@@ -45,7 +42,7 @@ public class DriverDeliveryService {
     private final Clock clock;
     private final DeliveryTaskWriter writer;
     private final ApplicationEventPublisher events;
-    private final DeliveryCompletionRecorder completion;
+    private final DeliveryCodeEntryRecorder codeEntry;
     private final ArrivalGeofence geofence;
     private final DeliveryPartyDirectory parties;
 
@@ -53,7 +50,7 @@ public class DriverDeliveryService {
             DeliveryTaskRepository tasks, DeliveryOfferRepository offers, DeliveryAssignmentRepository assignments,
             DriverLocationStore locations, DriverAvailabilityService availability,
             DispatchService dispatch, TravelEstimator estimator, DispatchPolicy policy, Clock clock,
-            ApplicationEventPublisher events, DeliveryCompletionRecorder completion,
+            ApplicationEventPublisher events, DeliveryCodeEntryRecorder codeEntry,
             ArrivalGeofence geofence, DeliveryPartyDirectory parties, DeliveryTaskWriter writer) {
         this.tasks = tasks;
         this.offers = offers;
@@ -65,7 +62,7 @@ public class DriverDeliveryService {
         this.policy = policy;
         this.clock = clock;
         this.events = events;
-        this.completion = completion;
+        this.codeEntry = codeEntry;
         this.geofence = geofence;
         this.parties = parties;
         this.writer = writer;
@@ -120,16 +117,8 @@ public class DriverDeliveryService {
     public CompletionResult complete(UUID driverId, UUID taskId, String code) {
         var task = ownTask(driverId, tasks.findByIdForUpdate(taskId));
         var now = clock.instant();
-        var failuresBefore = task.deliveryCodeFailures();
-        var result = task.complete(code, policy.maxCodeFailures(), now);
-        writer.save(task);
-        if (result == CompletionResult.LOCKED && failuresBefore < policy.maxCodeFailures()) {
-            events.publishEvent(lockedEventOf(task, driverId, now));
-        }
-        if (result == CompletionResult.DELIVERED) {
-            completion.recordDelivered(task, now);
-        }
-        return result;
+        return codeEntry.record(
+            task, driverId, now, () -> task.complete(code, policy.maxCodeFailures(), now));
     }
 
     @Transactional
@@ -144,6 +133,7 @@ public class DriverDeliveryService {
         writer.save(task);
         assignments.close(task.id(), AssignmentOutcome.RELEASED, normalized, now);
         availability.release(driverId);
+        events.publishEvent(new DeliveryRiderReleased(task.orderId()));
         dispatch.offerTo(task);
     }
 
@@ -172,17 +162,6 @@ public class DriverDeliveryService {
                 "a delivery in progress cannot be removed", "DELIVERY_NOT_REMOVABLE", Map.of());
         }
         throw new ResourceNotFoundException("delivery not found");
-    }
-
-    private DeliveryCodeLocked lockedEventOf(DeliveryTask task, UUID driverId, Instant now) {
-        var dropoff = task.dropoff();
-        var dropoffAddress = Stream.of(dropoff.landmark(), dropoff.street(), dropoff.neighborhood(), dropoff.city())
-            .filter(part -> part != null && !part.isBlank())
-            .collect(Collectors.joining(", "));
-        return new DeliveryCodeLocked(
-            task.id(), task.orderId(), task.orderReference(), task.businessId(), task.pickup().name(),
-            task.pickup().address(), task.pickup().phoneNumber(), task.customerId(), dropoff.recipientName(),
-            dropoff.recipientPhone(), dropoffAddress, driverId, task.deliveryCodeFailures(), now);
     }
 
     private DriverDeliveryView viewFor(DeliveryTask task) {

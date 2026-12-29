@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/config/env_config.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
-import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
+import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
 import 'package:user_app/features/checkout/presentation/providers/checkout_providers.dart';
 import 'package:user_app/features/explore/presentation/screens/explore_screen.dart';
 import 'package:user_app/features/home/application/restaurant_filter.dart';

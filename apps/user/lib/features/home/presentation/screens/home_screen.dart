@@ -18,6 +18,7 @@ import '../../../promotions/presentation/providers/active_promotions_provider.da
 import '../widgets/offers_section.dart';
 import '../providers/category_list_provider.dart';
 import '../providers/nearby_storefront_list_provider.dart';
+import '../providers/no_restaurant_nearby_provider.dart';
 import '../widgets/home_header.dart';
 import '../widgets/home_location_label.dart';
 import '../widgets/home_panel_corner_band.dart';
@@ -83,6 +84,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final noRestaurant = ref.watch(noRestaurantNearbyProvider);
+    final results = RestaurantResults(
+      filter: _filter,
+      onClearFilters: () => setState(() => _filter = const RestaurantFilter()),
+    );
 
     return Scaffold(
       backgroundColor: AmansiColors.surface,
@@ -113,30 +119,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           color: AmansiColors.surface,
                           borderRadius: BorderRadius.vertical(top: _panelRadius),
                         ),
-                        child: _Categories(),
+                        child: noRestaurant ? results : _Categories(),
                       ),
-                      OffersSection(onSeeAll: _openOffers),
-                      const SizedBox(height: AmansiSpacing.m - 4),
-                      RestaurantFilterBar(filter: _filter, onChanged: (filter) => setState(() => _filter = filter)),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          AmansiSpacing.m,
-                          AmansiSpacing.m,
-                          AmansiSpacing.m,
-                          AmansiSpacing.s,
+                      if (!noRestaurant) ...[
+                        OffersSection(onSeeAll: _openOffers),
+                        const SizedBox(height: AmansiSpacing.m - 4),
+                        RestaurantFilterBar(filter: _filter, onChanged: (filter) => setState(() => _filter = filter)),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AmansiSpacing.m,
+                            AmansiSpacing.m,
+                            AmansiSpacing.m,
+                            AmansiSpacing.s,
+                          ),
+                          child: Text(
+                            l10n.nearbyRestaurantsTitle,
+                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                          ),
                         ),
-                        child: Text(
-                          l10n.nearbyRestaurantsTitle,
-                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, 0, AmansiSpacing.m, 80),
+                          child: results,
                         ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, 0, AmansiSpacing.m, 80),
-                        child: RestaurantResults(
-                          filter: _filter,
-                          onClearFilters: () => setState(() => _filter = const RestaurantFilter()),
-                        ),
-                      ),
+                      ],
                     ],
                   ),
                 ),

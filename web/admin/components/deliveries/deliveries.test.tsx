@@ -1,3 +1,4 @@
+import type { ArrivalProof } from "@/lib/deliveries/arrival-proof";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -53,11 +54,12 @@ function page(items: AdminDelivery[]): DeliveryPage {
   return { items, page: 0, size: 20, total: items.length };
 }
 
-function mockApi(items: AdminDelivery[]) {
+function mockApi(items: AdminDelivery[], proof: ArrivalProof | null = null) {
   fetchMock.mockImplementation(async (path: string) => {
     const url = String(path);
     if (url.startsWith("/api/drivers")) return drivers;
     if (url.startsWith("/api/deliveries?")) return page(items);
+    if (url.endsWith("/arrival-proof")) return proof;
     return delivery({});
   });
 }
@@ -198,6 +200,32 @@ describe("DeliveryListPage", () => {
         body: { reason: "Customer confirmed receipt" },
       }),
     );
+  });
+
+  it("shows the photo and the distance of an arrival confirmed with proof", async () => {
+    mockApi([delivery({ status: "DELIVERED", driverId: "d1" })], {
+      photoUrl: "https://files.test/door.jpg",
+      distanceMeters: 640,
+      recordedAt: "2026-12-29T10:00:00Z",
+    });
+    renderWith(<DeliveryListPage />);
+
+    fireEvent.click(await screen.findByText("AMS-AAAA0001"));
+
+    expect(await screen.findByText("Arrival with proof")).toBeInTheDocument();
+    expect(screen.getByText("640 m")).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith("/api/deliveries/t1/arrival-proof");
+  });
+
+  it("shows no proof section for a normal arrival and asks for none before delivery", async () => {
+    mockApi([delivery({ status: "ARRIVED_AT_CUSTOMER", driverId: "d1" })]);
+    renderWith(<DeliveryListPage />);
+
+    fireEvent.click(await screen.findByText("AMS-AAAA0001"));
+    await screen.findByText("Delivery details");
+
+    expect(screen.queryByText("Arrival with proof")).not.toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalledWith("/api/deliveries/t1/arrival-proof");
   });
 
   it("does not show the recovery actions when the code is not locked", async () => {

@@ -17,7 +17,7 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:user_app/core/config/env_config.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
-import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
+import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
 import 'package:user_app/features/explore/presentation/screens/explore_screen.dart';
 import 'package:user_app/features/home/presentation/screens/home_screen.dart';
 import 'package:user_app/features/notifications/presentation/screens/notifications_screen.dart';
@@ -395,7 +395,8 @@ void main() {
 
     testWidgets('tapping a push about an invitation opens Invite Friends', (tester) async {
       final gateway = FakePushGateway();
-      await tester.pumpWidget(_harness(pushGateway: gateway));
+      final notifications = FakeNotificationsRepository()..unread = 3;
+      await tester.pumpWidget(_harness(pushGateway: gateway, notifications: notifications));
       await tester.pumpAndSettle();
 
       for (final type in ['REFERRAL_UNLOCKED', 'REFERRAL_JOINED', 'REFERRAL_REWARDED']) {
@@ -407,6 +408,7 @@ void main() {
         Navigator.of(tester.element(find.byType(InviteFriendsScreen))).pop();
         await tester.pumpAndSettle();
       }
+      expect(notifications.markedRead, ['n-1', 'n-1', 'n-1']);
     });
 
     testWidgets('tapping a push opens the notifications', (tester) async {

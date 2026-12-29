@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../promotions/data/coupon_offer_dto.dart';
 import '../../../promotions/presentation/promotion_label.dart';
+import 'explore_banner_button.dart';
 
 class ExploreCouponBanner extends StatelessWidget {
   const ExploreCouponBanner({super.key, required this.coupon, required this.onAction});
@@ -62,23 +63,7 @@ class ExploreCouponBanner extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AmansiSpacing.m),
-          AmansiTappable(
-            onTap: onAction,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: 10),
-              decoration: BoxDecoration(color: const Color(0xFFFACC15), borderRadius: BorderRadius.circular(20)),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    l10n.couponUseAction,
-                    style: const TextStyle(color: AmansiColors.textPrimary, fontWeight: FontWeight.w700, fontSize: 14),
-                  ),
-                  const AmansiIcon(AmansiIcons.chevronRight, color: AmansiColors.textPrimary, size: 18),
-                ],
-              ),
-            ),
-          ),
+          ExploreBannerButton(label: l10n.couponUseAction, onTap: onAction),
         ],
       ),
     );

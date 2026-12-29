@@ -103,15 +103,16 @@ class ConversationController extends AutoDisposeFamilyAsyncNotifier<Conversation
     final latest = state.value?.lastConfirmedSequence;
     if (latest == null || latest <= _readUpTo) return;
     _readUpTo = latest;
+    final unread = ref.read(chatUnreadProvider.notifier);
     try {
       await ref.read(chatApiProvider).markRead(arg, latest);
     } on ChatApiException {
       _readUpTo = 0;
       return;
     }
+    unawaited(unread.refresh());
     if (_disposed) return;
     if (ref.exists(chatListProvider)) ref.read(chatListProvider.notifier).markRead(arg);
-    unawaited(ref.read(chatUnreadProvider.notifier).refresh());
   }
 
   void typing() {

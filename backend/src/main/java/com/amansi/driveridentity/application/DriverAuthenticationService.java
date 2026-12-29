@@ -5,6 +5,8 @@ import com.amansi.driveridentity.domain.DriverAccountRepository;
 import com.amansi.driveridentity.domain.DriverAccountStatus;
 import com.amansi.driveridentity.domain.DriverAuthenticated;
 import com.amansi.driveridentity.domain.DriverAuthenticationResult;
+import com.amansi.driveridentity.domain.DriverProfile;
+import com.amansi.driveridentity.domain.DriverProfileRepository;
 import com.amansi.driveridentity.domain.DriverStatusPending;
 import com.amansi.identityinfrastructure.application.OtpService;
 import com.amansi.identityinfrastructure.application.TokenService;
@@ -38,17 +40,20 @@ public class DriverAuthenticationService {
     private final OtpService otpService;
     private final TokenService tokenService;
     private final DriverAccountRepository accountRepository;
+    private final DriverProfileRepository profileRepository;
     private final PasswordEncoder passwordEncoder;
     private final RateLimiter rateLimiter;
     private final Clock clock;
 
     public DriverAuthenticationService(
             OtpService otpService, TokenService tokenService,
-            DriverAccountRepository accountRepository, PasswordEncoder passwordEncoder,
+            DriverAccountRepository accountRepository, DriverProfileRepository profileRepository,
+            PasswordEncoder passwordEncoder,
             RateLimiter rateLimiter, Clock clock) {
         this.otpService = otpService;
         this.tokenService = tokenService;
         this.accountRepository = accountRepository;
+        this.profileRepository = profileRepository;
         this.passwordEncoder = passwordEncoder;
         this.rateLimiter = rateLimiter;
         this.clock = clock;
@@ -73,7 +78,7 @@ public class DriverAuthenticationService {
         String statusToken = tokenService.issueAccessToken(
             account.id(), ActorType.DRIVER, TokenPurpose.ONBOARDING, Duration.ofHours(24));
         return new DriverStatusPending(
-            statusToken, account.status(), account.passwordHash() != null, account.statusReason(), account.canResubmit());
+            statusToken, account.status(), hasApplied(account), account.statusReason(), account.canResubmit());
     }
 
     public DriverStatusView statusOf(UUID accountId) {
@@ -94,6 +99,11 @@ public class DriverAuthenticationService {
         }
 
         return newPair;
+    }
+
+    private boolean hasApplied(DriverAccount account) {
+        return account.status() != DriverAccountStatus.PENDING_APPROVAL
+            || profileRepository.findByAccountId(account.id()).filter(DriverProfile::submitted).isPresent();
     }
 
     private static void rejectIfRemoved(DriverAccount account) {
@@ -134,6 +144,6 @@ public class DriverAuthenticationService {
         String statusToken = tokenService.issueAccessToken(
             account.id(), ActorType.DRIVER, TokenPurpose.ONBOARDING, Duration.ofHours(24));
         return new DriverStatusPending(
-            statusToken, account.status(), account.passwordHash() != null, account.statusReason(), account.canResubmit());
+            statusToken, account.status(), hasApplied(account), account.statusReason(), account.canResubmit());
     }
 }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="order_progress_spot">#FF3B6B62</color>
+    <color name="order_progress_place">#FFF4F4F5</color>
+    <color name="order_progress_left">#FF71717A</color>
+</resources>

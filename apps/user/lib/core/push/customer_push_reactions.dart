@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:amansi_chat/amansi_chat.dart';
+import 'package:amansi_order_progress/amansi_order_progress.dart';
 import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../network/api_exception.dart';
+import '../providers/network_providers.dart';
 import '../../features/notifications/presentation/providers/notifications_provider.dart';
 import '../../features/notifications/presentation/providers/unread_count_provider.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
@@ -23,6 +28,7 @@ class CustomerPushReactions {
   final WidgetRef ref;
 
   bool shouldDisplay(PushTap push) {
+    if (push.type == OrderProgressCard.pushType) return false;
     final orderId = push.orderId;
     if (push.type == CustomerPushTypes.riderArrived && orderId != null) {
       return ref.read(announcedArrivalsProvider).add(orderId);
@@ -44,8 +50,20 @@ class CustomerPushReactions {
     if (ref.exists(chatListProvider)) ref.read(chatListProvider.notifier).refresh();
   }
 
+  Future<void> _markRead(String notificationId) async {
+    final container = ProviderScope.containerOf(context, listen: false);
+    try {
+      await container.read(notificationsRepositoryProvider).markRead(notificationId);
+    } on ApiException {
+      return;
+    }
+    container.invalidate(unreadCountProvider);
+  }
+
   void onTap(PushTap push) {
     onArrival(push);
+    final notificationId = push.notificationId;
+    if (context.mounted && notificationId != null) unawaited(_markRead(notificationId));
     if (!context.mounted) return;
     final conversationId = push.conversationId;
     if (CustomerPushTypes.isAboutAConversation(push.type) && conversationId != null) {

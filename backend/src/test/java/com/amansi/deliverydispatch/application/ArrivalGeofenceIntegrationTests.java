@@ -1,5 +1,18 @@
 package com.amansi.deliverydispatch.application;
 
+import java.util.Set;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.context.annotation.Import;
+import org.junit.jupiter.api.AfterEach;
+import com.amansi.testsupport.InMemoryDocumentStorageConfiguration;
+import com.amansi.platformadmin.domain.Permission;
+import com.amansi.platformadmin.application.ResolvedAdminActor;
+import com.amansi.platformadmin.application.AdminActorContext;
+import com.amansi.platform.api.ResourceNotFoundException;
+import com.amansi.platform.api.DomainException;
+import com.amansi.platform.api.AuthorizationDeniedException;
+import com.amansi.deliverydispatch.domain.DeliveryCustomerDataEraser;
+import com.amansi.deliverydispatch.domain.CompletionResult;
 import com.amansi.deliverydispatch.domain.DeliveryStatus;
 import com.amansi.deliverydispatch.domain.DeliveryTask;
 import com.amansi.deliverydispatch.domain.DeliveryTaskRepository;
@@ -28,6 +41,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest(properties = "amansi.dispatch.arrival-radius-meters=200")
 @ActiveProfiles("test")
+@Import(InMemoryDocumentStorageConfiguration.class)
 class ArrivalGeofenceIntegrationTests extends PostgresRedisIntegrationTest {
 
     private static final GeoPoint CUSTOMER_HOME = GeoPoint.of(12.6700, -7.9900);
@@ -39,14 +53,17 @@ class ArrivalGeofenceIntegrationTests extends PostgresRedisIntegrationTest {
     final DriverFixes fixes = new DriverFixes(() -> clock);
     @Autowired DeliveryTaskRepository tasks;
     @Autowired DriverAccountRepository accounts;
+    @Autowired ArrivalProofService arrivalProofs;
+    @Autowired DeliveryCustomerDataEraser eraser;
 
+    StorefrontSeed seed;
     UUID driverId;
     DeliveryTask task;
 
     @BeforeEach
     void setUp() {
         SharedContainers.flushRedis();
-        var seed = new StorefrontSeed(postgres.getJdbcUrl());
+        seed = new StorefrontSeed(postgres.getJdbcUrl());
         seed.reset();
         var scenario = new DispatchScenario(accounts, seed);
         driverId = scenario.approvedDriver();
@@ -81,5 +98,90 @@ class ArrivalGeofenceIntegrationTests extends PostgresRedisIntegrationTest {
         deliveries.advance(driverId, task.id(), DeliveryStatus.EN_ROUTE_TO_CUSTOMER);
 
         assertThat(tasks.findById(task.id()).orElseThrow().status()).isEqualTo(DeliveryStatus.ARRIVED_AT_CUSTOMER);
+    }
+
+    @AfterEach
+    void clearAdmin() {
+        AdminActorContext.clear();
+    }
+
+    private void asAdmin(Permission permission) {
+        AdminActorContext.set(new ResolvedAdminActor(UUID.randomUUID(), Set.of(permission)));
+    }
+
+    private static MockMultipartFile photo() {
+        return new MockMultipartFile("photo", "door.jpg", "image/jpeg", new byte[] {1, 2, 3});
+    }
+
+    private String wrongCode() {
+        return "0000".equals(task.deliveryCode()) ? "1111" : "0000";
+    }
+
+    private void leaveForTheCustomer() {
+        presence.reportLocation(driverId, fixes.at(RESTAURANT));
+        deliveries.advance(driverId, task.id(), DeliveryStatus.EN_ROUTE_TO_VENDOR);
+        deliveries.advance(driverId, task.id(), DeliveryStatus.ARRIVED_AT_VENDOR);
+        deliveries.advance(driverId, task.id(), DeliveryStatus.PICKED_UP);
+    }
+
+    @Test
+    void aRiderTheAppPlacesFarAwayFinishesWithAPhotoAndTheCustomersCode() {
+        leaveForTheCustomer();
+
+        var result = arrivalProofs.completeWithProof(driverId, task.id(), task.deliveryCode(), photo());
+
+        assertThat(result).isEqualTo(CompletionResult.DELIVERED);
+        assertThat(tasks.findById(task.id()).orElseThrow().status()).isEqualTo(DeliveryStatus.DELIVERED);
+        assertThat(seed.orderStatus(task.orderId())).isEqualTo("DELIVERED");
+        asAdmin(Permission.DELIVERY_READ);
+        var proof = arrivalProofs.proofOf(task.id()).orElseThrow();
+        assertThat(proof.photoUrl()).endsWith("?signed=true");
+        assertThat(proof.distanceMeters()).isEqualTo(RESTAURANT.distanceMetersTo(CUSTOMER_HOME));
+    }
+
+    @Test
+    void aWrongCodeWithAPhotoKeepsTheDeliveryOpenAndStoresNoProof() {
+        leaveForTheCustomer();
+
+        var result = arrivalProofs.completeWithProof(driverId, task.id(), wrongCode(), photo());
+
+        assertThat(result).isEqualTo(CompletionResult.WRONG_CODE);
+        var open = tasks.findById(task.id()).orElseThrow();
+        assertThat(open.status()).isEqualTo(DeliveryStatus.EN_ROUTE_TO_CUSTOMER);
+        assertThat(open.deliveryCodeFailures()).isEqualTo(1);
+        asAdmin(Permission.DELIVERY_READ);
+        assertThat(arrivalProofs.proofOf(task.id())).isEmpty();
+    }
+
+    @Test
+    void theRightCodeWithoutARealPhotoIsRefused() {
+        leaveForTheCustomer();
+        var empty = new MockMultipartFile("photo", "door.jpg", "image/jpeg", new byte[0]);
+
+        assertThatThrownBy(() -> arrivalProofs.completeWithProof(driverId, task.id(), task.deliveryCode(), empty))
+            .isInstanceOf(DomainException.class);
+        assertThat(tasks.findById(task.id()).orElseThrow().status()).isEqualTo(DeliveryStatus.EN_ROUTE_TO_CUSTOMER);
+    }
+
+    @Test
+    void anotherRiderCannotFinishTheDeliveryWithProof() {
+        leaveForTheCustomer();
+
+        assertThatThrownBy(() ->
+            arrivalProofs.completeWithProof(UUID.randomUUID(), task.id(), task.deliveryCode(), photo()))
+            .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    void theProofNeedsTheDeliveryPermissionAndIsErasedWithTheCustomer() {
+        leaveForTheCustomer();
+        arrivalProofs.completeWithProof(driverId, task.id(), task.deliveryCode(), photo());
+        asAdmin(Permission.ORDER_READ);
+        assertThatThrownBy(() -> arrivalProofs.proofOf(task.id())).isInstanceOf(AuthorizationDeniedException.class);
+
+        eraser.eraseFor(task.customerId());
+
+        asAdmin(Permission.DELIVERY_READ);
+        assertThat(arrivalProofs.proofOf(task.id())).isEmpty();
     }
 }

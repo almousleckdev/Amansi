@@ -13,17 +13,23 @@ class RecipientTitlePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Wrap(
-      spacing: AmansiSpacing.s,
-      crossAxisAlignment: WrapCrossAlignment.center,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(l10n.recipientGenderLabel, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13)),
-        for (final gender in RecipientGender.values)
-          AmansiChip(
-            label: recipientGenderLabel(l10n, gender),
-            selected: selected == gender,
-            onPressed: () => onSelected(selected == gender ? null : gender),
-          ),
+        const SizedBox(height: AmansiSpacing.s),
+        Wrap(
+          spacing: AmansiSpacing.s,
+          runSpacing: AmansiSpacing.s,
+          children: [
+            for (final gender in RecipientGender.values)
+              AmansiChip(
+                label: recipientGenderLabel(l10n, gender),
+                selected: selected == gender,
+                onPressed: () => onSelected(selected == gender ? null : gender),
+              ),
+          ],
+        ),
       ],
     );
   }

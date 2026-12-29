@@ -1,5 +1,6 @@
 package com.amansi.vendormanagement.application;
 
+import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platformadmin.application.AdminActorContext;
@@ -87,15 +88,19 @@ class VendorApplicationResubmissionIntegrationTests extends PostgresRedisIntegra
         var account = VendorStaffAccount.registerViaPhone(phone, Instant.now());
         staffAccounts.save(account);
         var result = registrationService.submitRegistration(
-            account.id(), "Secret-Pass-1", "Naddina SARL", "Naddina Grill", PhoneNumber.of("+22370001111"),
+            account.id(), "Secret-Pass-1", "Naddina SARL", "Naddina Grill", phone,
             Email.of("owner@amansigrill.ml"), BusinessType.RESTAURANT, file("certificate"), "Ibrahim Traore",
             IdDocumentType.PASSPORT, file("idFront"), file("idBack"), null, topLevelCategory(0), List.of(), List.of());
         return new Registered(account.id(), result.business().id().value());
     }
 
     private VendorResubmission correction(UUID primaryCategoryId) {
+        return correction(primaryCategoryId, PhoneNumber.of("+2237091%04d".formatted(PHONE_COUNTER.incrementAndGet())));
+    }
+
+    private VendorResubmission correction(UUID primaryCategoryId, PhoneNumber businessPhone) {
         return new VendorResubmission(
-            "Naddina SARL", "Naddina Grill Hamdallaye", PhoneNumber.of("+22370001111"), Email.of("owner@amansigrill.ml"),
+            "Naddina SARL", "Naddina Grill Hamdallaye", businessPhone, Email.of("owner@amansigrill.ml"),
             BusinessType.RESTAURANT, primaryCategoryId, List.of(), "Ibrahim Traore", IdDocumentType.PASSPORT,
             null, file("logo"), null, null);
     }
@@ -206,5 +211,49 @@ class VendorApplicationResubmissionIntegrationTests extends PostgresRedisIntegra
             .toList();
 
         assertThat(actions).contains("BUSINESS_REJECTED", "BUSINESS_RESUBMITTED");
+    }
+
+    private VendorStaffAccount newOwner() {
+        var account = VendorStaffAccount.registerViaPhone(
+            PhoneNumber.of("+2237092%04d".formatted(PHONE_COUNTER.incrementAndGet())), Instant.now());
+        staffAccounts.save(account);
+        return account;
+    }
+
+    private void register(VendorStaffAccount owner, PhoneNumber businessPhone, MockMultipartFile idBack) {
+        registrationService.submitRegistration(
+            owner.id(), "Secret-Pass-1", "Other SARL", "Other Grill", businessPhone, Email.of("other@grill.ml"),
+            BusinessType.RESTAURANT, file("certificate"), "Awa Traore", IdDocumentType.PASSPORT, file("idFront"),
+            idBack, null, topLevelCategory(0), List.of(), List.of());
+    }
+
+    @Test
+    void aSecondRestaurantCannotRegisterOrResubmitWithAPhoneNumberAlreadyUsed() {
+        var first = registerBusiness();
+        var usedPhone = businesses.findById(TenantId.of(first.businessId())).orElseThrow().businessPhoneNumber();
+        var second = registerBusiness();
+        actAsAdmin(Permission.BUSINESS_REJECT);
+        reviewService.reject(second.businessId(), "Wrong phone number");
+
+        assertThatThrownBy(() -> register(newOwner(), usedPhone, file("idBack")))
+            .isInstanceOfSatisfying(ConflictException.class,
+                conflict -> assertThat(conflict.code()).isEqualTo("BUSINESS_PHONE_TAKEN"));
+        assertThatThrownBy(() -> resubmissionService.resubmit(
+                second.staffAccountId(), correction(topLevelCategory(0), usedPhone)))
+            .isInstanceOf(ConflictException.class);
+        assertThat(statusOf(second.businessId())).isEqualTo(BusinessStatus.REJECTED);
+    }
+
+    @Test
+    void aRegistrationWithAnEmptyDocumentIsRefusedAndNeverReachesTheAdmin() {
+        var owner = newOwner();
+        var empty = new MockMultipartFile("idBack", "idBack.jpg", "image/jpeg", new byte[0]);
+
+        assertThatThrownBy(() -> register(owner, PhoneNumber.of("+22370939999"), empty))
+            .isInstanceOf(DomainException.class).hasMessageContaining("identity document");
+
+        actAsAdmin(Permission.BUSINESS_READ);
+        assertThat(reviewService.list(true)).noneMatch(item -> item.displayName().equals("Other Grill"));
+        assertThat(staffAccounts.findById(owner.id()).orElseThrow().isLinkedToBusiness()).isFalse();
     }
 }

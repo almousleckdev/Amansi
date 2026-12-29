@@ -18,11 +18,22 @@ Status: customer and rider apps, and the vendor and admin web panels (confirmed 
 - In the list, an unread notification has a tinted row, a bold title and a dot. Opening the list marks everything as read on the server; the marks stay for that visit until a notification is opened.
 - A tap on a notification opens its detail screen in both apps, with the facts it carries and a button to the order, invitations, earnings, deliveries or home.
 
-## Unread number on the iPhone app icon (2026-12-29)
+## Unread number on the app icon (2026-12-29)
 
 - A push to an iPhone carries the number of unread notifications plus unread chat messages (`UnreadCounter`), so the icon is right while the app is closed. When the number cannot be read, the push is sent without it.
 - While the app runs, it sets the same number itself (`UnreadOnAppIcon`, small plugin in `packages/push_messaging/ios`) and removes it when everything is read or the person signs out.
-- Android is unchanged: its launchers show their own dot.
+- Android launchers count the alerts still in the notification tray. When everything is read, both apps remove their own alerts (`AlertPresenter.clearAlerts`). Call notices use another channel on Android and stay.
+- Opening a push marks that notification as read, and reading a conversation refreshes the number even when the chat is closed at once.
+
+## Order tracking on the lock screen (2026-12-29)
+
+- One silent card per running order follows it from the kitchen to the door: chef cooking, looking for a rider, rider going to and at the restaurant, rider coming, rider arrived. It is removed when the order is delivered, refused or cancelled. A tap opens the order tracking screen.
+- The backend is the only source of the card. `OrderProgressCards` computes it from the current order and delivery at each change (`OrderProgressed`, `DeliveryMilestoneReached`, `DeliveryRiderReleased`), so a late or repeated event never moves it back. The card names the restaurant, by decision of the Project Owner, and never contains the delivery code.
+- The open app reads the same card on `GET /api/v1/customer/order-progress/{orderId}`, which covers a missed push.
+- Android: a Firebase data message `ORDER_PROGRESS`, shown by the plugin in `packages/order_progress` on its own channel, also while the app is closed. The chef and the bike move continuously. Older messages than the shown card are ignored. The card removes itself after three hours without news.
+- iPhone: a Live Activity (iOS 16.2 or later), drawn by the `OrderProgress` widget extension in `apps/user/ios` and updated directly through Apple with the key already used for calls. The phone registers its start token on `PUT /api/v1/customer/order-progress/iphone` (iOS 17.2 or later) and each activity on `PUT .../{orderId}/iphone`. Apple allows no endless animation there: the picture changes only with the order.
+- Before iOS 17.2 the card starts only when the app is opened during the order. If the person force-quits the app, iOS does not wake it for the new activity, so a card started by push may stay on its first step until the app is opened.
+- Tokens (`notifications.activity_device`, `notifications.order_activity`) belong to one account and one sign-in, and are erased on sign-out and with the account. An activity token is also erased when the order closes, or after a day.
 
 ## Voice calls in the apps
 

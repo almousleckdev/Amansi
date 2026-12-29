@@ -4,7 +4,7 @@ import 'package:user_app/core/network/api_error_kind.dart';
 import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
-import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
+import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
 import 'package:user_app/features/user_auth/presentation/screens/otp_verify_mode.dart';
 import 'package:user_app/features/user_auth/presentation/screens/otp_verify_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';

@@ -8,6 +8,10 @@ class ApiException implements Exception {
   final String? code;
   final List<String> fieldErrors;
 
+  static const _temporary = {ApiErrorKind.network, ApiErrorKind.rateLimited, ApiErrorKind.unknown};
+
+  bool get isTemporary => _temporary.contains(kind);
+
   @override
   String toString() => 'ApiException(kind: $kind, detail: $detail, code: $code)';
 }

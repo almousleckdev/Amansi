@@ -410,6 +410,54 @@ abstract class AppLocalizations {
   /// **'Plus tard'**
   String get setActiveAddressCancel;
 
+  /// No description provided for @deliverHereTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrer à cette adresse ?'**
+  String get deliverHereTitle;
+
+  /// No description provided for @deliverHereMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'{address}\n\nVous verrez les restaurants autour de cette adresse.'**
+  String deliverHereMessage(String address);
+
+  /// No description provided for @browseAroundMeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utiliser votre position ?'**
+  String get browseAroundMeTitle;
+
+  /// No description provided for @browseAroundMeMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous verrez les restaurants autour de vous.'**
+  String get browseAroundMeMessage;
+
+  /// No description provided for @makeDefaultConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Définir comme adresse par défaut ?'**
+  String get makeDefaultConfirmTitle;
+
+  /// No description provided for @makeDefaultConfirmMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'{address}\n\nVos commandes y seront livrées et vous verrez les restaurants autour.'**
+  String makeDefaultConfirmMessage(String address);
+
+  /// No description provided for @changeAddressConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer'**
+  String get changeAddressConfirm;
+
+  /// No description provided for @addressInUseLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison ici'**
+  String get addressInUseLabel;
+
   /// No description provided for @logInAgainAction.
   ///
   /// In fr, this message translates to:
@@ -809,7 +857,7 @@ abstract class AppLocalizations {
   /// No description provided for @noNearbyRestaurantsMessage.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun restaurant à proximité pour le moment'**
+  /// **'Pas encore de restaurant ici'**
   String get noNearbyRestaurantsMessage;
 
   /// No description provided for @allCategoriesEmptyMessage.

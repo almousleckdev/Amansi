@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:user_app/core/providers/network_providers.dart';
-import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
+import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
 import 'package:user_app/features/footprint/presentation/screens/footprint_screen.dart';
 import 'package:user_app/features/footprint/presentation/widgets/footprint_tile.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';

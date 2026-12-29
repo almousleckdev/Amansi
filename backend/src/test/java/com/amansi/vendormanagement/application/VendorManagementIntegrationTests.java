@@ -210,7 +210,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
         var additionalCategoryId = categoryQueryService.activeTopLevel().get(1).id();
 
         var registrationResult = vendorRegistrationService.submitRegistration(
-            staffAccountId, "Secret-Pass-1", "Naddina SARL", "Naddina Grill", BUSINESS_PHONE, BUSINESS_EMAIL, BusinessType.RESTAURANT,
+            staffAccountId, "Secret-Pass-1", "Naddina SARL", "Naddina Grill", phone, BUSINESS_EMAIL, BusinessType.RESTAURANT,
             new MockMultipartFile("certificate", "certificate.pdf", "application/pdf", "certificate-bytes".getBytes()),
             "Ibrahim Traore", IdDocumentType.PASSPORT,
             new MockMultipartFile("idFront", "id-front.jpg", "image/jpeg", "front-bytes".getBytes()),
@@ -237,7 +237,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
         var staffAccountId = ((VendorStaffRegistrationPending) result).staffAccountId();
 
         assertThatThrownBy(() -> vendorRegistrationService.submitRegistration(
-                staffAccountId, "Secret-Pass-1", "Naddina SARL", "Naddina Grill", BUSINESS_PHONE, BUSINESS_EMAIL,
+                staffAccountId, "Secret-Pass-1", "Naddina SARL", "Naddina Grill", PhoneNumber.of("+22370009061"), BUSINESS_EMAIL,
                 BusinessType.RESTAURANT,
                 new MockMultipartFile("certificate", "certificate.pdf", "application/pdf", "certificate-bytes".getBytes()),
                 "Ibrahim Traore", IdDocumentType.PASSPORT,

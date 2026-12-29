@@ -18,6 +18,7 @@ import '../actions/call_phone_action.dart';
 import '../providers/current_delivery_controller.dart';
 import '../providers/presence_controller.dart';
 import '../widgets/active_delivery_header.dart';
+import '../widgets/arrival_proof_sheet.dart';
 import '../widgets/delivery_code_failure.dart';
 import '../widgets/delivery_code_sheet.dart';
 import '../widgets/delivery_completed_content.dart';
@@ -35,6 +36,7 @@ class ActiveDeliveryScreen extends ConsumerStatefulWidget {
 
 class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
   static const _codeLockedCode = 'DELIVERY_CODE_LOCKED';
+  static const _arrivalRefusedCodes = {'NOT_AT_DROPOFF', 'LOCATION_UNAVAILABLE'};
 
   static const _sheetRadius = 24.0;
   static const _initialSheetFraction = 0.42;
@@ -43,6 +45,7 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
 
   bool _busy = false;
   bool _finishing = false;
+  bool _arrivalRefused = false;
   double _sheetFraction = _initialSheetFraction;
 
   Future<void> _chat(DeliveryDto delivery, ChatRole counterpart) async {
@@ -79,14 +82,18 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
 
   Future<void> _primaryAction(DeliveryDto delivery) async {
     if (delivery.status == DeliveryStatus.arrivedAtCustomer) {
-      await _askForCode(delivery);
+      await _askForCode();
       return;
     }
     setState(() => _busy = true);
     try {
       await ref.read(currentDeliveryProvider.notifier).advance();
     } on ApiException catch (error) {
-      if (mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
+      if (!mounted) return;
+      if (delivery.status == DeliveryStatus.enRouteToCustomer && _arrivalRefusedCodes.contains(error.code)) {
+        setState(() => _arrivalRefused = true);
+      }
+      showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -108,30 +115,37 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
       ..pop();
   }
 
-  Future<void> _askForCode(DeliveryDto delivery) async {
-    await showAmansiModalSheet<void>(
-      context: context,
-      builder: (sheetContext) => DeliveryCodeSheet(
-        onCallSupport: _callSupport,
-        onChatSupport: _chatSupport,
-        onSubmit: (code) async {
-          try {
-            _finishing = true;
-            final completed = await ref.read(currentDeliveryProvider.notifier).complete(code);
-            if (!sheetContext.mounted) return null;
-            Navigator.of(sheetContext).pop();
-            await _celebrate(completed);
-            return null;
-          } on ApiException catch (error) {
-            if (!mounted || _closedByCustomer() || !sheetContext.mounted) return null;
-            return DeliveryCodeFailure(
-              message: localizeApiError(sheetContext, error),
-              locked: error.code == _codeLockedCode,
-            );
-          }
-        },
-      ),
-    );
+  Future<void> _askForCode() => showAmansiModalSheet<void>(
+    context: context,
+    builder: (sheetContext) => DeliveryCodeSheet(
+      onCallSupport: _callSupport,
+      onChatSupport: _chatSupport,
+      onSubmit: (code) => _finish(sheetContext, () => ref.read(currentDeliveryProvider.notifier).complete(code)),
+    ),
+  );
+
+  Future<void> _askForProof() => showAmansiModalSheet<void>(
+    context: context,
+    builder: (sheetContext) => ArrivalProofSheet(
+      onCallSupport: _callSupport,
+      onChatSupport: _chatSupport,
+      onSubmit: (code, photoPath) =>
+          _finish(sheetContext, () => ref.read(currentDeliveryProvider.notifier).completeWithProof(code, photoPath)),
+    ),
+  );
+
+  Future<DeliveryCodeFailure?> _finish(BuildContext sheetContext, Future<DeliveryDto> Function() complete) async {
+    try {
+      _finishing = true;
+      final completed = await complete();
+      if (!sheetContext.mounted) return null;
+      Navigator.of(sheetContext).pop();
+      await _celebrate(completed);
+      return null;
+    } on ApiException catch (error) {
+      if (!mounted || _closedByCustomer() || !sheetContext.mounted) return null;
+      return DeliveryCodeFailure(message: localizeApiError(sheetContext, error), locked: error.code == _codeLockedCode);
+    }
   }
 
   Future<void> _celebrate(DeliveryDto completed) async {
@@ -241,6 +255,10 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
                                 delivery: current,
                                 busy: _busy,
                                 onPrimaryAction: () => _primaryAction(current),
+                                onConfirmWithProof:
+                                    _arrivalRefused && current.status == DeliveryStatus.enRouteToCustomer
+                                    ? _askForProof
+                                    : null,
                                 onGiveUp: _giveUp,
                                 onReportProblem: () => _reportProblem(current),
                                 restaurantUnread: _unreadFrom(current, ChatRole.vendor),

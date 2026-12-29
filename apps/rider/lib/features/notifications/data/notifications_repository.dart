@@ -5,5 +5,7 @@ abstract interface class NotificationsRepository {
 
   Future<int> unreadCount();
 
+  Future<void> markRead(String notificationId);
+
   Future<void> markAllRead();
 }

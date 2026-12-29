@@ -19,6 +19,7 @@ class FakeNotificationsRepository implements NotificationsRepository {
   int clearCalls = 0;
   Exception? clearError;
   int markAllReadCalls = 0;
+  final markedRead = <String>[];
   int unreadCountCalls = 0;
   Exception? error;
 
@@ -40,6 +41,12 @@ class FakeNotificationsRepository implements NotificationsRepository {
   Future<int> unreadCount() async {
     unreadCountCalls++;
     return unread;
+  }
+
+  @override
+  Future<void> markRead(String notificationId) async {
+    markedRead.add(notificationId);
+    unread--;
   }
 
   @override

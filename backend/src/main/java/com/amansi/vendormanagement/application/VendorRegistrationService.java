@@ -38,6 +38,7 @@ public class VendorRegistrationService {
     private final DocumentStorageService storageService;
     private final TokenService tokenService;
     private final PasswordEncoder passwordEncoder;
+    private final BusinessPhoneCheck phoneCheck;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
@@ -45,7 +46,8 @@ public class VendorRegistrationService {
             VendorStaffAccountAuthRepository staffAccountRepository, BusinessRepository businessRepository,
             BusinessCategorySelector categorySelector, CategorySuggestionService categorySuggestionService,
             DocumentStorageService storageService,
-            TokenService tokenService, PasswordEncoder passwordEncoder, ApplicationEventPublisher events, Clock clock) {
+            TokenService tokenService, PasswordEncoder passwordEncoder, BusinessPhoneCheck phoneCheck,
+            ApplicationEventPublisher events, Clock clock) {
         this.events = events;
         this.staffAccountRepository = staffAccountRepository;
         this.businessRepository = businessRepository;
@@ -54,6 +56,7 @@ public class VendorRegistrationService {
         this.storageService = storageService;
         this.tokenService = tokenService;
         this.passwordEncoder = passwordEncoder;
+        this.phoneCheck = phoneCheck;
         this.clock = clock;
     }
 
@@ -72,7 +75,11 @@ public class VendorRegistrationService {
             throw new DomainException("vendor staff account is already linked to a business");
         }
 
+        requireDocument(certificateFile, "business certificate");
+        requireDocument(ownerIdFrontFile, "front of the owner's identity document");
+        requireDocument(ownerIdBackFile, "back of the owner's identity document");
         var rawPassword = RawPassword.of(password);
+        phoneCheck.requireUnused(null, businessPhoneNumber);
 
         var additionalIds = categorySelector.additionalOf(primaryCategoryId, additionalCategoryIds);
 
@@ -111,6 +118,12 @@ public class VendorRegistrationService {
 
         var tokenPair = tokenService.issueTokenPair(staffAccount.id(), ActorType.VENDOR_STAFF);
         return new VendorRegistrationResult(business, tokenPair);
+    }
+
+    private static void requireDocument(MultipartFile file, String label) {
+        if (file.isEmpty()) {
+            throw new DomainException("the " + label + " is required");
+        }
     }
 
 }

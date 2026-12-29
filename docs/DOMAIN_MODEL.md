@@ -479,7 +479,9 @@ refund and Payments is sequenced later. The queue shows for each item how long i
 and raises age alerts, since the food is prepared and waiting at the vendor.
 
 **Completion (confirmed 2026-09-24):** completing a delivery (`ARRIVED_AT_CUSTOMER` to
-`DELIVERED`) requires the customer's OTP.
+`DELIVERED`) requires the customer's OTP. Confirmed 2026-12-29: a rider whose arrival is refused by
+the position check may go from `EN_ROUTE_TO_CUSTOMER` to `DELIVERED` with a photo and the same OTP;
+`ArrivalProof` keeps the photo, the rider and the distance the phone reported.
 
 **Implementation notes (2026-10-05).** The order publishes `OrderReadyForPickup` when the vendor
 marks it ready, and the dispatch module turns it into a `DeliveryTask` keyed by `order_id` (so a

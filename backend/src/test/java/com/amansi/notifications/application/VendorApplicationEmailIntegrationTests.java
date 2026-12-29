@@ -76,7 +76,7 @@ class VendorApplicationEmailIntegrationTests extends PostgresRedisIntegrationTes
         var account = VendorStaffAccount.registerViaPhone(PhoneNumber.of("+2237091%04d".formatted(number)), Instant.now());
         staffAccounts.save(account);
         var result = registrationService.submitRegistration(
-            account.id(), "Secret-Pass-1", "Naddina SARL", "Naddina Grill", PhoneNumber.of("+22370001111"),
+            account.id(), "Secret-Pass-1", "Naddina SARL", "Naddina Grill", PhoneNumber.of("+2237093%04d".formatted(number)),
             Email.of(email), BusinessType.RESTAURANT, file("certificate"), "Ibrahim Traore",
             IdDocumentType.PASSPORT, file("idFront"), file("idBack"), null,
             categories.activeTopLevel().get(0).id(), List.of(), List.of());

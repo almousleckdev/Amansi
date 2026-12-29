@@ -72,18 +72,24 @@ class MenuProductTile extends StatelessWidget {
                               style: const TextStyle(color: AmansiColors.textMuted, fontSize: 12),
                             ),
                           ],
-                          const SizedBox(height: 2),
-                          Text(
-                            product.price.format(localeName),
-                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-                          ),
                         ],
                       ),
-                      Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: action ?? AmansiAddButton(onPressed: onTap, diameter: addButtonSize, iconSize: 18),
+                      Padding(
+                        padding: const EdgeInsets.only(top: AmansiSpacing.xs),
+                        child: OverflowBar(
+                          alignment: MainAxisAlignment.spaceBetween,
+                          overflowAlignment: OverflowBarAlignment.end,
+                          overflowSpacing: AmansiSpacing.xs,
+                          children: [
+                            Text(
+                              product.price.format(localeName),
+                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                            ),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: action ?? AmansiAddButton(onPressed: onTap, diameter: addButtonSize, iconSize: 18),
+                            ),
+                          ],
                         ),
                       ),
                     ],

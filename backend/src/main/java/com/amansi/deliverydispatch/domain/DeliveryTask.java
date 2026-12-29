@@ -125,6 +125,15 @@ public class DeliveryTask {
 
     public CompletionResult complete(String providedCode, int maxFailures, Instant now) {
         requireStatus(DeliveryStatus.ARRIVED_AT_CUSTOMER, "completed");
+        return enterCode(providedCode, maxFailures, now);
+    }
+
+    public CompletionResult completeWithProof(String providedCode, int maxFailures, Instant now) {
+        requireStatus(DeliveryStatus.EN_ROUTE_TO_CUSTOMER, "completed with proof");
+        return enterCode(providedCode, maxFailures, now);
+    }
+
+    private CompletionResult enterCode(String providedCode, int maxFailures, Instant now) {
         if (deliveryCodeFailures >= maxFailures) {
             return CompletionResult.LOCKED;
         }
@@ -133,17 +142,21 @@ public class DeliveryTask {
             updatedAt = now;
             return deliveryCodeFailures >= maxFailures ? CompletionResult.LOCKED : CompletionResult.WRONG_CODE;
         }
-        moveTo(DeliveryStatus.DELIVERED, now);
+        deliver(now);
         return CompletionResult.DELIVERED;
     }
 
+    private void deliver(Instant now) {
+        reachedAt.putIfAbsent(DeliveryStatus.ARRIVED_AT_CUSTOMER, now);
+        moveTo(DeliveryStatus.DELIVERED, now);
+    }
+
     public boolean isCodeLocked(int maxFailures) {
-        return status == DeliveryStatus.ARRIVED_AT_CUSTOMER && deliveryCodeFailures >= maxFailures;
+        return status.acceptsDeliveryCode() && deliveryCodeFailures >= maxFailures;
     }
 
     public void unlockDeliveryCode(int maxFailures, Instant now) {
-        requireStatus(DeliveryStatus.ARRIVED_AT_CUSTOMER, "unlocked");
-        if (deliveryCodeFailures < maxFailures) {
+        if (!isCodeLocked(maxFailures)) {
             throw new ConflictException(
                 "the delivery code is not locked", "DELIVERY_CODE_NOT_LOCKED", Map.of("currentStatus", status.name()));
         }
@@ -151,9 +164,11 @@ public class DeliveryTask {
         updatedAt = now;
     }
 
-    public void completeWithoutCode(Instant now) {
-        requireStatus(DeliveryStatus.ARRIVED_AT_CUSTOMER, "completed");
-        moveTo(DeliveryStatus.DELIVERED, now);
+    public void completeWithoutCode(int maxFailures, Instant now) {
+        if (!isCodeLocked(maxFailures)) {
+            requireStatus(DeliveryStatus.ARRIVED_AT_CUSTOMER, "completed");
+        }
+        deliver(now);
     }
 
     public void release(Instant now) {

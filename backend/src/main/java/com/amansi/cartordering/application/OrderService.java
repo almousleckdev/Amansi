@@ -150,6 +150,7 @@ public class OrderService {
     public Order cancel(UUID customerId, UUID orderId, String reason) {
         var order = transactions.cancel(customerId, orderId, reason);
         events.publishEvent(new OrderCancelledByCustomer(order.businessId(), order.reference(), reason));
+        events.publishEvent(new OrderProgressed(orderId));
         return order;
     }
 

@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/core/location/geo_position.dart';
 import 'package:rider_app/core/network/api_exception.dart';
@@ -151,6 +154,24 @@ void main() {
 
     expect(adapter.path, '/api/v1/driver/deliveries/delivery-1/complete');
     expect(adapter.body, {'code': '4821'});
+  });
+
+  test('completes a delivery with the photo and the customer code', () async {
+    final folder = Directory.systemTemp.createTempSync();
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final photo = File('${folder.path}/door.jpg')..writeAsBytesSync([1, 2, 3]);
+    adapter.nextResponse = deliveryJson(status: 'DELIVERED');
+
+    final delivery = await repository.completeWithProof('delivery-1', '4821', photo.path);
+
+    expect(adapter.method, 'POST');
+    expect(adapter.path, '/api/v1/driver/deliveries/delivery-1/complete-with-proof');
+    final form = adapter.body! as FormData;
+    expect(form.fields.single.key, 'code');
+    expect(form.fields.single.value, '4821');
+    expect(form.files.single.key, 'photo');
+    expect(form.files.single.value.filename, 'door.jpg');
+    expect(delivery.status, DeliveryStatus.delivered);
   });
 
   test('gives a delivery up with a reason', () async {

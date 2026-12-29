@@ -11,7 +11,7 @@ import 'package:user_app/features/orders/data/order_dto.dart';
 import 'package:user_app/features/payment/data/card_payment_outcome.dart';
 import 'package:user_app/features/payment/data/payment_status.dart';
 import 'package:user_app/features/orders/presentation/screens/order_preparing_screen.dart';
-import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
+import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
 import 'package:user_app/features/payment/presentation/providers/payment_providers.dart';
 import 'package:user_app/features/payment/presentation/screens/payment_screen.dart';
 import 'package:user_app/features/payment/presentation/widgets/payment_success_sheet.dart';

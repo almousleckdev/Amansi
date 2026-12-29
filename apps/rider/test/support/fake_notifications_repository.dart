@@ -23,6 +23,12 @@ class FakeNotificationsRepository implements NotificationsRepository {
   }
 
   @override
+  Future<void> markRead(String notificationId) async {
+    calls.add('markRead:$notificationId');
+    unread--;
+  }
+
+  @override
   Future<void> markAllRead() async {
     calls.add('markAllRead');
     if (markLatency > Duration.zero) await Future<void>.delayed(markLatency);

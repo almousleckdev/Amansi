@@ -28,6 +28,8 @@ abstract interface class DispatchRepository {
 
   Future<DeliveryDto> complete(String deliveryId, String code);
 
+  Future<DeliveryDto> completeWithProof(String deliveryId, String code, String photoPath);
+
   Future<void> release(String deliveryId, String reason);
 
   Future<HistoryPageDto> history(HistoryOutcome outcome, {int page = 0, int size = 20});

@@ -1,0 +1,26 @@
+name: amansi_order_progress
+description: The order tracking notification of the Naddina customer app.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.amansi.order_progress
+        pluginClass: AmansiOrderProgressPlugin
+      ios:
+        pluginClass: AmansiOrderProgressPlugin

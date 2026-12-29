@@ -1059,6 +1059,14 @@ If GPS is unavailable:
 * Allow manual address selection.
 * Do not block the customer from browsing when a valid delivery address is already selected.
 
+## 22.5 Chosen address (2026-12-29)
+
+* An address the customer chose, after a confirmation, decides the restaurants everywhere in the app, wherever the phone is, so an order can be placed for someone else in another place.
+* Without a choice, the phone's position decides when the customer is away from the default address.
+* "Current position" in the address list goes back to the phone's position. The address in use and the default one are marked.
+* Making an address the default also asks for confirmation and chooses it.
+* With no restaurant around, Home and Explore show only the "no restaurants here yet" message: no categories, promotions, filters or table booking.
+
 # 23. Empty, Error, and Loading States
 
 Every feature must handle:
@@ -1228,7 +1236,7 @@ The backend exposes only read endpoints without a token: `GET /api/v1/customer/s
 
 - `GET /api/v1/customer/storefront/locations` returns `previewProducts` for each location: up to three active dishes with a picture, in menu order. They are not presented as popular. A card without such dishes keeps its old shape.
 - Home and Explore show a "no restaurant nearby" page with a drawing, "Change address" and "Open shop".
-- Menu dishes are full-width rows: picture on the left, then name, description, price and button. A dish already in the cart has the brand outline.
+- Menu dishes are full-width rows: picture on the left, name and description at the top, price at the bottom left beside the button. When the quantity does not fit beside the price, the price goes above it. A dish already in the cart has the brand outline.
 - On the menu, a dish without options has a + button, then − quantity +; a dish with options has "Choose", which opens its page. The cart rules are unchanged: one restaurant per cart, with a question before it is replaced.
 - The dish page has chat and share buttons and shows two reviews of the restaurant, labelled as restaurant reviews, with a link to all of them.
 - Not built: a delivery time on the cards. The rule for it is open.

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="order_progress_channel">Order tracking</string>
+    <string name="order_progress_channel_description">Shows the progress of your order until it is delivered.</string>
+</resources>

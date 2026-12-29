@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/chat_event_type.dart';
@@ -21,7 +22,9 @@ class ChatUnreadController extends AsyncNotifier<int> {
           .listen((_) => _scheduleRefresh()),
       socket.connection.where((connected) => connected).listen((_) => _scheduleRefresh()),
     ];
+    final reopened = AppLifecycleListener(onResume: _scheduleRefresh);
     ref.onDispose(() {
+      reopened.dispose();
       _disposed = true;
       _timer?.cancel();
       for (final subscription in subscriptions) {

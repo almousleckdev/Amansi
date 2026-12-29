@@ -19,6 +19,11 @@ class ApiNotificationsRepository implements NotificationsRepository {
       (((await _client.get('$_base/unread-count')).data as Map<String, dynamic>)['unread'] as num).toInt();
 
   @override
+  Future<void> markRead(String notificationId) async {
+    await _client.post('$_base/$notificationId/read');
+  }
+
+  @override
   Future<void> markAllRead() async {
     await _client.post('$_base/read-all');
   }

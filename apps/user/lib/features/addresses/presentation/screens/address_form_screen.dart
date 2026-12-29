@@ -10,7 +10,7 @@ import '../../data/recipient_gender.dart';
 import '../../data/address_dto.dart';
 import '../../data/lat_lng.dart';
 import '../providers/address_list_provider.dart';
-import '../providers/selected_address_provider.dart';
+import '../providers/chosen_address_provider.dart';
 import '../widgets/address_extra_details.dart';
 import '../widgets/address_label.dart';
 import '../widgets/address_label_picker.dart';
@@ -205,7 +205,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
           cancelText: l10n.setActiveAddressCancel,
         );
         if (setActive) {
-          await ref.read(selectedAddressProvider.notifier).select(saved);
+          await ref.read(chosenAddressProvider.notifier).choose(saved);
         }
       }
       if (mounted) Navigator.of(context).pop();
@@ -256,17 +256,20 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                   ),
                   const SizedBox(height: AmansiSpacing.m),
                   AddressLabelPicker(selected: _labelKind, onSelected: (kind) => setState(() => _labelKind = kind)),
-                  if (_labelKind == AddressLabel.custom)
+                  if (_labelKind == AddressLabel.custom) ...[
+                    const SizedBox(height: AmansiSpacing.s),
                     AmansiTextField(
                       hintText: l10n.customLabelHint,
                       controller: _customLabelController,
                       onChanged: (_) => setState(() {}),
                     ),
+                  ],
+                  const SizedBox(height: AmansiSpacing.m),
                   RecipientTitlePicker(
                     selected: _recipientGender,
                     onSelected: (gender) => setState(() => _recipientGender = gender),
                   ),
-                  const SizedBox(height: AmansiSpacing.s),
+                  const SizedBox(height: AmansiSpacing.m),
                   AmansiTextField(
                     label: l10n.landmarkHint,
                     hintText: l10n.landmarkHint,

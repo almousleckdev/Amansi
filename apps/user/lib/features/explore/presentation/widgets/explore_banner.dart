@@ -1,6 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import 'explore_banner_button.dart';
 
 class ExploreBanner extends StatelessWidget {
   const ExploreBanner({super.key, required this.onAction});
@@ -57,21 +58,7 @@ class ExploreBanner extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AmansiSpacing.m),
-          AmansiTappable(
-            onTap: onAction,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: 8),
-              decoration: BoxDecoration(
-                color: AmansiColors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AmansiColors.shimmerBase),
-              ),
-              child: Text(
-                l10n.exploreBannerAction,
-                style: const TextStyle(color: AmansiColors.primary, fontWeight: FontWeight.w600, fontSize: 13),
-              ),
-            ),
-          ),
+          ExploreBannerButton(label: l10n.exploreBannerAction, onTap: onAction),
         ],
       ),
     );

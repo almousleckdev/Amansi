@@ -388,4 +388,69 @@ class DeliveryTaskTests {
         assertThat(task.status()).isEqualTo(DeliveryStatus.UNASSIGNED);
         assertThat(task.hasUnpersistedStatusChange()).isTrue();
     }
+
+    private DeliveryTask enRouteToCustomer() {
+        var task = assignedTask(driver);
+        while (task.status() != DeliveryStatus.EN_ROUTE_TO_CUSTOMER) {
+            task.advance(task.status(), NOW.plusSeconds(60));
+        }
+        return task;
+    }
+
+    @Test
+    void theRightCodeWithProofArrivesAndDeliversInOneStep() {
+        var task = enRouteToCustomer();
+
+        assertThat(task.completeWithProof(CODE, 3, NOW.plusSeconds(400))).isEqualTo(CompletionResult.DELIVERED);
+
+        assertThat(task.status()).isEqualTo(DeliveryStatus.DELIVERED);
+        assertThat(task.reachedAt(DeliveryStatus.ARRIVED_AT_CUSTOMER)).isEqualTo(NOW.plusSeconds(400));
+        assertThat(task.reachedAt(DeliveryStatus.DELIVERED)).isEqualTo(NOW.plusSeconds(400));
+    }
+
+    @Test
+    void wrongCodesWithProofCountTowardsTheSameLimitAsAfterArriving() {
+        var task = enRouteToCustomer();
+        task.completeWithProof("0000", 3, NOW.plusSeconds(400));
+        task.completeWithProof("0000", 3, NOW.plusSeconds(401));
+        task.advance(DeliveryStatus.EN_ROUTE_TO_CUSTOMER, NOW.plusSeconds(402));
+
+        assertThat(task.complete("0000", 3, NOW.plusSeconds(403))).isEqualTo(CompletionResult.LOCKED);
+        assertThat(task.isCodeLocked(3)).isTrue();
+    }
+
+    @Test
+    void aDeliveryLockedOnTheWayCanBeUnlockedOrCompletedByAnAdmin() {
+        var unlocked = enRouteToCustomer();
+        var completed = enRouteToCustomer();
+        for (var attempt = 0; attempt < 3; attempt++) {
+            unlocked.completeWithProof("0000", 3, NOW.plusSeconds(400));
+            completed.completeWithProof("0000", 3, NOW.plusSeconds(400));
+        }
+        assertThat(unlocked.completeWithProof(CODE, 3, NOW.plusSeconds(401))).isEqualTo(CompletionResult.LOCKED);
+
+        unlocked.unlockDeliveryCode(3, NOW.plusSeconds(500));
+        completed.completeWithoutCode(3, NOW.plusSeconds(500));
+
+        assertThat(unlocked.completeWithProof(CODE, 3, NOW.plusSeconds(501))).isEqualTo(CompletionResult.DELIVERED);
+        assertThat(completed.status()).isEqualTo(DeliveryStatus.DELIVERED);
+    }
+
+    @Test
+    void anAdminCannotCompleteADeliveryOnTheWayThatIsNotLocked() {
+        var task = enRouteToCustomer();
+
+        assertThatThrownBy(() -> task.completeWithoutCode(3, NOW.plusSeconds(400))).isInstanceOf(ConflictException.class);
+        assertThat(task.status()).isEqualTo(DeliveryStatus.EN_ROUTE_TO_CUSTOMER);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = DeliveryStatus.class, names = {
+        "ASSIGNED", "EN_ROUTE_TO_VENDOR", "ARRIVED_AT_VENDOR", "PICKED_UP", "ARRIVED_AT_CUSTOMER", "DELIVERED"})
+    void completingWithProofIsOnlyPossibleOnTheWayToTheCustomer(DeliveryStatus status) {
+        var task = statusOf(status);
+
+        assertThatThrownBy(() -> task.completeWithProof(CODE, 3, NOW.plusSeconds(400)))
+            .isInstanceOf(ConflictException.class);
+    }
 }

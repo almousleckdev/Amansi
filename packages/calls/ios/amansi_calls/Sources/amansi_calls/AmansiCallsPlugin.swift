@@ -39,6 +39,8 @@ public final class AmansiCallsPlugin: NSObject, FlutterPlugin {
         case "stopRingback":
             ringback.stop()
             result(nil)
+        case "pushEnvironment":
+            result(CallPushEnvironment.current.rawValue)
         case "endAll":
             screens.endAll()
             result(nil)
