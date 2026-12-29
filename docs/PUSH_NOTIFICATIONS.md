@@ -12,7 +12,15 @@ Status: customer and rider apps, and the vendor and admin web panels (confirmed 
 5. A tap opens the notifications screen, or the home tab for a delivery offer. A push received while the app is open refreshes the unread count and the lists.
 6. In the customer app a notification opens a detail page, with a button to the order or the invitations when there is one. The bin icon clears the whole list after a confirmation (`DELETE /api/v1/customer/notifications`): the rows are hidden, not deleted, and the account deletion still erases them.
 
+## Unread number on the iPhone app icon (2026-12-29)
+
+- A push to an iPhone carries the number of unread notifications plus unread chat messages (`UnreadCounter`), so the icon is right while the app is closed. When the number cannot be read, the push is sent without it.
+- While the app runs, it sets the same number itself (`UnreadOnAppIcon`, small plugin in `packages/push_messaging/ios`) and removes it when everything is read or the person signs out.
+- Android is unchanged: its launchers show their own dot.
+
 ## Voice calls in the apps
+
+- `MISSED_CALL` is an ordinary notification, sent when a call was not answered and the called person is not in the app. A tap opens the conversation, where the call can be tapped to call back.
 
 - `INCOMING_CALL` and `CALL_ENDED` are never shown as ordinary notifications. On Android they arrive as Firebase data messages: a closed app shows the system call notice from its background handler, and declining there tells the backend without opening the app.
 - On iPhone the call arrives as a VoIP push and is shown with Apple's call screen by the small plugin in `packages/calls/ios`. The app registers for it only while signed in with notifications on. The Flutter engine therefore starts at launch (`AppDelegate`), also without a window.

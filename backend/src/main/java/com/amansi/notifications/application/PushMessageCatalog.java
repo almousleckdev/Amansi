@@ -163,6 +163,9 @@ class PushMessageCatalog {
             case REFERRAL_REWARDED -> text(
                 "Réduction gagnée", "Vous avez gagné une réduction grâce à une invitation. Ouvrez l'application pour la voir.",
                 "Discount earned", "You earned a discount through an invitation. Open the app to see it.");
+            case MISSED_CALL -> text(
+                "Appel manqué", "Touchez pour rappeler.",
+                "Missed call", "Tap to call back.");
             case CHAT_MESSAGE -> text(
                 "Nouveau message", "Vous avez reçu un nouveau message.",
                 "New message", "You have a new message.");

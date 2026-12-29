@@ -4,9 +4,10 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../reviews/data/rating_summary_dto.dart';
 import '../../application/item_selection.dart';
 import '../../data/menu_product_dto.dart';
+import 'item_order_bar.dart';
 import 'item_sheet_badge.dart';
 import 'item_sheet_hero_gallery.dart';
-import 'item_size_quantity_bar.dart';
+import 'item_size_picker.dart';
 import 'more_from_vendor_row.dart';
 import 'option_group_card.dart';
 import 'item_submission.dart';
@@ -22,6 +23,7 @@ class ItemSheetBody extends StatefulWidget {
     this.vendorRating,
     this.otherProducts = const [],
     this.onRelatedProductTap,
+    this.fillsPage = false,
   });
 
   final MenuProductDto product;
@@ -32,6 +34,7 @@ class ItemSheetBody extends StatefulWidget {
   final RatingSummaryDto? vendorRating;
   final List<MenuProductDto> otherProducts;
   final void Function(MenuProductDto product)? onRelatedProductTap;
+  final bool fillsPage;
 
   @override
   State<ItemSheetBody> createState() => _ItemSheetBodyState();
@@ -75,7 +78,7 @@ class _ItemSheetBodyState extends State<ItemSheetBody> {
     final rating = widget.vendorRating;
     final vendorName = widget.vendorName;
 
-    return SingleChildScrollView(
+    final details = SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,45 +86,43 @@ class _ItemSheetBodyState extends State<ItemSheetBody> {
           if (hasImages)
             ItemSheetHeroGallery(urls: widget.product.images)
           else
-            SizedBox(height: MediaQuery.paddingOf(context).top),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                AmansiSpacing.m,
+                MediaQuery.paddingOf(context).top + AmansiSpacing.s,
+                AmansiSpacing.m,
+                0,
+              ),
+              child: AmansiCircleButton(
+                icon: AmansiIcons.close,
+                diameter: 40,
+                iconSize: 20,
+                backgroundColor: AmansiColors.surfaceMuted,
+                iconColor: AmansiColors.textPrimary,
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
+            ),
           Padding(
-            padding: const EdgeInsets.all(AmansiSpacing.m),
+            padding: EdgeInsets.fromLTRB(
+              AmansiSpacing.m,
+              hasImages ? AmansiSpacing.xs : AmansiSpacing.m,
+              AmansiSpacing.m,
+              AmansiSpacing.l,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ItemSizeQuantityBar(
-                  sizeGroup: sizeGroup,
-                  selection: _selection,
-                  localeName: localeName,
-                  onSizeSelected: _submitting
-                      ? null
-                      : (option) => setState(() => _selection.toggle(sizeGroup!, option.id)),
-                  onIncrement: _submitting ? null : () => setState(_selection.incrementQuantity),
-                  onDecrement: _submitting ? null : () => setState(_selection.decrementQuantity),
+                Text(
+                  widget.product.name,
+                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, height: 1.2),
                 ),
-                const SizedBox(height: AmansiSpacing.m),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        widget.product.name,
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                    const SizedBox(width: AmansiSpacing.m),
-                    Text(
-                      widget.product.price.format(localeName),
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                    ),
-                  ],
+                const SizedBox(height: AmansiSpacing.xs),
+                Text(
+                  widget.product.price.format(localeName),
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AmansiColors.danger),
                 ),
-                if (widget.product.description != null) ...[
-                  const SizedBox(height: AmansiSpacing.xs),
-                  Text(widget.product.description!, style: const TextStyle(color: AmansiColors.textMuted, height: 1.4)),
-                ],
                 if (vendorName != null || rating != null) ...[
-                  const SizedBox(height: AmansiSpacing.m),
+                  const SizedBox(height: AmansiSpacing.m - AmansiSpacing.xs),
                   Row(
                     children: [
                       if (vendorName != null)
@@ -138,6 +139,24 @@ class _ItemSheetBodyState extends State<ItemSheetBody> {
                           child: ItemSheetBadge(label: '${rating.average} (${rating.count})', icon: AmansiIcons.star),
                         ),
                     ],
+                  ),
+                ],
+                if (widget.product.description != null) ...[
+                  const SizedBox(height: AmansiSpacing.m),
+                  Text(
+                    widget.product.description!,
+                    style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14, height: 1.5),
+                  ),
+                ],
+                if (sizeGroup != null) ...[
+                  const SizedBox(height: AmansiSpacing.l),
+                  ItemSizePicker(
+                    group: sizeGroup,
+                    selection: _selection,
+                    localeName: localeName,
+                    onSizeSelected: _submitting
+                        ? null
+                        : (option) => setState(() => _selection.toggle(sizeGroup, option.id)),
                   ),
                 ],
                 for (final group in _selection.remainingOptionGroups) ...[
@@ -157,24 +176,27 @@ class _ItemSheetBodyState extends State<ItemSheetBody> {
                     onProductTap: widget.onRelatedProductTap,
                   ),
                 ],
-                if (_errorMessage != null) ...[
-                  const SizedBox(height: AmansiSpacing.s),
-                  Text(_errorMessage!, style: const TextStyle(color: AmansiColors.danger)),
-                ],
-                const SizedBox(height: AmansiSpacing.m),
-                SizedBox(
-                  width: double.infinity,
-                  child: AmansiButton(
-                    label: widget.actionLabel(l10n, _selection.total.format(localeName)),
-                    loading: _submitting,
-                    onPressed: _selection.isValid ? _submit : null,
-                  ),
-                ),
               ],
             ),
           ),
         ],
       ),
+    );
+
+    return Column(
+      mainAxisSize: widget.fillsPage ? MainAxisSize.max : MainAxisSize.min,
+      children: [
+        Flexible(fit: widget.fillsPage ? FlexFit.tight : FlexFit.loose, child: details),
+        ItemOrderBar(
+          selection: _selection,
+          actionLabel: widget.actionLabel(l10n, _selection.total.format(localeName)),
+          submitting: _submitting,
+          errorMessage: _errorMessage,
+          onIncrement: () => setState(_selection.incrementQuantity),
+          onDecrement: () => setState(_selection.decrementQuantity),
+          onSubmit: _submit,
+        ),
+      ],
     );
   }
 }

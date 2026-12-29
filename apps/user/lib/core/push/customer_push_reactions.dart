@@ -28,7 +28,7 @@ class CustomerPushReactions {
       return ref.read(announcedArrivalsProvider).add(orderId);
     }
     final conversationId = push.conversationId;
-    if (push.type != CustomerPushTypes.chatMessage || conversationId == null) return true;
+    if (!CustomerPushTypes.isAboutAConversation(push.type) || conversationId == null) return true;
     return !ref.exists(conversationProvider(conversationId));
   }
 
@@ -48,7 +48,7 @@ class CustomerPushReactions {
     onArrival(push);
     if (!context.mounted) return;
     final conversationId = push.conversationId;
-    if (push.type == CustomerPushTypes.chatMessage && conversationId != null) {
+    if (CustomerPushTypes.isAboutAConversation(push.type) && conversationId != null) {
       ChatNavigation.openConversation(context, conversationId);
       return;
     }

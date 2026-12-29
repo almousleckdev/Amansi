@@ -103,8 +103,8 @@ public record VoiceCall(
         return status == CallStatus.CONNECTING || status == CallStatus.CONNECTED;
     }
 
-    public boolean hadRoom() {
-        return answeredAt != null;
+    public boolean isJoinableBy(CallParty party) {
+        return isJoinable() || status == CallStatus.RINGING && caller.equals(party);
     }
 
     public boolean involves(CallParty party) {

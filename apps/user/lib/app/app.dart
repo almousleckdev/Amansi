@@ -23,7 +23,7 @@ class CustomerApp extends ConsumerWidget {
         locale: locale ?? const Locale('fr'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        builder: (context, child) => CallOverlay(child: child ?? const SizedBox.shrink()),
+        builder: (context, child) => CallOverlay(child: AmansiSystemBarInset(child: child ?? const SizedBox.shrink())),
         home: const SplashScreen(),
       ),
     );

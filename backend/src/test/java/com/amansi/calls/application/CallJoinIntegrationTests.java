@@ -49,13 +49,27 @@ class CallJoinIntegrationTests extends CallTestBase {
     }
 
     @Test
-    void nobodyGetsAKeyWhileItRings() throws Exception {
+    void whileItRingsOnlyTheCallerGetsAKey() throws Exception {
         var callId = startedBy(customer);
 
-        for (var side : new String[] {customer, rider}) {
-            act(side, callId, "join-key").andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CALL_NOT_JOINABLE"));
-        }
+        act(rider, callId, "join-key").andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CALL_NOT_JOINABLE"));
         act(customer, callId, "accept").andExpect(jsonPath("$.joinKey").doesNotExist());
+        assertThat(rooms.isOpen(callId)).isFalse();
+
+        act(customer, callId, "join-key").andExpect(status().isOk())
+            .andExpect(jsonPath("$.token").value("key-for-CUSTOMER-" + callId));
+        assertThat(rooms.isOpen(callId)).isTrue();
+        view(customer, callId.toString()).andExpect(jsonPath("$.status").value("RINGING"));
+    }
+
+    @Test
+    void theRoomOfACallNobodyAnsweredIsClosed() throws Exception {
+        var callId = startedBy(customer);
+        act(customer, callId, "join-key").andExpect(status().isOk());
+
+        act(customer, callId, "hang-up").andExpect(jsonPath("$.endReason").value("CANCELLED"));
+        roomJob.runOnce();
+
         assertThat(rooms.isOpen(callId)).isFalse();
     }
 

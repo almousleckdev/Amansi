@@ -47,6 +47,13 @@ class FirebaseMessageFactoryTests {
     }
 
     @Test
+    void anIphoneShowsTheUnreadNumberOnTheAppIcon() throws IOException {
+        assertThat(json(PushPlatform.IOS, ACCEPTED.withUnread(3))).contains("\"badge\":3");
+        assertThat(json(PushPlatform.IOS, ACCEPTED)).doesNotContain("badge");
+        assertThat(json(PushPlatform.ANDROID, ACCEPTED.withUnread(3))).doesNotContain("badge");
+    }
+
+    @Test
     void aCallReachesAndroidWithoutAnyTextSoTheAppShowsItsOwnCallScreen() throws IOException {
         var call = new PushMessage("", "", Map.of("type", "INCOMING_CALL", "callId", "1"), 45, PushAlertKind.SILENT);
 

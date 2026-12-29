@@ -107,7 +107,7 @@ Firebase does not need the Google provider enabled for this flow; the `oauth_cli
 
 ## Maps
 
-`MAPS_API_KEY` (`apps/*/android/local.properties` or the environment) feeds the Android manifest. Restrict the key in Google Cloud to the Android package names and signing SHA-1 fingerprints, and enable Maps SDK for Android. `PLACES_API_KEY` (dart define) needs the Places API. A release build of the customer app stops without it, on Android and iPhone: build with `--dart-define-from-file=env/prod.json`.
+`MAPS_API_KEY` (`apps/*/android/local.properties` or the environment) feeds the Android manifest. Restrict the key in Google Cloud to **both** Android packages, `com.amansi.user` and `com.amansi.rider`, each with the SHA-1 of every certificate that signs a build (each developer's debug key, the release key and Google Play's own signing key), and enable Maps SDK for Android. A package or certificate that is missing gives a blank map with only the Google logo. `PLACES_API_KEY` (dart define) needs the Places API. A release build of the customer app stops without it, on Android and iPhone: build with `--dart-define-from-file=env/prod.json`.
 
 ## Push notifications
 

@@ -1,6 +1,7 @@
 package com.amansi.chat.application;
 
 import com.amansi.chat.domain.CallNote;
+import com.amansi.chat.domain.CallOutcome;
 import com.amansi.chat.domain.ChatEvent;
 import com.amansi.chat.domain.ChatEventPublisher;
 import com.amansi.chat.domain.ConversationRepository;
@@ -24,15 +25,17 @@ public class ConversationCallLog {
     private final ConversationRepository conversations;
     private final MessageRepository messages;
     private final ChatEventPublisher events;
+    private final ChatOfflinePusher pusher;
     private final AfterCommit afterCommit;
     private final Clock clock;
 
     ConversationCallLog(
             ConversationRepository conversations, MessageRepository messages, ChatEventPublisher events,
-            AfterCommit afterCommit, Clock clock) {
+            ChatOfflinePusher pusher, AfterCommit afterCommit, Clock clock) {
         this.conversations = conversations;
         this.messages = messages;
         this.events = events;
+        this.pusher = pusher;
         this.afterCommit = afterCommit;
         this.clock = clock;
     }
@@ -51,6 +54,11 @@ public class ConversationCallLog {
             entry.callerId(), UUID.randomUUID(), MessageKind.CALL, FALLBACK_TEXT, null, null,
             new CallNote(entry.outcome(), entry.duration()), now, null, null);
         messages.insert(message);
-        afterCommit.run(() -> events.publish(ChatEvent.message(conversation.get(), message)));
+        afterCommit.run(() -> {
+            events.publish(ChatEvent.message(conversation.get(), message));
+            if (entry.outcome() == CallOutcome.MISSED) {
+                pusher.missedCallIfOffline(conversation.get(), caller);
+            }
+        });
     }
 }

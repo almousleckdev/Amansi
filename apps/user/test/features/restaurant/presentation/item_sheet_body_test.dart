@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/restaurant/data/option_dto.dart';
 import 'package:user_app/features/restaurant/data/option_group_dto.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/item_sheet_body.dart';
-import 'package:user_app/features/restaurant/presentation/widgets/item_size_quantity_bar.dart';
+import 'package:user_app/features/restaurant/presentation/widgets/item_size_picker.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/more_from_vendor_row.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/option_group_card.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/item_submission.dart';
@@ -61,7 +61,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(ItemSizeQuantityBar), findsOneWidget);
+    expect(find.byType(ItemSizePicker), findsOneWidget);
     expect(find.byType(OptionGroupCard), findsNothing);
   });
 
@@ -83,7 +83,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(ItemSizeQuantityBar), findsOneWidget);
+    expect(find.byType(ItemSizePicker), findsNothing);
     expect(find.byType(OptionGroupCard), findsOneWidget);
     expect(find.text('Toppings'), findsOneWidget);
   });
@@ -122,5 +122,31 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the add button stays in view however long the page is', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final toppings = OptionGroupDto(
+      id: 'toppings',
+      name: 'Toppings',
+      required: false,
+      minSelections: 0,
+      maxSelections: 3,
+      options: [for (var i = 0; i < 20; i++) OptionDto(id: '$i', name: 'Topping $i', priceDelta: xof(100))],
+    );
+    await tester.pumpWidget(
+      _host(
+        ItemSheetBody(
+          product: buildProduct(optionGroups: [toppings]),
+          actionLabel: (l10n, total) => 'Add',
+          onSubmit: (_, _) async => const ItemSubmission.added(),
+          fillsPage: true,
+        ),
+      ),
+    );
+
+    expect(tester.getBottomLeft(find.text('Add')).dy, lessThan(640));
   });
 }

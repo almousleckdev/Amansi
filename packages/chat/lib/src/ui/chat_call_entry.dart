@@ -24,58 +24,61 @@ class ChatCallEntry extends ConsumerWidget {
     final action = ref.watch(chatCallActionProvider);
     final missed = message.isMissedCall;
     final detail = _detail(strings);
+    final callAgain = action != null && conversation.canCall && message.isUnansweredCall
+        ? () => unawaited(action.start(context, conversation))
+        : null;
     final tone = missed ? AmansiColors.danger : AmansiColors.textMuted;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2, horizontal: AmansiSpacing.m),
       child: Align(
         alignment: message.mine ? Alignment.centerRight : Alignment.centerLeft,
-        child: Container(
-          constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.76),
-          padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: 10),
-          decoration: BoxDecoration(
-            color: AmansiColors.surface,
-            border: Border.all(color: AmansiColors.shimmerBase),
-            borderRadius: BorderRadius.circular(ChatMessageBubble.radius),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AmansiIcon(_icon, color: tone, size: 20),
-                  const SizedBox(width: AmansiSpacing.s),
-                  Flexible(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          strings.callTitle(message),
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: missed ? AmansiColors.danger : AmansiColors.textPrimary,
+        child: AmansiTappable(
+          onTap: callAgain,
+          child: Container(
+            constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.76),
+            padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: 10),
+            decoration: BoxDecoration(
+              color: AmansiColors.surface,
+              border: Border.all(color: AmansiColors.shimmerBase),
+              borderRadius: BorderRadius.circular(ChatMessageBubble.radius),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AmansiIcon(_icon, color: tone, size: 20),
+                    const SizedBox(width: AmansiSpacing.s),
+                    Flexible(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            strings.callTitle(message),
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: missed ? AmansiColors.danger : AmansiColors.textPrimary,
+                            ),
                           ),
-                        ),
-                        if (detail != null)
-                          Text(detail, style: const TextStyle(fontSize: 12, color: AmansiColors.textMuted)),
-                      ],
+                          if (detail != null)
+                            Text(detail, style: const TextStyle(fontSize: 12, color: AmansiColors.textMuted)),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: AmansiSpacing.m),
-                  Text(
-                    ChatTimeFormat.clock(context, message.createdAt),
-                    style: const TextStyle(color: AmansiColors.textMuted, fontSize: 10),
-                  ),
-                ],
-              ),
-              if (missed && action != null && conversation.canCall)
-                AmansiTextButton(
-                  label: strings.callBack,
-                  onPressed: () => unawaited(action.start(context, conversation)),
+                    const SizedBox(width: AmansiSpacing.m),
+                    Text(
+                      ChatTimeFormat.clock(context, message.createdAt),
+                      style: const TextStyle(color: AmansiColors.textMuted, fontSize: 10),
+                    ),
+                  ],
                 ),
-            ],
+                if (callAgain != null)
+                  AmansiTextButton(label: message.mine ? strings.callAgain : strings.callBack, onPressed: callAgain),
+              ],
+            ),
           ),
         ),
       ),

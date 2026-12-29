@@ -92,6 +92,8 @@ class FrenchChatStrings extends ChatStrings {
   @override
   String get callBack => 'Rappeler';
   @override
+  String get callAgain => 'Rappeler';
+  @override
   String get outgoingCall => 'Appel sortant';
   @override
   String get incomingCall => 'Appel entrant';

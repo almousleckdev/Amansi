@@ -10,9 +10,11 @@ import '../../data/recipient_gender.dart';
 import '../../data/address_dto.dart';
 import '../../data/lat_lng.dart';
 import '../providers/address_list_provider.dart';
-import '../recipient_gender_label.dart';
 import '../providers/selected_address_provider.dart';
+import '../widgets/address_extra_details.dart';
 import '../widgets/address_label.dart';
+import '../widgets/address_label_picker.dart';
+import '../widgets/recipient_title_picker.dart';
 import 'picked_location.dart';
 import 'location_search_screen.dart';
 
@@ -221,117 +223,109 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
 
     return Scaffold(
       appBar: AmansiAppBar(title: widget.isEditing ? l10n.editAddressTitle : l10n.newAddressTitle),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AmansiSpacing.m),
-        child: Column(
-          children: [
-            AmansiTappable(
-              onTap: _openLocationSearch,
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: AmansiSpacing.m),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AmansiColors.primary),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        _locationChosen ? _locationSummary(l10n) : l10n.selectDeliveryAddressAction,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: AmansiColors.primary, fontWeight: FontWeight.w600),
+      body: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AmansiSpacing.m),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AmansiTappable(
+                    onTap: _openLocationSearch,
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: AmansiSpacing.m),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: AmansiColors.primary),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              _locationChosen ? _locationSummary(l10n) : l10n.selectDeliveryAddressAction,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: AmansiColors.primary, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                          const AmansiIcon(AmansiIcons.chevronRight, color: AmansiColors.primary),
+                        ],
                       ),
                     ),
-                    const AmansiIcon(AmansiIcons.chevronRight, color: AmansiColors.primary),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: AmansiSpacing.m),
-            AmansiTextField(
-              label: l10n.landmarkHint,
-              hintText: l10n.landmarkHint,
-              controller: _landmarkController,
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: AmansiSpacing.m),
-            Wrap(
-              spacing: AmansiSpacing.s,
-              children: [
-                AmansiChip(
-                  label: l10n.labelHome,
-                  selected: _labelKind == AddressLabel.home,
-                  onPressed: () => setState(() => _labelKind = AddressLabel.home),
-                ),
-                AmansiChip(
-                  label: l10n.labelOffice,
-                  selected: _labelKind == AddressLabel.office,
-                  onPressed: () => setState(() => _labelKind = AddressLabel.office),
-                ),
-                AmansiChip(
-                  label: l10n.labelCustom,
-                  selected: _labelKind == AddressLabel.custom,
-                  onPressed: () => setState(() => _labelKind = AddressLabel.custom),
-                ),
-              ],
-            ),
-            if (_labelKind == AddressLabel.custom) ...[
-              const SizedBox(height: AmansiSpacing.m),
-              AmansiTextField(
-                hintText: l10n.customLabelHint,
-                controller: _customLabelController,
-                onChanged: (_) => setState(() {}),
-              ),
-            ],
-            const SizedBox(height: AmansiSpacing.m),
-            AmansiTextField(
-              label: l10n.recipientNameHint,
-              hintText: l10n.recipientNameHint,
-              controller: _recipientNameController,
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: AmansiSpacing.m),
-            PhoneNumberField(
-              controller: _recipientPhoneController,
-              placeholder: l10n.recipientPhoneHint,
-              showCountryCode: false,
-            ),
-            const SizedBox(height: AmansiSpacing.m),
-            Text(l10n.recipientGenderLabel, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13)),
-            const SizedBox(height: AmansiSpacing.s),
-            Wrap(
-              spacing: AmansiSpacing.s,
-              children: [
-                for (final gender in RecipientGender.values)
-                  AmansiChip(
-                    label: recipientGenderLabel(l10n, gender),
-                    selected: _recipientGender == gender,
-                    onPressed: () => setState(() => _recipientGender = _recipientGender == gender ? null : gender),
                   ),
-              ],
+                  const SizedBox(height: AmansiSpacing.m),
+                  AddressLabelPicker(selected: _labelKind, onSelected: (kind) => setState(() => _labelKind = kind)),
+                  if (_labelKind == AddressLabel.custom)
+                    AmansiTextField(
+                      hintText: l10n.customLabelHint,
+                      controller: _customLabelController,
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  RecipientTitlePicker(
+                    selected: _recipientGender,
+                    onSelected: (gender) => setState(() => _recipientGender = gender),
+                  ),
+                  const SizedBox(height: AmansiSpacing.s),
+                  AmansiTextField(
+                    label: l10n.landmarkHint,
+                    hintText: l10n.landmarkHint,
+                    controller: _landmarkController,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  const SizedBox(height: AmansiSpacing.s),
+                  AmansiTextField(
+                    label: l10n.recipientNameHint,
+                    hintText: l10n.recipientNameHint,
+                    controller: _recipientNameController,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  const SizedBox(height: AmansiSpacing.s),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: AmansiTextField(hintText: l10n.cityHint, controller: _cityController),
+                      ),
+                      const SizedBox(width: AmansiSpacing.m),
+                      Expanded(
+                        child: AmansiTextField(hintText: l10n.streetHint, controller: _streetController),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AmansiSpacing.s),
+                  AmansiTextField(hintText: l10n.neighborhoodHint, controller: _neighborhoodController),
+                  const SizedBox(height: AmansiSpacing.s),
+                  PhoneNumberField(
+                    controller: _recipientPhoneController,
+                    placeholder: l10n.recipientPhoneHint,
+                    showCountryCode: false,
+                  ),
+                  const SizedBox(height: AmansiSpacing.s),
+                  AddressExtraDetails(building: _buildingDetailsController, deliveryNote: _deliveryNoteController),
+                ],
+              ),
             ),
-            const SizedBox(height: AmansiSpacing.m),
-            AmansiTextField(hintText: l10n.streetHint, controller: _streetController),
-            const SizedBox(height: AmansiSpacing.m),
-            AmansiTextField(hintText: l10n.neighborhoodHint, controller: _neighborhoodController),
-            const SizedBox(height: AmansiSpacing.m),
-            AmansiTextField(hintText: l10n.cityHint, controller: _cityController),
-            const SizedBox(height: AmansiSpacing.m),
-            AmansiTextField(hintText: l10n.buildingDetailsHint, controller: _buildingDetailsController),
-            const SizedBox(height: AmansiSpacing.m),
-            AmansiTextField(hintText: l10n.deliveryNoteHint, controller: _deliveryNoteController),
-            if (_errorText != null) ...[
-              const SizedBox(height: AmansiSpacing.m),
-              Text(_errorText!, style: const TextStyle(color: Colors.red)),
-            ],
-            const SizedBox(height: AmansiSpacing.l),
-            SizedBox(
-              width: double.infinity,
-              child: AmansiButton(label: l10n.saveAction, loading: _saving, onPressed: _isValid ? _save : null),
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.s, AmansiSpacing.m, AmansiSpacing.m),
+              child: Column(
+                children: [
+                  if (_errorText != null) ...[
+                    Text(_errorText!, style: const TextStyle(color: AmansiColors.danger)),
+                    const SizedBox(height: AmansiSpacing.s),
+                  ],
+                  SizedBox(
+                    width: double.infinity,
+                    child: AmansiButton(label: l10n.saveAction, loading: _saving, onPressed: _isValid ? _save : null),
+                  ),
+                ],
+              ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

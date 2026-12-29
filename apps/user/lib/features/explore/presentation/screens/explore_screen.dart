@@ -13,6 +13,7 @@ import '../../../home/presentation/widgets/restaurant_filter_bar.dart';
 import '../../../home/presentation/widgets/restaurant_results.dart';
 import '../widgets/explore_banner.dart';
 import '../widgets/explore_coupon_banner.dart';
+import '../widgets/explore_feed.dart';
 
 class ExploreScreen extends ConsumerStatefulWidget {
   const ExploreScreen({super.key});
@@ -51,7 +52,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final coupon = bestListedCoupon(ref.watch(nearbyOffersProvider).valueOrNull ?? const {});
 
     return Scaffold(
-      backgroundColor: AmansiColors.surface,
+      backgroundColor: AmansiColors.surfaceMuted,
       body: Column(
         children: [
           ColoredBox(
@@ -61,7 +62,12 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               child: Padding(
                 padding: const EdgeInsets.only(top: AmansiSpacing.s, bottom: AmansiSpacing.s + AmansiSpacing.xs),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, 0, AmansiSpacing.m, AmansiSpacing.s),
+                      child: Text(l10n.exploreTitle, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+                    ),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m),
                       child: AmansiSearchBar(
@@ -98,24 +104,25 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               },
               padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.m - 4, AmansiSpacing.m, 80),
               children: [
-                if (coupon != null)
-                  ExploreCouponBanner(
-                    coupon: coupon,
-                    onAction: () {
-                      ref.read(checkoutCouponProvider.notifier).state = coupon.code;
-                      showAmansiMessage(
-                        context,
-                        l10n.couponAppliedMessage(coupon.code),
-                        tone: AmansiMessageTone.success,
-                      );
-                    },
-                  )
-                else
-                  ExploreBanner(onAction: _showTableBooking),
-                const SizedBox(height: AmansiSpacing.m),
-                Text(l10n.exploreTitle, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
-                const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
-                RestaurantResults(filter: _filter, onClearFilters: _clearFilters),
+                if (_filter.isActive)
+                  RestaurantResults(filter: _filter, onClearFilters: _clearFilters)
+                else ...[
+                  if (coupon != null)
+                    ExploreCouponBanner(
+                      coupon: coupon,
+                      onAction: () {
+                        ref.read(checkoutCouponProvider.notifier).state = coupon.code;
+                        showAmansiMessage(
+                          context,
+                          l10n.couponAppliedMessage(coupon.code),
+                          tone: AmansiMessageTone.success,
+                        );
+                      },
+                    )
+                  else
+                    ExploreBanner(onAction: _showTableBooking),
+                  const ExploreFeed(),
+                ],
               ],
             ),
           ),

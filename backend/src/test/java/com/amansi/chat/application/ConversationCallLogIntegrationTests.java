@@ -9,12 +9,16 @@ import com.amansi.chat.domain.MessageKind;
 import com.amansi.chat.domain.MessageRepository;
 import com.amansi.chat.domain.ParticipantStateRepository;
 import com.amansi.chat.domain.Party;
+import com.amansi.notifications.domain.DeviceToken;
+import com.amansi.notifications.domain.DeviceTokenRepository;
+import com.amansi.notifications.domain.PushPlatform;
 import com.amansi.testsupport.DeliveryWorldTestBase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -25,6 +29,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 class ConversationCallLogIntegrationTests extends DeliveryWorldTestBase {
 
     @Autowired ConversationCallLog log;
+    @Autowired DeviceTokenRepository devices;
     @Autowired ConversationRepository conversations;
     @Autowired MessageRepository messages;
     @Autowired ParticipantStateRepository states;
@@ -76,6 +81,22 @@ class ConversationCallLogIntegrationTests extends DeliveryWorldTestBase {
 
         assertThat(states.totalUnread(Party.rider(riderId))).isEqualTo(1);
         assertThat(states.totalUnread(Party.customer(customerId))).isZero();
+    }
+
+    @Test
+    void aMissedCallTellsAPersonWhoIsNotInTheApp() {
+        devices.replace(new DeviceToken(riderId, null, "rider-phone", PushPlatform.ANDROID, "en", Instant.now()));
+        pushes.reset();
+
+        log.append(answered());
+        assertThat(pushes.sent()).isEmpty();
+        log.append(missed());
+
+        assertThat(pushes.sent()).singleElement().satisfies(sent -> {
+            assertThat(sent.token()).isEqualTo("rider-phone");
+            assertThat(sent.message().data()).containsEntry("type", "MISSED_CALL")
+                .containsEntry("conversationId", withRider.toString());
+        });
     }
 
     @Test

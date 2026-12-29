@@ -18,7 +18,9 @@ Future<void> showItemSheet({
   required MenuProductDto product,
 }) {
   return Navigator.of(context).push<void>(
-    MaterialPageRoute(builder: (_) => ItemSheet(locationId: locationId, product: product)),
+    MaterialPageRoute(
+      builder: (_) => ItemSheet(locationId: locationId, product: product),
+    ),
   );
 }
 
@@ -84,6 +86,7 @@ class ItemSheet extends ConsumerWidget {
       body: SafeArea(
         top: false,
         child: ItemSheetBody(
+          fillsPage: true,
           product: product,
           actionLabel: (l10n, total) => l10n.addToCartAction(total),
           onSubmit: (sheetContext, selection) => _addToCart(sheetContext, ref, selection),

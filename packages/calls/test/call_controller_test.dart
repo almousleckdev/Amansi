@@ -99,6 +99,53 @@ void main() {
     });
   });
 
+  test('the caller waits in the room and speaks at once when the other person answers', () {
+    harness.run((time, container, calls) {
+      calls.start(conversationId: 'c-1', name: 'Moussa');
+      time.flushMicrotasks();
+      expect(harness.audio.waiting, ['join']);
+      expect(harness.audio.joined, isEmpty);
+
+      harness.api.fail('call', times: 1);
+      calls.onLive(const CallLiveEvent(callId: 'call-1', status: CallStatus.connecting));
+      time.flushMicrotasks();
+      expect(harness.audio.joined, ['join']);
+      expect(harness.api.requests.where((request) => request == 'join-key:call-1'), hasLength(1));
+      expect(harness.tone.playing, isFalse);
+      expect(container.read(callProvider)?.stage, CallStage.connecting);
+    });
+  });
+
+  test('without a waiting room the caller still joins after the answer', () {
+    harness.api.fail('join-key', status: 409);
+    harness.run((time, container, calls) {
+      calls.start(conversationId: 'c-1', name: 'Moussa');
+      time.flushMicrotasks();
+      expect(harness.audio.waiting, isEmpty);
+      harness.api.current = voiceCall(status: CallStatus.connecting);
+      calls.onLive(const CallLiveEvent(callId: 'call-1', status: CallStatus.connecting));
+      time.flushMicrotasks();
+      expect(harness.audio.joined, ['join']);
+    });
+  });
+
+  test('hearing the other person shows the call as connected before the server says so', () {
+    harness.run((time, container, calls) {
+      calls.start(conversationId: 'c-1', name: 'Moussa');
+      time.flushMicrotasks();
+      harness.api.current = voiceCall(status: CallStatus.connecting);
+      calls.onLive(const CallLiveEvent(callId: 'call-1', status: CallStatus.connecting));
+      time.flushMicrotasks();
+      harness.audio.emit(CallAudioState.heard);
+      expect(container.read(callProvider)?.stage, CallStage.connected);
+      expect(container.read(callProvider)?.connectedAt, callNow);
+      time.flushMicrotasks();
+      harness.api.current = at(Duration.zero, CallStatus.connected);
+      time.elapse(CallController.checkEveryWhileConnecting);
+      expect(harness.phone.actions, contains('connected:call-1'));
+    });
+  });
+
   test('an answered call is followed every second until both can talk', () {
     harness.run((time, container, calls) {
       calls.start(conversationId: 'c-1', name: 'Moussa');

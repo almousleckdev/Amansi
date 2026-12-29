@@ -7,6 +7,7 @@ class ItemSheetHeroGallery extends StatefulWidget {
   static const _heightRatio = 0.85;
   static const _minHeight = 280.0;
   static const _maxHeight = 400.0;
+  static const _lip = 20.0;
   static const pageViewKey = Key('item_sheet_hero_gallery_page_view');
 
   final List<String> urls;
@@ -37,34 +38,44 @@ class _ItemSheetHeroGalleryState extends State<ItemSheetHeroGallery> {
       color: AmansiColors.surface,
       child: Stack(
         children: [
-          Column(
-            children: [
-              SizedBox(
-                height: height,
-                width: double.infinity,
-                child: _hasSeveral
-                    ? PageView.builder(
-                        key: ItemSheetHeroGallery.pageViewKey,
-                        controller: _controller,
-                        itemCount: widget.urls.length,
-                        onPageChanged: (page) => setState(() => _page = page),
-                        itemBuilder: (_, index) => _HeroImage(url: widget.urls[index]),
-                      )
-                    : _HeroImage(url: widget.urls.first),
-              ),
-              if (_hasSeveral) ...[
-                const SizedBox(height: AmansiSpacing.s),
-                _Dots(count: widget.urls.length, current: _page),
-              ],
-            ],
+          SizedBox(
+            height: height,
+            width: double.infinity,
+            child: _hasSeveral
+                ? PageView.builder(
+                    key: ItemSheetHeroGallery.pageViewKey,
+                    controller: _controller,
+                    itemCount: widget.urls.length,
+                    onPageChanged: (page) => setState(() => _page = page),
+                    itemBuilder: (_, index) => _HeroImage(url: widget.urls[index]),
+                  )
+                : _HeroImage(url: widget.urls.first),
           ),
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: -1,
+            child: SizedBox(
+              height: ItemSheetHeroGallery._lip,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AmansiColors.surface,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(ItemSheetHeroGallery._lip)),
+                ),
+              ),
+            ),
+          ),
+          if (_hasSeveral)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: ItemSheetHeroGallery._lip + AmansiSpacing.s,
+              child: _Dots(count: widget.urls.length, current: _page),
+            ),
           Positioned(
             top: MediaQuery.paddingOf(context).top + AmansiSpacing.s,
             left: AmansiSpacing.s + AmansiSpacing.xs,
-            child: _FloatingCircleButton(
-              icon: AmansiIcons.close,
-              onPressed: () => Navigator.of(context).maybePop(),
-            ),
+            child: _FloatingCircleButton(icon: AmansiIcons.close, onPressed: () => Navigator.of(context).maybePop()),
           ),
         ],
       ),
@@ -107,9 +118,7 @@ class _Dots extends StatelessWidget {
             width: index == current ? 16 : 6,
             height: 6,
             decoration: BoxDecoration(
-              color: index == current
-                  ? AmansiColors.primary
-                  : AmansiColors.surfaceMuted,
+              color: AmansiColors.surface.withValues(alpha: index == current ? 1 : 0.6),
               borderRadius: BorderRadius.circular(3),
             ),
           ),
@@ -129,13 +138,7 @@ class _FloatingCircleButton extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.12),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 12, offset: const Offset(0, 4))],
       ),
       child: AmansiCircleButton(
         icon: icon,

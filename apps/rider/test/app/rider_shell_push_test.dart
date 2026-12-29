@@ -192,6 +192,18 @@ void main() {
     expect(find.byType(NotificationsScreen), findsNothing);
   });
 
+  testWidgets('tapping a missed call opens the conversation, to call back', (tester) async {
+    app.chatApi.detail = chatConversation(id: 'chat-1', name: 'Le Jardin');
+    await openShell(tester);
+
+    app.pushGateway.tapController.add(const PushTap(type: 'MISSED_CALL', conversationId: 'chat-1'));
+    await settle(tester);
+    await settle(tester);
+
+    expect(find.byType(ChatConversationScreen), findsOneWidget);
+    expect(find.byType(NotificationsScreen), findsNothing);
+  });
+
   testWidgets('the chat connection is open while the rider is in the app', (tester) async {
     await openShell(tester);
 

@@ -25,7 +25,6 @@ import 'package:user_app/features/reviews/data/rating_summary_dto.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/cart_summary_bar.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/item_sheet_body.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/item_sheet_hero_gallery.dart';
-import 'package:user_app/features/restaurant/presentation/widgets/item_size_quantity_bar.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/menu_category_rail.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/more_from_vendor_row.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
@@ -242,7 +241,7 @@ void main() {
 
     expect(setup.cart.clearCalls, 0);
     expect(setup.cart.addCalls, hasLength(1));
-    expect(find.byType(ItemSizeQuantityBar), findsOneWidget);
+    expect(find.byType(ItemSheetBody), findsOneWidget);
   });
 
   testWidgets('a rejected add shows a localized message and keeps the sheet open', (tester) async {
@@ -258,7 +257,7 @@ void main() {
 
     expect(find.text(_l10n(tester).addToCartUnavailableMessage), findsOneWidget);
     expect(find.textContaining('LOCATION_CLOSED'), findsNothing);
-    expect(find.byType(ItemSizeQuantityBar), findsOneWidget);
+    expect(find.byType(ItemSheetBody), findsOneWidget);
   });
 
   testWidgets('opens the item sheet from the add button too', (tester) async {
@@ -267,7 +266,7 @@ void main() {
     await tester.tap(find.byKey(AmansiAddButton.buttonKey).first);
     await tester.pumpAndSettle();
 
-    expect(find.byType(ItemSizeQuantityBar), findsOneWidget);
+    expect(find.byType(ItemSheetBody), findsOneWidget);
   });
 
   testWidgets('the reviews tab loads the real reviews of the restaurant', (tester) async {
@@ -624,7 +623,7 @@ void main() {
     expect(find.text('Regular'), findsOneWidget);
     expect(find.text('Large'), findsOneWidget);
     expect(find.text(l10n.priceDeltaLabel('500 FCFA')), findsOneWidget);
-    expect(find.text('Size'), findsNothing);
+    expect(find.text('Size'), findsOneWidget);
   });
 
   testWidgets('a group that is not size-eligible still renders as an option card', (tester) async {

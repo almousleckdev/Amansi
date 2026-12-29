@@ -835,6 +835,23 @@ After a delivery the server ends a live call and refuses new calls and messages 
 
 Not verified: real phones, a real call, the sound of the tones, and the production settings (Apple push keys, LiveKit webhook, road provider).
 
+### Calls, icon number, Android navigation bar and three screens (2026-12-29)
+
+| ID | Severity | Defect | Fix | Regression test |
+|---|---|---|---|---|
+| MAP-101 | High | **Open.** The map is blank in the Android customer app: Google refuses the Android maps key for `com.amansi.user` and accepts it for `com.amansi.rider`, with the same signing certificate | Add `com.amansi.user` with its SHA-1 to the key in Google Cloud (Project Owner) | None: a setting outside the code |
+| CALL-105 | High | **Open.** iPhones receive no calls. The code path and the push key in the local configuration are accepted by Apple; the likely cause is that production has no Apple push settings, which was not verified | Set `AMANSI_APNS_KEY`, `AMANSI_APNS_KEY_ID` and `AMANSI_APNS_TEAM_ID` on production (Project Owner). The backend now warns at startup when they are missing (`ApplePushConfiguration`) | None for the setting |
+| CALL-106 | Medium | An answered call took long to connect: the caller began to join only after the answer | The caller waits in the room with a closed microphone while it rings (`CallRoomService`, `room_call_audio.dart`). Only the caller gets a key before the answer, and the room is closed after every call | `CallJoinIntegrationTests`, `VoiceCallTests`, `CallPresenceIntegrationTests`, `room_call_audio_test.dart`, `call_controller_test.dart` |
+| CALL-107 | Medium | A missed call left no alert, and only some unanswered calls could be called back | `MISSED_CALL` push, and every unanswered call in the conversation can be tapped | `ConversationCallLogIntegrationTests`, `chat_call_test.dart`, `app_shell_test.dart`, `rider_shell_push_test.dart` |
+| NOTIF-101 | Low | The iPhone app icon showed no unread number | The push and the app set it (`UnreadCounter`, `UnreadOnAppIcon`) | `PushDispatcherTests`, `FirebaseMessageFactoryTests`, `unread_on_app_icon_test.dart` |
+| FLT-009 | Medium | On Android the system navigation bar covered buttons at the bottom of some screens | One inset around every screen of both apps (`amansi_system_bar_inset.dart`) | `amansi_system_bar_inset_test.dart` |
+
+The address form is shorter, the add button of a product stays in view, and Explore shows a ranking and a photo wall made only from the restaurants the backend returns.
+
+Accepted effect: the caller now also uses LiveKit minutes while the phone rings, at most 45 seconds per call.
+
+Not verified: app builds, real phones, a real call, the time a call takes to connect, and the production settings.
+
 ### Scheduled jobs share one thread (2026-12-28)
 
 | ID | Severity | Defect | Planned fix | Status |

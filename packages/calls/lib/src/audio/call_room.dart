@@ -6,6 +6,8 @@ abstract interface class CallRoom {
 
   Future<void> open(CallJoinKey key);
 
+  Future<void> warmMicrophone();
+
   Future<void> setMicrophone(bool open);
 
   Future<void> close();

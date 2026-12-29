@@ -4,6 +4,7 @@ import com.amansi.chat.domain.ChatPresence;
 import com.amansi.chat.domain.ChatPushNotifier;
 import com.amansi.chat.domain.Conversation;
 import com.amansi.chat.domain.Message;
+import com.amansi.chat.domain.Party;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -31,5 +32,12 @@ class ChatOfflinePusher {
             return;
         }
         notifier.newMessage(recipient, conversation.id());
+    }
+
+    void missedCallIfOffline(Conversation conversation, Party caller) {
+        var callee = conversation.counterpartOf(caller);
+        if (!presence.isOnline(callee)) {
+            notifier.missedCall(callee, conversation.id());
+        }
     }
 }

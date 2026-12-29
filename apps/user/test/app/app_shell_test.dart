@@ -380,6 +380,19 @@ void main() {
       expect(find.byType(NotificationsScreen), findsNothing);
     });
 
+    testWidgets('tapping a missed call opens the conversation, to call back', (tester) async {
+      final gateway = FakePushGateway();
+      final chat = FakeChatApi()..detail = chatConversation(id: 'chat-1', name: 'Le Jardin');
+      await tester.pumpWidget(_harness(pushGateway: gateway, chatApi: chat));
+      await tester.pumpAndSettle();
+
+      gateway.tapController.add(const PushTap(type: 'MISSED_CALL', conversationId: 'chat-1'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ChatConversationScreen), findsOneWidget);
+      expect(find.byType(NotificationsScreen), findsNothing);
+    });
+
     testWidgets('tapping a push about an invitation opens Invite Friends', (tester) async {
       final gateway = FakePushGateway();
       await tester.pumpWidget(_harness(pushGateway: gateway));

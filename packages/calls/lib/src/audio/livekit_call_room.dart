@@ -12,12 +12,13 @@ class LiveKitCallRoom implements CallRoom {
       ..on<ReconnectingEvent>((_) => _tell(CallAudioState.reconnecting))
       ..on<RoomReconnectedEvent>((_) => _tell(CallAudioState.joined))
       ..on<ParticipantConnectedEvent>((_) => _tell(CallAudioState.joined))
+      ..on<TrackSubscribedEvent>((_) => _tell(CallAudioState.heard))
       ..on<RoomDisconnectedEvent>((_) => _tell(CallAudioState.lost));
   }
 
   final Room _room = Room();
   final _states = StreamController<CallAudioState>.broadcast();
-  LocalAudioTrack? _microphone;
+  Future<LocalAudioTrack>? _microphone;
   bool _closed = false;
 
   @override
@@ -25,6 +26,11 @@ class LiveKitCallRoom implements CallRoom {
 
   @override
   Future<void> open(CallJoinKey key) => _room.connect(key.url, key.token);
+
+  @override
+  Future<void> warmMicrophone() async {
+    if (!_closed) await (_microphone ??= LocalAudioTrack.create());
+  }
 
   @override
   Future<void> setMicrophone(bool open) async {
@@ -35,23 +41,26 @@ class LiveKitCallRoom implements CallRoom {
       return;
     }
     if (!open) return;
-    final microphone = await LocalAudioTrack.create();
-    _microphone = microphone;
-    if (_closed) {
-      await microphone.stop();
-      return;
-    }
-    await person.publishAudioTrack(microphone);
+    final microphone = await (_microphone ??= LocalAudioTrack.create());
+    if (!_closed) await person.publishAudioTrack(microphone);
   }
 
   @override
   Future<void> close() async {
     if (_closed) return;
     _closed = true;
-    await _microphone?.stop();
+    await _stopMicrophone();
     await _room.disconnect();
     await _room.dispose();
     await _states.close();
+  }
+
+  Future<void> _stopMicrophone() async {
+    try {
+      await (await _microphone)?.stop();
+    } on Object {
+      return;
+    }
   }
 
   void _tell(CallAudioState state) {

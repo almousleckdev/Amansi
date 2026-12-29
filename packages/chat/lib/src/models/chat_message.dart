@@ -91,6 +91,8 @@ class ChatMessage {
 
   bool get isMissedCall => !mine && call?.outcome == ChatCallOutcome.missed;
 
+  bool get isUnansweredCall => call != null && call!.outcome != ChatCallOutcome.answered;
+
   bool get needsAttention => !mine && (kind != ChatMessageKind.call || isMissedCall);
 
   ChatMessage copyWith({ChatMessageStatus? status, ChatSendState? sendState}) => ChatMessage(

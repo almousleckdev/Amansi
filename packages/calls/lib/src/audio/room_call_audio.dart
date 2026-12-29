@@ -14,6 +14,7 @@ class RoomCallAudio implements CallAudio {
   final _states = StreamController<CallAudioState>.broadcast();
   StreamSubscription<CallAudioState>? _roomStates;
   CallRoom? _room;
+  Future<bool>? _ahead;
   bool _muted = false;
   bool _open = false;
   bool _applying = false;
@@ -25,18 +26,32 @@ class RoomCallAudio implements CallAudio {
   Future<void> prepare() => sound.prepare();
 
   @override
+  Future<bool> connect(CallJoinKey key) async {
+    if (_room != null) return false;
+    return _ahead = _opens(_enter(), key);
+  }
+
+  Future<bool> _opens(CallRoom room, CallJoinKey key) async {
+    try {
+      await room.open(key);
+      return true;
+    } on Object {
+      return false;
+    }
+  }
+
+  @override
   Future<void> join(CallJoinKey key, {required bool muted, required bool speaker}) async {
-    final previous = _detach();
     _muted = muted;
-    final room = createRoom();
-    _room = room;
-    _roomStates = room.states.listen(_states.add);
+    if (await _joinTheWaitingRoom(speaker)) return;
+    final previous = _detach();
+    final room = _enter();
     try {
       await previous?.close();
       await sound.prepare();
       await sound.setSpeaker(speaker);
       if (!identical(_room, room)) return;
-      await room.open(key);
+      await Future.wait([room.open(key), if (!_muted) room.warmMicrophone()]);
       if (!identical(_room, room)) return await room.close();
       _open = true;
       await _applyMicrophone(room);
@@ -46,6 +61,36 @@ class RoomCallAudio implements CallAudio {
       await leave();
       rethrow;
     }
+  }
+
+  Future<bool> _joinTheWaitingRoom(bool speaker) async {
+    final room = _room;
+    final opening = _ahead;
+    if (room == null || opening == null) return false;
+    final opened = await opening;
+    if (!identical(_room, room)) return true;
+    if (!opened) return false;
+    try {
+      await sound.setSpeaker(speaker);
+      if (!identical(_room, room)) return true;
+      _ahead = null;
+      _open = true;
+      await _applyMicrophone(room);
+      if (identical(_room, room)) _states.add(CallAudioState.joined);
+      return true;
+    } on Object {
+      return !identical(_room, room);
+    }
+  }
+
+  CallRoom _enter() {
+    final room = createRoom();
+    _room = room;
+    _roomStates = room.states.listen((state) {
+      if (state == CallAudioState.lost) _ahead = null;
+      _states.add(state);
+    });
+    return room;
   }
 
   @override
@@ -64,6 +109,7 @@ class RoomCallAudio implements CallAudio {
   CallRoom? _detach() {
     final room = _room;
     _room = null;
+    _ahead = null;
     _open = false;
     _applying = false;
     unawaited(_roomStates?.cancel());
