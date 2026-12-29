@@ -59,7 +59,7 @@ public class DriverApplicationReviewService {
         var profile = profileRepository.findByAccountId(driverAccountId).orElse(null);
 
         if (profile == null) {
-            return new DriverApplicationDetail(summaryOf(account, null), null, null, null, null);
+            return new DriverApplicationDetail(summaryOf(account, null), null, null, null, null, null);
         }
 
         var documents = profile.documents();
@@ -69,16 +69,25 @@ public class DriverApplicationReviewService {
 
         return new DriverApplicationDetail(
             summaryOf(account, profile),
+            applicantOf(profile),
             vehicle == null ? null : new DriverApplicationReviewServiceVehicle(vehicle.vehicleType().name(), vehicle.plateNumber(), vehicle.color()),
             new DriverApplicationReviewServiceDocuments(
                 documents.nationalIdNumber(), documents.profilePhotoUrl(), signed(documents.nationalIdFrontUrl()),
                 signed(documents.nationalIdBackUrl()), signed(documents.drivingLicenseFrontUrl()),
                 signed(documents.drivingLicenseBackUrl()), signed(documents.vehicleRegistrationUrl()),
-                signed(documents.commercialPermitUrl()), signed(documents.insuranceUrl())),
+                signed(documents.commercialPermitUrl()), signed(documents.insuranceUrl()),
+                signed(documents.healthCertificateUrl())),
             contact == null ? null : new EmergencyContact(contact.name(), contact.relationship(), contact.phone(), contact.address()),
             new DriverApplicationReviewServiceConsents(
                 consents.acceptedTermsAt(), consents.acceptedPrivacyAt(), consents.acceptedCodeOfConductAt(),
                 consents.declaredGoodStanding()));
+    }
+
+    private @Nullable DriverApplicationReviewServiceApplicant applicantOf(DriverProfile profile) {
+        var applicant = profile.applicantDetails();
+        return applicant == null ? null : new DriverApplicationReviewServiceApplicant(
+            applicant.dateOfBirth(), applicant.workType() == null ? null : applicant.workType().name(),
+            applicant.gender() == null ? null : applicant.gender().name());
     }
 
     @RequiresPermission(Permission.DRIVER_APPROVE)

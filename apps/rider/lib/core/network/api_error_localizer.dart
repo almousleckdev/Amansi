@@ -36,6 +36,7 @@ String localizeApiError(BuildContext context, ApiException exception, {String? i
 
 String? _messageForCode(AppLocalizations l10n, String? code) => switch (code) {
   'PASSWORD_CONFIRMATION_FAILED' => l10n.errorPasswordConfirmationFailed,
+  'DRIVER_UNDER_AGE' => l10n.errorDriverUnderAge,
   'DRIVER_NOT_APPROVED' => l10n.errorDriverNotApproved,
   'DRIVER_ON_DELIVERY' => l10n.errorDriverOnDelivery,
   'DRIVER_NOT_AVAILABLE' => l10n.errorDriverNotAvailable,

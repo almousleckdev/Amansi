@@ -6,7 +6,6 @@ import com.amansi.driveridentity.domain.DriverDocumentExpiryRepository;
 import com.amansi.driveridentity.domain.DriverProfile;
 import com.amansi.driveridentity.domain.DriverProfileRepository;
 import com.amansi.driveridentity.domain.SupportCategory;
-import com.amansi.driveridentity.domain.VehicleType;
 import com.amansi.platform.api.AccountNotFoundException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.storage.DocumentStorageService;
@@ -54,11 +53,13 @@ public class DriverDocumentsService {
     public List<DriverDocumentView> documentsOf(UUID driverId) {
         var profile = profileOf(driverId);
         var expiryByType = expiries.expiriesOf(driverId);
+        var vehicle = profile.vehicleDetails();
+        var vehicleType = vehicle == null ? null : vehicle.vehicleType();
         var today = today();
         var views = new ArrayList<DriverDocumentView>();
         for (var type : DocumentType.values()) {
             var uploaded = profile.documents().urlOf(type) != null;
-            if (type == DocumentType.PROFILE_PHOTO || !(uploaded || requiredFor(type, profile))) {
+            if (type == DocumentType.PROFILE_PHOTO || !(uploaded || type.requiredFor(vehicleType))) {
                 continue;
             }
             var expiresOn = expiryByType.get(type);
@@ -107,15 +108,6 @@ public class DriverDocumentsService {
         if (!expiresOn.isAfter(today) || expiresOn.isAfter(today.plusYears(MAX_YEARS_AHEAD))) {
             throw new DomainException("the expiry date must be in the future");
         }
-    }
-
-    private static boolean requiredFor(DocumentType type, DriverProfile profile) {
-        return switch (type) {
-            case NATIONAL_ID_FRONT, NATIONAL_ID_BACK, LICENSE_FRONT, LICENSE_BACK -> true;
-            case VEHICLE_REGISTRATION -> profile.vehicleDetails() != null
-                && profile.vehicleDetails().vehicleType() != VehicleType.BICYCLE;
-            default -> false;
-        };
     }
 
     private LocalDate today() {

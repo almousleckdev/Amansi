@@ -4,6 +4,7 @@ import com.amansi.platform.api.DomainException;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -12,6 +13,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class DriverProfileTests {
 
     private static final Instant NOW = Instant.parse("2024-01-01T00:00:00Z");
+    private static final LocalDate TODAY = LocalDate.of(2024, 1, 1);
+    private static final DriverApplicantDetails ADULT = new DriverApplicantDetails(LocalDate.of(1995, 5, 20), null, null);
 
     @Test
     void startingAProfileIsUnsubmittedAndEmpty() {
@@ -61,6 +64,7 @@ class DriverProfileTests {
         attachAllDocumentsExceptVehicleRegistration(profile);
         profile.attachDocument(DocumentType.VEHICLE_REGISTRATION, "in-memory://vehicle_registration/1");
         profile.updatePersonalInfo("Ibrahim", "Traore", "Bamako", "Bamako");
+        profile.describeApplicant(ADULT, TODAY);
         profile.updateDetails("NINA1234", VehicleType.CAR, "AB-1234", "Blue");
         profile.updateEmergencyContact("Aminata Diallo", "Sister", "+22373000010", "Bamako, Mali");
         profile.acceptTerms(NOW);
@@ -78,6 +82,7 @@ class DriverProfileTests {
         var profile = DriverProfile.startFor(UUID.randomUUID(), NOW);
         attachAllDocumentsExceptVehicleRegistration(profile);
         profile.updatePersonalInfo("Ibrahim", "Traore", "Bamako", "Bamako");
+        profile.describeApplicant(ADULT, TODAY);
         profile.updateDetails("NINA1234", VehicleType.BICYCLE, null, null);
         profile.updateEmergencyContact("Aminata Diallo", "Sister", "+22373000010", null);
         profile.acceptTerms(NOW);
@@ -96,6 +101,7 @@ class DriverProfileTests {
         var profile = DriverProfile.startFor(UUID.randomUUID(), NOW);
         attachAllDocumentsExceptVehicleRegistration(profile);
         profile.updatePersonalInfo("Ibrahim", "Traore", "Bamako", "Bamako");
+        profile.describeApplicant(ADULT, TODAY);
         profile.updateDetails("NINA1234", VehicleType.BICYCLE, null, null);
         profile.updateEmergencyContact("Aminata Diallo", "Sister", "+22373000010", null);
         profile.acceptTerms(NOW);
@@ -124,6 +130,7 @@ class DriverProfileTests {
         var profile = DriverProfile.startFor(UUID.randomUUID(), NOW);
         attachAllDocumentsExceptVehicleRegistration(profile);
         profile.updatePersonalInfo("Ibrahim", "Traore", "Bamako", "Bamako");
+        profile.describeApplicant(ADULT, TODAY);
         profile.updateDetails("NINA1234", vehicleType, null, null);
         profile.updateEmergencyContact("Aminata Diallo", "Sister", "+22373000010", null);
         profile.acceptTerms(NOW);
@@ -165,5 +172,56 @@ class DriverProfileTests {
         profile.submit(NOW.plusSeconds(60));
         assertThat(profile.submitted()).isTrue();
         assertThat(profile.documents().profilePhotoUrl()).isEqualTo("https://files/new-photo.jpg");
+    }
+
+    @Test
+    void aBicycleRiderSubmitsWithoutADrivingLicence() {
+        var profile = profileWithoutLicence(VehicleType.BICYCLE);
+
+        profile.submit(NOW);
+
+        assertThat(profile.submitted()).isTrue();
+    }
+
+    @Test
+    void aMotorcycleRiderCannotSubmitWithoutADrivingLicence() {
+        var profile = profileWithoutLicence(VehicleType.MOTORCYCLE);
+
+        assertThatThrownBy(() -> profile.submit(NOW))
+            .hasMessageContaining("driving license front photo")
+            .hasMessageContaining("driving license back photo");
+    }
+
+    @Test
+    void theDateOfBirthIsRequiredToSubmit() {
+        var profile = DriverProfile.startFor(UUID.randomUUID(), NOW);
+
+        assertThatThrownBy(() -> profile.submit(NOW)).hasMessageContaining("date of birth");
+    }
+
+    @Test
+    void anUnderAgeApplicantIsRefusedAndNothingIsKept() {
+        var profile = DriverProfile.startFor(UUID.randomUUID(), NOW);
+        var minor = new DriverApplicantDetails(LocalDate.of(2010, 1, 1), null, null);
+
+        assertThatThrownBy(() -> profile.describeApplicant(minor, TODAY)).isInstanceOf(DomainException.class);
+        assertThat(profile.applicantDetails()).isNull();
+    }
+
+    private DriverProfile profileWithoutLicence(VehicleType vehicleType) {
+        var profile = DriverProfile.startFor(UUID.randomUUID(), NOW);
+        profile.attachDocument(DocumentType.PROFILE_PHOTO, "in-memory://profile_photo/1");
+        profile.attachDocument(DocumentType.NATIONAL_ID_FRONT, "in-memory://national_id_front/1");
+        profile.attachDocument(DocumentType.NATIONAL_ID_BACK, "in-memory://national_id_back/1");
+        profile.attachDocument(DocumentType.VEHICLE_REGISTRATION, "in-memory://vehicle_registration/1");
+        profile.updatePersonalInfo("Ibrahim", "Traore", "Bamako", "Bamako");
+        profile.describeApplicant(ADULT, TODAY);
+        profile.updateDetails("NINA1234", vehicleType, "AB-1234", "Blue");
+        profile.updateEmergencyContact("Aminata Diallo", "Sister", "+22373000010", null);
+        profile.acceptTerms(NOW);
+        profile.acceptPrivacy(NOW);
+        profile.acceptCodeOfConduct(NOW);
+        profile.declareGoodStanding();
+        return profile;
     }
 }

@@ -5,9 +5,13 @@ import com.amansi.driveridentity.domain.DriverAccount;
 import com.amansi.driveridentity.domain.DriverAccountRepository;
 import com.amansi.driveridentity.application.DriverAuthenticationService;
 import com.amansi.driveridentity.domain.DriverAccountStatus;
+import com.amansi.driveridentity.domain.DriverApplicantDetails;
+import com.amansi.driveridentity.domain.DriverPersonalInfo;
 import com.amansi.driveridentity.domain.DriverProfile;
 import com.amansi.driveridentity.domain.DriverProfileRepository;
+import com.amansi.driveridentity.domain.Gender;
 import com.amansi.driveridentity.domain.VehicleType;
+import com.amansi.driveridentity.domain.WorkType;
 import com.amansi.platform.api.AuthorizationDeniedException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platformadmin.application.AdminActorContext;
@@ -24,6 +28,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Set;
 import java.util.UUID;
 
@@ -69,6 +74,8 @@ class DriverApplicationReviewIntegrationTests extends PostgresRedisIntegrationTe
         var profile = DriverProfile.startFor(account.id(), Instant.now());
         if (submitted) {
             profile.updatePersonalInfo("Aminata", "Diallo", "District de Bamako", "Bamako");
+            profile.describeApplicant(
+                new DriverApplicantDetails(LocalDate.of(1995, 5, 20), WorkType.PART_TIME, Gender.FEMALE), LocalDate.now());
             profile.updateDetails("ID-123456", VehicleType.BICYCLE, "", "");
             profile.attachDocument(DocumentType.PROFILE_PHOTO, "https://files/photo.jpg");
             profile.attachDocument(DocumentType.NATIONAL_ID_FRONT, "https://files/id-front.jpg");
@@ -97,6 +104,9 @@ class DriverApplicationReviewIntegrationTests extends PostgresRedisIntegrationTe
         assertThat(detail.summary().submitted()).isTrue();
         assertThat(detail.documents().nationalIdFrontUrl()).isEqualTo("https://files/id-front.jpg");
         assertThat(detail.emergencyContact().name()).isEqualTo("Fatou Diallo");
+        assertThat(detail.applicant().dateOfBirth()).isEqualTo(LocalDate.of(1995, 5, 20));
+        assertThat(detail.applicant().workType()).isEqualTo("PART_TIME");
+        assertThat(detail.applicant().gender()).isEqualTo("FEMALE");
         assertThat(reviewService.list()).anyMatch(item -> item.id().equals(account.id()));
     }
 
@@ -243,7 +253,8 @@ class DriverApplicationReviewIntegrationTests extends PostgresRedisIntegrationTe
         assertThat(rejected.firstName()).isEqualTo("Aminata");
         assertThat(rejected.profilePhotoUrl()).isEqualTo("https://files/photo.jpg");
 
-        profileService.updatePersonalInfo(account.id(), "Aminata", "Traore", "District de Bamako", "Bamako");
+        profileService.updatePersonalInfo(
+            account.id(), new DriverPersonalInfo("Aminata", "Traore", "District de Bamako", "Bamako"), null);
         profileService.submitProfile(account.id());
 
         var resubmitted = profileService.viewOf(account.id());
@@ -287,7 +298,8 @@ class DriverApplicationReviewIntegrationTests extends PostgresRedisIntegrationTe
         var view = profileService.viewOf(account.id());
         assertThat(view.status()).isEqualTo(DriverAccountStatus.REJECTED);
         assertThat(view.canResubmit()).isFalse();
-        assertThatThrownBy(() -> profileService.updatePersonalInfo(account.id(), "A", "B", "Bamako", "Bamako"))
+        assertThatThrownBy(() -> profileService.updatePersonalInfo(
+            account.id(), new DriverPersonalInfo("A", "B", "Bamako", "Bamako"), null))
             .isInstanceOf(DomainException.class);
         assertThatThrownBy(() -> profileService.submitProfile(account.id())).isInstanceOf(DomainException.class);
         assertThat(accountRepository.findById(account.id()).orElseThrow().status()).isEqualTo(DriverAccountStatus.REJECTED);
@@ -297,7 +309,8 @@ class DriverApplicationReviewIntegrationTests extends PostgresRedisIntegrationTe
     void aDriverStillWaitingForReviewCannotEditTheApplication() {
         var account = newAccount("+22370100053", true);
 
-        assertThatThrownBy(() -> profileService.updatePersonalInfo(account.id(), "A", "B", "Bamako", "Bamako"))
+        assertThatThrownBy(() -> profileService.updatePersonalInfo(
+            account.id(), new DriverPersonalInfo("A", "B", "Bamako", "Bamako"), null))
             .isInstanceOf(DomainException.class);
     }
 

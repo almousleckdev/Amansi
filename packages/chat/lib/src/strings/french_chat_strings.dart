@@ -108,6 +108,8 @@ class FrenchChatStrings extends ChatStrings {
   @override
   String get callFailed => 'Échec';
   @override
+  String unreadMessages(int count) => count == 1 ? '1 message non lu' : '$count messages non lus';
+  @override
   String pastOrders(int count) => 'Commandes passées ($count)';
   @override
   String orderLabel(String reference) => 'Commande $reference';

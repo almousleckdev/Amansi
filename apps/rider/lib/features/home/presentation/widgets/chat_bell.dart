@@ -15,36 +15,17 @@ class ChatBell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        AmansiCircleButton(
-          icon: AmansiIcons.chat,
-          tooltip: AppLocalizations.of(context).chatTooltip,
-          backgroundColor: AmansiColors.surface,
-          iconColor: AmansiColors.primary,
-          diameter: _size,
-          onPressed: onPressed,
-        ),
-        if (unreadCount > 0)
-          Positioned(
-            top: -2,
-            right: -2,
-            child: Container(
-              key: badgeKey,
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-              decoration: BoxDecoration(
-                color: AmansiColors.danger,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AmansiColors.surface, width: 1.5),
-              ),
-              child: Text(
-                unreadCount > 99 ? '99+' : '$unreadCount',
-                style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600),
-              ),
-            ),
-          ),
-      ],
+    return AmansiBadged(
+      count: unreadCount,
+      badgeKey: badgeKey,
+      child: AmansiCircleButton(
+        icon: AmansiIcons.chat,
+        tooltip: AppLocalizations.of(context).chatTooltip,
+        backgroundColor: AmansiColors.surface,
+        iconColor: AmansiColors.primary,
+        diameter: _size,
+        onPressed: onPressed,
+      ),
     );
   }
 }

@@ -67,42 +67,6 @@ class RiderOnboardingNotifier extends AutoDisposeNotifier<RiderOnboardingState> 
     });
   }
 
-  Future<void> submitPersonalInfo(
-    String firstName,
-    String lastName,
-    String province,
-    String city,
-    String emergencyName,
-    String emergencyRelationship,
-    String emergencyPhone,
-  ) async {
-    await _runAsync('submitPersonalInfo', () async {
-      if (state.onboardingToken == null) throw Exception("No onboarding token");
-      await ref
-          .read(driverAuthRepositoryProvider)
-          .updatePersonalInfo(firstName, lastName, province, city, state.onboardingToken!);
-      await ref
-          .read(driverAuthRepositoryProvider)
-          .updateEmergencyContact(emergencyName, emergencyRelationship, emergencyPhone, "", state.onboardingToken!);
-    });
-  }
-
-  Future<void> uploadDocument(String type, String filePath) async {
-    await _runAsync('uploadDocument_$type', () async {
-      if (state.onboardingToken == null) throw Exception("No onboarding token");
-      await ref.read(driverAuthRepositoryProvider).uploadDocument(type, filePath, state.onboardingToken!);
-    });
-  }
-
-  Future<void> submitVehicleInfo(String nationalIdNumber, String vehicleType, String? plate, String? color) async {
-    await _runAsync('submitVehicleInfo', () async {
-      if (state.onboardingToken == null) throw Exception("No onboarding token");
-      await ref
-          .read(driverAuthRepositoryProvider)
-          .updateVehicleInfo(nationalIdNumber, vehicleType, plate, color, state.onboardingToken!);
-    });
-  }
-
   Future<void> setPasswordAndSubmit(
     String password, {
     required bool terms,

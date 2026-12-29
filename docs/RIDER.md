@@ -900,8 +900,10 @@ Where the design and the backend differ, the app follows the backend:
   not provided by the backend yet.
 * The route on the maps is a straight line, not a road route.
 * The Chat button of the design is left out until the chat decisions are made.
-* "Signaler un problème" on the active delivery is "Abandonner la livraison" and is offered only before
-  pickup. Other problems go through Profile > Aide et support.
+* "Abandonner la livraison" on the active delivery is offered only before pickup. "Signaler un problème" is
+  always offered (2026-12-29): before pickup it lists the restaurant problem, after pickup the customer
+  problems, and always the accident and support entries. A report is text only and starts with the name of
+  the problem; it does not change the delivery.
 * The Earnings screen has no bonus line and the profile has no "work preferences" line (no model).
 * The payout account is a free-text account reference for Stripe in test mode only.
 * The FAQ and the terms are draft texts; the support and emergency numbers come from configuration.
@@ -916,3 +918,22 @@ The rider app opens on a guest preview instead of the sign-in screen. Home expla
 ## Editing the profile (confirmed 2026-10-10)
 
 An approved rider edits their profile from Profile → Edit my profile. They can change the profile photo, province and city, vehicle colour and emergency contact directly (`GET/PUT /api/v1/driver/me/profile`, `POST /api/v1/driver/me/profile/photo`, rider access token). The name, ID number, vehicle type, plate number and the identity, licence, registration and insurance documents were vetted, so they are read-only and a rider changes them with the "Request a change" button, which sends a support request for an admin to check. The old `/api/v1/driver/profile` endpoints stay onboarding-only. A replaced photo is deleted from storage afterwards.
+
+## Sign-up form (confirmed 2026-12-29)
+
+After the phone code, one form holds the personal details, the vehicle, the emergency contact and the
+documents; the password and consents follow on a second step. The same form is used to correct a rejected
+application.
+
+| Rule | Decision |
+|---|---|
+| Vehicles | Motorbike, bicycle or car |
+| Minimum age | 18 for every vehicle; the date of birth is required to submit (`DRIVER_UNDER_AGE`) |
+| Driving licence and vehicle registration | Required for a motorbike or a car, not asked for a bicycle |
+| Health certificate | Optional, stored as a sensitive document |
+| Work type | Full-time or part-time, optional, information for the team only; it does not affect dispatch |
+| Gender | Optional |
+
+The required documents are decided in one backend place, `DocumentType.requiredFor`. A deposit, photo proof
+and a selfie check are not built and wait for the Project Owner's rules. Spec:
+`docs/superpowers/specs/2026-12-29-rider-sign-up-redesign-design.md`.

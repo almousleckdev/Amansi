@@ -33,6 +33,7 @@ export 'src/state/chat_list_controller.dart';
 export 'src/state/chat_self_role_provider.dart';
 export 'src/state/chat_socket_provider.dart';
 export 'src/state/chat_unread_controller.dart';
+export 'src/state/order_chat_unread_provider.dart';
 export 'src/state/conversation_controller.dart';
 export 'src/state/conversation_state.dart';
 export 'src/strings/chat_strings.dart';

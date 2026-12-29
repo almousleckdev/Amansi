@@ -2,11 +2,18 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
 class TrackingQuickAction extends StatelessWidget {
-  const TrackingQuickAction({super.key, required this.icon, required this.label, required this.onTap});
+  const TrackingQuickAction({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.unreadCount = 0,
+  });
 
   final AmansiIconData icon;
   final String label;
   final VoidCallback? onTap;
+  final int unreadCount;
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +25,10 @@ class TrackingQuickAction extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AmansiIcon(icon, size: 22, color: color),
+            AmansiBadged(
+              count: unreadCount,
+              child: AmansiIcon(icon, size: 22, color: color),
+            ),
             const SizedBox(height: AmansiSpacing.xs),
             Text(
               label,

@@ -229,6 +229,14 @@ void main() {
     expect(find.text('Moussa'), findsOneWidget);
   });
 
+  testWidgets('shows how many messages the rider sent on the message button', (tester) async {
+    final chat = FakeChatApi()
+      ..list = [chatConversation(id: 'rider-chat', counterpartRole: ChatRole.rider, unread: 2, orderId: 'order-1')];
+    await open(tester, status: OrderStatus.readyForPickup, delivery: DeliveryStatus.pickedUp, chat: chat);
+
+    expect(find.descendant(of: find.byType(AmansiCountBadge), matching: find.text('2')), findsOneWidget);
+  });
+
   testWidgets('says so when the chat with the rider is not available', (tester) async {
     final chat = FakeChatApi()
       ..openFailure = const ChatApiException(

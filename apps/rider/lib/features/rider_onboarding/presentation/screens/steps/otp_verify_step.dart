@@ -1,4 +1,4 @@
-import 'personal_info_step.dart';
+import 'sign_up_step.dart';
 import 'waiting_approval_step.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
@@ -54,7 +54,9 @@ class _OtpVerifyStepState extends ConsumerState<OtpVerifyStep> {
             context,
           ).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const WaitingApprovalStep()), (route) => false);
         } else {
-          Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const PersonalInfoStep()));
+          Navigator.of(
+            context,
+          ).pushReplacement(MaterialPageRoute(builder: (_) => SignUpStep(phoneNumber: widget.phoneNumber)));
         }
       }
     });

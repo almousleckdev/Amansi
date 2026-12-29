@@ -1,3 +1,4 @@
+import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,6 +82,9 @@ class OrderTrackingSheet extends ConsumerWidget {
               onContactRider: driver == null || tracking.stage.isClosed || !tracking.hasBeenPickedUp
                   ? null
                   : () => contactRider(context, ref, orderId: order.id, driver: driver),
+              riderUnread: driver == null
+                  ? 0
+                  : ref.watch(orderChatUnreadProvider((orderId: order.id, counterpart: ChatRole.rider))),
             ),
             if (tracking.showsDeliveryCode && code != null) ...[
               const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),

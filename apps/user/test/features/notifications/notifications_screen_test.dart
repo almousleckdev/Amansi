@@ -1,3 +1,4 @@
+import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -228,5 +229,19 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Commande acceptée'), findsOneWidget);
+  });
+
+  testWidgets('an unread notification is marked until it is opened', (tester) async {
+    final repository = FakeNotificationsRepository()
+      ..items = [buildNotification(id: 'a'), buildNotification(id: 'b', type: NotificationType.orderReady, read: true)];
+    await _pump(tester, repository);
+    expect(find.byKey(AmansiNoticeTile.unreadKey), findsOneWidget);
+
+    await tester.tap(find.text('Commande acceptée'));
+    await tester.pumpAndSettle();
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(AmansiNoticeTile.unreadKey), findsNothing);
   });
 }

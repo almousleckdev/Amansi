@@ -5,7 +5,6 @@ import '../../../core/money/money_dto.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/notification_dto.dart';
 import '../data/notification_type.dart';
-import 'notification_time.dart';
 
 class NotificationContent {
   const NotificationContent({required this.icon, required this.color, required this.title, required this.body});
@@ -88,7 +87,7 @@ class NotificationContent {
         l10n.notificationBookingAcceptedTitle,
         l10n.notificationBookingBody(
           restaurant,
-          describeNotificationTime(context, DateTime.parse(params['startsAt'] ?? ''), now),
+          amansiMomentLabel(context, DateTime.parse(params['startsAt'] ?? ''), now),
         ),
       ),
       NotificationType.bookingDeclined => (

@@ -7,7 +7,7 @@ import '../../../../../core/network/api_exception.dart';
 import '../../../../../core/providers/network_providers.dart';
 import '../../../../../l10n/generated/app_localizations.dart';
 import '../../providers/rider_onboarding_provider.dart';
-import '../resubmit_application_screen.dart';
+import '../rider_application_screen.dart';
 import '../../../../../app/session_gate.dart';
 
 class WaitingApprovalStep extends ConsumerStatefulWidget {
@@ -147,7 +147,7 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> with 
                       label: l10n.resubmitFixApplicationAction,
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                          builder: (_) => ResubmitApplicationScreen(token: onboarding.onboardingToken!),
+                          builder: (_) => RiderApplicationScreen(token: onboarding.onboardingToken!, correcting: true),
                         ),
                       ),
                     ),

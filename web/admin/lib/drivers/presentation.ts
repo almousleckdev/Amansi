@@ -91,3 +91,21 @@ export const VEHICLE_LABELS: Record<string, string> = {
   TRICYCLE: "Tricycle",
   VAN: "Van",
 };
+
+export const WORK_TYPE_LABELS: Record<string, string> = {
+  FULL_TIME: "Full-time",
+  PART_TIME: "Part-time",
+};
+
+export const GENDER_LABELS: Record<string, string> = {
+  FEMALE: "Female",
+  MALE: "Male",
+};
+
+export function labelFor(labels: Record<string, string>, value: string | null | undefined): string | null {
+  return value ? (labels[value] ?? value) : null;
+}
+
+export function formatBirthDate(value: string | null | undefined): string | null {
+  return value ? new Date(`${value}T00:00:00Z`).toLocaleDateString(undefined, { timeZone: "UTC" }) : null;
+}

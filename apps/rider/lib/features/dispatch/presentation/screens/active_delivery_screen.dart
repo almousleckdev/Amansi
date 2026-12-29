@@ -10,6 +10,7 @@ import '../../../../core/providers/driver_position_provider.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../support/presentation/providers/support_contacts_provider.dart';
+import '../../../support/presentation/screens/delivery_problem_screen.dart';
 import '../../data/delivery_dto.dart';
 import '../../data/delivery_status.dart';
 import '../actions/call_customer_action.dart';
@@ -51,6 +52,12 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
     if (failure != null && mounted) {
       showAmansiMessage(context, AppLocalizations.of(context).chatUnavailableMessage, tone: AmansiMessageTone.error);
     }
+  }
+
+  int _unreadFrom(DeliveryDto delivery, ChatRole counterpart) {
+    final orderId = delivery.orderId;
+    if (orderId == null) return 0;
+    return ref.watch(orderChatUnreadProvider((orderId: orderId, counterpart: counterpart)));
   }
 
   Future<void> _callSupport() async {
@@ -157,6 +164,18 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
     );
   }
 
+  void _reportProblem(DeliveryDto delivery) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DeliveryProblemScreen(
+          deliveryId: delivery.id,
+          headsToCustomer: delivery.status.headsToCustomer,
+          onContactSupport: _chatSupport,
+        ),
+      ),
+    );
+  }
+
   void _openNavigation() {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NavigationScreen()));
   }
@@ -223,6 +242,9 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
                                 busy: _busy,
                                 onPrimaryAction: () => _primaryAction(current),
                                 onGiveUp: _giveUp,
+                                onReportProblem: () => _reportProblem(current),
+                                restaurantUnread: _unreadFrom(current, ChatRole.vendor),
+                                customerUnread: _unreadFrom(current, ChatRole.customer),
                                 onCallRestaurant: restaurantPhone == null
                                     ? null
                                     : () => callPhone(context, ref, restaurantPhone),

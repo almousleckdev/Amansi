@@ -10,12 +10,20 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/support_category.dart';
 
 class ReportIssueScreen extends ConsumerStatefulWidget {
-  const ReportIssueScreen({super.key, required this.category, this.deliveryId, this.title, this.hint});
+  const ReportIssueScreen({
+    super.key,
+    required this.category,
+    this.deliveryId,
+    this.title,
+    this.hint,
+    this.titleInMessage = false,
+  });
 
   final SupportCategory category;
   final String? deliveryId;
   final String? title;
   final String? hint;
+  final bool titleInMessage;
 
   @override
   ConsumerState<ReportIssueScreen> createState() => _ReportIssueScreenState();
@@ -24,6 +32,10 @@ class ReportIssueScreen extends ConsumerStatefulWidget {
 class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
   final _controller = TextEditingController();
   bool _sending = false;
+
+  static const _maxMessageLength = 1000;
+
+  String get _messagePrefix => widget.titleInMessage ? '${widget.title}: ' : '';
 
   @override
   void dispose() {
@@ -36,7 +48,11 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
     try {
       await ref
           .read(supportRepositoryProvider)
-          .report(category: widget.category, message: _controller.text.trim(), deliveryId: widget.deliveryId);
+          .report(
+            category: widget.category,
+            message: '$_messagePrefix${_controller.text.trim()}',
+            deliveryId: widget.deliveryId,
+          );
       if (!mounted) return;
       showAmansiMessage(context, AppLocalizations.of(context).reportSentMessage, tone: AmansiMessageTone.success);
       Navigator.of(context).pop();
@@ -72,7 +88,7 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
             style: AmansiInputStyle.plain,
             minLines: 5,
             maxLines: 8,
-            maxLength: 1000,
+            maxLength: _maxMessageLength - _messagePrefix.length,
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: AmansiSpacing.m),

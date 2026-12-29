@@ -29,7 +29,7 @@ public class DriverProfileController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void updatePersonalInfo(@Valid @RequestBody UpdatePersonalInfoRequest request) {
         var accountId = AuthenticatedActorContext.current().orElseThrow().accountId();
-        service.updatePersonalInfo(accountId, request.firstName(), request.lastName(), request.province(), request.city());
+        service.updatePersonalInfo(accountId, request.toPersonalInfo(), request.toApplicantDetails());
     }
 
     @PutMapping("/details")

@@ -1,7 +1,9 @@
 import 'package:dio/dio.dart';
+import '../../../core/formatting/iso_date_format.dart';
 import '../../../core/network/api_client.dart';
 import 'auth_response.dart';
 import 'driver_profile_dto.dart';
+import 'rider_application.dart';
 
 class DriverAuthRepository {
   DriverAuthRepository(this._client);
@@ -32,10 +34,18 @@ class DriverAuthRepository {
     await _client.post('/api/v1/driver/auth/password/set', data: {'password': password}, bearerToken: token);
   }
 
-  Future<void> updatePersonalInfo(String firstName, String lastName, String province, String city, String token) async {
+  Future<void> updatePersonalInfo(RiderApplication application, String token) async {
     await _client.put(
       '/api/v1/driver/profile/personal-info',
-      data: {'firstName': firstName, 'lastName': lastName, 'province': province, 'city': city},
+      data: {
+        'firstName': application.firstName,
+        'lastName': application.lastName,
+        'province': application.province,
+        'city': application.city,
+        'dateOfBirth': formatIsoDate(application.dateOfBirth),
+        'workType': application.workType,
+        'gender': application.gender,
+      },
       bearerToken: token,
     );
   }

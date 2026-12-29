@@ -1,5 +1,6 @@
 package com.amansi.driveridentity.infrastructure;
 
+import com.amansi.driveridentity.domain.DriverApplicantDetails;
 import com.amansi.driveridentity.domain.DriverEmergencyContact;
 import com.amansi.driveridentity.domain.DriverIdentityDocuments;
 import com.amansi.driveridentity.domain.DriverLegalConsents;
@@ -8,7 +9,9 @@ import com.amansi.driveridentity.domain.DriverPersonalInfo;
 import com.amansi.driveridentity.domain.DriverProfile;
 import com.amansi.driveridentity.domain.DriverSubmissionState;
 import com.amansi.driveridentity.domain.DriverVehicleDetails;
+import com.amansi.driveridentity.domain.Gender;
 import com.amansi.driveridentity.domain.VehicleType;
+import com.amansi.driveridentity.domain.WorkType;
 import org.jspecify.annotations.Nullable;
 
 final class DriverProfileEntityMapper {
@@ -22,6 +25,7 @@ final class DriverProfileEntityMapper {
             entity.getDriverAccountId(),
             entity.getCreatedAt(),
             toPersonalInfo(entity),
+            toApplicantDetails(entity),
             toVehicleDetails(entity),
             toDocuments(entity),
             toEmergencyContact(entity),
@@ -45,6 +49,11 @@ final class DriverProfileEntityMapper {
         entity.setProvince(personalInfo != null ? personalInfo.province() : null);
         entity.setCity(personalInfo != null ? personalInfo.city() : null);
 
+        var applicant = profile.applicantDetails();
+        entity.setDateOfBirth(applicant != null ? applicant.dateOfBirth() : null);
+        entity.setWorkType(applicant != null && applicant.workType() != null ? applicant.workType().name() : null);
+        entity.setGender(applicant != null && applicant.gender() != null ? applicant.gender().name() : null);
+
         var vehicle = profile.vehicleDetails();
         entity.setVehicleType(vehicle != null ? vehicle.vehicleType().name() : null);
         entity.setVehiclePlateNumber(vehicle != null ? vehicle.plateNumber() : null);
@@ -60,6 +69,7 @@ final class DriverProfileEntityMapper {
         entity.setVehicleRegistrationUrl(documents.vehicleRegistrationUrl());
         entity.setCommercialPermitUrl(documents.commercialPermitUrl());
         entity.setInsuranceUrl(documents.insuranceUrl());
+        entity.setHealthCertificateUrl(documents.healthCertificateUrl());
 
         var emergencyContact = profile.emergencyContact();
         entity.setEmergencyContactName(emergencyContact != null ? emergencyContact.name() : null);
@@ -92,6 +102,16 @@ final class DriverProfileEntityMapper {
         return new DriverPersonalInfo(entity.getFirstName(), entity.getLastName(), entity.getProvince(), entity.getCity());
     }
 
+    private static @Nullable DriverApplicantDetails toApplicantDetails(DriverProfileJpaEntity entity) {
+        if (entity.getDateOfBirth() == null) {
+            return null;
+        }
+        return new DriverApplicantDetails(
+            entity.getDateOfBirth(),
+            entity.getWorkType() == null ? null : WorkType.valueOf(entity.getWorkType()),
+            entity.getGender() == null ? null : Gender.valueOf(entity.getGender()));
+    }
+
     private static @Nullable DriverVehicleDetails toVehicleDetails(DriverProfileJpaEntity entity) {
         if (entity.getVehicleType() == null) {
             return null;
@@ -104,7 +124,8 @@ final class DriverProfileEntityMapper {
         return new DriverIdentityDocuments(
             entity.getNationalIdNumber(), entity.getProfilePhotoUrl(), entity.getNationalIdFrontUrl(),
             entity.getNationalIdBackUrl(), entity.getDrivingLicenseFrontUrl(), entity.getDrivingLicenseBackUrl(),
-            entity.getVehicleRegistrationUrl(), entity.getCommercialPermitUrl(), entity.getInsuranceUrl());
+            entity.getVehicleRegistrationUrl(), entity.getCommercialPermitUrl(), entity.getInsuranceUrl(),
+            entity.getHealthCertificateUrl());
     }
 
     private static @Nullable DriverEmergencyContact toEmergencyContact(DriverProfileJpaEntity entity) {

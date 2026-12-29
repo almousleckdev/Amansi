@@ -1041,13 +1041,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onbContinue => 'Continuer';
 
   @override
-  String get onbPersonalTitle => 'Informations personnelles';
-
-  @override
-  String get onbPersonalIntro =>
-      'Saisissez votre prénom et votre nom exactement comme sur votre carte d\'identité ou votre passeport.';
-
-  @override
   String get onbFirstName => 'Prénom';
 
   @override
@@ -1075,67 +1068,31 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onbNationalId => 'Numéro de carte d\'identité';
 
   @override
-  String get onbVehicleType => 'Type de véhicule';
-
-  @override
-  String get onbVehicleBike => 'Moto / Scooter';
-
-  @override
   String get onbPlate => 'Numéro de plaque';
 
   @override
   String get onbColor => 'Couleur du véhicule';
 
   @override
-  String get onbDocsTitle => 'Envoyer vos documents';
-
-  @override
-  String get onbDocsIntro =>
-      'Fournissez des photos nettes des documents suivants.';
-
-  @override
   String get onbDocPhoto => 'Photo personnelle';
-
-  @override
-  String get onbDocPhotoHint => 'Une photo nette de votre visage';
 
   @override
   String get onbDocIdFront => 'Carte d\'identité recto';
 
   @override
-  String get onbDocIdFrontHint => 'Recto de votre pièce d\'identité valide';
-
-  @override
   String get onbDocIdBack => 'Carte d\'identité verso';
-
-  @override
-  String get onbDocIdBackHint => 'Verso de votre pièce d\'identité valide';
 
   @override
   String get onbDocLicenseFront => 'Permis de conduire recto';
 
   @override
-  String get onbDocLicenseFrontHint =>
-      'Recto de votre permis de conduire valide';
-
-  @override
   String get onbDocLicenseBack => 'Permis de conduire verso';
-
-  @override
-  String get onbDocLicenseBackHint =>
-      'Verso de votre permis de conduire valide';
 
   @override
   String get onbDocRegistration => 'Carte grise';
 
   @override
-  String get onbDocRegistrationHint => 'Document d\'immatriculation officiel';
-
-  @override
   String get onbDocInsurance => 'Assurance du véhicule';
-
-  @override
-  String get onbDocInsuranceHint => 'Attestation d\'assurance valide';
 
   @override
   String get onbCreatePassword => 'Créer un mot de passe';
@@ -1452,57 +1409,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cette décision est définitive et le dossier ne peut pas être renvoyé. Contactez le support si vous pensez qu\'il s\'agit d\'une erreur.';
 
   @override
-  String get resubmitPersonalSection => 'Informations personnelles';
-
-  @override
-  String get resubmitEmergencySection => 'Contact d\'urgence';
-
-  @override
-  String get resubmitVehicleSection => 'Véhicule et pièce d\'identité';
-
-  @override
-  String get resubmitDocumentsSection => 'Documents';
-
-  @override
-  String get resubmitFirstName => 'Prénom';
-
-  @override
-  String get resubmitLastName => 'Nom';
-
-  @override
-  String get resubmitProvince => 'Région';
-
-  @override
-  String get resubmitCity => 'Ville';
-
-  @override
-  String get resubmitContactName => 'Nom du contact';
-
-  @override
-  String get resubmitContactRelationship => 'Lien (ex. Frère)';
-
-  @override
-  String get resubmitContactPhone => 'Numéro du contact';
-
-  @override
-  String get resubmitNationalId => 'Numéro de pièce d\'identité';
-
-  @override
-  String get resubmitPlate => 'Numéro de plaque';
-
-  @override
-  String get resubmitColor => 'Couleur du véhicule';
-
-  @override
-  String get resubmitVehicleBicycle => 'Vélo';
-
-  @override
-  String get resubmitVehicleMotorcycle => 'Moto';
-
-  @override
-  String get resubmitVehicleCar => 'Voiture';
-
-  @override
   String get resubmitSubmitAction => 'Renvoyer le dossier';
 
   @override
@@ -1510,37 +1416,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get resubmitDocumentMissing => 'Manquant, veuillez l\'envoyer';
-
-  @override
-  String get resubmitDocumentReplace => 'Remplacer';
-
-  @override
-  String get resubmitDocumentUpload => 'Envoyer';
-
-  @override
-  String get resubmitDocProfilePhoto => 'Photo personnelle';
-
-  @override
-  String get resubmitDocIdFront => 'Pièce d\'identité, recto';
-
-  @override
-  String get resubmitDocIdBack => 'Pièce d\'identité, verso';
-
-  @override
-  String get resubmitDocLicenseFront => 'Permis de conduire, recto';
-
-  @override
-  String get resubmitDocLicenseBack => 'Permis de conduire, verso';
-
-  @override
-  String get resubmitDocVehicleRegistration => 'Carte grise';
-
-  @override
-  String get resubmitInReviewTitle => 'Dossier renvoyé';
-
-  @override
-  String get resubmitUploadFailed =>
-      'Le document n\'a pas pu être envoyé. Vérifiez votre connexion et réessayez.';
 
   @override
   String get troubleTitle => 'Un problème pour vous connecter ?';
@@ -1570,8 +1445,121 @@ class AppLocalizationsFr extends AppLocalizations {
   String get emailSupportAction => 'Envoyer un e-mail';
 
   @override
-  String get onbVehicleTitle => 'Véhicule et pièce d\'identité';
+  String get onbConsentsTitle => 'Accords et consentements';
 
   @override
-  String get onbConsentsTitle => 'Accords et consentements';
+  String get applicationTitle => 'Inscription livreur';
+
+  @override
+  String get applicationBasicSection => 'Informations de base';
+
+  @override
+  String get applicationDocumentsSection => 'Documents à fournir';
+
+  @override
+  String get applicationWorkType => 'Type de travail (facultatif)';
+
+  @override
+  String get workTypeFullTime => 'Temps plein';
+
+  @override
+  String get workTypePartTime => 'Temps partiel';
+
+  @override
+  String get applicationDateOfBirth => 'Date de naissance';
+
+  @override
+  String get applicationGender => 'Sexe (facultatif)';
+
+  @override
+  String get genderFemale => 'Femme';
+
+  @override
+  String get genderMale => 'Homme';
+
+  @override
+  String get genderUnspecified => 'Ne pas préciser';
+
+  @override
+  String get documentIdentity => 'Pièce d\'identité';
+
+  @override
+  String get documentLicence => 'Permis de conduire';
+
+  @override
+  String get documentHealthCertificate => 'Certificat médical';
+
+  @override
+  String get documentFrontSide => 'Recto';
+
+  @override
+  String get documentBackSide => 'Verso';
+
+  @override
+  String get documentToAdd => 'À ajouter';
+
+  @override
+  String get documentOptional => 'Facultatif';
+
+  @override
+  String get errorDriverUnderAge =>
+      'Vous devez avoir au moins 18 ans pour devenir livreur.';
+
+  @override
+  String get reportProblemAction => 'Signaler un problème';
+
+  @override
+  String get problemMenuTitle => 'Un problème ?';
+
+  @override
+  String get problemCustomerUnreachable => 'Client injoignable';
+
+  @override
+  String get problemWrongAddress => 'Adresse incorrecte';
+
+  @override
+  String get problemNoAccess => 'Accès impossible';
+
+  @override
+  String get problemDamagedOrder => 'Commande abîmée';
+
+  @override
+  String get problemCallFirst => 'Appelez d\'abord le client';
+
+  @override
+  String get problemNoAccessHint => 'Portail fermé, entrée refusée, etc.';
+
+  @override
+  String get problemDamagedOrderHint =>
+      'Emballage ouvert, repas renversé, etc.';
+
+  @override
+  String get notificationDetailTitle => 'Détail';
+
+  @override
+  String get notificationFactDate => 'Date';
+
+  @override
+  String get notificationFactOrder => 'Commande';
+
+  @override
+  String get notificationFactRestaurant => 'Restaurant';
+
+  @override
+  String get notificationFactDistance => 'Distance';
+
+  @override
+  String get notificationFactAmount => 'Montant';
+
+  @override
+  String get notificationFactReason => 'Raison';
+
+  @override
+  String get notificationOpenEarnings => 'Voir mes gains';
+
+  @override
+  String get notificationOpenDeliveries => 'Voir mes livraisons';
+
+  @override
+  String get notificationOpenHome => 'Aller à l\'accueil';
 }

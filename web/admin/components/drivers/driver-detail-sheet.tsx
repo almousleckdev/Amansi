@@ -31,7 +31,11 @@ import {
   DRIVER_ACTION_PERMISSIONS,
   DRIVER_REASON_PLACEHOLDERS,
   DRIVER_STATUS_LABELS,
+  GENDER_LABELS,
   VEHICLE_LABELS,
+  WORK_TYPE_LABELS,
+  formatBirthDate,
+  labelFor,
 } from "@/lib/drivers/presentation";
 import type { DriverAction } from "@/lib/drivers/driver-action";
 import type { DriverApplicationDetail } from "@/lib/drivers/driver-application-detail";
@@ -83,6 +87,7 @@ export function DriverDetailSheet({ driverId, onClose }: { driverId: string | nu
   });
 
   const status = data?.summary.status;
+  const motorised = data?.vehicle?.vehicleType !== "BICYCLE";
   const availableActions =
     data && status
       ? DRIVER_ACTIONS_BY_STATUS[status].filter((action) => {
@@ -160,6 +165,9 @@ export function DriverDetailSheet({ driverId, onClose }: { driverId: string | nu
                   <DetailField label="Phone" value={data.summary.phoneNumber} />
                   <DetailField label="City" value={data.summary.city} />
                   <DetailField label="Province" value={data.summary.province} />
+                  <DetailField label="Date of birth" value={formatBirthDate(data.applicant?.dateOfBirth)} />
+                  <DetailField label="Work type" value={labelFor(WORK_TYPE_LABELS, data.applicant?.workType)} />
+                  <DetailField label="Gender" value={labelFor(GENDER_LABELS, data.applicant?.gender)} />
                   <DetailField label="National ID number" value={data.documents?.nationalIdNumber} />
                   <DetailField label="Submitted" value={data.summary.submittedAt ? new Date(data.summary.submittedAt).toLocaleString() : null} />
                 </DetailSection>
@@ -188,16 +196,25 @@ export function DriverDetailSheet({ driverId, onClose }: { driverId: string | nu
                   <div className="flex flex-col gap-4">
                     <div className="grid gap-4 sm:grid-cols-2">
                       <VendorDocument label="Profile photo" url={data.documents?.profilePhotoUrl ?? null} />
-                      <VendorDocument label="Vehicle registration" url={data.documents?.vehicleRegistrationUrl ?? null} />
+                      {motorised || data.documents?.vehicleRegistrationUrl ? (
+                        <VendorDocument label="Vehicle registration" url={data.documents?.vehicleRegistrationUrl ?? null} />
+                      ) : null}
                       <VendorDocument label="National ID (front)" url={data.documents?.nationalIdFrontUrl ?? null} />
                       <VendorDocument label="National ID (back)" url={data.documents?.nationalIdBackUrl ?? null} />
-                      <VendorDocument label="Driving licence (front)" url={data.documents?.drivingLicenseFrontUrl ?? null} />
-                      <VendorDocument label="Driving licence (back)" url={data.documents?.drivingLicenseBackUrl ?? null} />
+                      {motorised || data.documents?.drivingLicenseFrontUrl ? (
+                        <VendorDocument label="Driving licence (front)" url={data.documents?.drivingLicenseFrontUrl ?? null} />
+                      ) : null}
+                      {motorised || data.documents?.drivingLicenseBackUrl ? (
+                        <VendorDocument label="Driving licence (back)" url={data.documents?.drivingLicenseBackUrl ?? null} />
+                      ) : null}
                       {data.documents?.commercialPermitUrl ? (
                         <VendorDocument label="Commercial permit" url={data.documents.commercialPermitUrl} />
                       ) : null}
                       {data.documents?.insuranceUrl ? (
                         <VendorDocument label="Insurance" url={data.documents.insuranceUrl} />
+                      ) : null}
+                      {data.documents?.healthCertificateUrl ? (
+                        <VendorDocument label="Health certificate" url={data.documents.healthCertificateUrl} />
                       ) : null}
                     </div>
                   </div>

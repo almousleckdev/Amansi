@@ -5,19 +5,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/core/network/api_exception.dart';
 import 'package:rider_app/core/providers/network_providers.dart';
 import 'package:rider_app/features/rider_onboarding/data/driver_profile_dto.dart';
-import 'package:rider_app/features/rider_onboarding/presentation/screens/resubmit_application_screen.dart';
+import 'package:rider_app/features/rider_onboarding/presentation/screens/rider_application_screen.dart';
 import 'package:rider_app/l10n/generated/app_localizations.dart';
 
-import '../../support/correction_form_host.dart';
+import '../../support/application_form_host.dart';
 import '../../support/fake_driver_auth_repository.dart';
 
 const _allDocuments = {
   'PROFILE_PHOTO': 'https://files.example/photo.jpg',
   'NATIONAL_ID_FRONT': 'https://files.example/id-front.jpg',
   'NATIONAL_ID_BACK': 'https://files.example/id-back.jpg',
-  'LICENSE_FRONT': 'https://files.example/lic-front.jpg',
-  'LICENSE_BACK': 'https://files.example/lic-back.jpg',
 };
+
+final _birthDate = DateTime(1995, 5, 20);
 
 DriverProfileDto _rejectedProfile({Map<String, String> documents = _allDocuments}) => DriverProfileDto(
   status: 'REJECTED',
@@ -28,6 +28,7 @@ DriverProfileDto _rejectedProfile({Map<String, String> documents = _allDocuments
   lastName: 'Diallo',
   province: 'District de Bamako',
   city: 'Bamako',
+  dateOfBirth: _birthDate,
   nationalIdNumber: 'ID-123456',
   vehicleType: 'BICYCLE',
   emergencyContactName: 'Fatou Diallo',
@@ -47,9 +48,11 @@ Widget _harness(FakeDriverAuthRepository repository) {
         builder: (context) => Scaffold(
           body: Center(
             child: ElevatedButton(
-              onPressed: () => Navigator.of(
-                context,
-              ).push(MaterialPageRoute<void>(builder: (_) => const ResubmitApplicationScreen(token: 'status-token'))),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const RiderApplicationScreen(token: 'status-token', correcting: true),
+                ),
+              ),
               child: const Text('open'),
             ),
           ),
@@ -86,7 +89,7 @@ void main() {
   testWidgets('flags the missing document and keeps Resubmit disabled until it is uploaded', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 3600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    final documents = {..._allDocuments}..remove('LICENSE_BACK');
+    final documents = {..._allDocuments}..remove('NATIONAL_ID_BACK');
     final repository = FakeDriverAuthRepository()..profile = _rejectedProfile(documents: documents);
     await _open(tester, repository);
 
@@ -98,15 +101,15 @@ void main() {
   testWidgets('uploading the missing document enables Resubmit', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 3600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    final documents = {..._allDocuments}..remove('LICENSE_BACK');
+    final documents = {..._allDocuments}..remove('NATIONAL_ID_BACK');
     final repository = FakeDriverAuthRepository()..profile = _rejectedProfile(documents: documents);
-    await tester.pumpWidget(CorrectionFormHost(repository: repository, profile: repository.profile));
+    await tester.pumpWidget(ApplicationFormHost(repository: repository, profile: repository.profile));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Upload'));
+    await tester.tap(find.byKey(const ValueKey('document_NATIONAL_ID_BACK')));
     await tester.pumpAndSettle();
 
-    expect(repository.uploads, ['LICENSE_BACK']);
+    expect(repository.uploads, ['NATIONAL_ID_BACK']);
     expect(find.text('Missing, please upload'), findsNothing);
     final button = tester.widget<AmansiButton>(find.widgetWithText(AmansiButton, 'Resubmit application'));
     expect(button.onPressed, isNotNull);
@@ -115,14 +118,14 @@ void main() {
   testWidgets('a failed upload is reported and the document stays missing', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 3600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    final documents = {..._allDocuments}..remove('LICENSE_BACK');
+    final documents = {..._allDocuments}..remove('NATIONAL_ID_BACK');
     final repository = FakeDriverAuthRepository()
       ..profile = _rejectedProfile(documents: documents)
       ..uploadError = const ApiException(kind: ApiErrorKind.network);
-    await tester.pumpWidget(CorrectionFormHost(repository: repository, profile: repository.profile));
+    await tester.pumpWidget(ApplicationFormHost(repository: repository, profile: repository.profile));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Upload'));
+    await tester.tap(find.byKey(const ValueKey('document_NATIONAL_ID_BACK')));
     await tester.pumpAndSettle();
 
     expect(find.text('Missing, please upload'), findsOneWidget);

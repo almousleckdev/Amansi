@@ -24,6 +24,7 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   bool _markedRead = false;
+  final _opened = <String>{};
 
   Future<void> _markAllRead() async {
     final container = ProviderScope.containerOf(context, listen: false);
@@ -56,9 +57,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     }
   }
 
-  void _open(NotificationDto notification) => Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => NotificationDetailScreen(notification: notification)));
+  void _open(NotificationDto notification) {
+    setState(() => _opened.add(notification.id));
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => NotificationDetailScreen(notification: notification)));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -99,10 +103,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               ref.invalidate(notificationsProvider);
               await ref.read(notificationsProvider.future);
             }),
-            padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m),
+            padding: EdgeInsets.zero,
             children: [
               for (final notification in page.items) ...[
-                NotificationTile(notification: notification, now: now, onTap: () => _open(notification)),
+                NotificationTile(
+                  notification: notification,
+                  now: now,
+                  unread: !notification.read && !_opened.contains(notification.id),
+                  onTap: () => _open(notification),
+                ),
                 const AmansiDivider(),
               ],
             ],

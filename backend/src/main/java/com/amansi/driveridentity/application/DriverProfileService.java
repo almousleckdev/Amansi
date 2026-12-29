@@ -3,6 +3,8 @@ package com.amansi.driveridentity.application;
 import com.amansi.driveridentity.domain.DocumentType;
 import com.amansi.driveridentity.domain.DriverAccountRepository;
 import com.amansi.driveridentity.domain.DriverAccountStatus;
+import com.amansi.driveridentity.domain.DriverApplicantDetails;
+import com.amansi.driveridentity.domain.DriverPersonalInfo;
 import com.amansi.driveridentity.domain.DriverProfile;
 import com.amansi.driveridentity.domain.DriverProfileRepository;
 import com.amansi.driveridentity.domain.VehicleType;
@@ -18,6 +20,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.UUID;
 
 @Service
@@ -41,16 +45,25 @@ public class DriverProfileService {
     }
 
     @Transactional
-    public void updatePersonalInfo(UUID accountId, String firstName, String lastName, String province, String city) {
+    public void updatePersonalInfo(
+            UUID accountId, DriverPersonalInfo personalInfo, @Nullable DriverApplicantDetails applicantDetails) {
+        var profile = startedProfileOf(accountId);
+        profile.updatePersonalInfo(
+            personalInfo.firstName(), personalInfo.lastName(), personalInfo.province(), personalInfo.city());
+        if (applicantDetails != null) {
+            profile.describeApplicant(applicantDetails, LocalDate.now(clock.withZone(ZoneOffset.UTC)));
+        }
+        repository.save(profile);
+    }
+
+    private DriverProfile startedProfileOf(UUID accountId) {
         var account = accountRepository.findById(accountId)
             .orElseThrow(() -> new AccountNotFoundException(accountId.toString()));
         if (account.isRemoved()) {
             throw new AccountRemovedException("this driver account has been removed");
         }
-        var profile = repository.findByAccountId(accountId)
+        return repository.findByAccountId(accountId)
             .orElseGet(() -> DriverProfile.startFor(accountId, clock.instant()));
-        profile.updatePersonalInfo(firstName, lastName, province, city);
-        repository.save(profile);
     }
 
     @Transactional
@@ -62,7 +75,7 @@ public class DriverProfileService {
     
     @Transactional
     public String uploadDocument(UUID accountId, DocumentType type, MultipartFile file) {
-        var profile = repository.findByAccountId(accountId).orElseThrow(() -> new AccountNotFoundException(accountId.toString()));
+        var profile = startedProfileOf(accountId);
         var storedReference = type.sensitive()
             ? storageService.uploadSensitive(accountId, type.name(), file)
             : storageService.upload(accountId, type.name(), file);
@@ -97,9 +110,11 @@ public class DriverProfileService {
             return new DriverProfileView(
                 account.status(), account.statusReason(), account.canResubmit(), account.resubmissionCount(), false,
                 null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+                null, null, null, null, null,
                 false, false, false, false);
         }
         var personal = profile.personalInfo();
+        var applicant = profile.applicantDetails();
         var vehicle = profile.vehicleDetails();
         var documents = profile.documents();
         var contact = profile.emergencyContact();
@@ -109,11 +124,14 @@ public class DriverProfileService {
             profile.submitted(),
             personal == null ? null : personal.firstName(), personal == null ? null : personal.lastName(),
             personal == null ? null : personal.province(), personal == null ? null : personal.city(),
+            applicant == null ? null : applicant.dateOfBirth(), applicant == null ? null : applicant.workType(),
+            applicant == null ? null : applicant.gender(),
             documents.nationalIdNumber(), vehicle == null ? null : vehicle.vehicleType(),
             vehicle == null ? null : vehicle.plateNumber(), vehicle == null ? null : vehicle.color(),
             documents.profilePhotoUrl(), signed(documents.nationalIdFrontUrl()), signed(documents.nationalIdBackUrl()),
             signed(documents.drivingLicenseFrontUrl()), signed(documents.drivingLicenseBackUrl()),
-            signed(documents.vehicleRegistrationUrl()),
+            signed(documents.vehicleRegistrationUrl()), signed(documents.insuranceUrl()),
+            signed(documents.healthCertificateUrl()),
             contact == null ? null : contact.name(), contact == null ? null : contact.relationship(),
             contact == null ? null : contact.phone(),
             consents.acceptedTermsAt() != null, consents.acceptedPrivacyAt() != null,

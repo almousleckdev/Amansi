@@ -14,20 +14,20 @@ class RejectionReasonCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AmansiSpacing.m),
       decoration: BoxDecoration(
-        color: const Color(0xFFFDECEC),
+        color: AmansiColors.danger.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFF3B8B8)),
+        border: Border.all(color: AmansiColors.danger.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const AmansiIcon(AmansiIcons.cancelled, color: Colors.red, size: 18),
+              const AmansiIcon(AmansiIcons.cancelled, color: AmansiColors.danger, size: 18),
               const SizedBox(width: 8),
               Text(
                 title,
-                style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.red),
+                style: const TextStyle(fontWeight: FontWeight.w700, color: AmansiColors.danger),
               ),
             ],
           ),

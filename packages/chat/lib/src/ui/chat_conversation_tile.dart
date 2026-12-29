@@ -90,20 +90,7 @@ class ChatConversationTile extends StatelessWidget {
                     style: const TextStyle(fontSize: 11, color: AmansiColors.textMuted),
                   ),
                 const SizedBox(height: 4),
-                if (unread > 0)
-                  Container(
-                    key: unreadKey,
-                    constraints: const BoxConstraints(minWidth: 18),
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                    decoration: BoxDecoration(color: AmansiColors.primary, borderRadius: BorderRadius.circular(9)),
-                    child: Text(
-                      unread > 99 ? '99+' : '$unread',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w600),
-                    ),
-                  )
-                else
-                  const SizedBox(height: 16),
+                if (unread > 0) AmansiCountBadge(key: unreadKey, count: unread) else const SizedBox(height: 16),
               ],
             ),
           ],

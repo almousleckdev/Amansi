@@ -16,18 +16,23 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -98,5 +103,54 @@ class DriverProfileControllerIntegrationTests extends PostgresRedisIntegrationTe
     @Test
     void theEndpointsNeedADriverToken() throws Exception {
         mockMvc.perform(get(ENDPOINT)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void aNewApplicantCanUploadADocumentBeforeFillingInAnythingElse() throws Exception {
+        var account = accounts.save(
+            DriverAccount.registerViaPhone(PhoneNumber.of("+2237514" + COUNTER.incrementAndGet()), Instant.now()));
+        var file = new MockMultipartFile("file", "health.jpg", "image/jpeg", new byte[] {1, 2, 3});
+
+        mockMvc.perform(multipart(ENDPOINT + "/documents").file(file).param("type", "HEALTH_CERTIFICATE")
+                .header("Authorization", bearer(account.id())))
+            .andExpect(status().isOk());
+
+        mockMvc.perform(get(ENDPOINT).header("Authorization", bearer(account.id())))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.healthCertificateUrl")
+                .value("in-memory-sensitive://HEALTH_CERTIFICATE/" + account.id() + "?signed=true"));
+    }
+
+    @Test
+    void theApplicantDetailsAreSavedWithThePersonalInformation() throws Exception {
+        var id = applicant();
+
+        mockMvc.perform(personalInfo(id, """
+                , "dateOfBirth": "1995-05-20", "workType": "FULL_TIME", "gender": null"""))
+            .andExpect(status().isNoContent());
+
+        mockMvc.perform(get(ENDPOINT).header("Authorization", bearer(id)))
+            .andExpect(jsonPath("$.dateOfBirth").value("1995-05-20"))
+            .andExpect(jsonPath("$.workType").value("FULL_TIME"))
+            .andExpect(jsonPath("$.gender").value(nullValue()));
+    }
+
+    @Test
+    void anApplicantUnderEighteenIsRefusedAndNothingIsSaved() throws Exception {
+        var id = applicant();
+        var tooYoung = LocalDate.now().minusYears(18).plusDays(2);
+
+        mockMvc.perform(personalInfo(id, ", \"dateOfBirth\": \"" + tooYoung + "\""))
+            .andExpect(status().is4xxClientError())
+            .andExpect(jsonPath("$.code").value("DRIVER_UNDER_AGE"));
+
+        assertThat(profiles.findByAccountId(id).orElseThrow().personalInfo()).isNull();
+    }
+
+    private MockHttpServletRequestBuilder personalInfo(UUID id, String extraFields) {
+        return put(ENDPOINT + "/personal-info").header("Authorization", bearer(id))
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {"firstName": "Awa", "lastName": "Diarra", "province": "Bamako", "city": "Bamako"%s}""".formatted(extraFields));
     }
 }

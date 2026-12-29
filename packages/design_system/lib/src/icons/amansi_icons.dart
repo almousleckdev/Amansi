@@ -48,6 +48,10 @@ class AmansiIcons {
   static const tip = AmansiIconData(Icons.volunteer_activism_outlined);
   static const personAdd = AmansiIconData(Icons.person_add_alt_outlined);
   static const rider = AmansiIconData(Icons.two_wheeler_outlined);
+  static const bicycle = AmansiIconData(Icons.pedal_bike_outlined);
+  static const car = AmansiIconData(Icons.directions_car_outlined);
+  static const idCard = AmansiIconData(Icons.badge_outlined);
+  static const health = AmansiIconData(Icons.medical_information_outlined);
   static const partner = AmansiIconData(Icons.handshake_outlined);
   static const delete = AmansiIconData(Icons.delete_outline);
   static const share = AmansiIconData(Icons.share_outlined);
@@ -87,6 +91,6 @@ class AmansiIcons {
   static const all = <AmansiIconData>[
     home, explore, orders, profile, settings, chevronRight, error, warning, close, add, back, search, edit, help, history,
     favorite, favoriteFilled, chat, send, attach, gift, language, support, review, place, locationOn, locationOff, myLocation, camera,
-    photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, partner, delete, share, phone, directions, calendar, time, guests, check, card, mobileMoney, note, info, cart, star, starOutline, notifications, deliveries, wallet, logout, shield, chevronUp, chevronDown, chart, refresh, microphone, microphoneOff, speaker, endCall, outgoingCall, incomingCall, missedCall, play, pause,
+    photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, bicycle, car, idCard, health, partner, delete, share, phone, directions, calendar, time, guests, check, card, mobileMoney, note, info, cart, star, starOutline, notifications, deliveries, wallet, logout, shield, chevronUp, chevronDown, chart, refresh, microphone, microphoneOff, speaker, endCall, outgoingCall, incomingCall, missedCall, play, pause,
   ];
 }

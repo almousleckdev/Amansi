@@ -1,7 +1,12 @@
+import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rider_app/app/rider_tab.dart';
+import 'package:rider_app/app/rider_tab_provider.dart';
 import 'package:rider_app/core/network/api_exception.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/features/notifications/data/notification_page_dto.dart';
+import 'package:rider_app/features/notifications/presentation/screens/notification_detail_screen.dart';
 import 'package:rider_app/features/notifications/presentation/screens/notifications_screen.dart';
 
 import '../../support/dispatch_json.dart';
@@ -155,5 +160,61 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Notifications'), findsOneWidget);
+  });
+
+  group('details', () {
+    Future<void> openEarning(WidgetTester tester) async {
+      app.notifications.pages[0] = NotificationPageDto.fromJson(
+        notificationPageJson([
+          notificationJson(
+            id: 'b',
+            type: 'EARNING_ADDED',
+            params: {'orderReference': 'AMS-4587', 'amountMinorUnits': '1850', 'currency': 'XOF'},
+          ),
+        ]),
+      );
+      await open(tester);
+      await tester.tap(find.text('Gain ajouté'));
+      await settle(tester);
+      await settle(tester);
+    }
+
+    testWidgets('a notification opens its own screen with the facts', (tester) async {
+      await openEarning(tester);
+
+      expect(find.byType(NotificationDetailScreen), findsOneWidget);
+      expect(find.text('AMS-4587'), findsOneWidget);
+      expect(find.text(frenchAmount(1850)), findsOneWidget);
+      expect(find.text('Raison'), findsNothing);
+    });
+
+    testWidgets('an earning leads to the earnings tab', (tester) async {
+      await openEarning(tester);
+      final container = ProviderScope.containerOf(tester.element(find.byType(NotificationDetailScreen)));
+
+      await tester.tap(find.text('Voir mes gains'));
+      await settle(tester);
+
+      expect(container.read(riderTabProvider), RiderTab.earnings);
+    });
+
+    testWidgets('an unread notification is marked until it is opened', (tester) async {
+      await openEarning(tester);
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await settle(tester);
+      await settle(tester);
+
+      expect(find.text('Gain ajouté'), findsOneWidget);
+      expect(find.byKey(AmansiNoticeTile.unreadKey), findsNothing);
+    });
+
+    testWidgets('only the unread ones carry the mark', (tester) async {
+      app.notifications.pages[0] = NotificationPageDto.fromJson(
+        notificationPageJson([notificationJson(id: 'a'), notificationJson(id: 'b', read: true)]),
+      );
+      await open(tester);
+
+      expect(find.byKey(AmansiNoticeTile.unreadKey), findsOneWidget);
+    });
   });
 }

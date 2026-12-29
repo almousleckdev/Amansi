@@ -43,7 +43,7 @@ No module reads another module's tables: each listener lives in the module that 
 ## Erased
 
 - **Customer:** account identity, saved addresses, cart, wishlist, footprint (recently viewed restaurants), notifications and device tokens, chat conversations with their images and voice messages, review text, images and reviewer name (the rating stays), platform feedback, booking phone and note, the delivery recipient, address and coordinates stored on past orders and delivery tasks, open referral invitations (revoked), avatar file.
-- **Rider:** account identity, the whole profile (identity, licence, vehicle, insurance, emergency contact) and its files, support requests, payout account, the payout number on past withdrawals, chats, notifications and device tokens, platform feedback, live location.
+- **Rider:** account identity, the whole profile (identity, date of birth, work type, gender, licence, vehicle, insurance, health certificate, emergency contact) and its files, support requests, payout account, the payout number on past withdrawals, chats, notifications and device tokens, platform feedback, live location.
 - **Restaurant staff:** the account identity, owner name and identity documents. For an Owner closing the business: business phone, email, certificate, logo, cover and description, all staff accounts, business chats, notifications, device tokens, wishlist and footprint entries and platform feedback.
 
 ## Kept

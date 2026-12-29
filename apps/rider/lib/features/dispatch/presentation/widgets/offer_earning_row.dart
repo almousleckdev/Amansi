@@ -8,6 +8,8 @@ import 'labeled_amount.dart';
 class OfferEarningRow extends StatelessWidget {
   const OfferEarningRow({super.key, required this.deliveryFee, required this.totalEarning});
 
+  static const _earningSize = 26.0;
+
   final MoneyDto deliveryFee;
   final MoneyDto totalEarning;
 
@@ -16,21 +18,25 @@ class OfferEarningRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final localeName = Localizations.localeOf(context).languageCode;
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Expanded(
-          child: LabeledAmount(
-            label: l10n.deliveryFeeLabel,
-            amount: deliveryFee.format(localeName),
-            color: AmansiColors.primary,
-            alignment: CrossAxisAlignment.start,
-          ),
-        ),
-        const SizedBox(width: AmansiSpacing.m),
-        Expanded(
+          flex: 3,
           child: LabeledAmount(
             label: l10n.totalEarningLabel,
             amount: totalEarning.format(localeName),
             color: AmansiColors.success,
+            alignment: CrossAxisAlignment.start,
+            amountSize: _earningSize,
+          ),
+        ),
+        const SizedBox(width: AmansiSpacing.m),
+        Expanded(
+          flex: 2,
+          child: LabeledAmount(
+            label: l10n.deliveryFeeLabel,
+            amount: deliveryFee.format(localeName),
+            color: AmansiColors.primary,
             alignment: CrossAxisAlignment.end,
           ),
         ),

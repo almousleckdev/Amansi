@@ -1,8 +1,10 @@
-import 'package:amansi_design_system/amansi_design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
-class NotificationFact extends StatelessWidget {
-  const NotificationFact({super.key, required this.label, required this.value});
+import '../tokens/amansi_colors.dart';
+import '../tokens/amansi_spacing.dart';
+
+class AmansiFactRow extends StatelessWidget {
+  const AmansiFactRow({super.key, required this.label, required this.value});
 
   final String label;
   final String value;

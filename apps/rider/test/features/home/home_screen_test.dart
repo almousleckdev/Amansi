@@ -416,16 +416,16 @@ void main() {
     expect(tester.getBottomLeft(find.text('Heures en ligne')).dy, greaterThan(screenHeight * 0.8));
   });
 
-  testWidgets('the bell shows a dot only when there are unread notifications and opens them', (tester) async {
+  testWidgets('the bell shows how many notifications are unread and opens them', (tester) async {
     await app.pump(tester, const HomeScreen());
     await settle(tester);
-    expect(find.byKey(NotificationBell.unreadDotKey), findsNothing);
+    expect(find.byKey(NotificationBell.badgeKey), findsNothing);
 
     final unread = RiderTestApp();
     unread.notifications.unread = 2;
     await unread.pump(tester, const HomeScreen());
     await settle(tester);
-    expect(find.byKey(NotificationBell.unreadDotKey), findsOneWidget);
+    expect(find.descendant(of: find.byKey(NotificationBell.badgeKey), matching: find.text('2')), findsOneWidget);
 
     await tester.tap(find.byType(NotificationBell));
     await settle(tester);

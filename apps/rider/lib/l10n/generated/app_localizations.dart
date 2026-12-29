@@ -1952,18 +1952,6 @@ abstract class AppLocalizations {
   /// **'Continuer'**
   String get onbContinue;
 
-  /// No description provided for @onbPersonalTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Informations personnelles'**
-  String get onbPersonalTitle;
-
-  /// No description provided for @onbPersonalIntro.
-  ///
-  /// In fr, this message translates to:
-  /// **'Saisissez votre prénom et votre nom exactement comme sur votre carte d\'identité ou votre passeport.'**
-  String get onbPersonalIntro;
-
   /// No description provided for @onbFirstName.
   ///
   /// In fr, this message translates to:
@@ -2018,18 +2006,6 @@ abstract class AppLocalizations {
   /// **'Numéro de carte d\'identité'**
   String get onbNationalId;
 
-  /// No description provided for @onbVehicleType.
-  ///
-  /// In fr, this message translates to:
-  /// **'Type de véhicule'**
-  String get onbVehicleType;
-
-  /// No description provided for @onbVehicleBike.
-  ///
-  /// In fr, this message translates to:
-  /// **'Moto / Scooter'**
-  String get onbVehicleBike;
-
   /// No description provided for @onbPlate.
   ///
   /// In fr, this message translates to:
@@ -2042,29 +2018,11 @@ abstract class AppLocalizations {
   /// **'Couleur du véhicule'**
   String get onbColor;
 
-  /// No description provided for @onbDocsTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Envoyer vos documents'**
-  String get onbDocsTitle;
-
-  /// No description provided for @onbDocsIntro.
-  ///
-  /// In fr, this message translates to:
-  /// **'Fournissez des photos nettes des documents suivants.'**
-  String get onbDocsIntro;
-
   /// No description provided for @onbDocPhoto.
   ///
   /// In fr, this message translates to:
   /// **'Photo personnelle'**
   String get onbDocPhoto;
-
-  /// No description provided for @onbDocPhotoHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Une photo nette de votre visage'**
-  String get onbDocPhotoHint;
 
   /// No description provided for @onbDocIdFront.
   ///
@@ -2072,23 +2030,11 @@ abstract class AppLocalizations {
   /// **'Carte d\'identité recto'**
   String get onbDocIdFront;
 
-  /// No description provided for @onbDocIdFrontHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Recto de votre pièce d\'identité valide'**
-  String get onbDocIdFrontHint;
-
   /// No description provided for @onbDocIdBack.
   ///
   /// In fr, this message translates to:
   /// **'Carte d\'identité verso'**
   String get onbDocIdBack;
-
-  /// No description provided for @onbDocIdBackHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Verso de votre pièce d\'identité valide'**
-  String get onbDocIdBackHint;
 
   /// No description provided for @onbDocLicenseFront.
   ///
@@ -2096,23 +2042,11 @@ abstract class AppLocalizations {
   /// **'Permis de conduire recto'**
   String get onbDocLicenseFront;
 
-  /// No description provided for @onbDocLicenseFrontHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Recto de votre permis de conduire valide'**
-  String get onbDocLicenseFrontHint;
-
   /// No description provided for @onbDocLicenseBack.
   ///
   /// In fr, this message translates to:
   /// **'Permis de conduire verso'**
   String get onbDocLicenseBack;
-
-  /// No description provided for @onbDocLicenseBackHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Verso de votre permis de conduire valide'**
-  String get onbDocLicenseBackHint;
 
   /// No description provided for @onbDocRegistration.
   ///
@@ -2120,23 +2054,11 @@ abstract class AppLocalizations {
   /// **'Carte grise'**
   String get onbDocRegistration;
 
-  /// No description provided for @onbDocRegistrationHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Document d\'immatriculation officiel'**
-  String get onbDocRegistrationHint;
-
   /// No description provided for @onbDocInsurance.
   ///
   /// In fr, this message translates to:
   /// **'Assurance du véhicule'**
   String get onbDocInsurance;
-
-  /// No description provided for @onbDocInsuranceHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Attestation d\'assurance valide'**
-  String get onbDocInsuranceHint;
 
   /// No description provided for @onbCreatePassword.
   ///
@@ -2678,108 +2600,6 @@ abstract class AppLocalizations {
   /// **'Cette décision est définitive et le dossier ne peut pas être renvoyé. Contactez le support si vous pensez qu\'il s\'agit d\'une erreur.'**
   String get resubmitFinalDecisionNote;
 
-  /// No description provided for @resubmitPersonalSection.
-  ///
-  /// In fr, this message translates to:
-  /// **'Informations personnelles'**
-  String get resubmitPersonalSection;
-
-  /// No description provided for @resubmitEmergencySection.
-  ///
-  /// In fr, this message translates to:
-  /// **'Contact d\'urgence'**
-  String get resubmitEmergencySection;
-
-  /// No description provided for @resubmitVehicleSection.
-  ///
-  /// In fr, this message translates to:
-  /// **'Véhicule et pièce d\'identité'**
-  String get resubmitVehicleSection;
-
-  /// No description provided for @resubmitDocumentsSection.
-  ///
-  /// In fr, this message translates to:
-  /// **'Documents'**
-  String get resubmitDocumentsSection;
-
-  /// No description provided for @resubmitFirstName.
-  ///
-  /// In fr, this message translates to:
-  /// **'Prénom'**
-  String get resubmitFirstName;
-
-  /// No description provided for @resubmitLastName.
-  ///
-  /// In fr, this message translates to:
-  /// **'Nom'**
-  String get resubmitLastName;
-
-  /// No description provided for @resubmitProvince.
-  ///
-  /// In fr, this message translates to:
-  /// **'Région'**
-  String get resubmitProvince;
-
-  /// No description provided for @resubmitCity.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ville'**
-  String get resubmitCity;
-
-  /// No description provided for @resubmitContactName.
-  ///
-  /// In fr, this message translates to:
-  /// **'Nom du contact'**
-  String get resubmitContactName;
-
-  /// No description provided for @resubmitContactRelationship.
-  ///
-  /// In fr, this message translates to:
-  /// **'Lien (ex. Frère)'**
-  String get resubmitContactRelationship;
-
-  /// No description provided for @resubmitContactPhone.
-  ///
-  /// In fr, this message translates to:
-  /// **'Numéro du contact'**
-  String get resubmitContactPhone;
-
-  /// No description provided for @resubmitNationalId.
-  ///
-  /// In fr, this message translates to:
-  /// **'Numéro de pièce d\'identité'**
-  String get resubmitNationalId;
-
-  /// No description provided for @resubmitPlate.
-  ///
-  /// In fr, this message translates to:
-  /// **'Numéro de plaque'**
-  String get resubmitPlate;
-
-  /// No description provided for @resubmitColor.
-  ///
-  /// In fr, this message translates to:
-  /// **'Couleur du véhicule'**
-  String get resubmitColor;
-
-  /// No description provided for @resubmitVehicleBicycle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vélo'**
-  String get resubmitVehicleBicycle;
-
-  /// No description provided for @resubmitVehicleMotorcycle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Moto'**
-  String get resubmitVehicleMotorcycle;
-
-  /// No description provided for @resubmitVehicleCar.
-  ///
-  /// In fr, this message translates to:
-  /// **'Voiture'**
-  String get resubmitVehicleCar;
-
   /// No description provided for @resubmitSubmitAction.
   ///
   /// In fr, this message translates to:
@@ -2797,66 +2617,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Manquant, veuillez l\'envoyer'**
   String get resubmitDocumentMissing;
-
-  /// No description provided for @resubmitDocumentReplace.
-  ///
-  /// In fr, this message translates to:
-  /// **'Remplacer'**
-  String get resubmitDocumentReplace;
-
-  /// No description provided for @resubmitDocumentUpload.
-  ///
-  /// In fr, this message translates to:
-  /// **'Envoyer'**
-  String get resubmitDocumentUpload;
-
-  /// No description provided for @resubmitDocProfilePhoto.
-  ///
-  /// In fr, this message translates to:
-  /// **'Photo personnelle'**
-  String get resubmitDocProfilePhoto;
-
-  /// No description provided for @resubmitDocIdFront.
-  ///
-  /// In fr, this message translates to:
-  /// **'Pièce d\'identité, recto'**
-  String get resubmitDocIdFront;
-
-  /// No description provided for @resubmitDocIdBack.
-  ///
-  /// In fr, this message translates to:
-  /// **'Pièce d\'identité, verso'**
-  String get resubmitDocIdBack;
-
-  /// No description provided for @resubmitDocLicenseFront.
-  ///
-  /// In fr, this message translates to:
-  /// **'Permis de conduire, recto'**
-  String get resubmitDocLicenseFront;
-
-  /// No description provided for @resubmitDocLicenseBack.
-  ///
-  /// In fr, this message translates to:
-  /// **'Permis de conduire, verso'**
-  String get resubmitDocLicenseBack;
-
-  /// No description provided for @resubmitDocVehicleRegistration.
-  ///
-  /// In fr, this message translates to:
-  /// **'Carte grise'**
-  String get resubmitDocVehicleRegistration;
-
-  /// No description provided for @resubmitInReviewTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Dossier renvoyé'**
-  String get resubmitInReviewTitle;
-
-  /// No description provided for @resubmitUploadFailed.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le document n\'a pas pu être envoyé. Vérifiez votre connexion et réessayez.'**
-  String get resubmitUploadFailed;
 
   /// No description provided for @troubleTitle.
   ///
@@ -2906,17 +2666,239 @@ abstract class AppLocalizations {
   /// **'Envoyer un e-mail'**
   String get emailSupportAction;
 
-  /// No description provided for @onbVehicleTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Véhicule et pièce d\'identité'**
-  String get onbVehicleTitle;
-
   /// No description provided for @onbConsentsTitle.
   ///
   /// In fr, this message translates to:
   /// **'Accords et consentements'**
   String get onbConsentsTitle;
+
+  /// No description provided for @applicationTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inscription livreur'**
+  String get applicationTitle;
+
+  /// No description provided for @applicationBasicSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations de base'**
+  String get applicationBasicSection;
+
+  /// No description provided for @applicationDocumentsSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Documents à fournir'**
+  String get applicationDocumentsSection;
+
+  /// No description provided for @applicationWorkType.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type de travail (facultatif)'**
+  String get applicationWorkType;
+
+  /// No description provided for @workTypeFullTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Temps plein'**
+  String get workTypeFullTime;
+
+  /// No description provided for @workTypePartTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Temps partiel'**
+  String get workTypePartTime;
+
+  /// No description provided for @applicationDateOfBirth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de naissance'**
+  String get applicationDateOfBirth;
+
+  /// No description provided for @applicationGender.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sexe (facultatif)'**
+  String get applicationGender;
+
+  /// No description provided for @genderFemale.
+  ///
+  /// In fr, this message translates to:
+  /// **'Femme'**
+  String get genderFemale;
+
+  /// No description provided for @genderMale.
+  ///
+  /// In fr, this message translates to:
+  /// **'Homme'**
+  String get genderMale;
+
+  /// No description provided for @genderUnspecified.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ne pas préciser'**
+  String get genderUnspecified;
+
+  /// No description provided for @documentIdentity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièce d\'identité'**
+  String get documentIdentity;
+
+  /// No description provided for @documentLicence.
+  ///
+  /// In fr, this message translates to:
+  /// **'Permis de conduire'**
+  String get documentLicence;
+
+  /// No description provided for @documentHealthCertificate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Certificat médical'**
+  String get documentHealthCertificate;
+
+  /// No description provided for @documentFrontSide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recto'**
+  String get documentFrontSide;
+
+  /// No description provided for @documentBackSide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Verso'**
+  String get documentBackSide;
+
+  /// No description provided for @documentToAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'À ajouter'**
+  String get documentToAdd;
+
+  /// No description provided for @documentOptional.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif'**
+  String get documentOptional;
+
+  /// No description provided for @errorDriverUnderAge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous devez avoir au moins 18 ans pour devenir livreur.'**
+  String get errorDriverUnderAge;
+
+  /// No description provided for @reportProblemAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler un problème'**
+  String get reportProblemAction;
+
+  /// No description provided for @problemMenuTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un problème ?'**
+  String get problemMenuTitle;
+
+  /// No description provided for @problemCustomerUnreachable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client injoignable'**
+  String get problemCustomerUnreachable;
+
+  /// No description provided for @problemWrongAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse incorrecte'**
+  String get problemWrongAddress;
+
+  /// No description provided for @problemNoAccess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès impossible'**
+  String get problemNoAccess;
+
+  /// No description provided for @problemDamagedOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande abîmée'**
+  String get problemDamagedOrder;
+
+  /// No description provided for @problemCallFirst.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appelez d\'abord le client'**
+  String get problemCallFirst;
+
+  /// No description provided for @problemNoAccessHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Portail fermé, entrée refusée, etc.'**
+  String get problemNoAccessHint;
+
+  /// No description provided for @problemDamagedOrderHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Emballage ouvert, repas renversé, etc.'**
+  String get problemDamagedOrderHint;
+
+  /// No description provided for @notificationDetailTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détail'**
+  String get notificationDetailTitle;
+
+  /// No description provided for @notificationFactDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date'**
+  String get notificationFactDate;
+
+  /// No description provided for @notificationFactOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande'**
+  String get notificationFactOrder;
+
+  /// No description provided for @notificationFactRestaurant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurant'**
+  String get notificationFactRestaurant;
+
+  /// No description provided for @notificationFactDistance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Distance'**
+  String get notificationFactDistance;
+
+  /// No description provided for @notificationFactAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant'**
+  String get notificationFactAmount;
+
+  /// No description provided for @notificationFactReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Raison'**
+  String get notificationFactReason;
+
+  /// No description provided for @notificationOpenEarnings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir mes gains'**
+  String get notificationOpenEarnings;
+
+  /// No description provided for @notificationOpenDeliveries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir mes livraisons'**
+  String get notificationOpenDeliveries;
+
+  /// No description provided for @notificationOpenHome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aller à l\'accueil'**
+  String get notificationOpenHome;
 }
 
 class _AppLocalizationsDelegate

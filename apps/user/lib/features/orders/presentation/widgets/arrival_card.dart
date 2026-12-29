@@ -15,6 +15,7 @@ class ArrivalCard extends StatelessWidget {
     required this.onExpedite,
     required this.onCallRestaurant,
     required this.onContactRider,
+    this.riderUnread = 0,
   });
 
   final OrderTracking tracking;
@@ -22,6 +23,7 @@ class ArrivalCard extends StatelessWidget {
   final VoidCallback? onExpedite;
   final VoidCallback? onCallRestaurant;
   final VoidCallback? onContactRider;
+  final int riderUnread;
 
   String _headline(AppLocalizations l10n, String localeName) {
     final order = tracking.order;
@@ -78,6 +80,7 @@ class ArrivalCard extends StatelessWidget {
                   icon: AmansiIcons.chat,
                   label: l10n.trackingChatRider,
                   onTap: onContactRider,
+                  unreadCount: riderUnread,
                 ),
               ),
             ],
