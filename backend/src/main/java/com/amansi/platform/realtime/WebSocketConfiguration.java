@@ -50,6 +50,7 @@ class WebSocketConfiguration implements WebSocketMessageBrokerConfigurer {
     public void configureMessageBroker(MessageBrokerRegistry broker) {
         broker.enableSimpleBroker("/topic").setHeartbeatValue(HEARTBEAT_MILLIS).setTaskScheduler(realtimeScheduler());
         broker.setApplicationDestinationPrefixes("/app");
+        broker.setPreservePublishOrder(true);
     }
 
     @Override

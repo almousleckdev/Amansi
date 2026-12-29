@@ -16,9 +16,13 @@ defaults:
     working-directory: backend
 
 jobs:
-  verify:
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -26,7 +30,21 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      - run: ./mvnw -B verify
+      - name: Choose the tests of this part
+        run: ./ci/list-test-shard.sh ${{ matrix.shard }} ${{ strategy.job-total }} > "$RUNNER_TEMP/tests.txt"
+      - run: ./mvnw -B verify -Dsurefire.includesFile="$RUNNER_TEMP/tests.txt"
+
+  verify:
+    if: always()
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: Require every part to pass
+        run: test "${{ needs.test.result }}" = "success"
 
   image:
     runs-on: ubuntu-latest
