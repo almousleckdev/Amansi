@@ -1,5 +1,6 @@
 package com.amansi.deliverydispatch.interfaces;
 
+import com.amansi.deliverydispatch.application.ArrivalProofService;
 import com.amansi.deliverydispatch.application.DriverDeliveryService;
 import com.amansi.deliverydispatch.domain.AssignmentOutcome;
 import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
@@ -7,9 +8,11 @@ import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -28,12 +31,15 @@ public class DriverDeliveryController {
     private static final int MAX_PAGE_SIZE = 50;
 
     private final DriverDeliveryService service;
+    private final ArrivalProofService arrivalProofs;
     private final CompletionFailureTranslator completionFailures;
     private final ContactNumbers numbers;
 
     public DriverDeliveryController(
-            DriverDeliveryService service, CompletionFailureTranslator completionFailures, ContactNumbers numbers) {
+            DriverDeliveryService service, ArrivalProofService arrivalProofs,
+            CompletionFailureTranslator completionFailures, ContactNumbers numbers) {
         this.service = service;
+        this.arrivalProofs = arrivalProofs;
         this.completionFailures = completionFailures;
         this.numbers = numbers;
     }
@@ -74,6 +80,15 @@ public class DriverDeliveryController {
         var driverId = currentDriverId();
         var result = service.complete(driverId, deliveryId, request.code());
         completionFailures.requireDelivered(result);
+        return DeliveryResponse.from(service.delivery(driverId, deliveryId), numbers);
+    }
+
+    @PostMapping(path = "/{deliveryId}/complete-with-proof", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public DeliveryResponse completeWithProof(
+            @PathVariable UUID deliveryId, @Valid @ModelAttribute CompleteWithProofRequest request) {
+        var driverId = currentDriverId();
+        completionFailures.requireDelivered(
+            arrivalProofs.completeWithProof(driverId, deliveryId, request.code(), request.photo()));
         return DeliveryResponse.from(service.delivery(driverId, deliveryId), numbers);
     }
 

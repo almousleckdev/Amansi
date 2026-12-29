@@ -34,11 +34,15 @@ class CurrentDeliveryController extends AutoDisposeAsyncNotifier<DeliveryDto?> {
     });
   }
 
-  Future<DeliveryDto> complete(String code) async {
+  Future<DeliveryDto> complete(String code) =>
+      _finish((deliveryId) => ref.read(dispatchRepositoryProvider).complete(deliveryId, code));
+
+  Future<DeliveryDto> completeWithProof(String code, String photoPath) =>
+      _finish((deliveryId) => ref.read(dispatchRepositoryProvider).completeWithProof(deliveryId, code, photoPath));
+
+  Future<DeliveryDto> _finish(Future<DeliveryDto> Function(String deliveryId) send) async {
     final delivery = state.requireValue!;
-    final completed = await _refreshingOnConflict(
-      () => ref.read(dispatchRepositoryProvider).complete(delivery.id, code),
-    );
+    final completed = await _refreshingOnConflict(() => send(delivery.id));
     state = const AsyncData(null);
     ref.invalidate(daySummaryProvider);
     await ref.read(presenceProvider.notifier).refresh();

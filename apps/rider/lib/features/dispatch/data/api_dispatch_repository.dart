@@ -66,6 +66,12 @@ class ApiDispatchRepository implements DispatchRepository {
       DeliveryDto.fromJson(_json(await _client.post('$_deliveries/$deliveryId/complete', data: {'code': code})));
 
   @override
+  Future<DeliveryDto> completeWithProof(String deliveryId, String code, String photoPath) async {
+    final form = FormData.fromMap({'code': code, 'photo': await MultipartFile.fromFile(photoPath)});
+    return DeliveryDto.fromJson(_json(await _client.post('$_deliveries/$deliveryId/complete-with-proof', data: form)));
+  }
+
+  @override
   Future<void> release(String deliveryId, String reason) async {
     await _client.post('$_deliveries/$deliveryId/release', data: {'reason': reason});
   }

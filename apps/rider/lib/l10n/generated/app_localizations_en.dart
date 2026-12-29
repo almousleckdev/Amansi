@@ -493,6 +493,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deliveryCodeHint => 'Code';
 
   @override
+  String get arrivalProofAction => 'Arrived, confirm with proof';
+
+  @override
+  String get arrivalProofTitle => 'Confirm your arrival';
+
+  @override
+  String get arrivalProofMessage =>
+      'Take a photo at the customer\'s place and enter their 4-digit code. The delivery will be finished.';
+
+  @override
+  String get arrivalProofPhotoTake => 'Take the photo';
+
+  @override
+  String get arrivalProofPhotoRetake => 'Retake the photo';
+
+  @override
+  String get arrivalProofCameraFailed =>
+      'The camera is not available. Allow it in the phone settings.';
+
+  @override
+  String get errorNationalIdTaken =>
+      'This ID number is already used by another rider.';
+
+  @override
+  String get errorPlateTaken =>
+      'This plate number is already used by another rider.';
+
+  @override
   String get confirmAction => 'Confirm';
 
   @override

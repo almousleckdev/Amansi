@@ -18,11 +18,12 @@ Status: customer and rider apps, and the vendor and admin web panels (confirmed 
 - In the list, an unread notification has a tinted row, a bold title and a dot. Opening the list marks everything as read on the server; the marks stay for that visit until a notification is opened.
 - A tap on a notification opens its detail screen in both apps, with the facts it carries and a button to the order, invitations, earnings, deliveries or home.
 
-## Unread number on the iPhone app icon (2026-12-29)
+## Unread number on the app icon (2026-12-29)
 
 - A push to an iPhone carries the number of unread notifications plus unread chat messages (`UnreadCounter`), so the icon is right while the app is closed. When the number cannot be read, the push is sent without it.
 - While the app runs, it sets the same number itself (`UnreadOnAppIcon`, small plugin in `packages/push_messaging/ios`) and removes it when everything is read or the person signs out.
-- Android is unchanged: its launchers show their own dot.
+- Android launchers count the alerts still in the notification tray. When everything is read, both apps remove their own alerts (`AlertPresenter.clearAlerts`). Call notices use another channel on Android and stay.
+- Opening a push marks that notification as read, and reading a conversation refreshes the number even when the chat is closed at once.
 
 ## Voice calls in the apps
 

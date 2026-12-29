@@ -1,10 +1,13 @@
 package com.amansi.deliverydispatch.interfaces;
 
 import com.amansi.deliverydispatch.application.AdminDeliveryService;
+import com.amansi.deliverydispatch.application.ArrivalProofService;
+import com.amansi.deliverydispatch.application.ArrivalProofView;
 import com.amansi.deliverydispatch.domain.DeliveryStatus;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,9 +26,11 @@ public class AdminDeliveryController {
     private static final int MAX_PAGE_SIZE = 100;
 
     private final AdminDeliveryService service;
+    private final ArrivalProofService arrivalProofs;
 
-    public AdminDeliveryController(AdminDeliveryService service) {
+    public AdminDeliveryController(AdminDeliveryService service, ArrivalProofService arrivalProofs) {
         this.service = service;
+        this.arrivalProofs = arrivalProofs;
     }
 
     @GetMapping
@@ -39,6 +44,13 @@ public class AdminDeliveryController {
     public AdminDeliveryResponse get(@PathVariable UUID deliveryId) {
         return AdminDeliveryResponse.from(
             service.get(deliveryId), service.maxCodeFailures());
+    }
+
+    @GetMapping("/{deliveryId}/arrival-proof")
+    public ResponseEntity<ArrivalProofView> arrivalProof(@PathVariable UUID deliveryId) {
+        return arrivalProofs.proofOf(deliveryId)
+            .map(ResponseEntity::ok)
+            .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @PostMapping("/{deliveryId}/redispatch")

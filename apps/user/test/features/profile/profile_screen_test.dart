@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/session/session_restarter_provider.dart';
 import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
-import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
+import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
 import 'package:user_app/features/addresses/presentation/screens/address_list_screen.dart';
 import 'package:user_app/core/providers/external_actions_provider.dart';
 import 'package:user_app/features/feedback/presentation/screens/feedback_screen.dart';

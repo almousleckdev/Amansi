@@ -9,6 +9,7 @@ import '../../../home/application/restaurant_filter.dart';
 import '../../../promotions/application/featured_offer.dart';
 import '../../../promotions/presentation/providers/active_promotions_provider.dart';
 import '../../../home/presentation/providers/nearby_storefront_list_provider.dart';
+import '../../../home/presentation/providers/no_restaurant_nearby_provider.dart';
 import '../../../home/presentation/widgets/restaurant_filter_bar.dart';
 import '../../../home/presentation/widgets/restaurant_results.dart';
 import '../widgets/explore_banner.dart';
@@ -50,6 +51,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       (_, _) => setState(() => _filter = _filter.copyWith(withOffers: true)),
     );
     final coupon = bestListedCoupon(ref.watch(nearbyOffersProvider).valueOrNull ?? const {});
+    final noRestaurant = ref.watch(noRestaurantNearbyProvider);
 
     return Scaffold(
       backgroundColor: AmansiColors.surfaceMuted,
@@ -81,12 +83,14 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                         onAction: _searchFocus.unfocus,
                       ),
                     ),
-                    const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
-                    RestaurantFilterBar(
-                      filter: _filter,
-                      chipBackground: AmansiColors.surfaceMuted,
-                      onChanged: (filter) => setState(() => _filter = filter),
-                    ),
+                    if (!noRestaurant) ...[
+                      const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
+                      RestaurantFilterBar(
+                        filter: _filter,
+                        chipBackground: AmansiColors.surfaceMuted,
+                        onChanged: (filter) => setState(() => _filter = filter),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -107,7 +111,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 if (_filter.isActive)
                   RestaurantResults(filter: _filter, onClearFilters: _clearFilters)
                 else ...[
-                  if (coupon != null)
+                  if (noRestaurant)
+                    const SizedBox.shrink()
+                  else if (coupon != null)
                     ExploreCouponBanner(
                       coupon: coupon,
                       onAction: () {

@@ -1,5 +1,7 @@
 package com.amansi.driveridentity.application;
 
+import com.amansi.driveridentity.domain.DriverStatusPending;
+import com.amansi.platform.api.ConflictException;
 import com.amansi.driveridentity.domain.DocumentType;
 import com.amansi.driveridentity.domain.DriverAccount;
 import com.amansi.driveridentity.domain.DriverAccountRepository;
@@ -76,7 +78,7 @@ class DriverApplicationReviewIntegrationTests extends PostgresRedisIntegrationTe
             profile.updatePersonalInfo("Aminata", "Diallo", "District de Bamako", "Bamako");
             profile.describeApplicant(
                 new DriverApplicantDetails(LocalDate.of(1995, 5, 20), WorkType.PART_TIME, Gender.FEMALE), LocalDate.now());
-            profile.updateDetails("ID-123456", VehicleType.BICYCLE, "", "");
+            profile.updateDetails("ID-" + phone, VehicleType.BICYCLE, "", "");
             profile.attachDocument(DocumentType.PROFILE_PHOTO, "https://files/photo.jpg");
             profile.attachDocument(DocumentType.NATIONAL_ID_FRONT, "https://files/id-front.jpg");
             profile.attachDocument(DocumentType.NATIONAL_ID_BACK, "https://files/id-back.jpg");
@@ -324,5 +326,85 @@ class DriverApplicationReviewIntegrationTests extends PostgresRedisIntegrationTe
 
         assertThat(status.status()).isEqualTo(DriverAccountStatus.REJECTED);
         assertThat(status.canResubmit()).isTrue();
+    }
+
+    private DriverAccount correctingApplicant(String phone, String nationalId, VehicleType vehicle, String plate) {
+        var account = newAccount(phone, true);
+        actAsAdmin(ALL_DRIVER_PERMISSIONS);
+        reviewService.reject(account.id(), "Please correct your numbers");
+        profileService.updateDetails(account.id(), nationalId, vehicle, plate, "Red");
+        return account;
+    }
+
+    @Test
+    void aRiderWhoOnlyVerifiedAPhoneOrLeftTheFormUnfinishedIsNotShownToTheAdmin() {
+        var phoneOnly = accountRepository.save(DriverAccount.registerViaPhone(PhoneNumber.of("+22370100060"), Instant.now()));
+        var unfinished = newAccount("+22370100061", false);
+        var correcting = newAccount("+22370100062", true);
+        actAsAdmin(ALL_DRIVER_PERMISSIONS);
+        reviewService.reject(correcting.id(), "Photo is blurry");
+
+        var shown = reviewService.list().stream().map(DriverApplicationSummary::id).toList();
+
+        assertThat(shown).contains(correcting.id()).doesNotContain(phoneOnly.id(), unfinished.id());
+    }
+
+    @Test
+    void submittingWithoutTheDocumentsIsRefusedAndStaysHidden() {
+        var account = newAccount("+22370100063", false);
+
+        assertThatThrownBy(() -> profileService.submitProfile(account.id()))
+            .isInstanceOf(DomainException.class).hasMessageContaining("national ID front photo");
+
+        actAsAdmin(ALL_DRIVER_PERMISSIONS);
+        assertThat(reviewService.list()).noneMatch(item -> item.id().equals(account.id()));
+    }
+
+    @Test
+    void aSecondRiderCannotApplyWithTheSameNationalIdNumberHoweverItIsWritten() {
+        var first = newAccount("+22370100064", true);
+        var second = correctingApplicant("+22370100065", "id 22370100064", VehicleType.BICYCLE, "");
+
+        assertThatThrownBy(() -> profileService.submitProfile(second.id()))
+            .isInstanceOfSatisfying(ConflictException.class,
+                conflict -> assertThat(conflict.code()).isEqualTo("DRIVER_NATIONAL_ID_TAKEN"));
+        assertThat(accountRepository.findById(second.id()).orElseThrow().status()).isEqualTo(DriverAccountStatus.REJECTED);
+        assertThat(profileService.viewOf(first.id()).submitted()).isTrue();
+    }
+
+    @Test
+    void aSecondRiderCannotApplyWithTheSamePlateNumber() {
+        var first = correctingApplicant("+22370100066", "PLATE-1", VehicleType.MOTORCYCLE, "AB-1234-MD");
+        profileService.submitProfile(first.id());
+        var second = correctingApplicant("+22370100067", "PLATE-2", VehicleType.MOTORCYCLE, "ab 1234 md");
+
+        assertThatThrownBy(() -> profileService.submitProfile(second.id()))
+            .isInstanceOfSatisfying(ConflictException.class,
+                conflict -> assertThat(conflict.code()).isEqualTo("DRIVER_PLATE_TAKEN"));
+    }
+
+    @Test
+    void anUnfinishedApplicationDoesNotReserveItsNumbers() {
+        var draft = newAccount("+22370100068", false);
+        profileService.updateDetails(draft.id(), "DRAFT-9", VehicleType.MOTORCYCLE, "DR-9999", "Red");
+        var owner = correctingApplicant("+22370100069", "DRAFT-9", VehicleType.MOTORCYCLE, "DR-9999");
+
+        profileService.submitProfile(owner.id());
+
+        assertThat(profileService.viewOf(owner.id()).submitted()).isTrue();
+    }
+
+    @Test
+    void signingInTellsTheAppWhetherAnApplicationWasReallySent() {
+        var unfinished = newAccount("+22370100070", false);
+        var sent = newAccount("+22370100071", true);
+        authenticationService.setPassword(unfinished.id(), "Secret-Pass-1");
+        authenticationService.setPassword(sent.id(), "Secret-Pass-1");
+
+        var notSent = authenticationService.loginWithPassword(PhoneNumber.of("+22370100070"), "Secret-Pass-1");
+        var waiting = authenticationService.loginWithPassword(PhoneNumber.of("+22370100071"), "Secret-Pass-1");
+
+        assertThat(((DriverStatusPending) notSent).onboardingCompleted()).isFalse();
+        assertThat(((DriverStatusPending) waiting).onboardingCompleted()).isTrue();
     }
 }

@@ -15,7 +15,7 @@ import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/core/widgets/error_retry_view.dart';
 import 'package:user_app/features/addresses/data/lat_lng.dart';
 import 'package:user_app/features/addresses/data/location_permission_status.dart';
-import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
+import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
 import 'package:user_app/features/addresses/presentation/screens/address_list_screen.dart';
 import 'package:user_app/features/home/data/category_dto.dart';
 import 'package:user_app/features/home/data/preview_product_dto.dart';
@@ -146,6 +146,7 @@ void main() {
     await tester.pumpWidget(
       _harness(
         categories: const [CategoryDto(id: 'c1', name: 'Desserts', slug: 'desserts')],
+        restaurants: [buildLocation()],
       ),
     );
     await tester.pumpAndSettle();
@@ -155,7 +156,7 @@ void main() {
   });
 
   testWidgets('shows an empty-categories message when none exist', (tester) async {
-    await tester.pumpWidget(_harness());
+    await tester.pumpWidget(_harness(restaurants: [buildLocation()]));
     await tester.pumpAndSettle();
 
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
@@ -230,6 +231,21 @@ void main() {
     expect(find.byType(AddressListScreen), findsOneWidget);
   });
 
+  testWidgets('without a restaurant nearby, only the empty message is shown', (tester) async {
+    await tester.pumpWidget(
+      _harness(
+        categories: [const CategoryDto(id: 'cat-1', name: 'Pizza', slug: 'pizza')],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+    expect(find.text(l10n.noNearbyRestaurantsMessage), findsOneWidget);
+    expect(find.text('Pizza'), findsNothing);
+    expect(find.byType(AmansiFilterChip), findsNothing);
+    expect(find.text(l10n.nearbyRestaurantsTitle), findsNothing);
+  });
+
   testWidgets('a restaurant card shows its dishes with their prices', (tester) async {
     await tester.pumpWidget(
       _harness(
@@ -252,7 +268,7 @@ void main() {
 
   testWidgets('shows a retry button when categories fail to load', (tester) async {
     final categoryRepo = FakeCategoryRepository()..listError = Exception('boom');
-    await tester.pumpWidget(_harness(categoryRepository: categoryRepo));
+    await tester.pumpWidget(_harness(categoryRepository: categoryRepo, restaurants: [buildLocation()]));
     await tester.pumpAndSettle();
 
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
@@ -339,6 +355,7 @@ void main() {
     await tester.pumpWidget(
       _harness(
         categories: [for (var i = 1; i <= 12; i++) CategoryDto(id: 'c$i', name: 'Cat $i', slug: 'cat-$i')],
+        restaurants: [buildLocation()],
       ),
     );
     await tester.pumpAndSettle();

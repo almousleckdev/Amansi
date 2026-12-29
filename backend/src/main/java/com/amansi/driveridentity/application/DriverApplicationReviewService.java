@@ -53,6 +53,7 @@ public class DriverApplicationReviewService {
     public List<DriverApplicationSummary> list() {
         return accountRepository.findAll().stream()
             .map(account -> summaryOf(account, profileRepository.findByAccountId(account.id()).orElse(null)))
+            .filter(summary -> summary.submitted() || summary.status() != DriverAccountStatus.PENDING_APPROVAL)
             .sorted(Comparator.comparing(DriverApplicationSummary::createdAt).reversed())
             .toList();
     }

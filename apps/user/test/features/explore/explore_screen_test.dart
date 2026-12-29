@@ -6,6 +6,7 @@ import 'package:user_app/app/shell_providers.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/core/widgets/error_retry_view.dart';
 import 'package:user_app/features/explore/presentation/screens/explore_screen.dart';
+import 'package:user_app/features/explore/presentation/widgets/explore_banner_button.dart';
 import 'package:user_app/features/explore/presentation/widgets/explore_photo_wall.dart';
 import 'package:user_app/features/explore/presentation/widgets/explore_ranking.dart';
 import 'package:user_app/features/home/data/storefront_location_dto.dart';
@@ -175,6 +176,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(_l10n(tester).noNearbyRestaurantsMessage), findsOneWidget);
+    expect(find.byType(AmansiFilterChip), findsNothing);
+    expect(find.text(_l10n(tester).exploreBannerTitle), findsNothing);
+    expect(find.byType(ExploreBannerButton), findsNothing);
   });
 
   testWidgets('the chips are grey on the white search strip so they can be seen', (tester) async {
@@ -183,6 +187,16 @@ void main() {
 
     final chip = tester.widget<AmansiFilterChip>(find.byType(AmansiFilterChip).first);
     expect(chip.backgroundColor, AmansiColors.surfaceMuted);
+  });
+
+  testWidgets('the banner button uses the second colour', (tester) async {
+    await tester.pumpWidget(_harness(FakeStorefrontRepository()..locations = _three()));
+    await tester.pumpAndSettle();
+
+    final pill = tester.widget<Container>(
+      find.descendant(of: find.byType(ExploreBannerButton), matching: find.byType(Container)),
+    );
+    expect((pill.decoration! as BoxDecoration).color, AmansiColors.accent);
   });
 
   testWidgets('uses Material controls on Android', (tester) async {

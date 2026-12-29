@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/config/env_config.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
-import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
+import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
 import 'package:user_app/features/home/data/category_dto.dart';
 import 'package:user_app/features/home/data/storefront_location_dto.dart';
 import 'package:user_app/features/home/presentation/screens/category_browse_screen.dart';
@@ -151,6 +151,7 @@ void main() {
   });
 
   testWidgets('tapping a category on the home screen opens its restaurants', (tester) async {
+    storefront.locations = [_location('loc-9', 'Le Baobab')];
     await tester.pumpWidget(_harness(home: const HomeScreen(), categories: categories, storefront: storefront));
     await tester.pumpAndSettle();
 

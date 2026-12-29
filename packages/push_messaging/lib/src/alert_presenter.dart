@@ -6,4 +6,6 @@ abstract interface class AlertPresenter {
   Future<void> show(PushTap alert);
 
   Future<void> stopRinging();
+
+  Future<void> clearAlerts();
 }

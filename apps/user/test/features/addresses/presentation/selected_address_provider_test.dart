@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
+import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
 import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
 
 import '../support/fakes.dart';
@@ -56,16 +57,16 @@ void main() {
     expect(selected?.id, 'a2');
   });
 
-  test('select persists the choice and updates the state immediately', () async {
+  test('choosing an address persists it and delivers there', () async {
     final repository = FakeAddressRepository()
       ..addresses = [buildAddress(id: 'a1'), buildAddress(id: 'a2', isDefault: true)];
     final store = FakeSelectedAddressStore();
     final container = _container(repository, store);
     await container.read(selectedAddressProvider.future);
 
-    await container.read(selectedAddressProvider.notifier).select(repository.addresses.first);
+    await container.read(chosenAddressProvider.notifier).choose(repository.addresses.first);
 
     expect(store.stored, 'a1');
-    expect(container.read(selectedAddressProvider).value?.id, 'a1');
+    expect((await container.read(selectedAddressProvider.future))?.id, 'a1');
   });
 }

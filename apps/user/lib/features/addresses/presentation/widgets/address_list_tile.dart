@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/address_dto.dart';
 import '../recipient_gender_label.dart';
+import 'address_choice_surface.dart';
+import 'address_default_badge.dart';
 import 'address_label_badge.dart';
 
 class AddressListTile extends StatelessWidget {
@@ -14,6 +16,7 @@ class AddressListTile extends StatelessWidget {
     required this.onDelete,
     required this.onMakeDefault,
     required this.onDeliverHere,
+    this.inUse = false,
   });
 
   final AddressDto address;
@@ -21,6 +24,7 @@ class AddressListTile extends StatelessWidget {
   final VoidCallback onDelete;
   final VoidCallback? onMakeDefault;
   final VoidCallback onDeliverHere;
+  final bool inUse;
 
   Future<void> _showActions(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
@@ -75,64 +79,63 @@ class AddressListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AmansiTappable(
+    return AddressChoiceSurface(
+      inUse: inUse,
       onTap: onDeliverHere,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.m, AmansiSpacing.s, AmansiSpacing.m),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: AmansiSpacing.s,
-                    runSpacing: AmansiSpacing.xs,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: AmansiSpacing.s,
+                  runSpacing: AmansiSpacing.xs,
+                  children: [
+                    AddressLabelBadge(label: address.label),
+                    if (address.isDefault) const AddressDefaultBadge(),
+                  ],
+                ),
+                const SizedBox(height: AmansiSpacing.s),
+                Text(
+                  address.fullAddress,
+                  style: const TextStyle(fontSize: 14, height: 1.35, color: AmansiColors.textPrimary),
+                ),
+                const SizedBox(height: AmansiSpacing.s),
+                Text(
+                  '${recipientDisplayName(l10n, address.recipientName, address.recipientGender)}   '
+                  '${maskedLocalDigits(address.recipientPhone)}',
+                  style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14),
+                ),
+                if (inUse) ...[
+                  const SizedBox(height: AmansiSpacing.s),
+                  Row(
                     children: [
-                      AddressLabelBadge(label: address.label),
-                      if (address.isDefault) _DefaultBadge(label: l10n.defaultAddressBadge),
+                      const AmansiIcon(AmansiIcons.done, color: AmansiColors.primary, size: 18),
+                      const SizedBox(width: AmansiSpacing.xs),
+                      Flexible(
+                        child: Text(
+                          l10n.addressInUseLabel,
+                          style: const TextStyle(
+                            color: AmansiColors.primary,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
-                  const SizedBox(height: AmansiSpacing.s),
-                  Text(
-                    address.fullAddress,
-                    style: const TextStyle(fontSize: 14, height: 1.35, color: AmansiColors.textPrimary),
-                  ),
-                  const SizedBox(height: AmansiSpacing.s),
-                  Text(
-                    '${recipientDisplayName(l10n, address.recipientName, address.recipientGender)}   '
-                    '${maskedLocalDigits(address.recipientPhone)}',
-                    style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14),
-                  ),
                 ],
-              ),
+              ],
             ),
-            AmansiIconButton(
-              icon: AmansiIcons.edit,
-              color: AmansiColors.textMuted,
-              onPressed: () => _showActions(context),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DefaultBadge extends StatelessWidget {
-  const _DefaultBadge({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(color: AmansiColors.surfaceMuted, borderRadius: BorderRadius.circular(4)),
-      child: Text(
-        label,
-        style: const TextStyle(color: AmansiColors.textMuted, fontWeight: FontWeight.w600, fontSize: 12),
+          ),
+          AmansiIconButton(
+            icon: AmansiIcons.edit,
+            color: AmansiColors.textMuted,
+            onPressed: () => _showActions(context),
+          ),
+        ],
       ),
     );
   }

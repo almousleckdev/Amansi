@@ -7,7 +7,7 @@ import 'package:user_app/features/addresses/data/lat_lng.dart';
 import 'package:user_app/features/addresses/data/location_permission_status.dart';
 import 'package:user_app/features/addresses/presentation/providers/browsing_location_provider.dart';
 import 'package:user_app/features/addresses/presentation/providers/current_device_location_provider.dart';
-import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
+import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
 import 'package:user_app/features/footprint/presentation/providers/footprint_list_controller.dart';
 import 'package:user_app/features/home/presentation/providers/nearby_storefront_list_provider.dart';
 import 'package:user_app/features/restaurant/presentation/providers/restaurant_menu_provider.dart';
@@ -28,6 +28,7 @@ void main() {
   late FakeStorefrontRepository storefront;
   late FakeWishlistRepository wishlist;
   late FakeFootprintRepository footprint;
+  late FakeSelectedAddressStore store;
 
   setUp(() {
     addresses = FakeAddressRepository()
@@ -35,6 +36,7 @@ void main() {
     storefront = FakeStorefrontRepository();
     wishlist = FakeWishlistRepository();
     footprint = FakeFootprintRepository();
+    store = FakeSelectedAddressStore();
   });
 
   ProviderContainer containerWith(FakeLocationService location) {
@@ -42,7 +44,7 @@ void main() {
       overrides: [
         isSignedInProvider.overrideWithValue(true),
         addressRepositoryProvider.overrideWithValue(addresses),
-        selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
+        selectedAddressStoreProvider.overrideWithValue(store),
         storefrontRepositoryProvider.overrideWithValue(storefront),
         wishlistRepositoryProvider.overrideWithValue(wishlist),
         footprintRepositoryProvider.overrideWithValue(footprint),
@@ -94,6 +96,42 @@ void main() {
 
     expect(location.position, isNull);
     expect(location.source, BrowsingSource.searching);
+  });
+
+  test('shows the restaurants around an address the customer chose, wherever the phone is', () async {
+    store.stored = addresses.addresses.single.id;
+    final container = containerWith(phoneAt(_acrossTown));
+
+    final location = await container.read(browsingLocationProvider.future);
+    await container.read(nearbyStorefrontListProvider.future);
+
+    expect(location.source, BrowsingSource.savedAddress);
+    expect(storefront.lastLatitude, _home.latitude);
+  });
+
+  test('a chosen address does not wait for the phone to find its position', () async {
+    store.stored = addresses.addresses.single.id;
+    final phone = phoneAt(_acrossTown)..positionError = Exception('no fix');
+
+    final location = await containerWith(phone).read(browsingLocationProvider.future);
+
+    expect(location.position?.latitude, _home.latitude);
+  });
+
+  test('changing the address reloads the restaurants, and going back to the phone does too', () async {
+    final container = containerWith(phoneAt(_acrossTown));
+    container.listen(nearbyStorefrontListProvider, (_, _) {});
+    await container.read(nearbyStorefrontListProvider.future);
+    expect(storefront.lastLatitude, _acrossTown.latitude);
+
+    await container.read(chosenAddressProvider.notifier).choose(addresses.addresses.single);
+    await container.read(nearbyStorefrontListProvider.future);
+    expect(storefront.lastLatitude, _home.latitude);
+
+    await container.read(chosenAddressProvider.notifier).followPhone();
+    await container.read(nearbyStorefrontListProvider.future);
+    expect(storefront.lastLatitude, _acrossTown.latitude);
+    expect(store.stored, isNull);
   });
 
   test('looks for the position again by itself until the phone finds it', () {

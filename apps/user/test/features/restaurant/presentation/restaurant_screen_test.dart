@@ -14,7 +14,7 @@ import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/external_actions_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/core/widgets/error_retry_view.dart';
-import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
+import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
 import 'package:user_app/features/cart/presentation/screens/cart_screen.dart';
 import 'package:user_app/features/restaurant/presentation/screens/restaurant_screen.dart';
 import 'package:user_app/features/restaurant/data/menu_group_dto.dart';

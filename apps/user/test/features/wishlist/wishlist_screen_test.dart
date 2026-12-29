@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/network/api_error_kind.dart';
 import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/network_providers.dart';
-import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
+import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
 import 'package:user_app/features/wishlist/presentation/screens/wishlist_screen.dart';
 import 'package:user_app/features/wishlist/presentation/widgets/wishlist_tile.dart';
 import 'package:user_app/features/restaurant/presentation/screens/restaurant_screen.dart';

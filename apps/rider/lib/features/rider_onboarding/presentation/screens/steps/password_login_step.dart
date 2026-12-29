@@ -11,6 +11,7 @@ import '../../widgets/show_onboarding_error.dart';
 import '../../widgets/show_trouble_sheet.dart';
 import '../../widgets/legal_consent_row.dart';
 
+import 'sign_up_step.dart';
 import 'waiting_approval_step.dart';
 
 class PasswordLoginStep extends ConsumerStatefulWidget {
@@ -64,6 +65,11 @@ class _PasswordLoginStepState extends ConsumerState<PasswordLoginStep> {
           Navigator.of(
             context,
           ).pushAndRemoveUntil(MaterialPageRoute<void>(builder: (_) => const SessionGate()), (route) => false);
+        } else if (next.onboardingToken != null && !next.onboardingCompleted) {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute<void>(builder: (_) => SignUpStep(phoneNumber: toE164(_phoneController.text.trim()))),
+            (route) => route.isFirst,
+          );
         } else if (next.onboardingToken != null) {
           Navigator.of(
             context,

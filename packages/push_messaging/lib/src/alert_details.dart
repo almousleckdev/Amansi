@@ -8,7 +8,7 @@ class AlertDetails {
   const AlertDetails._();
 
   static const smallIcon = '@drawable/ic_stat_notification';
-  static const _alertChannelId = 'amansi_alerts';
+  static const alertChannelId = 'amansi_alerts';
   static const _alertChannelName = 'Alerts';
   static const _ringChannelId = 'amansi_offers';
   static const _ringChannelName = 'Nouvelles livraisons';
@@ -20,7 +20,7 @@ class AlertDetails {
 
   static const _standard = NotificationDetails(
     android: AndroidNotificationDetails(
-      _alertChannelId,
+      alertChannelId,
       _alertChannelName,
       importance: Importance.high,
       priority: Priority.high,

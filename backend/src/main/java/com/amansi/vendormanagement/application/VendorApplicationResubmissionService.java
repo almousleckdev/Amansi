@@ -34,19 +34,21 @@ public class VendorApplicationResubmissionService {
     private final BusinessCategorySelector categorySelector;
     private final DocumentStorageService storageService;
     private final AdminActionAuditor auditor;
+    private final BusinessPhoneCheck phoneCheck;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
     public VendorApplicationResubmissionService(
             VendorStaffAccountAuthRepository staffAccounts, BusinessRepository businesses,
             BusinessCategorySelector categorySelector, DocumentStorageService storageService, AdminActionAuditor auditor,
-            ApplicationEventPublisher events, Clock clock) {
+            BusinessPhoneCheck phoneCheck, ApplicationEventPublisher events, Clock clock) {
         this.events = events;
         this.staffAccounts = staffAccounts;
         this.businesses = businesses;
         this.categorySelector = categorySelector;
         this.storageService = storageService;
         this.auditor = auditor;
+        this.phoneCheck = phoneCheck;
         this.clock = clock;
     }
 
@@ -79,6 +81,7 @@ public class VendorApplicationResubmissionService {
         business.reviseRegistration(
             resubmission.legalName(), resubmission.displayName(), resubmission.businessPhoneNumber(),
             resubmission.businessEmail(), resubmission.businessType(), now);
+        phoneCheck.requireUnused(business.id(), resubmission.businessPhoneNumber());
         replaceWhenProvided(resubmission.certificate(), VendorDocumentType.BUSINESS_CERTIFICATE, business.id().value())
             .ifPresent(url -> business.attachCertificate(url, now));
         replaceWhenProvided(resubmission.logo(), VendorDocumentType.BUSINESS_LOGO, business.id().value())

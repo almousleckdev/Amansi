@@ -171,6 +171,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setActiveAddressCancel => 'Not now';
 
   @override
+  String get deliverHereTitle => 'Deliver to this address?';
+
+  @override
+  String deliverHereMessage(String address) {
+    return '$address\n\nYou will see the restaurants around this address.';
+  }
+
+  @override
+  String get browseAroundMeTitle => 'Use your position?';
+
+  @override
+  String get browseAroundMeMessage =>
+      'You will see the restaurants around you.';
+
+  @override
+  String get makeDefaultConfirmTitle => 'Set as default address?';
+
+  @override
+  String makeDefaultConfirmMessage(String address) {
+    return '$address\n\nYour orders will be delivered there and you will see the restaurants around it.';
+  }
+
+  @override
+  String get changeAddressConfirm => 'Confirm';
+
+  @override
+  String get addressInUseLabel => 'Delivering here';
+
+  @override
   String get logInAgainAction => 'Log in again';
 
   @override
@@ -381,7 +410,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exploreTitle => 'Explore';
 
   @override
-  String get noNearbyRestaurantsMessage => 'No restaurants nearby yet';
+  String get noNearbyRestaurantsMessage => 'No restaurants here yet';
 
   @override
   String get allCategoriesEmptyMessage => 'No categories yet';

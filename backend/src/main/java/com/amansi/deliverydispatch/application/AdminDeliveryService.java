@@ -118,7 +118,7 @@ public class AdminDeliveryService {
     public DeliveryTask forceComplete(UUID taskId, String reason) {
         var task = lock(taskId);
         var now = clock.instant();
-        task.completeWithoutCode(now);
+        task.completeWithoutCode(policy.maxCodeFailures(), now);
         writer.save(task);
         completion.recordDelivered(task, now);
         auditLog.recordAdminAction("DELIVERY_FORCE_COMPLETED", RESOURCE_TYPE, taskId.toString(), reason);

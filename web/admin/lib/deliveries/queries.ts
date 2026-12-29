@@ -1,6 +1,7 @@
 import { clientFetch } from "@/lib/api/client";
 import { DELIVERIES_PAGE_SIZE, DELIVERY_GROUP_STATUSES } from "./presentation";
 import type { AdminDelivery } from "./admin-delivery";
+import type { ArrivalProof } from "./arrival-proof";
 import type { DeliveryGroup } from "./delivery-group";
 import type { DeliveryPage } from "./delivery-page";
 import type { DeliveryStatus } from "./delivery-status";
@@ -20,6 +21,11 @@ export const fetchDeliveries = (statuses: DeliveryStatus[], page: number, size?:
   clientFetch<DeliveryPage>(deliveriesPath(statuses, page, size));
 
 export const fetchDelivery = (id: string) => clientFetch<AdminDelivery>(`/api/deliveries/${encodeURIComponent(id)}`);
+
+export const arrivalProofKey = (id: string) => [...DELIVERIES_KEY, id, "arrival-proof"] as const;
+
+export const fetchArrivalProof = (id: string) =>
+  clientFetch<ArrivalProof | null>(`/api/deliveries/${encodeURIComponent(id)}/arrival-proof`);
 
 export const redispatchDelivery = (id: string) =>
   clientFetch<AdminDelivery>(`/api/deliveries/${encodeURIComponent(id)}/redispatch`, { method: "POST" });

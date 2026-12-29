@@ -31,7 +31,7 @@ public class StorefrontSeed {
                 booking.booking_item_option, booking.booking_item, booking.booking,
                 driveridentity.driver_support_request, notifications.notification, paymentscommission.driver_earning, paymentscommission.driver_payout_account, paymentscommission.driver_withdrawal,
                 deliverydispatch.driver_online_session, deliverydispatch.delivery_assignment, deliverydispatch.delivery_offer,
-                deliverydispatch.delivery_task, notifications.device_token,
+                deliverydispatch.arrival_proof, deliverydispatch.delivery_task, notifications.device_token,
                 chat.conversation_event, chat.image_upload, chat.voice_upload, chat.participant_state, chat.message, chat.conversation,
                 wishlist.item, referrals.event, referrals.reward, referrals.referral, referrals.invitation,
                 referrals.reward_policy, referrals.unlock

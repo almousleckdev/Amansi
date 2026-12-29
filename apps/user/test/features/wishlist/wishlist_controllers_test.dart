@@ -4,7 +4,7 @@ import 'package:user_app/features/user_auth/presentation/providers/session_provi
 import 'package:user_app/core/network/api_error_kind.dart';
 import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/network_providers.dart';
-import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
+import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
 import 'package:user_app/features/wishlist/presentation/providers/wishlist_list_controller.dart';
 import 'package:user_app/features/wishlist/presentation/providers/wishlist_status_controller.dart';
 

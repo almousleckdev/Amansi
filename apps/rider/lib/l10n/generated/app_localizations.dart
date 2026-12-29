@@ -998,6 +998,54 @@ abstract class AppLocalizations {
   /// **'Code'**
   String get deliveryCodeHint;
 
+  /// No description provided for @arrivalProofAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivé, confirmer avec une preuve'**
+  String get arrivalProofAction;
+
+  /// No description provided for @arrivalProofTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer l\'arrivée'**
+  String get arrivalProofTitle;
+
+  /// No description provided for @arrivalProofMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prenez une photo chez le client et saisissez son code à 4 chiffres. La livraison sera terminée.'**
+  String get arrivalProofMessage;
+
+  /// No description provided for @arrivalProofPhotoTake.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre la photo'**
+  String get arrivalProofPhotoTake;
+
+  /// No description provided for @arrivalProofPhotoRetake.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre la photo'**
+  String get arrivalProofPhotoRetake;
+
+  /// No description provided for @arrivalProofCameraFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'appareil photo n\'est pas disponible. Autorisez-le dans les réglages du téléphone.'**
+  String get arrivalProofCameraFailed;
+
+  /// No description provided for @errorNationalIdTaken.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce numéro de pièce d\'identité est déjà utilisé par un autre livreur.'**
+  String get errorNationalIdTaken;
+
+  /// No description provided for @errorPlateTaken.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce numéro de plaque est déjà utilisé par un autre livreur.'**
+  String get errorPlateTaken;
+
   /// No description provided for @confirmAction.
   ///
   /// In fr, this message translates to:

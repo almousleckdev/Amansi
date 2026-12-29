@@ -11,7 +11,7 @@ import 'package:user_app/features/addresses/data/recipient_gender.dart';
 import 'package:user_app/features/addresses/data/address_dto.dart';
 import 'package:user_app/features/addresses/data/lat_lng.dart';
 import 'package:user_app/features/addresses/data/location_permission_status.dart';
-import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
+import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
 import 'package:user_app/features/addresses/presentation/screens/address_list_screen.dart';
 import 'package:user_app/features/cart/data/cart_dto.dart';
 import 'package:user_app/features/cart/data/cart_line_dto.dart';

@@ -899,6 +899,19 @@ Rider application and customer screens (2026-12-29, in the working tree):
 - Release the backend before the rider app: the new app sends no province, which the old backend refuses.
 - Checks run: `flutter test` in `apps/user` 1054, `apps/rider` 427, `packages/design_system` 345, `packages/chat` 142, `packages/push_messaging` 30, all passed; `web/admin` 448 passed with `tsc` clean; `flutter analyze` clean in `apps/user` and `packages/design_system`. Backend `./mvnw verify` 2657 passed. Not checked on a real phone.
 
+Arrival with proof, unfinished applications and duplicate numbers (2026-12-29, in the working tree, spec `docs/superpowers/specs/2026-12-29-arrival-proof-and-applications-design.md`):
+
+- BL-001 and BL-003 lose part of the protection they relied on: a rider whose arrival is refused by the 200 m check can now finish with a photo and the customer's code. The code keeps its 3-strike lock, shared by both ways of finishing, and the photo and the distance the phone reported are kept for the admin. A rider and a customer acting together can finish a delivery away from the pin; the distance makes it visible, and nothing flags it automatically.
+- SEC-001: the arrival photo is a new sensitive file. It is uploaded as an authenticated asset, read through a 5-minute link by admins with `DELIVERY_READ`, and erased with the customer's account. No other retention limit is decided (question 40 in `docs/PRODUCT_REQUIREMENTS.md`).
+- Fixed: riders who had only verified a phone number were listed as applications, and a rider whose submission failed after choosing a password saw the waiting screen although nothing had been sent (`DriverApplicationReviewIntegrationTests`, `password_sign_in_destination_test.dart`).
+- Fixed: a restaurant registration with an empty document was accepted (`VendorApplicationResubmissionIntegrationTests`).
+- A restaurant phone, a rider's ID number and a plate number can be used by one applicant only. The check runs under a transaction lock and compares ID and plate numbers without spaces, dashes or case. Duplicates that already exist are not changed. The refusal tells an applicant that a number is already registered.
+- The restaurant-arrival check has the same 200 m limit and no proof option.
+- Release the backend before the rider app: the proof button needs the new endpoint. Migration V98.
+- App icon number: read alerts stayed in the notification tray and kept the number. Both apps now remove them, mark an opened push as read, and refresh the chat number (`clear_alerts_test.dart`, `unread_on_app_icon_test.dart`, `chat_unread_controller_test.dart`).
+- A chosen delivery address now decides the restaurants shown, also far from the phone (`browsing_location_provider_test.dart`). The backend still checks the delivery area when the order is placed.
+- Checks run on 2026-12-29: backend `./mvnw verify` 2682 passed; `flutter test` in `apps/user` 1066, `apps/rider` 436, `packages/design_system` 345, `packages/chat` 144, `packages/push_messaging` 34, all passed; `web/admin` 450 passed with `tsc` and `eslint` clean. Not checked: a real phone, a real push, the camera, CI.
+
 An expired session still replaces the customer's lists with the way to log in again (`async_value_when_keeping_data.dart`).
 
 Open: the customer's order history loads only the 50 latest orders (`order_history_provider.dart`), with no way to reach older ones.

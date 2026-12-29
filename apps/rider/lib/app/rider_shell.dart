@@ -78,6 +78,7 @@ class RiderShell extends ConsumerWidget {
     final unreadChats = signedIn ? ref.watch(chatUnreadProvider).valueOrNull : 0;
     return UnreadOnAppIcon(
       count: unread == null || unreadChats == null ? null : unread + unreadChats,
+      presenter: ref.watch(alertPresenterProvider),
       child: PushListener(
         enabled: signedIn && pushAllowed,
         presenter: ref.watch(alertPresenterProvider),

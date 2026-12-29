@@ -27,6 +27,12 @@ public enum DeliveryStatus {
 
     private static final Set<DeliveryStatus> RELEASABLE = EnumSet.of(ASSIGNED, EN_ROUTE_TO_VENDOR, ARRIVED_AT_VENDOR);
 
+    private static final Set<DeliveryStatus> ACCEPTING_CODE = EnumSet.of(EN_ROUTE_TO_CUSTOMER, ARRIVED_AT_CUSTOMER);
+
+    public boolean acceptsDeliveryCode() {
+        return ACCEPTING_CODE.contains(this);
+    }
+
     public boolean isInProgress() {
         return IN_PROGRESS.contains(this);
     }

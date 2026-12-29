@@ -19,6 +19,7 @@ class DeliveryDetailsSheet extends StatelessWidget {
     required this.onCallRestaurant,
     required this.onCallCustomer,
     required this.controller,
+    this.onConfirmWithProof,
     this.onChatRestaurant,
     this.onChatCustomer,
     this.restaurantUnread = 0,
@@ -31,6 +32,7 @@ class DeliveryDetailsSheet extends StatelessWidget {
   final DeliveryDto delivery;
   final bool busy;
   final VoidCallback onPrimaryAction;
+  final VoidCallback? onConfirmWithProof;
   final VoidCallback onGiveUp;
   final VoidCallback onReportProblem;
   final VoidCallback? onCallRestaurant;
@@ -98,6 +100,10 @@ class DeliveryDetailsSheet extends StatelessWidget {
             loading: busy,
             onPressed: onPrimaryAction,
           ),
+          if (onConfirmWithProof != null) ...[
+            const SizedBox(height: AmansiSpacing.s),
+            AmansiButton(label: l10n.arrivalProofAction, pill: true, secondary: true, onPressed: onConfirmWithProof),
+          ],
           if (note != null) ...[
             const SizedBox(height: AmansiSpacing.m),
             Text(

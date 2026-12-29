@@ -13,7 +13,7 @@ import 'package:user_app/features/addresses/data/location_service.dart';
 import 'package:user_app/features/addresses/data/place_prediction.dart';
 import 'package:user_app/features/addresses/data/resolved_place.dart';
 import 'package:user_app/features/addresses/data/place_autocomplete_service.dart';
-import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
+import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
 import 'package:user_app/features/addresses/presentation/screens/address_form_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 

@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { DetailField, DetailSection } from "@/components/detail/detail-parts";
+import { ArrivalProofSection } from "@/components/deliveries/arrival-proof-section";
 import { AssignDriverDialog } from "@/components/deliveries/assign-driver-dialog";
 import { DeliveryCodeRecoveryDialog } from "@/components/deliveries/delivery-code-recovery-dialog";
 import { DELIVERIES_KEY, redispatchDelivery } from "@/lib/deliveries/queries";
@@ -98,6 +99,8 @@ export function DeliveryDetailSheet({ delivery, riderName, canManage, onClose }:
                 />
               ))}
             </DetailSection>
+
+            {delivery.status === "DELIVERED" ? <ArrivalProofSection deliveryId={delivery.id} /> : null}
 
             {canManage && delivery.codeLocked ? (
               <div className="flex flex-wrap gap-2">

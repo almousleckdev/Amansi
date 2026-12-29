@@ -15,6 +15,10 @@ class NotificationsRepository {
   Future<int> unreadCount() async =>
       (((await _client.get('$_base/unread-count')).data as Map<String, dynamic>)['unread'] as num).toInt();
 
+  Future<void> markRead(String notificationId) async {
+    await _client.post('$_base/$notificationId/read');
+  }
+
   Future<void> markAllRead() async {
     await _client.post('$_base/read-all');
   }

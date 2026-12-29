@@ -32,15 +32,17 @@ public class DriverProfileService {
     private final DriverAccountRepository accountRepository;
     private final AdminActionAuditor auditor;
     private final DocumentStorageService storageService;
+    private final DriverDuplicateCheck duplicates;
     private final Clock clock;
 
     public DriverProfileService(
             DriverProfileRepository repository, DriverAccountRepository accountRepository, AdminActionAuditor auditor,
-            DocumentStorageService storageService, Clock clock) {
+            DocumentStorageService storageService, DriverDuplicateCheck duplicates, Clock clock) {
         this.repository = repository;
         this.accountRepository = accountRepository;
         this.auditor = auditor;
         this.storageService = storageService;
+        this.duplicates = duplicates;
         this.clock = clock;
     }
 
@@ -94,6 +96,7 @@ public class DriverProfileService {
             StateTransitions.run(account::resubmit);
         }
         profile.submit(clock.instant());
+        duplicates.requireUnused(profile);
         repository.save(profile);
         if (resubmitting) {
             accountRepository.save(account);

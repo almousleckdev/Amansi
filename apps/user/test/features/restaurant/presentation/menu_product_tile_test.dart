@@ -102,26 +102,29 @@ void main() {
     expect(await outline(inCart: false), AmansiColors.shimmerBase);
   });
 
-  testWidgets('the price does not move when the add button becomes a quantity', (tester) async {
-    Future<Offset> priceAt(Widget? action) async {
+  testWidgets('the price is beside the button, and above the quantity when there is no room', (tester) async {
+    Future<(Rect, Rect)> priceAndAction(Widget action, {required double width}) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
             body: SizedBox(
-              width: 260,
+              width: width,
               child: MenuProductTile(product: buildProduct(), localeName: 'fr', onTap: () {}, action: action),
             ),
           ),
         ),
       );
-      return tester.getTopLeft(find.textContaining('500 FCFA'));
+      return (tester.getRect(find.textContaining('500 FCFA')), tester.getRect(find.byWidget(action)));
     }
 
-    final before = await priceAt(null);
-    final after = await priceAt(
-      AmansiQuantityStepper(compact: true, quantity: 1, onIncrement: () {}, onDecrement: () {}),
-    );
+    final (price, button) = await priceAndAction(const AmansiAddButton(onPressed: null, diameter: 32), width: 360);
+    expect(price.right, lessThanOrEqualTo(button.left));
+    expect(price.center.dy, inInclusiveRange(button.top, button.bottom));
 
-    expect(after, before);
+    final (raised, quantity) = await priceAndAction(
+      AmansiQuantityStepper(compact: true, quantity: 1, onIncrement: () {}, onDecrement: () {}),
+      width: 260,
+    );
+    expect(raised.bottom, lessThanOrEqualTo(quantity.top));
   });
 }

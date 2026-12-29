@@ -27,16 +27,16 @@ class AmansiFilterChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: 8),
           decoration: BoxDecoration(
-            color: selected ? AmansiColors.primary.withValues(alpha: 0.1) : backgroundColor,
+            color: selected ? AmansiColors.accent : backgroundColor,
             borderRadius: BorderRadius.circular(11),
-            border: Border.all(color: selected ? AmansiColors.primary : Colors.transparent),
+            border: Border.all(color: selected ? AmansiColors.accent : Colors.transparent),
           ),
           child: Text(
             label,
             style: TextStyle(
               fontSize: 14,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              color: selected ? AmansiColors.primary : AmansiColors.textPrimary,
+              color: AmansiColors.textPrimary,
             ),
           ),
         ),

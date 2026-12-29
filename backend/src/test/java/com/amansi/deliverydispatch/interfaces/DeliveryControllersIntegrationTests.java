@@ -1,5 +1,7 @@
 package com.amansi.deliverydispatch.interfaces;
 
+import org.springframework.mock.web.MockMultipartFile;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import com.amansi.deliverydispatch.application.DispatchJob;
 import com.amansi.deliverydispatch.application.DispatchService;
 import com.amansi.deliverydispatch.domain.DeliveryTaskRepository;
@@ -151,6 +153,7 @@ class DeliveryControllersIntegrationTests extends PostgresRedisIntegrationTest {
             get(DRIVER + "/deliveries/" + UUID.randomUUID()),
             post(DRIVER + "/deliveries/" + UUID.randomUUID() + "/advance"),
             post(DRIVER + "/deliveries/" + UUID.randomUUID() + "/complete"),
+            post(DRIVER + "/deliveries/" + UUID.randomUUID() + "/complete-with-proof"),
             post(DRIVER + "/deliveries/" + UUID.randomUUID() + "/release")};
 
         for (var route : routes) {
@@ -431,5 +434,28 @@ class DeliveryControllersIntegrationTests extends PostgresRedisIntegrationTest {
             Thread.sleep(100);
         }
         assertThat(tasks.findByOrderId(orderId)).isPresent();
+    }
+
+    @Test
+    void completingWithProofNeedsBothTheCodeAndThePhoto() throws Exception {
+        var path = DRIVER + "/deliveries/" + UUID.randomUUID() + "/complete-with-proof";
+        var photo = new MockMultipartFile("photo", "door.jpg", "image/jpeg", new byte[] {1});
+
+        mockMvc.perform(multipart(path).file(photo).header("Authorization", driver)).andExpect(status().isBadRequest());
+        mockMvc.perform(multipart(path).param("code", "1234").header("Authorization", driver))
+            .andExpect(status().isBadRequest());
+        mockMvc.perform(multipart(path).file(photo).param("code", "1234").header("Authorization", driver))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void theArrivalProofIsOnlyForAdminsWhoReadDeliveries() throws Exception {
+        var path = "/api/v1/admin/deliveries/" + UUID.randomUUID() + "/arrival-proof";
+
+        mockMvc.perform(get(path).header("Authorization", driver)).andExpect(status().isUnauthorized());
+        mockMvc.perform(get(path).header("Authorization", adminTokens.bearerWith(Set.of(Permission.ORDER_READ))))
+            .andExpect(status().isForbidden());
+        mockMvc.perform(get(path).header("Authorization", adminTokens.bearerWith(Set.of(Permission.DELIVERY_READ))))
+            .andExpect(status().isNoContent());
     }
 }
