@@ -22,7 +22,10 @@ import 'package:user_app/features/restaurant/data/option_group_dto.dart';
 import 'package:user_app/features/restaurant/data/option_dto.dart';
 import 'package:user_app/features/payment/presentation/providers/payment_providers.dart';
 import 'package:user_app/features/reviews/data/rating_summary_dto.dart';
+import 'package:user_app/features/reviews/presentation/screens/restaurant_reviews_screen.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/cart_summary_bar.dart';
+import 'package:user_app/features/restaurant/presentation/widgets/floating_circle_button.dart';
+import 'package:user_app/features/restaurant/presentation/widgets/item_sheet_actions.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/item_sheet_body.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/item_sheet_hero_gallery.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/menu_category_rail.dart';
@@ -260,13 +263,122 @@ void main() {
     expect(find.byType(ItemSheetBody), findsOneWidget);
   });
 
-  testWidgets('opens the item sheet from the add button too', (tester) async {
-    await _pump(tester, _Setup());
+  testWidgets('a dish with options opens its page from the choose button', (tester) async {
+    final setup = _Setup();
+    await _pump(tester, setup);
 
-    await tester.tap(find.byKey(AmansiAddButton.buttonKey).first);
+    await tester.tap(find.text(_l10n(tester).chooseOptionsAction));
     await tester.pumpAndSettle();
 
     expect(find.byType(ItemSheetBody), findsOneWidget);
+    expect(setup.cart.addCalls, isEmpty);
+  });
+
+  testWidgets('a dish without options is added, raised and removed from the menu', (tester) async {
+    final setup = _Setup();
+    await _pump(tester, setup);
+
+    await tester.tap(find.byKey(AmansiAddButton.buttonKey));
+    await tester.pumpAndSettle();
+
+    expect(setup.cart.addCalls.single.productId, 'p-2');
+    expect(setup.cart.addCalls.single.quantity, 1);
+    expect(find.byType(ItemSheetBody), findsNothing);
+    expect(find.byType(CartSummaryBar), findsOneWidget);
+
+    await tester.tap(find.byKey(AmansiQuantityStepper.incrementKey));
+    await tester.pumpAndSettle();
+    expect(setup.cart.quantityChanges, {'line-1': 2});
+
+    await tester.tap(find.byKey(AmansiQuantityStepper.decrementKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AmansiQuantityStepper.decrementKey));
+    await tester.pumpAndSettle();
+
+    expect(setup.cart.removedLines, ['line-1']);
+    expect(find.byType(AmansiQuantityStepper), findsNothing);
+    expect(find.byKey(AmansiAddButton.buttonKey), findsOneWidget);
+  });
+
+  testWidgets('two quick taps on the add button send one request', (tester) async {
+    final setup = _Setup();
+    setup.cart.addLatency = const Duration(seconds: 1);
+    await _pump(tester, setup);
+
+    await tester.tap(find.byKey(AmansiAddButton.buttonKey));
+    await tester.pump();
+    await tester.tap(find.byKey(AmansiAddButton.buttonKey));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+
+    expect(setup.cart.addCalls, hasLength(1));
+  });
+
+  testWidgets('a refused quantity change is explained and keeps the quantity', (tester) async {
+    final setup = _Setup();
+    await _pump(tester, setup);
+    await tester.tap(find.byKey(AmansiAddButton.buttonKey));
+    await tester.pumpAndSettle();
+    setup.cart.changeError = const ApiException(kind: ApiErrorKind.network);
+
+    await tester.tap(find.byKey(AmansiQuantityStepper.incrementKey));
+    await tester.pumpAndSettle();
+
+    expect(find.text(_l10n(tester).networkError), findsOneWidget);
+    expect(tester.widget<AmansiQuantityStepper>(find.byType(AmansiQuantityStepper)).quantity, 1);
+  });
+
+  testWidgets('adding from the menu asks before replacing the cart of another restaurant', (tester) async {
+    final setup = _Setup();
+    setup.cart.addError = const ApiException(kind: ApiErrorKind.domainRuleViolated, code: 'CONFLICT');
+    await _pump(tester, setup);
+
+    await tester.tap(find.byKey(AmansiAddButton.buttonKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n(tester).cancelAction));
+    await tester.pumpAndSettle();
+
+    expect(setup.cart.clearCalls, 0);
+    expect(find.byType(AmansiQuantityStepper), findsNothing);
+  });
+
+  testWidgets('the dish page shares the dish and opens the restaurant chat', (tester) async {
+    final setup = _Setup();
+    await _pump(tester, setup);
+    await _openBurger(tester);
+
+    final actions = find.byType(ItemSheetActions);
+    await tester.tap(find.descendant(of: actions, matching: find.byType(FloatingCircleButton)).last);
+    await tester.pumpAndSettle();
+
+    expect(setup.actions.shared.single, startsWith('Cheeseburger · 2,500 FCFA\nChez Fatou'));
+
+    await tester.tap(find.descendant(of: actions, matching: find.byType(FloatingCircleButton)).first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ItemSheetBody), findsNothing);
+  });
+
+  testWidgets('the dish page shows restaurant reviews and opens all of them', (tester) async {
+    await _pump(tester, _Setup());
+    await _openBurger(tester);
+
+    final l10n = _l10n(tester);
+    expect(find.text(l10n.restaurantReviewsTitle), findsOneWidget);
+    expect(find.text('Awa T.'), findsOneWidget);
+
+    await tester.tap(find.text(l10n.seeAllReviewsAction));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RestaurantReviewsScreen), findsOneWidget);
+  });
+
+  testWidgets('the dish page has no review section before the first review', (tester) async {
+    final reviews = FakeReviewRepository()
+      ..reviews = buildReviews(items: const [], summary: const RatingSummaryDto(average: 0, count: 0));
+    await _pump(tester, _Setup(reviews: reviews));
+    await _openBurger(tester);
+
+    expect(find.text(_l10n(tester).restaurantReviewsTitle), findsNothing);
   });
 
   testWidgets('the reviews tab loads the real reviews of the restaurant', (tester) async {
@@ -601,7 +713,7 @@ void main() {
     final page = find.byType(ItemSheetBody);
     expect(find.descendant(of: page, matching: find.text('Cheeseburger')), findsOneWidget);
     expect(find.descendant(of: page, matching: find.textContaining('2')), findsWidgets);
-    await tester.tap(find.descendant(of: find.byType(ItemSheetHeroGallery), matching: find.byType(AmansiCircleButton)));
+    await tester.tap(find.descendant(of: find.byType(ItemSheetHeroGallery), matching: find.byIcon(Icons.close)));
     await tester.pumpAndSettle();
     expect(find.byType(ItemSheetBody), findsNothing);
   });

@@ -898,9 +898,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profileLocationTitle => 'Où vous travaillez';
 
   @override
-  String get provinceLabel => 'Province';
-
-  @override
   String get cityLabel => 'Ville';
 
   @override
@@ -1047,9 +1044,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onbLastName => 'Nom';
 
   @override
-  String get onbProvince => 'Province';
-
-  @override
   String get onbCity => 'Ville';
 
   @override
@@ -1077,13 +1071,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onbDocPhoto => 'Photo personnelle';
 
   @override
-  String get onbDocIdFront => 'Carte d\'identité recto';
+  String get onbDocIdFront => 'Pièce d\'identité (recto)';
 
   @override
-  String get onbDocIdBack => 'Carte d\'identité verso';
+  String get onbDocIdBack => 'Pièce d\'identité (verso)';
 
   @override
-  String get onbDocLicenseFront => 'Permis de conduire recto';
+  String get onbDocLicenseFront => 'Permis de conduire';
 
   @override
   String get onbDocLicenseBack => 'Permis de conduire verso';
@@ -1148,11 +1142,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Veuillez contacter le support pour plus de détails.';
 
   @override
-  String get onbWaitingTitle => 'En attente d\'approbation';
+  String get onbWaitingTitle => 'Candidature en cours de vérification';
 
   @override
   String get onbWaitingMessage =>
-      'Votre inscription a été envoyée et vos documents sont en cours de vérification.\n\nVous serez prévenu dès que votre compte sera approuvé. Vous ne pouvez pas faire de livraisons avant l\'approbation.';
+      'Notre équipe vérifie vos informations et vos documents. Vous recevrez une notification dès que la décision est prise.';
 
   @override
   String get languageFrench => 'Français';
@@ -1478,22 +1472,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get genderMale => 'Homme';
 
   @override
-  String get genderUnspecified => 'Ne pas préciser';
-
-  @override
-  String get documentIdentity => 'Pièce d\'identité';
-
-  @override
-  String get documentLicence => 'Permis de conduire';
-
-  @override
   String get documentHealthCertificate => 'Certificat médical';
-
-  @override
-  String get documentFrontSide => 'Recto';
-
-  @override
-  String get documentBackSide => 'Verso';
 
   @override
   String get documentToAdd => 'À ajouter';
@@ -1562,4 +1541,40 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notificationOpenHome => 'Aller à l\'accueil';
+
+  @override
+  String get onbStepSubmitted => 'Candidature envoyée';
+
+  @override
+  String get onbStepReview => 'Vérification de vos documents';
+
+  @override
+  String get onbStepDecision => 'Compte activé';
+
+  @override
+  String get onbApprovedTitle => 'Candidature acceptée';
+
+  @override
+  String get onbApprovedMessage =>
+      'Bienvenue ! Connectez-vous pour commencer à livrer.';
+
+  @override
+  String get onbCheckStatusAction => 'Actualiser le statut';
+
+  @override
+  String get onbStillReviewing =>
+      'Votre candidature est toujours en cours de vérification.';
+
+  @override
+  String get onbReasonTitle => 'Motif';
+
+  @override
+  String get notificationApplicationApprovedTitle => 'Candidature acceptée';
+
+  @override
+  String get notificationApplicationApprovedBody =>
+      'Bienvenue ! Vous pouvez commencer à livrer.';
+
+  @override
+  String get notificationApplicationRejectedTitle => 'Candidature refusée';
 }

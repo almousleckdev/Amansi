@@ -86,6 +86,8 @@ Staff with `SUPPORT_READ` list the support threads (only those with messages, op
 | Restaurant | business name | business logo |
 | Support | Amansi Support | Amansi logo |
 
+In both phone apps each side's picture is beside its messages, on the last message of a run. The other side's picture comes with the conversation; the person's own picture comes from their profile in the app. Without a picture an icon is shown.
+
 No phone number, address or other personal data is part of a chat response.
 
 ## API (per actor prefix `/api/v1/customer/chat`, `/api/v1/driver/chat`, `/api/v1/vendor/chat`)

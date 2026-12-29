@@ -23,7 +23,6 @@ DriverProfileDto _started({
   submitted: false,
   firstName: 'Aminata',
   lastName: 'Diallo',
-  province: 'District de Bamako',
   city: 'Bamako',
   dateOfBirth: dateOfBirth ?? DateTime(1995, 5, 20),
   nationalIdNumber: 'ID-123456',
@@ -63,23 +62,66 @@ void main() {
 
     expect(find.byKey(const ValueKey('document_LICENSE_FRONT')), findsNothing);
     expect(find.byKey(const ValueKey('document_VEHICLE_REGISTRATION')), findsNothing);
-    expect(find.byKey(const ValueKey('document_HEALTH_CERTIFICATE')), findsOneWidget);
+    expect(find.byKey(const ValueKey('document_INSURANCE')), findsNothing);
+    expect(find.byKey(const ValueKey('document_HEALTH_CERTIFICATE')), findsNothing);
     expect(continueAction(tester), isNotNull);
   });
 
-  for (final vehicle in ['Motorbike', 'Car']) {
-    testWidgets('a rider with a $vehicle needs the licence and the registration', (tester) async {
-      await open(tester, _started());
+  testWidgets('a motorbike rider only adds one picture of the licence', (tester) async {
+    await open(tester, _started());
 
-      await tester.tap(find.text(vehicle));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('Motorbike'));
+    await tester.pumpAndSettle();
 
-      expect(find.byKey(const ValueKey('document_LICENSE_FRONT')), findsOneWidget);
-      expect(find.byKey(const ValueKey('document_LICENSE_BACK')), findsOneWidget);
-      expect(find.byKey(const ValueKey('document_VEHICLE_REGISTRATION')), findsOneWidget);
-      expect(continueAction(tester), isNull);
-    });
-  }
+    expect(find.byKey(const ValueKey('document_LICENSE_FRONT')), findsOneWidget);
+    expect(find.byKey(const ValueKey('document_LICENSE_BACK')), findsNothing);
+    expect(find.byKey(const ValueKey('document_VEHICLE_REGISTRATION')), findsNothing);
+    expect(find.byKey(const ValueKey('document_INSURANCE')), findsNothing);
+    expect(continueAction(tester), isNull);
+  });
+
+  testWidgets('a car driver also needs the registration', (tester) async {
+    await open(tester, _started());
+
+    await tester.tap(find.text('Car'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('document_LICENSE_FRONT')), findsOneWidget);
+    expect(find.byKey(const ValueKey('document_VEHICLE_REGISTRATION')), findsOneWidget);
+    expect(find.byKey(const ValueKey('document_INSURANCE')), findsOneWidget);
+    expect(continueAction(tester), isNull);
+  });
+
+  testWidgets('the form has no province and the gender is only male or female', (tester) async {
+    await open(tester, _started());
+
+    expect(find.text('Province'), findsNothing);
+    await tester.tap(find.text('Gender (optional)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Male'), findsOneWidget);
+    expect(find.text('Female'), findsOneWidget);
+    expect(find.text('Prefer not to say'), findsNothing);
+  });
+
+  testWidgets('the front and the back of the identity card are two separate documents', (tester) async {
+    await open(tester, _started(documents: const {}));
+
+    expect(find.text('ID card (front)'), findsOneWidget);
+    expect(find.text('ID card (back)'), findsOneWidget);
+  });
+
+  testWidgets('the chosen picture is shown in place of the icon', (tester) async {
+    await open(tester, _started(documents: const {}));
+
+    await tester.tap(find.byKey(const ValueKey('document_NATIONAL_ID_FRONT')));
+    await tester.pumpAndSettle();
+
+    final card = find.byKey(const ValueKey('document_NATIONAL_ID_FRONT'));
+    final image = tester.widget<Image>(find.descendant(of: card, matching: find.byType(Image))).image;
+    expect(((image as ResizeImage).imageProvider as FileImage).file.path, '/tmp/new-photo.jpg');
+    expect(repository.uploads, ['NATIONAL_ID_FRONT']);
+  });
 
   testWidgets('an applicant under 18 sees why and cannot continue', (tester) async {
     final now = DateTime.now();
@@ -105,16 +147,16 @@ void main() {
     expect(find.byType(SetPasswordStep), findsOneWidget);
   });
 
-  testWidgets('the health certificate can be added and the section folded away', (tester) async {
+  testWidgets('a document can be added and the section folded away', (tester) async {
     await open(tester, _started(vehicleType: 'BICYCLE'));
 
-    await tester.tap(find.byKey(const ValueKey('document_HEALTH_CERTIFICATE')));
+    await tester.tap(find.byKey(const ValueKey('document_PROFILE_PHOTO')));
     await tester.pumpAndSettle();
-    expect(repository.uploads, ['HEALTH_CERTIFICATE']);
+    expect(repository.uploads, ['PROFILE_PHOTO']);
 
     await tester.tap(find.text('Documents to provide'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('document_HEALTH_CERTIFICATE')), findsNothing);
+    expect(find.byKey(const ValueKey('document_PROFILE_PHOTO')), findsNothing);
   });
 
   testWidgets('the form also works with the iPhone controls', (tester) async {

@@ -14,7 +14,6 @@ class FakeProfileRepository implements ProfileRepository {
     status: 'APPROVED',
     firstName: 'Moussa',
     lastName: 'Diarra',
-    province: 'Bamako',
     city: 'Bamako',
     vehicleType: 'CAR',
     plateNumber: 'BL 1234 MD',

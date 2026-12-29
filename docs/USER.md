@@ -1223,3 +1223,12 @@ The customer app opens straight on the home screen. A visitor without an account
 Anything that touches private data asks to sign in first and opens the auth screens full screen: add to cart, save a restaurant, chat, table booking, saved addresses, notifications, invitations and scanning, orders, and the account screens. After signing in the customer returns to the screen they came from. The cart lives on the server, so there is no local guest cart.
 
 The backend exposes only read endpoints without a token: `GET /api/v1/customer/storefront/locations`, its `menu`, `reviews` and `booking-slots`, `/api/v1/customer/offers`, `/pricing` and `/promotions/active`. Every other `/api/v1/customer/**` route still needs a customer token. Logging out, deleting the account or an expired session restarts the app as a guest with every cached provider cleared.
+
+## Restaurant cards, menu buttons and dish page (approved 2026-12-29)
+
+- `GET /api/v1/customer/storefront/locations` returns `previewProducts` for each location: up to three active dishes with a picture, in menu order. They are not presented as popular. A card without such dishes keeps its old shape.
+- Home and Explore show a "no restaurant nearby" page with a drawing, "Change address" and "Open shop".
+- Menu dishes are full-width rows: picture on the left, then name, description, price and button. A dish already in the cart has the brand outline.
+- On the menu, a dish without options has a + button, then − quantity +; a dish with options has "Choose", which opens its page. The cart rules are unchanged: one restaurant per cart, with a question before it is replaced.
+- The dish page has chat and share buttons and shows two reviews of the restaurant, labelled as restaurant reviews, with a link to all of them.
+- Not built: a delivery time on the cards. The rule for it is open.

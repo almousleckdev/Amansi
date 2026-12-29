@@ -41,6 +41,7 @@ ChatConversation chatConversation({
   String? blockedCode,
   ChatRole counterpartRole = ChatRole.vendor,
   String name = 'Le Jardin',
+  String? avatarUrl,
   bool online = false,
   int unread = 0,
   int lastSequence = 0,
@@ -58,6 +59,7 @@ ChatConversation chatConversation({
   counterpart: ChatCounterpart(
     role: isSupport ? ChatRole.support : counterpartRole,
     displayName: isSupport ? 'Naddina Support' : name,
+    avatarUrl: avatarUrl,
     online: isSupport || online,
   ),
   lastMessage: last,

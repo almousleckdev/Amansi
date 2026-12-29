@@ -103,6 +103,22 @@ class DriverSelfProfileControllerIntegrationTests extends PostgresRedisIntegrati
     }
 
     @Test
+    void savingWithoutAProvinceKeepsTheOneOnFile() throws Exception {
+        var id = approvedRiderWithSubmittedProfile();
+        var before = profiles.findByAccountId(id).orElseThrow().personalInfo().province();
+
+        mockMvc.perform(put(ENDPOINT).header("Authorization", bearer(id)).contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"city":"Kati","emergencyName":"Aminata Diarra","emergencyRelationship":"Soeur",
+                     "emergencyPhone":"+22376000001"}"""))
+            .andExpect(status().isNoContent());
+
+        var personal = profiles.findByAccountId(id).orElseThrow().personalInfo();
+        assertThat(personal.city()).isEqualTo("Kati");
+        assertThat(personal.province()).isEqualTo(before);
+    }
+
+    @Test
     void theVettedFieldsCannotBeChangedThroughThisEndpoint() throws Exception {
         var rider = approvedRiderWithSubmittedProfile();
 

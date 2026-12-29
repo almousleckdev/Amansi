@@ -1,5 +1,4 @@
 import '../../../user_auth/presentation/guest/require_sign_in.dart';
-import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,10 +16,13 @@ import '../../../reviews/presentation/widgets/reviews_view.dart';
 import '../../../footprint/presentation/providers/footprint_recorder_provider.dart';
 import '../../../wishlist/presentation/providers/wishlist_status_controller.dart';
 import '../../application/restaurant_share_text.dart';
+import '../../data/menu_product_dto.dart';
 import '../../data/restaurant_menu_dto.dart';
+import '../actions/open_restaurant_chat.dart';
 import '../providers/restaurant_menu_provider.dart';
 import '../widgets/cart_summary_bar.dart';
 import '../widgets/item_sheet.dart';
+import '../widgets/menu_product_action.dart';
 import '../widgets/menu_section.dart';
 import '../widgets/restaurant_header.dart';
 import '../widgets/restaurant_hero.dart';
@@ -68,18 +70,14 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> with Period
     }
   }
 
-  Future<void> _chat(StorefrontLocationDto location) async {
-    if (!await requireSignIn(context, ref)) return;
-    if (!mounted) return;
-    final failure = await ChatNavigation.openRestaurant(context, ref, businessId: location.businessId);
-    if (failure == null || !mounted) return;
-    final l10n = AppLocalizations.of(context);
-    showAmansiMessage(
-      context,
-      failure.code == ChatApiException.noOrderCode ? l10n.chatNoOrderMessage : l10n.chatUnavailableMessage,
-      tone: AmansiMessageTone.error,
-    );
+  Set<String> _productIdsInCart() {
+    final cart = ref.watch(cartProvider).valueOrNull;
+    if (cart == null || cart.location?.id != widget.locationId) return const {};
+    return {for (final line in cart.lines) line.productId};
   }
+
+  void _openItem(MenuProductDto product) =>
+      showItemSheet(context: context, locationId: widget.locationId, product: product);
 
   void _share(StorefrontLocationDto location) {
     ref.read(externalActionsProvider).share(restaurantShareText(location));
@@ -139,7 +137,7 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> with Period
             actions: RestaurantHeroActions(
               favorited: ref.watch(wishlistStatusProvider(location.businessId)).valueOrNull ?? false,
               onFavorite: () => _toggleWishlist(location),
-              onChat: () => _chat(location),
+              onChat: () => openRestaurantChat(context, ref, businessId: location.businessId),
               onShare: () => _share(location),
             ),
             card: RestaurantHeader(location: location),
@@ -165,8 +163,15 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> with Period
           _RestaurantTab.menu => RestaurantMenuSliver(
             sections: _sections(menu, l10n),
             scrollController: _pageController,
-            onProductTap: location.canOrder
-                ? (product) => showItemSheet(context: context, locationId: widget.locationId, product: product)
+            onProductTap: location.canOrder ? _openItem : null,
+            productIdsInCart: _productIdsInCart(),
+            productActionBuilder: location.canOrder
+                ? (product) => MenuProductAction(
+                    key: ValueKey('menu-action-${product.id}'),
+                    locationId: widget.locationId,
+                    product: product,
+                    onChoose: () => _openItem(product),
+                  )
                 : null,
           ),
           _RestaurantTab.reviews => SliverToBoxAdapter(child: ReviewsView(locationId: widget.locationId)),

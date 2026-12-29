@@ -891,6 +891,14 @@ Found and fixed in the working tree. Each has a regression test that failed befo
 
 Checks run on 2026-12-27 after LOC-001, RT-001 to RT-004 and the 10 km limit: backend `./mvnw test` 2413 passed; `flutter test` in `apps/user` 1005, `apps/rider` 365, `packages/design_system` 301, `packages/chat` 103, `packages/push_messaging` 26, all passed; `web/vendor` `vitest run` 611 passed; analyzers and `tsc` clean; `flutter build apk --debug` of the rider app succeeded with the ring sound packaged. No iOS build and no real phone.
 
+Rider application and customer screens (2026-12-29, in the working tree):
+
+- No finding is closed. SEC-001 is unchanged: fewer identity documents are asked for (no licence back, health certificate, or motorbike registration and insurance), and files already uploaded are kept.
+- New endpoint `/api/v1/driver/profile/push-token` accepts the onboarding token, so an applicant can hear the decision. The push carries no refusal reason (`DriverApplicationDecisionNotificationIntegrationTests`).
+- The public restaurant list now includes up to three dishes per restaurant, read in one query limited to the businesses of the page, under the storefront row-level policies. Tests cover inactive dishes and two restaurants side by side (`StorefrontControllerIntegrationTests`).
+- Release the backend before the rider app: the new app sends no province, which the old backend refuses.
+- Checks run: `flutter test` in `apps/user` 1054, `apps/rider` 427, `packages/design_system` 345, `packages/chat` 142, `packages/push_messaging` 30, all passed; `web/admin` 448 passed with `tsc` clean; `flutter analyze` clean in `apps/user` and `packages/design_system`. Backend `./mvnw verify` 2657 passed. Not checked on a real phone.
+
 An expired session still replaces the customer's lists with the way to log in again (`async_value_when_keeping_data.dart`).
 
 Open: the customer's order history loads only the 50 latest orders (`order_history_provider.dart`), with no way to reach older ones.

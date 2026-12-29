@@ -8,6 +8,7 @@ import '../../../promotions/data/location_offers_dto.dart';
 import '../../../promotions/presentation/promotion_label.dart';
 import '../../data/storefront_location_dto.dart';
 import '../../data/storefront_status.dart';
+import 'restaurant_dish_previews.dart';
 
 class StorefrontRestaurantCard extends StatelessWidget {
   const StorefrontRestaurantCard({
@@ -41,9 +42,12 @@ class StorefrontRestaurantCard extends StatelessWidget {
       tags: [if (location.acceptsBookings) l10n.tableBookingTag],
       minOrderLabel: pricing == null ? null : l10n.restaurantMinOrder(_money(pricing!.minimumOrder, localeName)),
       deliveryLabel: _deliveryLabel(l10n, localeName),
-      offerTags: offerChips(l10n, offers, Localizations.localeOf(context).languageCode),
+      offerTags: offerChips(l10n, offers, localeName),
       canOrder: location.canOrder,
       cannotOrderReasonText: describeCannotOrderReason(l10n, location.cannotOrderReason),
+      footer: location.previewProducts.isEmpty
+          ? null
+          : RestaurantDishPreviews(products: location.previewProducts, localeName: localeName),
       onTap: () => Navigator.of(
         context,
       ).push(MaterialPageRoute<void>(builder: (_) => RestaurantScreen(locationId: location.id))),

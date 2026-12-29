@@ -1,6 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
+import '../models/chat_counterpart.dart';
 import '../models/chat_message.dart';
 import '../models/chat_message_kind.dart';
 import '../models/chat_send_state.dart';
@@ -8,14 +9,23 @@ import '../strings/chat_strings.dart';
 import 'chat_message_image.dart';
 import 'chat_message_status_icon.dart';
 import 'chat_message_voice.dart';
+import 'chat_sender_row.dart';
 import 'chat_time_format.dart';
 
 class ChatMessageBubble extends StatelessWidget {
-  const ChatMessageBubble({super.key, required this.message, required this.onRetry});
+  const ChatMessageBubble({
+    super.key,
+    required this.message,
+    required this.sender,
+    required this.showAvatar,
+    required this.onRetry,
+  });
 
   static const radius = 16.0;
 
   final ChatMessage message;
+  final ChatCounterpart sender;
+  final bool showAvatar;
   final VoidCallback onRetry;
 
   @override
@@ -72,12 +82,12 @@ class ChatMessageBubble extends StatelessWidget {
       child: Column(
         crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
         children: [
-          Align(alignment: mine ? Alignment.centerRight : Alignment.centerLeft, child: bubble),
+          ChatSenderRow(sender: sender, mine: mine, showAvatar: showAvatar, child: bubble),
           if (failed)
             AmansiTappable(
               onTap: onRetry,
               child: Padding(
-                padding: const EdgeInsets.only(top: 3, right: 2),
+                padding: const EdgeInsets.only(top: 3, right: ChatSenderRow.avatarSize + AmansiSpacing.s),
                 child: Text(strings.tapToRetry, style: const TextStyle(color: AmansiColors.danger, fontSize: 11)),
               ),
             ),

@@ -78,6 +78,18 @@ class NotificationContent {
         l10n.notificationSetOfflineTitle,
         l10n.notificationSetOfflineBody,
       ),
+      NotificationType.applicationApproved => (
+        AmansiIcons.check,
+        AmansiColors.success,
+        l10n.notificationApplicationApprovedTitle,
+        l10n.notificationApplicationApprovedBody,
+      ),
+      NotificationType.applicationRejected => (
+        AmansiIcons.cancelled,
+        AmansiColors.danger,
+        l10n.notificationApplicationRejectedTitle,
+        params['reason'] ?? '',
+      ),
       null => (AmansiIcons.notifications, AmansiColors.primary, l10n.notificationUnknownTitle, ''),
     };
     return NotificationContent(icon: icon, color: color, title: title, body: body, amount: amount, distance: distance);

@@ -30,6 +30,7 @@ export 'src/state/chat_image_picker.dart';
 export 'src/state/chat_image_picker_provider.dart';
 export 'src/state/chat_image_source.dart';
 export 'src/state/chat_list_controller.dart';
+export 'src/state/chat_self_avatar_url_provider.dart';
 export 'src/state/chat_self_role_provider.dart';
 export 'src/state/chat_socket_provider.dart';
 export 'src/state/chat_unread_controller.dart';

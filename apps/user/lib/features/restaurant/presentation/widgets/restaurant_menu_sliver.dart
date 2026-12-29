@@ -15,11 +15,15 @@ class RestaurantMenuSliver extends StatefulWidget {
     required this.sections,
     required this.scrollController,
     required this.onProductTap,
+    this.productActionBuilder,
+    this.productIdsInCart = const {},
   });
 
   final List<MenuSection> sections;
   final ScrollController scrollController;
   final ValueChanged<MenuProductDto>? onProductTap;
+  final Widget Function(MenuProductDto product)? productActionBuilder;
+  final Set<String> productIdsInCart;
 
   @override
   State<RestaurantMenuSliver> createState() => _RestaurantMenuSliverState();
@@ -165,6 +169,8 @@ class _RestaurantMenuSliverState extends State<RestaurantMenuSliver> {
               section: section,
               localeName: localeName,
               onProductTap: widget.onProductTap,
+              productActionBuilder: widget.productActionBuilder,
+              productIdsInCart: widget.productIdsInCart,
             ),
         ],
       ),

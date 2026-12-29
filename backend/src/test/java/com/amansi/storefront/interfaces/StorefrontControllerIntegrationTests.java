@@ -110,6 +110,46 @@ class StorefrontControllerIntegrationTests extends PostgresRedisIntegrationTest 
     }
 
     @Test
+    void listShowsUpToThreeActiveDishesWithAPhotoInMenuOrder() throws Exception {
+        var category = seed.category("Starters", "ACTIVE");
+        var desserts = seed.menuGroup(business, "Desserts", 3);
+        var starters = seed.menuGroup(business, "Starters", 0);
+        dishWithPhoto(category, desserts, "Banane", "ACTIVE");
+        dishWithPhoto(category, desserts, "Creme", "ACTIVE");
+        dishWithPhoto(category, desserts, "Dattes", "ACTIVE");
+        dishWithPhoto(category, starters, "Salade", "ACTIVE");
+        dishWithPhoto(category, starters, "Ancien plat", "INACTIVE");
+
+        mockMvc.perform(get("/api/v1/customer/storefront/locations"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.items[0].previewProducts.length()").value(3))
+            .andExpect(jsonPath("$.items[0].previewProducts[0].name").value("Salade"))
+            .andExpect(jsonPath("$.items[0].previewProducts[0].price.amountMinorUnits").value(1500))
+            .andExpect(jsonPath("$.items[0].previewProducts[0].imageUrl").value("https://files/Salade.jpg"))
+            .andExpect(jsonPath("$.items[0].previewProducts[1].name").value("Banane"))
+            .andExpect(jsonPath("$.items[0].previewProducts[2].name").value("Creme"));
+    }
+
+    @Test
+    void theDishesOfOneRestaurantNeverAppearUnderAnother() throws Exception {
+        var other = seed.business("Chez Bintou", "ACTIVE");
+        seed.location(other, "Bintou ACI", 12.6400, -8.0100, "OPEN", 5000);
+        var category = seed.category("Starters", "ACTIVE");
+        dishWithPhoto(category, seed.menuGroup(business, "Starters", 0), "Salade", "ACTIVE");
+
+        mockMvc.perform(get("/api/v1/customer/storefront/locations"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.items[?(@.name=='Awa Hamdallaye')].previewProducts[*].name").value("Salade"))
+            .andExpect(jsonPath("$.items[?(@.name=='Bintou ACI')].previewProducts[*]").isEmpty());
+    }
+
+    private void dishWithPhoto(UUID category, UUID group, String name, String productStatus) {
+        var product = seed.product(business, category, name, 1500, productStatus);
+        seed.image(business, product, "https://files/" + name + ".jpg", 0);
+        seed.menuGroupProduct(business, group, product);
+    }
+
+    @Test
     void listWithoutAPinStillWorks() throws Exception {
         mockMvc.perform(get("/api/v1/customer/storefront/locations").header("Authorization", customerToken))
             .andExpect(status().isOk())

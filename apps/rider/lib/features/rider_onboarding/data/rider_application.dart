@@ -4,7 +4,6 @@ class RiderApplication {
   const RiderApplication({
     required this.firstName,
     required this.lastName,
-    required this.province,
     required this.city,
     required this.dateOfBirth,
     required this.emergencyName,
@@ -20,7 +19,6 @@ class RiderApplication {
 
   final String firstName;
   final String lastName;
-  final String province;
   final String city;
   final DateTime dateOfBirth;
   final String emergencyName;

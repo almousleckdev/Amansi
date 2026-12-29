@@ -23,6 +23,8 @@ class ItemSheetBody extends StatefulWidget {
     this.vendorRating,
     this.otherProducts = const [],
     this.onRelatedProductTap,
+    this.actions,
+    this.reviews,
     this.fillsPage = false,
   });
 
@@ -34,6 +36,8 @@ class ItemSheetBody extends StatefulWidget {
   final RatingSummaryDto? vendorRating;
   final List<MenuProductDto> otherProducts;
   final void Function(MenuProductDto product)? onRelatedProductTap;
+  final Widget? actions;
+  final Widget? reviews;
   final bool fillsPage;
 
   @override
@@ -77,6 +81,8 @@ class _ItemSheetBodyState extends State<ItemSheetBody> {
     final sizeGroup = _selection.mergedSizeGroup;
     final rating = widget.vendorRating;
     final vendorName = widget.vendorName;
+    final actions = widget.actions;
+    final reviews = widget.reviews;
 
     final details = SingleChildScrollView(
       child: Column(
@@ -84,7 +90,7 @@ class _ItemSheetBodyState extends State<ItemSheetBody> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (hasImages)
-            ItemSheetHeroGallery(urls: widget.product.images)
+            ItemSheetHeroGallery(urls: widget.product.images, actions: actions)
           else
             Padding(
               padding: EdgeInsets.fromLTRB(
@@ -93,13 +99,19 @@ class _ItemSheetBodyState extends State<ItemSheetBody> {
                 AmansiSpacing.m,
                 0,
               ),
-              child: AmansiCircleButton(
-                icon: AmansiIcons.close,
-                diameter: 40,
-                iconSize: 20,
-                backgroundColor: AmansiColors.surfaceMuted,
-                iconColor: AmansiColors.textPrimary,
-                onPressed: () => Navigator.of(context).maybePop(),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  AmansiCircleButton(
+                    icon: AmansiIcons.close,
+                    diameter: 40,
+                    iconSize: 20,
+                    backgroundColor: AmansiColors.surfaceMuted,
+                    iconColor: AmansiColors.textPrimary,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
+                  ?actions,
+                ],
               ),
             ),
           Padding(
@@ -150,13 +162,15 @@ class _ItemSheetBodyState extends State<ItemSheetBody> {
                 ],
                 if (sizeGroup != null) ...[
                   const SizedBox(height: AmansiSpacing.l),
-                  ItemSizePicker(
-                    group: sizeGroup,
-                    selection: _selection,
-                    localeName: localeName,
-                    onSizeSelected: _submitting
-                        ? null
-                        : (option) => setState(() => _selection.toggle(sizeGroup, option.id)),
+                  AmansiSectionCard(
+                    child: ItemSizePicker(
+                      group: sizeGroup,
+                      selection: _selection,
+                      localeName: localeName,
+                      onSizeSelected: _submitting
+                          ? null
+                          : (option) => setState(() => _selection.toggle(sizeGroup, option.id)),
+                    ),
                   ),
                 ],
                 for (final group in _selection.remainingOptionGroups) ...[
@@ -168,6 +182,7 @@ class _ItemSheetBodyState extends State<ItemSheetBody> {
                     onToggle: _submitting ? null : (option) => setState(() => _selection.toggle(group, option.id)),
                   ),
                 ],
+                ?reviews,
                 if (widget.otherProducts.isNotEmpty) ...[
                   const SizedBox(height: AmansiSpacing.l),
                   MoreFromVendorRow(

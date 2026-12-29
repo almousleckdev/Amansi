@@ -4,6 +4,7 @@ import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/profile/presentation/providers/profile_provider.dart';
 import '../../features/settings/presentation/providers/locale_controller.dart';
 import '../providers/env_config_provider.dart';
 import '../push/alert_presenter_provider.dart';
@@ -12,6 +13,7 @@ import '../providers/network_providers.dart';
 
 List<Override> riderChatOverrides() => [
   chatSelfRoleProvider.overrideWithValue(ChatRole.rider),
+  chatSelfAvatarUrlProvider.overrideWith((ref) => ref.watch(profileProvider).valueOrNull?.profilePhotoUrl),
   chatIncomingMessageHandlerProvider.overrideWith(
     (ref) => (conversationId) {
       if (!(ref.read(pushPreferenceProvider).valueOrNull ?? true)) return;

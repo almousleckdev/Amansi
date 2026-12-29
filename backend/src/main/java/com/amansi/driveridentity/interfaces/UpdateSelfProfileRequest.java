@@ -2,9 +2,10 @@ package com.amansi.driveridentity.interfaces;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import org.jspecify.annotations.Nullable;
 
 public record UpdateSelfProfileRequest(
-    @NotBlank @Size(max = 100) String province,
+    @Nullable @Size(max = 100) String province,
     @NotBlank @Size(max = 100) String city,
     @Size(max = 50) String vehicleColor,
     @NotBlank @Size(max = 100) String emergencyName,

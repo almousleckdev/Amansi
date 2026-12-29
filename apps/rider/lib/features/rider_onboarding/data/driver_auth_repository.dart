@@ -40,7 +40,6 @@ class DriverAuthRepository {
       data: {
         'firstName': application.firstName,
         'lastName': application.lastName,
-        'province': application.province,
         'city': application.city,
         'dateOfBirth': formatIsoDate(application.dateOfBirth),
         'workType': application.workType,

@@ -83,6 +83,18 @@ class RiderOnboardingNotifier extends AutoDisposeNotifier<RiderOnboardingState> 
     });
   }
 
+  Future<void> refreshStatus() async {
+    final token = state.onboardingToken;
+    if (token == null) return;
+    final profile = await ref.read(driverAuthRepositoryProvider).fetchProfile(token);
+    state = state.copyWith(
+      accountStatus: profile.status,
+      canResubmit: profile.canResubmit,
+      statusReason: profile.statusReason,
+      clearStatusReason: profile.statusReason == null,
+    );
+  }
+
   void markResubmitted() {
     state = state.copyWith(accountStatus: 'PENDING_APPROVAL', canResubmit: false, clearStatusReason: true);
   }

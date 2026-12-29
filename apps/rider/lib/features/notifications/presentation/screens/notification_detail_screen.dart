@@ -25,7 +25,9 @@ class NotificationDetailScreen extends ConsumerWidget {
     NotificationType.newDeliveryOffer ||
     NotificationType.deliveryAssignedByAdmin ||
     NotificationType.deliveryCodeUnlocked ||
-    NotificationType.driverSetOffline => (l10n.notificationOpenHome, RiderTab.home),
+    NotificationType.driverSetOffline ||
+    NotificationType.applicationApproved ||
+    NotificationType.applicationRejected => (l10n.notificationOpenHome, RiderTab.home),
     null => null,
   };
 

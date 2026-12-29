@@ -91,11 +91,11 @@ class DriverDocumentsControllerIntegrationTests extends PostgresRedisIntegration
 
         mockMvc.perform(get(ENDPOINT).header("Authorization", bearer(id)))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$", hasSize(5)))
+            .andExpect(jsonPath("$", hasSize(4)))
             .andExpect(jsonPath("$[?(@.type=='LICENSE_FRONT')].status").value("EXPIRED"))
             .andExpect(jsonPath("$[?(@.type=='NATIONAL_ID_FRONT')].status").value("NO_EXPIRY_SET"))
             .andExpect(jsonPath("$[?(@.type=='NATIONAL_ID_FRONT')].renewable").value(false))
-            .andExpect(jsonPath("$[?(@.type=='LICENSE_BACK')].status").value("MISSING"))
+            .andExpect(jsonPath("$[?(@.type=='LICENSE_BACK')]").isEmpty())
             .andExpect(jsonPath("$[?(@.type=='VEHICLE_REGISTRATION')].status").value("MISSING"));
     }
 
@@ -105,6 +105,16 @@ class DriverDocumentsControllerIntegrationTests extends PostgresRedisIntegration
 
         mockMvc.perform(get(ENDPOINT).header("Authorization", bearer(id)))
             .andExpect(status().isOk())
+            .andExpect(jsonPath("$[?(@.type=='VEHICLE_REGISTRATION')]").isEmpty());
+    }
+
+    @Test
+    void aMotorcycleRiderIsNotAskedForARegistration() throws Exception {
+        var id = rider(VehicleType.MOTORCYCLE);
+
+        mockMvc.perform(get(ENDPOINT).header("Authorization", bearer(id)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[?(@.type=='LICENSE_FRONT')]").isNotEmpty())
             .andExpect(jsonPath("$[?(@.type=='VEHICLE_REGISTRATION')]").isEmpty());
     }
 

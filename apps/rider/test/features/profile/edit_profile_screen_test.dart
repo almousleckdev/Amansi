@@ -52,7 +52,7 @@ void main() {
   testWidgets('saving sends the editable fields and confirms', (tester) async {
     await open(tester);
 
-    await tester.enterText(find.byType(TextField).at(1), 'Kati');
+    await tester.enterText(find.byType(TextField).at(0), 'Kati');
     await tester.tap(find.text('Enregistrer'));
     await settle(tester);
 
@@ -64,7 +64,7 @@ void main() {
   testWidgets('a missing required field stops the save and says so', (tester) async {
     await open(tester);
 
-    await tester.enterText(find.byType(TextField).at(1), '');
+    await tester.enterText(find.byType(TextField).at(0), '');
     await tester.tap(find.text('Enregistrer'));
     await settle(tester);
 

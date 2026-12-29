@@ -20,6 +20,7 @@
   "labelCustom": "Custom",
   "myAddressesTitle": "My addresses",
   "noSavedAddressesYet": "No saved addresses yet",
+  "homeNoAddressLabel": "No address",
   "addAddressAction": "Add address",
   "deleteAddressConfirmTitle": "Delete this address?",
   "deleteAddressConfirmContent": "This cannot be undone.",
@@ -1224,5 +1225,10 @@
   "googleSignInFailed": "Google sign-in isn't available right now. Use your phone number instead.",
   "appleSignInFailed": "Apple sign-in isn't available right now. Use your phone number instead.",
   "errorSocialAccountAlreadyLinked": "This number is already linked to another Google or Apple account. Log in with your phone number.",
-  "errorPhoneAlreadyUsed": "This number already belongs to another account."
+  "errorPhoneAlreadyUsed": "This number already belongs to another account.",
+  "noNearbyRestaurantsHint": "Try another address, or register your restaurant.",
+  "changeDeliveryAddressAction": "Change address",
+  "chooseOptionsAction": "Choose",
+  "restaurantReviewsTitle": "Restaurant reviews",
+  "seeAllReviewsAction": "See all"
 }

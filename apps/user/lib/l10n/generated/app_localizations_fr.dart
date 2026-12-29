@@ -74,6 +74,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noSavedAddressesYet => 'Aucune adresse enregistrée';
 
   @override
+  String get homeNoAddressLabel => 'Aucune adresse';
+
+  @override
   String get addAddressAction => 'Ajouter une adresse';
 
   @override
@@ -2822,4 +2825,20 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorPhoneAlreadyUsed =>
       'Ce numéro appartient déjà à un autre compte.';
+
+  @override
+  String get noNearbyRestaurantsHint =>
+      'Essayez une autre adresse, ou inscrivez votre restaurant.';
+
+  @override
+  String get changeDeliveryAddressAction => 'Changer d\'adresse';
+
+  @override
+  String get chooseOptionsAction => 'Choisir';
+
+  @override
+  String get restaurantReviewsTitle => 'Avis sur le restaurant';
+
+  @override
+  String get seeAllReviewsAction => 'Voir tout';
 }

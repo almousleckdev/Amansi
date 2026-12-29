@@ -3,7 +3,6 @@ class DriverSelfProfileDto {
     required this.status,
     this.firstName,
     this.lastName,
-    this.province,
     this.city,
     this.vehicleType,
     this.plateNumber,
@@ -19,7 +18,6 @@ class DriverSelfProfileDto {
     status: json['status'] as String,
     firstName: json['firstName'] as String?,
     lastName: json['lastName'] as String?,
-    province: json['province'] as String?,
     city: json['city'] as String?,
     vehicleType: json['vehicleType'] as String?,
     plateNumber: json['plateNumber'] as String?,
@@ -34,7 +32,6 @@ class DriverSelfProfileDto {
   final String status;
   final String? firstName;
   final String? lastName;
-  final String? province;
   final String? city;
   final String? vehicleType;
   final String? plateNumber;

@@ -917,7 +917,7 @@ The rider app opens on a guest preview instead of the sign-in screen. Home expla
 
 ## Editing the profile (confirmed 2026-10-10)
 
-An approved rider edits their profile from Profile → Edit my profile. They can change the profile photo, province and city, vehicle colour and emergency contact directly (`GET/PUT /api/v1/driver/me/profile`, `POST /api/v1/driver/me/profile/photo`, rider access token). The name, ID number, vehicle type, plate number and the identity, licence, registration and insurance documents were vetted, so they are read-only and a rider changes them with the "Request a change" button, which sends a support request for an admin to check. The old `/api/v1/driver/profile` endpoints stay onboarding-only. A replaced photo is deleted from storage afterwards.
+An approved rider edits their profile from Profile → Edit my profile. They can change the profile photo, city, vehicle colour and emergency contact directly (`GET/PUT /api/v1/driver/me/profile`, `POST /api/v1/driver/me/profile/photo`, rider access token). The name, ID number, vehicle type, plate number and the identity, licence, registration and insurance documents were vetted, so they are read-only and a rider changes them with the "Request a change" button, which sends a support request for an admin to check. The old `/api/v1/driver/profile` endpoints stay onboarding-only. A replaced photo is deleted from storage afterwards.
 
 ## Sign-up form (confirmed 2026-12-29)
 
@@ -929,10 +929,25 @@ application.
 |---|---|
 | Vehicles | Motorbike, bicycle or car |
 | Minimum age | 18 for every vehicle; the date of birth is required to submit (`DRIVER_UNDER_AGE`) |
-| Driving licence and vehicle registration | Required for a motorbike or a car, not asked for a bicycle |
-| Health certificate | Optional, stored as a sensitive document |
+| Identity card | Front and back, two separate documents, always required |
+| Driving licence | One picture, no back; required for a motorbike or a car, not asked for a bicycle |
+| Vehicle registration | Required for a car only |
+| Plate and colour | Required for a motorbike or a car |
+| Insurance | Asked for a car only, optional |
+| Health certificate | No longer asked |
+| Province | No longer asked; the city stays |
 | Work type | Full-time or part-time, optional, information for the team only; it does not affect dispatch |
-| Gender | Optional |
+| Gender | Female or male, optional |
+
+Files sent before this change (licence back, motorbike registration and insurance, health certificate) are kept.
+A chosen picture is shown in its card at once; a PDF shows a document icon.
+
+### Decision on the application (2026-12-29)
+
+Approving or refusing an application records a notification for the rider and sends a push
+(`DRIVER_APPLICATION_APPROVED`, `DRIVER_APPLICATION_REJECTED`). The push never contains the reason; the app
+shows it. The waiting screen shows the progress of the application and refreshes by button, by pulling down,
+when the app comes back to the front, and when the push arrives. An approved rider is asked to sign in.
 
 The required documents are decided in one backend place, `DocumentType.requiredFor`. A deposit, photo proof
 and a selfie check are not built and wait for the Project Owner's rules. Spec:

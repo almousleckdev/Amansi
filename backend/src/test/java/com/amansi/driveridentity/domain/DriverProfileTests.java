@@ -145,7 +145,6 @@ class DriverProfileTests {
         profile.attachDocument(DocumentType.NATIONAL_ID_FRONT, "in-memory://national_id_front/1");
         profile.attachDocument(DocumentType.NATIONAL_ID_BACK, "in-memory://national_id_back/1");
         profile.attachDocument(DocumentType.LICENSE_FRONT, "in-memory://license_front/1");
-        profile.attachDocument(DocumentType.LICENSE_BACK, "in-memory://license_back/1");
     }
 
     @Test
@@ -188,8 +187,39 @@ class DriverProfileTests {
         var profile = profileWithoutLicence(VehicleType.MOTORCYCLE);
 
         assertThatThrownBy(() -> profile.submit(NOW))
-            .hasMessageContaining("driving license front photo")
-            .hasMessageContaining("driving license back photo");
+            .hasMessageContaining("driving license front photo");
+    }
+
+    @Test
+    void aMotorcycleRiderSubmitsWithoutARegistrationOrTheBackOfTheLicence() {
+        var profile = completeProfileExcept(VehicleType.MOTORCYCLE);
+        profile.updateDetails("NINA1234", VehicleType.MOTORCYCLE, "AB-1234", "Blue");
+
+        profile.submit(NOW);
+
+        assertThat(profile.submitted()).isTrue();
+    }
+
+    @Test
+    void theProvinceIsNoLongerNeeded() {
+        var profile = completeProfileExcept(VehicleType.BICYCLE);
+        profile.updatePersonalInfo("Ibrahim", "Traore", null, "Bamako");
+
+        profile.submit(NOW);
+
+        assertThat(profile.submitted()).isTrue();
+        assertThat(profile.personalInfo().province()).isNull();
+    }
+
+    @Test
+    void changingContactDetailsWithoutAProvinceKeepsTheOneOnFile() {
+        var profile = completeProfileExcept(VehicleType.BICYCLE);
+        var contact = new DriverEmergencyContact("Aminata Diallo", "Sister", "+22373000010", null);
+
+        profile.changeContactDetails(null, "Kati", null, contact);
+
+        assertThat(profile.personalInfo().province()).isEqualTo("Bamako");
+        assertThat(profile.personalInfo().city()).isEqualTo("Kati");
     }
 
     @Test

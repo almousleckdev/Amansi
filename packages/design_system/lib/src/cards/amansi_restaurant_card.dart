@@ -26,6 +26,7 @@ class AmansiRestaurantCard extends StatelessWidget {
     this.deliveryLabel,
     required this.canOrder,
     this.cannotOrderReasonText,
+    this.footer,
     this.onTap,
   });
 
@@ -46,6 +47,7 @@ class AmansiRestaurantCard extends StatelessWidget {
   final String? deliveryLabel;
   final bool canOrder;
   final String? cannotOrderReasonText;
+  final Widget? footer;
   final VoidCallback? onTap;
 
   @override
@@ -53,6 +55,7 @@ class AmansiRestaurantCard extends StatelessWidget {
     final detail = statusDetail;
     final street = address;
     final reason = cannotOrderReasonText;
+    final extra = footer;
     return Opacity(
       opacity: canOrder ? 1 : 0.6,
       child: Container(
@@ -67,79 +70,84 @@ class AmansiRestaurantCard extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(AmansiSpacing.m - 4),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Column(
               children: [
-                AmansiImageTile(url: imageUrl, size: imageSize),
-                const SizedBox(width: AmansiSpacing.m - 4),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AmansiImageTile(url: imageUrl, size: imageSize),
+                    const SizedBox(width: AmansiSpacing.m - 4),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Text(
-                              name,
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                              const SizedBox(width: AmansiSpacing.s),
+                              AmansiStatusPill(
+                                label: statusLabel,
+                                tone: isOpen ? AmansiStatusTone.positive : AmansiStatusTone.negative,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AmansiSpacing.xs),
+                          _MetaRow(rating: rating, ratingCount: ratingCount, distanceKm: distanceKm),
+                          if (minOrderLabel != null || deliveryLabel != null) ...[
+                            const SizedBox(height: 3),
+                            Text(
+                              [?minOrderLabel, ?deliveryLabel].join(' · '),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                              style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13),
                             ),
-                          ),
-                          const SizedBox(width: AmansiSpacing.s),
-                          AmansiStatusPill(
-                            label: statusLabel,
-                            tone: isOpen ? AmansiStatusTone.positive : AmansiStatusTone.negative,
-                          ),
+                          ],
+                          if (street != null) ...[
+                            const SizedBox(height: AmansiSpacing.xs),
+                            Text(
+                              street,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: AmansiColors.textMuted, fontSize: 12),
+                            ),
+                          ],
+                          if (detail != null) ...[
+                            const SizedBox(height: 2),
+                            Text(detail, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 12)),
+                          ],
+                          if (tags.isNotEmpty) ...[
+                            const SizedBox(height: AmansiSpacing.s),
+                            Wrap(
+                              spacing: AmansiSpacing.xs,
+                              runSpacing: AmansiSpacing.xs,
+                              children: [for (final tag in tags) _Tag(label: tag)],
+                            ),
+                          ],
+                          if (offerTags.isNotEmpty) ...[
+                            const SizedBox(height: AmansiSpacing.s),
+                            Wrap(
+                              spacing: AmansiSpacing.xs,
+                              runSpacing: AmansiSpacing.xs,
+                              children: [for (final tag in offerTags) _OfferTag(label: tag)],
+                            ),
+                          ],
+                          if (!canOrder && reason != null) ...[
+                            const SizedBox(height: AmansiSpacing.xs),
+                            Text(reason, style: const TextStyle(color: AmansiColors.danger, fontSize: 12)),
+                          ],
                         ],
                       ),
-                      const SizedBox(height: AmansiSpacing.xs),
-                      _MetaRow(rating: rating, ratingCount: ratingCount, distanceKm: distanceKm),
-                      if (minOrderLabel != null || deliveryLabel != null) ...[
-                        const SizedBox(height: 3),
-                        Text(
-                          [?minOrderLabel, ?deliveryLabel].join(' · '),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13),
-                        ),
-                      ],
-                      if (street != null) ...[
-                        const SizedBox(height: AmansiSpacing.xs),
-                        Text(
-                          street,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: AmansiColors.textMuted, fontSize: 12),
-                        ),
-                      ],
-                      if (detail != null) ...[
-                        const SizedBox(height: 2),
-                        Text(detail, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 12)),
-                      ],
-                      if (tags.isNotEmpty) ...[
-                        const SizedBox(height: AmansiSpacing.s),
-                        Wrap(
-                          spacing: AmansiSpacing.xs,
-                          runSpacing: AmansiSpacing.xs,
-                          children: [for (final tag in tags) _Tag(label: tag)],
-                        ),
-                      ],
-                      if (offerTags.isNotEmpty) ...[
-                        const SizedBox(height: AmansiSpacing.s),
-                        Wrap(
-                          spacing: AmansiSpacing.xs,
-                          runSpacing: AmansiSpacing.xs,
-                          children: [for (final tag in offerTags) _OfferTag(label: tag)],
-                        ),
-                      ],
-                      if (!canOrder && reason != null) ...[
-                        const SizedBox(height: AmansiSpacing.xs),
-                        Text(reason, style: const TextStyle(color: AmansiColors.danger, fontSize: 12)),
-                      ],
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
+                if (extra != null) ...[const SizedBox(height: AmansiSpacing.m - 4), extra],
               ],
             ),
           ),

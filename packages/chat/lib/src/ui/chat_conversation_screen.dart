@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/chat_api_exception.dart';
+import '../models/chat_counterpart.dart';
 import '../state/chat_clock_provider.dart';
+import '../state/chat_self_avatar_url_provider.dart';
+import '../state/chat_self_role_provider.dart';
 import '../state/conversation_controller.dart';
 import '../strings/chat_strings.dart';
 import 'chat_call_button.dart';
@@ -46,6 +49,12 @@ class ChatConversationScreen extends ConsumerWidget {
             Expanded(
               child: ChatMessageList(
                 state: state,
+                self: ChatCounterpart(
+                  role: ref.watch(chatSelfRoleProvider),
+                  displayName: '',
+                  avatarUrl: ref.watch(chatSelfAvatarUrlProvider),
+                  online: false,
+                ),
                 now: ref.watch(chatClockProvider),
                 onLoadOlder: controller.loadOlder,
                 onRetry: controller.retry,

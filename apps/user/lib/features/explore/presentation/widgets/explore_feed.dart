@@ -5,7 +5,7 @@ import '../../../../core/widgets/async_value_when_keeping_data.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../home/presentation/providers/nearby_storefront_list_provider.dart';
-import '../../../home/presentation/widgets/results_message.dart';
+import '../../../home/presentation/widgets/no_nearby_restaurants.dart';
 import '../../../promotions/presentation/providers/active_promotions_provider.dart';
 import '../../application/top_rated_places.dart';
 import 'explore_photo_wall.dart';
@@ -26,7 +26,7 @@ class ExploreFeed extends ConsumerWidget {
           error: (error, _) =>
               ErrorRetryView(error: error, onRetry: () => ref.invalidate(nearbyStorefrontListProvider)),
           data: (places) {
-            if (places.isEmpty) return ResultsMessage(text: l10n.noNearbyRestaurantsMessage);
+            if (places.isEmpty) return const NoNearbyRestaurants();
             final ranking = topRatedPlaces(places);
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -16,10 +16,13 @@ Future<DraftDish?> pickBookingDish(BuildContext context, RestaurantMenuDto menu,
       padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s),
       children: [
         for (final product in menu.allProducts)
-          MenuProductTile(
-            product: product,
-            localeName: localeName,
-            onTap: () => Navigator.of(sheetContext).pop(product),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: AmansiSpacing.xs),
+            child: MenuProductTile(
+              product: product,
+              localeName: localeName,
+              onTap: () => Navigator.of(sheetContext).pop(product),
+            ),
           ),
       ],
     ),

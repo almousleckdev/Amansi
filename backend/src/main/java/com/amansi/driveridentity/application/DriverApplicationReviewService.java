@@ -15,6 +15,7 @@ import com.amansi.platformadmin.application.AdminActionAuditor;
 import com.amansi.platformadmin.application.RequiresPermission;
 import com.amansi.platformadmin.domain.Permission;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,15 +35,18 @@ public class DriverApplicationReviewService {
     private final AdminActionAuditor auditor;
     private final TokenService tokenService;
     private final DocumentStorageService storage;
+    private final ApplicationEventPublisher events;
 
     public DriverApplicationReviewService(
             DriverAccountRepository accountRepository, DriverProfileRepository profileRepository,
-            AdminActionAuditor auditor, TokenService tokenService, DocumentStorageService storage) {
+            AdminActionAuditor auditor, TokenService tokenService, DocumentStorageService storage,
+            ApplicationEventPublisher events) {
         this.accountRepository = accountRepository;
         this.profileRepository = profileRepository;
         this.auditor = auditor;
         this.tokenService = tokenService;
         this.storage = storage;
+        this.events = events;
     }
 
     @RequiresPermission(Permission.DRIVER_READ)
@@ -99,6 +103,7 @@ public class DriverApplicationReviewService {
             throw new DomainException("the driver has not submitted an application yet");
         }
         transition("DRIVER_APPROVED", account, DriverAccount::approve, null);
+        events.publishEvent(new DriverApplicationApproved(driverAccountId));
     }
 
     @RequiresPermission(Permission.DRIVER_REJECT)
@@ -114,14 +119,15 @@ public class DriverApplicationReviewService {
     }
 
     private void rejectApplication(UUID driverAccountId, String reason, boolean allowResubmission) {
-        transition(
-            "DRIVER_REJECTED", findAccount(driverAccountId), account -> account.reject(reason, allowResubmission), reason);
+        var account = findAccount(driverAccountId);
+        transition("DRIVER_REJECTED", account, rejected -> rejected.reject(reason, allowResubmission), reason);
         if (allowResubmission) {
             profileRepository.findByAccountId(driverAccountId).ifPresent(profile -> {
                 profile.reopenForCorrections();
                 profileRepository.save(profile);
             });
         }
+        events.publishEvent(new DriverApplicationRejected(driverAccountId, account.statusReason()));
     }
 
     @RequiresPermission(Permission.DRIVER_SUSPEND)

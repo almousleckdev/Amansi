@@ -16,7 +16,9 @@ import 'package:user_app/core/widgets/error_retry_view.dart';
 import 'package:user_app/features/addresses/data/lat_lng.dart';
 import 'package:user_app/features/addresses/data/location_permission_status.dart';
 import 'package:user_app/features/addresses/presentation/providers/selected_address_provider.dart';
+import 'package:user_app/features/addresses/presentation/screens/address_list_screen.dart';
 import 'package:user_app/features/home/data/category_dto.dart';
+import 'package:user_app/features/home/data/preview_product_dto.dart';
 import 'package:user_app/features/home/data/storefront_location_dto.dart';
 import 'package:user_app/features/home/presentation/screens/home_screen.dart';
 import 'package:user_app/features/home/presentation/widgets/home_header.dart';
@@ -137,7 +139,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
-    expect(find.text(l10n.noSavedAddressesYet), findsOneWidget);
+    expect(find.text(l10n.homeNoAddressLabel), findsOneWidget);
   });
 
   testWidgets('renders each category with its icon', (tester) async {
@@ -218,6 +220,34 @@ void main() {
 
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
     expect(find.text(l10n.noNearbyRestaurantsMessage), findsOneWidget);
+    expect(find.text(l10n.openShopTitle), findsOneWidget);
+
+    await tester.ensureVisible(find.text(l10n.changeDeliveryAddressAction));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.changeDeliveryAddressAction));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AddressListScreen), findsOneWidget);
+  });
+
+  testWidgets('a restaurant card shows its dishes with their prices', (tester) async {
+    await tester.pumpWidget(
+      _harness(
+        restaurants: [
+          buildLocation(
+            previewProducts: [
+              PreviewProductDto(id: 'p-1', name: 'Yassa', price: xof(2500), imageUrl: 'https://img.test/1.png'),
+              PreviewProductDto(id: 'p-2', name: 'Tiep', price: xof(3000), imageUrl: 'https://img.test/2.png'),
+            ],
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Yassa'), findsOneWidget);
+    expect(find.text('2,500 FCFA'), findsOneWidget);
+    expect(find.text('Tiep'), findsOneWidget);
   });
 
   testWidgets('shows a retry button when categories fail to load', (tester) async {

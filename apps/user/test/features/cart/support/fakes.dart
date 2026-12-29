@@ -23,12 +23,12 @@ CartDto buildCart({
   );
 }
 
-CartLineDto buildLine({String id = 'line-1', int quantity = 1, int unitPrice = 2500}) {
+CartLineDto buildLine({String id = 'line-1', String productId = 'p-1', int quantity = 1, int unitPrice = 2500}) {
   const currency = 'XOF';
   final price = MoneyDto(amountMinorUnits: unitPrice, currency: currency);
   return CartLineDto(
     id: id,
-    productId: 'p-1',
+    productId: productId,
     productName: 'Cheeseburger',
     options: const [],
     quantity: quantity,
@@ -85,7 +85,7 @@ class FakeCartRepository implements CartRepository {
       throw error;
     }
     cart = buildCart(
-      lines: [buildLine(quantity: quantity)],
+      lines: [buildLine(productId: productId, quantity: quantity)],
       locationId: locationId,
     );
     return cart;
@@ -99,7 +99,12 @@ class FakeCartRepository implements CartRepository {
       lines: [
         for (final line in cart.lines)
           line.id == lineId
-              ? buildLine(id: line.id, quantity: quantity, unitPrice: line.unitPrice.amountMinorUnits)
+              ? buildLine(
+                  id: line.id,
+                  productId: line.productId,
+                  quantity: quantity,
+                  unitPrice: line.unitPrice.amountMinorUnits,
+                )
               : line,
       ],
     );

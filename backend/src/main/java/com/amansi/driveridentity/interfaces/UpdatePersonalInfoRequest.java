@@ -12,14 +12,14 @@ import java.time.LocalDate;
 public record UpdatePersonalInfoRequest(
     @NotBlank String firstName,
     @NotBlank String lastName,
-    @NotBlank String province,
+    @Nullable String province,
     @NotBlank String city,
     @Nullable LocalDate dateOfBirth,
     @Nullable WorkType workType,
     @Nullable Gender gender) {
 
     DriverPersonalInfo toPersonalInfo() {
-        return new DriverPersonalInfo(firstName, lastName, province, city);
+        return new DriverPersonalInfo(firstName, lastName, province == null || province.isBlank() ? null : province, city);
     }
 
     @Nullable DriverApplicantDetails toApplicantDetails() {

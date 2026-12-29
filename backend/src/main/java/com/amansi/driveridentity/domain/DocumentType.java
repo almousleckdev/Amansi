@@ -21,9 +21,9 @@ public enum DocumentType {
     public boolean requiredFor(@Nullable VehicleType vehicleType) {
         return switch (this) {
             case PROFILE_PHOTO, NATIONAL_ID_FRONT, NATIONAL_ID_BACK -> true;
-            case LICENSE_FRONT, LICENSE_BACK -> vehicleType != VehicleType.BICYCLE;
-            case VEHICLE_REGISTRATION -> vehicleType != null && vehicleType != VehicleType.BICYCLE;
-            case COMMERCIAL_PERMIT, INSURANCE, HEALTH_CERTIFICATE -> false;
+            case LICENSE_FRONT -> vehicleType != VehicleType.BICYCLE;
+            case VEHICLE_REGISTRATION -> vehicleType == VehicleType.CAR;
+            case LICENSE_BACK, COMMERCIAL_PERMIT, INSURANCE, HEALTH_CERTIFICATE -> false;
         };
     }
 

@@ -15,7 +15,11 @@ class RiderApplicationNotifier extends AutoDisposeFamilyNotifier<RiderApplicatio
     state = state.copyWith(uploadingDocument: type, clearError: true);
     try {
       final url = await _repository.uploadDocument(type, filePath, arg);
-      state = state.copyWith(uploadedUrls: {...state.uploadedUrls, type: url}, clearUploading: true);
+      state = state.copyWith(
+        uploadedUrls: {...state.uploadedUrls, type: url},
+        pickedPaths: {...state.pickedPaths, type: filePath},
+        clearUploading: true,
+      );
     } on ApiException catch (error) {
       state = state.copyWith(clearUploading: true, error: error);
     } catch (_) {

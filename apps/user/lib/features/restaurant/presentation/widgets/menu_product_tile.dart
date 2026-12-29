@@ -3,15 +3,25 @@ import 'package:flutter/material.dart';
 import '../../data/menu_product_dto.dart';
 
 class MenuProductTile extends StatelessWidget {
-  const MenuProductTile({super.key, required this.product, required this.localeName, required this.onTap});
+  const MenuProductTile({
+    super.key,
+    required this.product,
+    required this.localeName,
+    required this.onTap,
+    this.action,
+    this.inCart = false,
+  });
 
-  static const _imageSize = 64.0;
-  static const _imageRadius = 10.0;
-  static const _addButtonSize = 26.0;
+  static const imageSize = 88.0;
+  static const addButtonSize = 32.0;
+  static const _radius = 16.0;
+  static const _imageRadius = 12.0;
 
   final MenuProductDto product;
   final String localeName;
   final VoidCallback? onTap;
+  final Widget? action;
+  final bool inCart;
 
   @override
   Widget build(BuildContext context) {
@@ -20,50 +30,61 @@ class MenuProductTile extends StatelessWidget {
       opacity: onTap == null ? 0.5 : 1,
       child: AmansiTappable(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.s + 4, vertical: AmansiSpacing.s + 2),
+        child: Container(
+          padding: const EdgeInsets.all(AmansiSpacing.s + 2),
+          decoration: BoxDecoration(
+            color: AmansiColors.surface,
+            borderRadius: BorderRadius.circular(_radius),
+            border: Border.all(color: inCart ? AmansiColors.primary : AmansiColors.shimmerBase, width: 1.2),
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AmansiImageTile(url: product.firstImageUrl, size: _imageSize, borderRadius: _imageRadius),
+              AmansiImageTile(
+                url: product.firstImageUrl,
+                size: imageSize,
+                placeholder: AmansiIcons.restaurant,
+                borderRadius: _imageRadius,
+              ),
               const SizedBox(width: AmansiSpacing.s + 2),
               Expanded(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: _imageSize),
+                  constraints: const BoxConstraints(minHeight: imageSize),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        product.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
-                      ),
-                      if (description != null) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          description,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: AmansiColors.textMuted, fontSize: 11.5, height: 1.25),
-                        ),
-                      ],
-                      const SizedBox(height: AmansiSpacing.xs),
-                      Row(
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: AlignmentDirectional.centerStart,
-                              child: Text(
-                                product.price.format(localeName),
-                                maxLines: 1,
-                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
-                              ),
-                            ),
+                          Text(
+                            product.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, height: 1.25),
                           ),
-                          AmansiAddButton(onPressed: onTap, diameter: _addButtonSize, iconSize: 16, outlined: true),
+                          if (description != null) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              description,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: AmansiColors.textMuted, fontSize: 12),
+                            ),
+                          ],
+                          const SizedBox(height: 2),
+                          Text(
+                            product.price.format(localeName),
+                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                          ),
                         ],
+                      ),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: action ?? AmansiAddButton(onPressed: onTap, diameter: addButtonSize, iconSize: 18),
+                        ),
                       ),
                     ],
                   ),

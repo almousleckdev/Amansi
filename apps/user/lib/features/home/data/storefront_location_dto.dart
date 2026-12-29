@@ -1,5 +1,7 @@
+import '../../../core/json/json_list_reader.dart';
 import '../../reviews/data/rating_summary_dto.dart';
 import 'day_hours_dto.dart';
+import 'preview_product_dto.dart';
 
 class StorefrontLocationDto {
   const StorefrontLocationDto({
@@ -21,6 +23,7 @@ class StorefrontLocationDto {
     this.distanceMeters,
     required this.canOrder,
     this.cannotOrderReason,
+    this.previewProducts = const [],
   });
 
   final String id;
@@ -41,6 +44,7 @@ class StorefrontLocationDto {
   final double? distanceMeters;
   final bool canOrder;
   final String? cannotOrderReason;
+  final List<PreviewProductDto> previewProducts;
 
   factory StorefrontLocationDto.fromJson(Map<String, dynamic> json) {
     final business = json['business'] as Map<String, dynamic>;
@@ -65,6 +69,9 @@ class StorefrontLocationDto {
       acceptsBookings: json['acceptsBookings'] as bool? ?? false,
       canOrder: json['canOrder'] as bool,
       cannotOrderReason: json['cannotOrderReason'] as String?,
+      previewProducts: json['previewProducts'] == null
+          ? const []
+          : readObjectList(json['previewProducts'], PreviewProductDto.fromJson),
     );
   }
 }

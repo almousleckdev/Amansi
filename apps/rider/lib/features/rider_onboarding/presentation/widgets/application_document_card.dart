@@ -2,76 +2,78 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../profile/presentation/widgets/document_label.dart';
-import 'application_document_slot.dart';
+import 'application_document_preview.dart';
 
 class ApplicationDocumentCard extends StatelessWidget {
   const ApplicationDocumentCard({
     super.key,
-    required this.title,
+    required this.type,
     required this.icon,
-    required this.types,
-    required this.uploadedTypes,
-    required this.uploadingType,
+    required this.url,
+    required this.pickedPath,
+    required this.uploading,
     required this.missingLabel,
     required this.missingIsProblem,
-    required this.onUpload,
+    required this.onTap,
   });
 
-  final String title;
+  final String type;
   final AmansiIconData icon;
-  final List<String> types;
-  final Set<String> uploadedTypes;
-  final String? uploadingType;
+  final String? url;
+  final String? pickedPath;
+  final bool uploading;
   final String missingLabel;
   final bool missingIsProblem;
-  final ValueChanged<String>? onUpload;
+  final VoidCallback? onTap;
 
-  bool get _complete => uploadedTypes.containsAll(types);
+  bool get _uploaded => url != null;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final upload = onUpload;
-    return Container(
-      padding: const EdgeInsets.all(AmansiSpacing.s + AmansiSpacing.xs),
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(AmansiColors.accent.withValues(alpha: 0.15), AmansiColors.surface),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          for (final (index, type) in types.indexed) ...[
-            ApplicationDocumentSlot(
-              key: ValueKey('document_$type'),
-              icon: icon,
-              label: DocumentLabel.of(l10n, type),
-              caption: types.length == 1 ? null : (index == 0 ? l10n.documentFrontSide : l10n.documentBackSide),
-              uploaded: uploadedTypes.contains(type),
-              uploading: uploadingType == type,
-              onTap: upload == null ? null : () => upload(type),
-            ),
-            const SizedBox(width: AmansiSpacing.s + AmansiSpacing.xs),
-          ],
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AmansiColors.textPrimary),
+    final title = DocumentLabel.of(l10n, type);
+    final status = _uploaded ? l10n.resubmitDocumentUploaded : missingLabel;
+    return Semantics(
+      button: true,
+      label: '$title, $status',
+      excludeSemantics: true,
+      onTap: onTap,
+      child: AmansiTappable(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(AmansiSpacing.s + AmansiSpacing.xs),
+          decoration: BoxDecoration(color: AmansiColors.surface, borderRadius: BorderRadius.circular(12)),
+          child: Row(
+            children: [
+              ApplicationDocumentPreview(icon: icon, url: url, pickedPath: pickedPath, uploading: uploading),
+              const SizedBox(width: AmansiSpacing.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AmansiColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      status,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: missingIsProblem && !_uploaded ? AmansiColors.danger : AmansiColors.textMuted,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  _complete ? l10n.resubmitDocumentUploaded : missingLabel,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: missingIsProblem && !_complete ? AmansiColors.danger : AmansiColors.textMuted,
-                  ),
-                ),
-              ],
-            ),
+              ),
+              AmansiIcon(_uploaded ? AmansiIcons.edit : AmansiIcons.add, color: AmansiColors.primary, size: 20),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
