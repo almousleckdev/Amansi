@@ -83,6 +83,10 @@ final class FirebaseMessageFactory {
     private static Message toIos(String token, PushMessage message) {
         var ringing = message.kind() == PushAlertKind.RINGING;
         var aps = Aps.builder().setSound(ringing ? IOS_RING_SOUND : IOS_DEFAULT_SOUND);
+        var unread = message.unread();
+        if (unread != null) {
+            aps.setBadge(unread);
+        }
         if (ringing) {
             aps.putCustomData("interruption-level", "time-sensitive");
         }

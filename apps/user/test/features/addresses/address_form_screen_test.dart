@@ -377,4 +377,39 @@ void main() {
 
     expect(repository.addresses.single.recipientGender, RecipientGender.male);
   });
+
+  testWidgets('the fields follow the short order, from the label down to the phone', (tester) async {
+    await tester.pumpWidget(_wrap(FakeAddressRepository()));
+    await tester.pumpAndSettle();
+
+    final reading = [
+      find.text('Home'),
+      find.text('Mr.'),
+      for (final hint in ['Landmark', 'Recipient name', 'City', 'Street', 'Neighborhood', 'Recipient phone'])
+        find.widgetWithText(TextField, hint),
+    ].map(tester.getTopLeft).map((place) => place.dy * 1000 + place.dx).toList();
+
+    expect(reading, [...reading]..sort());
+    expect(find.widgetWithText(TextField, 'Building, floor, door'), findsNothing);
+  });
+
+  testWidgets('the building and the instructions open on demand', (tester) async {
+    await tester.pumpWidget(_wrap(FakeAddressRepository()));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Add building or instructions'));
+    await tester.tap(find.text('Add building or instructions'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(TextField, 'Building, floor, door'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Delivery instructions'), findsOneWidget);
+  });
+
+  testWidgets('saved instructions are shown when editing', (tester) async {
+    final existing = buildAddress(deliveryNote: 'Call at the gate');
+    await tester.pumpWidget(_wrap(FakeAddressRepository(), screen: AddressFormScreen(existing: existing)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Call at the gate'), findsOneWidget);
+  });
 }

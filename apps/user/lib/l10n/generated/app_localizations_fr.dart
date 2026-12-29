@@ -372,6 +372,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get clearFiltersAction => 'Effacer les filtres';
 
   @override
+  String get addressMoreDetailsAction => 'Ajouter bâtiment ou instructions';
+
+  @override
+  String itemChooseFirst(String group) {
+    return 'Choisissez : $group';
+  }
+
+  @override
+  String get exploreRankingTitle => 'Les mieux notés près de vous';
+
+  @override
+  String get exploreDiscoverTitle => 'À découvrir';
+
+  @override
   String get exploreTitle => 'Explorer';
 
   @override

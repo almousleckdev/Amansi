@@ -61,6 +61,7 @@ void main() {
 
     expect(find.text('Outgoing call'), findsOneWidget);
     expect(find.text('Answered · 1:32'), findsOneWidget);
+    expect(find.text('Call again'), findsNothing);
     expect(find.text('Appel vocal'), findsNothing);
     expect(find.text('Call back'), findsNothing);
   });
@@ -80,7 +81,10 @@ void main() {
 
     expect(find.text('Appel sortant'), findsOneWidget);
     expect(find.text('Sans réponse'), findsOneWidget);
-    expect(find.text('Rappeler'), findsNothing);
+    await tester.tap(find.text('Appel sortant'));
+    expect(calls.called, ['c-1']);
+    await tester.tap(find.text('Rappeler'));
+    expect(calls.called, ['c-1', 'c-1']);
   });
 
   testWidgets('the call button appears only when calls are possible', (tester) async {

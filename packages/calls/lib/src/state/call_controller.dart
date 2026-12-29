@@ -52,6 +52,8 @@ class CallController extends Notifier<CallState?> {
   bool _joining = false;
   bool _joined = false;
   bool _audioDown = false;
+  bool _hearsTheOther = false;
+  Future<CallJoinKey?>? _waitingRoom;
   DateTime? _joinedAt;
   String? _waiting;
   bool _disposed = false;
@@ -118,6 +120,7 @@ class CallController extends Notifier<CallState?> {
       if (other != null) await _phone.end(other);
       await _phone.showOutgoing(call.id, name: name);
       _apply(call);
+      if (_isCurrent(call.id) && call.status == CallStatus.ringing) _waitingRoom = _waitInTheRoom(call.id);
       return null;
     } on CallApiException catch (failure) {
       if (_disposed || !identical(state, opened)) return null;
@@ -164,9 +167,27 @@ class CallController extends Notifier<CallState?> {
 
   void onLive(CallLiveEvent event) {
     if (_isCurrent(event.callId)) {
+      if (event.status == CallStatus.connecting) _othersAnswer();
       unawaited(_refresh(event.callId));
     } else if (event.status == CallStatus.ringing) {
       ring(event.callId);
+    }
+  }
+
+  void _othersAnswer() {
+    final call = _call;
+    if (call == null || !call.outgoing || call.status != CallStatus.ringing) return;
+    state = state!.copyWith(stage: CallStage.connecting);
+    unawaited(_quietly(_tone.stop));
+    unawaited(_join(call));
+  }
+
+  Future<CallJoinKey?> _waitInTheRoom(String callId) async {
+    try {
+      final key = await _api.joinKey(callId);
+      return _isCurrent(callId) && !_joined && !_joining && await _audio.connect(key) ? key : null;
+    } on Exception {
+      return null;
     }
   }
 
@@ -225,6 +246,8 @@ class CallController extends Notifier<CallState?> {
     _joined = false;
     _joining = false;
     _audioDown = false;
+    _hearsTheOther = false;
+    _waitingRoom = null;
     state = opened;
   }
 
@@ -246,8 +269,7 @@ class CallController extends Notifier<CallState?> {
     }
     if (!_isCurrent(callId)) return;
     unawaited(_warmUp());
-    await onAllowed?.call();
-    if (!_isCurrent(callId)) return;
+    if (onAllowed != null) unawaited(_quietly(onAllowed));
     try {
       final call = await callAttempts(() => _api.accept(callId), until: () => !_isCurrent(callId));
       _apply(call);
@@ -287,8 +309,8 @@ class CallController extends Notifier<CallState?> {
     }
     _check?.cancel();
     final wait = switch (state!.stage) {
-      CallStage.connected => checkEveryWhileTalking,
-      CallStage.connecting => checkEveryWhileConnecting,
+      CallStage.connected when _call?.status == CallStatus.connected => checkEveryWhileTalking,
+      CallStage.connecting || CallStage.connected => checkEveryWhileConnecting,
       _ => checkEvery,
     };
     _check = Timer(wait, () => _refresh(callId));
@@ -326,6 +348,7 @@ class CallController extends Notifier<CallState?> {
     CallStatus.ringing when call.outgoing => CallStage.ringing,
     CallStatus.ringing => _answered ? CallStage.connecting : CallStage.incoming,
     CallStatus.connected => call.reconnecting || _audioDown ? CallStage.reconnecting : CallStage.connected,
+    CallStatus.connecting when _hearsTheOther => _audioDown ? CallStage.reconnecting : CallStage.connected,
     CallStatus.connecting || CallStatus.ended => CallStage.connecting,
   };
 
@@ -356,7 +379,9 @@ class CallController extends Notifier<CallState?> {
     if (_joined || _joining) return;
     _joining = true;
     try {
-      final CallJoinKey key = call.joinKey ?? await _api.joinKey(call.id);
+      final waitingRoom = _waitingRoom;
+      _waitingRoom = null;
+      final CallJoinKey key = call.joinKey ?? await waitingRoom ?? await _api.joinKey(call.id);
       if (!_isCurrent(call.id)) return;
       await _audio.join(key, muted: state!.muted, speaker: state!.speaker);
       if (_isCurrent(call.id)) {
@@ -375,11 +400,18 @@ class CallController extends Notifier<CallState?> {
   void _onAudio(CallAudioState audio) {
     final callId = state?.callId;
     if (!_busy || callId == null) return;
-    _audioDown = audio != CallAudioState.joined;
+    _audioDown = audio == CallAudioState.reconnecting || audio == CallAudioState.lost;
     final dropped = audio == CallAudioState.lost;
     if (dropped) _joined = false;
+    if (audio == CallAudioState.heard) _hearsTheOther = true;
     final call = _call;
-    if (call != null) state = state!.copyWith(stage: _stageOf(call));
+    if (call != null) {
+      final stage = _stageOf(call);
+      state = state!.copyWith(
+        stage: stage,
+        connectedAt: state!.connectedAt ?? (stage == CallStage.connected ? _now : null),
+      );
+    }
     if (dropped && _now.difference(_joinedAt ?? _now) < checkEvery) {
       _checkAgainLater(callId);
     } else {

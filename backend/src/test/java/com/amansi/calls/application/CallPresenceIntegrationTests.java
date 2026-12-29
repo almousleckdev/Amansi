@@ -148,13 +148,14 @@ class CallPresenceIntegrationTests extends CallTestBase {
     }
 
     @Test
-    void aCallNeverAnsweredHasNoRoomToClose() throws Exception {
+    void theRoomWhereTheCallerWaitedIsClosedToo() throws Exception {
         var callId = startedBy(customer);
+        act(customer, callId, "join-key");
         act(customer, callId, "hang-up");
 
         roomJob.runOnce();
 
-        assertThat(rooms.wasClosed(callId)).isFalse();
+        assertThat(rooms.wasClosed(callId)).isTrue();
     }
 
     @Test

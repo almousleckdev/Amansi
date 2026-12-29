@@ -8,6 +8,7 @@ class FakeCallRoom implements CallRoom {
   final bool fails;
   final Completer<void>? microphoneGate;
   final Completer<void>? openGate;
+  bool isOpen = false;
   bool microphone = false;
   bool wasHeard = false;
   bool closed = false;
@@ -19,7 +20,11 @@ class FakeCallRoom implements CallRoom {
   Future<void> open(CallJoinKey key) async {
     await openGate?.future;
     if (fails) throw Exception('no room');
+    isOpen = true;
   }
+
+  @override
+  Future<void> warmMicrophone() async {}
 
   @override
   Future<void> setMicrophone(bool open) async {

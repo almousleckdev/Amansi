@@ -816,10 +816,10 @@ Rules:
 - At most 5 calls per 10 minutes per person and conversation (`429`). Repeating a start with the same client call id returns the same call.
 - The end of the order ends a live call at once. A finished call is written once into the conversation, in the same transaction.
 - Calls are erased with the account of either person.
-- An accepted call has one LiveKit room, named after the call, for two people. A join key opens that room only, for one person's microphone, for 60 seconds, and at most 10 are given per minute. A key is never given while the call rings or after it ends (`409 CALL_NOT_JOINABLE`).
+- An accepted call has one LiveKit room, named after the call, for two people. A join key opens that room only, for one person's microphone, for 60 seconds, and at most 10 are given per minute. While the call rings only the caller may get a key, and the app keeps the caller's microphone closed until the call is answered, so that the sound starts at once. The called person gets a key only after answering, and nobody gets one after the end (`409 CALL_NOT_JOINABLE`).
 - A LiveKit event is only a hint: the backend asks LiveKit who is in the room and decides. The 180 seconds count from the moment the second person reached the room, usually a moment before both have sound.
 - When the backend learns that somebody is missing, the call ends after 20 seconds without them (`CONNECTION_LOST`). A short network cut does not end it.
-- Every end closes the room; while LiveKit does not answer, the backend tries again every 5 seconds. When LiveKit did not answer while a room was being opened, the close is sent 10 seconds later, in case the room was created late. The people are free at once.
+- Every end closes the room, also when nobody answered, because the caller may have waited there; while LiveKit does not answer, the backend tries again every 5 seconds. When LiveKit did not answer while a room was being opened, the close is sent 10 seconds later, in case the room was created late. The people are free at once.
 - An account rings on one phone, the last one that registered it (`notifications.call_device`). It rings only while the sign-in it was registered with is the current one, so a phone that was signed out, or replaced by a sign-in on another phone, stops ringing at once. Without such a phone the start answers `409 CALL_NOT_SUPPORTED`, and the attempt is not counted as a call.
 - Ringing starts after the call is stored, by a push (Android: Firebase data message; iPhone: Apple VoIP push sent directly by the backend) and by a live update. A push holds only its type, the call id and the end of the ringing. A call that is already over is not rung.
 - When a call ends before an answer, the other phone is told by the live update, and an Android phone also by a push. An iPhone gets no stop push, because Apple requires every VoIP push to show a call.
@@ -835,6 +835,7 @@ In the apps:
 - The caller hears a ringback tone until the call is answered or ends. An Android phone rings with our own sound, an iPhone with the sound of Apple's call screen.
 - The app registers the phone for calls again each time it is opened, so a new sign-in does not leave a person unreachable.
 - After a call nobody answered, or that failed, the rider app offers Naddina Support for 10 seconds.
+- A missed call sends a push to the called person when they are not in the app (`MISSED_CALL`); tapping it opens the conversation. There, every call that was not answered can be tapped to call again, in both directions, while calls are still allowed for that order.
 - The screen has mute, speaker and hang up, tells the person 15 seconds before the limit, and cannot be hidden while the call runs. Voice messages neither play nor record during a call.
 
 - The call button never opens the phone by itself. When a call in the app is not possible, the person is asked first whether to call with the phone.

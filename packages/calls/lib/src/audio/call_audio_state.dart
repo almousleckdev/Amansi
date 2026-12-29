@@ -1,1 +1,1 @@
-enum CallAudioState { joined, reconnecting, lost }
+enum CallAudioState { joined, heard, reconnecting, lost }

@@ -29,9 +29,7 @@ class CallRecorder {
         calls.update(after);
         announcer.changed(after);
         if (!after.isLive()) {
-            if (after.hadRoom()) {
-                calls.scheduleRoomClose(after.id(), after.endedAt());
-            }
+            calls.scheduleRoomClose(after.id(), after.endedAt());
             history.append(new CallLogEntry(
                 after.conversationId(), ConversationSides.of(after.caller()), after.caller().id(),
                 after.outcome(), after.duration().orElse(null)));

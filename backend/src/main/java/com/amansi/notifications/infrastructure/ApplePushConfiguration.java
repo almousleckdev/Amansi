@@ -1,6 +1,8 @@
 package com.amansi.notifications.infrastructure;
 
 import com.amansi.notifications.domain.IphoneCallPush;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import tools.jackson.databind.ObjectMapper;
@@ -11,12 +13,18 @@ import java.time.Duration;
 @Configuration
 class ApplePushConfiguration {
 
+    private static final Logger LOG = LoggerFactory.getLogger(ApplePushConfiguration.class);
     private static final Duration TIMEOUT = Duration.ofSeconds(5);
 
     @Bean
     IphoneCallPush iphoneCallPush(ApplePushProperties properties, ObjectMapper json, Clock clock) {
         return properties.settings()
             .<IphoneCallPush>map(settings -> new ApplePushClient(properties, new ApplePushTokens(settings, clock), json, TIMEOUT))
-            .orElseGet(UnavailableIphoneCallPush::new);
+            .orElseGet(this::withoutSettings);
+    }
+
+    private IphoneCallPush withoutSettings() {
+        LOG.warn("iPhones cannot be called: AMANSI_APNS_KEY, AMANSI_APNS_KEY_ID and AMANSI_APNS_TEAM_ID are not set");
+        return new UnavailableIphoneCallPush();
     }
 }

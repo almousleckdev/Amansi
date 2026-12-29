@@ -62,7 +62,7 @@ public class CallRoomService {
         if (!mayAskForAKey(actor, callId)) {
             throw new RateLimitedException("too many attempts to join this call, please wait a moment");
         }
-        if (!service.get(actor, callId).call().isJoinable()) {
+        if (!service.get(actor, callId).call().expire(clock.instant()).isJoinableBy(actor)) {
             throw new CallNotJoinableException();
         }
         try {
@@ -73,7 +73,7 @@ public class CallRoomService {
         }
         var current = service.get(actor, callId);
         closeWhenOver(current, Duration.ZERO);
-        if (!current.call().isJoinable()) {
+        if (!current.call().isJoinableBy(actor)) {
             throw new CallNotJoinableException();
         }
         return rooms.joinKey(callId, actor.role());

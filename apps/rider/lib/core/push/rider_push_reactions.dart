@@ -21,7 +21,7 @@ class RiderPushReactions {
   bool shouldDisplay(PushTap push) {
     if (push.type == RiderPushTypes.newOffer) return false;
     final conversationId = push.conversationId;
-    if (push.type != RiderPushTypes.chatMessage || conversationId == null) return true;
+    if (!RiderPushTypes.isAboutAConversation(push.type) || conversationId == null) return true;
     return !ref.exists(conversationProvider(conversationId));
   }
 
@@ -38,7 +38,7 @@ class RiderPushReactions {
     onArrival(push);
     if (!context.mounted) return;
     final conversationId = push.conversationId;
-    if (push.type == RiderPushTypes.chatMessage && conversationId != null) {
+    if (RiderPushTypes.isAboutAConversation(push.type) && conversationId != null) {
       ChatNavigation.openConversation(context, conversationId);
       return;
     }

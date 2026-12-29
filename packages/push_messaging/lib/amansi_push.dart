@@ -1,6 +1,7 @@
 export 'src/alert_details.dart';
 export 'src/alert_payload.dart';
 export 'src/alert_presenter.dart';
+export 'src/app_icon.dart';
 export 'src/chat_alert_text.dart';
 export 'src/firebase_push_gateway.dart';
 export 'src/local_alert_presenter.dart';
@@ -11,3 +12,4 @@ export 'src/push_tap.dart';
 export 'src/push_token_api.dart';
 export 'src/push_listener.dart';
 export 'src/ring_in_background.dart';
+export 'src/unread_on_app_icon.dart';

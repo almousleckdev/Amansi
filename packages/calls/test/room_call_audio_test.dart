@@ -82,4 +82,48 @@ void main() {
     await expectLater(audio.join(key, muted: false, speaker: false), throwsException);
     expect(broken.closed, isTrue);
   });
+
+  test('waiting in the room keeps the microphone closed until the call is answered', () async {
+    expect(await audio.connect(key), isTrue);
+    expect(rooms.single.isOpen, isTrue);
+    expect(rooms.single.wasHeard, isFalse);
+
+    await audio.join(key, muted: false, speaker: true);
+    expect(rooms, hasLength(1));
+    expect(rooms.single.microphone, isTrue);
+    expect(sound.actions, contains('speaker:true'));
+  });
+
+  test('an answer that comes while the waiting room still opens uses that room', () async {
+    final gate = openGate = Completer<void>();
+    unawaited(audio.connect(key));
+    final join = audio.join(key, muted: false, speaker: false);
+    await pumpEventQueue();
+    gate.complete();
+    await join;
+    expect(rooms, hasLength(1));
+    expect(rooms.single.microphone, isTrue);
+  });
+
+  test('when the waiting room fails the call joins a new one', () async {
+    final made = [FakeCallRoom(fails: true), FakeCallRoom()];
+    var next = 0;
+    final audio = RoomCallAudio(sound: sound, createRoom: () => made[next++]);
+    expect(await audio.connect(key), isFalse);
+    await audio.join(key, muted: false, speaker: false);
+    expect(made.first.closed, isTrue);
+    expect(made.last.microphone, isTrue);
+  });
+
+  test('leaving the waiting room during the answer never opens the microphone', () async {
+    final gate = openGate = Completer<void>();
+    unawaited(audio.connect(key));
+    final join = audio.join(key, muted: false, speaker: false);
+    await pumpEventQueue();
+    await audio.leave();
+    gate.complete();
+    await join;
+    expect(rooms, hasLength(1));
+    expect(rooms.single.wasHeard, isFalse);
+  });
 }

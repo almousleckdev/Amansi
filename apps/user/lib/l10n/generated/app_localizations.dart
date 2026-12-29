@@ -770,6 +770,30 @@ abstract class AppLocalizations {
   /// **'Effacer les filtres'**
   String get clearFiltersAction;
 
+  /// No description provided for @addressMoreDetailsAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter bâtiment ou instructions'**
+  String get addressMoreDetailsAction;
+
+  /// No description provided for @itemChooseFirst.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez : {group}'**
+  String itemChooseFirst(String group);
+
+  /// No description provided for @exploreRankingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les mieux notés près de vous'**
+  String get exploreRankingTitle;
+
+  /// No description provided for @exploreDiscoverTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À découvrir'**
+  String get exploreDiscoverTitle;
+
   /// No description provided for @exploreTitle.
   ///
   /// In fr, this message translates to:

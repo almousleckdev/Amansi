@@ -74,50 +74,55 @@ class RiderShell extends ConsumerWidget {
       if (signedIn && previous != next) _refreshTab(ref, next);
     });
     final reactions = RiderPushReactions(context: context, ref: ref);
-    return PushListener(
-      enabled: signedIn && pushAllowed,
-      presenter: ref.watch(alertPresenterProvider),
-      shouldDisplay: reactions.shouldDisplay,
-      registration: ref.watch(pushRegistrationProvider),
-      onArrival: reactions.onArrival,
-      onTap: reactions.onTap,
-      child: ChatConnectionScope(
-        enabled: signedIn,
-        child: CallPermissionPrompt(
-          child: _withSignedInAlerts(
-            signedIn: signedIn,
-            rings: pushAllowed,
-            child: Scaffold(
-              body: IndexedStack(
-                index: tab.index,
-                children: signedIn
-                    ? [const HomeScreen(), const OrdersScreen(), const EarningsScreen(), const ProfileScreen()]
-                    : [
-                        const GuestHomeScreen(),
-                        GuestSignInTab(
-                          pageTitle: l10n.ordersTabLabel,
-                          icon: AmansiIcons.deliveries,
-                          title: l10n.guestOrdersTitle,
-                          message: l10n.guestOrdersMessage,
-                        ),
-                        GuestSignInTab(
-                          pageTitle: l10n.earningsTabLabel,
-                          icon: AmansiIcons.wallet,
-                          title: l10n.guestEarningsTitle,
-                          message: l10n.guestEarningsMessage,
-                        ),
-                        const GuestProfileScreen(),
-                      ],
-              ),
-              bottomNavigationBar: AmansiNavBar(
-                currentIndex: tab.index,
-                onTap: (index) => ref.read(riderTabProvider.notifier).state = RiderTab.values[index],
-                items: [
-                  AmansiNavItem(icon: AmansiIcons.home, label: l10n.homeTabLabel),
-                  AmansiNavItem(icon: AmansiIcons.deliveries, label: l10n.ordersTabLabel),
-                  AmansiNavItem(icon: AmansiIcons.wallet, label: l10n.earningsTabLabel),
-                  AmansiNavItem(icon: AmansiIcons.profile, label: l10n.profileTabLabel),
-                ],
+    final unread = signedIn ? ref.watch(unreadCountProvider).valueOrNull : 0;
+    final unreadChats = signedIn ? ref.watch(chatUnreadProvider).valueOrNull : 0;
+    return UnreadOnAppIcon(
+      count: unread == null || unreadChats == null ? null : unread + unreadChats,
+      child: PushListener(
+        enabled: signedIn && pushAllowed,
+        presenter: ref.watch(alertPresenterProvider),
+        shouldDisplay: reactions.shouldDisplay,
+        registration: ref.watch(pushRegistrationProvider),
+        onArrival: reactions.onArrival,
+        onTap: reactions.onTap,
+        child: ChatConnectionScope(
+          enabled: signedIn,
+          child: CallPermissionPrompt(
+            child: _withSignedInAlerts(
+              signedIn: signedIn,
+              rings: pushAllowed,
+              child: Scaffold(
+                body: IndexedStack(
+                  index: tab.index,
+                  children: signedIn
+                      ? [const HomeScreen(), const OrdersScreen(), const EarningsScreen(), const ProfileScreen()]
+                      : [
+                          const GuestHomeScreen(),
+                          GuestSignInTab(
+                            pageTitle: l10n.ordersTabLabel,
+                            icon: AmansiIcons.deliveries,
+                            title: l10n.guestOrdersTitle,
+                            message: l10n.guestOrdersMessage,
+                          ),
+                          GuestSignInTab(
+                            pageTitle: l10n.earningsTabLabel,
+                            icon: AmansiIcons.wallet,
+                            title: l10n.guestEarningsTitle,
+                            message: l10n.guestEarningsMessage,
+                          ),
+                          const GuestProfileScreen(),
+                        ],
+                ),
+                bottomNavigationBar: AmansiNavBar(
+                  currentIndex: tab.index,
+                  onTap: (index) => ref.read(riderTabProvider.notifier).state = RiderTab.values[index],
+                  items: [
+                    AmansiNavItem(icon: AmansiIcons.home, label: l10n.homeTabLabel),
+                    AmansiNavItem(icon: AmansiIcons.deliveries, label: l10n.ordersTabLabel),
+                    AmansiNavItem(icon: AmansiIcons.wallet, label: l10n.earningsTabLabel),
+                    AmansiNavItem(icon: AmansiIcons.profile, label: l10n.profileTabLabel),
+                  ],
+                ),
               ),
             ),
           ),

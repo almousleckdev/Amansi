@@ -199,9 +199,15 @@ class VoiceCallTests {
     }
 
     @Test
-    void onlyAnAnsweredCallHadARoom() {
-        assertThat(ringing.hangUp(caller, at(3)).hadRoom()).isFalse();
-        assertThat(connecting.hangUp(caller, at(7)).hadRoom()).isTrue();
+    void theCallerMayWaitInTheRoomWhileItRings() {
+        assertThat(ringing.isJoinableBy(caller)).isTrue();
+        assertThat(ringing.isJoinableBy(callee)).isFalse();
+        assertThat(connecting.isJoinableBy(callee)).isTrue();
+        assertThat(ringing.hangUp(caller, at(3)).isJoinableBy(caller)).isFalse();
+    }
+
+    @Test
+    void bothMayJoinOnlyAnAnsweredCallThatIsNotOver() {
         assertThat(ringing.isJoinable()).isFalse();
         assertThat(connecting.isJoinable()).isTrue();
         assertThat(connected.isJoinable()).isTrue();

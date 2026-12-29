@@ -7,6 +7,7 @@ import '../models/call_join_key.dart';
 class FakeCallAudio implements CallAudio {
   final _states = StreamController<CallAudioState>.broadcast(sync: true);
   final List<String> joined = [];
+  final List<String> waiting = [];
   bool open = false;
   bool muted = false;
   bool speaker = false;
@@ -20,6 +21,12 @@ class FakeCallAudio implements CallAudio {
 
   @override
   Future<void> prepare() async => preparations++;
+
+  @override
+  Future<bool> connect(CallJoinKey key) async {
+    waiting.add(key.token);
+    return true;
+  }
 
   @override
   Future<void> join(CallJoinKey key, {required bool muted, required bool speaker}) async {

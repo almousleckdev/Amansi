@@ -91,6 +91,8 @@ class EnglishChatStrings extends ChatStrings {
   @override
   String get callBack => 'Call back';
   @override
+  String get callAgain => 'Call again';
+  @override
   String get outgoingCall => 'Outgoing call';
   @override
   String get incomingCall => 'Incoming call';

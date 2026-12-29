@@ -35,4 +35,9 @@ class ChatPushNotifierAdapter implements ChatPushNotifier {
             LOG.info("chat push skipped, {} {} was already notified in the last {}s", recipient.role(), recipient.id(), QUIET_PERIOD.toSeconds());
         }
     }
+
+    @Override
+    public void missedCall(Party recipient, UUID conversationId) {
+        push.missedCall(recipient.id(), conversationId);
+    }
 }

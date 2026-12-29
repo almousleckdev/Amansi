@@ -53,6 +53,8 @@ abstract class ChatStrings {
   String get noOrderToChat;
   String get call;
   String get callBack;
+
+  String get callAgain;
   String get outgoingCall;
   String get incomingCall;
   String get missedCall;

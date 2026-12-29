@@ -6,6 +6,8 @@ abstract interface class CallAudio {
 
   Future<void> prepare();
 
+  Future<bool> connect(CallJoinKey key);
+
   Future<void> join(CallJoinKey key, {required bool muted, required bool speaker});
 
   Future<void> setMuted(bool muted);

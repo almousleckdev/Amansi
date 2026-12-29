@@ -6,6 +6,8 @@ import 'package:user_app/app/shell_providers.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/core/widgets/error_retry_view.dart';
 import 'package:user_app/features/explore/presentation/screens/explore_screen.dart';
+import 'package:user_app/features/explore/presentation/widgets/explore_photo_wall.dart';
+import 'package:user_app/features/explore/presentation/widgets/explore_ranking.dart';
 import 'package:user_app/features/home/data/storefront_location_dto.dart';
 import 'package:user_app/features/reviews/data/rating_summary_dto.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
@@ -65,7 +67,7 @@ extension on StorefrontLocationDto {
 }
 
 void main() {
-  testWidgets('lists every restaurant as a card', (tester) async {
+  testWidgets('shows every restaurant on the photo wall', (tester) async {
     await tester.pumpWidget(_harness(FakeStorefrontRepository()..locations = _three()));
     await tester.pumpAndSettle();
 
@@ -197,5 +199,38 @@ void main() {
 
     expect(find.byType(TextField), findsNothing);
     expect(find.byType(AmansiFilterChip), findsNWidgets(5));
+  });
+
+  testWidgets('ranks the best rated places once there are at least two', (tester) async {
+    final places = [
+      ..._three(),
+      buildLocation(id: 'd').copyForTest(name: 'La Terrasse', rating: const RatingSummaryDto(average: 4.9, count: 12)),
+    ];
+    await tester.pumpWidget(_harness(FakeStorefrontRepository()..locations = places));
+    await tester.pumpAndSettle();
+
+    final ranking = find.byType(ExploreRanking);
+    double left(String name) => tester.getTopLeft(find.descendant(of: ranking, matching: find.text(name))).dx;
+    expect(left('La Terrasse'), lessThan(left('Chez Fatou')));
+    expect(find.descendant(of: ranking, matching: find.text('Café Bamako')), findsNothing);
+  });
+
+  testWidgets('no ranking is shown for a single well rated place', (tester) async {
+    await tester.pumpWidget(_harness(FakeStorefrontRepository()..locations = _three()));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ExploreRanking), findsNothing);
+  });
+
+  testWidgets('searching swaps the photo wall for a list of results', (tester) async {
+    await tester.pumpWidget(_harness(FakeStorefrontRepository()..locations = _three()));
+    await tester.pumpAndSettle();
+    expect(find.byType(ExplorePhotoWall), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'bao');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ExplorePhotoWall), findsNothing);
+    expect(find.byType(AmansiRestaurantCard), findsOneWidget);
   });
 }

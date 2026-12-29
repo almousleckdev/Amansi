@@ -361,6 +361,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearFiltersAction => 'Clear filters';
 
   @override
+  String get addressMoreDetailsAction => 'Add building or instructions';
+
+  @override
+  String itemChooseFirst(String group) {
+    return 'Choose: $group';
+  }
+
+  @override
+  String get exploreRankingTitle => 'Top rated near you';
+
+  @override
+  String get exploreDiscoverTitle => 'Places to discover';
+
+  @override
   String get exploreTitle => 'Explore';
 
   @override

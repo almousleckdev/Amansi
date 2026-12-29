@@ -3,7 +3,9 @@ package com.amansi.notifications.application;
 import com.amansi.notifications.domain.DeviceToken;
 import com.amansi.notifications.domain.DeviceTokenRepository;
 import com.amansi.notifications.domain.Notification;
+import com.amansi.notifications.domain.PushMessage;
 import com.amansi.notifications.domain.PushOutcome;
+import com.amansi.notifications.domain.PushPlatform;
 import com.amansi.notifications.domain.PushSender;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,11 +19,13 @@ class PushDispatcher {
     private final DeviceTokenRepository tokens;
     private final PushMessageCatalog catalog;
     private final PushSender sender;
+    private final UnreadCounter unread;
 
-    PushDispatcher(DeviceTokenRepository tokens, PushMessageCatalog catalog, PushSender sender) {
+    PushDispatcher(DeviceTokenRepository tokens, PushMessageCatalog catalog, PushSender sender, UnreadCounter unread) {
         this.tokens = tokens;
         this.catalog = catalog;
         this.sender = sender;
+        this.unread = unread;
     }
 
     void push(Notification notification) {
@@ -38,9 +42,22 @@ class PushDispatcher {
         }
     }
 
+    private PushMessage messageFor(DeviceToken device, Notification notification) {
+        var message = catalog.messageFor(notification, device.locale());
+        if (device.platform() != PushPlatform.IOS) {
+            return message;
+        }
+        try {
+            return message.withUnread(unread.unreadOf(notification.recipientId()));
+        } catch (RuntimeException failure) {
+            LOG.warn("push {} is sent without the unread count", notification.id(), failure);
+            return message;
+        }
+    }
+
     private void pushTo(DeviceToken device, Notification notification) {
         try {
-            var outcome = sender.send(device.token(), device.platform(), catalog.messageFor(notification, device.locale()));
+            var outcome = sender.send(device.token(), device.platform(), messageFor(device, notification));
             LOG.info("push {} to a {} device: {}", notification.type(), device.platform(), outcome);
             if (outcome == PushOutcome.TOKEN_INVALID) {
                 tokens.deleteByToken(device.token());
