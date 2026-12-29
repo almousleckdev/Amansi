@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class CallHarness {
   final FakeCallApi api = FakeCallApi();
   final FakeCallAudio audio = FakeCallAudio();
+  final FakeCallTone tone = FakeCallTone();
   final FakeCallPhone phone = FakeCallPhone();
   final FakeMicrophoneAccess microphone = FakeMicrophoneAccess();
   final FakeTopicConnection connection = FakeTopicConnection();
@@ -17,6 +18,7 @@ class CallHarness {
     ...callTestOverrides(
       api: api,
       audio: audio,
+      tone: tone,
       phone: phone,
       microphone: microphone,
       tokens: tokens,

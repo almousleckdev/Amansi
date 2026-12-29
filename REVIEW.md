@@ -817,6 +817,23 @@ Checks run on 2026-12-28: `packages/calls` 85, `apps/user` 1,027, `apps/rider` 3
 
 Checks run: `flutter test` in `packages/calls`, `apps/rider` (396) and `apps/user` (1,027), all passed; analyzers clean. Not verified: real phones, a real call, the production switches. Calls in the app still need `AMANSI_CALLS_ENABLED=true` on the backend.
 
+### Calls, map movement, address search and notifications (2026-12-28, second pass)
+
+| ID | Severity | Defect | Fix | Regression test |
+|---|---|---|---|---|
+| CALL-102 | High | A person could stay unreachable (`CALL_NOT_SUPPORTED`): the phone was registered once and not again after a new sign-in or a refused registration, and the server log did not say why | The app registers the phone again each time it is opened (`call_registration.dart`); the server logs the reason, without the token (`CallPushService`) | `call_registration_test.dart`, `CallPushServiceTests` |
+| CALL-103 | High | The caller heard nothing while the other phone rang, and Android depended on the phone's own default ringtone | A ringback tone for the caller (`device_call_tone.dart`, `RingbackTone.swift`) and a bundled ringtone (`res/raw/call_ring.wav`) | `call_controller_test.dart` (ringback only) |
+| CALL-104 | High | An answered call could wait up to 20 seconds to be marked connected when the LiveKit webhook did not arrive | Connecting calls are checked with LiveKit every second (`JdbcCallRepository.idsToCheck`), and the app reads the call every second while connecting | `JdbcCallRepositoryIntegrationTests`, `CallRoomJobTests`, `CallTimeoutSchedulingTests` |
+| RT-007 | Medium | The rider icon shook, jumped and flipped, and followed a straight line when no road was known | Small position noise is ignored, a refreshed road no longer moves the icon, the road ends on the exact pin, and the camera moves only when needed (`road_position_controller.dart`, `rider_camera.dart`) | `road_position_controller_test.dart`, `moving_rider_marker_test.dart`, `rider_camera_test.dart` |
+| ADDR-101 | High | An app built without `PLACES_API_KEY` shipped with a dead address search | Release builds stop without the key (`apps/user/tool/require_places_key.sh`, called by Gradle and Xcode), and so does the release workflow | None automated; the script and both release builds were run by hand with and without the key |
+| ADDR-102 | Medium | **Open.** The Places key answers requests that carry no app identity, so a copied key could be used at our cost | Restrict the key in Google Cloud, or move the search behind the backend | None |
+
+After a delivery the server ends a live call and refuses new calls and messages (`CallEndingIntegrationTests`, `CallAuthorizationIntegrationTests`, `ChatLifecycleIntegrationTests`) and stops tracking (`DeliveryTrackingIntegrationTests`). No defect was found there.
+
+"Clear all" in the customer notifications hides them (`cleared_at`, migration V96). The application role keeps no right to delete rows of that table, and deleting the account still erases them.
+
+Not verified: real phones, a real call, the sound of the tones, and the production settings (Apple push keys, LiveKit webhook, road provider).
+
 ### Scheduled jobs share one thread (2026-12-28)
 
 | ID | Severity | Defect | Planned fix | Status |

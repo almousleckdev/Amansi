@@ -106,6 +106,8 @@ Limits: at most 20 subscriptions per socket session and 16 KB per frame (already
 
 | Situation | Behaviour |
 |---|---|
+| The position moves by less than 5 m, or slightly backwards on the road | Both apps keep the icon still: it is noise, not movement |
+| No road is known | The straight line is only a hint; the icon follows the rider's real positions |
 | No fix for 90 seconds | The Redis position expires; the driver is unavailable for new dispatches (existing rule); the customer and the vendor keep seeing the last marker, and after 20 seconds without a new position (counted on the viewer's own clock from the moment the last one arrived) both apps show "the rider's position is not updating at the moment" |
 | Redis down | The rider's request fails with the existing `503`; the app retries; no event is published |
 | Socket drops | Client reconnects with a new ticket and refetches state; positions received while disconnected are lost by design |

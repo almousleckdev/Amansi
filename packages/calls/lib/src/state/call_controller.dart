@@ -18,6 +18,7 @@ import '../models/voice_call.dart';
 import '../phone/call_phone.dart';
 import '../phone/call_phone_event.dart';
 import '../phone/call_phone_event_type.dart';
+import '../tone/call_tone.dart';
 import 'call_api_provider.dart';
 import 'call_attempts.dart';
 import 'call_audio_provider.dart';
@@ -25,10 +26,12 @@ import 'call_clock_provider.dart';
 import 'call_help_provider.dart';
 import 'call_phone_provider.dart';
 import 'call_state.dart';
+import 'call_tone_provider.dart';
 import 'microphone_access_provider.dart';
 
 class CallController extends Notifier<CallState?> {
   static const checkEvery = Duration(seconds: 3);
+  static const checkEveryWhileConnecting = Duration(seconds: 1);
   static const checkEveryWhileTalking = Duration(seconds: 10);
   static const ringsAtMost = Duration(seconds: 45);
   static const patience = Duration(seconds: 5);
@@ -40,6 +43,7 @@ class CallController extends Notifier<CallState?> {
   late CallApi _api;
   late CallAudio _audio;
   late CallPhone _phone;
+  late CallTone _tone;
   final Set<String> _over = {};
   Timer? _check;
   Timer? _close;
@@ -57,6 +61,7 @@ class CallController extends Notifier<CallState?> {
     _api = ref.watch(callApiProvider);
     _audio = ref.watch(callAudioProvider);
     _phone = ref.watch(callPhoneProvider);
+    _tone = ref.watch(callToneProvider);
     final subscriptions = [_phone.events.listen(_onPhone), _audio.states.listen(_onAudio)];
     ref.onDispose(() {
       _disposed = true;
@@ -65,6 +70,7 @@ class CallController extends Notifier<CallState?> {
       }
       _check?.cancel();
       _close?.cancel();
+      unawaited(_tone.stop());
       unawaited(_audio.leave());
       unawaited(_phone.endAll());
     });
@@ -106,6 +112,7 @@ class CallController extends Notifier<CallState?> {
         return null;
       }
       state = opened.copyWith(callId: call.id);
+      unawaited(_warmUp());
       final other = _waiting;
       _waiting = null;
       if (other != null) await _phone.end(other);
@@ -193,6 +200,7 @@ class CallController extends Notifier<CallState?> {
   Future<void> setSpeaker(bool speaker) async {
     if (!_busy || state!.callId == null) return;
     state = state!.copyWith(speaker: speaker);
+    _followTone();
     await _audio.setSpeaker(speaker);
   }
 
@@ -237,6 +245,7 @@ class CallController extends Notifier<CallState?> {
       return _tell(() => _api.reject(callId));
     }
     if (!_isCurrent(callId)) return;
+    unawaited(_warmUp());
     await onAllowed?.call();
     if (!_isCurrent(callId)) return;
     try {
@@ -277,7 +286,12 @@ class CallController extends Notifier<CallState?> {
       return;
     }
     _check?.cancel();
-    _check = Timer(state!.stage == CallStage.connected ? checkEveryWhileTalking : checkEvery, () => _refresh(callId));
+    final wait = switch (state!.stage) {
+      CallStage.connected => checkEveryWhileTalking,
+      CallStage.connecting => checkEveryWhileConnecting,
+      _ => checkEvery,
+    };
+    _check = Timer(wait, () => _refresh(callId));
   }
 
   CallEndReason get _unansweredReason =>
@@ -298,6 +312,7 @@ class CallController extends Notifier<CallState?> {
       connectedAt: call.connectedAt?.add(behind),
       deadline: call.deadlineAt?.add(behind),
     );
+    _followTone();
     if (call.status == CallStatus.connected && !wasConnected) unawaited(_phone.showConnected(call.id));
     if (call.status == CallStatus.ringing) {
       if (firstRead && !call.outgoing && !_answered) unawaited(_showRinging(call));
@@ -319,6 +334,23 @@ class CallController extends Notifier<CallState?> {
     name: call.counterpartName,
     ringFor: call.deadlineAt?.difference(call.serverTime) ?? ringsAtMost,
   );
+
+  Future<void> _warmUp() => _quietly(_audio.prepare);
+
+  void _followTone() {
+    final call = _call;
+    final rings = call != null && call.outgoing && call.status == CallStatus.ringing;
+    final speaker = state?.speaker ?? false;
+    unawaited(_quietly(rings ? () => _tone.play(speaker: speaker) : _tone.stop));
+  }
+
+  Future<void> _quietly(Future<void> Function() sound) async {
+    try {
+      await sound();
+    } on Exception catch (failure, stack) {
+      FlutterError.reportError(FlutterErrorDetails(exception: failure, stack: stack, library: 'amansi_calls'));
+    }
+  }
 
   Future<void> _join(VoiceCall call) async {
     if (_joined || _joining) return;
@@ -396,6 +428,7 @@ class CallController extends Notifier<CallState?> {
     _check?.cancel();
     _over.add(callId);
     _call = null;
+    unawaited(_quietly(_tone.stop));
     unawaited(_audio.leave());
     unawaited(_phone.end(callId));
     if (neverAnswered) {

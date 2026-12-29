@@ -22,7 +22,7 @@ CallKitParams androidCallNotice(String callId, {required CallStrings strings, St
         isShowLogo: false,
         isShowFullLockedScreen: true,
         isImportant: true,
-        ringtonePath: 'system_ringtone_default',
+        ringtonePath: 'call_ring',
         backgroundColor: '#1B3B36',
         incomingCallNotificationChannelName: strings.incoming,
         textAccept: strings.answer,

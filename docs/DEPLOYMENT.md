@@ -53,7 +53,7 @@ Set these on the `backend` service. `${{postgres.X}}` and `${{redis.X}}` are Rai
 | `AMANSI_MAIL_HOST`, `AMANSI_MAIL_PORT`, `AMANSI_MAIL_USERNAME`, `AMANSI_MAIL_PASSWORD`, `AMANSI_MAIL_FROM_ADDRESS`, `AMANSI_MAIL_FROM_NAME` | SMTP server used for restaurant emails (application received, approved, rejected, suspended, reactivated, deactivated). Without a host, emails are only logged. Gmail needs smtp.gmail.com, port 587 and an app password. |
 | `AMANSI_VENDOR_PANEL_URL`, `AMANSI_SUPPORT_EMAIL` | the "Open my dashboard" link in those emails and the support address they mention. The URL must be the public `https` address of the vendor panel: with the `prod` profile the backend refuses to start if it points to `localhost`, a local address or plain `http`. Left empty, the emails simply have no button |
 | `AMANSI_SUPPORT_PHONE`, `AMANSI_SUPPORT_EMERGENCY_PHONE` | support numbers shown in the apps |
-| `AMANSI_ROUTING_PROVIDER` | `google` with `AMANSI_GOOGLE_ROUTES_API_KEY`, or `osrm` |
+| `AMANSI_ROUTING_PROVIDER` | `google` with `AMANSI_GOOGLE_ROUTES_API_KEY` for production, or `osrm`. The default OSRM address is a public demo server, not meant for production |
 | `AMANSI_REFERRAL_LINK_BASE_URL`, `AMANSI_REFERRAL_TOKEN_SECRET` | invitation links and signing key |
 | `AMANSI_ENFORCE_DELIVERY_AREA` | `true` |
 | `AMANSI_NEARBY_RADIUS_METERS` | `10000`, how far a restaurant may be to appear in the customer list and to deliver. It replaces each restaurant's own radius |
@@ -67,7 +67,7 @@ The `prod` profile refuses to start while the JWT secret or a database password 
 
 Stripe webhook endpoint: `https://<backend domain>/api/v1/payments/webhooks/stripe`; set `STRIPE_WEBHOOK_SECRET` from that endpoint.
 
-Voice calls (LiveKit Cloud): set `AMANSI_LIVEKIT_URL` (starts with `wss://`), `AMANSI_LIVEKIT_API_KEY` and `AMANSI_LIVEKIT_API_SECRET` together, or none of them: with only some, the backend refuses to start. Use a separate LiveKit project for each environment. In the project, switch off "Automatically create rooms on participant join" and add the webhook `https://<backend domain>/api/v1/webhooks/livekit`, signed with the same API key. Calls stay off until `AMANSI_CALLS_ENABLED=true`; do not set it before the apps can call.
+Voice calls (LiveKit Cloud): set `AMANSI_LIVEKIT_URL` (starts with `wss://`), `AMANSI_LIVEKIT_API_KEY` and `AMANSI_LIVEKIT_API_SECRET` together, or none of them: with only some, the backend refuses to start. Use a separate LiveKit project for each environment. In the project, switch off "Automatically create rooms on participant join" and add the webhook `https://<backend domain>/api/v1/webhooks/livekit`, signed with the same API key. Without the webhook a call still connects, because the backend also asks LiveKit every second while a call is connecting. Calls stay off until `AMANSI_CALLS_ENABLED=true`; do not set it before the apps can call.
 
 Switching calls on, in this order: (1) set the LiveKit and Apple push values, (2) publish both apps, (3) set `AMANSI_CALLS_ENABLED=true`, (4) after most people have updated, set `AMANSI_HIDE_PHONE_NUMBERS=true`. From step 4 the customer and the rider no longer receive each other's number, and an app that was not updated can no longer call by phone. Setting it back to `false` undoes step 4. Do not switch calls off while numbers are hidden: the two could then only write to each other.
 
@@ -107,7 +107,7 @@ Firebase does not need the Google provider enabled for this flow; the `oauth_cli
 
 ## Maps
 
-`MAPS_API_KEY` (`apps/*/android/local.properties` or the environment) feeds the Android manifest. Restrict the key in Google Cloud to the Android package names and signing SHA-1 fingerprints, and enable Maps SDK for Android. `PLACES_API_KEY` (dart define) needs the Places API.
+`MAPS_API_KEY` (`apps/*/android/local.properties` or the environment) feeds the Android manifest. Restrict the key in Google Cloud to the Android package names and signing SHA-1 fingerprints, and enable Maps SDK for Android. `PLACES_API_KEY` (dart define) needs the Places API. A release build of the customer app stops without it, on Android and iPhone: build with `--dart-define-from-file=env/prod.json`.
 
 ## Push notifications
 

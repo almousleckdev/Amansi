@@ -22,6 +22,8 @@ enum NotificationType {
 
   final String apiValue;
 
+  bool get isAboutInvitations => const {referralUnlocked, referralJoined, referralRewarded}.contains(this);
+
   static NotificationType? tryParse(String value) {
     for (final type in values) {
       if (type.apiValue == value) return type;

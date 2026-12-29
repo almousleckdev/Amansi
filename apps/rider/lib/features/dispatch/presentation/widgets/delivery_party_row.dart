@@ -1,9 +1,9 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/leg_dto.dart';
-import 'call_pill_button.dart';
-import 'chat_pill_button.dart';
+import 'contact_icon_button.dart';
 import 'leg_summary_row.dart';
 
 class DeliveryPartyRow extends StatelessWidget {
@@ -32,6 +32,7 @@ class DeliveryPartyRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final legToShow = leg;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,13 +65,11 @@ class DeliveryPartyRow extends StatelessWidget {
         ),
         if (showContact) ...[
           const SizedBox(width: AmansiSpacing.s),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              CallPillButton(onPressed: onCall),
-              if (onChat != null) ...[const SizedBox(height: AmansiSpacing.s), ChatPillButton(onPressed: onChat)],
-            ],
-          ),
+          if (onChat != null) ...[
+            ContactIconButton(icon: AmansiIcons.chat, label: l10n.chatAction, onPressed: onChat),
+            const SizedBox(width: AmansiSpacing.s),
+          ],
+          ContactIconButton(icon: AmansiIcons.phone, label: l10n.callAction, onPressed: onCall),
         ],
       ],
     );

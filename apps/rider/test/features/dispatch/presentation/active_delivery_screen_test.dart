@@ -19,6 +19,9 @@ import '../../../support/fake_driver_map.dart';
 import '../../../support/rider_test_app.dart';
 import '../../../support/test_formats.dart';
 
+Finder _contact(String label) =>
+    find.byWidgetPredicate((widget) => widget is AmansiCircleButton && widget.tooltip == label);
+
 void main() {
   late RiderTestApp app;
 
@@ -88,7 +91,17 @@ void main() {
     expect(find.text('4,8 km • 18 min'), findsOneWidget);
     expect(find.text('Instructions de livraison'), findsOneWidget);
     expect(find.text('Appeler avant d\'arriver.'), findsOneWidget);
-    expect(find.text('Appeler'), findsOneWidget);
+    expect(_contact('Appeler'), findsOneWidget);
+  });
+
+  testWidgets('contacts are small icons without text', (tester) async {
+    atStatus('EN_ROUTE_TO_CUSTOMER');
+    await openScreen(tester);
+
+    expect(find.text('Appeler'), findsNothing);
+    expect(find.text('Message'), findsNothing);
+    expect(tester.getSize(_contact('Appeler').first).width, 40);
+    expect(find.bySemanticsLabel('Message'), findsNWidgets(2));
   });
 
   testWidgets('hides the instructions when the customer left none', (tester) async {
@@ -149,8 +162,8 @@ void main() {
       atStatus(status);
       await openScreen(tester);
 
-      expect(find.text('Appeler'), findsOneWidget, reason: status);
-      expect(find.text('Message'), findsOneWidget, reason: status);
+      expect(_contact('Appeler'), findsOneWidget, reason: status);
+      expect(_contact('Message'), findsOneWidget, reason: status);
 
       await tester.pumpWidget(const SizedBox());
     }
@@ -161,8 +174,8 @@ void main() {
       atStatus(status);
       await openScreen(tester);
 
-      expect(find.text('Appeler'), findsNWidgets(2), reason: status);
-      expect(find.text('Message'), findsNWidgets(2), reason: status);
+      expect(_contact('Appeler'), findsNWidgets(2), reason: status);
+      expect(_contact('Message'), findsNWidgets(2), reason: status);
 
       await tester.pumpWidget(const SizedBox());
     }
@@ -173,9 +186,9 @@ void main() {
     app.callApi.available = false;
     await openScreen(tester);
 
-    await tester.tap(find.text('Appeler').first);
+    await tester.tap(_contact('Appeler').first);
     await settle(tester);
-    await tester.tap(find.text('Appeler').last);
+    await tester.tap(_contact('Appeler').last);
     await settle(tester);
     expect(app.external.calls, ['+22370000001']);
 
@@ -192,9 +205,9 @@ void main() {
     final container = ProviderScope.containerOf(tester.element(find.byType(ActiveDeliveryScreen)));
     await container.read(callAvailabilityProvider.notifier).refresh();
 
-    await tester.tap(find.text('Appeler').first);
+    await tester.tap(_contact('Appeler').first);
     await settle(tester);
-    await tester.tap(find.text('Appeler').last);
+    await tester.tap(_contact('Appeler').last);
     await settle(tester);
     await settle(tester);
 
@@ -209,7 +222,7 @@ void main() {
     app.chatApi.detail = chatConversation(id: 'chat-1', name: 'Le Jardin');
     await openScreen(tester);
 
-    await tester.tap(find.text('Message').first);
+    await tester.tap(_contact('Message').first);
     await settle(tester);
     await settle(tester);
 
@@ -218,7 +231,7 @@ void main() {
 
     tester.state<NavigatorState>(find.byType(Navigator).first).pop();
     await settle(tester);
-    await tester.tap(find.text('Message').last);
+    await tester.tap(_contact('Message').last);
     await settle(tester);
     await settle(tester);
 
@@ -246,7 +259,7 @@ void main() {
     app.chatApi.openFailure = const ChatApiException(status: 409, code: 'CHAT_ENDED', message: 'ended');
     await openScreen(tester);
 
-    await tester.tap(find.text('Message').first);
+    await tester.tap(_contact('Message').first);
     await settle(tester);
 
     expect(find.byType(ChatConversationScreen), findsNothing);
@@ -257,7 +270,7 @@ void main() {
     app.external.succeeds = false;
     await openScreen(tester);
 
-    await tester.tap(find.text('Appeler').first);
+    await tester.tap(_contact('Appeler').first);
     await settle(tester);
 
     expect(find.text('Impossible de lancer l\'appel.'), findsOneWidget);

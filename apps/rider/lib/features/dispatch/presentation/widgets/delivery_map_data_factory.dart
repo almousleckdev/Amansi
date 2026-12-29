@@ -30,6 +30,8 @@ class DeliveryMapDataFactory {
         MapPin(kind: MapPinKind.customer, latitude: dropoff.latitude, longitude: dropoff.longitude),
       ],
       route: route,
+      routeFollowsRoads: delivery.route.isNotEmpty,
+      destination: target,
       driver: driver,
       bottomInset: bottomInset,
       interactive: interactive,

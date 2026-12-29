@@ -118,12 +118,12 @@ class JdbcCallRepository implements CallRepository {
     }
 
     @Override
-    public List<UUID> idsToCheck(Instant now, Instant absentBefore, int limit) {
+    public List<UUID> idsToCheck(Instant absentBefore, int limit) {
         return jdbc.queryForList("""
             select id from calls.voice_call
-            where (status = 'CONNECTING' and deadline_at <= ?) or absent_since <= ?
+            where deadline_at is not null and (status = 'CONNECTING' or absent_since <= ?)
             order by deadline_at limit ?
-            """, UUID.class, Timestamp.from(now), Timestamp.from(absentBefore), limit);
+            """, UUID.class, Timestamp.from(absentBefore), limit);
     }
 
     @Override

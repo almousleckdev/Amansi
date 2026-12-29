@@ -14,14 +14,21 @@ class CallRegistration {
   StreamSubscription<CallToken>? _tokens;
   final CallBackoff _backoff = CallBackoff();
   String? _registered;
+  CallToken? _latest;
 
   Future<void> start() async {
     _tokens ??= source.tokens.listen(_register);
+    final known = _latest;
+    if (known != null) {
+      _registered = null;
+      unawaited(_register(known));
+    }
     await source.start();
   }
 
   Future<void> stop() async {
     _registered = null;
+    _latest = null;
     _backoff.reset();
     unawaited(_tokens?.cancel());
     _tokens = null;
@@ -29,6 +36,7 @@ class CallRegistration {
   }
 
   Future<void> _register(CallToken token) async {
+    _latest = token;
     if (_registered == token.value) return;
     _registered = token.value;
     try {

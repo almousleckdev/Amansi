@@ -83,6 +83,7 @@ export 'src/map/map_framing.dart';
 export 'src/map/map_geometry.dart';
 export 'src/map/map_point.dart';
 export 'src/map/moving_rider_marker.dart';
+export 'src/map/rider_camera.dart';
 export 'src/map/road_match.dart';
 export 'src/map/road_path.dart';
 export 'src/map/road_position_controller.dart';

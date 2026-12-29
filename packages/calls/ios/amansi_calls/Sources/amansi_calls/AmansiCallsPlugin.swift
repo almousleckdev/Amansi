@@ -2,19 +2,23 @@ import Flutter
 
 public final class AmansiCallsPlugin: NSObject, FlutterPlugin {
     private let events: CallEvents
+    private let ringback: RingbackTone
     private let screens: CallScreens
     private let pushes: CallPushes
 
-    private init(channel: FlutterMethodChannel) {
+    private init(channel: FlutterMethodChannel, ringbackFile: URL?) {
         events = CallEvents(channel: channel)
-        screens = CallScreens(events: events)
+        ringback = RingbackTone(file: ringbackFile)
+        screens = CallScreens(events: events, ringback: ringback)
         pushes = CallPushes(events: events, screens: screens)
         super.init()
     }
 
     public static func register(with registrar: FlutterPluginRegistrar) {
         let channel = FlutterMethodChannel(name: "amansi/calls", binaryMessenger: registrar.messenger())
-        registrar.addMethodCallDelegate(AmansiCallsPlugin(channel: channel), channel: channel)
+        let asset = registrar.lookupKey(forAsset: "assets/ringback.wav", fromPackage: "amansi_calls")
+        let plugin = AmansiCallsPlugin(channel: channel, ringbackFile: Bundle.main.url(forResource: asset, withExtension: nil))
+        registrar.addMethodCallDelegate(plugin, channel: channel)
     }
 
     public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
@@ -28,6 +32,12 @@ public final class AmansiCallsPlugin: NSObject, FlutterPlugin {
             result(nil)
         case "stopReceivingCalls":
             pushes.stop()
+            result(nil)
+        case "playRingback":
+            ringback.play(speaker: content["speaker"] as? Bool ?? false)
+            result(nil)
+        case "stopRingback":
+            ringback.stop()
             result(nil)
         case "endAll":
             screens.endAll()

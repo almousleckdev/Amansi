@@ -18,4 +18,8 @@ class NotificationsRepository {
   Future<void> markAllRead() async {
     await _client.post('$_base/read-all');
   }
+
+  Future<void> clear() async {
+    await _client.delete(_base);
+  }
 }

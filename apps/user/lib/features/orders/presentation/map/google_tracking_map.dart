@@ -25,6 +25,8 @@ class _GoogleTrackingMapState extends State<GoogleTrackingMap> with SingleTicker
 
   late final RoadPositionController _rider = RoadPositionController(vsync: this, glideDuration: _riderGlide)
     ..addListener(_onGlide);
+  final RiderCamera _camera = RiderCamera();
+  bool _facesLeft = false;
   maps.GoogleMapController? _controller;
   maps.BitmapDescriptor? _facingRight;
   maps.BitmapDescriptor? _facingLeft;
@@ -51,10 +53,14 @@ class _GoogleTrackingMapState extends State<GoogleTrackingMap> with SingleTicker
   static maps.BitmapDescriptor _icon(Uint8List png, double size) =>
       maps.BitmapDescriptor.bytes(png, width: size, height: size, imagePixelRatio: MovingRiderMarker.pixelRatio);
 
-  void _onGlide() => setState(() {});
+  void _onGlide() => setState(() => _facesLeft = MovingRiderMarker.facesLeft(_rider.bearing, before: _facesLeft));
 
-  void _syncRoad() =>
-      _rider.setRoad([for (final point in widget.data.roadRoute) MapPoint(point.latitude, point.longitude)]);
+  static MapPoint? _pointOf(GeoPositionDto? position) =>
+      position == null ? null : MapPoint(position.latitude, position.longitude);
+
+  void _syncRoad() => _rider.setRoad([
+    for (final point in widget.data.roadRoute) MapPoint(point.latitude, point.longitude),
+  ], destination: _pointOf(widget.data.destination));
 
   void _syncRider() {
     final rider = widget.data.rider;
@@ -77,7 +83,14 @@ class _GoogleTrackingMapState extends State<GoogleTrackingMap> with SingleTicker
     final controller = _controller;
     if (controller == null) return;
     final rider = widget.data.rider;
-    final target = widget.data.riderHeadsToCustomer ? widget.data.customer : widget.data.restaurant;
+    final target = widget.data.destination;
+    final moves = _camera.shouldMove(
+      rider: _pointOf(rider),
+      target: _pointOf(target),
+      pinCount: widget.data.restaurant == null ? 1 : 2,
+      bottomInset: widget.data.bottomInset,
+    );
+    if (!moves) return;
     if (rider != null &&
         target != null &&
         MapFraming.followsRider(
@@ -105,16 +118,9 @@ class _GoogleTrackingMapState extends State<GoogleTrackingMap> with SingleTicker
   @override
   void didUpdateWidget(GoogleTrackingMap oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.data.roadRoute, widget.data.roadRoute)) _syncRoad();
+    _syncRoad();
     _syncRider();
-    final before = oldWidget.data;
-    final after = widget.data;
-    final changed =
-        before.rider?.latitude != after.rider?.latitude ||
-        before.rider?.longitude != after.rider?.longitude ||
-        before.roadRoute.length != after.roadRoute.length ||
-        before.bottomInset != after.bottomInset;
-    if (changed) _fit();
+    _fit();
   }
 
   @override
@@ -135,7 +141,7 @@ class _GoogleTrackingMapState extends State<GoogleTrackingMap> with SingleTicker
     final rider = _rider.position;
     final bearing = _rider.bearing;
     final pointer = _pointer;
-    final riderIcon = MovingRiderMarker.headsLeft(bearing) ? _facingLeft : _facingRight;
+    final riderIcon = _facesLeft ? _facingLeft : _facingRight;
     return maps.GoogleMap(
       initialCameraPosition: maps.CameraPosition(target: _latLng(data.customer), zoom: _singlePointZoom),
       onMapCreated: (controller) {

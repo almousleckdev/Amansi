@@ -25,7 +25,7 @@ public interface CallRepository {
 
     List<UUID> dueIds(Instant now, int limit);
 
-    List<UUID> idsToCheck(Instant now, Instant absentBefore, int limit);
+    List<UUID> idsToCheck(Instant absentBefore, int limit);
 
     void scheduleRoomClose(UUID callId, Instant dueAt);
 

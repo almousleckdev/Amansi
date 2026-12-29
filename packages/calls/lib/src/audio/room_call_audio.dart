@@ -22,6 +22,9 @@ class RoomCallAudio implements CallAudio {
   Stream<CallAudioState> get states => _states.stream;
 
   @override
+  Future<void> prepare() => sound.prepare();
+
+  @override
   Future<void> join(CallJoinKey key, {required bool muted, required bool speaker}) async {
     final previous = _detach();
     _muted = muted;

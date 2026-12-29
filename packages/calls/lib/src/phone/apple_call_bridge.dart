@@ -45,6 +45,11 @@ class AppleCallBridge {
 
   Future<void> end(String callId) => _channel.invokeMethod<void>('end', {'callId': callId});
 
+  Future<void> playRingback({required bool speaker}) =>
+      _channel.invokeMethod<void>('playRingback', {'speaker': speaker});
+
+  Future<void> stopRingback() => _channel.invokeMethod<void>('stopRingback');
+
   Future<void> endAll() => _channel.invokeMethod<void>('endAll');
 
   Future<void> _receive(MethodCall message) async {

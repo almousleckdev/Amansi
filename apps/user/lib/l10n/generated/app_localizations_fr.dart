@@ -742,6 +742,40 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noNotifications => 'Aucune notification pour le moment';
 
   @override
+  String get notificationsClearAction => 'Tout effacer';
+
+  @override
+  String get notificationsClearTitle => 'Effacer toutes les notifications ?';
+
+  @override
+  String get notificationsClearContent =>
+      'Elles disparaîtront de votre liste. Vos commandes ne changent pas.';
+
+  @override
+  String get notificationDetailTitle => 'Détail';
+
+  @override
+  String get notificationFactDate => 'Date';
+
+  @override
+  String get notificationFactOrder => 'Commande';
+
+  @override
+  String get notificationFactRestaurant => 'Restaurant';
+
+  @override
+  String get notificationFactReason => 'Raison';
+
+  @override
+  String get notificationFactCoupon => 'Code';
+
+  @override
+  String get notificationOpenOrder => 'Voir la commande';
+
+  @override
+  String get notificationOpenInvitations => 'Voir mes invitations';
+
+  @override
   String get notificationUnknownTitle => 'Notification';
 
   @override

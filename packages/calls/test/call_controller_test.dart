@@ -63,6 +63,55 @@ void main() {
     });
   });
 
+  test('the caller hears it ring until the other person answers', () {
+    harness.run((time, container, calls) {
+      calls.start(conversationId: 'c-1', name: 'Moussa');
+      expect(harness.tone.playing, isFalse);
+      time.flushMicrotasks();
+      expect(harness.tone.playing, isTrue);
+      expect(harness.audio.preparations, 1);
+
+      calls.setSpeaker(true);
+      time.flushMicrotasks();
+      expect(harness.tone.speaker, isTrue);
+      expect(harness.tone.plays, 1);
+
+      harness.api.current = voiceCall(status: CallStatus.connecting);
+      calls.onLive(const CallLiveEvent(callId: 'call-1', status: CallStatus.connecting));
+      time.flushMicrotasks();
+      expect(harness.tone.playing, isFalse);
+    });
+  });
+
+  test('hanging up stops the ringing sound, and an incoming call has none', () {
+    harness.run((time, container, calls) {
+      calls.start(conversationId: 'c-1', name: 'Moussa');
+      time.flushMicrotasks();
+      calls.hangUp();
+      time.flushMicrotasks();
+      expect(harness.tone.playing, isFalse);
+      time.elapse(CallController.endedStaysFor);
+
+      harness.api.current = voiceCall(id: 'call-2', outgoing: false);
+      calls.ring('call-2');
+      time.flushMicrotasks();
+      expect(harness.tone.plays, 1);
+    });
+  });
+
+  test('an answered call is followed every second until both can talk', () {
+    harness.run((time, container, calls) {
+      calls.start(conversationId: 'c-1', name: 'Moussa');
+      time.flushMicrotasks();
+      harness.api.current = voiceCall(status: CallStatus.connecting);
+      calls.onLive(const CallLiveEvent(callId: 'call-1', status: CallStatus.connecting));
+      time.flushMicrotasks();
+      harness.api.current = at(Duration.zero, CallStatus.connected);
+      time.elapse(CallController.checkEveryWhileConnecting);
+      expect(container.read(callProvider)?.stage, CallStage.connected);
+    });
+  });
+
   test('without live updates the call is still followed by asking the server', () {
     harness.run((time, container, calls) {
       calls.start(conversationId: 'c-1', name: 'Moussa');

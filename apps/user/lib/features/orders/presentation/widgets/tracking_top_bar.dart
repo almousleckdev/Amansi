@@ -23,14 +23,7 @@ class TrackingTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        AmansiCircleButton(
-          icon: AmansiIcons.back,
-          onPressed: onBack,
-          backgroundColor: AmansiColors.surface,
-          iconColor: AmansiColors.textPrimary,
-          iconSize: 22,
-          diameter: _diameter,
-        ),
+        AmansiBackButton(onPressed: onBack, backgroundColor: AmansiColors.surface, iconColor: AmansiColors.textPrimary),
         const Spacer(),
         if (onCancel != null) ...[
           AmansiCircleButton(

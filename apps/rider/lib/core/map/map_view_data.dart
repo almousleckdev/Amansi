@@ -7,6 +7,8 @@ class MapViewData {
     required this.centerLongitude,
     this.pins = const [],
     this.route = const [],
+    this.routeFollowsRoads = false,
+    this.destination,
     this.driver,
     this.bottomInset = 0,
     this.showDriverLocation = true,
@@ -17,6 +19,8 @@ class MapViewData {
   final double centerLongitude;
   final List<MapPin> pins;
   final List<MapRoutePoint> route;
+  final bool routeFollowsRoads;
+  final MapRoutePoint? destination;
   final MapRoutePoint? driver;
   final double bottomInset;
   final bool showDriverLocation;

@@ -3,12 +3,14 @@ import CallKit
 
 final class CallScreens: NSObject {
     private let events: CallEvents
+    private let ringback: RingbackTone
     private let provider: CXProvider
     private let controller = CXCallController()
     private var calls: [UUID: CallProgress] = [:]
 
-    init(events: CallEvents) {
+    init(events: CallEvents, ringback: RingbackTone) {
         self.events = events
+        self.ringback = ringback
         let configuration = CXProviderConfiguration()
         configuration.supportsVideo = false
         configuration.maximumCallGroups = 1
@@ -136,10 +138,12 @@ extension CallScreens: CXProviderDelegate {
     }
 
     func provider(_ provider: CXProvider, didActivate audioSession: AVAudioSession) {
+        ringback.sessionChanged(active: true)
         events.send("audio", ["active": true])
     }
 
     func provider(_ provider: CXProvider, didDeactivate audioSession: AVAudioSession) {
+        ringback.sessionChanged(active: false)
         events.send("audio", ["active": false])
     }
 }

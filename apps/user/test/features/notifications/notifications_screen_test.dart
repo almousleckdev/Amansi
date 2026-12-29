@@ -131,6 +131,73 @@ void main() {
     expect(repository.markAllReadCalls, 1);
   });
 
+  testWidgets('tapping a notification opens its details', (tester) async {
+    final repository = FakeNotificationsRepository()
+      ..items = [
+        buildNotification(
+          type: NotificationType.orderRejected,
+          params: {'orderReference': 'AMS-2', 'businessName': 'Chez Awa', 'reason': 'Plus de riz'},
+        ),
+      ];
+    await _pump(tester, repository);
+
+    await tester.tap(find.text('Commande refusée'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Détail'), findsOneWidget);
+    expect(find.text('AMS-2'), findsOneWidget);
+    expect(find.text('Plus de riz'), findsOneWidget);
+    expect(find.text('Voir la commande'), findsNothing);
+  });
+
+  testWidgets('the details lead to the order when it is known', (tester) async {
+    final repository = FakeNotificationsRepository()
+      ..items = [
+        buildNotification(type: NotificationType.orderPickedUp, params: {'orderReference': 'AMS-7', 'orderId': 'o-7'}),
+      ];
+    await _pump(tester, repository);
+
+    await tester.tap(find.text('Votre commande est en route'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Voir la commande'), findsOneWidget);
+  });
+
+  testWidgets('clears everything only after the customer confirms', (tester) async {
+    final repository = FakeNotificationsRepository();
+    await _pump(tester, repository);
+
+    await tester.tap(find.byTooltip('Tout effacer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(repository.clearCalls, 0);
+
+    await tester.tap(find.byTooltip('Tout effacer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tout effacer'));
+    await tester.pumpAndSettle();
+
+    expect(repository.clearCalls, 1);
+    expect(find.text('Aucune notification pour le moment'), findsOneWidget);
+    expect(find.byTooltip('Tout effacer'), findsNothing);
+  });
+
+  testWidgets('keeps the list and says so when clearing fails', (tester) async {
+    final repository = FakeNotificationsRepository()..clearError = const ApiException(kind: ApiErrorKind.network);
+    await _pump(tester, repository);
+
+    await tester.tap(find.byTooltip('Tout effacer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tout effacer'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Commande acceptée'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+  });
+
   testWidgets('says so when there is nothing yet', (tester) async {
     final repository = FakeNotificationsRepository()..items = [];
     await _pump(tester, repository);

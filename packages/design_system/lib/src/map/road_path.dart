@@ -6,6 +6,7 @@ class RoadPath {
   RoadPath(this.points) : _distances = _cumulative(points);
 
   static const _turnMeters = 8.0;
+  static const _sameRoadMeters = 12.0;
 
   final List<MapPoint> points;
   final List<double> _distances;
@@ -61,6 +62,10 @@ class RoadPath {
     for (var index = 0; index < points.length; index++)
       if (_distances[index] > distance) points[index],
   ];
+
+  bool covers(RoadPath other) =>
+      MapGeometry.distanceMeters(points.last, other.points.last) <= _sameRoadMeters &&
+      other.points.every((point) => (match(point)?.offsetMeters ?? double.infinity) <= _sameRoadMeters);
 
   double bearingAt(double distance) {
     final from = (distance - _turnMeters).clamp(0.0, length);

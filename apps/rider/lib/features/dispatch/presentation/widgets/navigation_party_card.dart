@@ -5,6 +5,7 @@ import '../../../../core/formatting/distance_format.dart';
 import '../../../../core/money/money_dto.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/delivery_dto.dart';
+import 'contact_icon_button.dart';
 
 class NavigationPartyCard extends StatelessWidget {
   const NavigationPartyCard({super.key, required this.delivery, required this.onCall});
@@ -62,14 +63,7 @@ class NavigationPartyCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  AmansiCircleButton(
-                    icon: AmansiIcons.phone,
-                    tooltip: l10n.callAction,
-                    backgroundColor: AmansiColors.surface,
-                    iconColor: AmansiColors.primary,
-                    diameter: 48,
-                    onPressed: onCall,
-                  ),
+                  ContactIconButton(icon: AmansiIcons.phone, label: l10n.callAction, onPressed: onCall),
                 ],
               ),
               const SizedBox(height: AmansiSpacing.m),

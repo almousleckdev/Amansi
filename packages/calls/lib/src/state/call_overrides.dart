@@ -18,6 +18,8 @@ import '../realtime/call_ticket_source.dart';
 import '../registration/apple_call_token_source.dart';
 import '../registration/call_registration.dart';
 import '../registration/push_call_token_source.dart';
+import '../tone/apple_call_tone.dart';
+import '../tone/device_call_tone.dart';
 import 'call_api_provider.dart';
 import 'call_audio_provider.dart';
 import 'call_availability_controller.dart';
@@ -27,6 +29,7 @@ import 'call_phone_provider.dart';
 import 'call_registration_provider.dart';
 import 'call_settings_provider.dart';
 import 'call_starter.dart';
+import 'call_tone_provider.dart';
 import 'full_screen_call_access_provider.dart';
 import 'microphone_access_provider.dart';
 
@@ -49,6 +52,7 @@ List<Override> callOverrides({
       ref.onDispose(audio.dispose);
       return audio;
     }),
+    callToneProvider.overrideWith((ref) => apple == null ? DeviceCallTone() : AppleCallTone(apple)),
     callPhoneProvider.overrideWith(
       (ref) => apple == null
           ? AndroidCallPhone(language: () => language(ref), pushes: pushes(ref).callArrivals)

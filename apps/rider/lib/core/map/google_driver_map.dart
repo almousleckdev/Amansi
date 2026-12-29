@@ -21,11 +21,13 @@ class _GoogleDriverMapState extends State<GoogleDriverMap> with SingleTickerProv
   static const _routeColor = Color(0xFF1E4F8A);
   static const _routeWidth = 6;
   static const _boundsPadding = 70.0;
-  static const _driverGlide = Duration(milliseconds: 1800);
+  static const _driverGlide = Duration(milliseconds: 1400);
   static const _markerAsset = 'assets/icons/rider_marker.png';
 
   late final RoadPositionController _driver = RoadPositionController(vsync: this, glideDuration: _driverGlide)
     ..addListener(_onGlide);
+  final RiderCamera _camera = RiderCamera();
+  bool _facesLeft = false;
   maps.GoogleMapController? _controller;
   maps.BitmapDescriptor? _facingRight;
   maps.BitmapDescriptor? _facingLeft;
@@ -52,10 +54,14 @@ class _GoogleDriverMapState extends State<GoogleDriverMap> with SingleTickerProv
   static maps.BitmapDescriptor _icon(Uint8List png, double size) =>
       maps.BitmapDescriptor.bytes(png, width: size, height: size, imagePixelRatio: MovingRiderMarker.pixelRatio);
 
-  void _onGlide() => setState(() {});
+  void _onGlide() => setState(() => _facesLeft = MovingRiderMarker.facesLeft(_driver.bearing, before: _facesLeft));
 
-  void _syncRoad() =>
-      _driver.setRoad([for (final point in widget.data.route) MapPoint(point.latitude, point.longitude)]);
+  static MapPoint? _pointOf(MapRoutePoint? point) => point == null ? null : MapPoint(point.latitude, point.longitude);
+
+  void _syncRoad() => _driver.setRoad([
+    if (widget.data.routeFollowsRoads)
+      for (final point in widget.data.route) MapPoint(point.latitude, point.longitude),
+  ], destination: _pointOf(widget.data.destination));
 
   void _syncDriver() {
     final driver = widget.data.driver;
@@ -72,7 +78,14 @@ class _GoogleDriverMapState extends State<GoogleDriverMap> with SingleTickerProv
     final controller = _controller;
     if (controller == null) return;
     final driver = widget.data.driver;
-    final target = widget.data.route.isEmpty ? null : widget.data.route.last;
+    final target = widget.data.destination;
+    final moves = _camera.shouldMove(
+      rider: _pointOf(driver),
+      target: _pointOf(target),
+      pinCount: widget.data.pins.length,
+      bottomInset: widget.data.bottomInset,
+    );
+    if (!moves) return;
     if (driver != null &&
         target != null &&
         MapFraming.followsRider(
@@ -101,22 +114,10 @@ class _GoogleDriverMapState extends State<GoogleDriverMap> with SingleTickerProv
   @override
   void didUpdateWidget(GoogleDriverMap oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final before = oldWidget.data;
-    final after = widget.data;
-    if (!identical(before.route, after.route)) _syncRoad();
+    _syncRoad();
     _syncDriver();
-    final moved =
-        before.driver?.latitude != after.driver?.latitude ||
-        before.driver?.longitude != after.driver?.longitude ||
-        before.route.length != after.route.length ||
-        before.bottomInset != after.bottomInset ||
-        before.pins.length != after.pins.length ||
-        _targetOf(before) != _targetOf(after);
-    if (moved) _frame();
+    _frame();
   }
-
-  (double, double)? _targetOf(MapViewData data) =>
-      data.route.isEmpty ? null : (data.route.last.latitude, data.route.last.longitude);
 
   @override
   void dispose() {
@@ -132,8 +133,10 @@ class _GoogleDriverMapState extends State<GoogleDriverMap> with SingleTickerProv
     final driver = _driver.position;
     final bearing = _driver.bearing;
     final pointer = _pointer;
-    final driverIcon = MovingRiderMarker.headsLeft(bearing) ? _facingLeft : _facingRight;
-    final roadAhead = _driver.roadAhead;
+    final driverIcon = _facesLeft ? _facingLeft : _facingRight;
+    final roadAhead = _driver.roadAhead.isEmpty
+        ? [for (final point in data.route) ?_pointOf(point)]
+        : _driver.roadAhead;
     return maps.GoogleMap(
       initialCameraPosition: maps.CameraPosition(
         target: maps.LatLng(data.centerLatitude, data.centerLongitude),

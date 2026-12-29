@@ -68,6 +68,16 @@ kotlin {
     }
 }
 
+val requirePlacesKey by tasks.registering(Exec::class) {
+    commandLine(
+        "/bin/sh",
+        file("../../tool/require_places_key.sh").path,
+        providers.gradleProperty("dart-defines").getOrElse(""),
+    )
+}
+
+tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(requirePlacesKey) }
+
 flutter {
     source = "../.."
 }

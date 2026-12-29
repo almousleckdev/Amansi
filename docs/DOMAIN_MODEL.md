@@ -832,6 +832,8 @@ In the apps:
 - When both people call at the same moment, one call wins and the other phone shows it as an incoming call.
 - The call screen shows the name and, until the call is answered, the hidden number of the other person (`7******8`).
 - Pressing "call" on an order calls in the app. The ordinary phone call is offered only when that is not possible (calls switched off, the other app too old, no internet) and the app holds a complete number. SMS between customer and rider no longer exists. Calling the restaurant, support and emergency services stays an ordinary call.
+- The caller hears a ringback tone until the call is answered or ends. An Android phone rings with our own sound, an iPhone with the sound of Apple's call screen.
+- The app registers the phone for calls again each time it is opened, so a new sign-in does not leave a person unreachable.
 - After a call nobody answered, or that failed, the rider app offers Naddina Support for 10 seconds.
 - The screen has mute, speaker and hang up, tells the person 15 seconds before the limit, and cannot be hidden while the call runs. Voice messages neither play nor record during a call.
 

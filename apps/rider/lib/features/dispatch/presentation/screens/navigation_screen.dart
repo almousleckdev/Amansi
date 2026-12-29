@@ -53,12 +53,7 @@ class NavigationScreen extends ConsumerWidget {
                   height: _headerHeight,
                   child: Row(
                     children: [
-                      AmansiIconButton(
-                        icon: AmansiIcons.close,
-                        color: AmansiColors.surface,
-                        tooltip: l10n.closeTooltip,
-                        onPressed: () => Navigator.of(context).pop(),
-                      ),
+                      const AmansiBackButton(iconColor: AmansiColors.surface),
                       Expanded(
                         child: Text(
                           title,

@@ -18,10 +18,10 @@ void main() {
   tearDown(() => GeolocatorPlatform.instance = original);
 
   test('uses the precise position when the phone finds it', () async {
-    platform.answers[LocationAccuracy.high] = 12.65;
+    platform.answers[LocationAccuracy.best] = 12.65;
 
     expect((await GeolocatorLocationService().currentPosition()).latitude, 12.65);
-    expect(platform.asked, [LocationAccuracy.high]);
+    expect(platform.asked, [LocationAccuracy.best]);
   });
 
   test('falls back to the network position indoors, where the precise one is not found', () async {
