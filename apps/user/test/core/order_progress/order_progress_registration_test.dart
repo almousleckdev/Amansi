@@ -1,8 +1,8 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_order_progress/amansi_order_progress.dart';
 import 'package:amansi_order_progress/testing.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/core/network/api_error_kind.dart';
 import 'package:user_app/core/order_progress/order_progress_registration.dart';
 
 import '../../support/fake_order_progress_api.dart';

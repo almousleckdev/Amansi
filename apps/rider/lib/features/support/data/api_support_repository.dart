@@ -1,4 +1,5 @@
-import '../../../core/network/api_client.dart';
+import 'package:amansi_network/amansi_network.dart';
+
 import 'feedback_kind.dart';
 import 'support_category.dart';
 import 'support_contacts_dto.dart';

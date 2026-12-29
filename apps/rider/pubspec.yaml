@@ -16,6 +16,12 @@ dependencies:
     path: ../../packages/design_system
   amansi_env_config:
     path: ../../packages/env_config
+  amansi_network:
+    path: ../../packages/network
+  amansi_external_links:
+    path: ../../packages/external_links
+  amansi_sign_in:
+    path: ../../packages/sign_in
   amansi_push:
     path: ../../packages/push_messaging
   amansi_crash:
@@ -27,12 +33,10 @@ dependencies:
 
   flutter_riverpod: ^2.6.1
   dio: ^5.8.0
-  flutter_secure_storage: ^9.2.2
   image_picker: ^1.1.2
   google_maps_flutter: ^2.18.1
   geolocator: ^14.0.2
   intl: any
-  url_launcher: ^6.3.3
   shared_preferences: ^2.5.5
   firebase_core: ^4.15.0
   firebase_messaging: ^16.7.0
@@ -51,7 +55,6 @@ flutter:
   generate: true
   assets:
     - assets/logo/image.png
-    - assets/logo/elephant.png
     - assets/icons/rider_marker.png
 
 flutter_launcher_icons:

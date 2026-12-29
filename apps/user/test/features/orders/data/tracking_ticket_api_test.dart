@@ -1,8 +1,7 @@
+import 'package:amansi_network/testing.dart';
 import 'package:amansi_realtime/amansi_realtime.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/orders/data/tracking_ticket_api.dart';
-
-import '../../../support/recording_http_adapter.dart';
 
 void main() {
   late RecordingHttpAdapter adapter;

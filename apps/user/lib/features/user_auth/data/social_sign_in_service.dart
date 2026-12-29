@@ -1,8 +1,7 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
-import '../../../core/network/api_error_kind.dart';
-import '../../../core/network/api_exception.dart';
 import 'social_provider.dart';
 import 'social_sign_in_cancelled_exception.dart';
 import 'social_sign_in_failed_exception.dart';

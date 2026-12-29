@@ -1,4 +1,5 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,7 +8,6 @@ import '../../../../core/map/map_pin_kind.dart';
 import '../../../../core/map/map_route_point.dart';
 import '../../../../core/map/map_view_data.dart';
 import '../../../../core/network/api_error_localizer.dart';
-import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/driver_map_builder_provider.dart';
 import '../../data/offer_dto.dart';
 import '../providers/current_offer_provider.dart';

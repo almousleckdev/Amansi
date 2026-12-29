@@ -1,5 +1,7 @@
 package com.amansi.notifications.application;
 
+import com.amansi.identityinfrastructure.application.TokenService;
+import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.notifications.domain.DeviceToken;
 import com.amansi.notifications.domain.DeviceTokenRepository;
 import com.amansi.notifications.domain.Notification;
@@ -20,25 +22,42 @@ class PushDispatcher {
     private final PushMessageCatalog catalog;
     private final PushSender sender;
     private final UnreadCounter unread;
+    private final TokenService sessions;
 
-    PushDispatcher(DeviceTokenRepository tokens, PushMessageCatalog catalog, PushSender sender, UnreadCounter unread) {
+    PushDispatcher(
+            DeviceTokenRepository tokens, PushMessageCatalog catalog, PushSender sender, UnreadCounter unread,
+            TokenService sessions) {
         this.tokens = tokens;
         this.catalog = catalog;
         this.sender = sender;
         this.unread = unread;
+        this.sessions = sessions;
     }
 
     void push(Notification notification) {
         try {
-            var devices = tokens.findByRecipient(notification.recipientId());
+            var devices = tokens.findByRecipient(notification.recipientId()).stream()
+                .filter(this::isSignedIn).toList();
             if (devices.isEmpty()) {
-                LOG.info("push {} not sent, recipient {} has no registered device", notification.type(), notification.recipientId());
+                LOG.info("push {} not sent, recipient {} has no signed-in device", notification.type(), notification.recipientId());
                 return;
             }
             LOG.info("push {} to {} device(s) of {}", notification.type(), devices.size(), notification.recipientId());
             devices.forEach(device -> pushTo(device, notification));
         } catch (RuntimeException failure) {
             LOG.warn("push for notification {} failed", notification.id(), failure);
+        }
+    }
+
+    private boolean isSignedIn(DeviceToken device) {
+        if (device.sessionId() == null) {
+            return true;
+        }
+        try {
+            return sessions.isCurrentSession(device.accountId(), ActorType.VENDOR_STAFF, device.sessionId());
+        } catch (RuntimeException failure) {
+            LOG.warn("the login of a device of {} could not be checked, the push is sent anyway", device.accountId(), failure);
+            return true;
         }
     }
 

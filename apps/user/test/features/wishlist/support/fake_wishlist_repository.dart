@@ -1,4 +1,4 @@
-import 'package:user_app/core/network/api_exception.dart';
+import 'package:amansi_network/amansi_network.dart';
 import 'package:user_app/features/wishlist/data/wishlist_entry_dto.dart';
 import 'package:user_app/features/wishlist/data/wishlist_page_dto.dart';
 import 'package:user_app/features/wishlist/data/wishlist_repository.dart';

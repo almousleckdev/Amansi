@@ -1,4 +1,5 @@
-import '../../../core/network/api_client.dart';
+import 'package:amansi_network/amansi_network.dart';
+
 import 'cart_dto.dart';
 
 class CartRepository {

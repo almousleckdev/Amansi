@@ -42,7 +42,7 @@ Severity of a technical finding is set in `REVIEW.md`. Owner and next action of 
 |---|---|
 | Backend | `cd backend && ./mvnw -B verify` (needs Docker for Postgres and Redis containers). CI runs the same tests in four parallel parts chosen by `backend/ci/list-test-shard.sh`; the `verify` check passes only when all four pass |
 | Flutter packages | `flutter pub get && flutter analyze && flutter test` in each of `packages/*` |
-| Flutter apps | the same in `apps/user` and `apps/rider`; `flutter analyze` must report no issue at all, infos included |
+| Flutter apps | the same in `apps/user`, `apps/rider` and `apps/vendor`; `flutter analyze` must report no issue at all, infos included |
 | Web panels | `pnpm install --frozen-lockfile`, then `lint`, `next typegen`, `typecheck`, `test`, `build` with `NEXT_PUBLIC_API_BASE_URL` set |
 | Website | the same in `web/amansi` with `tsc --noEmit` and `build` |
 

@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:amansi_chat/amansi_chat.dart';
+import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../network/api_exception.dart';
 import '../providers/network_providers.dart';
 import '../../app/rider_tab.dart';
 import '../../app/rider_tab_provider.dart';

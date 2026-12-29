@@ -1,8 +1,5 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_realtime/amansi_realtime.dart';
-
-import '../../../core/network/api_client.dart';
-import '../../../core/network/api_error_kind.dart';
-import '../../../core/network/api_exception.dart';
 
 class TrackingTicketApi implements RealtimeTicketSource {
   TrackingTicketApi(this._client);

@@ -11,5 +11,7 @@ public interface DeviceTokenRepository {
 
     void deleteByAccountId(UUID accountId);
 
+    void deleteByAccountIdAndKind(UUID accountId, PushDeviceKind kind);
+
     void deleteByToken(String token);
 }

@@ -1,9 +1,10 @@
 package com.amansi.vendormanagement.application;
 
+import com.amansi.identityinfrastructure.application.PasswordReconfirmation;
+import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
 import com.amansi.platform.api.AuthorizationDeniedException;
 import com.amansi.platform.api.DomainException;
-import com.amansi.platform.api.InvalidCredentialsException;
 import com.amansi.platform.api.RateLimitedException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platform.api.StateTransitions;
@@ -37,15 +38,17 @@ public class VendorStaffService {
     private final VendorStaffAccountAuthRepository authRepository;
     private final PasswordEncoder passwordEncoder;
     private final RateLimiter rateLimiter;
+    private final TokenService tokenService;
     private final Clock clock;
 
     public VendorStaffService(
             VendorStaffAccountRepository repository, VendorStaffAccountAuthRepository authRepository,
-            PasswordEncoder passwordEncoder, RateLimiter rateLimiter, Clock clock) {
+            PasswordEncoder passwordEncoder, RateLimiter rateLimiter, TokenService tokenService, Clock clock) {
         this.repository = repository;
         this.authRepository = authRepository;
         this.passwordEncoder = passwordEncoder;
         this.rateLimiter = rateLimiter;
+        this.tokenService = tokenService;
         this.clock = clock;
     }
 
@@ -164,7 +167,7 @@ public class VendorStaffService {
             throw new RateLimitedException("too many attempts, try again later");
         }
         if (!account.hasPassword() || !passwordEncoder.matches(currentPassword, account.passwordHash())) {
-            throw new InvalidCredentialsException("the current password is incorrect");
+            throw new DomainException("the current password is incorrect", PasswordReconfirmation.FAILURE_CODE);
         }
         var password = RawPassword.of(newPassword);
         if (passwordEncoder.matches(password.value(), account.passwordHash())) {
@@ -172,6 +175,7 @@ public class VendorStaffService {
         }
         account.setPasswordHash(passwordEncoder.encode(password.value()));
         repository.save(account);
+        tokenService.revokeOtherSessions(AuthenticatedActorContext.current().orElseThrow());
     }
 
     @Transactional

@@ -1,12 +1,12 @@
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/rider_tab.dart';
 import '../../../../app/rider_tab_provider.dart';
 import '../../../../core/network/api_error_localizer.dart';
-import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/external_actions_provider.dart';
 import '../../../../core/providers/location_service_provider.dart';
 import '../../../../core/widgets/error_retry_view.dart';

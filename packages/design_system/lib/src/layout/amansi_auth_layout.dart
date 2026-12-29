@@ -7,13 +7,14 @@ import '../tokens/amansi_colors.dart';
 import '../tokens/amansi_spacing.dart';
 
 class AmansiAuthLayout extends StatelessWidget {
-  const AmansiAuthLayout({super.key, required this.title, required this.children, this.description, this.footer});
+  const AmansiAuthLayout({super.key, required this.title, required this.children, this.description, this.header, this.footer});
 
   static const _topBarHeight = 48.0;
 
   final String title;
   final String? description;
   final List<Widget> children;
+  final Widget? header;
   final Widget? footer;
 
   Widget _leave(BuildContext context) {
@@ -61,6 +62,7 @@ class AmansiAuthLayout extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          if (header != null) ...[header!, const SizedBox(height: AmansiSpacing.xl)],
                           Semantics(
                             header: true,
                             child: Text(

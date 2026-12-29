@@ -1,9 +1,9 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/auth_notifier.dart';
 import '../providers/auth_state.dart';
-import '../../../../l10n/generated/app_localizations.dart';
 import '../guest/follow_auth_state.dart';
 import 'otp_verify_mode.dart';
 
@@ -27,8 +27,6 @@ class OtpVerifyScreen extends ConsumerStatefulWidget {
 
 class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
   final _otpController = AmansiOtpInputController();
-
-  String get _maskedPhone => '$maliCountryCode ${maskedLocalDigits(widget.phoneNumber)}';
 
   Future<void> _handleCompleted(String code) async {
     if (widget.mode == OtpVerifyMode.linkAfterOAuth) {
@@ -56,39 +54,22 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authNotifierProvider);
 
-    final l10n = AppLocalizations.of(context);
+    final strings = SignInStrings.of(context);
     ref.listen<AuthState>(authNotifierProvider, (previous, next) {
       if (next.successEvent == 'requestOtp' || next.successEvent == 'requestLinkPhoneOtp') {
         ref.read(authNotifierProvider.notifier).clearSuccess();
         return;
       }
       if (next.error != null) _otpController.clear();
-      followAuthState(context, ref, next, invalidCredentialsMessage: l10n.otpIncorrect);
+      followAuthState(context, ref, next, invalidCredentialsMessage: strings.codeIncorrect);
     });
 
-    return AmansiAuthLayout(
-      title: l10n.otpTitle,
-      description: l10n.otpSentTo(_maskedPhone),
-      children: [
-        AmansiOtpInput(
-          controller: _otpController,
-          length: 4,
-          onCompleted: authState.isLoading ? (_) {} : _handleCompleted,
-        ),
-        const SizedBox(height: AmansiSpacing.l),
-        SizedBox(
-          height: 24,
-          child: authState.isLoading ? const Center(child: CircularProgressIndicator.adaptive()) : null,
-        ),
-        Center(
-          child: AmansiCountdownLink(
-            label: l10n.resendCode,
-            duration: const Duration(seconds: 60),
-            countdownLabelBuilder: (seconds) => l10n.resendCodeCountdown(seconds),
-            onPressed: authState.isLoading ? null : _handleResend,
-          ),
-        ),
-      ],
+    return CodeSignInLayout(
+      phoneNumber: widget.phoneNumber,
+      controller: _otpController,
+      busy: authState.isLoading,
+      onCode: _handleCompleted,
+      onResend: _handleResend,
     );
   }
 }

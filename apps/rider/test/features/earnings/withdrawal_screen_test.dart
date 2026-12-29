@@ -1,7 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rider_app/core/network/api_exception.dart';
 import 'package:rider_app/features/earnings/data/earnings_summary_dto.dart';
 import 'package:rider_app/features/earnings/data/payout_account_dto.dart';
 import 'package:rider_app/features/earnings/presentation/screens/withdrawal_screen.dart';

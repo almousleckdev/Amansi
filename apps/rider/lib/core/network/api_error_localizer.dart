@@ -1,37 +1,17 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../l10n/generated/app_localizations.dart';
-import 'api_exception.dart';
 
 String localizeApiError(BuildContext context, ApiException exception, {String? invalidCredentialsMessage}) {
   final l10n = AppLocalizations.of(context);
   final byCode = _messageForCode(l10n, exception.code);
   if (byCode != null) return byCode;
-  switch (exception.kind) {
-    case ApiErrorKind.accountNotFound:
-      return invalidCredentialsMessage ?? l10n.errorGeneric;
-    case ApiErrorKind.accountRemoved:
-      return l10n.accountRemoved;
-    case ApiErrorKind.invalidCredentials:
-      return invalidCredentialsMessage ?? exception.detail ?? l10n.errorGeneric;
-    case ApiErrorKind.rateLimited:
-      return l10n.rateLimited;
-    case ApiErrorKind.network:
-      return l10n.networkError;
-    case ApiErrorKind.expired:
-      return l10n.otpExpired;
-    case ApiErrorKind.sessionExpired:
-      return l10n.errorSessionExpired;
-    case ApiErrorKind.forbidden:
-      return l10n.errorForbidden;
-    case ApiErrorKind.validation:
-    case ApiErrorKind.domainRuleViolated:
-    case ApiErrorKind.passwordNotSet:
-    case ApiErrorKind.conflict:
-      return exception.detail ?? l10n.errorGeneric;
-    case ApiErrorKind.unknown:
-      return l10n.errorGeneric;
-  }
+  return switch (exception.kind) {
+    ApiErrorKind.accountRemoved => l10n.accountRemoved,
+    ApiErrorKind.accountBlocked || ApiErrorKind.accountDeleted || ApiErrorKind.forbidden => l10n.errorForbidden,
+    _ => ApiErrorStrings.of(context).describe(exception, invalidCredentialsMessage: invalidCredentialsMessage),
+  };
 }
 
 String? _messageForCode(AppLocalizations l10n, String? code) => switch (code) {

@@ -1,7 +1,9 @@
 package com.amansi.vendormanagement.application;
 
+import com.amansi.identityinfrastructure.application.PasswordReconfirmation;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.AuthenticatedToken;
+import com.amansi.identityinfrastructure.domain.SessionSlot;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
 import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
 import com.amansi.platform.api.AccountLockedException;
@@ -201,7 +203,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
     void anOwnerRegisteringViaPhoneThenSubmittingRegistrationCreatesAPendingReviewBusiness() {
         var phone = PhoneNumber.of("+22370000060");
         vendorStaffAuthenticationService.requestPhoneOtp(phone, null);
-        var result = vendorStaffAuthenticationService.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22370000060"));
+        var result = vendorStaffAuthenticationService.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22370000060"), SessionSlot.MAIN);
 
         assertThat(result).isInstanceOf(VendorStaffRegistrationPending.class);
         var staffAccountId = ((VendorStaffRegistrationPending) result).staffAccountId();
@@ -224,7 +226,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
         assertThat(business.ownerStaffAccountId()).isEqualTo(staffAccountId);
         assertThat(business.logoUrl()).isNotNull();
         assertThat(businessRepository.findCategoryIds(business.id())).containsExactly(primaryCategoryId, additionalCategoryId);
-        assertThat(vendorStaffAuthenticationService.loginWithPassword(phone, "Secret-Pass-1")).isInstanceOf(com.amansi.vendormanagement.domain.VendorStaffAuthenticated.class);
+        assertThat(vendorStaffAuthenticationService.loginWithPassword(phone, "Secret-Pass-1", SessionSlot.MAIN)).isInstanceOf(com.amansi.vendormanagement.domain.VendorStaffAuthenticated.class);
         assertThat(registrationResult.tokenPair().accessToken()).isNotBlank();
         assertThat(registrationResult.tokenPair().refreshToken()).isNotBlank();
     }
@@ -233,7 +235,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
     void registrationRejectsAPrimaryCategoryThatIsNotAnActivePlatformCategory() {
         var phone = PhoneNumber.of("+22370000061");
         vendorStaffAuthenticationService.requestPhoneOtp(phone, null);
-        var result = vendorStaffAuthenticationService.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22370000061"));
+        var result = vendorStaffAuthenticationService.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22370000061"), SessionSlot.MAIN);
         var staffAccountId = ((VendorStaffRegistrationPending) result).staffAccountId();
 
         assertThatThrownBy(() -> vendorRegistrationService.submitRegistration(
@@ -445,18 +447,18 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
         var staff = vendorStaffService.inviteStaff(business.id(), phone, "Temp#1234", VendorStaffRole.STAFF, new AllLocations());
         TenantContext.clear();
         VendorStaffActorContext.clear();
-        var authenticated = (com.amansi.vendormanagement.domain.VendorStaffAuthenticated) vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234");
+        var authenticated = (com.amansi.vendormanagement.domain.VendorStaffAuthenticated) vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234", SessionSlot.MAIN);
         AdminActorContext.set(new ResolvedAdminActor(UUID.randomUUID(), Set.of(
             Permission.BUSINESS_APPROVE, Permission.BUSINESS_SUSPEND, Permission.BUSINESS_DELETE)));
         reviewService.approve(business.id().value());
         reviewService.suspend(business.id().value(), "Under investigation.");
 
-        var stillSignedIn = vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234");
+        var stillSignedIn = vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234", SessionSlot.MAIN);
         assertThat(stillSignedIn).isInstanceOf(com.amansi.vendormanagement.domain.VendorStaffAuthenticated.class);
 
         reviewService.delete(business.id().value(), "Removed from the platform.");
 
-        assertThatThrownBy(() -> vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234"))
+        assertThatThrownBy(() -> vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234", SessionSlot.MAIN))
             .isInstanceOf(AccountLockedException.class);
         var currentRefreshToken = ((com.amansi.vendormanagement.domain.VendorStaffAuthenticated) stillSignedIn).tokenPair().refreshToken();
         assertThatThrownBy(() -> vendorStaffAuthenticationService.refresh(currentRefreshToken))
@@ -491,7 +493,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
         var invited = vendorStaffService.inviteStaff(business.id(), phone, "Temp#1234", VendorStaffRole.STAFF, new AllLocations());
         TenantContext.clear();
 
-        assertThat(vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234"))
+        assertThat(vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234", SessionSlot.MAIN))
             .isInstanceOf(com.amansi.vendormanagement.domain.VendorStaffAuthenticated.class);
 
         TenantContext.set(business.id());
@@ -499,7 +501,8 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
         assertThat(vendorStaffService.getCurrentStaffAccount().mustChangePassword()).isTrue();
 
         assertThatThrownBy(() -> vendorStaffService.changeOwnPassword("wrong-password", "Better#5678"))
-            .isInstanceOf(InvalidCredentialsException.class);
+            .isInstanceOfSatisfying(DomainException.class, failure ->
+                assertThat(failure.code()).isEqualTo(PasswordReconfirmation.FAILURE_CODE));
         assertThatThrownBy(() -> vendorStaffService.changeOwnPassword("Temp#1234", "short"))
             .isInstanceOf(IllegalArgumentException.class);
 
@@ -507,9 +510,9 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
 
         assertThat(vendorStaffService.getCurrentStaffAccount().mustChangePassword()).isFalse();
         TenantContext.clear();
-        assertThat(vendorStaffAuthenticationService.loginWithPassword(phone, "Better#5678"))
+        assertThat(vendorStaffAuthenticationService.loginWithPassword(phone, "Better#5678", SessionSlot.MAIN))
             .isInstanceOf(com.amansi.vendormanagement.domain.VendorStaffAuthenticated.class);
-        assertThatThrownBy(() -> vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234"))
+        assertThatThrownBy(() -> vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234", SessionSlot.MAIN))
             .isInstanceOf(InvalidCredentialsException.class);
     }
 
@@ -543,9 +546,9 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
         assertThatThrownBy(() -> vendorStaffService.resetPassword(owner.id(), "Reset#98765")).isInstanceOf(DomainException.class);
 
         TenantContext.clear();
-        assertThat(vendorStaffAuthenticationService.loginWithPassword(phone, "Reset#98765"))
+        assertThat(vendorStaffAuthenticationService.loginWithPassword(phone, "Reset#98765", SessionSlot.MAIN))
             .isInstanceOf(com.amansi.vendormanagement.domain.VendorStaffAuthenticated.class);
-        assertThatThrownBy(() -> vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234"))
+        assertThatThrownBy(() -> vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234", SessionSlot.MAIN))
             .isInstanceOf(InvalidCredentialsException.class);
     }
 
@@ -566,14 +569,14 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
         assertThat(vendorStaffService.listForBusiness(business.id())).extracting(account -> account.id()).containsExactly(owner.id());
         assertThatThrownBy(() -> vendorStaffService.reactivate(invited.id())).isInstanceOf(ResourceNotFoundException.class);
         TenantContext.clear();
-        assertThatThrownBy(() -> vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234"))
+        assertThatThrownBy(() -> vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234", SessionSlot.MAIN))
             .isInstanceOf(InvalidCredentialsException.class);
 
         TenantContext.set(business.id());
         var replacement = vendorStaffService.inviteStaff(business.id(), phone, "Fresh#123456", VendorStaffRole.STAFF, new AllLocations());
         assertThat(replacement.id()).isNotEqualTo(invited.id());
         TenantContext.clear();
-        assertThat(vendorStaffAuthenticationService.loginWithPassword(phone, "Fresh#123456"))
+        assertThat(vendorStaffAuthenticationService.loginWithPassword(phone, "Fresh#123456", SessionSlot.MAIN))
             .isInstanceOf(com.amansi.vendormanagement.domain.VendorStaffAuthenticated.class);
     }
 
@@ -586,7 +589,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
         var invited = vendorStaffService.inviteStaff(business.id(), phone, "Temp#1234", VendorStaffRole.STAFF, new AllLocations());
         TenantContext.clear();
         var authenticated = (com.amansi.vendormanagement.domain.VendorStaffAuthenticated)
-            vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234");
+            vendorStaffAuthenticationService.loginWithPassword(phone, "Temp#1234", SessionSlot.MAIN);
 
         TenantContext.set(business.id());
         vendorStaffService.deactivate(invited.id());
@@ -796,14 +799,14 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
         vendorStaffService.deactivate(invited.id());
         TenantContext.clear();
         vendorStaffAuthenticationService.requestPhoneOtp(phone, null);
-        assertThatThrownBy(() -> vendorStaffAuthenticationService.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22370000081")))
+        assertThatThrownBy(() -> vendorStaffAuthenticationService.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22370000081"), SessionSlot.MAIN))
             .isInstanceOf(AccountLockedException.class);
 
         TenantContext.set(business.id());
         vendorStaffService.reactivate(invited.id());
         TenantContext.clear();
         vendorStaffAuthenticationService.requestPhoneOtp(phone, null);
-        assertThat(vendorStaffAuthenticationService.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22370000081")))
+        assertThat(vendorStaffAuthenticationService.verifyPhoneOtpAndAuthenticate(phone, currentOtpCode("+22370000081"), SessionSlot.MAIN))
             .isInstanceOf(com.amansi.vendormanagement.domain.VendorStaffAuthenticated.class);
     }
 

@@ -1,12 +1,10 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/network/api_error_kind.dart';
-import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/network_providers.dart';
 import '../../data/oauth_result.dart';
 import '../../data/social_provider.dart';
 import '../../data/social_sign_in_cancelled_exception.dart';
-import '../../data/token_pair.dart';
 import 'auth_state.dart';
 
 class AuthNotifier extends AutoDisposeNotifier<AuthState> {
@@ -137,8 +135,9 @@ class AuthNotifier extends AutoDisposeNotifier<AuthState> {
       .read(authTokenStoreProvider)
       .saveTokenPair(accessToken: session.accessToken, refreshToken: session.refreshToken);
 
-  static bool _isProviderFailure(ApiException error) =>
-      error.kind == ApiErrorKind.unknown || error.kind == ApiErrorKind.invalidCredentials;
+  static const _providerFailures = {ApiErrorKind.unknown, ApiErrorKind.forbidden, ApiErrorKind.invalidCredentials};
+
+  static bool _isProviderFailure(ApiException error) => _providerFailures.contains(error.kind);
 
   static ApiException _socialFailure(SocialProvider provider) => ApiException(
     kind: ApiErrorKind.domainRuleViolated,

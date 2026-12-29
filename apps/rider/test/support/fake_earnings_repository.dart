@@ -1,4 +1,4 @@
-import 'package:rider_app/core/network/api_exception.dart';
+import 'package:amansi_network/amansi_network.dart';
 import 'package:rider_app/features/earnings/data/earnings_period.dart';
 import 'package:rider_app/features/earnings/data/earnings_repository.dart';
 import 'package:rider_app/features/earnings/data/earnings_summary_dto.dart';

@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:amansi_network/amansi_network.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/core/network/api_client.dart';
 import 'package:user_app/features/profile/data/customer_profile_repository.dart';
 
 class _RecordingAdapter implements HttpClientAdapter {

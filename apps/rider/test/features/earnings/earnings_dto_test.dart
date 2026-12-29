@@ -1,3 +1,4 @@
+import 'package:amansi_network/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/features/earnings/data/api_earnings_repository.dart';
 import 'package:rider_app/features/earnings/data/earnings_period.dart';
@@ -15,7 +16,6 @@ import 'package:rider_app/features/support/data/api_support_repository.dart';
 import 'package:rider_app/features/support/data/support_category.dart';
 
 import '../../support/dispatch_json.dart';
-import '../../support/recording_http_adapter.dart';
 
 void main() {
   late RecordingHttpAdapter adapter;

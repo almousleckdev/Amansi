@@ -1,5 +1,4 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../network/auth_token_store.dart';
-
-final authTokenStoreProvider = Provider<AuthTokenStore>((ref) => AuthTokenStore());
+final authTokenStoreProvider = Provider<AuthTokenStore>((ref) => AuthTokenStore(actor: ApiActor.driver));

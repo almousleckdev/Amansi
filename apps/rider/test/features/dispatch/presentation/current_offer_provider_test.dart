@@ -1,7 +1,7 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rider_app/core/network/api_exception.dart';
 import 'package:rider_app/features/dispatch/data/offer_dto.dart';
 import 'package:rider_app/features/dispatch/data/presence_dto.dart';
 import 'package:rider_app/features/dispatch/presentation/providers/current_offer_provider.dart';

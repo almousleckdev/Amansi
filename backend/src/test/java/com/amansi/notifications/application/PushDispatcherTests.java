@@ -1,5 +1,7 @@
 package com.amansi.notifications.application;
 
+import com.amansi.identityinfrastructure.application.TokenService;
+import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.notifications.domain.DeviceToken;
 import com.amansi.notifications.domain.Notification;
 import com.amansi.notifications.domain.NotificationRepository;
@@ -27,10 +29,11 @@ class PushDispatcherTests {
 
     private final InMemoryDeviceTokenRepository tokens = new InMemoryDeviceTokenRepository();
     private final NotificationRepository notifications = mock(NotificationRepository.class);
+    private final TokenService sessions = mock(TokenService.class);
     private long unreadChats;
     private final RecordingPushSender sender = new RecordingPushSender();
     private final PushDispatcher dispatcher = new PushDispatcher(
-        tokens, new PushMessageCatalog(), sender, new UnreadCounter(notifications, accountId -> unreadChats));
+        tokens, new PushMessageCatalog(), sender, new UnreadCounter(notifications, accountId -> unreadChats), sessions);
     private final UUID account = UUID.randomUUID();
 
     private Notification notification() {
@@ -50,6 +53,27 @@ class PushDispatcherTests {
             assertThat(sent.token()).isEqualTo("token-1");
             assertThat(sent.message().title()).isEqualTo("Order accepted");
         });
+    }
+
+    @Test
+    void aDeviceIsAlertedOnlyWhileItsLoginIsTheCurrentOne() {
+        tokens.replace(new DeviceToken(account, UUID.randomUUID(), "PHONE.1", "phone", PushPlatform.ANDROID, "fr", NOW));
+        dispatcher.push(notification());
+        assertThat(sender.sent()).isEmpty();
+
+        when(sessions.isCurrentSession(account, ActorType.VENDOR_STAFF, "PHONE.1")).thenReturn(true);
+        dispatcher.push(notification());
+        assertThat(sender.sent()).singleElement().satisfies(sent -> assertThat(sent.token()).isEqualTo("phone"));
+    }
+
+    @Test
+    void anOrderIsStillAnnouncedWhenTheLoginCannotBeChecked() {
+        tokens.replace(new DeviceToken(account, UUID.randomUUID(), "PHONE.1", "phone", PushPlatform.ANDROID, "fr", NOW));
+        when(sessions.isCurrentSession(account, ActorType.VENDOR_STAFF, "PHONE.1")).thenThrow(new IllegalStateException("redis down"));
+
+        dispatcher.push(notification());
+
+        assertThat(sender.sent()).singleElement().satisfies(sent -> assertThat(sent.token()).isEqualTo("phone"));
     }
 
     @Test

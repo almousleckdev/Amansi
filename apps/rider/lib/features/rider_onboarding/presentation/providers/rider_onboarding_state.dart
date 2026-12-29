@@ -1,4 +1,4 @@
-import '../../../../core/network/api_exception.dart';
+import 'package:amansi_network/amansi_network.dart';
 
 class RiderOnboardingState {
   final bool isLoading;

@@ -1,8 +1,7 @@
+import 'package:amansi_network/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/reviews/data/review_filter.dart';
 import 'package:user_app/features/reviews/data/review_repository.dart';
-
-import '../../../support/recording_http_adapter.dart';
 
 void main() {
   test('fetches the reviews of a location with the filter and paging', () async {

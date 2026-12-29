@@ -7,5 +7,3 @@ Uri directionsUri(TargetPlatform platform, MapDestination destination) => switch
   TargetPlatform.macOS => Uri.https('maps.apple.com', '/', {'daddr': destination.coordinates, 'dirflg': 'd'}),
   _ => Uri.https('www.google.com', '/maps/dir/', {'api': '1', 'destination': destination.coordinates}),
 };
-
-Uri phoneUri(String phoneNumber) => Uri(scheme: 'tel', path: phoneNumber);

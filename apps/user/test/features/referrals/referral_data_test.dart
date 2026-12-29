@@ -1,10 +1,9 @@
+import 'package:amansi_network/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/referrals/data/invitation_overview_dto.dart';
 import 'package:user_app/features/referrals/data/referral_repository.dart';
 import 'package:user_app/features/referrals/data/referral_status.dart';
 import 'package:user_app/features/referrals/data/reward_state.dart';
-
-import '../../support/recording_http_adapter.dart';
 
 Map<String, dynamic> _invitationJson() => {
   'id': 'inv-1',

@@ -1,12 +1,12 @@
-import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/auth_notifier.dart';
 import '../providers/auth_state.dart';
 import '../../data/social_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../guest/show_trouble_sheet.dart';
-import '../widgets/legal_consent_row.dart';
+import '../../../../core/platform/open_website_page.dart';
+import '../guest/open_sign_in_help.dart';
 import '../widgets/social_sign_in_section.dart';
 import 'otp_verify_mode.dart';
 import 'otp_verify_screen.dart';
@@ -26,53 +26,33 @@ class PhoneEntryScreen extends ConsumerStatefulWidget {
 }
 
 class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
-  final _phoneController = TextEditingController();
-  bool _consentAccepted = false;
-  final _consentController = AmansiConsentCheckboxController();
+  final _consent = SignInConsentController();
+  String _phoneNumber = '';
 
   bool get _isLinkMode => widget.mode == PhoneEntryMode.linkAfterOAuth;
 
   @override
-  void initState() {
-    super.initState();
-    _phoneController.addListener(() => setState(() {}));
-  }
-
-  @override
   void dispose() {
-    _phoneController.dispose();
-    _consentController.dispose();
+    _consent.dispose();
     super.dispose();
   }
 
-  Future<void> _handleSendCode() async {
-    final l10n = AppLocalizations.of(context);
-    final localDigits = _phoneController.text.trim();
-
-    if (!isValidMaliPhoneDigits(localDigits)) {
-      if (mounted) showAmansiMessage(context, l10n.invalidPhoneNumber, tone: AmansiMessageTone.warning);
-      return;
-    }
-    if (!_isLinkMode && !_consentAccepted) {
-      _consentController.promptForConsent();
-      return;
-    }
-
-    final phoneNumber = toE164(localDigits);
-
+  Future<void> _sendCode(String phoneNumber) async {
+    _phoneNumber = phoneNumber;
+    final notifier = ref.read(authNotifierProvider.notifier);
     if (_isLinkMode) {
-      await ref.read(authNotifierProvider.notifier).requestLinkPhoneOtp(phoneNumber, widget.verificationToken!);
+      await notifier.requestLinkPhoneOtp(phoneNumber, widget.verificationToken!);
     } else {
-      await ref.read(authNotifierProvider.notifier).requestOtp(phoneNumber);
+      await notifier.requestOtp(phoneNumber);
     }
   }
 
   Future<void> _signInWith(SocialProvider provider) async {
-    if (!_consentAccepted) {
-      _consentController.promptForConsent();
-      return;
-    }
-    await ref.read(authNotifierProvider.notifier).signInWithSocial(provider);
+    if (_consent.require()) await ref.read(authNotifierProvider.notifier).signInWithSocial(provider);
+  }
+
+  void _usePassword() {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PasswordLoginScreen()));
   }
 
   void _openVerification() {
@@ -80,7 +60,7 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => OtpVerifyScreen(
-          phoneNumber: toE164(_phoneController.text.trim()),
+          phoneNumber: _phoneNumber,
           mode: _isLinkMode ? OtpVerifyMode.linkAfterOAuth : OtpVerifyMode.login,
           verificationToken: widget.verificationToken,
         ),
@@ -100,53 +80,19 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
       }
     });
     final l10n = AppLocalizations.of(context);
-    final canSubmit = !authState.isLoading && isValidMaliPhoneDigits(_phoneController.text.trim());
 
-    return AmansiAuthLayout(
+    return PhoneSignInLayout(
       title: _isLinkMode ? l10n.linkPhoneTitle : l10n.authWelcomeTitle,
       description: _isLinkMode ? l10n.linkPhoneDescription : l10n.phoneAutoCreateHint,
       footer: _isLinkMode ? null : SocialSignInSection(state: authState, onSelected: _signInWith),
-      children: [
-        PhoneNumberField(
-          controller: _phoneController,
-          placeholder: l10n.phoneNumberHint,
-          autofocus: _isLinkMode,
-          onSubmitted: (_) => _handleSendCode(),
-        ),
-        const SizedBox(height: AmansiSpacing.l),
-        if (!_isLinkMode) ...[
-          LegalConsentRow(
-            value: _consentAccepted,
-            controller: _consentController,
-            onChanged: (value) => setState(() => _consentAccepted = value),
-          ),
-          const SizedBox(height: AmansiSpacing.m),
-        ],
-        AmansiButton(
-          label: l10n.sendCodeButton,
-          loading: authState.isSubmittingForm,
-          onPressed: canSubmit ? _handleSendCode : null,
-        ),
-        const SizedBox(height: AmansiSpacing.s),
-        Row(
-          mainAxisAlignment: _isLinkMode ? MainAxisAlignment.end : MainAxisAlignment.spaceBetween,
-          children: [
-            if (!_isLinkMode)
-              Flexible(
-                child: AmansiTextButton(
-                  fontSize: 14,
-                  label: l10n.passwordLoginLink,
-                  onPressed: authState.isLoading
-                      ? null
-                      : () => Navigator.of(
-                          context,
-                        ).push(MaterialPageRoute<void>(builder: (_) => const PasswordLoginScreen())),
-                ),
-              ),
-            AmansiTextButton(fontSize: 14, label: l10n.troubleLink, onPressed: () => showTroubleSheet(context)),
-          ],
-        ),
-      ],
+      consent: _isLinkMode ? null : _consent,
+      onOpenPage: (path) => openWebsitePage(context, ref, path),
+      busy: authState.isLoading,
+      sending: authState.isSubmittingForm,
+      autofocus: _isLinkMode,
+      onSendCode: _sendCode,
+      onUsePassword: _isLinkMode ? null : _usePassword,
+      onHelp: () => openSignInHelp(context, ref),
     );
   }
 }

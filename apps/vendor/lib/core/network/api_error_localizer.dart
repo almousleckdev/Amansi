@@ -1,0 +1,16 @@
+import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_sign_in/amansi_sign_in.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../l10n/generated/app_localizations.dart';
+
+String localizeApiError(BuildContext context, ApiException failure, {String? invalidCredentialsMessage}) {
+  final l10n = AppLocalizations.of(context);
+  return switch (failure) {
+    ApiException(kind: ApiErrorKind.passwordNotSet) => l10n.passwordNotSetMessage,
+    ApiException(kind: ApiErrorKind.accountRemoved) => l10n.accountClosedMessage,
+    ApiException(code: 'ACCOUNT_LOCKED') => l10n.accountClosedMessage,
+    ApiException(code: 'PASSWORD_CONFIRMATION_FAILED') => SignInStrings.of(context).currentPasswordIncorrect,
+    _ => ApiErrorStrings.of(context).describe(failure, invalidCredentialsMessage: invalidCredentialsMessage),
+  };
+}

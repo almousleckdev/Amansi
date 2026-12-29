@@ -44,6 +44,20 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  amansi_external_links:
+    dependency: "direct main"
+    description:
+      path: "../../packages/external_links"
+      relative: true
+    source: path
+    version: "0.1.0"
+  amansi_network:
+    dependency: "direct main"
+    description:
+      path: "../../packages/network"
+      relative: true
+    source: path
+    version: "0.1.0"
   amansi_order_progress:
     dependency: "direct main"
     description:
@@ -62,6 +76,13 @@ packages:
     dependency: "direct main"
     description:
       path: "../../packages/realtime"
+      relative: true
+    source: path
+    version: "0.1.0"
+  amansi_sign_in:
+    dependency: "direct main"
+    description:
+      path: "../../packages/sign_in"
       relative: true
     source: path
     version: "0.1.0"
@@ -1563,7 +1584,7 @@ packages:
     source: hosted
     version: "1.4.0"
   url_launcher:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: url_launcher
       sha256: e8cc955c97e06df9879140a1fe301f3d493f01b7c62dec7f46834be31d7e9fda

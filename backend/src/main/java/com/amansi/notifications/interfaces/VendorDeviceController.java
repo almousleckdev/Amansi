@@ -28,13 +28,13 @@ public class VendorDeviceController {
     public void register(@Valid @RequestBody DeviceTokenRequest request) {
         var businessId = TenantContext.current().orElseThrow(MissingTenantContextException::new).value();
         service.registerForBusiness(
-            AuthenticatedActorContext.current().orElseThrow().accountId(), businessId, request.token(),
+            AuthenticatedActorContext.current().orElseThrow(), businessId, request.token(),
             request.platform(), request.locale());
     }
 
     @DeleteMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void unregister() {
-        service.unregister(AuthenticatedActorContext.current().orElseThrow().accountId());
+        service.unregisterFromBusiness(AuthenticatedActorContext.current().orElseThrow());
     }
 }

@@ -23,7 +23,6 @@ public class LogoutController {
         "/api/v1/admin/auth/logout"})
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void logout() {
-        var actor = AuthenticatedActorContext.current().orElseThrow();
-        tokenService.revokeSessions(actor.accountId(), actor.actorType());
+        tokenService.revokeSession(AuthenticatedActorContext.current().orElseThrow());
     }
 }

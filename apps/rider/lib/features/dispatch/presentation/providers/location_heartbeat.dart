@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/location/geo_distance.dart';
@@ -8,7 +9,6 @@ import '../../../../core/location/latest_fix_sender.dart';
 import '../../../../core/location/location_fix_filter.dart';
 import '../../../../core/location/location_permission_status.dart';
 import '../../../../core/location/tracking_mode.dart';
-import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/app_foreground_provider.dart';
 import '../../../../core/providers/app_resume_provider.dart';
 import '../../../../core/providers/location_service_provider.dart';

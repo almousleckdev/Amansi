@@ -1,8 +1,8 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_error_localizer.dart';
-import '../../../../core/network/api_exception.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../cart/presentation/providers/cart_provider.dart';
 import '../../../user_auth/presentation/guest/require_sign_in.dart';

@@ -1,0 +1,77 @@
+{
+  "@@locale": "fr",
+  "appName": "Naddina Restaurant",
+  "ordersTabLabel": "Commandes",
+  "menuTabLabel": "Menu",
+  "messagesTabLabel": "Messages",
+  "restaurantTabLabel": "Restaurant",
+  "signInTitle": "Votre cuisine, dans votre poche",
+  "signInDescription": "Connectez-vous avec le numéro de votre compte restaurant.",
+  "newPartnerTitle": "Pas encore partenaire ?",
+  "newPartnerMessage": "Inscrivez votre restaurant sur le site web Naddina.",
+  "registerAction": "Inscrire mon restaurant",
+  "notRegisteredTitle": "Aucun restaurant pour ce numéro",
+  "notRegisteredMessage": "Ce numéro n'est lié à aucun restaurant. Inscrivez votre restaurant sur le site web Naddina, ou connectez-vous avec un autre numéro.",
+  "otherNumberAction": "Utiliser un autre numéro",
+  "firstPasswordTitle": "Choisissez votre mot de passe",
+  "firstPasswordDescription": "Vous utilisez un mot de passe provisoire. Choisissez le vôtre pour continuer.",
+  "newPasswordUnchanged": "Choisissez un mot de passe différent de l'actuel",
+  "waitingTitle": "Dossier en cours de vérification",
+  "waitingMessage": "Notre équipe vérifie les informations et les documents de {name}.",
+  "@waitingMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stillWaitingMessage": "Votre dossier est toujours en cours de vérification.",
+  "checkStatusAction": "Vérifier maintenant",
+  "rejectedTitle": "Dossier refusé",
+  "rejectedMessage": "Le dossier de {name} n'a pas été accepté.",
+  "@rejectedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "resubmitMessage": "Votre compte est conservé. Corrigez votre dossier dans votre espace restaurant sur le web, puis renvoyez-le.",
+  "finalDecisionMessage": "Cette décision est définitive. Contactez-nous si vous pensez qu'il s'agit d'une erreur.",
+  "suspendedTitle": "Restaurant suspendu",
+  "suspendedMessage": "{name} est suspendu sur Naddina. Contactez-nous pour connaître la suite.",
+  "@suspendedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deactivatedTitle": "Restaurant désactivé",
+  "deactivatedMessage": "{name} est désactivé et ne peut plus travailler avec Naddina.",
+  "@deactivatedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deletedTitle": "Restaurant supprimé",
+  "deletedMessage": "{name} a été retiré de Naddina. Contactez-nous si vous pensez qu'il s'agit d'une erreur.",
+  "@deletedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonTitle": "Motif",
+  "contactAction": "Contacter Naddina",
+  "logoutAction": "Se déconnecter",
+  "logoutConfirmTitle": "Se déconnecter ?",
+  "logoutConfirmMessage": "Voulez-vous vraiment vous déconnecter ?",
+  "cancelAction": "Annuler",
+  "retryAction": "Réessayer",
+  "accountClosedMessage": "Ce compte n'a plus accès au restaurant. Contactez votre responsable ou Naddina.",
+  "passwordNotSetMessage": "Ce compte n'a pas encore de mot de passe. Connectez-vous avec un code."
+}

@@ -1,12 +1,12 @@
 import 'dart:async';
 
+import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_order_progress/amansi_order_progress.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/orders/presentation/providers/active_order_id_provider.dart';
 import '../../features/orders/presentation/screens/order_tracking_screen.dart';
-import '../network/api_exception.dart';
 import 'order_progress_api_provider.dart';
 import 'order_progress_display_provider.dart';
 

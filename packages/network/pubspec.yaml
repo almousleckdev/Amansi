@@ -1,0 +1,19 @@
+name: amansi_network
+description: Shared API client, session refresh, token storage and API errors for the Amansi Flutter apps.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+  dio: ^5.8.0
+  flutter_secure_storage: ^9.2.2
+
+dev_dependencies:
+  flutter_lints: ^6.0.0

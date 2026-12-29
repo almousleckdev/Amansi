@@ -1,4 +1,5 @@
 import 'package:amansi_chat/amansi_chat.dart';
+import 'package:amansi_push/amansi_push.dart';
 import 'package:amansi_push/testing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,7 +9,6 @@ import 'package:user_app/core/config/env_config.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/locale_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
-import 'package:user_app/core/push/alert_presenter_provider.dart';
 import 'package:user_app/features/profile/data/customer_profile_dto.dart';
 import 'package:user_app/features/profile/presentation/providers/customer_profile_provider.dart';
 

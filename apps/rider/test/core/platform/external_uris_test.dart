@@ -20,8 +20,4 @@ void main() {
     expect(uri.path, '/maps/dir/');
     expect(uri.queryParameters, {'api': '1', 'destination': '12.64,-8.0'});
   });
-
-  test('a phone number becomes a tel link', () {
-    expect(phoneUri('+22370000001').toString(), 'tel:+22370000001');
-  });
 }

@@ -1,4 +1,4 @@
-import 'package:rider_app/core/network/api_exception.dart';
+import 'package:amansi_network/amansi_network.dart';
 import 'package:rider_app/features/profile/data/document_state.dart';
 import 'package:rider_app/features/profile/data/driver_document_dto.dart';
 import 'package:rider_app/features/profile/data/driver_me_dto.dart';

@@ -126,7 +126,9 @@ What `platform.realtime` owns:
     subscriptions.
   - `SocketSessionObserver`: told when an identity connects, stays alive and disconnects (chat uses
     it for presence).
-  - `SocketSessionVerifier`: answers whether a login session is still the current one. It is
+  - `SocketSessionVerifier`: gives the login session of the current request, to which a ticket is
+    bound, and answers whether a session is still current. A restaurant account has two sessions, one
+    phone and one browser; every other account has one. It is
     implemented in `identityinfrastructure`, which owns tokens, so `platform` does not depend on it.
 
 What it does not own: any event payload, any topic name, any business rule. A feature publishes
@@ -163,7 +165,7 @@ documented tradeoff) or one module exposes it through its application interface 
 - **Redis** for OTP throttling/short-lived codes, session/token state, and general caching.
 
 ### Mobile — **Confirmed**
-- **Flutter + Riverpod** for both Customer and Driver apps.
+- **Flutter + Riverpod** for the Customer, Driver and Vendor apps.
 - A shared `amansi_design_system` Flutter package (tokens + adaptive primitives + shared
   widgets), consumed by both apps, rendering Cupertino on iOS and Material on Android per the
   platform-adaptive requirement (§9).
@@ -196,9 +198,13 @@ amansi/
 ├── backend/                  (Spring Modulith application; one package per module from §3)
 ├── apps/
 │   ├── customer_app/         (Flutter)
-│   └── driver_app/           (Flutter)
+│   ├── driver_app/           (Flutter)
+│   └── vendor/               (Flutter, restaurant app)
 ├── packages/
-│   └── design_system/        (shared Flutter package)
+│   ├── design_system/        (shared Flutter package)
+│   ├── network/              (shared Flutter package: API client, session refresh, token storage, API error texts)
+│   ├── sign_in/              (shared Flutter package: phone, code and password screens, help sheet)
+│   └── external_links/       (shared Flutter package: phone, WhatsApp, e-mail and website links)
 ├── vendor-panel/              (Next.js)
 └── admin-panel/                (Next.js)
 ```

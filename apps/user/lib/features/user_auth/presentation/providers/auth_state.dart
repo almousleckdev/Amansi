@@ -1,6 +1,6 @@
-import '../../../../core/network/api_exception.dart';
+import 'package:amansi_network/amansi_network.dart';
+
 import '../../data/social_provider.dart';
-import '../../data/token_pair.dart';
 
 class AuthState {
   final bool isLoading;

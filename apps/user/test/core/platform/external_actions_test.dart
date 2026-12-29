@@ -28,8 +28,4 @@ void main() {
 
     expect(uri.toString(), 'https://www.google.com/maps/search/?api=1&query=12.6392%2C-8.0029');
   });
-
-  test('dials a phone number', () {
-    expect(phoneUri('+22370000000').toString(), 'tel:+22370000000');
-  });
 }

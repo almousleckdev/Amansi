@@ -1,4 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_sign_in/amansi_sign_in.dart';
+import 'package:amansi_network/testing.dart';
 import 'package:amansi_push/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,15 +9,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:user_app/core/session/session_restarter_provider.dart';
 import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
-import 'package:user_app/core/network/api_error_kind.dart';
-import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/profile/data/customer_profile_dto.dart';
 import 'package:user_app/features/profile/presentation/screens/my_account_screen.dart';
 import 'package:user_app/features/user_auth/presentation/screens/set_password_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
-import '../user_auth/support/fakes.dart';
 import 'support/fakes.dart';
 import '../../support/push_test_overrides.dart';
 import '../../support/chat_test_overrides.dart';
@@ -271,7 +271,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.widget<SetPasswordScreen>(find.byType(SetPasswordScreen)).changing, isTrue);
-    expect(find.text(l10n.currentPasswordHint), findsOneWidget);
+    expect(
+      find.text(SignInStrings.of(tester.element(find.byType(SetPasswordScreen))).currentPasswordHint),
+      findsOneWidget,
+    );
   });
 
   testWidgets('name, email and phone number values end on the same edge', (tester) async {

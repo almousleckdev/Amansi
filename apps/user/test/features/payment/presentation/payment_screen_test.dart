@@ -1,10 +1,9 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/core/network/api_error_kind.dart';
-import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/core/time/clock_provider.dart';
 import 'package:user_app/features/orders/data/order_dto.dart';
@@ -312,7 +311,7 @@ void main() {
     await tester.tap(find.text(l10n.paymentConfirm));
     await tester.pumpAndSettle();
 
-    expect(find.text(l10n.networkError), findsOneWidget);
+    expect(find.text(ApiErrorStrings.of(tester.element(find.byType(PaymentScreen))).network), findsOneWidget);
   });
 
   testWidgets('the order details open as a dialog with the address, the dishes, the amounts and the note', (

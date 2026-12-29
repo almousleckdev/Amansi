@@ -1,5 +1,6 @@
 import 'waiting_approval_step.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -99,7 +100,10 @@ class _SetPasswordStepState extends ConsumerState<SetPasswordStep> {
                       Text(l10n.onbPasswordIntro, style: TextStyle(color: AmansiColors.textMuted)),
                       const SizedBox(height: 32),
 
-                      PasswordField(controller: _passwordController, placeholder: l10n.passwordHint),
+                      PasswordField(
+                        controller: _passwordController,
+                        placeholder: SignInStrings.of(context).passwordHint,
+                      ),
                       const SizedBox(height: 16),
                       PasswordField(
                         controller: _confirmController,

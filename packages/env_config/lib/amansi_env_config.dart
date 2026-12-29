@@ -1,4 +1,5 @@
 export 'src/api_base_url.dart';
+export 'src/public_contacts.dart';
 
 class EnvValidationException implements Exception {
   EnvValidationException(this.missingKeys);

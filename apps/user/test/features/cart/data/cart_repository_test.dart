@@ -1,8 +1,7 @@
+import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_network/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/features/cart/data/cart_repository.dart';
-
-import '../../../support/recording_http_adapter.dart';
 
 Map<String, dynamic> _cartJson() => {
   'location': {'id': 'loc-1', 'name': 'ACI 2000', 'businessDisplayName': 'Chez Fatou'},

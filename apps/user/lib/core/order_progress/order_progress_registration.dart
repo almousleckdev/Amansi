@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:amansi_calls/amansi_calls.dart';
+import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_order_progress/amansi_order_progress.dart';
 
-import '../network/api_exception.dart';
 import 'order_progress_api.dart';
 
 class OrderProgressRegistration {

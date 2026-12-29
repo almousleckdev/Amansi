@@ -1,6 +1,5 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_order_progress/amansi_order_progress.dart';
-import 'package:user_app/core/network/api_error_kind.dart';
-import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/order_progress/order_progress_api.dart';
 
 class FakeOrderProgressApi implements OrderProgressApi {

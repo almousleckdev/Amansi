@@ -10,14 +10,14 @@ class AmansiHelpSheet extends StatelessWidget {
     super.key,
     required this.title,
     required this.tips,
-    required this.contactTitle,
     required this.contacts,
+    this.contactTitle,
     this.shortcut,
   });
 
   final String title;
   final List<String> tips;
-  final String contactTitle;
+  final String? contactTitle;
   final List<AmansiHelpAction> contacts;
   final AmansiHelpAction? shortcut;
 
@@ -58,8 +58,10 @@ class AmansiHelpSheet extends StatelessWidget {
             const SizedBox(height: AmansiSpacing.xs),
             AmansiButton(label: shortcut!.label, secondary: true, onPressed: shortcut!.onPressed),
           ],
-          const SizedBox(height: AmansiSpacing.m),
-          Text(contactTitle, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+          if (contactTitle case final contactTitle?) ...[
+            const SizedBox(height: AmansiSpacing.m),
+            Text(contactTitle, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+          ],
           for (final (index, contact) in contacts.indexed) ...[
             const SizedBox(height: AmansiSpacing.s),
             AmansiButton(label: contact.label, secondary: index > 0, onPressed: contact.onPressed),

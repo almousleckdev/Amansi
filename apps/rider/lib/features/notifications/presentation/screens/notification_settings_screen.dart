@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/external_actions_provider.dart';
-import '../../../../core/push/push_gateway_provider.dart';
-import '../../../../core/push/push_permission_provider.dart';
 import '../../../../core/push/push_preference.dart';
 import '../../../../core/widgets/rider_page.dart';
 import '../../../../l10n/generated/app_localizations.dart';

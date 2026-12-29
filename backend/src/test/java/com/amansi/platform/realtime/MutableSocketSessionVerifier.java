@@ -14,7 +14,12 @@ final class MutableSocketSessionVerifier implements SocketSessionVerifier {
     }
 
     @Override
-    public Optional<String> currentSessionId(UUID accountId, String actorType) {
+    public Optional<String> requestingSessionId(UUID accountId, String actorType) {
         return Optional.ofNullable(sessions.get(accountId));
+    }
+
+    @Override
+    public boolean isCurrent(UUID accountId, String actorType, String sessionId) {
+        return sessionId.equals(sessions.get(accountId));
     }
 }

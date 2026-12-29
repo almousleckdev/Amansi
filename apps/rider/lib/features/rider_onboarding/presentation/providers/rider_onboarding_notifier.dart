@@ -1,5 +1,5 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/network_providers.dart';
 import 'rider_onboarding_state.dart';
 

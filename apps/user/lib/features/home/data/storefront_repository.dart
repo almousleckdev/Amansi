@@ -1,4 +1,5 @@
-import '../../../core/network/api_client.dart';
+import 'package:amansi_network/amansi_network.dart';
+
 import '../../restaurant/data/restaurant_menu_dto.dart';
 import 'storefront_location_dto.dart';
 

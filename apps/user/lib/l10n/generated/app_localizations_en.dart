@@ -15,22 +15,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorGeneric => 'Something went wrong. Please try again.';
 
   @override
-  String get networkError =>
-      'Couldn\'t connect. Check your internet connection.';
-
-  @override
-  String get rateLimited => 'Too many attempts. Try again in a few minutes.';
-
-  @override
   String get accountBlocked =>
       'Your account has been blocked. Contact support.';
 
   @override
   String get accountDeleted =>
       'This account has been deleted. Contact support.';
-
-  @override
-  String get sessionExpired => 'Your session expired. Please sign in again.';
 
   @override
   String get defaultAddressBadge => 'Default';
@@ -206,41 +196,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authWelcomeTitle => 'Welcome to Naddina';
 
   @override
-  String get phoneNumberHint => 'Enter your phone number';
-
-  @override
   String get phoneAutoCreateHint =>
       'An Naddina account will be created automatically if this number isn\'t already registered.';
 
   @override
-  String get consentAgreementPrefix => 'I have read and agree to the ';
-
-  @override
-  String get termsOfService => 'Terms of Service';
-
-  @override
-  String get consentAgreementMiddle => ' and ';
-
-  @override
   String get privacyPolicy => 'Privacy Policy';
-
-  @override
-  String get consentAgreementSuffix => '.';
-
-  @override
-  String get consentPromptMessage => 'Please agree to the terms first';
-
-  @override
-  String get sendCodeButton => 'Send code';
-
-  @override
-  String get passwordLoginLink => 'Log in with password';
-
-  @override
-  String get otpLoginLink => 'Log in with code';
-
-  @override
-  String get troubleLink => 'Having trouble?';
 
   @override
   String get orContinueWith => 'Or continue with';
@@ -250,43 +210,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get continueWithApple => 'Continue with Apple';
-
-  @override
-  String get invalidPhoneNumber => 'Please enter a valid phone number';
-
-  @override
-  String get otpTitle => 'Enter verification code';
-
-  @override
-  String otpSentTo(String phone) {
-    return 'Code sent to $phone';
-  }
-
-  @override
-  String get resendCode => 'Resend code';
-
-  @override
-  String resendCodeCountdown(int seconds) {
-    return 'Resend in ${seconds}s';
-  }
-
-  @override
-  String get otpIncorrect => 'Incorrect code';
-
-  @override
-  String get otpExpired => 'Code expired. Please request a new one.';
-
-  @override
-  String get passwordLoginTitle => 'Log in with password';
-
-  @override
-  String get passwordHint => 'Enter your password';
-
-  @override
-  String get loginButton => 'Log in';
-
-  @override
-  String get incorrectPhoneOrPassword => 'Incorrect phone number or password';
 
   @override
   String get setPasswordTitle => 'Create a password';
@@ -300,32 +223,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add a password to log in faster next time.';
 
   @override
-  String get newPasswordHint => 'New password';
-
-  @override
-  String get confirmPasswordHint => 'Confirm password';
-
-  @override
-  String get passwordsDoNotMatch => 'Passwords don\'t match';
-
-  @override
-  String get passwordTooShort => 'Password must be at least 8 characters';
-
-  @override
-  String get savePasswordButton => 'Save';
-
-  @override
   String get changePasswordTitle => 'Change password';
 
   @override
   String get changePasswordDescription =>
       'Enter your current password, then choose a new one.';
-
-  @override
-  String get currentPasswordHint => 'Current password';
-
-  @override
-  String get currentPasswordIncorrect => 'Your current password is incorrect';
 
   @override
   String get passwordSavedMessage => 'Password saved';
@@ -545,24 +447,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openPhoneSettingsAction => 'Open phone settings';
-
-  @override
-  String get troubleTitle => 'Having trouble signing in?';
-
-  @override
-  String get troubleTipCode =>
-      'Check that the number has 8 digits and is the one on your SIM card.';
-
-  @override
-  String get troubleTipWait =>
-      'The code can take up to a minute. You can ask for a new one after the countdown.';
-
-  @override
-  String get troubleTipPassword =>
-      'Forgot your password? Sign in with a code instead.';
-
-  @override
-  String get troubleContactTitle => 'Talk to us';
 
   @override
   String get callSupportAction => 'Call Naddina';

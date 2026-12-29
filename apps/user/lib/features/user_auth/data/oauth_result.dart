@@ -1,4 +1,4 @@
-import 'token_pair.dart';
+import 'package:amansi_network/amansi_network.dart';
 
 part 'o_auth_authenticated.dart';
 part 'o_auth_phone_verification_required.dart';

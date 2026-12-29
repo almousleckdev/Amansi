@@ -1,32 +1,13 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_network/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/session/session_restarter_provider.dart';
-import 'package:user_app/core/network/api_error_kind.dart';
-import 'package:user_app/core/network/api_exception.dart';
-import 'package:user_app/core/network/auth_token_store.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/core/widgets/error_retry_view.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
-
-class _FakeAuthTokenStore extends AuthTokenStore {
-  bool cleared = false;
-
-  @override
-  Future<void> clear() async {
-    cleared = true;
-  }
-
-  @override
-  Future<String?> readAccessToken() async => 'token';
-
-  @override
-  Future<String?> readRefreshToken() async => 'refresh';
-
-  @override
-  Future<void> saveTokenPair({required String accessToken, required String refreshToken}) async {}
-}
 
 Widget _harness(Object error, VoidCallback onRetry, {AuthTokenStore? tokenStore}) {
   return ProviderScope(
@@ -56,13 +37,12 @@ void main() {
   testWidgets('shows a localized message for an ApiException', (tester) async {
     await tester.pumpWidget(_harness(const ApiException(kind: ApiErrorKind.network), () {}));
 
-    final l10n = AppLocalizations.of(tester.element(find.byType(ErrorRetryView)));
-    expect(find.text(l10n.networkError), findsOneWidget);
+    expect(find.text(ApiErrorStrings.of(tester.element(find.byType(ErrorRetryView))).network), findsOneWidget);
   });
 
   testWidgets('offers log-in-again instead of retry when the session expired', (tester) async {
     final restartsBefore = appSessionRestarter.generation;
-    final tokenStore = _FakeAuthTokenStore();
+    final tokenStore = FakeAuthTokenStore(accessToken: 'token', refreshToken: 'refresh');
     await tester.pumpWidget(
       _harness(const ApiException(kind: ApiErrorKind.sessionExpired), () {}, tokenStore: tokenStore),
     );
@@ -74,7 +54,8 @@ void main() {
     await tester.tap(find.text(l10n.logInAgainAction));
     await tester.pumpAndSettle();
 
-    expect(tokenStore.cleared, isTrue);
+    expect(tokenStore.accessToken, isNull);
+    expect(tokenStore.refreshToken, isNull);
     expect(appSessionRestarter.generation, restartsBefore + 1);
   });
 }
