@@ -106,6 +106,10 @@ export function labelFor(labels: Record<string, string>, value: string | null | 
   return value ? (labels[value] ?? value) : null;
 }
 
+export function documentsNeededFor(vehicleType: string | null | undefined): { licence: boolean; registration: boolean } {
+  return { licence: vehicleType !== "BICYCLE", registration: vehicleType === "CAR" };
+}
+
 export function formatBirthDate(value: string | null | undefined): string | null {
   return value ? new Date(`${value}T00:00:00Z`).toLocaleDateString(undefined, { timeZone: "UTC" }) : null;
 }

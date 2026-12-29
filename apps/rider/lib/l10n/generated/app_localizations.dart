@@ -1688,12 +1688,6 @@ abstract class AppLocalizations {
   /// **'Où vous travaillez'**
   String get profileLocationTitle;
 
-  /// No description provided for @provinceLabel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Province'**
-  String get provinceLabel;
-
   /// No description provided for @cityLabel.
   ///
   /// In fr, this message translates to:
@@ -1964,12 +1958,6 @@ abstract class AppLocalizations {
   /// **'Nom'**
   String get onbLastName;
 
-  /// No description provided for @onbProvince.
-  ///
-  /// In fr, this message translates to:
-  /// **'Province'**
-  String get onbProvince;
-
   /// No description provided for @onbCity.
   ///
   /// In fr, this message translates to:
@@ -2027,19 +2015,19 @@ abstract class AppLocalizations {
   /// No description provided for @onbDocIdFront.
   ///
   /// In fr, this message translates to:
-  /// **'Carte d\'identité recto'**
+  /// **'Pièce d\'identité (recto)'**
   String get onbDocIdFront;
 
   /// No description provided for @onbDocIdBack.
   ///
   /// In fr, this message translates to:
-  /// **'Carte d\'identité verso'**
+  /// **'Pièce d\'identité (verso)'**
   String get onbDocIdBack;
 
   /// No description provided for @onbDocLicenseFront.
   ///
   /// In fr, this message translates to:
-  /// **'Permis de conduire recto'**
+  /// **'Permis de conduire'**
   String get onbDocLicenseFront;
 
   /// No description provided for @onbDocLicenseBack.
@@ -2159,13 +2147,13 @@ abstract class AppLocalizations {
   /// No description provided for @onbWaitingTitle.
   ///
   /// In fr, this message translates to:
-  /// **'En attente d\'approbation'**
+  /// **'Candidature en cours de vérification'**
   String get onbWaitingTitle;
 
   /// No description provided for @onbWaitingMessage.
   ///
   /// In fr, this message translates to:
-  /// **'Votre inscription a été envoyée et vos documents sont en cours de vérification.\n\nVous serez prévenu dès que votre compte sera approuvé. Vous ne pouvez pas faire de livraisons avant l\'approbation.'**
+  /// **'Notre équipe vérifie vos informations et vos documents. Vous recevrez une notification dès que la décision est prise.'**
   String get onbWaitingMessage;
 
   /// No description provided for @languageFrench.
@@ -2732,41 +2720,11 @@ abstract class AppLocalizations {
   /// **'Homme'**
   String get genderMale;
 
-  /// No description provided for @genderUnspecified.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ne pas préciser'**
-  String get genderUnspecified;
-
-  /// No description provided for @documentIdentity.
-  ///
-  /// In fr, this message translates to:
-  /// **'Pièce d\'identité'**
-  String get documentIdentity;
-
-  /// No description provided for @documentLicence.
-  ///
-  /// In fr, this message translates to:
-  /// **'Permis de conduire'**
-  String get documentLicence;
-
   /// No description provided for @documentHealthCertificate.
   ///
   /// In fr, this message translates to:
   /// **'Certificat médical'**
   String get documentHealthCertificate;
-
-  /// No description provided for @documentFrontSide.
-  ///
-  /// In fr, this message translates to:
-  /// **'Recto'**
-  String get documentFrontSide;
-
-  /// No description provided for @documentBackSide.
-  ///
-  /// In fr, this message translates to:
-  /// **'Verso'**
-  String get documentBackSide;
 
   /// No description provided for @documentToAdd.
   ///
@@ -2899,6 +2857,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Aller à l\'accueil'**
   String get notificationOpenHome;
+
+  /// No description provided for @onbStepSubmitted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Candidature envoyée'**
+  String get onbStepSubmitted;
+
+  /// No description provided for @onbStepReview.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérification de vos documents'**
+  String get onbStepReview;
+
+  /// No description provided for @onbStepDecision.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte activé'**
+  String get onbStepDecision;
+
+  /// No description provided for @onbApprovedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Candidature acceptée'**
+  String get onbApprovedTitle;
+
+  /// No description provided for @onbApprovedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bienvenue ! Connectez-vous pour commencer à livrer.'**
+  String get onbApprovedMessage;
+
+  /// No description provided for @onbCheckStatusAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actualiser le statut'**
+  String get onbCheckStatusAction;
+
+  /// No description provided for @onbStillReviewing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre candidature est toujours en cours de vérification.'**
+  String get onbStillReviewing;
+
+  /// No description provided for @onbReasonTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif'**
+  String get onbReasonTitle;
+
+  /// No description provided for @notificationApplicationApprovedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Candidature acceptée'**
+  String get notificationApplicationApprovedTitle;
+
+  /// No description provided for @notificationApplicationApprovedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bienvenue ! Vous pouvez commencer à livrer.'**
+  String get notificationApplicationApprovedBody;
+
+  /// No description provided for @notificationApplicationRejectedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Candidature refusée'**
+  String get notificationApplicationRejectedTitle;
 }
 
 class _AppLocalizationsDelegate

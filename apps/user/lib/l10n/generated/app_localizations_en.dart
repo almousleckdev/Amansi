@@ -72,6 +72,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noSavedAddressesYet => 'No saved addresses yet';
 
   @override
+  String get homeNoAddressLabel => 'No address';
+
+  @override
   String get addAddressAction => 'Add address';
 
   @override
@@ -2794,4 +2797,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorPhoneAlreadyUsed =>
       'This number already belongs to another account.';
+
+  @override
+  String get noNearbyRestaurantsHint =>
+      'Try another address, or register your restaurant.';
+
+  @override
+  String get changeDeliveryAddressAction => 'Change address';
+
+  @override
+  String get chooseOptionsAction => 'Choose';
+
+  @override
+  String get restaurantReviewsTitle => 'Restaurant reviews';
+
+  @override
+  String get seeAllReviewsAction => 'See all';
 }

@@ -26,7 +26,6 @@ DriverProfileDto _rejectedProfile({Map<String, String> documents = _allDocuments
   statusReason: 'Please upload all the required documents, thank you',
   firstName: 'Aminata',
   lastName: 'Diallo',
-  province: 'District de Bamako',
   city: 'Bamako',
   dateOfBirth: _birthDate,
   nationalIdNumber: 'ID-123456',

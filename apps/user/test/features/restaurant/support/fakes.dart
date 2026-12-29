@@ -1,5 +1,6 @@
 import 'package:user_app/core/money/money_dto.dart';
 import 'package:user_app/features/home/data/day_hours_dto.dart';
+import 'package:user_app/features/home/data/preview_product_dto.dart';
 import 'package:user_app/features/home/data/storefront_location_dto.dart';
 import 'package:user_app/features/reviews/data/rating_summary_dto.dart';
 import 'package:user_app/features/restaurant/data/restaurant_menu_dto.dart';
@@ -20,6 +21,7 @@ StorefrontLocationDto buildLocation({
   double? distanceMeters,
   bool acceptsBookings = true,
   List<DayHoursDto>? openingHours,
+  List<PreviewProductDto> previewProducts = const [],
 }) => StorefrontLocationDto(
   businessId: 'business-1',
   id: id,
@@ -42,6 +44,7 @@ StorefrontLocationDto buildLocation({
   acceptsBookings: acceptsBookings,
   canOrder: canOrder,
   cannotOrderReason: cannotOrderReason,
+  previewProducts: previewProducts,
 );
 
 OptionGroupDto buildSizeGroup() => OptionGroupDto(

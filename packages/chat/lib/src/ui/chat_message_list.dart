@@ -1,6 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
+import '../models/chat_counterpart.dart';
 import '../models/chat_message.dart';
 import '../models/chat_message_kind.dart';
 import '../state/conversation_state.dart';
@@ -17,6 +18,7 @@ class ChatMessageList extends StatefulWidget {
   const ChatMessageList({
     super.key,
     required this.state,
+    required this.self,
     required this.now,
     required this.onLoadOlder,
     required this.onRetry,
@@ -26,6 +28,7 @@ class ChatMessageList extends StatefulWidget {
   static const loadMoreThreshold = 240.0;
 
   final ConversationState state;
+  final ChatCounterpart self;
   final DateTime Function() now;
   final VoidCallback onLoadOlder;
   final void Function(String clientMessageId) onRetry;
@@ -99,7 +102,7 @@ class _ChatMessageListState extends State<ChatMessageList> {
       if (message.sequence != null && message.sequence == widget.state.firstUnreadSequence) {
         widgets.add(ChatUnreadSeparator(label: strings.unreadMessages(widget.state.unreadCount)));
       }
-      final entry = _entry(message);
+      final entry = _entry(message, showAvatar: _endsRun(messages, index));
       widgets.add(
         widget.state.isUnread(message) ? ChatUnreadMark(key: ValueKey(message.clientMessageId), child: entry) : entry,
       );
@@ -107,11 +110,22 @@ class _ChatMessageListState extends State<ChatMessageList> {
     return widgets.reversed.toList(growable: false);
   }
 
-  Widget _entry(ChatMessage message) => message.kind == ChatMessageKind.call
+  bool _endsRun(List<ChatMessage> messages, int index) {
+    if (index == messages.length - 1) return true;
+    final message = messages[index];
+    final next = messages[index + 1];
+    return next.kind == ChatMessageKind.call ||
+        next.mine != message.mine ||
+        !ChatTimeFormat.sameDay(message.createdAt, next.createdAt);
+  }
+
+  Widget _entry(ChatMessage message, {required bool showAvatar}) => message.kind == ChatMessageKind.call
       ? ChatCallEntry(key: ValueKey(message.clientMessageId), message: message, conversation: widget.state.conversation)
       : ChatMessageBubble(
           key: ValueKey(message.clientMessageId),
           message: message,
+          sender: message.mine ? widget.self : widget.state.conversation.counterpart,
+          showAvatar: showAvatar,
           onRetry: () => widget.onRetry(message.clientMessageId),
         );
 }

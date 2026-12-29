@@ -5,6 +5,7 @@ import com.amansi.catalog.domain.PublicMenuSnapshot;
 import com.amansi.catalog.domain.PublicMenuGroupSnapshot;
 import com.amansi.catalog.domain.PublicOptionGroupSnapshot;
 import com.amansi.catalog.domain.PublicOptionSnapshot;
+import com.amansi.catalog.domain.PublicProductPreviewSnapshot;
 import com.amansi.catalog.domain.PublicProductSnapshot;
 import com.amansi.sharedkernel.CurrencyCode;
 import com.amansi.sharedkernel.Money;
@@ -14,6 +15,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -65,10 +67,45 @@ class PublicMenuReaderImpl implements PublicMenuReader {
         where business_id = :businessId
         """;
 
+    private static final String PREVIEWS = """
+        select business_id, id, name, base_price_minor_units, base_price_currency, url
+        from (
+            select p.business_id, p.id, p.name, p.base_price_minor_units, p.base_price_currency, image.url,
+                   row_number() over (
+                       partition by p.business_id order by placement.first_order nulls last, p.name, p.id) as rank
+            from catalog.product p
+            join lateral (
+                select i.url from catalog.product_image i
+                where i.product_id = p.id and i.business_id = p.business_id
+                order by i.position, i.id
+                limit 1) image on true
+            left join lateral (
+                select min(g.display_order) as first_order
+                from catalog.menu_group_product link
+                join catalog.menu_group g on g.id = link.menu_group_id and g.business_id = link.business_id
+                where link.product_id = p.id and link.business_id = p.business_id) placement on true
+            where p.business_id in (:businessIds) and p.status = 'ACTIVE') ranked
+        where rank <= :perBusiness
+        order by business_id, rank
+        """;
+
     private final NamedParameterJdbcTemplate jdbc;
 
     PublicMenuReaderImpl(JdbcTemplate jdbcTemplate) {
         this.jdbc = new NamedParameterJdbcTemplate(jdbcTemplate);
+    }
+
+    @Override
+    public List<PublicProductPreviewSnapshot> readPreviews(Collection<UUID> businessIds, int perBusiness) {
+        if (businessIds.isEmpty()) return List.of();
+        return jdbc.query(
+            PREVIEWS, Map.of("businessIds", businessIds, "perBusiness", perBusiness),
+            (rs, rowNum) -> new PublicProductPreviewSnapshot(
+                (UUID) rs.getObject("business_id"),
+                (UUID) rs.getObject("id"),
+                rs.getString("name"),
+                Money.of(rs.getLong("base_price_minor_units"), CurrencyCode.valueOf(rs.getString("base_price_currency"))),
+                rs.getString("url")));
     }
 
     @Override

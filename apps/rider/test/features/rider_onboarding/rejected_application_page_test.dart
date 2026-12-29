@@ -1,7 +1,11 @@
+import 'package:amansi_push/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/core/providers/network_providers.dart';
+import 'package:rider_app/core/push/alert_presenter_provider.dart';
+import 'package:rider_app/core/push/applicant_push_token_api_provider.dart';
+import 'package:rider_app/core/push/push_gateway_provider.dart';
 import 'package:rider_app/features/rider_onboarding/data/driver_profile_dto.dart';
 import 'package:rider_app/features/rider_onboarding/presentation/providers/rider_onboarding_provider.dart';
 import 'package:rider_app/features/rider_onboarding/presentation/providers/rider_onboarding_state.dart';
@@ -19,6 +23,9 @@ Widget _harness(
 }) {
   return ProviderScope(
     overrides: [
+      alertPresenterProvider.overrideWithValue(FakeAlertPresenter()),
+      pushGatewayProvider.overrideWithValue(FakePushGateway()),
+      applicantPushTokenApiProvider.overrideWith((ref, token) => FakePushTokenApi()),
       riderOnboardingProvider.overrideWith(() => PresetOnboardingNotifier(state)),
       authTokenStoreProvider.overrideWithValue(
         FakeAuthTokenStore(accessToken: 'status-token', refreshToken: 'refresh'),
@@ -87,7 +94,7 @@ void main() {
       _harness(const RiderOnboardingState(accountStatus: 'PENDING_APPROVAL', onboardingToken: 'status-token')),
     );
 
-    expect(find.text('Waiting for Approval'), findsOneWidget);
+    expect(find.text('Your application is being reviewed'), findsOneWidget);
     expect(find.text('Fix and resubmit'), findsNothing);
   });
 
@@ -104,7 +111,7 @@ void main() {
     container.read(riderOnboardingProvider.notifier).markResubmitted();
     await tester.pump();
 
-    expect(find.text('Waiting for Approval'), findsOneWidget);
+    expect(find.text('Your application is being reviewed'), findsOneWidget);
     expect(find.text('Fix and resubmit'), findsNothing);
   });
 

@@ -7,6 +7,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../promotions/presentation/providers/active_promotions_provider.dart';
 import '../../application/restaurant_filter.dart';
 import '../providers/nearby_storefront_list_provider.dart';
+import 'no_nearby_restaurants.dart';
 import 'results_message.dart';
 import 'storefront_card_list.dart';
 
@@ -27,7 +28,7 @@ class RestaurantResults extends ConsumerWidget {
           error: (error, _) =>
               ErrorRetryView(error: error, onRetry: () => ref.invalidate(nearbyStorefrontListProvider)),
           data: (locations) {
-            if (locations.isEmpty) return ResultsMessage(text: l10n.noNearbyRestaurantsMessage);
+            if (locations.isEmpty) return const NoNearbyRestaurants();
             final shown = filter.apply(locations, offers: offers);
             if (shown.isEmpty) {
               return ResultsMessage(

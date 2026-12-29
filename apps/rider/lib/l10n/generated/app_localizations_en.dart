@@ -884,9 +884,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileLocationTitle => 'Where you work';
 
   @override
-  String get provinceLabel => 'Province';
-
-  @override
   String get cityLabel => 'City';
 
   @override
@@ -1031,9 +1028,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onbLastName => 'Last Name';
 
   @override
-  String get onbProvince => 'Province';
-
-  @override
   String get onbCity => 'City';
 
   @override
@@ -1061,13 +1055,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onbDocPhoto => 'Personal Photo';
 
   @override
-  String get onbDocIdFront => 'ID card front';
+  String get onbDocIdFront => 'ID card (front)';
 
   @override
-  String get onbDocIdBack => 'ID card back';
+  String get onbDocIdBack => 'ID card (back)';
 
   @override
-  String get onbDocLicenseFront => 'Driver\'s license front';
+  String get onbDocLicenseFront => 'Driving licence';
 
   @override
   String get onbDocLicenseBack => 'Driver\'s license back';
@@ -1131,11 +1125,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onbContactSupport => 'Please contact support for details.';
 
   @override
-  String get onbWaitingTitle => 'Waiting for Approval';
+  String get onbWaitingTitle => 'Your application is being reviewed';
 
   @override
   String get onbWaitingMessage =>
-      'Your registration has been submitted and your documents are being reviewed.\n\nYou will be notified when your account is approved. You cannot access delivery operations until approved.';
+      'Our team is checking your details and documents. You will get a notification as soon as a decision is made.';
 
   @override
   String get languageFrench => 'Français';
@@ -1459,22 +1453,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get genderMale => 'Male';
 
   @override
-  String get genderUnspecified => 'Prefer not to say';
-
-  @override
-  String get documentIdentity => 'Identity card';
-
-  @override
-  String get documentLicence => 'Driving licence';
-
-  @override
   String get documentHealthCertificate => 'Health certificate';
-
-  @override
-  String get documentFrontSide => 'Front';
-
-  @override
-  String get documentBackSide => 'Back';
 
   @override
   String get documentToAdd => 'To add';
@@ -1542,4 +1521,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationOpenHome => 'Go to home';
+
+  @override
+  String get onbStepSubmitted => 'Application sent';
+
+  @override
+  String get onbStepReview => 'Checking your documents';
+
+  @override
+  String get onbStepDecision => 'Account activated';
+
+  @override
+  String get onbApprovedTitle => 'Application approved';
+
+  @override
+  String get onbApprovedMessage => 'Welcome! Sign in to start delivering.';
+
+  @override
+  String get onbCheckStatusAction => 'Refresh status';
+
+  @override
+  String get onbStillReviewing => 'Your application is still being reviewed.';
+
+  @override
+  String get onbReasonTitle => 'Reason';
+
+  @override
+  String get notificationApplicationApprovedTitle => 'Application approved';
+
+  @override
+  String get notificationApplicationApprovedBody =>
+      'Welcome! You can start delivering.';
+
+  @override
+  String get notificationApplicationRejectedTitle => 'Application declined';
 }

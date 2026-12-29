@@ -44,11 +44,8 @@ class RiderApplicationForm extends ConsumerStatefulWidget {
 }
 
 class _RiderApplicationFormState extends ConsumerState<RiderApplicationForm> {
-  static const _unspecified = '';
-
   late final _firstName = TextEditingController(text: widget.profile.firstName);
   late final _lastName = TextEditingController(text: widget.profile.lastName);
-  late final _province = TextEditingController(text: widget.profile.province);
   late final _city = TextEditingController(text: widget.profile.city);
   late final _emergencyName = TextEditingController(text: widget.profile.emergencyContactName);
   late final _emergencyRelationship = TextEditingController(text: widget.profile.emergencyContactRelationship);
@@ -64,7 +61,6 @@ class _RiderApplicationFormState extends ConsumerState<RiderApplicationForm> {
   List<TextEditingController> get _alwaysRequired => [
     _firstName,
     _lastName,
-    _province,
     _city,
     _emergencyName,
     _emergencyRelationship,
@@ -124,20 +120,19 @@ class _RiderApplicationFormState extends ConsumerState<RiderApplicationForm> {
     if (picked != null && mounted) setState(() => _dateOfBirth = picked);
   }
 
-  Future<void> _choose(String title, Map<String, String> labels, ValueChanged<String?> onChosen) async {
+  Future<void> _choose(String title, Map<String, String> labels, ValueChanged<String> onChosen) async {
     final chosen = await showAmansiChoiceSheet<String>(
       context: context,
       title: title,
       cancelLabel: AppLocalizations.of(context).cancelAction,
       choices: [for (final entry in labels.entries) AmansiChoice(value: entry.key, label: entry.value)],
     );
-    if (chosen != null && mounted) setState(() => onChosen(chosen == _unspecified ? null : chosen));
+    if (chosen != null && mounted) setState(() => onChosen(chosen));
   }
 
   RiderApplication _application() => RiderApplication(
     firstName: _firstName.text.trim(),
     lastName: _lastName.text.trim(),
-    province: _province.text.trim(),
     city: _city.text.trim(),
     dateOfBirth: _dateOfBirth!,
     workType: _workType,
@@ -195,7 +190,8 @@ class _RiderApplicationFormState extends ConsumerState<RiderApplicationForm> {
           ApplicationSection(title: l10n.applicationBasicSection, children: _basicFields(l10n)),
           ApplicationDocumentsSection(
             vehicle: _vehicle,
-            uploadedTypes: uploaded,
+            documentUrls: {...widget.profile.documentUrls, ...state.uploadedUrls},
+            pickedPaths: state.pickedPaths,
             uploadingType: state.uploadingDocument,
             correcting: widget.correcting,
             onUpload: state.busy ? null : _upload,
@@ -219,7 +215,7 @@ class _RiderApplicationFormState extends ConsumerState<RiderApplicationForm> {
     final dateOfBirth = _dateOfBirth;
     final locale = Localizations.localeOf(context).languageCode;
     final workTypes = {'FULL_TIME': l10n.workTypeFullTime, 'PART_TIME': l10n.workTypePartTime};
-    final genders = {'FEMALE': l10n.genderFemale, 'MALE': l10n.genderMale, _unspecified: l10n.genderUnspecified};
+    final genders = {'FEMALE': l10n.genderFemale, 'MALE': l10n.genderMale};
     return [
       ApplicationTextField(controller: _firstName, hint: l10n.onbFirstName),
       ApplicationTextField(controller: _lastName, hint: l10n.onbLastName),
@@ -227,7 +223,6 @@ class _RiderApplicationFormState extends ConsumerState<RiderApplicationForm> {
         ApplicationFieldBox(
           child: Text(phoneNumber, style: const TextStyle(fontSize: 14, color: AmansiColors.textMuted)),
         ),
-      ApplicationTextField(controller: _province, hint: l10n.onbProvince),
       ApplicationTextField(controller: _city, hint: l10n.onbCity),
       ApplicationChoiceField(
         hint: l10n.applicationWorkType,

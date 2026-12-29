@@ -27,12 +27,17 @@ class DocumentTypeTests {
     }
 
     @Test
-    void motorVehiclesNeedALicenceAndARegistration() {
+    void motorVehiclesNeedALicenceButNeverItsBack() {
         for (var vehicle : new VehicleType[] {VehicleType.MOTORCYCLE, VehicleType.CAR}) {
             assertThat(DocumentType.LICENSE_FRONT.requiredFor(vehicle)).isTrue();
-            assertThat(DocumentType.LICENSE_BACK.requiredFor(vehicle)).isTrue();
-            assertThat(DocumentType.VEHICLE_REGISTRATION.requiredFor(vehicle)).isTrue();
+            assertThat(DocumentType.LICENSE_BACK.requiredFor(vehicle)).isFalse();
         }
+    }
+
+    @Test
+    void onlyACarNeedsARegistration() {
+        assertThat(DocumentType.VEHICLE_REGISTRATION.requiredFor(VehicleType.CAR)).isTrue();
+        assertThat(DocumentType.VEHICLE_REGISTRATION.requiredFor(VehicleType.MOTORCYCLE)).isFalse();
     }
 
     @Test

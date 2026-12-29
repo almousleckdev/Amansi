@@ -6,7 +6,6 @@ class DriverProfileDto {
     this.statusReason,
     this.firstName,
     this.lastName,
-    this.province,
     this.city,
     this.dateOfBirth,
     this.workType,
@@ -27,7 +26,6 @@ class DriverProfileDto {
   final String? statusReason;
   final String? firstName;
   final String? lastName;
-  final String? province;
   final String? city;
   final DateTime? dateOfBirth;
   final String? workType;
@@ -47,10 +45,8 @@ class DriverProfileDto {
       'NATIONAL_ID_FRONT': 'nationalIdFrontUrl',
       'NATIONAL_ID_BACK': 'nationalIdBackUrl',
       'LICENSE_FRONT': 'drivingLicenseFrontUrl',
-      'LICENSE_BACK': 'drivingLicenseBackUrl',
       'VEHICLE_REGISTRATION': 'vehicleRegistrationUrl',
       'INSURANCE': 'insuranceUrl',
-      'HEALTH_CERTIFICATE': 'healthCertificateUrl',
     };
     return DriverProfileDto(
       status: json['status'] as String,
@@ -59,7 +55,6 @@ class DriverProfileDto {
       statusReason: json['statusReason'] as String?,
       firstName: json['firstName'] as String?,
       lastName: json['lastName'] as String?,
-      province: json['province'] as String?,
       city: json['city'] as String?,
       dateOfBirth: DateTime.tryParse(json['dateOfBirth'] as String? ?? ''),
       workType: json['workType'] as String?,

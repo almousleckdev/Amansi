@@ -1,18 +1,22 @@
 # Rider sign-up redesign, offer, delivery and problem menu
 
-Status: **approved by the Project Owner on 2026-12-29** (layout and the rules below). The security deposit is **not** approved and is not built.
+Status: **approved by the Project Owner on 2026-12-29** (layout and the rules below). The security deposit is **not** approved and is not built. Documents, province and gender were revised by the Project Owner later the same day; the table below is the revised version.
 
 ## Rules (Project Owner, 2026-12-29)
 
 | Topic | Rule |
 |---|---|
 | Vehicles | Motorbike, bicycle or car |
-| Driving licence | Motorbike and car: required, front and back. Bicycle: not asked and not required |
-| Vehicle registration, plate, colour | Motorbike and car only |
-| Health certificate | Optional for everyone. Riders already approved are not affected |
+| Driving licence | Motorbike and car: required, one picture, no back. Bicycle: not asked |
+| Identity card | Front and back as two separate documents |
+| Vehicle registration | Car only |
+| Plate, colour | Motorbike and car |
+| Insurance | Car only, optional |
+| Health certificate | No longer asked. Files already sent are kept |
+| Province | No longer asked |
 | Minimum age | 18 for every vehicle, checked by the backend from the date of birth |
 | Work type | Full-time or part-time. For the team only: it changes neither offers nor pay |
-| Gender | Optional |
+| Gender | Female or male, optional |
 
 A date of birth is required to send a new or corrected application. Applications already sent and riders already approved are not asked again.
 

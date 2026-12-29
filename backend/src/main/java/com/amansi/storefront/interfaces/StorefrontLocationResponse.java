@@ -25,7 +25,8 @@ public record StorefrontLocationResponse(
     boolean canOrder,
     @Nullable String cannotOrderReason,
     @Nullable StorefrontLocationRatingResponse rating,
-    boolean acceptsBookings) {
+    boolean acceptsBookings,
+    List<StorefrontPreviewProductResponse> previewProducts) {
 
     public static StorefrontLocationResponse from(StorefrontLocation storefrontLocation) {
         var location = storefrontLocation.location();
@@ -39,6 +40,7 @@ public record StorefrontLocationResponse(
                 location.businessCoverImageUrl(), location.businessType().name()),
             location.availability(), location.nextOpensAt(), location.distanceMeters(), location.deliverable(),
             location.canOrder(), location.cannotOrderReason(), StorefrontLocationRatingResponse.of(storefrontLocation.rating()),
-            location.acceptsBookings());
+            location.acceptsBookings(),
+            storefrontLocation.previews().stream().map(StorefrontPreviewProductResponse::from).toList());
     }
 }

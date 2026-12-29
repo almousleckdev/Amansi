@@ -1,8 +1,9 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
+import 'floating_circle_button.dart';
 
 class ItemSheetHeroGallery extends StatefulWidget {
-  const ItemSheetHeroGallery({super.key, required this.urls});
+  const ItemSheetHeroGallery({super.key, required this.urls, this.actions});
 
   static const _heightRatio = 0.85;
   static const _minHeight = 280.0;
@@ -11,6 +12,7 @@ class ItemSheetHeroGallery extends StatefulWidget {
   static const pageViewKey = Key('item_sheet_hero_gallery_page_view');
 
   final List<String> urls;
+  final Widget? actions;
 
   @override
   State<ItemSheetHeroGallery> createState() => _ItemSheetHeroGalleryState();
@@ -30,6 +32,7 @@ class _ItemSheetHeroGalleryState extends State<ItemSheetHeroGallery> {
 
   @override
   Widget build(BuildContext context) {
+    final actions = widget.actions;
     final height = (MediaQuery.sizeOf(context).width * ItemSheetHeroGallery._heightRatio).clamp(
       ItemSheetHeroGallery._minHeight,
       ItemSheetHeroGallery._maxHeight,
@@ -75,8 +78,14 @@ class _ItemSheetHeroGalleryState extends State<ItemSheetHeroGallery> {
           Positioned(
             top: MediaQuery.paddingOf(context).top + AmansiSpacing.s,
             left: AmansiSpacing.s + AmansiSpacing.xs,
-            child: _FloatingCircleButton(icon: AmansiIcons.close, onPressed: () => Navigator.of(context).maybePop()),
+            child: FloatingCircleButton(icon: AmansiIcons.close, onPressed: () => Navigator.of(context).maybePop()),
           ),
+          if (actions != null)
+            Positioned(
+              top: MediaQuery.paddingOf(context).top + AmansiSpacing.s,
+              right: AmansiSpacing.s + AmansiSpacing.xs,
+              child: actions,
+            ),
         ],
       ),
     );
@@ -123,31 +132,6 @@ class _Dots extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _FloatingCircleButton extends StatelessWidget {
-  const _FloatingCircleButton({required this.icon, required this.onPressed});
-
-  final AmansiIconData icon;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 12, offset: const Offset(0, 4))],
-      ),
-      child: AmansiCircleButton(
-        icon: icon,
-        diameter: 40,
-        iconSize: 20,
-        backgroundColor: AmansiColors.surface,
-        iconColor: AmansiColors.textPrimary,
-        onPressed: onPressed,
-      ),
     );
   }
 }

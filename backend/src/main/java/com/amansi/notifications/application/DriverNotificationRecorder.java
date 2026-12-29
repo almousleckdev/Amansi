@@ -6,6 +6,8 @@ import com.amansi.deliverydispatch.application.DeliveryCodeUnlocked;
 import com.amansi.deliverydispatch.application.DeliveryCompleted;
 import com.amansi.deliverydispatch.application.DeliveryOfferMade;
 import com.amansi.deliverydispatch.application.DriverSessionLapsed;
+import com.amansi.driveridentity.application.DriverApplicationApproved;
+import com.amansi.driveridentity.application.DriverApplicationRejected;
 import com.amansi.notifications.domain.Notification;
 import com.amansi.notifications.domain.NotificationType;
 import com.amansi.paymentscommission.application.TipReceived;
@@ -42,6 +44,16 @@ class DriverNotificationRecorder {
     @ApplicationModuleListener
     void on(DriverSessionLapsed event) {
         record(event.driverId(), NotificationType.DRIVER_SET_OFFLINE, Map.of());
+    }
+
+    @ApplicationModuleListener
+    void on(DriverApplicationApproved event) {
+        record(event.driverId(), NotificationType.DRIVER_APPLICATION_APPROVED, Map.of());
+    }
+
+    @ApplicationModuleListener
+    void on(DriverApplicationRejected event) {
+        record(event.driverId(), NotificationType.DRIVER_APPLICATION_REJECTED, Map.of("reason", event.reason()));
     }
 
     @ApplicationModuleListener

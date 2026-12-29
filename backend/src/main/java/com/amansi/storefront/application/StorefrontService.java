@@ -14,8 +14,11 @@ import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @NamedInterface
 @Service
@@ -39,24 +42,30 @@ public class StorefrontService {
     public Page<StorefrontLocation> listLocations(
             @Nullable GeoPoint pin, PageRequest pageRequest, @Nullable UUID categoryId) {
         var page = locations.list(pin, pageRequest, categoryId);
-        var summaries = reviews.summariesOf(page.items().stream().map(PublicLocation::id).toList());
-        return page.map(location ->
-            new StorefrontLocation(location, summaries.getOrDefault(location.id(), RatingSummary.empty())));
+        var described = describe(page.items());
+        return page.map(location -> described.get(location.id()));
     }
 
     public List<StorefrontLocation> locationsOfBusinesses(Collection<UUID> businessIds, @Nullable GeoPoint pin) {
-        var found = locations.findOfBusinesses(businessIds, pin);
-        var summaries = reviews.summariesOf(found.stream().map(PublicLocation::id).toList());
-        return found.stream()
-            .map(location -> new StorefrontLocation(location, summaries.getOrDefault(location.id(), RatingSummary.empty())))
-            .toList();
+        return List.copyOf(describe(locations.findOfBusinesses(businessIds, pin)).values());
     }
 
     public StorefrontMenu menuOf(UUID locationId, @Nullable GeoPoint pin) {
         var location = locations.find(locationId, pin)
             .orElseThrow(() -> new ResourceNotFoundException("location not found: " + locationId));
         return new StorefrontMenu(
-            new StorefrontLocation(location, reviews.summaryOf(locationId)), menus.menuOf(location.businessId()));
+            new StorefrontLocation(location, reviews.summaryOf(locationId), List.of()), menus.menuOf(location.businessId()));
     }
 
+    private Map<UUID, StorefrontLocation> describe(List<PublicLocation> found) {
+        var summaries = reviews.summariesOf(found.stream().map(PublicLocation::id).toList());
+        var previews = menus.previewsOf(found.stream().map(PublicLocation::businessId).collect(Collectors.toSet()));
+        var described = new LinkedHashMap<UUID, StorefrontLocation>();
+        for (var location : found) {
+            described.put(location.id(), new StorefrontLocation(
+                location, summaries.getOrDefault(location.id(), RatingSummary.empty()),
+                previews.getOrDefault(location.businessId(), List.of())));
+        }
+        return described;
+    }
 }

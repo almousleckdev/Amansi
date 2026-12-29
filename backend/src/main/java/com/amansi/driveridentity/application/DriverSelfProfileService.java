@@ -57,7 +57,7 @@ public class DriverSelfProfileService {
         var profile = profileOf(driverId);
         try {
             profile.changeContactDetails(
-                changes.province().trim(), changes.city().trim(), blankToNull(changes.vehicleColor()),
+                blankToNull(changes.province()), changes.city().trim(), blankToNull(changes.vehicleColor()),
                 new DriverEmergencyContact(
                     changes.emergencyName().trim(), changes.emergencyRelationship().trim(),
                     changes.emergencyPhone().trim(), blankToNull(changes.emergencyAddress())));

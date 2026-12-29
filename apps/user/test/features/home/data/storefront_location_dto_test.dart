@@ -32,6 +32,39 @@ void main() {
     expect(dto.canOrder, isTrue);
   });
 
+  test('reads the dish previews and accepts a server that does not send them', () {
+    Map<String, dynamic> json(Map<String, dynamic> extra) => {
+      'id': 'loc-1',
+      'name': 'ACI',
+      'address': 'ACI 2000',
+      'latitude': 12.6,
+      'longitude': -8.0,
+      'phoneNumber': '+22370000000',
+      'openingHours': <Object>[],
+      'business': {'id': 'biz-1', 'displayName': 'Chez Fatou'},
+      'availability': 'OPEN',
+      'canOrder': true,
+      ...extra,
+    };
+
+    final dto = StorefrontLocationDto.fromJson(
+      json({
+        'previewProducts': [
+          {
+            'id': 'p-1',
+            'name': 'Yassa',
+            'price': {'amountMinorUnits': 2500, 'currency': 'XOF'},
+            'imageUrl': 'https://x/yassa.jpg',
+          },
+        ],
+      }),
+    );
+
+    expect(dto.previewProducts.single.name, 'Yassa');
+    expect(dto.previewProducts.single.price.amountMinorUnits, 2500);
+    expect(StorefrontLocationDto.fromJson(json(const {})).previewProducts, isEmpty);
+  });
+
   test('parses a closed location with a cannotOrderReason and no logo', () {
     final dto = StorefrontLocationDto.fromJson({
       'id': 'loc-2',

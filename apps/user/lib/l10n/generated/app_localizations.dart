@@ -218,6 +218,12 @@ abstract class AppLocalizations {
   /// **'Aucune adresse enregistrée'**
   String get noSavedAddressesYet;
 
+  /// No description provided for @homeNoAddressLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune adresse'**
+  String get homeNoAddressLabel;
+
   /// No description provided for @addAddressAction.
   ///
   /// In fr, this message translates to:
@@ -4939,6 +4945,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce numéro appartient déjà à un autre compte.'**
   String get errorPhoneAlreadyUsed;
+
+  /// No description provided for @noNearbyRestaurantsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essayez une autre adresse, ou inscrivez votre restaurant.'**
+  String get noNearbyRestaurantsHint;
+
+  /// No description provided for @changeDeliveryAddressAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer d\'adresse'**
+  String get changeDeliveryAddressAction;
+
+  /// No description provided for @chooseOptionsAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir'**
+  String get chooseOptionsAction;
+
+  /// No description provided for @restaurantReviewsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avis sur le restaurant'**
+  String get restaurantReviewsTitle;
+
+  /// No description provided for @seeAllReviewsAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir tout'**
+  String get seeAllReviewsAction;
 }
 
 class _AppLocalizationsDelegate

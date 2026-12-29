@@ -6,6 +6,7 @@ import 'package:rider_app/features/rider_onboarding/data/rider_application.dart'
 
 class FakeDriverAuthRepository implements DriverAuthRepository {
   DriverProfileDto profile = const DriverProfileDto(status: 'REJECTED', canResubmit: true, submitted: false);
+  ApiException? profileError;
   ApiException? uploadError;
   ApiException? submitError;
   RiderApplication? savedApplication;
@@ -23,7 +24,11 @@ class FakeDriverAuthRepository implements DriverAuthRepository {
   }
 
   @override
-  Future<DriverProfileDto> fetchProfile(String token) async => profile;
+  Future<DriverProfileDto> fetchProfile(String token) async {
+    final error = profileError;
+    if (error != null) throw error;
+    return profile;
+  }
 
   @override
   Future<String> uploadDocument(String type, String filePath, String token) async {

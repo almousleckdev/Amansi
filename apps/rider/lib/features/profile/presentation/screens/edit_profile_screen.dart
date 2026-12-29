@@ -25,7 +25,6 @@ class EditProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
-  final _province = TextEditingController();
   final _city = TextEditingController();
   final _color = TextEditingController();
   final _emergencyName = TextEditingController();
@@ -38,7 +37,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   bool _submitted = false;
 
   List<TextEditingController> get _all => [
-    _province,
     _city,
     _color,
     _emergencyName,
@@ -58,7 +56,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   void _fill(DriverSelfProfileDto profile) {
     if (_filled) return;
     _filled = true;
-    _province.text = profile.province ?? '';
     _city.text = profile.city ?? '';
     _color.text = profile.vehicleColor ?? '';
     _emergencyName.text = profile.emergencyName ?? '';
@@ -68,7 +65,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   }
 
   bool get _valid =>
-      _province.text.trim().isNotEmpty &&
       _city.text.trim().isNotEmpty &&
       _emergencyName.text.trim().isNotEmpty &&
       _emergencyRelationship.text.trim().isNotEmpty &&
@@ -87,7 +83,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           .read(profileRepositoryProvider)
           .updateSelfProfile(
             SelfProfileChanges(
-              province: _province.text.trim(),
               city: _city.text.trim(),
               vehicleColor: _color.text.trim(),
               emergencyName: _emergencyName.text.trim(),
@@ -193,12 +188,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         ),
         const SizedBox(height: AmansiSpacing.l),
         _section(l10n.profileLocationTitle, [
-          ProfileFormField(
-            label: l10n.provinceLabel,
-            controller: _province,
-            errorText: _required(l10n, _province),
-            onChanged: (_) => setState(() {}),
-          ),
           ProfileFormField(
             label: l10n.cityLabel,
             controller: _city,

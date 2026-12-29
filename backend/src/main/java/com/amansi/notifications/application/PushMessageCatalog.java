@@ -172,6 +172,12 @@ class PushMessageCatalog {
             case DRIVER_SET_OFFLINE -> text(
                 "Vous êtes hors ligne", "Ouvrez l'app pour recevoir des commandes.",
                 "You are offline", "Open the app to receive orders.");
+            case DRIVER_APPLICATION_APPROVED -> text(
+                "Candidature acceptée", "Bienvenue ! Connectez-vous pour commencer à livrer.",
+                "Application approved", "Welcome! Sign in to start delivering.");
+            case DRIVER_APPLICATION_REJECTED -> text(
+                "Candidature refusée", "Ouvrez l'application pour voir la raison.",
+                "Application declined", "Open the app to see the reason.");
             case DISPATCH_FAILED -> text(
                 "Aucun livreur trouvé", "Une livraison n'a trouvé aucun livreur et demande votre attention.",
                 "No rider found", "A delivery found no rider and needs your attention.");

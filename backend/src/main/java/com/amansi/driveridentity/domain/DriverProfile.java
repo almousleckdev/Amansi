@@ -62,7 +62,7 @@ public class DriverProfile {
             documents, emergencyContact, marketingPreferences, legalConsents, submissionState);
     }
 
-    public void updatePersonalInfo(String firstName, String lastName, String province, String city) {
+    public void updatePersonalInfo(String firstName, String lastName, @Nullable String province, String city) {
         requireEditable();
         this.personalInfo = new DriverPersonalInfo(firstName, lastName, province, city);
     }
@@ -113,11 +113,13 @@ public class DriverProfile {
         this.legalConsents = legalConsents.declareGoodStanding();
     }
 
-    public void changeContactDetails(String province, String city, @Nullable String vehicleColor, DriverEmergencyContact contact) {
+    public void changeContactDetails(
+            @Nullable String province, String city, @Nullable String vehicleColor, DriverEmergencyContact contact) {
         if (personalInfo == null || vehicleDetails == null) {
             throw new DomainException("the profile is incomplete and cannot be edited yet");
         }
-        this.personalInfo = new DriverPersonalInfo(personalInfo.firstName(), personalInfo.lastName(), province, city);
+        this.personalInfo = new DriverPersonalInfo(personalInfo.firstName(), personalInfo.lastName(),
+            province == null ? personalInfo.province() : province, city);
         this.vehicleDetails = new DriverVehicleDetails(vehicleDetails.vehicleType(), vehicleDetails.plateNumber(), vehicleColor);
         this.emergencyContact = contact;
     }
@@ -147,7 +149,7 @@ public class DriverProfile {
     public void submit(Instant now) {
         List<String> missing = new ArrayList<>();
 
-        if (personalInfo == null) missing.add("personal information (first name, last name, province, city)");
+        if (personalInfo == null) missing.add("personal information (first name, last name, city)");
         if (applicantDetails == null) missing.add("date of birth");
 
         if (documents.profilePhotoUrl() == null) missing.add("profile photo");
@@ -155,14 +157,13 @@ public class DriverProfile {
         if (documents.nationalIdBackUrl() == null) missing.add("national ID back photo");
         if (isBlank(documents.nationalIdNumber())) missing.add("national ID number");
         if (isMissing(DocumentType.LICENSE_FRONT)) missing.add("driving license front photo");
-        if (isMissing(DocumentType.LICENSE_BACK)) missing.add("driving license back photo");
 
         if (vehicleDetails == null) {
             missing.add("vehicle type");
         } else if (vehicleDetails.requiresRegistration()) {
             if (isBlank(vehicleDetails.plateNumber())) missing.add("vehicle plate number");
             if (isBlank(vehicleDetails.color())) missing.add("vehicle color");
-            if (documents.vehicleRegistrationUrl() == null) missing.add("vehicle registration document");
+            if (isMissing(DocumentType.VEHICLE_REGISTRATION)) missing.add("vehicle registration document");
         }
 
         if (emergencyContact == null) {

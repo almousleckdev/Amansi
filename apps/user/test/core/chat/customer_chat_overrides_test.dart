@@ -7,7 +7,12 @@ import 'package:user_app/core/chat/customer_chat_overrides.dart';
 import 'package:user_app/core/config/env_config.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/locale_provider.dart';
+import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/core/push/alert_presenter_provider.dart';
+import 'package:user_app/features/profile/data/customer_profile_dto.dart';
+import 'package:user_app/features/profile/presentation/providers/customer_profile_provider.dart';
+
+import '../../features/profile/support/fakes.dart';
 
 void main() {
   ProviderContainer containerWith(FakeAlertPresenter alerts) {
@@ -46,5 +51,23 @@ void main() {
     container.read(chatIncomingMessageHandlerProvider)('c-7');
 
     expect(alerts.shown.single.title, 'New message');
+  });
+
+  test('the customer sees their own profile picture in the chat', () async {
+    final container = ProviderContainer(
+      overrides: [
+        ...customerChatOverrides(),
+        customerProfileRepositoryProvider.overrideWithValue(FakeCustomerProfileRepository()),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(chatSelfAvatarUrlProvider, (_, _) {});
+
+    final profile = await container.read(customerProfileProvider.future);
+    container.read(customerProfileProvider.notifier).state = AsyncData(
+      CustomerProfileDto(id: profile.id, phoneNumber: profile.phoneNumber, avatarUrl: 'https://img.test/me.png'),
+    );
+
+    expect(container.read(chatSelfAvatarUrlProvider), 'https://img.test/me.png');
   });
 }

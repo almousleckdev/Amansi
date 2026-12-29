@@ -181,7 +181,7 @@ void main() {
     expect(tester.getTopLeft(find.byType(MenuCategoryRail)).dy, lessThan(40));
   });
 
-  testWidgets('the menu is white and light: a plain rail and a small outlined add button', (tester) async {
+  testWidgets('the menu is white and light: a plain rail and a round filled add button', (tester) async {
     await _pump(tester, sections: _threeSections, onProductTap: (_) {});
 
     final rail = tester.widget<ColoredBox>(
@@ -189,9 +189,8 @@ void main() {
     );
     expect(rail.color, AmansiColors.surface);
     final add = tester.widget<AmansiAddButton>(find.byType(AmansiAddButton).first);
-    expect(add.diameter, lessThanOrEqualTo(28));
-    expect(add.outlined, isTrue);
-    expect(tester.getSize(find.byType(AmansiAddButton).first).width, lessThanOrEqualTo(28));
+    expect(add.outlined, isFalse);
+    expect(tester.getSize(find.byType(AmansiAddButton).first), const Size.square(32));
   });
 
   testWidgets('tapping the last category lands on it and keeps the rail in view', (tester) async {

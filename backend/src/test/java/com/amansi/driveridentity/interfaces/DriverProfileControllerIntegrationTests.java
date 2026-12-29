@@ -136,6 +136,19 @@ class DriverProfileControllerIntegrationTests extends PostgresRedisIntegrationTe
     }
 
     @Test
+    void theProvinceMayBeLeftOut() throws Exception {
+        var id = applicant();
+
+        mockMvc.perform(put(ENDPOINT + "/personal-info").header("Authorization", bearer(id))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"firstName": "Awa", "lastName": "Diarra", "city": "Bamako"}"""))
+            .andExpect(status().isNoContent());
+
+        assertThat(profiles.findByAccountId(id).orElseThrow().personalInfo().province()).isNull();
+    }
+
+    @Test
     void anApplicantUnderEighteenIsRefusedAndNothingIsSaved() throws Exception {
         var id = applicant();
         var tooYoung = LocalDate.now().minusYears(18).plusDays(2);

@@ -25,7 +25,7 @@ class HomeLocationLabel extends ConsumerWidget {
       BrowsingSource.device => l10n.currentPositionLabel,
       BrowsingSource.searching => l10n.searchingPositionLabel,
       BrowsingSource.savedAddress => address?.shortAddress ?? l10n.guestLocationLabel,
-      BrowsingSource.none => signedIn ? l10n.noSavedAddressesYet : l10n.guestLocationLabel,
+      BrowsingSource.none => signedIn ? l10n.homeNoAddressLabel : l10n.guestLocationLabel,
     });
   }
 

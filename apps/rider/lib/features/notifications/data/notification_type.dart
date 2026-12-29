@@ -7,7 +7,9 @@ enum NotificationType {
   deliveryCancelled('DELIVERY_CANCELLED'),
   deliveryAssignedByAdmin('DELIVERY_ASSIGNED_BY_ADMIN'),
   deliveryCodeUnlocked('DELIVERY_CODE_UNLOCKED'),
-  driverSetOffline('DRIVER_SET_OFFLINE');
+  driverSetOffline('DRIVER_SET_OFFLINE'),
+  applicationApproved('DRIVER_APPLICATION_APPROVED'),
+  applicationRejected('DRIVER_APPLICATION_REJECTED');
 
   const NotificationType(this.apiValue);
 

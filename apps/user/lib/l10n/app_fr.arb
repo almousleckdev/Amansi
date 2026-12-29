@@ -20,6 +20,7 @@
   "labelCustom": "Autre",
   "myAddressesTitle": "Mes adresses",
   "noSavedAddressesYet": "Aucune adresse enregistrée",
+  "homeNoAddressLabel": "Aucune adresse",
   "addAddressAction": "Ajouter une adresse",
   "deleteAddressConfirmTitle": "Supprimer cette adresse ?",
   "deleteAddressConfirmContent": "Cette action est irréversible.",
@@ -1377,5 +1378,10 @@
   "googleSignInFailed": "La connexion avec Google n'est pas disponible pour le moment. Utilisez votre numéro de téléphone.",
   "appleSignInFailed": "La connexion avec Apple n'est pas disponible pour le moment. Utilisez votre numéro de téléphone.",
   "errorSocialAccountAlreadyLinked": "Ce numéro est déjà lié à un autre compte Google ou Apple. Connectez-vous avec votre numéro.",
-  "errorPhoneAlreadyUsed": "Ce numéro appartient déjà à un autre compte."
+  "errorPhoneAlreadyUsed": "Ce numéro appartient déjà à un autre compte.",
+  "noNearbyRestaurantsHint": "Essayez une autre adresse, ou inscrivez votre restaurant.",
+  "changeDeliveryAddressAction": "Changer d'adresse",
+  "chooseOptionsAction": "Choisir",
+  "restaurantReviewsTitle": "Avis sur le restaurant",
+  "seeAllReviewsAction": "Voir tout"
 }

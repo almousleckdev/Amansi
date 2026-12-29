@@ -3,14 +3,16 @@ import '../../data/rider_vehicle.dart';
 class RequiredDocuments {
   const RequiredDocuments._();
 
-  static const profilePhoto = ['PROFILE_PHOTO'];
-  static const identity = ['NATIONAL_ID_FRONT', 'NATIONAL_ID_BACK'];
-  static const licence = ['LICENSE_FRONT', 'LICENSE_BACK'];
-  static const registration = ['VEHICLE_REGISTRATION'];
+  static const registration = 'VEHICLE_REGISTRATION';
+  static const insurance = 'INSURANCE';
 
   static List<String> typesFor(RiderVehicle? vehicle) => [
-    ...profilePhoto,
-    ...identity,
-    if (vehicle?.motorised ?? false) ...[...licence, ...registration],
+    'PROFILE_PHOTO',
+    'NATIONAL_ID_FRONT',
+    'NATIONAL_ID_BACK',
+    if (vehicle?.motorised ?? false) 'LICENSE_FRONT',
+    if (vehicle == RiderVehicle.car) registration,
   ];
+
+  static List<String> optionalFor(RiderVehicle? vehicle) => [if (vehicle == RiderVehicle.car) insurance];
 }
