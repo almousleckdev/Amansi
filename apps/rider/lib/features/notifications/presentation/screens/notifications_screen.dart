@@ -7,8 +7,10 @@ import '../../../../core/time/clock_provider.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../core/widgets/rider_page.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../data/notification_dto.dart';
 import '../providers/notification_list_controller.dart';
 import '../widgets/notification_tile.dart';
+import 'notification_detail_screen.dart';
 
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
@@ -21,6 +23,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   static const _loadMoreThreshold = 300.0;
 
   bool _markedRead = false;
+  final _opened = <String>{};
+
+  void _open(NotificationDto notification) {
+    setState(() => _opened.add(notification.id));
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => NotificationDetailScreen(notification: notification)));
+  }
 
   Future<void> _loadMore() async {
     try {
@@ -61,10 +71,18 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               return false;
             },
             child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m),
+              padding: EdgeInsets.zero,
               itemCount: state.items.length,
               separatorBuilder: (_, _) => const AmansiDivider(),
-              itemBuilder: (context, index) => NotificationTile(notification: state.items[index], now: now),
+              itemBuilder: (context, index) {
+                final notification = state.items[index];
+                return NotificationTile(
+                  notification: notification,
+                  now: now,
+                  unread: !notification.read && !_opened.contains(notification.id),
+                  onTap: () => _open(notification),
+                );
+              },
             ),
           );
         },

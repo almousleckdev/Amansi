@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/formatting/distance_format.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../dispatch/data/offer_dto.dart';
-import '../../../dispatch/presentation/widgets/offer_actions_row.dart';
+import '../../../dispatch/presentation/widgets/offer_actions.dart';
 import 'offer_address_row.dart';
 import 'offer_countdown_badge.dart';
 
@@ -98,7 +98,7 @@ class OfferCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AmansiSpacing.m),
-          OfferActionsRow(busy: busy, onAccept: onAccept, onDecline: onDecline),
+          OfferActions(busy: busy, onAccept: onAccept, onDecline: onDecline),
         ],
       ),
     );

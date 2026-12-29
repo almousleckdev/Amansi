@@ -115,3 +115,9 @@ Errors: `404` not found or not yours, `409` with code `CHAT_ENDED`, `CHAT_RIDER_
 - The simple broker keeps subscriptions in memory per instance; cross-instance delivery goes through Redis. A dedicated broker is not needed at the current scale.
 - Chat tables carry no row-level security because their parties are platform users and businesses at once; isolation is enforced in the application layer by the participant check on every call, and `business_id` is stored on order and vendor conversations.
 - Not built: message editing or deletion of single messages, group chats, reporting or moderation of messages, retention rules, translation. These need a Project Owner decision.
+
+## Unread marks in the apps (2026-12-29)
+
+- The chat list shows the unread number of each conversation. The customer's "Message livreur" button on the order screen and the rider's message buttons on the delivery screen show the unread number of that order's chat (`orderChatUnreadProvider`).
+- Inside a conversation, a line with the number of unread messages stands above the first one, and each of them has a dot. Messages missed while the connection was down are marked the same way. Messages that arrive while the chat is open are not marked. Answering removes the marks.
+- The conversation still opens at the newest message, so with many unread messages the line is further up.

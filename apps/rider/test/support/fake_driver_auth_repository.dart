@@ -2,11 +2,13 @@ import 'package:rider_app/core/network/api_exception.dart';
 import 'package:rider_app/features/rider_onboarding/data/auth_response.dart';
 import 'package:rider_app/features/rider_onboarding/data/driver_auth_repository.dart';
 import 'package:rider_app/features/rider_onboarding/data/driver_profile_dto.dart';
+import 'package:rider_app/features/rider_onboarding/data/rider_application.dart';
 
 class FakeDriverAuthRepository implements DriverAuthRepository {
   DriverProfileDto profile = const DriverProfileDto(status: 'REJECTED', canResubmit: true, submitted: false);
   ApiException? uploadError;
   ApiException? submitError;
+  RiderApplication? savedApplication;
   final calls = <String>[];
   final uploads = <String>[];
 
@@ -32,8 +34,9 @@ class FakeDriverAuthRepository implements DriverAuthRepository {
   }
 
   @override
-  Future<void> updatePersonalInfo(String firstName, String lastName, String province, String city, String token) async {
-    calls.add('personal:$firstName $lastName');
+  Future<void> updatePersonalInfo(RiderApplication application, String token) async {
+    savedApplication = application;
+    calls.add('personal:${application.firstName} ${application.lastName}');
   }
 
   @override

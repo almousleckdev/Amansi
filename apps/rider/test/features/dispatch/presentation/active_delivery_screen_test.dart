@@ -186,9 +186,9 @@ void main() {
     app.callApi.available = false;
     await openScreen(tester);
 
-    await tester.tap(_contact('Appeler').first);
-    await settle(tester);
     await tester.tap(_contact('Appeler').last);
+    await settle(tester);
+    await tester.tap(_contact('Appeler').first);
     await settle(tester);
     expect(app.external.calls, ['+22370000001']);
 
@@ -205,9 +205,9 @@ void main() {
     final container = ProviderScope.containerOf(tester.element(find.byType(ActiveDeliveryScreen)));
     await container.read(callAvailabilityProvider.notifier).refresh();
 
-    await tester.tap(_contact('Appeler').first);
-    await settle(tester);
     await tester.tap(_contact('Appeler').last);
+    await settle(tester);
+    await tester.tap(_contact('Appeler').first);
     await settle(tester);
     await settle(tester);
 
@@ -222,7 +222,7 @@ void main() {
     app.chatApi.detail = chatConversation(id: 'chat-1', name: 'Le Jardin');
     await openScreen(tester);
 
-    await tester.tap(_contact('Message').first);
+    await tester.tap(_contact('Message').last);
     await settle(tester);
     await settle(tester);
 
@@ -231,11 +231,52 @@ void main() {
 
     tester.state<NavigatorState>(find.byType(Navigator).first).pop();
     await settle(tester);
-    await tester.tap(_contact('Message').last);
+    await tester.tap(_contact('Message').first);
     await settle(tester);
     await settle(tester);
 
     expect(app.chatApi.calls, contains('open:order-1:CUSTOMER'));
+  });
+
+  testWidgets('a problem can be reported from the delivery itself', (tester) async {
+    atStatus('PICKED_UP');
+    await openScreen(tester);
+
+    await tester.ensureVisible(find.text('Signaler un problème'));
+    await tester.tap(find.text('Signaler un problème'));
+    await settle(tester);
+
+    expect(find.text('Un problème ?'), findsOneWidget);
+    expect(find.text('Client injoignable'), findsOneWidget);
+  });
+
+  testWidgets('the person the rider heads to comes first', (tester) async {
+    atStatus('PICKED_UP');
+    await openScreen(tester);
+
+    final customer = tester.getTopLeft(find.text('Client')).dy;
+    final restaurant = tester.getTopLeft(find.text('Restaurant')).dy;
+    expect(customer, lessThan(restaurant));
+  });
+
+  testWidgets('the chat button shows how many messages the customer sent', (tester) async {
+    atStatus('PICKED_UP');
+    app.chatApi.list = [
+      const ChatConversation(
+        id: 'customer-chat',
+        isSupport: false,
+        ended: false,
+        canSend: true,
+        orderId: 'order-1',
+        counterpart: ChatCounterpart(role: ChatRole.customer, displayName: 'Awa', online: true),
+        unreadCount: 3,
+        lastSequence: 3,
+      ),
+    ];
+    await openScreen(tester);
+    await settle(tester);
+
+    expect(find.descendant(of: find.byType(AmansiCountBadge), matching: find.text('3')), findsOneWidget);
   });
 
   testWidgets('shows the restaurant logo and the customer photo', (tester) async {

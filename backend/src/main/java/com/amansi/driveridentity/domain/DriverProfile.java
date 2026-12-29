@@ -4,6 +4,7 @@ import com.amansi.platform.api.DomainException;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -15,6 +16,7 @@ public class DriverProfile {
     private final Instant createdAt;
 
     private @Nullable DriverPersonalInfo personalInfo;
+    private @Nullable DriverApplicantDetails applicantDetails;
     private @Nullable DriverVehicleDetails vehicleDetails;
     private DriverIdentityDocuments documents;
     private @Nullable DriverEmergencyContact emergencyContact;
@@ -24,7 +26,8 @@ public class DriverProfile {
 
     private DriverProfile(
             UUID id, UUID driverAccountId, Instant createdAt,
-            @Nullable DriverPersonalInfo personalInfo, @Nullable DriverVehicleDetails vehicleDetails,
+            @Nullable DriverPersonalInfo personalInfo, @Nullable DriverApplicantDetails applicantDetails,
+            @Nullable DriverVehicleDetails vehicleDetails,
             DriverIdentityDocuments documents, @Nullable DriverEmergencyContact emergencyContact,
             DriverMarketingPreferences marketingPreferences, DriverLegalConsents legalConsents,
             DriverSubmissionState submissionState) {
@@ -32,6 +35,7 @@ public class DriverProfile {
         this.driverAccountId = driverAccountId;
         this.createdAt = createdAt;
         this.personalInfo = personalInfo;
+        this.applicantDetails = applicantDetails;
         this.vehicleDetails = vehicleDetails;
         this.documents = documents;
         this.emergencyContact = emergencyContact;
@@ -43,23 +47,30 @@ public class DriverProfile {
     public static DriverProfile startFor(UUID driverAccountId, Instant now) {
         return new DriverProfile(
             UUID.randomUUID(), driverAccountId, now,
-            null, null, DriverIdentityDocuments.empty(), null,
+            null, null, null, DriverIdentityDocuments.empty(), null,
             DriverMarketingPreferences.none(), DriverLegalConsents.none(), DriverSubmissionState.notSubmitted());
     }
 
     public static DriverProfile reconstitute(
             UUID id, UUID driverAccountId, Instant createdAt,
-            @Nullable DriverPersonalInfo personalInfo, @Nullable DriverVehicleDetails vehicleDetails,
+            @Nullable DriverPersonalInfo personalInfo, @Nullable DriverApplicantDetails applicantDetails,
+            @Nullable DriverVehicleDetails vehicleDetails,
             DriverIdentityDocuments documents, @Nullable DriverEmergencyContact emergencyContact,
             DriverMarketingPreferences marketingPreferences, DriverLegalConsents legalConsents,
             DriverSubmissionState submissionState) {
-        return new DriverProfile(id, driverAccountId, createdAt, personalInfo, vehicleDetails, documents,
-            emergencyContact, marketingPreferences, legalConsents, submissionState);
+        return new DriverProfile(id, driverAccountId, createdAt, personalInfo, applicantDetails, vehicleDetails,
+            documents, emergencyContact, marketingPreferences, legalConsents, submissionState);
     }
 
     public void updatePersonalInfo(String firstName, String lastName, String province, String city) {
         requireEditable();
         this.personalInfo = new DriverPersonalInfo(firstName, lastName, province, city);
+    }
+
+    public void describeApplicant(DriverApplicantDetails details, LocalDate today) {
+        requireEditable();
+        details.requireAdultOn(today);
+        this.applicantDetails = details;
     }
 
     public void updateDetails(String nationalIdNumber, VehicleType vehicleType, String vehiclePlateNumber, String vehicleColor) {
@@ -137,13 +148,14 @@ public class DriverProfile {
         List<String> missing = new ArrayList<>();
 
         if (personalInfo == null) missing.add("personal information (first name, last name, province, city)");
+        if (applicantDetails == null) missing.add("date of birth");
 
         if (documents.profilePhotoUrl() == null) missing.add("profile photo");
         if (documents.nationalIdFrontUrl() == null) missing.add("national ID front photo");
         if (documents.nationalIdBackUrl() == null) missing.add("national ID back photo");
         if (isBlank(documents.nationalIdNumber())) missing.add("national ID number");
-        if (documents.drivingLicenseFrontUrl() == null) missing.add("driving license front photo");
-        if (documents.drivingLicenseBackUrl() == null) missing.add("driving license back photo");
+        if (isMissing(DocumentType.LICENSE_FRONT)) missing.add("driving license front photo");
+        if (isMissing(DocumentType.LICENSE_BACK)) missing.add("driving license back photo");
 
         if (vehicleDetails == null) {
             missing.add("vehicle type");
@@ -173,6 +185,11 @@ public class DriverProfile {
         this.submissionState = submissionState.submit(now);
     }
 
+    private boolean isMissing(DocumentType type) {
+        var vehicleType = vehicleDetails == null ? null : vehicleDetails.vehicleType();
+        return type.requiredFor(vehicleType) && documents.urlOf(type) == null;
+    }
+
     private boolean isBlank(@Nullable String str) {
         return str == null || str.isBlank();
     }
@@ -191,6 +208,10 @@ public class DriverProfile {
 
     public @Nullable DriverPersonalInfo personalInfo() {
         return personalInfo;
+    }
+
+    public @Nullable DriverApplicantDetails applicantDetails() {
+        return applicantDetails;
     }
 
     public @Nullable DriverVehicleDetails vehicleDetails() {

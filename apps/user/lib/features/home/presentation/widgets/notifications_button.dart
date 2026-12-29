@@ -10,32 +10,17 @@ class NotificationsButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        AmansiCircleButton(
-          icon: AmansiIcons.notifications,
-          diameter: 36,
-          iconSize: 20,
-          tooltip: tooltip,
-          backgroundColor: Colors.white.withValues(alpha: 0.18),
-          onPressed: onPressed,
-        ),
-        if (unreadCount > 0)
-          PositionedDirectional(
-            top: -2,
-            end: -2,
-            child: Container(
-              key: const Key('unread-badge'),
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-              decoration: BoxDecoration(color: AmansiColors.danger, borderRadius: BorderRadius.circular(10)),
-              child: Text(
-                unreadCount > 99 ? '99+' : '$unreadCount',
-                style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600),
-              ),
-            ),
-          ),
-      ],
+    return AmansiBadged(
+      count: unreadCount,
+      badgeKey: const Key('unread-badge'),
+      child: AmansiCircleButton(
+        icon: AmansiIcons.notifications,
+        diameter: 36,
+        iconSize: 20,
+        tooltip: tooltip,
+        backgroundColor: Colors.white.withValues(alpha: 0.18),
+        onPressed: onPressed,
+      ),
     );
   }
 }

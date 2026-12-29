@@ -107,6 +107,8 @@ class EnglishChatStrings extends ChatStrings {
   @override
   String get callFailed => 'Failed';
   @override
+  String unreadMessages(int count) => count == 1 ? '1 unread message' : '$count unread messages';
+  @override
   String pastOrders(int count) => 'Past orders ($count)';
   @override
   String orderLabel(String reference) => 'Order $reference';

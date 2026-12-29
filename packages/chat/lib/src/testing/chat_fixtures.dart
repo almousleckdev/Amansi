@@ -46,10 +46,11 @@ ChatConversation chatConversation({
   int lastSequence = 0,
   ChatMessage? last,
   String? orderReference = 'AMS-1',
+  String orderId = 'o-1',
 }) => ChatConversation(
   id: id,
   isSupport: isSupport,
-  orderId: isSupport ? null : 'o-1',
+  orderId: isSupport ? null : orderId,
   orderReference: isSupport ? null : orderReference,
   ended: ended,
   canSend: canSend,

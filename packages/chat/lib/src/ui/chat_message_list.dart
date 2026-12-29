@@ -10,6 +10,8 @@ import 'chat_day_separator.dart';
 import 'chat_message_bubble.dart';
 import 'chat_order_separator.dart';
 import 'chat_time_format.dart';
+import 'chat_unread_mark.dart';
+import 'chat_unread_separator.dart';
 
 class ChatMessageList extends StatefulWidget {
   const ChatMessageList({
@@ -83,32 +85,33 @@ class _ChatMessageListState extends State<ChatMessageList> {
 
   List<Widget> _entries(BuildContext context, List<ChatMessage> messages) {
     final now = widget.now();
+    final strings = ChatStrings.of(context);
     final widgets = <Widget>[];
     for (var index = 0; index < messages.length; index++) {
       final message = messages[index];
-      widgets.add(
-        message.kind == ChatMessageKind.call
-            ? ChatCallEntry(
-                key: ValueKey(message.clientMessageId),
-                message: message,
-                conversation: widget.state.conversation,
-              )
-            : ChatMessageBubble(
-                key: ValueKey(message.clientMessageId),
-                message: message,
-                onRetry: () => widget.onRetry(message.clientMessageId),
-              ),
-      );
-      final nextDay = index == 0 || !ChatTimeFormat.sameDay(messages[index - 1].createdAt, message.createdAt);
-      final reference = message.orderReference;
-      final previousReference = index == 0 ? null : messages[index - 1].orderReference;
-      if (reference != null && reference != previousReference) {
-        widgets.add(ChatOrderSeparator(label: ChatStrings.of(context).orderLabel(reference)));
-      }
-      if (nextDay) {
+      if (index == 0 || !ChatTimeFormat.sameDay(messages[index - 1].createdAt, message.createdAt)) {
         widgets.add(ChatDaySeparator(label: ChatTimeFormat.dayLabel(context, message.createdAt, now)));
       }
+      final reference = message.orderReference;
+      if (reference != null && (index == 0 || reference != messages[index - 1].orderReference)) {
+        widgets.add(ChatOrderSeparator(label: strings.orderLabel(reference)));
+      }
+      if (message.sequence != null && message.sequence == widget.state.firstUnreadSequence) {
+        widgets.add(ChatUnreadSeparator(label: strings.unreadMessages(widget.state.unreadCount)));
+      }
+      final entry = _entry(message);
+      widgets.add(
+        widget.state.isUnread(message) ? ChatUnreadMark(key: ValueKey(message.clientMessageId), child: entry) : entry,
+      );
     }
     return widgets.reversed.toList(growable: false);
   }
+
+  Widget _entry(ChatMessage message) => message.kind == ChatMessageKind.call
+      ? ChatCallEntry(key: ValueKey(message.clientMessageId), message: message, conversation: widget.state.conversation)
+      : ChatMessageBubble(
+          key: ValueKey(message.clientMessageId),
+          message: message,
+          onRetry: () => widget.onRetry(message.clientMessageId),
+        );
 }

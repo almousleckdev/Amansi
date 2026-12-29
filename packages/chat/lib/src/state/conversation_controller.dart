@@ -51,7 +51,13 @@ class ConversationController extends AutoDisposeFamilyAsyncNotifier<Conversation
     final conversation = await api.conversation(arg);
     final page = await api.messages(arg, limit: pageSize);
     Timer.run(() => unawaited(markRead()));
-    return ConversationState(conversation: conversation, messages: page.items, hasMoreOlder: page.hasMore);
+    return ConversationState(
+      conversation: conversation,
+      messages: page.items,
+      hasMoreOlder: page.hasMore,
+      unreadCount: conversation.unreadCount,
+      unreadUpTo: page.items.lastOrNull?.sequence ?? 0,
+    );
   }
 
   Future<void> sendText(String text) async {
@@ -132,6 +138,7 @@ class ConversationController extends AutoDisposeFamilyAsyncNotifier<Conversation
       voice: voice,
     );
     _merge(message);
+    state = AsyncData(state.value!.copyWith(unreadCount: 0));
     await _deliver(message);
   }
 
@@ -232,17 +239,24 @@ class ConversationController extends AutoDisposeFamilyAsyncNotifier<Conversation
       final api = ref.read(chatApiProvider);
       var after = current.lastConfirmedSequence ?? 0;
       var more = true;
+      var missed = 0;
       while (more) {
         final page = await api.messages(arg, after: after, limit: 50);
         if (_disposed) return;
         final latest = state.value!;
         state = AsyncData(latest.copyWith(messages: mergeChatMessages(latest.messages, page.items)));
         more = page.hasMore && page.items.isNotEmpty;
+        missed += page.items.where((message) => message.needsAttention).length;
         if (page.items.isNotEmpty) after = page.items.last.sequence!;
       }
       final conversation = await api.conversation(arg);
       if (_disposed) return;
-      state = AsyncData(state.value!.copyWith(conversation: conversation));
+      final latest = state.value!;
+      state = AsyncData(
+        missed == 0
+            ? latest.copyWith(conversation: conversation)
+            : latest.copyWith(conversation: conversation, unreadCount: missed, unreadUpTo: after),
+      );
       unawaited(markRead());
     } on ChatApiException {
       return;

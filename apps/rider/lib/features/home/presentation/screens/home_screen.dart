@@ -163,7 +163,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final offer = ref.watch(currentOfferProvider).valueOrNull;
     final delivery = ref.watch(currentDeliveryProvider).valueOrNull;
     final summary = ref.watch(daySummaryProvider);
-    final unread = (ref.watch(unreadCountProvider).valueOrNull ?? 0) > 0;
+    final unread = ref.watch(unreadCountProvider).valueOrNull ?? 0;
     return Scaffold(
       backgroundColor: AmansiColors.surface,
       body: presence.when(
@@ -202,7 +202,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             onPressed: () => ChatNavigation.openList(context),
                           ),
                           const SizedBox(width: AmansiSpacing.s),
-                          NotificationBell(hasUnread: unread, onPressed: _openNotifications),
+                          NotificationBell(unreadCount: unread, onPressed: _openNotifications),
                         ],
                       ),
                       const SizedBox(height: AmansiSpacing.s),

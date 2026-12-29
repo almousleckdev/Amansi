@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-String describeNotificationTime(BuildContext context, DateTime moment, DateTime now) {
+String amansiMomentLabel(BuildContext context, DateTime moment, DateTime now) {
   final localizations = MaterialLocalizations.of(context);
   final local = moment.toLocal();
   final sameDay = local.year == now.year && local.month == now.month && local.day == now.day;

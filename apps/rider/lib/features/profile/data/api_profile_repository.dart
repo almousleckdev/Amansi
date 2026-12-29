@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/formatting/iso_date_format.dart';
 import '../../../core/network/api_client.dart';
 import 'driver_document_dto.dart';
 import 'driver_me_dto.dart';
@@ -40,17 +41,17 @@ class ApiProfileRepository implements ProfileRepository {
 
   @override
   Future<void> renewDocument(String type, String filePath, DateTime expiresOn) async {
-    final form = FormData.fromMap({'file': await MultipartFile.fromFile(filePath), 'expiresOn': _isoDate(expiresOn)});
+    final form = FormData.fromMap({
+      'file': await MultipartFile.fromFile(filePath),
+      'expiresOn': formatIsoDate(expiresOn),
+    });
     await _client.post('/api/v1/driver/me/documents/$type', data: form);
   }
 
   @override
   Future<void> setDocumentExpiry(String type, DateTime expiresOn) async {
-    await _client.put('/api/v1/driver/me/documents/$type/expiry', data: {'expiresOn': _isoDate(expiresOn)});
+    await _client.put('/api/v1/driver/me/documents/$type/expiry', data: {'expiresOn': formatIsoDate(expiresOn)});
   }
-
-  static String _isoDate(DateTime date) =>
-      '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
   @override
   Future<void> deleteAccount(String password) async {

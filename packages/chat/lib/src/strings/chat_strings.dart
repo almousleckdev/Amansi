@@ -62,6 +62,7 @@ abstract class ChatStrings {
   String get callRejected;
   String get callNoAnswer;
   String get callFailed;
+  String unreadMessages(int count);
   String pastOrders(int count);
   String orderLabel(String reference);
   String shortDate(DateTime date);

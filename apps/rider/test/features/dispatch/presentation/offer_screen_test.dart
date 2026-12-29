@@ -1,4 +1,3 @@
-import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -162,6 +161,6 @@ void main() {
     await openOffer(tester, using: RiderTestApp(platform: TargetPlatform.iOS)..repository.offer = app.repository.offer);
 
     expect(find.widgetWithText(CupertinoButton, 'Accepter'), findsOneWidget);
-    expect(find.widgetWithText(AmansiButton, 'Refuser'), findsOneWidget);
+    expect(find.widgetWithText(CupertinoButton, 'Refuser'), findsOneWidget);
   });
 }

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/offer_dto.dart';
-import 'offer_actions_row.dart';
+import 'offer_actions.dart';
 import 'offer_earning_row.dart';
 import 'offer_party_row.dart';
 
@@ -35,6 +35,8 @@ class OfferDetailsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          OfferEarningRow(deliveryFee: offer.deliveryFee, totalEarning: offer.driverEarning),
+          const AmansiDivider(spacing: AmansiSpacing.m),
           OfferPartyRow(
             icon: AmansiIcons.restaurant,
             title: offer.pickup.name,
@@ -49,10 +51,8 @@ class OfferDetailsCard extends StatelessWidget {
             subtitle: dropoff.address.isEmpty ? dropoff.landmark : dropoff.address,
             leg: offer.delivery,
           ),
-          const AmansiDivider(spacing: AmansiSpacing.m),
-          OfferEarningRow(deliveryFee: offer.deliveryFee, totalEarning: offer.driverEarning),
           const SizedBox(height: AmansiSpacing.m),
-          OfferActionsRow(busy: busy, onAccept: onAccept, onDecline: onDecline),
+          OfferActions(busy: busy, onAccept: onAccept, onDecline: onDecline),
         ],
       ),
     );

@@ -67,7 +67,8 @@ class DriverSelfProfileControllerIntegrationTests extends PostgresRedisIntegrati
         draft.updateEmergencyContact("Old Contact", "Friend", "+22370000009", null);
         draft.attachDocument(DocumentType.PROFILE_PHOTO, "in-memory://PROFILE_PHOTO/old");
         var profile = DriverProfile.reconstitute(
-            draft.id(), draft.driverAccountId(), draft.createdAt(), draft.personalInfo(), draft.vehicleDetails(),
+            draft.id(), draft.driverAccountId(), draft.createdAt(), draft.personalInfo(), draft.applicantDetails(),
+            draft.vehicleDetails(),
             draft.documents(), draft.emergencyContact(), draft.marketingPreferences(), draft.legalConsents(),
             new DriverSubmissionState(true, Instant.now()));
         profiles.save(profile);

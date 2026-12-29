@@ -8,12 +8,14 @@ class LabeledAmount extends StatelessWidget {
     required this.amount,
     required this.color,
     required this.alignment,
+    this.amountSize = 15,
   });
 
   final String label;
   final String amount;
   final Color color;
   final CrossAxisAlignment alignment;
+  final double amountSize;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +35,7 @@ class LabeledAmount extends StatelessWidget {
           alignment: fittedAlignment,
           child: Text(
             amount,
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: color),
+            style: TextStyle(fontSize: amountSize, fontWeight: FontWeight.w600, color: color),
           ),
         ),
       ],

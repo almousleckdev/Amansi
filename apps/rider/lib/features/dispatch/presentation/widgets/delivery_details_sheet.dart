@@ -15,11 +15,14 @@ class DeliveryDetailsSheet extends StatelessWidget {
     required this.busy,
     required this.onPrimaryAction,
     required this.onGiveUp,
+    required this.onReportProblem,
     required this.onCallRestaurant,
     required this.onCallCustomer,
     required this.controller,
     this.onChatRestaurant,
     this.onChatCustomer,
+    this.restaurantUnread = 0,
+    this.customerUnread = 0,
   });
 
   static const _handleWidth = 40.0;
@@ -29,16 +32,42 @@ class DeliveryDetailsSheet extends StatelessWidget {
   final bool busy;
   final VoidCallback onPrimaryAction;
   final VoidCallback onGiveUp;
+  final VoidCallback onReportProblem;
   final VoidCallback? onCallRestaurant;
   final VoidCallback? onCallCustomer;
   final VoidCallback? onChatRestaurant;
   final VoidCallback? onChatCustomer;
+  final int restaurantUnread;
+  final int customerUnread;
   final ScrollController controller;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final note = delivery.dropoff.note;
+    final headsToCustomer = delivery.status.headsToCustomer;
+    final restaurant = DeliveryPartyRow(
+      icon: AmansiIcons.restaurant,
+      imageUrl: delivery.restaurantLogoUrl,
+      role: l10n.restaurantLabel,
+      name: delivery.pickup.name,
+      leg: headsToCustomer ? null : delivery.remaining,
+      onCall: onCallRestaurant,
+      onChat: onChatRestaurant,
+      unreadCount: restaurantUnread,
+    );
+    final customer = DeliveryPartyRow(
+      icon: AmansiIcons.profile,
+      imageUrl: delivery.customerPhotoUrl,
+      showContact: headsToCustomer,
+      role: l10n.clientLabel,
+      name: delivery.dropoff.recipientName ?? delivery.dropoff.landmark,
+      leg: headsToCustomer ? delivery.remaining : delivery.delivery,
+      onCall: onCallCustomer,
+      onChat: onChatCustomer,
+      unreadCount: customerUnread,
+    );
+    final (currentParty, otherParty) = headsToCustomer ? (customer, restaurant) : (restaurant, customer);
     return DecoratedBox(
       decoration: const BoxDecoration(
         color: AmansiColors.surface,
@@ -59,28 +88,18 @@ class DeliveryDetailsSheet extends StatelessWidget {
           const SizedBox(height: AmansiSpacing.m),
           DeliveryStepper(currentStep: deliveryStepIndex(delivery.status)),
           const SizedBox(height: AmansiSpacing.m),
-          DeliveryPartyRow(
-            icon: AmansiIcons.restaurant,
-            imageUrl: delivery.restaurantLogoUrl,
-            role: l10n.restaurantLabel,
-            name: delivery.pickup.name,
-            leg: delivery.status.headsToCustomer ? null : delivery.remaining,
-            onCall: onCallRestaurant,
-            onChat: onChatRestaurant,
-          ),
-          const AmansiDivider(spacing: AmansiSpacing.m),
-          DeliveryPartyRow(
-            icon: AmansiIcons.profile,
-            imageUrl: delivery.customerPhotoUrl,
-            showContact: delivery.status.headsToCustomer,
-            role: l10n.clientLabel,
-            name: delivery.dropoff.recipientName ?? delivery.dropoff.landmark,
-            leg: delivery.status.headsToCustomer ? delivery.remaining : delivery.delivery,
-            onCall: onCallCustomer,
-            onChat: onChatCustomer,
+          currentParty,
+          const SizedBox(height: AmansiSpacing.m),
+          AmansiButton(
+            label: deliveryActionLabel(l10n, delivery.status),
+            pill: true,
+            backgroundColor: AmansiColors.accent,
+            foregroundColor: AmansiColors.textPrimary,
+            loading: busy,
+            onPressed: onPrimaryAction,
           ),
           if (note != null) ...[
-            const AmansiDivider(spacing: AmansiSpacing.m),
+            const SizedBox(height: AmansiSpacing.m),
             Text(
               l10n.deliveryInstructionsTitle,
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AmansiColors.primary),
@@ -88,12 +107,11 @@ class DeliveryDetailsSheet extends StatelessWidget {
             const SizedBox(height: AmansiSpacing.xs),
             Text(note, style: const TextStyle(color: AmansiColors.textMuted)),
           ],
+          const AmansiDivider(spacing: AmansiSpacing.m),
+          otherParty,
           const SizedBox(height: AmansiSpacing.l),
-          AmansiButton(
-            label: deliveryActionLabel(l10n, delivery.status),
-            pill: true,
-            loading: busy,
-            onPressed: onPrimaryAction,
+          Center(
+            child: AmansiTextButton(label: l10n.reportProblemAction, onPressed: onReportProblem),
           ),
           if (delivery.status.canBeGivenUp) ...[
             const SizedBox(height: _actionToGiveUpGap),

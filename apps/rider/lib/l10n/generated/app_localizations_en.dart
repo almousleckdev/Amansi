@@ -1025,13 +1025,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onbContinue => 'Continue';
 
   @override
-  String get onbPersonalTitle => 'Personal Information';
-
-  @override
-  String get onbPersonalIntro =>
-      'Please enter your first and last name exactly as they appear on your ID card or passport.';
-
-  @override
   String get onbFirstName => 'First Name';
 
   @override
@@ -1059,65 +1052,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onbNationalId => 'National ID Number';
 
   @override
-  String get onbVehicleType => 'Vehicle Type';
-
-  @override
-  String get onbVehicleBike => 'Motorcycle / Bike';
-
-  @override
   String get onbPlate => 'License Plate Number';
 
   @override
   String get onbColor => 'Vehicle Color';
 
   @override
-  String get onbDocsTitle => 'Upload Documents';
-
-  @override
-  String get onbDocsIntro =>
-      'Please provide clear photos of the following documents.';
-
-  @override
   String get onbDocPhoto => 'Personal Photo';
-
-  @override
-  String get onbDocPhotoHint => 'A clear photo of your face';
 
   @override
   String get onbDocIdFront => 'ID card front';
 
   @override
-  String get onbDocIdFrontHint => 'Front side of your valid ID';
-
-  @override
   String get onbDocIdBack => 'ID card back';
-
-  @override
-  String get onbDocIdBackHint => 'Back side of your valid ID';
 
   @override
   String get onbDocLicenseFront => 'Driver\'s license front';
 
   @override
-  String get onbDocLicenseFrontHint => 'Front of your valid driver\'s license';
-
-  @override
   String get onbDocLicenseBack => 'Driver\'s license back';
-
-  @override
-  String get onbDocLicenseBackHint => 'Back of your valid driver\'s license';
 
   @override
   String get onbDocRegistration => 'Vehicle Registration';
 
   @override
-  String get onbDocRegistrationHint => 'Official registration document';
-
-  @override
   String get onbDocInsurance => 'Vehicle Insurance';
-
-  @override
-  String get onbDocInsuranceHint => 'Valid insurance document';
 
   @override
   String get onbCreatePassword => 'Create Password';
@@ -1431,57 +1390,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This decision is final and the application cannot be resubmitted. Contact support if you think this is a mistake.';
 
   @override
-  String get resubmitPersonalSection => 'Personal information';
-
-  @override
-  String get resubmitEmergencySection => 'Emergency contact';
-
-  @override
-  String get resubmitVehicleSection => 'Vehicle and ID';
-
-  @override
-  String get resubmitDocumentsSection => 'Documents';
-
-  @override
-  String get resubmitFirstName => 'First name';
-
-  @override
-  String get resubmitLastName => 'Last name';
-
-  @override
-  String get resubmitProvince => 'Province';
-
-  @override
-  String get resubmitCity => 'City';
-
-  @override
-  String get resubmitContactName => 'Contact name';
-
-  @override
-  String get resubmitContactRelationship => 'Relationship (e.g. Brother)';
-
-  @override
-  String get resubmitContactPhone => 'Contact phone number';
-
-  @override
-  String get resubmitNationalId => 'National ID number';
-
-  @override
-  String get resubmitPlate => 'License plate number';
-
-  @override
-  String get resubmitColor => 'Vehicle color';
-
-  @override
-  String get resubmitVehicleBicycle => 'Bicycle';
-
-  @override
-  String get resubmitVehicleMotorcycle => 'Motorcycle';
-
-  @override
-  String get resubmitVehicleCar => 'Car';
-
-  @override
   String get resubmitSubmitAction => 'Resubmit application';
 
   @override
@@ -1489,37 +1397,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resubmitDocumentMissing => 'Missing, please upload';
-
-  @override
-  String get resubmitDocumentReplace => 'Replace';
-
-  @override
-  String get resubmitDocumentUpload => 'Upload';
-
-  @override
-  String get resubmitDocProfilePhoto => 'Personal photo';
-
-  @override
-  String get resubmitDocIdFront => 'ID card, front';
-
-  @override
-  String get resubmitDocIdBack => 'ID card, back';
-
-  @override
-  String get resubmitDocLicenseFront => 'Driver\'s license, front';
-
-  @override
-  String get resubmitDocLicenseBack => 'Driver\'s license, back';
-
-  @override
-  String get resubmitDocVehicleRegistration => 'Vehicle registration';
-
-  @override
-  String get resubmitInReviewTitle => 'Application resubmitted';
-
-  @override
-  String get resubmitUploadFailed =>
-      'The document could not be uploaded. Check your connection and try again.';
 
   @override
   String get troubleTitle => 'Having trouble signing in?';
@@ -1549,8 +1426,120 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailSupportAction => 'Send an email';
 
   @override
-  String get onbVehicleTitle => 'Vehicle and ID information';
+  String get onbConsentsTitle => 'Agreements and consents';
 
   @override
-  String get onbConsentsTitle => 'Agreements and consents';
+  String get applicationTitle => 'Rider sign-up';
+
+  @override
+  String get applicationBasicSection => 'Basic information';
+
+  @override
+  String get applicationDocumentsSection => 'Documents to provide';
+
+  @override
+  String get applicationWorkType => 'Work type (optional)';
+
+  @override
+  String get workTypeFullTime => 'Full-time';
+
+  @override
+  String get workTypePartTime => 'Part-time';
+
+  @override
+  String get applicationDateOfBirth => 'Date of birth';
+
+  @override
+  String get applicationGender => 'Gender (optional)';
+
+  @override
+  String get genderFemale => 'Female';
+
+  @override
+  String get genderMale => 'Male';
+
+  @override
+  String get genderUnspecified => 'Prefer not to say';
+
+  @override
+  String get documentIdentity => 'Identity card';
+
+  @override
+  String get documentLicence => 'Driving licence';
+
+  @override
+  String get documentHealthCertificate => 'Health certificate';
+
+  @override
+  String get documentFrontSide => 'Front';
+
+  @override
+  String get documentBackSide => 'Back';
+
+  @override
+  String get documentToAdd => 'To add';
+
+  @override
+  String get documentOptional => 'Optional';
+
+  @override
+  String get errorDriverUnderAge =>
+      'You must be at least 18 years old to become a rider.';
+
+  @override
+  String get reportProblemAction => 'Report a problem';
+
+  @override
+  String get problemMenuTitle => 'A problem?';
+
+  @override
+  String get problemCustomerUnreachable => 'Customer unreachable';
+
+  @override
+  String get problemWrongAddress => 'Wrong address';
+
+  @override
+  String get problemNoAccess => 'Cannot enter';
+
+  @override
+  String get problemDamagedOrder => 'Damaged order';
+
+  @override
+  String get problemCallFirst => 'Call the customer first';
+
+  @override
+  String get problemNoAccessHint => 'Closed gate, entry refused, etc.';
+
+  @override
+  String get problemDamagedOrderHint => 'Open packaging, spilled meal, etc.';
+
+  @override
+  String get notificationDetailTitle => 'Details';
+
+  @override
+  String get notificationFactDate => 'Date';
+
+  @override
+  String get notificationFactOrder => 'Order';
+
+  @override
+  String get notificationFactRestaurant => 'Restaurant';
+
+  @override
+  String get notificationFactDistance => 'Distance';
+
+  @override
+  String get notificationFactAmount => 'Amount';
+
+  @override
+  String get notificationFactReason => 'Reason';
+
+  @override
+  String get notificationOpenEarnings => 'See my earnings';
+
+  @override
+  String get notificationOpenDeliveries => 'See my deliveries';
+
+  @override
+  String get notificationOpenHome => 'Go to home';
 }

@@ -4,6 +4,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
@@ -16,6 +17,9 @@ public class DriverProfileJpaEntity {
     private String lastName;
     private String province;
     private String city;
+    private LocalDate dateOfBirth;
+    private String workType;
+    private String gender;
     private String profilePhotoUrl;
     private String nationalIdFrontUrl;
     private String nationalIdBackUrl;
@@ -28,6 +32,7 @@ public class DriverProfileJpaEntity {
     private String vehicleRegistrationUrl;
     private String commercialPermitUrl;
     private String insuranceUrl;
+    private String healthCertificateUrl;
     private String emergencyContactName;
     private String emergencyContactRelationship;
     private String emergencyContactPhone;
@@ -51,6 +56,9 @@ public class DriverProfileJpaEntity {
     public String getLastName() { return lastName; }
     public String getProvince() { return province; }
     public String getCity() { return city; }
+    public LocalDate getDateOfBirth() { return dateOfBirth; }
+    public String getWorkType() { return workType; }
+    public String getGender() { return gender; }
     public String getProfilePhotoUrl() { return profilePhotoUrl; }
     public String getNationalIdFrontUrl() { return nationalIdFrontUrl; }
     public String getNationalIdBackUrl() { return nationalIdBackUrl; }
@@ -63,6 +71,7 @@ public class DriverProfileJpaEntity {
     public String getVehicleRegistrationUrl() { return vehicleRegistrationUrl; }
     public String getCommercialPermitUrl() { return commercialPermitUrl; }
     public String getInsuranceUrl() { return insuranceUrl; }
+    public String getHealthCertificateUrl() { return healthCertificateUrl; }
     public String getEmergencyContactName() { return emergencyContactName; }
     public String getEmergencyContactRelationship() { return emergencyContactRelationship; }
     public String getEmergencyContactPhone() { return emergencyContactPhone; }
@@ -86,6 +95,9 @@ public class DriverProfileJpaEntity {
     public void setLastName(String lastName) { this.lastName = lastName; }
     public void setProvince(String province) { this.province = province; }
     public void setCity(String city) { this.city = city; }
+    public void setDateOfBirth(LocalDate dateOfBirth) { this.dateOfBirth = dateOfBirth; }
+    public void setWorkType(String workType) { this.workType = workType; }
+    public void setGender(String gender) { this.gender = gender; }
     public void setProfilePhotoUrl(String profilePhotoUrl) { this.profilePhotoUrl = profilePhotoUrl; }
     public void setNationalIdFrontUrl(String nationalIdFrontUrl) { this.nationalIdFrontUrl = nationalIdFrontUrl; }
     public void setNationalIdBackUrl(String nationalIdBackUrl) { this.nationalIdBackUrl = nationalIdBackUrl; }
@@ -98,6 +110,7 @@ public class DriverProfileJpaEntity {
     public void setVehicleRegistrationUrl(String vehicleRegistrationUrl) { this.vehicleRegistrationUrl = vehicleRegistrationUrl; }
     public void setCommercialPermitUrl(String commercialPermitUrl) { this.commercialPermitUrl = commercialPermitUrl; }
     public void setInsuranceUrl(String insuranceUrl) { this.insuranceUrl = insuranceUrl; }
+    public void setHealthCertificateUrl(String healthCertificateUrl) { this.healthCertificateUrl = healthCertificateUrl; }
     public void setEmergencyContactName(String emergencyContactName) { this.emergencyContactName = emergencyContactName; }
     public void setEmergencyContactRelationship(String emergencyContactRelationship) { this.emergencyContactRelationship = emergencyContactRelationship; }
     public void setEmergencyContactPhone(String emergencyContactPhone) { this.emergencyContactPhone = emergencyContactPhone; }

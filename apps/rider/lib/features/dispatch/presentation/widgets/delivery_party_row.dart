@@ -17,6 +17,7 @@ class DeliveryPartyRow extends StatelessWidget {
     this.onChat,
     this.imageUrl,
     this.showContact = true,
+    this.unreadCount = 0,
   });
 
   static const _badgeSize = 48.0;
@@ -29,6 +30,7 @@ class DeliveryPartyRow extends StatelessWidget {
   final VoidCallback? onChat;
   final String? imageUrl;
   final bool showContact;
+  final int unreadCount;
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +68,12 @@ class DeliveryPartyRow extends StatelessWidget {
         if (showContact) ...[
           const SizedBox(width: AmansiSpacing.s),
           if (onChat != null) ...[
-            ContactIconButton(icon: AmansiIcons.chat, label: l10n.chatAction, onPressed: onChat),
+            ContactIconButton(
+              icon: AmansiIcons.chat,
+              label: l10n.chatAction,
+              onPressed: onChat,
+              unreadCount: unreadCount,
+            ),
             const SizedBox(width: AmansiSpacing.s),
           ],
           ContactIconButton(icon: AmansiIcons.phone, label: l10n.callAction, onPressed: onCall),
