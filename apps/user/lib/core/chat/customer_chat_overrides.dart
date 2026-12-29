@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/profile/presentation/providers/customer_profile_provider.dart';
 import '../providers/env_config_provider.dart';
 import '../providers/locale_provider.dart';
-import '../push/alert_presenter_provider.dart';
 import '../push/push_preference.dart';
 import '../providers/network_providers.dart';
 

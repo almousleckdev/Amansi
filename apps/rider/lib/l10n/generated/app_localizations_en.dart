@@ -19,51 +19,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'This account has been removed. Please contact support.';
 
   @override
-  String get networkError =>
-      'Couldn\'t connect. Check your internet connection.';
-
-  @override
-  String get rateLimited => 'Too many attempts. Try again in a few minutes.';
-
-  @override
   String get authWelcomeTitle => 'Welcome, Rider!';
-
-  @override
-  String get phoneNumberHint => 'Enter your phone number';
 
   @override
   String get phoneAutoCreateHint =>
       'An Naddina account will be created automatically if this number isn\'t already registered.';
 
   @override
-  String get consentAgreementPrefix => 'I have read and agree to the ';
-
-  @override
-  String get termsOfService => 'Terms of Service';
-
-  @override
-  String get consentAgreementMiddle => ' and ';
-
-  @override
   String get privacyPolicy => 'Privacy Policy';
-
-  @override
-  String get consentAgreementSuffix => '.';
-
-  @override
-  String get consentPromptMessage => 'Please agree to the terms first';
-
-  @override
-  String get sendCodeButton => 'Send code';
-
-  @override
-  String get passwordLoginLink => 'Log in with password';
-
-  @override
-  String get otpLoginLink => 'Log in with code';
-
-  @override
-  String get troubleLink => 'Having trouble?';
 
   @override
   String get orContinueWith => 'Or continue with';
@@ -75,63 +38,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueWithApple => 'Continue with Apple';
 
   @override
-  String get invalidPhoneNumber => 'Please enter a valid phone number';
-
-  @override
-  String get otpTitle => 'Enter verification code';
-
-  @override
-  String otpSentTo(String phone) {
-    return 'Code sent to $phone';
-  }
-
-  @override
-  String get resendCode => 'Resend code';
-
-  @override
-  String resendCodeCountdown(int seconds) {
-    return 'Resend in ${seconds}s';
-  }
-
-  @override
-  String get otpIncorrect => 'Incorrect code';
-
-  @override
-  String get otpExpired => 'Code expired. Please request a new one.';
-
-  @override
-  String get passwordLoginTitle => 'Log in with password';
-
-  @override
-  String get passwordHint => 'Enter your password';
-
-  @override
-  String get loginButton => 'Log in';
-
-  @override
-  String get incorrectPhoneOrPassword => 'Incorrect phone number or password';
-
-  @override
   String get setPasswordTitle => 'Create a password';
 
   @override
   String get setPasswordDescription =>
       'Add a password to log in faster next time. You can also skip this step.';
-
-  @override
-  String get newPasswordHint => 'New password';
-
-  @override
-  String get confirmPasswordHint => 'Confirm password';
-
-  @override
-  String get passwordsDoNotMatch => 'Passwords don\'t match';
-
-  @override
-  String get passwordTooShort => 'Password must be at least 8 characters';
-
-  @override
-  String get savePasswordButton => 'Save';
 
   @override
   String get skipForNow => 'Skip for now';
@@ -342,9 +253,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorDeliveryNotReleasable =>
       'This delivery can no longer be given up.';
-
-  @override
-  String get errorSessionExpired => 'Your session expired. Sign in again.';
 
   @override
   String get errorForbidden => 'You do not have access to this action.';
@@ -1419,33 +1327,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resubmitDocumentMissing => 'Missing, please upload';
-
-  @override
-  String get troubleTitle => 'Having trouble signing in?';
-
-  @override
-  String get troubleTipCode =>
-      'Check that the number has 8 digits and is the one on your SIM card.';
-
-  @override
-  String get troubleTipWait =>
-      'The code can take up to a minute. You can ask for a new one after the countdown.';
-
-  @override
-  String get troubleTipPassword =>
-      'Forgot your password? Sign in with a code instead.';
-
-  @override
-  String get troubleContactTitle => 'Talk to us';
-
-  @override
-  String get callSupportAction => 'Call Naddina';
-
-  @override
-  String get whatsappSupportAction => 'Write on WhatsApp';
-
-  @override
-  String get emailSupportAction => 'Send an email';
 
   @override
   String get onbConsentsTitle => 'Agreements and consents';

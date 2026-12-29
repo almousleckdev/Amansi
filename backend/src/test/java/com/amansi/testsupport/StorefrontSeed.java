@@ -313,6 +313,14 @@ public class StorefrontSeed {
         return id;
     }
 
+    public UUID staffAccountWithPassword(UUID businessId, String role, String phoneNumber, String passwordHash) {
+        var id = staffAccount(businessId, role);
+        jdbc.update(
+            "update vendormanagement.vendor_staff_account set phone_number = ?, password_hash = ? where id = ?",
+            phoneNumber, passwordHash, id);
+        return id;
+    }
+
     public void linkCategory(UUID businessId, UUID categoryId) {
         jdbc.update(
             "insert into vendormanagement.business_category (business_id, category_id, is_primary) values (?, ?, false)",

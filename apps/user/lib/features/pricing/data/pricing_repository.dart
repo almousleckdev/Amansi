@@ -1,4 +1,5 @@
-import '../../../core/network/api_client.dart';
+import 'package:amansi_network/amansi_network.dart';
+
 import 'pricing_rules_dto.dart';
 
 class PricingRepository {

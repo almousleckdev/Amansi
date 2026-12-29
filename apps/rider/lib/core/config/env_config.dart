@@ -6,9 +6,9 @@ class EnvConfig {
     required this.apiBaseUrl,
     required this.environment,
     required this.placesApiKey,
-    this.websiteUrl = 'https://naddinaexpress.com',
-    this.supportPhone = '+22369654108',
-    this.supportEmail = 'support@naddinaexpress.com',
+    this.websiteUrl = defaultWebsiteUrl,
+    this.supportPhone = defaultSupportPhone,
+    this.supportEmail = defaultSupportEmail,
   });
 
   final String apiBaseUrl;
@@ -23,9 +23,9 @@ class EnvConfig {
       apiBaseUrl: resolveApiBaseUrl(configured: const String.fromEnvironment('API_BASE_URL'), isRelease: kReleaseMode),
       environment: const String.fromEnvironment('ENVIRONMENT', defaultValue: 'development'),
       placesApiKey: const String.fromEnvironment('PLACES_API_KEY', defaultValue: ''),
-      websiteUrl: const String.fromEnvironment('WEBSITE_URL', defaultValue: 'https://naddinaexpress.com'),
-      supportPhone: const String.fromEnvironment('SUPPORT_PHONE', defaultValue: '+22369654108'),
-      supportEmail: const String.fromEnvironment('SUPPORT_EMAIL', defaultValue: 'support@naddinaexpress.com'),
+      websiteUrl: const String.fromEnvironment('WEBSITE_URL', defaultValue: defaultWebsiteUrl),
+      supportPhone: const String.fromEnvironment('SUPPORT_PHONE', defaultValue: defaultSupportPhone),
+      supportEmail: const String.fromEnvironment('SUPPORT_EMAIL', defaultValue: defaultSupportEmail),
     );
   }
 }

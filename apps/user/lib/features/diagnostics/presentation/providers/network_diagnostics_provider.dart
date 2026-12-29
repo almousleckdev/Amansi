@@ -1,7 +1,7 @@
+import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/network_providers.dart';
-import '../../../../core/push/push_permission_provider.dart';
 import '../../data/api_server_probe.dart';
 import '../../data/network_diagnostics.dart';
 import '../../data/server_probe.dart';

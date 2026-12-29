@@ -1,8 +1,8 @@
-import '../../../core/network/api_client.dart';
+import 'package:amansi_network/amansi_network.dart';
+
 import '../../profile/data/customer_profile_dto.dart';
 import 'oauth_result.dart';
 import 'social_provider.dart';
-import 'token_pair.dart';
 
 class UserAuthRepository {
   UserAuthRepository(this._client);

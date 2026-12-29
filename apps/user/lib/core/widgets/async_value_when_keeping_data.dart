@@ -1,8 +1,6 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../network/api_error_kind.dart';
-import '../network/api_exception.dart';
 
 extension AsyncValueWhenKeepingData<T> on AsyncValue<T> {
   bool get _needsSignIn {

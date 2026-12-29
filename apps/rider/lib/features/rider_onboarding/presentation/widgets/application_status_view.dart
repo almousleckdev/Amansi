@@ -4,12 +4,10 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../providers/rider_onboarding_state.dart';
 import 'application_outcome.dart';
 import 'application_progress_card.dart';
-import 'rejection_reason_card.dart';
 
 class ApplicationStatusView extends StatelessWidget {
   const ApplicationStatusView({super.key, required this.onboarding});
 
-  static const _symbolSize = 88.0;
   static const _restricted = {'REJECTED', 'SUSPENDED', 'DEACTIVATED'};
 
   final RiderOnboardingState onboarding;
@@ -20,26 +18,16 @@ class ApplicationStatusView extends StatelessWidget {
     final status = onboarding.accountStatus;
     final reason = onboarding.statusReason;
     final outcome = ApplicationOutcome.of(l10n, status: status, reason: reason);
-    return Column(
-      children: [
-        AmansiNoticeSymbol(icon: outcome.icon, color: outcome.color, size: _symbolSize),
-        const SizedBox(height: AmansiSpacing.l),
-        Text(
-          outcome.title,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AmansiColors.textPrimary),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: AmansiSpacing.s),
-        Text(
-          outcome.message,
-          style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14, height: 1.5),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: AmansiSpacing.l),
+    return AmansiStatusNotice(
+      icon: outcome.icon,
+      color: outcome.color,
+      title: outcome.title,
+      message: outcome.message,
+      details: [
         if (!_restricted.contains(status))
           ApplicationProgressCard(approved: status == 'APPROVED')
         else if (reason != null)
-          RejectionReasonCard(title: l10n.onbReasonTitle, reason: reason),
+          AmansiReasonCard(title: l10n.onbReasonTitle, reason: reason),
         if (status == 'REJECTED' && !onboarding.canResubmit) ...[
           const SizedBox(height: AmansiSpacing.m),
           Text(

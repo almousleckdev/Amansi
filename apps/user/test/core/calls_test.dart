@@ -1,6 +1,8 @@
 import 'package:amansi_calls/amansi_calls.dart';
 import 'package:amansi_calls/testing.dart';
 import 'package:amansi_chat/amansi_chat.dart';
+import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_network/testing.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,11 +11,8 @@ import 'package:user_app/core/calls/customer_call_overrides.dart';
 import 'package:user_app/core/calls/customer_call_scope.dart';
 import 'package:user_app/core/chat/customer_chat_overrides.dart';
 import 'package:user_app/core/config/env_config.dart';
-import 'package:user_app/core/network/auth_token_store.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
-
-import '../support/recorded_keychain.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -30,7 +29,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          authTokenStoreProvider.overrideWithValue(AuthTokenStore(storage: keychain)),
+          authTokenStoreProvider.overrideWithValue(AuthTokenStore(actor: ApiActor.customer, storage: keychain)),
           ...callTestOverrides(api: api),
         ],
         child: const CustomerCallScope(child: SizedBox()),

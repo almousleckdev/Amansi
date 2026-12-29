@@ -1,10 +1,8 @@
+import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_network/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/core/network/api_error_kind.dart';
-import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/features/orders/data/order_status.dart';
 import 'package:user_app/features/orders/data/order_repository.dart';
-
-import '../../../support/recording_http_adapter.dart';
 
 Map<String, dynamic> _price(int amount) => {'amountMinorUnits': amount, 'currency': 'XOF'};
 
@@ -168,7 +166,12 @@ void main() {
 
     await expectLater(
       repository.cancel('order-1', 'Changed my mind'),
-      throwsA(isA<ApiException>().having((error) => error.kind, 'kind', ApiErrorKind.domainRuleViolated)),
+      throwsA(
+        isA<ApiException>()
+            .having((error) => error.kind, 'kind', ApiErrorKind.conflict)
+            .having((error) => error.code, 'code', 'CONFLICT')
+            .having((error) => error.detail, 'detail', 'cannot cancel'),
+      ),
     );
   });
 

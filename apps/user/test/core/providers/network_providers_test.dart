@@ -1,6 +1,6 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/core/network/auth_interceptor.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 
 void main() {

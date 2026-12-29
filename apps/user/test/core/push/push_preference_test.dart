@@ -24,4 +24,12 @@ void main() {
     addTearDown(restarted.dispose);
     expect(await restarted.read(pushPreferenceProvider.future), isFalse);
   });
+
+  test('the choice made in an older version of the app is kept', () async {
+    SharedPreferences.setMockInitialValues({'amansi.push.enabled': false});
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    expect(await container.read(pushPreferenceProvider.future), isFalse);
+  });
 }

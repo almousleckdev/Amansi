@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/app_resume_provider.dart';
 import '../../../../core/time/clock_provider.dart';
-import '../../../../core/push/alert_presenter_provider.dart';
 import '../../../../core/push/rider_push_types.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/offer_dto.dart';

@@ -25,5 +25,3 @@ Uri directionsUri(TargetPlatform platform, MapDestination destination) => switch
 
 Uri placeUri(MapDestination destination) =>
     Uri.https('www.google.com', '/maps/search/', {'api': '1', 'query': destination.coordinates});
-
-Uri phoneUri(String phoneNumber) => Uri(scheme: 'tel', path: phoneNumber);

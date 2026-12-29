@@ -1,10 +1,10 @@
+import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_network/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/money/money_dto.dart';
-import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/features/checkout/data/checkout_request_dto.dart';
 import 'package:user_app/features/checkout/data/checkout_repository.dart';
 
-import '../../../support/recording_http_adapter.dart';
 import '../../addresses/support/fakes.dart';
 import '../../orders/data/order_repository_test.dart' show orderJson;
 

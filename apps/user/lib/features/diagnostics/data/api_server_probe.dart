@@ -1,5 +1,5 @@
-import '../../../core/network/api_client.dart';
-import '../../../core/network/api_exception.dart';
+import 'package:amansi_network/amansi_network.dart';
+
 import 'server_probe.dart';
 import 'server_probe_result.dart';
 

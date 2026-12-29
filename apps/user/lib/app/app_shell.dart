@@ -7,7 +7,6 @@ import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/order_progress/order_progress_watcher.dart';
-import '../core/push/alert_presenter_provider.dart';
 import '../core/push/customer_push_reactions.dart';
 import '../core/push/push_preference.dart';
 import '../core/push/push_registration_provider.dart';

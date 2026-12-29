@@ -1,6 +1,5 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_order_progress/amansi_order_progress.dart';
-
-import '../network/api_client.dart';
 
 class OrderProgressApi {
   OrderProgressApi(this._client);

@@ -1,5 +1,4 @@
-import 'package:user_app/core/network/api_error_kind.dart';
-import 'package:user_app/core/network/api_exception.dart';
+import 'package:amansi_network/amansi_network.dart';
 import 'package:user_app/features/referrals/data/attach_result_dto.dart';
 import 'package:user_app/features/referrals/data/invitation_dto.dart';
 import 'package:user_app/features/referrals/data/invitation_limits_dto.dart';

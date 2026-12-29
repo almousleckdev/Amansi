@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/calls/support_after_call.dart';
-import '../core/push/alert_presenter_provider.dart';
 import '../core/push/push_preference.dart';
 import '../core/push/push_registration_provider.dart';
 import '../core/session/session_controller.dart';

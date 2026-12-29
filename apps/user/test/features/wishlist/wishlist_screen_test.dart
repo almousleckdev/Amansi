@@ -1,8 +1,7 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/core/network/api_error_kind.dart';
-import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
 import 'package:user_app/features/wishlist/presentation/screens/wishlist_screen.dart';
@@ -125,13 +124,13 @@ void main() {
   testWidgets('says so when a restaurant could not be removed and keeps it', (tester) async {
     repository.entries = [wishlistEntry()];
     repository.removeFailure = const ApiException(kind: ApiErrorKind.network);
-    final l10n = await pump(tester);
+    await pump(tester);
 
     await tester.tap(find.byKey(WishlistTile.removeKey));
     await tester.pumpAndSettle();
 
     expect(find.text('Chez Awa'), findsOneWidget);
-    expect(find.text(l10n.networkError), findsOneWidget);
+    expect(find.text(ApiErrorStrings.of(tester.element(find.byType(WishlistScreen))).network), findsOneWidget);
   });
 
   testWidgets('opening a saved restaurant goes to its page', (tester) async {

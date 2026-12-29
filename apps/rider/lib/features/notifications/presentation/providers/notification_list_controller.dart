@@ -1,6 +1,6 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/network_providers.dart';
 import 'notification_list_state.dart';
 import 'unread_count_provider.dart';

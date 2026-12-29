@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:amansi_network/amansi_network.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/core/network/api_client.dart';
 import 'package:user_app/features/addresses/data/recipient_gender.dart';
 import 'package:user_app/features/addresses/data/address_dto.dart';
 import 'package:user_app/features/addresses/data/address_repository.dart';

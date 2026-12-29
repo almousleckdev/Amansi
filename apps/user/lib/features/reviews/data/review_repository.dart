@@ -1,4 +1,5 @@
-import '../../../core/network/api_client.dart';
+import 'package:amansi_network/amansi_network.dart';
+
 import 'review_filter.dart';
 import 'location_reviews_dto.dart';
 import 'review_report_reason.dart';

@@ -1,12 +1,11 @@
+import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_network/testing.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/session/session_restarter_provider.dart';
 import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
-import 'package:user_app/core/network/api_error_kind.dart';
-import 'package:user_app/core/network/api_exception.dart';
-import 'package:user_app/core/network/auth_token_store.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
 import 'package:user_app/features/addresses/presentation/screens/address_list_screen.dart';
@@ -20,28 +19,10 @@ import 'package:user_app/l10n/generated/app_localizations.dart';
 import '../home/support/fakes.dart';
 import 'support/fakes.dart';
 
-class _FakeAuthTokenStore extends AuthTokenStore {
-  bool cleared = false;
-
-  @override
-  Future<void> clear() async {
-    cleared = true;
-  }
-
-  @override
-  Future<String?> readAccessToken() async => 'token';
-
-  @override
-  Future<String?> readRefreshToken() async => 'refresh';
-
-  @override
-  Future<void> saveTokenPair({required String accessToken, required String refreshToken}) async {}
-}
-
 Widget _wrap(
   FakeAddressRepository repository, {
   FakeSelectedAddressStore? store,
-  _FakeAuthTokenStore? tokenStore,
+  FakeAuthTokenStore? tokenStore,
   FakeLocationService? phone,
   TargetPlatform platform = TargetPlatform.android,
 }) {
@@ -51,7 +32,9 @@ Widget _wrap(
       addressRepositoryProvider.overrideWithValue(repository),
       locationServiceProvider.overrideWithValue(phone ?? FakeLocationService()),
       selectedAddressStoreProvider.overrideWithValue(store ?? FakeSelectedAddressStore()),
-      authTokenStoreProvider.overrideWithValue(tokenStore ?? _FakeAuthTokenStore()),
+      authTokenStoreProvider.overrideWithValue(
+        tokenStore ?? FakeAuthTokenStore(accessToken: 'token', refreshToken: 'refresh'),
+      ),
     ],
     child: MaterialApp(
       theme: ThemeData(platform: platform),
@@ -101,7 +84,7 @@ void main() {
   testWidgets('a session-expired error offers to log in again and clears the session', (tester) async {
     final restartsBefore = appSessionRestarter.generation;
     final repository = FakeAddressRepository()..listError = const ApiException(kind: ApiErrorKind.sessionExpired);
-    final tokenStore = _FakeAuthTokenStore();
+    final tokenStore = FakeAuthTokenStore(accessToken: 'token', refreshToken: 'refresh');
     await tester.pumpWidget(_wrap(repository, tokenStore: tokenStore));
     await tester.pumpAndSettle();
 
@@ -110,7 +93,8 @@ void main() {
     await tester.tap(find.text('Log in again'));
     await tester.pumpAndSettle();
 
-    expect(tokenStore.cleared, isTrue);
+    expect(tokenStore.accessToken, isNull);
+    expect(tokenStore.refreshToken, isNull);
     expect(appSessionRestarter.generation, restartsBefore + 1);
   });
 

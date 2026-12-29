@@ -1,4 +1,5 @@
-import '../../../core/network/api_client.dart';
+import 'package:amansi_network/amansi_network.dart';
+
 import 'order_tip_status_dto.dart';
 import 'started_tip_dto.dart';
 import 'tip_dto.dart';

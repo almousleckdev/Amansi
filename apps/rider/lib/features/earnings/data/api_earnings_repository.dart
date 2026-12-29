@@ -1,4 +1,5 @@
-import '../../../core/network/api_client.dart';
+import 'package:amansi_network/amansi_network.dart';
+
 import 'earnings_period.dart';
 import 'earnings_repository.dart';
 import 'earnings_summary_dto.dart';

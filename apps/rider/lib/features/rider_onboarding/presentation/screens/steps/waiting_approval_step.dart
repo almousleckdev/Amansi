@@ -1,16 +1,16 @@
 import 'dart:async';
 
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_push/amansi_push.dart';
+import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../app/session_gate.dart';
 import '../../../../../core/account/ask_deletion_password.dart';
 import '../../../../../core/network/api_error_localizer.dart';
-import '../../../../../core/network/api_exception.dart';
 import '../../../../../core/providers/app_resume_provider.dart';
 import '../../../../../core/providers/network_providers.dart';
-import '../../../../../core/push/alert_presenter_provider.dart';
 import '../../../../../core/push/applicant_push_registration_provider.dart';
 import '../../../../../core/push/push_preference.dart';
 import '../../../../../l10n/generated/app_localizations.dart';
@@ -139,7 +139,7 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> {
     final token = onboarding.onboardingToken;
     return [
       if (onboarding.accountStatus == 'APPROVED')
-        AmansiButton(label: l10n.loginButton, onPressed: _signIn)
+        AmansiButton(label: SignInStrings.of(context).signIn, onPressed: _signIn)
       else if (onboarding.accountStatus == 'REJECTED' && onboarding.canResubmit && token != null)
         AmansiButton(label: l10n.resubmitFixApplicationAction, onPressed: () => _fixApplication(token))
       else if (!_decided.contains(onboarding.accountStatus))
@@ -160,34 +160,10 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> {
     final onboarding = ref.watch(riderOnboardingProvider);
     return _withDecisionAlerts(
       onboarding.onboardingToken,
-      Scaffold(
-        backgroundColor: AmansiColors.surface,
-        body: SafeArea(
-          child: Column(
-            children: [
-              Expanded(
-                child: AmansiRefreshableList(
-                  onRefresh: () => _refresh(asked: true),
-                  padding: const EdgeInsets.fromLTRB(
-                    AmansiSpacing.l,
-                    AmansiSpacing.xl,
-                    AmansiSpacing.l,
-                    AmansiSpacing.m,
-                  ),
-                  children: [ApplicationStatusView(onboarding: onboarding)],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(AmansiSpacing.l),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: AmansiSpacing.s,
-                  children: _actions(l10n, onboarding),
-                ),
-              ),
-            ],
-          ),
-        ),
+      AmansiStatusLayout(
+        onRefresh: () => _refresh(asked: true),
+        actions: _actions(l10n, onboarding),
+        child: ApplicationStatusView(onboarding: onboarding),
       ),
     );
   }

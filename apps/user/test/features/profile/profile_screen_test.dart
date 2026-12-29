@@ -1,4 +1,5 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_network/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,7 +28,6 @@ import '../footprint/support/fake_footprint_repository.dart';
 import '../tips/support/fake_tip_repository.dart';
 import '../referrals/support/fake_referral_repository.dart';
 import '../wishlist/support/fake_wishlist_repository.dart';
-import '../user_auth/support/fakes.dart';
 import 'support/fakes.dart';
 import '../../support/push_test_overrides.dart';
 import '../../support/chat_test_overrides.dart';

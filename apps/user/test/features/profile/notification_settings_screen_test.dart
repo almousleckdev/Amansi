@@ -1,10 +1,10 @@
+import 'package:amansi_push/amansi_push.dart';
 import 'package:amansi_push/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:user_app/core/providers/external_actions_provider.dart';
-import 'package:user_app/core/push/push_gateway_provider.dart';
 import 'package:user_app/core/push/push_preference.dart';
 import 'package:user_app/features/profile/presentation/screens/notification_settings_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';

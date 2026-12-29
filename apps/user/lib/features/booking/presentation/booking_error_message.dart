@@ -1,6 +1,6 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/widgets.dart';
 import '../../../core/network/api_error_localizer.dart';
-import '../../../core/network/api_exception.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
 String describeBookingError(BuildContext context, ApiException error) {

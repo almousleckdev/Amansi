@@ -1,8 +1,7 @@
+import 'package:amansi_network/testing.dart';
 import 'package:amansi_order_progress/amansi_order_progress.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/order_progress/order_progress_api.dart';
-
-import '../../support/recording_http_adapter.dart';
 
 void main() {
   const root = '/api/v1/customer/order-progress';

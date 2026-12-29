@@ -1,7 +1,7 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:dio/dio.dart';
 
 import '../../../core/formatting/iso_date_format.dart';
-import '../../../core/network/api_client.dart';
 import 'driver_document_dto.dart';
 import 'driver_me_dto.dart';
 import 'driver_self_profile_dto.dart';

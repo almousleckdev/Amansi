@@ -1,8 +1,8 @@
+import 'package:amansi_external_links/amansi_external_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:gal/gal.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'map_destination.dart';
 import 'external_actions.dart';
 
@@ -12,10 +12,10 @@ class DeviceExternalActions implements ExternalActions {
   final TargetPlatform _platform;
 
   @override
-  Future<bool> call(String phoneNumber) => _open(phoneUri(phoneNumber));
+  Future<bool> call(String phoneNumber) => openExternalLink(phoneUri(phoneNumber));
 
   @override
-  Future<bool> openDirections(MapDestination destination) => _open(directionsUri(_platform, destination));
+  Future<bool> openDirections(MapDestination destination) => openExternalLink(directionsUri(_platform, destination));
 
   @override
   Future<void> share(String text) async {
@@ -34,7 +34,7 @@ class DeviceExternalActions implements ExternalActions {
   }
 
   @override
-  Future<bool> openLink(Uri uri) => _open(uri);
+  Future<bool> openLink(Uri uri) => openExternalLink(uri);
 
   @override
   Future<bool> openAppSettings() => Geolocator.openAppSettings();
@@ -44,14 +44,6 @@ class DeviceExternalActions implements ExternalActions {
     try {
       await Gal.putImageBytes(bytes, name: fileName);
       return true;
-    } on Object {
-      return false;
-    }
-  }
-
-  Future<bool> _open(Uri uri) async {
-    try {
-      return await launchUrl(uri, mode: LaunchMode.externalApplication);
     } on Object {
       return false;
     }

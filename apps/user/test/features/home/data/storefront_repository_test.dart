@@ -1,7 +1,6 @@
+import 'package:amansi_network/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/home/data/storefront_repository.dart';
-
-import '../../../support/recording_http_adapter.dart';
 
 Map<String, dynamic> _location() => {
   'id': 'loc-1',

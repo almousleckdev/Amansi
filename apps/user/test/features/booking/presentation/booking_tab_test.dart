@@ -1,11 +1,10 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
-import 'package:user_app/core/network/api_error_kind.dart';
-import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/booking/data/booking_status.dart';
 import 'package:user_app/features/booking/data/booking_item_dto.dart';

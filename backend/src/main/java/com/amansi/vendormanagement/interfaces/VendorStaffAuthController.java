@@ -26,7 +26,8 @@ public class VendorStaffAuthController {
 
     @PostMapping("/otp/verify")
     public VendorStaffAuthenticationResponse verifyOtp(@Valid @RequestBody OtpVerifyRequest request) {
-        var result = service.verifyPhoneOtpAndAuthenticate(PhoneNumber.of(request.phoneNumber()), request.code());
+        var result = service.verifyPhoneOtpAndAuthenticate(
+            PhoneNumber.of(request.phoneNumber()), request.code(), LoginDevice.slotOf(request.device()));
         return VendorStaffAuthenticationResponse.from(result);
     }
 
@@ -44,7 +45,8 @@ public class VendorStaffAuthController {
 
     @PostMapping("/password/login")
     public VendorStaffAuthenticationResponse loginWithPassword(@Valid @RequestBody PasswordLoginRequest request) {
-        var result = service.loginWithPassword(PhoneNumber.of(request.phoneNumber()), request.password());
+        var result = service.loginWithPassword(
+            PhoneNumber.of(request.phoneNumber()), request.password(), LoginDevice.slotOf(request.device()));
         return VendorStaffAuthenticationResponse.from(result);
     }
 }

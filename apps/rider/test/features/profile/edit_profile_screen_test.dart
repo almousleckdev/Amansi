@@ -1,6 +1,6 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rider_app/core/network/api_exception.dart';
 import 'package:rider_app/features/profile/presentation/providers/profile_photo_picker_provider.dart';
 import 'package:rider_app/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:rider_app/features/support/presentation/screens/report_issue_screen.dart';

@@ -1,4 +1,5 @@
-import '../../../core/network/api_client.dart';
+import 'package:amansi_network/amansi_network.dart';
+
 import 'delivery_details_change.dart';
 import 'order_dto.dart';
 import 'order_page.dart';

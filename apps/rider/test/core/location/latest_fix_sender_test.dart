@@ -1,10 +1,10 @@
 import 'dart:async';
 
+import 'package:amansi_network/amansi_network.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/core/location/geo_position.dart';
 import 'package:rider_app/core/location/latest_fix_sender.dart';
-import 'package:rider_app/core/network/api_exception.dart';
 
 import '../../support/fake_location_service.dart';
 

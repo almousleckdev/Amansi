@@ -1,7 +1,7 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:dio/dio.dart';
 
 import '../../../core/location/geo_position.dart';
-import '../../../core/network/api_client.dart';
 import 'day_summary_dto.dart';
 import 'delivery_dto.dart';
 import 'delivery_status.dart';

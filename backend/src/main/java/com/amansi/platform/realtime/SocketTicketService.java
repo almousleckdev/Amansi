@@ -21,7 +21,7 @@ public class SocketTicketService {
     }
 
     public SocketTicket issue(String scope, String actorType, UUID accountId, String partyType, UUID partyId) {
-        var sessionId = sessions.currentSessionId(accountId, actorType)
+        var sessionId = sessions.requestingSessionId(accountId, actorType)
             .orElseThrow(() -> new InvalidCredentialsException("no active session"));
         var identity = new SocketIdentity(scope, actorType, accountId, partyType, partyId, sessionId);
         return new SocketTicket(store.issue(identity, LIFETIME), (int) LIFETIME.toSeconds());
@@ -32,8 +32,6 @@ public class SocketTicketService {
     }
 
     public boolean isCurrent(SocketIdentity identity) {
-        return sessions.currentSessionId(identity.accountId(), identity.actorType())
-            .filter(identity.sessionId()::equals)
-            .isPresent();
+        return sessions.isCurrent(identity.accountId(), identity.actorType(), identity.sessionId());
     }
 }

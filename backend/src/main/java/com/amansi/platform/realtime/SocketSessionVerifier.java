@@ -5,5 +5,7 @@ import java.util.UUID;
 
 public interface SocketSessionVerifier {
 
-    Optional<String> currentSessionId(UUID accountId, String actorType);
+    Optional<String> requestingSessionId(UUID accountId, String actorType);
+
+    boolean isCurrent(UUID accountId, String actorType, String sessionId);
 }

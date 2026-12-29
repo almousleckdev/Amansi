@@ -19,53 +19,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce compte a été supprimé. Veuillez contacter le support.';
 
   @override
-  String get networkError =>
-      'Impossible de se connecter. Vérifiez votre connexion internet.';
-
-  @override
-  String get rateLimited =>
-      'Trop de tentatives. Réessayez dans quelques minutes.';
-
-  @override
   String get authWelcomeTitle => 'Bienvenue, Rider !';
-
-  @override
-  String get phoneNumberHint => 'Entrez votre numéro de téléphone';
 
   @override
   String get phoneAutoCreateHint =>
       'Un compte Naddina sera créé automatiquement si ce numéro n\'est pas déjà enregistré.';
 
   @override
-  String get consentAgreementPrefix => 'J\'ai lu et j\'accepte les ';
-
-  @override
-  String get termsOfService => 'Conditions d\'utilisation';
-
-  @override
-  String get consentAgreementMiddle => ' et la ';
-
-  @override
   String get privacyPolicy => 'Politique de confidentialité';
-
-  @override
-  String get consentAgreementSuffix => '.';
-
-  @override
-  String get consentPromptMessage =>
-      'Veuillez d\'abord accepter les conditions';
-
-  @override
-  String get sendCodeButton => 'Envoyer le code';
-
-  @override
-  String get passwordLoginLink => 'Connexion par mot de passe';
-
-  @override
-  String get otpLoginLink => 'Connexion par code';
-
-  @override
-  String get troubleLink => 'Besoin d\'aide ?';
 
   @override
   String get orContinueWith => 'Ou continuer avec';
@@ -77,66 +38,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get continueWithApple => 'Continuer avec Apple';
 
   @override
-  String get invalidPhoneNumber =>
-      'Veuillez entrer un numéro de téléphone valide';
-
-  @override
-  String get otpTitle => 'Entrez le code de vérification';
-
-  @override
-  String otpSentTo(String phone) {
-    return 'Code envoyé au $phone';
-  }
-
-  @override
-  String get resendCode => 'Renvoyer le code';
-
-  @override
-  String resendCodeCountdown(int seconds) {
-    return 'Renvoyer dans $seconds s';
-  }
-
-  @override
-  String get otpIncorrect => 'Code incorrect';
-
-  @override
-  String get otpExpired => 'Code expiré. Veuillez en demander un nouveau.';
-
-  @override
-  String get passwordLoginTitle => 'Connexion par mot de passe';
-
-  @override
-  String get passwordHint => 'Entrez votre mot de passe';
-
-  @override
-  String get loginButton => 'Se connecter';
-
-  @override
-  String get incorrectPhoneOrPassword =>
-      'Numéro de téléphone ou mot de passe incorrect';
-
-  @override
   String get setPasswordTitle => 'Créer un mot de passe';
 
   @override
   String get setPasswordDescription =>
       'Ajoutez un mot de passe pour vous connecter plus rapidement la prochaine fois. Vous pouvez aussi ignorer cette étape.';
-
-  @override
-  String get newPasswordHint => 'Nouveau mot de passe';
-
-  @override
-  String get confirmPasswordHint => 'Confirmez le mot de passe';
-
-  @override
-  String get passwordsDoNotMatch => 'Les mots de passe ne correspondent pas';
-
-  @override
-  String get passwordTooShort =>
-      'Le mot de passe doit contenir au moins 8 caractères';
-
-  @override
-  String get savePasswordButton => 'Enregistrer';
 
   @override
   String get skipForNow => 'Plus tard';
@@ -350,9 +256,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorDeliveryNotReleasable =>
       'Cette livraison ne peut plus être abandonnée.';
-
-  @override
-  String get errorSessionExpired => 'Votre session a expiré. Reconnectez-vous.';
 
   @override
   String get errorForbidden => 'Vous n\'avez pas accès à cette action.';
@@ -1438,33 +1341,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get resubmitDocumentMissing => 'Manquant, veuillez l\'envoyer';
-
-  @override
-  String get troubleTitle => 'Un problème pour vous connecter ?';
-
-  @override
-  String get troubleTipCode =>
-      'Vérifiez que le numéro comporte 8 chiffres et qu\'il s\'agit de celui de votre carte SIM.';
-
-  @override
-  String get troubleTipWait =>
-      'Le code peut mettre jusqu\'à une minute. Vous pourrez en demander un nouveau après le compte à rebours.';
-
-  @override
-  String get troubleTipPassword =>
-      'Mot de passe oublié ? Connectez-vous avec un code à la place.';
-
-  @override
-  String get troubleContactTitle => 'Parlez-nous';
-
-  @override
-  String get callSupportAction => 'Appeler Naddina';
-
-  @override
-  String get whatsappSupportAction => 'Écrire sur WhatsApp';
-
-  @override
-  String get emailSupportAction => 'Envoyer un e-mail';
 
   @override
   String get onbConsentsTitle => 'Accords et consentements';

@@ -1,0 +1,84 @@
+# Vendor mobile app: build plan
+
+Status: approved by the Project Owner on 2026-12-29, with the three recommended decisions. Design: 16 screens, approved the same day (https://claude.ai/artifact/AEMAxpGvij2knpcbV8zYkC).
+
+## Goal
+
+A restaurant runs its day from a phone: answers orders, follows the kitchen, manages the menu, talks to customers and sees its sales. The vendor web panel stays. Both use the same backend, so an order accepted on one shows on the other. Phones first; tablets and desktop come later from the same project.
+
+## Rules for the build
+
+- Every input, button, sheet, tab bar, message and colour comes from `packages/design_system`. Where the picture and a shared widget differ, the shared widget wins. This applies to all the inputs in the design.
+- Nothing is copied from `apps/user` or `apps/rider`. If the vendor app needs something that one of them owns, it moves to a shared package first and the other apps use it from there.
+- A new widget is made only when no equivalent exists, and goes in the design system when it is not specific to restaurants.
+- iOS shows Cupertino patterns and Android shows Material patterns, as in the other apps. French and English.
+- What a person sees follows the permissions returned by `GET /api/v1/vendor/staff/me`. The backend stays the only security boundary.
+- No sample data. A screen without data shows its empty state.
+
+## What already exists
+
+| Need | Source |
+|---|---|
+| Login by code or password, refresh, logout | `/api/v1/vendor/auth` |
+| Orders, counts, accept with cooking time, refuse, prepare, ready, cancel | `/api/v1/vendor/orders` |
+| Rider on the map | `/api/v1/vendor/delivery-tracking` |
+| Menu, photos, options, available or not | `/api/v1/vendor/catalog` |
+| Open, pause, close, opening hours | `/api/v1/vendor/locations` |
+| Bookings, reviews and replies, notifications | `bookings`, `reviews`, `notifications` under `/api/v1/vendor` |
+| Sales, earnings, payments | `analytics/sales`, `finance/earnings`, `finance/transactions` under `/api/v1/vendor` |
+| Chat and support | `/api/v1/vendor/chat` and `packages/chat` |
+| Alerts and ringing sound | `packages/push_messaging`, already used for rider offers |
+
+## What is missing
+
+1. **Phone and web at the same time.** Today one account has one session: a login on the phone logs the same account out of the web panel (`TokenService.openSession`). One account also has one alert device (`notifications.device_token`, primary key `account_id`), so the phone would replace the browser. Settled by decision 1.
+2. **Ringing for a new order.** `NEW_ORDER` is sent today as a normal alert. The backend can already send a ringing alert, but only rider offers use it. The alert also carries the order number and not the order id, so a tap cannot open the order. Settled by decision 2.
+3. **Shared code.** 15 files are identical in the user and rider apps, and the network client, login token storage and error handling are near copies. A third copy is not acceptable.
+
+## Steps
+
+Each step is one pull request or more, about 400 changed lines at most, with its tests first.
+
+| # | Step | Result |
+|---|---|---|
+| 0 | Project setup | The project sits in `apps/vendor`, with theme, languages, environments and the four tabs |
+| 1 | Shared code | Network client, session storage, errors and alert setup move to shared packages. User and rider apps use them, behaviour unchanged |
+| 2 | Login (built, awaiting review) | Code or password, forced password change, and the waiting, refused and suspended states. A number without a restaurant is sent to the website and is never signed in |
+| 3 | Backend: two devices (built, awaiting review) | Decision 1. The app sends `device: PHONE` when it signs in; a login that does not say what it is counts as the browser. Changing the password ends the other device |
+| 4 | Orders | New, in the kitchen, ready, history, details, accept, refuse, prepare, ready, cancel |
+| 5 | New order alert | Decision 2, backend and app |
+| 6 | Rider on the map | Live position in the order details |
+| 7 | Menu | List, available switch (decision 3, backend and app), add and edit a dish, photos, options |
+| 8 | Restaurant | Today's figures, open, pause or close, opening hours, profile, team |
+| 9 | Messages | `packages/chat` with the restaurant role |
+| 10 | Bookings and reviews | Answer requests, read and reply |
+| 11 | Money | Sales, earnings, payments, subscription, all read-only |
+| 12 | Promotions, deliveries, notifications, settings | The remaining items of the Restaurant tab |
+
+After step 5 the app is already useful to a restaurant, and can be tried on real phones.
+
+## Widgets
+
+- **Reused as they are:** inputs, buttons, action sheets, tab bar, bottom bar, switch, status pill, count badge, avatar, star rating, distribution bar, section card, search bar, shimmer, messages.
+- **Moved to a shared package when their step needs them:** the category column and price from the user app menu, the review cards from the user app, the countdown and ringing logic from the rider offers.
+- **New:** the timer circle and the bar chart, in the design system. The order ticket, in the vendor app.
+
+## Risks
+
+- **Login code changes (steps 1 and 3).** Step 1 touches the login storage of two working apps; step 3 changes sessions. Both need the Project Owner's review before release. Related: `REVIEW.md` SEC-007.
+- **Alerts can be lost.** A failed push is not sent again (`REVIEW.md` NOTIF-001). While the app is open it also checks for orders every 5 seconds, as the web panel does for waiting orders.
+- **iPhone limits.** An iPhone alert sound lasts at most 30 seconds, and a closed app cannot keep ringing. Only a real phone can prove this step.
+- **CI does not know the new app.** `.github/workflows/flutter.yml` needs `vendor` in its paths and app list. The Project Owner makes that change.
+
+## Not included
+
+- Restaurant sign-up: stays on the web.
+- Payouts and settlement: wait for the ledger decisions (`docs/FINANCIAL_LEDGER.md`).
+- Automatic acceptance and receipt printing: no rule and no backend today.
+- Tablet and desktop layouts: after the phone version.
+
+## Decisions of the Project Owner (approved 2026-12-29)
+
+1. **Devices per restaurant account.** One phone and one web browser at the same time, both receiving alerts. A second phone replaces the first, and a second browser replaces the first. Restaurant accounts only.
+2. **How long a new order rings.** It rings when it arrives, then again every 2 minutes until someone answers or the 15 minutes end. While the app is open it rings without stopping.
+3. **Permissions.** Staff may mark a dish as sold out or available again. Pausing, opening and closing the restaurant stay with the owner and managers, and so does every other menu change.

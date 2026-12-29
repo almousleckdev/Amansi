@@ -40,6 +40,12 @@ dependencies:
     path: ../../packages/design_system
   amansi_env_config:
     path: ../../packages/env_config
+  amansi_network:
+    path: ../../packages/network
+  amansi_external_links:
+    path: ../../packages/external_links
+  amansi_sign_in:
+    path: ../../packages/sign_in
   amansi_push:
     path: ../../packages/push_messaging
   amansi_crash:
@@ -64,7 +70,6 @@ dependencies:
   sign_in_with_apple: ^6.1.4
   google_maps_flutter: ^2.18.1
   geolocator: ^14.0.2
-  url_launcher: ^6.3.3
   share_plus: ^12.0.2
   lucide_icons_flutter: ^3.1.21
   flutter_stripe: ^14.1.0

@@ -128,6 +128,16 @@ class PushTokenEndpointsIntegrationTests extends PostgresRedisIntegrationTest {
     }
 
     @Test
+    void aCustomerKeepsASingleDeviceWhateverItsKind() throws Exception {
+        mockMvc.perform(register(CUSTOMER_PATH, customer, body("phone", "ANDROID", "fr"))).andExpect(status().isNoContent());
+        mockMvc.perform(register(CUSTOMER_PATH, customer, body("browser", "WEB", "fr"))).andExpect(status().isNoContent());
+
+        acceptOrderOf(customerId);
+
+        assertThat(sender.sent()).singleElement().satisfies(sent -> assertThat(sent.token()).isEqualTo("browser"));
+    }
+
+    @Test
     void aPhoneThatChangesAccountOnlyReceivesForTheAccountLoggedInNow() throws Exception {
         var otherCustomerId = UUID.randomUUID();
         mockMvc.perform(register(CUSTOMER_PATH, customer, body("shared-phone", "IOS", "fr"))).andExpect(status().isNoContent());

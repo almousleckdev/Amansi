@@ -1,4 +1,5 @@
-import '../../../core/network/api_client.dart';
+import 'package:amansi_network/amansi_network.dart';
+
 import 'attach_result_dto.dart';
 import 'invitation_dto.dart';
 import 'invitation_overview_dto.dart';

@@ -1,0 +1,35 @@
+name: vendor_app
+description: Naddina app for restaurants.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  amansi_design_system:
+    path: ../../packages/design_system
+  amansi_env_config:
+    path: ../../packages/env_config
+  amansi_network:
+    path: ../../packages/network
+  amansi_external_links:
+    path: ../../packages/external_links
+  amansi_sign_in:
+    path: ../../packages/sign_in
+  flutter_riverpod: ^2.6.1
+  intl: any
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true

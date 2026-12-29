@@ -1,11 +1,10 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
-import 'package:user_app/core/network/api_error_kind.dart';
-import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/addresses/data/recipient_gender.dart';
 import 'package:user_app/features/addresses/data/address_dto.dart';
@@ -178,12 +177,11 @@ void main() {
   testWidgets('shows a message and keeps the cart when a change fails', (tester) async {
     final repository = await _pump(tester);
     repository.changeError = const ApiException(kind: ApiErrorKind.network);
-    final l10n = _l10n(tester);
 
     await tester.tap(find.byKey(AmansiQuantityStepper.incrementKey).first);
     await tester.pumpAndSettle();
 
-    expect(find.text(l10n.networkError), findsOneWidget);
+    expect(find.text(ApiErrorStrings.of(tester.element(find.byType(CartScreen))).network), findsOneWidget);
     expect(find.text('Cheeseburger'), findsNWidgets(2));
   });
 

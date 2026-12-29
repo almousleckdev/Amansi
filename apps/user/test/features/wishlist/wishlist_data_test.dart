@@ -1,8 +1,7 @@
+import 'package:amansi_network/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/wishlist/data/wishlist_page_dto.dart';
 import 'package:user_app/features/wishlist/data/wishlist_repository.dart';
-
-import '../../support/recording_http_adapter.dart';
 
 Map<String, dynamic> _entryJson({bool available = true}) => {
   'businessId': 'b-1',

@@ -1,5 +1,5 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:dio/dio.dart';
-import '../../../core/network/api_client.dart';
 import 'customer_profile_dto.dart';
 
 class CustomerProfileRepository {

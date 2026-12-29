@@ -1,5 +1,6 @@
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_external_links/amansi_external_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/platform/open_website_page.dart';
@@ -41,7 +42,6 @@ class CustomerSupportScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final env = ref.watch(envConfigProvider);
-    final whatsapp = Uri.https('wa.me', '/${env.supportPhone.replaceAll(RegExp(r'\D'), '')}');
     return Scaffold(
       backgroundColor: AmansiColors.surface,
       appBar: AmansiAppBar(title: l10n.customerSupportTitle),
@@ -65,12 +65,12 @@ class CustomerSupportScreen extends ConsumerWidget {
               GroupedRow(
                 label: l10n.whatsappSupportAction,
                 subtitle: env.supportPhone,
-                onTap: () => _open(context, ref, whatsapp),
+                onTap: () => _open(context, ref, whatsappUri(env.supportPhone)),
               ),
               GroupedRow(
                 label: l10n.emailSupportAction,
                 subtitle: env.supportEmail,
-                onTap: () => _open(context, ref, Uri(scheme: 'mailto', path: env.supportEmail)),
+                onTap: () => _open(context, ref, emailUri(env.supportEmail)),
               ),
             ],
           ),

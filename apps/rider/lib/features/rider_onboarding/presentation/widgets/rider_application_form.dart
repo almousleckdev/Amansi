@@ -20,7 +20,6 @@ import 'application_section.dart';
 import 'application_text_field.dart';
 import 'application_vehicle_picker.dart';
 import 'document_path_picker.dart';
-import 'rejection_reason_card.dart';
 import 'required_documents.dart';
 
 class RiderApplicationForm extends ConsumerStatefulWidget {
@@ -183,7 +182,7 @@ class _RiderApplicationFormState extends ConsumerState<RiderApplicationForm> {
         children: [
           if (widget.correcting) ...[
             const SizedBox(height: AmansiSpacing.s),
-            RejectionReasonCard(title: l10n.resubmitReasonTitle, reason: widget.profile.statusReason),
+            AmansiReasonCard(title: l10n.resubmitReasonTitle, reason: widget.profile.statusReason),
             const SizedBox(height: AmansiSpacing.m),
             Text(l10n.resubmitIntro, style: const TextStyle(color: AmansiColors.textMuted, height: 1.4)),
           ],

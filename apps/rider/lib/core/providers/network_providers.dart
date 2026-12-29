@@ -1,3 +1,4 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/dispatch/data/api_dispatch_repository.dart';
@@ -11,8 +12,6 @@ import '../../features/support/data/api_support_repository.dart';
 import '../../features/support/data/support_repository.dart';
 import '../../features/dispatch/data/dispatch_repository.dart';
 import '../../features/rider_onboarding/data/driver_auth_repository.dart';
-import '../network/api_client.dart';
-import '../network/auth_interceptor.dart';
 import '../session/session_controller.dart';
 import 'auth_token_store_provider.dart';
 import 'env_config_provider.dart';
@@ -24,6 +23,7 @@ final apiClientProvider = Provider<ApiClient>((ref) {
   final client = ApiClient(baseUrl: env.apiBaseUrl);
   client.dio.interceptors.add(
     AuthInterceptor(
+      actor: ApiActor.driver,
       dio: client.dio,
       tokenStore: ref.watch(authTokenStoreProvider),
       onSessionExpired: () => ref.read(sessionProvider.notifier).expire(),

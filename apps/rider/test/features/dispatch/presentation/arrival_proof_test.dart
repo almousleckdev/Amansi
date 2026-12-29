@@ -1,8 +1,8 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rider_app/core/network/api_exception.dart';
 import 'package:rider_app/features/dispatch/data/delivery_dto.dart';
 import 'package:rider_app/features/dispatch/data/presence_dto.dart';
 import 'package:rider_app/features/dispatch/presentation/providers/arrival_photo_camera_provider.dart';

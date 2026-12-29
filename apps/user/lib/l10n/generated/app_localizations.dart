@@ -110,18 +110,6 @@ abstract class AppLocalizations {
   /// **'Une erreur s\'est produite. Veuillez réessayer.'**
   String get errorGeneric;
 
-  /// No description provided for @networkError.
-  ///
-  /// In fr, this message translates to:
-  /// **'Impossible de se connecter. Vérifiez votre connexion internet.'**
-  String get networkError;
-
-  /// No description provided for @rateLimited.
-  ///
-  /// In fr, this message translates to:
-  /// **'Trop de tentatives. Réessayez dans quelques minutes.'**
-  String get rateLimited;
-
   /// No description provided for @accountBlocked.
   ///
   /// In fr, this message translates to:
@@ -133,12 +121,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce compte a été supprimé. Contactez le support.'**
   String get accountDeleted;
-
-  /// No description provided for @sessionExpired.
-  ///
-  /// In fr, this message translates to:
-  /// **'Votre session a expiré. Veuillez vous reconnecter.'**
-  String get sessionExpired;
 
   /// No description provided for @defaultAddressBadge.
   ///
@@ -470,77 +452,17 @@ abstract class AppLocalizations {
   /// **'Bienvenue sur Naddina'**
   String get authWelcomeTitle;
 
-  /// No description provided for @phoneNumberHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Entrez votre numéro de téléphone'**
-  String get phoneNumberHint;
-
   /// No description provided for @phoneAutoCreateHint.
   ///
   /// In fr, this message translates to:
   /// **'Un compte Naddina sera créé automatiquement si ce numéro n\'est pas déjà enregistré.'**
   String get phoneAutoCreateHint;
 
-  /// No description provided for @consentAgreementPrefix.
-  ///
-  /// In fr, this message translates to:
-  /// **'J\'ai lu et j\'accepte les '**
-  String get consentAgreementPrefix;
-
-  /// No description provided for @termsOfService.
-  ///
-  /// In fr, this message translates to:
-  /// **'Conditions d\'utilisation'**
-  String get termsOfService;
-
-  /// No description provided for @consentAgreementMiddle.
-  ///
-  /// In fr, this message translates to:
-  /// **' et la '**
-  String get consentAgreementMiddle;
-
   /// No description provided for @privacyPolicy.
   ///
   /// In fr, this message translates to:
   /// **'Politique de confidentialité'**
   String get privacyPolicy;
-
-  /// No description provided for @consentAgreementSuffix.
-  ///
-  /// In fr, this message translates to:
-  /// **'.'**
-  String get consentAgreementSuffix;
-
-  /// No description provided for @consentPromptMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Veuillez d\'abord accepter les conditions'**
-  String get consentPromptMessage;
-
-  /// No description provided for @sendCodeButton.
-  ///
-  /// In fr, this message translates to:
-  /// **'Envoyer le code'**
-  String get sendCodeButton;
-
-  /// No description provided for @passwordLoginLink.
-  ///
-  /// In fr, this message translates to:
-  /// **'Connexion par mot de passe'**
-  String get passwordLoginLink;
-
-  /// No description provided for @otpLoginLink.
-  ///
-  /// In fr, this message translates to:
-  /// **'Connexion par code'**
-  String get otpLoginLink;
-
-  /// No description provided for @troubleLink.
-  ///
-  /// In fr, this message translates to:
-  /// **'Besoin d\'aide ?'**
-  String get troubleLink;
 
   /// No description provided for @orContinueWith.
   ///
@@ -560,72 +482,6 @@ abstract class AppLocalizations {
   /// **'Continuer avec Apple'**
   String get continueWithApple;
 
-  /// No description provided for @invalidPhoneNumber.
-  ///
-  /// In fr, this message translates to:
-  /// **'Veuillez entrer un numéro de téléphone valide'**
-  String get invalidPhoneNumber;
-
-  /// No description provided for @otpTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Entrez le code de vérification'**
-  String get otpTitle;
-
-  /// No description provided for @otpSentTo.
-  ///
-  /// In fr, this message translates to:
-  /// **'Code envoyé au {phone}'**
-  String otpSentTo(String phone);
-
-  /// No description provided for @resendCode.
-  ///
-  /// In fr, this message translates to:
-  /// **'Renvoyer le code'**
-  String get resendCode;
-
-  /// No description provided for @resendCodeCountdown.
-  ///
-  /// In fr, this message translates to:
-  /// **'Renvoyer dans {seconds} s'**
-  String resendCodeCountdown(int seconds);
-
-  /// No description provided for @otpIncorrect.
-  ///
-  /// In fr, this message translates to:
-  /// **'Code incorrect'**
-  String get otpIncorrect;
-
-  /// No description provided for @otpExpired.
-  ///
-  /// In fr, this message translates to:
-  /// **'Code expiré. Veuillez en demander un nouveau.'**
-  String get otpExpired;
-
-  /// No description provided for @passwordLoginTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Connexion par mot de passe'**
-  String get passwordLoginTitle;
-
-  /// No description provided for @passwordHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Entrez votre mot de passe'**
-  String get passwordHint;
-
-  /// No description provided for @loginButton.
-  ///
-  /// In fr, this message translates to:
-  /// **'Se connecter'**
-  String get loginButton;
-
-  /// No description provided for @incorrectPhoneOrPassword.
-  ///
-  /// In fr, this message translates to:
-  /// **'Numéro de téléphone ou mot de passe incorrect'**
-  String get incorrectPhoneOrPassword;
-
   /// No description provided for @setPasswordTitle.
   ///
   /// In fr, this message translates to:
@@ -644,36 +500,6 @@ abstract class AppLocalizations {
   /// **'Ajoutez un mot de passe pour vous connecter plus rapidement la prochaine fois.'**
   String get createPasswordDescription;
 
-  /// No description provided for @newPasswordHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Nouveau mot de passe'**
-  String get newPasswordHint;
-
-  /// No description provided for @confirmPasswordHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Confirmez le mot de passe'**
-  String get confirmPasswordHint;
-
-  /// No description provided for @passwordsDoNotMatch.
-  ///
-  /// In fr, this message translates to:
-  /// **'Les mots de passe ne correspondent pas'**
-  String get passwordsDoNotMatch;
-
-  /// No description provided for @passwordTooShort.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le mot de passe doit contenir au moins 8 caractères'**
-  String get passwordTooShort;
-
-  /// No description provided for @savePasswordButton.
-  ///
-  /// In fr, this message translates to:
-  /// **'Enregistrer'**
-  String get savePasswordButton;
-
   /// No description provided for @changePasswordTitle.
   ///
   /// In fr, this message translates to:
@@ -685,18 +511,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Saisissez votre mot de passe actuel, puis choisissez-en un nouveau.'**
   String get changePasswordDescription;
-
-  /// No description provided for @currentPasswordHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Mot de passe actuel'**
-  String get currentPasswordHint;
-
-  /// No description provided for @currentPasswordIncorrect.
-  ///
-  /// In fr, this message translates to:
-  /// **'Votre mot de passe actuel est incorrect'**
-  String get currentPasswordIncorrect;
 
   /// No description provided for @passwordSavedMessage.
   ///
@@ -1105,36 +919,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ouvrir les réglages du téléphone'**
   String get openPhoneSettingsAction;
-
-  /// No description provided for @troubleTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Un problème pour vous connecter ?'**
-  String get troubleTitle;
-
-  /// No description provided for @troubleTipCode.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vérifiez que le numéro comporte 8 chiffres et qu\'il s\'agit de celui de votre carte SIM.'**
-  String get troubleTipCode;
-
-  /// No description provided for @troubleTipWait.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le code peut mettre jusqu\'à une minute. Vous pourrez en demander un nouveau après le compte à rebours.'**
-  String get troubleTipWait;
-
-  /// No description provided for @troubleTipPassword.
-  ///
-  /// In fr, this message translates to:
-  /// **'Mot de passe oublié ? Connectez-vous avec un code à la place.'**
-  String get troubleTipPassword;
-
-  /// No description provided for @troubleContactTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Parlez-nous'**
-  String get troubleContactTitle;
 
   /// No description provided for @callSupportAction.
   ///

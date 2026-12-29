@@ -1,9 +1,9 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_network/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/core/network/api_error_kind.dart';
-import 'package:user_app/core/network/api_exception.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/user_auth/data/oauth_result.dart';
 import 'package:user_app/features/user_auth/data/social_provider.dart';
@@ -180,6 +180,14 @@ void main() {
 
   testWidgets('a Google failure names Google and offers the phone number', (tester) async {
     await openSignIn(tester, socialError: const SocialSignInFailedException(SocialProvider.google, 'misconfigured'));
+    await continueWithGoogle(tester);
+
+    expect(find.text("Google sign-in isn't available right now. Use your phone number instead."), findsOneWidget);
+  });
+
+  testWidgets('a sign-in the server refuses without a reason also offers the phone number', (tester) async {
+    repository.socialError = const ApiException(kind: ApiErrorKind.forbidden);
+    await openSignIn(tester);
     await continueWithGoogle(tester);
 
     expect(find.text("Google sign-in isn't available right now. Use your phone number instead."), findsOneWidget);

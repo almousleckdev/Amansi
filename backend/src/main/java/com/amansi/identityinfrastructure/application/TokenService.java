@@ -2,6 +2,8 @@ package com.amansi.identityinfrastructure.application;
 
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.AuthenticatedToken;
+import com.amansi.identityinfrastructure.domain.SessionId;
+import com.amansi.identityinfrastructure.domain.SessionSlot;
 import com.amansi.identityinfrastructure.domain.TokenPair;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
 import com.amansi.identityinfrastructure.infrastructure.AmansiSecurityProperties;
@@ -14,6 +16,7 @@ import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jose.crypto.MACVerifier;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -24,6 +27,7 @@ import java.security.SecureRandom;
 import java.text.ParseException;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.Date;
 import java.util.HexFormat;
@@ -48,18 +52,33 @@ public class TokenService {
     }
 
     public String issueAccessToken(UUID accountId, ActorType actorType, TokenPurpose purpose, Duration ttl) {
-        var sessionId = purpose == TokenPurpose.ACCESS ? openSession(accountId, actorType) : null;
+        var sessionId = purpose == TokenPurpose.ACCESS ? openSession(accountId, actorType, SessionSlot.MAIN) : null;
         return sign(accountId, actorType, purpose, ttl, sessionId);
     }
 
     public TokenPair issueTokenPair(UUID accountId, ActorType actorType) {
-        var sessionId = openSession(accountId, actorType);
+        return issueTokenPair(accountId, actorType, SessionSlot.MAIN);
+    }
+
+    public TokenPair issueTokenPair(UUID accountId, ActorType actorType, SessionSlot slot) {
+        var sessionId = openSession(accountId, actorType, slot);
         var accessToken = sign(accountId, actorType, TokenPurpose.ACCESS, ACCESS_TOKEN_TTL, sessionId);
         return new TokenPair(accessToken, storeNewRefreshToken(accountId, actorType, sessionId));
     }
 
     public void revokeSessions(UUID accountId, ActorType actorType) {
-        redisTemplate.delete(sessionKey(accountId, actorType));
+        redisTemplate.delete(Arrays.stream(SessionSlot.values())
+            .map(slot -> sessionKey(accountId, actorType, slot)).toList());
+    }
+
+    public void revokeSession(AuthenticatedToken actor) {
+        redisTemplate.delete(sessionKey(actor.accountId(), actor.actorType(), actor.slot()));
+    }
+
+    public void revokeOtherSessions(AuthenticatedToken actor) {
+        redisTemplate.delete(Arrays.stream(SessionSlot.values())
+            .filter(slot -> slot != actor.slot())
+            .map(slot -> sessionKey(actor.accountId(), actor.actorType(), slot)).toList());
     }
 
     public AuthenticatedToken validateAccessToken(String token, ActorType expectedActorType, TokenPurpose expectedPurpose) {
@@ -82,10 +101,11 @@ public class TokenService {
             }
 
             var accountId = UUID.fromString(claims.getSubject());
-            if (purpose == TokenPurpose.ACCESS) {
-                requireCurrentSession(accountId, actorType, claims.getStringClaim(SESSION_CLAIM));
+            if (purpose != TokenPurpose.ACCESS) {
+                return new AuthenticatedToken(accountId, actorType, purpose);
             }
-            return new AuthenticatedToken(accountId, actorType, purpose);
+            var session = requireCurrentSession(accountId, actorType, claims.getStringClaim(SESSION_CLAIM));
+            return new AuthenticatedToken(accountId, actorType, purpose, session);
         } catch (ParseException | JOSEException | IllegalArgumentException | NullPointerException e) {
             throw new InvalidCredentialsException("malformed token");
         }
@@ -102,14 +122,15 @@ public class TokenService {
         }
         var accountId = UUID.fromString(stored.substring(0, separator));
         var sessionId = stored.substring(separator + 1);
-        requireCurrentSession(accountId, expectedActorType, sessionId);
+        var session = requireCurrentSession(accountId, expectedActorType, sessionId);
 
-        redisTemplate.expire(sessionKey(accountId, expectedActorType), REFRESH_TOKEN_TTL);
+        redisTemplate.expire(sessionKey(accountId, expectedActorType, session.slot()), REFRESH_TOKEN_TTL);
         var accessToken = sign(accountId, expectedActorType, TokenPurpose.ACCESS, ACCESS_TOKEN_TTL, sessionId);
         return new TokenPair(accessToken, storeNewRefreshToken(accountId, expectedActorType, sessionId));
     }
 
-    private String sign(UUID accountId, ActorType actorType, TokenPurpose purpose, Duration ttl, String sessionId) {
+    private String sign(
+            UUID accountId, ActorType actorType, TokenPurpose purpose, Duration ttl, @Nullable String sessionId) {
         try {
             var claims = new JWTClaimsSet.Builder()
                 .subject(accountId.toString())
@@ -130,23 +151,30 @@ public class TokenService {
         }
     }
 
-    private String openSession(UUID accountId, ActorType actorType) {
-        var sessionId = UUID.randomUUID().toString();
-        redisTemplate.opsForValue().set(sessionKey(accountId, actorType), sessionId, REFRESH_TOKEN_TTL);
-        return sessionId;
+    private String openSession(UUID accountId, ActorType actorType, SessionSlot slot) {
+        if (!slot.isAvailableTo(actorType)) {
+            throw new IllegalArgumentException("a %s account has a single session".formatted(actorType));
+        }
+        var session = SessionId.openIn(slot);
+        redisTemplate.opsForValue().set(sessionKey(accountId, actorType, slot), session.value(), REFRESH_TOKEN_TTL);
+        return session.value();
     }
 
     public Optional<String> currentSessionId(UUID accountId, ActorType actorType) {
-        return Optional.ofNullable(redisTemplate.opsForValue().get(sessionKey(accountId, actorType)));
+        return Optional.ofNullable(redisTemplate.opsForValue().get(sessionKey(accountId, actorType, SessionSlot.MAIN)));
     }
 
-    private void requireCurrentSession(UUID accountId, ActorType actorType, String presentedSessionId) {
-        var currentSessionId = redisTemplate.opsForValue().get(sessionKey(accountId, actorType));
-        if (presentedSessionId == null || currentSessionId == null
-                || !MessageDigest.isEqual(
-                    currentSessionId.getBytes(StandardCharsets.UTF_8), presentedSessionId.getBytes(StandardCharsets.UTF_8))) {
+    public boolean isCurrentSession(UUID accountId, ActorType actorType, String sessionId) {
+        var current = redisTemplate.opsForValue().get(sessionKey(accountId, actorType, SessionId.parse(sessionId).slot()));
+        return current != null && MessageDigest.isEqual(
+            current.getBytes(StandardCharsets.UTF_8), sessionId.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private SessionId requireCurrentSession(UUID accountId, ActorType actorType, @Nullable String presentedSessionId) {
+        if (presentedSessionId == null || !isCurrentSession(accountId, actorType, presentedSessionId)) {
             throw new SessionReplacedException();
         }
+        return SessionId.parse(presentedSessionId);
     }
 
     private String storeNewRefreshToken(UUID accountId, ActorType actorType, String sessionId) {
@@ -159,8 +187,9 @@ public class TokenService {
         return refreshToken;
     }
 
-    private static String sessionKey(UUID accountId, ActorType actorType) {
-        return "session:%s:%s".formatted(actorType, accountId);
+    private static String sessionKey(UUID accountId, ActorType actorType, SessionSlot slot) {
+        var mainKey = "session:%s:%s".formatted(actorType, accountId);
+        return slot == SessionSlot.MAIN ? mainKey : "%s:%s".formatted(mainKey, slot);
     }
 
     private static String refreshKey(ActorType actorType, String refreshToken) {

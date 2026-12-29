@@ -4,7 +4,6 @@ import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/push/alert_presenter_provider.dart';
 import '../../../../core/push/customer_push_types.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../application/order_stage.dart';

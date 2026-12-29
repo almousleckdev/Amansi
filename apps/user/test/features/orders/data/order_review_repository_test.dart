@@ -1,11 +1,10 @@
 import 'dart:io';
 
+import 'package:amansi_network/testing.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/orders/data/order_review_repository.dart';
 import 'package:user_app/features/orders/data/order_review_submission.dart';
-
-import '../../../support/recording_http_adapter.dart';
 
 Map<String, dynamic> _reviewJson({List<String> imageUrls = const []}) => {
   'id': 'review-1',

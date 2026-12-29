@@ -1,3 +1,4 @@
+import 'package:amansi_network/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,7 +11,6 @@ import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../../core/platform/support/fake_external_actions.dart';
 import '../../support/push_test_overrides.dart';
-import '../user_auth/support/fakes.dart';
 import 'support/fakes.dart';
 
 Widget _harness(FakeExternalActions external, {bool signedIn = true}) {

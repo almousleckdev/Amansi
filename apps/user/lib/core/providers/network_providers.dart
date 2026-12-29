@@ -2,6 +2,7 @@ import '../../features/referrals/data/referral_repository.dart';
 import '../../features/footprint/data/footprint_repository.dart';
 import '../../features/tips/data/tip_repository.dart';
 import '../../features/wishlist/data/wishlist_repository.dart';
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../platform/app_identity_headers.dart';
 import '../platform/device_app_identity_headers.dart';
@@ -28,9 +29,6 @@ import '../../features/reviews/data/review_repository.dart';
 import '../../features/user_auth/data/user_auth_repository.dart';
 import '../../features/user_auth/data/social_sign_in_service.dart';
 import '../session/session_restarter_provider.dart';
-import '../network/api_client.dart';
-import '../network/auth_interceptor.dart';
-import '../network/auth_token_store.dart';
 import 'env_config_provider.dart';
 
 final apiClientProvider = Provider<ApiClient>((ref) {
@@ -38,6 +36,7 @@ final apiClientProvider = Provider<ApiClient>((ref) {
   final client = ApiClient(baseUrl: env.apiBaseUrl);
   client.dio.interceptors.add(
     AuthInterceptor(
+      actor: ApiActor.customer,
       dio: client.dio,
       tokenStore: ref.watch(authTokenStoreProvider),
       onSessionExpired: () => ref.read(sessionRestarterProvider).restart(),
@@ -47,7 +46,7 @@ final apiClientProvider = Provider<ApiClient>((ref) {
 });
 
 final authTokenStoreProvider = Provider<AuthTokenStore>((ref) {
-  return AuthTokenStore();
+  return AuthTokenStore(actor: ApiActor.customer);
 });
 
 final userAuthRepositoryProvider = Provider<UserAuthRepository>((ref) {

@@ -1,6 +1,6 @@
 import 'otp_verify_step.dart';
 import 'password_login_step.dart';
-import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,8 +8,8 @@ import '../../../../../l10n/generated/app_localizations.dart';
 import '../../providers/rider_onboarding_provider.dart';
 import '../../providers/rider_onboarding_state.dart';
 import '../../widgets/show_onboarding_error.dart';
-import '../../widgets/show_trouble_sheet.dart';
-import '../../widgets/legal_consent_row.dart';
+import '../../../../../core/platform/open_website_page.dart';
+import '../../widgets/open_sign_in_help.dart';
 
 class PhoneEntryStep extends ConsumerStatefulWidget {
   const PhoneEntryStep({super.key});
@@ -19,36 +19,22 @@ class PhoneEntryStep extends ConsumerStatefulWidget {
 }
 
 class _PhoneEntryStepState extends ConsumerState<PhoneEntryStep> {
-  final _phoneController = TextEditingController();
-  final _consentController = AmansiConsentCheckboxController();
-  bool _consentAccepted = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _phoneController.addListener(() => setState(() {}));
-  }
+  final _consent = SignInConsentController();
+  String _phoneNumber = '';
 
   @override
   void dispose() {
-    _phoneController.dispose();
-    _consentController.dispose();
+    _consent.dispose();
     super.dispose();
   }
 
-  Future<void> _handleSendCode() async {
-    final localDigits = _phoneController.text.trim();
-    if (!isValidMaliPhoneDigits(localDigits)) {
-      showAmansiMessage(context, AppLocalizations.of(context).invalidPhoneNumber, tone: AmansiMessageTone.warning);
-      return;
-    }
-    if (!_consentAccepted) {
-      _consentController.promptForConsent();
-      return;
-    }
-
-    final phoneNumber = toE164(localDigits);
+  Future<void> _sendCode(String phoneNumber) async {
+    _phoneNumber = phoneNumber;
     await ref.read(riderOnboardingProvider.notifier).requestOtp(phoneNumber);
+  }
+
+  void _usePassword() {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PasswordLoginStep()));
   }
 
   @override
@@ -57,56 +43,23 @@ class _PhoneEntryStepState extends ConsumerState<PhoneEntryStep> {
       if (showOnboardingError(context, ref, next)) return;
       if (next.successEvent == 'requestOtp' && (ModalRoute.of(context)?.isCurrent ?? false)) {
         ref.read(riderOnboardingProvider.notifier).clearSuccess();
-        Navigator.of(
-          context,
-        ).push(MaterialPageRoute(builder: (_) => OtpVerifyStep(phoneNumber: toE164(_phoneController.text.trim()))));
+        Navigator.of(context).push(MaterialPageRoute(builder: (_) => OtpVerifyStep(phoneNumber: _phoneNumber)));
       }
     });
 
     final authState = ref.watch(riderOnboardingProvider);
     final l10n = AppLocalizations.of(context);
-    final canSubmit = !authState.isLoading && isValidMaliPhoneDigits(_phoneController.text.trim());
 
-    return AmansiAuthLayout(
+    return PhoneSignInLayout(
       title: l10n.authWelcomeTitle,
       description: l10n.phoneAutoCreateHint,
-      children: [
-        PhoneNumberField(
-          controller: _phoneController,
-          placeholder: l10n.phoneNumberHint,
-          onSubmitted: (_) => _handleSendCode(),
-        ),
-        const SizedBox(height: AmansiSpacing.l),
-        LegalConsentRow(
-          value: _consentAccepted,
-          controller: _consentController,
-          onChanged: (value) => setState(() => _consentAccepted = value),
-        ),
-        const SizedBox(height: AmansiSpacing.m),
-        AmansiButton(
-          label: l10n.sendCodeButton,
-          loading: authState.isLoading,
-          onPressed: canSubmit ? _handleSendCode : null,
-        ),
-        const SizedBox(height: AmansiSpacing.s),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Flexible(
-              child: AmansiTextButton(
-                fontSize: 14,
-                label: l10n.passwordLoginLink,
-                onPressed: authState.isLoading
-                    ? null
-                    : () => Navigator.of(
-                        context,
-                      ).push(MaterialPageRoute<void>(builder: (_) => const PasswordLoginStep())),
-              ),
-            ),
-            AmansiTextButton(fontSize: 14, label: l10n.troubleLink, onPressed: () => showTroubleSheet(context)),
-          ],
-        ),
-      ],
+      consent: _consent,
+      onOpenPage: (path) => openWebsitePage(context, ref, path),
+      busy: authState.isLoading,
+      sending: authState.isLoading,
+      onSendCode: _sendCode,
+      onUsePassword: _usePassword,
+      onHelp: () => openSignInHelp(context, ref),
     );
   }
 }

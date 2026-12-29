@@ -1,9 +1,9 @@
-import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../data/token_pair.dart';
 import '../guest/follow_auth_state.dart';
 import '../providers/auth_notifier.dart';
 import '../providers/auth_state.dart';
@@ -19,38 +19,12 @@ class SetPasswordScreen extends ConsumerStatefulWidget {
 }
 
 class _SetPasswordScreenState extends ConsumerState<SetPasswordScreen> {
-  final _currentPasswordController = TextEditingController();
-  final _newPasswordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
-
-  String? _newPasswordError;
-  String? _confirmPasswordError;
-
   String get _successEvent => widget.changing ? 'changePassword' : 'setPassword';
 
-  @override
-  void dispose() {
-    _currentPasswordController.dispose();
-    _newPasswordController.dispose();
-    _confirmPasswordController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _handleSave() async {
-    final l10n = AppLocalizations.of(context);
-    final newPassword = _newPasswordController.text;
-    final confirmPassword = _confirmPasswordController.text;
-
-    setState(() {
-      _newPasswordError = newPassword.length < 8 ? l10n.passwordTooShort : null;
-      _confirmPasswordError = confirmPassword != newPassword ? l10n.passwordsDoNotMatch : null;
-    });
-
-    if (_newPasswordError != null || _confirmPasswordError != null) return;
-
+  Future<void> _save(String currentPassword, String newPassword) async {
     final notifier = ref.read(authNotifierProvider.notifier);
     if (widget.changing) {
-      await notifier.changePassword(_currentPasswordController.text, newPassword);
+      await notifier.changePassword(currentPassword, newPassword);
     } else if (widget.pendingSession case final session?) {
       await notifier.setFirstPassword(newPassword, session);
     } else {
@@ -72,45 +46,16 @@ class _SetPasswordScreenState extends ConsumerState<SetPasswordScreen> {
         ref.read(authNotifierProvider.notifier).clearSuccess();
         Navigator.of(context).pop(true);
       } else {
-        followAuthState(context, ref, next, invalidCredentialsMessage: l10n.currentPasswordIncorrect);
+        followAuthState(context, ref, next, invalidCredentialsMessage: SignInStrings.of(context).currentPasswordIncorrect);
       }
     });
 
-    return AmansiAuthLayout(
+    return NewPasswordLayout(
       title: widget.changing ? l10n.changePasswordTitle : l10n.setPasswordTitle,
       description: _description(l10n),
-      children: [
-        if (widget.changing) ...[
-          PasswordField(
-            controller: _currentPasswordController,
-            placeholder: l10n.currentPasswordHint,
-            textInputAction: TextInputAction.next,
-            autofocus: true,
-          ),
-          const SizedBox(height: AmansiSpacing.m),
-        ],
-        PasswordField(
-          controller: _newPasswordController,
-          placeholder: l10n.newPasswordHint,
-          errorText: _newPasswordError,
-          textInputAction: TextInputAction.next,
-          autofocus: !widget.changing,
-        ),
-        const SizedBox(height: AmansiSpacing.m),
-        PasswordField(
-          controller: _confirmPasswordController,
-          placeholder: l10n.confirmPasswordHint,
-          errorText: _confirmPasswordError,
-          textInputAction: TextInputAction.done,
-          onSubmitted: (_) => _handleSave(),
-        ),
-        const SizedBox(height: AmansiSpacing.l),
-        AmansiButton(
-          label: l10n.savePasswordButton,
-          loading: authState.isLoading,
-          onPressed: authState.isLoading ? null : _handleSave,
-        ),
-      ],
+      asksCurrent: widget.changing,
+      saving: authState.isLoading,
+      onSave: _save,
     );
   }
 }

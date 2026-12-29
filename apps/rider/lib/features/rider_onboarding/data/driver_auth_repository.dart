@@ -1,6 +1,6 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:dio/dio.dart';
 import '../../../core/formatting/iso_date_format.dart';
-import '../../../core/network/api_client.dart';
 import 'auth_response.dart';
 import 'driver_profile_dto.dart';
 import 'rider_application.dart';
