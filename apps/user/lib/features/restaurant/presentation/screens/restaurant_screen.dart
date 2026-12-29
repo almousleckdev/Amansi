@@ -24,11 +24,14 @@ import '../widgets/cart_summary_bar.dart';
 import '../widgets/item_sheet.dart';
 import '../widgets/menu_product_action.dart';
 import '../widgets/menu_section.dart';
+import '../widgets/pinned_overlay_sliver.dart';
 import '../widgets/restaurant_header.dart';
 import '../widgets/restaurant_hero.dart';
 import '../widgets/restaurant_hero_actions.dart';
 import '../widgets/restaurant_info_tab.dart';
 import '../widgets/restaurant_menu_sliver.dart';
+import '../widgets/restaurant_tabs_header.dart';
+import '../widgets/restaurant_top_bar.dart';
 
 enum _RestaurantTab { menu, reviews, info, book }
 
@@ -70,10 +73,14 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> with Period
     }
   }
 
-  Set<String> _productIdsInCart() {
+  Map<String, int> _quantitiesInCart() {
     final cart = ref.watch(cartProvider).valueOrNull;
     if (cart == null || cart.location?.id != widget.locationId) return const {};
-    return {for (final line in cart.lines) line.productId};
+    final quantities = <String, int>{};
+    for (final line in cart.lines) {
+      quantities.update(line.productId, (count) => count + line.quantity, ifAbsent: () => line.quantity);
+    }
+    return quantities;
   }
 
   void _openItem(MenuProductDto product) =>
@@ -106,82 +113,96 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> with Period
               otherRestaurantName: inOtherRestaurant ? cart.location?.businessDisplayName : null,
             )
           : null,
-      body: menu.when(
-        skipLoadingOnReload: true,
-        skipError: true,
-        loading: () => ListView(
-          padding: EdgeInsets.zero,
-          children: const [RestaurantHero(card: ShimmerCard())],
-        ),
-        error: (error, _) => ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            const RestaurantHero(card: SizedBox(height: AmansiSpacing.xl)),
-            ErrorRetryView(error: error, onRetry: () => ref.invalidate(restaurantMenuProvider(widget.locationId))),
+      body: CustomScrollView(
+        controller: _pageController,
+        slivers: menu.when(
+          skipLoadingOnReload: true,
+          skipError: true,
+          loading: () => [_topBar(), const SliverToBoxAdapter(child: RestaurantHero(card: ShimmerCard()))],
+          error: (error, _) => [
+            _topBar(),
+            const SliverToBoxAdapter(
+              child: RestaurantHero(card: SizedBox(height: AmansiSpacing.xl)),
+            ),
+            SliverToBoxAdapter(
+              child: ErrorRetryView(
+                error: error,
+                onRetry: () => ref.invalidate(restaurantMenuProvider(widget.locationId)),
+              ),
+            ),
           ],
+          data: (data) => _content(context, l10n, data),
         ),
-        data: (data) => _content(context, l10n, data),
       ),
     );
   }
 
-  Widget _content(BuildContext context, AppLocalizations l10n, RestaurantMenuDto menu) {
-    final location = menu.location;
-    ref.watch(footprintRecorderProvider(location.businessId));
-    return CustomScrollView(
-      controller: _pageController,
-      slivers: [
-        SliverToBoxAdapter(
-          child: RestaurantHero(
-            coverImageUrl: location.businessCoverImageUrl,
-            actions: RestaurantHeroActions(
-              favorited: ref.watch(wishlistStatusProvider(location.businessId)).valueOrNull ?? false,
+  Widget _topBar({StorefrontLocationDto? location, bool favorited = false}) => PinnedOverlaySliver(
+    child: RestaurantTopBar(
+      scrollController: _pageController,
+      title: location?.businessDisplayName,
+      actionsBuilder: location == null
+          ? null
+          : ({required onLight}) => RestaurantHeroActions(
+              favorited: favorited,
+              onLight: onLight,
               onFavorite: () => _toggleWishlist(location),
               onChat: () => openRestaurantChat(context, ref, businessId: location.businessId),
               onShare: () => _share(location),
             ),
-            card: RestaurantHeader(location: location),
-          ),
+    ),
+  );
+
+  List<Widget> _content(BuildContext context, AppLocalizations l10n, RestaurantMenuDto menu) {
+    final location = menu.location;
+    ref.watch(footprintRecorderProvider(location.businessId));
+    return [
+      _topBar(
+        location: location,
+        favorited: ref.watch(wishlistStatusProvider(location.businessId)).valueOrNull ?? false,
+      ),
+      SliverToBoxAdapter(
+        child: RestaurantHero(
+          coverImageUrl: location.businessCoverImageUrl,
+          card: RestaurantHeader(location: location),
         ),
-        SliverToBoxAdapter(child: PromotionBanners(locationId: widget.locationId)),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.all(AmansiSpacing.m),
-            child: AmansiTabBar(
-              labels: [
-                l10n.restaurantTabMenu,
-                _reviewsLabel(l10n, location),
-                l10n.restaurantTabInfo,
-                l10n.restaurantTabBook,
-              ],
-              selectedIndex: _tab.index,
-              onChanged: (index) => setState(() => _tab = _RestaurantTab.values[index]),
-            ),
-          ),
+      ),
+      SliverToBoxAdapter(child: PromotionBanners(locationId: widget.locationId)),
+      PinnedHeaderSliver(
+        child: RestaurantTabsHeader(
+          labels: [
+            l10n.restaurantTabMenu,
+            _reviewsLabel(l10n, location),
+            l10n.restaurantTabInfo,
+            l10n.restaurantTabBook,
+          ],
+          selectedIndex: _tab.index,
+          onChanged: (index) => setState(() => _tab = _RestaurantTab.values[index]),
         ),
-        switch (_tab) {
-          _RestaurantTab.menu => RestaurantMenuSliver(
-            sections: _sections(menu, l10n),
-            scrollController: _pageController,
-            onProductTap: location.canOrder ? _openItem : null,
-            productIdsInCart: _productIdsInCart(),
-            productActionBuilder: location.canOrder
-                ? (product) => MenuProductAction(
-                    key: ValueKey('menu-action-${product.id}'),
-                    locationId: widget.locationId,
-                    product: product,
-                    onChoose: () => _openItem(product),
-                  )
-                : null,
-          ),
-          _RestaurantTab.reviews => SliverToBoxAdapter(child: ReviewsView(locationId: widget.locationId)),
-          _RestaurantTab.info => SliverToBoxAdapter(child: RestaurantInfoTab(location: location)),
-          _RestaurantTab.book => SliverToBoxAdapter(
-            child: BookingTab(locationId: widget.locationId, menu: menu),
-          ),
-        },
-      ],
-    );
+      ),
+      switch (_tab) {
+        _RestaurantTab.menu => RestaurantMenuSliver(
+          sections: _sections(menu, l10n),
+          scrollController: _pageController,
+          onProductTap: location.canOrder ? _openItem : null,
+          quantitiesInCart: _quantitiesInCart(),
+          pinnedHeight: RestaurantTopBar.heightOf(context) + RestaurantTabsHeader.heightOf(context),
+          productActionBuilder: location.canOrder
+              ? (product) => MenuProductAction(
+                  key: ValueKey('menu-action-${product.id}'),
+                  locationId: widget.locationId,
+                  product: product,
+                  onChoose: () => _openItem(product),
+                )
+              : null,
+        ),
+        _RestaurantTab.reviews => SliverToBoxAdapter(child: ReviewsView(locationId: widget.locationId)),
+        _RestaurantTab.info => SliverToBoxAdapter(child: RestaurantInfoTab(location: location)),
+        _RestaurantTab.book => SliverToBoxAdapter(
+          child: BookingTab(locationId: widget.locationId, menu: menu),
+        ),
+      },
+    ];
   }
 
   String _reviewsLabel(AppLocalizations l10n, StorefrontLocationDto location) {

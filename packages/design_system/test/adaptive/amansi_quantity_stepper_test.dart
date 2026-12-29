@@ -123,4 +123,30 @@ void main() {
 
     expect(more, 1);
   });
+
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+    testWidgets('an accent stepper has an outlined minus and a filled plus on $platform', (tester) async {
+      await tester.pumpWidget(
+        _harness(
+          platform,
+          AmansiQuantityStepper(quantity: 2, compact: true, accent: true, onIncrement: () {}, onDecrement: () {}),
+        ),
+      );
+
+      BoxDecoration circle(Key key) =>
+          tester
+                  .widget<DecoratedBox>(
+                    find.descendant(
+                      of: find.descendant(of: find.byKey(key), matching: find.byType(AmansiAccentGlyph)),
+                      matching: find.byType(DecoratedBox),
+                    ),
+                  )
+                  .decoration
+              as BoxDecoration;
+
+      expect(circle(AmansiQuantityStepper.incrementKey).color, AmansiColors.accent);
+      expect(circle(AmansiQuantityStepper.decrementKey).color, AmansiColors.surface);
+      expect((circle(AmansiQuantityStepper.decrementKey).border! as Border).top.color, AmansiColors.accent);
+    });
+  }
 }

@@ -11,38 +11,37 @@ class MenuCategoryRail extends StatelessWidget {
     required this.itemKeys,
     required this.controller,
     required this.onSelected,
+    this.quantitiesInCart = const {},
   });
 
-  static const width = 72.0;
-  static const itemExtent = 44.0;
+  static const width = 80.0;
 
   final List<MenuSection> sections;
   final String? selectedId;
   final Map<String, GlobalKey> itemKeys;
   final ScrollController controller;
   final ValueChanged<String> onSelected;
+  final Map<String, int> quantitiesInCart;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: width,
-      child: ColoredBox(
-        color: AmansiColors.surface,
-        child: ListView(
+    return ColoredBox(
+      color: AmansiColors.surfaceMuted,
+      child: SizedBox.expand(
+        child: SingleChildScrollView(
           controller: controller,
-          padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.xs, vertical: AmansiSpacing.xs),
-          children: [
-            for (final section in sections)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 1),
-                child: MenuCategoryRailItem(
+          child: Column(
+            children: [
+              for (final section in sections)
+                MenuCategoryRailItem(
                   key: itemKeys[section.id],
                   label: section.title,
                   selected: section.id == selectedId,
+                  countInCart: section.countIn(quantitiesInCart),
                   onTap: () => onSelected(section.id),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

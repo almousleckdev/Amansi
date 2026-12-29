@@ -43,4 +43,20 @@ void main() {
       expect(find.byType(AmansiAddButton), findsOneWidget);
     });
   }
+
+  testWidgets('an accent button is yellow with a dark plus, and grey when disabled', (tester) async {
+    Future<Color?> background(VoidCallback? onPressed) async {
+      await tester.pumpWidget(
+        MaterialApp(home: Scaffold(body: AmansiAddButton(accent: true, onPressed: onPressed))),
+      );
+      final box = tester.widget<DecoratedBox>(
+        find.descendant(of: find.byType(AmansiAddButton), matching: find.byType(DecoratedBox)).first,
+      );
+      return (box.decoration as BoxDecoration).color;
+    }
+
+    expect(await background(() {}), AmansiColors.accent);
+    expect(tester.widget<Icon>(find.byIcon(Icons.add)).color, AmansiColors.textPrimary);
+    expect(await background(null), AmansiColors.shimmerBase);
+  });
 }

@@ -9,6 +9,7 @@ export 'src/adaptive/amansi_button.dart';
 export 'src/adaptive/amansi_back_button.dart';
 export 'src/adaptive/amansi_switch.dart';
 export 'src/adaptive/amansi_circle_button.dart';
+export 'src/adaptive/amansi_accent_glyph.dart';
 export 'src/adaptive/amansi_add_button.dart';
 export 'src/adaptive/amansi_app_bar.dart';
 export 'src/adaptive/amansi_divider.dart';

@@ -98,4 +98,29 @@ void main() {
       expect(label.softWrap, isNot(false));
     });
   }
+
+  testWidgets('the selected tab can be marked with the accent colour', (tester) async {
+    Widget bar(TargetPlatform platform) => MaterialApp(
+          theme: ThemeData(platform: platform),
+          home: Scaffold(
+            body: AmansiTabBar(
+              labels: const ['Menu', 'Info'],
+              selectedIndex: 0,
+              selectedColor: AmansiColors.accent,
+              onChanged: (_) {},
+            ),
+          ),
+        );
+
+    await tester.pumpWidget(bar(TargetPlatform.android));
+    final tab = tester.widget<Container>(find.byKey(AmansiTabBar.underlineKey));
+    expect(((tab.decoration! as BoxDecoration).border! as Border).bottom.color, AmansiColors.accent);
+
+    await tester.pumpWidget(bar(TargetPlatform.iOS));
+    await tester.pumpAndSettle();
+    final control = tester.widget<CupertinoSlidingSegmentedControl<int>>(
+      find.byType(CupertinoSlidingSegmentedControl<int>),
+    );
+    expect(control.thumbColor, AmansiColors.accent);
+  });
 }

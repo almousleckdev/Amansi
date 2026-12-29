@@ -61,12 +61,14 @@ class _MenuProductActionState extends ConsumerState<MenuProductAction> {
       return AmansiAddButton(
         onPressed: _busy ? null : () => _run(_add),
         diameter: MenuProductTile.addButtonSize,
-        iconSize: 18,
+        iconSize: 20,
+        accent: true,
       );
     }
     final canAdd = !_busy && line.quantity < ItemSelection.maxQuantity;
     return AmansiQuantityStepper(
       compact: true,
+      accent: true,
       quantity: line.quantity,
       onIncrement: canAdd ? () => _run(() => _change(line, line.quantity + 1)) : null,
       onDecrement: _busy ? null : () => _run(() => _change(line, line.quantity - 1)),

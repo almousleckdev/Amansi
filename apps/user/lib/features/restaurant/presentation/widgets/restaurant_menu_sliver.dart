@@ -1,39 +1,36 @@
-import 'dart:math' as math;
-
-import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import '../../data/menu_product_dto.dart';
 import 'empty_menu_message.dart';
 import 'menu_category_rail.dart';
-import 'menu_rail_header_delegate.dart';
 import 'menu_section.dart';
 import 'menu_section_block.dart';
+import 'pinned_overlay_sliver.dart';
 
 class RestaurantMenuSliver extends StatefulWidget {
   const RestaurantMenuSliver({
     super.key,
     required this.sections,
     required this.scrollController,
+    required this.pinnedHeight,
     required this.onProductTap,
     this.productActionBuilder,
-    this.productIdsInCart = const {},
+    this.quantitiesInCart = const {},
   });
 
   final List<MenuSection> sections;
   final ScrollController scrollController;
+  final double pinnedHeight;
   final ValueChanged<MenuProductDto>? onProductTap;
   final Widget Function(MenuProductDto product)? productActionBuilder;
-  final Set<String> productIdsInCart;
+  final Map<String, int> quantitiesInCart;
 
   @override
   State<RestaurantMenuSliver> createState() => _RestaurantMenuSliverState();
 }
 
 class _RestaurantMenuSliverState extends State<RestaurantMenuSliver> {
-  static const _stickGap = AmansiSpacing.s;
   static const _titleSlack = 24.0;
   static const _bottomSpace = 96.0;
-  static const _belowRailSpace = 140.0;
   static const _scrollDuration = Duration(milliseconds: 250);
   static const _railRevealDuration = Duration(milliseconds: 200);
 
@@ -70,10 +67,6 @@ class _RestaurantMenuSliverState extends State<RestaurantMenuSliver> {
     super.dispose();
   }
 
-  double get _topInset => MediaQuery.paddingOf(context).top;
-
-  double get _stickTop => _topInset + _stickGap;
-
   String? get _currentId {
     final selected = _selectedId;
     if (selected != null && widget.sections.any((section) => section.id == selected)) return selected;
@@ -98,7 +91,7 @@ class _RestaurantMenuSliverState extends State<RestaurantMenuSliver> {
     if (distance == null || !controller.hasClients) return;
     final ticket = ++_scrollTicket;
     _scrollingToSection = true;
-    final target = (controller.offset + distance - _stickTop).clamp(0.0, controller.position.maxScrollExtent);
+    final target = (controller.offset + distance - widget.pinnedHeight).clamp(0.0, controller.position.maxScrollExtent);
     await controller.animateTo(target, duration: _scrollDuration, curve: Curves.easeOut);
     if (ticket == _scrollTicket) _scrollingToSection = false;
   }
@@ -127,7 +120,7 @@ class _RestaurantMenuSliverState extends State<RestaurantMenuSliver> {
     var current = sections.first.id;
     for (final section in sections) {
       final distance = _distanceBelowViewportTop(_sectionKey(section.id));
-      if (distance == null || distance > _stickTop + _titleSlack) break;
+      if (distance == null || distance > widget.pinnedHeight + _titleSlack) break;
       current = section.id;
     }
     return current;
@@ -148,11 +141,6 @@ class _RestaurantMenuSliverState extends State<RestaurantMenuSliver> {
     );
   }
 
-  double _railHeight(BuildContext context, int count) {
-    final room = MediaQuery.sizeOf(context).height - _topInset - _belowRailSpace;
-    return math.min(count * MenuCategoryRail.itemExtent + AmansiSpacing.s, room);
-  }
-
   @override
   Widget build(BuildContext context) {
     final sections = widget.sections;
@@ -170,7 +158,7 @@ class _RestaurantMenuSliverState extends State<RestaurantMenuSliver> {
               localeName: localeName,
               onProductTap: widget.onProductTap,
               productActionBuilder: widget.productActionBuilder,
-              productIdsInCart: widget.productIdsInCart,
+              quantitiesInCart: widget.quantitiesInCart,
             ),
         ],
       ),
@@ -180,22 +168,25 @@ class _RestaurantMenuSliverState extends State<RestaurantMenuSliver> {
       slivers: [
         SliverConstrainedCrossAxis(
           maxExtent: MenuCategoryRail.width,
-          sliver: SliverPersistentHeader(
-            pinned: true,
-            delegate: MenuRailHeaderDelegate(
-              topInset: _topInset,
-              railHeight: _railHeight(context, sections.length),
-              rail: MenuCategoryRail(
-                sections: sections,
-                selectedId: _currentId,
-                itemKeys: {for (final section in sections) section.id: _railKey(section.id)},
-                controller: _railController,
-                onSelected: _select,
-              ),
+          sliver: PinnedOverlaySliver(
+            child: MenuCategoryRail(
+              sections: sections,
+              selectedId: _currentId,
+              itemKeys: {for (final section in sections) section.id: _railKey(section.id)},
+              controller: _railController,
+              onSelected: _select,
+              quantitiesInCart: widget.quantitiesInCart,
             ),
           ),
         ),
-        SliverToBoxAdapter(child: products),
+        SliverLayoutBuilder(
+          builder: (context, constraints) => SliverToBoxAdapter(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.viewportMainAxisExtent - widget.pinnedHeight),
+              child: products,
+            ),
+          ),
+        ),
       ],
     );
   }

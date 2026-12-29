@@ -26,7 +26,11 @@ MenuSection _section(String id, String title, {int products = 6}) => MenuSection
 
 late ScrollController _page;
 
-Widget _harness(List<MenuSection> sections, ValueChanged<MenuProductDto>? onProductTap) => MaterialApp(
+Widget _harness(
+  List<MenuSection> sections,
+  ValueChanged<MenuProductDto>? onProductTap, {
+  Map<String, int> quantitiesInCart = const {},
+}) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   home: Scaffold(
@@ -34,7 +38,13 @@ Widget _harness(List<MenuSection> sections, ValueChanged<MenuProductDto>? onProd
       controller: _page,
       slivers: [
         const SliverToBoxAdapter(child: SizedBox(height: 120)),
-        RestaurantMenuSliver(sections: sections, scrollController: _page, onProductTap: onProductTap),
+        RestaurantMenuSliver(
+          sections: sections,
+          scrollController: _page,
+          pinnedHeight: 0,
+          onProductTap: onProductTap,
+          quantitiesInCart: quantitiesInCart,
+        ),
       ],
     ),
   ),
@@ -44,13 +54,14 @@ Future<void> _pump(
   WidgetTester tester, {
   required List<MenuSection> sections,
   ValueChanged<MenuProductDto>? onProductTap,
+  Map<String, int> quantitiesInCart = const {},
 }) async {
   _page = ScrollController();
   addTearDown(_page.dispose);
   tester.view.physicalSize = const Size(400, 700);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(_harness(sections, onProductTap));
+  await tester.pumpWidget(_harness(sections, onProductTap, quantitiesInCart: quantitiesInCart));
   await tester.pumpAndSettle();
 }
 
@@ -62,7 +73,7 @@ Color? _railColorOf(WidgetTester tester, String title) {
   return (tester.widget<AnimatedContainer>(item).decoration! as BoxDecoration).color;
 }
 
-bool _isSelected(WidgetTester tester, String title) => (_railColorOf(tester, title)?.a ?? 0) > 0;
+bool _isSelected(WidgetTester tester, String title) => _railColorOf(tester, title) == AmansiColors.surface;
 
 final _tallSections = [_section('a', 'Burgers'), _section('b', 'Pizza'), _section('c', 'Drinks')];
 
@@ -181,16 +192,45 @@ void main() {
     expect(tester.getTopLeft(find.byType(MenuCategoryRail)).dy, lessThan(40));
   });
 
-  testWidgets('the menu is white and light: a plain rail and a round filled add button', (tester) async {
-    await _pump(tester, sections: _threeSections, onProductTap: (_) {});
+  testWidgets('the rail is a light grey column that reaches the bottom of the screen', (tester) async {
+    await _pump(tester, sections: _threeSections);
 
-    final rail = tester.widget<ColoredBox>(
-      find.descendant(of: find.byType(MenuCategoryRail), matching: find.byType(ColoredBox)).first,
+    final rail = find.byType(MenuCategoryRail);
+    final background = tester.widget<ColoredBox>(find.descendant(of: rail, matching: find.byType(ColoredBox)).first);
+    expect(background.color, AmansiColors.surfaceMuted);
+    expect(tester.getRect(rail).bottom, 700);
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
+    await tester.pumpAndSettle();
+
+    expect(tester.getRect(rail).top, 0);
+    expect(tester.getRect(rail).bottom, 700);
+  });
+
+  testWidgets('a short menu still has a full rail and every category can be tapped', (tester) async {
+    await _pump(tester, sections: [_section('a', 'Burgers', products: 1), _section('b', 'Pizza', products: 1)]);
+
+    expect(tester.getRect(find.byType(MenuCategoryRail)).bottom, 700);
+    await tester.tap(find.descendant(of: find.byType(MenuCategoryRail), matching: find.text('Pizza')));
+    await tester.pumpAndSettle();
+    expect(_isSelected(tester, 'Pizza'), isTrue);
+  });
+
+  testWidgets('a category shows how many of its dishes are in the cart', (tester) async {
+    await _pump(tester, sections: _threeSections, quantitiesInCart: {'a-1': 2, 'a-3': 1, 'c-1': 4});
+
+    final badges = tester.widgetList<AmansiCountBadge>(
+      find.descendant(of: find.byType(MenuCategoryRail), matching: find.byType(AmansiCountBadge)),
     );
-    expect(rail.color, AmansiColors.surface);
-    final add = tester.widget<AmansiAddButton>(find.byType(AmansiAddButton).first);
-    expect(add.outlined, isFalse);
-    expect(tester.getSize(find.byType(AmansiAddButton).first), const Size.square(32));
+    expect(badges.map((badge) => badge.count), [3, 4]);
+  });
+
+  testWidgets('a one-word category that is too wide shrinks instead of breaking in the middle', (tester) async {
+    await _pump(tester, sections: [_section('a', 'Boissons'), _section('b', 'Pizza')]);
+
+    final label = find.descendant(of: find.byType(MenuCategoryRail), matching: find.text('Boissons'));
+    final short = find.descendant(of: find.byType(MenuCategoryRail), matching: find.text('Pizza'));
+    expect(tester.getSize(label).height, lessThanOrEqualTo(tester.getSize(short).height));
   });
 
   testWidgets('tapping the last category lands on it and keeps the rail in view', (tester) async {
