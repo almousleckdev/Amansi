@@ -1,6 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'application_document_preview.dart';
+import 'application_problem_spot.dart';
 import 'strings/application_form_strings.dart';
 
 class ApplicationDocumentCard extends StatelessWidget {
@@ -29,46 +30,47 @@ class ApplicationDocumentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isProblem = missingIsProblem && !_added;
     final status = _added ? ApplicationFormStrings.of(context).documentAdded : missingLabel;
-    return Semantics(
-      button: true,
-      label: '$title, $status',
-      excludeSemantics: true,
-      onTap: onTap,
-      child: AmansiTappable(
+    return ApplicationProblemSpot(
+      present: isProblem,
+      child: Semantics(
+        button: true,
+        label: '$title, $status',
+        excludeSemantics: true,
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(AmansiSpacing.s + AmansiSpacing.xs),
-          decoration: BoxDecoration(color: AmansiColors.surface, borderRadius: BorderRadius.circular(12)),
-          child: Row(
-            children: [
-              ApplicationDocumentPreview(icon: icon, url: url, pickedPath: pickedPath, uploading: uploading),
-              const SizedBox(width: AmansiSpacing.m),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: AmansiColors.textPrimary,
+        child: AmansiTappable(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.all(AmansiSpacing.s + AmansiSpacing.xs),
+            decoration: BoxDecoration(color: AmansiColors.surface, borderRadius: BorderRadius.circular(12)),
+            child: Row(
+              children: [
+                ApplicationDocumentPreview(icon: icon, url: url, pickedPath: pickedPath, uploading: uploading),
+                const SizedBox(width: AmansiSpacing.m),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AmansiColors.textPrimary,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      status,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: missingIsProblem && !_added ? AmansiColors.danger : AmansiColors.textMuted,
+                      const SizedBox(height: 2),
+                      Text(
+                        status,
+                        style: TextStyle(fontSize: 12, color: isProblem ? AmansiColors.danger : AmansiColors.textMuted),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              AmansiIcon(_added ? AmansiIcons.edit : AmansiIcons.add, color: AmansiColors.primary, size: 20),
-            ],
+                AmansiIcon(_added ? AmansiIcons.edit : AmansiIcons.add, color: AmansiColors.primary, size: 20),
+              ],
+            ),
           ),
         ),
       ),

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/leg_dto.dart';
-import 'contact_icon_button.dart';
 import 'leg_summary_row.dart';
 
 class DeliveryPartyRow extends StatelessWidget {
@@ -68,7 +67,7 @@ class DeliveryPartyRow extends StatelessWidget {
         if (showContact) ...[
           const SizedBox(width: AmansiSpacing.s),
           if (onChat != null) ...[
-            ContactIconButton(
+            AmansiContactButton(
               icon: AmansiIcons.chat,
               label: l10n.chatAction,
               onPressed: onChat,
@@ -76,7 +75,7 @@ class DeliveryPartyRow extends StatelessWidget {
             ),
             const SizedBox(width: AmansiSpacing.s),
           ],
-          ContactIconButton(icon: AmansiIcons.phone, label: l10n.callAction, onPressed: onCall),
+          AmansiContactButton(icon: AmansiIcons.phone, label: l10n.callAction, onPressed: onCall),
         ],
       ],
     );

@@ -5,6 +5,7 @@ export 'src/alert_presenter_provider.dart';
 export 'src/api_push_token_api.dart';
 export 'src/app_icon.dart';
 export 'src/chat_alert_text.dart';
+export 'src/chat_message_alert.dart';
 export 'src/firebase_push_gateway.dart';
 export 'src/inbox/api_notification_inbox.dart';
 export 'src/inbox/inbox_list.dart';

@@ -1,6 +1,6 @@
 # Chat
 
-Status: implemented on the backend (module `chat`); customer app, rider app, vendor panel and admin support inbox consume it. Confirmed by the Project Owner on 2026-10-08.
+Status: implemented on the backend (module `chat`); customer app, rider app, vendor app (2026-12-30), vendor panel and admin support inbox consume it. The three apps set it up through `chatOverrides` in `packages/chat`. Confirmed by the Project Owner on 2026-10-08.
 
 Chat is its own bounded context. It is not part of Notifications: a chat message is never stored as a notification. The only link is the push fallback, which reuses the Notifications push pipeline to wake a device that is not connected.
 

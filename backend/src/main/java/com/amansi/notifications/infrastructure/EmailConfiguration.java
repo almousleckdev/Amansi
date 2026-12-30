@@ -2,9 +2,11 @@ package com.amansi.notifications.infrastructure;
 
 import com.amansi.notifications.domain.EmailSender;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.task.ThreadPoolTaskExecutorBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import java.util.Properties;
 
@@ -12,6 +14,13 @@ import java.util.Properties;
 class EmailConfiguration {
 
     private static final int TIMEOUT_MILLIS = 10_000;
+    private static final int WORKERS = 2;
+    private static final String WORKER_NAME = "email-";
+
+    @Bean
+    ThreadPoolTaskExecutor emailTaskExecutor(ThreadPoolTaskExecutorBuilder builder) {
+        return builder.corePoolSize(WORKERS).maxPoolSize(WORKERS).threadNamePrefix(WORKER_NAME).build();
+    }
 
     @Bean
     EmailSender emailSender(

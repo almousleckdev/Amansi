@@ -14,6 +14,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../account/data/vendor_account.dart';
 import '../../../account/data/vendor_permission.dart';
 import '../../../account/presentation/vendor_account_provider.dart';
+import '../../../messages/presentation/open_support_chat.dart';
 import '../../../team/presentation/screens/team_screen.dart';
 import '../../data/restaurant_location.dart';
 import '../providers/average_rating_provider.dart';
@@ -76,6 +77,7 @@ class _RestaurantPageState extends ConsumerState<RestaurantPage> with PeriodicRe
     ref.listen(vendorTabProvider, (_, _) => refreshFromServer());
     final locations = ref.watch(locationsProvider);
     final location = ref.watch(currentLocationProvider);
+    final l10n = AppLocalizations.of(context);
     final tiles = _tiles(account, location);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -95,8 +97,19 @@ class _RestaurantPageState extends ConsumerState<RestaurantPage> with PeriodicRe
                     ApiErrorRetry(error: locations.error!, onRetry: () => ref.invalidate(locationsProvider)),
                   if (tiles.isNotEmpty) ...[
                     const SizedBox(height: AmansiSpacing.m),
-                    AmansiFeatureSection(title: AppLocalizations.of(context).myRestaurantTitle, tiles: tiles),
+                    AmansiFeatureSection(title: l10n.myRestaurantTitle, tiles: tiles),
                   ],
+                  const SizedBox(height: AmansiSpacing.m),
+                  AmansiFeatureSection(
+                    title: l10n.helpTitle,
+                    tiles: [
+                      AmansiFeatureTile(
+                        icon: AmansiIcons.support,
+                        label: l10n.supportTile,
+                        onTap: () => unawaited(openSupportChat(context, ref)),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: AmansiSpacing.l),
                   const SignOutButton(),
                 ],

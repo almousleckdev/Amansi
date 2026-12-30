@@ -1,4 +1,3 @@
-import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/features/rider_onboarding/data/driver_profile_dto.dart';
@@ -51,8 +50,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  VoidCallback? continueAction(WidgetTester tester) =>
-      tester.widget<AmansiButton>(find.widgetWithText(AmansiButton, 'Continue')).onPressed;
+  Future<void> pressContinue(WidgetTester tester) async {
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> expectHeldBack(WidgetTester tester) async {
+    await pressContinue(tester);
+    expect(repository.calls, isEmpty);
+    expect(find.byType(SetPasswordStep), findsNothing);
+  }
 
   testWidgets('a bicycle rider is asked for no licence, registration or plate', (tester) async {
     await open(tester, _started());
@@ -64,7 +71,8 @@ void main() {
     expect(find.byKey(const ValueKey('document_VEHICLE_REGISTRATION')), findsNothing);
     expect(find.byKey(const ValueKey('document_INSURANCE')), findsNothing);
     expect(find.byKey(const ValueKey('document_HEALTH_CERTIFICATE')), findsNothing);
-    expect(continueAction(tester), isNotNull);
+    await pressContinue(tester);
+    expect(find.byType(SetPasswordStep), findsOneWidget);
   });
 
   testWidgets('a motorbike rider only adds one picture of the licence', (tester) async {
@@ -77,7 +85,7 @@ void main() {
     expect(find.byKey(const ValueKey('document_LICENSE_BACK')), findsNothing);
     expect(find.byKey(const ValueKey('document_VEHICLE_REGISTRATION')), findsNothing);
     expect(find.byKey(const ValueKey('document_INSURANCE')), findsNothing);
-    expect(continueAction(tester), isNull);
+    await expectHeldBack(tester);
   });
 
   testWidgets('a car driver also needs the registration', (tester) async {
@@ -89,7 +97,7 @@ void main() {
     expect(find.byKey(const ValueKey('document_LICENSE_FRONT')), findsOneWidget);
     expect(find.byKey(const ValueKey('document_VEHICLE_REGISTRATION')), findsOneWidget);
     expect(find.byKey(const ValueKey('document_INSURANCE')), findsOneWidget);
-    expect(continueAction(tester), isNull);
+    await expectHeldBack(tester);
   });
 
   testWidgets('the form has no province and the gender is only male or female', (tester) async {
@@ -128,7 +136,7 @@ void main() {
     await open(tester, _started(vehicleType: 'BICYCLE', dateOfBirth: DateTime(now.year - 17, now.month, now.day)));
 
     expect(find.text('You must be at least 18 years old to become a rider.'), findsOneWidget);
-    expect(continueAction(tester), isNull);
+    await expectHeldBack(tester);
   });
 
   testWidgets('continuing saves the details without sending the application yet', (tester) async {
@@ -147,6 +155,37 @@ void main() {
     expect(find.byType(SetPasswordStep), findsOneWidget);
   });
 
+  testWidgets('continuing with an empty form says what is missing everywhere', (tester) async {
+    await open(tester, const DriverProfileDto(status: 'PENDING_APPROVAL', canResubmit: false, submitted: false));
+    expect(find.text('This field is required'), findsNothing);
+
+    await expectHeldBack(tester);
+
+    expect(find.text('This field is required'), findsNWidgets(7));
+    expect(find.text('Please choose one'), findsNWidgets(2));
+    expect(find.text('Required, please add it'), findsNWidgets(3));
+
+    await tester.tap(find.text('Motorbike'));
+    await tester.pumpAndSettle();
+    expect(find.text('This field is required'), findsNWidgets(9));
+    expect(find.text('Required, please add it'), findsNWidgets(4));
+  });
+
+  for (final (field, wrong, message) in [
+    ('First Name', '1234', 'Write the name in letters'),
+    ('National ID Number', 'abc', 'Incorrect number'),
+    ('Contact Phone Number', '7000', 'The number must have 8 digits, or start with + and the country code'),
+  ]) {
+    testWidgets('a wrong "$field" is explained and never sent', (tester) async {
+      await open(tester, _started(vehicleType: 'BICYCLE'));
+      await tester.enterText(find.widgetWithText(TextField, field), wrong);
+      await tester.pump();
+
+      await expectHeldBack(tester);
+      expect(find.text(message), findsOneWidget);
+    });
+  }
+
   testWidgets('a document can be added and the section folded away', (tester) async {
     await open(tester, _started(vehicleType: 'BICYCLE'));
 
@@ -163,6 +202,7 @@ void main() {
     await open(tester, _started(vehicleType: 'BICYCLE'), platform: TargetPlatform.iOS);
 
     expect(tester.takeException(), isNull);
-    expect(continueAction(tester), isNotNull);
+    await pressContinue(tester);
+    expect(find.byType(SetPasswordStep), findsOneWidget);
   });
 }

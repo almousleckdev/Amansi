@@ -1,8 +1,12 @@
-import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 
-class ContactIconButton extends StatelessWidget {
-  const ContactIconButton({
+import '../adaptive/amansi_circle_button.dart';
+import '../icons/amansi_icon_data.dart';
+import '../tokens/amansi_colors.dart';
+import 'amansi_badged.dart';
+
+class AmansiContactButton extends StatelessWidget {
+  const AmansiContactButton({
     super.key,
     required this.icon,
     required this.label,

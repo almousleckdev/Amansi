@@ -91,6 +91,10 @@ void main() {
           'longText': 'Bamako',
           'types': ['locality'],
         },
+        {
+          'longText': 'District de Bamako',
+          'types': ['administrative_area_level_1', 'political'],
+        },
       ],
     });
     final dio = Dio(BaseOptions(baseUrl: 'https://places.googleapis.com/v1'))..httpClientAdapter = adapter;
@@ -103,6 +107,7 @@ void main() {
     expect(resolved.street, 'Rue 123');
     expect(resolved.neighborhood, 'ACI 2000');
     expect(resolved.city, 'Bamako');
+    expect(resolved.region, 'District de Bamako');
   });
 
   test('suggest sends a non-empty sessionToken', () async {
@@ -190,6 +195,10 @@ void main() {
               'long_name': 'Bamako',
               'types': ['locality'],
             },
+            {
+              'long_name': 'District de Bamako',
+              'types': ['administrative_area_level_1', 'political'],
+            },
           ],
         },
       ],
@@ -207,6 +216,7 @@ void main() {
     expect(resolved.street, 'Rue 123');
     expect(resolved.neighborhood, 'ACI 2000');
     expect(resolved.city, 'Bamako');
+    expect(resolved.region, 'District de Bamako');
   });
 
   test('reverseGeocode returns bare coordinates when Google finds no address there', () async {

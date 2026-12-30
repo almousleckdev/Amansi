@@ -45,6 +45,7 @@ class BusinessSection extends ConsumerWidget {
     final answer = ref.watch(businessCategoriesProvider);
     final categories = answer.valueOrNull ?? const <BusinessCategory>[];
     final type = draft.type;
+    final problems = ApplicationFieldProblems.of(context, shown: draft.problemsShown);
     final failed = answer.hasError && !answer.isLoading;
     final offered = RegistrationDraft.categoriesFor(type, categories);
     final asksCategory = failed || (type != null && (draft.category == null || offered.length > 1));
@@ -52,31 +53,40 @@ class BusinessSection extends ConsumerWidget {
     return ApplicationSection(
       title: l10n.businessSectionTitle,
       children: [
-        ApplicationTextField(controller: draft.displayName, hint: l10n.displayNameHint),
-        ApplicationTextField(controller: draft.legalName, hint: l10n.legalNameHint),
+        ApplicationTextField(
+          controller: draft.displayName,
+          hint: l10n.displayNameHint,
+          error: problems.text(draft.displayName.text),
+        ),
+        ApplicationTextField(
+          controller: draft.legalName,
+          hint: l10n.legalNameHint,
+          error: problems.text(draft.legalName.text),
+        ),
         ApplicationTextField(
           controller: draft.phone,
           hint: l10n.businessPhoneHint,
           keyboardType: TextInputType.phone,
           inputFormatters: const [MaliPhoneInputFormatter()],
-          error: draft.phoneIsWrong ? l10n.businessPhoneInvalid : null,
+          error: draft.phoneIsWrong ? l10n.businessPhoneInvalid : problems.text(draft.phone.text),
         ),
         ApplicationTextField(
           controller: draft.email,
           hint: l10n.businessEmailHint,
           keyboardType: TextInputType.emailAddress,
-          error: draft.emailIsWrong ? l10n.businessEmailInvalid : null,
+          error: draft.emailIsWrong ? l10n.businessEmailInvalid : problems.text(draft.email.text),
         ),
         ApplicationChoiceField(
           hint: l10n.businessTypeHint,
           value: type == null ? null : businessTypeLabel(l10n, type),
+          error: problems.choice(type),
           onTap: () => _chooseType(context, categories),
         ),
         if (asksCategory)
           ApplicationChoiceField(
             hint: l10n.mainCategoryHint,
             value: draft.category?.name,
-            error: failed ? l10n.categoriesUnavailable : null,
+            error: failed ? l10n.categoriesUnavailable : problems.choice(draft.category),
             onTap: failed
                 ? () => ref.invalidate(businessCategoriesProvider)
                 : categories.isEmpty

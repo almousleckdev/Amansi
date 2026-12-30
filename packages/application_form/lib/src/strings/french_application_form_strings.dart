@@ -29,4 +29,25 @@ class FrenchApplicationFormStrings extends ApplicationFormStrings {
 
   @override
   String get cancel => 'Annuler';
+
+  @override
+  String get fieldRequired => 'Champ obligatoire';
+
+  @override
+  String get textTooShort => 'Au moins 2 caractères';
+
+  @override
+  String get nameIncorrect => 'Écrivez le nom en lettres';
+
+  @override
+  String get numberIncorrect => 'Numéro incorrect';
+
+  @override
+  String get phoneIncorrect => 'Le numéro doit avoir 8 chiffres, ou commencer par + et le code du pays';
+
+  @override
+  String get choiceRequired => 'Choix obligatoire';
+
+  @override
+  String get documentRequired => 'Document obligatoire, à ajouter';
 }

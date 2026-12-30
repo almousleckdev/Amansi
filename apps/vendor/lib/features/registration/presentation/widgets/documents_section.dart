@@ -31,6 +31,7 @@ class DocumentsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final problems = ApplicationFieldProblems.of(context, shown: draft.problemsShown);
     return ApplicationSection(
       title: l10n.documentsSectionTitle,
       children: [
@@ -43,8 +44,8 @@ class DocumentsSection extends ConsumerWidget {
             pickedPath: draft.documents[document],
             added: draft.documents.containsKey(document),
             uploading: false,
-            missingLabel: document.required ? l10n.documentToAdd : l10n.documentOptional,
-            missingIsProblem: false,
+            missingLabel: document.required ? problems.documentLabel(l10n.documentToAdd) : l10n.documentOptional,
+            missingIsProblem: document.required && problems.shown,
             onTap: () => _add(context, ref, document),
           ),
       ],

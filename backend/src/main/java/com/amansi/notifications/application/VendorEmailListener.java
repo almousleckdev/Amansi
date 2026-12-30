@@ -7,10 +7,12 @@ import com.amansi.vendormanagement.application.VendorApplicationSubmitted;
 import com.amansi.vendormanagement.application.VendorBusinessDeactivated;
 import com.amansi.vendormanagement.application.VendorBusinessReactivated;
 import com.amansi.vendormanagement.application.VendorBusinessSuspended;
-import org.springframework.modulith.events.ApplicationModuleListener;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 @Component
+@Async("emailTaskExecutor")
 class VendorEmailListener {
 
     private final VendorEmailComposer composer;
@@ -21,32 +23,32 @@ class VendorEmailListener {
         this.emailSender = emailSender;
     }
 
-    @ApplicationModuleListener
+    @TransactionalEventListener
     void on(VendorApplicationSubmitted event) {
         emailSender.send(composer.submitted(event));
     }
 
-    @ApplicationModuleListener
+    @TransactionalEventListener
     void on(VendorApplicationApproved event) {
         emailSender.send(composer.approved(event));
     }
 
-    @ApplicationModuleListener
+    @TransactionalEventListener
     void on(VendorApplicationRejected event) {
         emailSender.send(composer.rejected(event));
     }
 
-    @ApplicationModuleListener
+    @TransactionalEventListener
     void on(VendorBusinessSuspended event) {
         emailSender.send(composer.suspended(event));
     }
 
-    @ApplicationModuleListener
+    @TransactionalEventListener
     void on(VendorBusinessReactivated event) {
         emailSender.send(composer.reactivated(event));
     }
 
-    @ApplicationModuleListener
+    @TransactionalEventListener
     void on(VendorBusinessDeactivated event) {
         emailSender.send(composer.deactivated(event));
     }

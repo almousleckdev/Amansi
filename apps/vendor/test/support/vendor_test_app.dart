@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:amansi_chat/amansi_chat.dart';
+import 'package:amansi_chat/testing.dart';
 import 'package:amansi_live_tracking/amansi_live_tracking.dart';
 import 'package:amansi_network/testing.dart';
 import 'package:amansi_push/amansi_push.dart';
@@ -10,6 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/app/app.dart';
+import 'package:vendor_app/core/chat/vendor_chat_overrides.dart';
 import 'package:vendor_app/core/config/env_config.dart';
 import 'package:vendor_app/core/providers/document_picker_provider.dart';
 import 'package:vendor_app/core/providers/env_config_provider.dart';
@@ -57,6 +60,8 @@ class VendorTestApp {
   final FakePushGateway push = FakePushGateway();
   final FakePushTokenApi pushTokens = FakePushTokenApi();
   final FakeAlertPresenter alerts = FakeAlertPresenter();
+  final FakeChatApi chat = FakeChatApi();
+  final FakeChatSocket chatSocket = FakeChatSocket();
   final List<Uri> openedLinks = [];
   DateTime now = noon;
   bool inForeground = true;
@@ -65,6 +70,9 @@ class VendorTestApp {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...vendorChatOverrides(),
+          chatApiProvider.overrideWithValue(chat),
+          chatSocketProvider.overrideWithValue(chatSocket),
           envConfigProvider.overrideWithValue(const EnvConfig(apiBaseUrl: 'http://localhost:8080')),
           authTokenStoreProvider.overrideWithValue(tokens),
           vendorAuthRepositoryProvider.overrideWithValue(auth),
@@ -101,6 +109,9 @@ class VendorTestApp {
     );
     await tester.pumpAndSettle();
   }
+
+  bool knowsUnreadMessages(WidgetTester tester) =>
+      ProviderScope.containerOf(tester.element(find.byType(VendorApp))).exists(chatUnreadProvider);
 
   void expireSession(WidgetTester tester) =>
       ProviderScope.containerOf(tester.element(find.byType(VendorApp))).read(sessionProvider.notifier).expire();

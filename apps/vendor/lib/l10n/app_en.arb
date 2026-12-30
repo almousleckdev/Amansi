@@ -271,13 +271,11 @@
   "typeFloristGiftShop": "Florist or gift shop",
   "typeOther": "Other",
   "addressSectionTitle": "Address and hours",
-  "locationNameHint": "Location name (e.g. Badalabougou)",
+  "neighborhoodHint": "Neighborhood (e.g. Badalabougou)",
   "positionHint": "Search your address on the map",
   "positionTitle": "Restaurant position",
   "positionChosen": "Position chosen",
-  "addressHint": "Street, door or landmark",
   "cityHint": "City",
-  "provinceHint": "Region",
   "openingHoursTitle": "Opening hours",
   "sameHoursAction": "Same hours every day",
   "noOpenDayMessage": "Choose at least one open day",
@@ -696,5 +694,10 @@
   "notificationOfferApprovedTitle": "Offer approved",
   "notificationOfferApprovedMessage": "Your offer \"{offer}\" was approved.",
   "notificationOfferRejectedTitle": "Offer declined",
-  "notificationOfferRejectedMessage": "Your offer \"{offer}\" was not approved."
+  "notificationOfferRejectedMessage": "Your offer \"{offer}\" was not approved.",
+  "messageCustomerAction": "Message the customer",
+  "messageRiderAction": "Message the rider",
+  "helpTitle": "Help",
+  "supportTile": "Naddina support",
+  "chatUnavailableMessage": "This conversation is not available right now."
 }

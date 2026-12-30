@@ -33,18 +33,22 @@ class AddressSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final problems = ApplicationFieldProblems.of(context, shown: draft.problemsShown);
     return ApplicationSection(
       title: l10n.addressSectionTitle,
       children: [
-        ApplicationTextField(controller: draft.locationName, hint: l10n.locationNameHint),
+        ApplicationTextField(
+          controller: draft.neighborhood,
+          hint: l10n.neighborhoodHint,
+          error: problems.text(draft.neighborhood.text),
+        ),
         ApplicationChoiceField(
           hint: l10n.positionHint,
           value: draft.position == null ? null : l10n.positionChosen,
+          error: problems.choice(draft.position),
           onTap: () => _pickPosition(context, ref),
         ),
-        ApplicationTextField(controller: draft.address, hint: l10n.addressHint),
-        ApplicationTextField(controller: draft.city, hint: l10n.cityHint),
-        ApplicationTextField(controller: draft.province, hint: l10n.provinceHint),
+        ApplicationTextField(controller: draft.city, hint: l10n.cityHint, error: problems.text(draft.city.text)),
         OpeningHoursEditor(week: draft.openingWeek),
       ],
     );

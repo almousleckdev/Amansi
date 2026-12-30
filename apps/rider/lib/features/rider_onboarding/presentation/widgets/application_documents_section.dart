@@ -15,6 +15,7 @@ class ApplicationDocumentsSection extends StatelessWidget {
     required this.pickedPaths,
     required this.uploadingType,
     required this.correcting,
+    required this.problemsShown,
     required this.onUpload,
   });
 
@@ -23,11 +24,13 @@ class ApplicationDocumentsSection extends StatelessWidget {
   final Map<String, String> pickedPaths;
   final String? uploadingType;
   final bool correcting;
+  final bool problemsShown;
   final ValueChanged<String>? onUpload;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final problems = ApplicationFieldProblems.of(context, shown: problemsShown);
     return ApplicationSection(
       title: l10n.applicationDocumentsSection,
       children: [
@@ -35,8 +38,8 @@ class ApplicationDocumentsSection extends StatelessWidget {
           _card(
             l10n,
             type,
-            correcting ? l10n.resubmitDocumentMissing : l10n.documentToAdd,
-            missingIsProblem: correcting,
+            correcting ? l10n.resubmitDocumentMissing : problems.documentLabel(l10n.documentToAdd),
+            missingIsProblem: correcting || problemsShown,
           ),
         for (final type in RequiredDocuments.optionalFor(vehicle)) _card(l10n, type, l10n.documentOptional),
       ],

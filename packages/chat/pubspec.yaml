@@ -16,6 +16,8 @@ dependencies:
   image_picker: ^1.1.2
   amansi_design_system:
     path: ../design_system
+  amansi_network:
+    path: ../network
   amansi_realtime:
     path: ../realtime
   record: ^7.2.0

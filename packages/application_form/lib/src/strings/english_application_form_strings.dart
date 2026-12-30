@@ -29,4 +29,25 @@ class EnglishApplicationFormStrings extends ApplicationFormStrings {
 
   @override
   String get cancel => 'Cancel';
+
+  @override
+  String get fieldRequired => 'This field is required';
+
+  @override
+  String get textTooShort => 'At least 2 characters';
+
+  @override
+  String get nameIncorrect => 'Write the name in letters';
+
+  @override
+  String get numberIncorrect => 'Incorrect number';
+
+  @override
+  String get phoneIncorrect => 'The number must have 8 digits, or start with + and the country code';
+
+  @override
+  String get choiceRequired => 'Please choose one';
+
+  @override
+  String get documentRequired => 'Required, please add it';
 }

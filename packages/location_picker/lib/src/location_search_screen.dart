@@ -148,6 +148,7 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
           street: resolved.street,
           neighborhood: resolved.neighborhood,
           city: resolved.city,
+          region: resolved.region,
         ),
       );
     } on PlaceLookupException {
@@ -185,6 +186,7 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
           street: resolved.street,
           neighborhood: resolved.neighborhood,
           city: resolved.city,
+          region: resolved.region,
         ),
       );
     } on PlaceLookupException {

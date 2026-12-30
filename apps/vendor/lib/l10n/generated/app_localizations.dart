@@ -1010,11 +1010,11 @@ abstract class AppLocalizations {
   /// **'Adresse et horaires'**
   String get addressSectionTitle;
 
-  /// No description provided for @locationNameHint.
+  /// No description provided for @neighborhoodHint.
   ///
   /// In fr, this message translates to:
-  /// **'Nom de l\'établissement (ex. Badalabougou)'**
-  String get locationNameHint;
+  /// **'Quartier (ex. Badalabougou)'**
+  String get neighborhoodHint;
 
   /// No description provided for @positionHint.
   ///
@@ -1034,23 +1034,11 @@ abstract class AppLocalizations {
   /// **'Position choisie'**
   String get positionChosen;
 
-  /// No description provided for @addressHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Rue, porte ou point de repère'**
-  String get addressHint;
-
   /// No description provided for @cityHint.
   ///
   /// In fr, this message translates to:
   /// **'Ville'**
   String get cityHint;
-
-  /// No description provided for @provinceHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Région'**
-  String get provinceHint;
 
   /// No description provided for @openingHoursTitle.
   ///
@@ -2443,6 +2431,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre offre « {offer} » n\'a pas été acceptée.'**
   String notificationOfferRejectedMessage(String offer);
+
+  /// No description provided for @messageCustomerAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire au client'**
+  String get messageCustomerAction;
+
+  /// No description provided for @messageRiderAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire au livreur'**
+  String get messageRiderAction;
+
+  /// No description provided for @helpTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aide'**
+  String get helpTitle;
+
+  /// No description provided for @supportTile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Support Naddina'**
+  String get supportTile;
+
+  /// No description provided for @chatUnavailableMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette conversation n\'est pas disponible pour le moment.'**
+  String get chatUnavailableMessage;
 }
 
 class _AppLocalizationsDelegate

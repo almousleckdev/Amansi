@@ -63,11 +63,9 @@ void main() {
     await write(tester, 'E-mail du restaurant', 'awa@example.com');
     await choose(tester, "Type d'établissement", 'Restaurant');
     await tester.tap(find.text('Pizza'));
-    await write(tester, "Nom de l'établissement (ex. Badalabougou)", 'Badalabougou');
+    await write(tester, 'Quartier (ex. Badalabougou)', 'Badalabougou');
     await choose(tester, 'Rechercher votre adresse sur la carte', 'Utiliser cette position');
-    await write(tester, 'Rue, porte ou point de repère', 'Rue 12, porte 4');
     await write(tester, 'Ville', 'Bamako');
-    await write(tester, 'Région', 'Bamako');
     await write(tester, 'Nom complet du propriétaire', 'Awa Traoré');
     await choose(tester, "Pièce d'identité", 'Passeport');
     for (final document in [
@@ -79,8 +77,11 @@ void main() {
     }
   }
 
-  VoidCallback? continueAction(WidgetTester tester) =>
-      tester.widget<AmansiButton>(find.widgetWithText(AmansiButton, 'Continuer')).onPressed;
+  Future<void> expectHeldBack(WidgetTester tester) async {
+    await tester.tap(find.text('Continuer'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RegistrationPasswordScreen), findsNothing);
+  }
 
   Future<void> goToPassword(WidgetTester tester) async {
     await tester.tap(find.text('Continuer'));
@@ -98,11 +99,9 @@ void main() {
   testWidgets('a restaurant registers from the phone and waits for the answer', (tester) async {
     await openForm(tester);
     expect(find.byType(RestaurantApplicationScreen), findsOneWidget);
-    expect(continueAction(tester), isNull);
 
     await fillForm(tester);
     expect(find.text('Ajouté'), findsNWidgets(3));
-    expect(continueAction(tester), isNotNull);
     await goToPassword(tester);
     await tester.tap(find.byType(Checkbox));
     await send(tester, 'Envoyer ma candidature');
@@ -119,6 +118,9 @@ void main() {
     final (address, accessToken) = app.registration.addresses.single;
     expect(accessToken, 'registered');
     expect(address.latitude, FixedLocationService.position.latitude);
+    expect(address.name, 'Badalabougou');
+    expect(address.address, isNotEmpty);
+    expect(address.province, isNotEmpty);
     expect(app.tokens.accessToken, 'registered');
     expect(find.byType(BusinessStatusScreen), findsOneWidget);
     expect(find.text('Candidature envoyée'), findsOneWidget);
@@ -175,7 +177,36 @@ void main() {
     await tester.pump();
 
     expect(find.text('Adresse e-mail incorrecte'), findsOneWidget);
-    expect(continueAction(tester), isNull);
+    await expectHeldBack(tester);
+  });
+
+  testWidgets('continuing with an empty form says what is missing everywhere', (tester) async {
+    await openForm(tester);
+    expect(find.text('Champ obligatoire'), findsNothing);
+
+    await expectHeldBack(tester);
+
+    expect(find.text('Champ obligatoire'), findsNWidgets(6));
+    expect(find.text('Choix obligatoire'), findsNWidgets(3));
+    expect(find.text('Document obligatoire, à ajouter'), findsNWidgets(3));
+
+    await fillForm(tester);
+    expect(find.text('Champ obligatoire'), findsNothing);
+    expect(find.text('Choix obligatoire'), findsNothing);
+    expect(find.text('Document obligatoire, à ajouter'), findsNothing);
+    await tester.tap(find.text('Continuer'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RegistrationPasswordScreen), findsOneWidget);
+  });
+
+  testWidgets('an owner name written in figures is refused', (tester) async {
+    await openForm(tester);
+    await fillForm(tester);
+    await write(tester, 'Nom complet du propriétaire', '70000001');
+    await tester.pump();
+
+    await expectHeldBack(tester);
+    expect(find.text('Écrivez le nom en lettres'), findsOneWidget);
   });
 
   testWidgets('files that are too heavy are refused', (tester) async {
@@ -224,7 +255,7 @@ void main() {
     expect(find.widgetWithText(AmansiFilterChip, 'Pizza'), findsOneWidget);
   });
 
-  testWidgets('searching a place gives the position, the street and the city', (tester) async {
+  testWidgets('searching a place gives the position, the neighbourhood and the city', (tester) async {
     await openForm(tester);
     await tester.tap(find.text('Rechercher votre adresse sur la carte'));
     await tester.pumpAndSettle();
@@ -235,7 +266,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Position choisie'), findsOneWidget);
-    expect(find.text('Rue 12, Badalabougou'), findsOneWidget);
+    expect(find.text('Badalabougou'), findsOneWidget);
     expect(find.text('Bamako'), findsOneWidget);
   });
 
@@ -249,6 +280,6 @@ void main() {
 
     expect(find.text('Fermé'), findsNWidgets(7));
     expect(find.text('Choisissez au moins un jour ouvert'), findsOneWidget);
-    expect(continueAction(tester), isNull);
+    await expectHeldBack(tester);
   });
 }

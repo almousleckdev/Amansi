@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:amansi_application_form/amansi_application_form.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_location_picker/amansi_location_picker.dart';
 import 'package:flutter/widgets.dart';
@@ -23,17 +24,13 @@ class RegistrationDraft extends ChangeNotifier {
   }
 
   static const maximumUploadBytes = 14 * 1024 * 1024;
-  static const _shortestName = 2;
-  static const _shortestAddress = 3;
 
   final displayName = TextEditingController();
   final legalName = TextEditingController();
   final TextEditingController phone;
   final email = TextEditingController();
-  final locationName = TextEditingController();
-  final address = TextEditingController();
+  final neighborhood = TextEditingController();
   final city = TextEditingController();
-  final province = TextEditingController();
   final ownerName = TextEditingController();
   final openingWeek = OpeningWeekDraft(OpeningDay.wholeWeek);
 
@@ -42,19 +39,12 @@ class RegistrationDraft extends ChangeNotifier {
   Set<String> _otherCategoryIds = const {};
   OwnerIdType? _ownerIdType;
   LatLng? _position;
+  String? _street;
+  String? _region;
   Map<RegistrationDocument, String> _documents = const {};
+  bool _problemsShown = false;
 
-  List<TextEditingController> get _fields => [
-    displayName,
-    legalName,
-    phone,
-    email,
-    locationName,
-    address,
-    city,
-    province,
-    ownerName,
-  ];
+  List<TextEditingController> get _fields => [displayName, legalName, phone, email, neighborhood, city, ownerName];
 
   BusinessType? get type => _type;
   BusinessCategory? get category => _category;
@@ -63,18 +53,15 @@ class RegistrationDraft extends ChangeNotifier {
   LatLng? get position => _position;
   Map<RegistrationDocument, String> get documents => _documents;
 
+  bool get problemsShown => _problemsShown;
+
   bool get phoneIsWrong => phone.text.isNotEmpty && !isValidMaliPhoneDigits(phone.text);
 
   bool get emailIsWrong => email.text.trim().isNotEmpty && !isValidEmailAddress(email.text);
 
   bool get isComplete =>
-      _hasAtLeast(displayName, _shortestName) &&
-      _hasAtLeast(legalName, _shortestName) &&
-      _hasAtLeast(ownerName, _shortestName) &&
-      _hasAtLeast(address, _shortestAddress) &&
-      _hasAtLeast(locationName, 1) &&
-      _hasAtLeast(city, 1) &&
-      _hasAtLeast(province, 1) &&
+      [displayName, legalName, neighborhood, city].every((field) => ApplicationFieldChecks.isText(field.text)) &&
+      ApplicationFieldChecks.isPersonName(ownerName.text) &&
       isValidMaliPhoneDigits(phone.text) &&
       isValidEmailAddress(email.text) &&
       _type != null &&
@@ -84,7 +71,10 @@ class RegistrationDraft extends ChangeNotifier {
       openingWeek.isComplete &&
       RegistrationDocument.values.every((document) => !document.required || _documents.containsKey(document));
 
-  bool _hasAtLeast(TextEditingController field, int length) => field.text.trim().length >= length;
+  void showProblems() {
+    _problemsShown = true;
+    notifyListeners();
+  }
 
   static List<BusinessCategory> categoriesFor(BusinessType? type, List<BusinessCategory> categories) {
     final suited = categories.where((category) => type != null && category.suits(type)).toList();
@@ -127,7 +117,9 @@ class RegistrationDraft extends ChangeNotifier {
 
   void choosePlace(PickedLocation place) {
     _position = LatLng(latitude: place.latitude, longitude: place.longitude);
-    _fillIfEmpty(address, [?place.street, ?place.neighborhood].join(', '));
+    _street = place.street;
+    _region = place.region;
+    _fillIfEmpty(neighborhood, place.neighborhood ?? '');
     _fillIfEmpty(city, place.city ?? '');
     notifyListeners();
   }
@@ -145,6 +137,20 @@ class RegistrationDraft extends ChangeNotifier {
     return true;
   }
 
+  RestaurantAddress get addressToSend {
+    final typedNeighborhood = neighborhood.text.trim();
+    final typedCity = city.text.trim();
+    return RestaurantAddress(
+      name: typedNeighborhood,
+      address: [?_street, typedNeighborhood].join(', '),
+      city: typedCity,
+      province: _region ?? typedCity,
+      latitude: _position!.latitude,
+      longitude: _position!.longitude,
+      openingDays: openingWeek.days,
+    );
+  }
+
   RestaurantApplication toApplication() => RestaurantApplication(
     legalName: legalName.text.trim(),
     displayName: displayName.text.trim(),
@@ -156,15 +162,7 @@ class RegistrationDraft extends ChangeNotifier {
     ownerName: ownerName.text.trim(),
     ownerIdType: _ownerIdType!,
     documents: _documents,
-    address: RestaurantAddress(
-      name: locationName.text.trim(),
-      address: address.text.trim(),
-      city: city.text.trim(),
-      province: province.text.trim(),
-      latitude: _position!.latitude,
-      longitude: _position!.longitude,
-      openingDays: openingWeek.days,
-    ),
+    address: addressToSend,
   );
 
   @override

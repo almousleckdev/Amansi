@@ -85,7 +85,7 @@ void main() {
     expect(find.text('Resubmit application'), findsOneWidget);
   });
 
-  testWidgets('flags the missing document and keeps Resubmit disabled until it is uploaded', (tester) async {
+  testWidgets('flags the missing document and refuses to resubmit without it', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 3600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final documents = {..._allDocuments}..remove('NATIONAL_ID_BACK');
@@ -93,11 +93,12 @@ void main() {
     await _open(tester, repository);
 
     expect(find.text('Missing, please upload'), findsOneWidget);
-    final button = tester.widget<AmansiButton>(find.widgetWithText(AmansiButton, 'Resubmit application'));
-    expect(button.onPressed, isNull);
+    await tester.tap(find.text('Resubmit application'));
+    await tester.pumpAndSettle();
+    expect(repository.calls, isEmpty);
   });
 
-  testWidgets('uploading the missing document enables Resubmit', (tester) async {
+  testWidgets('uploading the missing document clears the problem', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 3600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final documents = {..._allDocuments}..remove('NATIONAL_ID_BACK');
@@ -128,8 +129,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Missing, please upload'), findsOneWidget);
-    final button = tester.widget<AmansiButton>(find.widgetWithText(AmansiButton, 'Resubmit application'));
-    expect(button.onPressed, isNull);
+    await tester.tap(find.text('Resubmit application'));
+    await tester.pumpAndSettle();
+    expect(repository.calls, isEmpty);
   });
 
   testWidgets('resubmitting saves every section and then submits the application', (tester) async {

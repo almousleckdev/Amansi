@@ -1,4 +1,3 @@
-import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/features/account/data/business_status.dart';
@@ -28,8 +27,6 @@ void main() {
     app.push.tapController.add(push);
     await tester.pumpAndSettle();
   }
-
-  int selectedTab(WidgetTester tester) => tester.widget<AmansiNavBar>(find.byType(AmansiNavBar)).currentIndex;
 
   testWidgets('a restaurant waiting for an answer is told at once that it was accepted', (tester) async {
     app.account.account = accountThatIs(BusinessStatus.pendingReview);
@@ -68,14 +65,6 @@ void main() {
 
     expect(find.byType(OrderDetailsScreen), findsOneWidget);
     expect(app.notifications.calls, contains('markRead:n-1'));
-  });
-
-  testWidgets('touching a message alert opens the messages', (tester) async {
-    await app.open(tester);
-
-    await tapAlert(tester, const PushTap(type: 'CHAT_MESSAGE', conversationId: 'c-1'));
-
-    expect(selectedTab(tester), 2);
   });
 
   testWidgets('touching a subscription alert opens the notifications', (tester) async {
