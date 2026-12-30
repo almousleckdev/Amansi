@@ -1,11 +1,5 @@
-import 'notification_page_dto.dart';
+import 'package:amansi_push/amansi_push.dart';
 
-abstract interface class NotificationsRepository {
-  Future<NotificationPageDto> page({int page = 0, int size = 20});
+import 'notification_type.dart';
 
-  Future<int> unreadCount();
-
-  Future<void> markRead(String notificationId);
-
-  Future<void> markAllRead();
-}
+typedef NotificationsRepository = NotificationInbox<NotificationType>;

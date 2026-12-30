@@ -145,7 +145,11 @@ void main() {
   testWidgets('a suspended restaurant stops ringing', (tester) async {
     app.orders.orders = [testOrder('NEW1')];
     await app.open(tester);
-    app.account.account = const VendorAccount(businessName: 'Chez Awa', status: BusinessStatus.suspended);
+    app.account.account = const VendorAccount(
+      staffId: 'awa',
+      businessName: 'Chez Awa',
+      status: BusinessStatus.suspended,
+    );
 
     leaveApp(tester);
     comeBack(tester);

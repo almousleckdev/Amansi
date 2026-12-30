@@ -65,6 +65,7 @@ MenuProductDto buildProduct({
   int price = 2500,
   List<OptionGroupDto> optionGroups = const [],
   List<String> images = const [],
+  MenuCategory? category,
 }) => MenuProductDto(
   id: id,
   name: name,
@@ -72,6 +73,7 @@ MenuProductDto buildProduct({
   price: xof(price),
   images: images,
   optionGroups: optionGroups,
+  category: category,
 );
 
 RestaurantMenuDto buildMenu({

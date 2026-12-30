@@ -6,6 +6,7 @@ import 'package:rider_app/app/rider_tab_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/features/notifications/data/notification_page_dto.dart';
+import 'package:rider_app/features/notifications/data/notification_type.dart';
 import 'package:rider_app/features/notifications/presentation/screens/notification_detail_screen.dart';
 import 'package:rider_app/features/notifications/presentation/screens/notifications_screen.dart';
 
@@ -36,6 +37,24 @@ void main() {
     expect(find.text('Vous êtes à jour.'), findsOneWidget);
   });
 
+  testWidgets('explains what Naddina decided about the account or a help request', (tester) async {
+    app.notifications.pages[0] = NotificationPageDto.fromJson(
+      notificationPageJson([
+        notificationJson(id: 'a', type: 'DRIVER_SUSPENDED', params: {'reason': 'Plaintes'}),
+        notificationJson(id: 'b', type: 'DRIVER_REACTIVATED', params: {}),
+        notificationJson(id: 'c', type: 'DRIVER_DEACTIVATED', params: {'reason': 'Fraude'}),
+        notificationJson(id: 'd', type: 'SUPPORT_REQUEST_RESOLVED', params: {'requestId': 'r-1'}),
+      ]),
+      NotificationType.tryParse,
+    );
+    await open(tester);
+
+    for (final text in ['Compte suspendu', 'Plaintes', 'Compte réactivé', 'Compte désactivé', 'Fraude']) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+    expect(find.text("Votre demande d'aide a été traitée."), findsOneWidget);
+  });
+
   testWidgets('describes each kind of notification with its details and how long ago it happened', (tester) async {
     app.notifications.pages[0] = NotificationPageDto.fromJson(
       notificationPageJson([
@@ -61,6 +80,7 @@ void main() {
         ),
         notificationJson(id: 'e', type: 'SOMETHING_NEW', params: {}, at: '2026-09-23T12:00:00Z'),
       ]),
+      NotificationType.tryParse,
     );
     await open(tester);
 
@@ -86,6 +106,7 @@ void main() {
         notificationJson(id: 'a', type: 'DELIVERY_ASSIGNED_BY_ADMIN', params: {'orderReference': 'AMS-9'}),
         notificationJson(id: 'b', type: 'DELIVERY_CODE_UNLOCKED', params: {'orderReference': 'AMS-9'}),
       ]),
+      NotificationType.tryParse,
     );
     await open(tester);
 
@@ -98,6 +119,7 @@ void main() {
   testWidgets('tells the driver when the app stopped sending the position and they were set offline', (tester) async {
     app.notifications.pages[0] = NotificationPageDto.fromJson(
       notificationPageJson([notificationJson(id: 'c', type: 'DRIVER_SET_OFFLINE', params: {})]),
+      NotificationType.tryParse,
     );
     await open(tester);
 
@@ -107,7 +129,10 @@ void main() {
 
   testWidgets('opening the screen marks everything as read', (tester) async {
     app.notifications.unread = 3;
-    app.notifications.pages[0] = NotificationPageDto.fromJson(notificationPageJson([notificationJson()]));
+    app.notifications.pages[0] = NotificationPageDto.fromJson(
+      notificationPageJson([notificationJson()]),
+      NotificationType.tryParse,
+    );
     await open(tester);
 
     expect(app.notifications.calls, contains('markAllRead'));
@@ -120,9 +145,11 @@ void main() {
       ..addAll([
         NotificationPageDto.fromJson(
           notificationPageJson([for (var i = 0; i < 20; i++) notificationJson(id: 'p$i')], size: 20, total: 25),
+          NotificationType.tryParse,
         ),
         NotificationPageDto.fromJson(
           notificationPageJson([for (var i = 0; i < 5; i++) notificationJson(id: 'q$i')], page: 1, size: 20, total: 25),
+          NotificationType.tryParse,
         ),
       ]);
     await open(tester);
@@ -136,7 +163,10 @@ void main() {
 
   testWidgets('English wording is available', (tester) async {
     final english = RiderTestApp(locale: const Locale('en'));
-    english.notifications.pages[0] = NotificationPageDto.fromJson(notificationPageJson([notificationJson()]));
+    english.notifications.pages[0] = NotificationPageDto.fromJson(
+      notificationPageJson([notificationJson()]),
+      NotificationType.tryParse,
+    );
     await english.pump(tester, const NotificationsScreen());
     await settle(tester);
 
@@ -172,6 +202,7 @@ void main() {
             params: {'orderReference': 'AMS-4587', 'amountMinorUnits': '1850', 'currency': 'XOF'},
           ),
         ]),
+        NotificationType.tryParse,
       );
       await open(tester);
       await tester.tap(find.text('Gain ajouté'));
@@ -211,6 +242,7 @@ void main() {
     testWidgets('only the unread ones carry the mark', (tester) async {
       app.notifications.pages[0] = NotificationPageDto.fromJson(
         notificationPageJson([notificationJson(id: 'a'), notificationJson(id: 'b', read: true)]),
+        NotificationType.tryParse,
       );
       await open(tester);
 

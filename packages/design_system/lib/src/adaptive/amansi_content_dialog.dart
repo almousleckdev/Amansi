@@ -27,6 +27,7 @@ Future<void> showAmansiContentDialog({required BuildContext context, required Wi
       surfaceTintColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: _dialogMargin, vertical: AmansiSpacing.xl),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_dialogRadius)),
+      clipBehavior: Clip.antiAlias,
       child: builder(dialogContext),
     ),
   );
@@ -39,11 +40,11 @@ class _DialogSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(color: AmansiColors.surface, borderRadius: BorderRadius.circular(_dialogRadius)),
-      child: DefaultTextStyle(
-        style: CupertinoTheme.of(context).textTheme.textStyle,
-        child: child,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(_dialogRadius),
+      child: ColoredBox(
+        color: AmansiColors.surface,
+        child: DefaultTextStyle(style: CupertinoTheme.of(context).textTheme.textStyle, child: child),
       ),
     );
   }

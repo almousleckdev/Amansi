@@ -16,8 +16,11 @@ import com.amansi.promotions.domain.OfferFilter;
 import com.amansi.promotions.domain.PromotionOwner;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -33,14 +36,19 @@ public class AdminCouponService {
     private final CouponRepository coupons;
     private final CampaignRepository campaigns;
     private final AdminActionAuditor auditor;
+    private final TransactionTemplate transaction;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     public AdminCouponService(
             @Qualifier("adminCouponRepository") CouponRepository coupons,
-            @Qualifier("adminCampaignRepository") CampaignRepository campaigns, AdminActionAuditor auditor, Clock clock) {
+            @Qualifier("adminCampaignRepository") CampaignRepository campaigns, AdminActionAuditor auditor,
+            @Qualifier("adminTransactionTemplate") TransactionTemplate transaction, ApplicationEventPublisher events, Clock clock) {
         this.coupons = coupons;
         this.campaigns = campaigns;
         this.auditor = auditor;
+        this.transaction = transaction;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -102,15 +110,26 @@ public class AdminCouponService {
 
     @RequiresPermission(Permission.PROMOTION_APPROVE)
     public Coupon approve(UUID id) {
-        return act(id, "COUPON_APPROVED", null, (coupon, now) -> coupon.approve(adminId(), now));
+        return review(id, "COUPON_APPROVED", null, (coupon, now) -> coupon.approve(adminId(), now));
     }
 
     @RequiresPermission(Permission.PROMOTION_APPROVE)
     public Coupon reject(UUID id, String reason) {
-        return act(id, "COUPON_REJECTED", reason, (coupon, now) -> coupon.reject(reason, now));
+        return review(id, "COUPON_REJECTED", reason, (coupon, now) -> coupon.reject(reason, now));
     }
 
-    private Coupon act(UUID id, String action, String detail, BiConsumer<Coupon, Instant> transition) {
+    private Coupon review(UUID id, String action, @Nullable String reason, BiConsumer<Coupon, Instant> transition) {
+        return transaction.execute(status -> {
+            var coupon = act(id, action, reason, transition);
+            if (coupon.businessId() != null) {
+                events.publishEvent(new VendorOfferReviewed(
+                    coupon.businessId(), VendorOfferKind.COUPON, coupon.code(), reason == null, reason));
+            }
+            return coupon;
+        });
+    }
+
+    private Coupon act(UUID id, String action, @Nullable String detail, BiConsumer<Coupon, Instant> transition) {
         var coupon = load(id);
         transition.accept(coupon, clock.instant());
         save(coupon);

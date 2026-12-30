@@ -3,9 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/restaurant/data/option_dto.dart';
 import 'package:user_app/features/restaurant/data/option_group_dto.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/item_sheet_body.dart';
-import 'package:user_app/features/restaurant/presentation/widgets/item_size_picker.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/more_from_vendor_row.dart';
-import 'package:user_app/features/restaurant/presentation/widgets/option_group_card.dart';
+import 'package:user_app/features/restaurant/presentation/widgets/option_group_chips.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/item_submission.dart';
 import 'package:user_app/features/reviews/data/rating_summary_dto.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
@@ -51,40 +50,25 @@ void main() {
     expect(find.textContaining('328'), findsOneWidget);
   });
 
-  testWidgets('a size-eligible group renders in the merged bar, not as an OptionGroupCard', (tester) async {
-    await tester.pumpWidget(
-      _host(
-        ItemSheetBody(
-          product: buildProduct(optionGroups: [buildSizeGroup()]),
-          actionLabel: (l10n, total) => total,
-          onSubmit: (_, _) async => const ItemSubmission.added(),
-        ),
-      ),
-    );
-    expect(find.byType(ItemSizePicker), findsOneWidget);
-    expect(find.byType(OptionGroupCard), findsNothing);
-  });
-
-  testWidgets('a non-size-eligible group still renders as an OptionGroupCard below the bar', (tester) async {
+  testWidgets('every option group is shown as chips, whatever its rule', (tester) async {
     final toppings = OptionGroupDto(
       id: 'toppings',
       name: 'Toppings',
-      required: true,
-      minSelections: 1,
-      maxSelections: 3,
+      required: false,
+      minSelections: 0,
+      maxSelections: 1,
       options: [OptionDto(id: 'cheese', name: 'Cheese', priceDelta: xof(100))],
     );
     await tester.pumpWidget(
       _host(
         ItemSheetBody(
-          product: buildProduct(optionGroups: [toppings]),
+          product: buildProduct(optionGroups: [buildSizeGroup(), toppings]),
           actionLabel: (l10n, total) => total,
           onSubmit: (_, _) async => const ItemSubmission.added(),
         ),
       ),
     );
-    expect(find.byType(ItemSizePicker), findsNothing);
-    expect(find.byType(OptionGroupCard), findsOneWidget);
+    expect(find.byType(OptionGroupChips), findsNWidgets(2));
     expect(find.text('Toppings'), findsOneWidget);
   });
 

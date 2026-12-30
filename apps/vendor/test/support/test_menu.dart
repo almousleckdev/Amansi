@@ -12,11 +12,12 @@ Dish testDish(
   String name, {
   int price = 3000,
   bool available = true,
+  String category = 'meals',
   List<DishPhoto> photos = const [],
   List<DishChoice> choices = const [],
 }) => Dish(
   id: name.toLowerCase(),
-  details: DishDetails(name: name, description: null, price: cfa(price), categoryId: 'meals'),
+  details: DishDetails(name: name, description: null, price: cfa(price), categoryId: category),
   available: available,
   photos: photos,
   choices: choices,

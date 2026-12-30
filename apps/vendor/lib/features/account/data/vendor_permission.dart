@@ -2,7 +2,13 @@ enum VendorPermission {
   orderUpdate('ORDER_UPDATE'),
   locationManage('LOCATION_MANAGE'),
   menuUpdate('MENU_UPDATE'),
-  menuAvailability('MENU_AVAILABILITY');
+  menuAvailability('MENU_AVAILABILITY'),
+  profileUpdate('PROFILE_UPDATE'),
+  staffRead('STAFF_READ'),
+  staffManage('STAFF_MANAGE'),
+  staffRoleAssign('STAFF_ROLE_ASSIGN'),
+  financeRead('FINANCE_READ'),
+  reviewRead('REVIEW_READ');
 
   const VendorPermission(this.apiName);
 

@@ -162,7 +162,7 @@ void main() {
   });
 
   testWidgets('a person who may only look has no buttons', (tester) async {
-    app.account.account = const VendorAccount(businessName: 'Chez Awa', status: BusinessStatus.active);
+    app.account.account = const VendorAccount(staffId: 'awa', businessName: 'Chez Awa', status: BusinessStatus.active);
     app.orders.orders = [testOrder('9XHB')];
     await app.open(tester);
     expect(find.byType(AmansiButton), findsNothing);
@@ -188,7 +188,11 @@ void main() {
     await tester.tap(find.text('9XHB'));
     await tester.pumpAndSettle();
 
-    app.account.account = const VendorAccount(businessName: 'Chez Awa', status: BusinessStatus.suspended);
+    app.account.account = const VendorAccount(
+      staffId: 'awa',
+      businessName: 'Chez Awa',
+      status: BusinessStatus.suspended,
+    );
     for (final state in [AppLifecycleState.inactive, AppLifecycleState.resumed]) {
       tester.binding.handleAppLifecycleStateChanged(state);
     }

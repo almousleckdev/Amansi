@@ -5,16 +5,24 @@ import '../../features/account/data/api_vendor_account_repository.dart';
 import '../../features/account/data/vendor_account_repository.dart';
 import '../../features/menu/data/api_menu_repository.dart';
 import '../../features/menu/data/menu_repository.dart';
+import '../../features/notifications/data/api_notifications_repository.dart';
+import '../../features/notifications/data/notifications_repository.dart';
 import '../../features/orders/data/api_order_repository.dart';
 import '../../features/orders/data/order_repository.dart';
 import '../../features/registration/data/api_registration_repository.dart';
 import '../../features/registration/data/registration_repository.dart';
+import '../../features/restaurant/data/api_business_profile_repository.dart';
+import '../../features/restaurant/data/api_day_figures_repository.dart';
 import '../../features/restaurant/data/api_location_repository.dart';
+import '../../features/restaurant/data/business_profile_repository.dart';
+import '../../features/restaurant/data/day_figures_repository.dart';
 import '../../features/restaurant/data/location_repository.dart';
 import '../../features/rider_tracking/data/api_order_rider_repository.dart';
 import '../../features/rider_tracking/data/order_rider_repository.dart';
 import '../../features/sign_in/data/api_vendor_auth_repository.dart';
 import '../../features/sign_in/data/vendor_auth_repository.dart';
+import '../../features/team/data/api_team_repository.dart';
+import '../../features/team/data/team_repository.dart';
 import '../session/session_controller.dart';
 import 'auth_token_store_provider.dart';
 import 'env_config_provider.dart';
@@ -44,9 +52,23 @@ final registrationRepositoryProvider = Provider<RegistrationRepository>(
 
 final orderRepositoryProvider = Provider<OrderRepository>((ref) => ApiOrderRepository(ref.watch(apiClientProvider)));
 
+final notificationsRepositoryProvider = Provider<NotificationsRepository>(
+  (ref) => ApiNotificationsRepository(ref.watch(apiClientProvider)),
+);
+
 final locationRepositoryProvider = Provider<LocationRepository>(
   (ref) => ApiLocationRepository(ref.watch(apiClientProvider)),
 );
+
+final businessProfileRepositoryProvider = Provider<BusinessProfileRepository>(
+  (ref) => ApiBusinessProfileRepository(ref.watch(apiClientProvider)),
+);
+
+final dayFiguresRepositoryProvider = Provider<DayFiguresRepository>(
+  (ref) => ApiDayFiguresRepository(ref.watch(apiClientProvider)),
+);
+
+final teamRepositoryProvider = Provider<TeamRepository>((ref) => ApiTeamRepository(ref.watch(apiClientProvider)));
 
 final menuRepositoryProvider = Provider<MenuRepository>((ref) => ApiMenuRepository(ref.watch(apiClientProvider)));
 

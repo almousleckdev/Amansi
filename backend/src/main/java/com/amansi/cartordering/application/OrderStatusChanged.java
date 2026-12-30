@@ -8,5 +8,6 @@ import java.util.UUID;
 
 @NamedInterface
 public record OrderStatusChanged(
-    UUID customerId, String reference, String businessName, OrderStatus status, @Nullable String reason) {
+    UUID customerId, @Nullable UUID orderId, String reference, String businessName, OrderStatus status,
+    @Nullable String reason) {
 }

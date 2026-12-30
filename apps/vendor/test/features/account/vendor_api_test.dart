@@ -34,7 +34,9 @@ void main() {
 
   test('the account carries the state of the restaurant', () async {
     server.nextResponse = {
+      'staffAccountId': 'awa',
       'businessDisplayName': 'Chez Awa',
+      'businessLogoUrl': 'https://photos.example/logo.jpg',
       'businessStatus': 'REJECTED',
       'businessRejectionReason': 'Pièce illisible',
       'businessCanResubmit': true,
@@ -45,6 +47,7 @@ void main() {
 
     final account = await ApiVendorAccountRepository(server.client).fetch();
 
+    expect((account.staffId, account.logoUrl), ('awa', 'https://photos.example/logo.jpg'));
     expect(account.status, BusinessStatus.rejected);
     expect(account.rejectionReason, 'Pièce illisible');
     expect(account.canResubmit, isTrue);

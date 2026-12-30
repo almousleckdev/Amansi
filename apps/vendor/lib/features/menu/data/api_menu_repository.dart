@@ -3,7 +3,6 @@ import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:dio/dio.dart';
 
 import 'dish.dart';
-import 'dish_category.dart';
 import 'dish_choice.dart';
 import 'dish_details.dart';
 import 'dish_photo.dart';
@@ -23,12 +22,13 @@ class ApiMenuRepository implements MenuRepository {
   Future<RestaurantMenu> fetch() async {
     final dishes = _list(_dishes, Dish.fromJson);
     final sections = _list(_sections, MenuSection.fromJson);
-    await Future.wait([dishes, sections]);
-    return RestaurantMenu(dishes: await dishes, sections: await sections);
+    final known = categories();
+    await Future.wait([dishes, sections, known]);
+    return RestaurantMenu(dishes: await dishes, sections: await sections, categories: await known);
   }
 
   @override
-  Future<List<DishCategory>> categories() => _list('/api/v1/product-categories', DishCategory.fromJson);
+  Future<List<MenuCategory>> categories() => _list('/api/v1/product-categories', MenuCategory.fromJson);
 
   Future<List<T>> _list<T>(String path, T Function(Map<String, dynamic> json) read) async {
     final response = await _client.get(path);

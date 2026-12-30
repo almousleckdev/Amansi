@@ -16,7 +16,11 @@ enum NotificationType {
   reviewReply('REVIEW_REPLY'),
   referralUnlocked('REFERRAL_UNLOCKED'),
   referralJoined('REFERRAL_JOINED'),
-  referralRewarded('REFERRAL_REWARDED');
+  referralRewarded('REFERRAL_REWARDED'),
+  orderCancelledNoAnswer('ORDER_CANCELLED_NO_ANSWER'),
+  riderChanged('RIDER_CHANGED'),
+  accountBlocked('CUSTOMER_BLOCKED'),
+  accountUnblocked('CUSTOMER_UNBLOCKED');
 
   const NotificationType(this.apiValue);
 

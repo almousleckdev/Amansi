@@ -2713,4 +2713,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seeAllReviewsAction => 'See all';
+
+  @override
+  String chosenOptionsLabel(String options) {
+    return 'Chosen: $options';
+  }
+
+  @override
+  String get closeAction => 'Close';
+
+  @override
+  String get notificationOrderNoAnswerTitle => 'Order cancelled';
+
+  @override
+  String notificationOrderNoAnswerBody(String restaurant, String reference) {
+    return '$restaurant did not answer order $reference. You will be refunded.';
+  }
+
+  @override
+  String get notificationRiderChangedTitle => 'Rider change';
+
+  @override
+  String notificationRiderChangedBody(String reference) {
+    return 'We are looking for another rider for order $reference.';
+  }
+
+  @override
+  String get notificationAccountBlockedTitle => 'Account blocked';
+
+  @override
+  String get notificationAccountUnblockedTitle => 'Account unblocked';
+
+  @override
+  String get notificationAccountUnblockedBody => 'You can order again.';
 }

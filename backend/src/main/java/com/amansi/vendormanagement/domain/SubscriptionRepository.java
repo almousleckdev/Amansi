@@ -24,6 +24,10 @@ public interface SubscriptionRepository {
 
     List<UUID> activeBusinessesDueBefore(Instant dueCutoff);
 
+    List<SubscriptionReminder> claimDueSoon(Instant now, Instant dueBy);
+
+    List<SubscriptionReminder> claimOverdue(Instant now, Instant dueAfter);
+
     Set<UUID> dueBefore(Collection<UUID> businessIds, Instant dueCutoff);
 
     Page<SubscriptionOverview> search(SubscriptionFilter filter, Instant now, SubscriptionPolicy policy, PageRequest pageRequest);

@@ -76,7 +76,7 @@ class PushTokenEndpointsIntegrationTests extends PostgresRedisIntegrationTest {
 
     private void acceptOrderOf(UUID account) {
         transaction.executeWithoutResult(status -> events.publishEvent(
-            new OrderStatusChanged(account, "AMS-1", "Chez Awa", OrderStatus.ACCEPTED, null)));
+            new OrderStatusChanged(account, UUID.randomUUID(), "AMS-1", "Chez Awa", OrderStatus.ACCEPTED, null)));
         waitUntil(() -> !inbox.pageOf(account, PageRequest.of(0, 20, 50)).items().isEmpty());
         pause();
     }

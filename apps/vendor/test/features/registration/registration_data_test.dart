@@ -5,7 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/features/registration/data/api_registration_repository.dart';
 import 'package:vendor_app/features/registration/data/business_type.dart';
-import 'package:vendor_app/features/registration/data/opening_day.dart';
+import 'package:vendor_app/features/restaurant/data/opening_day.dart';
 import 'package:vendor_app/features/registration/data/owner_id_type.dart';
 import 'package:vendor_app/features/registration/data/registration_document.dart';
 import 'package:vendor_app/features/registration/data/restaurant_address.dart';
@@ -145,12 +145,12 @@ void main() {
     });
 
     test('copies the hours of the first open day to the whole week', () {
-      draft
+      draft.openingWeek
         ..changeDay(const OpeningDay(weekday: DateTime.monday, isOpen: false))
         ..changeDay(const OpeningDay(weekday: DateTime.tuesday, opensAt: 600, closesAt: 60))
         ..copyFirstOpenDayToAll();
 
-      expect(draft.openingDays.every((day) => day.isOpen && day.opensAt == 600 && day.closesNextDay), isTrue);
+      expect(draft.openingWeek.days.every((day) => day.isOpen && day.opensAt == 600 && day.closesNextDay), isTrue);
     });
 
     test('a day that opens and closes at the same time is wrong unless it is closed', () {

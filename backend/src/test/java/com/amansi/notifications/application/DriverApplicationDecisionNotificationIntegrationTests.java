@@ -72,7 +72,8 @@ class DriverApplicationDecisionNotificationIntegrationTests extends PostgresRedi
     void setUp() {
         sender.reset();
         reviewer = new AdminTokens(roleRepository, adminUserRepository, passwordEncoder, tokenService, clock)
-            .bearerWith(Set.of(Permission.DRIVER_READ, Permission.DRIVER_APPROVE, Permission.DRIVER_REJECT));
+            .bearerWith(Set.of(Permission.DRIVER_READ, Permission.DRIVER_APPROVE, Permission.DRIVER_REJECT,
+                Permission.DRIVER_SUSPEND, Permission.DRIVER_REACTIVATE, Permission.DRIVER_DEACTIVATE));
         applicantId = submittedApplicant();
     }
 
@@ -143,6 +144,23 @@ class DriverApplicationDecisionNotificationIntegrationTests extends PostgresRedi
         });
         assertThat(sender.sent()).singleElement()
             .satisfies(sent -> assertThat(sent.message().body()).doesNotContain("Photo floue"));
+    }
+
+    @Test
+    void aRiderIsToldOfEachChangeMadeToTheirAccountWithTheReasonOnlyInTheApp() throws Exception {
+        registerApplicantPhone();
+        decide("approve", "{}");
+        decide("suspend", "{\"reason\":\"Plaintes\"}");
+        decide("reactivate", "{}");
+        decide("deactivate", "{\"reason\":\"Fraude\"}");
+
+        await(() -> sender.sent().size() >= 4);
+        assertThat(inbox()).extracting(Notification::type).containsExactlyInAnyOrder(
+            NotificationType.DRIVER_APPLICATION_APPROVED, NotificationType.DRIVER_SUSPENDED,
+            NotificationType.DRIVER_REACTIVATED, NotificationType.DRIVER_DEACTIVATED);
+        assertThat(inbox()).anySatisfy(item -> assertThat(item.params()).containsEntry("reason", "Plaintes"));
+        assertThat(sender.sent()).allSatisfy(sent ->
+            assertThat(sent.message().body()).doesNotContain("Plaintes").doesNotContain("Fraude"));
     }
 
     @Test

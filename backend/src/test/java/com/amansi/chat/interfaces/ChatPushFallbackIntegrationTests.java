@@ -108,6 +108,21 @@ class ChatPushFallbackIntegrationTests extends ChatTestBase {
     }
 
     @Test
+    void anOpenRestaurantPanelDoesNotSilenceTheRestaurantsPhone() throws Exception {
+        var manager = bearer(seed.staffAccount(businessId, "MANAGER"), com.amansi.identityinfrastructure.domain.ActorType.VENDOR_STAFF);
+        register("/api/v1/vendor/devices/push-token", vendor, "owner-browser", "WEB");
+        register("/api/v1/vendor/devices/push-token", manager, "manager-phone", "ANDROID");
+        presence.connected(Party.vendor(businessId), "panel-socket");
+
+        send(customer, withRestaurant, "Is it ready?");
+
+        await(() -> !pushesTo("manager-phone").isEmpty());
+        Thread.sleep(500);
+        assertThat(pushesTo("manager-phone")).hasSize(1);
+        assertThat(pushesTo("owner-browser")).isEmpty();
+    }
+
+    @Test
     void theRiderIsPushedWhenTheRestaurantWritesAfterAcceptance() throws Exception {
         assignRider();
         var riderChat = UUID.fromString(conversationWith(vendor, "RIDER").get("id").asText());

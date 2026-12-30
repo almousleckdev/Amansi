@@ -1,6 +1,6 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/features/menu/data/menu_filter.dart';
-import 'package:vendor_app/features/menu/data/menu_shelf.dart';
 import 'package:vendor_app/features/menu/data/restaurant_menu.dart';
 
 import '../../support/test_menu.dart';
@@ -21,9 +21,26 @@ void main() {
       [
         ('plats', ['attiéké', 'Yassa']),
         ('boissons', ['Bissap']),
-        (MenuShelf.withoutSectionId, ['Eau']),
+        (MenuShelf.unnamedId, ['Eau']),
       ].toString(),
     );
+  });
+
+  test('dishes in no section follow the platform order of their categories', () {
+    final menu = RestaurantMenu(
+      dishes: [
+        testDish('Bissap', category: 'drinks'),
+        testDish('Yassa'),
+        testDish('Ancien', category: 'retired'),
+      ],
+      sections: const [],
+      categories: const [
+        MenuCategory(id: 'meals', name: 'Plats'),
+        MenuCategory(id: 'drinks', name: 'Boissons'),
+      ],
+    );
+
+    expect(menu.shelves().map((shelf) => shelf.name), ['Plats', 'Boissons', null]);
   });
 
   test('filters and searches, and drops the sections left empty', () {

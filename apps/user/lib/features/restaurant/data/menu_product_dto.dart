@@ -10,6 +10,7 @@ class MenuProductDto {
     required this.price,
     required this.images,
     required this.optionGroups,
+    this.category,
   });
 
   factory MenuProductDto.fromJson(Map<String, dynamic> json) => MenuProductDto(
@@ -19,6 +20,10 @@ class MenuProductDto {
     price: MoneyDto.fromJson(json['price'] as Map<String, dynamic>),
     images: (json['images'] as List).cast<String>(),
     optionGroups: readObjectList(json['optionGroups'], OptionGroupDto.fromJson),
+    category: switch (json['category']) {
+      final Map<String, dynamic> category => MenuCategory.fromJson(category),
+      _ => null,
+    },
   );
 
   final String id;
@@ -27,6 +32,7 @@ class MenuProductDto {
   final MoneyDto price;
   final List<String> images;
   final List<OptionGroupDto> optionGroups;
+  final MenuCategory? category;
 
   String? get firstImageUrl => images.isEmpty ? null : images.first;
 }

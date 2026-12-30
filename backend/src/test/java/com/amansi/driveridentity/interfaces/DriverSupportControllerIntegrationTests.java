@@ -1,5 +1,8 @@
 package com.amansi.driveridentity.interfaces;
 
+import com.amansi.notifications.application.AccountNotificationService;
+import com.amansi.notifications.domain.NotificationType;
+import com.amansi.testsupport.AccountInbox;
 import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
@@ -27,6 +30,7 @@ import java.time.Duration;
 import java.util.Set;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -48,16 +52,19 @@ class DriverSupportControllerIntegrationTests extends PostgresRedisIntegrationTe
     @Autowired RoleRepository roleRepository;
     @Autowired AdminUserRepository adminUserRepository;
     @Autowired PasswordEncoder passwordEncoder;
+    @Autowired AccountNotificationService notifications;
     @Autowired Clock clock;
 
     AdminTokens adminTokens;
+    UUID driverId;
     String driver;
 
     @BeforeEach
     void setUp() {
         new StorefrontSeed(postgres.getJdbcUrl()).reset();
         adminTokens = new AdminTokens(roleRepository, adminUserRepository, passwordEncoder, tokenService, clock);
-        driver = bearer(UUID.randomUUID(), ActorType.DRIVER);
+        driverId = UUID.randomUUID();
+        driver = bearer(driverId, ActorType.DRIVER);
     }
 
     private String bearer(UUID id, ActorType type) {
@@ -134,6 +141,9 @@ class DriverSupportControllerIntegrationTests extends PostgresRedisIntegrationTe
             .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("RESOLVED"));
         mockMvc.perform(post(ADMIN + "/" + id + "/resolve").header("Authorization", manager))
             .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("SUPPORT_REQUEST_ALREADY_RESOLVED"));
+        var inbox = new AccountInbox(notifications, driverId);
+        inbox.whenAtLeast(1);
+        assertThat(inbox.typesAfterAPause()).containsExactly(NotificationType.SUPPORT_REQUEST_RESOLVED);
         mockMvc.perform(get(ADMIN).param("status", "OPEN").header("Authorization", reader))
             .andExpect(jsonPath("$.total").value(0));
         mockMvc.perform(get(ADMIN).header("Authorization", driver)).andExpect(status().isUnauthorized());

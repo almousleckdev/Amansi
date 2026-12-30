@@ -20,11 +20,15 @@ import 'package:vendor_app/core/session/session_controller.dart';
 import 'package:vendor_app/features/registration/presentation/registration_providers.dart';
 
 import 'fake_location_repository.dart';
+import 'fake_business_profile_repository.dart';
+import 'fake_day_figures_repository.dart';
 import 'fake_document_picker.dart';
 import 'fake_menu_repository.dart';
+import 'fake_notifications_repository.dart';
 import 'fake_order_repository.dart';
 import 'fake_order_rider_repository.dart';
 import 'fake_registration_repository.dart';
+import 'fake_team_repository.dart';
 import 'fake_vendor_account_repository.dart';
 import 'fake_vendor_auth_repository.dart';
 import 'fixed_location_service.dart';
@@ -40,6 +44,10 @@ class VendorTestApp {
   final FakeOrderRepository orders = FakeOrderRepository();
   final FakeMenuRepository menu = FakeMenuRepository();
   final FakeLocationRepository locations = FakeLocationRepository();
+  final FakeBusinessProfileRepository profile = FakeBusinessProfileRepository();
+  final FakeDayFiguresRepository figures = FakeDayFiguresRepository();
+  final FakeNotificationsRepository notifications = FakeNotificationsRepository();
+  final FakeTeamRepository team = FakeTeamRepository();
   final FakeOrderRiderRepository riders = FakeOrderRiderRepository();
   final FakeTopicConnection riderConnection = FakeTopicConnection();
   TrackingMapData? riderMap;
@@ -63,6 +71,10 @@ class VendorTestApp {
           orderRepositoryProvider.overrideWithValue(orders),
           menuRepositoryProvider.overrideWithValue(menu),
           locationRepositoryProvider.overrideWithValue(locations),
+          businessProfileRepositoryProvider.overrideWithValue(profile),
+          dayFiguresRepositoryProvider.overrideWithValue(figures),
+          notificationsRepositoryProvider.overrideWithValue(notifications),
+          teamRepositoryProvider.overrideWithValue(team),
           registrationRepositoryProvider.overrideWithValue(registration),
           documentPickerProvider.overrideWithValue(documents),
           deviceLocationProvider.overrideWithValue(FixedLocationService()),

@@ -10,6 +10,7 @@ import '../../features/feedback/data/feedback_repository.dart';
 import '../../features/footprint/data/footprint_repository.dart';
 import '../../features/home/data/category_repository.dart';
 import '../../features/home/data/storefront_repository.dart';
+import '../../features/notifications/data/api_notifications_repository.dart';
 import '../../features/notifications/data/notifications_repository.dart';
 import '../../features/orders/application/order_reorder_service.dart';
 import '../../features/orders/data/delivery_tracking_repository.dart';
@@ -109,7 +110,7 @@ final feedbackRepositoryProvider = Provider<FeedbackRepository>((ref) {
 });
 
 final notificationsRepositoryProvider = Provider<NotificationsRepository>((ref) {
-  return NotificationsRepository(ref.watch(apiClientProvider));
+  return ApiNotificationsRepository(ref.watch(apiClientProvider));
 });
 
 final promotionsRepositoryProvider = Provider<PromotionsRepository>((ref) {

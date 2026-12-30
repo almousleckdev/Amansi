@@ -1,17 +1,23 @@
 package com.amansi.notifications.application;
 
+import com.amansi.booking.application.BookingCancelledByCustomer;
 import com.amansi.booking.application.BookingRequested;
+import com.amansi.booking.application.BookingRevisedByCustomer;
 import com.amansi.cartordering.application.OrderCancelledByCustomer;
 import com.amansi.cartordering.application.OrderPaid;
 import com.amansi.notifications.domain.Notification;
 import com.amansi.notifications.domain.NotificationType;
 import com.amansi.reviews.application.ReviewReceived;
+import com.amansi.vendormanagement.application.SubscriptionDueSoon;
 import com.amansi.vendormanagement.application.SubscriptionLapsed;
+import com.amansi.vendormanagement.application.SubscriptionOverdue;
 import com.amansi.vendormanagement.application.SubscriptionPaymentRecorded;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
+import java.time.Instant;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -35,15 +41,28 @@ class VendorNotificationRecorder {
 
     @ApplicationModuleListener
     void on(OrderCancelledByCustomer event) {
-        record(event.businessId(), NotificationType.ORDER_CANCELLED_BY_CUSTOMER, Map.of(
-            "orderReference", event.reference(), "reason", event.reason()));
+        var params = new HashMap<String, String>();
+        params.put("orderReference", event.reference());
+        params.put("reason", event.reason());
+        if (event.orderId() != null) {
+            params.put("orderId", event.orderId().toString());
+        }
+        record(event.businessId(), NotificationType.ORDER_CANCELLED_BY_CUSTOMER, params);
     }
 
     @ApplicationModuleListener
     void on(BookingRequested event) {
-        record(event.businessId(), NotificationType.NEW_BOOKING_REQUEST, Map.of(
-            "locationName", event.locationName(), "startsAt", event.startsAt().toString(),
-            "partySize", Integer.toString(event.partySize())));
+        record(event.businessId(), NotificationType.NEW_BOOKING_REQUEST, bookingParams(event.locationName(), event.startsAt(), event.partySize()));
+    }
+
+    @ApplicationModuleListener
+    void on(BookingRevisedByCustomer event) {
+        record(event.businessId(), NotificationType.BOOKING_CHANGED_BY_CUSTOMER, bookingParams(event.locationName(), event.startsAt(), event.partySize()));
+    }
+
+    @ApplicationModuleListener
+    void on(BookingCancelledByCustomer event) {
+        record(event.businessId(), NotificationType.BOOKING_CANCELLED_BY_CUSTOMER, bookingParams(event.locationName(), event.startsAt(), event.partySize()));
     }
 
     @ApplicationModuleListener
@@ -59,6 +78,20 @@ class VendorNotificationRecorder {
     @ApplicationModuleListener
     void on(SubscriptionPaymentRecorded event) {
         record(event.businessId(), NotificationType.SUBSCRIPTION_PAYMENT_RECORDED, Map.of("months", Integer.toString(event.months())));
+    }
+
+    @ApplicationModuleListener
+    void on(SubscriptionDueSoon event) {
+        record(event.businessId(), NotificationType.SUBSCRIPTION_DUE_SOON, Map.of("dueAt", event.dueAt().toString()));
+    }
+
+    @ApplicationModuleListener
+    void on(SubscriptionOverdue event) {
+        record(event.businessId(), NotificationType.SUBSCRIPTION_OVERDUE, Map.of("suspendedAt", event.suspendedAt().toString()));
+    }
+
+    private static Map<String, String> bookingParams(String locationName, Instant startsAt, int partySize) {
+        return Map.of("locationName", locationName, "startsAt", startsAt.toString(), "partySize", Integer.toString(partySize));
     }
 
     private void record(UUID businessId, NotificationType type, Map<String, String> params) {

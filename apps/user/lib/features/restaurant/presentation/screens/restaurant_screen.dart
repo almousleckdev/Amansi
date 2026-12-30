@@ -19,12 +19,13 @@ import '../../application/restaurant_share_text.dart';
 import '../../data/menu_product_dto.dart';
 import '../../data/restaurant_menu_dto.dart';
 import '../actions/open_restaurant_chat.dart';
+import '../actions/submit_to_cart.dart';
 import '../providers/restaurant_menu_provider.dart';
 import '../widgets/cart_summary_bar.dart';
+import '../widgets/choose_options_dialog.dart';
 import '../widgets/item_sheet.dart';
 import '../widgets/menu_product_action.dart';
 import '../widgets/menu_section.dart';
-import '../widgets/pinned_overlay_sliver.dart';
 import '../widgets/restaurant_header.dart';
 import '../widgets/restaurant_hero.dart';
 import '../widgets/restaurant_hero_actions.dart';
@@ -45,8 +46,6 @@ class RestaurantScreen extends ConsumerStatefulWidget {
 }
 
 class _RestaurantScreenState extends ConsumerState<RestaurantScreen> with PeriodicRefresh<RestaurantScreen> {
-  static const _uncategorizedId = 'uncategorized';
-
   final ScrollController _pageController = ScrollController();
   _RestaurantTab _tab = _RestaurantTab.menu;
 
@@ -86,15 +85,25 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> with Period
   void _openItem(MenuProductDto product) =>
       showItemSheet(context: context, locationId: widget.locationId, product: product);
 
+  void _chooseOptions(MenuProductDto product) => ChooseOptionsDialog.show(
+    context,
+    product: product,
+    onSubmit: submitToCart(ref, locationId: widget.locationId, productId: product.id),
+  );
+
   void _share(StorefrontLocationDto location) {
     ref.read(externalActionsProvider).share(restaurantShareText(location));
   }
 
   List<MenuSection> _sections(RestaurantMenuDto menu, AppLocalizations l10n) => [
-    for (final group in menu.menuGroups)
-      if (group.products.isNotEmpty) MenuSection(id: group.id, title: group.name, products: group.products),
-    if (menu.uncategorized.isNotEmpty)
-      MenuSection(id: _uncategorizedId, title: l10n.uncategorizedGroupTitle, products: menu.uncategorized),
+    for (final shelf in arrangeMenu(
+      sections: [
+        for (final group in menu.menuGroups) MenuShelf(id: group.id, name: group.name, dishes: group.products),
+      ],
+      dishesWithoutSection: menu.uncategorized,
+      categoryOf: (product) => product.category,
+    ))
+      MenuSection(id: shelf.id, title: shelf.name ?? l10n.uncategorizedGroupTitle, products: shelf.dishes),
   ];
 
   @override
@@ -192,7 +201,7 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> with Period
                   key: ValueKey('menu-action-${product.id}'),
                   locationId: widget.locationId,
                   product: product,
-                  onChoose: () => _openItem(product),
+                  onChoose: () => _chooseOptions(product),
                 )
               : null,
         ),

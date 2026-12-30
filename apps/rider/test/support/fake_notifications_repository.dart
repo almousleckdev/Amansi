@@ -1,10 +1,13 @@
 import 'package:rider_app/features/notifications/data/notification_page_dto.dart';
+import 'package:rider_app/features/notifications/data/notification_type.dart';
 import 'package:rider_app/features/notifications/data/notifications_repository.dart';
 
 import 'dispatch_json.dart';
 
 class FakeNotificationsRepository implements NotificationsRepository {
-  final List<NotificationPageDto> pages = [NotificationPageDto.fromJson(notificationPageJson([]))];
+  final List<NotificationPageDto> pages = [
+    NotificationPageDto.fromJson(notificationPageJson([]), NotificationType.tryParse),
+  ];
   Duration markLatency = Duration.zero;
   Exception? markError;
   int unread = 0;

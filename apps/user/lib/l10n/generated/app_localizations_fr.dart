@@ -2732,4 +2732,38 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get seeAllReviewsAction => 'Voir tout';
+
+  @override
+  String chosenOptionsLabel(String options) {
+    return 'Choix : $options';
+  }
+
+  @override
+  String get closeAction => 'Fermer';
+
+  @override
+  String get notificationOrderNoAnswerTitle => 'Commande annulée';
+
+  @override
+  String notificationOrderNoAnswerBody(String restaurant, String reference) {
+    return '$restaurant n\'a pas répondu à la commande $reference. Vous serez remboursé.';
+  }
+
+  @override
+  String get notificationRiderChangedTitle => 'Changement de livreur';
+
+  @override
+  String notificationRiderChangedBody(String reference) {
+    return 'Nous cherchons un autre livreur pour la commande $reference.';
+  }
+
+  @override
+  String get notificationAccountBlockedTitle => 'Compte bloqué';
+
+  @override
+  String get notificationAccountUnblockedTitle => 'Compte débloqué';
+
+  @override
+  String get notificationAccountUnblockedBody =>
+      'Vous pouvez de nouveau commander.';
 }

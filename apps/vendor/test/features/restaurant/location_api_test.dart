@@ -1,27 +1,63 @@
 import 'package:amansi_network/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/features/restaurant/data/api_location_repository.dart';
-import 'package:vendor_app/features/restaurant/data/restaurant_location.dart';
+import 'package:vendor_app/features/restaurant/data/location_status.dart';
+import 'package:vendor_app/features/restaurant/data/opening_day.dart';
 
 void main() {
   late RecordingHttpAdapter server;
+  late ApiLocationRepository locations;
 
-  setUp(() => server = RecordingHttpAdapter());
-
-  test('only an open location is online', () {
-    for (final (status, online) in [('OPEN', true), ('CLOSED', false), ('TEMPORARILY_UNAVAILABLE', false)]) {
-      expect(RestaurantLocation.fromJson({'id': '1', 'name': 'Badala', 'status': status}).online, online);
-    }
+  setUp(() {
+    server = RecordingHttpAdapter();
+    locations = ApiLocationRepository(server.client);
   });
 
-  test('opening and closing call the location', () async {
-    final locations = ApiLocationRepository(server.client);
-    await locations.open('1');
-    await locations.close('1');
+  test('reads the state and fills the days that are not open', () async {
+    server.nextResponse = [
+      for (final status in ['OPEN', 'TEMPORARILY_UNAVAILABLE', 'CLOSED'])
+        {
+          'id': '1',
+          'name': 'Badala',
+          'status': status,
+          'openingHours': [
+            {'dayOfWeek': 'TUESDAY', 'opensAt': '09:30:00', 'closesAt': '01:00:00'},
+          ],
+        },
+    ];
+    final found = await locations.list();
+
+    expect(found.map((location) => location.status), LocationStatus.values);
+    expect(found.map((location) => location.online), [true, false, false]);
+    final week = found.first.openingDays;
+    expect(week, hasLength(7));
+    expect(week.where((day) => day.isOpen).single.weekday, DateTime.tuesday);
+    expect((week[1].opensAt, week[1].closesAt, week[1].closesNextDay), (570, 60, true));
+  });
+
+  test('each state has its own call', () async {
+    for (final status in LocationStatus.values) {
+      await locations.setStatus('1', status);
+    }
 
     expect(server.requests.map((request) => request.path), [
       '/api/v1/vendor/locations/1/open',
+      '/api/v1/vendor/locations/1/temporarily-unavailable',
       '/api/v1/vendor/locations/1/close',
     ]);
+  });
+
+  test('only the open days are sent', () async {
+    await locations.changeOpeningDays('1', [
+      OpeningDay.wholeWeek.first,
+      OpeningDay.wholeWeek.last.copyWith(isOpen: false),
+    ]);
+
+    expect((server.method, server.path), ('PUT', '/api/v1/vendor/locations/1/opening-hours'));
+    expect(server.body, {
+      'openingHours': [
+        {'dayOfWeek': 'MONDAY', 'opensAt': '08:00', 'closesAt': '22:00'},
+      ],
+    });
   });
 }

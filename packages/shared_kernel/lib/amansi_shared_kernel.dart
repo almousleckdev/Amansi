@@ -6,3 +6,6 @@ export 'src/money_dto.dart';
 export 'src/periodic_refresh.dart';
 export 'src/ticking_builder.dart';
 export 'src/delivery_status.dart';
+export 'src/arrange_menu.dart';
+export 'src/menu_category.dart';
+export 'src/menu_shelf.dart';

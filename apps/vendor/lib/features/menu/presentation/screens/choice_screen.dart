@@ -6,9 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_action_runner.dart';
 import '../../../../core/providers/network_providers.dart';
-import '../../../../core/widgets/action_button.dart';
-import '../../../../core/widgets/bottom_action_bar.dart';
-import '../../../../core/widgets/unsaved_changes_guard.dart';
+import '../../../../core/widgets/save_scaffold.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/dish.dart';
 import '../../data/dish_choice.dart';
@@ -74,43 +72,20 @@ class _ChoiceScreenState extends ConsumerState<ChoiceScreen> with ApiActionRunne
     final l10n = AppLocalizations.of(context);
     final choice = widget.choice;
     final choiceId = choice?.id;
-    return ListenableBuilder(
-      listenable: _draft,
-      builder: (context, _) => UnsavedChangesGuard(
-        hasChanges: _draft.hasChanges,
-        saving: busy,
-        child: Scaffold(
-          backgroundColor: AmansiColors.surfaceMuted,
-          appBar: AmansiAppBar(
-            title: choice?.name ?? l10n.newChoiceTitle,
-            actions: [
-              if (choice != null && choiceId != null)
-                AmansiIconButton(
-                  icon: AmansiIcons.delete,
-                  tooltip: l10n.removeChoiceAction,
-                  onPressed: busy ? null : () => _remove(choice, choiceId),
-                ),
-            ],
+    return SaveScaffold(
+      title: choice?.name ?? l10n.newChoiceTitle,
+      draft: _draft,
+      saving: busy,
+      onSave: _save,
+      actions: [
+        if (choice != null && choiceId != null)
+          AmansiIconButton(
+            icon: AmansiIcons.delete,
+            tooltip: l10n.removeChoiceAction,
+            onPressed: busy ? null : () => _remove(choice, choiceId),
           ),
-          body: AbsorbPointer(
-            absorbing: busy,
-            child: ListView(
-              padding: const EdgeInsets.all(AmansiSpacing.m),
-              children: [
-                ChoiceRuleSection(draft: _draft),
-                ChoiceOptionsSection(draft: _draft),
-              ],
-            ),
-          ),
-          bottomNavigationBar: BottomActionBar(
-            child: ActionButton(
-              label: l10n.saveAction,
-              loading: busy,
-              onPressed: _draft.isComplete && _draft.hasChanges ? _save : null,
-            ),
-          ),
-        ),
-      ),
+      ],
+      builder: (_) => [ChoiceRuleSection(draft: _draft), ChoiceOptionsSection(draft: _draft)],
     );
   }
 }

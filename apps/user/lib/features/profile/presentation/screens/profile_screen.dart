@@ -90,45 +90,45 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AmansiSpacing.s),
-            _ProfileSection(
+            AmansiFeatureSection(
               title: l10n.myFeaturesTitle,
               tiles: [
-                _ProfileFeatureTile(
+                AmansiFeatureTile(
                   icon: AmansiIcons.notifications,
                   label: l10n.notificationSettingsTitle,
                   onTap: () => _openSignedIn(context, ref, const NotificationSettingsScreen()),
                 ),
-                _ProfileFeatureTile(
+                AmansiFeatureTile(
                   icon: AmansiIcons.language,
                   label: l10n.languageScreenTitle,
                   onTap: () => pickLanguage(context, ref),
                 ),
-                _ProfileFeatureTile(
+                AmansiFeatureTile(
                   icon: AmansiIcons.place,
                   label: l10n.myAddressesTitle,
                   onTap: () => _openSignedIn(context, ref, const AddressListScreen()),
                 ),
-                _ProfileFeatureTile(
+                AmansiFeatureTile(
                   icon: AmansiIcons.history,
                   label: l10n.footprintTitle,
                   onTap: () => _openSignedIn(context, ref, const FootprintScreen()),
                 ),
-                _ProfileFeatureTile(
+                AmansiFeatureTile(
                   icon: AmansiIcons.tip,
                   label: l10n.tipHistoryTitle,
                   onTap: () => _openSignedIn(context, ref, const TipHistoryScreen()),
                 ),
-                _ProfileFeatureTile(
+                AmansiFeatureTile(
                   icon: AmansiIcons.review,
                   label: l10n.myReviewsTitle,
                   onTap: () => _openSignedIn(context, ref, const MyReviewsScreen()),
                 ),
-                _ProfileFeatureTile(
+                AmansiFeatureTile(
                   icon: AmansiIcons.favorite,
                   label: l10n.wishlistTitle,
                   onTap: () => _openSignedIn(context, ref, const WishlistScreen()),
                 ),
-                _ProfileFeatureTile(
+                AmansiFeatureTile(
                   icon: AmansiIcons.orders,
                   label: l10n.invoicesTitle,
                   onTap: () => _openSignedIn(context, ref, const InvoicesScreen()),
@@ -136,26 +136,26 @@ class ProfileScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: AmansiSpacing.m),
-            _ProfileSection(
+            AmansiFeatureSection(
               title: l10n.myServicesTitle,
               tiles: [
-                _ProfileFeatureTile(
+                AmansiFeatureTile(
                   icon: AmansiIcons.help,
                   label: l10n.helpFeedbackTitle,
                   onTap: () => _openSignedIn(context, ref, const FeedbackScreen()),
                 ),
-                _ProfileFeatureTile(
+                AmansiFeatureTile(
                   icon: AmansiIcons.support,
                   label: l10n.customerSupportTitle,
                   onTap: () => _open(context, const CustomerSupportScreen()),
                 ),
-                _ProfileFeatureTile(
+                AmansiFeatureTile(
                   icon: AmansiIcons.settings,
                   label: l10n.settingsTitle,
                   onTap: () => _open(context, const SettingsScreen()),
                 ),
                 if (signedIn)
-                  _ProfileFeatureTile(
+                  AmansiFeatureTile(
                     icon: AmansiIcons.delete,
                     label: l10n.deleteAccountAction,
                     color: AmansiColors.danger,
@@ -164,25 +164,25 @@ class ProfileScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: AmansiSpacing.m),
-            _ProfileSection(
+            AmansiFeatureSection(
               title: l10n.recommendationsTitle,
               tiles: [
-                _ProfileFeatureTile(
+                AmansiFeatureTile(
                   icon: AmansiIcons.personAdd,
                   label: l10n.inviteTitle,
                   onTap: () => _openSignedIn(context, ref, const InviteFriendsScreen()),
                 ),
-                _ProfileFeatureTile(
+                AmansiFeatureTile(
                   icon: AmansiIcons.storefront,
                   label: l10n.openShopTitle,
                   onTap: () => ref.read(appLinksProvider).openPage(context, '/apply/vendor'),
                 ),
-                _ProfileFeatureTile(
+                AmansiFeatureTile(
                   icon: AmansiIcons.rider,
                   label: l10n.joinRiderTitle,
                   onTap: () => ref.read(appLinksProvider).openPage(context, '/apply/rider'),
                 ),
-                _ProfileFeatureTile(
+                AmansiFeatureTile(
                   icon: AmansiIcons.partner,
                   label: l10n.partnerUpTitle,
                   onTap: () => ref.read(appLinksProvider).openPage(context, '/partner-up'),
@@ -202,72 +202,6 @@ class ProfileScreen extends ConsumerWidget {
             const SizedBox(height: AmansiSpacing.l),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _ProfileSection extends StatelessWidget {
-  const _ProfileSection({required this.title, required this.tiles});
-
-  final String title;
-  final List<_ProfileFeatureTile> tiles;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AmansiSpacing.m),
-      decoration: BoxDecoration(color: AmansiColors.surface, borderRadius: BorderRadius.circular(16)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-          const SizedBox(height: AmansiSpacing.m),
-          GridView.count(
-            crossAxisCount: 4,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: AmansiSpacing.m,
-            childAspectRatio: 0.85,
-            children: tiles,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ProfileFeatureTile extends StatelessWidget {
-  const _ProfileFeatureTile({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.color = AmansiColors.primary,
-  });
-
-  final AmansiIconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return AmansiTappable(
-      onTap: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AmansiIcon(icon, color: color, size: 26),
-          const SizedBox(height: AmansiSpacing.xs),
-          Text(
-            label,
-            style: TextStyle(fontSize: 12, color: color == AmansiColors.primary ? null : color),
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
       ),
     );
   }

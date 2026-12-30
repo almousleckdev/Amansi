@@ -59,6 +59,8 @@ public class BookingTransactions {
         } catch (DuplicateKeyException duplicate) {
             throw alreadyBooked();
         }
+        events.publishEvent(new BookingRevisedByCustomer(
+            booking.businessId(), booking.locationName(), booking.startsAt(), booking.partySize()));
         return booking;
     }
 
@@ -99,6 +101,8 @@ public class BookingTransactions {
         if (!repository.update(booking, previous)) {
             throw changedMeanwhile();
         }
+        events.publishEvent(new BookingCancelledByCustomer(
+            booking.businessId(), booking.locationName(), booking.startsAt(), booking.partySize()));
         return booking;
     }
 

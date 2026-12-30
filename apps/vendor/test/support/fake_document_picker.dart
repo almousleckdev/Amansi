@@ -9,6 +9,14 @@ class FakeDocumentPicker extends DocumentPathPicker {
   final Directory _folder;
   int bytes = 4;
   final List<bool> pdfAllowed = [];
+  final List<int> photoLimits = [];
+  int photosPicked = 1;
+
+  @override
+  Future<List<String>> pickPhotos(BuildContext context, {required int limit}) async {
+    photoLimits.add(limit);
+    return [for (var photo = 1; photo <= photosPicked; photo++) '${_folder.path}/${photoLimits.length}-$photo.jpg'];
+  }
 
   @override
   Future<String?> pick(BuildContext context, {bool allowPdf = true}) async {

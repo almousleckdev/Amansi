@@ -1,0 +1,142 @@
+import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_network/amansi_network.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:vendor_app/core/widgets/action_button.dart';
+import 'package:vendor_app/features/account/data/business_status.dart';
+import 'package:vendor_app/features/account/data/vendor_account.dart';
+import 'package:vendor_app/features/account/data/vendor_permission.dart';
+import 'package:vendor_app/features/orders/data/order_status.dart';
+import 'package:vendor_app/features/restaurant/data/day_figures.dart';
+import 'package:vendor_app/features/restaurant/data/location_status.dart';
+import 'package:vendor_app/features/restaurant/data/restaurant_location.dart';
+
+import '../../support/test_menu.dart' show cfa;
+import '../../support/test_orders.dart' show testOrder;
+import '../../support/vendor_test_app.dart';
+
+void main() {
+  late VendorTestApp app;
+  const bothPlatforms = TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.android});
+
+  setUp(() => app = VendorTestApp(signedIn: true)..now = DateTime.utc(2026, 12, 29, 12));
+
+  Future<void> tap(WidgetTester tester, Finder target) async {
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> open(WidgetTester tester) async {
+    await app.open(tester);
+    await tap(tester, find.text('Restaurant'));
+  }
+
+  Finder action(String label) => find.widgetWithText(ActionButton, label);
+
+  testWidgets('shows today in Mali time, the state and the closing time', (tester) async {
+    await open(tester);
+
+    expect(app.figures.days.first, DateTime.utc(2026, 12, 29, 12));
+    expect(find.textContaining('500 FCFA'), findsOneWidget);
+    expect(find.text('18'), findsOneWidget);
+    expect(find.text('4,6'), findsOneWidget);
+    expect(find.text('Ouvert aux commandes'), findsOneWidget);
+    expect(find.text('Fermeture à 22:00'), findsOneWidget);
+  }, variant: bothPlatforms);
+
+  testWidgets('a day without an order shows zero sales and no average', (tester) async {
+    app.figures
+      ..figures = DayFigures(sales: cfa(0), orders: 0, averageOrder: cfa(0))
+      ..rating = null;
+    await open(tester);
+
+    expect(find.text('0 FCFA'), findsOneWidget);
+    expect(find.text('–'), findsNWidgets(2));
+  });
+
+  testWidgets('missing figures say so, can be tried again and hide nothing else', (tester) async {
+    app.figures.salesFailure = const ApiException(kind: ApiErrorKind.network);
+    await open(tester);
+    expect(find.text('Ouvert aux commandes'), findsOneWidget);
+
+    app.figures.salesFailure = null;
+    await tap(tester, find.text('Chiffres indisponibles. Touchez pour réessayer.'));
+    expect(find.textContaining('500 FCFA'), findsOneWidget);
+  });
+
+  testWidgets('open but outside the opening hours is said plainly', (tester) async {
+    app.now = DateTime.utc(2026, 12, 29, 23);
+    await open(tester);
+
+    expect(find.text("Hors des horaires d'ouverture"), findsOneWidget);
+    expect(find.text('Ouvre mercredi à 08:00'), findsOneWidget);
+  });
+
+  testWidgets('pausing warns about the orders in the kitchen, then the restaurant resumes', (tester) async {
+    app.orders.orders = [
+      testOrder('0001', status: OrderStatus.accepted),
+      testOrder('0002', status: OrderStatus.preparing),
+      testOrder('0003', status: OrderStatus.preparing, locationName: 'ACI 2000'),
+    ];
+    await open(tester);
+    await tap(tester, find.text('Changer'));
+    expect(tester.widget<ActionButton>(action('Ouvrir')).onPressed, isNull);
+
+    await tap(tester, find.text('En pause'));
+    expect(find.text('Vos 2 commandes en cuisine continuent. Terminez-les normalement.'), findsOneWidget);
+    await tap(tester, action('Mettre en pause'));
+    expect(app.locations.changes, ['paused badalabougou']);
+    expect(find.text('En pause'), findsOneWidget);
+
+    await tap(tester, find.text('Commandes'));
+    expect(find.widgetWithText(AmansiOnlinePill, 'En pause'), findsOneWidget);
+
+    await tap(tester, find.text('Restaurant'));
+    await tap(tester, find.text('Changer'));
+    await tap(tester, find.text('Ouvert aux commandes'));
+    await tap(tester, action('Ouvrir'));
+    expect(app.locations.changes, ['paused badalabougou', 'open badalabougou']);
+  }, variant: bothPlatforms);
+
+  testWidgets('a closed restaurant is offered opening, not a pause', (tester) async {
+    app.locations.locations = const [RestaurantLocation(id: 'b', name: 'Badala', status: LocationStatus.closed)];
+    await open(tester);
+    await tap(tester, find.text('Changer'));
+
+    expect(find.text('En pause'), findsNothing);
+    expect(find.text('Ouvert aux commandes'), findsOneWidget);
+  });
+
+  testWidgets('the chosen location is the one that changes', (tester) async {
+    app.locations.locations = const [
+      RestaurantLocation(id: 'badala', name: 'Badala', status: LocationStatus.open),
+      RestaurantLocation(id: 'aci', name: 'ACI 2000', status: LocationStatus.open),
+    ];
+    await open(tester);
+    await tap(tester, find.text('Badala'));
+    await tap(tester, find.text('ACI 2000'));
+    await tap(tester, find.text('Changer'));
+    expect(find.text('Pour ACI 2000 seulement.'), findsOneWidget);
+    await tap(tester, find.text('Fermé aux commandes'));
+    await tap(tester, action('Fermer aux commandes'));
+
+    expect(app.locations.changes, ['closed aci']);
+  }, variant: bothPlatforms);
+
+  testWidgets('staff see the state, and neither figures nor settings', (tester) async {
+    app.account.account = const VendorAccount(
+      staffId: 'fanta',
+      businessName: 'Chez Awa',
+      status: BusinessStatus.active,
+      permissions: {VendorPermission.orderUpdate, VendorPermission.menuAvailability, VendorPermission.reviewRead},
+    );
+    await open(tester);
+
+    expect(find.text('Ouvert aux commandes'), findsOneWidget);
+    expect(find.text('Changer'), findsNothing);
+    expect(find.text('Ventes du jour'), findsNothing);
+    expect(find.text('Mon restaurant'), findsNothing);
+    expect(find.text('Se déconnecter'), findsOneWidget);
+    expect(app.figures.days, isEmpty);
+  });
+}

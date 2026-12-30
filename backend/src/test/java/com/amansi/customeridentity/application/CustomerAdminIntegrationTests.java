@@ -1,5 +1,8 @@
 package com.amansi.customeridentity.application;
 
+import com.amansi.testsupport.AccountInbox;
+import com.amansi.notifications.domain.NotificationType;
+import com.amansi.notifications.application.AccountNotificationService;
 import com.amansi.customeridentity.domain.CustomerAccount;
 import com.amansi.customeridentity.domain.CustomerAccountRepository;
 import com.amansi.customeridentity.domain.CustomerSignInMethod;
@@ -32,6 +35,9 @@ class CustomerAdminIntegrationTests extends PostgresRedisIntegrationTest {
     @Autowired
     CustomerAccountRepository repository;
 
+    @Autowired
+    AccountNotificationService notifications;
+
     @AfterEach
     void cleanUp() {
         AdminActorContext.clear();
@@ -53,6 +59,21 @@ class CustomerAdminIntegrationTests extends PostgresRedisIntegrationTest {
         assertThat(byPhone.items()).extracting(item -> item.phoneNumber()).containsExactly("+22376001001");
         assertThat(byPhone.items().get(0).signInMethods()).containsExactly(CustomerSignInMethod.PHONE);
         assertThat(google.items()).isNotEmpty().allMatch(item -> item.signInMethods().contains(CustomerSignInMethod.GOOGLE));
+    }
+
+    @Test
+    void aCustomerIsToldWhenTheirAccountIsBlockedAndUnblocked() {
+        var customer = repository.save(CustomerAccount.registerViaPhone(PhoneNumber.of("+22376009001"), Instant.now())).id();
+        AdminActorContext.set(new ResolvedAdminActor(
+            UUID.randomUUID(), Set.of(Permission.CUSTOMER_BLOCK, Permission.CUSTOMER_UNBLOCK)));
+
+        service.block(customer, "Fraude");
+        service.unblock(customer);
+
+        var inbox = new AccountInbox(notifications, customer);
+        inbox.whenAtLeast(2);
+        assertThat(inbox.types()).containsExactlyInAnyOrder(
+            NotificationType.CUSTOMER_BLOCKED, NotificationType.CUSTOMER_UNBLOCKED);
     }
 
     @Test

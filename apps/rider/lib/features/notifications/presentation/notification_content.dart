@@ -90,6 +90,30 @@ class NotificationContent {
         l10n.notificationApplicationRejectedTitle,
         params['reason'] ?? '',
       ),
+      NotificationType.accountSuspended => (
+        AmansiIcons.blocked,
+        AmansiColors.danger,
+        l10n.notificationAccountSuspendedTitle,
+        params['reason'] ?? '',
+      ),
+      NotificationType.accountReactivated => (
+        AmansiIcons.check,
+        AmansiColors.success,
+        l10n.notificationAccountReactivatedTitle,
+        l10n.notificationAccountReactivatedBody,
+      ),
+      NotificationType.accountDeactivated => (
+        AmansiIcons.blocked,
+        AmansiColors.danger,
+        l10n.notificationAccountDeactivatedTitle,
+        params['reason'] ?? '',
+      ),
+      NotificationType.supportRequestResolved => (
+        AmansiIcons.support,
+        AmansiColors.success,
+        l10n.notificationSupportResolvedTitle,
+        l10n.notificationSupportResolvedBody,
+      ),
       null => (AmansiIcons.notifications, AmansiColors.primary, l10n.notificationUnknownTitle, ''),
     };
     return NotificationContent(icon: icon, color: color, title: title, body: body, amount: amount, distance: distance);

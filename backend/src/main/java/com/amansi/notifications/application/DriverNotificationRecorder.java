@@ -8,6 +8,10 @@ import com.amansi.deliverydispatch.application.DeliveryOfferMade;
 import com.amansi.deliverydispatch.application.DriverSessionLapsed;
 import com.amansi.driveridentity.application.DriverApplicationApproved;
 import com.amansi.driveridentity.application.DriverApplicationRejected;
+import com.amansi.driveridentity.application.DriverDeactivated;
+import com.amansi.driveridentity.application.DriverReactivated;
+import com.amansi.driveridentity.application.DriverSupportRequestResolved;
+import com.amansi.driveridentity.application.DriverSuspended;
 import com.amansi.notifications.domain.Notification;
 import com.amansi.notifications.domain.NotificationType;
 import com.amansi.paymentscommission.application.TipReceived;
@@ -54,6 +58,26 @@ class DriverNotificationRecorder {
     @ApplicationModuleListener
     void on(DriverApplicationRejected event) {
         record(event.driverId(), NotificationType.DRIVER_APPLICATION_REJECTED, Map.of("reason", event.reason()));
+    }
+
+    @ApplicationModuleListener
+    void on(DriverSuspended event) {
+        record(event.driverId(), NotificationType.DRIVER_SUSPENDED, Map.of("reason", event.reason()));
+    }
+
+    @ApplicationModuleListener
+    void on(DriverReactivated event) {
+        record(event.driverId(), NotificationType.DRIVER_REACTIVATED, Map.of());
+    }
+
+    @ApplicationModuleListener
+    void on(DriverDeactivated event) {
+        record(event.driverId(), NotificationType.DRIVER_DEACTIVATED, Map.of("reason", event.reason()));
+    }
+
+    @ApplicationModuleListener
+    void on(DriverSupportRequestResolved event) {
+        record(event.driverId(), NotificationType.SUPPORT_REQUEST_RESOLVED, Map.of("requestId", event.requestId().toString()));
     }
 
     @ApplicationModuleListener

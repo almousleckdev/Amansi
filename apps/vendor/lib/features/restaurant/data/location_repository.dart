@@ -1,9 +1,11 @@
+import 'location_status.dart';
+import 'opening_day.dart';
 import 'restaurant_location.dart';
 
 abstract interface class LocationRepository {
   Future<List<RestaurantLocation>> list();
 
-  Future<void> open(String locationId);
+  Future<void> setStatus(String locationId, LocationStatus status);
 
-  Future<void> close(String locationId);
+  Future<void> changeOpeningDays(String locationId, List<OpeningDay> days);
 }

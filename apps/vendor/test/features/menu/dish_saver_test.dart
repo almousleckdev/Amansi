@@ -20,7 +20,7 @@ void main() {
     draft
       ..chooseCategory('meals')
       ..toggleSection('plats')
-      ..addPhoto('/one.jpg');
+      ..addPhotos(['/one.jpg']);
     menu.failures['join'] = const ApiException(kind: ApiErrorKind.network);
 
     await expectLater(DishSaver(menu).save(draft), throwsA(isA<ApiException>()));
@@ -56,7 +56,7 @@ void main() {
     final draft = DishDraft();
     addTearDown(draft.dispose);
     for (var index = 0; index < 8; index++) {
-      draft.addPhoto('/$index.jpg');
+      draft.addPhotos(['/$index.jpg']);
     }
     expect(draft.photoCount, 6);
     expect(draft.canAddPhoto, isFalse);

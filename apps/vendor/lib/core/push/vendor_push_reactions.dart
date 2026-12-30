@@ -8,6 +8,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/return_to_first_screen.dart';
 import '../../app/vendor_tab.dart';
 import '../../app/vendor_tab_provider.dart';
+import '../../features/account/data/business_status.dart';
+import '../../features/account/presentation/vendor_account_provider.dart';
+import '../../features/notifications/data/notification_type.dart';
+import '../../features/notifications/presentation/open_notifications.dart';
+import '../../features/notifications/presentation/providers/notification_list_controller.dart';
+import '../../features/notifications/presentation/providers/unread_count_provider.dart';
 import '../../features/orders/presentation/open_order_details.dart';
 import '../../features/orders/presentation/providers/order_board_provider.dart';
 import '../providers/network_providers.dart';
@@ -15,26 +21,50 @@ import '../providers/network_providers.dart';
 class VendorPushReactions {
   const VendorPushReactions({required this.context, required this.ref});
 
-  static const _aboutOrders = {RingStyle.newOrderType, 'ORDER_CANCELLED_BY_CUSTOMER'};
-
   final BuildContext context;
   final WidgetRef ref;
+
+  bool get _isWorking => ref.read(vendorAccountProvider).valueOrNull?.status == BusinessStatus.active;
 
   bool shouldDisplay(PushTap push) => push.type != RingStyle.newOrderType;
 
   void onArrival(PushTap push) {
-    if (_aboutOrders.contains(push.type)) unawaited(ref.read(orderBoardProvider.notifier).refresh());
+    final type = NotificationType.tryParse(push.type);
+    ref.invalidate(unreadCountProvider);
+    ref.invalidate(notificationListProvider);
+    if (type == null) return;
+    if (type.changesTheAccount) unawaited(ref.read(vendorAccountProvider.notifier).refreshQuietly());
+    if (type.isAboutAnOrder && _isWorking) unawaited(ref.read(orderBoardProvider.notifier).refresh());
   }
 
   void onTap(PushTap push) {
-    if (!context.mounted || !_aboutOrders.contains(push.type)) return;
+    if (!context.mounted) return;
     onArrival(push);
+    if (push.notificationId case final notificationId?) unawaited(_markRead(notificationId));
+    if (!_isWorking) return;
     returnToFirstScreen(context);
-    ref.read(vendorTabProvider.notifier).state = VendorTab.orders;
-    if (push.orderId case final orderId?) unawaited(_open(orderId));
+    if (push.conversationId != null) {
+      _show(VendorTab.messages);
+    } else if (NotificationType.tryParse(push.type)?.isAboutAnOrder ?? false) {
+      _show(VendorTab.orders);
+      if (push.orderId case final orderId?) unawaited(_openOrder(orderId));
+    } else {
+      openNotifications(context);
+    }
   }
 
-  Future<void> _open(String orderId) async {
+  void _show(VendorTab tab) => ref.read(vendorTabProvider.notifier).state = tab;
+
+  Future<void> _markRead(String notificationId) async {
+    try {
+      await ref.read(notificationsRepositoryProvider).markRead(notificationId);
+    } on ApiException {
+      return;
+    }
+    if (context.mounted) ref.invalidate(unreadCountProvider);
+  }
+
+  Future<void> _openOrder(String orderId) async {
     try {
       final order = await ref.read(orderRepositoryProvider).fetch(orderId);
       if (context.mounted) openOrderDetails(context, order);

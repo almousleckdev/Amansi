@@ -1,0 +1,132 @@
+import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_push/amansi_push.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:vendor_app/features/notifications/data/notification_type.dart';
+import 'package:vendor_app/features/notifications/presentation/screens/notification_detail_screen.dart';
+import 'package:vendor_app/features/orders/presentation/screens/order_details_screen.dart';
+
+import '../../support/test_orders.dart';
+import '../../support/vendor_test_app.dart';
+
+void main() {
+  late VendorTestApp app;
+
+  setUp(() => app = VendorTestApp(signedIn: true));
+
+  InboxNotification<NotificationType> notice(NotificationType? type, [Map<String, String> params = const {}]) =>
+      InboxNotification(
+        id: type?.name ?? 'unknown',
+        type: type,
+        params: params,
+        createdAt: noon.subtract(const Duration(minutes: 5)),
+        read: false,
+      );
+
+  Future<void> openList(WidgetTester tester) async {
+    await app.open(tester);
+    await tester.tap(find.text('Restaurant'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(AmansiNotificationBell));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the bell and the tab count what is unread, and opening the list clears it', (tester) async {
+    app.notifications
+      ..items = [
+        notice(NotificationType.riderAssigned, {'orderReference': 'AMS-1'}),
+      ]
+      ..unread = 2;
+    await app.open(tester);
+    await tester.tap(find.text('Restaurant'));
+    await tester.pumpAndSettle();
+    final badge = find.descendant(of: find.byKey(AmansiNotificationBell.badgeKey), matching: find.text('2'));
+    expect(badge, findsOneWidget);
+    expect(find.text('2'), findsNWidgets(2));
+
+    await tester.tap(find.byType(AmansiNotificationBell));
+    await tester.pumpAndSettle();
+    expect(find.text('Un livreur vient chercher la commande AMS-1.'), findsOneWidget);
+    expect(app.notifications.calls, contains('markAllRead'));
+
+    await tester.tap(find.byType(AmansiBackButton));
+    await tester.pumpAndSettle();
+    expect(badge, findsNothing);
+  });
+
+  testWidgets('every kind of notification has its own words', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(400, 4000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    app.notifications.items = [
+      for (final type in NotificationType.values)
+        notice(type, {
+          'orderReference': 'AMS-1',
+          'rating': '4',
+          'months': '1',
+          'dueAt': '2026-10-10T12:00:00Z',
+          'suspendedAt': '2026-10-13T12:00:00Z',
+          'offerName': 'Midi',
+        }),
+    ].take(20).toList();
+
+    await openList(tester);
+
+    final titles = tester.widgetList<AmansiNoticeTile>(find.byType(AmansiNoticeTile)).map((tile) => tile.title);
+    expect(titles, hasLength(20));
+    expect(titles.toSet(), hasLength(20));
+    expect(titles, isNot(contains('Nouvelle notification')));
+  });
+
+  testWidgets('a notification about an order opens that order', (tester) async {
+    app.orders.orders = [testOrder('NEW1')];
+    app.notifications.items = [
+      notice(NotificationType.riderAtRestaurant, {'orderReference': 'NEW1', 'orderId': 'id-NEW1'}),
+    ];
+    await openList(tester);
+
+    await tester.tap(find.text('Le livreur est là'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(OrderDetailsScreen), findsOneWidget);
+  });
+
+  testWidgets('any other notification opens its details with the reason', (tester) async {
+    app.notifications.items = [
+      notice(NotificationType.offerRejected, {'offerName': 'Midi', 'reason': 'Trop généreuse'}),
+    ];
+    await openList(tester);
+
+    await tester.tap(find.text('Offre refusée'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NotificationDetailScreen), findsOneWidget);
+    expect(find.text('Trop généreuse'), findsOneWidget);
+  });
+
+  testWidgets('an empty list and a notification from a newer version are both explained', (tester) async {
+    await openList(tester);
+    expect(find.text('Aucune notification pour le moment.'), findsOneWidget);
+
+    app.notifications.items = [notice(null)];
+    app.push.arrivalController.add(const PushTap(type: 'REVIEW_RECEIVED'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nouvelle notification'), findsOneWidget);
+  });
+
+  testWidgets('without network the list can be tried again', (tester) async {
+    app.notifications.failure = const ApiException(kind: ApiErrorKind.network);
+    await openList(tester);
+    expect(find.byType(AmansiErrorRetry), findsWidgets);
+
+    app.notifications
+      ..failure = null
+      ..items = [
+        notice(NotificationType.reviewReceived, {'rating': '5'}),
+      ];
+    await tester.tap(find.text('Réessayer').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Un client vous a donné 5 sur 5.'), findsOneWidget);
+  });
+}

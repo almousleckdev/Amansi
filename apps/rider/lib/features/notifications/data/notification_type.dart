@@ -9,7 +9,11 @@ enum NotificationType {
   deliveryCodeUnlocked('DELIVERY_CODE_UNLOCKED'),
   driverSetOffline('DRIVER_SET_OFFLINE'),
   applicationApproved('DRIVER_APPLICATION_APPROVED'),
-  applicationRejected('DRIVER_APPLICATION_REJECTED');
+  applicationRejected('DRIVER_APPLICATION_REJECTED'),
+  accountSuspended('DRIVER_SUSPENDED'),
+  accountReactivated('DRIVER_REACTIVATED'),
+  accountDeactivated('DRIVER_DEACTIVATED'),
+  supportRequestResolved('SUPPORT_REQUEST_RESOLVED');
 
   const NotificationType(this.apiValue);
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, CalendarCheck, CircleAlert, ShoppingBag, Star, Wallet } from "lucide-react";
+import { Bell, Bike, CalendarCheck, CalendarX, CircleAlert, PackageCheck, ShoppingBag, Star, Store, Tag, Wallet } from "lucide-react";
 import { describeNotification, formatNotificationTime } from "@/lib/notifications/presentation";
 import type { VendorNotification } from "@/lib/notifications/vendor-notification";
 import { cn } from "@/lib/utils";
@@ -11,6 +11,24 @@ const ICONS: Record<string, typeof Bell> = {
   REVIEW_RECEIVED: Star,
   SUBSCRIPTION_LAPSED: CircleAlert,
   SUBSCRIPTION_PAYMENT_RECORDED: Wallet,
+  ORDER_RIDER_ASSIGNED: Bike,
+  ORDER_RIDER_AT_RESTAURANT: Bike,
+  ORDER_HANDED_TO_RIDER: Bike,
+  ORDER_REACHED_CUSTOMER: PackageCheck,
+  ORDER_RIDER_LEFT: CircleAlert,
+  ORDER_RIDER_NOT_FOUND: CircleAlert,
+  ORDER_UNANSWERED: CircleAlert,
+  BOOKING_CHANGED_BY_CUSTOMER: CalendarCheck,
+  BOOKING_CANCELLED_BY_CUSTOMER: CalendarX,
+  SUBSCRIPTION_DUE_SOON: Wallet,
+  SUBSCRIPTION_OVERDUE: CircleAlert,
+  BUSINESS_APPROVED: Store,
+  BUSINESS_REJECTED: CircleAlert,
+  BUSINESS_SUSPENDED: CircleAlert,
+  BUSINESS_REACTIVATED: Store,
+  BUSINESS_DEACTIVATED: CircleAlert,
+  OFFER_APPROVED: Tag,
+  OFFER_REJECTED: CircleAlert,
 };
 
 type NotificationItemProps = {

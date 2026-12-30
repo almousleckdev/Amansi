@@ -20,7 +20,6 @@ import 'package:rider_app/features/dispatch/presentation/providers/location_prob
 import 'package:rider_app/features/dispatch/presentation/providers/location_problem_provider.dart';
 import 'package:rider_app/features/home/presentation/screens/home_screen.dart';
 import 'package:rider_app/features/home/presentation/widgets/chat_bell.dart';
-import 'package:rider_app/features/home/presentation/widgets/notification_bell.dart';
 
 import '../../support/dispatch_json.dart';
 import '../../support/fake_driver_map.dart';
@@ -419,15 +418,15 @@ void main() {
   testWidgets('the bell shows how many notifications are unread and opens them', (tester) async {
     await app.pump(tester, const HomeScreen());
     await settle(tester);
-    expect(find.byKey(NotificationBell.badgeKey), findsNothing);
+    expect(find.byKey(AmansiNotificationBell.badgeKey), findsNothing);
 
     final unread = RiderTestApp();
     unread.notifications.unread = 2;
     await unread.pump(tester, const HomeScreen());
     await settle(tester);
-    expect(find.descendant(of: find.byKey(NotificationBell.badgeKey), matching: find.text('2')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(AmansiNotificationBell.badgeKey), matching: find.text('2')), findsOneWidget);
 
-    await tester.tap(find.byType(NotificationBell));
+    await tester.tap(find.byType(AmansiNotificationBell));
     await settle(tester);
     await settle(tester);
 

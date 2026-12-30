@@ -15,8 +15,8 @@ class DishPhotosSection extends ConsumerWidget {
   final DishDraft draft;
 
   Future<void> _add(BuildContext context, WidgetRef ref) async {
-    final path = await ref.read(documentPickerProvider).pick(context, allowPdf: false);
-    if (path != null && context.mounted) draft.addPhoto(path);
+    final paths = await ref.read(documentPickerProvider).pickPhotos(context, limit: draft.photosLeft);
+    if (context.mounted) draft.addPhotos(paths);
   }
 
   @override

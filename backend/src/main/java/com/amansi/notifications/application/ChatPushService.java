@@ -22,15 +22,19 @@ public class ChatPushService {
     }
 
     public void newMessage(UUID recipientId, UUID conversationId) {
-        push(recipientId, NotificationType.CHAT_MESSAGE, conversationId);
+        dispatcher.push(notificationOf(recipientId, NotificationType.CHAT_MESSAGE, conversationId));
+    }
+
+    public void newMessageOnPhones(UUID recipientId, UUID conversationId) {
+        dispatcher.pushToPhones(notificationOf(recipientId, NotificationType.CHAT_MESSAGE, conversationId));
     }
 
     public void missedCall(UUID recipientId, UUID conversationId) {
-        push(recipientId, NotificationType.MISSED_CALL, conversationId);
+        dispatcher.push(notificationOf(recipientId, NotificationType.MISSED_CALL, conversationId));
     }
 
-    private void push(UUID recipientId, NotificationType type, UUID conversationId) {
-        dispatcher.push(Notification.create(
-            recipientId, type, Map.of("conversationId", conversationId.toString()), clock.instant()));
+    private Notification notificationOf(UUID recipientId, NotificationType type, UUID conversationId) {
+        return Notification.create(
+            recipientId, type, Map.of("conversationId", conversationId.toString()), clock.instant());
     }
 }

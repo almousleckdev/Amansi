@@ -1,8 +1,8 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'dart:async';
 
 import 'package:amansi_network/amansi_network.dart';
 import 'package:vendor_app/features/menu/data/dish.dart';
-import 'package:vendor_app/features/menu/data/dish_category.dart';
 import 'package:vendor_app/features/menu/data/dish_choice.dart';
 import 'package:vendor_app/features/menu/data/dish_details.dart';
 import 'package:vendor_app/features/menu/data/dish_photo.dart';
@@ -41,15 +41,15 @@ class FakeMenuRepository implements MenuRepository {
   Future<RestaurantMenu> fetch() async {
     fetches++;
     if (failures['fetch'] case final failure?) throw failure;
-    final menu = RestaurantMenu(dishes: dishes, sections: sections);
+    final menu = RestaurantMenu(dishes: dishes, sections: sections, categories: await categories());
     await fetchGate?.future;
     return menu;
   }
 
   @override
-  Future<List<DishCategory>> categories() async => const [
-    DishCategory(id: 'meals', name: 'Plats cuisinés'),
-    DishCategory(id: 'drinks', name: 'Jus'),
+  Future<List<MenuCategory>> categories() async => const [
+    MenuCategory(id: 'meals', name: 'Plats cuisinés'),
+    MenuCategory(id: 'drinks', name: 'Jus'),
   ];
 
   @override

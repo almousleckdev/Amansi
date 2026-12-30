@@ -460,5 +460,241 @@
   "leaveWithoutSavingTitle": "Leave without saving?",
   "leaveWithoutSavingMessage": "Your changes will be lost.",
   "leaveWithoutSavingAction": "Leave",
-  "keepEditingAction": "Keep editing"
+  "keepEditingAction": "Keep editing",
+  "statusPaused": "Paused",
+  "locationPaused": "{name}: paused",
+  "@locationPaused": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderingOpenTitle": "Open for orders",
+  "orderingOpenMessage": "Customers can order.",
+  "orderingClosesAt": "Closes at {time}",
+  "@orderingClosesAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "orderingOutsideTitle": "Outside opening hours",
+  "orderingOutsideMessage": "Customers cannot order.",
+  "orderingOpensAt": "Opens at {time}",
+  "@orderingOpensAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "orderingOpensOn": "Opens on {day} at {time}",
+  "@orderingOpensOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "orderingPausedMessage": "The kitchen is overloaded. Customers cannot order until you resume.",
+  "orderingClosedTitle": "Closed for orders",
+  "orderingClosedMessage": "Customers cannot order until you reopen.",
+  "orderingChangeAction": "Change",
+  "orderingSheetTitle": "Receive orders",
+  "orderingSheetMessage": "For {name} only.",
+  "@orderingSheetMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderingOpenAction": "Open",
+  "orderingPauseAction": "Pause",
+  "orderingCloseAction": "Close for orders",
+  "kitchenContinues": "{count, plural, =1{Your order in the kitchen continues. Finish it as usual.} other{Your {count} orders in the kitchen continue. Finish them as usual.}}",
+  "@kitchenContinues": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todaySales": "Today's sales",
+  "todayOrders": "orders",
+  "todayAverage": "average order",
+  "ratingCaption": "rating",
+  "figuresUnavailable": "Figures unavailable. Tap to try again.",
+  "myRestaurantTitle": "My restaurant",
+  "profileTitle": "Profile",
+  "hoursTitle": "Hours",
+  "teamTitle": "Team",
+  "hoursSavedMessage": "Hours saved",
+  "hoursFor": "Hours, {name}",
+  "@hoursFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profilePhotosTitle": "Photos",
+  "coverLabel": "Cover photo",
+  "replacePhotoAction": "Replace the photo",
+  "photoSavedMessage": "Photo saved",
+  "photoRemovedMessage": "Photo removed",
+  "profileDetailsTitle": "Information for customers",
+  "displayNameLabel": "Name shown to customers",
+  "businessDescriptionLabel": "Description (optional)",
+  "businessDescriptionHint": "E.g. Home-made Malian food",
+  "businessPhoneLabel": "Restaurant phone",
+  "businessEmailLabel": "Restaurant email",
+  "legalNameLabel": "Legal business name",
+  "profileSavedMessage": "Profile saved",
+  "ownerRole": "Owner",
+  "managerRole": "Manager",
+  "staffRole": "Staff",
+  "managerRoleMessage": "Manages the menu, hours, profile and staff.",
+  "staffRoleMessage": "Sees the menu, handles orders and marks a dish sold out.",
+  "memberSelf": "{role}, you",
+  "@memberSelf": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "memberInactive": "Deactivated",
+  "teamEmptyTitle": "Nobody yet",
+  "teamEmptyMessage": "Add a person to give them access to the restaurant.",
+  "addMemberAction": "Add a person",
+  "addMemberTitle": "Add a person",
+  "addMemberMessage": "Give them this temporary password. They will choose their own when they first sign in.",
+  "memberPhoneHint": "Phone number",
+  "temporaryPasswordHint": "Temporary password",
+  "memberAddedMessage": "Person added",
+  "memberPhoneTaken": "A restaurant account already exists for this number.",
+  "makeManagerAction": "Make manager",
+  "makeStaffAction": "Make staff",
+  "makeManagerTitle": "Make {phone} a manager?",
+  "@makeManagerTitle": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "makeStaffTitle": "Make {phone} staff?",
+  "@makeStaffTitle": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "resetPasswordAction": "New password",
+  "resetPasswordTitle": "New password",
+  "resetPasswordMessage": "For {phone}. Give them this temporary password. They will choose their own at the next sign-in.",
+  "@resetPasswordMessage": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordResetMessage": "Password changed",
+  "deactivateMemberAction": "Deactivate",
+  "deactivateMemberTitle": "Deactivate {phone}?",
+  "@deactivateMemberTitle": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "deactivateMemberMessage": "This person will lose access to the restaurant. You can reactivate them.",
+  "reactivateMemberAction": "Reactivate",
+  "reactivateMemberTitle": "Reactivate {phone}?",
+  "@reactivateMemberTitle": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "reactivateMemberMessage": "This person will have access to the restaurant again.",
+  "removeMemberAction": "Remove from the team",
+  "removeMemberTitle": "Remove {phone} from the team?",
+  "@removeMemberTitle": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "removeMemberMessage": "Their restaurant account will be deleted. This cannot be undone.",
+  "teamUpdatedMessage": "Team updated",
+  "teamChangedMessage": "This change is no longer possible. The list is up to date.",
+  "notificationsTitle": "Notifications",
+  "notificationsEmpty": "No notifications yet.",
+  "notificationDetailTitle": "Notification",
+  "notificationUnknownTitle": "New notification",
+  "notificationDateFact": "Date",
+  "notificationOrderFact": "Order",
+  "notificationPlaceFact": "Location",
+  "notificationTableFact": "Table booked for",
+  "notificationGuestsFact": "Guests",
+  "notificationNewOrderTitle": "New order",
+  "notificationNewOrderMessage": "Order {reference} is waiting for your answer.",
+  "notificationOrderCancelledByCustomerTitle": "Order cancelled",
+  "notificationOrderCancelledByCustomerMessage": "The customer cancelled order {reference}.",
+  "notificationRiderAssignedTitle": "Rider found",
+  "notificationRiderAssignedMessage": "A rider is coming to collect order {reference}.",
+  "notificationRiderAtRestaurantTitle": "The rider is here",
+  "notificationRiderAtRestaurantMessage": "They are waiting for order {reference}.",
+  "notificationOrderHandedToRiderTitle": "Order on its way",
+  "notificationOrderHandedToRiderMessage": "The rider collected order {reference}.",
+  "notificationOrderReachedCustomerTitle": "Order delivered",
+  "notificationOrderReachedCustomerMessage": "Order {reference} was delivered to the customer.",
+  "notificationRiderLeftTitle": "Rider unavailable",
+  "notificationRiderLeftMessage": "The rider gave up order {reference}. We are looking for another one.",
+  "notificationRiderNotFoundTitle": "No rider found",
+  "notificationRiderNotFoundMessage": "Order {reference} is waiting for a rider. Our team has been told.",
+  "notificationOrderUnansweredTitle": "Order cancelled without an answer",
+  "notificationOrderUnansweredMessage": "Order {reference} got no answer in time and was cancelled.",
+  "notificationBookingRequestedTitle": "New booking",
+  "notificationBookingRequestedMessage": "A customer wants to book a table.",
+  "notificationBookingChangedTitle": "Booking changed",
+  "notificationBookingChangedMessage": "A customer changed their booking. Please answer it.",
+  "notificationBookingCancelledTitle": "Booking cancelled",
+  "notificationBookingCancelledMessage": "A customer cancelled their booking.",
+  "notificationReviewReceivedTitle": "New review",
+  "notificationReviewReceivedMessage": "A customer rated you {rating} out of 5.",
+  "notificationSubscriptionDueSoonTitle": "Subscription due soon",
+  "notificationSubscriptionDueSoonMessage": "Your subscription is due by {date}.",
+  "notificationSubscriptionOverdueTitle": "Subscription payment due",
+  "notificationSubscriptionOverdueMessage": "Pay before {date} to avoid being suspended.",
+  "notificationSubscriptionLapsedTitle": "Subscription unpaid",
+  "notificationSubscriptionLapsedMessage": "Your restaurant is suspended until the subscription is paid.",
+  "notificationSubscriptionPaidTitle": "Payment received",
+  "notificationSubscriptionPaidMessage": "{months, plural, =1{One month was added} other{{months} months were added}} to your subscription.",
+  "notificationBusinessApprovedTitle": "Restaurant approved",
+  "notificationBusinessApprovedMessage": "Your restaurant can receive orders.",
+  "notificationBusinessRejectedTitle": "Application declined",
+  "notificationBusinessRejectedMessage": "Your application was not accepted.",
+  "notificationBusinessSuspendedTitle": "Restaurant suspended",
+  "notificationBusinessSuspendedMessage": "Customers no longer see your restaurant.",
+  "notificationBusinessReactivatedTitle": "Restaurant reactivated",
+  "notificationBusinessReactivatedMessage": "Customers can see your restaurant again.",
+  "notificationBusinessDeactivatedTitle": "Restaurant deactivated",
+  "notificationBusinessDeactivatedMessage": "Customers no longer see your restaurant.",
+  "notificationOfferApprovedTitle": "Offer approved",
+  "notificationOfferApprovedMessage": "Your offer \"{offer}\" was approved.",
+  "notificationOfferRejectedTitle": "Offer declined",
+  "notificationOfferRejectedMessage": "Your offer \"{offer}\" was not approved."
 }

@@ -115,7 +115,7 @@ void main() {
     });
 
     test('an unknown type does not break the list', () {
-      final notification = NotificationDto.fromJson(notificationJson(type: 'SOMETHING_NEW'));
+      final notification = NotificationDto.fromJson(notificationJson(type: 'SOMETHING_NEW'), NotificationType.tryParse);
 
       expect(notification.type, isNull);
       expect(NotificationType.tryParse('EARNING_ADDED'), NotificationType.earningAdded);
