@@ -9,7 +9,6 @@ import '../../../../core/widgets/async_value_when_keeping_data.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../core/widgets/refresh_or_explain.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../orders/presentation/widgets/orders_empty_view.dart';
 import '../../../restaurant/presentation/screens/restaurant_screen.dart';
 import '../../data/footprint_entry_dto.dart';
 import '../providers/footprint_list_controller.dart';
@@ -72,7 +71,11 @@ class FootprintScreen extends ConsumerWidget {
         data: (data) {
           if (data.items.isEmpty) {
             return Center(
-              child: OrdersEmptyView(title: l10n.footprintEmpty, message: l10n.footprintEmptyMessage),
+              child: AmansiEmptyState(
+                icon: AmansiIcons.orders,
+                title: l10n.footprintEmpty,
+                message: l10n.footprintEmptyMessage,
+              ),
             );
           }
           return NotificationListener<ScrollNotification>(

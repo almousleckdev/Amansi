@@ -1,3 +1,4 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_calls/testing.dart';
 import 'package:amansi_chat/testing.dart';
 import 'package:amansi_network/amansi_network.dart';
@@ -11,14 +12,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:rider_app/core/providers/app_foreground_provider.dart';
 import 'package:rider_app/core/providers/app_resume_provider.dart';
 import 'package:rider_app/core/providers/driver_map_builder_provider.dart';
 import 'package:rider_app/core/providers/external_actions_provider.dart';
 import 'package:rider_app/core/providers/location_service_provider.dart';
 import 'package:rider_app/core/providers/network_providers.dart';
 import 'package:rider_app/core/push/push_token_api_provider.dart';
-import 'package:rider_app/core/time/clock_provider.dart';
 import 'package:rider_app/l10n/generated/app_localizations.dart';
 
 import 'chat_test_overrides.dart';

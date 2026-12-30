@@ -24,5 +24,8 @@ class JdbcNotificationBusinessDataEraser implements NotificationBusinessDataEras
         jdbc.update(
             "delete from notifications.device_token where business_id = ?",
             businessId);
+        jdbc.update(
+            "delete from notifications.order_ring where business_id = ?",
+            businessId);
     }
 }

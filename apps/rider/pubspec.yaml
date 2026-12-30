@@ -20,6 +20,8 @@ dependencies:
     path: ../../packages/network
   amansi_external_links:
     path: ../../packages/external_links
+  amansi_shared_kernel:
+    path: ../../packages/shared_kernel
   amansi_sign_in:
     path: ../../packages/sign_in
   amansi_push:

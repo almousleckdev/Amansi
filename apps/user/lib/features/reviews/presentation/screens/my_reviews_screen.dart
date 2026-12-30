@@ -6,7 +6,6 @@ import '../../../../core/widgets/async_value_when_keeping_data.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../core/widgets/refresh_or_explain.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../orders/presentation/widgets/orders_empty_view.dart';
 import '../providers/my_reviews_provider.dart';
 import '../widgets/my_review_card.dart';
 
@@ -27,7 +26,11 @@ class MyReviewsScreen extends ConsumerWidget {
             data: (reviews) {
               if (reviews.isEmpty) {
                 return Center(
-                  child: OrdersEmptyView(title: l10n.myReviewsEmpty, message: l10n.myReviewsEmptyMessage),
+                  child: AmansiEmptyState(
+                    icon: AmansiIcons.orders,
+                    title: l10n.myReviewsEmpty,
+                    message: l10n.myReviewsEmptyMessage,
+                  ),
                 );
               }
               final now = DateTime.now();

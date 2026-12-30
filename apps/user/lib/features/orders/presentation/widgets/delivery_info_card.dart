@@ -1,9 +1,9 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/order_dto.dart';
-import '../formatting/clock_label.dart';
 import 'delivery_info_row.dart';
 
 class DeliveryInfoCard extends StatelessWidget {

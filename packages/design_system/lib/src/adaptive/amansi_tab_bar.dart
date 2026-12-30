@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import '../cards/amansi_count_badge.dart';
 import '../tokens/amansi_colors.dart';
 import '../tokens/amansi_spacing.dart';
 import 'amansi_platform.dart';
@@ -11,6 +12,7 @@ class AmansiTabBar extends StatelessWidget {
     required this.selectedIndex,
     required this.onChanged,
     this.selectedColor,
+    this.badgeCounts = const {},
   });
 
   static const _segmentThumb = CupertinoDynamicColor.withBrightness(
@@ -23,6 +25,21 @@ class AmansiTabBar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onChanged;
   final Color? selectedColor;
+  final Map<int, int> badgeCounts;
+
+  Widget _withBadge(int index, Widget label) {
+    final count = badgeCounts[index] ?? 0;
+    if (count == 0) return label;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Flexible(child: label),
+        const SizedBox(width: AmansiSpacing.xs),
+        AmansiCountBadge(count: count),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,11 +56,9 @@ class AmansiTabBar extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.xs / 2, vertical: AmansiSpacing.xs / 2),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(
-                  labels[i],
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 13),
+                child: _withBadge(
+                  i,
+                  Text(labels[i], maxLines: 2, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13)),
                 ),
               ),
             ),
@@ -56,6 +71,7 @@ class AmansiTabBar extends StatelessWidget {
           Expanded(
             child: _UnderlinedTab(
               label: labels[i],
+              decorate: (label) => _withBadge(i, label),
               selected: i == selectedIndex,
               underlineColor: selectedColor ?? AmansiColors.primary,
               onTap: () => onChanged(i),
@@ -67,9 +83,16 @@ class AmansiTabBar extends StatelessWidget {
 }
 
 class _UnderlinedTab extends StatelessWidget {
-  const _UnderlinedTab({required this.label, required this.selected, required this.underlineColor, required this.onTap});
+  const _UnderlinedTab({
+    required this.label,
+    required this.decorate,
+    required this.selected,
+    required this.underlineColor,
+    required this.onTap,
+  });
 
   final String label;
+  final Widget Function(Widget label) decorate;
   final bool selected;
   final Color underlineColor;
   final VoidCallback onTap;
@@ -82,22 +105,19 @@ class _UnderlinedTab extends StatelessWidget {
         key: selected ? AmansiTabBar.underlineKey : null,
         padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s),
         decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: selected ? underlineColor : AmansiColors.surfaceMuted,
-              width: 2,
-            ),
-          ),
+          border: Border(bottom: BorderSide(color: selected ? underlineColor : AmansiColors.surfaceMuted, width: 2)),
         ),
-        child: Text(
-          label,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            color: selected ? AmansiColors.primary : AmansiColors.textMuted,
+        child: decorate(
+          Text(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              color: selected ? AmansiColors.primary : AmansiColors.textMuted,
+            ),
           ),
         ),
       ),

@@ -1,4 +1,4 @@
-import '../../../core/money/money_dto.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 
 class DaySummaryDto {
   const DaySummaryDto({required this.deliveries, required this.earning, required this.onlineSeconds});

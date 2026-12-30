@@ -92,7 +92,7 @@ class OfferCard extends StatelessWidget {
               Text(l10n.estimatedEarning, style: const TextStyle(fontSize: 14, color: AmansiColors.textMuted)),
               const SizedBox(width: AmansiSpacing.m),
               Text(
-                offer.driverEarning.format(localeName),
+                offer.driverEarning.formatWithCode(localeName),
                 style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AmansiColors.success),
               ),
             ],

@@ -1,10 +1,10 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/money/money_dto.dart';
 import '../../../../core/network/api_error_localizer.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../core/widgets/rider_page.dart';
@@ -94,7 +94,7 @@ class _WithdrawalScreenState extends ConsumerState<WithdrawalScreen> {
                         children: [
                           Text(l10n.availableBalance, style: const TextStyle(color: AmansiColors.textMuted)),
                           Text(
-                            value.available.format(localeName),
+                            value.available.formatWithCode(localeName),
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w600,
@@ -147,7 +147,7 @@ class _WithdrawalScreenState extends ConsumerState<WithdrawalScreen> {
               ),
               const SizedBox(height: AmansiSpacing.xs),
               Text(
-                l10n.withdrawalMinimum(value.minimumWithdrawal.format(localeName)),
+                l10n.withdrawalMinimum(value.minimumWithdrawal.formatWithCode(localeName)),
                 style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted),
               ),
               const SizedBox(height: AmansiSpacing.l),

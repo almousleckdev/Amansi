@@ -1,4 +1,7 @@
 import 'package:amansi_network/testing.dart';
+import 'package:amansi_push/amansi_push.dart';
+import 'package:amansi_push/testing.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/app/app.dart';
@@ -6,9 +9,13 @@ import 'package:vendor_app/core/config/env_config.dart';
 import 'package:vendor_app/core/providers/env_config_provider.dart';
 import 'package:vendor_app/core/providers/link_opener_provider.dart';
 import 'package:vendor_app/core/providers/network_providers.dart';
+import 'package:vendor_app/core/push/push_registration_provider.dart';
+import 'package:vendor_app/core/session/session_controller.dart';
 
+import 'fake_order_repository.dart';
 import 'fake_vendor_account_repository.dart';
 import 'fake_vendor_auth_repository.dart';
+import 'test_orders.dart';
 
 class VendorTestApp {
   VendorTestApp({bool signedIn = false})
@@ -17,7 +24,13 @@ class VendorTestApp {
   final FakeAuthTokenStore tokens;
   final FakeVendorAuthRepository auth = FakeVendorAuthRepository();
   final FakeVendorAccountRepository account = FakeVendorAccountRepository();
+  final FakeOrderRepository orders = FakeOrderRepository();
+  final FakePushGateway push = FakePushGateway();
+  final FakePushTokenApi pushTokens = FakePushTokenApi();
+  final FakeAlertPresenter alerts = FakeAlertPresenter();
   final List<Uri> openedLinks = [];
+  DateTime now = noon;
+  bool inForeground = true;
 
   Future<void> open(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -27,6 +40,12 @@ class VendorTestApp {
           authTokenStoreProvider.overrideWithValue(tokens),
           vendorAuthRepositoryProvider.overrideWithValue(auth),
           vendorAccountRepositoryProvider.overrideWithValue(account),
+          orderRepositoryProvider.overrideWithValue(orders),
+          pushGatewayProvider.overrideWithValue(push),
+          alertPresenterProvider.overrideWithValue(alerts),
+          pushRegistrationProvider.overrideWithValue(PushRegistration(gateway: push, api: pushTokens)),
+          clockProvider.overrideWithValue(() => now),
+          appInForegroundProvider.overrideWithValue(() => inForeground),
           linkOpenerProvider.overrideWithValue((uri) async {
             openedLinks.add(uri);
             return true;
@@ -37,4 +56,7 @@ class VendorTestApp {
     );
     await tester.pumpAndSettle();
   }
+
+  void expireSession(WidgetTester tester) =>
+      ProviderScope.containerOf(tester.element(find.byType(VendorApp))).read(sessionProvider.notifier).expire();
 }

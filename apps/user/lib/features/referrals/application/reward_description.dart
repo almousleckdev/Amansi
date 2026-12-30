@@ -1,6 +1,6 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/money/money_dto.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
 class RewardDescription {

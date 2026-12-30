@@ -1,3 +1,4 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
@@ -7,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:user_app/core/providers/external_actions_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
-import 'package:user_app/core/time/clock_provider.dart';
 import 'package:user_app/features/referrals/data/referral_status.dart';
 import 'package:user_app/features/referrals/data/referred_by_dto.dart';
 import 'package:user_app/features/referrals/data/reward_state.dart';

@@ -143,4 +143,257 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get passwordNotSetMessage =>
       'This account has no password yet. Sign in with a code.';
+
+  @override
+  String get newOrdersTab => 'New';
+
+  @override
+  String kitchenTab(int count) {
+    return 'In the kitchen $count';
+  }
+
+  @override
+  String readyTab(int count) {
+    return 'Ready $count';
+  }
+
+  @override
+  String get historyTitle => 'History';
+
+  @override
+  String get newOrdersEmptyTitle => 'No new orders';
+
+  @override
+  String get newOrdersEmptyMessage => 'Paid orders arrive here.';
+
+  @override
+  String get kitchenEmptyTitle => 'Nothing in the kitchen';
+
+  @override
+  String get kitchenEmptyMessage => 'The orders you accept move here.';
+
+  @override
+  String get readyEmptyTitle => 'No order is ready';
+
+  @override
+  String get readyEmptyMessage => 'Finished orders wait for the rider here.';
+
+  @override
+  String get historyEmptyTitle => 'No finished orders';
+
+  @override
+  String get historyEmptyMessage =>
+      'Delivered, refused and cancelled orders stay here.';
+
+  @override
+  String get newOrderAlertTitle => 'New order';
+
+  @override
+  String get newOrderAlertMessage => 'You received a new order.';
+
+  @override
+  String get notificationsBlockedMessage =>
+      'Notifications are blocked, so orders do not ring. Allow them in the phone settings.';
+
+  @override
+  String get ordersOutdatedMessage =>
+      'Connection lost. New orders are not showing.';
+
+  @override
+  String get timeLeftCaption => 'left';
+
+  @override
+  String get minutesCaption => 'min';
+
+  @override
+  String get paidNow => 'Paid just now';
+
+  @override
+  String paidAgo(int minutes) {
+    return 'Paid $minutes min ago';
+  }
+
+  @override
+  String expectedAt(String time) {
+    return 'Expected at $time';
+  }
+
+  @override
+  String get notStarted => 'Accepted, not started';
+
+  @override
+  String get readyNow => 'Ready just now';
+
+  @override
+  String readySince(int minutes) {
+    return 'Ready for $minutes min';
+  }
+
+  @override
+  String readyAt(String time) {
+    return 'Ready at $time';
+  }
+
+  @override
+  String deliveredAt(String time) {
+    return 'Delivered at $time';
+  }
+
+  @override
+  String get lateLabel => 'Late';
+
+  @override
+  String get hurryLabel => 'Customer in a hurry';
+
+  @override
+  String get acceptAction => 'Accept';
+
+  @override
+  String acceptInAction(int minutes) {
+    return 'Accept, $minutes min';
+  }
+
+  @override
+  String get refuseAction => 'Refuse';
+
+  @override
+  String get startAction => 'Start preparing';
+
+  @override
+  String get markReadyAction => 'Order ready';
+
+  @override
+  String get cancelOrderAction => 'Cancel the order';
+
+  @override
+  String get orderAcceptedMessage => 'Order accepted';
+
+  @override
+  String get orderRefusedMessage => 'Order refused, the customer is refunded';
+
+  @override
+  String get orderStartedMessage => 'Preparation started';
+
+  @override
+  String get orderReadyMessage => 'Order ready';
+
+  @override
+  String get orderCancelledMessage =>
+      'Order cancelled, the customer is refunded';
+
+  @override
+  String get orderChangedMessage =>
+      'This order has just changed. The screen is up to date.';
+
+  @override
+  String get orderNoLongerWaiting => 'This order no longer needs an answer.';
+
+  @override
+  String get newOrderTitle => 'New order';
+
+  @override
+  String get preparationQuestion => 'Ready in how long?';
+
+  @override
+  String minutesOption(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String refuseTitle(String code) {
+    return 'Refuse order $code?';
+  }
+
+  @override
+  String cancelTitle(String code) {
+    return 'Cancel order $code?';
+  }
+
+  @override
+  String get refundNotice =>
+      'The customer sees your reason and is refunded in full.';
+
+  @override
+  String get soldOutReason => 'A dish is sold out';
+
+  @override
+  String get tooBusyReason => 'Too many orders right now';
+
+  @override
+  String get closingReason => 'We are about to close';
+
+  @override
+  String get otherReason => 'Another reason';
+
+  @override
+  String get messageToCustomer => 'Message to the customer';
+
+  @override
+  String get refuseAndRefundAction => 'Refuse and refund';
+
+  @override
+  String get cancelAndRefundAction => 'Cancel and refund';
+
+  @override
+  String get keepOrderAction => 'Keep the order';
+
+  @override
+  String orderTitle(String code) {
+    return 'Order $code';
+  }
+
+  @override
+  String get dishesTitle => 'Dishes';
+
+  @override
+  String get dishesTotal => 'Total for your dishes';
+
+  @override
+  String lineQuantity(int quantity) {
+    return '$quantity×';
+  }
+
+  @override
+  String get handoverTitle => 'Before handing over the bag';
+
+  @override
+  String handoverMessage(String code) {
+    return 'Check the number with the rider: $code.';
+  }
+
+  @override
+  String get deliveredTodayTitle => 'Delivered today';
+
+  @override
+  String get statusPlaced => 'Waiting for your answer';
+
+  @override
+  String get statusAccepted => 'Accepted';
+
+  @override
+  String get statusPreparing => 'Being prepared';
+
+  @override
+  String get statusReady => 'Ready';
+
+  @override
+  String get statusDelivered => 'Delivered';
+
+  @override
+  String get statusRejected => 'Refused';
+
+  @override
+  String get statusCancelled => 'Cancelled';
+
+  @override
+  String get referenceFact => 'Reference';
+
+  @override
+  String get paidFact => 'Paid';
+
+  @override
+  String get preparingFact => 'Preparation started';
+
+  @override
+  String get closeAction => 'Close';
 }

@@ -6,7 +6,6 @@ import '../../../../core/widgets/async_value_when_keeping_data.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../core/widgets/refresh_or_explain.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../orders/presentation/widgets/orders_empty_view.dart';
 import '../providers/tip_history_controller.dart';
 import '../widgets/tip_history_tile.dart';
 
@@ -29,7 +28,11 @@ class TipHistoryScreen extends ConsumerWidget {
             data: (state) {
               if (state.items.isEmpty) {
                 return Center(
-                  child: OrdersEmptyView(title: l10n.tipHistoryEmpty, message: l10n.tipHistoryEmptyMessage),
+                  child: AmansiEmptyState(
+                    icon: AmansiIcons.orders,
+                    title: l10n.tipHistoryEmpty,
+                    message: l10n.tipHistoryEmptyMessage,
+                  ),
                 );
               }
               return NotificationListener<ScrollNotification>(

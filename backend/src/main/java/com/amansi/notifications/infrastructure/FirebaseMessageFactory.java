@@ -91,6 +91,10 @@ final class FirebaseMessageFactory {
             aps.putCustomData("interruption-level", "time-sensitive");
         }
         var apns = ApnsConfig.builder().setAps(aps.build()).putHeader("apns-priority", "10");
+        var notificationId = message.data().get("notificationId");
+        if (ringing && notificationId != null) {
+            apns.putHeader("apns-collapse-id", notificationId);
+        }
         if (message.timeToLiveSeconds() > 0) {
             apns.putHeader("apns-expiration", Long.toString(Instant.now().getEpochSecond() + message.timeToLiveSeconds()));
         }

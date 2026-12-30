@@ -12,7 +12,6 @@ import '../providers/order_history_provider.dart';
 import '../screens/order_tracking_screen.dart';
 import 'order_history_actions.dart';
 import 'swipeable_order_card.dart';
-import 'orders_empty_view.dart';
 
 class OrderHistoryList extends ConsumerWidget {
   const OrderHistoryList({super.key});
@@ -28,7 +27,8 @@ class OrderHistoryList extends ConsumerWidget {
         final orders = page.items.where((order) => order.status != OrderStatus.pendingPayment).toList();
         if (orders.isEmpty) {
           return Center(
-            child: OrdersEmptyView(
+            child: AmansiEmptyState(
+              icon: AmansiIcons.orders,
               title: l10n.ordersEmptyTitle,
               message: l10n.ordersEmptyMessage,
               actionLabel: l10n.ordersEmptyAction,

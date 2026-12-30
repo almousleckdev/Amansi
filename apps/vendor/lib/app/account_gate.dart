@@ -11,6 +11,7 @@ import '../features/account/presentation/first_password_screen.dart';
 import '../features/account/presentation/vendor_account_provider.dart';
 import 'account_error_screen.dart';
 import 'loading_screen.dart';
+import 'return_to_first_screen.dart';
 import 'vendor_shell.dart';
 
 class AccountGate extends ConsumerStatefulWidget {
@@ -44,18 +45,26 @@ class _AccountGateState extends ConsumerState<AccountGate> {
     }
   }
 
+  bool _canWork(VendorAccount account) => account.status == BusinessStatus.active && !account.mustChangePassword;
+
   Widget _screenFor(VendorAccount account) {
     if (account.mustChangePassword) return const FirstPasswordScreen();
-    if (account.status == BusinessStatus.active) return const VendorShell();
+    if (_canWork(account)) return const VendorShell();
     return BusinessStatusScreen(account: account);
   }
 
   @override
-  Widget build(BuildContext context) => ref
-      .watch(vendorAccountProvider)
-      .when(
-        loading: () => const LoadingScreen(),
-        error: (error, _) => AccountErrorScreen(error: error, onRetry: () => ref.invalidate(vendorAccountProvider)),
-        data: _screenFor,
-      );
+  Widget build(BuildContext context) {
+    ref.listen(vendorAccountProvider, (_, account) {
+      final known = account.valueOrNull;
+      if (known != null && !_canWork(known)) returnToFirstScreen(context);
+    });
+    return ref
+        .watch(vendorAccountProvider)
+        .when(
+          loading: () => const LoadingScreen(),
+          error: (error, _) => AccountErrorScreen(error: error, onRetry: () => ref.invalidate(vendorAccountProvider)),
+          data: _screenFor,
+        );
+  }
 }

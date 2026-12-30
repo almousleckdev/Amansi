@@ -1,7 +1,7 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/money/money_dto.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/earnings_period.dart';
 
@@ -52,7 +52,7 @@ class EarningsHeroCard extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
-                    earning.format(localeName),
+                    earning.formatWithCode(localeName),
                     style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: AmansiColors.primary),
                   ),
                 ),
@@ -72,7 +72,7 @@ class EarningsHeroCard extends StatelessWidget {
                       const SizedBox(width: AmansiSpacing.xs),
                       Flexible(
                         child: Text(
-                          l10n.earningsTipsLabel(tips.format(localeName)),
+                          l10n.earningsTipsLabel(tips.formatWithCode(localeName)),
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: AmansiColors.textMuted),
                         ),

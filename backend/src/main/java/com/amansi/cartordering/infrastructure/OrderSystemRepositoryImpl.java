@@ -13,9 +13,11 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Repository
 class OrderSystemRepositoryImpl implements OrderSystemRepository {
@@ -80,6 +82,18 @@ class OrderSystemRepositoryImpl implements OrderSystemRepository {
             where status = 'PLACED' and paid_at < ?
             returning id
             """, UUID.class, Timestamp.from(now), Timestamp.from(now), Timestamp.from(paidBefore));
+    }
+
+    @Override
+    public Map<UUID, Instant> paymentTimesOfUnanswered(Set<UUID> orderIds) {
+        if (orderIds.isEmpty()) {
+            return Map.of();
+        }
+        return namedAdminJdbc.query(
+                "select id, paid_at from cartordering.orders where status = 'PLACED' and paid_at is not null and id in (:ids)",
+                new MapSqlParameterSource("ids", orderIds),
+                (rs, rowNum) -> Map.entry(rs.getObject("id", UUID.class), rs.getTimestamp("paid_at").toInstant()))
+            .stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     @Override

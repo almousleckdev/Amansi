@@ -1,7 +1,7 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_network/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/core/money/money_dto.dart';
 import 'package:user_app/features/checkout/data/checkout_request_dto.dart';
 import 'package:user_app/features/checkout/data/checkout_repository.dart';
 

@@ -1,8 +1,8 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/distance_format.dart';
-import '../../../../core/money/money_dto.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/delivery_dto.dart';
 import 'contact_icon_button.dart';
@@ -85,7 +85,7 @@ class NavigationPartyCard extends StatelessWidget {
                     ),
                     const SizedBox(height: AmansiSpacing.xs),
                     Text(
-                      '${l10n.itemsCount(delivery.itemCount)} · ${earning.format(localeName)}',
+                      '${l10n.itemsCount(delivery.itemCount)} · ${earning.formatWithCode(localeName)}',
                       style: const TextStyle(color: AmansiColors.textMuted),
                     ),
                   ],

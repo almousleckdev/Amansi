@@ -45,7 +45,10 @@ class HistoryEntryDetailsSheet extends StatelessWidget {
                 entry.delivery.minutes,
               ),
             ),
-            DeliveryDetailRow(label: l10n.deliveryDetailsEarning, value: entry.driverEarning.format(localeName)),
+            DeliveryDetailRow(
+              label: l10n.deliveryDetailsEarning,
+              value: entry.driverEarning.formatWithCode(localeName),
+            ),
             DeliveryDetailRow(label: l10n.deliveryDetailsAccepted, value: time.format(entry.assignedAt.toLocal())),
             if (ended != null) DeliveryDetailRow(label: l10n.deliveryDetailsEnded, value: time.format(ended.toLocal())),
             if (reason != null) DeliveryDetailRow(label: l10n.deliveryDetailsReason, value: reason),

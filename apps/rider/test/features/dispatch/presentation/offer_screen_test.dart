@@ -1,9 +1,9 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rider_app/core/time/clock_provider.dart';
 import 'package:rider_app/l10n/generated/app_localizations.dart';
 import 'package:rider_app/features/dispatch/data/offer_dto.dart';
 import 'package:rider_app/features/dispatch/presentation/screens/offer_screen.dart';

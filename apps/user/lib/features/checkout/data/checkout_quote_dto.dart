@@ -1,5 +1,5 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import '../../../core/money/discount_line_dto.dart';
-import '../../../core/money/money_dto.dart';
 import 'rejected_code_dto.dart';
 
 class CheckoutQuoteDto {

@@ -1,5 +1,5 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import '../../../core/json/json_list_reader.dart';
-import '../../../core/money/money_dto.dart';
 import 'option_group_dto.dart';
 
 class MenuProductDto {

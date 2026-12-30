@@ -3,17 +3,12 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Widget _harness(TargetPlatform platform, ValueChanged<int> onChanged, {int selected = 0}) =>
-    MaterialApp(
-      theme: ThemeData(platform: platform),
-      home: Scaffold(
-        body: AmansiTabBar(
-          labels: const ['Menu', 'Reviews', 'Info'],
-          selectedIndex: selected,
-          onChanged: onChanged,
-        ),
-      ),
-    );
+Widget _harness(TargetPlatform platform, ValueChanged<int> onChanged, {int selected = 0}) => MaterialApp(
+  theme: ThemeData(platform: platform),
+  home: Scaffold(
+    body: AmansiTabBar(labels: const ['Menu', 'Reviews', 'Info'], selectedIndex: selected, onChanged: onChanged),
+  ),
+);
 
 void main() {
   testWidgets('renders a Cupertino segmented control on iOS', (tester) async {
@@ -51,9 +46,7 @@ void main() {
   }
 
   for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
-    testWidgets('long labels fit on a narrow phone on $platform without overflowing', (
-      tester,
-    ) async {
+    testWidgets('long labels fit on a narrow phone on $platform without overflowing', (tester) async {
       tester.view.physicalSize = const Size(320, 640);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -74,9 +67,7 @@ void main() {
       expect(find.text('Toutes les commandes'), findsOneWidget);
     });
 
-    testWidgets('long labels wrap onto a second line instead of shrinking to fit on $platform', (
-      tester,
-    ) async {
+    testWidgets('long labels wrap onto a second line instead of shrinking to fit on $platform', (tester) async {
       tester.view.physicalSize = const Size(320, 640);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -101,16 +92,16 @@ void main() {
 
   testWidgets('the selected tab can be marked with the accent colour', (tester) async {
     Widget bar(TargetPlatform platform) => MaterialApp(
-          theme: ThemeData(platform: platform),
-          home: Scaffold(
-            body: AmansiTabBar(
-              labels: const ['Menu', 'Info'],
-              selectedIndex: 0,
-              selectedColor: AmansiColors.accent,
-              onChanged: (_) {},
-            ),
-          ),
-        );
+      theme: ThemeData(platform: platform),
+      home: Scaffold(
+        body: AmansiTabBar(
+          labels: const ['Menu', 'Info'],
+          selectedIndex: 0,
+          selectedColor: AmansiColors.accent,
+          onChanged: (_) {},
+        ),
+      ),
+    );
 
     await tester.pumpWidget(bar(TargetPlatform.android));
     final tab = tester.widget<Container>(find.byKey(AmansiTabBar.underlineKey));
@@ -123,4 +114,25 @@ void main() {
     );
     expect(control.thumbColor, AmansiColors.accent);
   });
+
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+    testWidgets('a tab counts what waits on $platform', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(platform: platform),
+          home: Scaffold(
+            body: AmansiTabBar(
+              labels: const ['New', 'Ready'],
+              badgeCounts: const {0: 3, 1: 0},
+              selectedIndex: 0,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.widget<AmansiCountBadge>(find.byType(AmansiCountBadge)).count, 3);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

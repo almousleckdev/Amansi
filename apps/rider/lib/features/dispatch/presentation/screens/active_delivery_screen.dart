@@ -24,7 +24,6 @@ import '../widgets/delivery_code_sheet.dart';
 import '../widgets/delivery_completed_content.dart';
 import '../widgets/delivery_details_sheet.dart';
 import '../widgets/delivery_route_map.dart';
-import '../widgets/give_up_reason_sheet.dart';
 import 'navigation_screen.dart';
 
 class ActiveDeliveryScreen extends ConsumerStatefulWidget {
@@ -35,6 +34,8 @@ class ActiveDeliveryScreen extends ConsumerStatefulWidget {
 }
 
 class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
+  static const _maxGiveUpReason = 200;
+
   static const _codeLockedCode = 'DELIVERY_CODE_LOCKED';
   static const _arrivalRefusedCodes = {'NOT_AT_DROPOFF', 'LOCATION_UNAVAILABLE'};
 
@@ -158,9 +159,14 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
   }
 
   Future<void> _giveUp() async {
+    final l10n = AppLocalizations.of(context);
     await showAmansiModalSheet<void>(
       context: context,
-      builder: (sheetContext) => GiveUpReasonSheet(
+      builder: (sheetContext) => AmansiReasonSheet(
+        title: l10n.giveUpReasonTitle,
+        hintText: l10n.giveUpReasonHint,
+        submitLabel: l10n.giveUpDeliveryAction,
+        maxLength: _maxGiveUpReason,
         onSubmit: (reason) async {
           try {
             _finishing = true;

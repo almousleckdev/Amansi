@@ -18,17 +18,22 @@ void main() {
     await open(tester);
 
     expect(tabLabels(tester), ['Commandes', 'Menu', 'Messages', 'Restaurant']);
-    expect(pageTitle('Commandes'), findsOneWidget);
+    expect(pageTitle('Chez Awa'), findsOneWidget);
   });
 
   testWidgets('each tab opens its own page', (tester) async {
     await open(tester);
 
-    for (final label in ['Menu', 'Messages', 'Restaurant', 'Commandes']) {
+    for (final (label, title) in [
+      ('Menu', 'Menu'),
+      ('Messages', 'Messages'),
+      ('Restaurant', 'Restaurant'),
+      ('Commandes', 'Chez Awa'),
+    ]) {
       await tester.tap(find.bySemanticsLabel(label).last);
       await tester.pumpAndSettle();
 
-      expect(pageTitle(label), findsOneWidget);
+      expect(pageTitle(title), findsOneWidget);
     }
   });
 

@@ -1,4 +1,4 @@
-import 'money_dto.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 
 class DiscountLineDto {
   const DiscountLineDto({required this.label, required this.target, required this.amount, this.source = 'PROMOTION'});

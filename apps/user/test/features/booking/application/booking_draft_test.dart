@@ -1,5 +1,5 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/core/money/money_dto.dart';
 import 'package:user_app/features/booking/application/draft_dish.dart';
 import 'package:user_app/features/booking/application/booking_draft.dart';
 import 'package:user_app/features/booking/data/occasion.dart';

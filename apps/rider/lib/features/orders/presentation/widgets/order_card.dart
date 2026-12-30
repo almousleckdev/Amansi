@@ -1,8 +1,8 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/distance_format.dart';
-import '../../../../core/money/money_dto.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../dispatch/data/leg_dto.dart';
 import 'order_status_tag.dart';
@@ -104,7 +104,7 @@ class OrderCard extends StatelessWidget {
               children: [
                 Flexible(
                   child: Text(
-                    earning.format(localeName),
+                    earning.formatWithCode(localeName),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AmansiColors.primary),

@@ -1,8 +1,8 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/core/money/money_dto.dart';
 import 'package:user_app/features/orders/data/order_dto.dart';
 import 'package:user_app/features/orders/data/order_line_dto.dart';
 import 'package:user_app/features/orders/data/order_status.dart';

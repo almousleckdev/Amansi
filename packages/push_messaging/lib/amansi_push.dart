@@ -16,5 +16,7 @@ export 'src/push_preference_notifier.dart';
 export 'src/push_registration.dart';
 export 'src/push_tap.dart';
 export 'src/push_token_api.dart';
+export 'src/repeating_alert.dart';
 export 'src/ring_in_background.dart';
+export 'src/ring_style.dart';
 export 'src/unread_on_app_icon.dart';

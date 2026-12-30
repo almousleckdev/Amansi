@@ -10,7 +10,6 @@ import '../providers/order_history_provider.dart';
 import '../providers/refund_orders_provider.dart';
 import '../screens/order_tracking_screen.dart';
 import 'swipeable_order_card.dart';
-import 'orders_empty_view.dart';
 import 'refund_status_label.dart';
 
 class OrderRefundsList extends ConsumerWidget {
@@ -25,7 +24,11 @@ class OrderRefundsList extends ConsumerWidget {
           loading: () => const ShimmerListView(),
           error: (error, _) => ErrorRetryView(error: error, onRetry: () => ref.invalidate(orderHistoryProvider)),
           data: (orders) {
-            if (orders.isEmpty) return Center(child: OrdersEmptyView(title: l10n.ordersRefundsEmpty));
+            if (orders.isEmpty) {
+              return Center(
+                child: AmansiEmptyState(icon: AmansiIcons.orders, title: l10n.ordersRefundsEmpty),
+              );
+            }
             return AmansiRefreshableList(
               onRefresh: () => refreshOrExplain(context, () async {
                 ref.invalidate(orderHistoryProvider);

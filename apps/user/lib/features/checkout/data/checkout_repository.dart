@@ -1,6 +1,6 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_network/amansi_network.dart';
 
-import '../../../core/money/money_dto.dart';
 import '../../orders/data/order_dto.dart';
 import 'checkout_quote_dto.dart';
 import 'checkout_request_dto.dart';

@@ -103,6 +103,17 @@ Both apps need core library desugaring (`isCoreLibraryDesugaringEnabled` in `app
 
 The backend now logs every push decision: `push <TYPE> to N device(s)`, `push <TYPE> to a <PLATFORM> device: <outcome>`, `push … recipient has no registered device`, and `chat push skipped …` with the reason (recipient connected, or already notified in the last 20 seconds).
 
+## New orders ring at the restaurant (2026-12-29)
+
+- `NEW_ORDER` carries `orderId` and `ringSeconds`, the time left to answer, which is also the push lifetime: an order that can no longer be answered is not announced late.
+- `notifications.order_ring` (V101) keeps one row per waiting order. `OrderRingJob` looks every 10 seconds (`amansi.orders.ring-scan-interval`) and rings the restaurant's phones again every 2 minutes (`amansi.orders.ring-interval`). Before each ring it asks `UnansweredOrders` whether the order is still waiting; an answered, cancelled or expired order loses its row. A row is claimed with `skip locked`, so two servers never ring twice. Repeats reuse the first notification: nothing is added to the list, and an iPhone replaces the earlier alert (`apns-collapse-id`).
+- Repeats go to phones only. The browser is alerted once and the open web panel has its own chime.
+- While the restaurant app is open, `OrderRinger` rings without stopping until every waiting order is answered or out of time. When the app goes behind, it leaves the ringing to the server. Coming back, it reads the orders first, then rings only if one is still waiting.
+- Android plays the 27-second `order_ring.wav` on the channel `naddina_orders` (`RingStyle.order`). An iPhone plays the same `offer_ring.caf` as the rider app, at most 27 seconds for each alert.
+- `RepeatingAlert` in `packages/push_messaging` holds the ringing logic of both the rider and the restaurant app.
+- When notifications are blocked on the phone, the orders page says so, because nothing can ring.
+- The restaurant app needs its own Firebase registration (`flutterfire configure` in `apps/vendor`, ids `com.amansi.vendor`). Without the generated files it does not build.
+
 ## Notification settings in the customer app (2026-10-10)
 
 Profile → My features → Notifications opens a screen with a push switch and the state of the phone permission. The switch is stored on the device (`amansi.push.enabled`, on by default). Turning it off unregisters this phone from the pushes and stops the foreground alerts; turning it on asks the phone for permission and registers again. The screen also says whether the phone allows notifications and, when it blocks them, explains that and opens the phone settings (Android needs this after the permission was refused). The same screen opens from Settings. Profile → My features → Language opens the language choice.

@@ -1,8 +1,8 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../restaurant/presentation/screens/restaurant_screen.dart';
-import '../../../../core/money/money_dto.dart';
 import '../../../pricing/data/pricing_rules_dto.dart';
 import '../../../promotions/data/location_offers_dto.dart';
 import '../../../promotions/presentation/promotion_label.dart';

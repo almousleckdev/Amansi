@@ -3,8 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _harness(AmansiStatusTone tone) => MaterialApp(
-      home: Scaffold(body: Center(child: AmansiStatusPill(label: 'Open', tone: tone))),
-    );
+  home: Scaffold(
+    body: Center(
+      child: AmansiStatusPill(label: 'Open', tone: tone),
+    ),
+  ),
+);
 
 void main() {
   testWidgets('shows the label in the success color when positive', (tester) async {
@@ -24,5 +28,11 @@ void main() {
     await tester.pumpWidget(_harness(AmansiStatusTone.neutral));
 
     expect(tester.widget<Text>(find.text('Open')).style?.color, AmansiColors.primary);
+  });
+
+  testWidgets('shows the label in the warning color when it needs attention', (tester) async {
+    await tester.pumpWidget(_harness(AmansiStatusTone.warning));
+
+    expect(tester.widget<Text>(find.text('Open')).style?.color, AmansiColors.messageWarning);
   });
 }

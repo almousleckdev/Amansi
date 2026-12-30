@@ -1,5 +1,5 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_network/amansi_network.dart';
-import 'package:user_app/core/money/money_dto.dart';
 import 'package:user_app/features/tips/data/order_tip_status_dto.dart';
 import 'package:user_app/features/tips/data/started_tip_dto.dart';
 import 'package:user_app/features/tips/data/tip_dto.dart';

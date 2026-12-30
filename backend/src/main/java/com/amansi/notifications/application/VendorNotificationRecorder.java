@@ -19,16 +19,18 @@ import java.util.UUID;
 class VendorNotificationRecorder {
 
     private final NotificationPublisher notifications;
+    private final OrderRingService rings;
     private final Clock clock;
 
-    VendorNotificationRecorder(NotificationPublisher notifications, Clock clock) {
+    VendorNotificationRecorder(NotificationPublisher notifications, OrderRingService rings, Clock clock) {
         this.notifications = notifications;
+        this.rings = rings;
         this.clock = clock;
     }
 
     @ApplicationModuleListener
     void on(OrderPaid event) {
-        record(event.businessId(), NotificationType.NEW_ORDER, Map.of("orderReference", event.reference()));
+        rings.announce(event);
     }
 
     @ApplicationModuleListener

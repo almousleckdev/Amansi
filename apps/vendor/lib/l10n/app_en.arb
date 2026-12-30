@@ -38,5 +38,176 @@
   "cancelAction": "Cancel",
   "retryAction": "Try again",
   "accountClosedMessage": "This account no longer has access to the restaurant. Contact your manager or Naddina.",
-  "passwordNotSetMessage": "This account has no password yet. Sign in with a code."
+  "passwordNotSetMessage": "This account has no password yet. Sign in with a code.",
+  "newOrdersTab": "New",
+  "kitchenTab": "In the kitchen {count}",
+  "@kitchenTab": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readyTab": "Ready {count}",
+  "@readyTab": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyTitle": "History",
+  "newOrdersEmptyTitle": "No new orders",
+  "newOrdersEmptyMessage": "Paid orders arrive here.",
+  "kitchenEmptyTitle": "Nothing in the kitchen",
+  "kitchenEmptyMessage": "The orders you accept move here.",
+  "readyEmptyTitle": "No order is ready",
+  "readyEmptyMessage": "Finished orders wait for the rider here.",
+  "historyEmptyTitle": "No finished orders",
+  "historyEmptyMessage": "Delivered, refused and cancelled orders stay here.",
+  "newOrderAlertTitle": "New order",
+  "newOrderAlertMessage": "You received a new order.",
+  "notificationsBlockedMessage": "Notifications are blocked, so orders do not ring. Allow them in the phone settings.",
+  "ordersOutdatedMessage": "Connection lost. New orders are not showing.",
+  "timeLeftCaption": "left",
+  "minutesCaption": "min",
+  "paidNow": "Paid just now",
+  "paidAgo": "Paid {minutes} min ago",
+  "@paidAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "expectedAt": "Expected at {time}",
+  "@expectedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notStarted": "Accepted, not started",
+  "readyNow": "Ready just now",
+  "readySince": "Ready for {minutes} min",
+  "@readySince": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "readyAt": "Ready at {time}",
+  "@readyAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveredAt": "Delivered at {time}",
+  "@deliveredAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "lateLabel": "Late",
+  "hurryLabel": "Customer in a hurry",
+  "acceptAction": "Accept",
+  "acceptInAction": "Accept, {minutes} min",
+  "@acceptInAction": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "refuseAction": "Refuse",
+  "startAction": "Start preparing",
+  "markReadyAction": "Order ready",
+  "cancelOrderAction": "Cancel the order",
+  "orderAcceptedMessage": "Order accepted",
+  "orderRefusedMessage": "Order refused, the customer is refunded",
+  "orderStartedMessage": "Preparation started",
+  "orderReadyMessage": "Order ready",
+  "orderCancelledMessage": "Order cancelled, the customer is refunded",
+  "orderChangedMessage": "This order has just changed. The screen is up to date.",
+  "orderNoLongerWaiting": "This order no longer needs an answer.",
+  "newOrderTitle": "New order",
+  "preparationQuestion": "Ready in how long?",
+  "minutesOption": "{minutes} min",
+  "@minutesOption": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "refuseTitle": "Refuse order {code}?",
+  "@refuseTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelTitle": "Cancel order {code}?",
+  "@cancelTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "refundNotice": "The customer sees your reason and is refunded in full.",
+  "soldOutReason": "A dish is sold out",
+  "tooBusyReason": "Too many orders right now",
+  "closingReason": "We are about to close",
+  "otherReason": "Another reason",
+  "messageToCustomer": "Message to the customer",
+  "refuseAndRefundAction": "Refuse and refund",
+  "cancelAndRefundAction": "Cancel and refund",
+  "keepOrderAction": "Keep the order",
+  "orderTitle": "Order {code}",
+  "@orderTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "dishesTitle": "Dishes",
+  "dishesTotal": "Total for your dishes",
+  "lineQuantity": "{quantity}×",
+  "@lineQuantity": {
+    "placeholders": {
+      "quantity": {
+        "type": "int"
+      }
+    }
+  },
+  "handoverTitle": "Before handing over the bag",
+  "handoverMessage": "Check the number with the rider: {code}.",
+  "@handoverMessage": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveredTodayTitle": "Delivered today",
+  "statusPlaced": "Waiting for your answer",
+  "statusAccepted": "Accepted",
+  "statusPreparing": "Being prepared",
+  "statusReady": "Ready",
+  "statusDelivered": "Delivered",
+  "statusRejected": "Refused",
+  "statusCancelled": "Cancelled",
+  "referenceFact": "Reference",
+  "paidFact": "Paid",
+  "preparingFact": "Preparation started",
+  "closeAction": "Close"
 }

@@ -1,7 +1,7 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/money/money_dto.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import 'balance_row.dart';
 
@@ -45,7 +45,7 @@ class BalanceCard extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       alignment: AlignmentDirectional.centerStart,
                       child: Text(
-                        available.format(localeName),
+                        available.formatWithCode(localeName),
                         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AmansiColors.primary),
                       ),
                     ),
@@ -60,9 +60,9 @@ class BalanceCard extends StatelessWidget {
           if (earned == null)
             const ShimmerLine(width: double.infinity)
           else
-            BalanceRow(label: l10n.deliveryEarnings, amount: earned.format(localeName)),
+            BalanceRow(label: l10n.deliveryEarnings, amount: earned.formatWithCode(localeName)),
           const SizedBox(height: AmansiSpacing.s),
-          BalanceRow(label: l10n.pendingBalance, amount: pending.format(localeName)),
+          BalanceRow(label: l10n.pendingBalance, amount: pending.formatWithCode(localeName)),
         ],
       ),
     );

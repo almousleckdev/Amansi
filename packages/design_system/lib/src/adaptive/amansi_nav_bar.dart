@@ -1,3 +1,4 @@
+import '../cards/amansi_badged.dart';
 import 'package:flutter/material.dart';
 import '../icons/amansi_icon.dart';
 import '../tokens/amansi_colors.dart';
@@ -28,11 +29,7 @@ class AmansiNavBar extends StatelessWidget {
             children: [
               for (var index = 0; index < items.length; index++)
                 Expanded(
-                  child: _NavButton(
-                    item: items[index],
-                    selected: index == currentIndex,
-                    onTap: () => onTap(index),
-                  ),
+                  child: _NavButton(item: items[index], selected: index == currentIndex, onTap: () => onTap(index)),
                 ),
             ],
           ),
@@ -56,29 +53,37 @@ class _NavButton extends StatelessWidget {
       selected: selected,
       button: true,
       label: item.label,
+      value: item.badgeCount > 0 ? '${item.badgeCount}' : null,
       excludeSemantics: true,
       child: AmansiTappable(
         onTap: onTap,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              key: selected ? AmansiNavBar.indicatorKey : null,
-              width: 44,
-              height: 44,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: selected ? AmansiColors.accent : Colors.transparent,
+            AmansiBadged(
+              count: item.badgeCount,
+              child: Container(
+                key: selected ? AmansiNavBar.indicatorKey : null,
+                width: 44,
+                height: 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: selected ? AmansiColors.accent : Colors.transparent,
+                ),
+                child: AmansiIcon(item.icon, size: 22, color: selected ? AmansiColors.textPrimary : color),
               ),
-              child: AmansiIcon(item.icon, size: 22, color: selected ? AmansiColors.textPrimary : color),
             ),
             const SizedBox(height: 2),
             Text(
               item.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12, fontWeight: selected ? FontWeight.w700 : FontWeight.w500, color: selected ? AmansiColors.textPrimary : color),
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: selected ? AmansiColors.textPrimary : color,
+              ),
             ),
           ],
         ),

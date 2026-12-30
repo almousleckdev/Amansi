@@ -1,4 +1,5 @@
 import 'package:amansi_push/amansi_push.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -52,4 +53,40 @@ void main() {
   test('other messages keep the normal channel', () {
     expect(AlertDetails.of(const PushTap(type: 'EARNING_ADDED')).android!.channelId, 'amansi_alerts');
   });
+
+  group('a new order', () {
+    final order = PushTap.fromData(const {
+      'type': 'NEW_ORDER',
+      'title': 'Nouvelle commande',
+      'orderId': 'order-1',
+      'ringSeconds': '900',
+    });
+
+    test('rings on its own channel, plays the long sound once and stays until it can no longer be answered', () {
+      final android = AlertDetails.of(order).android!;
+
+      expect(android.channelId, 'naddina_orders');
+      expect(android.importance, Importance.max);
+      expect(android.audioAttributesUsage, AudioAttributesUsage.notificationRingtone);
+      expect(android.additionalFlags, isNull);
+      expect(android.timeoutAfter, 900000);
+    });
+
+    test('can be swiped away, because the server rings again', () {
+      final android = AlertDetails.of(order).android!;
+
+      expect(android.ongoing, isFalse);
+      expect(android.autoCancel, isTrue);
+    });
+  });
+
+  testWidgets('the sound is raised again when it has ended', (tester) async {
+    expect(RingStyle.offer.raiseAgainAfter, const Duration(seconds: 9));
+    expect(RingStyle.order.raiseAgainAfter, const Duration(seconds: 27));
+  });
+
+  testWidgets('an iPhone plays the same 27 seconds for both', (tester) async {
+    expect(RingStyle.offer.raiseAgainAfter, const Duration(seconds: 27));
+    expect(RingStyle.order.raiseAgainAfter, const Duration(seconds: 27));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }
