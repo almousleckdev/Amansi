@@ -53,7 +53,7 @@ Each step is one pull request or more, about 400 changed lines at most, with its
 | 8 | Restaurant (built, approved for release 2026-12-30) | Today's figures, pause, opening hours, profile, team. See "Restaurant" below |
 | 9 | Messages (built, awaiting review) | `packages/chat` with the restaurant role. See "Messages" below |
 | 10 | Bookings and reviews (built, awaiting review) | Answer requests, read and reply. See "Bookings and reviews" below |
-| 11 | Money | Sales, earnings, payments, subscription, all read-only |
+| 11 | Money (built, awaiting review) | Sales, earnings, payments, subscription, all read-only. See "Money" below |
 | 12 | Promotions, deliveries, settings | The remaining items of the Restaurant tab |
 
 After step 5 the app is already useful to a restaurant, and can be tried on real phones.
@@ -93,12 +93,12 @@ After step 5 the app is already useful to a restaurant, and can be tried on real
 
 ## Restaurant
 
-- **Today.** Sales, orders and average order of the day in Mali time, for the owner and managers only (`FINANCE_READ`), with the average rating. Read-only; the detailed sales screen is step 11.
+- **Today.** Sales, orders and average order of the day in Mali time, for the owner and managers only (`FINANCE_READ`), with the average rating. Read-only; the detail is under "Money".
 - **Receiving orders.** Open, paused or closed, per location, for the owner and managers. A pause has no end time, because the server has none: it lasts until someone resumes. A closed location cannot be paused. The card also says when an open restaurant is outside its opening hours.
 - **Opening hours and profile.** Same rules as the web panel. Photos are sent as soon as they are chosen; the logo can be replaced but not removed. The legal name cannot be changed.
 - **Team.** Add a person with a temporary password, change a role, set a new password, deactivate, reactivate, remove. The owner manages everyone; a manager manages staff only and cannot give a role. The server enforces both.
 - **Notifications.** A bell with the unread number, also on the tab and the app icon, opens the list. Opening it marks everything read. A notification about an order opens that order; any other opens its details. A touched alert does the same; a message alert opens its conversation. A restaurant that waits for approval already receives alerts, and its screen changes by itself when the answer comes.
-- **Not yet shown.** Addresses, bookings, reviews, money and settings get their tile with their own step.
+- **Not yet shown.** Addresses, promotions, deliveries and settings get their tile with step 12.
 
 ## Messages
 
@@ -119,6 +119,17 @@ Shared with the customer app through `packages/bookings` and `packages/reviews`.
 - **Seats.** The server decides whether enough seats are left; a refusal is explained. The number of seats is set on the web.
 - **Reviews.** All, to answer, answered. Owner and managers publish or correct one public reply, and report a review once. Staff read only. A review removed by Naddina shows it and cannot be answered.
 - **Alerts.** Touching a booking or review notification opens the right list, which also refreshes when one arrives.
+
+## Money
+
+Read-only, with the figures the server already gives the web panel. No backend change and no money rule changed.
+
+- **Who.** Owner and managers (`FINANCE_READ`). Staff do not see the tiles, and the server refuses them.
+- **Periods.** 7, 30 or 90 days, or this month, in Mali time.
+- **Sales.** Price of the dishes in paid orders that were not cancelled, compared with the period before, by day, by dish, by location when there are several, and the busiest hour.
+- **Earnings.** The same net amount, before and after refunds, and the total since the restaurant joined. The screen says that payouts are not available yet.
+- **Payments.** What customers paid and the restaurant's share of each order. Touching a payment opens its order.
+- **Subscription.** Fee, status, next payment, suspension date and recorded payments. Paying still goes through Naddina. A suspended restaurant opens it from its waiting screen, and a subscription notification opens it too.
 
 ## Not included
 

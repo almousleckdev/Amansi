@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/features/account/data/business_status.dart';
 import 'package:vendor_app/features/account/data/vendor_account.dart';
 import 'package:vendor_app/features/account/presentation/business_status_screen.dart';
+import 'package:vendor_app/features/money/presentation/screens/subscription_screen.dart';
 import 'package:vendor_app/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:vendor_app/features/orders/presentation/screens/order_details_screen.dart';
 import 'package:vendor_app/features/orders/presentation/screens/orders_page.dart';
@@ -67,11 +68,11 @@ void main() {
     expect(app.notifications.calls, contains('markRead:n-1'));
   });
 
-  testWidgets('touching a subscription alert opens the notifications', (tester) async {
+  testWidgets('touching a subscription alert opens the subscription', (tester) async {
     await app.open(tester);
 
     await tapAlert(tester, const PushTap(type: 'SUBSCRIPTION_DUE_SOON'));
 
-    expect(find.byType(NotificationsScreen), findsOneWidget);
+    expect(find.byType(SubscriptionScreen), findsOneWidget);
   });
 }

@@ -6,6 +6,8 @@ import '../tokens/amansi_spacing.dart';
 class AmansiFactRow extends StatelessWidget {
   const AmansiFactRow({super.key, required this.label, required this.value});
 
+  static const _labelShare = 0.5;
+
   final String label;
   final String value;
 
@@ -15,7 +17,10 @@ class AmansiFactRow extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 14, color: AmansiColors.textMuted)),
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * _labelShare),
+          child: Text(label, style: const TextStyle(fontSize: 14, color: AmansiColors.textMuted)),
+        ),
         const SizedBox(width: AmansiSpacing.m),
         Expanded(
           child: Text(

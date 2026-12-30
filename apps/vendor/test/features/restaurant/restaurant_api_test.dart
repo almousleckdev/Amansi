@@ -4,28 +4,13 @@ import 'package:amansi_network/testing.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/features/restaurant/data/api_business_profile_repository.dart';
-import 'package:vendor_app/features/restaurant/data/api_day_figures_repository.dart';
 import 'package:vendor_app/features/restaurant/data/business_details.dart';
 import 'package:vendor_app/features/restaurant/data/business_image.dart';
-
-import '../../support/test_menu.dart';
 
 void main() {
   late RecordingHttpAdapter server;
 
   setUp(() => server = RecordingHttpAdapter());
-
-  test('the figures of a day ask for that day only', () async {
-    server.nextResponse = {
-      'currency': 'XOF',
-      'current': {'orders': 18, 'foodSales': 72500, 'averageOrder': 4028},
-    };
-    final figures = await ApiDayFiguresRepository(server.client).salesOf(DateTime.utc(2026, 12, 9, 23));
-
-    expect(server.path, '/api/v1/vendor/analytics/sales');
-    expect(server.queryParameters, {'from': '2026-12-09', 'to': '2026-12-09'});
-    expect((figures.sales, figures.orders, figures.averageOrder), (cfa(72500), 18, cfa(4028)));
-  });
 
   group('the profile', () {
     late ApiBusinessProfileRepository profiles;

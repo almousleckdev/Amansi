@@ -18,6 +18,10 @@ import '../../../account/presentation/vendor_account_provider.dart';
 import '../../../bookings/presentation/providers/waiting_bookings_provider.dart';
 import '../../../bookings/presentation/screens/bookings_screen.dart';
 import '../../../messages/presentation/open_support_chat.dart';
+import '../../../money/presentation/screens/earnings_screen.dart';
+import '../../../money/presentation/screens/payments_screen.dart';
+import '../../../money/presentation/screens/sales_screen.dart';
+import '../../../money/presentation/screens/subscription_screen.dart';
 import '../../../reviews/presentation/providers/rating_summary_provider.dart';
 import '../../../reviews/presentation/screens/reviews_screen.dart';
 import '../../../team/presentation/screens/team_screen.dart';
@@ -84,6 +88,24 @@ class _RestaurantPageState extends ConsumerState<RestaurantPage> with PeriodicRe
     ];
   }
 
+  List<AmansiFeatureTile> _moneyTiles() {
+    final l10n = AppLocalizations.of(context);
+    return [
+      AmansiFeatureTile(icon: AmansiIcons.chart, label: l10n.salesTitle, onTap: () => _open(const SalesScreen())),
+      AmansiFeatureTile(
+        icon: AmansiIcons.wallet,
+        label: l10n.earningsTitle,
+        onTap: () => _open(const EarningsScreen()),
+      ),
+      AmansiFeatureTile(icon: AmansiIcons.card, label: l10n.paymentsTitle, onTap: () => _open(const PaymentsScreen())),
+      AmansiFeatureTile(
+        icon: AmansiIcons.shield,
+        label: l10n.subscriptionTitle,
+        onTap: () => _open(const SubscriptionScreen()),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final account = ref.watch(vendorAccountProvider).valueOrNull;
@@ -112,6 +134,10 @@ class _RestaurantPageState extends ConsumerState<RestaurantPage> with PeriodicRe
                   if (tiles.isNotEmpty) ...[
                     const SizedBox(height: AmansiSpacing.m),
                     AmansiFeatureSection(title: l10n.myRestaurantTitle, tiles: tiles),
+                  ],
+                  if (account.can(VendorPermission.financeRead)) ...[
+                    const SizedBox(height: AmansiSpacing.m),
+                    AmansiFeatureSection(title: l10n.moneyTitle, tiles: _moneyTiles()),
                   ],
                   const SizedBox(height: AmansiSpacing.m),
                   AmansiFeatureSection(
