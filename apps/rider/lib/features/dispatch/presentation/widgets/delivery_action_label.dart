@@ -1,5 +1,6 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
+
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../data/delivery_status.dart';
 
 String deliveryActionLabel(AppLocalizations l10n, DeliveryStatus status) => switch (status) {
   DeliveryStatus.assigned => l10n.startToRestaurantAction,

@@ -1,8 +1,8 @@
+import 'package:amansi_application_form/amansi_application_form.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../rider_onboarding/presentation/widgets/application_document_preview.dart';
 
 class ArrivalPhotoField extends StatelessWidget {
   const ArrivalPhotoField({super.key, required this.photoPath, required this.onTap});

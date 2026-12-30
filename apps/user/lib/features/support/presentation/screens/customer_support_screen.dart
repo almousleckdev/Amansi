@@ -3,7 +3,8 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_external_links/amansi_external_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/platform/open_website_page.dart';
+
+import '../../../../core/providers/app_links_provider.dart';
 import '../../../../core/providers/env_config_provider.dart';
 import '../../../../core/providers/external_actions_provider.dart';
 import '../../../../core/widgets/grouped_row.dart';
@@ -80,7 +81,7 @@ class CustomerSupportScreen extends ConsumerWidget {
               GroupedRow(
                 label: l10n.supportHelpCenterRow,
                 subtitle: l10n.supportHelpCenterRowHint,
-                onTap: () => openWebsitePage(context, ref, '/help'),
+                onTap: () => ref.read(appLinksProvider).openPage(context, '/help'),
               ),
               GroupedRow(
                 label: l10n.helpFeedbackTitle,

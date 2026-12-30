@@ -77,17 +77,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancelAction => 'Cancel';
 
   @override
-  String get locationPermissionRationale =>
-      'Naddina uses your location to find you faster.';
-
-  @override
   String get tryAgainAction => 'Try again';
 
   @override
   String get openSettingsAction => 'Open settings';
-
-  @override
-  String get gpsDisabledMessage => 'GPS is turned off.';
 
   @override
   String get locationUnavailableMessage => 'Location unavailable.';
@@ -96,16 +89,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchAddressHint => 'Search for an address';
 
   @override
-  String get searchUnavailableMessage => 'Search is unavailable right now.';
-
-  @override
   String get selectDeliveryAddressAction => 'Select delivery address';
 
   @override
   String get locationPinnedLabel => 'Location pinned';
-
-  @override
-  String get useThisLocationAction => 'Use this location';
 
   @override
   String get newAddressTitle => 'New address';

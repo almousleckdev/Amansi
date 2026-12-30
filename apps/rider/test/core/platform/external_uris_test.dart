@@ -1,7 +1,7 @@
+import 'package:amansi_external_links/amansi_external_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/core/platform/external_uris.dart';
-import 'package:rider_app/core/platform/map_destination.dart';
 
 void main() {
   const destination = MapDestination(latitude: 12.64, longitude: -8.0);

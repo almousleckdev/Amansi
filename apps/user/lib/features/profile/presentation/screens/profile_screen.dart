@@ -1,21 +1,22 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/providers/app_links_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../addresses/presentation/screens/address_list_screen.dart';
-import '../../../support/presentation/screens/customer_support_screen.dart';
-import '../../../tips/presentation/screens/tip_history_screen.dart';
-import '../../../user_auth/presentation/guest/require_sign_in.dart';
-import '../../../user_auth/presentation/providers/session_provider.dart';
 import '../../../feedback/presentation/screens/feedback_screen.dart';
 import '../../../footprint/presentation/screens/footprint_screen.dart';
 import '../../../invoices/presentation/screens/invoices_screen.dart';
 import '../../../referrals/presentation/screens/invite_friends_screen.dart';
 import '../../../reviews/presentation/screens/my_reviews_screen.dart';
+import '../../../support/presentation/screens/customer_support_screen.dart';
+import '../../../tips/presentation/screens/tip_history_screen.dart';
+import '../../../user_auth/presentation/guest/require_sign_in.dart';
+import '../../../user_auth/presentation/providers/session_provider.dart';
 import '../../../wishlist/presentation/screens/wishlist_screen.dart';
 import '../actions/account_session_actions.dart';
 import '../actions/language_actions.dart';
-import '../../../../core/platform/open_website_page.dart';
 import '../providers/customer_profile_provider.dart';
 import 'my_account_screen.dart';
 import 'notification_settings_screen.dart';
@@ -174,17 +175,17 @@ class ProfileScreen extends ConsumerWidget {
                 _ProfileFeatureTile(
                   icon: AmansiIcons.storefront,
                   label: l10n.openShopTitle,
-                  onTap: () => openWebsitePage(context, ref, '/apply/vendor'),
+                  onTap: () => ref.read(appLinksProvider).openPage(context, '/apply/vendor'),
                 ),
                 _ProfileFeatureTile(
                   icon: AmansiIcons.rider,
                   label: l10n.joinRiderTitle,
-                  onTap: () => openWebsitePage(context, ref, '/apply/rider'),
+                  onTap: () => ref.read(appLinksProvider).openPage(context, '/apply/rider'),
                 ),
                 _ProfileFeatureTile(
                   icon: AmansiIcons.partner,
                   label: l10n.partnerUpTitle,
-                  onTap: () => openWebsitePage(context, ref, '/partner-up'),
+                  onTap: () => ref.read(appLinksProvider).openPage(context, '/partner-up'),
                 ),
               ],
             ),

@@ -8,9 +8,10 @@ import '../../../core/providers/network_providers.dart';
 import 'complete_sign_in.dart';
 
 class CodeSignInScreen extends ConsumerStatefulWidget {
-  const CodeSignInScreen({super.key, required this.phoneNumber});
+  const CodeSignInScreen({super.key, required this.phoneNumber, this.registering = false});
 
   final String phoneNumber;
+  final bool registering;
 
   @override
   ConsumerState<CodeSignInScreen> createState() => _CodeSignInScreenState();
@@ -21,8 +22,9 @@ class _CodeSignInScreenState extends ConsumerState<CodeSignInScreen> with ApiAct
 
   Future<void> _verify(String code) async {
     final verified = await run(() async {
-      final tokens = await ref.read(vendorAuthRepositoryProvider).verifyCode(widget.phoneNumber, code);
-      if (mounted) await completeSignIn(context, ref, tokens);
+      final answer = await ref.read(vendorAuthRepositoryProvider).verifyCode(widget.phoneNumber, code);
+      if (!mounted) return;
+      await completeSignIn(context, ref, answer, phoneNumber: widget.phoneNumber, registering: widget.registering);
     }, invalidCredentialsMessage: SignInStrings.of(context).codeIncorrect);
     if (!verified && mounted) _code.clear();
   }

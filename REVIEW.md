@@ -938,7 +938,7 @@ Restaurant accounts on one phone and one browser (2026-12-29, in the working tre
 
 - A restaurant account has two session slots, `MAIN` (the browser) and `PHONE`; every other account keeps one, enforced in `TokenService.openSession`. A login replaces only the session in its own slot. The login says `device: PHONE`; without it the login counts as the browser, so the web panel and its open sessions are unchanged.
 - Logging out ends the calling device only. Deleting an account still ends both.
-- New behaviour, awaiting the Project Owner's confirmation: changing a restaurant password ends the other device (`VendorStaffService.changeOwnPassword`). Without it, a second session opened with the old password would survive the change.
+- Confirmed by the Project Owner on 2026-12-30: changing a restaurant password ends the other device (`VendorStaffService.changeOwnPassword`). Without it, a second session opened with the old password would survive the change.
 - A socket ticket is now bound to the session that asked for it, not to the account's latest one.
 - Alerts: `V100` keeps one phone and one browser per account in `notifications.device_token`, with the login each was registered with. A device whose login ended is no longer alerted. If Redis cannot answer, the alert is still sent, so an order is not missed. Customers, riders and admins still have one device.
 - Evidence: `PhoneAndBrowserSessionsIntegrationTests` 11 tests, 9 failed before the change and all pass after it. Full backend `./mvnw verify`: 2712 tests, 0 failed, 0 skipped. `apps/vendor` `flutter test` 36 passed, `flutter analyze` clean. Not checked: two real devices, a real push, the migration on staging, CI.
@@ -951,7 +951,7 @@ Vendor app orders (2026-12-29, in the working tree, no backend change; needs the
 - The app does not show the customer's name, phone number or address. Losing the session or a suspension closes any open order page.
 - Money, clock, countdown and periodic refresh moved from `apps/user` and `apps/rider` to `packages/shared_kernel`; the reason sheet and the empty state moved to the design system. The rider app still prints the currency code (`formatWithCode`).
 - Checks run: `flutter test` in `apps/vendor` 83, `apps/user` 1062, `apps/rider` 419, `packages/design_system` 368, `packages/shared_kernel` 12, all passed; `flutter analyze` clean in the five. The totals of `apps/user` and `apps/rider` fell because their money and countdown tests moved to `packages/shared_kernel`. Not checked: a build, a real phone, a real order against a server, a real refund, CI.
-- Open: `.github/workflows/flutter.yml` does not run `packages/shared_kernel` either.
+- `.github/workflows/flutter.yml` runs `apps/vendor` and every shared package since 2026-12-30 (not yet run on GitHub).
 
 New orders ring at the restaurant (2026-12-29, in the working tree; related: NOTIF-001, which stays open):
 
@@ -961,6 +961,16 @@ New orders ring at the restaurant (2026-12-29, in the working tree; related: NOT
 - Evidence: `OrderRingIntegrationTests` 8 tests (repeat, answered, refused, cancelled, out of time, two servers, closed restaurant), `order_alerts_test.dart` 13 tests, `repeating_alert_test.dart` 4 tests. Full backend `./mvnw verify`, run as two halves in clean copies: 2721 tests, 0 failed (an earlier run in the project folder had 2 load errors because the VS Code Java extension rewrote test classes while it ran). `flutter test`: `apps/vendor` 100 (including the new logout button of the Restaurant tab), `apps/rider` 419, `packages/push_messaging` 45, all passed; `apps/user` `test/app` and `test/core` 79 passed; `flutter analyze` clean in vendor, rider and push_messaging, vendor with a temporary Firebase options file.
 - Not checked: a build, a real phone, a real push, the sound on a locked or silent phone, the migration on staging, CI.
 - Limits: an iPhone in silent or Focus mode may stay silent, because the time-sensitive entitlement is not added. The app cannot be built before `flutterfire configure` has been run in `apps/vendor`.
+
+Restaurant app: registration, rider map and online button (2026-12-30, in the working tree; the Project Owner approved the registration for release on 2026-12-30, real-phone checks still to do; related: SEC-001, SEC-006 and SEC-007, which stay open):
+
+- Defect fixed: a registration always opened the browser session, so a restaurant registered on a phone lost that session at its first web login and could not keep its place as the phone. `POST /api/v1/vendor/registration` now takes an optional `device` (`VendorRegistrationController`, `VendorRegistrationService`). Without it nothing changes for the web panel.
+- Identity documents go through the existing sensitive upload (SEC-001). The app sends them once, keeps no copy of its own and logs nothing. Photos are reduced to 2400 pixels before sending, for riders too.
+- Every registration rule is still enforced by the server. The app requires the terms to be ticked, but the server does not record that acceptance for restaurants, on the web or in the app.
+- The online button calls the existing open and close endpoints and follows `LOCATION_MANAGE`. The rider map uses the existing tracking ticket; the customer's position is never sent to it.
+- Sign-in, help and website links, the rider's password step, registration form, address map and live tracking now exist once, in shared packages.
+- Evidence: `VendorRegistrationDeviceIntegrationTests` 4 tests, 3 failed before the fix, all pass after. Full backend `./mvnw test`, two halves in clean copies: 2725 tests, 0 failed. `flutter test`: `apps/user` 1001, `apps/rider` 419, `apps/vendor` 142, `packages/design_system` 372, `network` 57, `live_tracking` 34, `location_picker` 30, `sign_in` 12, `shared_kernel` 12, `application_form` 7, `external_links` 4, all passed. `flutter analyze` clean in all of them.
+- Not checked: a build with Google Maps, a real phone, a real upload to the document storage, a real rider moving, CI.
 
 An expired session still replaces the customer's lists with the way to log in again (`async_value_when_keeping_data.dart`).
 

@@ -1,8 +1,11 @@
 import 'package:amansi_network/amansi_network.dart';
 import 'package:vendor_app/features/sign_in/data/vendor_auth_repository.dart';
+import 'package:vendor_app/features/sign_in/data/vendor_sign_in.dart';
 
 class FakeVendorAuthRepository implements VendorAuthRepository {
   static const tokens = TokenPair(accessToken: 'access', refreshToken: 'refresh');
+
+  static const onboardingToken = 'onboarding';
 
   bool linked = true;
   ApiException? failure;
@@ -14,10 +17,10 @@ class FakeVendorAuthRepository implements VendorAuthRepository {
     if (failure case final failure?) throw failure;
   }
 
-  Future<TokenPair?> _answer(String phoneNumber, String secret) async {
+  Future<VendorSignIn> _answer(String phoneNumber, String secret) async {
     attempts.add((phoneNumber, secret));
     _failIfAsked();
-    return linked ? tokens : null;
+    return linked ? const VendorSignIn.linked(tokens) : const VendorSignIn.withoutRestaurant(onboardingToken);
   }
 
   @override
@@ -27,10 +30,10 @@ class FakeVendorAuthRepository implements VendorAuthRepository {
   }
 
   @override
-  Future<TokenPair?> verifyCode(String phoneNumber, String code) => _answer(phoneNumber, code);
+  Future<VendorSignIn> verifyCode(String phoneNumber, String code) => _answer(phoneNumber, code);
 
   @override
-  Future<TokenPair?> signInWithPassword(String phoneNumber, String password) => _answer(phoneNumber, password);
+  Future<VendorSignIn> signInWithPassword(String phoneNumber, String password) => _answer(phoneNumber, password);
 
   @override
   Future<void> logout(String accessToken) async {

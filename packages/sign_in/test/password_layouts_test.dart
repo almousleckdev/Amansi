@@ -48,4 +48,22 @@ void main() {
     await tester.tap(find.text('Enregistrer'));
     expect(saved, [('provisoire', 'nouveau-passe')]);
   });
+
+  testWidgets('a password waits for the agreements and uses the label of the screen', (tester) async {
+    Widget layout({required bool agreed}) => NewPasswordLayout(
+      title: 'Titre',
+      description: 'Texte',
+      saveLabel: 'Envoyer',
+      agreements: const [Text('Accord')],
+      agreed: agreed,
+      onSave: (_, _) {},
+    );
+
+    await pumpSignIn(tester, layout(agreed: false));
+    expect(find.text('Accord'), findsOneWidget);
+    expect(tester.widget<AmansiButton>(find.widgetWithText(AmansiButton, 'Envoyer')).onPressed, isNull);
+
+    await pumpSignIn(tester, layout(agreed: true));
+    expect(tester.widget<AmansiButton>(find.widgetWithText(AmansiButton, 'Envoyer')).onPressed, isNotNull);
+  });
 }

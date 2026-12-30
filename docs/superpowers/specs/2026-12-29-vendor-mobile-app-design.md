@@ -43,13 +43,14 @@ Each step is one pull request or more, about 400 changed lines at most, with its
 |---|---|---|
 | 0 | Project setup | The project sits in `apps/vendor`, with theme, languages, environments and the four tabs |
 | 1 | Shared code | Network client, session storage, errors and alert setup move to shared packages. User and rider apps use them, behaviour unchanged |
-| 2 | Login (built, awaiting review) | Code or password, forced password change, and the waiting, refused and suspended states. A number without a restaurant is sent to the website and is never signed in |
+| 2 | Login (built, awaiting review) | Code or password, forced password change, and the waiting, refused and suspended states. A number without a restaurant is offered the registration (step 6b) and is never signed in |
 | 3 | Backend: two devices (built, awaiting review) | Decision 1. The app sends `device: PHONE` when it signs in; a login that does not say what it is counts as the browser. Changing the password ends the other device |
 | 4 | Orders (built, awaiting review) | New, in the kitchen, ready, history, details, accept, refuse, prepare, ready, cancel. The search icon of the design is not built: the backend has no order search |
 | 5 | New order alert (built, awaiting review) | Decision 2, backend and app. The repeats every 2 minutes go to phones only; the web panel is alerted once, as before |
-| 6 | Rider on the map | Live position in the order details |
+| 6 | Rider on the map (built, awaiting review) | Live position, first name and step in the details of a ready order. The map closes when the delivery ends. Never the customer's position. Needs a Google Maps key for `com.amansi.vendor` |
+| 6b | Registration in the app (built, approved for release 2026-12-30) | Decision 5. See "Registration" below |
 | 7 | Menu | List, available switch (decision 3, backend and app), add and edit a dish, photos, options |
-| 8 | Restaurant | Today's figures, open, pause or close, opening hours, profile, team |
+| 8 | Restaurant | The online/offline button is already in the orders bar. Today's figures, pause, opening hours, profile, team |
 | 9 | Messages | `packages/chat` with the restaurant role |
 | 10 | Bookings and reviews | Answer requests, read and reply |
 | 11 | Money | Sales, earnings, payments, subscription, all read-only |
@@ -68,11 +69,19 @@ After step 5 the app is already useful to a restaurant, and can be tried on real
 - **Login code changes (steps 1 and 3).** Step 1 touches the login storage of two working apps; step 3 changes sessions. Both need the Project Owner's review before release. Related: `REVIEW.md` SEC-007.
 - **Alerts can be lost.** A failed push is not sent again (`REVIEW.md` NOTIF-001). While the app is open it also checks for orders every 5 seconds, as the web panel does for waiting orders.
 - **iPhone limits.** An iPhone alert sound lasts at most 30 seconds, and a closed app cannot keep ringing. Only a real phone can prove this step.
-- **CI does not know the new app.** `.github/workflows/flutter.yml` needs `vendor` in its paths and app list. The Project Owner makes that change.
+
+## Registration
+
+- **Same form as the rider.** Both apps use `packages/application_form`: sections, fields, document cards, picker and progress card.
+- **Path.** "Inscrire mon restaurant" → phone number and code → one form (restaurant, address and hours, owner, documents) → password and terms → "being reviewed" screen.
+- **Same rules as the web.** Same required fields and endpoints: `POST /api/v1/vendor/registration`, then `POST /api/v1/vendor/locations`. The logo is optional. Files may total 14 MB, because the server refuses a request above 15 MB.
+- **Address not saved.** If the registration arrives but the address does not, the button sends only the address again. It is never created twice.
+- **Session.** The app sends `device: PHONE`, so a restaurant that registers on its phone keeps that session when it later opens the web panel. Without a device the registration counts as the browser, as before.
 
 ## Not included
 
-- Restaurant sign-up: stays on the web.
+- Correcting a refused registration in the app: still on the web.
+- Suggesting a new category during registration: still on the web.
 - Payouts and settlement: wait for the ledger decisions (`docs/FINANCIAL_LEDGER.md`).
 - Automatic acceptance and receipt printing: no rule and no backend today.
 - Tablet and desktop layouts: after the phone version.
@@ -82,3 +91,5 @@ After step 5 the app is already useful to a restaurant, and can be tried on real
 1. **Devices per restaurant account.** One phone and one web browser at the same time, both receiving alerts. A second phone replaces the first, and a second browser replaces the first. Restaurant accounts only.
 2. **How long a new order rings.** It rings when it arrives, then again every 2 minutes until someone answers or the 15 minutes end. While the app is open it rings without stopping.
 3. **Permissions.** Staff may mark a dish as sold out or available again. Pausing, opening and closing the restaurant stay with the owner and managers, and so does every other menu change.
+4. **Password change** (approved 2026-12-30). Changing the password signs the other device out.
+5. **Registration** (approved 2026-12-30). A restaurant registers in the mobile app, with the same flow and components as the rider. The web registration stays available.

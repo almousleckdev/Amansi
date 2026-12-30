@@ -230,12 +230,6 @@ abstract class AppLocalizations {
   /// **'Annuler'**
   String get cancelAction;
 
-  /// No description provided for @locationPermissionRationale.
-  ///
-  /// In fr, this message translates to:
-  /// **'Naddina utilise votre position pour vous trouver plus vite.'**
-  String get locationPermissionRationale;
-
   /// No description provided for @tryAgainAction.
   ///
   /// In fr, this message translates to:
@@ -247,12 +241,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ouvrir les paramètres'**
   String get openSettingsAction;
-
-  /// No description provided for @gpsDisabledMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le GPS est désactivé.'**
-  String get gpsDisabledMessage;
 
   /// No description provided for @locationUnavailableMessage.
   ///
@@ -266,12 +254,6 @@ abstract class AppLocalizations {
   /// **'Rechercher une adresse'**
   String get searchAddressHint;
 
-  /// No description provided for @searchUnavailableMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Recherche indisponible pour le moment.'**
-  String get searchUnavailableMessage;
-
   /// No description provided for @selectDeliveryAddressAction.
   ///
   /// In fr, this message translates to:
@@ -283,12 +265,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Position choisie'**
   String get locationPinnedLabel;
-
-  /// No description provided for @useThisLocationAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'Utiliser cette position'**
-  String get useThisLocationAction;
 
   /// No description provided for @newAddressTitle.
   ///

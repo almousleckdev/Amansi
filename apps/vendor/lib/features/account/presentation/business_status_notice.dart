@@ -1,3 +1,4 @@
+import 'package:amansi_application_form/amansi_application_form.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 
@@ -45,6 +46,7 @@ class BusinessStatusNotice extends StatelessWidget {
         color: AmansiColors.primary,
         title: l10n.waitingTitle,
         message: l10n.waitingMessage(name),
+        details: const [ApplicationProgressCard(approved: false)],
       ),
       BusinessStatus.rejected => _refusal(
         l10n: l10n,

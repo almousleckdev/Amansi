@@ -12,26 +12,35 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   cupertino_icons: ^1.0.8
+  amansi_application_form:
+    path: ../../packages/application_form
   amansi_design_system:
     path: ../../packages/design_system
   amansi_env_config:
     path: ../../packages/env_config
+  amansi_location_picker:
+    path: ../../packages/location_picker
   amansi_network:
     path: ../../packages/network
   amansi_external_links:
     path: ../../packages/external_links
   amansi_shared_kernel:
     path: ../../packages/shared_kernel
+  amansi_live_tracking:
+    path: ../../packages/live_tracking
   amansi_push:
     path: ../../packages/push_messaging
   amansi_sign_in:
     path: ../../packages/sign_in
+  dio: ^5.7.0
   flutter_riverpod: ^2.6.1
   intl: any
   firebase_core: ^4.15.0
   firebase_messaging: ^16.7.0
 
 dev_dependencies:
+  amansi_realtime:
+    path: ../../packages/realtime
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0

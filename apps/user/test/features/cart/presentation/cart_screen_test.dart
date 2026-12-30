@@ -1,27 +1,27 @@
-import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_location_picker/amansi_location_picker.dart';
 import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
+import 'package:user_app/core/money/discount_line_dto.dart';
 import 'package:user_app/core/providers/network_providers.dart';
-import 'package:user_app/features/addresses/data/recipient_gender.dart';
 import 'package:user_app/features/addresses/data/address_dto.dart';
-import 'package:user_app/features/addresses/data/lat_lng.dart';
-import 'package:user_app/features/addresses/data/location_permission_status.dart';
+import 'package:user_app/features/addresses/data/recipient_gender.dart';
 import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
 import 'package:user_app/features/addresses/presentation/screens/address_list_screen.dart';
 import 'package:user_app/features/cart/data/cart_dto.dart';
 import 'package:user_app/features/cart/data/cart_line_dto.dart';
 import 'package:user_app/features/cart/presentation/screens/cart_screen.dart';
-import 'package:user_app/core/money/discount_line_dto.dart';
-import 'package:user_app/features/promotions/data/location_offers_dto.dart';
+import 'package:user_app/features/cart/presentation/widgets/cart_checkout_bar.dart';
 import 'package:user_app/features/checkout/data/rejected_code_dto.dart';
 import 'package:user_app/features/checkout/presentation/screens/checkout_note_screen.dart';
 import 'package:user_app/features/payment/presentation/providers/payment_providers.dart';
 import 'package:user_app/features/payment/presentation/screens/payment_screen.dart';
+import 'package:user_app/features/promotions/data/location_offers_dto.dart';
+import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../../addresses/support/fakes.dart';
@@ -29,7 +29,6 @@ import '../../checkout/support/fakes.dart';
 import '../../home/support/fakes.dart' show FakeLocationService;
 import '../../promotions/support/fake_promotions_repository.dart';
 import '../support/fakes.dart';
-import 'package:user_app/features/cart/presentation/widgets/cart_checkout_bar.dart';
 
 Future<FakeCartRepository> _pump(
   WidgetTester tester, {

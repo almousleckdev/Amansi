@@ -1,12 +1,12 @@
 import 'dart:async';
 
+import 'package:amansi_live_tracking/amansi_live_tracking.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/network_providers.dart';
 import '../../application/order_tracking.dart';
 import '../../data/order_status.dart';
-import 'live_connection_registry_provider.dart';
 
 const trackingFallbackRefreshInterval = Duration(seconds: 5);
 const trackingLiveRefreshInterval = Duration(seconds: 20);

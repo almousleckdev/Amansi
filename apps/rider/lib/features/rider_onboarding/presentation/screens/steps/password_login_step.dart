@@ -3,13 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../app/session_gate.dart';
+import '../../../../../core/providers/app_links_provider.dart';
 import '../../../../../core/session/session_controller.dart';
 import '../../providers/rider_onboarding_provider.dart';
 import '../../providers/rider_onboarding_state.dart';
 import '../../widgets/show_onboarding_error.dart';
-import '../../../../../core/platform/open_website_page.dart';
-import '../../widgets/open_sign_in_help.dart';
-
 import 'sign_up_step.dart';
 import 'waiting_approval_step.dart';
 
@@ -65,11 +63,11 @@ class _PasswordLoginStepState extends ConsumerState<PasswordLoginStep> {
 
     return PasswordSignInLayout(
       consent: _consent,
-      onOpenPage: (path) => openWebsitePage(context, ref, path),
+      onOpenPage: (path) => ref.read(appLinksProvider).openPage(context, path),
       busy: authState.isLoading,
       sending: authState.isLoading,
       onSignIn: _signIn,
-      onHelp: () => openSignInHelp(context, ref, onUseCode: () => Navigator.of(context).maybePop()),
+      onHelp: () => ref.read(appLinksProvider).openHelp(context, onUseCode: () => Navigator.of(context).maybePop()),
     );
   }
 }

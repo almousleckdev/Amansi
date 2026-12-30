@@ -15,7 +15,7 @@ class DeliveryMapDataFactory {
   }) {
     final pickup = delivery.pickup;
     final dropoff = delivery.dropoff;
-    final headsToCustomer = delivery.status.headsToCustomer;
+    final headsToCustomer = delivery.status.hasBeenPickedUp;
     final target = headsToCustomer
         ? MapRoutePoint(latitude: dropoff.latitude, longitude: dropoff.longitude)
         : MapRoutePoint(latitude: pickup.latitude, longitude: pickup.longitude);

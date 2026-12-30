@@ -1,5 +1,6 @@
 package com.amansi.notifications.application;
 
+import com.amansi.identityinfrastructure.domain.SessionSlot;
 import com.amansi.platformadmin.application.AdminActorContext;
 import com.amansi.platformadmin.application.CategoryQueryService;
 import com.amansi.platformadmin.application.ResolvedAdminActor;
@@ -79,7 +80,7 @@ class VendorApplicationEmailIntegrationTests extends PostgresRedisIntegrationTes
             account.id(), "Secret-Pass-1", "Naddina SARL", "Naddina Grill", PhoneNumber.of("+2237093%04d".formatted(number)),
             Email.of(email), BusinessType.RESTAURANT, file("certificate"), "Ibrahim Traore",
             IdDocumentType.PASSPORT, file("idFront"), file("idBack"), null,
-            categories.activeTopLevel().get(0).id(), List.of(), List.of());
+            categories.activeTopLevel().get(0).id(), List.of(), List.of(), SessionSlot.MAIN);
         return new Applicant(result.business().id().value(), email);
     }
 

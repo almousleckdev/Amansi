@@ -1,5 +1,6 @@
 package com.amansi.vendormanagement.application;
 
+import com.amansi.identityinfrastructure.domain.SessionSlot;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
@@ -90,7 +91,7 @@ class VendorApplicationResubmissionIntegrationTests extends PostgresRedisIntegra
         var result = registrationService.submitRegistration(
             account.id(), "Secret-Pass-1", "Naddina SARL", "Naddina Grill", phone,
             Email.of("owner@amansigrill.ml"), BusinessType.RESTAURANT, file("certificate"), "Ibrahim Traore",
-            IdDocumentType.PASSPORT, file("idFront"), file("idBack"), null, topLevelCategory(0), List.of(), List.of());
+            IdDocumentType.PASSPORT, file("idFront"), file("idBack"), null, topLevelCategory(0), List.of(), List.of(), SessionSlot.MAIN);
         return new Registered(account.id(), result.business().id().value());
     }
 
@@ -224,7 +225,7 @@ class VendorApplicationResubmissionIntegrationTests extends PostgresRedisIntegra
         registrationService.submitRegistration(
             owner.id(), "Secret-Pass-1", "Other SARL", "Other Grill", businessPhone, Email.of("other@grill.ml"),
             BusinessType.RESTAURANT, file("certificate"), "Awa Traore", IdDocumentType.PASSPORT, file("idFront"),
-            idBack, null, topLevelCategory(0), List.of(), List.of());
+            idBack, null, topLevelCategory(0), List.of(), List.of(), SessionSlot.MAIN);
     }
 
     @Test

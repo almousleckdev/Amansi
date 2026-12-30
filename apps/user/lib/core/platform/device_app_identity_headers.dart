@@ -1,9 +1,9 @@
 import 'dart:io';
 
+import 'package:amansi_location_picker/amansi_location_picker.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'android_signing_certificate.dart';
-import 'app_identity_headers.dart';
 
 class DeviceAppIdentityHeaders implements AppIdentityHeaders {
   DeviceAppIdentityHeaders([this._certificate = const AndroidSigningCertificate()]);

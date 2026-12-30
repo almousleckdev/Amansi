@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:gal/gal.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:share_plus/share_plus.dart';
-import 'map_destination.dart';
+
 import 'external_actions.dart';
 
 class DeviceExternalActions implements ExternalActions {

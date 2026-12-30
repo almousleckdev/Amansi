@@ -720,10 +720,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get termsTitle => 'Terms of use';
 
   @override
-  String get linkOpenFailedMessage =>
-      'Could not open the link. Check your connection and try again.';
-
-  @override
   String get logoutAction => 'Log out';
 
   @override
@@ -1323,9 +1319,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resubmitSubmitAction => 'Resubmit application';
 
   @override
-  String get resubmitDocumentUploaded => 'Uploaded';
-
-  @override
   String get resubmitDocumentMissing => 'Missing, please upload';
 
   @override
@@ -1430,15 +1423,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationOpenHome => 'Go to home';
-
-  @override
-  String get onbStepSubmitted => 'Application sent';
-
-  @override
-  String get onbStepReview => 'Checking your documents';
-
-  @override
-  String get onbStepDecision => 'Account activated';
 
   @override
   String get onbApprovedTitle => 'Application approved';

@@ -1,9 +1,9 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/session/session_controller.dart';
-import '../core/session/session_state.dart';
 import '../core/widgets/error_retry_view.dart';
 import '../features/notifications/presentation/providers/unread_count_provider.dart';
 import 'rider_shell.dart';

@@ -8,3 +8,4 @@ export 'src/show_sign_in_help.dart';
 export 'src/sign_in_consent_controller.dart';
 export 'src/sign_in_help_sheet.dart';
 export 'src/strings/sign_in_strings.dart';
+export 'src/app_links.dart';

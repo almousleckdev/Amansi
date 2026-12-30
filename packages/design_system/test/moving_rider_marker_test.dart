@@ -18,7 +18,7 @@ void main() {
   });
 
   testWidgets('draws a different picture for each side', (tester) async {
-    final bytes = File('../../apps/user/assets/icons/rider_marker.png').readAsBytesSync();
+    final bytes = File('assets/icons/rider_marker.png').readAsBytesSync();
 
     final marker = (await tester.runAsync(() => MovingRiderMarker.render(ByteData.sublistView(bytes))))!;
 

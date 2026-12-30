@@ -8,10 +8,10 @@
   "signInTitle": "Votre cuisine, dans votre poche",
   "signInDescription": "Connectez-vous avec le numéro de votre compte restaurant.",
   "newPartnerTitle": "Pas encore partenaire ?",
-  "newPartnerMessage": "Inscrivez votre restaurant sur le site web Naddina.",
+  "newPartnerMessage": "Inscrivez votre restaurant ici, en quelques minutes.",
   "registerAction": "Inscrire mon restaurant",
   "notRegisteredTitle": "Aucun restaurant pour ce numéro",
-  "notRegisteredMessage": "Ce numéro n'est lié à aucun restaurant. Inscrivez votre restaurant sur le site web Naddina, ou connectez-vous avec un autre numéro.",
+  "notRegisteredMessage": "Ce numéro n'est lié à aucun restaurant. Inscrivez le vôtre, ou connectez-vous avec un autre numéro.",
   "otherNumberAction": "Utiliser un autre numéro",
   "firstPasswordTitle": "Choisissez votre mot de passe",
   "firstPasswordDescription": "Vous utilisez un mot de passe provisoire. Choisissez le vôtre pour continuer.",
@@ -244,5 +244,100 @@
   "referenceFact": "Référence",
   "paidFact": "Payée",
   "preparingFact": "Préparation commencée",
-  "closeAction": "Fermer"
+  "closeAction": "Fermer",
+  "statusOnline": "En ligne",
+  "statusOffline": "Hors ligne",
+  "goOnlineAction": "Passer en ligne",
+  "goOfflineAction": "Passer hors ligne",
+  "goOfflineTitle": "Mettre {name} hors ligne ?",
+  "@goOfflineTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goOfflineMessage": "Les clients ne pourront plus commander jusqu’à votre retour en ligne. Les commandes déjà reçues restent ici.",
+  "chooseLocationTitle": "Quel établissement ?",
+  "locationOnline": "{name} : en ligne",
+  "@locationOnline": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locationOffline": "{name} : hors ligne",
+  "@locationOffline": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "riderTitle": "Livreur",
+  "riderComing": "En route vers vous",
+  "riderAtRestaurant": "Attend dans votre restaurant",
+  "riderOnTheWay": "En route vers le client",
+  "riderAtCustomer": "Arrivé chez le client",
+  "riderNotAssignedMessage": "Le livreur apparaît ici dès qu’il accepte la livraison.",
+  "riderUnavailableMessage": "Impossible d’afficher le livreur pour le moment.",
+  "riderPositionStale": "La position du livreur ne se met pas à jour pour le moment.",
+  "registrationPhoneMessage": "Vérifions d'abord votre numéro. Il servira à vous connecter.",
+  "businessSectionTitle": "Votre restaurant",
+  "displayNameHint": "Nom affiché aux clients",
+  "legalNameHint": "Nom légal de l'entreprise",
+  "businessPhoneHint": "Téléphone du restaurant",
+  "businessPhoneInvalid": "Le numéro doit avoir 8 chiffres",
+  "businessEmailHint": "E-mail du restaurant",
+  "businessEmailInvalid": "Adresse e-mail incorrecte",
+  "businessTypeHint": "Type d'établissement",
+  "mainCategoryHint": "Catégorie principale",
+  "categoriesUnavailable": "Catégories indisponibles. Touchez pour réessayer.",
+  "otherCategoriesTitle": "Vous proposez aussi (facultatif)",
+  "typeRestaurant": "Restaurant",
+  "typeFastFood": "Restauration rapide",
+  "typeCoffeeShop": "Café",
+  "typeBakery": "Boulangerie-pâtisserie",
+  "typeDessertShop": "Glaces et desserts",
+  "typeFoodTruck": "Food truck",
+  "typeGroceryStore": "Épicerie ou supermarché",
+  "typeFreshMarket": "Marché frais (boucherie, poissonnerie, primeur)",
+  "typeFloristGiftShop": "Fleuriste ou boutique de cadeaux",
+  "typeOther": "Autre",
+  "addressSectionTitle": "Adresse et horaires",
+  "locationNameHint": "Nom de l'établissement (ex. Badalabougou)",
+  "positionHint": "Position sur la carte",
+  "positionTitle": "Position du restaurant",
+  "positionChosen": "Position choisie",
+  "addressHint": "Rue, porte ou point de repère",
+  "cityHint": "Ville",
+  "provinceHint": "Région",
+  "openingHoursTitle": "Horaires d'ouverture",
+  "sameHoursAction": "Mêmes horaires tous les jours",
+  "noOpenDayMessage": "Choisissez au moins un jour ouvert",
+  "closedDayLabel": "Fermé",
+  "sameTimeMessage": "L'ouverture et la fermeture doivent être différentes",
+  "closesNextDayMessage": "Ferme le lendemain",
+  "doneAction": "Valider",
+  "ownerSectionTitle": "Propriétaire",
+  "ownerNameHint": "Nom complet du propriétaire",
+  "ownerIdTypeHint": "Pièce d'identité",
+  "nationalIdLabel": "Carte d'identité",
+  "passportLabel": "Passeport",
+  "documentsSectionTitle": "Documents à fournir",
+  "certificateLabel": "Registre de commerce ou certificat",
+  "ownerIdFrontLabel": "Pièce d'identité (recto)",
+  "ownerIdBackLabel": "Pièce d'identité (verso)",
+  "logoLabel": "Logo",
+  "documentToAdd": "À ajouter",
+  "documentOptional": "Facultatif",
+  "filesTooLargeMessage": "Vos fichiers dépassent 14 Mo au total. Choisissez un fichier plus léger.",
+  "continueAction": "Continuer",
+  "registrationPasswordTitle": "Choisissez votre mot de passe",
+  "registrationPasswordMessage": "Il vous servira à vous connecter sur ce téléphone et sur votre ordinateur.",
+  "sendApplicationAction": "Envoyer ma candidature",
+  "addressNotSavedMessage": "Votre candidature est envoyée, mais l'adresse n'a pas pu être enregistrée. Réessayez.",
+  "retryAddressAction": "Enregistrer l'adresse",
+  "registrationExpiredMessage": "Votre vérification a expiré. Recommencez avec votre numéro."
 }

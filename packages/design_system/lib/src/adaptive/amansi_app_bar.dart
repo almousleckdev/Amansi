@@ -51,7 +51,10 @@ class AmansiAppBar extends StatelessWidget implements PreferredSizeWidget {
         automaticallyImplyLeading: false,
         transitionBetweenRoutes: false,
         border: null,
-        padding: EdgeInsetsDirectional.only(start: AmansiSpacing.xs, end: AmansiSpacing.m),
+        padding: EdgeInsetsDirectional.only(
+          start: !centerTitle && resolvedLeading == null ? AmansiSpacing.m : AmansiSpacing.xs,
+          end: AmansiSpacing.m,
+        ),
         leading: centerTitle ? resolvedLeading : _leadingWithTitle(resolvedLeading),
         middle: centerTitle ? _titleContent() : null,
         trailing: actions.isEmpty ? null : Row(mainAxisSize: MainAxisSize.min, children: actions),

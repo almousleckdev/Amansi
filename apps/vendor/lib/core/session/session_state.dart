@@ -1,1 +1,0 @@
-enum SessionState { signedOut, signedIn }

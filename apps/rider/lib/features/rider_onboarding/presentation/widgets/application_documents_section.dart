@@ -1,9 +1,10 @@
+import 'package:amansi_application_form/amansi_application_form.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
+
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/rider_vehicle.dart';
-import 'application_document_card.dart';
-import 'application_section.dart';
+import '../../../profile/presentation/widgets/document_label.dart';
 import 'required_documents.dart';
 
 class ApplicationDocumentsSection extends StatelessWidget {
@@ -31,8 +32,13 @@ class ApplicationDocumentsSection extends StatelessWidget {
       title: l10n.applicationDocumentsSection,
       children: [
         for (final type in RequiredDocuments.typesFor(vehicle))
-          _card(type, correcting ? l10n.resubmitDocumentMissing : l10n.documentToAdd, missingIsProblem: correcting),
-        for (final type in RequiredDocuments.optionalFor(vehicle)) _card(type, l10n.documentOptional),
+          _card(
+            l10n,
+            type,
+            correcting ? l10n.resubmitDocumentMissing : l10n.documentToAdd,
+            missingIsProblem: correcting,
+          ),
+        for (final type in RequiredDocuments.optionalFor(vehicle)) _card(l10n, type, l10n.documentOptional),
       ],
     );
   }
@@ -45,11 +51,11 @@ class ApplicationDocumentsSection extends StatelessWidget {
     _ => AmansiIcons.document,
   };
 
-  Widget _card(String type, String missingLabel, {bool missingIsProblem = false}) {
+  Widget _card(AppLocalizations l10n, String type, String missingLabel, {bool missingIsProblem = false}) {
     final upload = onUpload;
     return ApplicationDocumentCard(
       key: ValueKey('document_$type'),
-      type: type,
+      title: DocumentLabel.of(l10n, type),
       icon: _iconFor(type),
       url: documentUrls[type],
       pickedPath: pickedPaths[type],

@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:amansi_external_links/amansi_external_links.dart';
 import 'package:user_app/core/platform/external_actions.dart';
-import 'package:user_app/core/platform/map_destination.dart';
 
 class FakeExternalActions implements ExternalActions {
   int openedAppSettings = 0;

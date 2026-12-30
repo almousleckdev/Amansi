@@ -218,7 +218,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
             new MockMultipartFile("idFront", "id-front.jpg", "image/jpeg", "front-bytes".getBytes()),
             new MockMultipartFile("idBack", "id-back.jpg", "image/jpeg", "back-bytes".getBytes()),
             new MockMultipartFile("logo", "logo.png", "image/png", "logo-bytes".getBytes()),
-            primaryCategoryId, List.of(additionalCategoryId, primaryCategoryId), List.of("Malian cuisine", "Street food"));
+            primaryCategoryId, List.of(additionalCategoryId, primaryCategoryId), List.of("Malian cuisine", "Street food"), SessionSlot.MAIN);
         var business = registrationResult.business();
 
         assertThat(business.status()).isEqualTo(BusinessStatus.PENDING_REVIEW);
@@ -245,7 +245,7 @@ class VendorManagementIntegrationTests extends PostgresRedisIntegrationTest {
                 "Ibrahim Traore", IdDocumentType.PASSPORT,
                 new MockMultipartFile("idFront", "id-front.jpg", "image/jpeg", "front-bytes".getBytes()),
                 new MockMultipartFile("idBack", "id-back.jpg", "image/jpeg", "back-bytes".getBytes()),
-                null, UUID.randomUUID(), List.of(), List.of()))
+                null, UUID.randomUUID(), List.of(), List.of(), SessionSlot.MAIN))
             .isInstanceOf(com.amansi.platform.api.ResourceNotFoundException.class);
     }
 

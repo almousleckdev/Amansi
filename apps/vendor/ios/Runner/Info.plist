@@ -28,6 +28,8 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>GMSApiKey</key>
+	<string>$(GOOGLE_MAPS_API_KEY)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
@@ -83,5 +85,11 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Naddina uses your camera to photograph your registration documents.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Naddina needs access to your photos so you can choose your registration documents.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Naddina uses your location to place your restaurant on the map.</string>
 </dict>
 </plist>

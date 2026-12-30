@@ -1,5 +1,5 @@
+import 'package:amansi_external_links/amansi_external_links.dart';
 import 'package:flutter/foundation.dart';
-import 'map_destination.dart';
 
 abstract interface class ExternalActions {
   Future<bool> call(String phoneNumber);

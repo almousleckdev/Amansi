@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../rider_tracking/presentation/order_rider_section.dart';
 import '../../data/order_status.dart';
 import '../../data/vendor_order.dart';
 import '../providers/order_provider.dart';
@@ -27,7 +28,10 @@ class OrderDetailsScreen extends ConsumerWidget {
     final sections = [
       OrderStatusCard(order: current),
       if (current.statusReason case final reason?) AmansiReasonCard(title: l10n.reasonTitle, reason: reason),
-      if (current.status == OrderStatus.readyForPickup) OrderHandover(code: current.shortCode),
+      if (current.status == OrderStatus.readyForPickup) ...[
+        OrderHandover(code: current.shortCode),
+        OrderRiderSection(orderId: current.id),
+      ],
       AmansiSectionCard(
         title: l10n.dishesTitle,
         child: OrderDishes(order: current, showImages: true),

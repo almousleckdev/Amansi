@@ -3,9 +3,9 @@ name: flutter
 on:
   push:
     branches: [main]
-    paths: ["apps/user/**", "apps/rider/**", "packages/**", ".github/workflows/flutter.yml"]
+    paths: ["apps/user/**", "apps/rider/**", "apps/vendor/**", "packages/**", ".github/workflows/flutter.yml"]
   pull_request:
-    paths: ["apps/user/**", "apps/rider/**", "packages/**", ".github/workflows/flutter.yml"]
+    paths: ["apps/user/**", "apps/rider/**", "apps/vendor/**", "packages/**", ".github/workflows/flutter.yml"]
 
 concurrency:
   group: flutter-${{ github.ref }}
@@ -21,7 +21,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [chat, design_system, env_config, push_messaging]
+        package:
+          - application_form
+          - calls
+          - chat
+          - crash_reporting
+          - design_system
+          - env_config
+          - external_links
+          - live_tracking
+          - location_picker
+          - network
+          - order_progress
+          - push_messaging
+          - realtime
+          - shared_kernel
+          - sign_in
     defaults:
       run:
         working-directory: packages/${{ matrix.package }}
@@ -41,7 +56,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [user, rider]
+        app: [user, rider, vendor]
     defaults:
       run:
         working-directory: apps/${{ matrix.app }}

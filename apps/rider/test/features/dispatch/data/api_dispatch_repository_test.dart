@@ -2,11 +2,11 @@ import 'dart:io';
 
 import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_network/testing.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/core/location/geo_position.dart';
 import 'package:rider_app/features/dispatch/data/api_dispatch_repository.dart';
-import 'package:rider_app/features/dispatch/data/delivery_status.dart';
 import 'package:rider_app/features/dispatch/data/history_outcome.dart';
 
 import '../../../support/dispatch_json.dart';

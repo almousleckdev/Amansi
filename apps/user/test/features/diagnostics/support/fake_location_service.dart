@@ -1,6 +1,4 @@
-import 'package:user_app/features/addresses/data/lat_lng.dart';
-import 'package:user_app/features/addresses/data/location_permission_status.dart';
-import 'package:user_app/features/addresses/data/location_service.dart';
+import 'package:amansi_location_picker/amansi_location_picker.dart';
 
 class FakeLocationService implements LocationService {
   FakeLocationService({this.permission = LocationPermissionStatus.granted});

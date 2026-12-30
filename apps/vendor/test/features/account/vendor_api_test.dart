@@ -14,9 +14,9 @@ void main() {
   test('a linked account answers with its session', () async {
     server.nextResponse = {'linkedToBusiness': true, 'accessToken': 'a', 'refreshToken': 'r'};
 
-    final tokens = await ApiVendorAuthRepository(server.client).verifyCode('+22370000001', '1234');
+    final answer = await ApiVendorAuthRepository(server.client).verifyCode('+22370000001', '1234');
 
-    expect(tokens!.accessToken, 'a');
+    expect(answer.tokens!.accessToken, 'a');
     expect(server.requests.single.path, '/api/v1/vendor/auth/otp/verify');
     expect(server.requests.single.body, {'phoneNumber': '+22370000001', 'code': '1234', 'device': 'PHONE'});
   });
@@ -24,7 +24,10 @@ void main() {
   test('an account without a restaurant has no session', () async {
     server.nextResponse = {'linkedToBusiness': false, 'onboardingToken': 'o', 'staffAccountId': 'id'};
 
-    expect(await ApiVendorAuthRepository(server.client).signInWithPassword('+22370000001', 'secret-pass'), isNull);
+    final answer = await ApiVendorAuthRepository(server.client).signInWithPassword('+22370000001', 'secret-pass');
+
+    expect(answer.tokens, isNull);
+    expect(answer.onboardingToken, 'o');
     expect(server.requests.single.path, '/api/v1/vendor/auth/password/login');
     expect(server.requests.single.body, {'phoneNumber': '+22370000001', 'password': 'secret-pass', 'device': 'PHONE'});
   });

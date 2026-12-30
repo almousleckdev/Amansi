@@ -1,15 +1,14 @@
-import 'otp_verify_step.dart';
-import 'password_login_step.dart';
 import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../../core/providers/app_links_provider.dart';
 import '../../../../../l10n/generated/app_localizations.dart';
 import '../../providers/rider_onboarding_provider.dart';
 import '../../providers/rider_onboarding_state.dart';
 import '../../widgets/show_onboarding_error.dart';
-import '../../../../../core/platform/open_website_page.dart';
-import '../../widgets/open_sign_in_help.dart';
+import 'otp_verify_step.dart';
+import 'password_login_step.dart';
 
 class PhoneEntryStep extends ConsumerStatefulWidget {
   const PhoneEntryStep({super.key});
@@ -54,12 +53,12 @@ class _PhoneEntryStepState extends ConsumerState<PhoneEntryStep> {
       title: l10n.authWelcomeTitle,
       description: l10n.phoneAutoCreateHint,
       consent: _consent,
-      onOpenPage: (path) => openWebsitePage(context, ref, path),
+      onOpenPage: (path) => ref.read(appLinksProvider).openPage(context, path),
       busy: authState.isLoading,
       sending: authState.isLoading,
       onSendCode: _sendCode,
       onUsePassword: _usePassword,
-      onHelp: () => openSignInHelp(context, ref),
+      onHelp: () => ref.read(appLinksProvider).openHelp(context),
     );
   }
 }

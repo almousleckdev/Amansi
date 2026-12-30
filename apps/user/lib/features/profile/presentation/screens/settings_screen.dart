@@ -2,9 +2,10 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+
 import '../../../../core/cache/image_cache_cleaner.dart';
 import '../../../../core/platform/open_store_listing.dart';
-import '../../../../core/platform/open_website_page.dart';
+import '../../../../core/providers/app_links_provider.dart';
 import '../../../../core/widgets/grouped_row.dart';
 import '../../../../core/widgets/grouped_section.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -77,8 +78,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 label: l10n.privacyManagementTitle,
                 onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrivacyScreen())),
               ),
-              GroupedRow(label: l10n.termsOfUseTitle, onTap: () => openWebsitePage(context, ref, '/legal/terms')),
-              GroupedRow(label: l10n.privacyPolicyAction, onTap: () => openWebsitePage(context, ref, '/legal/privacy')),
+              GroupedRow(
+                label: l10n.termsOfUseTitle,
+                onTap: () => ref.read(appLinksProvider).openPage(context, '/legal/terms'),
+              ),
+              GroupedRow(
+                label: l10n.privacyPolicyAction,
+                onTap: () => ref.read(appLinksProvider).openPage(context, '/legal/privacy'),
+              ),
             ],
           ),
           const SizedBox(height: AmansiSpacing.m),

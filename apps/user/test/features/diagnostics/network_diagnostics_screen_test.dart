@@ -1,9 +1,9 @@
+import 'package:amansi_location_picker/amansi_location_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/providers/external_actions_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
-import 'package:user_app/features/addresses/data/location_permission_status.dart';
 import 'package:user_app/features/diagnostics/presentation/providers/network_diagnostics_provider.dart';
 import 'package:user_app/features/diagnostics/presentation/screens/network_diagnostics_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';

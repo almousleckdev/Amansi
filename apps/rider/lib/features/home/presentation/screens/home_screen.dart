@@ -27,7 +27,6 @@ import '../../../../core/widgets/glass_panel.dart';
 import '../../../dispatch/presentation/providers/location_disclosure_controller.dart';
 import '../widgets/home_map.dart';
 import '../widgets/location_problem_banner.dart';
-import '../widgets/online_status_pill.dart';
 import '../widgets/home_offer_section.dart';
 import '../widgets/driver_profile_chip.dart';
 import '../widgets/chat_bell.dart';
@@ -206,7 +205,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ],
                       ),
                       const SizedBox(height: AmansiSpacing.s),
-                      OnlineStatusPill(online: current.isOnline, busy: _busy, onPressed: _toggleOnline),
+                      AmansiOnlinePill(
+                        online: current.isOnline,
+                        label: current.isOnline ? l10n.statusOnline : l10n.statusOffline,
+                        hint: current.isOnline ? l10n.goOfflineAction : l10n.goOnlineAction,
+                        onPressed: _busy ? null : _toggleOnline,
+                      ),
                       const LocationProblemBanner(),
                     ],
                   ),

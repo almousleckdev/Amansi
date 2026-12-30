@@ -12,12 +12,12 @@ class DeliveryProblemScreen extends StatelessWidget {
   const DeliveryProblemScreen({
     super.key,
     required this.deliveryId,
-    required this.headsToCustomer,
+    required this.hasBeenPickedUp,
     required this.onContactSupport,
   });
 
   final String deliveryId;
-  final bool headsToCustomer;
+  final bool hasBeenPickedUp;
   final VoidCallback onContactSupport;
 
   void _open(BuildContext context, Widget screen) {
@@ -51,7 +51,7 @@ class DeliveryProblemScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: AmansiSpacing.s),
         children: [
-          if (headsToCustomer) ...[
+          if (hasBeenPickedUp) ...[
             _report(
               context,
               icon: AmansiIcons.phone,

@@ -17,7 +17,7 @@ class NavigationPartyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final localeName = Localizations.localeOf(context).languageCode;
-    final toCustomer = delivery.status.headsToCustomer;
+    final toCustomer = delivery.status.hasBeenPickedUp;
     final leg = delivery.remaining ?? delivery.delivery;
     final MoneyDto earning = delivery.driverEarning;
     return Container(

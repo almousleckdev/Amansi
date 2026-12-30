@@ -2,12 +2,12 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/platform/open_website_page.dart';
+import '../../../core/providers/app_links_provider.dart';
 import '../../../core/widgets/menu_row.dart';
 import '../../../core/widgets/rider_page.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../settings/presentation/providers/locale_controller.dart';
 import '../../settings/presentation/actions/language_actions.dart';
+import '../../settings/presentation/providers/locale_controller.dart';
 import 'open_rider_sign_in.dart';
 
 class GuestProfileScreen extends ConsumerWidget {
@@ -37,12 +37,12 @@ class GuestProfileScreen extends ConsumerWidget {
           MenuRow(
             icon: AmansiIcons.document,
             title: l10n.termsTitle,
-            onTap: () => openWebsitePage(context, ref, '/legal/terms'),
+            onTap: () => ref.read(appLinksProvider).openPage(context, '/legal/terms'),
           ),
           MenuRow(
             icon: AmansiIcons.document,
             title: l10n.privacyPolicy,
-            onTap: () => openWebsitePage(context, ref, '/legal/privacy'),
+            onTap: () => ref.read(appLinksProvider).openPage(context, '/legal/privacy'),
           ),
         ],
       ),

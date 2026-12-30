@@ -203,7 +203,10 @@ amansi/
 ├── packages/
 │   ├── design_system/        (shared Flutter package)
 │   ├── network/              (shared Flutter package: API client, session refresh, token storage, API error texts)
-│   ├── sign_in/              (shared Flutter package: phone, code and password screens, help sheet)
+│   ├── sign_in/              (shared Flutter package: phone, code and password screens, help sheet, website links)
+│   ├── application_form/     (shared Flutter package: registration form of the rider and restaurant apps)
+│   ├── location_picker/      (shared Flutter package: choosing a place by GPS, pin or search)
+│   ├── live_tracking/        (shared Flutter package: live rider position and map, customer and restaurant apps)
 │   ├── external_links/       (shared Flutter package: phone, WhatsApp, e-mail and website links)
 │   └── shared_kernel/        (shared Flutter package: money, clock, countdown and periodic refresh)
 ├── vendor-panel/              (Next.js)

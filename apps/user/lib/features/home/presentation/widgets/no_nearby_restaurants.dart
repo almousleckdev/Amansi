@@ -1,7 +1,8 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/platform/open_website_page.dart';
+
+import '../../../../core/providers/app_links_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../addresses/presentation/screens/address_list_screen.dart';
 import '../../../user_auth/presentation/guest/require_sign_in.dart';
@@ -52,7 +53,7 @@ class NoNearbyRestaurants extends ConsumerWidget {
             const SizedBox(height: AmansiSpacing.s),
             AmansiTextButton(
               label: l10n.openShopTitle,
-              onPressed: () => openWebsitePage(context, ref, '/apply/vendor'),
+              onPressed: () => ref.read(appLinksProvider).openPage(context, '/apply/vendor'),
             ),
           ],
         ),

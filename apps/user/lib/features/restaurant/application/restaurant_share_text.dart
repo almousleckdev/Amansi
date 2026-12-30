@@ -1,5 +1,6 @@
+import 'package:amansi_external_links/amansi_external_links.dart';
+
 import '../../../core/platform/external_actions.dart';
-import '../../../core/platform/map_destination.dart';
 import '../../home/data/storefront_location_dto.dart';
 
 String restaurantShareText(StorefrontLocationDto location) {

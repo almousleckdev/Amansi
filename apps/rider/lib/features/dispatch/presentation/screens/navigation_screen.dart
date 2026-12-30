@@ -1,4 +1,5 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_external_links/amansi_external_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/map/map_route_point.dart';
 import '../../../../core/providers/driver_map_builder_provider.dart';
 import '../../../../core/providers/driver_position_provider.dart';
-import '../../../../core/platform/map_destination.dart';
 import '../../../../core/providers/external_actions_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../actions/call_customer_action.dart';
@@ -34,7 +34,7 @@ class NavigationScreen extends ConsumerWidget {
         : reported == null
         ? null
         : MapRoutePoint(latitude: reported.latitude, longitude: reported.longitude);
-    final toCustomer = delivery.status.headsToCustomer;
+    final toCustomer = delivery.status.hasBeenPickedUp;
     final restaurantPhone = delivery.pickup.phoneNumber;
     final title = toCustomer ? l10n.enRouteToCustomerTitle : l10n.enRouteToRestaurantTitle;
     final (destinationLatitude, destinationLongitude) = toCustomer

@@ -36,19 +36,16 @@ Future<T?> showAmansiChoiceSheet<T>({
   }
   return showModalBottomSheet<T>(
     context: context,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-    ),
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
     builder: (sheetContext) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final choice in choices)
-            ListTile(
-              title: Text(choice.label),
-              onTap: () => Navigator.pop(sheetContext, choice.value),
-            ),
-        ],
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final choice in choices)
+              ListTile(title: Text(choice.label), onTap: () => Navigator.pop(sheetContext, choice.value)),
+          ],
+        ),
       ),
     ),
   );

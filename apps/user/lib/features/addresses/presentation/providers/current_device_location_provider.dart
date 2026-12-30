@@ -1,10 +1,9 @@
 import 'dart:async';
 
+import 'package:amansi_location_picker/amansi_location_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../core/providers/network_providers.dart';
-import '../../data/lat_lng.dart';
-import '../../data/location_permission_status.dart';
-import '../../data/location_unavailable.dart';
 
 class CurrentDeviceLocationNotifier extends AutoDisposeAsyncNotifier<LatLng?> {
   static const _minimumMoveMeters = 100.0;

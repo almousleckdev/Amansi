@@ -1,7 +1,7 @@
+import 'package:amansi_live_tracking/amansi_live_tracking.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../application/order_tracking.dart';
-import 'live_rider_provider.dart';
 import 'order_tracking_provider.dart';
 
 final liveOrderTrackingProvider = Provider.autoDispose.family<AsyncValue<OrderTracking>, String>((ref, orderId) {

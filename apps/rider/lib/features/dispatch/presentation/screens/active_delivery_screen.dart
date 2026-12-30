@@ -1,6 +1,7 @@
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,7 +13,6 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../support/presentation/providers/support_contacts_provider.dart';
 import '../../../support/presentation/screens/delivery_problem_screen.dart';
 import '../../data/delivery_dto.dart';
-import '../../data/delivery_status.dart';
 import '../actions/call_customer_action.dart';
 import '../actions/call_phone_action.dart';
 import '../providers/current_delivery_controller.dart';
@@ -189,7 +189,7 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
       MaterialPageRoute<void>(
         builder: (_) => DeliveryProblemScreen(
           deliveryId: delivery.id,
-          headsToCustomer: delivery.status.headsToCustomer,
+          hasBeenPickedUp: delivery.status.hasBeenPickedUp,
           onContactSupport: _chatSupport,
         ),
       ),

@@ -1,4 +1,4 @@
-import '../../data/delivery_status.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 
 int deliveryStepIndex(DeliveryStatus status) => switch (status) {
   DeliveryStatus.unassigned || DeliveryStatus.assigned || DeliveryStatus.enRouteToVendor => 0,

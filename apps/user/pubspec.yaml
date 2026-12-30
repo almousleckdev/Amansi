@@ -40,6 +40,8 @@ dependencies:
     path: ../../packages/design_system
   amansi_env_config:
     path: ../../packages/env_config
+  amansi_location_picker:
+    path: ../../packages/location_picker
   amansi_network:
     path: ../../packages/network
   amansi_external_links:
@@ -58,6 +60,8 @@ dependencies:
     path: ../../packages/calls
   amansi_order_progress:
     path: ../../packages/order_progress
+  amansi_live_tracking:
+    path: ../../packages/live_tracking
   amansi_realtime:
     path: ../../packages/realtime
 
@@ -108,7 +112,6 @@ flutter:
 
   assets:
     - assets/logo/image.png
-    - assets/icons/rider_marker.png
     - assets/brands/
 
   # To add assets to your application, add an assets section, like this:
