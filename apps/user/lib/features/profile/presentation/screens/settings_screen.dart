@@ -1,4 +1,6 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
+import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -6,11 +8,11 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../../../../core/cache/image_cache_cleaner.dart';
 import '../../../../core/platform/open_store_listing.dart';
 import '../../../../core/providers/app_links_provider.dart';
+import '../../../../core/providers/locale_provider.dart';
 import '../../../../core/widgets/grouped_row.dart';
 import '../../../../core/widgets/grouped_section.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../diagnostics/presentation/screens/network_diagnostics_screen.dart';
-import '../actions/language_actions.dart';
 import 'notification_settings_screen.dart';
 import 'privacy_screen.dart';
 
@@ -56,10 +58,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             rows: [
               GroupedRow(
                 label: l10n.languageFeatureLabel,
-                value: Localizations.localeOf(context).languageCode == 'fr'
-                    ? l10n.frenchLanguageLabel
-                    : l10n.englishLanguageLabel,
-                onTap: () => pickLanguage(context, ref),
+                value: AppLanguage.of(Localizations.localeOf(context)).label,
+                onTap: () => pickLanguage(context, onChosen: ref.read(localeProvider.notifier).choose),
               ),
               GroupedRow(
                 label: l10n.notificationSettingsTitle,

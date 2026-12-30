@@ -1,8 +1,7 @@
-import 'dart:ui';
-
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_push/amansi_push.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/profile/presentation/providers/customer_profile_provider.dart';
@@ -18,8 +17,7 @@ List<Override> customerChatOverrides() => chatOverrides(
   selfAvatarUrl: (ref) => ref.watch(customerProfileProvider).valueOrNull?.avatarUrl,
   onIncomingMessage: (ref, conversationId) {
     if (!(ref.read(pushPreferenceProvider).valueOrNull ?? true)) return;
-    final language =
-        ref.read(localeProvider).valueOrNull?.languageCode ?? PlatformDispatcher.instance.locale.languageCode;
+    final language = AppLanguage.of(ref.read(localeProvider).valueOrNull).locale.languageCode;
     ref.read(alertPresenterProvider).show(chatMessageAlert(conversationId: conversationId, language: language));
   },
 );

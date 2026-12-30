@@ -23,6 +23,7 @@ export 'src/push_permission_provider.dart';
 export 'src/push_permission_status.dart';
 export 'src/push_preference_notifier.dart';
 export 'src/push_registration.dart';
+export 'src/settings/push_settings_view.dart';
 export 'src/push_tap.dart';
 export 'src/push_token_api.dart';
 export 'src/repeating_alert.dart';

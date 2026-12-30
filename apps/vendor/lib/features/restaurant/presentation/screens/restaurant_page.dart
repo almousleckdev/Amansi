@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:amansi_design_system/amansi_design_system.dart';
-import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,13 +9,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/vendor_tab.dart';
 import '../../../../app/vendor_tab_provider.dart';
 import '../../../../core/network/api_error_retry.dart';
-import '../../../../core/session/session_controller.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../account/data/vendor_account.dart';
 import '../../../account/data/vendor_permission.dart';
 import '../../../account/presentation/vendor_account_provider.dart';
 import '../../../bookings/presentation/providers/waiting_bookings_provider.dart';
 import '../../../bookings/presentation/screens/bookings_screen.dart';
+import '../../../deliveries/presentation/screens/deliveries_screen.dart';
 import '../../../messages/presentation/open_support_chat.dart';
 import '../../../money/presentation/screens/earnings_screen.dart';
 import '../../../money/presentation/screens/payments_screen.dart';
@@ -24,6 +23,7 @@ import '../../../money/presentation/screens/sales_screen.dart';
 import '../../../money/presentation/screens/subscription_screen.dart';
 import '../../../reviews/presentation/providers/rating_summary_provider.dart';
 import '../../../reviews/presentation/screens/reviews_screen.dart';
+import '../../../settings/presentation/screens/settings_screen.dart';
 import '../../../team/presentation/screens/team_screen.dart';
 import '../../data/restaurant_location.dart';
 import '../providers/current_location_provider.dart';
@@ -31,6 +31,7 @@ import '../providers/day_figures_provider.dart';
 import '../providers/locations_provider.dart';
 import '../widgets/ordering_status_card.dart';
 import '../widgets/restaurant_header.dart';
+import 'addresses_screen.dart';
 import 'business_profile_screen.dart';
 import 'opening_hours_screen.dart';
 
@@ -69,6 +70,12 @@ class _RestaurantPageState extends ConsumerState<RestaurantPage> with PeriodicRe
           badgeCount: ref.watch(waitingBookingsProvider).valueOrNull ?? 0,
           onTap: () => _open(const BookingsScreen()),
         ),
+      if (account.can(VendorPermission.orderRead))
+        AmansiFeatureTile(
+          icon: AmansiIcons.bicycle,
+          label: l10n.deliveriesTitle,
+          onTap: () => _open(const DeliveriesScreen()),
+        ),
       if (account.can(VendorPermission.reviewRead))
         AmansiFeatureTile(icon: AmansiIcons.star, label: l10n.reviewsTitle, onTap: () => _open(const ReviewsScreen())),
       if (account.can(VendorPermission.profileUpdate))
@@ -76,6 +83,12 @@ class _RestaurantPageState extends ConsumerState<RestaurantPage> with PeriodicRe
           icon: AmansiIcons.storefront,
           label: l10n.profileTitle,
           onTap: () => _open(const BusinessProfileScreen()),
+        ),
+      if (account.can(VendorPermission.locationRead))
+        AmansiFeatureTile(
+          icon: AmansiIcons.place,
+          label: l10n.addressesTitle,
+          onTap: () => _open(const AddressesScreen()),
         ),
       if (location != null && account.can(VendorPermission.locationManage))
         AmansiFeatureTile(
@@ -141,17 +154,20 @@ class _RestaurantPageState extends ConsumerState<RestaurantPage> with PeriodicRe
                   ],
                   const SizedBox(height: AmansiSpacing.m),
                   AmansiFeatureSection(
-                    title: l10n.helpTitle,
+                    title: l10n.helpAndSettingsTitle,
                     tiles: [
                       AmansiFeatureTile(
                         icon: AmansiIcons.support,
                         label: l10n.supportTile,
                         onTap: () => unawaited(openSupportChat(context, ref)),
                       ),
+                      AmansiFeatureTile(
+                        icon: AmansiIcons.settings,
+                        label: l10n.settingsTitle,
+                        onTap: () => _open(const SettingsScreen()),
+                      ),
                     ],
                   ),
-                  const SizedBox(height: AmansiSpacing.l),
-                  SignOutButton(onSignOut: ref.read(sessionProvider.notifier).signOut),
                 ],
               ),
             ),

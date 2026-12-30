@@ -41,7 +41,7 @@ class _RegistrationPasswordScreenState extends ConsumerState<RegistrationPasswor
         password: password,
         onboardingToken: widget.onboardingToken,
       );
-      await repository.saveAddress(widget.application.address, accessToken: tokens.accessToken);
+      await repository.saveAddress(widget.application.location, accessToken: tokens.accessToken);
       await session.signIn(tokens);
       if (navigator.mounted) navigator.popUntil((route) => route.isFirst);
     }, invalidCredentialsMessage: AppLocalizations.of(context).registrationExpiredMessage);

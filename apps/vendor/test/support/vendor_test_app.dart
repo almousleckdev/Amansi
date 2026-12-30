@@ -11,20 +11,22 @@ import 'package:amansi_realtime/testing.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vendor_app/app/app.dart';
 import 'package:vendor_app/core/chat/vendor_chat_overrides.dart';
 import 'package:vendor_app/core/config/env_config.dart';
+import 'package:vendor_app/core/providers/device_place_providers.dart';
 import 'package:vendor_app/core/providers/document_picker_provider.dart';
 import 'package:vendor_app/core/providers/env_config_provider.dart';
 import 'package:vendor_app/core/providers/link_opener_provider.dart';
 import 'package:vendor_app/core/providers/network_providers.dart';
 import 'package:vendor_app/core/push/push_registration_provider.dart';
 import 'package:vendor_app/core/session/session_controller.dart';
-import 'package:vendor_app/features/registration/presentation/registration_providers.dart';
 
 import 'fake_location_repository.dart';
 import 'fake_booking_repository.dart';
 import 'fake_business_profile_repository.dart';
+import 'fake_delivery_repository.dart';
 import 'fake_document_picker.dart';
 import 'fake_menu_repository.dart';
 import 'fake_money_repository.dart';
@@ -48,6 +50,9 @@ class VendorTestApp {
   final FakeVendorAuthRepository auth = FakeVendorAuthRepository();
   final FakeVendorAccountRepository account = FakeVendorAccountRepository();
   final FakeOrderRepository orders = FakeOrderRepository();
+  final FakeDeliveryRepository deliveries = FakeDeliveryRepository();
+  final FixedLocationService phoneLocation = FixedLocationService();
+  Map<String, Object> preferences = {};
   final FakeMenuRepository menu = FakeMenuRepository();
   final FakeLocationRepository locations = FakeLocationRepository();
   final FakeBusinessProfileRepository profile = FakeBusinessProfileRepository();
@@ -71,6 +76,7 @@ class VendorTestApp {
   bool inForeground = true;
 
   Future<void> open(WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(preferences);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -82,6 +88,7 @@ class VendorTestApp {
           vendorAuthRepositoryProvider.overrideWithValue(auth),
           vendorAccountRepositoryProvider.overrideWithValue(account),
           orderRepositoryProvider.overrideWithValue(orders),
+          deliveryRepositoryProvider.overrideWithValue(deliveries),
           menuRepositoryProvider.overrideWithValue(menu),
           locationRepositoryProvider.overrideWithValue(locations),
           businessProfileRepositoryProvider.overrideWithValue(profile),
@@ -92,7 +99,7 @@ class VendorTestApp {
           teamRepositoryProvider.overrideWithValue(team),
           registrationRepositoryProvider.overrideWithValue(registration),
           documentPickerProvider.overrideWithValue(documents),
-          deviceLocationProvider.overrideWithValue(FixedLocationService()),
+          deviceLocationProvider.overrideWithValue(phoneLocation),
           placeSearchProvider.overrideWithValue(FakePlaceSearch()),
           orderRiderRepositoryProvider.overrideWithValue(riders),
           riderTopicConnectionProvider.overrideWith((ref, deliveryId) => riderConnection),

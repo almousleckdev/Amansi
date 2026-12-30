@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../chat/rider_chat_overrides.dart';
 import '../config/env_config.dart';
 import '../providers/env_config_provider.dart';
-import '../../features/settings/presentation/providers/locale_controller.dart';
+import '../providers/locale_provider.dart';
 import 'rider_call_overrides.dart';
 
 @pragma('vm:entry-point')

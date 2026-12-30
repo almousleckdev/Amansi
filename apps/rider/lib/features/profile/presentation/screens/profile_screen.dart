@@ -1,4 +1,5 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
@@ -14,8 +15,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../earnings/presentation/screens/payout_account_screen.dart';
 import '../../../notifications/presentation/screens/notification_settings_screen.dart';
 import '../../../notifications/presentation/screens/notifications_screen.dart';
-import '../../../settings/presentation/actions/language_actions.dart';
-import '../../../settings/presentation/providers/locale_controller.dart';
+import '../../../../core/providers/locale_provider.dart';
 import '../../../support/presentation/screens/support_screen.dart';
 import '../../data/driver_me_dto.dart';
 import '../providers/profile_provider.dart';
@@ -59,14 +59,14 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final profile = ref.watch(profileProvider);
-    final language = ref.watch(localeProvider).valueOrNull ?? LocaleController.defaultLocale;
+    final language = AppLanguage.of(ref.watch(localeProvider).valueOrNull);
     return RiderPage(
       title: l10n.profileTitle,
       trailing: AmansiIconButton(
         icon: AmansiIcons.settings,
         color: AmansiColors.surface,
         tooltip: l10n.languageTitle,
-        onPressed: () => pickLanguage(context, ref),
+        onPressed: () => pickLanguage(context, onChosen: ref.read(localeProvider.notifier).choose),
       ),
       body: profile.when(
         loading: () => const Padding(padding: EdgeInsets.all(AmansiSpacing.m), child: ShimmerCard()),
@@ -119,8 +119,8 @@ class ProfileScreen extends ConsumerWidget {
             AmansiMenuRow(
               icon: AmansiIcons.language,
               title: l10n.languageTitle,
-              trailingText: language.languageCode == 'fr' ? l10n.languageFrench : l10n.languageEnglish,
-              onTap: () => pickLanguage(context, ref),
+              trailingText: language.label,
+              onTap: () => pickLanguage(context, onChosen: ref.read(localeProvider.notifier).choose),
             ),
             AmansiMenuRow(
               icon: AmansiIcons.support,

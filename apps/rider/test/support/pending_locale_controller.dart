@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/widgets.dart';
-import 'package:rider_app/features/settings/presentation/providers/locale_controller.dart';
 
-class PendingLocaleController extends LocaleController {
+class PendingLocaleController extends LanguageNotifier {
+  PendingLocaleController() : super(storageKey: 'pending');
+
   @override
   Future<Locale> build() => Completer<Locale>().future;
 }

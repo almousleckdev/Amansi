@@ -10,3 +10,6 @@ export 'src/arrange_menu.dart';
 export 'src/menu_category.dart';
 export 'src/menu_shelf.dart';
 export 'src/operating_time.dart';
+export 'src/app_language.dart';
+export 'src/distance_label.dart';
+export 'src/language_notifier.dart';

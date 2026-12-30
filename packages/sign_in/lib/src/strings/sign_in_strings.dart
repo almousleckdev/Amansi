@@ -49,4 +49,5 @@ abstract class SignInStrings {
   String get signOutTitle;
   String get signOutQuestion;
   String get cancel;
+  String get languageTitle;
 }

@@ -57,6 +57,15 @@ void main() {
     expect(taps, isEmpty);
   });
 
+  testWidgets('registers again in the new language when the language changes', (tester) async {
+    await pumpListener(tester);
+    await tester.pump();
+    await pumpListener(tester, locale: const Locale('en'));
+    await tester.pump();
+
+    expect(api.calls, ['register:token-1:IOS:fr', 'register:token-1:IOS:en']);
+  });
+
   testWidgets('hands over a push the user tapped', (tester) async {
     await pumpListener(tester);
 

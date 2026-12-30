@@ -1068,6 +1068,17 @@ Restaurant app: bookings and reviews (2026-12-30, in the working tree, no backen
 - Evidence: `flutter test`: `apps/vendor` 304, `apps/user` 981, `packages/design_system` 381, `packages/bookings` 10, `packages/reviews` 16, `packages/shared_kernel` 20, all passed; `flutter analyze` clean in the six. `apps/rider` 424 passed, `flutter analyze` clean.
 - Not verified: real phones, and a booking or review notification touched on a locked phone.
 
+Restaurant app: deliveries, addresses and settings (2026-12-30, in the working tree, no backend change; related: NOTIF-001, which stays open):
+
+- The app only hides what a role may not do; the server keeps deciding (`ORDER_READ`, `LOCATION_READ`, `LOCATION_MANAGE`).
+- Fixed in the three apps: a phone kept receiving notifications in the old language after a language change, until the app was restarted. `PushListener` now registers again; its test failed on the old code.
+- A restaurant can now turn notifications off on a phone. Risk: missed orders while the app is closed. The screen says so, and orders still ring while the app is open.
+- The password screen uses the existing server call, which ends the other device's session.
+- Language choice, notification settings and distance text are now one shared copy (`packages/shared_kernel`, `packages/sign_in`, `packages/push_messaging`).
+- Gap: the restaurant app has no in-app account deletion, although the server call exists (`POST /api/v1/vendor/staff/me/delete`).
+- Evidence: `flutter test`: `apps/vendor` 361, `apps/user` 981, `apps/rider` 427, `packages/shared_kernel` 25, `packages/sign_in` 21, `packages/push_messaging` 50, `packages/bookings` 10, `packages/live_tracking` 34, `packages/calls` 99, `packages/chat` 146, all passed; `flutter analyze` clean in the three apps and in `shared_kernel`, `sign_in`, `push_messaging`, `bookings`, `live_tracking`.
+- Not verified: real phones, including the map, the phone's notification settings and a language change with a real push.
+
 Repeated money requests, change A (2026-12-30, in the working tree; touches money, needs the Project Owner's review before release):
 
 - FIN-004 and FIN-010 above. DISP-002 and order placement are change B, not started.

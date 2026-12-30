@@ -35,11 +35,14 @@ class _PushListenerState extends State<PushListener> {
   StreamSubscription<PushTap>? _taps;
   StreamSubscription<PushTap>? _alertTaps;
   bool _active = false;
+  String? _language;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (widget.enabled) _activate();
+    if (!widget.enabled) return;
+    _activate();
+    _register();
   }
 
   @override
@@ -48,6 +51,7 @@ class _PushListenerState extends State<PushListener> {
     if (oldWidget.enabled == widget.enabled) return;
     if (widget.enabled) {
       _activate();
+      _register();
     } else {
       _deactivate();
     }
@@ -60,7 +64,13 @@ class _PushListenerState extends State<PushListener> {
     _arrivals = gateway.arrivals.listen(_arrived);
     _taps = gateway.taps.listen((push) => widget.onTap(push));
     _alertTaps = widget.presenter?.taps.listen((push) => widget.onTap(push));
-    unawaited(widget.registration.start(locale: Localizations.localeOf(context).languageCode));
+  }
+
+  void _register() {
+    final language = Localizations.localeOf(context).languageCode;
+    if (language == _language) return;
+    _language = language;
+    unawaited(widget.registration.start(locale: language));
   }
 
   void _arrived(PushTap push) {
@@ -73,6 +83,7 @@ class _PushListenerState extends State<PushListener> {
   void _deactivate() {
     if (!_active) return;
     _active = false;
+    _language = null;
     unawaited(_arrivals?.cancel());
     unawaited(_taps?.cancel());
     unawaited(_alertTaps?.cancel());

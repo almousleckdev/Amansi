@@ -7,7 +7,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import 'registration_draft.dart';
 import 'registration_password_screen.dart';
 import 'registration_providers.dart';
-import 'widgets/address_section.dart';
+import '../../restaurant/presentation/widgets/address_section.dart';
 import 'widgets/business_section.dart';
 import 'widgets/documents_section.dart';
 import 'widgets/owner_section.dart';
@@ -54,7 +54,7 @@ class _RestaurantApplicationScreenState extends ConsumerState<RestaurantApplicat
           onSubmit: _continue,
           children: [
             BusinessSection(draft: _draft),
-            AddressSection(draft: _draft),
+            AddressSection(draft: _draft.address, openingWeek: _draft.openingWeek, problemsShown: _draft.problemsShown),
             OwnerSection(draft: _draft),
             DocumentsSection(draft: _draft),
           ],

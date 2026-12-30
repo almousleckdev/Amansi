@@ -83,4 +83,6 @@ class EnglishSignInStrings extends SignInStrings {
   String get signOutQuestion => 'Are you sure you want to log out?';
   @override
   String get cancel => 'Cancel';
+  @override
+  String get languageTitle => 'Language';
 }

@@ -925,21 +925,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notificationSettingsTitle => 'Réglages des notifications';
 
   @override
-  String get pushToggleTitle => 'Notifications push';
-
-  @override
   String get pushToggleSubtitle =>
       'Nouvelles livraisons, gains, retraits et messages';
-
-  @override
-  String get pushStatusAllowed => 'Autorisées sur ce téléphone';
-
-  @override
-  String get pushStatusBlocked => 'Bloquées dans les réglages du téléphone';
-
-  @override
-  String get pushStatusNotAsked =>
-      'Votre téléphone n\'a pas encore été sollicité';
 
   @override
   String get pushBlockedHint =>
@@ -948,9 +935,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get pushOffWarning =>
       'Tant que les notifications sont désactivées, vous ne serez pas prévenu des nouvelles livraisons lorsque l\'application est fermée.';
-
-  @override
-  String get openPhoneSettingsAction => 'Ouvrir les réglages du téléphone';
 
   @override
   String get onbContinue => 'Continuer';
@@ -1065,12 +1049,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get onbWaitingMessage =>
       'Notre équipe vérifie vos informations et vos documents. Vous recevrez une notification dès que la décision est prise.';
-
-  @override
-  String get languageFrench => 'Français';
-
-  @override
-  String get languageEnglish => 'English';
 
   @override
   String get notificationNewDeliveryTitle => 'Nouvelle livraison disponible';

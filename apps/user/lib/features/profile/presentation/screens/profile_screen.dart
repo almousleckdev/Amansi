@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/app_links_provider.dart';
+import '../../../../core/providers/locale_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../addresses/presentation/screens/address_list_screen.dart';
 import '../../../feedback/presentation/screens/feedback_screen.dart';
@@ -17,7 +18,6 @@ import '../../../user_auth/presentation/guest/require_sign_in.dart';
 import '../../../user_auth/presentation/providers/session_provider.dart';
 import '../../../wishlist/presentation/screens/wishlist_screen.dart';
 import '../actions/account_session_actions.dart';
-import '../actions/language_actions.dart';
 import '../providers/customer_profile_provider.dart';
 import 'my_account_screen.dart';
 import 'notification_settings_screen.dart';
@@ -102,7 +102,7 @@ class ProfileScreen extends ConsumerWidget {
                 AmansiFeatureTile(
                   icon: AmansiIcons.language,
                   label: l10n.languageScreenTitle,
-                  onTap: () => pickLanguage(context, ref),
+                  onTap: () => pickLanguage(context, onChosen: ref.read(localeProvider.notifier).choose),
                 ),
                 AmansiFeatureTile(
                   icon: AmansiIcons.place,

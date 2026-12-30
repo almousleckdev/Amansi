@@ -1,5 +1,7 @@
 enum VendorPermission {
+  orderRead('ORDER_READ'),
   orderUpdate('ORDER_UPDATE'),
+  locationRead('LOCATION_READ'),
   locationManage('LOCATION_MANAGE'),
   menuUpdate('MENU_UPDATE'),
   menuAvailability('MENU_AVAILABILITY'),

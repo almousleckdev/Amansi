@@ -686,18 +686,6 @@ abstract class AppLocalizations {
   /// **'Langue'**
   String get languageScreenTitle;
 
-  /// No description provided for @frenchLanguageLabel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Français'**
-  String get frenchLanguageLabel;
-
-  /// No description provided for @englishLanguageLabel.
-  ///
-  /// In fr, this message translates to:
-  /// **'English'**
-  String get englishLanguageLabel;
-
   /// No description provided for @myAccountTitle.
   ///
   /// In fr, this message translates to:
@@ -853,12 +841,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Notifications'**
   String get notificationSettingsTitle;
-
-  /// No description provided for @pushToggleTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Notifications push'**
-  String get pushToggleTitle;
 
   /// No description provided for @pushToggleSubtitle.
   ///

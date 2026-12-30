@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/app/app.dart';
-import 'package:rider_app/features/settings/presentation/providers/locale_controller.dart';
+import 'package:rider_app/core/providers/locale_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/pending_locale_controller.dart';
@@ -28,7 +28,7 @@ void main() {
   testWidgets('a driver who never chose a language gets French', (tester) async {
     SharedPreferences.setMockInitialValues({});
 
-    final locale = await appLocale(tester, [localeProvider.overrideWith(LocaleController.new)]);
+    final locale = await appLocale(tester, const []);
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(locale, const Locale('fr'));
@@ -36,7 +36,7 @@ void main() {
 
   testWidgets('a driver who chose English keeps English', (tester) async {
     SharedPreferences.setMockInitialValues({'amansi.driver.locale': 'en'});
-    await appLocale(tester, [localeProvider.overrideWith(LocaleController.new)]);
+    await appLocale(tester, const []);
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).locale, const Locale('en'));

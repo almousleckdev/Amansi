@@ -16,16 +16,18 @@ void main() {
     await tester.tap(find.text('Restaurant'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('Se déconnecter'),
+      find.text('Réglages'),
       100,
       scrollable: find.descendant(of: find.byType(RestaurantPage), matching: find.byType(Scrollable)).first,
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Réglages'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Se déconnecter'));
     await tester.pumpAndSettle();
   }
 
-  testWidgets('the restaurant tab signs the person out after a confirmation', (tester) async {
+  testWidgets('the settings sign the person out after a confirmation', (tester) async {
     await askToSignOut(tester);
     expect(find.text('Voulez-vous vraiment vous déconnecter ?'), findsOneWidget);
 

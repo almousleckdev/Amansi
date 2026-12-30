@@ -694,7 +694,6 @@
   "notificationOfferRejectedMessage": "Your offer \"{offer}\" was not approved.",
   "messageCustomerAction": "Message the customer",
   "messageRiderAction": "Message the rider",
-  "helpTitle": "Help",
   "supportTile": "Naddina support",
   "chatUnavailableMessage": "This conversation is not available right now.",
   "bookingsTitle": "Bookings",
@@ -906,5 +905,51 @@
       }
     }
   },
-  "openSubscriptionAction": "View the subscription"
+  "openSubscriptionAction": "View the subscription",
+  "deliveriesTitle": "Deliveries",
+  "noDeliveriesTitle": "No deliveries",
+  "noDeliveriesMessage": "A delivery appears here as soon as an order is ready.",
+  "deliverySearchingRider": "Looking for a rider",
+  "deliveryNoRider": "No rider found",
+  "deliveryDestination": "Destination",
+  "deliveryDistance": "Distance",
+  "addressesTitle": "Addresses",
+  "addressTitle": "Address",
+  "noAddressTitle": "No address",
+  "noAddressMessage": "Add an address so customers can find you.",
+  "addAddressAction": "Add an address",
+  "editAddressAction": "Edit the address",
+  "newAddressTitle": "New address",
+  "addressSavedMessage": "Address saved",
+  "addressAddedMessage": "Address added. Open it to receive orders.",
+  "bookingSeatsTitle": "Places for bookings",
+  "bookingSeatsLabel": "Number of guests per hour",
+  "bookingSeatsHint": "Enter 0 to take no bookings at this address.",
+  "bookingSeatsTooMany": "{most} guests at most",
+  "@bookingSeatsTooMany": {
+    "placeholders": {
+      "most": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingSeatsPerHour": "{count} per hour",
+  "@bookingSeatsPerHour": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noBookingSeats": "No bookings",
+  "bookingSeatsSavedMessage": "Places saved",
+  "helpAndSettingsTitle": "Help and settings",
+  "settingsTitle": "Settings",
+  "notificationSettingsTitle": "Notifications",
+  "pushToggleSubtitle": "New orders, deliveries, bookings, reviews and messages",
+  "pushBlockedHint": "Notifications are blocked on this phone. Turn them on in the phone settings to receive new orders.",
+  "pushOffWarning": "While notifications are off you will not be told about new orders when the app is closed.",
+  "changePasswordTitle": "Change password",
+  "changePasswordDescription": "Your other device will be logged out.",
+  "passwordChangedMessage": "Password changed"
 }

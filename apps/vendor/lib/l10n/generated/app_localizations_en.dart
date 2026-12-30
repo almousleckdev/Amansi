@@ -1370,9 +1370,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messageRiderAction => 'Message the rider';
 
   @override
-  String get helpTitle => 'Help';
-
-  @override
   String get supportTile => 'Naddina support';
 
   @override
@@ -1745,4 +1742,109 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openSubscriptionAction => 'View the subscription';
+
+  @override
+  String get deliveriesTitle => 'Deliveries';
+
+  @override
+  String get noDeliveriesTitle => 'No deliveries';
+
+  @override
+  String get noDeliveriesMessage =>
+      'A delivery appears here as soon as an order is ready.';
+
+  @override
+  String get deliverySearchingRider => 'Looking for a rider';
+
+  @override
+  String get deliveryNoRider => 'No rider found';
+
+  @override
+  String get deliveryDestination => 'Destination';
+
+  @override
+  String get deliveryDistance => 'Distance';
+
+  @override
+  String get addressesTitle => 'Addresses';
+
+  @override
+  String get addressTitle => 'Address';
+
+  @override
+  String get noAddressTitle => 'No address';
+
+  @override
+  String get noAddressMessage => 'Add an address so customers can find you.';
+
+  @override
+  String get addAddressAction => 'Add an address';
+
+  @override
+  String get editAddressAction => 'Edit the address';
+
+  @override
+  String get newAddressTitle => 'New address';
+
+  @override
+  String get addressSavedMessage => 'Address saved';
+
+  @override
+  String get addressAddedMessage => 'Address added. Open it to receive orders.';
+
+  @override
+  String get bookingSeatsTitle => 'Places for bookings';
+
+  @override
+  String get bookingSeatsLabel => 'Number of guests per hour';
+
+  @override
+  String get bookingSeatsHint => 'Enter 0 to take no bookings at this address.';
+
+  @override
+  String bookingSeatsTooMany(int most) {
+    return '$most guests at most';
+  }
+
+  @override
+  String bookingSeatsPerHour(int count) {
+    return '$count per hour';
+  }
+
+  @override
+  String get noBookingSeats => 'No bookings';
+
+  @override
+  String get bookingSeatsSavedMessage => 'Places saved';
+
+  @override
+  String get helpAndSettingsTitle => 'Help and settings';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get notificationSettingsTitle => 'Notifications';
+
+  @override
+  String get pushToggleSubtitle =>
+      'New orders, deliveries, bookings, reviews and messages';
+
+  @override
+  String get pushBlockedHint =>
+      'Notifications are blocked on this phone. Turn them on in the phone settings to receive new orders.';
+
+  @override
+  String get pushOffWarning =>
+      'While notifications are off you will not be told about new orders when the app is closed.';
+
+  @override
+  String get changePasswordTitle => 'Change password';
+
+  @override
+  String get changePasswordDescription =>
+      'Your other device will be logged out.';
+
+  @override
+  String get passwordChangedMessage => 'Password changed';
 }

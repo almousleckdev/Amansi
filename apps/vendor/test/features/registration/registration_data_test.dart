@@ -7,22 +7,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/features/registration/data/api_registration_repository.dart';
 import 'package:vendor_app/features/registration/data/business_category.dart';
 import 'package:vendor_app/features/registration/data/business_type.dart';
+import 'package:vendor_app/features/restaurant/data/new_location.dart';
 import 'package:vendor_app/features/restaurant/data/opening_day.dart';
+import 'package:vendor_app/features/restaurant/data/restaurant_address.dart';
 import 'package:vendor_app/features/registration/data/owner_id_type.dart';
 import 'package:vendor_app/features/registration/data/registration_document.dart';
-import 'package:vendor_app/features/registration/data/restaurant_address.dart';
 import 'package:vendor_app/features/registration/data/restaurant_application.dart';
 import 'package:vendor_app/features/registration/presentation/registration_draft.dart';
 
 import '../../support/fake_registration_repository.dart';
 
-const _address = RestaurantAddress(
-  name: 'Badalabougou',
-  address: 'Rue 12',
-  city: 'Bamako',
-  province: 'Bamako',
-  latitude: 12.61,
-  longitude: -7.97,
+const _location = NewLocation(
+  address: RestaurantAddress(
+    name: 'Badalabougou',
+    address: 'Rue 12',
+    city: 'Bamako',
+    province: 'Bamako',
+    latitude: 12.61,
+    longitude: -7.97,
+  ),
   openingDays: [
     OpeningDay(weekday: DateTime.monday, closesAt: 90),
     OpeningDay(weekday: DateTime.sunday, isOpen: false),
@@ -50,7 +53,7 @@ void main() {
         ownerName: 'Awa',
         ownerIdType: OwnerIdType.nationalId,
         documents: {RegistrationDocument.certificate: file.path},
-        address: _address,
+        location: _location,
       ),
       password: 'un-mot-de-passe',
       onboardingToken: 'onboarding',
@@ -81,7 +84,7 @@ void main() {
   test('the address is sent with the open days only', () async {
     server.nextResponse = const <dynamic>[];
 
-    await ApiRegistrationRepository(server.client).saveAddress(_address, accessToken: 'a');
+    await ApiRegistrationRepository(server.client).saveAddress(_location, accessToken: 'a');
 
     expect(server.headers!['Authorization'], 'Bearer a');
     expect(server.requests.last.method, 'POST');
@@ -95,7 +98,7 @@ void main() {
       {'id': 'one'},
     ];
 
-    await ApiRegistrationRepository(server.client).saveAddress(_address, accessToken: 'a');
+    await ApiRegistrationRepository(server.client).saveAddress(_location, accessToken: 'a');
 
     expect(server.requests.single.method, 'GET');
   });
@@ -153,46 +156,46 @@ void main() {
     });
 
     test('a found place fills the neighborhood and the city, but never replaces what was typed', () {
-      draft.neighborhood.text = 'Hippodrome';
-      draft.choosePlace(
+      draft.address.neighborhood.text = 'Hippodrome';
+      draft.address.choosePlace(
         const PickedLocation(latitude: 12.6, longitude: -8, neighborhood: 'Badalabougou', city: 'Bamako'),
       );
 
-      expect(draft.neighborhood.text, 'Hippodrome');
-      expect(draft.city.text, 'Bamako');
+      expect(draft.address.neighborhood.text, 'Hippodrome');
+      expect(draft.address.city.text, 'Bamako');
     });
 
     test('the street and the region come from the map', () {
-      draft.neighborhood.text = 'Badalabougou';
-      draft.city.text = 'Bamako';
-      draft.choosePlace(
+      draft.address.neighborhood.text = 'Badalabougou';
+      draft.address.city.text = 'Bamako';
+      draft.address.choosePlace(
         const PickedLocation(latitude: 12.6, longitude: -8, street: 'Rue 111', region: 'District de Bamako'),
       );
 
-      final address = draft.addressToSend;
+      final address = draft.address.address;
       expect(address.name, 'Badalabougou');
       expect(address.address, 'Rue 111, Badalabougou');
       expect(address.province, 'District de Bamako');
     });
 
     test('a place the map cannot name keeps the neighborhood and the city that were typed', () {
-      draft.neighborhood.text = 'Badalabougou';
-      draft.city.text = 'Kati';
-      draft.choosePlace(const PickedLocation(latitude: 12.7, longitude: -8));
+      draft.address.neighborhood.text = 'Badalabougou';
+      draft.address.city.text = 'Kati';
+      draft.address.choosePlace(const PickedLocation(latitude: 12.7, longitude: -8));
 
-      expect(draft.addressToSend.address, 'Badalabougou');
-      expect(draft.addressToSend.province, 'Kati');
+      expect(draft.address.address.address, 'Badalabougou');
+      expect(draft.address.address.province, 'Kati');
     });
 
     test('choosing another place forgets the street and the region of the first', () {
-      draft.neighborhood.text = 'Badalabougou';
-      draft.city.text = 'Bamako';
-      draft
+      draft.address.neighborhood.text = 'Badalabougou';
+      draft.address.city.text = 'Bamako';
+      draft.address
         ..choosePlace(const PickedLocation(latitude: 12.6, longitude: -8, street: 'Rue 111', region: 'Koulikoro'))
         ..choosePlace(const PickedLocation(latitude: 12.7, longitude: -8));
 
-      expect(draft.addressToSend.address, 'Badalabougou');
-      expect(draft.addressToSend.province, 'Bamako');
+      expect(draft.address.address.address, 'Badalabougou');
+      expect(draft.address.address.province, 'Bamako');
     });
 
     test('copies the hours of the first open day to the whole week', () {

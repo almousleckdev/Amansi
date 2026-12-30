@@ -826,7 +826,6 @@
   },
   "messageCustomerAction": "Écrire au client",
   "messageRiderAction": "Écrire au livreur",
-  "helpTitle": "Aide",
   "supportTile": "Support Naddina",
   "chatUnavailableMessage": "Cette conversation n'est pas disponible pour le moment.",
   "bookingsTitle": "Réservations",
@@ -1038,5 +1037,51 @@
       }
     }
   },
-  "openSubscriptionAction": "Voir l'abonnement"
+  "openSubscriptionAction": "Voir l'abonnement",
+  "deliveriesTitle": "Livraisons",
+  "noDeliveriesTitle": "Aucune livraison",
+  "noDeliveriesMessage": "Une livraison apparaît ici dès qu'une commande est prête.",
+  "deliverySearchingRider": "Recherche d'un livreur",
+  "deliveryNoRider": "Aucun livreur trouvé",
+  "deliveryDestination": "Destination",
+  "deliveryDistance": "Distance",
+  "addressesTitle": "Adresses",
+  "addressTitle": "Adresse",
+  "noAddressTitle": "Aucune adresse",
+  "noAddressMessage": "Ajoutez une adresse pour que les clients vous trouvent.",
+  "addAddressAction": "Ajouter une adresse",
+  "editAddressAction": "Modifier l'adresse",
+  "newAddressTitle": "Nouvelle adresse",
+  "addressSavedMessage": "Adresse enregistrée",
+  "addressAddedMessage": "Adresse ajoutée. Ouvrez-la pour recevoir des commandes.",
+  "bookingSeatsTitle": "Places pour les réservations",
+  "bookingSeatsLabel": "Nombre de personnes par heure",
+  "bookingSeatsHint": "Mettez 0 pour ne pas prendre de réservations à cette adresse.",
+  "bookingSeatsTooMany": "{most} personnes au maximum",
+  "@bookingSeatsTooMany": {
+    "placeholders": {
+      "most": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingSeatsPerHour": "{count} par heure",
+  "@bookingSeatsPerHour": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noBookingSeats": "Pas de réservation",
+  "bookingSeatsSavedMessage": "Places enregistrées",
+  "helpAndSettingsTitle": "Aide et réglages",
+  "settingsTitle": "Réglages",
+  "notificationSettingsTitle": "Notifications",
+  "pushToggleSubtitle": "Nouvelles commandes, livraisons, réservations, avis et messages",
+  "pushBlockedHint": "Les notifications sont bloquées sur ce téléphone. Activez-les dans les réglages du téléphone pour recevoir les nouvelles commandes.",
+  "pushOffWarning": "Tant que les notifications sont désactivées, vous ne serez pas prévenu des nouvelles commandes lorsque l'application est fermée.",
+  "changePasswordTitle": "Changer le mot de passe",
+  "changePasswordDescription": "Votre autre appareil sera déconnecté.",
+  "passwordChangedMessage": "Mot de passe changé"
 }

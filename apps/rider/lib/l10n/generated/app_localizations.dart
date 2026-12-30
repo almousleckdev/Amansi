@@ -1742,35 +1742,11 @@ abstract class AppLocalizations {
   /// **'Réglages des notifications'**
   String get notificationSettingsTitle;
 
-  /// No description provided for @pushToggleTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Notifications push'**
-  String get pushToggleTitle;
-
   /// No description provided for @pushToggleSubtitle.
   ///
   /// In fr, this message translates to:
   /// **'Nouvelles livraisons, gains, retraits et messages'**
   String get pushToggleSubtitle;
-
-  /// No description provided for @pushStatusAllowed.
-  ///
-  /// In fr, this message translates to:
-  /// **'Autorisées sur ce téléphone'**
-  String get pushStatusAllowed;
-
-  /// No description provided for @pushStatusBlocked.
-  ///
-  /// In fr, this message translates to:
-  /// **'Bloquées dans les réglages du téléphone'**
-  String get pushStatusBlocked;
-
-  /// No description provided for @pushStatusNotAsked.
-  ///
-  /// In fr, this message translates to:
-  /// **'Votre téléphone n\'a pas encore été sollicité'**
-  String get pushStatusNotAsked;
 
   /// No description provided for @pushBlockedHint.
   ///
@@ -1783,12 +1759,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Tant que les notifications sont désactivées, vous ne serez pas prévenu des nouvelles livraisons lorsque l\'application est fermée.'**
   String get pushOffWarning;
-
-  /// No description provided for @openPhoneSettingsAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ouvrir les réglages du téléphone'**
-  String get openPhoneSettingsAction;
 
   /// No description provided for @onbContinue.
   ///
@@ -2005,18 +1975,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Notre équipe vérifie vos informations et vos documents. Vous recevrez une notification dès que la décision est prise.'**
   String get onbWaitingMessage;
-
-  /// No description provided for @languageFrench.
-  ///
-  /// In fr, this message translates to:
-  /// **'Français'**
-  String get languageFrench;
-
-  /// No description provided for @languageEnglish.
-  ///
-  /// In fr, this message translates to:
-  /// **'English'**
-  String get languageEnglish;
 
   /// No description provided for @notificationNewDeliveryTitle.
   ///

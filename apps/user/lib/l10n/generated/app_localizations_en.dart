@@ -321,12 +321,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageScreenTitle => 'Language';
 
   @override
-  String get frenchLanguageLabel => 'Français';
-
-  @override
-  String get englishLanguageLabel => 'English';
-
-  @override
   String get myAccountTitle => 'My account';
 
   @override
@@ -411,9 +405,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationSettingsTitle => 'Notifications';
-
-  @override
-  String get pushToggleTitle => 'Push notifications';
 
   @override
   String get pushToggleSubtitle =>

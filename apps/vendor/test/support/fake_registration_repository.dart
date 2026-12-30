@@ -1,8 +1,8 @@
 import 'package:amansi_network/amansi_network.dart';
 import 'package:vendor_app/features/registration/data/business_category.dart';
 import 'package:vendor_app/features/registration/data/registration_repository.dart';
-import 'package:vendor_app/features/registration/data/restaurant_address.dart';
 import 'package:vendor_app/features/registration/data/restaurant_application.dart';
+import 'package:vendor_app/features/restaurant/data/new_location.dart';
 
 class FakeRegistrationRepository implements RegistrationRepository {
   static const tokens = TokenPair(accessToken: 'registered', refreshToken: 'registered-refresh');
@@ -18,7 +18,7 @@ class FakeRegistrationRepository implements RegistrationRepository {
   ApiException? registrationFailure;
   ApiException? addressFailure;
   final List<(RestaurantApplication, String, String)> applications = [];
-  final List<(RestaurantAddress, String)> addresses = [];
+  final List<(NewLocation, String)> addresses = [];
 
   @override
   Future<List<BusinessCategory>> categories() async {
@@ -38,8 +38,8 @@ class FakeRegistrationRepository implements RegistrationRepository {
   }
 
   @override
-  Future<void> saveAddress(RestaurantAddress address, {required String accessToken}) async {
+  Future<void> saveAddress(NewLocation location, {required String accessToken}) async {
     if (addressFailure case final failure?) throw failure;
-    addresses.add((address, accessToken));
+    addresses.add((location, accessToken));
   }
 }

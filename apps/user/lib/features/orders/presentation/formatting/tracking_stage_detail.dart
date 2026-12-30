@@ -1,7 +1,8 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
+
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../application/order_stage.dart';
 import '../../application/order_tracking.dart';
-import 'distance_label.dart';
 
 String? trackingStageDetail(AppLocalizations l10n, OrderTracking tracking, String localeName) {
   final leg = tracking.delivery?.remaining;

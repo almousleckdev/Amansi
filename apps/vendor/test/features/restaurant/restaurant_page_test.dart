@@ -9,10 +9,10 @@ import 'package:vendor_app/features/account/data/vendor_account.dart';
 import 'package:vendor_app/features/account/data/vendor_permission.dart';
 import 'package:vendor_app/features/orders/data/order_status.dart';
 import 'package:vendor_app/features/restaurant/data/location_status.dart';
-import 'package:vendor_app/features/restaurant/data/restaurant_location.dart';
 
 import '../../support/test_money.dart';
 import '../../support/test_orders.dart' show testOrder;
+import '../../support/test_location.dart';
 import '../../support/vendor_test_app.dart';
 
 void main() {
@@ -98,7 +98,7 @@ void main() {
   }, variant: bothPlatforms);
 
   testWidgets('a closed restaurant is offered opening, not a pause', (tester) async {
-    app.locations.locations = const [RestaurantLocation(id: 'b', name: 'Badala', status: LocationStatus.closed)];
+    app.locations.locations = [testLocation(id: 'b', name: 'Badala', status: LocationStatus.closed)];
     await open(tester);
     await tap(tester, find.text('Changer'));
 
@@ -107,9 +107,9 @@ void main() {
   });
 
   testWidgets('the chosen location is the one that changes', (tester) async {
-    app.locations.locations = const [
-      RestaurantLocation(id: 'badala', name: 'Badala', status: LocationStatus.open),
-      RestaurantLocation(id: 'aci', name: 'ACI 2000', status: LocationStatus.open),
+    app.locations.locations = [
+      testLocation(id: 'badala', name: 'Badala', status: LocationStatus.open),
+      testLocation(id: 'aci', name: 'ACI 2000', status: LocationStatus.open),
     ];
     await open(tester);
     await tap(tester, find.text('Badala'));
@@ -134,16 +134,16 @@ void main() {
     expect(find.text('Ouvert aux commandes'), findsOneWidget);
     expect(find.text('Changer'), findsNothing);
     expect(find.text('Ventes du jour'), findsNothing);
-    for (final setting in ['Profil', 'Horaires', 'Équipe', 'Réservations']) {
+    for (final setting in ['Profil', 'Horaires', 'Équipe', 'Réservations', 'Adresses', 'Livraisons']) {
       expect(find.text(setting), findsNothing);
     }
     expect(find.text('Avis'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Se déconnecter'),
+      find.text('Réglages'),
       100,
       scrollable: find.descendant(of: find.byType(AmansiRefreshableList), matching: find.byType(Scrollable)).first,
     );
-    expect(find.text('Se déconnecter'), findsOneWidget);
+    expect(find.text('Réglages'), findsOneWidget);
     expect(app.money.salesPeriods, isEmpty);
   });
 }

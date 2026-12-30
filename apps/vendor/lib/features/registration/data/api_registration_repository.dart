@@ -1,9 +1,9 @@
 import 'package:amansi_network/amansi_network.dart';
 import 'package:dio/dio.dart';
 
+import '../../restaurant/data/new_location.dart';
 import 'business_category.dart';
 import 'registration_repository.dart';
-import 'restaurant_address.dart';
 import 'restaurant_application.dart';
 
 class ApiRegistrationRepository implements RegistrationRepository {
@@ -49,9 +49,9 @@ class ApiRegistrationRepository implements RegistrationRepository {
   }
 
   @override
-  Future<void> saveAddress(RestaurantAddress address, {required String accessToken}) async {
+  Future<void> saveAddress(NewLocation location, {required String accessToken}) async {
     final saved = await _client.get('$_root/locations', bearerToken: accessToken);
     if ((saved.data as List<dynamic>).isNotEmpty) return;
-    await _client.post('$_root/locations', data: address.toJson(), bearerToken: accessToken);
+    await _client.post('$_root/locations', data: location.toJson(), bearerToken: accessToken);
   }
 }

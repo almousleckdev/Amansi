@@ -151,8 +151,8 @@ void main() {
     await tester.tap(find.text(l10n.languageScreenTitle));
     await tester.pumpAndSettle();
 
-    expect(find.text(l10n.frenchLanguageLabel), findsOneWidget);
-    expect(find.text(l10n.englishLanguageLabel), findsOneWidget);
+    expect(find.text('Français'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
   });
 
   testWidgets('tapping My addresses opens the address list screen', (tester) async {
