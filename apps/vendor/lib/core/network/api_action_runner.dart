@@ -8,14 +8,21 @@ mixin ApiActionRunner<T extends ConsumerStatefulWidget> on ConsumerState<T> {
 
   bool get busy => _busy;
 
-  Future<bool> run(Future<void> Function() action, {String? invalidCredentialsMessage}) async {
+  Future<bool> run(Future<void> Function() action, {String? invalidCredentialsMessage, String? refusedMessage}) async {
     if (_busy) return false;
     setState(() => _busy = true);
     try {
       await action();
       return true;
     } on ApiException catch (failure) {
-      if (mounted) showApiError(context, failure, invalidCredentialsMessage: invalidCredentialsMessage);
+      if (mounted) {
+        showApiError(
+          context,
+          failure,
+          invalidCredentialsMessage: invalidCredentialsMessage,
+          refusedMessage: refusedMessage,
+        );
+      }
       return false;
     } finally {
       if (mounted) setState(() => _busy = false);

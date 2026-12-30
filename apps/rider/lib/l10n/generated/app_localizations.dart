@@ -2719,6 +2719,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Candidature refusée'**
   String get notificationApplicationRejectedTitle;
+
+  /// No description provided for @notificationAccountSuspendedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte suspendu'**
+  String get notificationAccountSuspendedTitle;
+
+  /// No description provided for @notificationAccountReactivatedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte réactivé'**
+  String get notificationAccountReactivatedTitle;
+
+  /// No description provided for @notificationAccountReactivatedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez de nouveau livrer.'**
+  String get notificationAccountReactivatedBody;
+
+  /// No description provided for @notificationAccountDeactivatedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte désactivé'**
+  String get notificationAccountDeactivatedTitle;
+
+  /// No description provided for @notificationSupportResolvedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande d\'aide traitée'**
+  String get notificationSupportResolvedTitle;
+
+  /// No description provided for @notificationSupportResolvedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande d\'aide a été traitée.'**
+  String get notificationSupportResolvedBody;
 }
 
 class _AppLocalizationsDelegate

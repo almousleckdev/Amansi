@@ -1,20 +1,10 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../../core/providers/network_providers.dart';
+import '../../../core/state/refreshable_controller.dart';
 import '../data/vendor_account.dart';
 
-class VendorAccountController extends AutoDisposeAsyncNotifier<VendorAccount> {
+class VendorAccountController extends RefreshableController<VendorAccount> {
   @override
-  Future<VendorAccount> build() => ref.watch(vendorAccountRepositoryProvider).fetch();
-
-  Future<void> refresh() async {
-    final link = ref.keepAlive();
-    try {
-      state = AsyncData(await ref.read(vendorAccountRepositoryProvider).fetch());
-    } finally {
-      link.close();
-    }
-  }
+  Future<VendorAccount> load() => ref.read(vendorAccountRepositoryProvider).fetch();
 
   Future<void> changePassword(String currentPassword, String newPassword) async {
     await ref.read(vendorAccountRepositoryProvider).changePassword(currentPassword, newPassword);

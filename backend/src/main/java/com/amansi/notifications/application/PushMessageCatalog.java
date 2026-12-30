@@ -37,6 +37,10 @@ class PushMessageCatalog {
         if (notification.type() == NotificationType.DELIVERY_CODE_LOCKED && lockedDeliveryId != null) {
             data.put("path", "/deliveries?delivery=" + lockedDeliveryId);
         }
+        if (pathOf(notification.type()).filter("/promotions/offers"::equals).isPresent()
+                && "COUPON".equals(notification.params().get("kind"))) {
+            data.put("path", "/promotions/coupons");
+        }
         if (ringSeconds == null) {
             return new PushMessage(text.title(language), text.body(language), data, 0, PushAlertKind.STANDARD);
         }
@@ -47,11 +51,15 @@ class PushMessageCatalog {
 
     static Optional<String> pathOf(NotificationType type) {
         return switch (type) {
-            case NEW_ORDER -> Optional.of("/orders/active");
-            case ORDER_CANCELLED_BY_CUSTOMER -> Optional.of("/orders/history");
-            case NEW_BOOKING_REQUEST -> Optional.of("/bookings");
+            case NEW_ORDER, ORDER_RIDER_ASSIGNED, ORDER_RIDER_AT_RESTAURANT, ORDER_RIDER_LEFT, ORDER_RIDER_NOT_FOUND ->
+                Optional.of("/orders/active");
+            case ORDER_CANCELLED_BY_CUSTOMER, ORDER_HANDED_TO_RIDER, ORDER_REACHED_CUSTOMER, ORDER_UNANSWERED ->
+                Optional.of("/orders/history");
+            case NEW_BOOKING_REQUEST, BOOKING_CHANGED_BY_CUSTOMER, BOOKING_CANCELLED_BY_CUSTOMER -> Optional.of("/bookings");
             case REVIEW_RECEIVED -> Optional.of("/reviews");
-            case SUBSCRIPTION_LAPSED, SUBSCRIPTION_PAYMENT_RECORDED -> Optional.of("/subscription");
+            case OFFER_APPROVED, OFFER_REJECTED -> Optional.of("/promotions/offers");
+            case SUBSCRIPTION_LAPSED, SUBSCRIPTION_PAYMENT_RECORDED, SUBSCRIPTION_DUE_SOON, SUBSCRIPTION_OVERDUE ->
+                Optional.of("/finance/subscription");
             case DELIVERY_CODE_LOCKED, DISPATCH_FAILED -> Optional.of("/delivery/live");
             default -> Optional.empty();
         };
@@ -130,6 +138,30 @@ class PushMessageCatalog {
             case REVIEW_REPLY -> text(
                 "Réponse à votre avis", "Le restaurant a répondu à votre avis.",
                 "Reply to your review", "The restaurant replied to your review.");
+            case ORDER_CANCELLED_NO_ANSWER -> text(
+                "Commande annulée", "Le restaurant n'a pas répondu. Vous serez remboursé.",
+                "Order cancelled", "The restaurant did not answer. You will be refunded.");
+            case RIDER_CHANGED -> text(
+                "Changement de livreur", "Nous cherchons un autre livreur pour votre commande.",
+                "Rider change", "We are looking for another rider for your order.");
+            case CUSTOMER_BLOCKED -> text(
+                "Compte bloqué", "Contactez l'assistance pour en savoir plus.",
+                "Account blocked", "Contact support to know more.");
+            case CUSTOMER_UNBLOCKED -> text(
+                "Compte débloqué", "Vous pouvez de nouveau commander.",
+                "Account unblocked", "You can order again.");
+            case DRIVER_SUSPENDED -> text(
+                "Compte suspendu", "Contactez l'assistance pour en savoir plus.",
+                "Account suspended", "Contact support to know more.");
+            case DRIVER_REACTIVATED -> text(
+                "Compte réactivé", "Vous pouvez de nouveau livrer.",
+                "Account reactivated", "You can deliver again.");
+            case DRIVER_DEACTIVATED -> text(
+                "Compte désactivé", "Contactez l'assistance pour en savoir plus.",
+                "Account deactivated", "Contact support to know more.");
+            case SUPPORT_REQUEST_RESOLVED -> text(
+                "Demande d'aide traitée", "Votre demande d'aide a été traitée.",
+                "Help request answered", "Your help request was dealt with.");
             case DELIVERY_CODE_LOCKED -> text(
                 "Code de livraison bloqué", "Une livraison est bloquée et demande votre attention.",
                 "Delivery code locked", "A delivery is locked and needs your attention.");
@@ -184,6 +216,13 @@ class PushMessageCatalog {
             case OTP_DAILY_CEILING_REACHED -> text(
                 "Plafond OTP atteint", "Le plafond quotidien d'envoi de codes OTP a été atteint.",
                 "OTP ceiling reached", "The daily OTP send ceiling has been reached.");
+            case ORDER_RIDER_ASSIGNED, ORDER_RIDER_AT_RESTAURANT, ORDER_HANDED_TO_RIDER,
+                ORDER_REACHED_CUSTOMER, ORDER_RIDER_LEFT, ORDER_RIDER_NOT_FOUND,
+                ORDER_UNANSWERED, BOOKING_CHANGED_BY_CUSTOMER, BOOKING_CANCELLED_BY_CUSTOMER,
+                SUBSCRIPTION_DUE_SOON, SUBSCRIPTION_OVERDUE, BUSINESS_APPROVED,
+                BUSINESS_REJECTED, BUSINESS_SUSPENDED, BUSINESS_REACTIVATED,
+                BUSINESS_DEACTIVATED, OFFER_APPROVED,
+                OFFER_REJECTED -> RestaurantPushTexts.of(type);
         };
     }
 

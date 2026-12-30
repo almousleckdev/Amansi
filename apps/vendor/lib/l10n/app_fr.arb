@@ -495,5 +495,338 @@
   "leaveWithoutSavingTitle": "Quitter sans enregistrer ?",
   "leaveWithoutSavingMessage": "Vos modifications seront perdues.",
   "leaveWithoutSavingAction": "Quitter",
-  "keepEditingAction": "Continuer"
+  "keepEditingAction": "Continuer",
+  "statusPaused": "En pause",
+  "locationPaused": "{name} : en pause",
+  "@locationPaused": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderingOpenTitle": "Ouvert aux commandes",
+  "orderingOpenMessage": "Les clients peuvent commander.",
+  "orderingClosesAt": "Fermeture à {time}",
+  "@orderingClosesAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "orderingOutsideTitle": "Hors des horaires d'ouverture",
+  "orderingOutsideMessage": "Les clients ne peuvent pas commander.",
+  "orderingOpensAt": "Ouvre à {time}",
+  "@orderingOpensAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "orderingOpensOn": "Ouvre {day} à {time}",
+  "@orderingOpensOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "orderingPausedMessage": "La cuisine est débordée. Les clients ne peuvent plus commander jusqu'à la reprise.",
+  "orderingClosedTitle": "Fermé aux commandes",
+  "orderingClosedMessage": "Les clients ne peuvent plus commander jusqu'à la réouverture.",
+  "orderingChangeAction": "Changer",
+  "orderingSheetTitle": "Recevoir des commandes",
+  "orderingSheetMessage": "Pour {name} seulement.",
+  "@orderingSheetMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderingOpenAction": "Ouvrir",
+  "orderingPauseAction": "Mettre en pause",
+  "orderingCloseAction": "Fermer aux commandes",
+  "kitchenContinues": "{count, plural, =1{Votre commande en cuisine continue. Terminez-la normalement.} other{Vos {count} commandes en cuisine continuent. Terminez-les normalement.}}",
+  "@kitchenContinues": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todaySales": "Ventes du jour",
+  "todayOrders": "commandes",
+  "todayAverage": "panier moyen",
+  "ratingCaption": "note",
+  "figuresUnavailable": "Chiffres indisponibles. Touchez pour réessayer.",
+  "myRestaurantTitle": "Mon restaurant",
+  "profileTitle": "Profil",
+  "hoursTitle": "Horaires",
+  "teamTitle": "Équipe",
+  "hoursSavedMessage": "Horaires enregistrés",
+  "hoursFor": "Horaires, {name}",
+  "@hoursFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profilePhotosTitle": "Photos",
+  "coverLabel": "Photo de couverture",
+  "replacePhotoAction": "Remplacer la photo",
+  "photoSavedMessage": "Photo enregistrée",
+  "photoRemovedMessage": "Photo retirée",
+  "profileDetailsTitle": "Informations pour les clients",
+  "displayNameLabel": "Nom affiché aux clients",
+  "businessDescriptionLabel": "Description (facultatif)",
+  "businessDescriptionHint": "Ex. Cuisine malienne faite maison",
+  "businessPhoneLabel": "Téléphone du restaurant",
+  "businessEmailLabel": "E-mail du restaurant",
+  "legalNameLabel": "Nom légal de l'entreprise",
+  "profileSavedMessage": "Profil enregistré",
+  "ownerRole": "Propriétaire",
+  "managerRole": "Responsable",
+  "staffRole": "Équipier",
+  "managerRoleMessage": "Gère le menu, les horaires, le profil et les équipiers.",
+  "staffRoleMessage": "Voit le menu, répond aux commandes et marque un plat épuisé.",
+  "memberSelf": "{role}, vous",
+  "@memberSelf": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "memberInactive": "Désactivé",
+  "teamEmptyTitle": "Aucune personne",
+  "teamEmptyMessage": "Ajoutez une personne pour lui donner accès au restaurant.",
+  "addMemberAction": "Ajouter une personne",
+  "addMemberTitle": "Ajouter une personne",
+  "addMemberMessage": "Donnez-lui ce mot de passe provisoire. Elle choisira le sien à la première connexion.",
+  "memberPhoneHint": "Numéro de téléphone",
+  "temporaryPasswordHint": "Mot de passe provisoire",
+  "memberAddedMessage": "Personne ajoutée",
+  "memberPhoneTaken": "Un compte restaurant existe déjà pour ce numéro.",
+  "makeManagerAction": "Nommer responsable",
+  "makeStaffAction": "Passer en équipier",
+  "makeManagerTitle": "Nommer {phone} responsable ?",
+  "@makeManagerTitle": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "makeStaffTitle": "Passer {phone} en équipier ?",
+  "@makeStaffTitle": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "resetPasswordAction": "Nouveau mot de passe",
+  "resetPasswordTitle": "Nouveau mot de passe",
+  "resetPasswordMessage": "Pour {phone}. Donnez-lui ce mot de passe provisoire. Elle choisira le sien à la prochaine connexion.",
+  "@resetPasswordMessage": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordResetMessage": "Mot de passe changé",
+  "deactivateMemberAction": "Désactiver",
+  "deactivateMemberTitle": "Désactiver {phone} ?",
+  "@deactivateMemberTitle": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "deactivateMemberMessage": "Cette personne n'aura plus accès au restaurant. Vous pourrez la réactiver.",
+  "reactivateMemberAction": "Réactiver",
+  "reactivateMemberTitle": "Réactiver {phone} ?",
+  "@reactivateMemberTitle": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "reactivateMemberMessage": "Cette personne aura de nouveau accès au restaurant.",
+  "removeMemberAction": "Retirer de l'équipe",
+  "removeMemberTitle": "Retirer {phone} de l'équipe ?",
+  "@removeMemberTitle": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "removeMemberMessage": "Son compte restaurant sera supprimé. Cette action est définitive.",
+  "teamUpdatedMessage": "Équipe mise à jour",
+  "teamChangedMessage": "Ce changement n'est plus possible. La liste est à jour.",
+  "notificationsTitle": "Notifications",
+  "notificationsEmpty": "Aucune notification pour le moment.",
+  "notificationDetailTitle": "Notification",
+  "notificationUnknownTitle": "Nouvelle notification",
+  "notificationDateFact": "Date",
+  "notificationOrderFact": "Commande",
+  "notificationPlaceFact": "Adresse",
+  "notificationTableFact": "Table prévue",
+  "notificationGuestsFact": "Personnes",
+  "notificationNewOrderTitle": "Nouvelle commande",
+  "notificationNewOrderMessage": "La commande {reference} attend votre réponse.",
+  "@notificationNewOrderMessage": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationOrderCancelledByCustomerTitle": "Commande annulée",
+  "notificationOrderCancelledByCustomerMessage": "Le client a annulé la commande {reference}.",
+  "@notificationOrderCancelledByCustomerMessage": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationRiderAssignedTitle": "Livreur trouvé",
+  "notificationRiderAssignedMessage": "Un livreur vient chercher la commande {reference}.",
+  "@notificationRiderAssignedMessage": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationRiderAtRestaurantTitle": "Le livreur est là",
+  "notificationRiderAtRestaurantMessage": "Il attend la commande {reference}.",
+  "@notificationRiderAtRestaurantMessage": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationOrderHandedToRiderTitle": "Commande partie",
+  "notificationOrderHandedToRiderMessage": "Le livreur a récupéré la commande {reference}.",
+  "@notificationOrderHandedToRiderMessage": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationOrderReachedCustomerTitle": "Commande livrée",
+  "notificationOrderReachedCustomerMessage": "La commande {reference} a été livrée au client.",
+  "@notificationOrderReachedCustomerMessage": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationRiderLeftTitle": "Livreur indisponible",
+  "notificationRiderLeftMessage": "Le livreur a abandonné la commande {reference}. Nous en cherchons un autre.",
+  "@notificationRiderLeftMessage": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationRiderNotFoundTitle": "Aucun livreur trouvé",
+  "notificationRiderNotFoundMessage": "La commande {reference} attend un livreur. Notre équipe est prévenue.",
+  "@notificationRiderNotFoundMessage": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationOrderUnansweredTitle": "Commande annulée sans réponse",
+  "notificationOrderUnansweredMessage": "La commande {reference} est restée sans réponse et a été annulée.",
+  "@notificationOrderUnansweredMessage": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationBookingRequestedTitle": "Nouvelle réservation",
+  "notificationBookingRequestedMessage": "Un client veut réserver une table.",
+  "notificationBookingChangedTitle": "Réservation modifiée",
+  "notificationBookingChangedMessage": "Un client a modifié sa réservation. Répondez-lui.",
+  "notificationBookingCancelledTitle": "Réservation annulée",
+  "notificationBookingCancelledMessage": "Un client a annulé sa réservation.",
+  "notificationReviewReceivedTitle": "Nouvel avis",
+  "notificationReviewReceivedMessage": "Un client vous a donné {rating} sur 5.",
+  "@notificationReviewReceivedMessage": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSubscriptionDueSoonTitle": "Abonnement bientôt à payer",
+  "notificationSubscriptionDueSoonMessage": "Votre abonnement est à payer avant le {date}.",
+  "@notificationSubscriptionDueSoonMessage": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSubscriptionOverdueTitle": "Abonnement à payer",
+  "notificationSubscriptionOverdueMessage": "Payez avant le {date} pour ne pas être suspendu.",
+  "@notificationSubscriptionOverdueMessage": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSubscriptionLapsedTitle": "Abonnement impayé",
+  "notificationSubscriptionLapsedMessage": "Votre restaurant est suspendu jusqu'au paiement de l'abonnement.",
+  "notificationSubscriptionPaidTitle": "Paiement reçu",
+  "notificationSubscriptionPaidMessage": "{months, plural, =1{Un mois a été ajouté} other{{months} mois ont été ajoutés}} à votre abonnement.",
+  "@notificationSubscriptionPaidMessage": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationBusinessApprovedTitle": "Restaurant accepté",
+  "notificationBusinessApprovedMessage": "Votre restaurant peut recevoir des commandes.",
+  "notificationBusinessRejectedTitle": "Demande refusée",
+  "notificationBusinessRejectedMessage": "Votre demande n'a pas été acceptée.",
+  "notificationBusinessSuspendedTitle": "Restaurant suspendu",
+  "notificationBusinessSuspendedMessage": "Les clients ne voient plus votre restaurant.",
+  "notificationBusinessReactivatedTitle": "Restaurant réactivé",
+  "notificationBusinessReactivatedMessage": "Les clients voient de nouveau votre restaurant.",
+  "notificationBusinessDeactivatedTitle": "Restaurant désactivé",
+  "notificationBusinessDeactivatedMessage": "Les clients ne voient plus votre restaurant.",
+  "notificationOfferApprovedTitle": "Offre acceptée",
+  "notificationOfferApprovedMessage": "Votre offre « {offer} » a été acceptée.",
+  "@notificationOfferApprovedMessage": {
+    "placeholders": { "offer": { "type": "String" } }
+  },
+  "notificationOfferRejectedTitle": "Offre refusée",
+  "notificationOfferRejectedMessage": "Votre offre « {offer} » n'a pas été acceptée.",
+  "@notificationOfferRejectedMessage": {
+    "placeholders": { "offer": { "type": "String" } }
+  }
 }

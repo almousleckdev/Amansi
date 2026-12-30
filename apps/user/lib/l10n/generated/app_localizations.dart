@@ -4783,6 +4783,60 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Voir tout'**
   String get seeAllReviewsAction;
+
+  /// No description provided for @chosenOptionsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choix : {options}'**
+  String chosenOptionsLabel(String options);
+
+  /// No description provided for @closeAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get closeAction;
+
+  /// No description provided for @notificationOrderNoAnswerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande annulée'**
+  String get notificationOrderNoAnswerTitle;
+
+  /// No description provided for @notificationOrderNoAnswerBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{restaurant} n\'a pas répondu à la commande {reference}. Vous serez remboursé.'**
+  String notificationOrderNoAnswerBody(String restaurant, String reference);
+
+  /// No description provided for @notificationRiderChangedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changement de livreur'**
+  String get notificationRiderChangedTitle;
+
+  /// No description provided for @notificationRiderChangedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous cherchons un autre livreur pour la commande {reference}.'**
+  String notificationRiderChangedBody(String reference);
+
+  /// No description provided for @notificationAccountBlockedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte bloqué'**
+  String get notificationAccountBlockedTitle;
+
+  /// No description provided for @notificationAccountUnblockedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte débloqué'**
+  String get notificationAccountUnblockedTitle;
+
+  /// No description provided for @notificationAccountUnblockedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez de nouveau commander.'**
+  String get notificationAccountUnblockedBody;
 }
 
 class _AppLocalizationsDelegate

@@ -50,11 +50,11 @@ Each step is one pull request or more, about 400 changed lines at most, with its
 | 6 | Rider on the map (built, awaiting review) | Live position, first name and step in the details of a ready order. The map closes when the delivery ends. Never the customer's position. Needs a Google Maps key for `com.amansi.vendor` |
 | 6b | Registration in the app (built, approved for release 2026-12-30) | Decision 5. See "Registration" below |
 | 7 | Menu (built, awaiting review) | List, available switch (decision 3, backend and app), add and edit a dish, photos, options. See "Menu" below |
-| 8 | Restaurant | The online/offline button is already in the orders bar. Today's figures, pause, opening hours, profile, team |
+| 8 | Restaurant (built, approved for release 2026-12-30) | Today's figures, pause, opening hours, profile, team. See "Restaurant" below |
 | 9 | Messages | `packages/chat` with the restaurant role |
 | 10 | Bookings and reviews | Answer requests, read and reply |
 | 11 | Money | Sales, earnings, payments, subscription, all read-only |
-| 12 | Promotions, deliveries, notifications, settings | The remaining items of the Restaurant tab |
+| 12 | Promotions, deliveries, settings | The remaining items of the Restaurant tab |
 
 After step 5 the app is already useful to a restaurant, and can be tried on real phones.
 
@@ -76,14 +76,24 @@ After step 5 the app is already useful to a restaurant, and can be tried on real
 - **Path.** "Inscrire mon restaurant" → phone number and code → one form (restaurant, address and hours, owner, documents) → password and terms → "being reviewed" screen.
 - **Same rules as the web.** Same required fields and endpoints: `POST /api/v1/vendor/registration`, then `POST /api/v1/vendor/locations`. The logo is optional. Files may total 14 MB, because the server refuses a request above 15 MB.
 - **Address not saved.** If the registration arrives but the address does not, the button sends only the address again. It is never created twice.
+- **Google Maps key.** The position is chosen on a map. Without `GOOGLE_MAPS_API_KEY` (iOS) or `MAPS_API_KEY` (Android) the map stays blank and the build or the log says why; it must not close the app.
 - **Session.** The app sends `device: PHONE`, so a restaurant that registers on its phone keeps that session when it later opens the web panel. Without a device the registration counts as the browser, as before.
 
 ## Menu
 
-- **List.** Same category column and price as the customer menu, now in the design system. Filters by all, available and sold out, and a search by name.
+- **List.** The same menu as the customer app, from the design system: category column, every section on one page, same dish row. A dish in no menu section is shown under its product category, in both apps; "Autres" is only for a dish whose category is unknown. Filters by all, available and sold out, and a search by name.
 - **Sold out.** One tap, for everyone including staff (`MENU_AVAILABILITY`). The customer no longer sees the dish. Everything else needs `MENU_UPDATE`.
-- **A dish.** Name, price in whole francs, description, category, menu sections and up to 6 photos, saved together. A failed save can be tried again without adding the dish or a photo twice.
+- **A dish.** Name, price in whole francs, description, category, menu sections and up to 6 photos, several picked at once from the gallery, saved together. A failed save can be tried again without adding the dish or a photo twice.
 - **Options.** Saved one at a time, on their own screen, once the dish exists. Same rules as the web panel.
+
+## Restaurant
+
+- **Today.** Sales, orders and average order of the day in Mali time, for the owner and managers only (`FINANCE_READ`), with the average rating. Read-only; the detailed sales screen is step 11.
+- **Receiving orders.** Open, paused or closed, per location, for the owner and managers. A pause has no end time, because the server has none: it lasts until someone resumes. A closed location cannot be paused. The card also says when an open restaurant is outside its opening hours.
+- **Opening hours and profile.** Same rules as the web panel. Photos are sent as soon as they are chosen; the logo can be replaced but not removed. The legal name cannot be changed.
+- **Team.** Add a person with a temporary password, change a role, set a new password, deactivate, reactivate, remove. The owner manages everyone; a manager manages staff only and cannot give a role. The server enforces both.
+- **Notifications.** A bell with the unread number, also on the tab and the app icon, opens the list. Opening it marks everything read. A notification about an order opens that order; any other opens its details. A touched alert does the same; a message alert opens the Messages tab, whose screens come with step 9. A restaurant that waits for approval already receives alerts, and its screen changes by itself when the answer comes.
+- **Not yet shown.** Addresses, bookings, reviews, money and settings get their tile with their own step.
 
 ## Not included
 

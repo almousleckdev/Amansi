@@ -20,6 +20,7 @@ import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
 import 'package:user_app/features/explore/presentation/screens/explore_screen.dart';
 import 'package:user_app/features/home/presentation/screens/home_screen.dart';
+import 'package:user_app/features/orders/presentation/screens/order_tracking_screen.dart';
 import 'package:user_app/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:user_app/features/orders/presentation/screens/orders_screen.dart';
 import 'package:user_app/features/profile/presentation/screens/profile_screen.dart';
@@ -409,6 +410,20 @@ void main() {
         await tester.pumpAndSettle();
       }
       expect(notifications.markedRead, ['n-1', 'n-1', 'n-1']);
+    });
+
+    testWidgets('tapping a push about an order opens that order', (tester) async {
+      final gateway = FakePushGateway();
+      await tester.pumpWidget(_harness(pushGateway: gateway));
+      await tester.pumpAndSettle();
+
+      gateway.tapController.add(const PushTap(type: 'ORDER_ACCEPTED', orderId: 'order-1'));
+      for (var frame = 0; frame < 5; frame++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+
+      expect(tester.widget<OrderTrackingScreen>(find.byType(OrderTrackingScreen)).orderId, 'order-1');
+      expect(find.byType(NotificationsScreen), findsNothing);
     });
 
     testWidgets('tapping a push opens the notifications', (tester) async {

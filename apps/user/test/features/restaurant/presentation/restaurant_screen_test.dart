@@ -1,3 +1,4 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_chat/testing.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
@@ -23,6 +24,7 @@ import 'package:user_app/features/payment/presentation/providers/payment_provide
 import 'package:user_app/features/reviews/data/rating_summary_dto.dart';
 import 'package:user_app/features/reviews/presentation/screens/restaurant_reviews_screen.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/cart_summary_bar.dart';
+import 'package:user_app/features/restaurant/presentation/widgets/choose_options_dialog.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/floating_circle_button.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/item_sheet_actions.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/item_sheet_body.dart';
@@ -112,7 +114,7 @@ Future<void> _openBurger(WidgetTester tester) async {
 }
 
 Future<void> _chooseLargeAndAdd(WidgetTester tester) async {
-  await tester.tap(find.text('Large'));
+  await tester.tap(find.textContaining('Large'));
   await tester.pumpAndSettle();
   await tester.tap(find.byType(ElevatedButton));
   await tester.pump();
@@ -130,16 +132,22 @@ void main() {
     expect(find.text('300 FCFA'), findsOneWidget);
   });
 
-  testWidgets('shows the uncategorized products under an Other section', (tester) async {
+  testWidgets('dishes in no section are shown under their own category, never under Other', (tester) async {
+    const meals = MenuCategory(id: 'meals', name: 'Plats');
+    const drinks = MenuCategory(id: 'drinks', name: 'Boissons');
     final storefront = FakeStorefrontRepository()
       ..menu = buildMenu(
         menuGroups: const [],
-        uncategorized: [buildProduct(name: 'Special')],
+        uncategorized: [
+          buildProduct(name: 'Yassa', category: meals),
+          buildProduct(id: 'p-2', name: 'Bissap', category: drinks),
+        ],
       );
     await _pump(tester, _Setup(storefront: storefront));
 
-    expect(find.text(_l10n(tester).uncategorizedGroupTitle), findsOneWidget);
-    expect(find.text('Special'), findsOneWidget);
+    final rail = tester.widget<AmansiCategoryRail>(find.byType(AmansiCategoryRail));
+    expect(rail.entries.map((entry) => entry.label), ['Plats', 'Boissons']);
+    expect(find.text(_l10n(tester).uncategorizedGroupTitle), findsNothing);
   });
 
   testWidgets('shows an empty message when the menu has no products', (tester) async {
@@ -176,7 +184,7 @@ void main() {
 
     await _openBurger(tester);
 
-    expect(find.byType(AmansiSelectionTile), findsNothing);
+    expect(find.byType(AmansiOptionChip), findsNothing);
   });
 
   testWidgets('the add button stays disabled until the required option is chosen', (tester) async {
@@ -186,7 +194,7 @@ void main() {
     final l10n = _l10n(tester);
     expect(tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed, isNull);
 
-    await tester.tap(find.text('Large'));
+    await tester.tap(find.textContaining('Large'));
     await tester.pumpAndSettle();
 
     expect(tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed, isNotNull);
@@ -198,7 +206,7 @@ void main() {
     await _pump(tester, setup);
     await _openBurger(tester);
 
-    await tester.tap(find.text('Large'));
+    await tester.tap(find.textContaining('Large'));
     await tester.tap(find.byKey(AmansiQuantityStepper.incrementKey));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(ElevatedButton));
@@ -209,7 +217,7 @@ void main() {
     expect(call.productId, 'p-1');
     expect(call.optionIds, ['large']);
     expect(call.quantity, 2);
-    expect(find.byType(AmansiSelectionTile), findsNothing);
+    expect(find.byType(AmansiOptionChip), findsNothing);
     expect(find.byType(CartSummaryBar), findsOneWidget);
   });
 
@@ -228,7 +236,7 @@ void main() {
 
     expect(setup.cart.clearCalls, 1);
     expect(setup.cart.addCalls, hasLength(2));
-    expect(find.byType(AmansiSelectionTile), findsNothing);
+    expect(find.byType(AmansiOptionChip), findsNothing);
   });
 
   testWidgets('declining the restaurant switch keeps the cart and the sheet', (tester) async {
@@ -262,15 +270,43 @@ void main() {
     expect(find.byType(ItemSheetBody), findsOneWidget);
   });
 
-  testWidgets('a dish with options opens its page from the choose button', (tester) async {
-    final setup = _Setup();
-    await _pump(tester, setup);
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+    testWidgets('the choose button opens a dialog that adds the choice to the cart, on $platform', (tester) async {
+      final setup = _Setup();
+      await _pump(tester, setup, platform: platform);
+      final l10n = _l10n(tester);
 
+      await tester.tap(find.text(l10n.chooseOptionsAction));
+      await tester.pumpAndSettle();
+      expect(find.byType(ChooseOptionsDialog), findsOneWidget);
+      expect(find.byType(ItemSheetBody), findsNothing);
+      expect(find.text(l10n.itemChooseFirst('Size')), findsOneWidget);
+
+      await tester.tap(find.textContaining('Large'));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.chosenOptionsLabel('Large')), findsOneWidget);
+      await tester.tap(find.text(l10n.addToCartAction('3,000 FCFA')));
+      await tester.pumpAndSettle();
+
+      expect(setup.cart.addCalls.single.optionIds, ['large']);
+      expect(find.byType(ChooseOptionsDialog), findsNothing);
+      expect(find.byType(CartSummaryBar), findsOneWidget);
+    });
+  }
+
+  testWidgets('a refused choice is explained inside the dialog, which can be closed', (tester) async {
+    final setup = _Setup();
+    setup.cart.addError = const ApiException(kind: ApiErrorKind.domainRuleViolated, code: 'DOMAIN_RULE_VIOLATED');
+    await _pump(tester, setup);
     await tester.tap(find.text(_l10n(tester).chooseOptionsAction));
     await tester.pumpAndSettle();
+    await _chooseLargeAndAdd(tester);
 
-    expect(find.byType(ItemSheetBody), findsOneWidget);
-    expect(setup.cart.addCalls, isEmpty);
+    expect(find.byType(ChooseOptionsDialog), findsOneWidget);
+    expect(find.text(_l10n(tester).addToCartUnavailableMessage), findsOneWidget);
+    await tester.tap(find.byTooltip(_l10n(tester).closeAction));
+    await tester.pumpAndSettle();
+    expect(find.byType(ChooseOptionsDialog), findsNothing);
   });
 
   testWidgets('a dish without options is added, raised and removed from the menu', (tester) async {
@@ -533,7 +569,7 @@ void main() {
     expect(find.text(_l10n(tester).openStatusLabel), findsOneWidget);
   });
 
-  testWidgets('opens item details on a new page, with Cupertino size controls, on iOS', (tester) async {
+  testWidgets('opens item details on a new page, without a popup, on iOS', (tester) async {
     await _pump(tester, _Setup(), platform: TargetPlatform.iOS);
 
     expect(find.byType(CupertinoSlidingSegmentedControl<int>), findsOneWidget);
@@ -546,11 +582,9 @@ void main() {
     expect(find.byType(CupertinoPopupSurface), findsNothing);
     expect(find.byType(BottomSheet), findsNothing);
     expect(find.byType(ItemSheetBody), findsOneWidget);
-    expect(find.byType(CupertinoSlidingSegmentedControl<String>), findsOneWidget);
-    expect(find.byType(SegmentedButton<String>), findsNothing);
   });
 
-  testWidgets('opens item details on a new page, with Material size controls, on Android', (tester) async {
+  testWidgets('opens item details on a new page, without a bottom sheet, on Android', (tester) async {
     await _pump(tester, _Setup());
 
     expect(find.byKey(AmansiTabBar.underlineKey), findsOneWidget);
@@ -563,8 +597,6 @@ void main() {
     expect(find.byType(BottomSheet), findsNothing);
     expect(find.byType(CupertinoPopupSurface), findsNothing);
     expect(find.byType(ItemSheetBody), findsOneWidget);
-    expect(find.byType(SegmentedButton<String>), findsOneWidget);
-    expect(find.byType(CupertinoSlidingSegmentedControl<String>), findsNothing);
   });
 
   testWidgets('the cover shows a favorite, a chat and a share button next to the back button', (tester) async {
@@ -770,19 +802,19 @@ void main() {
     expect(find.byType(ItemSheetHeroGallery), findsNothing);
   });
 
-  testWidgets('a size-eligible group shows its options and their price delta in the merged bar', (tester) async {
+  testWidgets('a group shows its options and their price delta', (tester) async {
     await _pump(tester, _Setup());
 
     await _openBurger(tester);
 
     final l10n = _l10n(tester);
     expect(find.text('Regular'), findsOneWidget);
-    expect(find.text('Large'), findsOneWidget);
-    expect(find.text(l10n.priceDeltaLabel('500 FCFA')), findsOneWidget);
+    expect(find.textContaining('Large'), findsOneWidget);
+    expect(find.textContaining(l10n.priceDeltaLabel('500 FCFA')), findsOneWidget);
     expect(find.text('Size'), findsOneWidget);
   });
 
-  testWidgets('a group that is not size-eligible still renders as an option card', (tester) async {
+  testWidgets('a long group shows every option', (tester) async {
     final manyOptions = OptionGroupDto(
       id: 'variant',
       name: 'Variant',

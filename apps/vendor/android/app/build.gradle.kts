@@ -12,6 +12,11 @@ val localProperties =
         if (file.exists()) file.inputStream().use { load(it) }
     }
 
+val mapsApiKey =
+    (localProperties.getProperty("MAPS_API_KEY") ?: System.getenv("MAPS_API_KEY"))
+        ?.takeIf { it.isNotBlank() }
+        ?: "missing-maps-key".also { logger.warn("MAPS_API_KEY is missing from local.properties: maps stay blank") }
+
 android {
     namespace = "com.amansi.vendor"
     compileSdk = flutter.compileSdkVersion
@@ -29,8 +34,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        manifestPlaceholders["MAPS_API_KEY"] =
-            localProperties.getProperty("MAPS_API_KEY") ?: System.getenv("MAPS_API_KEY") ?: ""
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
     }
 
     buildTypes {

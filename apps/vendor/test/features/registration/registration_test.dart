@@ -20,6 +20,7 @@ void main() {
   setUp(() {
     app = VendorTestApp()..auth.linked = false;
     app.account.account = const VendorAccount(
+      staffId: 'awa',
       businessName: 'Chez Awa',
       status: BusinessStatus.pendingReview,
       permissions: {},

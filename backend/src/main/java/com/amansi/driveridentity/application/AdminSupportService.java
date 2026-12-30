@@ -9,6 +9,7 @@ import com.amansi.platformadmin.application.RequiresPermission;
 import com.amansi.platformadmin.domain.Permission;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,11 +22,14 @@ public class AdminSupportService {
 
     private final DriverSupportRequestRepository requests;
     private final AuditLogService auditLog;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    public AdminSupportService(DriverSupportRequestRepository requests, AuditLogService auditLog, Clock clock) {
+    public AdminSupportService(
+            DriverSupportRequestRepository requests, AuditLogService auditLog, ApplicationEventPublisher events, Clock clock) {
         this.requests = requests;
         this.auditLog = auditLog;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -45,6 +49,7 @@ public class AdminSupportService {
         requests.save(request);
         auditLog.recordAdminAction(
             "DRIVER_SUPPORT_RESOLVED", "DRIVER_SUPPORT_REQUEST", requestId.toString(), request.driverId().toString());
+        events.publishEvent(new DriverSupportRequestResolved(request.driverId(), requestId));
         return request;
     }
 }

@@ -1,5 +1,7 @@
 package com.amansi.booking.application;
 
+import com.amansi.notifications.application.AccountNotificationService;
+import com.amansi.notifications.domain.NotificationType;
 import com.amansi.booking.application.RequestedItem;
 import com.amansi.booking.domain.Booking;
 import com.amansi.booking.domain.BookingRuleViolation;
@@ -17,6 +19,7 @@ import com.amansi.sharedkernel.Money;
 import com.amansi.sharedkernel.PageRequest;
 import com.amansi.sharedkernel.PhoneNumber;
 import com.amansi.testsupport.PostgresIntegrationTest;
+import com.amansi.testsupport.AccountInbox;
 import com.amansi.testsupport.StorefrontSeed;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -61,6 +64,9 @@ class BookingServiceIntegrationTests extends PostgresIntegrationTest {
 
     @Autowired
     BookingSlotService slots;
+
+    @Autowired
+    AccountNotificationService notifications;
 
     StorefrontSeed seed;
     UUID business;
@@ -416,6 +422,24 @@ class BookingServiceIntegrationTests extends PostgresIntegrationTest {
 
         assertThatThrownBy(() -> revise(owner, booking.id(), revision(20, 2, null, List.of())))
             .isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    void theRestaurantIsToldWhenTheCustomerChangesOrCancelsTheirBooking() {
+        var customer = UUID.randomUUID();
+        var booking = book(customer, 19, 4);
+        revise(customer, booking.id(), revision(20, 6, null, List.of()));
+        asCustomer(customer, () -> service.cancel(booking.id(), "Un imprévu"));
+
+        var inbox = new AccountInbox(notifications, business);
+        inbox.whenAtLeast(3);
+        assertThat(inbox.types()).containsExactlyInAnyOrder(
+            NotificationType.NEW_BOOKING_REQUEST, NotificationType.BOOKING_CHANGED_BY_CUSTOMER,
+            NotificationType.BOOKING_CANCELLED_BY_CUSTOMER);
+        assertThat(inbox.all()).anySatisfy(notification -> {
+            assertThat(notification.type()).isEqualTo(NotificationType.BOOKING_CHANGED_BY_CUSTOMER);
+            assertThat(notification.params()).containsEntry("partySize", "6").containsEntry("startsAt", "2026-10-10T20:00:00Z");
+        });
     }
 
     @Test

@@ -38,6 +38,33 @@ class DocumentPathPicker {
     };
   }
 
+  Future<List<String>> pickPhotos(BuildContext context, {required int limit}) async {
+    final strings = ApplicationFormStrings.of(context);
+    final source = await showAmansiChoiceSheet(
+      context: context,
+      title: strings.sourceTitle,
+      cancelLabel: strings.cancel,
+      choices: [
+        AmansiChoice(value: ImageSource.camera, label: strings.takePhoto),
+        AmansiChoice(value: ImageSource.gallery, label: strings.chooseFromGallery),
+      ],
+    );
+    if (source == null) return const [];
+    if (source == ImageSource.gallery && limit > 1) return _gallery(limit);
+    final path = await _photo(source);
+    return [?path];
+  }
+
+  Future<List<String>> _gallery(int limit) async {
+    final photos = await ImagePicker().pickMultiImage(
+      maxWidth: _longestSide,
+      maxHeight: _longestSide,
+      imageQuality: _quality,
+      limit: limit,
+    );
+    return [for (final photo in photos.take(limit)) photo.path];
+  }
+
   Future<String?> _photo(ImageSource source) async {
     final photo = await ImagePicker().pickImage(
       source: source,

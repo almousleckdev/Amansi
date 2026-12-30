@@ -1184,5 +1184,21 @@
   "changeDeliveryAddressAction": "Change address",
   "chooseOptionsAction": "Choose",
   "restaurantReviewsTitle": "Restaurant reviews",
-  "seeAllReviewsAction": "See all"
+  "seeAllReviewsAction": "See all",
+  "chosenOptionsLabel": "Chosen: {options}",
+  "@chosenOptionsLabel": {"placeholders": {"options": {"type": "String"}}},
+  "closeAction": "Close",
+  "notificationOrderNoAnswerTitle": "Order cancelled",
+  "notificationOrderNoAnswerBody": "{restaurant} did not answer order {reference}. You will be refunded.",
+  "@notificationOrderNoAnswerBody": {
+    "placeholders": { "restaurant": { "type": "String" }, "reference": { "type": "String" } }
+  },
+  "notificationRiderChangedTitle": "Rider change",
+  "notificationRiderChangedBody": "We are looking for another rider for order {reference}.",
+  "@notificationRiderChangedBody": {
+    "placeholders": { "reference": { "type": "String" } }
+  },
+  "notificationAccountBlockedTitle": "Account blocked",
+  "notificationAccountUnblockedTitle": "Account unblocked",
+  "notificationAccountUnblockedBody": "You can order again."
 }

@@ -63,11 +63,14 @@ void main() {
     expect(dish.choices.single.options.single.extraPrice, cfa(250));
   });
 
-  test('loads the dishes and the sections', () async {
+  test('loads the dishes, the sections and the categories', () async {
     server.nextResponse = const <dynamic>[];
 
     expect((await menu.fetch()).dishes, isEmpty);
-    expect(calls(), unorderedEquals(['GET $_root', 'GET /api/v1/vendor/catalog/menu-groups']));
+    expect(
+      calls(),
+      unorderedEquals(['GET $_root', 'GET /api/v1/vendor/catalog/menu-groups', 'GET /api/v1/product-categories']),
+    );
   });
 
   test('sold out and available call the dish', () async {

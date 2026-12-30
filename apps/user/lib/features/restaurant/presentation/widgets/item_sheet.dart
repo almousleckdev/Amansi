@@ -5,8 +5,8 @@ import '../../../../core/providers/external_actions_provider.dart';
 import '../../../reviews/presentation/widgets/restaurant_reviews_preview.dart';
 import '../../application/product_share_text.dart';
 import '../../data/menu_product_dto.dart';
-import '../actions/add_to_cart.dart';
 import '../actions/open_restaurant_chat.dart';
+import '../actions/submit_to_cart.dart';
 import '../providers/restaurant_menu_provider.dart';
 import 'item_sheet_actions.dart';
 import 'item_sheet_body.dart';
@@ -41,14 +41,7 @@ class ItemSheet extends ConsumerWidget {
           fillsPage: true,
           product: product,
           actionLabel: (l10n, total) => l10n.addToCartAction(total),
-          onSubmit: (sheetContext, selection) => addToCart(
-            sheetContext,
-            ref,
-            locationId: locationId,
-            productId: product.id,
-            optionIds: selection.selectedOptionIds,
-            quantity: selection.quantity,
-          ),
+          onSubmit: submitToCart(ref, locationId: locationId, productId: product.id),
           vendorName: location?.businessDisplayName,
           vendorLogoUrl: location?.businessLogoUrl,
           vendorRating: location?.rating,

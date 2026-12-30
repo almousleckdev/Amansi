@@ -981,6 +981,31 @@ Restaurant app: menu (2026-12-30, in the working tree, needs the Project Owner's
 - Evidence: 4 new tests in `CatalogIntegrationTests` and the changed staff test in `VendorStaffRoleTests`; 3 of these 5 failed before the change, all pass after. Full backend `./mvnw test`, two halves in clean copies: 2729 tests, 0 failed. `flutter test`: `apps/user` 1001, `apps/rider` 419, `apps/vendor` 183, `packages/design_system` 373, `application_form` 7, all passed. `flutter analyze` clean in all of them. `web/vendor` typecheck clean.
 - Not checked: a build, a real phone, a real photo upload to the image storage, CI.
 
+Restaurant app: Restaurant tab (2026-12-30, in the working tree, no backend change; approved for release by the Project Owner on 2026-12-30, real-phone checks still to do):
+
+- `apps/vendor` shows today's figures, pauses, opens and closes a location, and changes opening hours, the profile and the team through existing `/api/v1/vendor` endpoints. Every rule stays on the server; the app only hides what the account may not do (`VendorPermission`, `TeamAuthority`).
+- Team: removing, deactivating and changing a role are confirmed first. A temporary password is typed by the owner or manager and is neither stored nor logged by the app.
+- A number that already has a restaurant account is refused by the server with 422, and the app says so. An owner or manager can therefore learn that a number has a restaurant account, as on the web panel already.
+- Evidence: `flutter test` in `apps/vendor` 226, `apps/user` 1001, `packages/design_system` 375, all passed; `flutter analyze` clean in the three.
+- Not checked: a build, a real phone, a real photo upload, the real server, CI.
+
+Menu by category, option dialog, dish page and several photos (2026-12-30, in the working tree; no price, cart, permission or order rule changed):
+
+- Defect fixed: a restaurant that never made menu sections saw all its dishes under "Autres", in the customer and restaurant apps, although each dish has a category. Both now group them by category through one shared function (`arrangeMenu` in `packages/shared_kernel`). `StorefrontMenuQueryService` returns those dishes in the platform's category order; without that deploy the grouping works, in the server's older order.
+- Registration closing the restaurant app: probable cause, not reproduced on a phone. The app had no Google Maps key on the build machine, and the iOS map library stops an app that opens a map without one. A missing key now gives a blank map and a warning (`AppDelegate.swift`, `build.gradle.kts` of `apps/vendor`). Open until a phone confirms it.
+- The choices of a dish are checked by `ItemSelection` in one place for the dialog and the dish page, and the server still computes the price.
+- Evidence: the new test in `StorefrontMenuQueryIntegrationTests` failed on the old code and passes now. Full backend `./mvnw test`, two halves in clean copies: 2730 tests, 0 failed. `flutter test`: `apps/user` 990, `apps/vendor` 229, `apps/rider` 419, `packages/design_system` 377, `shared_kernel` 16, `application_form` 9, all passed. `flutter analyze` clean in all of them.
+- Not checked: an iOS or Android build of these changes, a real phone, the real server, CI.
+
+Missing notifications for restaurants, customers and riders (2026-12-30, in the working tree; related: NOTIF-001, which stays open: a lost push is still not sent again):
+
+- 26 new notification types; the full list is in `docs/PUSH_NOTIFICATIONS.md`. No price, order, payment, subscription or account rule changed: the notifications only follow events. `V102` adds two columns that remember which due date was announced, so that a restaurant is reminded once.
+- The lock screen shows no name, address, order reference, reason or amount (`theLockScreenNeverShowsNamesAddressesReasonsOrAmounts`).
+- A message to a restaurant now reaches its phones even when its web panel is open.
+- For human review before release, because they touch account decisions and offers: `CustomerAdminService`, `DriverApplicationReviewService`, `AdminPromotionService`, `AdminCouponService` (each now also publishes an event). Risk: an event published for a decision that was not saved; the publication is in the same transaction as the decision.
+- Evidence: full backend `./mvnw test`, two halves in clean copies: 2770 tests, 0 failed. `flutter test`: `apps/user` 992, `apps/vendor` 240, `apps/rider` 420, `packages/design_system` 378, `push_messaging` 48, `chat` 144, all passed. `flutter analyze` clean in the three apps, `design_system` and `push_messaging`. `web/vendor`: typecheck and lint clean, tests passed.
+- Not checked: a push on a real phone, a build, the real server, CI.
+
 An expired session still replaces the customer's lists with the way to log in again (`async_value_when_keeping_data.dart`).
 
 Open: the customer's order history loads only the 50 latest orders (`order_history_provider.dart`), with no way to reach older ones.

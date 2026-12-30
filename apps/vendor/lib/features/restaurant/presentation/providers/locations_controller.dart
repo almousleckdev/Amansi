@@ -1,19 +1,28 @@
 import '../../../../core/providers/network_providers.dart';
 import '../../../../core/state/refreshable_controller.dart';
+import '../../data/location_status.dart';
+import '../../data/opening_day.dart';
 import '../../data/restaurant_location.dart';
 
 class LocationsController extends RefreshableController<List<RestaurantLocation>> {
   @override
   Future<List<RestaurantLocation>> load() => ref.read(locationRepositoryProvider).list();
 
-  Future<void> setOnline(RestaurantLocation location, {required bool online}) {
-    final repository = ref.read(locationRepositoryProvider);
-    return change(
-      () => online ? repository.open(location.id) : repository.close(location.id),
-      (locations) => [
-        for (final known in locations)
-          known.id == location.id ? RestaurantLocation(id: known.id, name: known.name, online: online) : known,
-      ],
-    );
-  }
+  Future<void> setStatus(RestaurantLocation location, LocationStatus status) => _change(
+    location,
+    () => ref.read(locationRepositoryProvider).setStatus(location.id, status),
+    (known) => known.copyWith(status: status),
+  );
+
+  Future<void> changeOpeningDays(RestaurantLocation location, List<OpeningDay> days) => _change(
+    location,
+    () => ref.read(locationRepositoryProvider).changeOpeningDays(location.id, days),
+    (known) => known.copyWith(openingDays: days),
+  );
+
+  Future<void> _change(
+    RestaurantLocation location,
+    Future<void> Function() send,
+    RestaurantLocation Function(RestaurantLocation known) apply,
+  ) => change(send, (locations) => [for (final known in locations) known.id == location.id ? apply(known) : known]);
 }

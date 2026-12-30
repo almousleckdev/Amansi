@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../registration_draft.dart';
 import '../registration_providers.dart';
-import 'opening_hours_editor.dart';
+import '../../../restaurant/presentation/widgets/opening_hours_editor.dart';
 
 class AddressSection extends ConsumerWidget {
   const AddressSection({super.key, required this.draft});
@@ -44,7 +44,7 @@ class AddressSection extends ConsumerWidget {
         ApplicationTextField(controller: draft.address, hint: l10n.addressHint),
         ApplicationTextField(controller: draft.city, hint: l10n.cityHint),
         ApplicationTextField(controller: draft.province, hint: l10n.provinceHint),
-        OpeningHoursEditor(draft: draft),
+        OpeningHoursEditor(week: draft.openingWeek),
       ],
     );
   }

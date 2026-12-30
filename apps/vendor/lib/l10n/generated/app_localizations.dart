@@ -62,7 +62,8 @@ import 'app_localizations_fr.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -70,7 +71,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -82,15 +84,19 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('fr')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('fr'),
+  ];
 
   /// No description provided for @appName.
   ///
@@ -1627,9 +1633,820 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Continuer'**
   String get keepEditingAction;
+
+  /// No description provided for @statusPaused.
+  ///
+  /// In fr, this message translates to:
+  /// **'En pause'**
+  String get statusPaused;
+
+  /// No description provided for @locationPaused.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} : en pause'**
+  String locationPaused(String name);
+
+  /// No description provided for @orderingOpenTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvert aux commandes'**
+  String get orderingOpenTitle;
+
+  /// No description provided for @orderingOpenMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les clients peuvent commander.'**
+  String get orderingOpenMessage;
+
+  /// No description provided for @orderingClosesAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermeture à {time}'**
+  String orderingClosesAt(String time);
+
+  /// No description provided for @orderingOutsideTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors des horaires d\'ouverture'**
+  String get orderingOutsideTitle;
+
+  /// No description provided for @orderingOutsideMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les clients ne peuvent pas commander.'**
+  String get orderingOutsideMessage;
+
+  /// No description provided for @orderingOpensAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvre à {time}'**
+  String orderingOpensAt(String time);
+
+  /// No description provided for @orderingOpensOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvre {day} à {time}'**
+  String orderingOpensOn(String day, String time);
+
+  /// No description provided for @orderingPausedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'La cuisine est débordée. Les clients ne peuvent plus commander jusqu\'à la reprise.'**
+  String get orderingPausedMessage;
+
+  /// No description provided for @orderingClosedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermé aux commandes'**
+  String get orderingClosedTitle;
+
+  /// No description provided for @orderingClosedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les clients ne peuvent plus commander jusqu\'à la réouverture.'**
+  String get orderingClosedMessage;
+
+  /// No description provided for @orderingChangeAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer'**
+  String get orderingChangeAction;
+
+  /// No description provided for @orderingSheetTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recevoir des commandes'**
+  String get orderingSheetTitle;
+
+  /// No description provided for @orderingSheetMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour {name} seulement.'**
+  String orderingSheetMessage(String name);
+
+  /// No description provided for @orderingOpenAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir'**
+  String get orderingOpenAction;
+
+  /// No description provided for @orderingPauseAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettre en pause'**
+  String get orderingPauseAction;
+
+  /// No description provided for @orderingCloseAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer aux commandes'**
+  String get orderingCloseAction;
+
+  /// No description provided for @kitchenContinues.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Votre commande en cuisine continue. Terminez-la normalement.} other{Vos {count} commandes en cuisine continuent. Terminez-les normalement.}}'**
+  String kitchenContinues(int count);
+
+  /// No description provided for @todaySales.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ventes du jour'**
+  String get todaySales;
+
+  /// No description provided for @todayOrders.
+  ///
+  /// In fr, this message translates to:
+  /// **'commandes'**
+  String get todayOrders;
+
+  /// No description provided for @todayAverage.
+  ///
+  /// In fr, this message translates to:
+  /// **'panier moyen'**
+  String get todayAverage;
+
+  /// No description provided for @ratingCaption.
+  ///
+  /// In fr, this message translates to:
+  /// **'note'**
+  String get ratingCaption;
+
+  /// No description provided for @figuresUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chiffres indisponibles. Touchez pour réessayer.'**
+  String get figuresUnavailable;
+
+  /// No description provided for @myRestaurantTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon restaurant'**
+  String get myRestaurantTitle;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil'**
+  String get profileTitle;
+
+  /// No description provided for @hoursTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Horaires'**
+  String get hoursTitle;
+
+  /// No description provided for @teamTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équipe'**
+  String get teamTitle;
+
+  /// No description provided for @hoursSavedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Horaires enregistrés'**
+  String get hoursSavedMessage;
+
+  /// No description provided for @hoursFor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Horaires, {name}'**
+  String hoursFor(String name);
+
+  /// No description provided for @profilePhotosTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos'**
+  String get profilePhotosTitle;
+
+  /// No description provided for @coverLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo de couverture'**
+  String get coverLabel;
+
+  /// No description provided for @replacePhotoAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remplacer la photo'**
+  String get replacePhotoAction;
+
+  /// No description provided for @photoSavedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo enregistrée'**
+  String get photoSavedMessage;
+
+  /// No description provided for @photoRemovedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo retirée'**
+  String get photoRemovedMessage;
+
+  /// No description provided for @profileDetailsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations pour les clients'**
+  String get profileDetailsTitle;
+
+  /// No description provided for @displayNameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom affiché aux clients'**
+  String get displayNameLabel;
+
+  /// No description provided for @businessDescriptionLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description (facultatif)'**
+  String get businessDescriptionLabel;
+
+  /// No description provided for @businessDescriptionHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Cuisine malienne faite maison'**
+  String get businessDescriptionHint;
+
+  /// No description provided for @businessPhoneLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone du restaurant'**
+  String get businessPhoneLabel;
+
+  /// No description provided for @businessEmailLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'E-mail du restaurant'**
+  String get businessEmailLabel;
+
+  /// No description provided for @legalNameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom légal de l\'entreprise'**
+  String get legalNameLabel;
+
+  /// No description provided for @profileSavedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil enregistré'**
+  String get profileSavedMessage;
+
+  /// No description provided for @ownerRole.
+  ///
+  /// In fr, this message translates to:
+  /// **'Propriétaire'**
+  String get ownerRole;
+
+  /// No description provided for @managerRole.
+  ///
+  /// In fr, this message translates to:
+  /// **'Responsable'**
+  String get managerRole;
+
+  /// No description provided for @staffRole.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équipier'**
+  String get staffRole;
+
+  /// No description provided for @managerRoleMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gère le menu, les horaires, le profil et les équipiers.'**
+  String get managerRoleMessage;
+
+  /// No description provided for @staffRoleMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voit le menu, répond aux commandes et marque un plat épuisé.'**
+  String get staffRoleMessage;
+
+  /// No description provided for @memberSelf.
+  ///
+  /// In fr, this message translates to:
+  /// **'{role}, vous'**
+  String memberSelf(String role);
+
+  /// No description provided for @memberInactive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivé'**
+  String get memberInactive;
+
+  /// No description provided for @teamEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune personne'**
+  String get teamEmptyTitle;
+
+  /// No description provided for @teamEmptyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez une personne pour lui donner accès au restaurant.'**
+  String get teamEmptyMessage;
+
+  /// No description provided for @addMemberAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une personne'**
+  String get addMemberAction;
+
+  /// No description provided for @addMemberTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une personne'**
+  String get addMemberTitle;
+
+  /// No description provided for @addMemberMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donnez-lui ce mot de passe provisoire. Elle choisira le sien à la première connexion.'**
+  String get addMemberMessage;
+
+  /// No description provided for @memberPhoneHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de téléphone'**
+  String get memberPhoneHint;
+
+  /// No description provided for @temporaryPasswordHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe provisoire'**
+  String get temporaryPasswordHint;
+
+  /// No description provided for @memberAddedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne ajoutée'**
+  String get memberAddedMessage;
+
+  /// No description provided for @memberPhoneTaken.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un compte restaurant existe déjà pour ce numéro.'**
+  String get memberPhoneTaken;
+
+  /// No description provided for @makeManagerAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nommer responsable'**
+  String get makeManagerAction;
+
+  /// No description provided for @makeStaffAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer en équipier'**
+  String get makeStaffAction;
+
+  /// No description provided for @makeManagerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nommer {phone} responsable ?'**
+  String makeManagerTitle(String phone);
+
+  /// No description provided for @makeStaffTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer {phone} en équipier ?'**
+  String makeStaffTitle(String phone);
+
+  /// No description provided for @resetPasswordAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau mot de passe'**
+  String get resetPasswordAction;
+
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau mot de passe'**
+  String get resetPasswordTitle;
+
+  /// No description provided for @resetPasswordMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour {phone}. Donnez-lui ce mot de passe provisoire. Elle choisira le sien à la prochaine connexion.'**
+  String resetPasswordMessage(String phone);
+
+  /// No description provided for @passwordResetMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe changé'**
+  String get passwordResetMessage;
+
+  /// No description provided for @deactivateMemberAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactiver'**
+  String get deactivateMemberAction;
+
+  /// No description provided for @deactivateMemberTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactiver {phone} ?'**
+  String deactivateMemberTitle(String phone);
+
+  /// No description provided for @deactivateMemberMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne n\'aura plus accès au restaurant. Vous pourrez la réactiver.'**
+  String get deactivateMemberMessage;
+
+  /// No description provided for @reactivateMemberAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réactiver'**
+  String get reactivateMemberAction;
+
+  /// No description provided for @reactivateMemberTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réactiver {phone} ?'**
+  String reactivateMemberTitle(String phone);
+
+  /// No description provided for @reactivateMemberMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne aura de nouveau accès au restaurant.'**
+  String get reactivateMemberMessage;
+
+  /// No description provided for @removeMemberAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer de l\'équipe'**
+  String get removeMemberAction;
+
+  /// No description provided for @removeMemberTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer {phone} de l\'équipe ?'**
+  String removeMemberTitle(String phone);
+
+  /// No description provided for @removeMemberMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Son compte restaurant sera supprimé. Cette action est définitive.'**
+  String get removeMemberMessage;
+
+  /// No description provided for @teamUpdatedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équipe mise à jour'**
+  String get teamUpdatedMessage;
+
+  /// No description provided for @teamChangedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce changement n\'est plus possible. La liste est à jour.'**
+  String get teamChangedMessage;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune notification pour le moment.'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notificationDetailTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notification'**
+  String get notificationDetailTitle;
+
+  /// No description provided for @notificationUnknownTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle notification'**
+  String get notificationUnknownTitle;
+
+  /// No description provided for @notificationDateFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date'**
+  String get notificationDateFact;
+
+  /// No description provided for @notificationOrderFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande'**
+  String get notificationOrderFact;
+
+  /// No description provided for @notificationPlaceFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse'**
+  String get notificationPlaceFact;
+
+  /// No description provided for @notificationTableFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Table prévue'**
+  String get notificationTableFact;
+
+  /// No description provided for @notificationGuestsFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personnes'**
+  String get notificationGuestsFact;
+
+  /// No description provided for @notificationNewOrderTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle commande'**
+  String get notificationNewOrderTitle;
+
+  /// No description provided for @notificationNewOrderMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'La commande {reference} attend votre réponse.'**
+  String notificationNewOrderMessage(String reference);
+
+  /// No description provided for @notificationOrderCancelledByCustomerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande annulée'**
+  String get notificationOrderCancelledByCustomerTitle;
+
+  /// No description provided for @notificationOrderCancelledByCustomerMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client a annulé la commande {reference}.'**
+  String notificationOrderCancelledByCustomerMessage(String reference);
+
+  /// No description provided for @notificationRiderAssignedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livreur trouvé'**
+  String get notificationRiderAssignedTitle;
+
+  /// No description provided for @notificationRiderAssignedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un livreur vient chercher la commande {reference}.'**
+  String notificationRiderAssignedMessage(String reference);
+
+  /// No description provided for @notificationRiderAtRestaurantTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le livreur est là'**
+  String get notificationRiderAtRestaurantTitle;
+
+  /// No description provided for @notificationRiderAtRestaurantMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il attend la commande {reference}.'**
+  String notificationRiderAtRestaurantMessage(String reference);
+
+  /// No description provided for @notificationOrderHandedToRiderTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande partie'**
+  String get notificationOrderHandedToRiderTitle;
+
+  /// No description provided for @notificationOrderHandedToRiderMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le livreur a récupéré la commande {reference}.'**
+  String notificationOrderHandedToRiderMessage(String reference);
+
+  /// No description provided for @notificationOrderReachedCustomerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande livrée'**
+  String get notificationOrderReachedCustomerTitle;
+
+  /// No description provided for @notificationOrderReachedCustomerMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'La commande {reference} a été livrée au client.'**
+  String notificationOrderReachedCustomerMessage(String reference);
+
+  /// No description provided for @notificationRiderLeftTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livreur indisponible'**
+  String get notificationRiderLeftTitle;
+
+  /// No description provided for @notificationRiderLeftMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le livreur a abandonné la commande {reference}. Nous en cherchons un autre.'**
+  String notificationRiderLeftMessage(String reference);
+
+  /// No description provided for @notificationRiderNotFoundTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun livreur trouvé'**
+  String get notificationRiderNotFoundTitle;
+
+  /// No description provided for @notificationRiderNotFoundMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'La commande {reference} attend un livreur. Notre équipe est prévenue.'**
+  String notificationRiderNotFoundMessage(String reference);
+
+  /// No description provided for @notificationOrderUnansweredTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande annulée sans réponse'**
+  String get notificationOrderUnansweredTitle;
+
+  /// No description provided for @notificationOrderUnansweredMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'La commande {reference} est restée sans réponse et a été annulée.'**
+  String notificationOrderUnansweredMessage(String reference);
+
+  /// No description provided for @notificationBookingRequestedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle réservation'**
+  String get notificationBookingRequestedTitle;
+
+  /// No description provided for @notificationBookingRequestedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un client veut réserver une table.'**
+  String get notificationBookingRequestedMessage;
+
+  /// No description provided for @notificationBookingChangedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservation modifiée'**
+  String get notificationBookingChangedTitle;
+
+  /// No description provided for @notificationBookingChangedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un client a modifié sa réservation. Répondez-lui.'**
+  String get notificationBookingChangedMessage;
+
+  /// No description provided for @notificationBookingCancelledTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservation annulée'**
+  String get notificationBookingCancelledTitle;
+
+  /// No description provided for @notificationBookingCancelledMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un client a annulé sa réservation.'**
+  String get notificationBookingCancelledMessage;
+
+  /// No description provided for @notificationReviewReceivedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvel avis'**
+  String get notificationReviewReceivedTitle;
+
+  /// No description provided for @notificationReviewReceivedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un client vous a donné {rating} sur 5.'**
+  String notificationReviewReceivedMessage(String rating);
+
+  /// No description provided for @notificationSubscriptionDueSoonTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnement bientôt à payer'**
+  String get notificationSubscriptionDueSoonTitle;
+
+  /// No description provided for @notificationSubscriptionDueSoonMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre abonnement est à payer avant le {date}.'**
+  String notificationSubscriptionDueSoonMessage(String date);
+
+  /// No description provided for @notificationSubscriptionOverdueTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnement à payer'**
+  String get notificationSubscriptionOverdueTitle;
+
+  /// No description provided for @notificationSubscriptionOverdueMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payez avant le {date} pour ne pas être suspendu.'**
+  String notificationSubscriptionOverdueMessage(String date);
+
+  /// No description provided for @notificationSubscriptionLapsedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnement impayé'**
+  String get notificationSubscriptionLapsedTitle;
+
+  /// No description provided for @notificationSubscriptionLapsedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre restaurant est suspendu jusqu\'au paiement de l\'abonnement.'**
+  String get notificationSubscriptionLapsedMessage;
+
+  /// No description provided for @notificationSubscriptionPaidTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement reçu'**
+  String get notificationSubscriptionPaidTitle;
+
+  /// No description provided for @notificationSubscriptionPaidMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'{months, plural, =1{Un mois a été ajouté} other{{months} mois ont été ajoutés}} à votre abonnement.'**
+  String notificationSubscriptionPaidMessage(int months);
+
+  /// No description provided for @notificationBusinessApprovedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurant accepté'**
+  String get notificationBusinessApprovedTitle;
+
+  /// No description provided for @notificationBusinessApprovedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre restaurant peut recevoir des commandes.'**
+  String get notificationBusinessApprovedMessage;
+
+  /// No description provided for @notificationBusinessRejectedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande refusée'**
+  String get notificationBusinessRejectedTitle;
+
+  /// No description provided for @notificationBusinessRejectedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande n\'a pas été acceptée.'**
+  String get notificationBusinessRejectedMessage;
+
+  /// No description provided for @notificationBusinessSuspendedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurant suspendu'**
+  String get notificationBusinessSuspendedTitle;
+
+  /// No description provided for @notificationBusinessSuspendedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les clients ne voient plus votre restaurant.'**
+  String get notificationBusinessSuspendedMessage;
+
+  /// No description provided for @notificationBusinessReactivatedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurant réactivé'**
+  String get notificationBusinessReactivatedTitle;
+
+  /// No description provided for @notificationBusinessReactivatedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les clients voient de nouveau votre restaurant.'**
+  String get notificationBusinessReactivatedMessage;
+
+  /// No description provided for @notificationBusinessDeactivatedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurant désactivé'**
+  String get notificationBusinessDeactivatedTitle;
+
+  /// No description provided for @notificationBusinessDeactivatedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les clients ne voient plus votre restaurant.'**
+  String get notificationBusinessDeactivatedMessage;
+
+  /// No description provided for @notificationOfferApprovedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offre acceptée'**
+  String get notificationOfferApprovedTitle;
+
+  /// No description provided for @notificationOfferApprovedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre offre « {offer} » a été acceptée.'**
+  String notificationOfferApprovedMessage(String offer);
+
+  /// No description provided for @notificationOfferRejectedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offre refusée'**
+  String get notificationOfferRejectedTitle;
+
+  /// No description provided for @notificationOfferRejectedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre offre « {offer} » n\'a pas été acceptée.'**
+  String notificationOfferRejectedMessage(String offer);
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -1638,7 +2455,8 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['en', 'fr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['en', 'fr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

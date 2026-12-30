@@ -51,7 +51,7 @@ Status: customer and rider apps, and the vendor and admin web panels (confirmed 
 - Vendor notifications are stored per business, so a restaurant push goes to **every logged-in staff member's browser of that business** (`device_token.business_id`). Admin notifications go to each admin who registered a browser. One browser per account: a new login replaces the previous one.
 - **Restaurant accounts** (confirmed 2026-12-29): one phone and one browser at the same time, both alerted. A second phone replaces the first and a second browser replaces the first. Each row keeps the login it was registered with (`session_id`), and a device whose login ended is no longer alerted. When the login cannot be checked, the alert is sent anyway. `DELETE` on the vendor path removes only the calling device.
 - Web pushes are data-only. The service worker `public/firebase-messaging-sw.js` shows the system notification when no tab of the panel is focused. When a tab is focused it only tells the page, which refreshes its data and shows an in-app toast. Clicking a notification focuses or opens the panel on the page named by the `path` the backend sent (`/orders/active`, `/delivery/live`, ...). Paths are checked to start with a single `/`.
-- Events pushed today: vendor new paid order, customer cancellation, table request, new review, subscription changes; admin delivery code locked and dispatch failed (no rider found).
+- Events pushed today: every restaurant event listed in "Who is told about what" below; admin delivery code locked and dispatch failed (no rider found).
 - Rider: `DRIVER_SET_OFFLINE` (2026-12-23) when the server closes an online session because no position arrived for the heartbeat timeout; a tap opens the home tab.
 - Rider applicant: `DRIVER_APPLICATION_APPROVED` and `DRIVER_APPLICATION_REJECTED` (2026-12-29) when an admin decides. An applicant has no rider session yet, so the waiting screen registers the phone at `/api/v1/driver/profile/push-token` with the onboarding token. The text never contains the refusal reason.
 - Logging out calls the backend to remove the browser token, then deletes the Firebase token.
@@ -88,6 +88,30 @@ An older rider build does not show these data messages in the background on Andr
 ## The restaurant panel announces new orders (2026-12-27)
 
 While a paid order waits for an answer, `NewOrderAlert` (every page of `web/vendor`) shows a bar, plays a chime and says in French "Vous avez une nouvelle commande de …" with the customer's name, again and again until the order is accepted or rejected. It checks every 5 seconds, also in a background tab, and only one open tab speaks. Browsers block sound until the person has clicked in the page; until then the bar offers "Enable sound". The voice is the one installed on the computer or in the browser. Only staff with `ORDER_READ` hear it.
+
+## Who is told about what (2026-12-30)
+
+Every line is an in-app notification and a push. The lock screen never shows a name, address, order reference, reason or amount; those are only in the app.
+
+| Restaurant | Customer | Rider |
+|---|---|---|
+| New paid order (rings) | Order accepted, refused, preparing, ready, delivered, cancelled by the restaurant | New delivery offer (rings) |
+| Order cancelled by the customer | Order cancelled because the restaurant never answered | Delivery cancelled, assigned by an admin, code unlocked |
+| Order cancelled because nobody answered | Rider assigned, at the restaurant, order picked up, rider arrived | Earning added, tip received |
+| Rider found, at the restaurant, order collected, order delivered | Rider gave the order up, another is being looked for | Withdrawal paid or refused |
+| Rider gave the order up, no rider found | Refund sent | Application accepted or refused |
+| Booking asked, changed or cancelled by the customer | Booking accepted, declined, cancelled by the restaurant | Account suspended, reactivated, deactivated |
+| New review | Reply to a review | Help request dealt with |
+| Subscription due soon, due, unpaid, paid | Invitation unlocked, joined, rewarded | Set offline |
+| Application accepted or refused; restaurant suspended, reactivated, deactivated | Account blocked, unblocked | |
+| Promotion or coupon accepted or refused | | |
+| New message | New message, missed call | New message, missed call |
+
+- Restaurant deliveries: `RestaurantDeliveryNotificationRecorder`. Account and offers: `RestaurantAccountNotificationRecorder`.
+- Subscription: `SubscriptionReminderJob` tells a restaurant once, `amansi.subscription.reminder-days` (3, confirmed 2026-12-30) before the due date, and once when the payment is due. `V102` remembers which due date was announced, so two servers never remind twice. A suspended restaurant is not reminded.
+- A message to a restaurant also reaches its phone when the web panel is open, because the panel being open does not mean that anybody is looking at it.
+- Deliberately not sent: "the rider is at the customer's door" to the restaurant; a rider's own rating, which the rider app does not show.
+- A blocked customer and a suspended rider are signed out by the server, but their phone still receives that last alert.
 
 ## Adding a push for a new event
 

@@ -611,5 +611,11 @@
   "onbReasonTitle": "Motif",
   "notificationApplicationApprovedTitle": "Candidature acceptée",
   "notificationApplicationApprovedBody": "Bienvenue ! Vous pouvez commencer à livrer.",
-  "notificationApplicationRejectedTitle": "Candidature refusée"
+  "notificationApplicationRejectedTitle": "Candidature refusée",
+  "notificationAccountSuspendedTitle": "Compte suspendu",
+  "notificationAccountReactivatedTitle": "Compte réactivé",
+  "notificationAccountReactivatedBody": "Vous pouvez de nouveau livrer.",
+  "notificationAccountDeactivatedTitle": "Compte désactivé",
+  "notificationSupportResolvedTitle": "Demande d'aide traitée",
+  "notificationSupportResolvedBody": "Votre demande d'aide a été traitée."
 }

@@ -611,5 +611,11 @@
   "onbReasonTitle": "Reason",
   "notificationApplicationApprovedTitle": "Application approved",
   "notificationApplicationApprovedBody": "Welcome! You can start delivering.",
-  "notificationApplicationRejectedTitle": "Application declined"
+  "notificationApplicationRejectedTitle": "Application declined",
+  "notificationAccountSuspendedTitle": "Account suspended",
+  "notificationAccountReactivatedTitle": "Account reactivated",
+  "notificationAccountReactivatedBody": "You can deliver again.",
+  "notificationAccountDeactivatedTitle": "Account deactivated",
+  "notificationSupportResolvedTitle": "Help request answered",
+  "notificationSupportResolvedBody": "Your help request was dealt with."
 }

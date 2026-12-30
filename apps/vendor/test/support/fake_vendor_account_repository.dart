@@ -6,14 +6,10 @@ import 'package:vendor_app/features/account/data/vendor_permission.dart';
 
 class FakeVendorAccountRepository implements VendorAccountRepository {
   VendorAccount account = const VendorAccount(
+    staffId: 'awa',
     businessName: 'Chez Awa',
     status: BusinessStatus.active,
-    permissions: {
-      VendorPermission.orderUpdate,
-      VendorPermission.locationManage,
-      VendorPermission.menuUpdate,
-      VendorPermission.menuAvailability,
-    },
+    permissions: {...VendorPermission.values},
   );
   ApiException? fetchFailure;
   ApiException? passwordFailure;
@@ -32,6 +28,7 @@ class FakeVendorAccountRepository implements VendorAccountRepository {
     if (passwordFailure case final failure?) throw failure;
     passwordChanges.add((currentPassword, newPassword));
     account = VendorAccount(
+      staffId: account.staffId,
       businessName: account.businessName,
       status: account.status,
       permissions: account.permissions,

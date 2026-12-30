@@ -9,6 +9,7 @@ import '../../../../core/network/api_action_runner.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../account/data/vendor_permission.dart';
 import '../../../account/presentation/vendor_account_provider.dart';
+import '../../data/location_status.dart';
 import '../../data/restaurant_location.dart';
 import '../providers/locations_provider.dart';
 
@@ -34,7 +35,11 @@ class _OnlineButtonState extends ConsumerState<OnlineButton> with PeriodicRefres
     if (location == null || !mounted) return;
     if (location.online && !await _confirmOffline(location)) return;
     if (!mounted) return;
-    await run(() => ref.read(locationsProvider.notifier).setOnline(location, online: !location.online));
+    await run(
+      () => ref
+          .read(locationsProvider.notifier)
+          .setStatus(location, location.online ? LocationStatus.closed : LocationStatus.open),
+    );
   }
 
   Future<RestaurantLocation?> _choose(List<RestaurantLocation> locations) {
@@ -47,7 +52,11 @@ class _OnlineButtonState extends ConsumerState<OnlineButton> with PeriodicRefres
         for (final location in locations)
           AmansiChoice(
             value: location,
-            label: location.online ? l10n.locationOnline(location.name) : l10n.locationOffline(location.name),
+            label: switch (location.status) {
+              LocationStatus.open => l10n.locationOnline(location.name),
+              LocationStatus.paused => l10n.locationPaused(location.name),
+              LocationStatus.closed => l10n.locationOffline(location.name),
+            },
           ),
       ],
     );
@@ -71,12 +80,17 @@ class _OnlineButtonState extends ConsumerState<OnlineButton> with PeriodicRefres
     if (locations == null || locations.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     final online = locations.any((location) => location.online);
+    final paused = locations.any((location) => location.status == LocationStatus.paused);
     final allowed = ref.watch(
       vendorAccountProvider.select((account) => account.valueOrNull?.can(VendorPermission.locationManage) ?? false),
     );
     return AmansiOnlinePill(
       online: online,
-      label: online ? l10n.statusOnline : l10n.statusOffline,
+      label: online
+          ? l10n.statusOnline
+          : paused
+          ? l10n.statusPaused
+          : l10n.statusOffline,
       hint: allowed ? (online ? l10n.goOfflineAction : l10n.goOnlineAction) : null,
       onPressed: allowed && !busy ? () => _change(locations) : null,
     );

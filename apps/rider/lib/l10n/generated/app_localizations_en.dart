@@ -1448,4 +1448,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationApplicationRejectedTitle => 'Application declined';
+
+  @override
+  String get notificationAccountSuspendedTitle => 'Account suspended';
+
+  @override
+  String get notificationAccountReactivatedTitle => 'Account reactivated';
+
+  @override
+  String get notificationAccountReactivatedBody => 'You can deliver again.';
+
+  @override
+  String get notificationAccountDeactivatedTitle => 'Account deactivated';
+
+  @override
+  String get notificationSupportResolvedTitle => 'Help request answered';
+
+  @override
+  String get notificationSupportResolvedBody =>
+      'Your help request was dealt with.';
 }

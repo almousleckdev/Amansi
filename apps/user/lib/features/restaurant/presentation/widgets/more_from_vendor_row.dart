@@ -54,7 +54,11 @@ class MoreFromVendorRow extends StatelessWidget {
                         product.price.format(localeName),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 11, color: AmansiColors.textMuted, fontWeight: FontWeight.w600),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AmansiColors.textMuted,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ],
                   ),

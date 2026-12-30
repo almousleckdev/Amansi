@@ -268,7 +268,7 @@ class ReferralQualificationIntegrationTests extends ReferralTestBase {
         deliveredOrderOf(friend, 6_000);
 
         transaction.executeWithoutResult(s ->
-            events.publishEvent(new OrderStatusChanged(friend, "AMS-1", "Chez Awa", OrderStatus.DELIVERED, null)));
+            events.publishEvent(new OrderStatusChanged(friend, UUID.randomUUID(), "AMS-1", "Chez Awa", OrderStatus.DELIVERED, null)));
 
         await(() -> "REWARDED".equals(referralStatus()));
         assertThat(referralSeed.unlocks(friend)).isEqualTo(1);
@@ -283,7 +283,7 @@ class ReferralQualificationIntegrationTests extends ReferralTestBase {
         referralSeed.markCancelled(order);
 
         transaction.executeWithoutResult(s ->
-            events.publishEvent(new OrderStatusChanged(friend, "AMS-1", "Chez Awa", OrderStatus.CANCELLED, "changed my mind")));
+            events.publishEvent(new OrderStatusChanged(friend, UUID.randomUUID(), "AMS-1", "Chez Awa", OrderStatus.CANCELLED, "changed my mind")));
 
         await(() -> "PENDING".equals(referralStatus()));
     }

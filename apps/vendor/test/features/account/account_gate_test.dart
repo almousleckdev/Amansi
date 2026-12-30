@@ -17,6 +17,7 @@ void main() {
 
   void restaurantIs(BusinessStatus status, {String? reason, bool canResubmit = false}) =>
       app.account.account = VendorAccount(
+        staffId: 'awa',
         businessName: 'Chez Awa',
         status: status,
         canResubmit: canResubmit,
@@ -166,6 +167,7 @@ void main() {
   group('a temporary password', () {
     setUp(
       () => app.account.account = const VendorAccount(
+        staffId: 'awa',
         businessName: 'Chez Awa',
         status: BusinessStatus.active,
         mustChangePassword: true,

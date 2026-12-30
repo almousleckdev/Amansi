@@ -1,6 +1,7 @@
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,13 +21,7 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 }
 
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
-  static const _loadMoreThreshold = 300.0;
-
-  bool _markedRead = false;
-  final _opened = <String>{};
-
   void _open(NotificationDto notification) {
-    setState(() => _opened.add(notification.id));
     Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => NotificationDetailScreen(notification: notification)));
@@ -47,45 +42,21 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final l10n = AppLocalizations.of(context);
     final now = ref.watch(clockProvider)();
     final list = ref.watch(notificationListProvider);
-    ref.listen(notificationListProvider, (_, next) {
-      if (next.hasValue && !_markedRead) {
-        _markedRead = true;
-        ref.read(notificationListProvider.notifier).markAllRead();
-      }
-    });
     return RiderPage(
       title: l10n.notificationsTitle,
       showBack: true,
       body: list.when(
         loading: () => const ShimmerListView(itemCount: 6),
         error: (error, _) => ErrorRetryView(error: error, onRetry: () => ref.invalidate(notificationListProvider)),
-        data: (state) {
-          if (state.items.isEmpty) {
-            return Center(
-              child: Text(l10n.noNotifications, style: const TextStyle(color: AmansiColors.textMuted)),
-            );
-          }
-          return NotificationListener<ScrollNotification>(
-            onNotification: (notification) {
-              if (notification.metrics.extentAfter < _loadMoreThreshold) _loadMore();
-              return false;
-            },
-            child: ListView.separated(
-              padding: EdgeInsets.zero,
-              itemCount: state.items.length,
-              separatorBuilder: (_, _) => const AmansiDivider(),
-              itemBuilder: (context, index) {
-                final notification = state.items[index];
-                return NotificationTile(
-                  notification: notification,
-                  now: now,
-                  unread: !notification.read && !_opened.contains(notification.id),
-                  onTap: () => _open(notification),
-                );
-              },
-            ),
-          );
-        },
+        data: (state) => InboxList(
+          state: state,
+          emptyMessage: l10n.noNotifications,
+          onShown: ref.read(notificationListProvider.notifier).markAllRead,
+          onLoadMore: _loadMore,
+          onOpen: _open,
+          tileOf: (notification, {required unread, required onTap}) =>
+              NotificationTile(notification: notification, now: now, unread: unread, onTap: onTap),
+        ),
       ),
     );
   }

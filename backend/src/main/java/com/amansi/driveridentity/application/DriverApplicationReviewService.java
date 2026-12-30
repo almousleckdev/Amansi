@@ -136,12 +136,14 @@ public class DriverApplicationReviewService {
     public void suspend(UUID driverAccountId, String reason) {
         transition("DRIVER_SUSPENDED", findAccount(driverAccountId), account -> account.suspend(reason), reason);
         tokenService.revokeSessions(driverAccountId, ActorType.DRIVER);
+        events.publishEvent(new DriverSuspended(driverAccountId, reason));
     }
 
     @RequiresPermission(Permission.DRIVER_REACTIVATE)
     @Transactional
     public void reactivate(UUID driverAccountId) {
         transition("DRIVER_REACTIVATED", findAccount(driverAccountId), DriverAccount::reactivate, null);
+        events.publishEvent(new DriverReactivated(driverAccountId));
     }
 
     @RequiresPermission(Permission.DRIVER_DEACTIVATE)
@@ -149,6 +151,7 @@ public class DriverApplicationReviewService {
     public void deactivate(UUID driverAccountId, String reason) {
         transition("DRIVER_DEACTIVATED", findAccount(driverAccountId), account -> account.deactivate(reason), reason);
         tokenService.revokeSessions(driverAccountId, ActorType.DRIVER);
+        events.publishEvent(new DriverDeactivated(driverAccountId, reason));
     }
 
     @RequiresPermission(Permission.DRIVER_DELETE)

@@ -138,7 +138,7 @@ public class VendorOrderService {
             usage.release(order.id());
         }
         events.publishEvent(new OrderStatusChanged(
-            order.customerId(), order.reference(), order.businessDisplayName(), order.status(), order.statusReason()));
+            order.customerId(), order.id(), order.reference(), order.businessDisplayName(), order.status(), order.statusReason()));
         events.publishEvent(new OrderProgressed(order.id()));
         return detailOf(order);
     }

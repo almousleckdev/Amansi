@@ -1339,5 +1339,21 @@
   "changeDeliveryAddressAction": "Changer d'adresse",
   "chooseOptionsAction": "Choisir",
   "restaurantReviewsTitle": "Avis sur le restaurant",
-  "seeAllReviewsAction": "Voir tout"
+  "seeAllReviewsAction": "Voir tout",
+  "chosenOptionsLabel": "Choix : {options}",
+  "@chosenOptionsLabel": {"placeholders": {"options": {"type": "String"}}},
+  "closeAction": "Fermer",
+  "notificationOrderNoAnswerTitle": "Commande annulée",
+  "notificationOrderNoAnswerBody": "{restaurant} n'a pas répondu à la commande {reference}. Vous serez remboursé.",
+  "@notificationOrderNoAnswerBody": {
+    "placeholders": { "restaurant": { "type": "String" }, "reference": { "type": "String" } }
+  },
+  "notificationRiderChangedTitle": "Changement de livreur",
+  "notificationRiderChangedBody": "Nous cherchons un autre livreur pour la commande {reference}.",
+  "@notificationRiderChangedBody": {
+    "placeholders": { "reference": { "type": "String" } }
+  },
+  "notificationAccountBlockedTitle": "Compte bloqué",
+  "notificationAccountUnblockedTitle": "Compte débloqué",
+  "notificationAccountUnblockedBody": "Vous pouvez de nouveau commander."
 }

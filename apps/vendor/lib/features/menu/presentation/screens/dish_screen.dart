@@ -4,12 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_action_runner.dart';
 import '../../../../core/providers/network_providers.dart';
-import '../../../../core/widgets/action_button.dart';
-import '../../../../core/widgets/bottom_action_bar.dart';
-import '../../../../core/widgets/unsaved_changes_guard.dart';
+import '../../../../core/widgets/save_scaffold.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/dish.dart';
 import '../../data/menu_section.dart';
+import '../../data/restaurant_menu.dart';
 import '../dish_draft.dart';
 import '../dish_saver.dart';
 import '../providers/menu_provider.dart';
@@ -56,42 +55,28 @@ class _DishScreenState extends ConsumerState<DishScreen> with ApiActionRunner {
     if (!creating) Navigator.of(context).pop();
   }
 
+  Dish? _latest(RestaurantMenu? menu) => switch (_draft.saved) {
+    null => null,
+    final saved => menu?.dish(saved.id) ?? saved,
+  };
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final menu = ref.watch(menuProvider).valueOrNull;
-    return ListenableBuilder(
-      listenable: _draft,
-      builder: (context, _) {
-        final saved = _draft.saved;
-        final dish = saved == null ? null : menu?.dish(saved.id) ?? saved;
-        return UnsavedChangesGuard(
-          hasChanges: _draft.hasChanges,
-          saving: busy,
-          child: Scaffold(
-            backgroundColor: AmansiColors.surfaceMuted,
-            appBar: AmansiAppBar(title: dish?.name ?? l10n.newDishTitle),
-            body: AbsorbPointer(
-              absorbing: busy,
-              child: ListView(
-                padding: const EdgeInsets.all(AmansiSpacing.m),
-                children: [
-                  if (dish != null) DishAvailabilitySection(dish: dish),
-                  DishPhotosSection(draft: _draft),
-                  DishDetailsSection(draft: _draft, sections: menu?.sections ?? const <MenuSection>[]),
-                  DishChoicesSection(dish: dish),
-                ],
-              ),
-            ),
-            bottomNavigationBar: BottomActionBar(
-              child: ActionButton(
-                label: l10n.saveAction,
-                loading: busy,
-                onPressed: _draft.isComplete && _draft.hasChanges ? _save : null,
-              ),
-            ),
-          ),
-        );
+    return SaveScaffold(
+      title: _latest(menu)?.name ?? l10n.newDishTitle,
+      draft: _draft,
+      saving: busy,
+      onSave: _save,
+      builder: (_) {
+        final dish = _latest(menu);
+        return [
+          if (dish != null) DishAvailabilitySection(dish: dish),
+          DishPhotosSection(draft: _draft),
+          DishDetailsSection(draft: _draft, sections: menu?.sections ?? const <MenuSection>[]),
+          DishChoicesSection(dish: dish),
+        ];
       },
     );
   }

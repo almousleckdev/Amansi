@@ -91,6 +91,21 @@ class StorefrontMenuQueryIntegrationTests extends PostgresIntegrationTest {
     }
 
     @Test
+    void productsInNoMenuGroupFollowThePlatformOrderOfTheirCategories() {
+        var business = seed.business("Chez Awa", "ACTIVE");
+        var drinks = seed.category("Drinks", "ACTIVE", 2);
+        var meals = seed.category("Meals", "ACTIVE", 1);
+        seed.product(business, drinks, "Bissap", 500, "ACTIVE");
+        seed.product(business, meals, "Tiep", 2500, "ACTIVE");
+        seed.product(business, drinks, "Eau", 300, "ACTIVE");
+        seed.product(business, meals, "Yassa", 2500, "ACTIVE");
+
+        var menu = service.menuOf(business);
+
+        assertThat(names(menu.uncategorized())).containsExactly("Tiep", "Yassa", "Bissap", "Eau");
+    }
+
+    @Test
     void inactiveProductsAreHiddenAndAnEmptiedGroupIsOmitted() {
         var business = seed.business("Chez Awa", "ACTIVE");
         var category = seed.category("Mains", "ACTIVE");

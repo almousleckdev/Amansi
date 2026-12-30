@@ -13,6 +13,7 @@ import com.amansi.platformadmin.application.AuditLogService;
 import com.amansi.platformadmin.application.RequiresPermission;
 import com.amansi.platformadmin.domain.Permission;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,14 +30,16 @@ public class CustomerAdminService {
     private final CustomerAccountRepository accountRepository;
     private final AuditLogService auditLogService;
     private final TokenService tokenService;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     public CustomerAdminService(
             CustomerAccountRepository accountRepository, AuditLogService auditLogService, TokenService tokenService,
-            Clock clock) {
+            ApplicationEventPublisher events, Clock clock) {
         this.accountRepository = accountRepository;
         this.auditLogService = auditLogService;
         this.tokenService = tokenService;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -66,6 +69,7 @@ public class CustomerAdminService {
         accountRepository.save(account);
         tokenService.revokeSessions(customerId, ActorType.CUSTOMER);
         auditLogService.recordAdminAction("CUSTOMER_BLOCKED", RESOURCE_TYPE, customerId.toString(), account.statusReason());
+        events.publishEvent(new CustomerBlocked(customerId, reason));
     }
 
     @RequiresPermission(Permission.CUSTOMER_UNBLOCK)
@@ -75,6 +79,7 @@ public class CustomerAdminService {
         StateTransitions.run(() -> account.unblock(clock.instant()));
         accountRepository.save(account);
         auditLogService.recordAdminAction("CUSTOMER_UNBLOCKED", RESOURCE_TYPE, customerId.toString(), null);
+        events.publishEvent(new CustomerUnblocked(customerId));
     }
 
     @RequiresPermission(Permission.CUSTOMER_DELETE)

@@ -30,7 +30,6 @@ import '../widgets/location_problem_banner.dart';
 import '../widgets/home_offer_section.dart';
 import '../widgets/driver_profile_chip.dart';
 import '../widgets/chat_bell.dart';
-import '../widgets/notification_bell.dart';
 import '../widgets/today_stats.dart';
 import '../widgets/today_stats_error.dart';
 import '../widgets/today_stats_skeleton.dart';
@@ -201,7 +200,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             onPressed: () => ChatNavigation.openList(context),
                           ),
                           const SizedBox(width: AmansiSpacing.s),
-                          NotificationBell(unreadCount: unread, onPressed: _openNotifications),
+                          AmansiNotificationBell(
+                            unreadCount: unread,
+                            tooltip: l10n.notificationsTooltip,
+                            onPressed: _openNotifications,
+                          ),
                         ],
                       ),
                       const SizedBox(height: AmansiSpacing.s),

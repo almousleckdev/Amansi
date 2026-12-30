@@ -66,6 +66,20 @@ class PushMessageCatalogTests {
     }
 
     @Test
+    void aSubscriptionAlertOpensTheSubscriptionPageOfThePanel() {
+        assertThat(catalog.messageFor(notification(NotificationType.SUBSCRIPTION_DUE_SOON, Map.of()), "fr").data())
+            .containsEntry("path", "/finance/subscription");
+    }
+
+    @Test
+    void anAnsweredOfferOpensTheListItBelongsTo() {
+        assertThat(catalog.messageFor(notification(NotificationType.OFFER_APPROVED, Map.of("kind", "PROMOTION")), "fr").data())
+            .containsEntry("path", "/promotions/offers");
+        assertThat(catalog.messageFor(notification(NotificationType.OFFER_REJECTED, Map.of("kind", "COUPON")), "fr").data())
+            .containsEntry("path", "/promotions/coupons");
+    }
+
+    @Test
     void theLockScreenNeverShowsNamesAddressesReasonsOrAmounts() {
         var params = Map.of(
             "businessName", "Chez Fatou", "orderReference", "AMS-4587ABCD", "reason", "Out of rice",

@@ -1,0 +1,59 @@
+enum NotificationType {
+  newOrder('NEW_ORDER'),
+  orderCancelledByCustomer('ORDER_CANCELLED_BY_CUSTOMER'),
+  riderAssigned('ORDER_RIDER_ASSIGNED'),
+  riderAtRestaurant('ORDER_RIDER_AT_RESTAURANT'),
+  orderHandedToRider('ORDER_HANDED_TO_RIDER'),
+  orderReachedCustomer('ORDER_REACHED_CUSTOMER'),
+  riderLeft('ORDER_RIDER_LEFT'),
+  riderNotFound('ORDER_RIDER_NOT_FOUND'),
+  orderUnanswered('ORDER_UNANSWERED'),
+  bookingRequested('NEW_BOOKING_REQUEST'),
+  bookingChanged('BOOKING_CHANGED_BY_CUSTOMER'),
+  bookingCancelled('BOOKING_CANCELLED_BY_CUSTOMER'),
+  reviewReceived('REVIEW_RECEIVED'),
+  subscriptionDueSoon('SUBSCRIPTION_DUE_SOON'),
+  subscriptionOverdue('SUBSCRIPTION_OVERDUE'),
+  subscriptionLapsed('SUBSCRIPTION_LAPSED'),
+  subscriptionPaid('SUBSCRIPTION_PAYMENT_RECORDED'),
+  businessApproved('BUSINESS_APPROVED'),
+  businessRejected('BUSINESS_REJECTED'),
+  businessSuspended('BUSINESS_SUSPENDED'),
+  businessReactivated('BUSINESS_REACTIVATED'),
+  businessDeactivated('BUSINESS_DEACTIVATED'),
+  offerApproved('OFFER_APPROVED'),
+  offerRejected('OFFER_REJECTED');
+
+  const NotificationType(this.apiValue);
+
+  final String apiValue;
+
+  bool get isAboutAnOrder => const {
+    newOrder,
+    orderCancelledByCustomer,
+    riderAssigned,
+    riderAtRestaurant,
+    orderHandedToRider,
+    orderReachedCustomer,
+    riderLeft,
+    riderNotFound,
+    orderUnanswered,
+  }.contains(this);
+
+  bool get changesTheAccount => const {
+    subscriptionLapsed,
+    subscriptionPaid,
+    businessApproved,
+    businessRejected,
+    businessSuspended,
+    businessReactivated,
+    businessDeactivated,
+  }.contains(this);
+
+  static NotificationType? tryParse(String value) {
+    for (final type in values) {
+      if (type.apiValue == value) return type;
+    }
+    return null;
+  }
+}

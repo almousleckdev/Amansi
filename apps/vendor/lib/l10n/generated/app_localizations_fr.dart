@@ -27,13 +27,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get signInTitle => 'Votre cuisine, dans votre poche';
 
   @override
-  String get signInDescription => 'Connectez-vous avec le numéro de votre compte restaurant.';
+  String get signInDescription =>
+      'Connectez-vous avec le numéro de votre compte restaurant.';
 
   @override
   String get newPartnerTitle => 'Pas encore partenaire ?';
 
   @override
-  String get newPartnerMessage => 'Inscrivez votre restaurant ici, en quelques minutes.';
+  String get newPartnerMessage =>
+      'Inscrivez votre restaurant ici, en quelques minutes.';
 
   @override
   String get registerAction => 'Inscrire mon restaurant';
@@ -56,7 +58,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous utilisez un mot de passe provisoire. Choisissez le vôtre pour continuer.';
 
   @override
-  String get newPasswordUnchanged => 'Choisissez un mot de passe différent de l\'actuel';
+  String get newPasswordUnchanged =>
+      'Choisissez un mot de passe différent de l\'actuel';
 
   @override
   String get waitingTitle => 'Dossier en cours de vérification';
@@ -67,7 +70,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get stillWaitingMessage => 'Votre dossier est toujours en cours de vérification.';
+  String get stillWaitingMessage =>
+      'Votre dossier est toujours en cours de vérification.';
 
   @override
   String get checkStatusAction => 'Vérifier maintenant';
@@ -134,10 +138,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get retryAction => 'Réessayer';
 
   @override
-  String get accountClosedMessage => 'Ce compte n\'a plus accès au restaurant. Contactez votre responsable ou Naddina.';
+  String get accountClosedMessage =>
+      'Ce compte n\'a plus accès au restaurant. Contactez votre responsable ou Naddina.';
 
   @override
-  String get passwordNotSetMessage => 'Ce compte n\'a pas encore de mot de passe. Connectez-vous avec un code.';
+  String get passwordNotSetMessage =>
+      'Ce compte n\'a pas encore de mot de passe. Connectez-vous avec un code.';
 
   @override
   String get newOrdersTab => 'Nouvelles';
@@ -165,19 +171,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get kitchenEmptyTitle => 'Rien en cuisine';
 
   @override
-  String get kitchenEmptyMessage => 'Les commandes que vous acceptez passent ici.';
+  String get kitchenEmptyMessage =>
+      'Les commandes que vous acceptez passent ici.';
 
   @override
   String get readyEmptyTitle => 'Aucune commande prête';
 
   @override
-  String get readyEmptyMessage => 'Les commandes terminées attendent le livreur ici.';
+  String get readyEmptyMessage =>
+      'Les commandes terminées attendent le livreur ici.';
 
   @override
   String get historyEmptyTitle => 'Aucune commande terminée';
 
   @override
-  String get historyEmptyMessage => 'Les commandes livrées, refusées ou annulées restent ici.';
+  String get historyEmptyMessage =>
+      'Les commandes livrées, refusées ou annulées restent ici.';
 
   @override
   String get newOrderAlertTitle => 'Nouvelle commande';
@@ -190,7 +199,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les notifications sont bloquées : les commandes ne sonnent pas. Autorisez-les dans les réglages du téléphone.';
 
   @override
-  String get ordersOutdatedMessage => 'Connexion perdue. Les nouvelles commandes ne s\'affichent plus.';
+  String get ordersOutdatedMessage =>
+      'Connexion perdue. Les nouvelles commandes ne s\'affichent plus.';
 
   @override
   String get timeLeftCaption => 'reste';
@@ -271,13 +281,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get orderReadyMessage => 'Commande prête';
 
   @override
-  String get orderCancelledMessage => 'Commande annulée, le client est remboursé';
+  String get orderCancelledMessage =>
+      'Commande annulée, le client est remboursé';
 
   @override
-  String get orderChangedMessage => 'Cette commande vient de changer. L\'écran est à jour.';
+  String get orderChangedMessage =>
+      'Cette commande vient de changer. L\'écran est à jour.';
 
   @override
-  String get orderNoLongerWaiting => 'Cette commande n\'attend plus de réponse.';
+  String get orderNoLongerWaiting =>
+      'Cette commande n\'attend plus de réponse.';
 
   @override
   String get newOrderTitle => 'Nouvelle commande';
@@ -301,7 +314,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get refundNotice => 'Le client voit votre raison et il est remboursé en entier.';
+  String get refundNotice =>
+      'Le client voit votre raison et il est remboursé en entier.';
 
   @override
   String get soldOutReason => 'Un plat est épuisé';
@@ -437,16 +451,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get riderAtCustomer => 'Arrivé chez le client';
 
   @override
-  String get riderNotAssignedMessage => 'Le livreur apparaît ici dès qu’il accepte la livraison.';
+  String get riderNotAssignedMessage =>
+      'Le livreur apparaît ici dès qu’il accepte la livraison.';
 
   @override
-  String get riderUnavailableMessage => 'Impossible d’afficher le livreur pour le moment.';
+  String get riderUnavailableMessage =>
+      'Impossible d’afficher le livreur pour le moment.';
 
   @override
-  String get riderPositionStale => 'La position du livreur ne se met pas à jour pour le moment.';
+  String get riderPositionStale =>
+      'La position du livreur ne se met pas à jour pour le moment.';
 
   @override
-  String get registrationPhoneMessage => 'Vérifions d\'abord votre numéro. Il servira à vous connecter.';
+  String get registrationPhoneMessage =>
+      'Vérifions d\'abord votre numéro. Il servira à vous connecter.';
 
   @override
   String get businessSectionTitle => 'Votre restaurant';
@@ -476,7 +494,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mainCategoryHint => 'Catégorie principale';
 
   @override
-  String get categoriesUnavailable => 'Catégories indisponibles. Touchez pour réessayer.';
+  String get categoriesUnavailable =>
+      'Catégories indisponibles. Touchez pour réessayer.';
 
   @override
   String get otherCategoriesTitle => 'Vous proposez aussi (facultatif)';
@@ -503,7 +522,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get typeGroceryStore => 'Épicerie ou supermarché';
 
   @override
-  String get typeFreshMarket => 'Marché frais (boucherie, poissonnerie, primeur)';
+  String get typeFreshMarket =>
+      'Marché frais (boucherie, poissonnerie, primeur)';
 
   @override
   String get typeFloristGiftShop => 'Fleuriste ou boutique de cadeaux';
@@ -548,7 +568,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get closedDayLabel => 'Fermé';
 
   @override
-  String get sameTimeMessage => 'L\'ouverture et la fermeture doivent être différentes';
+  String get sameTimeMessage =>
+      'L\'ouverture et la fermeture doivent être différentes';
 
   @override
   String get closesNextDayMessage => 'Ferme le lendemain';
@@ -593,7 +614,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get documentOptional => 'Facultatif';
 
   @override
-  String get filesTooLargeMessage => 'Vos fichiers dépassent 14 Mo au total. Choisissez un fichier plus léger.';
+  String get filesTooLargeMessage =>
+      'Vos fichiers dépassent 14 Mo au total. Choisissez un fichier plus léger.';
 
   @override
   String get continueAction => 'Continuer';
@@ -616,7 +638,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get retryAddressAction => 'Enregistrer l\'adresse';
 
   @override
-  String get registrationExpiredMessage => 'Votre vérification a expiré. Recommencez avec votre numéro.';
+  String get registrationExpiredMessage =>
+      'Votre vérification a expiré. Recommencez avec votre numéro.';
 
   @override
   String get menuAddAction => 'Ajouter';
@@ -649,10 +672,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get menuEmptyTitle => 'Votre menu est vide';
 
   @override
-  String get menuEmptyMessage => 'Ajoutez votre premier plat pour recevoir des commandes.';
+  String get menuEmptyMessage =>
+      'Ajoutez votre premier plat pour recevoir des commandes.';
 
   @override
-  String get menuEmptyStaffMessage => 'Le propriétaire ou un responsable peut ajouter des plats.';
+  String get menuEmptyStaffMessage =>
+      'Le propriétaire ou un responsable peut ajouter des plats.';
 
   @override
   String get menuNoResultTitle => 'Aucun plat trouvé';
@@ -737,7 +762,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dishChoicesTitle => 'Options';
 
   @override
-  String get dishChoicesMessage => 'Taille, accompagnement, suppléments : ce que le client choisit avec ce plat.';
+  String get dishChoicesMessage =>
+      'Taille, accompagnement, suppléments : ce que le client choisit avec ce plat.';
 
   @override
   String get dishChoicesAfterSaving =>
@@ -750,7 +776,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get saveAction => 'Enregistrer';
 
   @override
-  String get dishAddedMessage => 'Plat ajouté. Vous pouvez maintenant ajouter des options.';
+  String get dishAddedMessage =>
+      'Plat ajouté. Vous pouvez maintenant ajouter des options.';
 
   @override
   String get dishSavedMessage => 'Plat enregistré';
@@ -813,7 +840,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get removeChoiceMessage => 'Les clients ne pourront plus la choisir avec ce plat.';
+  String get removeChoiceMessage =>
+      'Les clients ne pourront plus la choisir avec ce plat.';
 
   @override
   String get choiceSavedMessage => 'Option enregistrée';
@@ -858,4 +886,503 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get keepEditingAction => 'Continuer';
+
+  @override
+  String get statusPaused => 'En pause';
+
+  @override
+  String locationPaused(String name) {
+    return '$name : en pause';
+  }
+
+  @override
+  String get orderingOpenTitle => 'Ouvert aux commandes';
+
+  @override
+  String get orderingOpenMessage => 'Les clients peuvent commander.';
+
+  @override
+  String orderingClosesAt(String time) {
+    return 'Fermeture à $time';
+  }
+
+  @override
+  String get orderingOutsideTitle => 'Hors des horaires d\'ouverture';
+
+  @override
+  String get orderingOutsideMessage => 'Les clients ne peuvent pas commander.';
+
+  @override
+  String orderingOpensAt(String time) {
+    return 'Ouvre à $time';
+  }
+
+  @override
+  String orderingOpensOn(String day, String time) {
+    return 'Ouvre $day à $time';
+  }
+
+  @override
+  String get orderingPausedMessage =>
+      'La cuisine est débordée. Les clients ne peuvent plus commander jusqu\'à la reprise.';
+
+  @override
+  String get orderingClosedTitle => 'Fermé aux commandes';
+
+  @override
+  String get orderingClosedMessage =>
+      'Les clients ne peuvent plus commander jusqu\'à la réouverture.';
+
+  @override
+  String get orderingChangeAction => 'Changer';
+
+  @override
+  String get orderingSheetTitle => 'Recevoir des commandes';
+
+  @override
+  String orderingSheetMessage(String name) {
+    return 'Pour $name seulement.';
+  }
+
+  @override
+  String get orderingOpenAction => 'Ouvrir';
+
+  @override
+  String get orderingPauseAction => 'Mettre en pause';
+
+  @override
+  String get orderingCloseAction => 'Fermer aux commandes';
+
+  @override
+  String kitchenContinues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Vos $count commandes en cuisine continuent. Terminez-les normalement.',
+      one: 'Votre commande en cuisine continue. Terminez-la normalement.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get todaySales => 'Ventes du jour';
+
+  @override
+  String get todayOrders => 'commandes';
+
+  @override
+  String get todayAverage => 'panier moyen';
+
+  @override
+  String get ratingCaption => 'note';
+
+  @override
+  String get figuresUnavailable =>
+      'Chiffres indisponibles. Touchez pour réessayer.';
+
+  @override
+  String get myRestaurantTitle => 'Mon restaurant';
+
+  @override
+  String get profileTitle => 'Profil';
+
+  @override
+  String get hoursTitle => 'Horaires';
+
+  @override
+  String get teamTitle => 'Équipe';
+
+  @override
+  String get hoursSavedMessage => 'Horaires enregistrés';
+
+  @override
+  String hoursFor(String name) {
+    return 'Horaires, $name';
+  }
+
+  @override
+  String get profilePhotosTitle => 'Photos';
+
+  @override
+  String get coverLabel => 'Photo de couverture';
+
+  @override
+  String get replacePhotoAction => 'Remplacer la photo';
+
+  @override
+  String get photoSavedMessage => 'Photo enregistrée';
+
+  @override
+  String get photoRemovedMessage => 'Photo retirée';
+
+  @override
+  String get profileDetailsTitle => 'Informations pour les clients';
+
+  @override
+  String get displayNameLabel => 'Nom affiché aux clients';
+
+  @override
+  String get businessDescriptionLabel => 'Description (facultatif)';
+
+  @override
+  String get businessDescriptionHint => 'Ex. Cuisine malienne faite maison';
+
+  @override
+  String get businessPhoneLabel => 'Téléphone du restaurant';
+
+  @override
+  String get businessEmailLabel => 'E-mail du restaurant';
+
+  @override
+  String get legalNameLabel => 'Nom légal de l\'entreprise';
+
+  @override
+  String get profileSavedMessage => 'Profil enregistré';
+
+  @override
+  String get ownerRole => 'Propriétaire';
+
+  @override
+  String get managerRole => 'Responsable';
+
+  @override
+  String get staffRole => 'Équipier';
+
+  @override
+  String get managerRoleMessage =>
+      'Gère le menu, les horaires, le profil et les équipiers.';
+
+  @override
+  String get staffRoleMessage =>
+      'Voit le menu, répond aux commandes et marque un plat épuisé.';
+
+  @override
+  String memberSelf(String role) {
+    return '$role, vous';
+  }
+
+  @override
+  String get memberInactive => 'Désactivé';
+
+  @override
+  String get teamEmptyTitle => 'Aucune personne';
+
+  @override
+  String get teamEmptyMessage =>
+      'Ajoutez une personne pour lui donner accès au restaurant.';
+
+  @override
+  String get addMemberAction => 'Ajouter une personne';
+
+  @override
+  String get addMemberTitle => 'Ajouter une personne';
+
+  @override
+  String get addMemberMessage =>
+      'Donnez-lui ce mot de passe provisoire. Elle choisira le sien à la première connexion.';
+
+  @override
+  String get memberPhoneHint => 'Numéro de téléphone';
+
+  @override
+  String get temporaryPasswordHint => 'Mot de passe provisoire';
+
+  @override
+  String get memberAddedMessage => 'Personne ajoutée';
+
+  @override
+  String get memberPhoneTaken =>
+      'Un compte restaurant existe déjà pour ce numéro.';
+
+  @override
+  String get makeManagerAction => 'Nommer responsable';
+
+  @override
+  String get makeStaffAction => 'Passer en équipier';
+
+  @override
+  String makeManagerTitle(String phone) {
+    return 'Nommer $phone responsable ?';
+  }
+
+  @override
+  String makeStaffTitle(String phone) {
+    return 'Passer $phone en équipier ?';
+  }
+
+  @override
+  String get resetPasswordAction => 'Nouveau mot de passe';
+
+  @override
+  String get resetPasswordTitle => 'Nouveau mot de passe';
+
+  @override
+  String resetPasswordMessage(String phone) {
+    return 'Pour $phone. Donnez-lui ce mot de passe provisoire. Elle choisira le sien à la prochaine connexion.';
+  }
+
+  @override
+  String get passwordResetMessage => 'Mot de passe changé';
+
+  @override
+  String get deactivateMemberAction => 'Désactiver';
+
+  @override
+  String deactivateMemberTitle(String phone) {
+    return 'Désactiver $phone ?';
+  }
+
+  @override
+  String get deactivateMemberMessage =>
+      'Cette personne n\'aura plus accès au restaurant. Vous pourrez la réactiver.';
+
+  @override
+  String get reactivateMemberAction => 'Réactiver';
+
+  @override
+  String reactivateMemberTitle(String phone) {
+    return 'Réactiver $phone ?';
+  }
+
+  @override
+  String get reactivateMemberMessage =>
+      'Cette personne aura de nouveau accès au restaurant.';
+
+  @override
+  String get removeMemberAction => 'Retirer de l\'équipe';
+
+  @override
+  String removeMemberTitle(String phone) {
+    return 'Retirer $phone de l\'équipe ?';
+  }
+
+  @override
+  String get removeMemberMessage =>
+      'Son compte restaurant sera supprimé. Cette action est définitive.';
+
+  @override
+  String get teamUpdatedMessage => 'Équipe mise à jour';
+
+  @override
+  String get teamChangedMessage =>
+      'Ce changement n\'est plus possible. La liste est à jour.';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsEmpty => 'Aucune notification pour le moment.';
+
+  @override
+  String get notificationDetailTitle => 'Notification';
+
+  @override
+  String get notificationUnknownTitle => 'Nouvelle notification';
+
+  @override
+  String get notificationDateFact => 'Date';
+
+  @override
+  String get notificationOrderFact => 'Commande';
+
+  @override
+  String get notificationPlaceFact => 'Adresse';
+
+  @override
+  String get notificationTableFact => 'Table prévue';
+
+  @override
+  String get notificationGuestsFact => 'Personnes';
+
+  @override
+  String get notificationNewOrderTitle => 'Nouvelle commande';
+
+  @override
+  String notificationNewOrderMessage(String reference) {
+    return 'La commande $reference attend votre réponse.';
+  }
+
+  @override
+  String get notificationOrderCancelledByCustomerTitle => 'Commande annulée';
+
+  @override
+  String notificationOrderCancelledByCustomerMessage(String reference) {
+    return 'Le client a annulé la commande $reference.';
+  }
+
+  @override
+  String get notificationRiderAssignedTitle => 'Livreur trouvé';
+
+  @override
+  String notificationRiderAssignedMessage(String reference) {
+    return 'Un livreur vient chercher la commande $reference.';
+  }
+
+  @override
+  String get notificationRiderAtRestaurantTitle => 'Le livreur est là';
+
+  @override
+  String notificationRiderAtRestaurantMessage(String reference) {
+    return 'Il attend la commande $reference.';
+  }
+
+  @override
+  String get notificationOrderHandedToRiderTitle => 'Commande partie';
+
+  @override
+  String notificationOrderHandedToRiderMessage(String reference) {
+    return 'Le livreur a récupéré la commande $reference.';
+  }
+
+  @override
+  String get notificationOrderReachedCustomerTitle => 'Commande livrée';
+
+  @override
+  String notificationOrderReachedCustomerMessage(String reference) {
+    return 'La commande $reference a été livrée au client.';
+  }
+
+  @override
+  String get notificationRiderLeftTitle => 'Livreur indisponible';
+
+  @override
+  String notificationRiderLeftMessage(String reference) {
+    return 'Le livreur a abandonné la commande $reference. Nous en cherchons un autre.';
+  }
+
+  @override
+  String get notificationRiderNotFoundTitle => 'Aucun livreur trouvé';
+
+  @override
+  String notificationRiderNotFoundMessage(String reference) {
+    return 'La commande $reference attend un livreur. Notre équipe est prévenue.';
+  }
+
+  @override
+  String get notificationOrderUnansweredTitle =>
+      'Commande annulée sans réponse';
+
+  @override
+  String notificationOrderUnansweredMessage(String reference) {
+    return 'La commande $reference est restée sans réponse et a été annulée.';
+  }
+
+  @override
+  String get notificationBookingRequestedTitle => 'Nouvelle réservation';
+
+  @override
+  String get notificationBookingRequestedMessage =>
+      'Un client veut réserver une table.';
+
+  @override
+  String get notificationBookingChangedTitle => 'Réservation modifiée';
+
+  @override
+  String get notificationBookingChangedMessage =>
+      'Un client a modifié sa réservation. Répondez-lui.';
+
+  @override
+  String get notificationBookingCancelledTitle => 'Réservation annulée';
+
+  @override
+  String get notificationBookingCancelledMessage =>
+      'Un client a annulé sa réservation.';
+
+  @override
+  String get notificationReviewReceivedTitle => 'Nouvel avis';
+
+  @override
+  String notificationReviewReceivedMessage(String rating) {
+    return 'Un client vous a donné $rating sur 5.';
+  }
+
+  @override
+  String get notificationSubscriptionDueSoonTitle =>
+      'Abonnement bientôt à payer';
+
+  @override
+  String notificationSubscriptionDueSoonMessage(String date) {
+    return 'Votre abonnement est à payer avant le $date.';
+  }
+
+  @override
+  String get notificationSubscriptionOverdueTitle => 'Abonnement à payer';
+
+  @override
+  String notificationSubscriptionOverdueMessage(String date) {
+    return 'Payez avant le $date pour ne pas être suspendu.';
+  }
+
+  @override
+  String get notificationSubscriptionLapsedTitle => 'Abonnement impayé';
+
+  @override
+  String get notificationSubscriptionLapsedMessage =>
+      'Votre restaurant est suspendu jusqu\'au paiement de l\'abonnement.';
+
+  @override
+  String get notificationSubscriptionPaidTitle => 'Paiement reçu';
+
+  @override
+  String notificationSubscriptionPaidMessage(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months mois ont été ajoutés',
+      one: 'Un mois a été ajouté',
+    );
+    return '$_temp0 à votre abonnement.';
+  }
+
+  @override
+  String get notificationBusinessApprovedTitle => 'Restaurant accepté';
+
+  @override
+  String get notificationBusinessApprovedMessage =>
+      'Votre restaurant peut recevoir des commandes.';
+
+  @override
+  String get notificationBusinessRejectedTitle => 'Demande refusée';
+
+  @override
+  String get notificationBusinessRejectedMessage =>
+      'Votre demande n\'a pas été acceptée.';
+
+  @override
+  String get notificationBusinessSuspendedTitle => 'Restaurant suspendu';
+
+  @override
+  String get notificationBusinessSuspendedMessage =>
+      'Les clients ne voient plus votre restaurant.';
+
+  @override
+  String get notificationBusinessReactivatedTitle => 'Restaurant réactivé';
+
+  @override
+  String get notificationBusinessReactivatedMessage =>
+      'Les clients voient de nouveau votre restaurant.';
+
+  @override
+  String get notificationBusinessDeactivatedTitle => 'Restaurant désactivé';
+
+  @override
+  String get notificationBusinessDeactivatedMessage =>
+      'Les clients ne voient plus votre restaurant.';
+
+  @override
+  String get notificationOfferApprovedTitle => 'Offre acceptée';
+
+  @override
+  String notificationOfferApprovedMessage(String offer) {
+    return 'Votre offre « $offer » a été acceptée.';
+  }
+
+  @override
+  String get notificationOfferRejectedTitle => 'Offre refusée';
+
+  @override
+  String notificationOfferRejectedMessage(String offer) {
+    return 'Votre offre « $offer » n\'a pas été acceptée.';
+  }
 }

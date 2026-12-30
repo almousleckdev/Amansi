@@ -3,6 +3,7 @@ import 'vendor_permission.dart';
 
 class VendorAccount {
   const VendorAccount({
+    required this.staffId,
     required this.businessName,
     required this.status,
     this.permissions = const {},
@@ -10,9 +11,11 @@ class VendorAccount {
     this.canResubmit = false,
     this.rejectionReason,
     this.statusReason,
+    this.logoUrl,
   });
 
   factory VendorAccount.fromJson(Map<String, dynamic> json) => VendorAccount(
+    staffId: json['staffAccountId'] as String,
     businessName: json['businessDisplayName'] as String,
     status: BusinessStatus.fromApi(json['businessStatus'] as String),
     permissions: VendorPermission.known(json['permissions'] as List<dynamic>),
@@ -20,8 +23,10 @@ class VendorAccount {
     canResubmit: json['businessCanResubmit'] as bool,
     rejectionReason: json['businessRejectionReason'] as String?,
     statusReason: json['businessStatusReason'] as String?,
+    logoUrl: json['businessLogoUrl'] as String?,
   );
 
+  final String staffId;
   final String businessName;
   final BusinessStatus status;
   final Set<VendorPermission> permissions;
@@ -29,6 +34,7 @@ class VendorAccount {
   final bool canResubmit;
   final String? rejectionReason;
   final String? statusReason;
+  final String? logoUrl;
 
   bool can(VendorPermission permission) => permissions.contains(permission);
 }

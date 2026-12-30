@@ -15,8 +15,11 @@ import com.amansi.promotions.domain.PromotionRepository;
 import com.amansi.promotions.domain.PromotionView;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 import java.util.UUID;
@@ -30,14 +33,19 @@ public class AdminPromotionService {
     private final PromotionRepository promotions;
     private final CampaignRepository campaigns;
     private final AdminActionAuditor auditor;
+    private final TransactionTemplate transaction;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     public AdminPromotionService(
             @Qualifier("adminPromotionRepository") PromotionRepository promotions,
-            @Qualifier("adminCampaignRepository") CampaignRepository campaigns, AdminActionAuditor auditor, Clock clock) {
+            @Qualifier("adminCampaignRepository") CampaignRepository campaigns, AdminActionAuditor auditor,
+            @Qualifier("adminTransactionTemplate") TransactionTemplate transaction, ApplicationEventPublisher events, Clock clock) {
         this.promotions = promotions;
         this.campaigns = campaigns;
         this.auditor = auditor;
+        this.transaction = transaction;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -95,15 +103,26 @@ public class AdminPromotionService {
 
     @RequiresPermission(Permission.PROMOTION_APPROVE)
     public Promotion approve(UUID id) {
-        return act(id, "PROMOTION_APPROVED", null, (promotion, now) -> promotion.approve(adminId(), now));
+        return review(id, "PROMOTION_APPROVED", null, (promotion, now) -> promotion.approve(adminId(), now));
     }
 
     @RequiresPermission(Permission.PROMOTION_APPROVE)
     public Promotion reject(UUID id, String reason) {
-        return act(id, "PROMOTION_REJECTED", reason, (promotion, now) -> promotion.reject(reason, now));
+        return review(id, "PROMOTION_REJECTED", reason, (promotion, now) -> promotion.reject(reason, now));
     }
 
-    private Promotion act(UUID id, String action, String detail, BiConsumer<Promotion, java.time.Instant> transition) {
+    private Promotion review(UUID id, String action, @Nullable String reason, BiConsumer<Promotion, java.time.Instant> transition) {
+        return transaction.execute(status -> {
+            var promotion = act(id, action, reason, transition);
+            if (promotion.businessId() != null) {
+                events.publishEvent(new VendorOfferReviewed(
+                    promotion.businessId(), VendorOfferKind.PROMOTION, promotion.name(), reason == null, reason));
+            }
+            return promotion;
+        });
+    }
+
+    private Promotion act(UUID id, String action, @Nullable String detail, BiConsumer<Promotion, java.time.Instant> transition) {
         var promotion = load(id);
         transition.accept(promotion, clock.instant());
         save(promotion);

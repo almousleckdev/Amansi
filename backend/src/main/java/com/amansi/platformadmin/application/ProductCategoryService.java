@@ -112,9 +112,7 @@ public class ProductCategoryService {
 
     @Transactional(readOnly = true)
     public List<CategoryRef> refsOf(Collection<UUID> categoryIds) {
-        return categoryIds.stream()
-            .map(repository::findById)
-            .flatMap(Optional::stream)
+        return sorted(categoryIds.stream().map(repository::findById).flatMap(Optional::stream).toList()).stream()
             .map(ProductCategoryService::refOf)
             .toList();
     }

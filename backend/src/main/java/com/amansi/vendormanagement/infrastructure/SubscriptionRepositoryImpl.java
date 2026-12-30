@@ -10,6 +10,7 @@ import com.amansi.vendormanagement.domain.SubscriptionFilter;
 import com.amansi.vendormanagement.domain.SubscriptionOverview;
 import com.amansi.vendormanagement.domain.SubscriptionPayment;
 import com.amansi.vendormanagement.domain.SubscriptionPolicy;
+import com.amansi.vendormanagement.domain.SubscriptionReminder;
 import com.amansi.vendormanagement.domain.SubscriptionRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -44,6 +45,9 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
         rs.getLong("amount_minor_units"), rs.getString("currency"), rs.getTimestamp("period_start").toInstant(),
         rs.getTimestamp("period_end").toInstant(), rs.getTimestamp("paid_at").toInstant(), rs.getString("reference"),
         (UUID) rs.getObject("recorded_by"));
+
+    private static final RowMapper<SubscriptionReminder> REMINDER = (rs, rowNum) -> new SubscriptionReminder(
+        (UUID) rs.getObject("business_id"), rs.getTimestamp("due_at").toInstant());
 
     private static final String OVERVIEW_FROM = """
         from vendormanagement.business_subscription s
@@ -115,6 +119,28 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
             where b.status = 'ACTIVE' and s.due_at <= ?
             order by s.due_at
             """, (rs, rowNum) -> (UUID) rs.getObject("business_id"), Timestamp.from(dueCutoff));
+    }
+
+    @Override
+    public List<SubscriptionReminder> claimDueSoon(Instant now, Instant dueBy) {
+        return jdbc.query("""
+            update vendormanagement.business_subscription s set due_soon_reminded_for = s.due_at
+            from vendormanagement.business b
+            where b.id = s.business_id and b.status = 'ACTIVE' and s.due_at > ? and s.due_at <= ?
+              and s.due_soon_reminded_for is distinct from s.due_at
+            returning s.business_id, s.due_at
+            """, REMINDER, Timestamp.from(now), Timestamp.from(dueBy));
+    }
+
+    @Override
+    public List<SubscriptionReminder> claimOverdue(Instant now, Instant dueAfter) {
+        return jdbc.query("""
+            update vendormanagement.business_subscription s set overdue_reminded_for = s.due_at
+            from vendormanagement.business b
+            where b.id = s.business_id and b.status = 'ACTIVE' and s.due_at <= ? and s.due_at > ?
+              and s.overdue_reminded_for is distinct from s.due_at
+            returning s.business_id, s.due_at
+            """, REMINDER, Timestamp.from(now), Timestamp.from(dueAfter));
     }
 
     @Override

@@ -21,6 +21,34 @@ describe("describeNotification", () => {
     expect(describeNotification({ type: "SUBSCRIPTION_LAPSED", params: {} }).href).toBe("/finance/subscription");
   });
 
+  it.each([
+    ["ORDER_RIDER_ASSIGNED", "A rider is coming to collect order AMS-1.", "/orders/active"],
+    ["ORDER_RIDER_AT_RESTAURANT", "A rider is waiting for order AMS-1.", "/orders/active"],
+    ["ORDER_HANDED_TO_RIDER", "The rider collected order AMS-1.", "/orders/history"],
+    ["ORDER_REACHED_CUSTOMER", "Order AMS-1 was delivered to the customer.", "/orders/history"],
+    ["ORDER_UNANSWERED", "Order AMS-1 got no answer in time and was cancelled.", "/orders/history"],
+  ])("follows an order: %s", (type, body, href) => {
+    expect(describeNotification({ type, params: { orderReference: "AMS-1", orderId: "1" } })).toMatchObject({ body, href });
+  });
+
+  it("says until when an overdue subscription can be paid", () => {
+    expect(describeNotification({ type: "SUBSCRIPTION_OVERDUE", params: { suspendedAt: "2026-10-10T18:00:00Z" } })).toMatchObject({
+      body: "Pay before 10 Oct, 18:00 to avoid being suspended.",
+      href: "/finance/subscription",
+    });
+  });
+
+  it("names the offer that was declined and why", () => {
+    expect(describeNotification({ type: "OFFER_REJECTED", params: { kind: "COUPON", offerName: "Half price", reason: "Too generous" } })).toMatchObject({
+      body: '"Half price" was declined: Too generous',
+      href: "/promotions/coupons",
+    });
+  });
+
+  it("gives the reason of a suspension", () => {
+    expect(describeNotification({ type: "BUSINESS_SUSPENDED", params: { reason: "Complaints" } }).body).toBe("Complaints");
+  });
+
   it("falls back to a plain notification for a type it does not know", () => {
     expect(describeNotification({ type: "SOMETHING_NEW", params: {} })).toEqual({ title: "Notification", body: null, href: "/dashboard" });
   });

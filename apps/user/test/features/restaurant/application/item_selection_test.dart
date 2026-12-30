@@ -30,50 +30,13 @@ void main() {
     options: [_option('cheese', 200), _option('bacon', 300), _option('egg', 150)],
   );
 
-  test('a required single-choice group with 4 or fewer options is the merged size group', () {
-    final selection = ItemSelection(_product([size]));
-    expect(selection.mergedSizeGroup, size);
-    expect(selection.remainingOptionGroups, isEmpty);
-  });
+  test('the chosen names follow the order of the menu, not of the taps', () {
+    final selection = ItemSelection(_product([size, extras]))
+      ..toggle(extras, 'bacon')
+      ..toggle(extras, 'cheese')
+      ..toggle(size, 'large');
 
-  test('a required single-choice group with more than 4 options is not merged', () {
-    final manyOptions = _group(
-      'variant',
-      required: true,
-      min: 1,
-      max: 1,
-      options: [for (var i = 0; i < 5; i++) _option('opt-$i', 0)],
-    );
-    final selection = ItemSelection(_product([manyOptions]));
-    expect(selection.mergedSizeGroup, isNull);
-    expect(selection.remainingOptionGroups, [manyOptions]);
-  });
-
-  test('a multi-select group is not merged even if required', () {
-    final multi = _group('toppings', required: true, min: 1, max: 3, options: [_option('cheese', 100)]);
-    final selection = ItemSelection(_product([multi]));
-    expect(selection.mergedSizeGroup, isNull);
-    expect(selection.remainingOptionGroups, [multi]);
-  });
-
-  test('an optional single-choice group is not merged', () {
-    final optionalSize = _group('size', required: false, min: 0, max: 1, options: [_option('s', 0)]);
-    final selection = ItemSelection(_product([optionalSize]));
-    expect(selection.mergedSizeGroup, isNull);
-    expect(selection.remainingOptionGroups, [optionalSize]);
-  });
-
-  test('only the first eligible group is merged; a second stays in remainingOptionGroups', () {
-    final spice = _group('spice', required: true, min: 1, max: 1, options: [_option('mild', 0), _option('hot', 0)]);
-    final selection = ItemSelection(_product([size, spice]));
-    expect(selection.mergedSizeGroup, size);
-    expect(selection.remainingOptionGroups, [spice]);
-  });
-
-  test('a product with no option groups has no merged group and nothing remaining', () {
-    final selection = ItemSelection(_product(const []));
-    expect(selection.mergedSizeGroup, isNull);
-    expect(selection.remainingOptionGroups, isEmpty);
+    expect(selection.selectedOptionNames, ['large', 'cheese', 'bacon']);
   });
 
   test('a product without options is valid at quantity one', () {

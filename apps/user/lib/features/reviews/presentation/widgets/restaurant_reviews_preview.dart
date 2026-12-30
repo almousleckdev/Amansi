@@ -21,8 +21,7 @@ class RestaurantReviewsPreview extends ConsumerWidget {
     if (reviews.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
-    return Padding(
-      padding: const EdgeInsets.only(top: AmansiSpacing.l),
+    return AmansiSectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

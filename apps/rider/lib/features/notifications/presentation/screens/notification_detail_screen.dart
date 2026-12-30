@@ -27,8 +27,11 @@ class NotificationDetailScreen extends ConsumerWidget {
     NotificationType.deliveryCodeUnlocked ||
     NotificationType.driverSetOffline ||
     NotificationType.applicationApproved ||
-    NotificationType.applicationRejected => (l10n.notificationOpenHome, RiderTab.home),
-    null => null,
+    NotificationType.applicationRejected ||
+    NotificationType.accountSuspended ||
+    NotificationType.accountReactivated ||
+    NotificationType.accountDeactivated => (l10n.notificationOpenHome, RiderTab.home),
+    NotificationType.supportRequestResolved || null => null,
   };
 
   void _goTo(BuildContext context, WidgetRef ref, RiderTab tab) {

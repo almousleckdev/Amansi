@@ -71,7 +71,7 @@ class CustomerPushReactions {
       return;
     }
     final orderId = push.orderId;
-    if (CustomerPushTypes.isAboutTheDelivery(push.type) && orderId != null) {
+    if (orderId != null) {
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => OrderTrackingScreen(orderId: orderId)));
       return;
     }

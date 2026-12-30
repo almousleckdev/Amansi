@@ -13,7 +13,7 @@ class AmansiCategoryRail extends StatelessWidget {
     required this.onSelected,
   });
 
-  static const width = 80.0;
+  static const width = 88.0;
 
   final List<AmansiCategoryRailEntry> entries;
   final String? selectedId;

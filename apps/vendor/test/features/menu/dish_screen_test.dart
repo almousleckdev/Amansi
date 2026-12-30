@@ -57,11 +57,21 @@ void main() {
 
     expect(app.menu.changes, ['create Tiep', 'addPhoto tiep', 'join boissons']);
     expect(app.menu.savedDetails.single.price, cfa(2000));
-    expect(app.documents.pdfAllowed, [false]);
+    expect(app.documents.photoLimits, [6]);
     expect(canSave(tester), isFalse);
     expect(find.text('Ajouter une option'), findsOneWidget);
     await letMessageGo(tester);
   }, variant: bothPlatforms);
+
+  testWidgets('several photos are picked at once, never more than the dish can hold', (tester) async {
+    app.documents.photosPicked = 4;
+    await open(tester, 'Ajouter');
+    await tap(tester, find.bySemanticsLabel('Ajouter une photo'));
+    await tap(tester, find.bySemanticsLabel('Ajouter une photo'));
+
+    expect(app.documents.photoLimits, [6, 2]);
+    expect(find.bySemanticsLabel('Ajouter une photo'), findsNothing);
+  });
 
   testWidgets('an edited price is saved and the list shows it', (tester) async {
     await open(tester, 'Mafé');

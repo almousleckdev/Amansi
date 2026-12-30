@@ -3,7 +3,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/app/rider_shell.dart';
-import 'package:rider_app/features/home/presentation/widgets/notification_bell.dart';
 
 import '../support/rider_test_app.dart';
 
@@ -55,7 +54,9 @@ void main() {
     await app.pump(tester, const RiderShell());
     await settle(tester);
 
-    await tester.tap(find.descendant(of: find.byType(NotificationBell), matching: find.byType(AmansiCircleButton)));
+    await tester.tap(
+      find.descendant(of: find.byType(AmansiNotificationBell), matching: find.byType(AmansiCircleButton)),
+    );
     await settle(tester);
 
     expect(find.text('Vous êtes à jour.'), findsOneWidget);

@@ -1,18 +1,29 @@
+import 'dart:math' as math;
+
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'floating_circle_button.dart';
+import 'item_hero_image.dart';
+import 'photo_counter.dart';
 
 class ItemSheetHeroGallery extends StatefulWidget {
-  const ItemSheetHeroGallery({super.key, required this.urls, this.actions});
+  const ItemSheetHeroGallery({super.key, required this.urls, this.actions, this.coveredBelow = 0});
 
-  static const _heightRatio = 0.85;
-  static const _minHeight = 280.0;
-  static const _maxHeight = 400.0;
-  static const _lip = 20.0;
+  static const _heightRatio = 1.05;
+  static const _minHeight = 320.0;
+  static const _maxHeight = 480.0;
+  static const _largestShareOfScreen = 0.55;
   static const pageViewKey = Key('item_sheet_hero_gallery_page_view');
 
   final List<String> urls;
   final Widget? actions;
+  final double coveredBelow;
+
+  static double heightOf(BuildContext context) {
+    final screen = MediaQuery.sizeOf(context);
+    final wanted = (screen.width * _heightRatio).clamp(_minHeight, _maxHeight);
+    return math.min(wanted, screen.height * _largestShareOfScreen);
+  }
 
   @override
   State<ItemSheetHeroGallery> createState() => _ItemSheetHeroGalleryState();
@@ -33,10 +44,7 @@ class _ItemSheetHeroGalleryState extends State<ItemSheetHeroGallery> {
   @override
   Widget build(BuildContext context) {
     final actions = widget.actions;
-    final height = (MediaQuery.sizeOf(context).width * ItemSheetHeroGallery._heightRatio).clamp(
-      ItemSheetHeroGallery._minHeight,
-      ItemSheetHeroGallery._maxHeight,
-    );
+    final height = ItemSheetHeroGallery.heightOf(context);
     return ColoredBox(
       color: AmansiColors.surface,
       child: Stack(
@@ -50,30 +58,15 @@ class _ItemSheetHeroGalleryState extends State<ItemSheetHeroGallery> {
                     controller: _controller,
                     itemCount: widget.urls.length,
                     onPageChanged: (page) => setState(() => _page = page),
-                    itemBuilder: (_, index) => _HeroImage(url: widget.urls[index]),
+                    itemBuilder: (_, index) => ItemHeroImage(url: widget.urls[index]),
                   )
-                : _HeroImage(url: widget.urls.first),
-          ),
-          const Positioned(
-            left: 0,
-            right: 0,
-            bottom: -1,
-            child: SizedBox(
-              height: ItemSheetHeroGallery._lip,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: AmansiColors.surface,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(ItemSheetHeroGallery._lip)),
-                ),
-              ),
-            ),
+                : ItemHeroImage(url: widget.urls.first),
           ),
           if (_hasSeveral)
             Positioned(
-              left: 0,
-              right: 0,
-              bottom: ItemSheetHeroGallery._lip + AmansiSpacing.s,
-              child: _Dots(count: widget.urls.length, current: _page),
+              right: AmansiSpacing.m,
+              bottom: widget.coveredBelow + AmansiSpacing.s + AmansiSpacing.xs,
+              child: PhotoCounter(current: _page + 1, total: widget.urls.length),
             ),
           Positioned(
             top: MediaQuery.paddingOf(context).top + AmansiSpacing.s,
@@ -88,50 +81,6 @@ class _ItemSheetHeroGalleryState extends State<ItemSheetHeroGallery> {
             ),
         ],
       ),
-    );
-  }
-}
-
-class _HeroImage extends StatelessWidget {
-  const _HeroImage({required this.url});
-
-  final String url;
-
-  @override
-  Widget build(BuildContext context) {
-    return Image.network(
-      url,
-      width: double.infinity,
-      height: double.infinity,
-      fit: BoxFit.cover,
-      errorBuilder: (_, _, _) => const ColoredBox(color: AmansiColors.surfaceMuted),
-    );
-  }
-}
-
-class _Dots extends StatelessWidget {
-  const _Dots({required this.count, required this.current});
-
-  final int count;
-  final int current;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        for (var index = 0; index < count; index++)
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            width: index == current ? 16 : 6,
-            height: 6,
-            decoration: BoxDecoration(
-              color: AmansiColors.surface.withValues(alpha: index == current ? 1 : 0.6),
-              borderRadius: BorderRadius.circular(3),
-            ),
-          ),
-      ],
     );
   }
 }

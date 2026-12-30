@@ -9,17 +9,23 @@ abstract class RefreshableController<T> extends AutoDisposeAsyncNotifier<T> {
   @override
   Future<T> build() => load();
 
-  Future<bool> refreshQuietly() async {
+  Future<void> refresh() async {
     final link = ref.keepAlive();
     final changesBefore = _changes;
     try {
       final latest = await load();
       if (changesBefore == _changes) state = AsyncData(latest);
+    } finally {
+      link.close();
+    }
+  }
+
+  Future<bool> refreshQuietly() async {
+    try {
+      await refresh();
       return true;
     } on ApiException {
       return false;
-    } finally {
-      link.close();
     }
   }
 

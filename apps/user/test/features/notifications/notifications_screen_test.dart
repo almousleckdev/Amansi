@@ -30,6 +30,25 @@ Future<void> _pump(WidgetTester tester, FakeNotificationsRepository repository) 
 }
 
 void main() {
+  testWidgets('explains an order the restaurant never answered, a change of rider and a blocked account', (
+    tester,
+  ) async {
+    const order = {'orderReference': 'AMS-1', 'businessName': 'Chez Awa'};
+    final repository = FakeNotificationsRepository()
+      ..items = [
+        buildNotification(id: 'a', type: NotificationType.orderCancelledNoAnswer, params: order),
+        buildNotification(id: 'b', type: NotificationType.riderChanged, params: order),
+        buildNotification(id: 'c', type: NotificationType.accountBlocked, params: const {'reason': 'Fraude'}),
+        buildNotification(id: 'd', type: NotificationType.accountUnblocked, params: const {}),
+      ];
+    await _pump(tester, repository);
+
+    expect(find.text("Chez Awa n'a pas répondu à la commande AMS-1. Vous serez remboursé."), findsOneWidget);
+    expect(find.text('Nous cherchons un autre livreur pour la commande AMS-1.'), findsOneWidget);
+    expect(find.text('Fraude'), findsOneWidget);
+    expect(find.text('Compte débloqué'), findsOneWidget);
+  });
+
   testWidgets('tells the customer what the restaurant did with the order', (tester) async {
     final repository = FakeNotificationsRepository()
       ..items = [

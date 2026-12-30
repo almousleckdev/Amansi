@@ -28,9 +28,18 @@ class ChatPushNotifierAdapter implements ChatPushNotifier {
 
     @Override
     public void newMessage(Party recipient, UUID conversationId) {
+        unlessJustNotified(recipient, conversationId, () -> push.newMessage(recipient.id(), conversationId));
+    }
+
+    @Override
+    public void newMessageOnPhones(Party recipient, UUID conversationId) {
+        unlessJustNotified(recipient, conversationId, () -> push.newMessageOnPhones(recipient.id(), conversationId));
+    }
+
+    private void unlessJustNotified(Party recipient, UUID conversationId, Runnable notify) {
         var key = "chat:push:" + conversationId + ":" + recipient.role() + ":" + recipient.id();
         if (Boolean.TRUE.equals(redis.opsForValue().setIfAbsent(key, "1", QUIET_PERIOD))) {
-            push.newMessage(recipient.id(), conversationId);
+            notify.run();
         } else {
             LOG.info("chat push skipped, {} {} was already notified in the last {}s", recipient.role(), recipient.id(), QUIET_PERIOD.toSeconds());
         }

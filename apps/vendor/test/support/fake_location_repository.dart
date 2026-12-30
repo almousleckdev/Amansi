@@ -1,29 +1,30 @@
 import 'package:amansi_network/amansi_network.dart';
 import 'package:vendor_app/features/restaurant/data/location_repository.dart';
+import 'package:vendor_app/features/restaurant/data/location_status.dart';
+import 'package:vendor_app/features/restaurant/data/opening_day.dart';
 import 'package:vendor_app/features/restaurant/data/restaurant_location.dart';
 
 class FakeLocationRepository implements LocationRepository {
   List<RestaurantLocation> locations = const [
-    RestaurantLocation(id: 'badalabougou', name: 'Badalabougou', online: true),
+    RestaurantLocation(id: 'badalabougou', name: 'Badalabougou', status: LocationStatus.open),
   ];
   ApiException? failure;
   final List<String> changes = [];
 
-  void _set(String action, String locationId, {required bool online}) {
+  void _change(String entry, String locationId, RestaurantLocation Function(RestaurantLocation known) apply) {
     if (failure case final failure?) throw failure;
-    changes.add('$action $locationId');
-    locations = [
-      for (final location in locations)
-        location.id == locationId ? RestaurantLocation(id: location.id, name: location.name, online: online) : location,
-    ];
+    changes.add(entry);
+    locations = [for (final location in locations) location.id == locationId ? apply(location) : location];
   }
 
   @override
   Future<List<RestaurantLocation>> list() async => locations;
 
   @override
-  Future<void> open(String locationId) async => _set('open', locationId, online: true);
+  Future<void> setStatus(String locationId, LocationStatus status) async =>
+      _change('${status.name} $locationId', locationId, (known) => known.copyWith(status: status));
 
   @override
-  Future<void> close(String locationId) async => _set('close', locationId, online: false);
+  Future<void> changeOpeningDays(String locationId, List<OpeningDay> days) async =>
+      _change('hours $locationId', locationId, (known) => known.copyWith(openingDays: days));
 }

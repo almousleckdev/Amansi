@@ -4,8 +4,18 @@ import 'package:flutter/widgets.dart';
 
 import 'api_error_localizer.dart';
 
-void showApiError(BuildContext context, ApiException failure, {String? invalidCredentialsMessage}) => showAmansiMessage(
+void showApiError(
+  BuildContext context,
+  ApiException failure, {
+  String? invalidCredentialsMessage,
+  String? refusedMessage,
+}) => showAmansiMessage(
   context,
-  localizeApiError(context, failure, invalidCredentialsMessage: invalidCredentialsMessage),
+  localizeApiError(
+    context,
+    failure,
+    invalidCredentialsMessage: invalidCredentialsMessage,
+    refusedMessage: refusedMessage,
+  ),
   tone: AmansiMessageTone.error,
 );

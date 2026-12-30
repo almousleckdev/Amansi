@@ -72,9 +72,9 @@ class CustomerNotificationIntegrationTests extends PostgresIntegrationTest {
 
     @Test
     void eachStepTheRestaurantTakesOnAnOrderTellsTheCustomer() {
-        publish(new OrderStatusChanged(customer, "AMS-1", "Chez Awa", OrderStatus.ACCEPTED, null));
-        publish(new OrderStatusChanged(customer, "AMS-1", "Chez Awa", OrderStatus.READY_FOR_PICKUP, null));
-        publish(new OrderStatusChanged(customer, "AMS-1", "Chez Awa", OrderStatus.DELIVERED, null));
+        publish(new OrderStatusChanged(customer, UUID.randomUUID(), "AMS-1", "Chez Awa", OrderStatus.ACCEPTED, null));
+        publish(new OrderStatusChanged(customer, UUID.randomUUID(), "AMS-1", "Chez Awa", OrderStatus.READY_FOR_PICKUP, null));
+        publish(new OrderStatusChanged(customer, UUID.randomUUID(), "AMS-1", "Chez Awa", OrderStatus.DELIVERED, null));
 
         var types = inboxWhenAtLeast(customer, 4).stream().map(Notification::type).toList();
 
@@ -85,18 +85,20 @@ class CustomerNotificationIntegrationTests extends PostgresIntegrationTest {
 
     @Test
     void aRefusedOrderCarriesTheReasonTheRestaurantGave() {
-        publish(new OrderStatusChanged(customer, "AMS-2", "Chez Awa", OrderStatus.REJECTED, "Out of rice"));
+        var order = UUID.randomUUID();
+        publish(new OrderStatusChanged(customer, order, "AMS-2", "Chez Awa", OrderStatus.REJECTED, "Out of rice"));
 
         assertThat(inboxWhenAtLeast(customer, 1)).singleElement().satisfies(notification -> {
             assertThat(notification.type()).isEqualTo(NotificationType.ORDER_REJECTED);
-            assertThat(notification.params()).containsEntry("reason", "Out of rice").containsEntry("businessName", "Chez Awa");
+            assertThat(notification.params()).containsEntry("reason", "Out of rice").containsEntry("businessName", "Chez Awa")
+                .containsEntry("orderId", order.toString());
         });
     }
 
     @Test
     void statusesTheCustomerAlreadyKnowsAboutDoNotNotify() {
-        publish(new OrderStatusChanged(customer, "AMS-3", "Chez Awa", OrderStatus.PLACED, null));
-        publish(new OrderStatusChanged(customer, "AMS-3", "Chez Awa", OrderStatus.ACCEPTED, null));
+        publish(new OrderStatusChanged(customer, UUID.randomUUID(), "AMS-3", "Chez Awa", OrderStatus.PLACED, null));
+        publish(new OrderStatusChanged(customer, UUID.randomUUID(), "AMS-3", "Chez Awa", OrderStatus.ACCEPTED, null));
 
         assertThat(inboxWhenAtLeast(customer, 2)).hasSize(1);
     }
@@ -135,7 +137,7 @@ class CustomerNotificationIntegrationTests extends PostgresIntegrationTest {
 
     @Test
     void aCustomerOnlySeesAndReadsTheirOwn() {
-        publish(new OrderStatusChanged(customer, "AMS-4", "Chez Awa", OrderStatus.ACCEPTED, null));
+        publish(new OrderStatusChanged(customer, UUID.randomUUID(), "AMS-4", "Chez Awa", OrderStatus.ACCEPTED, null));
         var mine = inboxWhenAtLeast(customer, 1).get(0);
 
         assertThat(notifications.pageOf(otherCustomer, PageRequest.of(0, 20, 50)).items()).isEmpty();

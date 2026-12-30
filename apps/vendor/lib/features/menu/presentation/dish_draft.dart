@@ -48,7 +48,8 @@ class DishDraft extends FormDraft {
   Set<String> get sectionsToLeave => _savedSectionIds.difference(_sectionIds);
   int get photoCount => _photos.length + _newPhotoPaths.length;
   String get currency => _saved?.price.currency ?? _currency;
-  bool get canAddPhoto => photoCount < Dish.maximumPhotos;
+  int get photosLeft => Dish.maximumPhotos - photoCount;
+  bool get canAddPhoto => photosLeft > 0;
 
   @override
   List<Object?> get content => [
@@ -84,9 +85,9 @@ class DishDraft extends FormDraft {
     notifyListeners();
   }
 
-  void addPhoto(String path) {
-    if (!canAddPhoto) return;
-    _newPhotoPaths = [..._newPhotoPaths, path];
+  void addPhotos(List<String> paths) {
+    if (paths.isEmpty) return;
+    _newPhotoPaths = [..._newPhotoPaths, ...paths.take(photosLeft)];
     notifyListeners();
   }
 

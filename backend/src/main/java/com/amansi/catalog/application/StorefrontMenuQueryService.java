@@ -13,9 +13,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.SequencedMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -45,7 +48,7 @@ public class StorefrontMenuQueryService {
                     group.id(), group.name(),
                     group.products().stream().map(product -> productOf(product, categoryNames)).toList()))
                 .toList(),
-            snapshot.uncategorized().stream().map(product -> productOf(product, categoryNames)).toList());
+            inCategoryOrder(snapshot.uncategorized(), categoryNames).map(product -> productOf(product, categoryNames)).toList());
     }
 
     @Transactional(readOnly = true)
@@ -61,14 +64,22 @@ public class StorefrontMenuQueryService {
         return new PublicProductPreview(product.id(), product.name(), product.price(), product.imageUrl());
     }
 
-    private Map<UUID, String> categoryNamesOf(PublicMenuSnapshot snapshot) {
+    private static Stream<PublicProductSnapshot> inCategoryOrder(
+            List<PublicProductSnapshot> products, SequencedMap<UUID, String> categoryNames) {
+        var categoryOrder = List.copyOf(categoryNames.sequencedKeySet());
+        return products.stream()
+                .sorted(Comparator.comparingInt(product -> categoryOrder.indexOf(product.categoryId())));
+    }
+
+    private SequencedMap<UUID, String> categoryNamesOf(PublicMenuSnapshot snapshot) {
         var categoryIds = Stream.concat(
                         snapshot.menuGroups().stream().flatMap(group -> group.products().stream()),
                         snapshot.uncategorized().stream())
                 .map(PublicProductSnapshot::categoryId)
                 .collect(Collectors.toSet());
         return productCategoryService.refsOf(categoryIds).stream()
-                .collect(Collectors.toMap(CategoryRef::id, CategoryRef::name));
+                .collect(Collectors.toMap(
+                        CategoryRef::id, CategoryRef::name, (first, second) -> first, LinkedHashMap::new));
     }
 
     private static PublicProduct productOf(PublicProductSnapshot product, Map<UUID, String> categoryNames) {

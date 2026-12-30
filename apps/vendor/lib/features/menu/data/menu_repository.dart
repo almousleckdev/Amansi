@@ -1,5 +1,5 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'dish.dart';
-import 'dish_category.dart';
 import 'dish_choice.dart';
 import 'dish_details.dart';
 import 'dish_photo.dart';
@@ -8,7 +8,7 @@ import 'restaurant_menu.dart';
 abstract interface class MenuRepository {
   Future<RestaurantMenu> fetch();
 
-  Future<List<DishCategory>> categories();
+  Future<List<MenuCategory>> categories();
 
   Future<void> setAvailable(String dishId, {required bool available});
 

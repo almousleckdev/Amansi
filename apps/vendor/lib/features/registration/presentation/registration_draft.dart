@@ -6,23 +6,25 @@ import 'package:flutter/widgets.dart';
 
 import '../data/business_category.dart';
 import '../data/business_type.dart';
-import '../data/opening_day.dart';
 import '../data/owner_id_type.dart';
 import '../data/registration_document.dart';
 import '../data/restaurant_address.dart';
 import '../data/restaurant_application.dart';
+import '../../../core/forms/email_address.dart';
+import '../../restaurant/data/opening_day.dart';
+import '../../restaurant/presentation/opening_week_draft.dart';
 
 class RegistrationDraft extends ChangeNotifier {
   RegistrationDraft({required String phoneNumber}) : phone = TextEditingController(text: localDigitsOf(phoneNumber)) {
     for (final field in _fields) {
       field.addListener(notifyListeners);
     }
+    openingWeek.addListener(notifyListeners);
   }
 
   static const maximumUploadBytes = 14 * 1024 * 1024;
   static const _shortestName = 2;
   static const _shortestAddress = 3;
-  static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   final displayName = TextEditingController();
   final legalName = TextEditingController();
@@ -33,6 +35,7 @@ class RegistrationDraft extends ChangeNotifier {
   final city = TextEditingController();
   final province = TextEditingController();
   final ownerName = TextEditingController();
+  final openingWeek = OpeningWeekDraft(OpeningDay.wholeWeek);
 
   BusinessType? _type;
   BusinessCategory? _category;
@@ -40,7 +43,6 @@ class RegistrationDraft extends ChangeNotifier {
   Set<String> _otherCategoryIds = const {};
   OwnerIdType? _ownerIdType;
   LatLng? _position;
-  List<OpeningDay> _openingDays = OpeningDay.wholeWeek;
   Map<RegistrationDocument, String> _documents = const {};
 
   List<TextEditingController> get _fields => [
@@ -60,14 +62,11 @@ class RegistrationDraft extends ChangeNotifier {
   Set<String> get otherCategoryIds => _otherCategoryIds;
   OwnerIdType? get ownerIdType => _ownerIdType;
   LatLng? get position => _position;
-  List<OpeningDay> get openingDays => _openingDays;
   Map<RegistrationDocument, String> get documents => _documents;
 
   bool get phoneIsWrong => phone.text.isNotEmpty && !isValidMaliPhoneDigits(phone.text);
 
-  bool get emailIsWrong => email.text.trim().isNotEmpty && !_emailPattern.hasMatch(email.text.trim());
-
-  bool get isOpenSomeDay => _openingDays.any((day) => day.isOpen);
+  bool get emailIsWrong => email.text.trim().isNotEmpty && !isValidEmailAddress(email.text);
 
   bool get isComplete =>
       _hasAtLeast(displayName, _shortestName) &&
@@ -78,13 +77,12 @@ class RegistrationDraft extends ChangeNotifier {
       _hasAtLeast(city, 1) &&
       _hasAtLeast(province, 1) &&
       isValidMaliPhoneDigits(phone.text) &&
-      _emailPattern.hasMatch(email.text.trim()) &&
+      isValidEmailAddress(email.text) &&
       _type != null &&
       _category != null &&
       _ownerIdType != null &&
       _position != null &&
-      isOpenSomeDay &&
-      _openingDays.every((day) => day.hasValidHours) &&
+      openingWeek.isComplete &&
       RegistrationDocument.values.every((document) => !document.required || _documents.containsKey(document));
 
   bool _hasAtLeast(TextEditingController field, int length) => field.text.trim().length >= length;
@@ -125,20 +123,6 @@ class RegistrationDraft extends ChangeNotifier {
     notifyListeners();
   }
 
-  void changeDay(OpeningDay changed) {
-    _openingDays = [for (final day in _openingDays) day.weekday == changed.weekday ? changed : day];
-    notifyListeners();
-  }
-
-  void copyFirstOpenDayToAll() {
-    final source = _openingDays.where((day) => day.isOpen).firstOrNull;
-    if (source == null) return;
-    _openingDays = [
-      for (final day in _openingDays) day.copyWith(isOpen: true, opensAt: source.opensAt, closesAt: source.closesAt),
-    ];
-    notifyListeners();
-  }
-
   bool addDocument(RegistrationDocument document, String path) {
     final next = {..._documents, document: path};
     final size = next.values.fold(0, (total, file) => total + File(file).lengthSync());
@@ -166,7 +150,7 @@ class RegistrationDraft extends ChangeNotifier {
       province: province.text.trim(),
       latitude: _position!.latitude,
       longitude: _position!.longitude,
-      openingDays: _openingDays,
+      openingDays: openingWeek.days,
     ),
   );
 
@@ -175,6 +159,7 @@ class RegistrationDraft extends ChangeNotifier {
     for (final field in _fields) {
       field.dispose();
     }
+    openingWeek.dispose();
     super.dispose();
   }
 }

@@ -3,34 +3,40 @@ import 'package:flutter/material.dart';
 import 'amansi_platform.dart';
 
 class AmansiRefreshableList extends StatelessWidget {
-  const AmansiRefreshableList({
+  AmansiRefreshableList({
     super.key,
     required this.onRefresh,
-    required this.children,
-    this.padding = EdgeInsets.zero,
-  });
+    required List<Widget> children,
+    EdgeInsets padding = EdgeInsets.zero,
+  }) : controller = null,
+       slivers = [
+         SliverPadding(
+           padding: padding,
+           sliver: SliverList(delegate: SliverChildListDelegate(children)),
+         ),
+       ];
+
+  const AmansiRefreshableList.slivers({super.key, required this.onRefresh, required this.slivers, this.controller});
 
   final Future<void> Function() onRefresh;
-  final List<Widget> children;
-  final EdgeInsets padding;
+  final List<Widget> slivers;
+  final ScrollController? controller;
 
   @override
   Widget build(BuildContext context) {
     if (isCupertinoPlatform(context)) {
       return CustomScrollView(
+        controller: controller,
         physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
         slivers: [
           CupertinoSliverRefreshControl(onRefresh: onRefresh),
-          SliverPadding(
-            padding: padding,
-            sliver: SliverList(delegate: SliverChildListDelegate(children)),
-          ),
+          ...slivers,
         ],
       );
     }
     return RefreshIndicator(
       onRefresh: onRefresh,
-      child: ListView(padding: padding, children: children),
+      child: CustomScrollView(controller: controller, physics: const AlwaysScrollableScrollPhysics(), slivers: slivers),
     );
   }
 }

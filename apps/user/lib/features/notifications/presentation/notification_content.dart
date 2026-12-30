@@ -126,6 +126,30 @@ class NotificationContent {
         l10n.notificationReferralRewardedTitle,
         l10n.notificationReferralRewardedBody,
       ),
+      NotificationType.orderCancelledNoAnswer => (
+        AmansiIcons.cancelled,
+        AmansiColors.danger,
+        l10n.notificationOrderNoAnswerTitle,
+        l10n.notificationOrderNoAnswerBody(restaurant, reference),
+      ),
+      NotificationType.riderChanged => (
+        AmansiIcons.rider,
+        AmansiColors.primary,
+        l10n.notificationRiderChangedTitle,
+        l10n.notificationRiderChangedBody(reference),
+      ),
+      NotificationType.accountBlocked => (
+        AmansiIcons.blocked,
+        AmansiColors.danger,
+        l10n.notificationAccountBlockedTitle,
+        params['reason'] ?? '',
+      ),
+      NotificationType.accountUnblocked => (
+        AmansiIcons.check,
+        AmansiColors.success,
+        l10n.notificationAccountUnblockedTitle,
+        l10n.notificationAccountUnblockedBody,
+      ),
       null => (AmansiIcons.notifications, AmansiColors.primary, l10n.notificationUnknownTitle, ''),
     };
     return NotificationContent(icon: icon, color: color, title: title, body: body);

@@ -435,7 +435,7 @@ These are **not implemented and not assumed**. Each blocks the directly related 
     (e) the subscription is paid outside the app and recorded by Platform Admin, with no payment provider;
     (f) paying after a lapse starts a fresh month from the payment date; (g) a suspension caused by an
     unpaid subscription cannot be lifted by an admin, only by recording the payment. Still open: how to pay
-    (instructions shown to restaurants), a reminder by SMS or push, and whether a restaurant may pay in advance
+    (instructions shown to restaurants), a reminder by SMS, and whether a restaurant may pay in advance
     for more than 12 months.
 54. **Review moderation, restaurant replies and platform feedback** — Built on the Owner's request of
     2026-10-06. Restaurants answer and report reviews; customers report reviews; Platform Admin hides (with a
@@ -452,9 +452,11 @@ These are **not implemented and not assumed**. Each blocks the directly related 
     each staff member) has one inbox, shared by all its staff, so reading a notification reads it for everyone.
     It is filled by events: an order paid, an order cancelled by the customer, a table request, a new review,
     the subscription lapsing and a subscription payment recorded. The panel shows an unread badge and the
-    latest five in the header bell, and the full list on Notifications; the panel checks every minute, there
-    is no push yet. Open: push and SMS delivery, per-staff read state, mute settings, and a reminder before
-    the subscription falls due (needs a scheduled job).
+    latest five in the header bell, and the full list on Notifications; the panel checks every minute.
+    Extended on 2026-12-30 to every step of the delivery, unanswered orders, booking changes, decisions on the
+    application, the account and the offers, and subscription reminders; the full list is in
+    `docs/PUSH_NOTIFICATIONS.md`. Confirmed by the Owner on 2026-12-30: the reminder is sent 3 days before the
+    due date and again on it. Open: SMS delivery, per-staff read state, mute settings, a reminder before a booking.
 56. **Admin operations pages** — Built on the Owner's request of 2026-10-06, all on rules already decided.
     Deliveries (every delivery, filtered by whether it needs a rider, is in progress, delivered or cancelled,
     with re-sending offers and assigning an approved rider by hand), Live deliveries (a board by stage that

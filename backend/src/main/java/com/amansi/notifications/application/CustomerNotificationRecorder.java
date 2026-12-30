@@ -1,9 +1,14 @@
 package com.amansi.notifications.application;
 
 import com.amansi.booking.application.BookingStatusChanged;
+import com.amansi.cartordering.application.OrderPartiesQuery;
 import com.amansi.cartordering.application.OrderStatusChanged;
+import com.amansi.cartordering.application.OrderUnanswered;
+import com.amansi.customeridentity.application.CustomerBlocked;
+import com.amansi.customeridentity.application.CustomerUnblocked;
 import com.amansi.deliverydispatch.application.DeliveryMilestone;
 import com.amansi.deliverydispatch.application.DeliveryMilestoneReached;
+import com.amansi.deliverydispatch.application.DeliveryRiderReleased;
 import com.amansi.paymentscommission.application.PaymentRefunded;
 import com.amansi.notifications.domain.Notification;
 import com.amansi.notifications.domain.NotificationType;
@@ -24,10 +29,12 @@ import java.util.UUID;
 class CustomerNotificationRecorder {
 
     private final NotificationPublisher notifications;
+    private final OrderPartiesQuery orders;
     private final Clock clock;
 
-    CustomerNotificationRecorder(NotificationPublisher notifications, Clock clock) {
+    CustomerNotificationRecorder(NotificationPublisher notifications, OrderPartiesQuery orders, Clock clock) {
         this.notifications = notifications;
+        this.orders = orders;
         this.clock = clock;
     }
 
@@ -36,6 +43,9 @@ class CustomerNotificationRecorder {
         orderType(event).ifPresent(type -> {
             var params = new HashMap<String, String>();
             params.put("orderReference", event.reference());
+            if (event.orderId() != null) {
+                params.put("orderId", event.orderId().toString());
+            }
             params.put("businessName", event.businessName());
             if (event.reason() != null) {
                 params.put("reason", event.reason());
@@ -91,6 +101,29 @@ class CustomerNotificationRecorder {
     @ApplicationModuleListener
     void on(ReviewReplied event) {
         record(event.customerId(), NotificationType.REVIEW_REPLY, Map.of("reviewId", event.reviewId().toString()));
+    }
+
+    @ApplicationModuleListener
+    void on(OrderUnanswered event) {
+        record(event.customerId(), NotificationType.ORDER_CANCELLED_NO_ANSWER, Map.of(
+            "orderId", event.orderId().toString(), "orderReference", event.reference(),
+            "businessName", event.businessName()));
+    }
+
+    @ApplicationModuleListener
+    void on(DeliveryRiderReleased event) {
+        orders.find(event.orderId()).ifPresent(order -> record(order.customerId(), NotificationType.RIDER_CHANGED, Map.of(
+            "orderId", event.orderId().toString(), "orderReference", order.reference())));
+    }
+
+    @ApplicationModuleListener
+    void on(CustomerBlocked event) {
+        record(event.customerId(), NotificationType.CUSTOMER_BLOCKED, Map.of("reason", event.reason()));
+    }
+
+    @ApplicationModuleListener
+    void on(CustomerUnblocked event) {
+        record(event.customerId(), NotificationType.CUSTOMER_UNBLOCKED, Map.of());
     }
 
     private static NotificationType milestoneType(DeliveryMilestone milestone) {

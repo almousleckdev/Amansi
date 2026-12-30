@@ -1,6 +1,8 @@
 import 'package:amansi_network/amansi_network.dart';
 
 import 'location_repository.dart';
+import 'location_status.dart';
+import 'opening_day.dart';
 import 'restaurant_location.dart';
 
 class ApiLocationRepository implements LocationRepository {
@@ -20,8 +22,16 @@ class ApiLocationRepository implements LocationRepository {
   }
 
   @override
-  Future<void> open(String locationId) => _client.post('$_root/$locationId/open');
+  Future<void> setStatus(String locationId, LocationStatus status) {
+    final action = switch (status) {
+      LocationStatus.open => 'open',
+      LocationStatus.paused => 'temporarily-unavailable',
+      LocationStatus.closed => 'close',
+    };
+    return _client.post('$_root/$locationId/$action');
+  }
 
   @override
-  Future<void> close(String locationId) => _client.post('$_root/$locationId/close');
+  Future<void> changeOpeningDays(String locationId, List<OpeningDay> days) =>
+      _client.put('$_root/$locationId/opening-hours', data: {'openingHours': OpeningDay.weekToJson(days)});
 }

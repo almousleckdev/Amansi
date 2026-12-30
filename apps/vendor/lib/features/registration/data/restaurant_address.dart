@@ -1,4 +1,4 @@
-import 'opening_day.dart';
+import '../../restaurant/data/opening_day.dart';
 
 class RestaurantAddress {
   const RestaurantAddress({
@@ -26,9 +26,6 @@ class RestaurantAddress {
     'province': province,
     'latitude': latitude,
     'longitude': longitude,
-    'openingHours': [
-      for (final day in openingDays)
-        if (day.isOpen) day.toJson(),
-    ],
+    'openingHours': OpeningDay.weekToJson(openingDays),
   };
 }

@@ -1,5 +1,8 @@
 package com.amansi.promotions.interfaces;
 
+import com.amansi.testsupport.AccountInbox;
+import com.amansi.notifications.domain.NotificationType;
+import com.amansi.notifications.application.AccountNotificationService;
 import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
@@ -29,6 +32,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -62,6 +66,9 @@ class PromotionControllerIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Autowired
     TokenService tokenService;
+
+    @Autowired
+    AccountNotificationService notifications;
 
     @Autowired
     Clock clock;
@@ -178,6 +185,7 @@ class PromotionControllerIntegrationTests extends PostgresRedisIntegrationTest {
 
     @Test
     void aGenerousRestaurantPromotionWaitsForAdminApprovalWhichCanRefuseWithAReason() throws Exception {
+        var inbox = new AccountInbox(notifications, business);
         var id = create(VENDOR_PROMOTIONS, owner, promotion("Half price", "PERCENTAGE", 5_000));
         act(VENDOR_PROMOTIONS + "/" + id + "/submit", owner, 200);
         mockMvc.perform(get(ADMIN_PROMOTIONS).param("status", "PENDING_APPROVAL").header("Authorization", reader))
@@ -191,6 +199,10 @@ class PromotionControllerIntegrationTests extends PostgresRedisIntegrationTest {
             .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("REJECTED"));
         mockMvc.perform(get(VENDOR_PROMOTIONS).header("Authorization", owner))
             .andExpect(jsonPath("$.items[0].rejectionReason").value("Too generous"));
+        assertThat(inbox.whenAtLeast(1)).singleElement().satisfies(notification -> {
+            assertThat(notification.type()).isEqualTo(NotificationType.OFFER_REJECTED);
+            assertThat(notification.params()).containsEntry("offerName", "Half price").containsEntry("reason", "Too generous");
+        });
 
         var lowered = promotion("Quarter off", "PERCENTAGE", 2_500);
         mockMvc.perform(put(VENDOR_PROMOTIONS + "/" + id).header("Authorization", owner)
@@ -199,6 +211,19 @@ class PromotionControllerIntegrationTests extends PostgresRedisIntegrationTest {
         act(VENDOR_PROMOTIONS + "/" + id + "/submit", owner, 200);
         mockMvc.perform(get(VENDOR_PROMOTIONS).header("Authorization", owner))
             .andExpect(jsonPath("$.items[0].status").value("ACTIVE"));
+    }
+
+    @Test
+    void theRestaurantIsToldWhenItsPromotionIsAccepted() throws Exception {
+        var id = create(VENDOR_PROMOTIONS, owner, promotion("Half price", "PERCENTAGE", 5_000));
+        act(VENDOR_PROMOTIONS + "/" + id + "/submit", owner, 200);
+        act(ADMIN_PROMOTIONS + "/" + id + "/approve", manager, 200);
+        act(ADMIN_PROMOTIONS + "/" + id + "/approve", manager, 409);
+
+        var inbox = new AccountInbox(notifications, business);
+        inbox.whenAtLeast(1);
+        assertThat(inbox.typesAfterAPause()).containsExactly(NotificationType.OFFER_APPROVED);
+        assertThat(new AccountInbox(notifications, otherBusiness).all()).isEmpty();
     }
 
     @Test

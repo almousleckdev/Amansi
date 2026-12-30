@@ -53,7 +53,9 @@ void main() {
         ),
       ),
     );
-    final opacity = tester.widget<Opacity>(find.byType(Opacity));
+    final opacity = tester.widget<Opacity>(
+      find.ancestor(of: find.byType(AmansiDishTile), matching: find.byType(Opacity)),
+    );
     expect(opacity.opacity, lessThan(1));
     expect(tester.widget<AmansiAddButton>(find.byType(AmansiAddButton)).onPressed, isNull);
   });

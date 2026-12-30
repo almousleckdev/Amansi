@@ -328,11 +328,15 @@ public class StorefrontSeed {
     }
 
     public UUID category(String name, String status) {
+        return category(name, status, 1);
+    }
+
+    public UUID category(String name, String status, int displayOrder) {
         var id = UUID.randomUUID();
         jdbc.update("""
             insert into platformadmin.product_category (id, name, display_order, status, created_at)
-            values (?, ?, 1, ?, now())
-            """, id, name + "-" + id, status);
+            values (?, ?, ?, ?, now())
+            """, id, name + "-" + id, displayOrder, status);
         return id;
     }
 

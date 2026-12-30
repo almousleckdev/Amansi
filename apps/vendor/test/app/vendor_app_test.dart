@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vendor_app/features/restaurant/presentation/widgets/restaurant_header.dart';
 
 import '../support/vendor_test_app.dart';
 
@@ -24,16 +25,16 @@ void main() {
   testWidgets('each tab opens its own page', (tester) async {
     await open(tester);
 
-    for (final (label, title) in [
-      ('Menu', 'Menu'),
-      ('Messages', 'Messages'),
-      ('Restaurant', 'Restaurant'),
-      ('Commandes', 'Chez Awa'),
+    for (final (label, page) in [
+      ('Menu', pageTitle('Menu')),
+      ('Messages', pageTitle('Messages')),
+      ('Restaurant', find.byType(RestaurantHeader)),
+      ('Commandes', pageTitle('Chez Awa')),
     ]) {
       await tester.tap(find.bySemanticsLabel(label).last);
       await tester.pumpAndSettle();
 
-      expect(pageTitle(title), findsOneWidget);
+      expect(page, findsOneWidget);
     }
   });
 
