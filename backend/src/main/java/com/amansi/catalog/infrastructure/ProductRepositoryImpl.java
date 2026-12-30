@@ -30,6 +30,11 @@ class ProductRepositoryImpl implements ProductRepository {
     }
 
     @Override
+    public Optional<Product> findByIdForUpdate(UUID id) {
+        return jpaRepository.findByIdForUpdate(id).map(this::toDomain);
+    }
+
+    @Override
     public List<Product> findByBusinessId(TenantId businessId) {
         return jpaRepository.findByBusinessId(businessId.value()).stream().map(this::toDomain).toList();
     }

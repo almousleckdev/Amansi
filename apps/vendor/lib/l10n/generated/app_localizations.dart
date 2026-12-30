@@ -62,8 +62,7 @@ import 'app_localizations_fr.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,8 +70,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -84,19 +82,15 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('fr'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('fr')];
 
   /// No description provided for @appName.
   ///
@@ -1213,10 +1207,429 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre vérification a expiré. Recommencez avec votre numéro.'**
   String get registrationExpiredMessage;
+
+  /// No description provided for @menuAddAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter'**
+  String get menuAddAction;
+
+  /// No description provided for @menuSearchAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un plat'**
+  String get menuSearchAction;
+
+  /// No description provided for @menuSearchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du plat'**
+  String get menuSearchHint;
+
+  /// No description provided for @menuFilterAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous {count}'**
+  String menuFilterAll(int count);
+
+  /// No description provided for @menuFilterAvailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponibles {count}'**
+  String menuFilterAvailable(int count);
+
+  /// No description provided for @menuFilterSoldOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épuisés {count}'**
+  String menuFilterSoldOut(int count);
+
+  /// No description provided for @menuOtherDishes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres'**
+  String get menuOtherDishes;
+
+  /// No description provided for @menuEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre menu est vide'**
+  String get menuEmptyTitle;
+
+  /// No description provided for @menuEmptyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez votre premier plat pour recevoir des commandes.'**
+  String get menuEmptyMessage;
+
+  /// No description provided for @menuEmptyStaffMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le propriétaire ou un responsable peut ajouter des plats.'**
+  String get menuEmptyStaffMessage;
+
+  /// No description provided for @menuNoResultTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun plat trouvé'**
+  String get menuNoResultTitle;
+
+  /// No description provided for @dishSoldOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épuisé'**
+  String get dishSoldOut;
+
+  /// No description provided for @dishChoiceCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Sans option} =1{1 option} other{{count} options}}'**
+  String dishChoiceCount(int count);
+
+  /// No description provided for @dishAvailableLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} disponible'**
+  String dishAvailableLabel(String name);
+
+  /// No description provided for @newDishTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau plat'**
+  String get newDishTitle;
+
+  /// No description provided for @dishAvailableTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponible'**
+  String get dishAvailableTitle;
+
+  /// No description provided for @dishAvailableMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les clients peuvent le commander.'**
+  String get dishAvailableMessage;
+
+  /// No description provided for @dishSoldOutMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les clients ne le voient plus.'**
+  String get dishSoldOutMessage;
+
+  /// No description provided for @dishPhotosTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos'**
+  String get dishPhotosTitle;
+
+  /// No description provided for @dishPhotosMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'La première photo est celle que le client voit d\'abord. {count} sur {maximum}.'**
+  String dishPhotosMessage(int count, int maximum);
+
+  /// No description provided for @addPhotoAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une photo'**
+  String get addPhotoAction;
+
+  /// No description provided for @removePhotoAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la photo'**
+  String get removePhotoAction;
+
+  /// No description provided for @dishDetailsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le plat'**
+  String get dishDetailsTitle;
+
+  /// No description provided for @dishNameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get dishNameLabel;
+
+  /// No description provided for @dishNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Poulet yassa'**
+  String get dishNameHint;
+
+  /// No description provided for @dishPriceLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix'**
+  String get dishPriceLabel;
+
+  /// No description provided for @dishPriceHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. 3000'**
+  String get dishPriceHint;
+
+  /// No description provided for @dishDescriptionLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description (facultatif)'**
+  String get dishDescriptionLabel;
+
+  /// No description provided for @dishDescriptionHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Poulet mariné, oignons, riz blanc'**
+  String get dishDescriptionHint;
+
+  /// No description provided for @dishCategoryLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie'**
+  String get dishCategoryLabel;
+
+  /// No description provided for @dishCategoryHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une catégorie'**
+  String get dishCategoryHint;
+
+  /// No description provided for @dishSectionsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rubriques de votre menu (facultatif)'**
+  String get dishSectionsLabel;
+
+  /// No description provided for @dishChoicesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Options'**
+  String get dishChoicesTitle;
+
+  /// No description provided for @dishChoicesMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taille, accompagnement, suppléments : ce que le client choisit avec ce plat.'**
+  String get dishChoicesMessage;
+
+  /// No description provided for @dishChoicesAfterSaving.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrez d\'abord le plat. Vous pourrez ensuite ajouter une taille, un accompagnement ou des suppléments.'**
+  String get dishChoicesAfterSaving;
+
+  /// No description provided for @addChoiceAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une option'**
+  String get addChoiceAction;
+
+  /// No description provided for @saveAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get saveAction;
+
+  /// No description provided for @dishAddedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plat ajouté. Vous pouvez maintenant ajouter des options.'**
+  String get dishAddedMessage;
+
+  /// No description provided for @dishSavedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plat enregistré'**
+  String get dishSavedMessage;
+
+  /// No description provided for @newChoiceTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle option'**
+  String get newChoiceTitle;
+
+  /// No description provided for @choiceNameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de l\'option'**
+  String get choiceNameLabel;
+
+  /// No description provided for @choiceNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Accompagnement'**
+  String get choiceNameHint;
+
+  /// No description provided for @choiceCountLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client peut choisir'**
+  String get choiceCountLabel;
+
+  /// No description provided for @choiceOneAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un seul'**
+  String get choiceOneAction;
+
+  /// No description provided for @choiceSeveralAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plusieurs'**
+  String get choiceSeveralAction;
+
+  /// No description provided for @choiceRequiredTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choix obligatoire'**
+  String get choiceRequiredTitle;
+
+  /// No description provided for @choiceRequiredMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client doit choisir pour commander.'**
+  String get choiceRequiredMessage;
+
+  /// No description provided for @choiceMinimumLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au moins'**
+  String get choiceMinimumLabel;
+
+  /// No description provided for @choiceMaximumLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au plus'**
+  String get choiceMaximumLabel;
+
+  /// No description provided for @choiceOptionsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les choix proposés'**
+  String get choiceOptionsTitle;
+
+  /// No description provided for @choiceOptionsMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez un supplément si le choix coûte plus cher. Laissez vide s\'il est compris dans le prix.'**
+  String get choiceOptionsMessage;
+
+  /// No description provided for @optionNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Riz blanc'**
+  String get optionNameHint;
+
+  /// No description provided for @optionPriceHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'0'**
+  String get optionPriceHint;
+
+  /// No description provided for @addOptionAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un choix'**
+  String get addOptionAction;
+
+  /// No description provided for @removeOptionAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer ce choix'**
+  String get removeOptionAction;
+
+  /// No description provided for @removeChoiceAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get removeChoiceAction;
+
+  /// No description provided for @removeChoiceTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer « {name} » ?'**
+  String removeChoiceTitle(String name);
+
+  /// No description provided for @removeChoiceMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les clients ne pourront plus la choisir avec ce plat.'**
+  String get removeChoiceMessage;
+
+  /// No description provided for @choiceSavedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Option enregistrée'**
+  String get choiceSavedMessage;
+
+  /// No description provided for @choiceRemovedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Option supprimée'**
+  String get choiceRemovedMessage;
+
+  /// No description provided for @choiceRuleOneRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un choix obligatoire'**
+  String get choiceRuleOneRequired;
+
+  /// No description provided for @choiceRuleOneOptional.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un choix facultatif'**
+  String get choiceRuleOneOptional;
+
+  /// No description provided for @choiceRuleExactly.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} choix obligatoires'**
+  String choiceRuleExactly(int count);
+
+  /// No description provided for @choiceRuleBetween.
+  ///
+  /// In fr, this message translates to:
+  /// **'De {minimum} à {maximum} choix'**
+  String choiceRuleBetween(int minimum, int maximum);
+
+  /// No description provided for @choiceRuleUpTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu\'à {maximum} choix'**
+  String choiceRuleUpTo(int maximum);
+
+  /// No description provided for @choiceSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'{rule} : {options}'**
+  String choiceSummary(String rule, String options);
+
+  /// No description provided for @leaveWithoutSavingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter sans enregistrer ?'**
+  String get leaveWithoutSavingTitle;
+
+  /// No description provided for @leaveWithoutSavingMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos modifications seront perdues.'**
+  String get leaveWithoutSavingMessage;
+
+  /// No description provided for @leaveWithoutSavingAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter'**
+  String get leaveWithoutSavingAction;
+
+  /// No description provided for @keepEditingAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer'**
+  String get keepEditingAction;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -1225,8 +1638,7 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'fr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'fr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

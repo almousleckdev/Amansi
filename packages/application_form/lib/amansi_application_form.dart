@@ -5,6 +5,7 @@ export 'src/application_document_card.dart';
 export 'src/application_document_preview.dart';
 export 'src/application_field_box.dart';
 export 'src/application_form_layout.dart';
+export 'src/application_label.dart';
 export 'src/application_progress_card.dart';
 export 'src/application_progress_row.dart';
 export 'src/application_section.dart';

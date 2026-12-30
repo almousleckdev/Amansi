@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:amansi_design_system/amansi_design_system.dart';
-import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,15 +26,7 @@ class _OnlineButtonState extends ConsumerState<OnlineButton> with PeriodicRefres
   @override
   void refreshFromServer() {
     if (busy || !ref.read(appInForegroundProvider)()) return;
-    unawaited(_refresh());
-  }
-
-  Future<void> _refresh() async {
-    try {
-      await ref.read(locationsProvider.notifier).refresh();
-    } on ApiException {
-      return;
-    }
+    unawaited(ref.read(locationsProvider.notifier).refreshQuietly());
   }
 
   Future<void> _change(List<RestaurantLocation> locations) async {

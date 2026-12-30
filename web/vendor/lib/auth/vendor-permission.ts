@@ -7,6 +7,7 @@ export type VendorPermission =
   | "STAFF_ROLE_ASSIGN"
   | "MENU_READ"
   | "MENU_UPDATE"
+  | "MENU_AVAILABILITY"
   | "ORDER_READ"
   | "ORDER_UPDATE"
   | "BOOKING_READ"

@@ -7,7 +7,7 @@ import '../../../rider_tracking/presentation/order_rider_section.dart';
 import '../../data/order_status.dart';
 import '../../data/vendor_order.dart';
 import '../providers/order_provider.dart';
-import '../widgets/bottom_action_bar.dart';
+import '../../../../core/widgets/bottom_action_bar.dart';
 import '../widgets/order_actions.dart';
 import '../widgets/order_dishes.dart';
 import '../widgets/order_facts.dart';

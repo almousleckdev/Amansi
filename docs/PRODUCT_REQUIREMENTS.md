@@ -251,9 +251,12 @@ These are **not implemented and not assumed**. Each blocks the directly related 
     confirmed). `OWNER`: every permission. `MANAGER`: everything except assigning roles
     (`STAFF_ROLE_ASSIGN`); a manager may invite, deactivate and change the location scope of `STAFF`
     accounts only, never other managers or the owner. `STAFF`: read menu and locations, read and
-    update orders (`LOCATION_READ`, `MENU_READ`, `ORDER_READ`, `ORDER_UPDATE`). Permissions:
+    update orders, and mark a dish sold out or available (`LOCATION_READ`, `MENU_READ`,
+    `MENU_AVAILABILITY`, confirmed by the Owner on 2026-12-29, `ORDER_READ`, `ORDER_UPDATE`).
+    Permissions:
     `PROFILE_UPDATE`, `LOCATION_READ`, `LOCATION_MANAGE`, `STAFF_READ`, `STAFF_MANAGE`,
-    `STAFF_ROLE_ASSIGN`, `MENU_READ`, `MENU_UPDATE`, `ORDER_READ`, `ORDER_UPDATE`, `FINANCE_READ`.
+    `STAFF_ROLE_ASSIGN`, `MENU_READ`, `MENU_UPDATE`, `MENU_AVAILABILITY`, `ORDER_READ`,
+    `ORDER_UPDATE`, `FINANCE_READ`.
     The matrix is fixed per role; custom per-staff permissions are not built. Deactivated staff
     cannot sign in. Open: should managers see finance, may staff toggle a location open/closed, and
     should the owner be able to grant per-person permissions?

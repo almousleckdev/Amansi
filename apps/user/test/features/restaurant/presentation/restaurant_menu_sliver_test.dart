@@ -2,7 +2,6 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/restaurant/data/menu_product_dto.dart';
-import 'package:user_app/features/restaurant/presentation/widgets/menu_category_rail.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/menu_section.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/restaurant_menu_sliver.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
@@ -67,7 +66,7 @@ Future<void> _pump(
 
 Color? _railColorOf(WidgetTester tester, String title) {
   final item = find.ancestor(
-    of: find.descendant(of: find.byType(MenuCategoryRail), matching: find.text(title)),
+    of: find.descendant(of: find.byType(AmansiCategoryRail), matching: find.text(title)),
     matching: find.byType(AnimatedContainer),
   );
   return (tester.widget<AnimatedContainer>(item).decoration! as BoxDecoration).color;
@@ -110,7 +109,7 @@ void main() {
     await _pump(tester, sections: _threeSections);
     final viewportTop = tester.getTopLeft(find.byType(CustomScrollView)).dy;
 
-    await tester.tap(find.descendant(of: find.byType(MenuCategoryRail), matching: find.text('Pizza')));
+    await tester.tap(find.descendant(of: find.byType(AmansiCategoryRail), matching: find.text('Pizza')));
     await tester.pumpAndSettle();
 
     expect(_isSelected(tester, 'Pizza'), isTrue);
@@ -121,7 +120,7 @@ void main() {
   testWidgets('has no rail when there is a single category', (tester) async {
     await _pump(tester, sections: [_section('a', 'Burgers')]);
 
-    expect(find.byType(MenuCategoryRail), findsNothing);
+    expect(find.byType(AmansiCategoryRail), findsNothing);
     expect(find.text('Burgers dish 1'), findsOneWidget);
   });
 
@@ -182,20 +181,20 @@ void main() {
 
   testWidgets('the rail stays pinned beside the products while the page scrolls', (tester) async {
     await _pump(tester, sections: _threeSections);
-    final railTop = tester.getTopLeft(find.byType(MenuCategoryRail)).dy;
+    final railTop = tester.getTopLeft(find.byType(AmansiCategoryRail)).dy;
 
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
     await tester.pumpAndSettle();
 
-    expect(find.descendant(of: find.byType(MenuCategoryRail), matching: find.text('Burgers')), findsOneWidget);
-    expect(tester.getTopLeft(find.byType(MenuCategoryRail)).dy, lessThanOrEqualTo(railTop));
-    expect(tester.getTopLeft(find.byType(MenuCategoryRail)).dy, lessThan(40));
+    expect(find.descendant(of: find.byType(AmansiCategoryRail), matching: find.text('Burgers')), findsOneWidget);
+    expect(tester.getTopLeft(find.byType(AmansiCategoryRail)).dy, lessThanOrEqualTo(railTop));
+    expect(tester.getTopLeft(find.byType(AmansiCategoryRail)).dy, lessThan(40));
   });
 
   testWidgets('the rail is a light grey column that reaches the bottom of the screen', (tester) async {
     await _pump(tester, sections: _threeSections);
 
-    final rail = find.byType(MenuCategoryRail);
+    final rail = find.byType(AmansiCategoryRail);
     final background = tester.widget<ColoredBox>(find.descendant(of: rail, matching: find.byType(ColoredBox)).first);
     expect(background.color, AmansiColors.surfaceMuted);
     expect(tester.getRect(rail).bottom, 700);
@@ -210,8 +209,8 @@ void main() {
   testWidgets('a short menu still has a full rail and every category can be tapped', (tester) async {
     await _pump(tester, sections: [_section('a', 'Burgers', products: 1), _section('b', 'Pizza', products: 1)]);
 
-    expect(tester.getRect(find.byType(MenuCategoryRail)).bottom, 700);
-    await tester.tap(find.descendant(of: find.byType(MenuCategoryRail), matching: find.text('Pizza')));
+    expect(tester.getRect(find.byType(AmansiCategoryRail)).bottom, 700);
+    await tester.tap(find.descendant(of: find.byType(AmansiCategoryRail), matching: find.text('Pizza')));
     await tester.pumpAndSettle();
     expect(_isSelected(tester, 'Pizza'), isTrue);
   });
@@ -220,7 +219,7 @@ void main() {
     await _pump(tester, sections: _threeSections, quantitiesInCart: {'a-1': 2, 'a-3': 1, 'c-1': 4});
 
     final badges = tester.widgetList<AmansiCountBadge>(
-      find.descendant(of: find.byType(MenuCategoryRail), matching: find.byType(AmansiCountBadge)),
+      find.descendant(of: find.byType(AmansiCategoryRail), matching: find.byType(AmansiCountBadge)),
     );
     expect(badges.map((badge) => badge.count), [3, 4]);
   });
@@ -228,20 +227,20 @@ void main() {
   testWidgets('a one-word category that is too wide shrinks instead of breaking in the middle', (tester) async {
     await _pump(tester, sections: [_section('a', 'Boissons'), _section('b', 'Pizza')]);
 
-    final label = find.descendant(of: find.byType(MenuCategoryRail), matching: find.text('Boissons'));
-    final short = find.descendant(of: find.byType(MenuCategoryRail), matching: find.text('Pizza'));
+    final label = find.descendant(of: find.byType(AmansiCategoryRail), matching: find.text('Boissons'));
+    final short = find.descendant(of: find.byType(AmansiCategoryRail), matching: find.text('Pizza'));
     expect(tester.getSize(label).height, lessThanOrEqualTo(tester.getSize(short).height));
   });
 
   testWidgets('tapping the last category lands on it and keeps the rail in view', (tester) async {
     await _pump(tester, sections: _threeSections);
 
-    await tester.tap(find.descendant(of: find.byType(MenuCategoryRail), matching: find.text('Drinks')));
+    await tester.tap(find.descendant(of: find.byType(AmansiCategoryRail), matching: find.text('Drinks')));
     await tester.pumpAndSettle();
 
     expect(_isSelected(tester, 'Drinks'), isTrue);
-    expect(find.byType(MenuCategoryRail), findsOneWidget);
-    expect(tester.getTopLeft(find.byType(MenuCategoryRail)).dy, lessThan(40));
+    expect(find.byType(AmansiCategoryRail), findsOneWidget);
+    expect(tester.getTopLeft(find.byType(AmansiCategoryRail)).dy, lessThan(40));
     expect(find.text('Drinks dish 1'), findsOneWidget);
   });
 }

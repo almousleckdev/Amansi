@@ -1,21 +1,20 @@
-import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
-import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
+import '../tokens/amansi_colors.dart';
 
-class MenuPrice extends StatelessWidget {
-  const MenuPrice({super.key, required this.price, required this.localeName});
+class AmansiPrice extends StatelessWidget {
+  const AmansiPrice({super.key, required this.amount, required this.symbol});
 
-  final MoneyDto price;
-  final String localeName;
+  final String amount;
+  final String symbol;
 
   @override
   Widget build(BuildContext context) {
     return Text.rich(
       TextSpan(
-        text: price.formatAmount(localeName),
+        text: amount,
         children: [
           TextSpan(
-            text: ' ${price.symbol}',
+            text: ' $symbol',
             style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
           ),
         ],

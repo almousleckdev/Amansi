@@ -1,14 +1,17 @@
-import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
-import 'menu_category_label.dart';
+import '../adaptive/amansi_tappable.dart';
+import '../tokens/amansi_colors.dart';
+import '../tokens/amansi_spacing.dart';
+import 'amansi_category_rail_label.dart';
+import 'amansi_count_badge.dart';
 
-class MenuCategoryRailItem extends StatelessWidget {
-  const MenuCategoryRailItem({
+class AmansiCategoryRailItem extends StatelessWidget {
+  const AmansiCategoryRailItem({
     super.key,
     required this.label,
     required this.selected,
     required this.onTap,
-    this.countInCart = 0,
+    this.count = 0,
   });
 
   static const _minHeight = 60.0;
@@ -16,7 +19,7 @@ class MenuCategoryRailItem extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  final int countInCart;
+  final int count;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +27,7 @@ class MenuCategoryRailItem extends StatelessWidget {
       button: true,
       selected: selected,
       label: label,
-      value: countInCart > 0 ? '$countInCart' : null,
+      value: count > 0 ? '$count' : null,
       excludeSemantics: true,
       child: AmansiTappable(
         onTap: onTap,
@@ -37,7 +40,7 @@ class MenuCategoryRailItem extends StatelessWidget {
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 2, vertical: AmansiSpacing.m),
               decoration: BoxDecoration(color: selected ? AmansiColors.surface : AmansiColors.surfaceMuted),
-              child: MenuCategoryLabel(
+              child: AmansiCategoryRailLabel(
                 label: label,
                 style: TextStyle(
                   fontSize: 13,
@@ -48,7 +51,7 @@ class MenuCategoryRailItem extends StatelessWidget {
                 ),
               ),
             ),
-            if (countInCart > 0) Positioned(top: 3, right: 3, child: AmansiCountBadge(count: countInCart)),
+            if (count > 0) Positioned(top: 3, right: 3, child: AmansiCountBadge(count: count)),
           ],
         ),
       ),

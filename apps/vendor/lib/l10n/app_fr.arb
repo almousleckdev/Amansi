@@ -339,5 +339,161 @@
   "sendApplicationAction": "Envoyer ma candidature",
   "addressNotSavedMessage": "Votre candidature est envoyée, mais l'adresse n'a pas pu être enregistrée. Réessayez.",
   "retryAddressAction": "Enregistrer l'adresse",
-  "registrationExpiredMessage": "Votre vérification a expiré. Recommencez avec votre numéro."
+  "registrationExpiredMessage": "Votre vérification a expiré. Recommencez avec votre numéro.",
+  "menuAddAction": "Ajouter",
+  "menuSearchAction": "Rechercher un plat",
+  "menuSearchHint": "Nom du plat",
+  "menuFilterAll": "Tous {count}",
+  "@menuFilterAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuFilterAvailable": "Disponibles {count}",
+  "@menuFilterAvailable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuFilterSoldOut": "Épuisés {count}",
+  "@menuFilterSoldOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuOtherDishes": "Autres",
+  "menuEmptyTitle": "Votre menu est vide",
+  "menuEmptyMessage": "Ajoutez votre premier plat pour recevoir des commandes.",
+  "menuEmptyStaffMessage": "Le propriétaire ou un responsable peut ajouter des plats.",
+  "menuNoResultTitle": "Aucun plat trouvé",
+  "dishSoldOut": "Épuisé",
+  "dishChoiceCount": "{count, plural, =0{Sans option} =1{1 option} other{{count} options}}",
+  "@dishChoiceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dishAvailableLabel": "{name} disponible",
+  "@dishAvailableLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newDishTitle": "Nouveau plat",
+  "dishAvailableTitle": "Disponible",
+  "dishAvailableMessage": "Les clients peuvent le commander.",
+  "dishSoldOutMessage": "Les clients ne le voient plus.",
+  "dishPhotosTitle": "Photos",
+  "dishPhotosMessage": "La première photo est celle que le client voit d'abord. {count} sur {maximum}.",
+  "@dishPhotosMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "maximum": {
+        "type": "int"
+      }
+    }
+  },
+  "addPhotoAction": "Ajouter une photo",
+  "removePhotoAction": "Retirer la photo",
+  "dishDetailsTitle": "Le plat",
+  "dishNameLabel": "Nom",
+  "dishNameHint": "Ex. Poulet yassa",
+  "dishPriceLabel": "Prix",
+  "dishPriceHint": "Ex. 3000",
+  "dishDescriptionLabel": "Description (facultatif)",
+  "dishDescriptionHint": "Ex. Poulet mariné, oignons, riz blanc",
+  "dishCategoryLabel": "Catégorie",
+  "dishCategoryHint": "Choisir une catégorie",
+  "dishSectionsLabel": "Rubriques de votre menu (facultatif)",
+  "dishChoicesTitle": "Options",
+  "dishChoicesMessage": "Taille, accompagnement, suppléments : ce que le client choisit avec ce plat.",
+  "dishChoicesAfterSaving": "Enregistrez d'abord le plat. Vous pourrez ensuite ajouter une taille, un accompagnement ou des suppléments.",
+  "addChoiceAction": "Ajouter une option",
+  "saveAction": "Enregistrer",
+  "dishAddedMessage": "Plat ajouté. Vous pouvez maintenant ajouter des options.",
+  "dishSavedMessage": "Plat enregistré",
+  "newChoiceTitle": "Nouvelle option",
+  "choiceNameLabel": "Nom de l'option",
+  "choiceNameHint": "Ex. Accompagnement",
+  "choiceCountLabel": "Le client peut choisir",
+  "choiceOneAction": "Un seul",
+  "choiceSeveralAction": "Plusieurs",
+  "choiceRequiredTitle": "Choix obligatoire",
+  "choiceRequiredMessage": "Le client doit choisir pour commander.",
+  "choiceMinimumLabel": "Au moins",
+  "choiceMaximumLabel": "Au plus",
+  "choiceOptionsTitle": "Les choix proposés",
+  "choiceOptionsMessage": "Indiquez un supplément si le choix coûte plus cher. Laissez vide s'il est compris dans le prix.",
+  "optionNameHint": "Ex. Riz blanc",
+  "optionPriceHint": "0",
+  "addOptionAction": "Ajouter un choix",
+  "removeOptionAction": "Retirer ce choix",
+  "removeChoiceAction": "Supprimer",
+  "removeChoiceTitle": "Supprimer « {name} » ?",
+  "@removeChoiceTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeChoiceMessage": "Les clients ne pourront plus la choisir avec ce plat.",
+  "choiceSavedMessage": "Option enregistrée",
+  "choiceRemovedMessage": "Option supprimée",
+  "choiceRuleOneRequired": "Un choix obligatoire",
+  "choiceRuleOneOptional": "Un choix facultatif",
+  "choiceRuleExactly": "{count} choix obligatoires",
+  "@choiceRuleExactly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "choiceRuleBetween": "De {minimum} à {maximum} choix",
+  "@choiceRuleBetween": {
+    "placeholders": {
+      "minimum": {
+        "type": "int"
+      },
+      "maximum": {
+        "type": "int"
+      }
+    }
+  },
+  "choiceRuleUpTo": "Jusqu'à {maximum} choix",
+  "@choiceRuleUpTo": {
+    "placeholders": {
+      "maximum": {
+        "type": "int"
+      }
+    }
+  },
+  "choiceSummary": "{rule} : {options}",
+  "@choiceSummary": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      },
+      "options": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveWithoutSavingTitle": "Quitter sans enregistrer ?",
+  "leaveWithoutSavingMessage": "Vos modifications seront perdues.",
+  "leaveWithoutSavingAction": "Quitter",
+  "keepEditingAction": "Continuer"
 }

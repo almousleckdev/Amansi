@@ -14,7 +14,7 @@ import '../order_refusal.dart';
 import '../providers/order_board_provider.dart';
 import '../screens/accept_order_screen.dart';
 import '../show_refusal_sheet.dart';
-import 'order_button.dart';
+import '../../../../core/widgets/action_button.dart';
 
 class OrderActions extends ConsumerStatefulWidget {
   const OrderActions({super.key, required this.order, this.canCancel = false});
@@ -58,26 +58,26 @@ class _OrderActionsState extends ConsumerState<OrderActions> {
       OrderStatus.placed => Row(
         children: [
           Expanded(
-            child: OrderButton.secondary(label: l10n.refuseAction, onPressed: () => _refuse(OrderRefusal.reject)),
+            child: ActionButton.secondary(label: l10n.refuseAction, onPressed: () => _refuse(OrderRefusal.reject)),
           ),
           const SizedBox(width: AmansiSpacing.s),
           Expanded(
             flex: 2,
-            child: OrderButton(label: l10n.acceptAction, onPressed: _accept),
+            child: ActionButton(label: l10n.acceptAction, onPressed: _accept),
           ),
         ],
       ),
       OrderStatus.accepted => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          OrderButton(
+          ActionButton(
             label: l10n.startAction,
             loading: _busy,
             onPressed: () => _advance((orders) => orders.startPreparing(id), l10n.orderStartedMessage),
           ),
           if (widget.canCancel) ...[
             const SizedBox(height: AmansiSpacing.s),
-            OrderButton.secondary(
+            ActionButton.secondary(
               label: l10n.cancelOrderAction,
               onPressed: _busy ? null : () => _refuse(OrderRefusal.cancel),
             ),
@@ -86,7 +86,7 @@ class _OrderActionsState extends ConsumerState<OrderActions> {
       ),
       OrderStatus.preparing => SizedBox(
         width: double.infinity,
-        child: OrderButton(
+        child: ActionButton(
           label: l10n.markReadyAction,
           loading: _busy,
           onPressed: () => _advance((orders) => orders.markReady(id), l10n.orderReadyMessage),

@@ -972,6 +972,15 @@ Restaurant app: registration, rider map and online button (2026-12-30, in the wo
 - Evidence: `VendorRegistrationDeviceIntegrationTests` 4 tests, 3 failed before the fix, all pass after. Full backend `./mvnw test`, two halves in clean copies: 2725 tests, 0 failed. `flutter test`: `apps/user` 1001, `apps/rider` 419, `apps/vendor` 142, `packages/design_system` 372, `network` 57, `live_tracking` 34, `location_picker` 30, `sign_in` 12, `shared_kernel` 12, `application_form` 7, `external_links` 4, all passed. `flutter analyze` clean in all of them.
 - Not checked: a build with Google Maps, a real phone, a real upload to the document storage, a real rider moving, CI.
 
+Restaurant app: menu (2026-12-30, in the working tree, needs the Project Owner's review before release because it changes a permission):
+
+- Permission: staff may now mark a dish sold out or available, and nothing else in the menu (decision 3 of the restaurant app plan). New `MENU_AVAILABILITY` in `VendorPermission`, given to `STAFF` in `VendorStaffRole` and required by `ProductService.activate` and `deactivate`. Owners and managers keep both. Tests prove that staff cannot change a price or an option, and that another restaurant's dish stays out of reach.
+- Defect fixed: every change to a dish rewrites the whole dish, so a "sold out" tap made while a price was being saved could put the old price back. Changes now lock the dish first (`ProductRepository.findByIdForUpdate`); reads do not.
+- The app sends whole franc amounts only, and the server still validates every rule. It cannot delete a dish: the server has no endpoint for it.
+- Release order: the server first. An app talking to an older server gets no `MENU_AVAILABILITY`, so its sold-out switch stays disabled, for the owner too.
+- Evidence: 4 new tests in `CatalogIntegrationTests` and the changed staff test in `VendorStaffRoleTests`; 3 of these 5 failed before the change, all pass after. Full backend `./mvnw test`, two halves in clean copies: 2729 tests, 0 failed. `flutter test`: `apps/user` 1001, `apps/rider` 419, `apps/vendor` 183, `packages/design_system` 373, `application_form` 7, all passed. `flutter analyze` clean in all of them. `web/vendor` typecheck clean.
+- Not checked: a build, a real phone, a real photo upload to the image storage, CI.
+
 An expired session still replaces the customer's lists with the way to log in again (`async_value_when_keeping_data.dart`).
 
 Open: the customer's order history loads only the 50 latest orders (`order_history_provider.dart`), with no way to reach older ones.

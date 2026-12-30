@@ -20,9 +20,10 @@ class VendorStaffRoleTests {
     }
 
     @Test
-    void aStaffMemberIsReadOnlyPlusOrderAndBookingHandling() {
+    void aStaffMemberIsReadOnlyPlusOrdersBookingsAndDishAvailability() {
         assertThat(VendorStaffRole.STAFF.permissions()).containsExactlyInAnyOrder(
-            VendorPermission.LOCATION_READ, VendorPermission.MENU_READ, VendorPermission.ORDER_READ,
+            VendorPermission.LOCATION_READ, VendorPermission.MENU_READ, VendorPermission.MENU_AVAILABILITY,
+            VendorPermission.ORDER_READ,
             VendorPermission.ORDER_UPDATE, VendorPermission.BOOKING_READ, VendorPermission.BOOKING_UPDATE,
             VendorPermission.REVIEW_READ, VendorPermission.PROMOTION_READ);
     }

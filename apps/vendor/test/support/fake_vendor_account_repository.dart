@@ -8,7 +8,12 @@ class FakeVendorAccountRepository implements VendorAccountRepository {
   VendorAccount account = const VendorAccount(
     businessName: 'Chez Awa',
     status: BusinessStatus.active,
-    permissions: {VendorPermission.orderUpdate, VendorPermission.locationManage},
+    permissions: {
+      VendorPermission.orderUpdate,
+      VendorPermission.locationManage,
+      VendorPermission.menuUpdate,
+      VendorPermission.menuAvailability,
+    },
   );
   ApiException? fetchFailure;
   ApiException? passwordFailure;

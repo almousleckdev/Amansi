@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/push/push_registration_provider.dart';
 import '../core/push/vendor_push_reactions.dart';
+import '../features/menu/presentation/screens/menu_page.dart';
 import '../features/orders/presentation/providers/order_board_provider.dart';
 import '../features/orders/presentation/screens/orders_page.dart';
 import '../features/orders/presentation/widgets/order_ringer.dart';
@@ -43,7 +44,7 @@ class VendorShell extends ConsumerWidget {
             index: tab.index,
             children: [
               const OrdersPage(),
-              VendorTabPage(title: l10n.menuTabLabel),
+              const MenuPage(),
               VendorTabPage(title: l10n.messagesTabLabel),
               const RestaurantPage(),
             ],

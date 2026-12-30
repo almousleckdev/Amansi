@@ -49,7 +49,7 @@ Each step is one pull request or more, about 400 changed lines at most, with its
 | 5 | New order alert (built, awaiting review) | Decision 2, backend and app. The repeats every 2 minutes go to phones only; the web panel is alerted once, as before |
 | 6 | Rider on the map (built, awaiting review) | Live position, first name and step in the details of a ready order. The map closes when the delivery ends. Never the customer's position. Needs a Google Maps key for `com.amansi.vendor` |
 | 6b | Registration in the app (built, approved for release 2026-12-30) | Decision 5. See "Registration" below |
-| 7 | Menu | List, available switch (decision 3, backend and app), add and edit a dish, photos, options |
+| 7 | Menu (built, awaiting review) | List, available switch (decision 3, backend and app), add and edit a dish, photos, options. See "Menu" below |
 | 8 | Restaurant | The online/offline button is already in the orders bar. Today's figures, pause, opening hours, profile, team |
 | 9 | Messages | `packages/chat` with the restaurant role |
 | 10 | Bookings and reviews | Answer requests, read and reply |
@@ -78,7 +78,17 @@ After step 5 the app is already useful to a restaurant, and can be tried on real
 - **Address not saved.** If the registration arrives but the address does not, the button sends only the address again. It is never created twice.
 - **Session.** The app sends `device: PHONE`, so a restaurant that registers on its phone keeps that session when it later opens the web panel. Without a device the registration counts as the browser, as before.
 
+## Menu
+
+- **List.** Same category column and price as the customer menu, now in the design system. Filters by all, available and sold out, and a search by name.
+- **Sold out.** One tap, for everyone including staff (`MENU_AVAILABILITY`). The customer no longer sees the dish. Everything else needs `MENU_UPDATE`.
+- **A dish.** Name, price in whole francs, description, category, menu sections and up to 6 photos, saved together. A failed save can be tried again without adding the dish or a photo twice.
+- **Options.** Saved one at a time, on their own screen, once the dish exists. Same rules as the web panel.
+
 ## Not included
+
+- Creating, renaming or ordering menu sections, and suggesting a category for dishes: still on the web.
+- Deleting a dish: the server has no way to do it. Mark it as sold out instead.
 
 - Correcting a refused registration in the app: still on the web.
 - Suggesting a new category during registration: still on the web.

@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/app/app.dart';
 import 'package:vendor_app/core/config/env_config.dart';
+import 'package:vendor_app/core/providers/document_picker_provider.dart';
 import 'package:vendor_app/core/providers/env_config_provider.dart';
 import 'package:vendor_app/core/providers/link_opener_provider.dart';
 import 'package:vendor_app/core/providers/network_providers.dart';
@@ -20,6 +21,7 @@ import 'package:vendor_app/features/registration/presentation/registration_provi
 
 import 'fake_location_repository.dart';
 import 'fake_document_picker.dart';
+import 'fake_menu_repository.dart';
 import 'fake_order_repository.dart';
 import 'fake_order_rider_repository.dart';
 import 'fake_registration_repository.dart';
@@ -36,6 +38,7 @@ class VendorTestApp {
   final FakeVendorAuthRepository auth = FakeVendorAuthRepository();
   final FakeVendorAccountRepository account = FakeVendorAccountRepository();
   final FakeOrderRepository orders = FakeOrderRepository();
+  final FakeMenuRepository menu = FakeMenuRepository();
   final FakeLocationRepository locations = FakeLocationRepository();
   final FakeOrderRiderRepository riders = FakeOrderRiderRepository();
   final FakeTopicConnection riderConnection = FakeTopicConnection();
@@ -58,6 +61,7 @@ class VendorTestApp {
           vendorAuthRepositoryProvider.overrideWithValue(auth),
           vendorAccountRepositoryProvider.overrideWithValue(account),
           orderRepositoryProvider.overrideWithValue(orders),
+          menuRepositoryProvider.overrideWithValue(menu),
           locationRepositoryProvider.overrideWithValue(locations),
           registrationRepositoryProvider.overrideWithValue(registration),
           documentPickerProvider.overrideWithValue(documents),

@@ -27,15 +27,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signInTitle => 'Your kitchen, in your pocket';
 
   @override
-  String get signInDescription =>
-      'Sign in with the number of your restaurant account.';
+  String get signInDescription => 'Sign in with the number of your restaurant account.';
 
   @override
   String get newPartnerTitle => 'Not a partner yet?';
 
   @override
-  String get newPartnerMessage =>
-      'Register your restaurant here in a few minutes.';
+  String get newPartnerMessage => 'Register your restaurant here in a few minutes.';
 
   @override
   String get registerAction => 'Register my restaurant';
@@ -54,12 +52,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get firstPasswordTitle => 'Choose your own password';
 
   @override
-  String get firstPasswordDescription =>
-      'You are using a temporary password. Set your own to continue.';
+  String get firstPasswordDescription => 'You are using a temporary password. Set your own to continue.';
 
   @override
-  String get newPasswordUnchanged =>
-      'Choose a password different from the current one';
+  String get newPasswordUnchanged => 'Choose a password different from the current one';
 
   @override
   String get waitingTitle => 'Your application is being reviewed';
@@ -88,8 +84,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your account is kept. Fix your application in your restaurant space on the web, then send it back.';
 
   @override
-  String get finalDecisionMessage =>
-      'This decision is final. Contact us if you think this is a mistake.';
+  String get finalDecisionMessage => 'This decision is final. Contact us if you think this is a mistake.';
 
   @override
   String get suspendedTitle => 'Restaurant suspended';
@@ -141,8 +136,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This account no longer has access to the restaurant. Contact your manager or Naddina.';
 
   @override
-  String get passwordNotSetMessage =>
-      'This account has no password yet. Sign in with a code.';
+  String get passwordNotSetMessage => 'This account has no password yet. Sign in with a code.';
 
   @override
   String get newOrdersTab => 'New';
@@ -182,8 +176,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyEmptyTitle => 'No finished orders';
 
   @override
-  String get historyEmptyMessage =>
-      'Delivered, refused and cancelled orders stay here.';
+  String get historyEmptyMessage => 'Delivered, refused and cancelled orders stay here.';
 
   @override
   String get newOrderAlertTitle => 'New order';
@@ -196,8 +189,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Notifications are blocked, so orders do not ring. Allow them in the phone settings.';
 
   @override
-  String get ordersOutdatedMessage =>
-      'Connection lost. New orders are not showing.';
+  String get ordersOutdatedMessage => 'Connection lost. New orders are not showing.';
 
   @override
   String get timeLeftCaption => 'left';
@@ -278,12 +270,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderReadyMessage => 'Order ready';
 
   @override
-  String get orderCancelledMessage =>
-      'Order cancelled, the customer is refunded';
+  String get orderCancelledMessage => 'Order cancelled, the customer is refunded';
 
   @override
-  String get orderChangedMessage =>
-      'This order has just changed. The screen is up to date.';
+  String get orderChangedMessage => 'This order has just changed. The screen is up to date.';
 
   @override
   String get orderNoLongerWaiting => 'This order no longer needs an answer.';
@@ -310,8 +300,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get refundNotice =>
-      'The customer sees your reason and is refunded in full.';
+  String get refundNotice => 'The customer sees your reason and is refunded in full.';
 
   @override
   String get soldOutReason => 'A dish is sold out';
@@ -447,19 +436,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get riderAtCustomer => 'At the customer\'s door';
 
   @override
-  String get riderNotAssignedMessage =>
-      'The rider appears here as soon as one accepts the delivery.';
+  String get riderNotAssignedMessage => 'The rider appears here as soon as one accepts the delivery.';
 
   @override
   String get riderUnavailableMessage => 'The rider cannot be shown right now.';
 
   @override
-  String get riderPositionStale =>
-      'The rider\'s position is not updating at the moment.';
+  String get riderPositionStale => 'The rider\'s position is not updating at the moment.';
 
   @override
-  String get registrationPhoneMessage =>
-      'Let\'s check your number first. You will use it to sign in.';
+  String get registrationPhoneMessage => 'Let\'s check your number first. You will use it to sign in.';
 
   @override
   String get businessSectionTitle => 'Your restaurant';
@@ -489,8 +475,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mainCategoryHint => 'Main category';
 
   @override
-  String get categoriesUnavailable =>
-      'Categories unavailable. Tap to try again.';
+  String get categoriesUnavailable => 'Categories unavailable. Tap to try again.';
 
   @override
   String get otherCategoriesTitle => 'You also offer (optional)';
@@ -517,8 +502,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get typeGroceryStore => 'Grocery store or supermarket';
 
   @override
-  String get typeFreshMarket =>
-      'Fresh market (butcher, fishmonger, greengrocer)';
+  String get typeFreshMarket => 'Fresh market (butcher, fishmonger, greengrocer)';
 
   @override
   String get typeFloristGiftShop => 'Florist or gift shop';
@@ -608,8 +592,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentOptional => 'Optional';
 
   @override
-  String get filesTooLargeMessage =>
-      'Your files are over 14 MB in total. Choose a lighter file.';
+  String get filesTooLargeMessage => 'Your files are over 14 MB in total. Choose a lighter file.';
 
   @override
   String get continueAction => 'Continue';
@@ -618,20 +601,256 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registrationPasswordTitle => 'Choose your password';
 
   @override
-  String get registrationPasswordMessage =>
-      'You will use it to sign in on this phone and on your computer.';
+  String get registrationPasswordMessage => 'You will use it to sign in on this phone and on your computer.';
 
   @override
   String get sendApplicationAction => 'Send my application';
 
   @override
-  String get addressNotSavedMessage =>
-      'Your application was sent, but the address could not be saved. Try again.';
+  String get addressNotSavedMessage => 'Your application was sent, but the address could not be saved. Try again.';
 
   @override
   String get retryAddressAction => 'Save the address';
 
   @override
-  String get registrationExpiredMessage =>
-      'Your verification has expired. Start again with your number.';
+  String get registrationExpiredMessage => 'Your verification has expired. Start again with your number.';
+
+  @override
+  String get menuAddAction => 'Add';
+
+  @override
+  String get menuSearchAction => 'Search for a dish';
+
+  @override
+  String get menuSearchHint => 'Dish name';
+
+  @override
+  String menuFilterAll(int count) {
+    return 'All $count';
+  }
+
+  @override
+  String menuFilterAvailable(int count) {
+    return 'Available $count';
+  }
+
+  @override
+  String menuFilterSoldOut(int count) {
+    return 'Sold out $count';
+  }
+
+  @override
+  String get menuOtherDishes => 'Other';
+
+  @override
+  String get menuEmptyTitle => 'Your menu is empty';
+
+  @override
+  String get menuEmptyMessage => 'Add your first dish to start receiving orders.';
+
+  @override
+  String get menuEmptyStaffMessage => 'The owner or a manager can add dishes.';
+
+  @override
+  String get menuNoResultTitle => 'No dish found';
+
+  @override
+  String get dishSoldOut => 'Sold out';
+
+  @override
+  String dishChoiceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count options',
+      one: '1 option',
+      zero: 'No options',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dishAvailableLabel(String name) {
+    return '$name available';
+  }
+
+  @override
+  String get newDishTitle => 'New dish';
+
+  @override
+  String get dishAvailableTitle => 'Available';
+
+  @override
+  String get dishAvailableMessage => 'Customers can order it.';
+
+  @override
+  String get dishSoldOutMessage => 'Customers no longer see it.';
+
+  @override
+  String get dishPhotosTitle => 'Photos';
+
+  @override
+  String dishPhotosMessage(int count, int maximum) {
+    return 'The first photo is the one customers see first. $count of $maximum.';
+  }
+
+  @override
+  String get addPhotoAction => 'Add a photo';
+
+  @override
+  String get removePhotoAction => 'Remove the photo';
+
+  @override
+  String get dishDetailsTitle => 'The dish';
+
+  @override
+  String get dishNameLabel => 'Name';
+
+  @override
+  String get dishNameHint => 'E.g. Chicken yassa';
+
+  @override
+  String get dishPriceLabel => 'Price';
+
+  @override
+  String get dishPriceHint => 'E.g. 3000';
+
+  @override
+  String get dishDescriptionLabel => 'Description (optional)';
+
+  @override
+  String get dishDescriptionHint => 'E.g. Marinated chicken, onions, white rice';
+
+  @override
+  String get dishCategoryLabel => 'Category';
+
+  @override
+  String get dishCategoryHint => 'Choose a category';
+
+  @override
+  String get dishSectionsLabel => 'Sections of your menu (optional)';
+
+  @override
+  String get dishChoicesTitle => 'Options';
+
+  @override
+  String get dishChoicesMessage => 'Size, side, extras: what the customer chooses with this dish.';
+
+  @override
+  String get dishChoicesAfterSaving => 'Save the dish first. You can then add a size, a side or extras.';
+
+  @override
+  String get addChoiceAction => 'Add an option';
+
+  @override
+  String get saveAction => 'Save';
+
+  @override
+  String get dishAddedMessage => 'Dish added. You can now add options.';
+
+  @override
+  String get dishSavedMessage => 'Dish saved';
+
+  @override
+  String get newChoiceTitle => 'New option';
+
+  @override
+  String get choiceNameLabel => 'Option name';
+
+  @override
+  String get choiceNameHint => 'E.g. Side';
+
+  @override
+  String get choiceCountLabel => 'The customer can choose';
+
+  @override
+  String get choiceOneAction => 'Only one';
+
+  @override
+  String get choiceSeveralAction => 'Several';
+
+  @override
+  String get choiceRequiredTitle => 'Required choice';
+
+  @override
+  String get choiceRequiredMessage => 'The customer must choose to order.';
+
+  @override
+  String get choiceMinimumLabel => 'At least';
+
+  @override
+  String get choiceMaximumLabel => 'At most';
+
+  @override
+  String get choiceOptionsTitle => 'The choices';
+
+  @override
+  String get choiceOptionsMessage => 'Enter an extra price if the choice costs more. Leave it empty if it is included.';
+
+  @override
+  String get optionNameHint => 'E.g. White rice';
+
+  @override
+  String get optionPriceHint => '0';
+
+  @override
+  String get addOptionAction => 'Add a choice';
+
+  @override
+  String get removeOptionAction => 'Remove this choice';
+
+  @override
+  String get removeChoiceAction => 'Delete';
+
+  @override
+  String removeChoiceTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String get removeChoiceMessage => 'Customers can no longer choose it with this dish.';
+
+  @override
+  String get choiceSavedMessage => 'Option saved';
+
+  @override
+  String get choiceRemovedMessage => 'Option deleted';
+
+  @override
+  String get choiceRuleOneRequired => 'One required choice';
+
+  @override
+  String get choiceRuleOneOptional => 'One optional choice';
+
+  @override
+  String choiceRuleExactly(int count) {
+    return '$count required choices';
+  }
+
+  @override
+  String choiceRuleBetween(int minimum, int maximum) {
+    return '$minimum to $maximum choices';
+  }
+
+  @override
+  String choiceRuleUpTo(int maximum) {
+    return 'Up to $maximum choices';
+  }
+
+  @override
+  String choiceSummary(String rule, String options) {
+    return '$rule: $options';
+  }
+
+  @override
+  String get leaveWithoutSavingTitle => 'Leave without saving?';
+
+  @override
+  String get leaveWithoutSavingMessage => 'Your changes will be lost.';
+
+  @override
+  String get leaveWithoutSavingAction => 'Leave';
+
+  @override
+  String get keepEditingAction => 'Keep editing';
 }

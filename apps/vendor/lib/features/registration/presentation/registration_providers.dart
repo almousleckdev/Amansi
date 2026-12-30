@@ -1,4 +1,3 @@
-import 'package:amansi_application_form/amansi_application_form.dart';
 import 'package:amansi_location_picker/amansi_location_picker.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +10,5 @@ final businessCategoriesProvider = FutureProvider.autoDispose<List<BusinessCateg
 );
 
 final registeredSessionProvider = StateProvider.autoDispose.family<TokenPair?, String>((ref, onboardingToken) => null);
-
-final documentPickerProvider = Provider<DocumentPathPicker>((ref) => const DocumentPathPicker());
 
 final deviceLocationProvider = Provider<LocationService>((ref) => GeolocatorLocationService());

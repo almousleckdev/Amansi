@@ -27,7 +27,6 @@ import 'package:user_app/features/restaurant/presentation/widgets/floating_circl
 import 'package:user_app/features/restaurant/presentation/widgets/item_sheet_actions.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/item_sheet_body.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/item_sheet_hero_gallery.dart';
-import 'package:user_app/features/restaurant/presentation/widgets/menu_category_rail.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/more_from_vendor_row.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/restaurant_top_bar.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
@@ -460,7 +459,7 @@ void main() {
 
   testWidgets('the menu groups are a rail beside the products and tapping one selects it', (tester) async {
     await _pump(tester, _Setup());
-    final rail = find.byType(MenuCategoryRail);
+    final rail = find.byType(AmansiCategoryRail);
 
     Color? railColorOf(String group) {
       final item = find.ancestor(
@@ -505,7 +504,7 @@ void main() {
 
     final bar = tester.getRect(find.byType(RestaurantTopBar));
     final tabs = tester.getRect(find.byType(AmansiTabBar));
-    final rail = tester.getRect(find.byType(MenuCategoryRail));
+    final rail = tester.getRect(find.byType(AmansiCategoryRail));
     expect(bar.top, 0);
     expect(find.descendant(of: find.byType(RestaurantTopBar), matching: find.text('Chez Fatou')), findsOneWidget);
     expect(tabs.top, greaterThanOrEqualTo(bar.bottom));
@@ -518,7 +517,7 @@ void main() {
 
   testWidgets('the rail counts the dishes added from the menu', (tester) async {
     await _pump(tester, _Setup());
-    final badge = find.descendant(of: find.byType(MenuCategoryRail), matching: find.byType(AmansiCountBadge));
+    final badge = find.descendant(of: find.byType(AmansiCategoryRail), matching: find.byType(AmansiCountBadge));
     expect(badge, findsNothing);
 
     await tester.tap(find.byKey(AmansiAddButton.buttonKey));
@@ -555,7 +554,7 @@ void main() {
     await _pump(tester, _Setup());
 
     expect(find.byKey(AmansiTabBar.underlineKey), findsOneWidget);
-    expect(find.byType(MenuCategoryRail), findsOneWidget);
+    expect(find.byType(AmansiCategoryRail), findsOneWidget);
     expect(find.byType(CupertinoSlidingSegmentedControl<int>), findsNothing);
     expect(find.byType(CupertinoButton), findsNothing);
 

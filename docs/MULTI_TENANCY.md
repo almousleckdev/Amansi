@@ -84,7 +84,7 @@ Confirmed: staff accounts are **Business-level**, not Location-level (`PRODUCT_R
 |---|---|---|
 | Owner | Whole Business | Full authority: manage staff, catalog, commission visibility, all Locations. Exactly one Owner per Business. |
 | Manager | Whole Business or a subset of Locations | Operational authority over their scope: catalog edits, order handling, staff management within their scope |
-| Staff | Whole Business or a subset of Locations (typically one) | Day-to-day operations: accept/prepare orders, view catalog. Narrower than Manager |
+| Staff | Whole Business or a subset of Locations (typically one) | Day-to-day operations: accept/prepare orders, view catalog, mark a dish sold out or available. Narrower than Manager |
 
 Exact per-role permission granularity (e.g. can Staff edit prices, can Manager invite other
 Managers) is an RBAC implementation detail deferred to the implementation phase — the roles and

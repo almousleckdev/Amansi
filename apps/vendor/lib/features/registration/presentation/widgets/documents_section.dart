@@ -3,10 +3,10 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/providers/document_picker_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/registration_document.dart';
 import '../registration_draft.dart';
-import '../registration_providers.dart';
 
 class DocumentsSection extends ConsumerWidget {
   const DocumentsSection({super.key, required this.draft});
