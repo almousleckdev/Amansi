@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:amansi_network/amansi_network.dart';
-import 'package:vendor_app/features/orders/data/order_page.dart';
+import 'package:vendor_app/core/state/api_page.dart';
 import 'package:vendor_app/features/orders/data/order_repository.dart';
 import 'package:vendor_app/features/orders/data/order_status.dart';
 import 'package:vendor_app/features/orders/data/vendor_order.dart';
@@ -18,7 +18,7 @@ class FakeOrderRepository implements OrderRepository {
   final List<String> actions = [];
 
   @override
-  Future<OrderPage> list({
+  Future<ApiPage<VendorOrder>> list({
     required Set<OrderStatus> statuses,
     required bool newestFirst,
     required int page,
@@ -29,7 +29,7 @@ class FakeOrderRepository implements OrderRepository {
       ..sort((a, b) => newestFirst ? b.receivedAt.compareTo(a.receivedAt) : a.receivedAt.compareTo(b.receivedAt));
     if (listGate case final gate?) await gate.future;
     if (listFailure case final failure?) throw failure;
-    return OrderPage(items: found.skip(page * size).take(size).toList(), page: page, size: size, total: found.length);
+    return ApiPage(items: found.skip(page * size).take(size).toList(), page: page, size: size, total: found.length);
   }
 
   @override

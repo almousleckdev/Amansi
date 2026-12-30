@@ -14,6 +14,8 @@ dependencies:
   cupertino_icons: ^1.0.8
   amansi_application_form:
     path: ../../packages/application_form
+  amansi_bookings:
+    path: ../../packages/bookings
   amansi_chat:
     path: ../../packages/chat
   amansi_design_system:
@@ -32,6 +34,8 @@ dependencies:
     path: ../../packages/live_tracking
   amansi_push:
     path: ../../packages/push_messaging
+  amansi_reviews:
+    path: ../../packages/reviews
   amansi_sign_in:
     path: ../../packages/sign_in
   dio: ^5.7.0

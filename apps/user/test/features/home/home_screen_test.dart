@@ -2,6 +2,7 @@ import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_chat/testing.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_location_picker/amansi_location_picker.dart';
+import 'package:amansi_reviews/amansi_reviews.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,7 +26,6 @@ import 'package:user_app/features/notifications/presentation/screens/notificatio
 import 'package:user_app/features/referrals/presentation/providers/invitation_scanner_builder_provider.dart';
 import 'package:user_app/features/referrals/presentation/screens/scan_invitation_screen.dart';
 import 'package:user_app/features/restaurant/presentation/screens/restaurant_screen.dart';
-import 'package:user_app/features/reviews/data/rating_summary_dto.dart';
 import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 

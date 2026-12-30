@@ -23,6 +23,8 @@ void main() {
   Future<void> open(WidgetTester tester) async {
     await app.open(tester);
     await tap(tester, find.text('Restaurant'));
+    await tester.ensureVisible(find.text('Équipe'));
+    await tester.pumpAndSettle();
     await tap(tester, find.text('Équipe'));
   }
 

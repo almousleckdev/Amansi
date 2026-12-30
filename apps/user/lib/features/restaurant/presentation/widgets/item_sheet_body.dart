@@ -1,7 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_reviews/amansi_reviews.dart';
 import 'package:flutter/widgets.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../reviews/data/rating_summary_dto.dart';
 import '../../data/menu_product_dto.dart';
 import 'item_order_state.dart';
 import 'item_sheet_hero_gallery.dart';

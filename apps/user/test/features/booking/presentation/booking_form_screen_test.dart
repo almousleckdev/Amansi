@@ -1,3 +1,4 @@
+import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/cupertino.dart';
@@ -5,9 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/providers/network_providers.dart';
-import 'package:user_app/features/booking/data/occasion.dart';
-import 'package:user_app/features/booking/data/booking_status.dart';
-import 'package:user_app/features/booking/data/booking_dto.dart';
 import 'package:user_app/features/booking/presentation/screens/booking_form_screen.dart';
 import 'package:user_app/features/booking/presentation/widgets/booking_time_slot_chip.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
@@ -274,7 +272,7 @@ void main() {
     final repository = FakeBookingRepository();
     final run = await _pump(tester, repository);
     await _chooseDateAndSlot(tester);
-    await tester.tap(find.text(_l10n(tester).occasionBirthday));
+    await tester.tap(find.text('Anniversaire'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, '  Un gâteau  ');
     await tester.pumpAndSettle();
@@ -374,7 +372,7 @@ void main() {
       final l10n = _l10n(tester);
 
       expect(find.text(l10n.editBookingTitle), findsOneWidget);
-      expect(find.text(l10n.bookingGuestsCount(6)), findsWidgets);
+      expect(find.text('6 personnes'), findsWidgets);
       expect(find.text('Près de la fenêtre'), findsOneWidget);
       expect(find.text('70000001'), findsOneWidget);
       expect(_enabled(tester, _sendButton(tester, editing: true)), isTrue);

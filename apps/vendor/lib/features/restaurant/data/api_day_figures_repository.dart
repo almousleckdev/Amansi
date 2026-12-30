@@ -16,11 +16,4 @@ class ApiDayFiguresRepository implements DayFiguresRepository {
     final response = await _client.get('$_root/analytics/sales', queryParameters: {'from': date, 'to': date});
     return DayFigures.fromJson(response.data as Map<String, dynamic>);
   }
-
-  @override
-  Future<double?> averageRating() async {
-    final response = await _client.get('$_root/reviews', queryParameters: {'size': 1});
-    final summary = (response.data as Map<String, dynamic>)['summary'] as Map<String, dynamic>;
-    return (summary['count'] as num) == 0 ? null : (summary['average'] as num).toDouble();
-  }
 }

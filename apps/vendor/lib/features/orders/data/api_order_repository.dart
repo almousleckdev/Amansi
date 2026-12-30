@@ -1,6 +1,6 @@
 import 'package:amansi_network/amansi_network.dart';
 
-import 'order_page.dart';
+import '../../../core/state/api_page.dart';
 import 'order_repository.dart';
 import 'order_status.dart';
 import 'vendor_order.dart';
@@ -13,7 +13,7 @@ class ApiOrderRepository implements OrderRepository {
   final ApiClient _client;
 
   @override
-  Future<OrderPage> list({
+  Future<ApiPage<VendorOrder>> list({
     required Set<OrderStatus> statuses,
     required bool newestFirst,
     required int page,
@@ -28,7 +28,7 @@ class ApiOrderRepository implements OrderRepository {
         'size': size,
       },
     );
-    return OrderPage.fromJson(response.data as Map<String, dynamic>);
+    return ApiPage.fromJson(response.data as Map<String, dynamic>, VendorOrder.fromJson);
   }
 
   @override

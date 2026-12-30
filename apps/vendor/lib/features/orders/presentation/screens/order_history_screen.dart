@@ -1,9 +1,11 @@
+import 'dart:async';
+
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/network/api_error_retry.dart';
+import '../../../../core/widgets/paged_list_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/vendor_order.dart';
 import '../formatting/order_status_label.dart';
@@ -12,13 +14,6 @@ import '../widgets/closed_orders_card.dart';
 
 class OrderHistoryScreen extends ConsumerWidget {
   const OrderHistoryScreen({super.key});
-
-  static const _loadBefore = 240.0;
-
-  bool _loadWhenNearTheEnd(ScrollNotification notification, WidgetRef ref) {
-    if (notification.metrics.extentAfter < _loadBefore) ref.read(orderHistoryProvider.notifier).loadMore();
-    return false;
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,31 +24,18 @@ class OrderHistoryScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AmansiColors.surfaceMuted,
       appBar: AmansiAppBar(title: l10n.historyTitle),
-      body: ref
-          .watch(orderHistoryProvider)
-          .when(
-            skipLoadingOnRefresh: true,
-            loading: () => const ShimmerListView(),
-            error: (error, _) => ApiErrorRetry(error: error, onRetry: () => ref.invalidate(orderHistoryProvider)),
-            data: (history) => NotificationListener<ScrollNotification>(
-              onNotification: (notification) => _loadWhenNearTheEnd(notification, ref),
-              child: AmansiRefreshableList(
-                onRefresh: () => ref.refresh(orderHistoryProvider.future),
-                padding: const EdgeInsets.all(AmansiSpacing.m),
-                children: [
-                  if (history.orders.isEmpty)
-                    AmansiEmptyState(
-                      icon: AmansiIcons.history,
-                      title: l10n.historyEmptyTitle,
-                      message: l10n.historyEmptyMessage,
-                    )
-                  else
-                    ClosedOrdersCard(orders: history.orders, subtitleOf: describe),
-                  if (history.loadingMore) const Center(child: ShimmerCircle(diameter: 18)),
-                ],
-              ),
-            ),
-          ),
+      body: PagedListView(
+        list: ref.watch(orderHistoryProvider),
+        onRetry: () => ref.invalidate(orderHistoryProvider),
+        onRefresh: () => ref.refresh(orderHistoryProvider.future),
+        onLoadMore: () => unawaited(ref.read(orderHistoryProvider.notifier).loadMore()),
+        empty: AmansiEmptyState(
+          icon: AmansiIcons.history,
+          title: l10n.historyEmptyTitle,
+          message: l10n.historyEmptyMessage,
+        ),
+        builder: (orders) => [ClosedOrdersCard(orders: orders, subtitleOf: describe)],
+      ),
     );
   }
 }

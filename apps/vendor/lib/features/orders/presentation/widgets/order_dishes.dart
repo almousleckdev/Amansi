@@ -1,9 +1,9 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../../core/widgets/customer_note.dart';
 import '../../data/vendor_order.dart';
 import 'order_line_row.dart';
-import 'order_note.dart';
 import 'order_total_row.dart';
 
 class OrderDishes extends StatelessWidget {
@@ -17,7 +17,7 @@ class OrderDishes extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       for (final line in order.lines) OrderLineRow(line: line, showPrice: true, showImage: showImages),
-      if (order.note case final note?) OrderNote(note: note),
+      if (order.note case final note?) CustomerNote(note: note),
       const AmansiDivider(spacing: AmansiSpacing.l),
       OrderTotalRow(order: order),
     ],

@@ -2468,12 +2468,6 @@ abstract class AppLocalizations {
   /// **'Avis ({count})'**
   String restaurantTabReviewsCount(int count);
 
-  /// No description provided for @reviewCountLabel.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, =0{Aucun avis} one{1 avis} other{{count} avis}}'**
-  String reviewCountLabel(int count);
-
   /// No description provided for @reviewFilterAll.
   ///
   /// In fr, this message translates to:
@@ -2503,96 +2497,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Avis récents'**
   String get recentReviewsTitle;
-
-  /// No description provided for @reviewReplyTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Réponse du restaurant'**
-  String get reviewReplyTitle;
-
-  /// No description provided for @reviewReportAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'Signaler'**
-  String get reviewReportAction;
-
-  /// No description provided for @reviewReportTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Pourquoi signalez-vous cet avis ?'**
-  String get reviewReportTitle;
-
-  /// No description provided for @reviewReportCancel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Annuler'**
-  String get reviewReportCancel;
-
-  /// No description provided for @reviewReportSpam.
-  ///
-  /// In fr, this message translates to:
-  /// **'Spam ou publicité'**
-  String get reviewReportSpam;
-
-  /// No description provided for @reviewReportOffensive.
-  ///
-  /// In fr, this message translates to:
-  /// **'Offensant ou abusif'**
-  String get reviewReportOffensive;
-
-  /// No description provided for @reviewReportFake.
-  ///
-  /// In fr, this message translates to:
-  /// **'Pas un vrai client'**
-  String get reviewReportFake;
-
-  /// No description provided for @reviewReportPrivacy.
-  ///
-  /// In fr, this message translates to:
-  /// **'Partage des informations privées'**
-  String get reviewReportPrivacy;
-
-  /// No description provided for @reviewReportOther.
-  ///
-  /// In fr, this message translates to:
-  /// **'Autre chose'**
-  String get reviewReportOther;
-
-  /// No description provided for @reviewReportDone.
-  ///
-  /// In fr, this message translates to:
-  /// **'Merci. Nous allons examiner cet avis.'**
-  String get reviewReportDone;
-
-  /// No description provided for @relativeToday.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aujourd\'hui'**
-  String get relativeToday;
-
-  /// No description provided for @relativeDaysAgo.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, one{Il y a 1 jour} other{Il y a {count} jours}}'**
-  String relativeDaysAgo(int count);
-
-  /// No description provided for @relativeWeeksAgo.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, one{Il y a 1 semaine} other{Il y a {count} semaines}}'**
-  String relativeWeeksAgo(int count);
-
-  /// No description provided for @relativeMonthsAgo.
-  ///
-  /// In fr, this message translates to:
-  /// **'Il y a {count} mois'**
-  String relativeMonthsAgo(int count);
-
-  /// No description provided for @relativeYearsAgo.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, one{Il y a 1 an} other{Il y a {count} ans}}'**
-  String relativeYearsAgo(int count);
 
   /// No description provided for @ratingStatCaption.
   ///
@@ -2672,42 +2576,6 @@ abstract class AppLocalizations {
   /// **'Occasion'**
   String get bookingOccasionLabel;
 
-  /// No description provided for @occasionDinner.
-  ///
-  /// In fr, this message translates to:
-  /// **'Dîner'**
-  String get occasionDinner;
-
-  /// No description provided for @occasionLunch.
-  ///
-  /// In fr, this message translates to:
-  /// **'Déjeuner'**
-  String get occasionLunch;
-
-  /// No description provided for @occasionBirthday.
-  ///
-  /// In fr, this message translates to:
-  /// **'Anniversaire'**
-  String get occasionBirthday;
-
-  /// No description provided for @occasionAnniversary.
-  ///
-  /// In fr, this message translates to:
-  /// **'Anniversaire de mariage'**
-  String get occasionAnniversary;
-
-  /// No description provided for @occasionBusiness.
-  ///
-  /// In fr, this message translates to:
-  /// **'Affaires'**
-  String get occasionBusiness;
-
-  /// No description provided for @occasionOther.
-  ///
-  /// In fr, this message translates to:
-  /// **'Autre'**
-  String get occasionOther;
-
   /// No description provided for @bookingNoteLabel.
   ///
   /// In fr, this message translates to:
@@ -2779,42 +2647,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Demande envoyée. Le restaurant vous répondra bientôt.'**
   String get bookingSentMessage;
-
-  /// No description provided for @bookingStatusPending.
-  ///
-  /// In fr, this message translates to:
-  /// **'En attente de réponse'**
-  String get bookingStatusPending;
-
-  /// No description provided for @bookingStatusAccepted.
-  ///
-  /// In fr, this message translates to:
-  /// **'Acceptée'**
-  String get bookingStatusAccepted;
-
-  /// No description provided for @bookingStatusDeclined.
-  ///
-  /// In fr, this message translates to:
-  /// **'Refusée'**
-  String get bookingStatusDeclined;
-
-  /// No description provided for @bookingStatusCancelled.
-  ///
-  /// In fr, this message translates to:
-  /// **'Annulée'**
-  String get bookingStatusCancelled;
-
-  /// No description provided for @bookingReasonLabel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Motif : {reason}'**
-  String bookingReasonLabel(String reason);
-
-  /// No description provided for @bookingGuestsCount.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, one{1 personne} other{{count} personnes}}'**
-  String bookingGuestsCount(int count);
 
   /// No description provided for @bookingCancelAction.
   ///
@@ -3085,12 +2917,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Réservation supprimée'**
   String get bookingDeletedMessage;
-
-  /// No description provided for @bookingDishesCount.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, one{1 plat} other{{count} plats}}'**
-  String bookingDishesCount(int count);
 
   /// No description provided for @bookingErrorPassed.
   ///

@@ -1,4 +1,4 @@
-import 'occasion.dart';
+import 'package:amansi_bookings/amansi_bookings.dart';
 import 'new_booking_item.dart';
 
 class BookingDetails {

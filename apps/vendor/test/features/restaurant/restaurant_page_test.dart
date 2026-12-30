@@ -1,5 +1,6 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_reviews/amansi_reviews.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/core/widgets/action_button.dart';
@@ -45,9 +46,8 @@ void main() {
   }, variant: bothPlatforms);
 
   testWidgets('a day without an order shows zero sales and no average', (tester) async {
-    app.figures
-      ..figures = DayFigures(sales: cfa(0), orders: 0, averageOrder: cfa(0))
-      ..rating = null;
+    app.figures.figures = DayFigures(sales: cfa(0), orders: 0, averageOrder: cfa(0));
+    app.reviews.rating = const RatingSummaryDto(average: 0, count: 0);
     await open(tester);
 
     expect(find.text('0 FCFA'), findsOneWidget);
@@ -135,7 +135,15 @@ void main() {
     expect(find.text('Ouvert aux commandes'), findsOneWidget);
     expect(find.text('Changer'), findsNothing);
     expect(find.text('Ventes du jour'), findsNothing);
-    expect(find.text('Mon restaurant'), findsNothing);
+    for (final setting in ['Profil', 'Horaires', 'Équipe', 'Réservations']) {
+      expect(find.text(setting), findsNothing);
+    }
+    expect(find.text('Avis'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Se déconnecter'),
+      100,
+      scrollable: find.descendant(of: find.byType(AmansiRefreshableList), matching: find.byType(Scrollable)).first,
+    );
     expect(find.text('Se déconnecter'), findsOneWidget);
     expect(app.figures.days, isEmpty);
   });

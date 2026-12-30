@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_push/amansi_push.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/return_to_first_screen.dart';
@@ -12,7 +12,10 @@ import '../../app/vendor_tab_provider.dart';
 import '../../features/account/data/business_status.dart';
 import '../../features/account/presentation/vendor_account_provider.dart';
 import '../../features/notifications/data/notification_type.dart';
+import '../../features/bookings/presentation/refresh_bookings.dart';
+import '../../features/notifications/presentation/notification_destination.dart';
 import '../../features/notifications/presentation/open_notifications.dart';
+import '../../features/reviews/presentation/refresh_reviews.dart';
 import '../../features/notifications/presentation/providers/notification_list_controller.dart';
 import '../../features/notifications/presentation/providers/unread_count_provider.dart';
 import '../../features/orders/presentation/open_order_details.dart';
@@ -45,6 +48,8 @@ class VendorPushReactions {
     if (type == null) return;
     if (type.changesTheAccount) unawaited(ref.read(vendorAccountProvider.notifier).refreshQuietly());
     if (type.isAboutAnOrder && _isWorking) unawaited(ref.read(orderBoardProvider.notifier).refresh());
+    if (type.isAboutABooking) unawaited(refreshBookings(ref));
+    if (type == NotificationType.reviewReceived) unawaited(refreshReviews(ref));
   }
 
   void onTap(PushTap push) {
@@ -59,6 +64,13 @@ class VendorPushReactions {
     } else if (NotificationType.tryParse(push.type)?.isAboutAnOrder ?? false) {
       _show(VendorTab.orders);
       if (push.orderId case final orderId?) unawaited(_openOrder(orderId));
+    } else if (notificationDestination(
+          NotificationType.tryParse(push.type),
+          ref.read(vendorAccountProvider).valueOrNull,
+        )
+        case final destination?) {
+      _show(VendorTab.restaurant);
+      unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => destination)));
     } else {
       openNotifications(context);
     }

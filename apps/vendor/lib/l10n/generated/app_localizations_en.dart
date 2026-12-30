@@ -1378,4 +1378,145 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chatUnavailableMessage =>
       'This conversation is not available right now.';
+
+  @override
+  String get bookingsTitle => 'Bookings';
+
+  @override
+  String get bookingTitle => 'Booking';
+
+  @override
+  String get bookingRequestsTab => 'Requests';
+
+  @override
+  String get upcomingBookingsTab => 'Upcoming';
+
+  @override
+  String get noBookingRequestsTitle => 'No requests';
+
+  @override
+  String get noBookingRequestsMessage => 'Table requests will appear here.';
+
+  @override
+  String get noUpcomingBookingsTitle => 'No upcoming bookings';
+
+  @override
+  String get noUpcomingBookingsMessage => 'Accepted bookings will appear here.';
+
+  @override
+  String get noPastBookingsTitle => 'No past bookings';
+
+  @override
+  String get noPastBookingsMessage =>
+      'Past, declined and cancelled bookings will appear here.';
+
+  @override
+  String get bookingAcceptedMessage => 'Booking accepted';
+
+  @override
+  String get bookingDeclinedMessage => 'Request declined';
+
+  @override
+  String get bookingCancelledMessage => 'Booking cancelled';
+
+  @override
+  String get declineBookingTitle => 'Decline this request?';
+
+  @override
+  String get declineBookingAction => 'Decline the request';
+
+  @override
+  String get cancelBookingTitle => 'Cancel this booking?';
+
+  @override
+  String get cancelBookingAction => 'Cancel the booking';
+
+  @override
+  String get keepBookingAction => 'Keep the booking';
+
+  @override
+  String get customerReadsReason => 'The customer will read your reason.';
+
+  @override
+  String get fullyBookedReason => 'We are fully booked';
+
+  @override
+  String get closedThatDayReason => 'We will be closed';
+
+  @override
+  String get callCustomerAction => 'Call the customer';
+
+  @override
+  String get bookingReceivedFact => 'Request received';
+
+  @override
+  String get bookingDishesTitle => 'Chosen dishes';
+
+  @override
+  String get nothingPaidNotice => 'Nothing is paid in advance.';
+
+  @override
+  String get estimatedTotalFact => 'Estimated total';
+
+  @override
+  String get bookingSlotFullMessage =>
+      'There are not enough seats left at that time.';
+
+  @override
+  String get bookingPassedMessage => 'The time of this booking has passed.';
+
+  @override
+  String get reviewsTitle => 'Reviews';
+
+  @override
+  String get allReviewsTab => 'All';
+
+  @override
+  String get unansweredReviewsTab => 'To answer';
+
+  @override
+  String get answeredReviewsTab => 'Answered';
+
+  @override
+  String get noReviewsTitle => 'No reviews here';
+
+  @override
+  String get noReviewsMessage =>
+      'Reviews from your customers will appear here.';
+
+  @override
+  String get replyAction => 'Reply';
+
+  @override
+  String get editReplyAction => 'Edit the reply';
+
+  @override
+  String replyTitle(String name) {
+    return 'Reply to $name';
+  }
+
+  @override
+  String get replyIsPublic => 'Your reply is public.';
+
+  @override
+  String get yourReplyTitle => 'Your reply';
+
+  @override
+  String get publishReplyAction => 'Publish the reply';
+
+  @override
+  String get replyPublishedMessage => 'Reply published';
+
+  @override
+  String get reviewRemovedLabel => 'Removed by Naddina';
+
+  @override
+  String get reviewReportedLabel => 'Reported';
+
+  @override
+  String get reviewHiddenMessage => 'Naddina removed this review.';
+
+  @override
+  String get reviewAlreadyReportedMessage =>
+      'You already reported this review.';
 }

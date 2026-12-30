@@ -1,4 +1,5 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_reviews/amansi_reviews.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/error_retry_view.dart';
@@ -6,8 +7,6 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/review_filter.dart';
 import '../actions/report_review_action.dart';
 import '../providers/location_reviews_provider.dart';
-import 'review_card.dart';
-import 'review_summary_card.dart';
 
 class ReviewsView extends ConsumerStatefulWidget {
   const ReviewsView({super.key, required this.locationId});
@@ -77,7 +76,12 @@ class _ReviewsViewState extends ConsumerState<ReviewsView> {
                 child: ReviewCard(
                   review: review,
                   now: DateTime.now(),
-                  onReport: () => reportReview(context, ref, review.id),
+                  actions: [
+                    AmansiTextButton(
+                      label: ReviewStrings.of(context).reportAction,
+                      onPressed: () => reportReview(context, ref, review.id),
+                    ),
+                  ],
                 ),
               ),
           ],

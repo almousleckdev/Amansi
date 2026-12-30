@@ -515,62 +515,11 @@
       }
     }
   },
-  "reviewCountLabel": "{count, plural, =0{No reviews} one{1 review} other{{count} reviews}}",
-  "@reviewCountLabel": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reviewFilterAll": "All",
   "reviewFilterRecent": "Recent",
   "reviewFilterPositive": "Positive",
   "reviewFilterNegative": "Negative",
   "recentReviewsTitle": "Recent reviews",
-  "reviewReplyTitle": "Reply from the restaurant",
-  "reviewReportAction": "Report",
-  "reviewReportTitle": "Why are you reporting this review?",
-  "reviewReportCancel": "Cancel",
-  "reviewReportSpam": "Spam or advertising",
-  "reviewReportOffensive": "Offensive or abusive",
-  "reviewReportFake": "Not a real customer",
-  "reviewReportPrivacy": "Shares private information",
-  "reviewReportOther": "Something else",
-  "reviewReportDone": "Thank you. We will look at this review.",
-  "relativeToday": "Today",
-  "relativeDaysAgo": "{count, plural, one{1 day ago} other{{count} days ago}}",
-  "@relativeDaysAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "relativeWeeksAgo": "{count, plural, one{1 week ago} other{{count} weeks ago}}",
-  "@relativeWeeksAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "relativeMonthsAgo": "{count, plural, one{1 month ago} other{{count} months ago}}",
-  "@relativeMonthsAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "relativeYearsAgo": "{count, plural, one{1 year ago} other{{count} years ago}}",
-  "@relativeYearsAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "ratingStatCaption": "Reviews",
   "restaurantTabBook": "Book",
   "myBookingsTitle": "My bookings",
@@ -584,12 +533,6 @@
   "bookingPickDateFirst": "Choose a date to see the available times.",
   "bookingNoSlotsMessage": "No tables are open on this day.",
   "bookingOccasionLabel": "Occasion",
-  "occasionDinner": "Dinner",
-  "occasionLunch": "Lunch",
-  "occasionBirthday": "Birthday",
-  "occasionAnniversary": "Anniversary",
-  "occasionBusiness": "Business",
-  "occasionOther": "Other",
   "bookingNoteLabel": "Special request",
   "bookingNoteHint": "A cake, a quiet table, an allergy…",
   "bookingPhoneLabel": "Contact phone",
@@ -602,26 +545,6 @@
   "bookingChooseDishAction": "Choose",
   "bookingSendAction": "Send request",
   "bookingSentMessage": "Request sent. The restaurant will answer soon.",
-  "bookingStatusPending": "Awaiting answer",
-  "bookingStatusAccepted": "Accepted",
-  "bookingStatusDeclined": "Declined",
-  "bookingStatusCancelled": "Cancelled",
-  "bookingReasonLabel": "Reason: {reason}",
-  "@bookingReasonLabel": {
-    "placeholders": {
-      "reason": {
-        "type": "String"
-      }
-    }
-  },
-  "bookingGuestsCount": "{count, plural, one{1 guest} other{{count} guests}}",
-  "@bookingGuestsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "bookingCancelAction": "Cancel booking",
   "bookingCancelShortAction": "Cancel",
   "bookingCancelTitle": "Cancel this booking?",
@@ -674,14 +597,6 @@
   "bookingDeleteTitle": "Delete this booking?",
   "bookingDeleteMessage": "It will disappear from your list. The restaurant keeps its own record of it.",
   "bookingDeletedMessage": "Booking deleted",
-  "bookingDishesCount": "{count, plural, one{1 dish} other{{count} dishes}}",
-  "@bookingDishesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "bookingErrorPassed": "The time of this booking has passed.",
   "checkoutDeliveryFeeLabel": "Delivery fee",
   "checkoutServiceFeeLabel": "Service fee",

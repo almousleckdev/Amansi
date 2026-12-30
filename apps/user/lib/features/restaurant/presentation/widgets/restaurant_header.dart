@@ -1,9 +1,9 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_reviews/amansi_reviews.dart';
 import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../home/data/storefront_location_dto.dart';
 import '../../../home/data/storefront_status.dart';
-import '../../../reviews/data/rating_summary_dto.dart';
 
 class RestaurantHeader extends StatelessWidget {
   const RestaurantHeader({super.key, required this.location});

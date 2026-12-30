@@ -27,4 +27,18 @@ void main() {
     await tester.tap(find.text('Team'));
     expect(opened, ['Team']);
   }, variant: const TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.android}));
+
+  testWidgets('a tile counts what is waiting, and shows nothing when nothing is', (tester) async {
+    Future<void> show(int count) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AmansiFeatureTile(icon: AmansiIcons.calendar, label: 'Bookings', badgeCount: count, onTap: () {}),
+        ),
+      ),
+    );
+    await show(3);
+    expect(find.text('3'), findsOneWidget);
+    await show(0);
+    expect(find.byType(AmansiCountBadge), findsNothing);
+  });
 }

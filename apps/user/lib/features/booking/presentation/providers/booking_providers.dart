@@ -1,8 +1,8 @@
+import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/network_providers.dart';
 import '../../../user_auth/presentation/providers/session_provider.dart';
 import '../../data/slot_dto.dart';
-import '../../data/booking_dto.dart';
 
 typedef SlotsQuery = ({String locationId, DateTime day, int partySize, String? excludingBookingId});
 

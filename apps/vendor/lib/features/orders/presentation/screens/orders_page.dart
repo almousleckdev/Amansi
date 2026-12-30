@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_error_retry.dart';
+import '../../../../core/widgets/page_tabs.dart';
 import '../../../../core/widgets/page_title.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../account/presentation/vendor_account_provider.dart';
@@ -51,17 +52,11 @@ class _OrdersPageState extends ConsumerState<OrdersPage> with PeriodicRefresh {
       children: [
         if (!board.upToDate) OrdersWarning(message: l10n.ordersOutdatedMessage),
         if (notificationsBlocked) OrdersWarning(message: l10n.notificationsBlockedMessage),
-        Container(
-          width: double.infinity,
-          color: AmansiColors.surface,
-          padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: AmansiSpacing.xs),
-          child: AmansiTabBar(
-            labels: [l10n.newOrdersTab, l10n.kitchenTab(board.kitchen.length), l10n.readyTab(board.ready.length)],
-            badgeCounts: {OrdersTab.waiting.index: board.waiting.length},
-            selectedIndex: _tab.index,
-            selectedColor: AmansiColors.accent,
-            onChanged: (index) => setState(() => _tab = OrdersTab.values[index]),
-          ),
+        PageTabs(
+          labels: [l10n.newOrdersTab, l10n.kitchenTab(board.kitchen.length), l10n.readyTab(board.ready.length)],
+          badgeCounts: {OrdersTab.waiting.index: board.waiting.length},
+          selectedIndex: _tab.index,
+          onChanged: (index) => setState(() => _tab = OrdersTab.values[index]),
         ),
         Expanded(
           child: OrderBoardList(board: board, tab: _tab, onRefresh: _refresh),

@@ -1,9 +1,7 @@
+import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
-import '../../../core/time/operating_time.dart';
-import '../data/occasion.dart';
 import '../data/slot_dto.dart';
-import '../data/booking_dto.dart';
 import '../data/new_booking_item.dart';
 import '../data/booking_details.dart';
 import '../data/new_booking_request.dart';

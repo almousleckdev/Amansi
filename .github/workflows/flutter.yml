@@ -23,6 +23,7 @@ jobs:
       matrix:
         package:
           - application_form
+          - bookings
           - calls
           - chat
           - crash_reporting
@@ -35,6 +36,7 @@ jobs:
           - order_progress
           - push_messaging
           - realtime
+          - reviews
           - shared_kernel
           - sign_in
     defaults:

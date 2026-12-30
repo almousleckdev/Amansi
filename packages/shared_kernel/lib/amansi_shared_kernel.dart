@@ -9,3 +9,4 @@ export 'src/delivery_status.dart';
 export 'src/arrange_menu.dart';
 export 'src/menu_category.dart';
 export 'src/menu_shelf.dart';
+export 'src/operating_time.dart';

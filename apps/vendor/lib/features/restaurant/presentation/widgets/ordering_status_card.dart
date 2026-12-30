@@ -4,7 +4,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_action_runner.dart';
-import '../../../../core/time/mali_time.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../orders/presentation/providers/order_board_provider.dart';
 import '../../data/restaurant_location.dart';
@@ -43,7 +42,7 @@ class _OrderingStatusCardState extends ConsumerState<OrderingStatusCard> with Ap
         Expanded(
           child: TickingBuilder(
             builder: (context, now) =>
-                OrderingStatusText(look: OrderingStatusLook.now(context, widget.location, maliTimeOf(now))),
+                OrderingStatusText(look: OrderingStatusLook.now(context, widget.location, operatingTime(now))),
           ),
         ),
         if (widget.canChange) ...[

@@ -3,12 +3,12 @@ import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../data/order_status.dart';
+import '../../../../core/widgets/customer_note.dart';
 import '../../data/vendor_order.dart';
 import '../open_order_details.dart';
 import 'order_actions.dart';
 import 'order_handover.dart';
 import 'order_line_row.dart';
-import 'order_note.dart';
 import 'order_ticket_header.dart';
 
 class OrderTicket extends StatelessWidget {
@@ -33,7 +33,7 @@ class OrderTicket extends StatelessWidget {
                 ),
                 const AmansiDivider(spacing: AmansiSpacing.l),
                 for (final line in order.lines) OrderLineRow(line: line),
-                if (order.note case final note?) OrderNote(note: note),
+                if (order.note case final note?) CustomerNote(note: note),
               ],
             ),
           ),

@@ -1050,6 +1050,13 @@ Registration forms of restaurants and riders (2026-12-30, in the working tree):
 | `cd apps/user && flutter test` | 999 passed |
 | `flutter analyze` in the five | no issues |
 
+Restaurant app: bookings and reviews (2026-12-30, in the working tree, no backend change):
+
+- The app only hides what a role may not do; the server keeps deciding (`BOOKING_READ`, `BOOKING_UPDATE`, `REVIEW_READ`, `REVIEW_RESPOND`), including seats left, past bookings and hidden reviews.
+- Two apps now share the booking and review models and cards (`packages/bookings`, `packages/reviews`), so the customer app no longer has its own copy.
+- Evidence: `flutter test`: `apps/vendor` 304, `apps/user` 981, `packages/design_system` 381, `packages/bookings` 10, `packages/reviews` 16, `packages/shared_kernel` 20, all passed; `flutter analyze` clean in the six. `apps/rider` 424 passed, `flutter analyze` clean.
+- Not verified: real phones, and a booking or review notification touched on a locked phone.
+
 Logging out, shared by the three apps (2026-12-30, in the working tree):
 
 - Each app had its own version, with no time limit. A push or network call that never answered kept the person signed in, and in the restaurant app a failed push step skipped the server logout.

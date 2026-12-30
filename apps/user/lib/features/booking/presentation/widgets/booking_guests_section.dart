@@ -1,3 +1,4 @@
+import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -22,7 +23,7 @@ class BookingGuestsSection extends StatelessWidget {
           const SizedBox(width: AmansiSpacing.m),
           Expanded(
             child: Text(
-              l10n.bookingGuestsCount(partySize),
+              BookingStrings.of(context).guests(partySize),
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             ),
           ),

@@ -1,10 +1,9 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_reviews/amansi_reviews.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/orders/data/order_review_dto.dart';
-import 'package:user_app/features/reviews/data/review_dto.dart';
 import 'package:user_app/features/reviews/presentation/widgets/my_review_card.dart';
-import 'package:user_app/features/reviews/presentation/widgets/review_card.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
 final _now = DateTime.utc(2026, 10, 7, 12);

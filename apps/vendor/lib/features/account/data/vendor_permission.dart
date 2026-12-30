@@ -8,7 +8,10 @@ enum VendorPermission {
   staffManage('STAFF_MANAGE'),
   staffRoleAssign('STAFF_ROLE_ASSIGN'),
   financeRead('FINANCE_READ'),
-  reviewRead('REVIEW_READ');
+  bookingRead('BOOKING_READ'),
+  bookingUpdate('BOOKING_UPDATE'),
+  reviewRead('REVIEW_READ'),
+  reviewRespond('REVIEW_RESPOND');
 
   const VendorPermission(this.apiName);
 

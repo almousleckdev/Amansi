@@ -1,6 +1,6 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/material.dart';
-import '../../../../core/time/operating_time.dart';
 import '../../data/slot_dto.dart';
 import 'booking_time_slot_chip.dart';
 

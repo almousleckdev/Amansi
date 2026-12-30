@@ -2443,6 +2443,276 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Cette conversation n\'est pas disponible pour le moment.'**
   String get chatUnavailableMessage;
+
+  /// No description provided for @bookingsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservations'**
+  String get bookingsTitle;
+
+  /// No description provided for @bookingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservation'**
+  String get bookingTitle;
+
+  /// No description provided for @bookingRequestsTab.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandes'**
+  String get bookingRequestsTab;
+
+  /// No description provided for @upcomingBookingsTab.
+  ///
+  /// In fr, this message translates to:
+  /// **'À venir'**
+  String get upcomingBookingsTab;
+
+  /// No description provided for @noBookingRequestsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune demande'**
+  String get noBookingRequestsTitle;
+
+  /// No description provided for @noBookingRequestsMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les demandes de table apparaîtront ici.'**
+  String get noBookingRequestsMessage;
+
+  /// No description provided for @noUpcomingBookingsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune réservation à venir'**
+  String get noUpcomingBookingsTitle;
+
+  /// No description provided for @noUpcomingBookingsMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les réservations acceptées apparaîtront ici.'**
+  String get noUpcomingBookingsMessage;
+
+  /// No description provided for @noPastBookingsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune réservation passée'**
+  String get noPastBookingsTitle;
+
+  /// No description provided for @noPastBookingsMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les réservations passées, refusées ou annulées apparaîtront ici.'**
+  String get noPastBookingsMessage;
+
+  /// No description provided for @bookingAcceptedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservation acceptée'**
+  String get bookingAcceptedMessage;
+
+  /// No description provided for @bookingDeclinedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande refusée'**
+  String get bookingDeclinedMessage;
+
+  /// No description provided for @bookingCancelledMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservation annulée'**
+  String get bookingCancelledMessage;
+
+  /// No description provided for @declineBookingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser cette demande ?'**
+  String get declineBookingTitle;
+
+  /// No description provided for @declineBookingAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser la demande'**
+  String get declineBookingAction;
+
+  /// No description provided for @cancelBookingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler cette réservation ?'**
+  String get cancelBookingTitle;
+
+  /// No description provided for @cancelBookingAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la réservation'**
+  String get cancelBookingAction;
+
+  /// No description provided for @keepBookingAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Garder la réservation'**
+  String get keepBookingAction;
+
+  /// No description provided for @customerReadsReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client lira votre raison.'**
+  String get customerReadsReason;
+
+  /// No description provided for @fullyBookedReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous sommes complets'**
+  String get fullyBookedReason;
+
+  /// No description provided for @closedThatDayReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous serons fermés'**
+  String get closedThatDayReason;
+
+  /// No description provided for @callCustomerAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler le client'**
+  String get callCustomerAction;
+
+  /// No description provided for @bookingReceivedFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande reçue'**
+  String get bookingReceivedFact;
+
+  /// No description provided for @bookingDishesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plats choisis'**
+  String get bookingDishesTitle;
+
+  /// No description provided for @nothingPaidNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien n\'est payé d\'avance.'**
+  String get nothingPaidNotice;
+
+  /// No description provided for @estimatedTotalFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total estimé'**
+  String get estimatedTotalFact;
+
+  /// No description provided for @bookingSlotFullMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il ne reste pas assez de places à cette heure.'**
+  String get bookingSlotFullMessage;
+
+  /// No description provided for @bookingPassedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'heure de cette réservation est passée.'**
+  String get bookingPassedMessage;
+
+  /// No description provided for @reviewsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avis'**
+  String get reviewsTitle;
+
+  /// No description provided for @allReviewsTab.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get allReviewsTab;
+
+  /// No description provided for @unansweredReviewsTab.
+  ///
+  /// In fr, this message translates to:
+  /// **'À répondre'**
+  String get unansweredReviewsTab;
+
+  /// No description provided for @answeredReviewsTab.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répondus'**
+  String get answeredReviewsTab;
+
+  /// No description provided for @noReviewsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun avis ici'**
+  String get noReviewsTitle;
+
+  /// No description provided for @noReviewsMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les avis de vos clients apparaîtront ici.'**
+  String get noReviewsMessage;
+
+  /// No description provided for @replyAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répondre'**
+  String get replyAction;
+
+  /// No description provided for @editReplyAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la réponse'**
+  String get editReplyAction;
+
+  /// No description provided for @replyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répondre à {name}'**
+  String replyTitle(String name);
+
+  /// No description provided for @replyIsPublic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre réponse est publique.'**
+  String get replyIsPublic;
+
+  /// No description provided for @yourReplyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre réponse'**
+  String get yourReplyTitle;
+
+  /// No description provided for @publishReplyAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier la réponse'**
+  String get publishReplyAction;
+
+  /// No description provided for @replyPublishedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse publiée'**
+  String get replyPublishedMessage;
+
+  /// No description provided for @reviewRemovedLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retiré par Naddina'**
+  String get reviewRemovedLabel;
+
+  /// No description provided for @reviewReportedLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalé'**
+  String get reviewReportedLabel;
+
+  /// No description provided for @reviewHiddenMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Naddina a retiré cet avis.'**
+  String get reviewHiddenMessage;
+
+  /// No description provided for @reviewAlreadyReportedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà signalé cet avis.'**
+  String get reviewAlreadyReportedMessage;
 }
 
 class _AppLocalizationsDelegate

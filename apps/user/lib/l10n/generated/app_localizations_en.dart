@@ -1346,18 +1346,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String reviewCountLabel(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count reviews',
-      one: '1 review',
-      zero: 'No reviews',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get reviewFilterAll => 'All';
 
   @override
@@ -1371,83 +1359,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recentReviewsTitle => 'Recent reviews';
-
-  @override
-  String get reviewReplyTitle => 'Reply from the restaurant';
-
-  @override
-  String get reviewReportAction => 'Report';
-
-  @override
-  String get reviewReportTitle => 'Why are you reporting this review?';
-
-  @override
-  String get reviewReportCancel => 'Cancel';
-
-  @override
-  String get reviewReportSpam => 'Spam or advertising';
-
-  @override
-  String get reviewReportOffensive => 'Offensive or abusive';
-
-  @override
-  String get reviewReportFake => 'Not a real customer';
-
-  @override
-  String get reviewReportPrivacy => 'Shares private information';
-
-  @override
-  String get reviewReportOther => 'Something else';
-
-  @override
-  String get reviewReportDone => 'Thank you. We will look at this review.';
-
-  @override
-  String get relativeToday => 'Today';
-
-  @override
-  String relativeDaysAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count days ago',
-      one: '1 day ago',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String relativeWeeksAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count weeks ago',
-      one: '1 week ago',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String relativeMonthsAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count months ago',
-      one: '1 month ago',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String relativeYearsAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count years ago',
-      one: '1 year ago',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get ratingStatCaption => 'Reviews';
@@ -1491,24 +1402,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingOccasionLabel => 'Occasion';
 
   @override
-  String get occasionDinner => 'Dinner';
-
-  @override
-  String get occasionLunch => 'Lunch';
-
-  @override
-  String get occasionBirthday => 'Birthday';
-
-  @override
-  String get occasionAnniversary => 'Anniversary';
-
-  @override
-  String get occasionBusiness => 'Business';
-
-  @override
-  String get occasionOther => 'Other';
-
-  @override
   String get bookingNoteLabel => 'Special request';
 
   @override
@@ -1545,34 +1438,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bookingSentMessage =>
       'Request sent. The restaurant will answer soon.';
-
-  @override
-  String get bookingStatusPending => 'Awaiting answer';
-
-  @override
-  String get bookingStatusAccepted => 'Accepted';
-
-  @override
-  String get bookingStatusDeclined => 'Declined';
-
-  @override
-  String get bookingStatusCancelled => 'Cancelled';
-
-  @override
-  String bookingReasonLabel(String reason) {
-    return 'Reason: $reason';
-  }
-
-  @override
-  String bookingGuestsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count guests',
-      one: '1 guest',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get bookingCancelAction => 'Cancel booking';
@@ -1732,17 +1597,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookingDeletedMessage => 'Booking deleted';
-
-  @override
-  String bookingDishesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count dishes',
-      one: '1 dish',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get bookingErrorPassed => 'The time of this booking has passed.';

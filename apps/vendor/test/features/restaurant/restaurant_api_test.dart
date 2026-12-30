@@ -27,19 +27,6 @@ void main() {
     expect((figures.sales, figures.orders, figures.averageOrder), (cfa(72500), 18, cfa(4028)));
   });
 
-  test('a restaurant without a review has no rating', () async {
-    final figures = ApiDayFiguresRepository(server.client);
-    server.nextResponse = {
-      'summary': {'average': 0.0, 'count': 0},
-    };
-    expect(await figures.averageRating(), isNull);
-    server.nextResponse = {
-      'summary': {'average': 4.6, 'count': 12},
-    };
-    expect(await figures.averageRating(), 4.6);
-    expect(server.path, '/api/v1/vendor/reviews');
-  });
-
   group('the profile', () {
     late ApiBusinessProfileRepository profiles;
 

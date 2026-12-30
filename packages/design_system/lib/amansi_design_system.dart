@@ -64,6 +64,7 @@ export 'src/layout/amansi_help_contact.dart';
 export 'src/layout/amansi_help_sheet.dart';
 export 'src/layout/amansi_system_bar_inset.dart';
 export 'src/layout/amansi_text_scale_guard.dart';
+export 'src/layout/amansi_row_trailing.dart';
 export 'src/document/amansi_document.dart';
 export 'src/progress/amansi_progress_step_state.dart';
 export 'src/progress/amansi_progress_step.dart';

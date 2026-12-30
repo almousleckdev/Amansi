@@ -1362,18 +1362,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String reviewCountLabel(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count avis',
-      one: '1 avis',
-      zero: 'Aucun avis',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get reviewFilterAll => 'Tous';
 
   @override
@@ -1387,77 +1375,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recentReviewsTitle => 'Avis récents';
-
-  @override
-  String get reviewReplyTitle => 'Réponse du restaurant';
-
-  @override
-  String get reviewReportAction => 'Signaler';
-
-  @override
-  String get reviewReportTitle => 'Pourquoi signalez-vous cet avis ?';
-
-  @override
-  String get reviewReportCancel => 'Annuler';
-
-  @override
-  String get reviewReportSpam => 'Spam ou publicité';
-
-  @override
-  String get reviewReportOffensive => 'Offensant ou abusif';
-
-  @override
-  String get reviewReportFake => 'Pas un vrai client';
-
-  @override
-  String get reviewReportPrivacy => 'Partage des informations privées';
-
-  @override
-  String get reviewReportOther => 'Autre chose';
-
-  @override
-  String get reviewReportDone => 'Merci. Nous allons examiner cet avis.';
-
-  @override
-  String get relativeToday => 'Aujourd\'hui';
-
-  @override
-  String relativeDaysAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Il y a $count jours',
-      one: 'Il y a 1 jour',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String relativeWeeksAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Il y a $count semaines',
-      one: 'Il y a 1 semaine',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String relativeMonthsAgo(int count) {
-    return 'Il y a $count mois';
-  }
-
-  @override
-  String relativeYearsAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Il y a $count ans',
-      one: 'Il y a 1 an',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get ratingStatCaption => 'Avis';
@@ -1501,24 +1418,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bookingOccasionLabel => 'Occasion';
 
   @override
-  String get occasionDinner => 'Dîner';
-
-  @override
-  String get occasionLunch => 'Déjeuner';
-
-  @override
-  String get occasionBirthday => 'Anniversaire';
-
-  @override
-  String get occasionAnniversary => 'Anniversaire de mariage';
-
-  @override
-  String get occasionBusiness => 'Affaires';
-
-  @override
-  String get occasionOther => 'Autre';
-
-  @override
   String get bookingNoteLabel => 'Demande particulière';
 
   @override
@@ -1555,34 +1454,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get bookingSentMessage =>
       'Demande envoyée. Le restaurant vous répondra bientôt.';
-
-  @override
-  String get bookingStatusPending => 'En attente de réponse';
-
-  @override
-  String get bookingStatusAccepted => 'Acceptée';
-
-  @override
-  String get bookingStatusDeclined => 'Refusée';
-
-  @override
-  String get bookingStatusCancelled => 'Annulée';
-
-  @override
-  String bookingReasonLabel(String reason) {
-    return 'Motif : $reason';
-  }
-
-  @override
-  String bookingGuestsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count personnes',
-      one: '1 personne',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get bookingCancelAction => 'Annuler la réservation';
@@ -1742,17 +1613,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bookingDeletedMessage => 'Réservation supprimée';
-
-  @override
-  String bookingDishesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count plats',
-      one: '1 plat',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get bookingErrorPassed => 'L\'heure de cette réservation est passée.';
