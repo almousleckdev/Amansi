@@ -38,7 +38,7 @@ class _CupertinoSheet extends StatelessWidget {
     final maxHeight = MediaQuery.sizeOf(context).height * 0.9;
     return CupertinoPopupSurface(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxHeight),
+        constraints: BoxConstraints(minWidth: double.infinity, maxHeight: maxHeight),
         child: DefaultTextStyle(
           style: CupertinoTheme.of(context).textTheme.textStyle,
           child: ColoredBox(

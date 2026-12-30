@@ -1032,6 +1032,7 @@ Emails that cannot be sent held up notifications (2026-12-30, in the working tre
 - Consequence in the code: each email waited 10 seconds on a background worker shared with orders, deliveries and notifications, inside a database transaction, and was tried again every minute. Enough waiting emails stop every notification.
 - Fix: `VendorEmailListener` runs on its own two workers (`emailTaskExecutor`) and holds no transaction. A failed email is still kept and tried again every minute.
 - Evidence: `StuckEmailIntegrationTests` failed before and passes after. Full backend suite: 2,774 passed.
+- Seen in the production log of 2026-12-30 15:40: the failing emails now run on `email-1` and `email-2`. The emails themselves still fail, and will until the hosting plan opens SMTP or the backend sends them through an HTTPS email service (decision open).
 - Not known: whether this explains the restaurant notifications reported missing the same day. That needs the `push` lines of the production log.
 
 Registration forms of restaurants and riders (2026-12-30, in the working tree):
@@ -1048,6 +1049,13 @@ Registration forms of restaurants and riders (2026-12-30, in the working tree):
 | `cd apps/rider && flutter test` | 424 passed |
 | `cd apps/user && flutter test` | 999 passed |
 | `flutter analyze` in the five | no issues |
+
+Logging out, shared by the three apps (2026-12-30, in the working tree):
+
+- Each app had its own version, with no time limit. A push or network call that never answered kept the person signed in, and in the restaurant app a failed push step skipped the server logout.
+- Fix: `endSession` in `packages/network` gives each step 5 seconds, always tells the server, and always clears the phone. `SignOutButton` and `confirmSignOut` in `packages/sign_in` replace the copies.
+- If the server cannot be reached, the phone forgets the session but the server keeps it until it expires, as before.
+- Evidence: `end_session_test.dart` and `sign_out_button_test.dart`, with the suites of the three apps.
 
 An expired session still replaces the customer's lists with the way to log in again (`async_value_when_keeping_data.dart`).
 

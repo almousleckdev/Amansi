@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/external_actions_provider.dart';
-import '../../../../core/widgets/menu_row.dart';
 import '../../../../core/widgets/rider_page.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/feedback_kind.dart';
@@ -41,61 +40,61 @@ class SupportScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: AmansiSpacing.s),
         children: [
-          MenuRow(
+          AmansiMenuRow(
             icon: AmansiIcons.help,
             title: l10n.faqTitle,
             subtitle: l10n.faqSubtitle,
             onTap: () => _open(context, const FaqScreen()),
           ),
-          MenuRow(
+          AmansiMenuRow(
             icon: AmansiIcons.phone,
             title: l10n.contactSupportTitle,
             subtitle: l10n.contactSupportSubtitle,
             onTap: () => _callSupport(context, ref),
           ),
-          MenuRow(
+          AmansiMenuRow(
             icon: AmansiIcons.deliveries,
             title: l10n.issueDeliveryTitle,
             subtitle: l10n.issueDeliverySubtitle,
             onTap: () => _open(context, const ReportIssueScreen(category: SupportCategory.deliveryIssue)),
           ),
-          MenuRow(
+          AmansiMenuRow(
             icon: AmansiIcons.profile,
             title: l10n.issueCustomerTitle,
             subtitle: l10n.issueCustomerSubtitle,
             onTap: () => _open(context, const ReportIssueScreen(category: SupportCategory.customerIssue)),
           ),
-          MenuRow(
+          AmansiMenuRow(
             icon: AmansiIcons.restaurant,
             title: l10n.issueRestaurantTitle,
             subtitle: l10n.issueRestaurantSubtitle,
             onTap: () => _open(context, const ReportIssueScreen(category: SupportCategory.restaurantIssue)),
           ),
-          MenuRow(
+          AmansiMenuRow(
             icon: AmansiIcons.rider,
             title: l10n.accidentTitle,
             subtitle: l10n.accidentSubtitle,
             onTap: () => _open(context, const EmergencyScreen()),
           ),
-          MenuRow(
+          AmansiMenuRow(
             icon: AmansiIcons.cart,
             title: l10n.lostOrderTitle,
             subtitle: l10n.lostOrderSubtitle,
             onTap: () => _open(context, const ReportIssueScreen(category: SupportCategory.lostOrder)),
           ),
-          MenuRow(
+          AmansiMenuRow(
             icon: AmansiIcons.help,
             title: l10n.feedbackIssueTitle,
             subtitle: l10n.feedbackIssueSubtitle,
             onTap: () => _open(context, const FeedbackScreen(kind: FeedbackKind.issue)),
           ),
-          MenuRow(
+          AmansiMenuRow(
             icon: AmansiIcons.help,
             title: l10n.feedbackImprovementTitle,
             subtitle: l10n.feedbackImprovementSubtitle,
             onTap: () => _open(context, const FeedbackScreen(kind: FeedbackKind.improvement)),
           ),
-          MenuRow(
+          AmansiMenuRow(
             icon: AmansiIcons.help,
             title: l10n.feedbackReviewTitle,
             subtitle: l10n.feedbackReviewSubtitle,

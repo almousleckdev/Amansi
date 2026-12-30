@@ -78,9 +78,10 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> {
 
   Future<void> _leave() async {
     final token = ref.read(riderOnboardingProvider).onboardingToken;
-    final store = ref.read(authTokenStoreProvider);
-    if (token != null) await ref.read(applicantPushRegistrationProvider(token)).stop();
-    await store.clear();
+    await endSession(
+      tokens: ref.read(authTokenStoreProvider),
+      stopAlerts: token == null ? null : ref.read(applicantPushRegistrationProvider(token)).stop,
+    );
     if (mounted) _returnToStart();
   }
 
@@ -94,19 +95,6 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> {
         context,
       ).push(MaterialPageRoute<void>(builder: (_) => RiderApplicationScreen(token: token, correcting: true))),
     );
-  }
-
-  Future<void> _logout() async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showAmansiConfirmationDialog(
-      context: context,
-      title: l10n.logoutConfirmTitle,
-      content: l10n.logoutConfirmMessage,
-      confirmText: l10n.logoutAction,
-      cancelText: l10n.cancelAction,
-      isDestructive: true,
-    );
-    if (confirmed && mounted) await _leave();
   }
 
   Future<void> _deleteAccount() async {
@@ -144,7 +132,7 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> {
         AmansiButton(label: l10n.resubmitFixApplicationAction, onPressed: () => _fixApplication(token))
       else if (!_decided.contains(onboarding.accountStatus))
         AmansiButton(label: l10n.onbCheckStatusAction, loading: _checking, onPressed: () => _refresh(asked: true)),
-      AmansiButton(label: l10n.logoutAction, secondary: true, onPressed: _logout),
+      SignOutButton(onSignOut: _leave),
       AmansiButton(
         label: l10n.deleteAccountAction,
         secondary: true,

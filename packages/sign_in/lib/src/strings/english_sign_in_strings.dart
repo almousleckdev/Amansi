@@ -75,4 +75,12 @@ class EnglishSignInStrings extends SignInStrings {
   String get consentEnd => '.';
   @override
   String get consentRequired => 'Please agree to the terms first';
+  @override
+  String get signOut => 'Log out';
+  @override
+  String get signOutTitle => 'Log out?';
+  @override
+  String get signOutQuestion => 'Are you sure you want to log out?';
+  @override
+  String get cancel => 'Cancel';
 }

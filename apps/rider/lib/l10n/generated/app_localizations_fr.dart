@@ -727,15 +727,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get termsTitle => 'Conditions d\'utilisation';
 
   @override
-  String get logoutAction => 'Se déconnecter';
-
-  @override
-  String get logoutConfirmTitle => 'Se déconnecter ?';
-
-  @override
-  String get logoutConfirmMessage => 'Voulez-vous vraiment vous déconnecter ?';
-
-  @override
   String get deleteAccountAction => 'Supprimer le compte';
 
   @override

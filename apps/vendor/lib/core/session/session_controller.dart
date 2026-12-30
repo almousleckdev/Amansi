@@ -19,19 +19,12 @@ class SessionController extends AsyncNotifier<SessionState> {
   }
 
   Future<void> signOut() async {
-    final store = ref.read(authTokenStoreProvider);
-    final accessToken = await store.readAccessToken();
-    try {
-      if (accessToken != null) {
-        await ref.read(pushRegistrationProvider).stop();
-        await ref.read(vendorAuthRepositoryProvider).logout(accessToken);
-      }
-    } on ApiException {
-      return;
-    } finally {
-      await store.clear();
-      expire();
-    }
+    await endSession(
+      tokens: ref.read(authTokenStoreProvider),
+      stopAlerts: ref.read(pushRegistrationProvider).stop,
+      logOut: ref.read(vendorAuthRepositoryProvider).logout,
+    );
+    expire();
   }
 
   void expire() => state = const AsyncData(SessionState.signedOut);

@@ -10,31 +10,14 @@ import '../../../../core/session/session_restarter_provider.dart';
 import '../../data/customer_profile_dto.dart';
 import '../providers/customer_profile_provider.dart';
 
-Future<void> confirmAndLogOut(BuildContext context, WidgetRef ref) async {
-  final l10n = AppLocalizations.of(context);
-  final confirmed = await showAmansiConfirmationDialog(
-    context: context,
-    title: l10n.logOutConfirmTitle,
-    content: l10n.logOutConfirmContent,
-    confirmText: l10n.logOutAction,
-    cancelText: l10n.cancelAction,
-    isDestructive: true,
+Future<void> logOut(WidgetRef ref) async {
+  final session = ref.read(sessionRestarterProvider);
+  await endSession(
+    tokens: ref.read(authTokenStoreProvider),
+    stopAlerts: ref.read(pushRegistrationProvider).stop,
+    logOut: ref.read(userAuthRepositoryProvider).logout,
   );
-  if (!confirmed) return;
-  await ref.read(pushRegistrationProvider).stop();
-  await _endServerSession(ref);
-  await ref.read(authTokenStoreProvider).clear();
-  ref.read(sessionRestarterProvider).restart();
-}
-
-Future<void> _endServerSession(WidgetRef ref) async {
-  final accessToken = await ref.read(authTokenStoreProvider).readAccessToken();
-  if (accessToken == null) return;
-  try {
-    await ref.read(userAuthRepositoryProvider).logout(accessToken);
-  } on ApiException catch (_) {
-    return;
-  }
+  session.restart();
 }
 
 Future<void> confirmAndDeleteAccount(BuildContext context, WidgetRef ref) async {

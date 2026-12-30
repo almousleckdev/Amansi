@@ -12,6 +12,7 @@ Future<void> showSignInHelp(
   bool contactOnly = false,
 }) => showAmansiModalSheet<void>(
   context: context,
+  backgroundColor: AmansiColors.surface,
   builder: (_) => SignInHelpSheet(
     supportPhone: supportPhone,
     supportEmail: supportEmail,

@@ -260,13 +260,13 @@ void main() {
     final restartsBefore = appSessionRestarter.generation;
     final l10n = await _pumpProfile(tester);
 
-    final logOut = find.widgetWithText(AmansiButton, l10n.logOutAction);
+    final logOut = find.widgetWithText(AmansiButton, 'Log out');
     expect(logOut, findsOneWidget);
     expect(tester.getTopLeft(logOut).dy, greaterThan(tester.getBottomLeft(find.text(l10n.partnerUpTitle)).dy));
 
     await tester.tap(logOut);
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.logOutAction).last);
+    await tester.tap(find.text('Log out').last);
     await tester.pumpAndSettle();
 
     expect(appSessionRestarter.generation, restartsBefore + 1);
@@ -275,7 +275,7 @@ void main() {
   testWidgets('declining the log out confirmation stays on the profile', (tester) async {
     final l10n = await _pumpProfile(tester);
 
-    await tester.tap(find.widgetWithText(AmansiButton, l10n.logOutAction));
+    await tester.tap(find.widgetWithText(AmansiButton, 'Log out'));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.cancelAction));
     await tester.pumpAndSettle();

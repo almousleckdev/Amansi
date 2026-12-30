@@ -122,15 +122,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactAction => 'Contact Naddina';
 
   @override
-  String get logoutAction => 'Log out';
-
-  @override
-  String get logoutConfirmTitle => 'Log out?';
-
-  @override
-  String get logoutConfirmMessage => 'Are you sure you want to log out?';
-
-  @override
   String get cancelAction => 'Cancel';
 
   @override

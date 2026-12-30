@@ -4,6 +4,7 @@ export 'src/api_error_kind.dart';
 export 'src/api_exception.dart';
 export 'src/auth_interceptor.dart';
 export 'src/auth_token_store.dart';
+export 'src/end_session.dart';
 export 'src/session_expired_marker.dart';
 export 'src/session_state.dart';
 export 'src/strings/api_error_strings.dart';

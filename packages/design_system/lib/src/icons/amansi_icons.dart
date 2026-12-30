@@ -23,6 +23,7 @@ class AmansiIcons {
   static const chat = AmansiIconData(Icons.chat_bubble_outline);
   static const favoriteFilled = AmansiIconData(Icons.favorite);
   static const send = AmansiIconData(Icons.send_rounded);
+  static const mail = AmansiIconData(Icons.mail_outline);
   static const attach = AmansiIconData(Icons.add_photo_alternate_outlined);
   static const gift = AmansiIconData(Icons.card_giftcard_outlined);
   static const language = AmansiIconData(Icons.language_outlined);
@@ -90,7 +91,7 @@ class AmansiIcons {
 
   static const all = <AmansiIconData>[
     home, explore, orders, profile, settings, chevronRight, error, warning, close, add, back, search, edit, help, history,
-    favorite, favoriteFilled, chat, send, attach, gift, language, support, review, place, locationOn, locationOff, myLocation, camera,
+    favorite, favoriteFilled, chat, send, mail, attach, gift, language, support, review, place, locationOn, locationOff, myLocation, camera,
     photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, bicycle, car, idCard, health, partner, delete, share, phone, directions, calendar, time, guests, check, card, mobileMoney, note, info, cart, star, starOutline, notifications, deliveries, wallet, logout, shield, chevronUp, chevronDown, chart, refresh, microphone, microphoneOff, speaker, endCall, outgoingCall, incomingCall, missedCall, play, pause,
   ];
 }

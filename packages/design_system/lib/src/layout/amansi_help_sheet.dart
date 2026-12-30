@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../adaptive/amansi_button.dart';
+import '../cards/amansi_menu_row.dart';
 import '../tokens/amansi_colors.dart';
 import '../tokens/amansi_spacing.dart';
 import 'amansi_help_action.dart';
+import 'amansi_help_contact.dart';
 
 class AmansiHelpSheet extends StatelessWidget {
   const AmansiHelpSheet({
@@ -18,7 +20,7 @@ class AmansiHelpSheet extends StatelessWidget {
   final String title;
   final List<String> tips;
   final String? contactTitle;
-  final List<AmansiHelpAction> contacts;
+  final List<AmansiHelpContact> contacts;
   final AmansiHelpAction? shortcut;
 
   Widget _tip(String text) {
@@ -52,7 +54,7 @@ class AmansiHelpSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-          const SizedBox(height: AmansiSpacing.m),
+          if (tips.isNotEmpty) const SizedBox(height: AmansiSpacing.m),
           ...tips.map(_tip),
           if (shortcut != null) ...[
             const SizedBox(height: AmansiSpacing.xs),
@@ -62,10 +64,9 @@ class AmansiHelpSheet extends StatelessWidget {
             const SizedBox(height: AmansiSpacing.m),
             Text(contactTitle, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
           ],
-          for (final (index, contact) in contacts.indexed) ...[
-            const SizedBox(height: AmansiSpacing.s),
-            AmansiButton(label: contact.label, secondary: index > 0, onPressed: contact.onPressed),
-          ],
+          const SizedBox(height: AmansiSpacing.xs),
+          for (final contact in contacts)
+            AmansiMenuRow(icon: contact.icon, title: contact.label, subtitle: contact.detail, onTap: contact.onPressed),
         ],
       ),
     );

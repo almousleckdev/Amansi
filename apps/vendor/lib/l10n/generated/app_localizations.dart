@@ -290,24 +290,6 @@ abstract class AppLocalizations {
   /// **'Contacter Naddina'**
   String get contactAction;
 
-  /// No description provided for @logoutAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'Se déconnecter'**
-  String get logoutAction;
-
-  /// No description provided for @logoutConfirmTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Se déconnecter ?'**
-  String get logoutConfirmTitle;
-
-  /// No description provided for @logoutConfirmMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Voulez-vous vraiment vous déconnecter ?'**
-  String get logoutConfirmMessage;
-
   /// No description provided for @cancelAction.
   ///
   /// In fr, this message translates to:

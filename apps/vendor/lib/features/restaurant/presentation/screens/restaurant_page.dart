@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,7 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/vendor_tab.dart';
 import '../../../../app/vendor_tab_provider.dart';
 import '../../../../core/network/api_error_retry.dart';
-import '../../../../core/session/sign_out_button.dart';
+import '../../../../core/session/session_controller.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../account/data/vendor_account.dart';
 import '../../../account/data/vendor_permission.dart';
@@ -111,7 +112,7 @@ class _RestaurantPageState extends ConsumerState<RestaurantPage> with PeriodicRe
                     ],
                   ),
                   const SizedBox(height: AmansiSpacing.l),
-                  const SignOutButton(),
+                  SignOutButton(onSignOut: ref.read(sessionProvider.notifier).signOut),
                 ],
               ),
             ),

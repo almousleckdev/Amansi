@@ -76,4 +76,12 @@ class FrenchSignInStrings extends SignInStrings {
   String get consentEnd => '.';
   @override
   String get consentRequired => "Veuillez d'abord accepter les conditions";
+  @override
+  String get signOut => 'Se déconnecter';
+  @override
+  String get signOutTitle => 'Se déconnecter ?';
+  @override
+  String get signOutQuestion => 'Voulez-vous vraiment vous déconnecter ?';
+  @override
+  String get cancel => 'Annuler';
 }

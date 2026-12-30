@@ -217,10 +217,9 @@ void main() {
     await tester.pumpWidget(_harness(repository));
     await tester.pumpAndSettle();
 
-    final l10n = AppLocalizations.of(tester.element(find.byType(MyAccountScreen)));
-    await tester.tap(find.widgetWithText(AmansiButton, l10n.logOutAction));
+    await tester.tap(find.widgetWithText(AmansiButton, 'Log out'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.logOutAction).last);
+    await tester.tap(find.text('Log out').last);
     await tester.pumpAndSettle();
 
     expect(appSessionRestarter.generation, restartsBefore + 1);
@@ -232,10 +231,9 @@ void main() {
     await tester.pumpWidget(_harness(FakeCustomerProfileRepository(), pushGateway: gateway, pushApi: api));
     await tester.pumpAndSettle();
 
-    final l10n = AppLocalizations.of(tester.element(find.byType(MyAccountScreen)));
-    await tester.tap(find.widgetWithText(AmansiButton, l10n.logOutAction));
+    await tester.tap(find.widgetWithText(AmansiButton, 'Log out'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.logOutAction).last);
+    await tester.tap(find.text('Log out').last);
     await tester.pumpAndSettle();
 
     expect(api.calls, ['unregister']);

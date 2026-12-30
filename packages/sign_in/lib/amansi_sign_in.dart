@@ -1,4 +1,5 @@
 export 'src/code_sign_in_layout.dart';
+export 'src/confirm_sign_out.dart';
 export 'src/legal_consent_row.dart';
 export 'src/new_password_layout.dart';
 export 'src/open_link_or_explain.dart';
@@ -7,5 +8,6 @@ export 'src/phone_sign_in_layout.dart';
 export 'src/show_sign_in_help.dart';
 export 'src/sign_in_consent_controller.dart';
 export 'src/sign_in_help_sheet.dart';
+export 'src/sign_out_button.dart';
 export 'src/strings/sign_in_strings.dart';
 export 'src/app_links.dart';

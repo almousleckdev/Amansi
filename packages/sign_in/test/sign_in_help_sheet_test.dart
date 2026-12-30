@@ -80,4 +80,14 @@ void main() {
     expect(find.text('Un problème pour vous connecter ?'), findsNothing);
     expect(find.text('Écrire sur WhatsApp'), findsOneWidget);
   });
+
+  testWidgets('the contact sheet fills the width and shows the number and the address', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await open(tester, succeeds: true, contactOnly: true);
+
+    expect(tester.getSize(find.byType(SignInHelpSheet)).width, tester.getSize(find.byType(MaterialApp)).width);
+    expect(find.text('+22370000001'), findsNWidgets(2));
+    expect(find.text('aide@example.com'), findsOneWidget);
+  }, variant: const TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.android}));
 }

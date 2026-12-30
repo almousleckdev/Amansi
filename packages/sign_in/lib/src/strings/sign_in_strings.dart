@@ -45,4 +45,8 @@ abstract class SignInStrings {
   String get privacy;
   String get consentEnd;
   String get consentRequired;
+  String get signOut;
+  String get signOutTitle;
+  String get signOutQuestion;
+  String get cancel;
 }

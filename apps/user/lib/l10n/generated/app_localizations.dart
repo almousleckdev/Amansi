@@ -920,24 +920,6 @@ abstract class AppLocalizations {
   /// **'Impossible d\'ouvrir le lien.'**
   String get linkOpenFailedMessage;
 
-  /// No description provided for @logOutAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'Se déconnecter'**
-  String get logOutAction;
-
-  /// No description provided for @logOutConfirmTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Se déconnecter ?'**
-  String get logOutConfirmTitle;
-
-  /// No description provided for @logOutConfirmContent.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous devrez vous reconnecter pour passer des commandes.'**
-  String get logOutConfirmContent;
-
   /// No description provided for @myFeaturesTitle.
   ///
   /// In fr, this message translates to:
