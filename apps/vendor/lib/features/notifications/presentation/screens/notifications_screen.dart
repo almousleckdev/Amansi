@@ -12,7 +12,9 @@ import '../../../../core/providers/network_providers.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../orders/presentation/open_order_details.dart';
 import '../../data/notification_dto.dart';
+import '../../../account/presentation/vendor_account_provider.dart';
 import '../notification_content.dart';
+import '../notification_destination.dart';
 import '../providers/notification_list_controller.dart';
 import 'notification_detail_screen.dart';
 
@@ -29,9 +31,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> with 
       unawaited(run(() => _openOrder(orderId)));
       return;
     }
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => NotificationDetailScreen(notification: notification)));
+    final destination = notificationDestination(notification.type, ref.read(vendorAccountProvider).valueOrNull);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => destination ?? NotificationDetailScreen(notification: notification)),
+    );
   }
 
   Future<void> _openOrder(String orderId) async {

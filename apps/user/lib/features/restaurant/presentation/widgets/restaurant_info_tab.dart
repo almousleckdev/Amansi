@@ -1,10 +1,10 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_external_links/amansi_external_links.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/external_actions_provider.dart';
-import '../../../../core/time/operating_time.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../home/data/storefront_location_dto.dart';
 import '../../../home/data/storefront_status.dart';

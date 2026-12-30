@@ -1,4 +1,5 @@
 import '../../../user_auth/presentation/guest/require_sign_in.dart';
+import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +9,6 @@ import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../profile/presentation/providers/customer_profile_provider.dart';
 import '../../../restaurant/data/restaurant_menu_dto.dart';
-import '../../data/booking_dto.dart';
 import '../booking_error_message.dart';
 import '../providers/booking_providers.dart';
 import '../screens/booking_form_screen.dart';

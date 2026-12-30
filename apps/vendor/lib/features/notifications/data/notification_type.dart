@@ -40,6 +40,8 @@ enum NotificationType {
     orderUnanswered,
   }.contains(this);
 
+  bool get isAboutABooking => const {bookingRequested, bookingChanged, bookingCancelled}.contains(this);
+
   bool get changesTheAccount => const {
     subscriptionLapsed,
     subscriptionPaid,

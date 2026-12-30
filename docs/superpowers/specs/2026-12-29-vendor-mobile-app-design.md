@@ -52,7 +52,7 @@ Each step is one pull request or more, about 400 changed lines at most, with its
 | 7 | Menu (built, awaiting review) | List, available switch (decision 3, backend and app), add and edit a dish, photos, options. See "Menu" below |
 | 8 | Restaurant (built, approved for release 2026-12-30) | Today's figures, pause, opening hours, profile, team. See "Restaurant" below |
 | 9 | Messages (built, awaiting review) | `packages/chat` with the restaurant role. See "Messages" below |
-| 10 | Bookings and reviews | Answer requests, read and reply |
+| 10 | Bookings and reviews (built, awaiting review) | Answer requests, read and reply. See "Bookings and reviews" below |
 | 11 | Money | Sales, earnings, payments, subscription, all read-only |
 | 12 | Promotions, deliveries, settings | The remaining items of the Restaurant tab |
 
@@ -109,6 +109,16 @@ After step 5 the app is already useful to a restaurant, and can be tried on real
 - **Unread.** Counted on the Messages tab and, with the notifications, on the app icon.
 - **Alerts.** One alert per message while the app is open, none for the conversation being read. Touching it opens the conversation.
 - **No calls.** Voice calls are between customer and rider only.
+
+## Bookings and reviews
+
+Shared with the customer app through `packages/bookings` and `packages/reviews`. No backend change.
+
+- **Where.** Two tiles in the Restaurant tab. "Réservations" shows the number of requests waiting.
+- **Requests.** Accept, or refuse with a reason the customer reads. An accepted booking is cancelled from its details, also with a reason. No button once the time has passed.
+- **Seats.** The server decides whether enough seats are left; a refusal is explained. The number of seats is set on the web.
+- **Reviews.** All, to answer, answered. Owner and managers publish or correct one public reply, and report a review once. Staff read only. A review removed by Naddina shows it and cannot be answered.
+- **Alerts.** Touching a booking or review notification opens the right list, which also refreshes when one arrives.
 
 ## Not included
 

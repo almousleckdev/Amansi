@@ -21,6 +21,8 @@ class AmansiReasonSheet extends StatefulWidget {
     this.otherReason,
     this.dismissLabel,
     this.onDismiss,
+    this.initialText = '',
+    this.submitColor = AmansiColors.danger,
   });
 
   final String title;
@@ -32,6 +34,8 @@ class AmansiReasonSheet extends StatefulWidget {
   final String? dismissLabel;
   final VoidCallback? onDismiss;
   final int maxLength;
+  final String initialText;
+  final Color submitColor;
   final Future<String?> Function(String reason) onSubmit;
 
   @override
@@ -41,7 +45,7 @@ class AmansiReasonSheet extends StatefulWidget {
 class _AmansiReasonSheetState extends State<AmansiReasonSheet> {
   static const _separator = '. ';
 
-  final _controller = TextEditingController();
+  late final _controller = TextEditingController(text: widget.initialText);
   String? _chosen;
   String? _error;
   bool _submitting = false;
@@ -133,7 +137,7 @@ class _AmansiReasonSheetState extends State<AmansiReasonSheet> {
             child: AmansiButton(
               label: widget.submitLabel,
               loading: _submitting,
-              backgroundColor: AmansiColors.danger,
+              backgroundColor: widget.submitColor,
               onPressed: _complete ? _submit : null,
             ),
           ),

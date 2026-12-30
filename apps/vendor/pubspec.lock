@@ -16,6 +16,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  amansi_bookings:
+    dependency: "direct main"
+    description:
+      path: "../../packages/bookings"
+      relative: true
+    source: path
+    version: "0.1.0"
   amansi_chat:
     dependency: "direct main"
     description:
@@ -76,6 +83,13 @@ packages:
     dependency: "direct dev"
     description:
       path: "../../packages/realtime"
+      relative: true
+    source: path
+    version: "0.1.0"
+  amansi_reviews:
+    dependency: "direct main"
+    description:
+      path: "../../packages/reviews"
       relative: true
     source: path
     version: "0.1.0"

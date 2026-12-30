@@ -1,3 +1,4 @@
+import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/cupertino.dart';
@@ -6,9 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
-import 'package:user_app/features/booking/data/booking_status.dart';
-import 'package:user_app/features/booking/data/booking_item_dto.dart';
-import 'package:user_app/features/booking/data/booking_dto.dart';
 import 'package:user_app/features/booking/presentation/screens/booking_form_screen.dart';
 import 'package:user_app/features/booking/presentation/widgets/booking_tab.dart';
 import 'package:user_app/features/profile/data/customer_profile_dto.dart';
@@ -124,9 +122,9 @@ void main() {
 
     expect(find.text(l10n.bookingUpcomingTitle), findsOneWidget);
     expect(find.text(l10n.bookingPastTitle), findsOneWidget);
-    expect(find.text(l10n.bookingStatusAccepted), findsOneWidget);
-    expect(find.text(l10n.bookingStatusDeclined), findsOneWidget);
-    expect(find.text(l10n.bookingReasonLabel('Complet ce soir')), findsOneWidget);
+    expect(find.text('Acceptée'), findsOneWidget);
+    expect(find.text('Refusée'), findsOneWidget);
+    expect(find.text('Motif : Complet ce soir'), findsOneWidget);
   });
 
   testWidgets('shows no list headings when there are no bookings', (tester) async {
@@ -337,7 +335,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repository.deleted, ['b-1']);
-      expect(find.text(l10n.bookingStatusCancelled), findsNothing);
+      expect(find.text('Annulée'), findsNothing);
       expect(find.text(l10n.bookingDeletedMessage), findsOneWidget);
     });
 
@@ -352,7 +350,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repository.deleted, isEmpty);
-      expect(find.text(l10n.bookingStatusCancelled), findsOneWidget);
+      expect(find.text('Annulée'), findsOneWidget);
     });
 
     testWidgets('shows a message when the booking can no longer be deleted', (tester) async {
@@ -368,7 +366,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(l10n.bookingDeletedMessage), findsNothing);
-      expect(find.text(l10n.bookingStatusCancelled), findsOneWidget);
+      expect(find.text('Annulée'), findsOneWidget);
     });
 
     testWidgets('uses a Cupertino dialog on iOS', (tester) async {

@@ -1,5 +1,4 @@
-import 'rating_summary_dto.dart';
-import 'review_dto.dart';
+import 'package:amansi_reviews/amansi_reviews.dart';
 
 class LocationReviewsDto {
   const LocationReviewsDto({required this.summary, required this.items, required this.total});

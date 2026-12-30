@@ -1,11 +1,9 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_reviews/amansi_reviews.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../l10n/generated/app_localizations.dart';
 import '../../../orders/data/order_review_dto.dart';
-import '../relative_time.dart';
 import 'my_review_rider_section.dart';
-import 'review_photo_strip.dart';
 
 class MyReviewCard extends StatelessWidget {
   const MyReviewCard({super.key, required this.review, required this.now});
@@ -15,7 +13,6 @@ class MyReviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final comment = review.comment;
     final createdAt = review.createdAt;
     return Container(
@@ -54,7 +51,7 @@ class MyReviewCard extends StatelessWidget {
               ),
               if (createdAt != null)
                 Text(
-                  describeRelativeTime(l10n, createdAt, now),
+                  ReviewStrings.of(context).age(createdAt, now),
                   style: const TextStyle(color: AmansiColors.textMuted, fontSize: 12),
                 ),
             ],

@@ -1,8 +1,7 @@
+import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_network/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/features/booking/data/occasion.dart';
-import 'package:user_app/features/booking/data/booking_status.dart';
 import 'package:user_app/features/booking/data/booking_repository.dart';
 import 'package:user_app/features/booking/data/new_booking_item.dart';
 import 'package:user_app/features/booking/data/booking_details.dart';

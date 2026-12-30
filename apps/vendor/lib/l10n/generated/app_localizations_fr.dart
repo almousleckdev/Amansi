@@ -1387,4 +1387,146 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get chatUnavailableMessage =>
       'Cette conversation n\'est pas disponible pour le moment.';
+
+  @override
+  String get bookingsTitle => 'Réservations';
+
+  @override
+  String get bookingTitle => 'Réservation';
+
+  @override
+  String get bookingRequestsTab => 'Demandes';
+
+  @override
+  String get upcomingBookingsTab => 'À venir';
+
+  @override
+  String get noBookingRequestsTitle => 'Aucune demande';
+
+  @override
+  String get noBookingRequestsMessage =>
+      'Les demandes de table apparaîtront ici.';
+
+  @override
+  String get noUpcomingBookingsTitle => 'Aucune réservation à venir';
+
+  @override
+  String get noUpcomingBookingsMessage =>
+      'Les réservations acceptées apparaîtront ici.';
+
+  @override
+  String get noPastBookingsTitle => 'Aucune réservation passée';
+
+  @override
+  String get noPastBookingsMessage =>
+      'Les réservations passées, refusées ou annulées apparaîtront ici.';
+
+  @override
+  String get bookingAcceptedMessage => 'Réservation acceptée';
+
+  @override
+  String get bookingDeclinedMessage => 'Demande refusée';
+
+  @override
+  String get bookingCancelledMessage => 'Réservation annulée';
+
+  @override
+  String get declineBookingTitle => 'Refuser cette demande ?';
+
+  @override
+  String get declineBookingAction => 'Refuser la demande';
+
+  @override
+  String get cancelBookingTitle => 'Annuler cette réservation ?';
+
+  @override
+  String get cancelBookingAction => 'Annuler la réservation';
+
+  @override
+  String get keepBookingAction => 'Garder la réservation';
+
+  @override
+  String get customerReadsReason => 'Le client lira votre raison.';
+
+  @override
+  String get fullyBookedReason => 'Nous sommes complets';
+
+  @override
+  String get closedThatDayReason => 'Nous serons fermés';
+
+  @override
+  String get callCustomerAction => 'Appeler le client';
+
+  @override
+  String get bookingReceivedFact => 'Demande reçue';
+
+  @override
+  String get bookingDishesTitle => 'Plats choisis';
+
+  @override
+  String get nothingPaidNotice => 'Rien n\'est payé d\'avance.';
+
+  @override
+  String get estimatedTotalFact => 'Total estimé';
+
+  @override
+  String get bookingSlotFullMessage =>
+      'Il ne reste pas assez de places à cette heure.';
+
+  @override
+  String get bookingPassedMessage =>
+      'L\'heure de cette réservation est passée.';
+
+  @override
+  String get reviewsTitle => 'Avis';
+
+  @override
+  String get allReviewsTab => 'Tous';
+
+  @override
+  String get unansweredReviewsTab => 'À répondre';
+
+  @override
+  String get answeredReviewsTab => 'Répondus';
+
+  @override
+  String get noReviewsTitle => 'Aucun avis ici';
+
+  @override
+  String get noReviewsMessage => 'Les avis de vos clients apparaîtront ici.';
+
+  @override
+  String get replyAction => 'Répondre';
+
+  @override
+  String get editReplyAction => 'Modifier la réponse';
+
+  @override
+  String replyTitle(String name) {
+    return 'Répondre à $name';
+  }
+
+  @override
+  String get replyIsPublic => 'Votre réponse est publique.';
+
+  @override
+  String get yourReplyTitle => 'Votre réponse';
+
+  @override
+  String get publishReplyAction => 'Publier la réponse';
+
+  @override
+  String get replyPublishedMessage => 'Réponse publiée';
+
+  @override
+  String get reviewRemovedLabel => 'Retiré par Naddina';
+
+  @override
+  String get reviewReportedLabel => 'Signalé';
+
+  @override
+  String get reviewHiddenMessage => 'Naddina a retiré cet avis.';
+
+  @override
+  String get reviewAlreadyReportedMessage => 'Vous avez déjà signalé cet avis.';
 }

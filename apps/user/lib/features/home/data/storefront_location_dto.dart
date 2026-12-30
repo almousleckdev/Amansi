@@ -1,5 +1,5 @@
+import 'package:amansi_reviews/amansi_reviews.dart';
 import '../../../core/json/json_list_reader.dart';
-import '../../reviews/data/rating_summary_dto.dart';
 import 'day_hours_dto.dart';
 import 'preview_product_dto.dart';
 

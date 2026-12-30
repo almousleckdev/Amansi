@@ -1,4 +1,5 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_reviews/amansi_reviews.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,7 +11,6 @@ import 'package:user_app/features/explore/presentation/widgets/explore_banner_bu
 import 'package:user_app/features/explore/presentation/widgets/explore_photo_wall.dart';
 import 'package:user_app/features/explore/presentation/widgets/explore_ranking.dart';
 import 'package:user_app/features/home/data/storefront_location_dto.dart';
-import 'package:user_app/features/reviews/data/rating_summary_dto.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../addresses/support/fakes.dart';

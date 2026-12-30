@@ -121,4 +121,29 @@ void main() {
     expect(dismissed, 1);
     expect(sent, isEmpty);
   });
+
+  testWidgets('can start from an earlier text, with its own button color', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AmansiReasonSheet(
+            title: 'Répondre',
+            hintText: 'Message',
+            submitLabel: 'Envoyer',
+            initialText: 'Merci',
+            submitColor: AmansiColors.primary,
+            maxLength: 40,
+            onSubmit: (reason) async {
+              sent.add(reason);
+              return null;
+            },
+          ),
+        ),
+      ),
+    );
+    await submit(tester);
+
+    expect(sent, ['Merci']);
+    expect(tester.widget<AmansiButton>(find.byType(AmansiButton)).backgroundColor, AmansiColors.primary);
+  });
 }

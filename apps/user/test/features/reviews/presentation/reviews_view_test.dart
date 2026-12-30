@@ -1,5 +1,6 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_reviews/amansi_reviews.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,10 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/core/widgets/error_retry_view.dart';
 import 'package:user_app/features/reviews/data/review_filter.dart';
-import 'package:user_app/features/reviews/data/rating_summary_dto.dart';
-import 'package:user_app/features/reviews/data/review_dto.dart';
-import 'package:user_app/features/reviews/data/review_report_reason.dart';
-import 'package:user_app/features/reviews/data/review_reply_dto.dart';
 import 'package:user_app/features/reviews/presentation/widgets/reviews_view.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 

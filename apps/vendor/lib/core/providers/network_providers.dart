@@ -3,7 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/account/data/api_vendor_account_repository.dart';
 import '../../features/account/data/vendor_account_repository.dart';
+import '../../features/bookings/data/api_booking_repository.dart';
+import '../../features/bookings/data/booking_repository.dart';
 import '../../features/menu/data/api_menu_repository.dart';
+import '../../features/reviews/data/api_review_repository.dart';
+import '../../features/reviews/data/review_repository.dart';
 import '../../features/menu/data/menu_repository.dart';
 import '../../features/notifications/data/api_notifications_repository.dart';
 import '../../features/notifications/data/notifications_repository.dart';
@@ -71,6 +75,12 @@ final dayFiguresRepositoryProvider = Provider<DayFiguresRepository>(
 final teamRepositoryProvider = Provider<TeamRepository>((ref) => ApiTeamRepository(ref.watch(apiClientProvider)));
 
 final menuRepositoryProvider = Provider<MenuRepository>((ref) => ApiMenuRepository(ref.watch(apiClientProvider)));
+
+final bookingRepositoryProvider = Provider<BookingRepository>(
+  (ref) => ApiBookingRepository(ref.watch(apiClientProvider)),
+);
+
+final reviewRepositoryProvider = Provider<ReviewRepository>((ref) => ApiReviewRepository(ref.watch(apiClientProvider)));
 
 final orderRiderRepositoryProvider = Provider<OrderRiderRepository>(
   (ref) => ApiOrderRiderRepository(ref.watch(apiClientProvider)),

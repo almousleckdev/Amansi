@@ -1,8 +1,8 @@
+import 'package:amansi_reviews/amansi_reviews.dart';
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:user_app/features/home/data/day_hours_dto.dart';
 import 'package:user_app/features/home/data/preview_product_dto.dart';
 import 'package:user_app/features/home/data/storefront_location_dto.dart';
-import 'package:user_app/features/reviews/data/rating_summary_dto.dart';
 import 'package:user_app/features/restaurant/data/restaurant_menu_dto.dart';
 import 'package:user_app/features/restaurant/data/menu_group_dto.dart';
 import 'package:user_app/features/restaurant/data/menu_product_dto.dart';

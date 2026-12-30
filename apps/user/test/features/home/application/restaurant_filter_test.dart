@@ -1,7 +1,7 @@
+import 'package:amansi_reviews/amansi_reviews.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/home/application/restaurant_filter.dart';
 import 'package:user_app/features/home/data/storefront_location_dto.dart';
-import 'package:user_app/features/reviews/data/rating_summary_dto.dart';
 
 StorefrontLocationDto _location(
   String name, {

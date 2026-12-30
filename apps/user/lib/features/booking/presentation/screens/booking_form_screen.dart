@@ -1,15 +1,14 @@
+import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/providers/network_providers.dart';
-import '../../../../core/time/operating_time.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../restaurant/data/restaurant_menu_dto.dart';
 import '../../application/booking_draft.dart';
-import '../../data/booking_status.dart';
-import '../../data/booking_dto.dart';
 import '../../data/slot_dto.dart';
 import '../booking_error_message.dart';
 import '../providers/booking_providers.dart';
@@ -152,7 +151,7 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
     return [
       DateFormat.MMMEd(localeName).format(day),
       formatOperatingTime(slot.startsAt),
-      l10n.bookingGuestsCount(_draft.partySize),
+      BookingStrings.of(context).guests(_draft.partySize),
     ].join(' · ');
   }
 

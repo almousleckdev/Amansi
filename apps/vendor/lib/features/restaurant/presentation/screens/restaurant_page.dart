@@ -15,10 +15,13 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../account/data/vendor_account.dart';
 import '../../../account/data/vendor_permission.dart';
 import '../../../account/presentation/vendor_account_provider.dart';
+import '../../../bookings/presentation/providers/waiting_bookings_provider.dart';
+import '../../../bookings/presentation/screens/bookings_screen.dart';
 import '../../../messages/presentation/open_support_chat.dart';
+import '../../../reviews/presentation/providers/rating_summary_provider.dart';
+import '../../../reviews/presentation/screens/reviews_screen.dart';
 import '../../../team/presentation/screens/team_screen.dart';
 import '../../data/restaurant_location.dart';
-import '../providers/average_rating_provider.dart';
 import '../providers/current_location_provider.dart';
 import '../providers/day_figures_provider.dart';
 import '../providers/locations_provider.dart';
@@ -45,8 +48,9 @@ class _RestaurantPageState extends ConsumerState<RestaurantPage> with PeriodicRe
     ref.read(locationsProvider.notifier).refreshQuietly(),
     if (ref.read(vendorAccountProvider).valueOrNull?.can(VendorPermission.financeRead) ?? false) ...[
       ref.read(dayFiguresProvider.notifier).refreshQuietly(),
-      ref.read(averageRatingProvider.notifier).refreshQuietly(),
+      ref.read(ratingSummaryProvider.notifier).refreshQuietly(),
     ],
+    if (ref.exists(waitingBookingsProvider)) ref.read(waitingBookingsProvider.notifier).refreshQuietly(),
   ]);
 
   void _open(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
@@ -54,6 +58,15 @@ class _RestaurantPageState extends ConsumerState<RestaurantPage> with PeriodicRe
   List<AmansiFeatureTile> _tiles(VendorAccount account, RestaurantLocation? location) {
     final l10n = AppLocalizations.of(context);
     return [
+      if (account.can(VendorPermission.bookingRead))
+        AmansiFeatureTile(
+          icon: AmansiIcons.calendar,
+          label: l10n.bookingsTitle,
+          badgeCount: ref.watch(waitingBookingsProvider).valueOrNull ?? 0,
+          onTap: () => _open(const BookingsScreen()),
+        ),
+      if (account.can(VendorPermission.reviewRead))
+        AmansiFeatureTile(icon: AmansiIcons.star, label: l10n.reviewsTitle, onTap: () => _open(const ReviewsScreen())),
       if (account.can(VendorPermission.profileUpdate))
         AmansiFeatureTile(
           icon: AmansiIcons.storefront,

@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
-import '../providers/average_rating_provider.dart';
+import '../../../reviews/presentation/providers/rating_summary_provider.dart';
 import '../providers/day_figures_provider.dart';
 import 'figure_value.dart';
 
@@ -25,7 +25,7 @@ class TodayFigures extends ConsumerWidget {
       );
     }
     final figures = answer.valueOrNull;
-    final rating = ref.watch(averageRatingProvider).valueOrNull;
+    final rating = ref.watch(ratingSummaryProvider).valueOrNull;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -49,7 +49,7 @@ class TodayFigures extends ConsumerWidget {
             ),
             Expanded(
               child: FigureValue(
-                value: rating == null ? null : NumberFormat('0.0', locale).format(rating),
+                value: rating == null || rating.count == 0 ? null : NumberFormat('0.0', locale).format(rating.average),
                 caption: l10n.ratingCaption,
               ),
             ),

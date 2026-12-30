@@ -1,0 +1,19 @@
+import 'package:flutter/widgets.dart';
+
+import '../../account/data/vendor_account.dart';
+import '../../account/data/vendor_permission.dart';
+import '../../bookings/data/booking_view.dart';
+import '../../bookings/presentation/screens/bookings_screen.dart';
+import '../../reviews/presentation/screens/reviews_screen.dart';
+import '../data/notification_type.dart';
+
+Widget? notificationDestination(NotificationType? type, VendorAccount? account) {
+  if (account == null) return null;
+  final canReadBookings = account.can(VendorPermission.bookingRead);
+  return switch (type) {
+    NotificationType.bookingRequested || NotificationType.bookingChanged when canReadBookings => const BookingsScreen(),
+    NotificationType.bookingCancelled when canReadBookings => const BookingsScreen(initialView: BookingView.history),
+    NotificationType.reviewReceived when account.can(VendorPermission.reviewRead) => const ReviewsScreen(),
+    _ => null,
+  };
+}

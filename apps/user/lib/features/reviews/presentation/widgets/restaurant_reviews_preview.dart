@@ -1,11 +1,11 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_reviews/amansi_reviews.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/review_filter.dart';
 import '../providers/location_reviews_provider.dart';
 import '../screens/restaurant_reviews_screen.dart';
-import 'review_card.dart';
 
 class RestaurantReviewsPreview extends ConsumerWidget {
   const RestaurantReviewsPreview({super.key, required this.locationId});
