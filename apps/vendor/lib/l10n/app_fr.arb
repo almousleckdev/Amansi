@@ -880,5 +880,163 @@
   "reviewRemovedLabel": "Retiré par Naddina",
   "reviewReportedLabel": "Signalé",
   "reviewHiddenMessage": "Naddina a retiré cet avis.",
-  "reviewAlreadyReportedMessage": "Vous avez déjà signalé cet avis."
+  "reviewAlreadyReportedMessage": "Vous avez déjà signalé cet avis.",
+  "moneyTitle": "Argent",
+  "salesTitle": "Ventes",
+  "earningsTitle": "Gains",
+  "paymentsTitle": "Paiements",
+  "subscriptionTitle": "Abonnement",
+  "periodDays": "{count} jours",
+  "@periodDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "periodThisMonth": "Ce mois",
+  "changeSincePrevious": "{change} par rapport à la période précédente",
+  "@changeSincePrevious": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersFact": "Commandes",
+  "averageOrderFact": "Panier moyen",
+  "busiestHourFact": "Heure de pointe",
+  "busiestHourValue": "{day}, de {from} à {to}",
+  "@busiestHourValue": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersCount": "{count, plural, =0{aucune commande} =1{1 commande} other{{count} commandes}}",
+  "@ordersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "soldCount": "{count, plural, =1{1 vendu} other{{count} vendus}}",
+  "@soldCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "salesByDayTitle": "Ventes par jour",
+  "touchABarHint": "Touchez une barre pour voir le jour.",
+  "daySalesLine": "{day} : {amount}, {orders}",
+  "@daySalesLine": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "orders": {
+        "type": "String"
+      }
+    }
+  },
+  "bestDishesTitle": "Plats les plus vendus",
+  "byLocationTitle": "Par adresse",
+  "noSalesTitle": "Aucune vente sur cette période",
+  "noSalesMessage": "Les commandes payées apparaîtront ici.",
+  "salesNote": "Prix des plats des commandes payées et non annulées. La livraison et la commission de Naddina ne sont pas comptées.",
+  "netEarningsLabel": "Gains après remboursements",
+  "grossSalesFact": "Avant remboursements",
+  "refundedFact": "Remboursé aux clients",
+  "keptOrdersFact": "Commandes gardées",
+  "lifetimeEarningsLabel": "Gagné depuis votre inscription",
+  "paidOrdersFact": "Commandes payées",
+  "earningsNote": "Vous gardez 100 % du prix de vos plats. Le client paie la livraison et la commission de Naddina en plus. Une commande compte le jour où elle est payée.",
+  "payoutsNote": "Les versements de Naddina ne sont pas encore disponibles dans l'application.",
+  "allPaymentsFilter": "Tous",
+  "paidPaymentsFilter": "Payés",
+  "refundedPaymentsFilter": "Remboursés",
+  "paymentPaid": "Payé",
+  "paymentRefunded": "Remboursé",
+  "refundInProgress": "Remboursement en cours",
+  "collectedLabel": "Payé par les clients",
+  "paymentsCountFact": "Nombre de paiements",
+  "paymentsNote": "Ce total comprend la livraison et la commission de Naddina. Dans la liste, le montant à droite est votre part : le prix de vos plats.",
+  "customerPaidDetail": "Payé par le client : {amount}",
+  "@customerPaidDetail": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "unknownOrderTitle": "Commande",
+  "noPaymentsTitle": "Aucun paiement",
+  "noPaymentsMessage": "Les paiements de vos clients apparaîtront ici. Essayez une autre période.",
+  "subscriptionCurrent": "À jour",
+  "subscriptionDue": "À payer",
+  "subscriptionLapsed": "Impayé",
+  "subscriptionDueMessage": "Payez avant le {date} pour que votre restaurant reste ouvert.",
+  "@subscriptionDueMessage": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionLapsedMessage": "Votre restaurant est caché aux clients jusqu'au paiement.",
+  "monthlyFeeLabel": "Abonnement par mois",
+  "nextPaymentFact": "Prochain paiement",
+  "suspendedAfterFact": "Suspendu si impayé après",
+  "howToPaySubscription": "Pour payer, contactez Naddina. La date change dès que votre paiement est enregistré.",
+  "subscriptionPaymentsTitle": "Paiements de l'abonnement",
+  "noSubscriptionPayments": "Aucun paiement enregistré.",
+  "monthsCount": "{count} mois",
+  "@monthsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coveredPeriod": "Du {from} au {to}",
+  "@coveredPeriod": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "receivedOn": "Reçu le {date}",
+  "@receivedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentReference": "Réf. {reference}",
+  "@paymentReference": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "openSubscriptionAction": "Voir l'abonnement"
 }

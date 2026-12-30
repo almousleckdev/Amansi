@@ -11,6 +11,7 @@ import '../../app/vendor_tab.dart';
 import '../../app/vendor_tab_provider.dart';
 import '../../features/account/data/business_status.dart';
 import '../../features/account/presentation/vendor_account_provider.dart';
+import '../../features/money/presentation/providers/subscription_provider.dart';
 import '../../features/notifications/data/notification_type.dart';
 import '../../features/bookings/presentation/refresh_bookings.dart';
 import '../../features/notifications/presentation/notification_destination.dart';
@@ -18,7 +19,7 @@ import '../../features/notifications/presentation/open_notifications.dart';
 import '../../features/reviews/presentation/refresh_reviews.dart';
 import '../../features/notifications/presentation/providers/notification_list_controller.dart';
 import '../../features/notifications/presentation/providers/unread_count_provider.dart';
-import '../../features/orders/presentation/open_order_details.dart';
+import '../../features/orders/presentation/open_order_by_id.dart';
 import '../../features/orders/presentation/providers/order_board_provider.dart';
 import '../providers/network_providers.dart';
 
@@ -50,6 +51,9 @@ class VendorPushReactions {
     if (type.isAboutAnOrder && _isWorking) unawaited(ref.read(orderBoardProvider.notifier).refresh());
     if (type.isAboutABooking) unawaited(refreshBookings(ref));
     if (type == NotificationType.reviewReceived) unawaited(refreshReviews(ref));
+    if (type.isAboutTheSubscription && ref.exists(subscriptionProvider)) {
+      unawaited(ref.read(subscriptionProvider.notifier).refreshQuietly());
+    }
   }
 
   void onTap(PushTap push) {
@@ -89,8 +93,7 @@ class VendorPushReactions {
 
   Future<void> _openOrder(String orderId) async {
     try {
-      final order = await ref.read(orderRepositoryProvider).fetch(orderId);
-      if (context.mounted) openOrderDetails(context, order);
+      await openOrderById(context, ref, orderId);
     } on ApiException {
       return;
     }

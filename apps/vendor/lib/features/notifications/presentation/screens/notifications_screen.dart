@@ -8,9 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_action_runner.dart';
 import '../../../../core/network/api_error_retry.dart';
-import '../../../../core/providers/network_providers.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../orders/presentation/open_order_details.dart';
+import '../../../orders/presentation/open_order_by_id.dart';
 import '../../data/notification_dto.dart';
 import '../../../account/presentation/vendor_account_provider.dart';
 import '../notification_content.dart';
@@ -28,18 +27,13 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> with ApiActionRunner {
   void _open(NotificationDto notification) {
     if (notification.params['orderId'] case final orderId?) {
-      unawaited(run(() => _openOrder(orderId)));
+      unawaited(run(() => openOrderById(context, ref, orderId)));
       return;
     }
     final destination = notificationDestination(notification.type, ref.read(vendorAccountProvider).valueOrNull);
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => destination ?? NotificationDetailScreen(notification: notification)),
     );
-  }
-
-  Future<void> _openOrder(String orderId) async {
-    final order = await ref.read(orderRepositoryProvider).fetch(orderId);
-    if (mounted) openOrderDetails(context, order);
   }
 
   @override

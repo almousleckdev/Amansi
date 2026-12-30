@@ -9,6 +9,8 @@ import '../../features/menu/data/api_menu_repository.dart';
 import '../../features/reviews/data/api_review_repository.dart';
 import '../../features/reviews/data/review_repository.dart';
 import '../../features/menu/data/menu_repository.dart';
+import '../../features/money/data/api_money_repository.dart';
+import '../../features/money/data/money_repository.dart';
 import '../../features/notifications/data/api_notifications_repository.dart';
 import '../../features/notifications/data/notifications_repository.dart';
 import '../../features/orders/data/api_order_repository.dart';
@@ -16,10 +18,8 @@ import '../../features/orders/data/order_repository.dart';
 import '../../features/registration/data/api_registration_repository.dart';
 import '../../features/registration/data/registration_repository.dart';
 import '../../features/restaurant/data/api_business_profile_repository.dart';
-import '../../features/restaurant/data/api_day_figures_repository.dart';
 import '../../features/restaurant/data/api_location_repository.dart';
 import '../../features/restaurant/data/business_profile_repository.dart';
-import '../../features/restaurant/data/day_figures_repository.dart';
 import '../../features/restaurant/data/location_repository.dart';
 import '../../features/rider_tracking/data/api_order_rider_repository.dart';
 import '../../features/rider_tracking/data/order_rider_repository.dart';
@@ -68,9 +68,7 @@ final businessProfileRepositoryProvider = Provider<BusinessProfileRepository>(
   (ref) => ApiBusinessProfileRepository(ref.watch(apiClientProvider)),
 );
 
-final dayFiguresRepositoryProvider = Provider<DayFiguresRepository>(
-  (ref) => ApiDayFiguresRepository(ref.watch(apiClientProvider)),
-);
+final moneyRepositoryProvider = Provider<MoneyRepository>((ref) => ApiMoneyRepository(ref.watch(apiClientProvider)));
 
 final teamRepositoryProvider = Provider<TeamRepository>((ref) => ApiTeamRepository(ref.watch(apiClientProvider)));
 

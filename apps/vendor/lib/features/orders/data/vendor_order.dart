@@ -2,6 +2,7 @@ import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 
 import 'order_line.dart';
 import 'order_status.dart';
+import 'short_order_code.dart';
 
 class VendorOrder {
   const VendorOrder({
@@ -55,8 +56,6 @@ class VendorOrder {
     );
   }
 
-  static const _shortCodeLength = 4;
-
   final String id;
   final String reference;
   final OrderStatus status;
@@ -77,8 +76,7 @@ class VendorOrder {
   final int? preparationMinutes;
   final bool expediteRequested;
 
-  String get shortCode =>
-      reference.length <= _shortCodeLength ? reference : reference.substring(reference.length - _shortCodeLength);
+  String get shortCode => shortOrderCode(reference);
 
   DateTime get receivedAt => paidAt ?? placedAt;
 

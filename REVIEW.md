@@ -1057,6 +1057,14 @@ Restaurant app: bookings and reviews (2026-12-30, in the working tree, no backen
 - Evidence: `flutter test`: `apps/vendor` 304, `apps/user` 981, `packages/design_system` 381, `packages/bookings` 10, `packages/reviews` 16, `packages/shared_kernel` 20, all passed; `flutter analyze` clean in the six. `apps/rider` 424 passed, `flutter analyze` clean.
 - Not verified: real phones, and a booking or review notification touched on a locked phone.
 
+Restaurant app: money (2026-12-30, in the working tree, no backend change; related: FIN-004, which stays open):
+
+- Four read-only screens (sales, earnings, payments, subscription) show amounts computed by the server. The app calculates only the percentage of change and the size of the bars, never a balance.
+- The tiles, the subscription notification and the button of a suspended restaurant need `FINANCE_READ`; the server keeps enforcing it.
+- The rider's transaction row and the restaurant's payment row are now one shared widget (`AmansiAmountTile`). `AmansiFactRow` no longer overflows with a long label on a small screen (`amansi_fact_row_test.dart`, which failed before the fix).
+- Evidence: `flutter test`: `apps/vendor` 326, `apps/user` 981, `apps/rider` 424, `packages/design_system` 387, all passed; `flutter analyze` clean in the four.
+- Not verified: real phones, and the figures against real production orders.
+
 Logging out, shared by the three apps (2026-12-30, in the working tree):
 
 - Each app had its own version, with no time limit. A push or network call that never answered kept the person signed in, and in the restaurant app a failed push step skipped the server logout.

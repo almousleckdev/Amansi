@@ -2713,6 +2713,360 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vous avez déjà signalé cet avis.'**
   String get reviewAlreadyReportedMessage;
+
+  /// No description provided for @moneyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Argent'**
+  String get moneyTitle;
+
+  /// No description provided for @salesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ventes'**
+  String get salesTitle;
+
+  /// No description provided for @earningsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gains'**
+  String get earningsTitle;
+
+  /// No description provided for @paymentsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiements'**
+  String get paymentsTitle;
+
+  /// No description provided for @subscriptionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnement'**
+  String get subscriptionTitle;
+
+  /// No description provided for @periodDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} jours'**
+  String periodDays(int count);
+
+  /// No description provided for @periodThisMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce mois'**
+  String get periodThisMonth;
+
+  /// No description provided for @changeSincePrevious.
+  ///
+  /// In fr, this message translates to:
+  /// **'{change} par rapport à la période précédente'**
+  String changeSincePrevious(String change);
+
+  /// No description provided for @ordersFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes'**
+  String get ordersFact;
+
+  /// No description provided for @averageOrderFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Panier moyen'**
+  String get averageOrderFact;
+
+  /// No description provided for @busiestHourFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heure de pointe'**
+  String get busiestHourFact;
+
+  /// No description provided for @busiestHourValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'{day}, de {from} à {to}'**
+  String busiestHourValue(String day, String from, String to);
+
+  /// No description provided for @ordersCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{aucune commande} =1{1 commande} other{{count} commandes}}'**
+  String ordersCount(int count);
+
+  /// No description provided for @soldCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 vendu} other{{count} vendus}}'**
+  String soldCount(int count);
+
+  /// No description provided for @salesByDayTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ventes par jour'**
+  String get salesByDayTitle;
+
+  /// No description provided for @touchABarHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez une barre pour voir le jour.'**
+  String get touchABarHint;
+
+  /// No description provided for @daySalesLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'{day} : {amount}, {orders}'**
+  String daySalesLine(String day, String amount, String orders);
+
+  /// No description provided for @bestDishesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plats les plus vendus'**
+  String get bestDishesTitle;
+
+  /// No description provided for @byLocationTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par adresse'**
+  String get byLocationTitle;
+
+  /// No description provided for @noSalesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune vente sur cette période'**
+  String get noSalesTitle;
+
+  /// No description provided for @noSalesMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les commandes payées apparaîtront ici.'**
+  String get noSalesMessage;
+
+  /// No description provided for @salesNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix des plats des commandes payées et non annulées. La livraison et la commission de Naddina ne sont pas comptées.'**
+  String get salesNote;
+
+  /// No description provided for @netEarningsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gains après remboursements'**
+  String get netEarningsLabel;
+
+  /// No description provided for @grossSalesFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avant remboursements'**
+  String get grossSalesFact;
+
+  /// No description provided for @refundedFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursé aux clients'**
+  String get refundedFact;
+
+  /// No description provided for @keptOrdersFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes gardées'**
+  String get keptOrdersFact;
+
+  /// No description provided for @lifetimeEarningsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gagné depuis votre inscription'**
+  String get lifetimeEarningsLabel;
+
+  /// No description provided for @paidOrdersFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes payées'**
+  String get paidOrdersFact;
+
+  /// No description provided for @earningsNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous gardez 100 % du prix de vos plats. Le client paie la livraison et la commission de Naddina en plus. Une commande compte le jour où elle est payée.'**
+  String get earningsNote;
+
+  /// No description provided for @payoutsNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les versements de Naddina ne sont pas encore disponibles dans l\'application.'**
+  String get payoutsNote;
+
+  /// No description provided for @allPaymentsFilter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get allPaymentsFilter;
+
+  /// No description provided for @paidPaymentsFilter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payés'**
+  String get paidPaymentsFilter;
+
+  /// No description provided for @refundedPaymentsFilter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursés'**
+  String get refundedPaymentsFilter;
+
+  /// No description provided for @paymentPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé'**
+  String get paymentPaid;
+
+  /// No description provided for @paymentRefunded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursé'**
+  String get paymentRefunded;
+
+  /// No description provided for @refundInProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursement en cours'**
+  String get refundInProgress;
+
+  /// No description provided for @collectedLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé par les clients'**
+  String get collectedLabel;
+
+  /// No description provided for @paymentsCountFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre de paiements'**
+  String get paymentsCountFact;
+
+  /// No description provided for @paymentsNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce total comprend la livraison et la commission de Naddina. Dans la liste, le montant à droite est votre part : le prix de vos plats.'**
+  String get paymentsNote;
+
+  /// No description provided for @customerPaidDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé par le client : {amount}'**
+  String customerPaidDetail(String amount);
+
+  /// No description provided for @unknownOrderTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande'**
+  String get unknownOrderTitle;
+
+  /// No description provided for @noPaymentsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun paiement'**
+  String get noPaymentsTitle;
+
+  /// No description provided for @noPaymentsMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les paiements de vos clients apparaîtront ici. Essayez une autre période.'**
+  String get noPaymentsMessage;
+
+  /// No description provided for @subscriptionCurrent.
+  ///
+  /// In fr, this message translates to:
+  /// **'À jour'**
+  String get subscriptionCurrent;
+
+  /// No description provided for @subscriptionDue.
+  ///
+  /// In fr, this message translates to:
+  /// **'À payer'**
+  String get subscriptionDue;
+
+  /// No description provided for @subscriptionLapsed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impayé'**
+  String get subscriptionLapsed;
+
+  /// No description provided for @subscriptionDueMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payez avant le {date} pour que votre restaurant reste ouvert.'**
+  String subscriptionDueMessage(String date);
+
+  /// No description provided for @subscriptionLapsedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre restaurant est caché aux clients jusqu\'au paiement.'**
+  String get subscriptionLapsedMessage;
+
+  /// No description provided for @monthlyFeeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnement par mois'**
+  String get monthlyFeeLabel;
+
+  /// No description provided for @nextPaymentFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochain paiement'**
+  String get nextPaymentFact;
+
+  /// No description provided for @suspendedAfterFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suspendu si impayé après'**
+  String get suspendedAfterFact;
+
+  /// No description provided for @howToPaySubscription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour payer, contactez Naddina. La date change dès que votre paiement est enregistré.'**
+  String get howToPaySubscription;
+
+  /// No description provided for @subscriptionPaymentsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiements de l\'abonnement'**
+  String get subscriptionPaymentsTitle;
+
+  /// No description provided for @noSubscriptionPayments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun paiement enregistré.'**
+  String get noSubscriptionPayments;
+
+  /// No description provided for @monthsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} mois'**
+  String monthsCount(int count);
+
+  /// No description provided for @coveredPeriod.
+  ///
+  /// In fr, this message translates to:
+  /// **'Du {from} au {to}'**
+  String coveredPeriod(String from, String to);
+
+  /// No description provided for @receivedOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu le {date}'**
+  String receivedOn(String date);
+
+  /// No description provided for @paymentReference.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réf. {reference}'**
+  String paymentReference(String reference);
+
+  /// No description provided for @openSubscriptionAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir l\'abonnement'**
+  String get openSubscriptionAction;
 }
 
 class _AppLocalizationsDelegate

@@ -1529,4 +1529,225 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get reviewAlreadyReportedMessage => 'Vous avez déjà signalé cet avis.';
+
+  @override
+  String get moneyTitle => 'Argent';
+
+  @override
+  String get salesTitle => 'Ventes';
+
+  @override
+  String get earningsTitle => 'Gains';
+
+  @override
+  String get paymentsTitle => 'Paiements';
+
+  @override
+  String get subscriptionTitle => 'Abonnement';
+
+  @override
+  String periodDays(int count) {
+    return '$count jours';
+  }
+
+  @override
+  String get periodThisMonth => 'Ce mois';
+
+  @override
+  String changeSincePrevious(String change) {
+    return '$change par rapport à la période précédente';
+  }
+
+  @override
+  String get ordersFact => 'Commandes';
+
+  @override
+  String get averageOrderFact => 'Panier moyen';
+
+  @override
+  String get busiestHourFact => 'Heure de pointe';
+
+  @override
+  String busiestHourValue(String day, String from, String to) {
+    return '$day, de $from à $to';
+  }
+
+  @override
+  String ordersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count commandes',
+      one: '1 commande',
+      zero: 'aucune commande',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String soldCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vendus',
+      one: '1 vendu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get salesByDayTitle => 'Ventes par jour';
+
+  @override
+  String get touchABarHint => 'Touchez une barre pour voir le jour.';
+
+  @override
+  String daySalesLine(String day, String amount, String orders) {
+    return '$day : $amount, $orders';
+  }
+
+  @override
+  String get bestDishesTitle => 'Plats les plus vendus';
+
+  @override
+  String get byLocationTitle => 'Par adresse';
+
+  @override
+  String get noSalesTitle => 'Aucune vente sur cette période';
+
+  @override
+  String get noSalesMessage => 'Les commandes payées apparaîtront ici.';
+
+  @override
+  String get salesNote =>
+      'Prix des plats des commandes payées et non annulées. La livraison et la commission de Naddina ne sont pas comptées.';
+
+  @override
+  String get netEarningsLabel => 'Gains après remboursements';
+
+  @override
+  String get grossSalesFact => 'Avant remboursements';
+
+  @override
+  String get refundedFact => 'Remboursé aux clients';
+
+  @override
+  String get keptOrdersFact => 'Commandes gardées';
+
+  @override
+  String get lifetimeEarningsLabel => 'Gagné depuis votre inscription';
+
+  @override
+  String get paidOrdersFact => 'Commandes payées';
+
+  @override
+  String get earningsNote =>
+      'Vous gardez 100 % du prix de vos plats. Le client paie la livraison et la commission de Naddina en plus. Une commande compte le jour où elle est payée.';
+
+  @override
+  String get payoutsNote =>
+      'Les versements de Naddina ne sont pas encore disponibles dans l\'application.';
+
+  @override
+  String get allPaymentsFilter => 'Tous';
+
+  @override
+  String get paidPaymentsFilter => 'Payés';
+
+  @override
+  String get refundedPaymentsFilter => 'Remboursés';
+
+  @override
+  String get paymentPaid => 'Payé';
+
+  @override
+  String get paymentRefunded => 'Remboursé';
+
+  @override
+  String get refundInProgress => 'Remboursement en cours';
+
+  @override
+  String get collectedLabel => 'Payé par les clients';
+
+  @override
+  String get paymentsCountFact => 'Nombre de paiements';
+
+  @override
+  String get paymentsNote =>
+      'Ce total comprend la livraison et la commission de Naddina. Dans la liste, le montant à droite est votre part : le prix de vos plats.';
+
+  @override
+  String customerPaidDetail(String amount) {
+    return 'Payé par le client : $amount';
+  }
+
+  @override
+  String get unknownOrderTitle => 'Commande';
+
+  @override
+  String get noPaymentsTitle => 'Aucun paiement';
+
+  @override
+  String get noPaymentsMessage =>
+      'Les paiements de vos clients apparaîtront ici. Essayez une autre période.';
+
+  @override
+  String get subscriptionCurrent => 'À jour';
+
+  @override
+  String get subscriptionDue => 'À payer';
+
+  @override
+  String get subscriptionLapsed => 'Impayé';
+
+  @override
+  String subscriptionDueMessage(String date) {
+    return 'Payez avant le $date pour que votre restaurant reste ouvert.';
+  }
+
+  @override
+  String get subscriptionLapsedMessage =>
+      'Votre restaurant est caché aux clients jusqu\'au paiement.';
+
+  @override
+  String get monthlyFeeLabel => 'Abonnement par mois';
+
+  @override
+  String get nextPaymentFact => 'Prochain paiement';
+
+  @override
+  String get suspendedAfterFact => 'Suspendu si impayé après';
+
+  @override
+  String get howToPaySubscription =>
+      'Pour payer, contactez Naddina. La date change dès que votre paiement est enregistré.';
+
+  @override
+  String get subscriptionPaymentsTitle => 'Paiements de l\'abonnement';
+
+  @override
+  String get noSubscriptionPayments => 'Aucun paiement enregistré.';
+
+  @override
+  String monthsCount(int count) {
+    return '$count mois';
+  }
+
+  @override
+  String coveredPeriod(String from, String to) {
+    return 'Du $from au $to';
+  }
+
+  @override
+  String receivedOn(String date) {
+    return 'Reçu le $date';
+  }
+
+  @override
+  String paymentReference(String reference) {
+    return 'Réf. $reference';
+  }
+
+  @override
+  String get openSubscriptionAction => 'Voir l\'abonnement';
 }

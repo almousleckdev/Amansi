@@ -25,9 +25,9 @@ import 'package:vendor_app/features/registration/presentation/registration_provi
 import 'fake_location_repository.dart';
 import 'fake_booking_repository.dart';
 import 'fake_business_profile_repository.dart';
-import 'fake_day_figures_repository.dart';
 import 'fake_document_picker.dart';
 import 'fake_menu_repository.dart';
+import 'fake_money_repository.dart';
 import 'fake_notifications_repository.dart';
 import 'fake_order_repository.dart';
 import 'fake_order_rider_repository.dart';
@@ -51,7 +51,7 @@ class VendorTestApp {
   final FakeMenuRepository menu = FakeMenuRepository();
   final FakeLocationRepository locations = FakeLocationRepository();
   final FakeBusinessProfileRepository profile = FakeBusinessProfileRepository();
-  final FakeDayFiguresRepository figures = FakeDayFiguresRepository();
+  final FakeMoneyRepository money = FakeMoneyRepository();
   final FakeBookingRepository bookings = FakeBookingRepository();
   final FakeReviewRepository reviews = FakeReviewRepository();
   final FakeNotificationsRepository notifications = FakeNotificationsRepository();
@@ -85,7 +85,7 @@ class VendorTestApp {
           menuRepositoryProvider.overrideWithValue(menu),
           locationRepositoryProvider.overrideWithValue(locations),
           businessProfileRepositoryProvider.overrideWithValue(profile),
-          dayFiguresRepositoryProvider.overrideWithValue(figures),
+          moneyRepositoryProvider.overrideWithValue(money),
           bookingRepositoryProvider.overrideWithValue(bookings),
           reviewRepositoryProvider.overrideWithValue(reviews),
           notificationsRepositoryProvider.overrideWithValue(notifications),

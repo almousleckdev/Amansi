@@ -8,11 +8,10 @@ import 'package:vendor_app/features/account/data/business_status.dart';
 import 'package:vendor_app/features/account/data/vendor_account.dart';
 import 'package:vendor_app/features/account/data/vendor_permission.dart';
 import 'package:vendor_app/features/orders/data/order_status.dart';
-import 'package:vendor_app/features/restaurant/data/day_figures.dart';
 import 'package:vendor_app/features/restaurant/data/location_status.dart';
 import 'package:vendor_app/features/restaurant/data/restaurant_location.dart';
 
-import '../../support/test_menu.dart' show cfa;
+import '../../support/test_money.dart';
 import '../../support/test_orders.dart' show testOrder;
 import '../../support/vendor_test_app.dart';
 
@@ -37,7 +36,7 @@ void main() {
   testWidgets('shows today in Mali time, the state and the closing time', (tester) async {
     await open(tester);
 
-    expect(app.figures.days.first, DateTime.utc(2026, 12, 29, 12));
+    expect((app.money.salesPeriods.first.from, app.money.salesPeriods.first.to), ('2026-12-29', '2026-12-29'));
     expect(find.textContaining('500 FCFA'), findsOneWidget);
     expect(find.text('18'), findsOneWidget);
     expect(find.text('4,6'), findsOneWidget);
@@ -46,7 +45,7 @@ void main() {
   }, variant: bothPlatforms);
 
   testWidgets('a day without an order shows zero sales and no average', (tester) async {
-    app.figures.figures = DayFigures(sales: cfa(0), orders: 0, averageOrder: cfa(0));
+    app.money.salesReport = testSales(current: testFigures(sales: 0, orders: 0));
     app.reviews.rating = const RatingSummaryDto(average: 0, count: 0);
     await open(tester);
 
@@ -55,11 +54,11 @@ void main() {
   });
 
   testWidgets('missing figures say so, can be tried again and hide nothing else', (tester) async {
-    app.figures.salesFailure = const ApiException(kind: ApiErrorKind.network);
+    app.money.failure = const ApiException(kind: ApiErrorKind.network);
     await open(tester);
     expect(find.text('Ouvert aux commandes'), findsOneWidget);
 
-    app.figures.salesFailure = null;
+    app.money.failure = null;
     await tap(tester, find.text('Chiffres indisponibles. Touchez pour réessayer.'));
     expect(find.textContaining('500 FCFA'), findsOneWidget);
   });
@@ -145,6 +144,6 @@ void main() {
       scrollable: find.descendant(of: find.byType(AmansiRefreshableList), matching: find.byType(Scrollable)).first,
     );
     expect(find.text('Se déconnecter'), findsOneWidget);
-    expect(app.figures.days, isEmpty);
+    expect(app.money.salesPeriods, isEmpty);
   });
 }

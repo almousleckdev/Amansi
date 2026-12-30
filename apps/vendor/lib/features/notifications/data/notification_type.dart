@@ -42,6 +42,9 @@ enum NotificationType {
 
   bool get isAboutABooking => const {bookingRequested, bookingChanged, bookingCancelled}.contains(this);
 
+  bool get isAboutTheSubscription =>
+      const {subscriptionDueSoon, subscriptionOverdue, subscriptionLapsed, subscriptionPaid}.contains(this);
+
   bool get changesTheAccount => const {
     subscriptionLapsed,
     subscriptionPaid,

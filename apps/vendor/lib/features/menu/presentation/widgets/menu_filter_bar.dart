@@ -1,6 +1,6 @@
-import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../../core/widgets/filter_chip_bar.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/menu_filter.dart';
 import '../../data/restaurant_menu.dart';
@@ -21,25 +21,10 @@ class MenuFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      width: double.infinity,
-      color: AmansiColors.surface,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: AmansiSpacing.s),
-        child: Row(
-          spacing: AmansiSpacing.s,
-          children: [
-            for (final filter in MenuFilter.values)
-              AmansiFilterChip(
-                label: _label(l10n, filter),
-                selected: filter == selected,
-                backgroundColor: AmansiColors.surfaceMuted,
-                onTap: () => onSelected(filter),
-              ),
-          ],
-        ),
-      ),
+    return FilterChipBar(
+      labels: [for (final filter in MenuFilter.values) _label(l10n, filter)],
+      selectedIndex: selected.index,
+      onSelected: (index) => onSelected(MenuFilter.values[index]),
     );
   }
 }
