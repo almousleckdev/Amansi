@@ -176,7 +176,7 @@ class DriverNotificationsIntegrationTests extends PostgresRedisIntegrationTest {
 
         awaitEarningRecorded();
         payoutAccounts.save(driverId, "moussa@email.com");
-        var withdrawal = withdrawals.request(driverId, 1500);
+        var withdrawal = withdrawals.request(driverId, 1500, null);
         AdminActorContext.set(new ResolvedAdminActor(UUID.randomUUID(), Set.of(Permission.PAYOUT_MANAGE)));
         adminWithdrawals.markPaid(withdrawal.id());
         awaitCondition(() -> {
@@ -205,7 +205,7 @@ class DriverNotificationsIntegrationTests extends PostgresRedisIntegrationTest {
             }
         });
         awaitEarningRecorded();
-        var withdrawal = withdrawals.request(driverId, 1000);
+        var withdrawal = withdrawals.request(driverId, 1000, null);
         AdminActorContext.set(new ResolvedAdminActor(UUID.randomUUID(), Set.of(Permission.PAYOUT_MANAGE)));
 
         adminWithdrawals.reject(withdrawal.id(), "Compte invalide");

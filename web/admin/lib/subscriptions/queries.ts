@@ -20,8 +20,8 @@ export const fetchSubscriptions = (query: SubscriptionQuery) => clientFetch<Subs
 export const fetchSubscription = (businessId: string) =>
   clientFetch<SubscriptionDetail>(`/api/subscriptions/${encodeURIComponent(businessId)}`);
 
-export const recordSubscriptionPayment = (businessId: string, months: number, reference: string) =>
+export const recordSubscriptionPayment = (businessId: string, months: number, reference: string, requestId: string) =>
   clientFetch<SubscriptionDetail>(`/api/subscriptions/${encodeURIComponent(businessId)}/payments`, {
     method: "POST",
-    body: { months, reference },
+    body: { months, reference, requestId },
   });

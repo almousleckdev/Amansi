@@ -31,7 +31,7 @@ public class DriverWithdrawalController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public DriverWithdrawalResponse request(@Valid @RequestBody WithdrawalRequest request) {
-        return DriverWithdrawalResponse.from(service.request(currentDriverId(), request.amountMinorUnits()));
+        return DriverWithdrawalResponse.from(service.request(currentDriverId(), request.amountMinorUnits(), request.requestId()));
     }
 
     @GetMapping

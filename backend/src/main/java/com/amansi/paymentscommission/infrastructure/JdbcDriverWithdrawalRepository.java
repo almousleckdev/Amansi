@@ -5,6 +5,7 @@ import com.amansi.paymentscommission.domain.DriverWithdrawalRepository;
 import com.amansi.paymentscommission.domain.WithdrawalStatus;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
+import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -29,15 +30,22 @@ class JdbcDriverWithdrawalRepository implements DriverWithdrawalRepository {
     }
 
     @Override
-    public void insert(DriverWithdrawal withdrawal) {
+    public void insert(DriverWithdrawal withdrawal, @Nullable UUID requestId) {
         jdbc.update("""
             insert into paymentscommission.driver_withdrawal
-                (id, driver_id, amount_minor_units, currency, status, provider, account_reference, requested_at)
-            values (?, ?, ?, ?, ?, ?, ?, ?)
+                (id, driver_id, amount_minor_units, currency, status, provider, account_reference, requested_at,
+                 request_id)
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             withdrawal.id(), withdrawal.driverId(), withdrawal.amount().amountMinorUnits(),
             withdrawal.amount().currency().name(), withdrawal.status().name(), withdrawal.provider().name(),
-            withdrawal.accountReference(), Timestamp.from(withdrawal.requestedAt()));
+            withdrawal.accountReference(), Timestamp.from(withdrawal.requestedAt()), requestId);
+    }
+
+    @Override
+    public Optional<DriverWithdrawal> findByRequestId(UUID driverId, UUID requestId) {
+        return jdbc.query(SELECT + "where driver_id = ? and request_id = ?", WithdrawalRows.MAPPER, driverId, requestId)
+            .stream().findFirst();
     }
 
     @Override

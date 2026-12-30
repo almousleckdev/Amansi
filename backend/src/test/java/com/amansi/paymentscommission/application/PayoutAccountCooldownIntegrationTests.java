@@ -50,15 +50,15 @@ class PayoutAccountCooldownIntegrationTests extends PostgresRedisIntegrationTest
     void aFreshlyChangedPayoutAccountCannotReceiveAWithdrawalUntilTheCooldownEnds() {
         accounts.save(driverId, "new-account@email.com");
 
-        assertThatThrownBy(() -> withdrawals.request(driverId, 2000))
+        assertThatThrownBy(() -> withdrawals.request(driverId, 2000, null))
             .isInstanceOfSatisfying(ConflictException.class,
                 conflict -> assertThat(conflict.code()).isEqualTo("PAYOUT_ACCOUNT_RECENTLY_CHANGED"));
 
         clock.advance(Duration.ofHours(23));
-        assertThatThrownBy(() -> withdrawals.request(driverId, 2000)).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> withdrawals.request(driverId, 2000, null)).isInstanceOf(ConflictException.class);
 
         clock.advance(Duration.ofHours(2));
-        assertThatCode(() -> withdrawals.request(driverId, 2000)).doesNotThrowAnyException();
+        assertThatCode(() -> withdrawals.request(driverId, 2000, null)).doesNotThrowAnyException();
     }
 
     @Test
@@ -67,7 +67,7 @@ class PayoutAccountCooldownIntegrationTests extends PostgresRedisIntegrationTest
         clock.advance(Duration.ofHours(25));
         accounts.save(driverId, "second@email.com");
 
-        assertThatThrownBy(() -> withdrawals.request(driverId, 2000))
+        assertThatThrownBy(() -> withdrawals.request(driverId, 2000, null))
             .isInstanceOfSatisfying(ConflictException.class,
                 conflict -> assertThat(conflict.code()).isEqualTo("PAYOUT_ACCOUNT_RECENTLY_CHANGED"));
     }

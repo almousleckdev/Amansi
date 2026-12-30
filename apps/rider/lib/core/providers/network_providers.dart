@@ -32,6 +32,8 @@ final apiClientProvider = Provider<ApiClient>((ref) {
   return client;
 });
 
+final requestIdGeneratorProvider = Provider<RequestIdGenerator>((ref) => RequestIdGenerator());
+
 final driverAuthRepositoryProvider = Provider<DriverAuthRepository>((ref) {
   return DriverAuthRepository(ref.watch(apiClientProvider));
 });

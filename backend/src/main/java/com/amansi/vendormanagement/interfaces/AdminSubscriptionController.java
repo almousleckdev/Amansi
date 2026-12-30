@@ -51,6 +51,7 @@ public class AdminSubscriptionController {
     @PostMapping("/{businessId}/payments")
     public SubscriptionDetailResponse recordPayment(
             @PathVariable UUID businessId, @Valid @RequestBody RecordSubscriptionPaymentRequest request) {
-        return SubscriptionDetailResponse.from(service.recordPayment(businessId, request.months(), request.reference()));
+        return SubscriptionDetailResponse.from(
+            service.recordPayment(businessId, request.months(), request.reference(), request.requestId()));
     }
 }

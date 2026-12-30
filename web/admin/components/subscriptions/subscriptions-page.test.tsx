@@ -2,9 +2,11 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { SubscriptionsPage } from "./subscriptions-page";
+import { toast } from "sonner";
 import { clientFetch } from "@/lib/api/client";
 import type { Subscription } from "@/lib/subscriptions/subscription";
 import type { SubscriptionPage } from "@/lib/subscriptions/subscription-page";
+import { ApiError } from "@/types/api-error";
 
 vi.mock("@/lib/api/client", () => ({ clientFetch: vi.fn() }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -55,6 +57,7 @@ function renderPage() {
 describe("SubscriptionsPage", () => {
   beforeEach(() => {
     fetchMock.mockReset();
+    vi.mocked(toast.error).mockReset();
     permissions.clear();
     permissions.add("SUBSCRIPTION_READ");
     permissions.add("SUBSCRIPTION_MANAGE");
@@ -118,5 +121,61 @@ describe("SubscriptionsPage", () => {
       expect(call?.[1]).toMatchObject({ method: "POST", body: { months: 1, reference: "OM-9001" } });
     });
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  async function openPaymentDialog(refusals: ApiError[]) {
+    fetchMock.mockImplementation(async (path: string) => {
+      if (!String(path).endsWith("/payments")) return page([subscription({})]);
+      const refusal = refusals.shift();
+      if (refusal) throw refusal;
+      return { subscription: subscription({}), payments: [] };
+    });
+    renderPage();
+    await screen.findByText("Chez Awa");
+    fireEvent.click(screen.getByRole("button", { name: "Record payment" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("Payment reference"), { target: { value: "OM-9002" } });
+    return dialog;
+  }
+
+  const sentRequestIds = () =>
+    fetchMock.mock.calls
+      .filter(([path]) => String(path).endsWith("/payments"))
+      .map(([, options]) => (options?.body as { requestId: string }).requestId);
+
+  it("sends the same request id when a failed payment is tried again", async () => {
+    const dialog = await openPaymentDialog([new ApiError({ status: 503, detail: "Unavailable" })]);
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Record payment" }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Unavailable"));
+    await waitFor(() => expect(within(dialog).getByRole("button", { name: "Record payment" })).toBeEnabled());
+    fireEvent.click(within(dialog).getByRole("button", { name: "Record payment" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    const [first, second] = sentRequestIds();
+    expect(first).toMatch(/^[0-9a-f-]{36}$/);
+    expect(second).toBe(first);
+  });
+
+  it("explains a reference that was already used and lets the admin correct it", async () => {
+    const dialog = await openPaymentDialog([
+      new ApiError({ status: 409, code: "PAYMENT_REFERENCE_USED", detail: "this reference was already used" }),
+    ]);
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Record payment" }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("this reference was already used"));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("closes the dialog when the first request was already recorded with other details", async () => {
+    const dialog = await openPaymentDialog([
+      new ApiError({ status: 409, code: "REQUEST_ALREADY_USED", detail: "already recorded" }),
+    ]);
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Record payment" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(toast.error).toHaveBeenCalledWith("already recorded");
   });
 });

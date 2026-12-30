@@ -127,6 +127,46 @@ void main() {
     expect(find.text('Retrait des gains'), findsOneWidget);
   });
 
+  testWidgets('a retry after a lost answer sends the same request id, a new visit sends another', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('5 000'));
+    await tester.pump();
+    app.earnings.failNextWith = const ApiException(kind: ApiErrorKind.network);
+
+    await tester.tap(find.text('Demander un retrait'));
+    await settle(tester);
+    await tester.tap(find.text('Demander un retrait'));
+    await settle(tester);
+    await settle(tester);
+
+    await tester.tap(find.text('open'));
+    await settle(tester);
+    await settle(tester);
+    await tester.tap(find.text('5 000'));
+    await tester.pump();
+    await tester.tap(find.text('Demander un retrait'));
+    await settle(tester);
+
+    final ids = app.earnings.withdrawalRequestIds;
+    expect(ids, hasLength(3));
+    expect(ids[1], ids[0]);
+    expect(ids[2], isNot(ids[0]));
+  });
+
+  testWidgets('a request already recorded with another amount is explained and the screen closes', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('5 000'));
+    await tester.pump();
+    app.earnings.failNextWith = const ApiException(kind: ApiErrorKind.conflict, code: 'REQUEST_ALREADY_USED');
+
+    await tester.tap(find.text('Demander un retrait'));
+    await settle(tester);
+    await settle(tester);
+
+    expect(find.text('Votre première demande est déjà enregistrée. Vérifiez vos retraits.'), findsOneWidget);
+    expect(find.text('Retrait des gains'), findsNothing);
+  });
+
   testWidgets('without a payout account the button asks to add one first', (tester) async {
     app.earnings.account = null;
     app.earnings.summaryState = EarningsSummaryDto.fromJson(earningsSummaryJson());

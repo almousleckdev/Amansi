@@ -614,5 +614,6 @@
   "notificationAccountReactivatedBody": "Vous pouvez de nouveau livrer.",
   "notificationAccountDeactivatedTitle": "Compte désactivé",
   "notificationSupportResolvedTitle": "Demande d'aide traitée",
-  "notificationSupportResolvedBody": "Votre demande d'aide a été traitée."
+  "notificationSupportResolvedBody": "Votre demande d'aide a été traitée.",
+  "errorRequestAlreadyUsed": "Votre première demande est déjà enregistrée. Vérifiez vos retraits."
 }

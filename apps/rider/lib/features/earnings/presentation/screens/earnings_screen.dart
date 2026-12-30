@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +11,7 @@ import '../../../../core/widgets/rider_page.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/earnings_period.dart';
 import '../../data/earnings_summary_dto.dart';
+import '../providers/earnings_actions.dart';
 import '../providers/earnings_period_provider.dart';
 import '../providers/earnings_summary_provider.dart';
 import '../providers/transaction_list_controller.dart';
@@ -40,6 +43,11 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
     }
   }
 
+  Future<void> _withdraw() async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const WithdrawalScreen()));
+    if (mounted) ref.read(earningsActionsProvider).refresh();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -49,13 +57,7 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
     final latest = _latest = summary.valueOrNull ?? _latest;
     return RiderPage(
       title: l10n.earningsTitle,
-      trailing: RefreshButton(
-        onPrimary: true,
-        onPressed: () {
-          ref.invalidate(earningsSummaryProvider);
-          ref.invalidate(transactionListProvider);
-        },
-      ),
+      trailing: RefreshButton(onPrimary: true, onPressed: ref.read(earningsActionsProvider).refresh),
       bodyColor: AmansiColors.surfaceMuted,
       body: latest == null
           ? summary.maybeWhen(
@@ -94,8 +96,7 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
                     available: latest.available,
                     periodEarning: summary.valueOrNull?.earning,
                     pending: latest.pending,
-                    onWithdraw: () =>
-                        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const WithdrawalScreen())),
+                    onWithdraw: () => unawaited(_withdraw()),
                   ),
                   const SizedBox(height: AmansiSpacing.l),
                   Text(

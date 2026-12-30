@@ -32,6 +32,7 @@ String? _messageForCode(AppLocalizations l10n, String? code) => switch (code) {
   'DELIVERY_NOT_RELEASABLE' => l10n.errorDeliveryNotReleasable,
   'WITHDRAWAL_BELOW_MINIMUM' => l10n.errorWithdrawalBelowMinimum,
   'INSUFFICIENT_BALANCE' => l10n.errorInsufficientBalance,
+  'REQUEST_ALREADY_USED' => l10n.errorRequestAlreadyUsed,
   'PAYOUT_ACCOUNT_RECENTLY_CHANGED' => l10n.errorPayoutAccountRecentlyChanged,
   'PAYOUT_ACCOUNT_REQUIRED' => l10n.errorPayoutAccountRequired,
   'ACCOUNT_DELETION_BLOCKED_ACTIVE_DELIVERY' => l10n.errorDeleteBlockedActiveDelivery,

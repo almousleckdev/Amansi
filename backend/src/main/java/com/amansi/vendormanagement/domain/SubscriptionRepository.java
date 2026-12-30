@@ -2,6 +2,7 @@ package com.amansi.vendormanagement.domain;
 
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
 import java.util.Collection;
@@ -14,11 +15,15 @@ public interface SubscriptionRepository {
 
     Optional<BusinessSubscription> find(UUID businessId);
 
+    Optional<BusinessSubscription> findForUpdate(UUID businessId);
+
     void insert(BusinessSubscription subscription);
 
     boolean update(BusinessSubscription subscription);
 
-    void insertPayment(SubscriptionPayment payment);
+    void insertPayment(SubscriptionPayment payment, @Nullable UUID requestId);
+
+    Optional<SubscriptionPayment> findPaymentByRequestId(UUID businessId, UUID requestId);
 
     List<SubscriptionPayment> paymentsOf(UUID businessId);
 

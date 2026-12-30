@@ -25,17 +25,22 @@ export function RecordPaymentDialog({ subscription, onClose }: RecordPaymentDial
   const queryClient = useQueryClient();
   const [months, setMonths] = useState("1");
   const [reference, setReference] = useState("");
+  const [requestId] = useState(() => crypto.randomUUID());
   const total = subscription.monthlyFee * Number(months);
   const willReactivate = subscription.suspendedForNonPayment;
 
   const mutation = useMutation({
-    mutationFn: () => recordSubscriptionPayment(subscription.businessId, Number(months), reference.trim()),
+    mutationFn: () => recordSubscriptionPayment(subscription.businessId, Number(months), reference.trim(), requestId),
     onSuccess: async () => {
       toast.success(willReactivate ? "Payment recorded. The restaurant is active again." : "Payment recorded.");
       await queryClient.invalidateQueries({ queryKey: SUBSCRIPTIONS_KEY });
       onClose();
     },
-    onError: (error) => toast.error(error instanceof ApiError ? error.message : "Could not record the payment."),
+    onError: async (error) => {
+      toast.error(error instanceof ApiError ? error.message : "Could not record the payment.");
+      await queryClient.invalidateQueries({ queryKey: SUBSCRIPTIONS_KEY });
+      if (error instanceof ApiError && error.code === "REQUEST_ALREADY_USED") onClose();
+    },
   });
 
   return (

@@ -120,7 +120,7 @@ class VendorNotificationIntegrationTests extends PostgresIntegrationTest {
         seed.subscription(chezAwa, Instant.now().plus(Duration.ofDays(5)));
         AdminActorContext.set(new ResolvedAdminActor(UUID.randomUUID(), Set.of(Permission.SUBSCRIPTION_MANAGE)));
 
-        subscriptions.recordPayment(chezAwa, 2, "OM-123");
+        subscriptions.recordPayment(chezAwa, 2, "OM-123", null);
 
         assertThat(inboxWhenAtLeast(chezAwa, 1)).singleElement().satisfies(notification -> {
             assertThat(notification.type()).isEqualTo(NotificationType.SUBSCRIPTION_PAYMENT_RECORDED);

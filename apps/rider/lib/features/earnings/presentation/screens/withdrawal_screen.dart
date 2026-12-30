@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_error_localizer.dart';
+import '../../../../core/providers/network_providers.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../core/widgets/rider_page.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -27,6 +28,7 @@ class _WithdrawalScreenState extends ConsumerState<WithdrawalScreen> {
   static const _presets = [5000, 10000, 20000];
 
   final _controller = TextEditingController();
+  late final String _requestId = ref.read(requestIdGeneratorProvider).next();
   int? _preset;
   bool _busy = false;
 
@@ -43,7 +45,7 @@ class _WithdrawalScreenState extends ConsumerState<WithdrawalScreen> {
     if (amount == null) return;
     setState(() => _busy = true);
     try {
-      await ref.read(earningsActionsProvider).requestWithdrawal(amount);
+      await ref.read(earningsActionsProvider).requestWithdrawal(amount, requestId: _requestId);
       if (!mounted) return;
       showAmansiMessage(context, AppLocalizations.of(context).withdrawalSentMessage, tone: AmansiMessageTone.success);
       Navigator.of(context).pop();
@@ -51,6 +53,7 @@ class _WithdrawalScreenState extends ConsumerState<WithdrawalScreen> {
       if (mounted) {
         setState(() => _busy = false);
         showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
+        if (error.code == 'REQUEST_ALREADY_USED') Navigator.of(context).pop();
       }
     }
   }

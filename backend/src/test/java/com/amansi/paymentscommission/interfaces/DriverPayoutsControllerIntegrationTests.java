@@ -270,6 +270,114 @@ class DriverPayoutsControllerIntegrationTests extends PostgresRedisIntegrationTe
     }
 
     @Test
+    void theSameWithdrawalSentAgainReturnsTheFirstOneEvenWhenItUsedTheWholeBalance() throws Exception {
+        earn(driverId, 5000, "2026-09-26T11:00:00Z");
+        addAccount();
+        var requestId = UUID.randomUUID();
+
+        var first = body(withdrawal(driver, 5000, requestId));
+        var again = body(withdrawal(driver, 5000, requestId));
+
+        assertThat(again).isEqualTo(first);
+        assertThat(available()).isZero();
+        assertThat(withdrawalCount()).isEqualTo(1);
+    }
+
+    @Test
+    void theSameWithdrawalSentTwiceAtTheSameMomentCreatesOne() throws Exception {
+        earn(driverId, 9000, "2026-09-26T11:00:00Z");
+        addAccount();
+        var requestId = UUID.randomUUID();
+        var ready = new CountDownLatch(2);
+        var go = new CountDownLatch(1);
+        Callable<Integer> attempt = () -> {
+            ready.countDown();
+            go.await();
+            return mockMvc.perform(withdrawal(driver, 3000, requestId)).andReturn().getResponse().getStatus();
+        };
+
+        try (var executor = Executors.newFixedThreadPool(2)) {
+            var first = executor.submit(attempt);
+            var second = executor.submit(attempt);
+            ready.await();
+            go.countDown();
+            assertThat(List.of(first.get(), second.get())).containsExactly(201, 201);
+        }
+
+        assertThat(withdrawalCount()).isEqualTo(1);
+        assertThat(available()).isEqualTo(6000);
+    }
+
+    @Test
+    void aRequestIdReusedWithAnotherAmountIsRefused() throws Exception {
+        earn(driverId, 9000, "2026-09-26T11:00:00Z");
+        addAccount();
+        var requestId = UUID.randomUUID();
+        body(withdrawal(driver, 3000, requestId));
+
+        mockMvc.perform(withdrawal(driver, 4000, requestId))
+            .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("REQUEST_ALREADY_USED"));
+
+        assertThat(available()).isEqualTo(6000);
+    }
+
+    @Test
+    void aNewRequestIdIsNeverAWayAroundTheAvailableBalance() throws Exception {
+        earn(driverId, 9000, "2026-09-26T11:00:00Z");
+        addAccount();
+        body(withdrawal(driver, 5000, UUID.randomUUID()));
+
+        mockMvc.perform(withdrawal(driver, 4001, UUID.randomUUID()))
+            .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("INSUFFICIENT_BALANCE"));
+        body(withdrawal(driver, 4000, UUID.randomUUID()));
+
+        assertThat(available()).isZero();
+    }
+
+    @Test
+    void aRefusedWithdrawalCanBeCorrectedWithTheSameRequestId() throws Exception {
+        earn(driverId, 5000, "2026-09-26T11:00:00Z");
+        addAccount();
+        var requestId = UUID.randomUUID();
+        mockMvc.perform(withdrawal(driver, 6000, requestId)).andExpect(status().isConflict());
+
+        body(withdrawal(driver, 5000, requestId));
+
+        assertThat(withdrawalCount()).isEqualTo(1);
+    }
+
+    @Test
+    void anotherRiderNeverReadsAWithdrawalThroughItsRequestId() throws Exception {
+        earn(driverId, 5000, "2026-09-26T11:00:00Z");
+        addAccount();
+        var requestId = UUID.randomUUID();
+        body(withdrawal(driver, 2000, requestId));
+
+        mockMvc.perform(withdrawal(bearer(UUID.randomUUID(), ActorType.DRIVER), 2000, requestId))
+            .andExpect(status().is4xxClientError()).andExpect(jsonPath("$.accountReference").doesNotExist());
+    }
+
+    @Test
+    void withoutARequestIdEachWithdrawalStaysSeparateForOlderApps() throws Exception {
+        earn(driverId, 5000, "2026-09-26T11:00:00Z");
+        addAccount();
+
+        body(json(post(DRIVER + "/withdrawals"), driver, "{\"amountMinorUnits\":2000}"));
+        body(json(post(DRIVER + "/withdrawals"), driver, "{\"amountMinorUnits\":2000}"));
+
+        assertThat(withdrawalCount()).isEqualTo(2);
+    }
+
+    private MockHttpServletRequestBuilder withdrawal(String token, long amount, UUID requestId) {
+        return json(post(DRIVER + "/withdrawals"), token,
+            "{\"amountMinorUnits\":" + amount + ",\"requestId\":\"" + requestId + "\"}");
+    }
+
+    private long withdrawalCount() throws Exception {
+        return body(get(DRIVER + "/withdrawals").header("Authorization", driver)).get("total").asLong();
+    }
+
+    @Test
     void theHistoryAndTheTransactionsListEarningsAndWithdrawalsNewestFirst() throws Exception {
         earn(driverId, 5000, "2026-09-26T08:00:00Z");
         addAccount();

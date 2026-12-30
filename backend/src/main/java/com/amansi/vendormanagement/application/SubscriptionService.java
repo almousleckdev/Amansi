@@ -1,6 +1,7 @@
 package com.amansi.vendormanagement.application;
 
 import com.amansi.platform.api.ConflictException;
+import com.amansi.platform.api.RequestAlreadyUsedException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platform.tenancy.MissingTenantContextException;
 import com.amansi.platform.tenancy.TenantContext;
@@ -22,6 +23,7 @@ import com.amansi.vendormanagement.domain.SubscriptionPolicy;
 import com.amansi.vendormanagement.domain.SubscriptionRepository;
 import com.amansi.vendormanagement.domain.SubscriptionStatus;
 import com.amansi.vendormanagement.domain.VendorPermission;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -29,7 +31,10 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.Collection;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -89,12 +94,17 @@ public class SubscriptionService {
     }
 
     @RequiresPermission(Permission.SUBSCRIPTION_MANAGE)
-    public SubscriptionDetail recordPayment(UUID businessId, int months, String reference) {
+    public SubscriptionDetail recordPayment(
+            UUID businessId, int months, String reference, @Nullable UUID requestId) {
         var now = clock.instant();
         var recordedBy = auditor.currentAdminId().orElse(null);
-        transaction.executeWithoutResult(status -> {
-            var subscription = repository.find(businessId)
+        var recorded = transaction.execute(status -> {
+            var subscription = repository.findForUpdate(businessId)
                 .orElseThrow(() -> new ResourceNotFoundException("no subscription for this restaurant"));
+            if (wasAlreadyRecorded(businessId, months, reference, requestId)) {
+                return false;
+            }
+            requireUnusedReference(businessId, reference);
             var wasSuspendedForNonPayment = subscription.suspendedForNonPayment();
             var payment = subscription.recordPayment(months, reference, recordedBy, now, policy);
             if (wasSuspendedForNonPayment) {
@@ -103,14 +113,46 @@ public class SubscriptionService {
             if (!repository.update(subscription)) {
                 throw new ConflictException("the subscription changed, please try again");
             }
-            repository.insertPayment(payment);
+            repository.insertPayment(payment, requestId);
             if (wasSuspendedForNonPayment) {
                 reactivateIfStillSuspended(businessId);
             }
             events.publishEvent(new SubscriptionPaymentRecorded(businessId, months));
+            return true;
         });
-        auditor.record("SUBSCRIPTION_PAYMENT_RECORDED", BUSINESS_RESOURCE, businessId.toString(), months + " month(s), ref " + reference.trim());
+        if (Boolean.TRUE.equals(recorded)) {
+            auditor.record(
+                "SUBSCRIPTION_PAYMENT_RECORDED", BUSINESS_RESOURCE, businessId.toString(),
+                months + " month(s), ref " + reference.trim());
+        }
         return detailOf(businessId);
+    }
+
+    private boolean wasAlreadyRecorded(UUID businessId, int months, String reference, @Nullable UUID requestId) {
+        if (requestId == null) {
+            return false;
+        }
+        var payment = repository.findPaymentByRequestId(businessId, requestId);
+        if (payment.isEmpty()) {
+            return false;
+        }
+        if (payment.get().months() != months || !payment.get().hasReference(reference)) {
+            throw new RequestAlreadyUsedException();
+        }
+        return true;
+    }
+
+    private void requireUnusedReference(UUID businessId, String reference) {
+        repository.paymentsOf(businessId).stream()
+            .filter(payment -> payment.hasReference(reference))
+            .findFirst()
+            .ifPresent(payment -> {
+                throw new ConflictException(
+                    "this reference was already used for a payment of %d %s recorded on %s".formatted(
+                        payment.amountMinorUnits(), payment.currency(),
+                        LocalDate.ofInstant(payment.paidAt(), ZoneOffset.UTC)),
+                    "PAYMENT_REFERENCE_USED", Map.of());
+            });
     }
 
     @TenantScoped
