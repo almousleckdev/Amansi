@@ -1,7 +1,7 @@
 import 'dart:math';
 
-class ChatIdGenerator {
-  ChatIdGenerator([Random? random]) : _random = random ?? Random.secure();
+class RequestIdGenerator {
+  RequestIdGenerator([Random? random]) : _random = random ?? Random.secure();
 
   final Random _random;
 

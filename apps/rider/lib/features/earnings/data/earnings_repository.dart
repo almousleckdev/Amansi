@@ -8,7 +8,7 @@ abstract interface class EarningsRepository {
 
   Future<TransactionPageDto> transactions({int page = 0, int size = 20});
 
-  Future<void> requestWithdrawal(int amountMinorUnits);
+  Future<void> requestWithdrawal(int amountMinorUnits, {required String requestId});
 
   Future<PayoutAccountDto?> payoutAccount();
 

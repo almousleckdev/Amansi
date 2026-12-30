@@ -2737,6 +2737,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre demande d\'aide a été traitée.'**
   String get notificationSupportResolvedBody;
+
+  /// No description provided for @errorRequestAlreadyUsed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre première demande est déjà enregistrée. Vérifiez vos retraits.'**
+  String get errorRequestAlreadyUsed;
 }
 
 class _AppLocalizationsDelegate

@@ -11,8 +11,12 @@ class EarningsActions {
 
   final Ref _ref;
 
-  Future<void> requestWithdrawal(int amountMinorUnits) async {
-    await _ref.read(earningsRepositoryProvider).requestWithdrawal(amountMinorUnits);
+  Future<void> requestWithdrawal(int amountMinorUnits, {required String requestId}) async {
+    await _ref.read(earningsRepositoryProvider).requestWithdrawal(amountMinorUnits, requestId: requestId);
+    refresh();
+  }
+
+  void refresh() {
     _ref.invalidate(earningsSummaryProvider);
     _ref.invalidate(transactionListProvider);
   }

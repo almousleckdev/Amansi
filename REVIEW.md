@@ -279,6 +279,7 @@ Severity reasoning. FIN-001 and FIN-002 are rated High because they block proces
 - **Impact:** Incorrect revenue and free service periods; no automated billing exists, so this manual path is the only one.
 - **Remediation:** Add a unique constraint on `(business_id, reference)` or on `reference`; add an idempotency key to the endpoint; show recent payments in the confirmation dialog.
 - **Regression tests:** Recording the same reference twice returns a conflict and extends once.
+- **Status: resolved in the working tree on 2026-12-30, not released.** The panel sends a `requestId`; the subscription row is locked, a repeated request returns the recorded payment, and a reference already used by the same restaurant is refused (`V103__repeated_money_requests.sql`, `SubscriptionService.recordPayment`, `record-payment-dialog.tsx`). Evidence: seven new tests in `SubscriptionServiceIntegrationTests` (repeat, same moment, other details, used reference, older rows, other restaurant) and three in `subscriptions-page.test.tsx`.
 - **Priority:** P2.
 
 ### FIN-005 — Chargebacks, disputes, partial refunds and tip refunds are not handled
@@ -315,6 +316,16 @@ Severity reasoning. FIN-001 and FIN-002 are rated High because they block proces
 
 ### FIN-009 — Money-rule observations that are product decisions
 - **Informational.** (a) A customer can cancel up to `READY_FOR_PICKUP` for a full refund (`OrderStatus.cancellableByCustomer`), so a restaurant can have cooked food with no compensation. This matches the confirmed rule "refund until pickup" but is a business exposure. (b) Stripe card payments in XOF are the only payment method; mobile money, the dominant method in Mali, is not offered. (c) `application.yml` still carries `commission-basis-points: 1500` as a charge added on top of the customer's food subtotal, while `FINANCIAL_LEDGER.md` section 2 describes the fee model history; confirm the live customer-facing fee wording matches the Owner's decision.
+
+### FIN-010 — A repeated rider withdrawal request creates a second request
+- **Severity:** Low. **Confidence:** High (read in the code on 2026-12-30, not reproduced by a test).
+- **Files:** `paymentscommission/application/DriverWithdrawalService.java` (`request`), `V58__driver_earnings_and_payouts.sql` (`driver_withdrawal` has no unique rule besides its id).
+- **Evidence:** The request carries only an amount. The rider's balance is locked and checked, so the total can never exceed the balance, but two identical requests are both accepted when it covers them.
+- **Failure sequence:** A rider asks for 5,000 of 12,000, the reply is lost, the rider asks again. Two requests of 5,000 wait, and an admin may pay both.
+- **Impact:** More is withdrawn than the rider meant to; no money beyond what the rider earned.
+- **Remediation:** `docs/superpowers/specs/2026-12-30-idempotency-design.md` (approved 2026-12-30), which also covers FIN-004 and DISP-002.
+- **Status: resolved in the working tree on 2026-12-30 for updated rider apps, not released.** The app sends a `requestId`, looked up under the rider's balance lock (`DriverWithdrawalService.request`). Rider apps not yet updated send none and stay exposed. The balance limit is unchanged and covered. Evidence: seven new tests in `DriverPayoutsControllerIntegrationTests` and two in `withdrawal_screen_test.dart`.
+- **Priority:** P2.
 
 ## 8. Business Logic and Marketplace Findings
 
@@ -502,7 +513,7 @@ Not run: Flutter unit and widget tests (`flutter test`), `web/vendor` typecheck 
 | Duplicate payment requests and webhooks | **Strong**: `parallelStartsCreateExactlyOnePayment`, `aDuplicateWebhookIsAppliedOnce`, `parallelDuplicateWebhooksCaptureOnce`, refund replay and idempotency-key tests | None significant |
 | Concurrent order placement and payment | Cart lock and conversion tests, `PaymentFlowIntegrationTests` | No concurrent double-place from two devices test was located |
 | Commission and refund calculations | `OrderPricingTests`, refund suite in `PaymentFlowIntegrationTests` | No property-based rounding test; no partial refund (not implemented) |
-| Promotion abuse and subscription entitlement | `PromotionCheckoutIntegrationTests`, `OfferRulesTests`, `PricingEngineTests` | No concurrent coupon-redemption test located; no duplicate subscription-payment test (FIN-004) |
+| Promotion abuse and subscription entitlement | `PromotionCheckoutIntegrationTests`, `OfferRulesTests`, `PricingEngineTests` | No concurrent coupon-redemption test located |
 | Duplicate rider assignment and invalid transitions | `DispatchFlowIntegrationTests` (39 tests with concurrency helper), `DeliveryTaskTests`, `CustomerCancellationVersusPickupIntegrationTests` | None significant |
 | Transaction rollback and external failures | `aFailureWhilePlacingTheOrderRollsTheWholeWebhookBack`, provider-outage tests | Cross-pool commit failure not covered (FIN-003) |
 | Redis and Kafka failures | `RedisDriverLocationStoreIntegrationTests` | No test for Redis unavailability on login or OTP; Kafka not applicable |
@@ -1057,7 +1068,15 @@ Restaurant app: bookings and reviews (2026-12-30, in the working tree, no backen
 - Evidence: `flutter test`: `apps/vendor` 304, `apps/user` 981, `packages/design_system` 381, `packages/bookings` 10, `packages/reviews` 16, `packages/shared_kernel` 20, all passed; `flutter analyze` clean in the six. `apps/rider` 424 passed, `flutter analyze` clean.
 - Not verified: real phones, and a booking or review notification touched on a locked phone.
 
-Restaurant app: money (2026-12-30, in the working tree, no backend change; related: FIN-004, which stays open):
+Repeated money requests, change A (2026-12-30, in the working tree; touches money, needs the Project Owner's review before release):
+
+- FIN-004 and FIN-010 above. DISP-002 and order placement are change B, not started.
+- The migration only adds nullable columns and unique indexes; no recorded payment or withdrawal is changed.
+- `RequestIdGenerator` moved from `packages/chat` to `packages/network`, so chat, calls and the rider app share one generator.
+- Evidence: `./mvnw -o test` 2,788 tests, 0 failures; `flutter test`: `apps/rider` 427, `apps/user` 981, `apps/vendor` 326, `packages/chat` 146, `packages/calls` 99, `packages/network` 62, all passed, `flutter analyze` clean in the six; `web/admin` 453 tests passed, typecheck and lint clean.
+- Not verified: the migration on staging or production data, and real phones on a weak network.
+
+Restaurant app: money (2026-12-30, in the working tree, no backend change; related: FIN-004):
 
 - Four read-only screens (sales, earnings, payments, subscription) show amounts computed by the server. The app calculates only the percentage of change and the size of the bars, never a balance.
 - The tiles, the subscription notification and the button of a suspended restaurant need `FINANCE_READ`; the server keeps enforcing it.

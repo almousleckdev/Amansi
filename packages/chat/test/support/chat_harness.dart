@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:amansi_chat/testing.dart';
+import 'package:amansi_network/amansi_network.dart';
 
 class ChatHarness {
   final FakeChatApi api = FakeChatApi();
@@ -45,7 +46,7 @@ class ChatHarness {
   }
 }
 
-class _SequentialIds extends ChatIdGenerator {
+class _SequentialIds extends RequestIdGenerator {
   _SequentialIds(this._next);
 
   final String Function() _next;

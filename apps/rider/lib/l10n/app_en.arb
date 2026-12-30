@@ -614,5 +614,6 @@
   "notificationAccountReactivatedBody": "You can deliver again.",
   "notificationAccountDeactivatedTitle": "Account deactivated",
   "notificationSupportResolvedTitle": "Help request answered",
-  "notificationSupportResolvedBody": "Your help request was dealt with."
+  "notificationSupportResolvedBody": "Your help request was dealt with.",
+  "errorRequestAlreadyUsed": "Your first request is already recorded. Check your withdrawals."
 }

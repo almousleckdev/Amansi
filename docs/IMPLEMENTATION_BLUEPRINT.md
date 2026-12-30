@@ -138,15 +138,14 @@ detailed in §7.3.
 
 ### 5.2 Idempotency
 
-**Mandatory `Idempotency-Key` header on every money-affecting or state-creating `POST`**: order
-placement, payment capture/refund, coupon redemption. The server stores the key plus a hash of
-the resulting response for a bounded window (proposed: 24 hours), keyed by
-`(endpoint, actor, key)`, and replays the original response on a retried request instead of
-re-executing it. Backing store: Redis — deliberately separate from the aggregate's own Postgres
-transaction, so idempotency bookkeeping never becomes a second source of truth competing with the
-aggregate itself. This is the direct, concrete fix for Mali's connectivity profile making
-client-side retries likely; without it, a dropped response after a successful order creation
-becomes a duplicate order on retry.
+Decided on 2026-12-30 (`docs/superpowers/specs/2026-12-30-idempotency-design.md`), replacing the earlier
+plan of an `Idempotency-Key` header with replies kept in Redis, which was never built.
+
+The client creates one identifier per action and repeats it on every retry. The server stores it on the
+row it creates, in the same transaction, unique per owner of the action, and answers a repeated request
+with the stored result. The same identifier with different content is refused with
+`REQUEST_ALREADY_USED`. Provider calls keep their own keys (Stripe). Built for chat messages, calls,
+subscription payments and rider withdrawals; order placement is approved and not built.
 
 ### 5.3 Authorization
 

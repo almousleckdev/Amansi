@@ -229,6 +229,16 @@ public class StorefrontSeed {
             """, businessId, Timestamp.from(dueAt));
     }
 
+    public void forgetPaymentReferenceKeys(UUID businessId) {
+        jdbc.update("update vendormanagement.subscription_payment set reference_key = null where business_id = ?", businessId);
+    }
+
+    public int auditEntries(String action, UUID resourceId) {
+        return jdbc.queryForObject(
+            "select count(*) from platformadmin.audit_log where action = ? and resource_id = ?",
+            Integer.class, action, resourceId.toString());
+    }
+
     public String businessStatus(UUID businessId) {
         return jdbc.queryForObject("select status from vendormanagement.business where id = ?", String.class, businessId);
     }

@@ -24,8 +24,11 @@ class ApiEarningsRepository implements EarningsRepository {
   );
 
   @override
-  Future<void> requestWithdrawal(int amountMinorUnits) async {
-    await _client.post('/api/v1/driver/withdrawals', data: {'amountMinorUnits': amountMinorUnits});
+  Future<void> requestWithdrawal(int amountMinorUnits, {required String requestId}) async {
+    await _client.post(
+      '/api/v1/driver/withdrawals',
+      data: {'amountMinorUnits': amountMinorUnits, 'requestId': requestId},
+    );
   }
 
   @override

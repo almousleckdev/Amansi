@@ -1476,4 +1476,8 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get notificationSupportResolvedBody =>
       'Votre demande d\'aide a été traitée.';
+
+  @override
+  String get errorRequestAlreadyUsed =>
+      'Votre première demande est déjà enregistrée. Vérifiez vos retraits.';
 }

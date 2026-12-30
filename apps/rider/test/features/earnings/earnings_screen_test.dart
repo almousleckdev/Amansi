@@ -166,6 +166,20 @@ void main() {
     expect(find.text('Retrait des gains'), findsOneWidget);
   });
 
+  testWidgets('coming back from the withdrawal screen reads the balance and the history again', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('Retirer'));
+    await settle(tester);
+    await settle(tester);
+    app.earnings.calls.clear();
+
+    await tester.tap(find.byType(AmansiBackButton).last);
+    await settle(tester);
+    await settle(tester);
+
+    expect(app.earnings.calls, containsAll(['summary:TODAY', 'transactions:0']));
+  });
+
   testWidgets('changing the period keeps the page on screen while the new amounts load', (tester) async {
     await open(tester);
     app.earnings.summaryLatency = const Duration(milliseconds: 300);

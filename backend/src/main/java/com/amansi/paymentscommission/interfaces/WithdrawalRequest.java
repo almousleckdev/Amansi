@@ -1,6 +1,9 @@
 package com.amansi.paymentscommission.interfaces;
 
 import jakarta.validation.constraints.Min;
+import org.jspecify.annotations.Nullable;
 
-public record WithdrawalRequest(@Min(1) long amountMinorUnits) {
+import java.util.UUID;
+
+public record WithdrawalRequest(@Min(1) long amountMinorUnits, @Nullable UUID requestId) {
 }

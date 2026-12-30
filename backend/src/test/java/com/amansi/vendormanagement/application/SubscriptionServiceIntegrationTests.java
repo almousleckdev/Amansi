@@ -12,22 +12,30 @@ import com.amansi.testsupport.PostgresIntegrationTest;
 import com.amansi.testsupport.StorefrontSeed;
 import com.amansi.vendormanagement.domain.SubscriptionFilter;
 import com.amansi.vendormanagement.domain.SubscriptionStatus;
+import org.assertj.core.api.ThrowableAssert;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
+@RecordApplicationEvents
 @Import(MutableClockConfiguration.class)
 class SubscriptionServiceIntegrationTests extends PostgresIntegrationTest {
 
@@ -45,6 +53,9 @@ class SubscriptionServiceIntegrationTests extends PostgresIntegrationTest {
 
     @Autowired
     MutableClock clock;
+
+    @Autowired
+    ApplicationEvents published;
 
     StorefrontSeed seed;
 
@@ -144,7 +155,7 @@ class SubscriptionServiceIntegrationTests extends PostgresIntegrationTest {
         subscriptions.enforce();
         assertThat(seed.businessStatus(business)).isEqualTo("SUSPENDED");
 
-        var detail = subscriptions.recordPayment(business, 1, "OM-5001");
+        var detail = subscriptions.recordPayment(business, 1, "OM-5001", null);
 
         assertThat(seed.businessStatus(business)).isEqualTo("ACTIVE");
         assertThat(detail.subscription().status()).isEqualTo(SubscriptionStatus.CURRENT);
@@ -161,7 +172,7 @@ class SubscriptionServiceIntegrationTests extends PostgresIntegrationTest {
         var business = restaurantDue("Chez Awa", NOW.plus(Duration.ofDays(5)));
         review.suspend(business, "Hygiene complaint");
 
-        subscriptions.recordPayment(business, 1, "OM-5002");
+        subscriptions.recordPayment(business, 1, "OM-5002", null);
 
         assertThat(seed.businessStatus(business)).isEqualTo("SUSPENDED");
     }
@@ -179,7 +190,7 @@ class SubscriptionServiceIntegrationTests extends PostgresIntegrationTest {
     void payingSeveralMonthsAtOnceCoversThemAll() {
         var business = restaurantDue("Chez Awa", NOW.plus(Duration.ofDays(5)));
 
-        var detail = subscriptions.recordPayment(business, 3, "OM-5003");
+        var detail = subscriptions.recordPayment(business, 3, "OM-5003", null);
 
         assertThat(detail.payments().getFirst().amountMinorUnits()).isEqualTo(30_000);
         assertThat(detail.subscription().dueAt()).isEqualTo(Instant.parse("2027-01-01T12:00:00Z"));
@@ -205,8 +216,111 @@ class SubscriptionServiceIntegrationTests extends PostgresIntegrationTest {
         var business = restaurantDue("Chez Awa", NOW.plus(Duration.ofDays(5)));
         AdminActorContext.set(new ResolvedAdminActor(UUID.randomUUID(), Set.of(Permission.SUBSCRIPTION_READ)));
 
-        assertThatThrownBy(() -> subscriptions.recordPayment(business, 1, "OM-5004"))
+        assertThatThrownBy(() -> subscriptions.recordPayment(business, 1, "OM-5004", null))
             .isInstanceOf(AuthorizationDeniedException.class);
         assertThat(subscriptions.detail(business).payments()).isEmpty();
+    }
+
+    @Test
+    void theSameRequestSentAgainRecordsOnePaymentOneEventAndOneAuditEntry() {
+        var business = restaurantDue("Chez Awa", NOW.plus(Duration.ofDays(5)));
+        var requestId = UUID.randomUUID();
+
+        var first = subscriptions.recordPayment(business, 1, "OM-6001", requestId);
+        var again = subscriptions.recordPayment(business, 1, "OM-6001", requestId);
+
+        assertThat(again).isEqualTo(first);
+        assertThat(again.payments()).hasSize(1);
+        assertThat(published.stream(SubscriptionPaymentRecorded.class)).hasSize(1);
+        assertThat(seed.auditEntries("SUBSCRIPTION_PAYMENT_RECORDED", business)).isEqualTo(1);
+    }
+
+    @Test
+    void theSameRequestSentTwiceAtTheSameMomentRecordsOnePayment() throws Exception {
+        var business = restaurantDue("Chez Awa", NOW.plus(Duration.ofDays(5)));
+        var requestId = UUID.randomUUID();
+        var admin = new ResolvedAdminActor(UUID.randomUUID(), Set.of(Permission.SUBSCRIPTION_MANAGE));
+        var ready = new CountDownLatch(2);
+        var go = new CountDownLatch(1);
+        Callable<Integer> attempt = () -> {
+            AdminActorContext.set(admin);
+            try {
+                ready.countDown();
+                go.await();
+                return subscriptions.recordPayment(business, 1, "OM-6002", requestId).payments().size();
+            } finally {
+                AdminActorContext.clear();
+            }
+        };
+
+        try (var executor = Executors.newFixedThreadPool(2)) {
+            var first = executor.submit(attempt);
+            var second = executor.submit(attempt);
+            ready.await();
+            go.countDown();
+            assertThat(List.of(first.get(), second.get())).containsExactly(1, 1);
+        }
+
+        var detail = subscriptions.detail(business);
+        assertThat(detail.payments()).hasSize(1);
+        assertThat(detail.subscription().dueAt()).isEqualTo(Instant.parse("2026-11-01T12:00:00Z"));
+    }
+
+    @Test
+    void aRequestIdReusedForAnotherPaymentIsRefused() {
+        var business = restaurantDue("Chez Awa", NOW.plus(Duration.ofDays(5)));
+        var requestId = UUID.randomUUID();
+        subscriptions.recordPayment(business, 1, "OM-6003", requestId);
+
+        assertRefused(() -> subscriptions.recordPayment(business, 2, "OM-6003", requestId), "REQUEST_ALREADY_USED");
+        assertRefused(() -> subscriptions.recordPayment(business, 1, "OM-6004", requestId), "REQUEST_ALREADY_USED");
+        assertThat(subscriptions.detail(business).payments()).hasSize(1);
+    }
+
+    @Test
+    void aReferenceAlreadyUsedByTheRestaurantIsRefusedWhateverItsCapitalsAndSpaces() {
+        var business = restaurantDue("Chez Awa", NOW.plus(Duration.ofDays(5)));
+        subscriptions.recordPayment(business, 1, "Cash January 2027", UUID.randomUUID());
+
+        assertRefused(
+            () -> subscriptions.recordPayment(business, 1, " cash  JANUARY 2027 ", UUID.randomUUID()), "PAYMENT_REFERENCE_USED");
+        assertRefused(() -> subscriptions.recordPayment(business, 1, "cash january 2027", null), "PAYMENT_REFERENCE_USED");
+        assertThat(subscriptions.detail(business).payments()).hasSize(1);
+    }
+
+    @Test
+    void theRefusalOfAUsedReferenceNamesThePaymentThatHasIt() {
+        var business = restaurantDue("Chez Awa", NOW.plus(Duration.ofDays(5)));
+        subscriptions.recordPayment(business, 2, "OM-6005", UUID.randomUUID());
+
+        assertThatThrownBy(() -> subscriptions.recordPayment(business, 1, "OM-6005", UUID.randomUUID()))
+            .hasMessageContaining("20000 XOF").hasMessageContaining("2026-09-26");
+    }
+
+    @Test
+    void aReferenceRecordedBeforeTheRuleExistedIsAlsoRefused() {
+        var business = restaurantDue("Chez Awa", NOW.plus(Duration.ofDays(5)));
+        subscriptions.recordPayment(business, 1, "OM-6006", null);
+        seed.forgetPaymentReferenceKeys(business);
+
+        assertRefused(() -> subscriptions.recordPayment(business, 1, "OM-6006", UUID.randomUUID()), "PAYMENT_REFERENCE_USED");
+    }
+
+    @Test
+    void anotherRestaurantMayUseTheSameReferenceAndTheSameRequestId() {
+        var awa = restaurantDue("Chez Awa", NOW.plus(Duration.ofDays(5)));
+        var bakary = restaurantDue("Chez Bakary", NOW.plus(Duration.ofDays(5)));
+        var requestId = UUID.randomUUID();
+
+        subscriptions.recordPayment(awa, 1, "cash", requestId);
+        var detail = subscriptions.recordPayment(bakary, 1, "cash", requestId);
+
+        assertThat(detail.subscription().businessId()).isEqualTo(bakary);
+        assertThat(detail.payments()).singleElement().satisfies(payment -> assertThat(payment.businessId()).isEqualTo(bakary));
+    }
+
+    private static void assertRefused(ThrowableAssert.ThrowingCallable call, String code) {
+        assertThatThrownBy(call).isInstanceOfSatisfying(
+            ConflictException.class, refusal -> assertThat(refusal.code()).isEqualTo(code));
     }
 }

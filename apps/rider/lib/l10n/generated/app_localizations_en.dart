@@ -1458,4 +1458,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notificationSupportResolvedBody =>
       'Your help request was dealt with.';
+
+  @override
+  String get errorRequestAlreadyUsed =>
+      'Your first request is already recorded. Check your withdrawals.';
 }

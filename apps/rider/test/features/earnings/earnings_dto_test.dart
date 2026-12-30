@@ -55,11 +55,11 @@ void main() {
     test('requests a withdrawal', () async {
       adapter.nextResponse = {};
 
-      await ApiEarningsRepository(adapter.client).requestWithdrawal(5000);
+      await ApiEarningsRepository(adapter.client).requestWithdrawal(5000, requestId: 'request-1');
 
       expect(adapter.method, 'POST');
       expect(adapter.path, '/api/v1/driver/withdrawals');
-      expect(adapter.body, {'amountMinorUnits': 5000});
+      expect(adapter.body, {'amountMinorUnits': 5000, 'requestId': 'request-1'});
     });
 
     test('reads, saves and finds no payout account', () async {

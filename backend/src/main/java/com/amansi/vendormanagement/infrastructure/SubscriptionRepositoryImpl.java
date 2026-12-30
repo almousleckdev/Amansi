@@ -12,6 +12,7 @@ import com.amansi.vendormanagement.domain.SubscriptionPayment;
 import com.amansi.vendormanagement.domain.SubscriptionPolicy;
 import com.amansi.vendormanagement.domain.SubscriptionReminder;
 import com.amansi.vendormanagement.domain.SubscriptionRepository;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -49,6 +50,8 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
     private static final RowMapper<SubscriptionReminder> REMINDER = (rs, rowNum) -> new SubscriptionReminder(
         (UUID) rs.getObject("business_id"), rs.getTimestamp("due_at").toInstant());
 
+    private static final String FIND = "select * from vendormanagement.business_subscription where business_id = ?";
+
     private static final String OVERVIEW_FROM = """
         from vendormanagement.business_subscription s
         join vendormanagement.business b on b.id = s.business_id
@@ -64,8 +67,12 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
 
     @Override
     public Optional<BusinessSubscription> find(UUID businessId) {
-        return jdbc.query("select * from vendormanagement.business_subscription where business_id = ?", SUBSCRIPTION, businessId)
-            .stream().findFirst();
+        return jdbc.query(FIND, SUBSCRIPTION, businessId).stream().findFirst();
+    }
+
+    @Override
+    public Optional<BusinessSubscription> findForUpdate(UUID businessId) {
+        return jdbc.query(FIND + " for update", SUBSCRIPTION, businessId).stream().findFirst();
     }
 
     @Override
@@ -92,16 +99,24 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
     }
 
     @Override
-    public void insertPayment(SubscriptionPayment payment) {
+    public void insertPayment(SubscriptionPayment payment, @Nullable UUID requestId) {
         jdbc.update("""
             insert into vendormanagement.subscription_payment
                 (id, business_id, months, amount_minor_units, currency, period_start, period_end, paid_at, reference,
-                 method, recorded_by, created_at)
-            values (?, ?, ?, ?, ?, ?, ?, ?, ?, 'MANUAL', ?, ?)
+                 method, recorded_by, created_at, request_id, reference_key)
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?, 'MANUAL', ?, ?, ?, ?)
             """,
             payment.id(), payment.businessId(), payment.months(), payment.amountMinorUnits(), payment.currency(),
             Timestamp.from(payment.periodStart()), Timestamp.from(payment.periodEnd()), Timestamp.from(payment.paidAt()),
-            payment.reference(), payment.recordedBy(), Timestamp.from(payment.paidAt()));
+            payment.reference(), payment.recordedBy(), Timestamp.from(payment.paidAt()), requestId,
+            payment.referenceKey());
+    }
+
+    @Override
+    public Optional<SubscriptionPayment> findPaymentByRequestId(UUID businessId, UUID requestId) {
+        return jdbc.query(
+            "select * from vendormanagement.subscription_payment where business_id = ? and request_id = ?",
+            PAYMENT, businessId, requestId).stream().findFirst();
     }
 
     @Override

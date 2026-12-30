@@ -23,7 +23,6 @@ export 'src/state/chat_audio_busy_provider.dart';
 export 'src/state/chat_call_action.dart';
 export 'src/state/chat_call_action_provider.dart';
 export 'src/state/chat_clock_provider.dart';
-export 'src/state/chat_id_generator.dart';
 export 'src/state/chat_incoming_message_provider.dart';
 export 'src/state/chat_id_generator_provider.dart';
 export 'src/state/chat_image_picker.dart';

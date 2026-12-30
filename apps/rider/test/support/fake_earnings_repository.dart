@@ -13,6 +13,7 @@ class FakeEarningsRepository implements EarningsRepository {
   final List<TransactionPageDto> transactionPages = [TransactionPageDto.fromJson(transactionPageJson([]))];
   PayoutAccountDto? account;
   final List<String> calls = [];
+  final List<String> withdrawalRequestIds = [];
   ApiException? failNextWith;
   Duration summaryLatency = Duration.zero;
 
@@ -39,7 +40,8 @@ class FakeEarningsRepository implements EarningsRepository {
   }
 
   @override
-  Future<void> requestWithdrawal(int amountMinorUnits) async {
+  Future<void> requestWithdrawal(int amountMinorUnits, {required String requestId}) async {
+    withdrawalRequestIds.add(requestId);
     _record('withdraw:$amountMinorUnits');
   }
 
