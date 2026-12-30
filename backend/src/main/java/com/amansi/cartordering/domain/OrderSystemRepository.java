@@ -2,6 +2,7 @@ package com.amansi.cartordering.domain;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -19,6 +20,8 @@ public interface OrderSystemRepository {
     List<UUID> expireUnpaid(Instant placedBefore, Instant now);
 
     List<UUID> expireUnansweredPaid(Instant paidBefore, Instant now);
+
+    Map<UUID, Instant> paymentTimesOfUnanswered(Set<UUID> orderIds);
 
     Set<UUID> closedWithoutFulfilmentAmong(Set<UUID> orderIds);
 }

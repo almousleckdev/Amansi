@@ -1,10 +1,10 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../application/order_tracking.dart';
 import '../formatting/arrival_window_label.dart';
-import '../formatting/clock_label.dart';
 import 'tracking_quick_action.dart';
 
 class ArrivalCard extends StatelessWidget {

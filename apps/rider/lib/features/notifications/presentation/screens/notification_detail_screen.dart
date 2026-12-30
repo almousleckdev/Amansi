@@ -1,10 +1,10 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/rider_tab.dart';
 import '../../../../app/rider_tab_provider.dart';
-import '../../../../core/time/clock_provider.dart';
 import '../../../../core/widgets/rider_page.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/notification_dto.dart';

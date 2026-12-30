@@ -1,7 +1,7 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/money/money_dto.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import 'labeled_amount.dart';
 
@@ -24,7 +24,7 @@ class OfferEarningRow extends StatelessWidget {
           flex: 3,
           child: LabeledAmount(
             label: l10n.totalEarningLabel,
-            amount: totalEarning.format(localeName),
+            amount: totalEarning.formatWithCode(localeName),
             color: AmansiColors.success,
             alignment: CrossAxisAlignment.start,
             amountSize: _earningSize,
@@ -35,7 +35,7 @@ class OfferEarningRow extends StatelessWidget {
           flex: 2,
           child: LabeledAmount(
             label: l10n.deliveryFeeLabel,
-            amount: deliveryFee.format(localeName),
+            amount: deliveryFee.formatWithCode(localeName),
             color: AmansiColors.primary,
             alignment: CrossAxisAlignment.end,
           ),

@@ -5,13 +5,17 @@ import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.notifications.domain.DeviceToken;
 import com.amansi.notifications.domain.DeviceTokenRepository;
 import com.amansi.notifications.domain.Notification;
+import com.amansi.notifications.domain.PushDeviceKind;
 import com.amansi.notifications.domain.PushMessage;
 import com.amansi.notifications.domain.PushOutcome;
 import com.amansi.notifications.domain.PushPlatform;
 import com.amansi.notifications.domain.PushSender;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
+
+import java.util.function.Predicate;
 
 @Component
 class PushDispatcher {
@@ -35,9 +39,18 @@ class PushDispatcher {
     }
 
     void push(Notification notification) {
+        pushToDevices(notification, device -> true);
+    }
+
+    @Async
+    void pushToPhones(Notification notification) {
+        pushToDevices(notification, device -> device.platform().kind() == PushDeviceKind.PHONE);
+    }
+
+    private void pushToDevices(Notification notification, Predicate<DeviceToken> wanted) {
         try {
             var devices = tokens.findByRecipient(notification.recipientId()).stream()
-                .filter(this::isSignedIn).toList();
+                .filter(wanted).filter(this::isSignedIn).toList();
             if (devices.isEmpty()) {
                 LOG.info("push {} not sent, recipient {} has no signed-in device", notification.type(), notification.recipientId());
                 return;

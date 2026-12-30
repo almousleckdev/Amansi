@@ -10,19 +10,17 @@ class AmansiStatusPill extends StatelessWidget {
   final AmansiStatusTone tone;
 
   Color get _color => switch (tone) {
-        AmansiStatusTone.positive => AmansiColors.success,
-        AmansiStatusTone.negative => AmansiColors.danger,
-        AmansiStatusTone.neutral => AmansiColors.primary,
-      };
+    AmansiStatusTone.positive => AmansiColors.success,
+    AmansiStatusTone.negative => AmansiColors.danger,
+    AmansiStatusTone.neutral => AmansiColors.primary,
+    AmansiStatusTone.warning => AmansiColors.messageWarning,
+  };
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.s + AmansiSpacing.xs, vertical: AmansiSpacing.xs),
-      decoration: BoxDecoration(
-        color: _color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
-      ),
+      decoration: BoxDecoration(color: _color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
       child: Text(
         label,
         style: TextStyle(color: _color, fontWeight: FontWeight.w600, fontSize: 12, letterSpacing: 0.5),

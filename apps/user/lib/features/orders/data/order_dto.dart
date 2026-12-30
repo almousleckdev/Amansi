@@ -1,6 +1,6 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import '../../../core/json/json_time_reader.dart';
 import '../../../core/money/discount_line_dto.dart';
-import '../../../core/money/money_dto.dart';
 import 'arrival_window_dto.dart';
 import 'order_status.dart';
 import 'order_business_dto.dart';

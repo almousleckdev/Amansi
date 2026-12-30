@@ -6,7 +6,6 @@ import '../../../../core/widgets/async_value_when_keeping_data.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../core/widgets/refresh_or_explain.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../orders/presentation/widgets/orders_empty_view.dart';
 import '../providers/invoice_orders_provider.dart';
 import '../widgets/invoice_tile.dart';
 import 'invoice_screen.dart';
@@ -28,7 +27,11 @@ class InvoicesScreen extends ConsumerWidget {
             data: (orders) {
               if (orders.isEmpty) {
                 return Center(
-                  child: OrdersEmptyView(title: l10n.invoicesEmpty, message: l10n.invoicesEmptyMessage),
+                  child: AmansiEmptyState(
+                    icon: AmansiIcons.orders,
+                    title: l10n.invoicesEmpty,
+                    message: l10n.invoicesEmptyMessage,
+                  ),
                 );
               }
               return AmansiRefreshableList(

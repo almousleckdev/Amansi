@@ -1,9 +1,9 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
-import '../formatting/clock_label.dart';
 import '../formatting/order_stage_banner_label.dart';
 import '../providers/active_order_id_provider.dart';
 import '../providers/order_tracking_provider.dart';

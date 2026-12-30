@@ -1,7 +1,7 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/money/money_dto.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 
 class DeliveryCompletedContent extends StatelessWidget {
@@ -27,7 +27,7 @@ class DeliveryCompletedContent extends StatelessWidget {
           ),
           const SizedBox(height: AmansiSpacing.xs),
           Text(
-            l10n.deliveryCompletedMessage(earning.format(localeName)),
+            l10n.deliveryCompletedMessage(earning.formatWithCode(localeName)),
             textAlign: TextAlign.center,
             style: const TextStyle(color: AmansiColors.textMuted),
           ),

@@ -1,2 +1,1 @@
-
-enum AmansiStatusTone { positive, negative, neutral }
+enum AmansiStatusTone { positive, negative, neutral, warning }

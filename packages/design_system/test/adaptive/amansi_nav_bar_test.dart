@@ -10,11 +10,11 @@ const _items = [
 ];
 
 Widget _bar({int index = 0, ValueChanged<int>? onTap, TargetPlatform platform = TargetPlatform.android}) => MaterialApp(
-      theme: ThemeData(platform: platform),
-      home: Scaffold(
-        bottomNavigationBar: AmansiNavBar(currentIndex: index, onTap: onTap ?? (_) {}, items: _items),
-      ),
-    );
+  theme: ThemeData(platform: platform),
+  home: Scaffold(
+    bottomNavigationBar: AmansiNavBar(currentIndex: index, onTap: onTap ?? (_) {}, items: _items),
+  ),
+);
 
 void main() {
   testWidgets('shows every label', (tester) async {
@@ -28,7 +28,13 @@ void main() {
   testWidgets('is a plain white bar', (tester) async {
     await tester.pumpWidget(_bar());
 
-    final decoration = tester.widget<DecoratedBox>(find.descendant(of: find.byType(AmansiNavBar), matching: find.byType(DecoratedBox)).first).decoration as BoxDecoration;
+    final decoration =
+        tester
+                .widget<DecoratedBox>(
+                  find.descendant(of: find.byType(AmansiNavBar), matching: find.byType(DecoratedBox)).first,
+                )
+                .decoration
+            as BoxDecoration;
     expect(decoration.color, AmansiColors.surface);
   });
 
@@ -75,6 +81,29 @@ void main() {
 
     expect('${tester.getSemantics(find.text('Orders')).flagsCollection.isSelected}', 'Tristate.isTrue');
     expect('${tester.getSemantics(find.text('Home')).flagsCollection.isSelected}', isNot('Tristate.isTrue'));
+    handle.dispose();
+  });
+
+  testWidgets('an item counts what waits, and says nothing at zero', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          bottomNavigationBar: AmansiNavBar(
+            currentIndex: 0,
+            onTap: (_) {},
+            items: const [
+              AmansiNavItem(icon: AmansiIcons.orders, label: 'Orders', badgeCount: 2),
+              AmansiNavItem(icon: AmansiIcons.chat, label: 'Messages'),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.widget<AmansiCountBadge>(find.byType(AmansiCountBadge)).count, 2);
+    expect(tester.getSemantics(find.text('Orders')).value, '2');
+    expect(tester.getSemantics(find.text('Messages')).value, isEmpty);
     handle.dispose();
   });
 }

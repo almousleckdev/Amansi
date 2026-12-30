@@ -2,6 +2,7 @@ import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/network_providers.dart';
+import '../push/push_registration_provider.dart';
 import 'session_state.dart';
 
 class SessionController extends AsyncNotifier<SessionState> {
@@ -22,7 +23,10 @@ class SessionController extends AsyncNotifier<SessionState> {
     final store = ref.read(authTokenStoreProvider);
     final accessToken = await store.readAccessToken();
     try {
-      if (accessToken != null) await ref.read(vendorAuthRepositoryProvider).logout(accessToken);
+      if (accessToken != null) {
+        await ref.read(pushRegistrationProvider).stop();
+        await ref.read(vendorAuthRepositoryProvider).logout(accessToken);
+      }
     } on ApiException {
       return;
     } finally {

@@ -944,6 +944,24 @@ Restaurant accounts on one phone and one browser (2026-12-29, in the working tre
 - Evidence: `PhoneAndBrowserSessionsIntegrationTests` 11 tests, 9 failed before the change and all pass after it. Full backend `./mvnw verify`: 2712 tests, 0 failed, 0 skipped. `apps/vendor` `flutter test` 36 passed, `flutter analyze` clean. Not checked: two real devices, a real push, the migration on staging, CI.
 - Deployment: after `V100` the previous backend version cannot register an alert device (its upsert targets the old key), so expect failed registrations during the switch and do not roll back the code alone.
 
+Vendor app orders (2026-12-29, in the working tree, no backend change; needs the Project Owner's review because refusing and cancelling refund the customer):
+
+- `apps/vendor` lists, accepts, refuses, prepares, marks ready and cancels orders through the existing `/api/v1/vendor/orders`. Every rule stays on the server: a status that has changed answers 409, and the app then reloads the order and says so. Buttons follow the `ORDER_UPDATE` permission of `staff/me`.
+- Open orders are read every 5 seconds while the app is in front, all pages, with a 20-second limit. When reading fails, the last orders stay visible under a red notice, so a restaurant does not take an old list for a quiet evening. An older list that arrives after an answer is dropped (`OrderBoardController`).
+- The app does not show the customer's name, phone number or address. Losing the session or a suspension closes any open order page.
+- Money, clock, countdown and periodic refresh moved from `apps/user` and `apps/rider` to `packages/shared_kernel`; the reason sheet and the empty state moved to the design system. The rider app still prints the currency code (`formatWithCode`).
+- Checks run: `flutter test` in `apps/vendor` 83, `apps/user` 1062, `apps/rider` 419, `packages/design_system` 368, `packages/shared_kernel` 12, all passed; `flutter analyze` clean in the five. The totals of `apps/user` and `apps/rider` fell because their money and countdown tests moved to `packages/shared_kernel`. Not checked: a build, a real phone, a real order against a server, a real refund, CI.
+- Open: `.github/workflows/flutter.yml` does not run `packages/shared_kernel` either.
+
+New orders ring at the restaurant (2026-12-29, in the working tree; related: NOTIF-001, which stays open):
+
+- An unanswered paid order rings the restaurant's phones on arrival, then every 2 minutes until it is answered or its answer time ends (`OrderRingService`, `V101`). The open app rings without stopping (`OrderRinger`). Order states, refunds and the 15-minute limit are unchanged.
+- This softens NOTIF-001 for new orders only: a lost push is followed by another one 2 minutes later. Other pushes are still sent once.
+- The rider app's offer ring now runs on the shared `RepeatingAlert`, with the same behaviour (`rider_shell_ringing_test.dart` passes unchanged).
+- Evidence: `OrderRingIntegrationTests` 8 tests (repeat, answered, refused, cancelled, out of time, two servers, closed restaurant), `order_alerts_test.dart` 13 tests, `repeating_alert_test.dart` 4 tests. Full backend `./mvnw verify`, run as two halves in clean copies: 2721 tests, 0 failed (an earlier run in the project folder had 2 load errors because the VS Code Java extension rewrote test classes while it ran). `flutter test`: `apps/vendor` 100 (including the new logout button of the Restaurant tab), `apps/rider` 419, `packages/push_messaging` 45, all passed; `apps/user` `test/app` and `test/core` 79 passed; `flutter analyze` clean in vendor, rider and push_messaging, vendor with a temporary Firebase options file.
+- Not checked: a build, a real phone, a real push, the sound on a locked or silent phone, the migration on staging, CI.
+- Limits: an iPhone in silent or Focus mode may stay silent, because the time-sensitive entitlement is not added. The app cannot be built before `flutterfire configure` has been run in `apps/vendor`.
+
 An expired session still replaces the customer's lists with the way to log in again (`async_value_when_keeping_data.dart`).
 
 Open: the customer's order history loads only the 50 latest orders (`order_history_provider.dart`), with no way to reach older ones.

@@ -144,4 +144,260 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get passwordNotSetMessage =>
       'Ce compte n\'a pas encore de mot de passe. Connectez-vous avec un code.';
+
+  @override
+  String get newOrdersTab => 'Nouvelles';
+
+  @override
+  String kitchenTab(int count) {
+    return 'En cuisine $count';
+  }
+
+  @override
+  String readyTab(int count) {
+    return 'Prêtes $count';
+  }
+
+  @override
+  String get historyTitle => 'Historique';
+
+  @override
+  String get newOrdersEmptyTitle => 'Aucune nouvelle commande';
+
+  @override
+  String get newOrdersEmptyMessage => 'Les commandes payées arrivent ici.';
+
+  @override
+  String get kitchenEmptyTitle => 'Rien en cuisine';
+
+  @override
+  String get kitchenEmptyMessage =>
+      'Les commandes que vous acceptez passent ici.';
+
+  @override
+  String get readyEmptyTitle => 'Aucune commande prête';
+
+  @override
+  String get readyEmptyMessage =>
+      'Les commandes terminées attendent le livreur ici.';
+
+  @override
+  String get historyEmptyTitle => 'Aucune commande terminée';
+
+  @override
+  String get historyEmptyMessage =>
+      'Les commandes livrées, refusées ou annulées restent ici.';
+
+  @override
+  String get newOrderAlertTitle => 'Nouvelle commande';
+
+  @override
+  String get newOrderAlertMessage => 'Vous avez reçu une nouvelle commande.';
+
+  @override
+  String get notificationsBlockedMessage =>
+      'Les notifications sont bloquées : les commandes ne sonnent pas. Autorisez-les dans les réglages du téléphone.';
+
+  @override
+  String get ordersOutdatedMessage =>
+      'Connexion perdue. Les nouvelles commandes ne s\'affichent plus.';
+
+  @override
+  String get timeLeftCaption => 'reste';
+
+  @override
+  String get minutesCaption => 'min';
+
+  @override
+  String get paidNow => 'Payée à l\'instant';
+
+  @override
+  String paidAgo(int minutes) {
+    return 'Payée il y a $minutes min';
+  }
+
+  @override
+  String expectedAt(String time) {
+    return 'Prévue à $time';
+  }
+
+  @override
+  String get notStarted => 'Acceptée, pas commencée';
+
+  @override
+  String get readyNow => 'Prête à l\'instant';
+
+  @override
+  String readySince(int minutes) {
+    return 'Prête depuis $minutes min';
+  }
+
+  @override
+  String readyAt(String time) {
+    return 'Prête à $time';
+  }
+
+  @override
+  String deliveredAt(String time) {
+    return 'Livrée à $time';
+  }
+
+  @override
+  String get lateLabel => 'En retard';
+
+  @override
+  String get hurryLabel => 'Client pressé';
+
+  @override
+  String get acceptAction => 'Accepter';
+
+  @override
+  String acceptInAction(int minutes) {
+    return 'Accepter, $minutes min';
+  }
+
+  @override
+  String get refuseAction => 'Refuser';
+
+  @override
+  String get startAction => 'Commencer la préparation';
+
+  @override
+  String get markReadyAction => 'Commande prête';
+
+  @override
+  String get cancelOrderAction => 'Annuler la commande';
+
+  @override
+  String get orderAcceptedMessage => 'Commande acceptée';
+
+  @override
+  String get orderRefusedMessage => 'Commande refusée, le client est remboursé';
+
+  @override
+  String get orderStartedMessage => 'Préparation commencée';
+
+  @override
+  String get orderReadyMessage => 'Commande prête';
+
+  @override
+  String get orderCancelledMessage =>
+      'Commande annulée, le client est remboursé';
+
+  @override
+  String get orderChangedMessage =>
+      'Cette commande vient de changer. L\'écran est à jour.';
+
+  @override
+  String get orderNoLongerWaiting =>
+      'Cette commande n\'attend plus de réponse.';
+
+  @override
+  String get newOrderTitle => 'Nouvelle commande';
+
+  @override
+  String get preparationQuestion => 'Prête dans combien de temps ?';
+
+  @override
+  String minutesOption(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String refuseTitle(String code) {
+    return 'Refuser la commande $code ?';
+  }
+
+  @override
+  String cancelTitle(String code) {
+    return 'Annuler la commande $code ?';
+  }
+
+  @override
+  String get refundNotice =>
+      'Le client voit votre raison et il est remboursé en entier.';
+
+  @override
+  String get soldOutReason => 'Un plat est épuisé';
+
+  @override
+  String get tooBusyReason => 'Trop de commandes en ce moment';
+
+  @override
+  String get closingReason => 'Nous allons fermer';
+
+  @override
+  String get otherReason => 'Autre raison';
+
+  @override
+  String get messageToCustomer => 'Message au client';
+
+  @override
+  String get refuseAndRefundAction => 'Refuser et rembourser';
+
+  @override
+  String get cancelAndRefundAction => 'Annuler et rembourser';
+
+  @override
+  String get keepOrderAction => 'Garder la commande';
+
+  @override
+  String orderTitle(String code) {
+    return 'Commande $code';
+  }
+
+  @override
+  String get dishesTitle => 'Plats';
+
+  @override
+  String get dishesTotal => 'Total de vos plats';
+
+  @override
+  String lineQuantity(int quantity) {
+    return '$quantity×';
+  }
+
+  @override
+  String get handoverTitle => 'Avant de remettre le sac';
+
+  @override
+  String handoverMessage(String code) {
+    return 'Vérifiez le numéro avec le livreur : $code.';
+  }
+
+  @override
+  String get deliveredTodayTitle => 'Livrées aujourd\'hui';
+
+  @override
+  String get statusPlaced => 'En attente de votre réponse';
+
+  @override
+  String get statusAccepted => 'Acceptée';
+
+  @override
+  String get statusPreparing => 'En préparation';
+
+  @override
+  String get statusReady => 'Prête';
+
+  @override
+  String get statusDelivered => 'Livrée';
+
+  @override
+  String get statusRejected => 'Refusée';
+
+  @override
+  String get statusCancelled => 'Annulée';
+
+  @override
+  String get referenceFact => 'Référence';
+
+  @override
+  String get paidFact => 'Payée';
+
+  @override
+  String get preparingFact => 'Préparation commencée';
+
+  @override
+  String get closeAction => 'Fermer';
 }

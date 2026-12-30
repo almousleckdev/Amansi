@@ -45,8 +45,8 @@ Each step is one pull request or more, about 400 changed lines at most, with its
 | 1 | Shared code | Network client, session storage, errors and alert setup move to shared packages. User and rider apps use them, behaviour unchanged |
 | 2 | Login (built, awaiting review) | Code or password, forced password change, and the waiting, refused and suspended states. A number without a restaurant is sent to the website and is never signed in |
 | 3 | Backend: two devices (built, awaiting review) | Decision 1. The app sends `device: PHONE` when it signs in; a login that does not say what it is counts as the browser. Changing the password ends the other device |
-| 4 | Orders | New, in the kitchen, ready, history, details, accept, refuse, prepare, ready, cancel |
-| 5 | New order alert | Decision 2, backend and app |
+| 4 | Orders (built, awaiting review) | New, in the kitchen, ready, history, details, accept, refuse, prepare, ready, cancel. The search icon of the design is not built: the backend has no order search |
+| 5 | New order alert (built, awaiting review) | Decision 2, backend and app. The repeats every 2 minutes go to phones only; the web panel is alerted once, as before |
 | 6 | Rider on the map | Live position in the order details |
 | 7 | Menu | List, available switch (decision 3, backend and app), add and edit a dish, photos, options |
 | 8 | Restaurant | Today's figures, open, pause or close, opening hours, profile, team |

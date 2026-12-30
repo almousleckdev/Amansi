@@ -1,4 +1,4 @@
-import '../../../core/money/money_dto.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/active_promotion_dto.dart';
 import '../data/coupon_offer_dto.dart';

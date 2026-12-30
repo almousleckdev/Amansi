@@ -11,7 +11,6 @@ import '../providers/order_history_provider.dart';
 import '../providers/orders_to_review_provider.dart';
 import '../screens/order_tracking_screen.dart';
 import 'swipeable_order_card.dart';
-import 'orders_empty_view.dart';
 
 class OrdersToReviewList extends ConsumerWidget {
   const OrdersToReviewList({super.key});
@@ -25,7 +24,11 @@ class OrdersToReviewList extends ConsumerWidget {
           loading: () => const ShimmerListView(),
           error: (error, _) => ErrorRetryView(error: error, onRetry: () => ref.invalidate(orderHistoryProvider)),
           data: (orders) {
-            if (orders.isEmpty) return Center(child: OrdersEmptyView(title: l10n.ordersToReviewEmpty));
+            if (orders.isEmpty) {
+              return Center(
+                child: AmansiEmptyState(icon: AmansiIcons.orders, title: l10n.ordersToReviewEmpty),
+              );
+            }
             return AmansiRefreshableList(
               onRefresh: () => refreshOrExplain(context, () async {
                 ref.invalidate(orderHistoryProvider);

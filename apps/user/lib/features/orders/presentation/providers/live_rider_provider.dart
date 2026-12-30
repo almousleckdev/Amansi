@@ -1,8 +1,8 @@
 import 'dart:async';
 
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/time/clock_provider.dart';
 import '../../application/live_rider.dart';
 import '../../data/live_ended_event.dart';
 import '../../data/live_position_event.dart';

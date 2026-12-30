@@ -39,6 +39,16 @@ class FirebaseMessageFactoryTests {
     }
 
     @Test
+    void aRepeatedRingReplacesTheEarlierOneOnAnIphone() throws IOException {
+        var order = new PushMessage(
+            "Nouvelle commande", "Vous avez reçu une nouvelle commande.",
+            Map.of("type", "NEW_ORDER", "notificationId", "n-1", "ringSeconds", "900"), 900, PushAlertKind.RINGING);
+
+        assertThat(json(PushPlatform.IOS, order)).contains("\"apns-collapse-id\":\"n-1\"");
+        assertThat(json(PushPlatform.IOS, ACCEPTED)).doesNotContain("apns-collapse-id");
+    }
+
+    @Test
     void otherMessagesKeepTheNormalAlert() throws IOException {
         assertThat(json(PushPlatform.ANDROID, ACCEPTED))
             .contains("\"channel_id\":\"amansi_alerts\"").contains("\"title\":\"Commande acceptée\"");

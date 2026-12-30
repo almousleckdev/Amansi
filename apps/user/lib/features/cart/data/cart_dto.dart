@@ -1,4 +1,4 @@
-import '../../../core/money/money_dto.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'cart_location_dto.dart';
 import 'cart_line_dto.dart';
 

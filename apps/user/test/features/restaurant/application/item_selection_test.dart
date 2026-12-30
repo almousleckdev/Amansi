@@ -1,5 +1,5 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/core/money/money_dto.dart';
 import 'package:user_app/features/restaurant/application/item_selection.dart';
 import 'package:user_app/features/restaurant/data/menu_product_dto.dart';
 import 'package:user_app/features/restaurant/data/option_group_dto.dart';

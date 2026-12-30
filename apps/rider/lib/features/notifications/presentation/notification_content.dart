@@ -1,8 +1,8 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../core/formatting/distance_format.dart';
-import '../../../core/money/money_dto.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/notification_dto.dart';
 import '../data/notification_type.dart';
@@ -106,7 +106,7 @@ class NotificationContent {
     final minorUnits = int.tryParse(params['amountMinorUnits'] ?? '');
     final currency = params['currency'];
     if (minorUnits == null || currency == null) return null;
-    return MoneyDto(amountMinorUnits: minorUnits, currency: currency).format(localeName);
+    return MoneyDto(amountMinorUnits: minorUnits, currency: currency).formatWithCode(localeName);
   }
 
   static String? _distance(Map<String, String> params, String localeName) {

@@ -133,6 +133,8 @@ amansi:
     expiry-scan-interval: PT60S
     vendor-response-minutes: 15
     vendor-response-scan-interval: PT30S
+    ring-interval: PT2M
+    ring-scan-interval: PT10S
   payments:
     provider: stripe
     reconcile-interval: PT10S

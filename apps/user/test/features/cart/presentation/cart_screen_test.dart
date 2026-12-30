@@ -1,3 +1,4 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/cupertino.dart';
@@ -17,7 +18,6 @@ import 'package:user_app/features/cart/data/cart_line_dto.dart';
 import 'package:user_app/features/cart/presentation/screens/cart_screen.dart';
 import 'package:user_app/core/money/discount_line_dto.dart';
 import 'package:user_app/features/promotions/data/location_offers_dto.dart';
-import 'package:user_app/core/money/money_dto.dart';
 import 'package:user_app/features/checkout/data/rejected_code_dto.dart';
 import 'package:user_app/features/checkout/presentation/screens/checkout_note_screen.dart';
 import 'package:user_app/features/payment/presentation/providers/payment_providers.dart';

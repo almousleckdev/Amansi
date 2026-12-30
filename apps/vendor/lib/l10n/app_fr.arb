@@ -73,5 +73,176 @@
   "cancelAction": "Annuler",
   "retryAction": "Réessayer",
   "accountClosedMessage": "Ce compte n'a plus accès au restaurant. Contactez votre responsable ou Naddina.",
-  "passwordNotSetMessage": "Ce compte n'a pas encore de mot de passe. Connectez-vous avec un code."
+  "passwordNotSetMessage": "Ce compte n'a pas encore de mot de passe. Connectez-vous avec un code.",
+  "newOrdersTab": "Nouvelles",
+  "kitchenTab": "En cuisine {count}",
+  "@kitchenTab": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readyTab": "Prêtes {count}",
+  "@readyTab": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyTitle": "Historique",
+  "newOrdersEmptyTitle": "Aucune nouvelle commande",
+  "newOrdersEmptyMessage": "Les commandes payées arrivent ici.",
+  "kitchenEmptyTitle": "Rien en cuisine",
+  "kitchenEmptyMessage": "Les commandes que vous acceptez passent ici.",
+  "readyEmptyTitle": "Aucune commande prête",
+  "readyEmptyMessage": "Les commandes terminées attendent le livreur ici.",
+  "historyEmptyTitle": "Aucune commande terminée",
+  "historyEmptyMessage": "Les commandes livrées, refusées ou annulées restent ici.",
+  "newOrderAlertTitle": "Nouvelle commande",
+  "newOrderAlertMessage": "Vous avez reçu une nouvelle commande.",
+  "notificationsBlockedMessage": "Les notifications sont bloquées : les commandes ne sonnent pas. Autorisez-les dans les réglages du téléphone.",
+  "ordersOutdatedMessage": "Connexion perdue. Les nouvelles commandes ne s'affichent plus.",
+  "timeLeftCaption": "reste",
+  "minutesCaption": "min",
+  "paidNow": "Payée à l'instant",
+  "paidAgo": "Payée il y a {minutes} min",
+  "@paidAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "expectedAt": "Prévue à {time}",
+  "@expectedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notStarted": "Acceptée, pas commencée",
+  "readyNow": "Prête à l'instant",
+  "readySince": "Prête depuis {minutes} min",
+  "@readySince": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "readyAt": "Prête à {time}",
+  "@readyAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveredAt": "Livrée à {time}",
+  "@deliveredAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "lateLabel": "En retard",
+  "hurryLabel": "Client pressé",
+  "acceptAction": "Accepter",
+  "acceptInAction": "Accepter, {minutes} min",
+  "@acceptInAction": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "refuseAction": "Refuser",
+  "startAction": "Commencer la préparation",
+  "markReadyAction": "Commande prête",
+  "cancelOrderAction": "Annuler la commande",
+  "orderAcceptedMessage": "Commande acceptée",
+  "orderRefusedMessage": "Commande refusée, le client est remboursé",
+  "orderStartedMessage": "Préparation commencée",
+  "orderReadyMessage": "Commande prête",
+  "orderCancelledMessage": "Commande annulée, le client est remboursé",
+  "orderChangedMessage": "Cette commande vient de changer. L'écran est à jour.",
+  "orderNoLongerWaiting": "Cette commande n'attend plus de réponse.",
+  "newOrderTitle": "Nouvelle commande",
+  "preparationQuestion": "Prête dans combien de temps ?",
+  "minutesOption": "{minutes} min",
+  "@minutesOption": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "refuseTitle": "Refuser la commande {code} ?",
+  "@refuseTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelTitle": "Annuler la commande {code} ?",
+  "@cancelTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "refundNotice": "Le client voit votre raison et il est remboursé en entier.",
+  "soldOutReason": "Un plat est épuisé",
+  "tooBusyReason": "Trop de commandes en ce moment",
+  "closingReason": "Nous allons fermer",
+  "otherReason": "Autre raison",
+  "messageToCustomer": "Message au client",
+  "refuseAndRefundAction": "Refuser et rembourser",
+  "cancelAndRefundAction": "Annuler et rembourser",
+  "keepOrderAction": "Garder la commande",
+  "orderTitle": "Commande {code}",
+  "@orderTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "dishesTitle": "Plats",
+  "dishesTotal": "Total de vos plats",
+  "lineQuantity": "{quantity}×",
+  "@lineQuantity": {
+    "placeholders": {
+      "quantity": {
+        "type": "int"
+      }
+    }
+  },
+  "handoverTitle": "Avant de remettre le sac",
+  "handoverMessage": "Vérifiez le numéro avec le livreur : {code}.",
+  "@handoverMessage": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveredTodayTitle": "Livrées aujourd'hui",
+  "statusPlaced": "En attente de votre réponse",
+  "statusAccepted": "Acceptée",
+  "statusPreparing": "En préparation",
+  "statusReady": "Prête",
+  "statusDelivered": "Livrée",
+  "statusRejected": "Refusée",
+  "statusCancelled": "Annulée",
+  "referenceFact": "Référence",
+  "paidFact": "Payée",
+  "preparingFact": "Préparation commencée",
+  "closeAction": "Fermer"
 }

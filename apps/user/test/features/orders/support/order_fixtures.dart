@@ -1,4 +1,4 @@
-import 'package:user_app/core/money/money_dto.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:user_app/features/orders/data/arrival_window_dto.dart';
 import 'package:user_app/features/orders/data/delivery_status.dart';
 import 'package:user_app/features/orders/data/geo_position_dto.dart';

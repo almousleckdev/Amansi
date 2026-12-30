@@ -1,4 +1,4 @@
-import 'package:user_app/core/money/money_dto.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:user_app/features/home/data/day_hours_dto.dart';
 import 'package:user_app/features/home/data/preview_product_dto.dart';
 import 'package:user_app/features/home/data/storefront_location_dto.dart';

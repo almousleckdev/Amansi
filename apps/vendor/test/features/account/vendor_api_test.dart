@@ -3,6 +3,7 @@ import 'package:amansi_network/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/features/account/data/api_vendor_account_repository.dart';
 import 'package:vendor_app/features/account/data/business_status.dart';
+import 'package:vendor_app/features/account/data/vendor_permission.dart';
 import 'package:vendor_app/features/sign_in/data/api_vendor_auth_repository.dart';
 
 void main() {
@@ -36,6 +37,7 @@ void main() {
       'businessCanResubmit': true,
       'businessStatusReason': null,
       'mustChangePassword': false,
+      'permissions': ['ORDER_UPDATE', 'A_LATER_PERMISSION'],
     };
 
     final account = await ApiVendorAccountRepository(server.client).fetch();
@@ -43,6 +45,7 @@ void main() {
     expect(account.status, BusinessStatus.rejected);
     expect(account.rejectionReason, 'Pièce illisible');
     expect(account.canResubmit, isTrue);
+    expect(account.can(VendorPermission.orderUpdate), isTrue);
     expect(server.requests.single.path, '/api/v1/vendor/staff/me');
   });
 

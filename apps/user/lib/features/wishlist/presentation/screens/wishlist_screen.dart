@@ -9,7 +9,6 @@ import '../../../../core/widgets/async_value_when_keeping_data.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../core/widgets/refresh_or_explain.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../orders/presentation/widgets/orders_empty_view.dart';
 import '../../../restaurant/presentation/screens/restaurant_screen.dart';
 import '../../data/wishlist_entry_dto.dart';
 import '../providers/wishlist_list_controller.dart';
@@ -53,7 +52,11 @@ class WishlistScreen extends ConsumerWidget {
             data: (state) {
               if (state.items.isEmpty) {
                 return Center(
-                  child: OrdersEmptyView(title: l10n.wishlistEmpty, message: l10n.wishlistEmptyMessage),
+                  child: AmansiEmptyState(
+                    icon: AmansiIcons.orders,
+                    title: l10n.wishlistEmpty,
+                    message: l10n.wishlistEmptyMessage,
+                  ),
                 );
               }
               return NotificationListener<ScrollNotification>(

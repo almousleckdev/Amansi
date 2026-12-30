@@ -1,10 +1,10 @@
 import 'dart:async';
 
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/time/clock_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../providers/live_rider_provider.dart';
 

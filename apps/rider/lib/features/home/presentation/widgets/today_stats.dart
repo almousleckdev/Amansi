@@ -23,7 +23,7 @@ class TodayStats extends StatelessWidget {
         ),
         const SizedBox(width: AmansiSpacing.s),
         Expanded(
-          child: StatTile(label: l10n.earningsStat, value: summary.earning.format(localeName)),
+          child: StatTile(label: l10n.earningsStat, value: summary.earning.formatWithCode(localeName)),
         ),
         const SizedBox(width: AmansiSpacing.s),
         Expanded(

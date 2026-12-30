@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_calls/amansi_calls.dart';
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
@@ -10,7 +11,6 @@ import '../core/order_progress/order_progress_watcher.dart';
 import '../core/push/customer_push_reactions.dart';
 import '../core/push/push_preference.dart';
 import '../core/push/push_registration_provider.dart';
-import '../core/time/periodic_refresh.dart';
 import '../features/addresses/presentation/providers/current_device_location_provider.dart';
 import '../features/explore/presentation/screens/explore_screen.dart';
 import '../features/notifications/presentation/providers/unread_count_provider.dart';

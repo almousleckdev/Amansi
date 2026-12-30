@@ -1,4 +1,4 @@
-import '../../../core/money/money_dto.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 
 class PreviewProductDto {
   const PreviewProductDto({required this.id, required this.name, required this.price, required this.imageUrl});
