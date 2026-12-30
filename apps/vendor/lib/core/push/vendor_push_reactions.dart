@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter/widgets.dart';
@@ -26,12 +27,21 @@ class VendorPushReactions {
 
   bool get _isWorking => ref.read(vendorAccountProvider).valueOrNull?.status == BusinessStatus.active;
 
-  bool shouldDisplay(PushTap push) => push.type != RingStyle.newOrderType;
+  bool shouldDisplay(PushTap push) {
+    if (push.type == RingStyle.newOrderType) return false;
+    final conversationId = push.conversationId;
+    if (conversationId == null) return true;
+    return !ref.read(chatSocketProvider).isConnected && !ref.exists(conversationProvider(conversationId));
+  }
 
   void onArrival(PushTap push) {
     final type = NotificationType.tryParse(push.type);
     ref.invalidate(unreadCountProvider);
     ref.invalidate(notificationListProvider);
+    if (push.conversationId != null && _isWorking) {
+      ref.invalidate(chatUnreadProvider);
+      unawaited(ref.read(chatListProvider.notifier).refresh());
+    }
     if (type == null) return;
     if (type.changesTheAccount) unawaited(ref.read(vendorAccountProvider.notifier).refreshQuietly());
     if (type.isAboutAnOrder && _isWorking) unawaited(ref.read(orderBoardProvider.notifier).refresh());
@@ -43,8 +53,9 @@ class VendorPushReactions {
     if (push.notificationId case final notificationId?) unawaited(_markRead(notificationId));
     if (!_isWorking) return;
     returnToFirstScreen(context);
-    if (push.conversationId != null) {
+    if (push.conversationId case final conversationId?) {
       _show(VendorTab.messages);
+      unawaited(ChatNavigation.openConversation(context, conversationId));
     } else if (NotificationType.tryParse(push.type)?.isAboutAnOrder ?? false) {
       _show(VendorTab.orders);
       if (push.orderId case final orderId?) unawaited(_openOrder(orderId));

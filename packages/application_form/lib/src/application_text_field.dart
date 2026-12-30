@@ -2,6 +2,7 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'application_field_box.dart';
+import 'application_problem_spot.dart';
 
 class ApplicationTextField extends StatelessWidget {
   const ApplicationTextField({
@@ -26,20 +27,23 @@ class ApplicationTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final measure = unit;
-    return ApplicationFieldBox(
-      child: AmansiInput(
-        controller: controller,
-        hintText: hint,
-        keyboardType: keyboardType,
-        inputFormatters: inputFormatters,
-        errorText: error,
-        minLines: 1,
-        maxLines: maxLines,
-        suffix: measure == null
-            ? null
-            : Text(measure, style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted)),
-        style: AmansiInputStyle.plain,
-        textInputAction: TextInputAction.next,
+    return ApplicationProblemSpot(
+      present: error != null,
+      child: ApplicationFieldBox(
+        child: AmansiInput(
+          controller: controller,
+          hintText: hint,
+          keyboardType: keyboardType,
+          inputFormatters: inputFormatters,
+          errorText: error,
+          minLines: 1,
+          maxLines: maxLines,
+          suffix: measure == null
+              ? null
+              : Text(measure, style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted)),
+          style: AmansiInputStyle.plain,
+          textInputAction: TextInputAction.next,
+        ),
       ),
     );
   }

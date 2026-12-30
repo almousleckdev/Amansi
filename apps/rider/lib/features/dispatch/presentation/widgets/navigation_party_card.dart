@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/formatting/distance_format.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/delivery_dto.dart';
-import 'contact_icon_button.dart';
 
 class NavigationPartyCard extends StatelessWidget {
   const NavigationPartyCard({super.key, required this.delivery, required this.onCall});
@@ -63,7 +62,7 @@ class NavigationPartyCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  ContactIconButton(icon: AmansiIcons.phone, label: l10n.callAction, onPressed: onCall),
+                  AmansiContactButton(icon: AmansiIcons.phone, label: l10n.callAction, onPressed: onCall),
                 ],
               ),
               const SizedBox(height: AmansiSpacing.m),

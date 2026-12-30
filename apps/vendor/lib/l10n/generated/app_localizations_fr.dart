@@ -536,7 +536,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get addressSectionTitle => 'Adresse et horaires';
 
   @override
-  String get locationNameHint => 'Nom de l\'établissement (ex. Badalabougou)';
+  String get neighborhoodHint => 'Quartier (ex. Badalabougou)';
 
   @override
   String get positionHint => 'Rechercher votre adresse sur la carte';
@@ -548,13 +548,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get positionChosen => 'Position choisie';
 
   @override
-  String get addressHint => 'Rue, porte ou point de repère';
-
-  @override
   String get cityHint => 'Ville';
-
-  @override
-  String get provinceHint => 'Région';
 
   @override
   String get openingHoursTitle => 'Horaires d\'ouverture';
@@ -1386,4 +1380,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String notificationOfferRejectedMessage(String offer) {
     return 'Votre offre « $offer » n\'a pas été acceptée.';
   }
+
+  @override
+  String get messageCustomerAction => 'Écrire au client';
+
+  @override
+  String get messageRiderAction => 'Écrire au livreur';
+
+  @override
+  String get helpTitle => 'Aide';
+
+  @override
+  String get supportTile => 'Support Naddina';
+
+  @override
+  String get chatUnavailableMessage =>
+      'Cette conversation n\'est pas disponible pour le moment.';
 }

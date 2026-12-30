@@ -152,12 +152,47 @@ void main() {
       expect(RegistrationDraft.categoriesFor(BusinessType.other, categories), categories);
     });
 
-    test('a found place never replaces an address that was typed', () {
-      draft.address.text = 'Rue 12, porte 4';
-      draft.choosePlace(const PickedLocation(latitude: 12.6, longitude: -8, street: 'Rue 1', city: 'Bamako'));
+    test('a found place fills the neighborhood and the city, but never replaces what was typed', () {
+      draft.neighborhood.text = 'Hippodrome';
+      draft.choosePlace(
+        const PickedLocation(latitude: 12.6, longitude: -8, neighborhood: 'Badalabougou', city: 'Bamako'),
+      );
 
-      expect(draft.address.text, 'Rue 12, porte 4');
+      expect(draft.neighborhood.text, 'Hippodrome');
       expect(draft.city.text, 'Bamako');
+    });
+
+    test('the street and the region come from the map', () {
+      draft.neighborhood.text = 'Badalabougou';
+      draft.city.text = 'Bamako';
+      draft.choosePlace(
+        const PickedLocation(latitude: 12.6, longitude: -8, street: 'Rue 111', region: 'District de Bamako'),
+      );
+
+      final address = draft.addressToSend;
+      expect(address.name, 'Badalabougou');
+      expect(address.address, 'Rue 111, Badalabougou');
+      expect(address.province, 'District de Bamako');
+    });
+
+    test('a place the map cannot name keeps the neighborhood and the city that were typed', () {
+      draft.neighborhood.text = 'Badalabougou';
+      draft.city.text = 'Kati';
+      draft.choosePlace(const PickedLocation(latitude: 12.7, longitude: -8));
+
+      expect(draft.addressToSend.address, 'Badalabougou');
+      expect(draft.addressToSend.province, 'Kati');
+    });
+
+    test('choosing another place forgets the street and the region of the first', () {
+      draft.neighborhood.text = 'Badalabougou';
+      draft.city.text = 'Bamako';
+      draft
+        ..choosePlace(const PickedLocation(latitude: 12.6, longitude: -8, street: 'Rue 111', region: 'Koulikoro'))
+        ..choosePlace(const PickedLocation(latitude: 12.7, longitude: -8));
+
+      expect(draft.addressToSend.address, 'Badalabougou');
+      expect(draft.addressToSend.province, 'Bamako');
     });
 
     test('copies the hours of the first open day to the whole week', () {

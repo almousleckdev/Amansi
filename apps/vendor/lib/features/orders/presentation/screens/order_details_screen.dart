@@ -1,8 +1,10 @@
+import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../messages/presentation/open_order_chat.dart';
 import '../../../rider_tracking/presentation/order_rider_section.dart';
 import '../../data/order_status.dart';
 import '../../data/vendor_order.dart';
@@ -27,6 +29,12 @@ class OrderDetailsScreen extends ConsumerWidget {
     final current = ref.watch(orderProvider(order.id)).valueOrNull ?? order;
     final sections = [
       OrderStatusCard(order: current),
+      if (current.status.isOpen)
+        AmansiButton(
+          label: l10n.messageCustomerAction,
+          secondary: true,
+          onPressed: () => openOrderChat(context, ref, orderId: current.id, counterpart: ChatRole.customer),
+        ),
       if (current.statusReason case final reason?) AmansiReasonCard(title: l10n.reasonTitle, reason: reason),
       if (current.status == OrderStatus.readyForPickup) ...[
         OrderHandover(code: current.shortCode),

@@ -1016,6 +1016,39 @@ Six fixes after the restaurant app test (2026-12-30, in the working tree; the Pr
 - Evidence: `aNewRestaurantSavesItsAddressAndHearsOnItsPhoneThatItWasAccepted` and two tests in `VendorTenantContextFilterTests` failed before the change and pass after. Full backend, two halves in clean copies: 2773 tests, 0 failed. `flutter test`: `apps/user` 999, `apps/vendor` 244, `apps/rider` 420, `packages/location_picker` 31, `push_messaging` 49, all passed; `flutter analyze` clean in the five. The Kotlin plugin was type-checked with the compiler, not built.
 - Not checked: a build, a real phone, a real push, a real Google place search, the real server, CI.
 
+Restaurant app: messages (2026-12-30, in the working tree, no backend change; related: NOTIF-001 and SEC-001, which stay open):
+
+- The app uses `packages/chat` through `/api/v1/vendor/chat`. Who may read or write a chat is decided by the server on every call, as before.
+- The chat setup, repeated in `apps/user` and `apps/rider`, is now one function (`chatOverrides`). The rider's message button moved to `packages/design_system` (`AmansiContactButton`).
+- The unread number is dropped when nobody shows it any more (`chatUnreadProvider`), so a second account on the same phone never starts with the first one's number.
+- With the web panel open, the server also pushes to the phone, so an open app would have alerted twice for one message. `VendorPushReactions.shouldDisplay` shows one (`a connected phone is alerted once, though the server also pushes` failed before, passes after).
+- New phone permission: microphone, for voice messages.
+- Evidence: `flutter test`: `apps/vendor` 259, `apps/user` 999, `apps/rider` 420, `packages/chat` 147, `packages/design_system` 378, `packages/push_messaging` 49, all passed; `flutter analyze` clean in the six.
+- Not checked: a build, a real phone, a real message through the server, a recording, CI.
+
+Emails that cannot be sent held up notifications (2026-12-30, in the working tree; related: NOTIF-001, which stays open):
+
+- Seen in production: every restaurant email fails with `Connect timed out` to `smtp.gmail.com:587`. Railway closes the SMTP ports below its Pro plan. The hosting plan is the Project Owner's decision.
+- Consequence in the code: each email waited 10 seconds on a background worker shared with orders, deliveries and notifications, inside a database transaction, and was tried again every minute. Enough waiting emails stop every notification.
+- Fix: `VendorEmailListener` runs on its own two workers (`emailTaskExecutor`) and holds no transaction. A failed email is still kept and tried again every minute.
+- Evidence: `StuckEmailIntegrationTests` failed before and passes after. Full backend suite: 2,774 passed.
+- Not known: whether this explains the restaurant notifications reported missing the same day. That needs the `push` lines of the production log.
+
+Registration forms of restaurants and riders (2026-12-30, in the working tree):
+
+- Address search failed in the restaurant app because its two environment files held no Google Places key. The key was added; both files stay out of git.
+- **Open, Google Places key not restricted by app (Medium).** The key answers requests that name an unknown app and requests that name none, so anyone who extracts it from an app can use it at the Project Owner's cost. Fix: restrict it in Google Cloud to the three apps and to the APIs used, with a daily quota. The reverse geocoding call sends no app identity, so it must be checked before the restriction is switched on.
+- Missing or wrong details are now marked on the form in both apps (`packages/application_form`). These checks help the person; they are not a security control. The server accepts a blank restaurant name at registration, and does not check the format of a rider's emergency number, identity number or plate. An administrator reviews every application.
+
+| Command | Result |
+|---|---|
+| `cd packages/application_form && flutter test` | 16 passed |
+| `cd packages/location_picker && flutter test` | 31 passed |
+| `cd apps/vendor && flutter test` | 264 passed |
+| `cd apps/rider && flutter test` | 424 passed |
+| `cd apps/user && flutter test` | 999 passed |
+| `flutter analyze` in the five | no issues |
+
 An expired session still replaces the customer's lists with the way to log in again (`async_value_when_keeping_data.dart`).
 
 Open: the customer's order history loads only the 50 latest orders (`order_history_provider.dart`), with no way to reach older ones.

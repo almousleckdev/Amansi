@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_live_tracking/amansi_live_tracking.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
+import '../../messages/presentation/open_order_chat.dart';
 import '../../orders/presentation/providers/order_board_provider.dart';
 import '../data/order_rider.dart';
 import 'order_rider_provider.dart';
@@ -38,6 +40,12 @@ class LiveRiderCard extends ConsumerWidget {
     return AmansiSectionCard(
       title: rider.firstName ?? l10n.riderTitle,
       subtitle: riderStepLabel(l10n, status),
+      trailing: AmansiContactButton(
+        icon: AmansiIcons.chat,
+        label: l10n.messageRiderAction,
+        unreadCount: ref.watch(orderChatUnreadProvider((orderId: orderId, counterpart: ChatRole.rider))),
+        onPressed: () => openOrderChat(context, ref, orderId: orderId, counterpart: ChatRole.rider),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

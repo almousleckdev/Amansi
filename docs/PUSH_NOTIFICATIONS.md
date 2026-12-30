@@ -67,7 +67,7 @@ Backend:
 
 Apps (each app, once per machine; these files are gitignored):
 - `google-services.json`, `GoogleService-Info.plist` and `lib/firebase_options.dart` come from `flutterfire configure`.
-- iOS: upload an APNs authentication key (.p8) to Firebase, Project settings, Cloud Messaging. Enable the Push Notifications capability for the app id in the Apple developer account. The project already declares the `aps-environment` entitlement and the `remote-notification` background mode.
+- iOS: upload an APNs authentication key (.p8) to Firebase, Project settings, Cloud Messaging, **for each of the three Apple apps** (`com.amansi.user`, `com.amansi.rider`, `com.amansi.vendor`). The same key file serves all three, but Firebase asks for it per app; without it Firebase refuses the push and the backend logs `THIRD_PARTY_AUTH_ERROR`. Enable the Push Notifications capability for the app id in the Apple developer account. The project already declares the `aps-environment` entitlement and the `remote-notification` background mode.
 - iOS simulators cannot get a Firebase token; test pushes on a real iPhone. Android emulators with Google Play services work.
 
 ## Customer delivery events

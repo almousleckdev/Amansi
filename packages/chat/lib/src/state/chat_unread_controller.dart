@@ -7,7 +7,7 @@ import '../models/chat_event_type.dart';
 import 'chat_api_provider.dart';
 import 'chat_socket_provider.dart';
 
-class ChatUnreadController extends AsyncNotifier<int> {
+class ChatUnreadController extends AutoDisposeAsyncNotifier<int> {
   static const _debounce = Duration(milliseconds: 400);
 
   Timer? _timer;
@@ -45,4 +45,4 @@ class ChatUnreadController extends AsyncNotifier<int> {
   }
 }
 
-final chatUnreadProvider = AsyncNotifierProvider<ChatUnreadController, int>(ChatUnreadController.new);
+final chatUnreadProvider = AsyncNotifierProvider.autoDispose<ChatUnreadController, int>(ChatUnreadController.new);

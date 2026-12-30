@@ -49,7 +49,9 @@ class _RestaurantApplicationScreenState extends ConsumerState<RestaurantApplicat
         listenable: _draft,
         builder: (context, _) => ApplicationFormLayout(
           submitLabel: l10n.continueAction,
-          onSubmit: _draft.isComplete ? _continue : null,
+          complete: _draft.isComplete,
+          onIncomplete: _draft.showProblems,
+          onSubmit: _continue,
           children: [
             BusinessSection(draft: _draft),
             AddressSection(draft: _draft),

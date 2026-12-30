@@ -31,13 +31,19 @@ class OwnerSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final type = draft.ownerIdType;
+    final problems = ApplicationFieldProblems.of(context, shown: draft.problemsShown);
     return ApplicationSection(
       title: l10n.ownerSectionTitle,
       children: [
-        ApplicationTextField(controller: draft.ownerName, hint: l10n.ownerNameHint),
+        ApplicationTextField(
+          controller: draft.ownerName,
+          hint: l10n.ownerNameHint,
+          error: problems.personName(draft.ownerName.text),
+        ),
         ApplicationChoiceField(
           hint: l10n.ownerIdTypeHint,
           value: type == null ? null : _label(l10n, type),
+          error: problems.choice(type),
           onTap: () => _chooseIdType(context),
         ),
       ],

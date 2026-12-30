@@ -19,4 +19,11 @@ abstract class ApplicationFormStrings {
   String get chooseFromGallery;
   String get choosePdf;
   String get cancel;
+  String get fieldRequired;
+  String get textTooShort;
+  String get nameIncorrect;
+  String get numberIncorrect;
+  String get phoneIncorrect;
+  String get choiceRequired;
+  String get documentRequired;
 }

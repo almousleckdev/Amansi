@@ -98,6 +98,7 @@ class PlaceAutocompleteService {
         street: componentOfType('route'),
         neighborhood: componentOfType('sublocality') ?? componentOfType('neighborhood'),
         city: componentOfType('locality'),
+        region: componentOfType('administrative_area_level_1'),
       );
     } on DioException catch (error) {
       _logFailure('reverseGeocode', error);
@@ -143,6 +144,7 @@ class PlaceAutocompleteService {
         street: componentOfType('route'),
         neighborhood: componentOfType('sublocality') ?? componentOfType('neighborhood'),
         city: componentOfType('locality'),
+        region: componentOfType('administrative_area_level_1'),
       );
     } on DioException catch (error) {
       _logFailure('details', error);

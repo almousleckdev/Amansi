@@ -531,7 +531,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addressSectionTitle => 'Address and hours';
 
   @override
-  String get locationNameHint => 'Location name (e.g. Badalabougou)';
+  String get neighborhoodHint => 'Neighborhood (e.g. Badalabougou)';
 
   @override
   String get positionHint => 'Search your address on the map';
@@ -543,13 +543,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get positionChosen => 'Position chosen';
 
   @override
-  String get addressHint => 'Street, door or landmark';
-
-  @override
   String get cityHint => 'City';
-
-  @override
-  String get provinceHint => 'Region';
 
   @override
   String get openingHoursTitle => 'Opening hours';
@@ -1377,4 +1371,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String notificationOfferRejectedMessage(String offer) {
     return 'Your offer \"$offer\" was not approved.';
   }
+
+  @override
+  String get messageCustomerAction => 'Message the customer';
+
+  @override
+  String get messageRiderAction => 'Message the rider';
+
+  @override
+  String get helpTitle => 'Help';
+
+  @override
+  String get supportTile => 'Naddina support';
+
+  @override
+  String get chatUnavailableMessage =>
+      'This conversation is not available right now.';
 }

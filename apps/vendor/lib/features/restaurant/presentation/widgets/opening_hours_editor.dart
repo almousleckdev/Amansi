@@ -14,17 +14,20 @@ class OpeningHoursEditor extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return ApplicationFieldBox(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: AmansiSpacing.s),
-          Text(l10n.openingHoursTitle, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-          for (final day in week.days) OpeningDayRow(day: day, onChanged: week.changeDay),
-          if (!week.isOpenSomeDay)
-            Text(l10n.noOpenDayMessage, style: const TextStyle(color: AmansiColors.danger, fontSize: 12)),
-          AmansiTextButton(fontSize: 14, label: l10n.sameHoursAction, onPressed: week.copyFirstOpenDayToAll),
-        ],
+    return ApplicationProblemSpot(
+      present: !week.isComplete,
+      child: ApplicationFieldBox(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: AmansiSpacing.s),
+            Text(l10n.openingHoursTitle, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+            for (final day in week.days) OpeningDayRow(day: day, onChanged: week.changeDay),
+            if (!week.isOpenSomeDay)
+              Text(l10n.noOpenDayMessage, style: const TextStyle(color: AmansiColors.danger, fontSize: 12)),
+            AmansiTextButton(fontSize: 14, label: l10n.sameHoursAction, onPressed: week.copyFirstOpenDayToAll),
+          ],
+        ),
       ),
     );
   }

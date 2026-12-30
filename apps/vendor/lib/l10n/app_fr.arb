@@ -306,13 +306,11 @@
   "typeFloristGiftShop": "Fleuriste ou boutique de cadeaux",
   "typeOther": "Autre",
   "addressSectionTitle": "Adresse et horaires",
-  "locationNameHint": "Nom de l'établissement (ex. Badalabougou)",
+  "neighborhoodHint": "Quartier (ex. Badalabougou)",
   "positionHint": "Rechercher votre adresse sur la carte",
   "positionTitle": "Position du restaurant",
   "positionChosen": "Position choisie",
-  "addressHint": "Rue, porte ou point de repère",
   "cityHint": "Ville",
-  "provinceHint": "Région",
   "openingHoursTitle": "Horaires d'ouverture",
   "sameHoursAction": "Mêmes horaires tous les jours",
   "noOpenDayMessage": "Choisissez au moins un jour ouvert",
@@ -828,5 +826,10 @@
   "notificationOfferRejectedMessage": "Votre offre « {offer} » n'a pas été acceptée.",
   "@notificationOfferRejectedMessage": {
     "placeholders": { "offer": { "type": "String" } }
-  }
+  },
+  "messageCustomerAction": "Écrire au client",
+  "messageRiderAction": "Écrire au livreur",
+  "helpTitle": "Aide",
+  "supportTile": "Support Naddina",
+  "chatUnavailableMessage": "Cette conversation n'est pas disponible pour le moment."
 }

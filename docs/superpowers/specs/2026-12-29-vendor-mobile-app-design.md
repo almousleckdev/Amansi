@@ -51,7 +51,7 @@ Each step is one pull request or more, about 400 changed lines at most, with its
 | 6b | Registration in the app (built, approved for release 2026-12-30) | Decision 5. See "Registration" below |
 | 7 | Menu (built, awaiting review) | List, available switch (decision 3, backend and app), add and edit a dish, photos, options. See "Menu" below |
 | 8 | Restaurant (built, approved for release 2026-12-30) | Today's figures, pause, opening hours, profile, team. See "Restaurant" below |
-| 9 | Messages | `packages/chat` with the restaurant role |
+| 9 | Messages (built, awaiting review) | `packages/chat` with the restaurant role. See "Messages" below |
 | 10 | Bookings and reviews | Answer requests, read and reply |
 | 11 | Money | Sales, earnings, payments, subscription, all read-only |
 | 12 | Promotions, deliveries, settings | The remaining items of the Restaurant tab |
@@ -75,6 +75,8 @@ After step 5 the app is already useful to a restaurant, and can be tried on real
 - **Same form as the rider.** Both apps use `packages/application_form`: sections, fields, document cards, picker and progress card.
 - **Path.** "Inscrire mon restaurant" → phone number and code → one form (restaurant, address and hours, owner, documents) → password and terms → "being reviewed" screen.
 - **Same rules as the web.** Same required fields and endpoints: `POST /api/v1/vendor/registration`, then `POST /api/v1/vendor/locations`. The logo is optional. Files may total 14 MB, because the server refuses a request above 15 MB.
+- **Address.** The form asks for the neighbourhood, the place on the map, the city and the opening hours (2026-12-30). The street and the region come from the map. If the map gives no region, the city is sent, because the server requires one.
+- **Checks.** "Continuer" is always active. Pressed too early, it marks every missing or wrong field and goes to the first one, opening a folded section if needed. The rider's application uses the same checks (`packages/application_form`).
 - **Address not saved.** If the registration arrives but the address does not, the button sends only the address again. It is never created twice.
 - **While waiting for review** (2026-12-30). The server lets a pending restaurant read and create its first location, and lets any restaurant account register or remove its phone for alerts whatever its status. Everything else stays closed until approval.
 - **Address search** (2026-12-30). The map screen searches places by name, as in the customer app. The place found fills the street and city only when they are still empty. It needs `PLACES_API_KEY` in `apps/vendor/env`; without it the pin still works.
@@ -95,8 +97,18 @@ After step 5 the app is already useful to a restaurant, and can be tried on real
 - **Receiving orders.** Open, paused or closed, per location, for the owner and managers. A pause has no end time, because the server has none: it lasts until someone resumes. A closed location cannot be paused. The card also says when an open restaurant is outside its opening hours.
 - **Opening hours and profile.** Same rules as the web panel. Photos are sent as soon as they are chosen; the logo can be replaced but not removed. The legal name cannot be changed.
 - **Team.** Add a person with a temporary password, change a role, set a new password, deactivate, reactivate, remove. The owner manages everyone; a manager manages staff only and cannot give a role. The server enforces both.
-- **Notifications.** A bell with the unread number, also on the tab and the app icon, opens the list. Opening it marks everything read. A notification about an order opens that order; any other opens its details. A touched alert does the same; a message alert opens the Messages tab, whose screens come with step 9. A restaurant that waits for approval already receives alerts, and its screen changes by itself when the answer comes.
+- **Notifications.** A bell with the unread number, also on the tab and the app icon, opens the list. Opening it marks everything read. A notification about an order opens that order; any other opens its details. A touched alert does the same; a message alert opens its conversation. A restaurant that waits for approval already receives alerts, and its screen changes by itself when the answer comes.
 - **Not yet shown.** Addresses, bookings, reviews, money and settings get their tile with their own step.
+
+## Messages
+
+- **Same chat as the other apps.** List, conversation, text, photos, voice messages, read marks, typing, online state and deletion come from `packages/chat`. Nothing is copied into the app.
+- **Who.** Naddina Support first, then customers and riders. A chat belongs to the restaurant: every staff member sees and answers the same ones.
+- **From an order.** "Écrire au client" while the order is open, and a message button with its unread number on the rider's card. The server decides whether a chat may be opened; a refusal is explained.
+- **Help.** Every staff member finds "Support Naddina" in the Restaurant tab.
+- **Unread.** Counted on the Messages tab and, with the notifications, on the app icon.
+- **Alerts.** One alert per message while the app is open, none for the conversation being read. Touching it opens the conversation.
+- **No calls.** Voice calls are between customer and rider only.
 
 ## Not included
 

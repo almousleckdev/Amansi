@@ -94,6 +94,7 @@ export 'src/cards/amansi_icon_badge.dart';
 export 'src/cards/amansi_detail_row.dart';
 export 'src/cards/amansi_count_badge.dart';
 export 'src/cards/amansi_badged.dart';
+export 'src/cards/amansi_contact_button.dart';
 export 'src/cards/amansi_notification_bell.dart';
 export 'src/cards/amansi_fact_row.dart';
 export 'src/cards/amansi_feature_section.dart';

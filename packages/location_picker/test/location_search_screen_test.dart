@@ -206,6 +206,7 @@ void main() {
         street: 'Rue 456',
         neighborhood: 'Hamdallaye',
         city: 'Bamako',
+        region: 'District de Bamako',
       );
     await tester.pumpWidget(_harness(locationService: locationService, placeService: placeService));
     await tester.tap(find.text('open'));
@@ -219,6 +220,7 @@ void main() {
     expect(_lastResult?.street, 'Rue 456');
     expect(_lastResult?.neighborhood, 'Hamdallaye');
     expect(_lastResult?.city, 'Bamako');
+    expect(_lastResult?.region, 'District de Bamako');
   });
 
   testWidgets('confirming the pinned location still pops with its coordinates if reverse geocoding fails', (
