@@ -51,6 +51,20 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  amansi_live_tracking:
+    dependency: "direct main"
+    description:
+      path: "../../packages/live_tracking"
+      relative: true
+    source: path
+    version: "0.1.0"
+  amansi_location_picker:
+    dependency: "direct main"
+    description:
+      path: "../../packages/location_picker"
+      relative: true
+    source: path
+    version: "0.1.0"
   amansi_network:
     dependency: "direct main"
     description:

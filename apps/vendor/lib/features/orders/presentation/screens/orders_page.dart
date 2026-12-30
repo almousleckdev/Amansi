@@ -9,6 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_error_retry.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../account/presentation/vendor_account_provider.dart';
+import '../../../restaurant/presentation/short_restaurant_name.dart';
+import '../../../restaurant/presentation/widgets/online_button.dart';
 import '../providers/order_board.dart';
 import '../providers/order_board_provider.dart';
 import '../widgets/order_board_list.dart';
@@ -76,12 +78,16 @@ class _OrdersPageState extends ConsumerState<OrdersPage> with PeriodicRefresh {
       appBar: AmansiAppBar(
         centerTitle: false,
         titleWidget: Text(
-          businessName ?? l10n.ordersTabLabel,
+          businessName == null ? l10n.ordersTabLabel : shortRestaurantName(businessName),
+          semanticsLabel: businessName,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AmansiColors.textPrimary),
         ),
-        actions: [AmansiIconButton(icon: AmansiIcons.history, tooltip: l10n.historyTitle, onPressed: _openHistory)],
+        actions: [
+          const OnlineButton(),
+          AmansiIconButton(icon: AmansiIcons.history, tooltip: l10n.historyTitle, onPressed: _openHistory),
+        ],
       ),
       body: ref
           .watch(orderBoardProvider)

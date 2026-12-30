@@ -1,7 +1,12 @@
+import 'dart:io';
+
+import 'package:amansi_live_tracking/amansi_live_tracking.dart';
 import 'package:amansi_network/testing.dart';
 import 'package:amansi_push/amansi_push.dart';
 import 'package:amansi_push/testing.dart';
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
+import 'package:amansi_realtime/testing.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/app/app.dart';
@@ -11,10 +16,16 @@ import 'package:vendor_app/core/providers/link_opener_provider.dart';
 import 'package:vendor_app/core/providers/network_providers.dart';
 import 'package:vendor_app/core/push/push_registration_provider.dart';
 import 'package:vendor_app/core/session/session_controller.dart';
+import 'package:vendor_app/features/registration/presentation/registration_providers.dart';
 
+import 'fake_location_repository.dart';
+import 'fake_document_picker.dart';
 import 'fake_order_repository.dart';
+import 'fake_order_rider_repository.dart';
+import 'fake_registration_repository.dart';
 import 'fake_vendor_account_repository.dart';
 import 'fake_vendor_auth_repository.dart';
+import 'fixed_location_service.dart';
 import 'test_orders.dart';
 
 class VendorTestApp {
@@ -25,6 +36,12 @@ class VendorTestApp {
   final FakeVendorAuthRepository auth = FakeVendorAuthRepository();
   final FakeVendorAccountRepository account = FakeVendorAccountRepository();
   final FakeOrderRepository orders = FakeOrderRepository();
+  final FakeLocationRepository locations = FakeLocationRepository();
+  final FakeOrderRiderRepository riders = FakeOrderRiderRepository();
+  final FakeTopicConnection riderConnection = FakeTopicConnection();
+  TrackingMapData? riderMap;
+  final FakeRegistrationRepository registration = FakeRegistrationRepository();
+  final FakeDocumentPicker documents = FakeDocumentPicker(Directory.systemTemp.createTempSync('registration'));
   final FakePushGateway push = FakePushGateway();
   final FakePushTokenApi pushTokens = FakePushTokenApi();
   final FakeAlertPresenter alerts = FakeAlertPresenter();
@@ -41,6 +58,16 @@ class VendorTestApp {
           vendorAuthRepositoryProvider.overrideWithValue(auth),
           vendorAccountRepositoryProvider.overrideWithValue(account),
           orderRepositoryProvider.overrideWithValue(orders),
+          locationRepositoryProvider.overrideWithValue(locations),
+          registrationRepositoryProvider.overrideWithValue(registration),
+          documentPickerProvider.overrideWithValue(documents),
+          deviceLocationProvider.overrideWithValue(FixedLocationService()),
+          orderRiderRepositoryProvider.overrideWithValue(riders),
+          riderTopicConnectionProvider.overrideWith((ref, deliveryId) => riderConnection),
+          trackingMapBuilderProvider.overrideWithValue((data) {
+            riderMap = data;
+            return const SizedBox.expand();
+          }),
           pushGatewayProvider.overrideWithValue(push),
           alertPresenterProvider.overrideWithValue(alerts),
           pushRegistrationProvider.overrideWithValue(PushRegistration(gateway: push, api: pushTokens)),

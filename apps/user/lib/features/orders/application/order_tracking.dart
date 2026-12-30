@@ -1,5 +1,6 @@
+import 'package:amansi_live_tracking/amansi_live_tracking.dart';
+
 import '../data/arrival_window_dto.dart';
-import '../data/geo_position_dto.dart';
 import '../data/order_dto.dart';
 import '../data/tracking_dto.dart';
 import 'order_stage.dart';

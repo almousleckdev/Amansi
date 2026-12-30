@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/network_providers.dart';
 import '../push/push_registration_provider.dart';
-import 'session_state.dart';
 
 class SessionController extends AsyncNotifier<SessionState> {
   @override

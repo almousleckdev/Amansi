@@ -1,7 +1,8 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/platform/open_website_page.dart';
+
+import '../../../../core/providers/app_links_provider.dart';
 import '../../../../core/providers/env_config_provider.dart';
 import '../../../../core/providers/external_actions_provider.dart';
 import '../../../../core/widgets/grouped_row.dart';
@@ -82,9 +83,18 @@ class PrivacyScreen extends ConsumerWidget {
           _PrivacySectionLabel(l10n.privacyNoticesSectionTitle),
           GroupedSection(
             rows: [
-              GroupedRow(label: l10n.privacyPolicyAction, onTap: () => openWebsitePage(context, ref, '/legal/privacy')),
-              GroupedRow(label: l10n.termsOfUseTitle, onTap: () => openWebsitePage(context, ref, '/legal/terms')),
-              GroupedRow(label: l10n.cookiesPolicyTitle, onTap: () => openWebsitePage(context, ref, '/legal/cookies')),
+              GroupedRow(
+                label: l10n.privacyPolicyAction,
+                onTap: () => ref.read(appLinksProvider).openPage(context, '/legal/privacy'),
+              ),
+              GroupedRow(
+                label: l10n.termsOfUseTitle,
+                onTap: () => ref.read(appLinksProvider).openPage(context, '/legal/terms'),
+              ),
+              GroupedRow(
+                label: l10n.cookiesPolicyTitle,
+                onTap: () => ref.read(appLinksProvider).openPage(context, '/legal/cookies'),
+              ),
             ],
           ),
         ],

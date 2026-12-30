@@ -35,7 +35,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get newPartnerMessage =>
-      'Inscrivez votre restaurant sur le site web Naddina.';
+      'Inscrivez votre restaurant ici, en quelques minutes.';
 
   @override
   String get registerAction => 'Inscrire mon restaurant';
@@ -45,7 +45,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notRegisteredMessage =>
-      'Ce numéro n\'est lié à aucun restaurant. Inscrivez votre restaurant sur le site web Naddina, ou connectez-vous avec un autre numéro.';
+      'Ce numéro n\'est lié à aucun restaurant. Inscrivez le vôtre, ou connectez-vous avec un autre numéro.';
 
   @override
   String get otherNumberAction => 'Utiliser un autre numéro';
@@ -400,4 +400,244 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get closeAction => 'Fermer';
+
+  @override
+  String get statusOnline => 'En ligne';
+
+  @override
+  String get statusOffline => 'Hors ligne';
+
+  @override
+  String get goOnlineAction => 'Passer en ligne';
+
+  @override
+  String get goOfflineAction => 'Passer hors ligne';
+
+  @override
+  String goOfflineTitle(String name) {
+    return 'Mettre $name hors ligne ?';
+  }
+
+  @override
+  String get goOfflineMessage =>
+      'Les clients ne pourront plus commander jusqu’à votre retour en ligne. Les commandes déjà reçues restent ici.';
+
+  @override
+  String get chooseLocationTitle => 'Quel établissement ?';
+
+  @override
+  String locationOnline(String name) {
+    return '$name : en ligne';
+  }
+
+  @override
+  String locationOffline(String name) {
+    return '$name : hors ligne';
+  }
+
+  @override
+  String get riderTitle => 'Livreur';
+
+  @override
+  String get riderComing => 'En route vers vous';
+
+  @override
+  String get riderAtRestaurant => 'Attend dans votre restaurant';
+
+  @override
+  String get riderOnTheWay => 'En route vers le client';
+
+  @override
+  String get riderAtCustomer => 'Arrivé chez le client';
+
+  @override
+  String get riderNotAssignedMessage =>
+      'Le livreur apparaît ici dès qu’il accepte la livraison.';
+
+  @override
+  String get riderUnavailableMessage =>
+      'Impossible d’afficher le livreur pour le moment.';
+
+  @override
+  String get riderPositionStale =>
+      'La position du livreur ne se met pas à jour pour le moment.';
+
+  @override
+  String get registrationPhoneMessage =>
+      'Vérifions d\'abord votre numéro. Il servira à vous connecter.';
+
+  @override
+  String get businessSectionTitle => 'Votre restaurant';
+
+  @override
+  String get displayNameHint => 'Nom affiché aux clients';
+
+  @override
+  String get legalNameHint => 'Nom légal de l\'entreprise';
+
+  @override
+  String get businessPhoneHint => 'Téléphone du restaurant';
+
+  @override
+  String get businessPhoneInvalid => 'Le numéro doit avoir 8 chiffres';
+
+  @override
+  String get businessEmailHint => 'E-mail du restaurant';
+
+  @override
+  String get businessEmailInvalid => 'Adresse e-mail incorrecte';
+
+  @override
+  String get businessTypeHint => 'Type d\'établissement';
+
+  @override
+  String get mainCategoryHint => 'Catégorie principale';
+
+  @override
+  String get categoriesUnavailable =>
+      'Catégories indisponibles. Touchez pour réessayer.';
+
+  @override
+  String get otherCategoriesTitle => 'Vous proposez aussi (facultatif)';
+
+  @override
+  String get typeRestaurant => 'Restaurant';
+
+  @override
+  String get typeFastFood => 'Restauration rapide';
+
+  @override
+  String get typeCoffeeShop => 'Café';
+
+  @override
+  String get typeBakery => 'Boulangerie-pâtisserie';
+
+  @override
+  String get typeDessertShop => 'Glaces et desserts';
+
+  @override
+  String get typeFoodTruck => 'Food truck';
+
+  @override
+  String get typeGroceryStore => 'Épicerie ou supermarché';
+
+  @override
+  String get typeFreshMarket =>
+      'Marché frais (boucherie, poissonnerie, primeur)';
+
+  @override
+  String get typeFloristGiftShop => 'Fleuriste ou boutique de cadeaux';
+
+  @override
+  String get typeOther => 'Autre';
+
+  @override
+  String get addressSectionTitle => 'Adresse et horaires';
+
+  @override
+  String get locationNameHint => 'Nom de l\'établissement (ex. Badalabougou)';
+
+  @override
+  String get positionHint => 'Position sur la carte';
+
+  @override
+  String get positionTitle => 'Position du restaurant';
+
+  @override
+  String get positionChosen => 'Position choisie';
+
+  @override
+  String get addressHint => 'Rue, porte ou point de repère';
+
+  @override
+  String get cityHint => 'Ville';
+
+  @override
+  String get provinceHint => 'Région';
+
+  @override
+  String get openingHoursTitle => 'Horaires d\'ouverture';
+
+  @override
+  String get sameHoursAction => 'Mêmes horaires tous les jours';
+
+  @override
+  String get noOpenDayMessage => 'Choisissez au moins un jour ouvert';
+
+  @override
+  String get closedDayLabel => 'Fermé';
+
+  @override
+  String get sameTimeMessage =>
+      'L\'ouverture et la fermeture doivent être différentes';
+
+  @override
+  String get closesNextDayMessage => 'Ferme le lendemain';
+
+  @override
+  String get doneAction => 'Valider';
+
+  @override
+  String get ownerSectionTitle => 'Propriétaire';
+
+  @override
+  String get ownerNameHint => 'Nom complet du propriétaire';
+
+  @override
+  String get ownerIdTypeHint => 'Pièce d\'identité';
+
+  @override
+  String get nationalIdLabel => 'Carte d\'identité';
+
+  @override
+  String get passportLabel => 'Passeport';
+
+  @override
+  String get documentsSectionTitle => 'Documents à fournir';
+
+  @override
+  String get certificateLabel => 'Registre de commerce ou certificat';
+
+  @override
+  String get ownerIdFrontLabel => 'Pièce d\'identité (recto)';
+
+  @override
+  String get ownerIdBackLabel => 'Pièce d\'identité (verso)';
+
+  @override
+  String get logoLabel => 'Logo';
+
+  @override
+  String get documentToAdd => 'À ajouter';
+
+  @override
+  String get documentOptional => 'Facultatif';
+
+  @override
+  String get filesTooLargeMessage =>
+      'Vos fichiers dépassent 14 Mo au total. Choisissez un fichier plus léger.';
+
+  @override
+  String get continueAction => 'Continuer';
+
+  @override
+  String get registrationPasswordTitle => 'Choisissez votre mot de passe';
+
+  @override
+  String get registrationPasswordMessage =>
+      'Il vous servira à vous connecter sur ce téléphone et sur votre ordinateur.';
+
+  @override
+  String get sendApplicationAction => 'Envoyer ma candidature';
+
+  @override
+  String get addressNotSavedMessage =>
+      'Votre candidature est envoyée, mais l\'adresse n\'a pas pu être enregistrée. Réessayez.';
+
+  @override
+  String get retryAddressAction => 'Enregistrer l\'adresse';
+
+  @override
+  String get registrationExpiredMessage =>
+      'Votre vérification a expiré. Recommencez avec votre numéro.';
 }

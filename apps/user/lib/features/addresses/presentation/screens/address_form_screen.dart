@@ -1,22 +1,21 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_location_picker/amansi_location_picker.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../core/network/api_error_localizer.dart';
 import '../../../../core/providers/env_config_provider.dart';
 import '../../../../core/providers/network_providers.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../data/recipient_gender.dart';
 import '../../data/address_dto.dart';
-import '../../data/lat_lng.dart';
+import '../../data/recipient_gender.dart';
 import '../providers/address_list_provider.dart';
 import '../providers/chosen_address_provider.dart';
 import '../widgets/address_extra_details.dart';
 import '../widgets/address_label.dart';
 import '../widgets/address_label_picker.dart';
 import '../widgets/recipient_title_picker.dart';
-import 'picked_location.dart';
-import 'location_search_screen.dart';
 
 class AddressFormScreen extends ConsumerStatefulWidget {
   const AddressFormScreen({super.key, this.existing});
@@ -30,8 +29,8 @@ class AddressFormScreen extends ConsumerStatefulWidget {
 }
 
 class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
-  late double _latitude = widget.existing?.latitude ?? 12.6392;
-  late double _longitude = widget.existing?.longitude ?? -8.0029;
+  late double _latitude = widget.existing?.latitude ?? bamako.latitude;
+  late double _longitude = widget.existing?.longitude ?? bamako.longitude;
   late final _recipientNameController = TextEditingController(text: widget.existing?.recipientName ?? '');
   late final _recipientPhoneController = TextEditingController(text: localDigitsOf(widget.existing?.recipientPhone));
   late final _landmarkController = TextEditingController(text: widget.existing?.landmark ?? '');

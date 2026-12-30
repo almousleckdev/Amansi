@@ -57,6 +57,6 @@ void main() {
   });
 
   test('a delivery cancelled by the customer is understood', () {
-    expect(delivery(status: 'CANCELLED').status.headsToCustomer, isFalse);
+    expect(delivery(status: 'CANCELLED').status.hasBeenPickedUp, isFalse);
   });
 }

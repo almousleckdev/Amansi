@@ -1,5 +1,6 @@
 enum VendorPermission {
-  orderUpdate('ORDER_UPDATE');
+  orderUpdate('ORDER_UPDATE'),
+  locationManage('LOCATION_MANAGE');
 
   const VendorPermission(this.apiName);
 

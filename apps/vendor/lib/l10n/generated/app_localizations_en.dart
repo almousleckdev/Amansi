@@ -35,7 +35,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newPartnerMessage =>
-      'Register your restaurant on the Naddina website.';
+      'Register your restaurant here in a few minutes.';
 
   @override
   String get registerAction => 'Register my restaurant';
@@ -45,7 +45,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notRegisteredMessage =>
-      'This number is not linked to any restaurant. Register your restaurant on the Naddina website, or sign in with another number.';
+      'This number is not linked to any restaurant. Register yours, or sign in with another number.';
 
   @override
   String get otherNumberAction => 'Use another number';
@@ -396,4 +396,242 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get closeAction => 'Close';
+
+  @override
+  String get statusOnline => 'Online';
+
+  @override
+  String get statusOffline => 'Offline';
+
+  @override
+  String get goOnlineAction => 'Go online';
+
+  @override
+  String get goOfflineAction => 'Go offline';
+
+  @override
+  String goOfflineTitle(String name) {
+    return 'Take $name offline?';
+  }
+
+  @override
+  String get goOfflineMessage =>
+      'Customers can no longer order until you go back online. Orders already received stay here.';
+
+  @override
+  String get chooseLocationTitle => 'Which location?';
+
+  @override
+  String locationOnline(String name) {
+    return '$name: online';
+  }
+
+  @override
+  String locationOffline(String name) {
+    return '$name: offline';
+  }
+
+  @override
+  String get riderTitle => 'Rider';
+
+  @override
+  String get riderComing => 'On the way to you';
+
+  @override
+  String get riderAtRestaurant => 'Waiting at your restaurant';
+
+  @override
+  String get riderOnTheWay => 'On the way to the customer';
+
+  @override
+  String get riderAtCustomer => 'At the customer\'s door';
+
+  @override
+  String get riderNotAssignedMessage =>
+      'The rider appears here as soon as one accepts the delivery.';
+
+  @override
+  String get riderUnavailableMessage => 'The rider cannot be shown right now.';
+
+  @override
+  String get riderPositionStale =>
+      'The rider\'s position is not updating at the moment.';
+
+  @override
+  String get registrationPhoneMessage =>
+      'Let\'s check your number first. You will use it to sign in.';
+
+  @override
+  String get businessSectionTitle => 'Your restaurant';
+
+  @override
+  String get displayNameHint => 'Name shown to customers';
+
+  @override
+  String get legalNameHint => 'Legal business name';
+
+  @override
+  String get businessPhoneHint => 'Restaurant phone';
+
+  @override
+  String get businessPhoneInvalid => 'The number must have 8 digits';
+
+  @override
+  String get businessEmailHint => 'Restaurant email';
+
+  @override
+  String get businessEmailInvalid => 'Incorrect email address';
+
+  @override
+  String get businessTypeHint => 'Business type';
+
+  @override
+  String get mainCategoryHint => 'Main category';
+
+  @override
+  String get categoriesUnavailable =>
+      'Categories unavailable. Tap to try again.';
+
+  @override
+  String get otherCategoriesTitle => 'You also offer (optional)';
+
+  @override
+  String get typeRestaurant => 'Restaurant';
+
+  @override
+  String get typeFastFood => 'Fast food';
+
+  @override
+  String get typeCoffeeShop => 'Coffee shop';
+
+  @override
+  String get typeBakery => 'Bakery and pastry shop';
+
+  @override
+  String get typeDessertShop => 'Ice cream and desserts';
+
+  @override
+  String get typeFoodTruck => 'Food truck';
+
+  @override
+  String get typeGroceryStore => 'Grocery store or supermarket';
+
+  @override
+  String get typeFreshMarket =>
+      'Fresh market (butcher, fishmonger, greengrocer)';
+
+  @override
+  String get typeFloristGiftShop => 'Florist or gift shop';
+
+  @override
+  String get typeOther => 'Other';
+
+  @override
+  String get addressSectionTitle => 'Address and hours';
+
+  @override
+  String get locationNameHint => 'Location name (e.g. Badalabougou)';
+
+  @override
+  String get positionHint => 'Position on the map';
+
+  @override
+  String get positionTitle => 'Restaurant position';
+
+  @override
+  String get positionChosen => 'Position chosen';
+
+  @override
+  String get addressHint => 'Street, door or landmark';
+
+  @override
+  String get cityHint => 'City';
+
+  @override
+  String get provinceHint => 'Region';
+
+  @override
+  String get openingHoursTitle => 'Opening hours';
+
+  @override
+  String get sameHoursAction => 'Same hours every day';
+
+  @override
+  String get noOpenDayMessage => 'Choose at least one open day';
+
+  @override
+  String get closedDayLabel => 'Closed';
+
+  @override
+  String get sameTimeMessage => 'Opening and closing times must be different';
+
+  @override
+  String get closesNextDayMessage => 'Closes the next day';
+
+  @override
+  String get doneAction => 'Done';
+
+  @override
+  String get ownerSectionTitle => 'Owner';
+
+  @override
+  String get ownerNameHint => 'Owner\'s full name';
+
+  @override
+  String get ownerIdTypeHint => 'Identity document';
+
+  @override
+  String get nationalIdLabel => 'Identity card';
+
+  @override
+  String get passportLabel => 'Passport';
+
+  @override
+  String get documentsSectionTitle => 'Documents to provide';
+
+  @override
+  String get certificateLabel => 'Business registration certificate';
+
+  @override
+  String get ownerIdFrontLabel => 'Identity document (front)';
+
+  @override
+  String get ownerIdBackLabel => 'Identity document (back)';
+
+  @override
+  String get logoLabel => 'Logo';
+
+  @override
+  String get documentToAdd => 'To add';
+
+  @override
+  String get documentOptional => 'Optional';
+
+  @override
+  String get filesTooLargeMessage =>
+      'Your files are over 14 MB in total. Choose a lighter file.';
+
+  @override
+  String get continueAction => 'Continue';
+
+  @override
+  String get registrationPasswordTitle => 'Choose your password';
+
+  @override
+  String get registrationPasswordMessage =>
+      'You will use it to sign in on this phone and on your computer.';
+
+  @override
+  String get sendApplicationAction => 'Send my application';
+
+  @override
+  String get addressNotSavedMessage =>
+      'Your application was sent, but the address could not be saved. Try again.';
+
+  @override
+  String get retryAddressAction => 'Save the address';
+
+  @override
+  String get registrationExpiredMessage =>
+      'Your verification has expired. Start again with your number.';
 }

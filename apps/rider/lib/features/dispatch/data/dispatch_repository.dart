@@ -1,7 +1,8 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
+
 import '../../../core/location/geo_position.dart';
 import 'day_summary_dto.dart';
 import 'delivery_dto.dart';
-import 'delivery_status.dart';
 import 'history_outcome.dart';
 import 'history_page_dto.dart';
 import 'offer_dto.dart';

@@ -1,9 +1,10 @@
+import 'package:amansi_application_form/amansi_application_form.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
+
 import '../../../../l10n/generated/app_localizations.dart';
 import '../providers/rider_onboarding_state.dart';
 import 'application_outcome.dart';
-import 'application_progress_card.dart';
 
 class ApplicationStatusView extends StatelessWidget {
   const ApplicationStatusView({super.key, required this.onboarding});

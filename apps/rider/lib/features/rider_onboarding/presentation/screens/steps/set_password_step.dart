@@ -1,4 +1,3 @@
-import 'waiting_approval_step.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +7,7 @@ import '../../../../../l10n/generated/app_localizations.dart';
 import '../../providers/rider_onboarding_provider.dart';
 import '../../providers/rider_onboarding_state.dart';
 import '../../widgets/show_onboarding_error.dart';
+import 'waiting_approval_step.dart';
 
 class SetPasswordStep extends ConsumerStatefulWidget {
   const SetPasswordStep({super.key});
@@ -17,38 +17,26 @@ class SetPasswordStep extends ConsumerStatefulWidget {
 }
 
 class _SetPasswordStepState extends ConsumerState<SetPasswordStep> {
-  final _passwordController = TextEditingController();
-  final _confirmController = TextEditingController();
   bool _terms = false;
   bool _privacy = false;
   bool _codeOfConduct = false;
   bool _goodStanding = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _passwordController.addListener(() => setState(() {}));
-    _confirmController.addListener(() => setState(() {}));
-  }
+  Future<void> _submit(String password) => ref
+      .read(riderOnboardingProvider.notifier)
+      .setPasswordAndSubmit(
+        password,
+        terms: _terms,
+        privacy: _privacy,
+        codeOfConduct: _codeOfConduct,
+        goodStanding: _goodStanding,
+      );
 
-  @override
-  void dispose() {
-    _passwordController.dispose();
-    _confirmController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _handleSubmit() async {
-    await ref
-        .read(riderOnboardingProvider.notifier)
-        .setPasswordAndSubmit(
-          _passwordController.text,
-          terms: _terms,
-          privacy: _privacy,
-          codeOfConduct: _codeOfConduct,
-          goodStanding: _goodStanding,
-        );
-  }
+  Widget _agreement(String text, bool value, ValueChanged<bool> onChanged) => AmansiConsentCheckbox(
+    value: value,
+    onChanged: (accepted) => setState(() => onChanged(accepted ?? false)),
+    label: TextSpan(text: text),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -56,111 +44,27 @@ class _SetPasswordStepState extends ConsumerState<SetPasswordStep> {
       if (showOnboardingError(context, ref, next)) return;
       if (next.successEvent == 'setPasswordAndSubmit') {
         ref.read(riderOnboardingProvider.notifier).clearSuccess();
-
         Navigator.of(
           context,
-        ).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const WaitingApprovalStep()), (route) => false);
+        ).pushAndRemoveUntil(MaterialPageRoute<void>(builder: (_) => const WaitingApprovalStep()), (route) => false);
       }
     });
-
-    final authState = ref.watch(riderOnboardingProvider);
     final l10n = AppLocalizations.of(context);
-
-    bool canSubmit =
-        !authState.isLoading &&
-        _passwordController.text.isNotEmpty &&
-        _confirmController.text.isNotEmpty &&
-        _passwordController.text == _confirmController.text &&
-        _passwordController.text.length >= 8 &&
-        _terms &&
-        _privacy &&
-        _codeOfConduct &&
-        _goodStanding;
-
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: const AmansiAppBar(backgroundColor: Colors.white),
-      body: SafeArea(
-        child: GestureDetector(
-          onTap: () => FocusScope.of(context).unfocus(),
-          child: Column(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 12),
-                      Text(
-                        l10n.onbCreatePassword,
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w400, color: Colors.black),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(l10n.onbPasswordIntro, style: TextStyle(color: AmansiColors.textMuted)),
-                      const SizedBox(height: 32),
-
-                      PasswordField(
-                        controller: _passwordController,
-                        placeholder: SignInStrings.of(context).passwordHint,
-                      ),
-                      const SizedBox(height: 16),
-                      PasswordField(
-                        controller: _confirmController,
-                        placeholder: l10n.onbConfirmPassword,
-                        errorText:
-                            (_passwordController.text.isNotEmpty &&
-                                _confirmController.text.isNotEmpty &&
-                                _passwordController.text != _confirmController.text)
-                            ? l10n.onbPasswordMismatch
-                            : null,
-                      ),
-                      const SizedBox(height: 32),
-                      Text(
-                        l10n.onbConsentsTitle,
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: Colors.black),
-                      ),
-                      const SizedBox(height: 16),
-                      AmansiConsentCheckbox(
-                        value: _terms,
-                        onChanged: (v) => setState(() => _terms = v ?? false),
-                        label: TextSpan(text: l10n.onbAgreeTerms),
-                      ),
-                      AmansiConsentCheckbox(
-                        value: _privacy,
-                        onChanged: (v) => setState(() => _privacy = v ?? false),
-                        label: TextSpan(text: l10n.onbAgreePrivacy),
-                      ),
-                      AmansiConsentCheckbox(
-                        value: _codeOfConduct,
-                        onChanged: (v) => setState(() => _codeOfConduct = v ?? false),
-                        label: TextSpan(text: l10n.onbAgreeConduct),
-                      ),
-                      AmansiConsentCheckbox(
-                        value: _goodStanding,
-                        onChanged: (v) => setState(() => _goodStanding = v ?? false),
-                        label: TextSpan(text: l10n.onbAgreeStanding),
-                      ),
-                      const SizedBox(height: 48),
-                    ],
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(24.0),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: AmansiButton(
-                    label: l10n.onbSubmit,
-                    loading: authState.isLoading,
-                    onPressed: canSubmit ? _handleSubmit : null,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return NewPasswordLayout(
+      title: l10n.onbCreatePassword,
+      description: l10n.onbPasswordIntro,
+      saveLabel: l10n.onbSubmit,
+      saving: ref.watch(riderOnboardingProvider).isLoading,
+      onSave: (_, password) => _submit(password),
+      agreed: _terms && _privacy && _codeOfConduct && _goodStanding,
+      agreements: [
+        Text(l10n.onbConsentsTitle, style: const TextStyle(fontSize: 14, color: AmansiColors.textPrimary)),
+        const SizedBox(height: AmansiSpacing.m),
+        _agreement(l10n.onbAgreeTerms, _terms, (value) => _terms = value),
+        _agreement(l10n.onbAgreePrivacy, _privacy, (value) => _privacy = value),
+        _agreement(l10n.onbAgreeConduct, _codeOfConduct, (value) => _codeOfConduct = value),
+        _agreement(l10n.onbAgreeStanding, _goodStanding, (value) => _goodStanding = value),
+      ],
     );
   }
 }

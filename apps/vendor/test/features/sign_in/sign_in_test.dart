@@ -3,6 +3,7 @@ import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/app/vendor_shell.dart';
+import 'package:vendor_app/features/registration/presentation/restaurant_application_screen.dart';
 import 'package:vendor_app/features/sign_in/presentation/code_sign_in_screen.dart';
 import 'package:vendor_app/features/sign_in/presentation/not_registered_screen.dart';
 import 'package:vendor_app/features/sign_in/presentation/phone_sign_in_screen.dart';
@@ -123,7 +124,7 @@ void main() {
     });
   }
 
-  testWidgets('a number without a restaurant is sent to the website and never signed in', (tester) async {
+  testWidgets('a number without a restaurant can register it here and is never signed in', (tester) async {
     app.auth.linked = false;
     await askForCode(tester);
     await enterCode(tester);
@@ -131,8 +132,11 @@ void main() {
     expect(find.byType(NotRegisteredScreen), findsOneWidget);
     expect(app.tokens.accessToken, isNull);
     await tester.tap(find.widgetWithText(AmansiButton, 'Inscrire mon restaurant'));
-    await tester.pump();
-    expect(app.openedLinks.single.toString(), 'https://naddinaexpress.com/fr/apply/vendor');
+    await tester.pumpAndSettle();
+    expect(find.byType(RestaurantApplicationScreen), findsOneWidget);
+    expect(app.openedLinks, isEmpty);
+    await tester.tap(find.byType(AmansiBackButton));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Utiliser un autre numéro'));
     await tester.pumpAndSettle();

@@ -1,8 +1,10 @@
-import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
+import 'package:amansi_application_form/amansi_application_form.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+
 import '../../../../core/network/api_error_localizer.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/driver_profile_dto.dart';
@@ -13,13 +15,8 @@ import '../providers/rider_application_provider.dart';
 import '../providers/rider_application_state.dart';
 import '../providers/rider_onboarding_provider.dart';
 import '../screens/steps/set_password_step.dart';
-import 'application_choice_field.dart';
 import 'application_documents_section.dart';
-import 'application_field_box.dart';
-import 'application_section.dart';
-import 'application_text_field.dart';
 import 'application_vehicle_picker.dart';
-import 'document_path_picker.dart';
 import 'required_documents.dart';
 
 class RiderApplicationForm extends ConsumerStatefulWidget {
@@ -170,42 +167,27 @@ class _RiderApplicationFormState extends ConsumerState<RiderApplicationForm> {
     final state = ref.watch(riderApplicationProvider(widget.token));
     final uploaded = {...widget.profile.documentUrls.keys, ...state.uploadedUrls.keys};
 
-    return GestureDetector(
-      onTap: () => FocusScope.of(context).unfocus(),
-      child: ListView(
-        padding: EdgeInsets.fromLTRB(
-          AmansiSpacing.m,
-          AmansiSpacing.s,
-          AmansiSpacing.m,
-          AmansiSpacing.l + MediaQuery.paddingOf(context).bottom,
-        ),
-        children: [
-          if (widget.correcting) ...[
-            const SizedBox(height: AmansiSpacing.s),
-            AmansiReasonCard(title: l10n.resubmitReasonTitle, reason: widget.profile.statusReason),
-            const SizedBox(height: AmansiSpacing.m),
-            Text(l10n.resubmitIntro, style: const TextStyle(color: AmansiColors.textMuted, height: 1.4)),
-          ],
-          ApplicationSection(title: l10n.applicationBasicSection, children: _basicFields(l10n)),
-          ApplicationDocumentsSection(
-            vehicle: _vehicle,
-            documentUrls: {...widget.profile.documentUrls, ...state.uploadedUrls},
-            pickedPaths: state.pickedPaths,
-            uploadingType: state.uploadingDocument,
-            correcting: widget.correcting,
-            onUpload: state.busy ? null : _upload,
-          ),
+    return ApplicationFormLayout(
+      submitLabel: widget.correcting ? l10n.resubmitSubmitAction : l10n.onbContinue,
+      saving: state.saving,
+      onSubmit: _canSubmit(state, uploaded) ? _submit : null,
+      children: [
+        if (widget.correcting) ...[
+          const SizedBox(height: AmansiSpacing.s),
+          AmansiReasonCard(title: l10n.resubmitReasonTitle, reason: widget.profile.statusReason),
           const SizedBox(height: AmansiSpacing.m),
-          AmansiButton(
-            label: widget.correcting ? l10n.resubmitSubmitAction : l10n.onbContinue,
-            pill: true,
-            backgroundColor: AmansiColors.accent,
-            foregroundColor: AmansiColors.textPrimary,
-            loading: state.saving,
-            onPressed: _canSubmit(state, uploaded) ? _submit : null,
-          ),
+          Text(l10n.resubmitIntro, style: const TextStyle(color: AmansiColors.textMuted, height: 1.4)),
         ],
-      ),
+        ApplicationSection(title: l10n.applicationBasicSection, children: _basicFields(l10n)),
+        ApplicationDocumentsSection(
+          vehicle: _vehicle,
+          documentUrls: {...widget.profile.documentUrls, ...state.uploadedUrls},
+          pickedPaths: state.pickedPaths,
+          uploadingType: state.uploadingDocument,
+          correcting: widget.correcting,
+          onUpload: state.busy ? null : _upload,
+        ),
+      ],
     );
   }
 

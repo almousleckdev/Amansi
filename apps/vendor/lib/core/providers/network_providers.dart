@@ -5,6 +5,12 @@ import '../../features/account/data/api_vendor_account_repository.dart';
 import '../../features/account/data/vendor_account_repository.dart';
 import '../../features/orders/data/api_order_repository.dart';
 import '../../features/orders/data/order_repository.dart';
+import '../../features/registration/data/api_registration_repository.dart';
+import '../../features/registration/data/registration_repository.dart';
+import '../../features/restaurant/data/api_location_repository.dart';
+import '../../features/restaurant/data/location_repository.dart';
+import '../../features/rider_tracking/data/api_order_rider_repository.dart';
+import '../../features/rider_tracking/data/order_rider_repository.dart';
 import '../../features/sign_in/data/api_vendor_auth_repository.dart';
 import '../../features/sign_in/data/vendor_auth_repository.dart';
 import '../session/session_controller.dart';
@@ -30,7 +36,19 @@ final vendorAuthRepositoryProvider = Provider<VendorAuthRepository>(
   (ref) => ApiVendorAuthRepository(ref.watch(apiClientProvider)),
 );
 
+final registrationRepositoryProvider = Provider<RegistrationRepository>(
+  (ref) => ApiRegistrationRepository(ref.watch(apiClientProvider)),
+);
+
 final orderRepositoryProvider = Provider<OrderRepository>((ref) => ApiOrderRepository(ref.watch(apiClientProvider)));
+
+final locationRepositoryProvider = Provider<LocationRepository>(
+  (ref) => ApiLocationRepository(ref.watch(apiClientProvider)),
+);
+
+final orderRiderRepositoryProvider = Provider<OrderRiderRepository>(
+  (ref) => ApiOrderRiderRepository(ref.watch(apiClientProvider)),
+);
 
 final vendorAccountRepositoryProvider = Provider<VendorAccountRepository>(
   (ref) => ApiVendorAccountRepository(ref.watch(apiClientProvider)),

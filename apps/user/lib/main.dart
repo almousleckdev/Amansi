@@ -1,4 +1,6 @@
 import 'package:amansi_crash/amansi_crash.dart';
+import 'package:amansi_live_tracking/amansi_live_tracking.dart';
+import 'package:amansi_network/amansi_network.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -10,6 +12,7 @@ import 'core/calls/customer_call_overrides.dart';
 import 'core/chat/customer_chat_overrides.dart';
 import 'core/config/env_config.dart';
 import 'core/providers/env_config_provider.dart';
+import 'core/providers/network_providers.dart';
 import 'core/session/session_restarter_provider.dart';
 import 'firebase_options.dart';
 
@@ -33,6 +36,11 @@ Future<void> main() async {
         envConfigProvider.overrideWithValue(envConfig),
         ...customerChatOverrides(),
         ...customerCallOverrides(),
+        liveTrackingOverride(
+          actor: ApiActor.customer,
+          client: (ref) => ref.watch(apiClientProvider),
+          serverUrl: (ref) => ref.watch(envConfigProvider).apiBaseUrl,
+        ),
       ],
     ),
   );

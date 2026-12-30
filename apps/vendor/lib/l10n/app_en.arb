@@ -8,10 +8,10 @@
   "signInTitle": "Your kitchen, in your pocket",
   "signInDescription": "Sign in with the number of your restaurant account.",
   "newPartnerTitle": "Not a partner yet?",
-  "newPartnerMessage": "Register your restaurant on the Naddina website.",
+  "newPartnerMessage": "Register your restaurant here in a few minutes.",
   "registerAction": "Register my restaurant",
   "notRegisteredTitle": "No restaurant for this number",
-  "notRegisteredMessage": "This number is not linked to any restaurant. Register your restaurant on the Naddina website, or sign in with another number.",
+  "notRegisteredMessage": "This number is not linked to any restaurant. Register yours, or sign in with another number.",
   "otherNumberAction": "Use another number",
   "firstPasswordTitle": "Choose your own password",
   "firstPasswordDescription": "You are using a temporary password. Set your own to continue.",
@@ -209,5 +209,100 @@
   "referenceFact": "Reference",
   "paidFact": "Paid",
   "preparingFact": "Preparation started",
-  "closeAction": "Close"
+  "closeAction": "Close",
+  "statusOnline": "Online",
+  "statusOffline": "Offline",
+  "goOnlineAction": "Go online",
+  "goOfflineAction": "Go offline",
+  "goOfflineTitle": "Take {name} offline?",
+  "@goOfflineTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goOfflineMessage": "Customers can no longer order until you go back online. Orders already received stay here.",
+  "chooseLocationTitle": "Which location?",
+  "locationOnline": "{name}: online",
+  "@locationOnline": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locationOffline": "{name}: offline",
+  "@locationOffline": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "riderTitle": "Rider",
+  "riderComing": "On the way to you",
+  "riderAtRestaurant": "Waiting at your restaurant",
+  "riderOnTheWay": "On the way to the customer",
+  "riderAtCustomer": "At the customer's door",
+  "riderNotAssignedMessage": "The rider appears here as soon as one accepts the delivery.",
+  "riderUnavailableMessage": "The rider cannot be shown right now.",
+  "riderPositionStale": "The rider's position is not updating at the moment.",
+  "registrationPhoneMessage": "Let's check your number first. You will use it to sign in.",
+  "businessSectionTitle": "Your restaurant",
+  "displayNameHint": "Name shown to customers",
+  "legalNameHint": "Legal business name",
+  "businessPhoneHint": "Restaurant phone",
+  "businessPhoneInvalid": "The number must have 8 digits",
+  "businessEmailHint": "Restaurant email",
+  "businessEmailInvalid": "Incorrect email address",
+  "businessTypeHint": "Business type",
+  "mainCategoryHint": "Main category",
+  "categoriesUnavailable": "Categories unavailable. Tap to try again.",
+  "otherCategoriesTitle": "You also offer (optional)",
+  "typeRestaurant": "Restaurant",
+  "typeFastFood": "Fast food",
+  "typeCoffeeShop": "Coffee shop",
+  "typeBakery": "Bakery and pastry shop",
+  "typeDessertShop": "Ice cream and desserts",
+  "typeFoodTruck": "Food truck",
+  "typeGroceryStore": "Grocery store or supermarket",
+  "typeFreshMarket": "Fresh market (butcher, fishmonger, greengrocer)",
+  "typeFloristGiftShop": "Florist or gift shop",
+  "typeOther": "Other",
+  "addressSectionTitle": "Address and hours",
+  "locationNameHint": "Location name (e.g. Badalabougou)",
+  "positionHint": "Position on the map",
+  "positionTitle": "Restaurant position",
+  "positionChosen": "Position chosen",
+  "addressHint": "Street, door or landmark",
+  "cityHint": "City",
+  "provinceHint": "Region",
+  "openingHoursTitle": "Opening hours",
+  "sameHoursAction": "Same hours every day",
+  "noOpenDayMessage": "Choose at least one open day",
+  "closedDayLabel": "Closed",
+  "sameTimeMessage": "Opening and closing times must be different",
+  "closesNextDayMessage": "Closes the next day",
+  "doneAction": "Done",
+  "ownerSectionTitle": "Owner",
+  "ownerNameHint": "Owner's full name",
+  "ownerIdTypeHint": "Identity document",
+  "nationalIdLabel": "Identity card",
+  "passportLabel": "Passport",
+  "documentsSectionTitle": "Documents to provide",
+  "certificateLabel": "Business registration certificate",
+  "ownerIdFrontLabel": "Identity document (front)",
+  "ownerIdBackLabel": "Identity document (back)",
+  "logoLabel": "Logo",
+  "documentToAdd": "To add",
+  "documentOptional": "Optional",
+  "filesTooLargeMessage": "Your files are over 14 MB in total. Choose a lighter file.",
+  "continueAction": "Continue",
+  "registrationPasswordTitle": "Choose your password",
+  "registrationPasswordMessage": "You will use it to sign in on this phone and on your computer.",
+  "sendApplicationAction": "Send my application",
+  "addressNotSavedMessage": "Your application was sent, but the address could not be saved. Try again.",
+  "retryAddressAction": "Save the address",
+  "registrationExpiredMessage": "Your verification has expired. Start again with your number."
 }

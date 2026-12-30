@@ -11,6 +11,9 @@ class NewPasswordLayout extends StatefulWidget {
     required this.onSave,
     this.asksCurrent = false,
     this.saving = false,
+    this.saveLabel,
+    this.agreements = const [],
+    this.agreed = true,
     this.footer,
   });
 
@@ -19,6 +22,9 @@ class NewPasswordLayout extends StatefulWidget {
   final void Function(String currentPassword, String newPassword) onSave;
   final bool asksCurrent;
   final bool saving;
+  final String? saveLabel;
+  final List<Widget> agreements;
+  final bool agreed;
   final Widget? footer;
 
   @override
@@ -86,7 +92,12 @@ class _NewPasswordLayoutState extends State<NewPasswordLayout> {
           onSubmitted: (_) => _save(),
         ),
         const SizedBox(height: AmansiSpacing.l),
-        AmansiButton(label: strings.savePassword, loading: widget.saving, onPressed: widget.saving ? null : _save),
+        if (widget.agreements.isNotEmpty) ...[...widget.agreements, const SizedBox(height: AmansiSpacing.l)],
+        AmansiButton(
+          label: widget.saveLabel ?? strings.savePassword,
+          loading: widget.saving,
+          onPressed: widget.saving || !widget.agreed ? null : _save,
+        ),
       ],
     );
   }

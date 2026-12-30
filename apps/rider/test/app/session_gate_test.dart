@@ -1,4 +1,5 @@
 import 'dart:ui' show Size;
+
 import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_network/testing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/app/rider_shell.dart';
 import 'package:rider_app/app/session_gate.dart';
 import 'package:rider_app/core/session/session_controller.dart';
-import 'package:rider_app/core/session/session_state.dart';
 import 'package:rider_app/features/guest/presentation/guest_home_screen.dart';
 import 'package:rider_app/features/guest/presentation/guest_profile_screen.dart';
 import 'package:rider_app/features/home/presentation/screens/home_screen.dart';

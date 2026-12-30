@@ -1,14 +1,13 @@
+import 'package:amansi_live_tracking/amansi_live_tracking.dart';
 import 'package:amansi_realtime/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/core/config/env_config.dart';
 import 'package:user_app/core/platform/external_actions.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/external_actions_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
-import 'package:user_app/features/orders/presentation/providers/rider_topic_connection_provider.dart';
-import 'package:user_app/features/orders/presentation/providers/tracking_map_builder_provider.dart';
+import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../../cart/support/fakes.dart';

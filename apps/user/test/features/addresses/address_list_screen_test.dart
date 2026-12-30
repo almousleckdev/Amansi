@@ -1,19 +1,18 @@
+import 'package:amansi_location_picker/amansi_location_picker.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_network/testing.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/core/session/session_restarter_provider.dart';
-import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
+import 'package:user_app/core/session/session_restarter_provider.dart';
 import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
-import 'package:user_app/features/addresses/presentation/screens/address_list_screen.dart';
 import 'package:user_app/features/addresses/presentation/screens/address_form_screen.dart';
-import 'package:user_app/features/addresses/data/lat_lng.dart';
-import 'package:user_app/features/addresses/data/location_permission_status.dart';
+import 'package:user_app/features/addresses/presentation/screens/address_list_screen.dart';
 import 'package:user_app/features/addresses/presentation/widgets/address_list_tile.dart';
 import 'package:user_app/features/addresses/presentation/widgets/current_position_tile.dart';
+import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../home/support/fakes.dart';

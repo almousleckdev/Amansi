@@ -727,10 +727,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get termsTitle => 'Conditions d\'utilisation';
 
   @override
-  String get linkOpenFailedMessage =>
-      'Impossible d\'ouvrir le lien. Vérifiez votre connexion et réessayez.';
-
-  @override
   String get logoutAction => 'Se déconnecter';
 
   @override
@@ -1337,9 +1333,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get resubmitSubmitAction => 'Renvoyer le dossier';
 
   @override
-  String get resubmitDocumentUploaded => 'Envoyé';
-
-  @override
   String get resubmitDocumentMissing => 'Manquant, veuillez l\'envoyer';
 
   @override
@@ -1445,15 +1438,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notificationOpenHome => 'Aller à l\'accueil';
-
-  @override
-  String get onbStepSubmitted => 'Candidature envoyée';
-
-  @override
-  String get onbStepReview => 'Vérification de vos documents';
-
-  @override
-  String get onbStepDecision => 'Compte activé';
 
   @override
   String get onbApprovedTitle => 'Candidature acceptée';

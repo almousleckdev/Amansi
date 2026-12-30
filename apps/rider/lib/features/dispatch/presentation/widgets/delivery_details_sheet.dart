@@ -47,7 +47,7 @@ class DeliveryDetailsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final note = delivery.dropoff.note;
-    final headsToCustomer = delivery.status.headsToCustomer;
+    final headsToCustomer = delivery.status.hasBeenPickedUp;
     final restaurant = DeliveryPartyRow(
       icon: AmansiIcons.restaurant,
       imageUrl: delivery.restaurantLogoUrl,

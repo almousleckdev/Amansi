@@ -3,12 +3,11 @@ import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/providers/app_links_provider.dart';
 import '../../data/social_provider.dart';
 import '../guest/follow_auth_state.dart';
 import '../providers/auth_notifier.dart';
 import '../providers/auth_state.dart';
-import '../../../../core/platform/open_website_page.dart';
-import '../guest/open_sign_in_help.dart';
 import '../widgets/social_sign_in_section.dart';
 import 'otp_verify_mode.dart';
 import 'otp_verify_screen.dart';
@@ -71,11 +70,11 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
     return PasswordSignInLayout(
       footer: SocialSignInSection(state: authState, onSelected: _signInWith),
       consent: _consent,
-      onOpenPage: (path) => openWebsitePage(context, ref, path),
+      onOpenPage: (path) => ref.read(appLinksProvider).openPage(context, path),
       busy: authState.isLoading,
       sending: authState.isSubmittingForm,
       onSignIn: _signIn,
-      onHelp: () => openSignInHelp(context, ref, onUseCode: _useCodeInstead),
+      onHelp: () => ref.read(appLinksProvider).openHelp(context, onUseCode: _useCodeInstead),
     );
   }
 }

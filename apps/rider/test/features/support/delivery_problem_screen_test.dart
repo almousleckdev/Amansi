@@ -13,17 +13,17 @@ void main() {
     supportOpened = 0;
   });
 
-  Future<void> open(WidgetTester tester, {required bool headsToCustomer}) => app.pump(
+  Future<void> open(WidgetTester tester, {required bool hasBeenPickedUp}) => app.pump(
     tester,
     DeliveryProblemScreen(
       deliveryId: 'delivery-1',
-      headsToCustomer: headsToCustomer,
+      hasBeenPickedUp: hasBeenPickedUp,
       onContactSupport: () => supportOpened++,
     ),
   );
 
   testWidgets('on the way to the customer it lists the customer problems', (tester) async {
-    await open(tester, headsToCustomer: true);
+    await open(tester, hasBeenPickedUp: true);
 
     for (final text in ['Client injoignable', 'Adresse incorrecte', 'Accès impossible', 'Commande abîmée']) {
       expect(find.text(text), findsOneWidget, reason: text);
@@ -32,7 +32,7 @@ void main() {
   });
 
   testWidgets('before pickup it lists the restaurant problem instead', (tester) async {
-    await open(tester, headsToCustomer: false);
+    await open(tester, hasBeenPickedUp: false);
 
     expect(find.text('Problème restaurant'), findsOneWidget);
     expect(find.text('Client injoignable'), findsNothing);
@@ -40,7 +40,7 @@ void main() {
   });
 
   testWidgets('a report names the problem and carries the delivery', (tester) async {
-    await open(tester, headsToCustomer: true);
+    await open(tester, hasBeenPickedUp: true);
 
     await tester.tap(find.text('Adresse incorrecte'));
     await tester.pumpAndSettle();
@@ -54,7 +54,7 @@ void main() {
   });
 
   testWidgets('support can be reached from the menu', (tester) async {
-    await open(tester, headsToCustomer: true);
+    await open(tester, hasBeenPickedUp: true);
 
     await tester.tap(find.text('Contacter le support'));
 

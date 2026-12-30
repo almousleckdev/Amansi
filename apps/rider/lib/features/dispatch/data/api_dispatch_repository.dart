@@ -1,10 +1,10 @@
 import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:dio/dio.dart';
 
 import '../../../core/location/geo_position.dart';
 import 'day_summary_dto.dart';
 import 'delivery_dto.dart';
-import 'delivery_status.dart';
 import 'dispatch_repository.dart';
 import 'history_outcome.dart';
 import 'history_page_dto.dart';

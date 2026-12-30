@@ -149,7 +149,7 @@ abstract class AppLocalizations {
   /// No description provided for @newPartnerMessage.
   ///
   /// In fr, this message translates to:
-  /// **'Inscrivez votre restaurant sur le site web Naddina.'**
+  /// **'Inscrivez votre restaurant ici, en quelques minutes.'**
   String get newPartnerMessage;
 
   /// No description provided for @registerAction.
@@ -167,7 +167,7 @@ abstract class AppLocalizations {
   /// No description provided for @notRegisteredMessage.
   ///
   /// In fr, this message translates to:
-  /// **'Ce numéro n\'est lié à aucun restaurant. Inscrivez votre restaurant sur le site web Naddina, ou connectez-vous avec un autre numéro.'**
+  /// **'Ce numéro n\'est lié à aucun restaurant. Inscrivez le vôtre, ou connectez-vous avec un autre numéro.'**
   String get notRegisteredMessage;
 
   /// No description provided for @otherNumberAction.
@@ -769,6 +769,450 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Fermer'**
   String get closeAction;
+
+  /// No description provided for @statusOnline.
+  ///
+  /// In fr, this message translates to:
+  /// **'En ligne'**
+  String get statusOnline;
+
+  /// No description provided for @statusOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors ligne'**
+  String get statusOffline;
+
+  /// No description provided for @goOnlineAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer en ligne'**
+  String get goOnlineAction;
+
+  /// No description provided for @goOfflineAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer hors ligne'**
+  String get goOfflineAction;
+
+  /// No description provided for @goOfflineTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettre {name} hors ligne ?'**
+  String goOfflineTitle(String name);
+
+  /// No description provided for @goOfflineMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les clients ne pourront plus commander jusqu’à votre retour en ligne. Les commandes déjà reçues restent ici.'**
+  String get goOfflineMessage;
+
+  /// No description provided for @chooseLocationTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quel établissement ?'**
+  String get chooseLocationTitle;
+
+  /// No description provided for @locationOnline.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} : en ligne'**
+  String locationOnline(String name);
+
+  /// No description provided for @locationOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} : hors ligne'**
+  String locationOffline(String name);
+
+  /// No description provided for @riderTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livreur'**
+  String get riderTitle;
+
+  /// No description provided for @riderComing.
+  ///
+  /// In fr, this message translates to:
+  /// **'En route vers vous'**
+  String get riderComing;
+
+  /// No description provided for @riderAtRestaurant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attend dans votre restaurant'**
+  String get riderAtRestaurant;
+
+  /// No description provided for @riderOnTheWay.
+  ///
+  /// In fr, this message translates to:
+  /// **'En route vers le client'**
+  String get riderOnTheWay;
+
+  /// No description provided for @riderAtCustomer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivé chez le client'**
+  String get riderAtCustomer;
+
+  /// No description provided for @riderNotAssignedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le livreur apparaît ici dès qu’il accepte la livraison.'**
+  String get riderNotAssignedMessage;
+
+  /// No description provided for @riderUnavailableMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d’afficher le livreur pour le moment.'**
+  String get riderUnavailableMessage;
+
+  /// No description provided for @riderPositionStale.
+  ///
+  /// In fr, this message translates to:
+  /// **'La position du livreur ne se met pas à jour pour le moment.'**
+  String get riderPositionStale;
+
+  /// No description provided for @registrationPhoneMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifions d\'abord votre numéro. Il servira à vous connecter.'**
+  String get registrationPhoneMessage;
+
+  /// No description provided for @businessSectionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre restaurant'**
+  String get businessSectionTitle;
+
+  /// No description provided for @displayNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom affiché aux clients'**
+  String get displayNameHint;
+
+  /// No description provided for @legalNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom légal de l\'entreprise'**
+  String get legalNameHint;
+
+  /// No description provided for @businessPhoneHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone du restaurant'**
+  String get businessPhoneHint;
+
+  /// No description provided for @businessPhoneInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le numéro doit avoir 8 chiffres'**
+  String get businessPhoneInvalid;
+
+  /// No description provided for @businessEmailHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'E-mail du restaurant'**
+  String get businessEmailHint;
+
+  /// No description provided for @businessEmailInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse e-mail incorrecte'**
+  String get businessEmailInvalid;
+
+  /// No description provided for @businessTypeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type d\'établissement'**
+  String get businessTypeHint;
+
+  /// No description provided for @mainCategoryHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie principale'**
+  String get mainCategoryHint;
+
+  /// No description provided for @categoriesUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégories indisponibles. Touchez pour réessayer.'**
+  String get categoriesUnavailable;
+
+  /// No description provided for @otherCategoriesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous proposez aussi (facultatif)'**
+  String get otherCategoriesTitle;
+
+  /// No description provided for @typeRestaurant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurant'**
+  String get typeRestaurant;
+
+  /// No description provided for @typeFastFood.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restauration rapide'**
+  String get typeFastFood;
+
+  /// No description provided for @typeCoffeeShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Café'**
+  String get typeCoffeeShop;
+
+  /// No description provided for @typeBakery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boulangerie-pâtisserie'**
+  String get typeBakery;
+
+  /// No description provided for @typeDessertShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Glaces et desserts'**
+  String get typeDessertShop;
+
+  /// No description provided for @typeFoodTruck.
+  ///
+  /// In fr, this message translates to:
+  /// **'Food truck'**
+  String get typeFoodTruck;
+
+  /// No description provided for @typeGroceryStore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épicerie ou supermarché'**
+  String get typeGroceryStore;
+
+  /// No description provided for @typeFreshMarket.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marché frais (boucherie, poissonnerie, primeur)'**
+  String get typeFreshMarket;
+
+  /// No description provided for @typeFloristGiftShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fleuriste ou boutique de cadeaux'**
+  String get typeFloristGiftShop;
+
+  /// No description provided for @typeOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get typeOther;
+
+  /// No description provided for @addressSectionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse et horaires'**
+  String get addressSectionTitle;
+
+  /// No description provided for @locationNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de l\'établissement (ex. Badalabougou)'**
+  String get locationNameHint;
+
+  /// No description provided for @positionHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position sur la carte'**
+  String get positionHint;
+
+  /// No description provided for @positionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position du restaurant'**
+  String get positionTitle;
+
+  /// No description provided for @positionChosen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position choisie'**
+  String get positionChosen;
+
+  /// No description provided for @addressHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rue, porte ou point de repère'**
+  String get addressHint;
+
+  /// No description provided for @cityHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville'**
+  String get cityHint;
+
+  /// No description provided for @provinceHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Région'**
+  String get provinceHint;
+
+  /// No description provided for @openingHoursTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Horaires d\'ouverture'**
+  String get openingHoursTitle;
+
+  /// No description provided for @sameHoursAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mêmes horaires tous les jours'**
+  String get sameHoursAction;
+
+  /// No description provided for @noOpenDayMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez au moins un jour ouvert'**
+  String get noOpenDayMessage;
+
+  /// No description provided for @closedDayLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermé'**
+  String get closedDayLabel;
+
+  /// No description provided for @sameTimeMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'ouverture et la fermeture doivent être différentes'**
+  String get sameTimeMessage;
+
+  /// No description provided for @closesNextDayMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ferme le lendemain'**
+  String get closesNextDayMessage;
+
+  /// No description provided for @doneAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get doneAction;
+
+  /// No description provided for @ownerSectionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Propriétaire'**
+  String get ownerSectionTitle;
+
+  /// No description provided for @ownerNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom complet du propriétaire'**
+  String get ownerNameHint;
+
+  /// No description provided for @ownerIdTypeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièce d\'identité'**
+  String get ownerIdTypeHint;
+
+  /// No description provided for @nationalIdLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte d\'identité'**
+  String get nationalIdLabel;
+
+  /// No description provided for @passportLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passeport'**
+  String get passportLabel;
+
+  /// No description provided for @documentsSectionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Documents à fournir'**
+  String get documentsSectionTitle;
+
+  /// No description provided for @certificateLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Registre de commerce ou certificat'**
+  String get certificateLabel;
+
+  /// No description provided for @ownerIdFrontLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièce d\'identité (recto)'**
+  String get ownerIdFrontLabel;
+
+  /// No description provided for @ownerIdBackLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièce d\'identité (verso)'**
+  String get ownerIdBackLabel;
+
+  /// No description provided for @logoLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Logo'**
+  String get logoLabel;
+
+  /// No description provided for @documentToAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'À ajouter'**
+  String get documentToAdd;
+
+  /// No description provided for @documentOptional.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif'**
+  String get documentOptional;
+
+  /// No description provided for @filesTooLargeMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos fichiers dépassent 14 Mo au total. Choisissez un fichier plus léger.'**
+  String get filesTooLargeMessage;
+
+  /// No description provided for @continueAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer'**
+  String get continueAction;
+
+  /// No description provided for @registrationPasswordTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez votre mot de passe'**
+  String get registrationPasswordTitle;
+
+  /// No description provided for @registrationPasswordMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il vous servira à vous connecter sur ce téléphone et sur votre ordinateur.'**
+  String get registrationPasswordMessage;
+
+  /// No description provided for @sendApplicationAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer ma candidature'**
+  String get sendApplicationAction;
+
+  /// No description provided for @addressNotSavedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre candidature est envoyée, mais l\'adresse n\'a pas pu être enregistrée. Réessayez.'**
+  String get addressNotSavedMessage;
+
+  /// No description provided for @retryAddressAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer l\'adresse'**
+  String get retryAddressAction;
+
+  /// No description provided for @registrationExpiredMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre vérification a expiré. Recommencez avec votre numéro.'**
+  String get registrationExpiredMessage;
 }
 
 class _AppLocalizationsDelegate

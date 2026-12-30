@@ -102,6 +102,8 @@ Limits: at most 20 subscriptions per socket session and 16 KB per frame (already
 
 **Vendor panel.** A live map opens inside the order sheet of an order that is ready for pickup and has a rider, from `ASSIGNED`: restaurant pin, rider marker, the rider's first name and the delivery step. The browser gets its ticket through the panel's server route (the access token stays in the httpOnly cookie). On `ENDED` (delivered or cancelled) the map closes by itself and the orders list is refreshed. While the socket is down the panel asks the server for the rider's position every 20 seconds. The map uses the panel's Google Maps key and the Map ID in `NEXT_PUBLIC_GOOGLE_MAP_ID` (needed for the rider marker; Google's demo Map ID is used when it is not set, so create a real one before release).
 
+**Restaurant app.** The same map opens in the details of a ready order that has a rider, with the restaurant pin and the rider, never the customer's position. It shares the socket, parsing and map code with the customer app through `packages/live_tracking`. It also asks the server every 20 seconds, and `ENDED` closes the map and refreshes the orders.
+
 ## Failure behaviour
 
 | Situation | Behaviour |

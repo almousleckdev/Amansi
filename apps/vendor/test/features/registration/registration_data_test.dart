@@ -1,0 +1,162 @@
+import 'dart:io';
+
+import 'package:amansi_network/testing.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:vendor_app/features/registration/data/api_registration_repository.dart';
+import 'package:vendor_app/features/registration/data/business_type.dart';
+import 'package:vendor_app/features/registration/data/opening_day.dart';
+import 'package:vendor_app/features/registration/data/owner_id_type.dart';
+import 'package:vendor_app/features/registration/data/registration_document.dart';
+import 'package:vendor_app/features/registration/data/restaurant_address.dart';
+import 'package:vendor_app/features/registration/data/restaurant_application.dart';
+import 'package:vendor_app/features/registration/presentation/registration_draft.dart';
+
+import '../../support/fake_registration_repository.dart';
+
+const _address = RestaurantAddress(
+  name: 'Badalabougou',
+  address: 'Rue 12',
+  city: 'Bamako',
+  province: 'Bamako',
+  latitude: 12.61,
+  longitude: -7.97,
+  openingDays: [
+    OpeningDay(weekday: DateTime.monday, closesAt: 90),
+    OpeningDay(weekday: DateTime.sunday, isOpen: false),
+  ],
+);
+
+void main() {
+  late RecordingHttpAdapter server;
+
+  setUp(() => server = RecordingHttpAdapter());
+
+  test('the application is sent with its files as a phone and with the verified number', () async {
+    final file = File('${Directory.systemTemp.createTempSync().path}/id.jpg')..writeAsBytesSync([1, 2, 3]);
+    server.nextResponse = {'businessId': 'b', 'status': 'PENDING_REVIEW', 'accessToken': 'a', 'refreshToken': 'r'};
+
+    final tokens = await ApiRegistrationRepository(server.client).register(
+      RestaurantApplication(
+        legalName: 'Chez Awa SARL',
+        displayName: 'Chez Awa',
+        phoneNumber: '+22370000001',
+        email: 'awa@example.com',
+        type: BusinessType.bakery,
+        primaryCategoryId: 'meals',
+        otherCategoryIds: const ['pizza', 'grill'],
+        ownerName: 'Awa',
+        ownerIdType: OwnerIdType.nationalId,
+        documents: {RegistrationDocument.certificate: file.path},
+        address: _address,
+      ),
+      password: 'un-mot-de-passe',
+      onboardingToken: 'onboarding',
+    );
+
+    expect(tokens.accessToken, 'a');
+    expect(server.path, '/api/v1/vendor/registration');
+    expect(server.headers!['Authorization'], 'Bearer onboarding');
+    final form = server.body! as FormData;
+    expect(form.files.single.key, 'certificate');
+    expect(form.files.single.value.contentType.toString(), 'image/jpeg');
+    expect(form.fields.map((field) => '${field.key}=${field.value}'), [
+      'device=PHONE',
+      'password=un-mot-de-passe',
+      'legalName=Chez Awa SARL',
+      'displayName=Chez Awa',
+      'businessPhoneNumber=+22370000001',
+      'businessEmail=awa@example.com',
+      'businessType=BAKERY_PATISSERIE',
+      'primaryCategoryId=meals',
+      'categoryIds=pizza',
+      'categoryIds=grill',
+      'ownerFullName=Awa',
+      'ownerIdDocumentType=NATIONAL_ID',
+    ]);
+  });
+
+  test('the address is sent with the open days only', () async {
+    server.nextResponse = const <dynamic>[];
+
+    await ApiRegistrationRepository(server.client).saveAddress(_address, accessToken: 'a');
+
+    expect(server.headers!['Authorization'], 'Bearer a');
+    expect(server.requests.last.method, 'POST');
+    expect((server.body! as Map<String, dynamic>)['openingHours'], [
+      {'dayOfWeek': 'MONDAY', 'opensAt': '08:00', 'closesAt': '01:30'},
+    ]);
+  });
+
+  test('an address that already arrived is not created twice', () async {
+    server.nextResponse = [
+      {'id': 'one'},
+    ];
+
+    await ApiRegistrationRepository(server.client).saveAddress(_address, accessToken: 'a');
+
+    expect(server.requests.single.method, 'GET');
+  });
+
+  test('the category tree is read with its children', () async {
+    server.nextResponse = [
+      {
+        'id': 'meals',
+        'name': 'Repas',
+        'businessTypes': ['RESTAURANT'],
+        'children': [
+          {
+            'id': 'pizza',
+            'name': 'Pizza',
+            'businessTypes': <String>[],
+            'children': [
+              {'id': 'thin', 'name': 'Fine', 'businessTypes': <String>[], 'children': <dynamic>[]},
+            ],
+          },
+        ],
+      },
+    ];
+
+    final meals = (await ApiRegistrationRepository(server.client).categories()).single;
+
+    expect(meals.suits(BusinessType.restaurant), isTrue);
+    expect(meals.descendants.map((category) => category.id), ['pizza', 'thin']);
+  });
+
+  group('the draft', () {
+    late RegistrationDraft draft;
+    const categories = [FakeRegistrationRepository.drinks, FakeRegistrationRepository.meals];
+
+    setUp(() => draft = RegistrationDraft(phoneNumber: '+22370000001'));
+    tearDown(() => draft.dispose());
+
+    test('starts with the verified number', () => expect(draft.phone.text, '70000001'));
+
+    test('suggests a category for the type until one is chosen by hand', () {
+      draft.chooseType(BusinessType.coffeeShop, categories);
+      expect(draft.category?.id, 'drinks');
+      draft.chooseCategory(FakeRegistrationRepository.meals);
+      draft.toggleOtherCategory('pizza');
+      draft.chooseType(BusinessType.coffeeShop, categories);
+      expect(draft.category?.id, 'meals');
+      expect(draft.otherCategoryIds, {'pizza'});
+      draft.chooseCategory(FakeRegistrationRepository.drinks);
+      expect(draft.otherCategoryIds, isEmpty);
+    });
+
+    test('copies the hours of the first open day to the whole week', () {
+      draft
+        ..changeDay(const OpeningDay(weekday: DateTime.monday, isOpen: false))
+        ..changeDay(const OpeningDay(weekday: DateTime.tuesday, opensAt: 600, closesAt: 60))
+        ..copyFirstOpenDayToAll();
+
+      expect(draft.openingDays.every((day) => day.isOpen && day.opensAt == 600 && day.closesNextDay), isTrue);
+    });
+
+    test('a day that opens and closes at the same time is wrong unless it is closed', () {
+      const day = OpeningDay(weekday: DateTime.monday, opensAt: 60, closesAt: 60);
+      expect(day.hasValidHours, isFalse);
+      expect(day.copyWith(isOpen: false).hasValidHours, isTrue);
+    });
+  });
+}

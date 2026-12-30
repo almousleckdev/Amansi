@@ -1,6 +1,5 @@
+import 'package:amansi_external_links/amansi_external_links.dart';
 import 'package:flutter/foundation.dart';
-
-import 'map_destination.dart';
 
 Uri directionsUri(TargetPlatform platform, MapDestination destination) => switch (platform) {
   TargetPlatform.iOS ||

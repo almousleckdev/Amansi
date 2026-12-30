@@ -1,6 +1,6 @@
+import 'package:amansi_location_picker/amansi_location_picker.dart';
 import 'package:amansi_push/amansi_push.dart';
 
-import '../../addresses/data/location_permission_status.dart';
 import 'server_probe_result.dart';
 
 class NetworkDiagnostics {

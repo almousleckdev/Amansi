@@ -42,7 +42,8 @@ public class VendorRegistrationController {
             @RequestPart(required = false) MultipartFile logo,
             @RequestParam UUID primaryCategoryId,
             @RequestParam(required = false) List<UUID> categoryIds,
-            @RequestParam(required = false) List<String> suggestedCategories) {
+            @RequestParam(required = false) List<String> suggestedCategories,
+            @RequestParam(required = false) LoginDevice device) {
 
         var staffAccountId = AuthenticatedActorContext.current().orElseThrow().accountId();
 
@@ -50,7 +51,8 @@ public class VendorRegistrationController {
             staffAccountId, password, legalName, displayName, PhoneNumber.of(businessPhoneNumber), Email.of(businessEmail),
             businessType, certificate, ownerFullName, ownerIdDocumentType, ownerIdFront, ownerIdBack,
             logo, primaryCategoryId, categoryIds != null ? categoryIds : List.of(),
-            suggestedCategories != null ? suggestedCategories : List.of());
+            suggestedCategories != null ? suggestedCategories : List.of(),
+            LoginDevice.slotOf(device));
 
         return BusinessRegistrationResponse.from(result);
     }

@@ -1,9 +1,11 @@
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_live_tracking/amansi_live_tracking.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../tips/presentation/widgets/tip_action_tile.dart';
 import '../../application/order_tracking.dart';
 import '../../data/order_status.dart';
 import '../actions/call_action.dart';
@@ -18,10 +20,8 @@ import 'arrival_card.dart';
 import 'delivery_code_card.dart';
 import 'delivery_info_card.dart';
 import 'order_items_card.dart';
-import '../../../tips/presentation/widgets/tip_action_tile.dart';
 import 'review_action_tile.dart';
 import 'rider_card.dart';
-import 'rider_position_stale_hint.dart';
 
 class OrderTrackingSheet extends ConsumerWidget {
   const OrderTrackingSheet({super.key, required this.tracking, required this.initialSize});
@@ -94,7 +94,7 @@ class OrderTrackingSheet extends ConsumerWidget {
               const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
               RiderCard(driver: driver),
               if (tracking.delivery != null && !tracking.stage.isClosed)
-                RiderPositionStaleHint(deliveryId: tracking.delivery!.id),
+                RiderPositionStaleHint(deliveryId: tracking.delivery!.id, message: l10n.trackingRiderPositionStale),
             ],
             if (tracking.canCancel) ...[
               const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),

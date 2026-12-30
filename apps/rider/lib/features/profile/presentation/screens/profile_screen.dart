@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/account/ask_deletion_password.dart';
 import '../../../../core/network/api_error_localizer.dart';
-import '../../../../core/platform/open_website_page.dart';
+import '../../../../core/providers/app_links_provider.dart';
 import '../../../../core/session/session_controller.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../core/widgets/menu_row.dart';
@@ -14,8 +14,8 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../earnings/presentation/screens/payout_account_screen.dart';
 import '../../../notifications/presentation/screens/notification_settings_screen.dart';
 import '../../../notifications/presentation/screens/notifications_screen.dart';
-import '../../../settings/presentation/providers/locale_controller.dart';
 import '../../../settings/presentation/actions/language_actions.dart';
+import '../../../settings/presentation/providers/locale_controller.dart';
 import '../../../support/presentation/screens/support_screen.dart';
 import '../../data/driver_me_dto.dart';
 import '../providers/profile_provider.dart';
@@ -139,12 +139,12 @@ class ProfileScreen extends ConsumerWidget {
             MenuRow(
               icon: AmansiIcons.document,
               title: l10n.termsTitle,
-              onTap: () => openWebsitePage(context, ref, '/legal/terms'),
+              onTap: () => ref.read(appLinksProvider).openPage(context, '/legal/terms'),
             ),
             MenuRow(
               icon: AmansiIcons.document,
               title: l10n.privacyPolicy,
-              onTap: () => openWebsitePage(context, ref, '/legal/privacy'),
+              onTap: () => ref.read(appLinksProvider).openPage(context, '/legal/privacy'),
             ),
             MenuRow(
               icon: AmansiIcons.logout,

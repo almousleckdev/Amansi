@@ -1,10 +1,7 @@
+import 'package:amansi_location_picker/amansi_location_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/providers/network_providers.dart';
-import 'package:user_app/features/addresses/data/lat_lng.dart';
-import 'package:user_app/features/addresses/data/location_permission_status.dart';
-import 'package:user_app/features/addresses/data/location_service.dart';
-import 'package:user_app/features/addresses/data/location_unavailable.dart';
 import 'package:user_app/features/addresses/presentation/providers/current_device_location_provider.dart';
 
 class _FakeLocationService implements LocationService {

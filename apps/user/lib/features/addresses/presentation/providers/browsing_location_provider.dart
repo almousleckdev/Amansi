@@ -1,9 +1,9 @@
+import 'package:amansi_location_picker/amansi_location_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../data/address_dto.dart';
 import '../../data/browsing_location.dart';
 import '../../data/browsing_source.dart';
-import '../../data/lat_lng.dart';
-import '../../data/location_unavailable.dart';
 import 'chosen_address_provider.dart';
 import 'current_device_location_provider.dart';
 import 'selected_address_provider.dart';

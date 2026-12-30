@@ -1,10 +1,10 @@
 import 'package:amansi_calls/amansi_calls.dart';
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../push/push_preference.dart';
 import '../session/session_controller.dart';
-import '../session/session_state.dart';
 
 class RiderCallScope extends ConsumerWidget {
   const RiderCallScope({super.key, required this.child});

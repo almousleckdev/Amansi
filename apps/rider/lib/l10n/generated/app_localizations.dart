@@ -1382,12 +1382,6 @@ abstract class AppLocalizations {
   /// **'Conditions d\'utilisation'**
   String get termsTitle;
 
-  /// No description provided for @linkOpenFailedMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Impossible d\'ouvrir le lien. Vérifiez votre connexion et réessayez.'**
-  String get linkOpenFailedMessage;
-
   /// No description provided for @logoutAction.
   ///
   /// In fr, this message translates to:
@@ -2468,12 +2462,6 @@ abstract class AppLocalizations {
   /// **'Renvoyer le dossier'**
   String get resubmitSubmitAction;
 
-  /// No description provided for @resubmitDocumentUploaded.
-  ///
-  /// In fr, this message translates to:
-  /// **'Envoyé'**
-  String get resubmitDocumentUploaded;
-
   /// No description provided for @resubmitDocumentMissing.
   ///
   /// In fr, this message translates to:
@@ -2683,24 +2671,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Aller à l\'accueil'**
   String get notificationOpenHome;
-
-  /// No description provided for @onbStepSubmitted.
-  ///
-  /// In fr, this message translates to:
-  /// **'Candidature envoyée'**
-  String get onbStepSubmitted;
-
-  /// No description provided for @onbStepReview.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vérification de vos documents'**
-  String get onbStepReview;
-
-  /// No description provided for @onbStepDecision.
-  ///
-  /// In fr, this message translates to:
-  /// **'Compte activé'**
-  String get onbStepDecision;
 
   /// No description provided for @onbApprovedTitle.
   ///

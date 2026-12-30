@@ -22,7 +22,6 @@ class _GoogleDriverMapState extends State<GoogleDriverMap> with SingleTickerProv
   static const _routeWidth = 6;
   static const _boundsPadding = 70.0;
   static const _driverGlide = Duration(milliseconds: 1400);
-  static const _markerAsset = 'assets/icons/rider_marker.png';
 
   late final RoadPositionController _driver = RoadPositionController(vsync: this, glideDuration: _driverGlide)
     ..addListener(_onGlide);
@@ -42,7 +41,7 @@ class _GoogleDriverMapState extends State<GoogleDriverMap> with SingleTickerProv
   }
 
   Future<void> _loadDriverIcon() async {
-    final marker = await MovingRiderMarker.render(await rootBundle.load(_markerAsset));
+    final marker = await MovingRiderMarker.load();
     if (!mounted) return;
     setState(() {
       _facingRight = _icon(marker.facingRight, MovingRiderMarker.riderSize);

@@ -2,6 +2,7 @@ package com.amansi.vendormanagement.application;
 
 import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.domain.ActorType;
+import com.amansi.identityinfrastructure.domain.SessionSlot;
 import com.amansi.platform.api.AccountNotFoundException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.storage.DocumentStorageService;
@@ -67,7 +68,7 @@ public class VendorRegistrationService {
             String ownerFullName, IdDocumentType ownerIdDocumentType,
             MultipartFile ownerIdFrontFile, MultipartFile ownerIdBackFile,
             @Nullable MultipartFile logoFile, UUID primaryCategoryId, List<UUID> additionalCategoryIds,
-            List<String> suggestedCategories) {
+            List<String> suggestedCategories, SessionSlot sessionSlot) {
 
         var staffAccount = staffAccountRepository.findById(staffAccountId)
             .orElseThrow(() -> new AccountNotFoundException(staffAccountId.toString()));
@@ -116,7 +117,7 @@ public class VendorRegistrationService {
 
         events.publishEvent(new VendorApplicationSubmitted(business.id().value(), displayName, businessEmail.value()));
 
-        var tokenPair = tokenService.issueTokenPair(staffAccount.id(), ActorType.VENDOR_STAFF);
+        var tokenPair = tokenService.issueTokenPair(staffAccount.id(), ActorType.VENDOR_STAFF, sessionSlot);
         return new VendorRegistrationResult(business, tokenPair);
     }
 

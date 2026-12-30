@@ -3,8 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_action_runner.dart';
+import '../../../core/providers/app_links_provider.dart';
 import '../../../core/session/sign_out_button.dart';
-import '../../../core/support/open_support.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/business_status.dart';
 import '../data/vendor_account.dart';
@@ -40,7 +40,7 @@ class _BusinessStatusScreenState extends ConsumerState<BusinessStatusScreen> wit
         AmansiButton(
           label: l10n.contactAction,
           secondary: widget.account.status == BusinessStatus.pendingReview,
-          onPressed: () => openSupport(context, ref, contactOnly: true),
+          onPressed: () => ref.read(appLinksProvider).openHelp(context, contactOnly: true),
         ),
         const SignOutButton(),
       ],

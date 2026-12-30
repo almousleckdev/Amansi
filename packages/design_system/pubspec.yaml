@@ -21,3 +21,4 @@ flutter:
   assets:
     - assets/logo/logo.png
     - assets/logo/elephant.png
+    - assets/icons/rider_marker.png

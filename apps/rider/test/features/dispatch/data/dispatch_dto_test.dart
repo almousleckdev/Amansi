@@ -1,7 +1,7 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/features/dispatch/data/day_summary_dto.dart';
 import 'package:rider_app/features/dispatch/data/delivery_dto.dart';
-import 'package:rider_app/features/dispatch/data/delivery_status.dart';
 import 'package:rider_app/features/dispatch/data/driver_availability.dart';
 import 'package:rider_app/features/dispatch/data/history_entry_dto.dart';
 import 'package:rider_app/features/dispatch/data/history_outcome.dart';
@@ -81,10 +81,10 @@ void main() {
     });
 
     test('knows which statuses head to the customer and which can be given up', () {
-      expect(DeliveryStatus.assigned.headsToCustomer, isFalse);
-      expect(DeliveryStatus.arrivedAtVendor.headsToCustomer, isFalse);
-      expect(DeliveryStatus.pickedUp.headsToCustomer, isTrue);
-      expect(DeliveryStatus.arrivedAtCustomer.headsToCustomer, isTrue);
+      expect(DeliveryStatus.assigned.hasBeenPickedUp, isFalse);
+      expect(DeliveryStatus.arrivedAtVendor.hasBeenPickedUp, isFalse);
+      expect(DeliveryStatus.pickedUp.hasBeenPickedUp, isTrue);
+      expect(DeliveryStatus.arrivedAtCustomer.hasBeenPickedUp, isTrue);
       expect(DeliveryStatus.assigned.canBeGivenUp, isTrue);
       expect(DeliveryStatus.arrivedAtVendor.canBeGivenUp, isTrue);
       expect(DeliveryStatus.pickedUp.canBeGivenUp, isFalse);
