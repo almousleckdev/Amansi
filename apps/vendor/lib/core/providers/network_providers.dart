@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/account/data/api_vendor_account_repository.dart';
 import '../../features/account/data/vendor_account_repository.dart';
+import '../../features/menu/data/api_menu_repository.dart';
+import '../../features/menu/data/menu_repository.dart';
 import '../../features/orders/data/api_order_repository.dart';
 import '../../features/orders/data/order_repository.dart';
 import '../../features/registration/data/api_registration_repository.dart';
@@ -45,6 +47,8 @@ final orderRepositoryProvider = Provider<OrderRepository>((ref) => ApiOrderRepos
 final locationRepositoryProvider = Provider<LocationRepository>(
   (ref) => ApiLocationRepository(ref.watch(apiClientProvider)),
 );
+
+final menuRepositoryProvider = Provider<MenuRepository>((ref) => ApiMenuRepository(ref.watch(apiClientProvider)));
 
 final orderRiderRepositoryProvider = Provider<OrderRiderRepository>(
   (ref) => ApiOrderRiderRepository(ref.watch(apiClientProvider)),

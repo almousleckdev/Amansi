@@ -8,6 +8,7 @@ import java.util.UUID;
 
 public interface ProductRepository {
     Optional<Product> findById(UUID id);
+    Optional<Product> findByIdForUpdate(UUID id);
     List<Product> findByBusinessId(TenantId businessId);
     void save(Product product);
 }

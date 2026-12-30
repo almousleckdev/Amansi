@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_error_retry.dart';
+import '../../../../core/widgets/page_title.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../account/presentation/vendor_account_provider.dart';
 import '../../../restaurant/presentation/short_restaurant_name.dart';
@@ -77,12 +78,9 @@ class _OrdersPageState extends ConsumerState<OrdersPage> with PeriodicRefresh {
       backgroundColor: AmansiColors.surfaceMuted,
       appBar: AmansiAppBar(
         centerTitle: false,
-        titleWidget: Text(
+        titleWidget: PageTitle(
           businessName == null ? l10n.ordersTabLabel : shortRestaurantName(businessName),
           semanticsLabel: businessName,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AmansiColors.textPrimary),
         ),
         actions: [
           const OnlineButton(),

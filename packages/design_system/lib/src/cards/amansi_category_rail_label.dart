@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-class MenuCategoryLabel extends StatelessWidget {
-  const MenuCategoryLabel({super.key, required this.label, required this.style});
+class AmansiCategoryRailLabel extends StatelessWidget {
+  const AmansiCategoryRailLabel({super.key, required this.label, required this.style});
 
   static const _smallestScale = 0.65;
 

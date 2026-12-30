@@ -1,11 +1,11 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 
-class OrderButton extends StatelessWidget {
-  const OrderButton({super.key, required this.label, required this.onPressed, this.loading = false})
+class ActionButton extends StatelessWidget {
+  const ActionButton({super.key, required this.label, required this.onPressed, this.loading = false})
     : secondary = false;
 
-  const OrderButton.secondary({super.key, required this.label, required this.onPressed})
+  const ActionButton.secondary({super.key, required this.label, required this.onPressed})
     : secondary = true,
       loading = false;
 

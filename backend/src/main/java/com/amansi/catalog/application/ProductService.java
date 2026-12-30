@@ -20,6 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Clock;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -59,7 +60,7 @@ public class ProductService {
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
     public void rename(UUID productId, String newName) {
-        var product = findOrThrow(productId);
+        var product = findForChangeOrThrow(productId);
         product.rename(newName);
         repository.save(product);
     }
@@ -68,7 +69,7 @@ public class ProductService {
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
     public void updateDescription(UUID productId, @Nullable String newDescription) {
-        var product = findOrThrow(productId);
+        var product = findForChangeOrThrow(productId);
         product.updateDescription(newDescription);
         repository.save(product);
     }
@@ -77,7 +78,7 @@ public class ProductService {
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
     public void updatePrice(UUID productId, Money newPrice) {
-        var product = findOrThrow(productId);
+        var product = findForChangeOrThrow(productId);
         product.updatePrice(newPrice);
         repository.save(product);
     }
@@ -87,7 +88,7 @@ public class ProductService {
     @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
     public void changeCategory(UUID productId, UUID newCategoryId) {
         requireActiveMenuCategory(newCategoryId);
-        var product = findOrThrow(productId);
+        var product = findForChangeOrThrow(productId);
         product.changeCategory(newCategoryId);
         repository.save(product);
     }
@@ -96,7 +97,7 @@ public class ProductService {
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
     public ProductImage addImage(UUID productId, MultipartFile file) {
-        var product = findOrThrow(productId);
+        var product = findForChangeOrThrow(productId);
         if (file.isEmpty() || file.getContentType() == null || !ACCEPTED_IMAGE_TYPES.contains(file.getContentType())) {
             throw new DomainException("the product image must be a JPG, PNG or WebP file");
         }
@@ -109,7 +110,7 @@ public class ProductService {
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
     public void removeImage(UUID productId, UUID imageId) {
-        var product = findOrThrow(productId);
+        var product = findForChangeOrThrow(productId);
         product.removeImage(imageId);
         repository.save(product);
     }
@@ -118,25 +119,25 @@ public class ProductService {
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
     public void replaceOptionGroup(UUID productId, UUID optionGroupId, OptionGroup replacement) {
-        var product = findOrThrow(productId);
+        var product = findForChangeOrThrow(productId);
         product.replaceOptionGroup(optionGroupId, replacement);
         repository.save(product);
     }
 
     @Transactional
     @TenantScoped
-    @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
+    @RequiresVendorPermission(VendorPermission.MENU_AVAILABILITY)
     public void activate(UUID productId) {
-        var product = findOrThrow(productId);
+        var product = findForChangeOrThrow(productId);
         product.activate();
         repository.save(product);
     }
 
     @Transactional
     @TenantScoped
-    @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
+    @RequiresVendorPermission(VendorPermission.MENU_AVAILABILITY)
     public void deactivate(UUID productId) {
-        var product = findOrThrow(productId);
+        var product = findForChangeOrThrow(productId);
         product.deactivate();
         repository.save(product);
     }
@@ -145,7 +146,7 @@ public class ProductService {
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
     public void addOptionGroup(UUID productId, OptionGroup optionGroup) {
-        var product = findOrThrow(productId);
+        var product = findForChangeOrThrow(productId);
         product.addOptionGroup(optionGroup);
         repository.save(product);
     }
@@ -154,7 +155,7 @@ public class ProductService {
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
     public void removeOptionGroup(UUID productId, UUID optionGroupId) {
-        var product = findOrThrow(productId);
+        var product = findForChangeOrThrow(productId);
         product.removeOptionGroup(optionGroupId);
         repository.save(product);
     }
@@ -178,8 +179,15 @@ public class ProductService {
             .orElseThrow(() -> new ResourceNotFoundException("active menu category not found: " + categoryId));
     }
 
+    private Product findForChangeOrThrow(UUID productId) {
+        return orThrow(repository.findByIdForUpdate(productId), productId);
+    }
+
     private Product findOrThrow(UUID productId) {
-        return repository.findById(productId)
-            .orElseThrow(() -> new ResourceNotFoundException("product not found: " + productId));
+        return orThrow(repository.findById(productId), productId);
+    }
+
+    private static Product orThrow(Optional<Product> product, UUID productId) {
+        return product.orElseThrow(() -> new ResourceNotFoundException("product not found: " + productId));
     }
 }

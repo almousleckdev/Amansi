@@ -11,6 +11,8 @@ class ApplicationTextField extends StatelessWidget {
     this.keyboardType,
     this.inputFormatters,
     this.error,
+    this.unit,
+    this.maxLines = 1,
   });
 
   final TextEditingController controller;
@@ -18,9 +20,12 @@ class ApplicationTextField extends StatelessWidget {
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
   final String? error;
+  final String? unit;
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
+    final measure = unit;
     return ApplicationFieldBox(
       child: AmansiInput(
         controller: controller,
@@ -28,6 +33,11 @@ class ApplicationTextField extends StatelessWidget {
         keyboardType: keyboardType,
         inputFormatters: inputFormatters,
         errorText: error,
+        minLines: 1,
+        maxLines: maxLines,
+        suffix: measure == null
+            ? null
+            : Text(measure, style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted)),
         style: AmansiInputStyle.plain,
         textInputAction: TextInputAction.next,
       ),

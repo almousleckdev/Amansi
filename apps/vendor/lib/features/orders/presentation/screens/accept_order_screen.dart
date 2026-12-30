@@ -14,8 +14,8 @@ import '../providers/order_board_provider.dart';
 import '../providers/order_provider.dart';
 import '../show_refusal_sheet.dart';
 import '../widgets/accept_order_header.dart';
-import '../widgets/bottom_action_bar.dart';
-import '../widgets/order_button.dart';
+import '../../../../core/widgets/bottom_action_bar.dart';
+import '../../../../core/widgets/action_button.dart';
 import '../widgets/order_dishes.dart';
 import '../widgets/preparation_time_picker.dart';
 
@@ -111,12 +111,12 @@ class _AcceptOrderScreenState extends ConsumerState<AcceptOrderScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: OrderButton.secondary(label: l10n.refuseAction, onPressed: _answering ? null : _refuse),
+                    child: ActionButton.secondary(label: l10n.refuseAction, onPressed: _answering ? null : _refuse),
                   ),
                   const SizedBox(width: AmansiSpacing.s),
                   Expanded(
                     flex: 2,
-                    child: OrderButton(label: l10n.acceptInAction(_minutes), loading: _answering, onPressed: _accept),
+                    child: ActionButton(label: l10n.acceptInAction(_minutes), loading: _answering, onPressed: _accept),
                   ),
                 ],
               ),

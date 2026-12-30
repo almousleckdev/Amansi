@@ -1,7 +1,7 @@
+import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import '../../data/menu_product_dto.dart';
 import 'empty_menu_message.dart';
-import 'menu_category_rail.dart';
 import 'menu_section.dart';
 import 'menu_section_block.dart';
 import 'pinned_overlay_sliver.dart';
@@ -167,15 +167,21 @@ class _RestaurantMenuSliverState extends State<RestaurantMenuSliver> {
     return SliverCrossAxisGroup(
       slivers: [
         SliverConstrainedCrossAxis(
-          maxExtent: MenuCategoryRail.width,
+          maxExtent: AmansiCategoryRail.width,
           sliver: PinnedOverlaySliver(
-            child: MenuCategoryRail(
-              sections: sections,
+            child: AmansiCategoryRail(
+              entries: [
+                for (final section in sections)
+                  AmansiCategoryRailEntry(
+                    id: section.id,
+                    label: section.title,
+                    count: section.countIn(widget.quantitiesInCart),
+                  ),
+              ],
               selectedId: _currentId,
               itemKeys: {for (final section in sections) section.id: _railKey(section.id)},
               controller: _railController,
               onSelected: _select,
-              quantitiesInCart: widget.quantitiesInCart,
             ),
           ),
         ),

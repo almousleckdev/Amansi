@@ -304,5 +304,161 @@
   "sendApplicationAction": "Send my application",
   "addressNotSavedMessage": "Your application was sent, but the address could not be saved. Try again.",
   "retryAddressAction": "Save the address",
-  "registrationExpiredMessage": "Your verification has expired. Start again with your number."
+  "registrationExpiredMessage": "Your verification has expired. Start again with your number.",
+  "menuAddAction": "Add",
+  "menuSearchAction": "Search for a dish",
+  "menuSearchHint": "Dish name",
+  "menuFilterAll": "All {count}",
+  "@menuFilterAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuFilterAvailable": "Available {count}",
+  "@menuFilterAvailable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuFilterSoldOut": "Sold out {count}",
+  "@menuFilterSoldOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuOtherDishes": "Other",
+  "menuEmptyTitle": "Your menu is empty",
+  "menuEmptyMessage": "Add your first dish to start receiving orders.",
+  "menuEmptyStaffMessage": "The owner or a manager can add dishes.",
+  "menuNoResultTitle": "No dish found",
+  "dishSoldOut": "Sold out",
+  "dishChoiceCount": "{count, plural, =0{No options} =1{1 option} other{{count} options}}",
+  "@dishChoiceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dishAvailableLabel": "{name} available",
+  "@dishAvailableLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newDishTitle": "New dish",
+  "dishAvailableTitle": "Available",
+  "dishAvailableMessage": "Customers can order it.",
+  "dishSoldOutMessage": "Customers no longer see it.",
+  "dishPhotosTitle": "Photos",
+  "dishPhotosMessage": "The first photo is the one customers see first. {count} of {maximum}.",
+  "@dishPhotosMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "maximum": {
+        "type": "int"
+      }
+    }
+  },
+  "addPhotoAction": "Add a photo",
+  "removePhotoAction": "Remove the photo",
+  "dishDetailsTitle": "The dish",
+  "dishNameLabel": "Name",
+  "dishNameHint": "E.g. Chicken yassa",
+  "dishPriceLabel": "Price",
+  "dishPriceHint": "E.g. 3000",
+  "dishDescriptionLabel": "Description (optional)",
+  "dishDescriptionHint": "E.g. Marinated chicken, onions, white rice",
+  "dishCategoryLabel": "Category",
+  "dishCategoryHint": "Choose a category",
+  "dishSectionsLabel": "Sections of your menu (optional)",
+  "dishChoicesTitle": "Options",
+  "dishChoicesMessage": "Size, side, extras: what the customer chooses with this dish.",
+  "dishChoicesAfterSaving": "Save the dish first. You can then add a size, a side or extras.",
+  "addChoiceAction": "Add an option",
+  "saveAction": "Save",
+  "dishAddedMessage": "Dish added. You can now add options.",
+  "dishSavedMessage": "Dish saved",
+  "newChoiceTitle": "New option",
+  "choiceNameLabel": "Option name",
+  "choiceNameHint": "E.g. Side",
+  "choiceCountLabel": "The customer can choose",
+  "choiceOneAction": "Only one",
+  "choiceSeveralAction": "Several",
+  "choiceRequiredTitle": "Required choice",
+  "choiceRequiredMessage": "The customer must choose to order.",
+  "choiceMinimumLabel": "At least",
+  "choiceMaximumLabel": "At most",
+  "choiceOptionsTitle": "The choices",
+  "choiceOptionsMessage": "Enter an extra price if the choice costs more. Leave it empty if it is included.",
+  "optionNameHint": "E.g. White rice",
+  "optionPriceHint": "0",
+  "addOptionAction": "Add a choice",
+  "removeOptionAction": "Remove this choice",
+  "removeChoiceAction": "Delete",
+  "removeChoiceTitle": "Delete “{name}”?",
+  "@removeChoiceTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeChoiceMessage": "Customers can no longer choose it with this dish.",
+  "choiceSavedMessage": "Option saved",
+  "choiceRemovedMessage": "Option deleted",
+  "choiceRuleOneRequired": "One required choice",
+  "choiceRuleOneOptional": "One optional choice",
+  "choiceRuleExactly": "{count} required choices",
+  "@choiceRuleExactly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "choiceRuleBetween": "{minimum} to {maximum} choices",
+  "@choiceRuleBetween": {
+    "placeholders": {
+      "minimum": {
+        "type": "int"
+      },
+      "maximum": {
+        "type": "int"
+      }
+    }
+  },
+  "choiceRuleUpTo": "Up to {maximum} choices",
+  "@choiceRuleUpTo": {
+    "placeholders": {
+      "maximum": {
+        "type": "int"
+      }
+    }
+  },
+  "choiceSummary": "{rule}: {options}",
+  "@choiceSummary": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      },
+      "options": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveWithoutSavingTitle": "Leave without saving?",
+  "leaveWithoutSavingMessage": "Your changes will be lost.",
+  "leaveWithoutSavingAction": "Leave",
+  "keepEditingAction": "Keep editing"
 }

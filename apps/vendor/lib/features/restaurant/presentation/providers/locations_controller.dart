@@ -1,37 +1,19 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../../../core/providers/network_providers.dart';
+import '../../../../core/state/refreshable_controller.dart';
 import '../../data/restaurant_location.dart';
 
-class LocationsController extends AutoDisposeAsyncNotifier<List<RestaurantLocation>> {
-  int _changes = 0;
-
+class LocationsController extends RefreshableController<List<RestaurantLocation>> {
   @override
-  Future<List<RestaurantLocation>> build() => ref.watch(locationRepositoryProvider).list();
+  Future<List<RestaurantLocation>> load() => ref.read(locationRepositoryProvider).list();
 
-  Future<void> refresh() async {
-    final link = ref.keepAlive();
-    final changesBefore = _changes;
-    try {
-      final locations = await ref.read(locationRepositoryProvider).list();
-      if (changesBefore == _changes) state = AsyncData(locations);
-    } finally {
-      link.close();
-    }
-  }
-
-  Future<void> setOnline(RestaurantLocation location, {required bool online}) async {
-    final link = ref.keepAlive();
-    try {
-      final repository = ref.read(locationRepositoryProvider);
-      await (online ? repository.open(location.id) : repository.close(location.id));
-      _changes++;
-      state = AsyncData([
-        for (final known in state.valueOrNull ?? const <RestaurantLocation>[])
+  Future<void> setOnline(RestaurantLocation location, {required bool online}) {
+    final repository = ref.read(locationRepositoryProvider);
+    return change(
+      () => online ? repository.open(location.id) : repository.close(location.id),
+      (locations) => [
+        for (final known in locations)
           known.id == location.id ? RestaurantLocation(id: known.id, name: known.name, online: online) : known,
-      ]);
-    } finally {
-      link.close();
-    }
+      ],
+    );
   }
 }

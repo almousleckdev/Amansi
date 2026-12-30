@@ -1,7 +1,6 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import '../../data/menu_product_dto.dart';
-import 'menu_price.dart';
 
 class MenuProductTile extends StatelessWidget {
   const MenuProductTile({
@@ -78,7 +77,7 @@ class MenuProductTile extends StatelessWidget {
                         alignment: MainAxisAlignment.spaceBetween,
                         overflowSpacing: AmansiSpacing.xs,
                         children: [
-                          MenuPrice(price: product.price, localeName: localeName),
+                          AmansiPrice(amount: product.price.formatAmount(localeName), symbol: product.price.symbol),
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child:

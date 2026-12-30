@@ -1,13 +1,13 @@
 package com.amansi.catalog.application;
 
+import com.amansi.catalog.domain.Option;
 import com.amansi.catalog.domain.OptionGroup;
 import com.amansi.catalog.domain.Product;
-import com.amansi.catalog.domain.Option;
+import com.amansi.catalog.domain.ProductStatus;
 import com.amansi.platform.api.AuthorizationDeniedException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platform.storage.DocumentStorageService;
-import com.amansi.testsupport.LogoFixture;
 import com.amansi.platform.tenancy.TenantContext;
 import com.amansi.platformadmin.application.AdminActorContext;
 import com.amansi.platformadmin.application.CategoryService;
@@ -19,6 +19,7 @@ import com.amansi.platformadmin.domain.Permission;
 import com.amansi.sharedkernel.CurrencyCode;
 import com.amansi.sharedkernel.Money;
 import com.amansi.sharedkernel.TenantId;
+import com.amansi.testsupport.LogoFixture;
 import com.amansi.testsupport.PostgresIntegrationTest;
 import com.amansi.vendormanagement.application.ResolvedVendorStaffActor;
 import com.amansi.vendormanagement.application.VendorStaffActorContext;
@@ -33,12 +34,18 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Clock;
-import java.util.Set;
 import java.time.Duration;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -66,6 +73,9 @@ class CatalogIntegrationTests extends PostgresIntegrationTest {
 
     @Autowired
     Clock clock;
+
+    @Autowired
+    PlatformTransactionManager transactionManager;
 
     private static final Money BASE_PRICE = Money.of(2500, CurrencyCode.XOF);
 
@@ -321,5 +331,100 @@ class CatalogIntegrationTests extends PostgresIntegrationTest {
             .isInstanceOf(AuthorizationDeniedException.class);
         assertThatThrownBy(() -> menuGroupService.create(businessId, "Lunch", 0))
             .isInstanceOf(AuthorizationDeniedException.class);
+    }
+
+    @Test
+    void aStaffMemberCanMarkADishSoldOutAndAvailableAgain() {
+        var businessId = TenantId.generate();
+        var categoryId = createMenuCategory("Starters");
+        TenantContext.set(businessId);
+        var product = productService.create(businessId, categoryId, "Jollof Rice", null, BASE_PRICE);
+
+        VendorStaffActorContext.set(new ResolvedVendorStaffActor(UUID.randomUUID(), VendorStaffRole.STAFF));
+
+        productService.deactivate(product.id());
+        assertThat(productService.findById(product.id()).status()).isEqualTo(ProductStatus.INACTIVE);
+        productService.activate(product.id());
+        assertThat(productService.findById(product.id()).status()).isEqualTo(ProductStatus.ACTIVE);
+    }
+
+    @Test
+    void aStaffMemberCannotChangeThePriceOrTheOptions() {
+        var businessId = TenantId.generate();
+        var categoryId = createMenuCategory("Starters");
+        TenantContext.set(businessId);
+        var product = productService.create(businessId, categoryId, "Jollof Rice", null, BASE_PRICE);
+
+        VendorStaffActorContext.set(new ResolvedVendorStaffActor(UUID.randomUUID(), VendorStaffRole.STAFF));
+
+        assertThatThrownBy(() -> productService.updatePrice(product.id(), Money.of(1, CurrencyCode.XOF)))
+            .isInstanceOf(AuthorizationDeniedException.class);
+        assertThatThrownBy(() -> productService.addOptionGroup(product.id(), OptionGroup.create("Size", true, 1, 1, 0)))
+            .isInstanceOf(AuthorizationDeniedException.class);
+    }
+
+    @Test
+    void markingADishSoldOutInAnotherBusinessIsRefused() {
+        var businessId = TenantId.generate();
+        var categoryId = createMenuCategory("Starters");
+        TenantContext.set(businessId);
+        var product = productService.create(businessId, categoryId, "Jollof Rice", null, BASE_PRICE);
+
+        TenantContext.set(TenantId.generate());
+        assertThatThrownBy(() -> productService.deactivate(product.id())).isInstanceOf(ResourceNotFoundException.class);
+
+        TenantContext.set(businessId);
+        assertThat(productService.findById(product.id()).status()).isEqualTo(ProductStatus.ACTIVE);
+    }
+
+    @Test
+    void markingADishSoldOutWaitsForAPriceChangeInProgressAndKeepsTheNewPrice() throws Exception {
+        var businessId = TenantId.generate();
+        var categoryId = createMenuCategory("Starters");
+        TenantContext.set(businessId);
+        var product = productService.create(businessId, categoryId, "Jollof Rice", null, BASE_PRICE);
+        var newPrice = Money.of(3000, CurrencyCode.XOF);
+        var actor = new ResolvedVendorStaffActor(UUID.randomUUID(), VendorStaffRole.OWNER);
+        var priceWritten = new CountDownLatch(1);
+        var priceMayCommit = new CountDownLatch(1);
+
+        try (var executor = Executors.newFixedThreadPool(2)) {
+            var price = executor.submit(() -> asVendor(businessId, actor, () ->
+                new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+                    productService.updatePrice(product.id(), newPrice);
+                    priceWritten.countDown();
+                    awaitLatch(priceMayCommit);
+                })));
+            assertThat(priceWritten.await(10, TimeUnit.SECONDS)).isTrue();
+            var soldOut = executor.submit(() -> asVendor(businessId, actor, () -> productService.deactivate(product.id())));
+            assertThatThrownBy(() -> soldOut.get(500, TimeUnit.MILLISECONDS)).isInstanceOf(TimeoutException.class);
+            priceMayCommit.countDown();
+            price.get(10, TimeUnit.SECONDS);
+            soldOut.get(10, TimeUnit.SECONDS);
+        }
+
+        var saved = productService.findById(product.id());
+        assertThat(saved.status()).isEqualTo(ProductStatus.INACTIVE);
+        assertThat(saved.basePrice()).isEqualTo(newPrice);
+    }
+
+    private static void asVendor(TenantId businessId, ResolvedVendorStaffActor actor, Runnable action) {
+        TenantContext.set(businessId);
+        VendorStaffActorContext.set(actor);
+        try {
+            action.run();
+        } finally {
+            TenantContext.clear();
+            VendorStaffActorContext.clear();
+        }
+    }
+
+    private static void awaitLatch(CountDownLatch latch) {
+        try {
+            assertThat(latch.await(10, TimeUnit.SECONDS)).isTrue();
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(exception);
+        }
     }
 }
