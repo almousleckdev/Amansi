@@ -35,6 +35,7 @@ public class VendorTenantContextFilter extends OncePerRequestFilter {
     private static final String SELF_PASSWORD_PATH = "/api/v1/vendor/staff/me/password";
 
     private static final String LOCATIONS_PATH = "/api/v1/vendor/locations";
+    private static final String PUSH_TOKEN_PATH = "/api/v1/vendor/devices/push-token";
     private static final String SUBSCRIPTION_PATH = "/api/v1/vendor/subscription";
 
     private final VendorStaffAccountAuthRepository accountRepository;
@@ -95,7 +96,7 @@ public class VendorTenantContextFilter extends OncePerRequestFilter {
         }
         var path = request.getRequestURI();
         if (path.startsWith(AUTH_PATH_PREFIX) || (path.equals(SELF_PATH) && HttpMethod.GET.matches(request.getMethod()))
-                || isSelfDeletion(request)) {
+                || isSelfDeletion(request) || path.equals(PUSH_TOKEN_PATH)) {
             return true;
         }
         if (status == BusinessStatus.SUSPENDED && path.equals(SUBSCRIPTION_PATH) && HttpMethod.GET.matches(request.getMethod())) {
@@ -106,7 +107,7 @@ public class VendorTenantContextFilter extends OncePerRequestFilter {
         }
         return status == BusinessStatus.PENDING_REVIEW
             && path.equals(LOCATIONS_PATH)
-            && HttpMethod.POST.matches(request.getMethod());
+            && (HttpMethod.GET.matches(request.getMethod()) || HttpMethod.POST.matches(request.getMethod()));
     }
 
     private void rejectInactiveBusiness(HttpServletResponse response, BusinessStatus status) throws IOException {

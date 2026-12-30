@@ -19,10 +19,10 @@ class PushRegistration {
   Future<void> start({required String locale}) async {
     _stopRefreshes();
     if (!await gateway.requestPermission()) return;
-    final token = await gateway.token();
-    if (token == null) return;
-    await _register(token, locale);
+    _stopRefreshes();
     _refreshes = gateway.tokenRefreshes.listen((fresh) => _register(fresh, locale));
+    final token = await gateway.token();
+    if (token != null) await _register(token, locale);
   }
 
   Future<void> stop() async {

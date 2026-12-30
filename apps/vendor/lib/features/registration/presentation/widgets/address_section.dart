@@ -22,11 +22,12 @@ class AddressSection extends ConsumerWidget {
           initial: chosen ?? bamako,
           autoLocate: chosen == null,
           locationService: ref.read(deviceLocationProvider),
+          placeService: ref.read(placeSearchProvider),
         ),
       ),
     );
     if (picked == null || !context.mounted) return;
-    draft.choosePosition(LatLng(latitude: picked.latitude, longitude: picked.longitude));
+    draft.choosePlace(picked);
   }
 
   @override

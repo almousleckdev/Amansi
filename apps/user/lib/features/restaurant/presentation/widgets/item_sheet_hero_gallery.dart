@@ -7,7 +7,7 @@ import 'item_hero_image.dart';
 import 'photo_counter.dart';
 
 class ItemSheetHeroGallery extends StatefulWidget {
-  const ItemSheetHeroGallery({super.key, required this.urls, this.actions, this.coveredBelow = 0});
+  const ItemSheetHeroGallery({super.key, required this.urls, this.actions});
 
   static const _heightRatio = 1.05;
   static const _minHeight = 320.0;
@@ -17,7 +17,6 @@ class ItemSheetHeroGallery extends StatefulWidget {
 
   final List<String> urls;
   final Widget? actions;
-  final double coveredBelow;
 
   static double heightOf(BuildContext context) {
     final screen = MediaQuery.sizeOf(context);
@@ -65,7 +64,7 @@ class _ItemSheetHeroGalleryState extends State<ItemSheetHeroGallery> {
           if (_hasSeveral)
             Positioned(
               right: AmansiSpacing.m,
-              bottom: widget.coveredBelow + AmansiSpacing.s + AmansiSpacing.xs,
+              bottom: AmansiSpacing.s + AmansiSpacing.xs,
               child: PhotoCounter(current: _page + 1, total: widget.urls.length),
             ),
           Positioned(

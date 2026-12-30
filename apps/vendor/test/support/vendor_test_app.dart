@@ -31,6 +31,7 @@ import 'fake_registration_repository.dart';
 import 'fake_team_repository.dart';
 import 'fake_vendor_account_repository.dart';
 import 'fake_vendor_auth_repository.dart';
+import 'fake_place_search.dart';
 import 'fixed_location_service.dart';
 import 'test_orders.dart';
 
@@ -78,6 +79,7 @@ class VendorTestApp {
           registrationRepositoryProvider.overrideWithValue(registration),
           documentPickerProvider.overrideWithValue(documents),
           deviceLocationProvider.overrideWithValue(FixedLocationService()),
+          placeSearchProvider.overrideWithValue(FakePlaceSearch()),
           orderRiderRepositoryProvider.overrideWithValue(riders),
           riderTopicConnectionProvider.overrideWith((ref, deliveryId) => riderConnection),
           trackingMapBuilderProvider.overrideWithValue((data) {

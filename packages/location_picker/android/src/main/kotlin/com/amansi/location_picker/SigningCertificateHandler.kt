@@ -1,4 +1,4 @@
-package com.amansi.user
+package com.amansi.location_picker
 
 import android.content.Context
 import android.content.pm.PackageManager

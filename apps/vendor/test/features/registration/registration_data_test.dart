@@ -1,9 +1,11 @@
+import 'package:amansi_location_picker/amansi_location_picker.dart';
 import 'dart:io';
 
 import 'package:amansi_network/testing.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/features/registration/data/api_registration_repository.dart';
+import 'package:vendor_app/features/registration/data/business_category.dart';
 import 'package:vendor_app/features/registration/data/business_type.dart';
 import 'package:vendor_app/features/restaurant/data/opening_day.dart';
 import 'package:vendor_app/features/registration/data/owner_id_type.dart';
@@ -132,16 +134,30 @@ void main() {
 
     test('starts with the verified number', () => expect(draft.phone.text, '70000001'));
 
-    test('suggests a category for the type until one is chosen by hand', () {
-      draft.chooseType(BusinessType.coffeeShop, categories);
-      expect(draft.category?.id, 'drinks');
-      draft.chooseCategory(FakeRegistrationRepository.meals);
-      draft.toggleOtherCategory('pizza');
-      draft.chooseType(BusinessType.coffeeShop, categories);
+    test('takes the only category of a type, and asks when several fit', () {
+      const bakery = BusinessCategory(id: 'bakery', name: 'Boulangerie', businessTypes: ['COFFEE_SHOP']);
+      draft.chooseType(BusinessType.restaurant, [...categories, bakery]);
       expect(draft.category?.id, 'meals');
-      expect(draft.otherCategoryIds, {'pizza'});
-      draft.chooseCategory(FakeRegistrationRepository.drinks);
+      draft.toggleOtherCategory('pizza');
+
+      draft.chooseType(BusinessType.coffeeShop, [...categories, bakery]);
+      expect(draft.category, isNull);
       expect(draft.otherCategoryIds, isEmpty);
+      draft.chooseCategory(bakery);
+      draft.chooseType(BusinessType.coffeeShop, [...categories, bakery]);
+      expect(draft.category?.id, 'bakery');
+    });
+
+    test('a type without its own category may take any of them', () {
+      expect(RegistrationDraft.categoriesFor(BusinessType.other, categories), categories);
+    });
+
+    test('a found place never replaces an address that was typed', () {
+      draft.address.text = 'Rue 12, porte 4';
+      draft.choosePlace(const PickedLocation(latitude: 12.6, longitude: -8, street: 'Rue 1', city: 'Bamako'));
+
+      expect(draft.address.text, 'Rue 12, porte 4');
+      expect(draft.city.text, 'Bamako');
     });
 
     test('copies the hours of the first open day to the whole week', () {

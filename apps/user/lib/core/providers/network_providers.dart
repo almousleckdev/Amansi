@@ -26,7 +26,6 @@ import '../../features/tips/data/tip_repository.dart';
 import '../../features/user_auth/data/social_sign_in_service.dart';
 import '../../features/user_auth/data/user_auth_repository.dart';
 import '../../features/wishlist/data/wishlist_repository.dart';
-import '../platform/device_app_identity_headers.dart';
 import '../session/session_restarter_provider.dart';
 import 'env_config_provider.dart';
 

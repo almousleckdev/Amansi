@@ -255,12 +255,7 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
           color: AmansiColors.surface,
           child: SafeArea(
             top: false,
-            child: _searchError != null
-                ? Padding(
-                    padding: const EdgeInsets.all(AmansiSpacing.m),
-                    child: Text(_searchError!, style: const TextStyle(color: AmansiColors.danger)),
-                  )
-                : places != null && _predictions.isNotEmpty
+            child: places != null && _predictions.isNotEmpty
                 ? ListView.separated(
                     shrinkWrap: true,
                     padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s),
@@ -277,9 +272,15 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
                   )
                 : Padding(
                     padding: const EdgeInsets.all(AmansiSpacing.m),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: AmansiButton(label: strings.useThisLocation, onPressed: _confirmPinnedLocation),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: AmansiSpacing.s,
+                      children: [
+                        if (_searchError case final error?)
+                          Text(error, style: const TextStyle(color: AmansiColors.danger)),
+                        AmansiButton(label: strings.useThisLocation, onPressed: _confirmPinnedLocation),
+                      ],
                     ),
                   ),
           ),

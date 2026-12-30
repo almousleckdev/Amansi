@@ -1006,6 +1006,16 @@ Missing notifications for restaurants, customers and riders (2026-12-30, in the 
 - Evidence: full backend `./mvnw test`, two halves in clean copies: 2770 tests, 0 failed. `flutter test`: `apps/user` 992, `apps/vendor` 240, `apps/rider` 420, `packages/design_system` 378, `push_messaging` 48, `chat` 144, all passed. `flutter analyze` clean in the three apps, `design_system` and `push_messaging`. `web/vendor`: typecheck and lint clean, tests passed.
 - Not checked: a push on a real phone, a build, the real server, CI.
 
+Six fixes after the restaurant app test (2026-12-30, in the working tree; the Project Owner approved the access change for restaurants that are not active on 2026-12-30, real-phone checks still to do; related: NOTIF-001, which stays open):
+
+- Cause: `VendorTenantContextFilter` answered 403 to a pending restaurant on `GET /api/v1/vendor/locations` and `PUT /api/v1/vendor/devices/push-token`. The app showed an error on the password screen, the address was not saved, and the phone never heard of the approval.
+- Reviewed and approved: `VendorTenantContextFilter`. A pending restaurant may now also read its own locations. Any restaurant account may register or remove its own phone whatever the status. Everything else stays refused. Risk: a suspended or refused restaurant keeps a registered phone and can receive its own alerts.
+- `PushRegistration` listens for a late token, so an iPhone without a token at the first start registers when it arrives.
+- Android signing fingerprint code moved from `apps/user` to `packages/location_picker` as a plugin, used by the place search of both apps.
+- No price, order or payment rule changed. The dish page, options dialog, address search and categories are presentation only.
+- Evidence: `aNewRestaurantSavesItsAddressAndHearsOnItsPhoneThatItWasAccepted` and two tests in `VendorTenantContextFilterTests` failed before the change and pass after. Full backend, two halves in clean copies: 2773 tests, 0 failed. `flutter test`: `apps/user` 999, `apps/vendor` 244, `apps/rider` 420, `packages/location_picker` 31, `push_messaging` 49, all passed; `flutter analyze` clean in the five. The Kotlin plugin was type-checked with the compiler, not built.
+- Not checked: a build, a real phone, a real push, a real Google place search, the real server, CI.
+
 An expired session still replaces the customer's lists with the way to log in again (`async_value_when_keeping_data.dart`).
 
 Open: the customer's order history loads only the 50 latest orders (`order_history_provider.dart`), with no way to reach older ones.

@@ -39,7 +39,6 @@ class RegistrationDraft extends ChangeNotifier {
 
   BusinessType? _type;
   BusinessCategory? _category;
-  bool _categoryChosenByHand = false;
   Set<String> _otherCategoryIds = const {};
   OwnerIdType? _ownerIdType;
   LatLng? _position;
@@ -87,21 +86,29 @@ class RegistrationDraft extends ChangeNotifier {
 
   bool _hasAtLeast(TextEditingController field, int length) => field.text.trim().length >= length;
 
+  static List<BusinessCategory> categoriesFor(BusinessType? type, List<BusinessCategory> categories) {
+    final suited = categories.where((category) => type != null && category.suits(type)).toList();
+    return suited.isEmpty ? categories : suited;
+  }
+
   void chooseType(BusinessType type, List<BusinessCategory> categories) {
     _type = type;
-    final suggested = categories.where((category) => category.suits(type)).firstOrNull;
-    if (!_categoryChosenByHand && suggested != null) _setCategory(suggested);
+    final offered = categoriesFor(type, categories);
+    if (offered.length == 1) {
+      _setCategory(offered.single);
+    } else if (!offered.any((category) => category.id == _category?.id)) {
+      _setCategory(null);
+    }
     notifyListeners();
   }
 
   void chooseCategory(BusinessCategory category) {
-    _categoryChosenByHand = true;
     _setCategory(category);
     notifyListeners();
   }
 
-  void _setCategory(BusinessCategory category) {
-    if (category.id == _category?.id) return;
+  void _setCategory(BusinessCategory? category) {
+    if (category?.id == _category?.id) return;
     _category = category;
     _otherCategoryIds = const {};
   }
@@ -118,9 +125,15 @@ class RegistrationDraft extends ChangeNotifier {
     notifyListeners();
   }
 
-  void choosePosition(LatLng position) {
-    _position = position;
+  void choosePlace(PickedLocation place) {
+    _position = LatLng(latitude: place.latitude, longitude: place.longitude);
+    _fillIfEmpty(address, [?place.street, ?place.neighborhood].join(', '));
+    _fillIfEmpty(city, place.city ?? '');
     notifyListeners();
+  }
+
+  void _fillIfEmpty(TextEditingController field, String text) {
+    if (field.text.trim().isEmpty) field.text = text;
   }
 
   bool addDocument(RegistrationDocument document, String path) {

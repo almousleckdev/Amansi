@@ -39,9 +39,11 @@ class OptionGroupChips extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AmansiSpacing.s),
-            AmansiStatusPill(
-              label: group.required ? l10n.requiredOptionLabel : l10n.optionalOptionLabel,
-              tone: AmansiStatusTone.neutral,
+            Flexible(
+              child: AmansiStatusPill(
+                label: group.required ? l10n.requiredOptionLabel : l10n.optionalOptionLabel,
+                tone: AmansiStatusTone.neutral,
+              ),
             ),
           ],
         ),

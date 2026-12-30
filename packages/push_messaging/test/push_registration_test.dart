@@ -35,6 +35,16 @@ void main() {
     expect(api.calls, isEmpty);
   });
 
+  test('registers when the phone gives its token late, as an iPhone can on its first start', () async {
+    gateway.currentToken = null;
+    await registration.start(locale: 'fr');
+
+    gateway.refreshController.add('late-token');
+    await Future<void>.delayed(Duration.zero);
+
+    expect(api.calls, ['register:late-token:ANDROID:fr']);
+  });
+
   test('registers again when the token is renewed', () async {
     await registration.start(locale: 'en');
 

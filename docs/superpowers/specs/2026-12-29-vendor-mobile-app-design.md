@@ -76,6 +76,9 @@ After step 5 the app is already useful to a restaurant, and can be tried on real
 - **Path.** "Inscrire mon restaurant" → phone number and code → one form (restaurant, address and hours, owner, documents) → password and terms → "being reviewed" screen.
 - **Same rules as the web.** Same required fields and endpoints: `POST /api/v1/vendor/registration`, then `POST /api/v1/vendor/locations`. The logo is optional. Files may total 14 MB, because the server refuses a request above 15 MB.
 - **Address not saved.** If the registration arrives but the address does not, the button sends only the address again. It is never created twice.
+- **While waiting for review** (2026-12-30). The server lets a pending restaurant read and create its first location, and lets any restaurant account register or remove its phone for alerts whatever its status. Everything else stays closed until approval.
+- **Address search** (2026-12-30). The map screen searches places by name, as in the customer app. The place found fills the street and city only when they are still empty. It needs `PLACES_API_KEY` in `apps/vendor/env`; without it the pin still works.
+- **Categories** (2026-12-30). The type of business sets the main category when only one fits, and the form then asks "Que proposez-vous ?". The main category is asked only when none or several fit. The data sent is unchanged. Names come from the admin panel in one language, today English.
 - **Google Maps key.** The position is chosen on a map. Without `GOOGLE_MAPS_API_KEY` (iOS) or `MAPS_API_KEY` (Android) the map stays blank and the build or the log says why; it must not close the app.
 - **Session.** The app sends `device: PHONE`, so a restaurant that registers on its phone keeps that session when it later opens the web panel. Without a device the registration counts as the browser, as before.
 

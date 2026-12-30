@@ -2,6 +2,7 @@ library;
 
 export 'src/app_identity_headers.dart';
 export 'src/bamako.dart';
+export 'src/device_app_identity_headers.dart';
 export 'src/geolocator_location_service.dart';
 export 'src/lat_lng.dart';
 export 'src/location_banner.dart';
