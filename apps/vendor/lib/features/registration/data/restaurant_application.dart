@@ -1,7 +1,7 @@
+import '../../restaurant/data/new_location.dart';
 import 'business_type.dart';
 import 'owner_id_type.dart';
 import 'registration_document.dart';
-import 'restaurant_address.dart';
 
 class RestaurantApplication {
   const RestaurantApplication({
@@ -15,7 +15,7 @@ class RestaurantApplication {
     required this.ownerName,
     required this.ownerIdType,
     required this.documents,
-    required this.address,
+    required this.location,
   });
 
   final String legalName;
@@ -28,5 +28,5 @@ class RestaurantApplication {
   final String ownerName;
   final OwnerIdType ownerIdType;
   final Map<RegistrationDocument, String> documents;
-  final RestaurantAddress address;
+  final NewLocation location;
 }

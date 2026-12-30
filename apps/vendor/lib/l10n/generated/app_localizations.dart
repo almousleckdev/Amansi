@@ -2426,12 +2426,6 @@ abstract class AppLocalizations {
   /// **'Écrire au livreur'**
   String get messageRiderAction;
 
-  /// No description provided for @helpTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aide'**
-  String get helpTitle;
-
   /// No description provided for @supportTile.
   ///
   /// In fr, this message translates to:
@@ -3067,6 +3061,198 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Voir l\'abonnement'**
   String get openSubscriptionAction;
+
+  /// No description provided for @deliveriesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraisons'**
+  String get deliveriesTitle;
+
+  /// No description provided for @noDeliveriesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune livraison'**
+  String get noDeliveriesTitle;
+
+  /// No description provided for @noDeliveriesMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une livraison apparaît ici dès qu\'une commande est prête.'**
+  String get noDeliveriesMessage;
+
+  /// No description provided for @deliverySearchingRider.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche d\'un livreur'**
+  String get deliverySearchingRider;
+
+  /// No description provided for @deliveryNoRider.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun livreur trouvé'**
+  String get deliveryNoRider;
+
+  /// No description provided for @deliveryDestination.
+  ///
+  /// In fr, this message translates to:
+  /// **'Destination'**
+  String get deliveryDestination;
+
+  /// No description provided for @deliveryDistance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Distance'**
+  String get deliveryDistance;
+
+  /// No description provided for @addressesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresses'**
+  String get addressesTitle;
+
+  /// No description provided for @addressTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse'**
+  String get addressTitle;
+
+  /// No description provided for @noAddressTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune adresse'**
+  String get noAddressTitle;
+
+  /// No description provided for @noAddressMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez une adresse pour que les clients vous trouvent.'**
+  String get noAddressMessage;
+
+  /// No description provided for @addAddressAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une adresse'**
+  String get addAddressAction;
+
+  /// No description provided for @editAddressAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier l\'adresse'**
+  String get editAddressAction;
+
+  /// No description provided for @newAddressTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle adresse'**
+  String get newAddressTitle;
+
+  /// No description provided for @addressSavedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse enregistrée'**
+  String get addressSavedMessage;
+
+  /// No description provided for @addressAddedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse ajoutée. Ouvrez-la pour recevoir des commandes.'**
+  String get addressAddedMessage;
+
+  /// No description provided for @bookingSeatsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Places pour les réservations'**
+  String get bookingSeatsTitle;
+
+  /// No description provided for @bookingSeatsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre de personnes par heure'**
+  String get bookingSeatsLabel;
+
+  /// No description provided for @bookingSeatsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettez 0 pour ne pas prendre de réservations à cette adresse.'**
+  String get bookingSeatsHint;
+
+  /// No description provided for @bookingSeatsTooMany.
+  ///
+  /// In fr, this message translates to:
+  /// **'{most} personnes au maximum'**
+  String bookingSeatsTooMany(int most);
+
+  /// No description provided for @bookingSeatsPerHour.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} par heure'**
+  String bookingSeatsPerHour(int count);
+
+  /// No description provided for @noBookingSeats.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de réservation'**
+  String get noBookingSeats;
+
+  /// No description provided for @bookingSeatsSavedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Places enregistrées'**
+  String get bookingSeatsSavedMessage;
+
+  /// No description provided for @helpAndSettingsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aide et réglages'**
+  String get helpAndSettingsTitle;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages'**
+  String get settingsTitle;
+
+  /// No description provided for @notificationSettingsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications'**
+  String get notificationSettingsTitle;
+
+  /// No description provided for @pushToggleSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelles commandes, livraisons, réservations, avis et messages'**
+  String get pushToggleSubtitle;
+
+  /// No description provided for @pushBlockedHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les notifications sont bloquées sur ce téléphone. Activez-les dans les réglages du téléphone pour recevoir les nouvelles commandes.'**
+  String get pushBlockedHint;
+
+  /// No description provided for @pushOffWarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tant que les notifications sont désactivées, vous ne serez pas prévenu des nouvelles commandes lorsque l\'application est fermée.'**
+  String get pushOffWarning;
+
+  /// No description provided for @changePasswordTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer le mot de passe'**
+  String get changePasswordTitle;
+
+  /// No description provided for @changePasswordDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre autre appareil sera déconnecté.'**
+  String get changePasswordDescription;
+
+  /// No description provided for @passwordChangedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe changé'**
+  String get passwordChangedMessage;
 }
 
 class _AppLocalizationsDelegate

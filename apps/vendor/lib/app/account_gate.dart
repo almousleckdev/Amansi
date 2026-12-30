@@ -4,6 +4,7 @@ import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/push/push_preference.dart';
 import '../core/push/push_registration_provider.dart';
 import '../core/push/vendor_push_reactions.dart';
 import '../features/account/data/business_status.dart';
@@ -54,7 +55,7 @@ class _AccountGateState extends ConsumerState<AccountGate> {
   Widget _withAlerts(VendorAccount account) {
     final reactions = VendorPushReactions(context: context, ref: ref);
     return PushListener(
-      enabled: !account.mustChangePassword,
+      enabled: !account.mustChangePassword && (ref.watch(pushPreferenceProvider).valueOrNull ?? false),
       registration: ref.watch(pushRegistrationProvider),
       presenter: ref.watch(alertPresenterProvider),
       shouldDisplay: reactions.shouldDisplay,

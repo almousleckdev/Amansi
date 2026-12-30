@@ -5,6 +5,8 @@ import '../../features/account/data/api_vendor_account_repository.dart';
 import '../../features/account/data/vendor_account_repository.dart';
 import '../../features/bookings/data/api_booking_repository.dart';
 import '../../features/bookings/data/booking_repository.dart';
+import '../../features/deliveries/data/api_delivery_repository.dart';
+import '../../features/deliveries/data/delivery_repository.dart';
 import '../../features/menu/data/api_menu_repository.dart';
 import '../../features/reviews/data/api_review_repository.dart';
 import '../../features/reviews/data/review_repository.dart';
@@ -55,6 +57,10 @@ final registrationRepositoryProvider = Provider<RegistrationRepository>(
 );
 
 final orderRepositoryProvider = Provider<OrderRepository>((ref) => ApiOrderRepository(ref.watch(apiClientProvider)));
+
+final deliveryRepositoryProvider = Provider<DeliveryRepository>(
+  (ref) => ApiDeliveryRepository(ref.watch(apiClientProvider)),
+);
 
 final notificationsRepositoryProvider = Provider<NotificationsRepository>(
   (ref) => ApiNotificationsRepository(ref.watch(apiClientProvider)),

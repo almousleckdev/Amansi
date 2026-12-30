@@ -1,12 +1,13 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
+import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/app_links_provider.dart';
 import '../../../core/widgets/rider_page.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../settings/presentation/actions/language_actions.dart';
-import '../../settings/presentation/providers/locale_controller.dart';
+import '../../../core/providers/locale_provider.dart';
 import 'open_rider_sign_in.dart';
 
 class GuestProfileScreen extends ConsumerWidget {
@@ -15,7 +16,7 @@ class GuestProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final language = ref.watch(localeProvider).valueOrNull ?? LocaleController.defaultLocale;
+    final language = AppLanguage.of(ref.watch(localeProvider).valueOrNull);
     return RiderPage(
       title: l10n.profileTitle,
       body: ListView(
@@ -30,8 +31,8 @@ class GuestProfileScreen extends ConsumerWidget {
           AmansiMenuRow(
             icon: AmansiIcons.language,
             title: l10n.languageTitle,
-            trailingText: language.languageCode == 'fr' ? l10n.languageFrench : l10n.languageEnglish,
-            onTap: () => pickLanguage(context, ref),
+            trailingText: language.label,
+            onTap: () => pickLanguage(context, onChosen: ref.read(localeProvider.notifier).choose),
           ),
           AmansiMenuRow(
             icon: AmansiIcons.document,

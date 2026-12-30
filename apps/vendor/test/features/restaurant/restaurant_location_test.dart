@@ -3,11 +3,10 @@ import 'package:vendor_app/features/restaurant/data/location_status.dart';
 import 'package:vendor_app/features/restaurant/data/opening_day.dart';
 import 'package:vendor_app/features/restaurant/data/restaurant_location.dart';
 
+import '../../support/test_location.dart';
+
 void main() {
-  RestaurantLocation opening(Map<int, (int, int)> hours) => RestaurantLocation(
-    id: '1',
-    name: 'Badala',
-    status: LocationStatus.open,
+  RestaurantLocation opening(Map<int, (int, int)> hours) => testLocation(
     openingDays: [
       for (final day in OpeningDay.wholeWeek)
         switch (hours[day.weekday]) {

@@ -1,33 +1,45 @@
 import 'location_status.dart';
 import 'opening_day.dart';
+import 'restaurant_address.dart';
 
 class RestaurantLocation {
   const RestaurantLocation({
     required this.id,
-    required this.name,
+    required this.address,
     required this.status,
-    this.openingDays = OpeningDay.wholeWeek,
+    required this.openingDays,
+    required this.bookingSeats,
   });
 
   factory RestaurantLocation.fromJson(Map<String, dynamic> json) => RestaurantLocation(
     id: json['id'] as String,
-    name: json['name'] as String,
+    address: RestaurantAddress.fromJson(json),
     status: LocationStatus.fromApi(json['status'] as String),
     openingDays: OpeningDay.weekFromJson(json['openingHours'] as List<dynamic>),
+    bookingSeats: (json['bookingCapacityPerSlot'] as num).toInt(),
   );
 
   final String id;
-  final String name;
+  final RestaurantAddress address;
   final LocationStatus status;
   final List<OpeningDay> openingDays;
+  final int bookingSeats;
+
+  String get name => address.name;
 
   bool get online => status == LocationStatus.open;
 
-  RestaurantLocation copyWith({LocationStatus? status, List<OpeningDay>? openingDays}) => RestaurantLocation(
+  RestaurantLocation copyWith({
+    RestaurantAddress? address,
+    LocationStatus? status,
+    List<OpeningDay>? openingDays,
+    int? bookingSeats,
+  }) => RestaurantLocation(
     id: id,
-    name: name,
+    address: address ?? this.address,
     status: status ?? this.status,
     openingDays: openingDays ?? this.openingDays,
+    bookingSeats: bookingSeats ?? this.bookingSeats,
   );
 
   int? closingTimeAt(DateTime moment) {

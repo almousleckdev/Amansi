@@ -1,5 +1,3 @@
-import '../../restaurant/data/opening_day.dart';
-
 class RestaurantAddress {
   const RestaurantAddress({
     required this.name,
@@ -8,8 +6,16 @@ class RestaurantAddress {
     required this.province,
     required this.latitude,
     required this.longitude,
-    required this.openingDays,
   });
+
+  factory RestaurantAddress.fromJson(Map<String, dynamic> json) => RestaurantAddress(
+    name: json['name'] as String,
+    address: json['address'] as String,
+    city: json['city'] as String,
+    province: json['province'] as String,
+    latitude: (json['latitude'] as num).toDouble(),
+    longitude: (json['longitude'] as num).toDouble(),
+  );
 
   final String name;
   final String address;
@@ -17,7 +23,6 @@ class RestaurantAddress {
   final String province;
   final double latitude;
   final double longitude;
-  final List<OpeningDay> openingDays;
 
   Map<String, dynamic> toJson() => {
     'name': name,
@@ -26,6 +31,5 @@ class RestaurantAddress {
     'province': province,
     'latitude': latitude,
     'longitude': longitude,
-    'openingHours': OpeningDay.weekToJson(openingDays),
   };
 }

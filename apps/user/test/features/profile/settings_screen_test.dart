@@ -127,7 +127,7 @@ void main() {
 
     final l10n = _l10n(tester);
     expect(find.text(l10n.languageFeatureLabel), findsOneWidget);
-    expect(find.text(l10n.englishLanguageLabel), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
   });
 
   testWidgets('choosing French on Android saves the language from a Material bottom sheet', (tester) async {
@@ -139,7 +139,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(CupertinoActionSheet), findsNothing);
-    await tester.tap(find.widgetWithText(ListTile, l10n.frenchLanguageLabel));
+    await tester.tap(find.widgetWithText(ListTile, 'Français'));
     await tester.pumpAndSettle();
 
     final container = ProviderScope.containerOf(tester.element(find.byType(SettingsScreen)));
@@ -156,7 +156,7 @@ void main() {
 
     expect(find.byType(CupertinoActionSheet), findsOneWidget);
     expect(find.byType(ListTile), findsNothing);
-    await tester.tap(find.text(l10n.englishLanguageLabel).last);
+    await tester.tap(find.text('English').last);
     await tester.pumpAndSettle();
 
     final container = ProviderScope.containerOf(tester.element(find.byType(SettingsScreen)));

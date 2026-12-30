@@ -1379,9 +1379,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get messageRiderAction => 'Écrire au livreur';
 
   @override
-  String get helpTitle => 'Aide';
-
-  @override
   String get supportTile => 'Support Naddina';
 
   @override
@@ -1750,4 +1747,112 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get openSubscriptionAction => 'Voir l\'abonnement';
+
+  @override
+  String get deliveriesTitle => 'Livraisons';
+
+  @override
+  String get noDeliveriesTitle => 'Aucune livraison';
+
+  @override
+  String get noDeliveriesMessage =>
+      'Une livraison apparaît ici dès qu\'une commande est prête.';
+
+  @override
+  String get deliverySearchingRider => 'Recherche d\'un livreur';
+
+  @override
+  String get deliveryNoRider => 'Aucun livreur trouvé';
+
+  @override
+  String get deliveryDestination => 'Destination';
+
+  @override
+  String get deliveryDistance => 'Distance';
+
+  @override
+  String get addressesTitle => 'Adresses';
+
+  @override
+  String get addressTitle => 'Adresse';
+
+  @override
+  String get noAddressTitle => 'Aucune adresse';
+
+  @override
+  String get noAddressMessage =>
+      'Ajoutez une adresse pour que les clients vous trouvent.';
+
+  @override
+  String get addAddressAction => 'Ajouter une adresse';
+
+  @override
+  String get editAddressAction => 'Modifier l\'adresse';
+
+  @override
+  String get newAddressTitle => 'Nouvelle adresse';
+
+  @override
+  String get addressSavedMessage => 'Adresse enregistrée';
+
+  @override
+  String get addressAddedMessage =>
+      'Adresse ajoutée. Ouvrez-la pour recevoir des commandes.';
+
+  @override
+  String get bookingSeatsTitle => 'Places pour les réservations';
+
+  @override
+  String get bookingSeatsLabel => 'Nombre de personnes par heure';
+
+  @override
+  String get bookingSeatsHint =>
+      'Mettez 0 pour ne pas prendre de réservations à cette adresse.';
+
+  @override
+  String bookingSeatsTooMany(int most) {
+    return '$most personnes au maximum';
+  }
+
+  @override
+  String bookingSeatsPerHour(int count) {
+    return '$count par heure';
+  }
+
+  @override
+  String get noBookingSeats => 'Pas de réservation';
+
+  @override
+  String get bookingSeatsSavedMessage => 'Places enregistrées';
+
+  @override
+  String get helpAndSettingsTitle => 'Aide et réglages';
+
+  @override
+  String get settingsTitle => 'Réglages';
+
+  @override
+  String get notificationSettingsTitle => 'Notifications';
+
+  @override
+  String get pushToggleSubtitle =>
+      'Nouvelles commandes, livraisons, réservations, avis et messages';
+
+  @override
+  String get pushBlockedHint =>
+      'Les notifications sont bloquées sur ce téléphone. Activez-les dans les réglages du téléphone pour recevoir les nouvelles commandes.';
+
+  @override
+  String get pushOffWarning =>
+      'Tant que les notifications sont désactivées, vous ne serez pas prévenu des nouvelles commandes lorsque l\'application est fermée.';
+
+  @override
+  String get changePasswordTitle => 'Changer le mot de passe';
+
+  @override
+  String get changePasswordDescription =>
+      'Votre autre appareil sera déconnecté.';
+
+  @override
+  String get passwordChangedMessage => 'Mot de passe changé';
 }

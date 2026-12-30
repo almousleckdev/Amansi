@@ -915,20 +915,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationSettingsTitle => 'Notification settings';
 
   @override
-  String get pushToggleTitle => 'Push notifications';
-
-  @override
   String get pushToggleSubtitle =>
       'New deliveries, earnings, withdrawals and messages';
-
-  @override
-  String get pushStatusAllowed => 'Allowed on this phone';
-
-  @override
-  String get pushStatusBlocked => 'Blocked in your phone settings';
-
-  @override
-  String get pushStatusNotAsked => 'Your phone has not been asked yet';
 
   @override
   String get pushBlockedHint =>
@@ -937,9 +925,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pushOffWarning =>
       'While push is off you will not be told about new deliveries when the app is closed.';
-
-  @override
-  String get openPhoneSettingsAction => 'Open phone settings';
 
   @override
   String get onbContinue => 'Continue';
@@ -1053,12 +1038,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onbWaitingMessage =>
       'Our team is checking your details and documents. You will get a notification as soon as a decision is made.';
-
-  @override
-  String get languageFrench => 'Français';
-
-  @override
-  String get languageEnglish => 'English';
 
   @override
   String get notificationNewDeliveryTitle => 'New delivery available';

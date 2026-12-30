@@ -1,7 +1,8 @@
+import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rider_app/features/settings/presentation/actions/language_actions.dart';
+import 'package:rider_app/core/providers/locale_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/rider_test_app.dart';
@@ -22,7 +23,10 @@ void main() {
       tester,
       Consumer(
         builder: (context, ref, _) => Scaffold(
-          body: ElevatedButton(onPressed: () => pickLanguage(context, ref), child: const Text('go')),
+          body: ElevatedButton(
+            onPressed: () => pickLanguage(context, onChosen: ref.read(localeProvider.notifier).choose),
+            child: const Text('go'),
+          ),
         ),
       ),
     );

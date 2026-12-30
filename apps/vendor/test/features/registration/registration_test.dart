@@ -115,12 +115,12 @@ void main() {
     expect(application.otherCategoryIds, ['pizza']);
     expect(application.ownerIdType, OwnerIdType.passport);
     expect(application.documents.keys, isNot(contains(RegistrationDocument.logo)));
-    final (address, accessToken) = app.registration.addresses.single;
+    final (location, accessToken) = app.registration.addresses.single;
     expect(accessToken, 'registered');
-    expect(address.latitude, FixedLocationService.position.latitude);
-    expect(address.name, 'Badalabougou');
-    expect(address.address, isNotEmpty);
-    expect(address.province, isNotEmpty);
+    expect(location.address.latitude, FixedLocationService.position.latitude);
+    expect(location.address.name, 'Badalabougou');
+    expect(location.address.address, isNotEmpty);
+    expect(location.address.province, isNotEmpty);
     expect(app.tokens.accessToken, 'registered');
     expect(find.byType(BusinessStatusScreen), findsOneWidget);
     expect(find.text('Candidature envoyée'), findsOneWidget);

@@ -18,7 +18,7 @@ Future<void> receiveCustomerMessageInBackground(RemoteMessage message) async {
     final container = _container();
     final locale = await container.read(localeProvider.future);
     container.dispose();
-    await call.showInBackground(language: locale?.languageCode ?? 'fr', onEvent: answerCustomerCallInBackground);
+    await call.showInBackground(language: locale.languageCode, onEvent: answerCustomerCallInBackground);
   }
 }
 

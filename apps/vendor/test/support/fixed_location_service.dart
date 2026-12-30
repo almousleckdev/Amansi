@@ -1,6 +1,8 @@
 import 'package:amansi_location_picker/amansi_location_picker.dart';
 
 class FixedLocationService implements LocationService {
+  int settingsOpened = 0;
+
   static const position = LatLng(latitude: 12.61, longitude: -7.97);
 
   @override
@@ -16,5 +18,5 @@ class FixedLocationService implements LocationService {
   Future<LatLng> currentPosition() async => position;
 
   @override
-  Future<void> openAppSettings() async {}
+  Future<void> openAppSettings() async => settingsOpened++;
 }

@@ -6,8 +6,8 @@ import 'package:vendor_app/features/account/data/business_status.dart';
 import 'package:vendor_app/features/account/data/vendor_account.dart';
 import 'package:vendor_app/features/account/data/vendor_permission.dart';
 import 'package:vendor_app/features/restaurant/data/location_status.dart';
-import 'package:vendor_app/features/restaurant/data/restaurant_location.dart';
 
+import '../../support/test_location.dart';
 import '../../support/vendor_test_app.dart';
 
 void main() {
@@ -49,9 +49,9 @@ void main() {
   }, variant: bothPlatforms);
 
   testWidgets('with several locations the person chooses which one', (tester) async {
-    app.locations.locations = const [
-      RestaurantLocation(id: 'badala', name: 'Badala', status: LocationStatus.open),
-      RestaurantLocation(id: 'aci', name: 'ACI 2000', status: LocationStatus.closed),
+    app.locations.locations = [
+      testLocation(id: 'badala', name: 'Badala', status: LocationStatus.open),
+      testLocation(id: 'aci', name: 'ACI 2000', status: LocationStatus.closed),
     ];
     await app.open(tester);
     await tap(tester, 'En ligne');

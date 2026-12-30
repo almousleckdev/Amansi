@@ -3,15 +3,18 @@ import 'package:amansi_location_picker/amansi_location_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/providers/device_place_providers.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../registration_draft.dart';
-import '../registration_providers.dart';
-import '../../../restaurant/presentation/widgets/opening_hours_editor.dart';
+import '../address_draft.dart';
+import '../opening_week_draft.dart';
+import 'opening_hours_editor.dart';
 
 class AddressSection extends ConsumerWidget {
-  const AddressSection({super.key, required this.draft});
+  const AddressSection({super.key, required this.draft, this.openingWeek, this.problemsShown = false});
 
-  final RegistrationDraft draft;
+  final AddressDraft draft;
+  final OpeningWeekDraft? openingWeek;
+  final bool problemsShown;
 
   Future<void> _pickPosition(BuildContext context, WidgetRef ref) async {
     final chosen = draft.position;
@@ -33,9 +36,10 @@ class AddressSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final problems = ApplicationFieldProblems.of(context, shown: draft.problemsShown);
+    final problems = ApplicationFieldProblems.of(context, shown: problemsShown);
+    final week = openingWeek;
     return ApplicationSection(
-      title: l10n.addressSectionTitle,
+      title: week == null ? l10n.addressTitle : l10n.addressSectionTitle,
       children: [
         ApplicationTextField(
           controller: draft.neighborhood,
@@ -49,7 +53,7 @@ class AddressSection extends ConsumerWidget {
           onTap: () => _pickPosition(context, ref),
         ),
         ApplicationTextField(controller: draft.city, hint: l10n.cityHint, error: problems.text(draft.city.text)),
-        OpeningHoursEditor(week: draft.openingWeek),
+        if (week != null) OpeningHoursEditor(week: week),
       ],
     );
   }

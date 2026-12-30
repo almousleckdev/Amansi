@@ -84,4 +84,6 @@ class FrenchSignInStrings extends SignInStrings {
   String get signOutQuestion => 'Voulez-vous vraiment vous déconnecter ?';
   @override
   String get cancel => 'Annuler';
+  @override
+  String get languageTitle => 'Langue';
 }

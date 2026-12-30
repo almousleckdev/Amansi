@@ -54,7 +54,8 @@ Each step is one pull request or more, about 400 changed lines at most, with its
 | 9 | Messages (built, awaiting review) | `packages/chat` with the restaurant role. See "Messages" below |
 | 10 | Bookings and reviews (built, awaiting review) | Answer requests, read and reply. See "Bookings and reviews" below |
 | 11 | Money (built, awaiting review) | Sales, earnings, payments, subscription, all read-only. See "Money" below |
-| 12 | Promotions, deliveries, settings | The remaining items of the Restaurant tab |
+| 12a | Deliveries, addresses, settings | Delivery history, the restaurant's addresses, language, notifications, password, help and logout |
+| 12b | Promotions | Offers, coupons and campaigns |
 
 After step 5 the app is already useful to a restaurant, and can be tried on real phones.
 
@@ -98,7 +99,7 @@ After step 5 the app is already useful to a restaurant, and can be tried on real
 - **Opening hours and profile.** Same rules as the web panel. Photos are sent as soon as they are chosen; the logo can be replaced but not removed. The legal name cannot be changed.
 - **Team.** Add a person with a temporary password, change a role, set a new password, deactivate, reactivate, remove. The owner manages everyone; a manager manages staff only and cannot give a role. The server enforces both.
 - **Notifications.** A bell with the unread number, also on the tab and the app icon, opens the list. Opening it marks everything read. A notification about an order opens that order; any other opens its details. A touched alert does the same; a message alert opens its conversation. A restaurant that waits for approval already receives alerts, and its screen changes by itself when the answer comes.
-- **Not yet shown.** Addresses, promotions, deliveries and settings get their tile with step 12.
+- **Not yet shown.** Promotions get their tile with step 12b.
 
 ## Messages
 
@@ -130,6 +131,16 @@ Read-only, with the figures the server already gives the web panel. No backend c
 - **Earnings.** The same net amount, before and after refunds, and the total since the restaurant joined. The screen says that payouts are not available yet.
 - **Payments.** What customers paid and the restaurant's share of each order. Touching a payment opens its order.
 - **Subscription.** Fee, status, next payment, suspension date and recorded payments. Paying still goes through Naddina. A suspended restaurant opens it from its waiting screen, and a subscription notification opens it too.
+
+## Deliveries, addresses and settings
+
+No backend change. The rules are those of the web panel.
+
+- **Deliveries.** Every delivery of the restaurant, newest first: order, rider's first name, destination, distance and state. Read-only (`ORDER_READ`). Touching one opens its order.
+- **Addresses.** Everyone sees them (`LOCATION_READ`); the owner and managers change them (`LOCATION_MANAGE`). The address form is the one of the registration, with the place chosen on the map. A new address starts closed and without bookings, so the app says to open it.
+- **Places for bookings.** Guests per hour for each address, from 0 (no bookings) to 500.
+- **Settings.** Language, notifications, password, contact, terms, privacy and logout, for everyone. Changing the password logs the other device out.
+- **Notifications off.** Stops push notifications on this phone and message alerts while the app is open. New orders still ring while the app is open. The screen warns that a closed app will be silent.
 
 ## Not included
 
