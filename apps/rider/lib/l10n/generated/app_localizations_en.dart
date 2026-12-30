@@ -720,15 +720,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get termsTitle => 'Terms of use';
 
   @override
-  String get logoutAction => 'Log out';
-
-  @override
-  String get logoutConfirmTitle => 'Log out?';
-
-  @override
-  String get logoutConfirmMessage => 'Are you sure you want to log out?';
-
-  @override
   String get deleteAccountAction => 'Delete account';
 
   @override

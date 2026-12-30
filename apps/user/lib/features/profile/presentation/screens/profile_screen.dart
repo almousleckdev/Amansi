@@ -1,4 +1,5 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -191,12 +192,7 @@ class ProfileScreen extends ConsumerWidget {
             ),
             const SizedBox(height: AmansiSpacing.l),
             if (signedIn)
-              AmansiButton(
-                label: l10n.logOutAction,
-                backgroundColor: AmansiColors.danger,
-                foregroundColor: Colors.white,
-                onPressed: () => confirmAndLogOut(context, ref),
-              )
+              SignOutButton(onSignOut: () => logOut(ref))
             else
               AmansiButton(label: l10n.signInOrCreateAccount, onPressed: () => requireSignIn(context, ref)),
             const SizedBox(height: AmansiSpacing.l),

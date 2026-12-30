@@ -1,7 +1,6 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/widgets/menu_row.dart';
 import '../../../../core/widgets/rider_page.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/support_category.dart';
@@ -31,7 +30,7 @@ class DeliveryProblemScreen extends StatelessWidget {
     required String subtitle,
     required SupportCategory category,
   }) {
-    return MenuRow(
+    return AmansiMenuRow(
       icon: icon,
       title: title,
       subtitle: subtitle,
@@ -88,14 +87,14 @@ class DeliveryProblemScreen extends StatelessWidget {
               subtitle: l10n.issueRestaurantSubtitle,
               category: SupportCategory.restaurantIssue,
             ),
-          MenuRow(
+          AmansiMenuRow(
             icon: AmansiIcons.warning,
             title: l10n.accidentTitle,
             subtitle: l10n.accidentSubtitle,
             destructive: true,
             onTap: () => _open(context, const EmergencyScreen()),
           ),
-          MenuRow(icon: AmansiIcons.support, title: l10n.contactSupportTitle, onTap: onContactSupport),
+          AmansiMenuRow(icon: AmansiIcons.support, title: l10n.contactSupportTitle, onTap: onContactSupport),
         ],
       ),
     );

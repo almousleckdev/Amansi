@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_action_runner.dart';
-import '../../../core/session/sign_out_button.dart';
+import '../../../core/session/session_controller.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import 'vendor_account_provider.dart';
 
@@ -33,7 +33,7 @@ class _FirstPasswordScreenState extends ConsumerState<FirstPasswordScreen> with 
       asksCurrent: true,
       saving: busy,
       onSave: _save,
-      footer: const SignOutButton(),
+      footer: SignOutButton(onSignOut: ref.read(sessionProvider.notifier).signOut),
     );
   }
 }

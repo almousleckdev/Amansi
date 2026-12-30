@@ -1,4 +1,5 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +9,6 @@ import '../../../../core/network/api_error_localizer.dart';
 import '../../../../core/providers/app_links_provider.dart';
 import '../../../../core/session/session_controller.dart';
 import '../../../../core/widgets/error_retry_view.dart';
-import '../../../../core/widgets/menu_row.dart';
 import '../../../../core/widgets/rider_page.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../earnings/presentation/screens/payout_account_screen.dart';
@@ -27,16 +27,7 @@ class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   Future<void> _logout(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showAmansiConfirmationDialog(
-      context: context,
-      title: l10n.logoutConfirmTitle,
-      content: l10n.logoutConfirmMessage,
-      confirmText: l10n.logoutAction,
-      cancelText: l10n.cancelAction,
-      isDestructive: true,
-    );
-    if (confirmed) await ref.read(sessionProvider.notifier).signOut();
+    if (await confirmSignOut(context)) await ref.read(sessionProvider.notifier).signOut();
   }
 
   Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
@@ -85,14 +76,14 @@ class ProfileScreen extends ConsumerWidget {
           children: [
             ProfileHeaderCard(profile: value),
             const AmansiDivider(spacing: AmansiSpacing.m),
-            MenuRow(
+            AmansiMenuRow(
               icon: AmansiIcons.edit,
               title: l10n.editProfileRow,
               onTap: () => _open(context, const EditProfileScreen()),
             ),
             if (value.vehicleType != null)
-              MenuRow(icon: AmansiIcons.rider, title: l10n.myVehicle, subtitle: _vehicleSummary(l10n, value)),
-            MenuRow(
+              AmansiMenuRow(icon: AmansiIcons.rider, title: l10n.myVehicle, subtitle: _vehicleSummary(l10n, value)),
+            AmansiMenuRow(
               icon: AmansiIcons.document,
               title: l10n.documentsTitle,
               onTap: () => _open(context, const DocumentsScreen()),
@@ -101,7 +92,7 @@ class ProfileScreen extends ConsumerWidget {
                 tone: value.isApproved ? AmansiStatusTone.positive : AmansiStatusTone.neutral,
               ),
             ),
-            MenuRow(
+            AmansiMenuRow(
               icon: AmansiIcons.time,
               title: l10n.availabilityTitle,
               badge: AmansiStatusPill(
@@ -109,50 +100,50 @@ class ProfileScreen extends ConsumerWidget {
                 tone: value.isOnline ? AmansiStatusTone.positive : AmansiStatusTone.neutral,
               ),
             ),
-            MenuRow(
+            AmansiMenuRow(
               icon: AmansiIcons.wallet,
               title: l10n.payoutAccountTitle,
               subtitle: 'Stripe',
               onTap: () => _open(context, const PayoutAccountScreen()),
             ),
-            MenuRow(
+            AmansiMenuRow(
               icon: AmansiIcons.notifications,
               title: l10n.notificationsTitle,
               onTap: () => _open(context, const NotificationsScreen()),
             ),
-            MenuRow(
+            AmansiMenuRow(
               icon: AmansiIcons.settings,
               title: l10n.notificationSettingsTitle,
               onTap: () => _open(context, const NotificationSettingsScreen()),
             ),
-            MenuRow(
+            AmansiMenuRow(
               icon: AmansiIcons.language,
               title: l10n.languageTitle,
               trailingText: language.languageCode == 'fr' ? l10n.languageFrench : l10n.languageEnglish,
               onTap: () => pickLanguage(context, ref),
             ),
-            MenuRow(
+            AmansiMenuRow(
               icon: AmansiIcons.support,
               title: l10n.helpAndSupport,
               onTap: () => _open(context, const SupportScreen()),
             ),
-            MenuRow(
+            AmansiMenuRow(
               icon: AmansiIcons.document,
               title: l10n.termsTitle,
               onTap: () => ref.read(appLinksProvider).openPage(context, '/legal/terms'),
             ),
-            MenuRow(
+            AmansiMenuRow(
               icon: AmansiIcons.document,
               title: l10n.privacyPolicy,
               onTap: () => ref.read(appLinksProvider).openPage(context, '/legal/privacy'),
             ),
-            MenuRow(
+            AmansiMenuRow(
               icon: AmansiIcons.logout,
-              title: l10n.logoutAction,
+              title: SignInStrings.of(context).signOut,
               destructive: true,
               onTap: () => _logout(context, ref),
             ),
-            MenuRow(
+            AmansiMenuRow(
               icon: AmansiIcons.delete,
               title: l10n.deleteAccountAction,
               destructive: true,

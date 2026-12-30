@@ -1,10 +1,11 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_action_runner.dart';
 import '../../../core/providers/app_links_provider.dart';
-import '../../../core/session/sign_out_button.dart';
+import '../../../core/session/session_controller.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/business_status.dart';
 import '../data/vendor_account.dart';
@@ -42,7 +43,7 @@ class _BusinessStatusScreenState extends ConsumerState<BusinessStatusScreen> wit
           secondary: widget.account.status == BusinessStatus.pendingReview,
           onPressed: () => ref.read(appLinksProvider).openHelp(context, contactOnly: true),
         ),
-        const SignOutButton(),
+        SignOutButton(onSignOut: ref.read(sessionProvider.notifier).signOut),
       ],
       child: BusinessStatusNotice(account: widget.account),
     );

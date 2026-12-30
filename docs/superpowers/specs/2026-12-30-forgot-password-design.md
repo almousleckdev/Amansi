@@ -1,6 +1,6 @@
 # Forgot password in the three apps
 
-Status: **draft, awaiting Project Owner approval** (authentication change).
+Status: **postponed by the Project Owner on 2026-12-30**. Not approved, nothing built (authentication change).
 
 ## Today
 

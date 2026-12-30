@@ -448,16 +448,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get linkOpenFailedMessage => 'Could not open the link.';
 
   @override
-  String get logOutAction => 'Log out';
-
-  @override
-  String get logOutConfirmTitle => 'Log out?';
-
-  @override
-  String get logOutConfirmContent =>
-      'You\'ll need to sign in again to place orders.';
-
-  @override
   String get myFeaturesTitle => 'My features';
 
   @override

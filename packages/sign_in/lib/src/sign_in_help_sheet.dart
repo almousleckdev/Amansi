@@ -43,9 +43,24 @@ class SignInHelpSheet extends StatelessWidget {
             ),
       contactTitle: contactOnly ? null : strings.helpContactTitle,
       contacts: [
-        AmansiHelpAction(label: strings.callSupport, onPressed: () => _open(context, phoneUri(supportPhone))),
-        AmansiHelpAction(label: strings.whatsappSupport, onPressed: () => _open(context, whatsappUri(supportPhone))),
-        AmansiHelpAction(label: strings.emailSupport, onPressed: () => _open(context, emailUri(supportEmail))),
+        AmansiHelpContact(
+          icon: AmansiIcons.phone,
+          label: strings.callSupport,
+          detail: supportPhone,
+          onPressed: () => _open(context, phoneUri(supportPhone)),
+        ),
+        AmansiHelpContact(
+          icon: AmansiIcons.chat,
+          label: strings.whatsappSupport,
+          detail: supportPhone,
+          onPressed: () => _open(context, whatsappUri(supportPhone)),
+        ),
+        AmansiHelpContact(
+          icon: AmansiIcons.mail,
+          label: strings.emailSupport,
+          detail: supportEmail,
+          onPressed: () => _open(context, emailUri(supportEmail)),
+        ),
       ],
     );
   }

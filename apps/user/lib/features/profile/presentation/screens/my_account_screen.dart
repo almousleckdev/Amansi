@@ -1,5 +1,6 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -178,12 +179,7 @@ class _MyAccountScreenState extends ConsumerState<MyAccountScreen> {
                   padding: const EdgeInsets.all(AmansiSpacing.m),
                   child: SizedBox(
                     width: double.infinity,
-                    child: AmansiButton(
-                      label: l10n.logOutAction,
-                      backgroundColor: AmansiColors.danger,
-                      foregroundColor: Colors.white,
-                      onPressed: () => confirmAndLogOut(context, ref),
-                    ),
+                    child: SignOutButton(onSignOut: () => logOut(ref)),
                   ),
                 ),
               ),

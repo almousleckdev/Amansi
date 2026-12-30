@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/app_links_provider.dart';
-import '../../../core/widgets/menu_row.dart';
 import '../../../core/widgets/rider_page.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../settings/presentation/actions/language_actions.dart';
@@ -28,18 +27,18 @@ class GuestProfileScreen extends ConsumerWidget {
           const SizedBox(height: AmansiSpacing.m),
           AmansiButton(label: l10n.guestSignInAction, onPressed: () => openRiderSignIn(context)),
           const AmansiDivider(spacing: AmansiSpacing.m),
-          MenuRow(
+          AmansiMenuRow(
             icon: AmansiIcons.language,
             title: l10n.languageTitle,
             trailingText: language.languageCode == 'fr' ? l10n.languageFrench : l10n.languageEnglish,
             onTap: () => pickLanguage(context, ref),
           ),
-          MenuRow(
+          AmansiMenuRow(
             icon: AmansiIcons.document,
             title: l10n.termsTitle,
             onTap: () => ref.read(appLinksProvider).openPage(context, '/legal/terms'),
           ),
-          MenuRow(
+          AmansiMenuRow(
             icon: AmansiIcons.document,
             title: l10n.privacyPolicy,
             onTap: () => ref.read(appLinksProvider).openPage(context, '/legal/privacy'),

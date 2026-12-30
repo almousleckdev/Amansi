@@ -452,16 +452,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get linkOpenFailedMessage => 'Impossible d\'ouvrir le lien.';
 
   @override
-  String get logOutAction => 'Se déconnecter';
-
-  @override
-  String get logOutConfirmTitle => 'Se déconnecter ?';
-
-  @override
-  String get logOutConfirmContent =>
-      'Vous devrez vous reconnecter pour passer des commandes.';
-
-  @override
   String get myFeaturesTitle => 'Mes fonctionnalités';
 
   @override
