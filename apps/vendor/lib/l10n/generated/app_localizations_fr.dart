@@ -498,7 +498,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Catégories indisponibles. Touchez pour réessayer.';
 
   @override
-  String get otherCategoriesTitle => 'Vous proposez aussi (facultatif)';
+  String get specialitiesLabel =>
+      'Que proposez-vous ? Touchez tout ce qui correspond.';
 
   @override
   String get typeRestaurant => 'Restaurant';
@@ -538,7 +539,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get locationNameHint => 'Nom de l\'établissement (ex. Badalabougou)';
 
   @override
-  String get positionHint => 'Position sur la carte';
+  String get positionHint => 'Rechercher votre adresse sur la carte';
 
   @override
   String get positionTitle => 'Position du restaurant';

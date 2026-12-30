@@ -265,6 +265,10 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Search is unavailable right now.'), findsOneWidget);
+
+    await tester.tap(find.text('Use this location'));
+    await tester.pumpAndSettle();
+    expect(_lastResult, isNotNull);
   });
 
   testWidgets('without a search service the pin alone gives the position', (tester) async {

@@ -150,9 +150,23 @@ class VendorTenantContextFilterTests {
     @Test
     void onlyAPendingBusinessMayStillCreateItsFirstLocation() throws Exception {
         assertThat(run(activeAccount(), "POST", "/api/v1/vendor/locations", BusinessStatus.PENDING_REVIEW).getStatus()).isEqualTo(200);
-        assertThat(run(activeAccount(), "GET", "/api/v1/vendor/locations", BusinessStatus.PENDING_REVIEW).getStatus()).isEqualTo(403);
         for (var status : List.of(BusinessStatus.REJECTED, BusinessStatus.SUSPENDED, BusinessStatus.DEACTIVATED, BusinessStatus.DELETED)) {
             assertThat(run(activeAccount(), "POST", "/api/v1/vendor/locations", status).getStatus()).as(status.name()).isEqualTo(403);
+        }
+    }
+
+    @Test
+    void aPendingBusinessMayCheckWhetherItsFirstLocationWasSavedButNotChangeIt() throws Exception {
+        assertThat(run(activeAccount(), "GET", "/api/v1/vendor/locations", BusinessStatus.PENDING_REVIEW).getStatus()).isEqualTo(200);
+        assertThat(run(activeAccount(), "PUT", "/api/v1/vendor/locations", BusinessStatus.PENDING_REVIEW).getStatus()).isEqualTo(403);
+        assertThat(run(activeAccount(), "GET", "/api/v1/vendor/locations/1", BusinessStatus.PENDING_REVIEW).getStatus()).isEqualTo(403);
+    }
+
+    @Test
+    void anyStatusMayRegisterAndForgetItsPhoneSoThatADecisionReachesIt() throws Exception {
+        for (var status : BusinessStatus.values()) {
+            assertThat(run(activeAccount(), "PUT", "/api/v1/vendor/devices/push-token", status).getStatus()).as(status.name()).isEqualTo(200);
+            assertThat(run(activeAccount(), "DELETE", "/api/v1/vendor/devices/push-token", status).getStatus()).as(status.name()).isEqualTo(200);
         }
     }
 

@@ -30,15 +30,11 @@ class BusinessSection extends ConsumerWidget {
 
   Future<void> _chooseCategory(BuildContext context, List<BusinessCategory> categories) async {
     final l10n = AppLocalizations.of(context);
-    final type = draft.type;
-    final suited = type == null ? const <BusinessCategory>[] : categories.where((item) => item.suits(type)).toList();
     final chosen = await showAmansiChoiceSheet(
       context: context,
       title: l10n.mainCategoryHint,
       cancelLabel: l10n.cancelAction,
-      choices: [
-        for (final category in {...suited, ...categories}) AmansiChoice(value: category, label: category.name),
-      ],
+      choices: [for (final category in categories) AmansiChoice(value: category, label: category.name)],
     );
     if (chosen != null && context.mounted) draft.chooseCategory(chosen);
   }
@@ -50,7 +46,9 @@ class BusinessSection extends ConsumerWidget {
     final categories = answer.valueOrNull ?? const <BusinessCategory>[];
     final type = draft.type;
     final failed = answer.hasError && !answer.isLoading;
-    final others = draft.category?.descendants ?? const <BusinessCategory>[];
+    final offered = RegistrationDraft.categoriesFor(type, categories);
+    final asksCategory = failed || (type != null && (draft.category == null || offered.length > 1));
+    final specialities = draft.category?.descendants ?? const <BusinessCategory>[];
     return ApplicationSection(
       title: l10n.businessSectionTitle,
       children: [
@@ -74,31 +72,33 @@ class BusinessSection extends ConsumerWidget {
           value: type == null ? null : businessTypeLabel(l10n, type),
           onTap: () => _chooseType(context, categories),
         ),
-        ApplicationChoiceField(
-          hint: l10n.mainCategoryHint,
-          value: draft.category?.name,
-          error: failed ? l10n.categoriesUnavailable : null,
-          onTap: failed
-              ? () => ref.invalidate(businessCategoriesProvider)
-              : categories.isEmpty
-              ? null
-              : () => _chooseCategory(context, categories),
-        ),
-        if (others.isNotEmpty) ...[
-          Text(l10n.otherCategoriesTitle, style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted)),
-          Wrap(
-            spacing: AmansiSpacing.s,
-            runSpacing: AmansiSpacing.s,
-            children: [
-              for (final category in others)
-                AmansiFilterChip(
-                  label: category.name,
-                  selected: draft.otherCategoryIds.contains(category.id),
-                  onTap: () => draft.toggleOtherCategory(category.id),
-                ),
-            ],
+        if (asksCategory)
+          ApplicationChoiceField(
+            hint: l10n.mainCategoryHint,
+            value: draft.category?.name,
+            error: failed ? l10n.categoriesUnavailable : null,
+            onTap: failed
+                ? () => ref.invalidate(businessCategoriesProvider)
+                : categories.isEmpty
+                ? null
+                : () => _chooseCategory(context, offered),
           ),
-        ],
+        if (specialities.isNotEmpty)
+          ApplicationLabel(
+            label: l10n.specialitiesLabel,
+            child: Wrap(
+              spacing: AmansiSpacing.s,
+              runSpacing: AmansiSpacing.s,
+              children: [
+                for (final category in specialities)
+                  AmansiFilterChip(
+                    label: category.name,
+                    selected: draft.otherCategoryIds.contains(category.id),
+                    onTap: () => draft.toggleOtherCategory(category.id),
+                  ),
+              ],
+            ),
+          ),
       ],
     );
   }

@@ -21,33 +21,31 @@ class RestaurantReviewsPreview extends ConsumerWidget {
     if (reviews.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
-    return AmansiSectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.restaurantReviewsTitle,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.restaurantReviewsTitle,
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
               ),
-              AmansiTextButton(
-                label: l10n.seeAllReviewsAction,
-                onPressed: () => Navigator.of(
-                  context,
-                ).push(MaterialPageRoute<void>(builder: (_) => RestaurantReviewsScreen(locationId: locationId))),
-              ),
-            ],
-          ),
-          for (final review in reviews.take(_shown))
-            Padding(
-              padding: const EdgeInsets.only(top: AmansiSpacing.s),
-              child: ReviewCard(review: review, now: now),
             ),
-        ],
-      ),
+            AmansiTextButton(
+              label: l10n.seeAllReviewsAction,
+              onPressed: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute<void>(builder: (_) => RestaurantReviewsScreen(locationId: locationId))),
+            ),
+          ],
+        ),
+        for (final review in reviews.take(_shown))
+          Padding(
+            padding: const EdgeInsets.only(top: AmansiSpacing.s),
+            child: ReviewCard(review: review, now: now),
+          ),
+      ],
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/restaurant/data/option_dto.dart';
@@ -132,5 +133,22 @@ void main() {
     );
 
     expect(tester.getBottomLeft(find.text('Add')).dy, lessThan(640));
+  });
+
+  testWidgets('the page is plain: no section sits in a card', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        ItemSheetBody(
+          product: buildProduct(optionGroups: [buildSizeGroup()]),
+          actionLabel: (l10n, total) => total,
+          onSubmit: (_, _) async => const ItemSubmission.added(),
+          otherProducts: [buildProduct()],
+        ),
+      ),
+    );
+
+    expect(find.byType(OptionGroupChips), findsOneWidget);
+    expect(find.byType(MoreFromVendorRow), findsOneWidget);
+    expect(find.byType(AmansiSectionCard), findsNothing);
   });
 }

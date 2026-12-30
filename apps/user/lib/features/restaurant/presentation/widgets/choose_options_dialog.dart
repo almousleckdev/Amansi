@@ -23,6 +23,8 @@ class ChooseOptionsDialog extends StatefulWidget {
 
 class _ChooseOptionsDialogState extends State<ChooseOptionsDialog> with ItemOrderState {
   static const _photoSize = 64.0;
+  static const _shortScreen = 500.0;
+  static const _largestShareOfScreen = 0.8;
 
   @override
   MenuProductDto get product => widget.product;
@@ -66,35 +68,54 @@ class _ChooseOptionsDialogState extends State<ChooseOptionsDialog> with ItemOrde
     ),
   );
 
+  Widget _chosen(AppLocalizations l10n, List<String> names) => Container(
+    color: AmansiColors.surfaceMuted,
+    padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: AmansiSpacing.s),
+    child: Text(
+      l10n.chosenOptionsLabel(names.join(', ')),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final localeName = Localizations.localeOf(context).languageCode;
     final chosen = selection.selectedOptionNames;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _header(l10n, localeName),
-        Flexible(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.s, AmansiSpacing.m, AmansiSpacing.m),
-            child: Column(spacing: AmansiSpacing.l, children: optionGroups(localeName)),
-          ),
-        ),
-        if (chosen.isNotEmpty)
-          Container(
-            color: AmansiColors.surfaceMuted,
-            padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: AmansiSpacing.s),
-            child: Text(
-              l10n.chosenOptionsLabel(chosen.join(', ')),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted),
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final isShort = screenHeight < MediaQuery.textScalerOf(context).scale(_shortScreen);
+    final header = _header(l10n, localeName);
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: isShort ? screenHeight : screenHeight * _largestShareOfScreen),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!isShort) header,
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  if (isShort) header,
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AmansiSpacing.m,
+                      AmansiSpacing.s,
+                      AmansiSpacing.m,
+                      AmansiSpacing.m,
+                    ),
+                    child: Column(spacing: AmansiSpacing.l, children: optionGroups(localeName)),
+                  ),
+                ],
+              ),
             ),
           ),
-        orderBar(l10n.addToCartAction(selection.total.format(localeName))),
-      ],
+          if (chosen.isNotEmpty && !isShort) _chosen(l10n, chosen),
+          orderBar(l10n.addToCartAction(selection.total.format(localeName))),
+        ],
+      ),
     );
   }
 }

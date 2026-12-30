@@ -938,11 +938,11 @@ abstract class AppLocalizations {
   /// **'Catégories indisponibles. Touchez pour réessayer.'**
   String get categoriesUnavailable;
 
-  /// No description provided for @otherCategoriesTitle.
+  /// No description provided for @specialitiesLabel.
   ///
   /// In fr, this message translates to:
-  /// **'Vous proposez aussi (facultatif)'**
-  String get otherCategoriesTitle;
+  /// **'Que proposez-vous ? Touchez tout ce qui correspond.'**
+  String get specialitiesLabel;
 
   /// No description provided for @typeRestaurant.
   ///
@@ -1019,7 +1019,7 @@ abstract class AppLocalizations {
   /// No description provided for @positionHint.
   ///
   /// In fr, this message translates to:
-  /// **'Position sur la carte'**
+  /// **'Rechercher votre adresse sur la carte'**
   String get positionHint;
 
   /// No description provided for @positionTitle.

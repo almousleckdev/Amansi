@@ -7,8 +7,11 @@ import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalTime;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class StorefrontSeed {
+
+    private static final AtomicInteger STAFF_PHONE_SEQUENCE = new AtomicInteger();
 
     private final JdbcTemplate jdbc;
 
@@ -309,7 +312,7 @@ public class StorefrontSeed {
                 (id, business_id, phone_number, role, location_scope_type, created_at, active,
                  must_change_password, removed)
             values (?, ?, ?, ?, 'ALL', now(), true, false, false)
-            """, id, businessId, "+2237" + Math.abs(id.getMostSignificantBits() % 10_000_000), role);
+            """, id, businessId, "+22399" + String.format("%06d", STAFF_PHONE_SEQUENCE.incrementAndGet()), role);
         return id;
     }
 

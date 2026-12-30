@@ -64,7 +64,7 @@ void main() {
     await choose(tester, "Type d'établissement", 'Restaurant');
     await tester.tap(find.text('Pizza'));
     await write(tester, "Nom de l'établissement (ex. Badalabougou)", 'Badalabougou');
-    await choose(tester, 'Position sur la carte', 'Utiliser cette position');
+    await choose(tester, 'Rechercher votre adresse sur la carte', 'Utiliser cette position');
     await write(tester, 'Rue, porte ou point de repère', 'Rue 12, porte 4');
     await write(tester, 'Ville', 'Bamako');
     await write(tester, 'Région', 'Bamako');
@@ -206,9 +206,37 @@ void main() {
     app.registration.categoriesFailure = null;
     await tester.tap(find.text('Catégorie principale'));
     await tester.pumpAndSettle();
+    await choose(tester, "Type d'établissement", 'Autre');
     await choose(tester, 'Catégorie principale', 'Boissons');
 
     expect(find.text('Boissons'), findsOneWidget);
+  });
+
+  testWidgets('a type that leaves no doubt asks what is sold, not for a category', (tester) async {
+    await openForm(tester);
+    expect(find.text('Catégorie principale'), findsNothing);
+
+    await choose(tester, "Type d'établissement", 'Restaurant');
+
+    expect(find.text('Catégorie principale'), findsNothing);
+    expect(find.text('Repas'), findsNothing);
+    expect(find.text('Que proposez-vous ? Touchez tout ce qui correspond.'), findsOneWidget);
+    expect(find.widgetWithText(AmansiFilterChip, 'Pizza'), findsOneWidget);
+  });
+
+  testWidgets('searching a place gives the position, the street and the city', (tester) async {
+    await openForm(tester);
+    await tester.tap(find.text('Rechercher votre adresse sur la carte'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Badala');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Badalabougou, Bamako'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Position choisie'), findsOneWidget);
+    expect(find.text('Rue 12, Badalabougou'), findsOneWidget);
+    expect(find.text('Bamako'), findsOneWidget);
   });
 
   testWidgets('a day can be closed and all days closed holds the form back', (tester) async {
