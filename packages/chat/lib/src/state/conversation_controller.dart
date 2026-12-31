@@ -34,6 +34,8 @@ class ConversationController extends AutoDisposeFamilyAsyncNotifier<Conversation
 
   @override
   Future<ConversationState> build(String arg) async {
+    _disposed = false;
+    _readUpTo = 0;
     final socket = ref.read(chatSocketProvider);
     final subscriptions = [
       socket.events.where((event) => event.conversationId == arg).listen(_onEvent),

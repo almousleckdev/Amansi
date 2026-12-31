@@ -12,9 +12,11 @@ import 'chat_socket_provider.dart';
 
 class ChatListController extends AutoDisposeAsyncNotifier<List<ChatConversation>> {
   bool _disposed = false;
+  int _chatsRead = 0;
 
   @override
   Future<List<ChatConversation>> build() async {
+    _disposed = false;
     final socket = ref.read(chatSocketProvider);
     final subscriptions = [
       socket.events.listen(_onEvent),
@@ -30,8 +32,11 @@ class ChatListController extends AutoDisposeAsyncNotifier<List<ChatConversation>
   }
 
   Future<void> refresh() async {
+    final chatsRead = _chatsRead;
     final fresh = await AsyncValue.guard(() => ref.read(chatApiProvider).conversations());
-    if (!_disposed && fresh.hasValue) state = fresh;
+    if (_disposed || !fresh.hasValue) return;
+    if (chatsRead != _chatsRead) return refresh();
+    state = fresh;
   }
 
   Future<void> delete(String conversationId) async {
@@ -50,6 +55,7 @@ class ChatListController extends AutoDisposeAsyncNotifier<List<ChatConversation>
   }
 
   void markRead(String conversationId) {
+    _chatsRead++;
     _update(conversationId, (conversation) => conversation.copyWith(unreadCount: 0));
   }
 

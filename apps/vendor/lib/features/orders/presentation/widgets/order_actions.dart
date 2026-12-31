@@ -68,6 +68,7 @@ class _OrderActionsState extends ConsumerState<OrderActions> {
         ],
       ),
       OrderStatus.accepted => Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ActionButton(

@@ -7,6 +7,7 @@ import 'package:vendor_app/features/account/data/vendor_account.dart';
 import 'package:vendor_app/features/orders/data/order_status.dart';
 import 'package:vendor_app/features/orders/presentation/screens/accept_order_screen.dart';
 import 'package:vendor_app/features/orders/presentation/screens/order_details_screen.dart';
+import 'package:vendor_app/features/orders/presentation/widgets/order_status_card.dart';
 import 'package:vendor_app/features/sign_in/presentation/phone_sign_in_screen.dart';
 
 import '../../support/test_orders.dart';
@@ -160,6 +161,18 @@ void main() {
     expect(find.widgetWithText(AmansiButton, 'Commande prête'), findsOneWidget);
     await tester.pumpAndSettle();
   });
+
+  testWidgets('the order stays readable above its buttons', (tester) async {
+    app.orders.orders = [testOrder('K7PD', status: OrderStatus.accepted)];
+    await app.open(tester);
+    await openTab(tester, 'En cuisine 1');
+    await tester.tap(find.text('K7PD'));
+    await tester.pumpAndSettle();
+
+    final start = tester.getRect(find.widgetWithText(AmansiButton, 'Commencer la préparation').last);
+    expect(start.top, greaterThan(tester.getSize(find.byType(OrderDetailsScreen)).height / 2));
+    expect(find.byType(OrderStatusCard).hitTestable(), findsOneWidget);
+  }, variant: phones);
 
   testWidgets('a person who may only look has no buttons', (tester) async {
     app.account.account = const VendorAccount(staffId: 'awa', businessName: 'Chez Awa', status: BusinessStatus.active);
