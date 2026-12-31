@@ -59,7 +59,7 @@ void main() {
     expect(find.text('Rue 12, ACI 2000, Bamako'), findsOneWidget);
     expect(find.text('En ligne'), findsOneWidget);
     expect(find.text('Hors ligne'), findsOneWidget);
-    expect(find.text('20 par heure'), findsOneWidget);
+    expect(find.text('20 en même temps'), findsOneWidget);
     expect(find.text('Pas de réservation'), findsOneWidget);
   }, variant: bothPlatforms);
 
@@ -128,7 +128,7 @@ void main() {
     await tap(tester, 'Enregistrer');
 
     expect(app.locations.changes, ['seats 40 badalabougou']);
-    expect(find.text('40 par heure'), findsOneWidget);
+    expect(find.text('40 en même temps'), findsOneWidget);
     await letMessageGo(tester);
   }, variant: bothPlatforms);
 

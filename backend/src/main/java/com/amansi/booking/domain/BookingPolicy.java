@@ -4,7 +4,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 
-public record BookingPolicy(Duration minLead, Duration maxLead, int maxPartySize) {
+public record BookingPolicy(Duration minLead, Duration maxLead, int maxPartySize, Duration visit) {
 
     public void requireBookable(Instant now, Instant startsAt, int partySize, ZoneId zone) {
         requirePartySize(partySize);

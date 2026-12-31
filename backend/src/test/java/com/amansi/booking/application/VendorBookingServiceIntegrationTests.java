@@ -148,12 +148,49 @@ class VendorBookingServiceIntegrationTests extends PostgresIntegrationTest {
     }
 
     @Test
-    void anotherSlotStillHasRoom() {
+    void theSeatsAreFreeAgainWhenTheVisitEnds() {
         var evening = request(locationA, 19, 8);
-        var later = request(locationA, 20, 8);
+        var later = request(locationA, 21, 8);
         owner(businessA, () -> vendor.accept(evening.id()));
 
         assertThat(owner(businessA, () -> vendor.accept(later.id())).status()).isEqualTo(BookingStatus.ACCEPTED);
+    }
+
+    @Test
+    void theSeatsOfAVisitStayTakenUntilItEnds() {
+        var evening = request(locationA, 19, 8);
+        owner(businessA, () -> vendor.accept(evening.id()));
+
+        assertThatThrownBy(() -> request(locationA, 20, 8))
+            .isInstanceOf(DomainException.class)
+            .extracting(error -> ((DomainException) error).code()).isEqualTo("BOOKING_SLOT_FULL");
+        assertThatThrownBy(() -> request(locationA, 18, 8))
+            .isInstanceOf(DomainException.class)
+            .extracting(error -> ((DomainException) error).code()).isEqualTo("BOOKING_SLOT_FULL");
+        assertThat(request(locationA, 20, 2).status()).isEqualTo(BookingStatus.PENDING);
+    }
+
+    @Test
+    void acceptingIsRefusedWhenAnEarlierVisitStillHoldsTheSeats() {
+        var evening = request(locationA, 19, 8);
+        var overlapping = request(locationA, 20, 8);
+        owner(businessA, () -> vendor.accept(evening.id()));
+
+        assertThatThrownBy(() -> owner(businessA, () -> vendor.accept(overlapping.id())))
+            .isInstanceOf(DomainException.class)
+            .extracting(error -> ((DomainException) error).code()).isEqualTo("BOOKING_SLOT_FULL");
+        assertThat(seed.bookingStatus(overlapping.id())).isEqualTo("PENDING");
+    }
+
+    @Test
+    void visitsThatFollowEachOtherDoNotAddUp() {
+        var early = request(locationA, 17, 6);
+        var late = request(locationA, 19, 6);
+        var between = request(locationA, 18, 4);
+        owner(businessA, () -> vendor.accept(early.id()));
+        owner(businessA, () -> vendor.accept(late.id()));
+
+        assertThat(owner(businessA, () -> vendor.accept(between.id())).status()).isEqualTo(BookingStatus.ACCEPTED);
     }
 
     @Test
@@ -168,9 +205,16 @@ class VendorBookingServiceIntegrationTests extends PostgresIntegrationTest {
     }
 
     @Test
-    void twoRestaurantsOwnersAcceptingTheLastSeatsAtTheSameTimeOnlyOneWins() throws Exception {
-        var first = request(locationA, 19, 6);
-        var second = request(locationA, 19, 6);
+    void twoAcceptancesForTheSameTimeAtTheSameMomentOnlyOneWins() throws Exception {
+        assertOnlyOneIsAccepted(request(locationA, 19, 6), request(locationA, 19, 6));
+    }
+
+    @Test
+    void twoAcceptancesForOverlappingVisitsAtTheSameMomentOnlyOneWins() throws Exception {
+        assertOnlyOneIsAccepted(request(locationA, 19, 6), request(locationA, 20, 6));
+    }
+
+    private void assertOnlyOneIsAccepted(Booking first, Booking second) throws Exception {
         var pool = Executors.newFixedThreadPool(2);
         var ready = new CountDownLatch(2);
         var go = new CountDownLatch(1);

@@ -1,13 +1,10 @@
 package com.amansi.booking.domain;
 
-import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 
 public record BookingSlot(Instant start) {
-
-    private static final Duration LENGTH = Duration.ofHours(1);
 
     public static BookingSlot starting(Instant start, ZoneId zone) {
         if (!isSlotStart(start, zone)) {
@@ -22,9 +19,5 @@ public record BookingSlot(Instant start) {
 
     public static boolean isSlotStart(Instant moment, ZoneId zone) {
         return moment.atZone(zone).truncatedTo(ChronoUnit.HOURS).toInstant().equals(moment);
-    }
-
-    public Instant end() {
-        return start.plus(LENGTH);
     }
 }

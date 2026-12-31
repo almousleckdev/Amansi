@@ -759,10 +759,11 @@ Scope: a targeted follow-up audit, requested by the Project Owner on 2026-12-23,
 
 ### BOOK-001 — An accepted booking only blocks its first hour
 
-- **Severity:** Medium. **Status:** Open. Found 2026-12-31 by reading the code; not reproduced by a test yet.
-- **Evidence:** `BookingCapacityReaderImpl.acceptedGuestsBySlot` counts the guests of the slot in which a booking starts, and `BookingSlot` lasts one hour. Nothing stores how long a table is kept.
+- **Severity:** Medium. **Status:** resolved in the working tree on 2026-12-31, not released. Evidence: four integration tests failed on the old code and pass now (`theSeatsOfAVisitStayTakenUntilItEnds`, `acceptingIsRefusedWhenAnEarlierVisitStillHoldsTheSeats`, `twoAcceptancesForOverlappingVisitsAtTheSameMomentOnlyOneWins`, `aVisitTakesItsSeatsFromEveryStartItOverlaps`), plus `SeatOccupancyTests`. Whole server suite on the final code: 2832 tests, 0 failures, 0 skipped.
+- **Evidence (before the fix):** `BookingCapacityReaderImpl.acceptedGuestsBySlot` counted the guests of the slot in which a booking starts, and `BookingSlot` lasted one hour. Nothing stored how long a table is kept, and accepting locked one hour only.
 - **Impact:** a restaurant that is full from 19:00 is offered as free at 20:00, so two groups can be promised the same seats.
-- **Fix:** step 3.1 of `docs/superpowers/specs/2026-12-31-table-bookings-design.md`, awaiting the Project Owner's review.
+- **Fix:** `duration_minutes` on the booking (V107), `SeatOccupancy` counts the guests present at the same moment, and accepting locks the location.
+- **Left open:** bookings accepted before the release for overlapping times stay accepted, so a restaurant may already be overbooked.
 
 ### CHAT-002 — Unread numbers stayed after the messages were read
 - **Severity:** Low. **Confidence:** High (reproduced by tests).

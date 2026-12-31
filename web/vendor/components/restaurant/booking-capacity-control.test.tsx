@@ -39,7 +39,7 @@ function renderControl(capacity: number, canManage = true) {
 describe("capacity helpers", () => {
   it("describes whether the location takes bookings", () => {
     expect(describeBookingCapacity(0)).toBe("Not taking table bookings");
-    expect(describeBookingCapacity(40)).toBe("Seats 40 guests per hour for bookings");
+    expect(describeBookingCapacity(40)).toBe("Seats 40 booked guests at the same time");
   });
 
   it.each(["0", "1", "40", "500"])("accepts %s", (value) => expect(isValidCapacity(value)).toBe(true));
@@ -56,7 +56,7 @@ describe("BookingCapacityControl", () => {
   it("shows only a description to someone who cannot manage locations", () => {
     renderControl(40, false);
 
-    expect(screen.getByText("Seats 40 guests per hour for bookings")).toBeInTheDocument();
+    expect(screen.getByText("Seats 40 booked guests at the same time")).toBeInTheDocument();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 

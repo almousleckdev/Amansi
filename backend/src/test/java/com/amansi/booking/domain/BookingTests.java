@@ -18,6 +18,7 @@ class BookingTests {
 
     private static final Instant NOW = Instant.parse("2026-10-04T10:00:00Z");
     private static final Instant STARTS_AT = Instant.parse("2026-10-10T19:00:00Z");
+    private static final Duration VISIT = Duration.ofHours(2);
     private static final PhoneNumber PHONE = PhoneNumber.of("+22370000001");
 
     private static Money xof(long amount) {
@@ -30,8 +31,8 @@ class BookingTests {
 
     private static Booking request(int partySize, String note, List<BookingItem> items) {
         return Booking.request(
-            UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "ACI 2000", "Chez Fatou", STARTS_AT, partySize,
-            Occasion.BIRTHDAY, note, PHONE, items, NOW);
+            UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "ACI 2000", "Chez Fatou", STARTS_AT, VISIT,
+            partySize, Occasion.BIRTHDAY, note, PHONE, items, NOW);
     }
 
     private static Booking pending() {
@@ -202,7 +203,8 @@ class BookingTests {
     }
 
     private static void revise(Booking booking, Instant now, Instant startsAt, int partySize, String note, List<BookingItem> items) {
-        booking.revise(now, startsAt, partySize, Occasion.ANNIVERSARY, note, PhoneNumber.of("+22370000002"), items);
+        booking.revise(
+            now, startsAt, VISIT, partySize, Occasion.ANNIVERSARY, note, PhoneNumber.of("+22370000002"), items);
     }
 
     @Test
@@ -301,8 +303,22 @@ class BookingTests {
     }
 
     @Test
-    void theSlotIsTheHourTheBookingStartsIn() {
-        assertThat(pending().slot(java.time.ZoneId.of("Africa/Bamako")).start()).isEqualTo(STARTS_AT);
+    void aBookingEndsWhenItsVisitIsOver() {
+        assertThat(pending().endsAt()).isEqualTo(Instant.parse("2026-10-10T21:00:00Z"));
+    }
+
+    @Test
+    void aVisitLastsOneToFourHours() {
+        assertThatThrownBy(() -> requestLasting(Duration.ofMinutes(59))).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> requestLasting(Duration.ofMinutes(241))).isInstanceOf(IllegalArgumentException.class);
+        assertThat(requestLasting(Duration.ofHours(1)).visit()).isEqualTo(Duration.ofHours(1));
+        assertThat(requestLasting(Duration.ofHours(4)).visit()).isEqualTo(Duration.ofHours(4));
+    }
+
+    private static Booking requestLasting(Duration visit) {
+        return Booking.request(
+            UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "ACI 2000", "Chez Fatou", STARTS_AT, visit, 4,
+            Occasion.DINNER, null, PHONE, List.of(), NOW);
     }
 
     @Test

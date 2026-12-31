@@ -68,10 +68,10 @@ public class VendorBookingService {
     @RequiresVendorPermission(VendorPermission.BOOKING_UPDATE)
     public Booking accept(UUID bookingId) {
         return apply(bookingId, booking -> {
-            var slot = booking.slot(BookingLocationQueryService.operatingZone());
-            repository.lockSlot(booking.locationId(), slot);
-            var accepted = capacity.acceptedGuests(booking.locationId(), slot, null);
-            if (accepted + booking.partySize() > locations.capacityOfOwnLocation(booking.locationId())) {
+            repository.lockLocation(booking.locationId());
+            var guests = capacity.occupancyBetween(booking.locationId(), booking.startsAt(), booking.endsAt(), null)
+                .mostGuestsBetween(booking.startsAt(), booking.endsAt());
+            if (guests + booking.partySize() > locations.capacityOfOwnLocation(booking.locationId())) {
                 throw new BookingRuleViolation(
                     BookingRuleViolationReason.SLOT_FULL, "accepting this booking would exceed the seats for that time slot");
             }

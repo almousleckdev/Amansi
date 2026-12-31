@@ -1055,7 +1055,7 @@
   "addressSavedMessage": "Adresse enregistrée",
   "addressAddedMessage": "Adresse ajoutée. Ouvrez-la pour recevoir des commandes.",
   "bookingSeatsTitle": "Places pour les réservations",
-  "bookingSeatsLabel": "Nombre de personnes par heure",
+  "bookingSeatsLabel": "Nombre de personnes en même temps",
   "bookingSeatsHint": "Mettez 0 pour ne pas prendre de réservations à cette adresse.",
   "bookingSeatsTooMany": "{most} personnes au maximum",
   "@bookingSeatsTooMany": {
@@ -1065,8 +1065,8 @@
       }
     }
   },
-  "bookingSeatsPerHour": "{count} par heure",
-  "@bookingSeatsPerHour": {
+  "bookingSeatsAtOnce": "{count} en même temps",
+  "@bookingSeatsAtOnce": {
     "placeholders": {
       "count": {
         "type": "int"

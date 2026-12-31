@@ -4,7 +4,6 @@ import com.amansi.booking.domain.Booking;
 import com.amansi.booking.domain.BookingItem;
 import com.amansi.booking.domain.ChosenOption;
 import com.amansi.booking.domain.BookingRepository;
-import com.amansi.booking.domain.BookingSlot;
 import com.amansi.booking.domain.BookingStatus;
 import com.amansi.booking.domain.Occasion;
 import com.amansi.booking.domain.VendorBookingView;
@@ -22,6 +21,7 @@ import org.springframework.stereotype.Repository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -36,7 +36,8 @@ import java.util.UUID;
 class BookingRepositoryImpl implements BookingRepository {
 
     private static final String SELECT = """
-        select id, customer_id, business_id, location_id, business_display_name, location_name, starts_at, party_size,
+        select id, customer_id, business_id, location_id, business_display_name, location_name, starts_at,
+               duration_minutes, party_size,
                occasion, note, contact_phone, status, reason, responded_at, hidden_by_customer, created_at,
                updated_at
         from booking.booking
@@ -56,13 +57,13 @@ class BookingRepositoryImpl implements BookingRepository {
             """
             insert into booking.booking
                 (id, customer_id, business_id, location_id, business_display_name, location_name, starts_at,
-                 slot_start, party_size, occasion, note, contact_phone, status, reason, responded_at, created_at,
-                 updated_at)
-            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 slot_start, duration_minutes, party_size, occasion, note, contact_phone, status, reason, responded_at,
+                 created_at, updated_at)
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             booking.id(), booking.customerId(), booking.businessId(), booking.locationId(),
             booking.businessDisplayName(), booking.locationName(), Timestamp.from(booking.startsAt()),
-            Timestamp.from(slotStart), booking.partySize(), booking.occasion().name(), booking.note(),
+            Timestamp.from(slotStart), booking.visit().toMinutes(), booking.partySize(), booking.occasion().name(), booking.note(),
             booking.contactPhone().value(), booking.status().name(), booking.reason(), timestampOf(booking.respondedAt()),
             Timestamp.from(booking.createdAt()), Timestamp.from(booking.updatedAt()));
         var position = 0;
@@ -117,12 +118,12 @@ class BookingRepositoryImpl implements BookingRepository {
         var changed = jdbc.update(
             """
             update booking.booking
-            set starts_at = ?, slot_start = ?, party_size = ?, occasion = ?, note = ?, contact_phone = ?, status = ?,
-                reason = ?, responded_at = ?, updated_at = ?
+            set starts_at = ?, slot_start = ?, duration_minutes = ?, party_size = ?, occasion = ?, note = ?,
+                contact_phone = ?, status = ?, reason = ?, responded_at = ?, updated_at = ?
             where id = ? and status = ?
             """,
-            Timestamp.from(booking.startsAt()), Timestamp.from(slotStart), booking.partySize(),
-            booking.occasion().name(), booking.note(), booking.contactPhone().value(), booking.status().name(),
+            Timestamp.from(booking.startsAt()), Timestamp.from(slotStart), booking.visit().toMinutes(),
+            booking.partySize(), booking.occasion().name(), booking.note(), booking.contactPhone().value(), booking.status().name(),
             booking.reason(), timestampOf(booking.respondedAt()), Timestamp.from(booking.updatedAt()), booking.id(),
             previousStatus.name()) == 1;
         if (!changed) {
@@ -182,10 +183,10 @@ class BookingRepositoryImpl implements BookingRepository {
     }
 
     @Override
-    public void lockSlot(UUID locationId, BookingSlot slot) {
+    public void lockLocation(UUID locationId) {
         jdbc.queryForObject(
             "select pg_advisory_xact_lock(hashtextextended(?, 0))::text", String.class,
-            locationId + "@" + slot.start());
+            "booking@" + locationId);
     }
 
     private static String predicateOf(VendorBookingView view) {
@@ -248,7 +249,7 @@ class BookingRepositoryImpl implements BookingRepository {
         return new BookingRow(
             (UUID) rs.getObject("id"), (UUID) rs.getObject("customer_id"), (UUID) rs.getObject("business_id"),
             (UUID) rs.getObject("location_id"), rs.getString("business_display_name"), rs.getString("location_name"),
-            rs.getTimestamp("starts_at").toInstant(), rs.getInt("party_size"),
+            rs.getTimestamp("starts_at").toInstant(), Duration.ofMinutes(rs.getInt("duration_minutes")), rs.getInt("party_size"),
             Occasion.valueOf(rs.getString("occasion")), rs.getString("note"),
             PhoneNumber.of(rs.getString("contact_phone")), BookingStatus.valueOf(rs.getString("status")),
             rs.getString("reason"), responded == null ? null : responded.toInstant(), rs.getBoolean("hidden_by_customer"),
@@ -258,7 +259,7 @@ class BookingRepositoryImpl implements BookingRepository {
     private static Booking toBooking(BookingRow row, List<BookingItem> items) {
         return Booking.reconstitute(
             row.id(), row.customerId(), row.businessId(), row.locationId(), row.locationName(),
-            row.businessDisplayName(), row.startsAt(), row.partySize(), row.occasion(), row.note(), row.contactPhone(),
+            row.businessDisplayName(), row.startsAt(), row.visit(), row.partySize(), row.occasion(), row.note(), row.contactPhone(),
             items, row.status(), row.reason(), row.respondedAt(), row.hiddenByCustomer(), row.createdAt(), row.updatedAt());
     }
 

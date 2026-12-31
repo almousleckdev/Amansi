@@ -13,7 +13,7 @@ class BookingPolicyTests {
 
     private static final ZoneId BAMAKO = ZoneId.of("Africa/Bamako");
     private static final Instant NOW = Instant.parse("2026-10-04T10:00:00Z");
-    private static final BookingPolicy POLICY = new BookingPolicy(Duration.ofHours(2), Duration.ofDays(60), 20);
+    private static final BookingPolicy POLICY = new BookingPolicy(Duration.ofHours(2), Duration.ofDays(60), 20, Duration.ofHours(2));
 
     private static void check(Instant startsAt, int partySize) {
         POLICY.requireBookable(NOW, startsAt, partySize, BAMAKO);

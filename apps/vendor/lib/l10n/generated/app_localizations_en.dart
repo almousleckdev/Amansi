@@ -1796,7 +1796,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingSeatsTitle => 'Places for bookings';
 
   @override
-  String get bookingSeatsLabel => 'Number of guests per hour';
+  String get bookingSeatsLabel => 'Number of guests at the same time';
 
   @override
   String get bookingSeatsHint => 'Enter 0 to take no bookings at this address.';
@@ -1807,8 +1807,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String bookingSeatsPerHour(int count) {
-    return '$count per hour';
+  String bookingSeatsAtOnce(int count) {
+    return '$count at a time';
   }
 
   @override

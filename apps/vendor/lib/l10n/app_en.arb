@@ -923,7 +923,7 @@
   "addressSavedMessage": "Address saved",
   "addressAddedMessage": "Address added. Open it to receive orders.",
   "bookingSeatsTitle": "Places for bookings",
-  "bookingSeatsLabel": "Number of guests per hour",
+  "bookingSeatsLabel": "Number of guests at the same time",
   "bookingSeatsHint": "Enter 0 to take no bookings at this address.",
   "bookingSeatsTooMany": "{most} guests at most",
   "@bookingSeatsTooMany": {
@@ -933,8 +933,8 @@
       }
     }
   },
-  "bookingSeatsPerHour": "{count} per hour",
-  "@bookingSeatsPerHour": {
+  "bookingSeatsAtOnce": "{count} at a time",
+  "@bookingSeatsAtOnce": {
     "placeholders": {
       "count": {
         "type": "int"

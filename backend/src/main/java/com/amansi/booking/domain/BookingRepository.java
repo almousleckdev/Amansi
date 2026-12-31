@@ -25,5 +25,5 @@ public interface BookingRepository {
 
     Map<VendorBookingView, Long> countsForBusiness(Instant now);
 
-    void lockSlot(UUID locationId, BookingSlot slot);
+    void lockLocation(UUID locationId);
 }
