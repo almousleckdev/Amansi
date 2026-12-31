@@ -1,12 +1,14 @@
 import type { BookingAction } from "./booking-action";
 import type { BookingStatus } from "./booking-status";
-import type { BookingView } from "./booking-view";
+import type { BookingTab } from "./booking-tab";
 import type { Occasion } from "./occasion";
+import type { VendorBooking } from "./vendor-booking";
 
-export const BOOKING_VIEWS: BookingView[] = ["REQUESTS", "UPCOMING", "HISTORY"];
+export const BOOKING_TABS: BookingTab[] = ["REQUESTS", "AGENDA", "UPCOMING", "HISTORY"];
 
-export const BOOKING_VIEW_LABELS: Record<BookingView, string> = {
+export const BOOKING_TAB_LABELS: Record<BookingTab, string> = {
   REQUESTS: "Requests",
+  AGENDA: "Day agenda",
   UPCOMING: "Upcoming",
   HISTORY: "History",
 };
@@ -45,14 +47,34 @@ export function bookingStatusVariant(status: BookingStatus): "default" | "second
   }
 }
 
-export function availableActions(status: BookingStatus): BookingAction[] {
-  switch (status) {
+function isStillToCome(booking: VendorBooking, now: Date): boolean {
+  return new Date(booking.startsAt) > now;
+}
+
+export function availableActions(booking: VendorBooking, now: Date): BookingAction[] {
+  if (!isStillToCome(booking, now) || booking.attendance !== null) {
+    return [];
+  }
+  switch (booking.status) {
     case "PENDING":
       return ["accept", "decline"];
     case "ACCEPTED":
       return ["cancel"];
     default:
       return [];
+  }
+}
+
+export function mayChangeTables(booking: VendorBooking, now: Date): boolean {
+  switch (booking.status) {
+    case "PENDING":
+      return isStillToCome(booking, now);
+    case "ACCEPTED": {
+      const keepsItsTable = booking.attendance !== "NO_SHOW" && booking.leftAt === null;
+      return isStillToCome(booking, now) || (keepsItsTable && booking.attendanceActions.length > 0);
+    }
+    default:
+      return false;
   }
 }
 

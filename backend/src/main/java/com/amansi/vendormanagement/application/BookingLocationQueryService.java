@@ -45,6 +45,16 @@ public class BookingLocationQueryService {
     @Transactional(readOnly = true)
     @StorefrontRead
     public Optional<BookableLocation> find(UUID locationId) {
+        return read(locationId);
+    }
+
+    @Transactional(readOnly = true)
+    @TenantScoped
+    public Optional<BookableLocation> findOwn(UUID locationId) {
+        return read(locationId);
+    }
+
+    private Optional<BookableLocation> read(UUID locationId) {
         return reader.findById(locationId, null)
             .map(snapshot -> BookableLocation.of(
                 snapshot, settings.findByLocation(snapshot.id()), tables.findByLocation(snapshot.id())));

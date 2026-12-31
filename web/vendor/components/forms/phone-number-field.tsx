@@ -1,16 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-
-const MALI_COUNTRY_CODE = "+223";
-const MALI_LOCAL_NUMBER_LENGTH = 8;
-
-function toLocalDigits(fullValue: string): string {
-  const digitsOnly = fullValue.startsWith(MALI_COUNTRY_CODE)
-    ? fullValue.slice(MALI_COUNTRY_CODE.length)
-    : fullValue.replace(/^\+/, "");
-  return digitsOnly.replace(/\D/g, "");
-}
+import { MALI_COUNTRY_CODE, MALI_LOCAL_NUMBER_LENGTH, toLocalDigits } from "@/lib/validation/mali-phone";
 
 type PhoneNumberFieldProps = {
   id: string;

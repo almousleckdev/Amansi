@@ -7,6 +7,7 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/order_progress/current_bookings_provider.dart';
 import '../core/order_progress/order_progress_watcher.dart';
 import '../core/push/customer_push_reactions.dart';
 import '../core/push/push_preference.dart';
@@ -46,6 +47,7 @@ class _AppShellState extends ConsumerState<AppShell> with PeriodicRefresh<AppShe
     unawaited(ref.read(currentDeviceLocationProvider.notifier).refresh());
     ref.invalidate(nearbyStorefrontListProvider);
     ref.invalidate(activeOrderIdProvider);
+    ref.invalidate(currentBookingsProvider);
     ref.invalidate(unreadCountProvider);
     ref.invalidate(orderHistoryProvider);
   }

@@ -6,13 +6,13 @@ import '../data/vendor_booking.dart';
 
 extension AttendanceWords on VendorBooking {
   String attendanceLabel(AppLocalizations l10n) => switch (attendance) {
-    null => l10n.guestExpected,
+    null => booking.confirmedByCustomer ? l10n.guestConfirmed : l10n.guestExpected,
     Attendance.arrived => leftAt == null ? l10n.guestArrived : l10n.guestLeft,
     Attendance.noShow => l10n.guestDidNotCome,
   };
 
   AmansiStatusTone get attendanceTone => switch (attendance) {
-    null => AmansiStatusTone.neutral,
+    null => booking.confirmedByCustomer ? AmansiStatusTone.positive : AmansiStatusTone.neutral,
     Attendance.arrived => leftAt == null ? AmansiStatusTone.positive : AmansiStatusTone.neutral,
     Attendance.noShow => AmansiStatusTone.negative,
   };

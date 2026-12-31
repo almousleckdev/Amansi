@@ -9,6 +9,7 @@ class BookingCard extends StatelessWidget {
     super.key,
     required this.booking,
     required this.now,
+    this.onConfirm,
     required this.onChange,
     required this.onCancel,
     required this.onDelete,
@@ -16,7 +17,8 @@ class BookingCard extends StatelessWidget {
 
   final BookingDto booking;
   final DateTime now;
-  final VoidCallback onChange;
+  final VoidCallback? onConfirm;
+  final VoidCallback? onChange;
   final VoidCallback onCancel;
   final VoidCallback onDelete;
 
@@ -30,6 +32,14 @@ class BookingCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           BookingSummary(booking: booking),
+          if (booking.confirmedByCustomer && _canChange) ...[
+            const SizedBox(height: AmansiSpacing.s),
+            Text(l10n.bookingComingConfirmed, style: const TextStyle(color: AmansiColors.success, fontSize: 13)),
+          ],
+          if (onConfirm != null && booking.canBeConfirmedAt(now)) ...[
+            const SizedBox(height: AmansiSpacing.m),
+            AmansiButton(label: l10n.bookingComingAction, onPressed: onConfirm),
+          ],
           if (!_canChange) ...[
             const SizedBox(height: AmansiSpacing.s),
             const AmansiDivider(),

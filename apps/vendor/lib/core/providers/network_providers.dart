@@ -52,6 +52,8 @@ final apiClientProvider = Provider<ApiClient>((ref) {
   return client;
 });
 
+final requestIdGeneratorProvider = Provider<RequestIdGenerator>((ref) => RequestIdGenerator());
+
 final vendorAuthRepositoryProvider = Provider<VendorAuthRepository>(
   (ref) => ApiVendorAuthRepository(ref.watch(apiClientProvider)),
 );

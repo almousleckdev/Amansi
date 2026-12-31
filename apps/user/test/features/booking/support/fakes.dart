@@ -1,6 +1,5 @@
 import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
-import 'package:user_app/features/booking/data/slot_dto.dart';
 import 'package:user_app/features/booking/data/booking_repository.dart';
 import 'package:user_app/features/booking/data/booking_details.dart';
 import 'package:user_app/features/booking/data/new_booking_request.dart';
@@ -16,6 +15,7 @@ BookingDto buildBooking({
   int partySize = 4,
   Occasion occasion = Occasion.birthday,
   String? note,
+  bool confirmed = false,
   List<BookingItemDto> items = const [],
 }) => BookingDto(
   id: id,
@@ -29,6 +29,7 @@ BookingDto buildBooking({
   contactPhone: '+22370000001',
   status: status,
   reason: reason,
+  confirmedByCustomer: confirmed,
   items: items,
   estimatedTotal: items.isEmpty
       ? const MoneyDto(amountMinorUnits: 0, currency: 'XOF')
@@ -50,6 +51,29 @@ class FakeBookingRepository implements BookingRepository {
   final Map<String, String> cancelled = {};
   final List<String> deleted = [];
   Exception? deleteError;
+  Exception? confirmError;
+  Exception? remindersError;
+  bool reminders = true;
+
+  @override
+  Future<BookingDto> find(String bookingId) async => bookings.firstWhere((booking) => booking.id == bookingId);
+
+  @override
+  Future<BookingDto> confirm(String bookingId) async {
+    if (confirmError != null) throw confirmError!;
+    final confirmed = buildBooking(id: bookingId, status: BookingStatus.accepted, confirmed: true);
+    bookings = [for (final booking in bookings) booking.id == bookingId ? confirmed : booking];
+    return confirmed;
+  }
+
+  @override
+  Future<bool> remindersEnabled() async => reminders;
+
+  @override
+  Future<bool> changeReminders({required bool enabled}) async {
+    if (remindersError != null) throw remindersError!;
+    return reminders = enabled;
+  }
 
   @override
   Future<List<SlotDto>> fetchSlots(String locationId, DateTime day, int partySize, {String? excludingBookingId}) async {

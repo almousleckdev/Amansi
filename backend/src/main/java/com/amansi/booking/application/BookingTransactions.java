@@ -9,8 +9,8 @@ import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
 import org.jspecify.annotations.Nullable;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -61,6 +61,7 @@ public class BookingTransactions {
         }
         events.publishEvent(new BookingRevisedByCustomer(
             booking.businessId(), booking.locationName(), booking.startsAt(), booking.partySize()));
+        events.publishEvent(new BookingProgressed(bookingId));
         return booking;
     }
 
@@ -102,6 +103,23 @@ public class BookingTransactions {
             throw changedMeanwhile();
         }
         events.publishEvent(new BookingCancelledByCustomer(
+            booking.businessId(), booking.locationName(), booking.startsAt(), booking.partySize()));
+        events.publishEvent(new BookingProgressed(bookingId));
+        return booking;
+    }
+
+    @Transactional
+    @CustomerScoped
+    public Booking confirm(UUID bookingId) {
+        var booking = repository.findById(bookingId)
+            .orElseThrow(() -> new ResourceNotFoundException("booking not found"));
+        if (!booking.confirmByCustomer(clock.instant())) {
+            return booking;
+        }
+        if (!repository.update(booking, booking.status())) {
+            throw changedMeanwhile();
+        }
+        events.publishEvent(new BookingConfirmedByCustomer(
             booking.businessId(), booking.locationName(), booking.startsAt(), booking.partySize()));
         return booking;
     }

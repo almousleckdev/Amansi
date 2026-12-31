@@ -80,6 +80,11 @@ public class BookingController {
         return BookingResponse.from(bookings.cancel(bookingId, request.reason()));
     }
 
+    @PostMapping("/bookings/{bookingId}/confirm")
+    public BookingResponse confirm(@PathVariable UUID bookingId) {
+        return BookingResponse.from(bookings.confirm(bookingId));
+    }
+
     private static UUID currentCustomerId() {
         return AuthenticatedActorContext.current().orElseThrow().accountId();
     }

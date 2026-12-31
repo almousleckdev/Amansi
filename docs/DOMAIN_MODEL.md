@@ -783,6 +783,19 @@ Invariants:
 - A `PENDING` request closes 24 hours after it was made (or last changed), or one hour before the booked time: it
   becomes `DECLINED` and marked unanswered. The restaurant is reminded once, after one hour.
 - A customer has at most one non-terminal booking per Location and slot.
+- The restaurant may **add a booking itself** (a call or a walk-in): a name, a Malian phone, no `customer_id`, accepted at
+  once. The limits on customers' requests (bookings switched off, closed days, notice, largest group) do not apply to it;
+  opening hours, the last hour, 60 days ahead and the table or seat rules do. The name and phone are erased 30 days after
+  the booked time. Naddina sends that person nothing.
+- **Reminders** exist for `ACCEPTED` bookings without attendance, in the operating time zone, each claimed once per booking
+  and start time in `booking.booking_reminder`, so several servers never send one twice and a moved booking is reminded
+  again. Customer: the evening before (18:00 to 21:00, only when accepted at least 24 hours ahead), then a lock-screen card
+  from 2 hours before to 30 minutes after. Restaurant: a morning summary per Location (08:00 to 11:00), one hour before,
+  and 15 minutes after the time while no attendance is recorded. A reminder too late to be useful is dropped.
+- The customer may **confirm** an `ACCEPTED` booking before it starts. It is a mark, not a status; a revision clears it.
+  No answer changes nothing: the table is kept.
+- A customer may switch booking reminders off (`booking.reminders_switched_off`, erased with the account). Answers and
+  cancellations by the restaurant are still sent.
 - Pre-ordered items belong to the Business, are active, and satisfy the same option rules as a cart
   line (`ProductSpec`). They are informational: no payment, no order is created.
 - A past booking can no longer be accepted, declined, revised or cancelled.

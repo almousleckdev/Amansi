@@ -5,13 +5,16 @@ import com.amansi.vendormanagement.domain.DiningTable;
 import com.amansi.vendormanagement.domain.OpeningHours;
 import com.amansi.vendormanagement.domain.OperatingZone;
 import com.amansi.vendormanagement.domain.PublicLocationSnapshot;
-import java.time.Duration;
-import java.time.Instant;
-import java.time.ZoneId;
-import java.util.List;
-import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.springframework.modulith.NamedInterface;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @NamedInterface
 public final class BookableLocation {
@@ -86,12 +89,18 @@ public final class BookableLocation {
     }
 
     public boolean welcomesArrivalAt(Instant moment) {
-        if (openingHours == null) {
-            return false;
+        return serviceDayOfArrivalAt(moment).filter(day -> !settings.isClosedOn(day)).isPresent();
+    }
+
+    public boolean isOpenForArrivalAt(Instant moment) {
+        return serviceDayOfArrivalAt(moment).isPresent();
+    }
+
+    private Optional<LocalDate> serviceDayOfArrivalAt(Instant moment) {
+        if (openingHours == null
+                || !openingHours.isOpenAt(moment.plus(LAST_ARRIVAL_BEFORE_CLOSING).minusNanos(1), OperatingZone.MALI)) {
+            return Optional.empty();
         }
-        var staysOpen = openingHours.isOpenAt(moment.plus(LAST_ARRIVAL_BEFORE_CLOSING).minusNanos(1), OperatingZone.MALI);
-        return staysOpen && openingHours.serviceDayAt(moment, OperatingZone.MALI)
-            .filter(day -> !settings.isClosedOn(day))
-            .isPresent();
+        return openingHours.serviceDayAt(moment, OperatingZone.MALI);
     }
 }

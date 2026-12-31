@@ -20,6 +20,7 @@ public record BookingResponse(
     String status,
     @Nullable String reason,
     boolean unanswered,
+    boolean confirmedByCustomer,
     List<BookingItemResponse> items,
     BookingPriceResponse estimatedTotal,
     @Nullable Instant respondedAt,
@@ -30,6 +31,7 @@ public record BookingResponse(
             booking.id(), booking.locationId(), booking.locationName(), booking.businessDisplayName(),
             booking.startsAt(), booking.partySize(), booking.occasion().name(), booking.note(),
             booking.contactPhone().value(), booking.status().name(), booking.reason(), booking.unanswered(),
+            booking.confirmedAt() != null,
             booking.items().stream().map(BookingItemResponse::from).toList(), BookingPriceResponse.of(booking.estimatedTotal()),
             booking.respondedAt(), booking.createdAt());
     }

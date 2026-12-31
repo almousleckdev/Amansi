@@ -2,5 +2,8 @@ export 'src/booking_dto.dart';
 export 'src/booking_item_dto.dart';
 export 'src/booking_status.dart';
 export 'src/booking_summary.dart';
+export 'src/booking_time_slot_chip.dart';
+export 'src/booking_time_slot_grid.dart';
 export 'src/occasion.dart';
+export 'src/slot_dto.dart';
 export 'src/strings/booking_strings.dart';

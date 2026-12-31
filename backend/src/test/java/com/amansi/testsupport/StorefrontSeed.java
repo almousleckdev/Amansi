@@ -32,7 +32,7 @@ public class StorefrontSeed {
                 vendormanagement.vendor_staff_account, vendormanagement.business,
                 catalog.option, catalog.option_group, catalog.product_image,
                 catalog.menu_group_product, catalog.menu_group, catalog.product, reviews.platform_feedback, reviews.review_report, reviews.review_reply, reviews.review,
-                booking.booking_table, booking.booking_item_option, booking.booking_item, booking.booking,
+                booking.booking_reminder, booking.booking_day_summary, booking.reminders_switched_off, booking.booking_table, booking.booking_item_option, booking.booking_item, booking.booking,
                 driveridentity.driver_support_request, notifications.notification, paymentscommission.driver_earning, paymentscommission.driver_payout_account, paymentscommission.driver_withdrawal,
                 deliverydispatch.driver_online_session, deliverydispatch.delivery_assignment, deliverydispatch.delivery_offer,
                 deliverydispatch.arrival_proof, deliverydispatch.delivery_task, notifications.device_token, notifications.order_ring,
@@ -299,6 +299,16 @@ public class StorefrontSeed {
     public void requestedAt(UUID bookingId, Instant requestedAt) {
         jdbc.update(
             "update booking.booking set requested_at = ? where id = ?", java.sql.Timestamp.from(requestedAt), bookingId);
+    }
+
+    public void bookingAcceptedAt(UUID bookingId, Instant acceptedAt) {
+        jdbc.update(
+            "update booking.booking set status = 'ACCEPTED', responded_at = ? where id = ?",
+            java.sql.Timestamp.from(acceptedAt), bookingId);
+    }
+
+    public void moveBooking(UUID bookingId, Instant startsAt) {
+        jdbc.update("update booking.booking set starts_at = ? where id = ?", java.sql.Timestamp.from(startsAt), bookingId);
     }
 
     public void setBookingStatus(UUID bookingId, String status) {

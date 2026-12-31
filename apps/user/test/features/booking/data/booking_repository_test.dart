@@ -174,4 +174,22 @@ void main() {
     expect(adapter.method, 'DELETE');
     expect(adapter.path, '/api/v1/customer/bookings/b-1');
   });
+
+  test('a booking is read and confirmed on its own address', () async {
+    adapter.nextResponse = {..._booking(), 'confirmedByCustomer': true};
+
+    expect((await repository.find('b-1')).id, 'b-1');
+    expect((adapter.method, adapter.path), ('GET', '/api/v1/customer/bookings/b-1'));
+    expect((await repository.confirm('b-1')).confirmedByCustomer, isTrue);
+    expect((adapter.method, adapter.path), ('POST', '/api/v1/customer/bookings/b-1/confirm'));
+  });
+
+  test('the reminders are read and changed', () async {
+    adapter.nextResponse = {'enabled': false};
+
+    expect(await repository.remindersEnabled(), isFalse);
+    expect(await repository.changeReminders(enabled: false), isFalse);
+    expect((adapter.method, adapter.path), ('PUT', '/api/v1/customer/booking-reminders'));
+    expect(adapter.body, {'enabled': false});
+  });
 }

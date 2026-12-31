@@ -14,7 +14,7 @@ class AmansiOrderProgressPlugin :
     private lateinit var channel: MethodChannel
     private lateinit var notification: OrderProgressNotification
     private var activity: ActivityPluginBinding? = null
-    private var waitingTap: String? = null
+    private var waitingTap: OrderProgressTarget? = null
     private var started = false
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
@@ -42,14 +42,14 @@ class AmansiOrderProgressPlugin :
     }
 
     override fun onNewIntent(intent: Intent): Boolean {
-        val orderId = OrderProgressTap.orderOf(intent) ?: return false
-        opened(orderId)
+        val target = OrderProgressTap.targetOf(intent) ?: return false
+        opened(target)
         return true
     }
 
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
         follow(binding)
-        OrderProgressTap.orderOf(binding.activity.intent)?.let(::opened)
+        OrderProgressTap.targetOf(binding.activity.intent)?.let(::opened)
     }
 
     override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) = follow(binding)
@@ -74,7 +74,7 @@ class AmansiOrderProgressPlugin :
         waitingTap = null
     }
 
-    private fun opened(orderId: String) {
-        if (started) channel.invokeMethod("tap", mapOf("orderId" to orderId)) else waitingTap = orderId
+    private fun opened(target: OrderProgressTarget) {
+        if (started) channel.invokeMethod("tap", target.toMap()) else waitingTap = target
     }
 }

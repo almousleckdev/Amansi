@@ -39,6 +39,18 @@ final class RestaurantPushTexts {
             case BOOKING_STILL_WAITING -> new LocalizedPushText(
                 "Réservation en attente", "Une demande de table attend votre réponse.",
                 "Booking waiting", "A table request is waiting for your answer.");
+            case BOOKING_CONFIRMED_BY_CUSTOMER -> new LocalizedPushText(
+                "Client confirmé", "Un client confirme qu'il vient.",
+                "Customer confirmed", "A customer confirmed that they are coming.");
+            case BOOKING_DAY_SUMMARY -> new LocalizedPushText(
+                "Réservations du jour", "Des clients ont réservé aujourd'hui. Ouvrez l'agenda.",
+                "Today's bookings", "Customers have booked for today. Open the agenda.");
+            case BOOKING_IN_ONE_HOUR -> new LocalizedPushText(
+                "Réservation dans une heure", "Préparez la table.",
+                "Booking in one hour", "Get the table ready.");
+            case BOOKING_ATTENDANCE_DUE -> new LocalizedPushText(
+                "Le client est-il arrivé ?", "Indiquez s'il est arrivé ou s'il n'est pas venu.",
+                "Has the customer arrived?", "Mark them as arrived or as a no-show.");
             case SUBSCRIPTION_DUE_SOON -> new LocalizedPushText(
                 "Abonnement bientôt à payer", "Votre abonnement arrive à échéance.",
                 "Subscription due soon", "Your subscription payment is due soon.");

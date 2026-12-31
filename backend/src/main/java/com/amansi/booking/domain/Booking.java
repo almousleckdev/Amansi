@@ -9,8 +9,9 @@ import org.jspecify.annotations.Nullable;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 public final class Booking {
@@ -22,7 +23,8 @@ public final class Booking {
     public static final Duration LONGEST_VISIT = Duration.ofHours(4);
 
     private final UUID id;
-    private final UUID customerId;
+    private final @Nullable UUID customerId;
+    private final @Nullable AddedGuest guest;
     private final UUID businessId;
     private final UUID locationId;
     private final String locationName;
@@ -41,16 +43,19 @@ public final class Booking {
     private boolean hiddenByCustomer;
     private final boolean unanswered;
     private @Nullable VisitOutcome outcome;
+    private @Nullable Instant confirmedAt;
     private Instant updatedAt;
 
     private Booking(
-            UUID id, UUID customerId, UUID businessId, UUID locationId, String locationName,
+            UUID id, @Nullable UUID customerId, @Nullable AddedGuest guest, UUID businessId, UUID locationId, String locationName,
             String businessDisplayName, Instant startsAt, Duration visit, int partySize, Occasion occasion, @Nullable String note,
             PhoneNumber contactPhone, List<BookingItem> items, BookingStatus status, @Nullable String reason,
             @Nullable Instant respondedAt, boolean hiddenByCustomer, boolean unanswered, @Nullable VisitOutcome outcome,
+            @Nullable Instant confirmedAt,
             Instant createdAt, Instant updatedAt) {
         this.id = id;
         this.customerId = customerId;
+        this.guest = guest;
         this.businessId = businessId;
         this.locationId = locationId;
         this.locationName = locationName;
@@ -68,6 +73,7 @@ public final class Booking {
         this.hiddenByCustomer = hiddenByCustomer;
         this.unanswered = unanswered;
         this.outcome = outcome;
+        this.confirmedAt = confirmedAt;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -78,21 +84,32 @@ public final class Booking {
             List<BookingItem> items, Instant now) {
         requireValidDetails(visit, partySize, items);
         return new Booking(
-            UUID.randomUUID(), customerId, businessId, locationId, locationName, businessDisplayName, startsAt,
+            UUID.randomUUID(), customerId, null, businessId, locationId, locationName, businessDisplayName, startsAt,
             visit, partySize, occasion, normalizedNote(note), contactPhone, items, BookingStatus.PENDING, null, null, false,
-            false, null, now, now);
+            false, null, null, now, now);
+    }
+
+    public static Booking addedByRestaurant(
+            AddedGuest guest, UUID businessId, UUID locationId, String locationName, String businessDisplayName,
+            Instant startsAt, Duration visit, int partySize, PhoneNumber contactPhone, Instant now) {
+        requireValidDetails(visit, partySize, List.of());
+        return new Booking(
+            UUID.randomUUID(), null, guest, businessId, locationId, locationName, businessDisplayName, startsAt, visit,
+            partySize, Occasion.OTHER, null, contactPhone, List.of(), BookingStatus.ACCEPTED, null, now, false, false,
+            null, null, now, now);
     }
 
     public static Booking reconstitute(
-            UUID id, UUID customerId, UUID businessId, UUID locationId, String locationName,
+            UUID id, @Nullable UUID customerId, @Nullable AddedGuest guest, UUID businessId, UUID locationId, String locationName,
             String businessDisplayName, Instant startsAt, Duration visit, int partySize, Occasion occasion, @Nullable String note,
             PhoneNumber contactPhone, List<BookingItem> items, BookingStatus status, @Nullable String reason,
             @Nullable Instant respondedAt, boolean hiddenByCustomer, boolean unanswered, @Nullable VisitOutcome outcome,
+            @Nullable Instant confirmedAt,
             Instant createdAt, Instant updatedAt) {
         return new Booking(
-            id, customerId, businessId, locationId, locationName, businessDisplayName, startsAt, visit, partySize,
+            id, customerId, guest, businessId, locationId, locationName, businessDisplayName, startsAt, visit, partySize,
             occasion, note, contactPhone, items, status, reason, respondedAt, hiddenByCustomer, unanswered,
-            outcome, createdAt, updatedAt);
+            outcome, confirmedAt, createdAt, updatedAt);
     }
 
     public void accept(Instant now) {
@@ -134,7 +151,18 @@ public final class Booking {
         this.status = BookingStatus.PENDING;
         this.reason = null;
         this.respondedAt = null;
+        this.confirmedAt = null;
         this.updatedAt = now;
+    }
+
+    public boolean confirmByCustomer(Instant now) {
+        requireAnswerable(BookingStatus.ACCEPTED, "confirmed", now);
+        if (confirmedAt != null) {
+            return false;
+        }
+        this.confirmedAt = now;
+        this.updatedAt = now;
+        return true;
     }
 
     private void requireOpen(String action) {
@@ -289,8 +317,18 @@ public final class Booking {
         return id;
     }
 
-    public UUID customerId() {
+    public @Nullable UUID customerId() {
         return customerId;
+    }
+
+    public @Nullable AddedGuest guest() {
+        return guest;
+    }
+
+    public boolean asksForTheSameAs(Booking recorded) {
+        return Objects.equals(guest, recorded.guest) && locationId.equals(recorded.locationId)
+            && startsAt.equals(recorded.startsAt) && partySize == recorded.partySize
+            && contactPhone.equals(recorded.contactPhone);
     }
 
     public UUID businessId() {
@@ -363,6 +401,10 @@ public final class Booking {
 
     public @Nullable VisitOutcome outcome() {
         return outcome;
+    }
+
+    public @Nullable Instant confirmedAt() {
+        return confirmedAt;
     }
 
     public Instant createdAt() {

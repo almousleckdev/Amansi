@@ -2,4 +2,6 @@
 <resources>
     <string name="order_progress_channel">Suivi de commande</string>
     <string name="order_progress_channel_description">Montre l\'avancement de votre commande jusqu\'à la livraison.</string>
+    <string name="order_progress_reminders">Rappels de réservation</string>
+    <string name="order_progress_reminders_description">Sonne quand il est l\'heure de partir pour votre table.</string>
 </resources>

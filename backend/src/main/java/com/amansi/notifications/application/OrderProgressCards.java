@@ -5,8 +5,9 @@ import com.amansi.cartordering.application.OrderProgressQuery;
 import com.amansi.cartordering.application.OrderProgressView;
 import com.amansi.deliverydispatch.application.DeliveryProgress;
 import com.amansi.deliverydispatch.application.DeliveryProgressQuery;
-import com.amansi.notifications.domain.OrderProgressCard;
 import com.amansi.notifications.domain.OrderProgressStage;
+import com.amansi.notifications.domain.ProgressCard;
+import com.amansi.notifications.domain.ProgressSubject;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
@@ -14,7 +15,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Component
-class OrderProgressCards {
+class OrderProgressCards implements ProgressCards {
 
     private final OrderProgressQuery orders;
     private final DeliveryProgressQuery deliveries;
@@ -29,11 +30,13 @@ class OrderProgressCards {
         this.clock = clock;
     }
 
-    Optional<UUID> customerOf(UUID orderId) {
+    @Override
+    public Optional<UUID> customerOf(UUID orderId) {
         return orders.find(orderId).map(OrderProgressView::customerId);
     }
 
-    Optional<OrderProgressCard> cardOf(UUID orderId, String language) {
+    @Override
+    public Optional<ProgressCard> cardOf(UUID orderId, String language) {
         var readAt = clock.instant();
         return orders.find(orderId)
             .filter(order -> order.phase() != OrderProgressPhase.NOT_STARTED)
@@ -42,9 +45,9 @@ class OrderProgressCards {
                     ? deliveries.find(order.customerId(), orderId) : Optional.<DeliveryProgress>empty();
                 var stage = stageOf(order.phase(), delivery);
                 var arrival = delivery.map(DeliveryProgress::arrival).orElse(null);
-                return new OrderProgressCard(
-                    orderId, stage, texts.titleOf(stage, order.businessName(), language),
-                    texts.detailOf(stage, order.businessName(), order.readyAt(), arrival, language), readAt);
+                return new ProgressCard(
+                    ProgressSubject.ORDER, orderId, stage, texts.titleOf(stage, order.businessName(), language),
+                    texts.detailOf(stage, order.businessName(), order.readyAt(), arrival, language), null, null, readAt);
             });
     }
 

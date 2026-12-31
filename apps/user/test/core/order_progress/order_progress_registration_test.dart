@@ -9,7 +9,7 @@ import '../../support/fake_order_progress_api.dart';
 
 void main() {
   const phone = OrderProgressToken(value: 'aa');
-  const order = OrderProgressToken(value: 'bb', orderId: 'order-1');
+  const order = OrderProgressToken(value: 'bb', target: (subject: ProgressSubject.order, id: 'order-1'));
   late FakeOrderProgressApi api;
   late FakeOrderProgressDisplay display;
   late OrderProgressRegistration registration;

@@ -1,6 +1,6 @@
 package com.amansi.notifications.domain;
 
-public enum OrderProgressStage {
+public enum OrderProgressStage implements ProgressStage {
     COOKING(20),
     FINDING_RIDER(22),
     RIDER_TO_RESTAURANT(24),
@@ -15,7 +15,13 @@ public enum OrderProgressStage {
         this.percent = percent;
     }
 
+    @Override
     public int percent() {
         return percent;
+    }
+
+    @Override
+    public boolean isClosed() {
+        return this == CLOSED;
     }
 }

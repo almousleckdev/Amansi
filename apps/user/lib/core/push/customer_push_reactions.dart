@@ -7,7 +7,10 @@ import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../order_progress/current_bookings_provider.dart';
+import '../order_progress/order_progress_display_provider.dart';
 import '../providers/network_providers.dart';
+import '../../features/booking/presentation/screens/booking_screen.dart';
 import '../../features/notifications/presentation/providers/notifications_provider.dart';
 import '../../features/notifications/presentation/providers/unread_count_provider.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
@@ -28,7 +31,7 @@ class CustomerPushReactions {
   final WidgetRef ref;
 
   bool shouldDisplay(PushTap push) {
-    if (push.type == OrderProgressCard.pushType) return false;
+    if (ProgressSubject.ofPushType(push.type) != null) return false;
     final orderId = push.orderId;
     if (push.type == CustomerPushTypes.riderArrived && orderId != null) {
       return ref.read(announcedArrivalsProvider).add(orderId);
@@ -39,9 +42,12 @@ class CustomerPushReactions {
   }
 
   void onArrival(PushTap push) {
+    final card = OrderProgressCard.ofPush(push.data);
+    if (card != null) unawaited(ref.read(orderProgressDisplayProvider).show(card));
     ref.invalidate(unreadCountProvider);
     ref.invalidate(notificationsProvider);
     ref.invalidate(activeOrderIdProvider);
+    ref.invalidate(currentBookingsProvider);
     ref.invalidate(orderTrackingProvider);
     ref.invalidate(orderHistoryProvider);
     ref.invalidate(invitationOverviewProvider);
@@ -73,6 +79,11 @@ class CustomerPushReactions {
     final orderId = push.orderId;
     if (orderId != null) {
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => OrderTrackingScreen(orderId: orderId)));
+      return;
+    }
+    final bookingId = push.bookingId;
+    if (bookingId != null) {
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BookingScreen(bookingId: bookingId)));
       return;
     }
     if (push.type.startsWith('REFERRAL_')) {

@@ -1,7 +1,8 @@
 # Table bookings: detailed rules (part 3)
 
 Status: approved by the Project Owner on 2026-12-31, with every proposal in the questions below. Steps 3.1a to
-3.3, the server part, are built and not released; the rest is not built. Step 3.4, the screens of the restaurant app, is built too; the web panel (3.5) has none yet.
+3.4 are merged. Steps 3.5 (web panel) and 3.6 (bookings added by the restaurant, in the app and on the web) are built on
+`feat/bookings-web-and-reminders`, not released.
 
 Screens: approved on 2026-12-31 (`BookingsStart`, `BookingSetup`, `BookingsDay`, `BookingRequest`).
 Parent: `2026-12-31-phone-feedback-design.md`. Today's rules: `docs/DOMAIN_MODEL.md` section 23.

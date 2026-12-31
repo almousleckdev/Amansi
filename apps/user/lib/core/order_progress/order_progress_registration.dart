@@ -13,13 +13,13 @@ class OrderProgressRegistration {
   final OrderProgressDisplay display;
   final Future<String> Function() environment;
   final CallBackoff _backoff = CallBackoff();
-  final Map<String?, OrderProgressToken> _waiting = {};
+  final Map<ProgressTarget?, OrderProgressToken> _waiting = {};
   StreamSubscription<OrderProgressToken>? _tokens;
   bool _retrying = false;
 
   Future<void> start() async {
     _tokens ??= display.tokens.listen((token) {
-      _waiting[token.orderId] = token;
+      _waiting[token.target] = token;
       unawaited(_register(token));
     });
     await display.start();
@@ -54,7 +54,7 @@ class OrderProgressRegistration {
   }
 
   void _forget(OrderProgressToken token) {
-    if (identical(_waiting[token.orderId], token)) _waiting.remove(token.orderId);
+    if (identical(_waiting[token.target], token)) _waiting.remove(token.target);
     if (_waiting.isEmpty) _backoff.reset();
   }
 }

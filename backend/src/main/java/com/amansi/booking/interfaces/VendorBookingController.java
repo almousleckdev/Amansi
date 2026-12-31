@@ -1,15 +1,19 @@
 package com.amansi.booking.interfaces;
 
+import com.amansi.booking.application.AddedBookingService;
 import com.amansi.booking.application.BookingAgendaService;
 import com.amansi.booking.application.BookingAttendanceService;
 import com.amansi.booking.application.VendorBookingService;
 import com.amansi.booking.domain.VendorBookingView;
+import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
 import com.amansi.platform.api.ReasonRequest;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
-import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.jspecify.annotations.Nullable;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,9 +22,11 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,14 +41,16 @@ public class VendorBookingController {
     private final VendorBookingService service;
     private final BookingAttendanceService attendance;
     private final BookingAgendaService agendas;
+    private final AddedBookingService added;
     private final VendorBookingAssembler assembler;
 
     public VendorBookingController(
             VendorBookingService service, BookingAttendanceService attendance, BookingAgendaService agendas,
-            VendorBookingAssembler assembler) {
+            AddedBookingService added, VendorBookingAssembler assembler) {
         this.service = service;
         this.attendance = attendance;
         this.agendas = agendas;
+        this.added = added;
         this.assembler = assembler;
     }
 
@@ -54,6 +62,26 @@ public class VendorBookingController {
         var bookings = service.list(view, PageRequest.of(page, size, MAX_PAGE_SIZE));
         return new Page<>(
             assembler.describe(bookings.items()), bookings.page(), bookings.size(), bookings.total());
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public VendorBookingResponse add(@Valid @RequestBody AddBookingRequest request) {
+        return assembler.describe(added.add(request.addedBy(currentStaff())));
+    }
+
+    @GetMapping("/free-times")
+    public List<SlotResponse> freeTimes(
+            @RequestParam UUID locationId, @RequestParam LocalDate date,
+            @RequestParam @Min(1) @Max(1000) int partySize) {
+        return added.freeTimes(locationId, date, partySize).stream().map(SlotResponse::from).toList();
+    }
+
+    @GetMapping("/free-tables")
+    public List<TableChoiceResponse> freeTables(
+            @RequestParam UUID locationId, @RequestParam LocalDate date, @RequestParam LocalTime time,
+            @RequestParam @Min(1) @Max(1000) int partySize) {
+        return added.tableChoices(locationId, date, time, partySize).stream().map(TableChoiceResponse::from).toList();
     }
 
     @GetMapping("/agenda")

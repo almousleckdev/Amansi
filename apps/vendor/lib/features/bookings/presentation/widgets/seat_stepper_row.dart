@@ -9,6 +9,7 @@ class SeatStepperRow extends StatelessWidget {
     required this.least,
     required this.most,
     required this.onChanged,
+    this.icon = AmansiIcons.table,
   });
 
   final String label;
@@ -16,11 +17,12 @@ class SeatStepperRow extends StatelessWidget {
   final int least;
   final int most;
   final ValueChanged<int> onChanged;
+  final AmansiIconData icon;
 
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      const AmansiIcon(AmansiIcons.table, color: AmansiColors.primary),
+      AmansiIcon(icon, color: AmansiColors.primary),
       const SizedBox(width: AmansiSpacing.m),
       Expanded(
         child: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),

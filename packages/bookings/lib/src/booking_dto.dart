@@ -17,6 +17,8 @@ class BookingDto {
     required this.status,
     this.reason,
     this.unanswered = false,
+    this.addedByRestaurant = false,
+    this.confirmedByCustomer = false,
     required this.items,
     required this.estimatedTotal,
     required this.createdAt,
@@ -35,6 +37,8 @@ class BookingDto {
     status: BookingStatus.parse(json['status'] as String),
     reason: json['reason'] as String?,
     unanswered: json['unanswered'] as bool? ?? false,
+    addedByRestaurant: json['addedByRestaurant'] as bool? ?? false,
+    confirmedByCustomer: json['confirmedByCustomer'] as bool? ?? false,
     items: (json['items'] as List).map((item) => BookingItemDto.fromJson(item as Map<String, dynamic>)).toList(),
     estimatedTotal: MoneyDto.fromJson(json['estimatedTotal'] as Map<String, dynamic>),
     createdAt: DateTime.parse(json['createdAt'] as String),
@@ -52,11 +56,16 @@ class BookingDto {
   final BookingStatus status;
   final String? reason;
   final bool unanswered;
+  final bool addedByRestaurant;
+  final bool confirmedByCustomer;
   final List<BookingItemDto> items;
   final MoneyDto estimatedTotal;
   final DateTime createdAt;
 
   int get dishCount => items.fold(0, (sum, item) => sum + item.quantity);
+
+  bool canBeConfirmedAt(DateTime now) =>
+      status == BookingStatus.accepted && !confirmedByCustomer && startsAt.isAfter(now);
 
   bool isOpenAt(DateTime now) => status.isOpen && startsAt.isAfter(now);
 }

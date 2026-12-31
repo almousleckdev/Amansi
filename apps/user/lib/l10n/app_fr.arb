@@ -341,6 +341,13 @@
       }
     }
   },
+  "notificationBookingTomorrowTitle": "Votre table demain",
+  "notificationOpenBooking": "Voir la réservation",
+  "bookingScreenTitle": "Ma réservation",
+  "bookingComingAction": "Je viens",
+  "bookingComingConfirmed": "Vous avez confirmé votre venue.",
+  "bookingRemindersTitle": "Rappels de réservation",
+  "bookingRemindersSubtitle": "La veille, puis sur l'écran verrouillé avant l'heure de votre table",
   "notificationReviewReplyTitle": "Le restaurant a répondu à votre avis",
   "notificationReviewReplyBody": "Ouvrez la page du restaurant pour la lire.",
   "checkoutCouponLabel": "Code promo",

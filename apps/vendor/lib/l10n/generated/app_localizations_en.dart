@@ -2532,10 +2532,82 @@ class AppLocalizationsEn extends AppLocalizations {
       'This table has upcoming bookings. Move them to another table first.';
 
   @override
+  String get notificationBookingConfirmedTitle => 'A customer confirmed';
+
+  @override
+  String notificationBookingWhen(String when, String guests) {
+    return '$when · $guests';
+  }
+
+  @override
+  String get notificationBookingDayTitle => 'Today\'s bookings';
+
+  @override
+  String notificationBookingDayMessage(int count, String when) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bookings, the first $when',
+      one: '1 booking, at $when',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationBookingSoonTitle => 'Booking in one hour';
+
+  @override
+  String get notificationBookingAttendanceTitle => 'Has the customer arrived?';
+
+  @override
+  String get guestConfirmed => 'Confirmed';
+
+  @override
   String get notificationBookingStillWaitingTitle =>
       'A booking awaits your answer';
 
   @override
   String get notificationBookingStillWaitingMessage =>
       'Answer the customer before the request closes.';
+
+  @override
+  String get addBookingAction => 'Add a booking';
+
+  @override
+  String get addedBookingHint =>
+      'For a customer who calls or walks in. Naddina sends them no message. Their name and number are erased 30 days later.';
+
+  @override
+  String get guestNameLabel => 'Customer name';
+
+  @override
+  String get guestNameHint => 'Name';
+
+  @override
+  String get guestPhoneLabel => 'Customer phone';
+
+  @override
+  String get bookingDayLabel => 'Day';
+
+  @override
+  String get bookingHourLabel => 'Time';
+
+  @override
+  String get noBookingHours => 'The restaurant is closed that day.';
+
+  @override
+  String get bookingAddedMessage => 'Booking added';
+
+  @override
+  String get bookingAlreadyAddedMessage =>
+      'This booking is already saved. Check the agenda.';
+
+  @override
+  String get guestNotTold => 'Naddina does not tell this customer. Call them.';
+
+  @override
+  String get cancellationReasonHint => 'Reason';
+
+  @override
+  String get guestDetailsErased => 'Name and number erased after 30 days';
 }

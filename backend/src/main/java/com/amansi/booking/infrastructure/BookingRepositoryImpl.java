@@ -1,12 +1,13 @@
 package com.amansi.booking.infrastructure;
 
+import com.amansi.booking.domain.AddedGuest;
 import com.amansi.booking.domain.Attendance;
 import com.amansi.booking.domain.Booking;
 import com.amansi.booking.domain.BookingItem;
-import com.amansi.booking.domain.ChosenOption;
 import com.amansi.booking.domain.BookingRepository;
 import com.amansi.booking.domain.BookingStatus;
 import com.amansi.booking.domain.BookingTableRepository;
+import com.amansi.booking.domain.ChosenOption;
 import com.amansi.booking.domain.Occasion;
 import com.amansi.booking.domain.VendorBookingView;
 import com.amansi.booking.domain.VisitOutcome;
@@ -39,10 +40,10 @@ import java.util.UUID;
 class BookingRepositoryImpl implements BookingRepository {
 
     private static final String SELECT = """
-        select id, customer_id, business_id, location_id, business_display_name, location_name, starts_at,
+        select id, customer_id, guest_name, added_by, request_id, business_id, location_id, business_display_name, location_name, starts_at,
                duration_minutes, party_size,
                occasion, note, contact_phone, status, reason, responded_at, hidden_by_customer, unanswered,
-               attendance, attendance_marked_at, attendance_marked_by, left_at, created_at, updated_at
+               attendance, attendance_marked_at, attendance_marked_by, left_at, confirmed_at, created_at, updated_at
         from booking.booking
         """;
 
@@ -58,19 +59,21 @@ class BookingRepositoryImpl implements BookingRepository {
 
     @Override
     public void insert(Booking booking, Instant slotStart) {
+        var guest = booking.guest();
         jdbc.update(
             """
             insert into booking.booking
                 (id, customer_id, business_id, location_id, business_display_name, location_name, starts_at,
                  slot_start, duration_minutes, party_size, occasion, note, contact_phone, status, reason, responded_at,
-                 created_at, updated_at, requested_at)
-            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 created_at, updated_at, requested_at, guest_name, added_by, request_id)
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             booking.id(), booking.customerId(), booking.businessId(), booking.locationId(),
             booking.businessDisplayName(), booking.locationName(), Timestamp.from(booking.startsAt()),
             Timestamp.from(slotStart), booking.visit().toMinutes(), booking.partySize(), booking.occasion().name(), booking.note(),
             booking.contactPhone().value(), booking.status().name(), booking.reason(), timestampOf(booking.respondedAt()),
-            Timestamp.from(booking.createdAt()), Timestamp.from(booking.updatedAt()), Timestamp.from(booking.createdAt()));
+            Timestamp.from(booking.createdAt()), Timestamp.from(booking.updatedAt()), Timestamp.from(booking.createdAt()),
+            guest == null ? null : guest.name(), guest == null ? null : guest.addedBy(), guest == null ? null : guest.requestId());
         var position = 0;
         for (var item : booking.items()) {
             insertItem(booking, item, position++);
@@ -107,15 +110,21 @@ class BookingRepositoryImpl implements BookingRepository {
     }
 
     @Override
+    public Optional<Booking> findByRequestId(UUID requestId) {
+        var rows = jdbc.query(SELECT + " where request_id = ?", BookingRepositoryImpl::mapRow, requestId);
+        return withItems(rows).stream().findFirst();
+    }
+
+    @Override
     public boolean update(Booking booking, BookingStatus previousStatus) {
         var changed = jdbc.update(
             """
             update booking.booking
-            set status = ?, reason = ?, responded_at = ?, hidden_by_customer = ?, updated_at = ?
+            set status = ?, reason = ?, responded_at = ?, hidden_by_customer = ?, confirmed_at = ?, updated_at = ?
             where id = ? and status = ?
             """,
             booking.status().name(), booking.reason(), timestampOf(booking.respondedAt()),
-            booking.hiddenByCustomer(), Timestamp.from(booking.updatedAt()), booking.id(), previousStatus.name()) == 1;
+            booking.hiddenByCustomer(), timestampOf(booking.confirmedAt()), Timestamp.from(booking.updatedAt()), booking.id(), previousStatus.name()) == 1;
         if (changed && booking.status() != BookingStatus.ACCEPTED) {
             tables.free(booking.id());
         }
@@ -128,7 +137,7 @@ class BookingRepositoryImpl implements BookingRepository {
             """
             update booking.booking
             set starts_at = ?, slot_start = ?, duration_minutes = ?, party_size = ?, occasion = ?, note = ?,
-                contact_phone = ?, status = ?, reason = ?, responded_at = ?, updated_at = ?,
+                contact_phone = ?, status = ?, reason = ?, responded_at = ?, confirmed_at = null, updated_at = ?,
                 requested_at = ?, restaurant_reminded_at = null
             where id = ? and status = ? and attendance is null
             """,
@@ -282,15 +291,23 @@ class BookingRepositoryImpl implements BookingRepository {
 
     private static BookingRow mapRow(ResultSet rs, int rowNum) throws SQLException {
         var responded = rs.getTimestamp("responded_at");
+        var confirmed = rs.getTimestamp("confirmed_at");
         return new BookingRow(
-            (UUID) rs.getObject("id"), (UUID) rs.getObject("customer_id"), (UUID) rs.getObject("business_id"),
+            (UUID) rs.getObject("id"), (UUID) rs.getObject("customer_id"), guestOf(rs), (UUID) rs.getObject("business_id"),
             (UUID) rs.getObject("location_id"), rs.getString("business_display_name"), rs.getString("location_name"),
             rs.getTimestamp("starts_at").toInstant(), Duration.ofMinutes(rs.getInt("duration_minutes")), rs.getInt("party_size"),
             Occasion.valueOf(rs.getString("occasion")), rs.getString("note"),
             PhoneNumber.of(rs.getString("contact_phone")), BookingStatus.valueOf(rs.getString("status")),
             rs.getString("reason"), responded == null ? null : responded.toInstant(), rs.getBoolean("hidden_by_customer"),
-            rs.getBoolean("unanswered"), outcomeOf(rs),
+            rs.getBoolean("unanswered"), outcomeOf(rs), confirmed == null ? null : confirmed.toInstant(),
             rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("updated_at").toInstant());
+    }
+
+    private static @Nullable AddedGuest guestOf(ResultSet rs) throws SQLException {
+        var addedBy = rs.getObject("added_by", UUID.class);
+        return addedBy == null
+            ? null
+            : new AddedGuest(rs.getString("guest_name"), addedBy, rs.getObject("request_id", UUID.class));
     }
 
     private static @Nullable VisitOutcome outcomeOf(ResultSet rs) throws SQLException {
@@ -306,9 +323,9 @@ class BookingRepositoryImpl implements BookingRepository {
 
     private static Booking toBooking(BookingRow row, List<BookingItem> items) {
         return Booking.reconstitute(
-            row.id(), row.customerId(), row.businessId(), row.locationId(), row.locationName(),
+            row.id(), row.customerId(), row.guest(), row.businessId(), row.locationId(), row.locationName(),
             row.businessDisplayName(), row.startsAt(), row.visit(), row.partySize(), row.occasion(), row.note(), row.contactPhone(),
-            items, row.status(), row.reason(), row.respondedAt(), row.hiddenByCustomer(), row.unanswered(), row.outcome(),
+            items, row.status(), row.reason(), row.respondedAt(), row.hiddenByCustomer(), row.unanswered(), row.outcome(), row.confirmedAt(),
             row.createdAt(), row.updatedAt());
     }
 

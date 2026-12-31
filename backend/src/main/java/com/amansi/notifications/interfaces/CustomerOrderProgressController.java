@@ -1,7 +1,8 @@
 package com.amansi.notifications.interfaces;
 
 import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
-import com.amansi.notifications.application.OrderProgressService;
+import com.amansi.notifications.application.ProgressCardService;
+import com.amansi.notifications.domain.ProgressSubject;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,16 +20,16 @@ import java.util.UUID;
 @RequestMapping("/api/v1/customer/order-progress")
 public class CustomerOrderProgressController {
 
-    private final OrderProgressService service;
+    private final ProgressCardService service;
 
-    CustomerOrderProgressController(OrderProgressService service) {
+    CustomerOrderProgressController(ProgressCardService service) {
         this.service = service;
     }
 
     @GetMapping("/{orderId}")
-    public OrderProgressResponse progress(
+    public ProgressCardResponse progress(
             @PathVariable UUID orderId, @RequestParam(defaultValue = "fr") String language) {
-        return OrderProgressResponse.from(service.cardOf(currentCustomerId(), orderId, language));
+        return ProgressCardResponse.from(service.cardOf(currentCustomerId(), ProgressSubject.ORDER, orderId, language));
     }
 
     @PutMapping("/iphone")
@@ -40,7 +41,7 @@ public class CustomerOrderProgressController {
     @PutMapping("/{orderId}/iphone")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void registerActivity(@PathVariable UUID orderId, @Valid @RequestBody AppleActivityTokenRequest request) {
-        service.registerActivity(currentCustomerId(), orderId, request.toToken());
+        service.registerActivity(currentCustomerId(), ProgressSubject.ORDER, orderId, request.toToken());
     }
 
     private static UUID currentCustomerId() {

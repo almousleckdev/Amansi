@@ -20,9 +20,13 @@ class BookingSeats {
     }
 
     SeatsForBooking lockedFor(Booking booking) {
-        repository.lockLocation(booking.locationId());
+        return lockedFor(SeatNeed.of(booking));
+    }
+
+    SeatsForBooking lockedFor(SeatNeed need) {
+        repository.lockLocation(need.locationId());
         return new SeatsForBooking(
-            booking, locations.seatingOfOwnLocation(booking.locationId()),
-            capacity.occupancyBetween(booking.locationId(), booking.startsAt(), booking.endsAt(), booking.id()));
+            need, locations.seatingOfOwnLocation(need.locationId()),
+            capacity.occupancyBetween(need.locationId(), need.startsAt(), need.endsAt(), need.bookingId()));
     }
 }

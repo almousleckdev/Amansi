@@ -8,13 +8,38 @@ public record BookingPolicy(Duration minLead, Duration maxLead, int maxPartySize
 
     public void requireBookable(Instant now, Instant startsAt, int partySize, ZoneId zone) {
         requirePartySize(partySize);
-        if (!BookingSlot.isSlotStart(startsAt, zone)) {
-            throw new BookingRuleViolation(BookingRuleViolationReason.NOT_ON_THE_HALF_HOUR, "a booking starts on the hour or the half hour");
-        }
+        requireHalfHour(startsAt, zone);
         if (isTooSoon(now, startsAt)) {
             throw new BookingRuleViolation(
                 BookingRuleViolationReason.TOO_SOON, "a booking must be made at least " + minLead.toHours() + " hours ahead");
         }
+        requireNotTooFar(now, startsAt);
+    }
+
+    public void requireAddable(Instant now, Instant startsAt, ZoneId zone) {
+        requireHalfHour(startsAt, zone);
+        if (isPassed(now, startsAt, zone)) {
+            throw new BookingRuleViolation(BookingRuleViolationReason.PASSED, "the time of this booking has passed");
+        }
+        requireNotTooFar(now, startsAt);
+    }
+
+    public boolean isAddable(Instant now, Instant startsAt, ZoneId zone) {
+        return !isPassed(now, startsAt, zone) && !isTooFar(now, startsAt);
+    }
+
+    private static boolean isPassed(Instant now, Instant startsAt, ZoneId zone) {
+        return startsAt.isBefore(BookingSlot.containing(now, zone).start());
+    }
+
+    private static void requireHalfHour(Instant startsAt, ZoneId zone) {
+        if (!BookingSlot.isSlotStart(startsAt, zone)) {
+            throw new BookingRuleViolation(
+                BookingRuleViolationReason.NOT_ON_THE_HALF_HOUR, "a booking starts on the hour or the half hour");
+        }
+    }
+
+    private void requireNotTooFar(Instant now, Instant startsAt) {
         if (isTooFar(now, startsAt)) {
             throw new BookingRuleViolation(
                 BookingRuleViolationReason.TOO_FAR, "a booking can be made at most " + maxLead.toDays() + " days ahead");

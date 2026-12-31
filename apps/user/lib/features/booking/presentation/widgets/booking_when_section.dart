@@ -1,3 +1,4 @@
+import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,10 +6,8 @@ import 'package:intl/intl.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../application/booking_draft.dart';
-import '../../data/slot_dto.dart';
 import '../providers/booking_providers.dart';
 import 'booking_field_tag.dart';
-import 'booking_time_slot_grid.dart';
 import 'booking_time_notice.dart';
 
 class BookingWhenSection extends ConsumerWidget {

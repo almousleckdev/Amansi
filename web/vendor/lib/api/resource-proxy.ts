@@ -7,20 +7,22 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 type ResourceProxyConfig = {
   backendPath: string;
   actions: string[];
+  collections?: string[];
   unknownMessage: string;
 };
 
 type RouteContext = { params: Promise<{ path?: string[] }> };
 
-export function createResourceProxy({ backendPath, actions, unknownMessage }: ResourceProxyConfig) {
+export function createResourceProxy({ backendPath, actions, collections = [], unknownMessage }: ResourceProxyConfig) {
   const knownActions = new Set(actions);
+  const knownCollections = new Set(["counts", ...collections]);
 
   function isKnownPath(path: string[]): boolean {
     if (path.length === 0) {
       return true;
     }
     if (path.length === 1) {
-      return path[0] === "counts" || UUID_PATTERN.test(path[0]);
+      return knownCollections.has(path[0]) || UUID_PATTERN.test(path[0]);
     }
     return path.length === 2 && UUID_PATTERN.test(path[0]) && knownActions.has(path[1]);
   }
@@ -32,7 +34,7 @@ export function createResourceProxy({ backendPath, actions, unknownMessage }: Re
     }
 
     try {
-      const hasBody = request.method === "POST" && path.length === 2;
+      const hasBody = (request.method === "POST" || request.method === "PUT") && path.length !== 1;
       const body = hasBody ? await request.json().catch(() => undefined) : undefined;
       const target = path.map(encodeURIComponent).join("/");
       const search = new URL(request.url).search;
@@ -46,5 +48,5 @@ export function createResourceProxy({ backendPath, actions, unknownMessage }: Re
     }
   }
 
-  return { GET: forward, POST: forward };
+  return { GET: forward, POST: forward, PUT: forward, DELETE: forward };
 }

@@ -15,6 +15,7 @@
 		46986BA9024765499BD160EC /* OrderProgressSpot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30B496A0AE4BE5022B45C961 /* OrderProgressSpot.swift */; };
 		4DAAC6FB5EBCEF9298415F45 /* OrderProgressTrack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23ABB39D604B44BE7C00B371 /* OrderProgressTrack.swift */; };
 		50EC3A1808E2A4F49641AFA6 /* OrderProgressState.swift in Sources */ = {isa = PBXBuildFile; fileRef = F15A87D23A93991A7C2E816B /* OrderProgressState.swift */; };
+		D919A4CFACE48B84FA9D18B7 /* OrderProgressTarget.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A7357982381EDA378EB589 /* OrderProgressTarget.swift */; };
 		71218A133C7C7A33DC205A7A /* OrderProgressText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05D1F435509F9BCF7B1FD714 /* OrderProgressText.swift */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
@@ -27,6 +28,8 @@
 		D59CD1C6B2D7DA994184B361 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6982C7B33A7A68CAB332DF0E /* Assets.xcassets */; };
 		D919A4CFACE48B84FA9D18B3 /* OrderProgressStageIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A7357982381EDA378EB585 /* OrderProgressStageIcon.swift */; };
 		D919A4CFACE48B84FA9D18B4 /* OrderProgressRider.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A7357982381EDA378EB586 /* OrderProgressRider.swift */; };
+		D919A4CFACE48B84FA9D18B5 /* OrderProgressCountdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A7357982381EDA378EB587 /* OrderProgressCountdown.swift */; };
+		D919A4CFACE48B84FA9D18B6 /* OrderProgressCompact.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A7357982381EDA378EB588 /* OrderProgressCompact.swift */; };
 		E219A50E7B01136F443F28F2 /* OrderProgressAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA7B22B77E626BEED74A3710 /* OrderProgressAttributes.swift */; };
 		FD1A0DF547DD9FFB1292D698 /* OrderProgressLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDE51AC29B46C22FC7470F95 /* OrderProgressLink.swift */; };
 		FD51C0D71563859C60725F98 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A90884DC91CE2465DCDADBBE /* Foundation.framework */; };
@@ -111,10 +114,13 @@
 		CF17744F0930F265D40E3695 /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		E2A7357982381EDA378EB585 /* OrderProgressStageIcon.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OrderProgressStageIcon.swift; sourceTree = "<group>"; };
 		E2A7357982381EDA378EB586 /* OrderProgressRider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OrderProgressRider.swift; sourceTree = "<group>"; };
+		E2A7357982381EDA378EB587 /* OrderProgressCountdown.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OrderProgressCountdown.swift; sourceTree = "<group>"; };
+		E2A7357982381EDA378EB588 /* OrderProgressCompact.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OrderProgressCompact.swift; sourceTree = "<group>"; };
 		E2B8996DE9DB42220FA518A9 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
 		EA7B22B77E626BEED74A3710 /* OrderProgressAttributes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = OrderProgressAttributes.swift; path = ../../../../packages/order_progress/ios/amansi_order_progress/Sources/amansi_order_progress/OrderProgressAttributes.swift; sourceTree = "<group>"; };
 		ED5F742E3914F5CA404CF386 /* OrderProgressLockScreen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OrderProgressLockScreen.swift; sourceTree = "<group>"; };
 		F15A87D23A93991A7C2E816B /* OrderProgressState.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = OrderProgressState.swift; path = ../../../../packages/order_progress/ios/amansi_order_progress/Sources/amansi_order_progress/OrderProgressState.swift; sourceTree = "<group>"; };
+		E2A7357982381EDA378EB589 /* OrderProgressTarget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = OrderProgressTarget.swift; path = ../../../../packages/order_progress/ios/amansi_order_progress/Sources/amansi_order_progress/OrderProgressTarget.swift; sourceTree = "<group>"; };
 		FDE51AC29B46C22FC7470F95 /* OrderProgressLink.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = OrderProgressLink.swift; path = ../../../../packages/order_progress/ios/amansi_order_progress/Sources/amansi_order_progress/OrderProgressLink.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -185,6 +191,8 @@
 				30B496A0AE4BE5022B45C961 /* OrderProgressSpot.swift */,
 				E2A7357982381EDA378EB585 /* OrderProgressStageIcon.swift */,
 				E2A7357982381EDA378EB586 /* OrderProgressRider.swift */,
+				E2A7357982381EDA378EB587 /* OrderProgressCountdown.swift */,
+				E2A7357982381EDA378EB588 /* OrderProgressCompact.swift */,
 				05D1F435509F9BCF7B1FD714 /* OrderProgressText.swift */,
 				23ABB39D604B44BE7C00B371 /* OrderProgressTrack.swift */,
 				A25B0001B1A63A667170C5E7 /* Info.plist */,
@@ -192,6 +200,7 @@
 				EA7B22B77E626BEED74A3710 /* OrderProgressAttributes.swift */,
 				FDE51AC29B46C22FC7470F95 /* OrderProgressLink.swift */,
 				F15A87D23A93991A7C2E816B /* OrderProgressState.swift */,
+				E2A7357982381EDA378EB589 /* OrderProgressTarget.swift */,
 			);
 			name = OrderProgress;
 			path = OrderProgress;
@@ -528,11 +537,14 @@
 				46986BA9024765499BD160EC /* OrderProgressSpot.swift in Sources */,
 				D919A4CFACE48B84FA9D18B3 /* OrderProgressStageIcon.swift in Sources */,
 				D919A4CFACE48B84FA9D18B4 /* OrderProgressRider.swift in Sources */,
+				D919A4CFACE48B84FA9D18B5 /* OrderProgressCountdown.swift in Sources */,
+				D919A4CFACE48B84FA9D18B6 /* OrderProgressCompact.swift in Sources */,
 				71218A133C7C7A33DC205A7A /* OrderProgressText.swift in Sources */,
 				4DAAC6FB5EBCEF9298415F45 /* OrderProgressTrack.swift in Sources */,
 				E219A50E7B01136F443F28F2 /* OrderProgressAttributes.swift in Sources */,
 				FD1A0DF547DD9FFB1292D698 /* OrderProgressLink.swift in Sources */,
 				50EC3A1808E2A4F49641AFA6 /* OrderProgressState.swift in Sources */,
+				D919A4CFACE48B84FA9D18B7 /* OrderProgressTarget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -61,6 +61,20 @@ export function describeNotification({ type, params }: Pick<VendorNotification, 
       return { title: "Booking changed", body: `The customer now asks for ${describeTable(params)}`, href: "/bookings" };
     case "BOOKING_CANCELLED_BY_CUSTOMER":
       return { title: "Booking cancelled", body: `The customer cancelled ${describeTable(params)}`, href: "/bookings" };
+    case "BOOKING_STILL_WAITING":
+      return { title: "A table request is waiting", body: "Answer the customer before the request closes.", href: "/bookings" };
+    case "BOOKING_CONFIRMED_BY_CUSTOMER":
+      return { title: "A customer confirmed", body: `They are coming: ${describeTable(params)}`, href: "/bookings" };
+    case "BOOKING_DAY_SUMMARY":
+      return {
+        title: "Today's bookings",
+        body: `${params.bookings} ${params.bookings === "1" ? "booking" : "bookings"} at ${params.locationName}, the first at ${WHEN.format(new Date(params.startsAt))}.`,
+        href: "/bookings",
+      };
+    case "BOOKING_IN_ONE_HOUR":
+      return { title: "Booking in one hour", body: describeTable(params), href: "/bookings" };
+    case "BOOKING_ATTENDANCE_DUE":
+      return { title: "Has the customer arrived?", body: describeTable(params), href: "/bookings" };
     case "SUBSCRIPTION_DUE_SOON":
       return { title: "Subscription due soon", body: `Your subscription is due on ${WHEN.format(new Date(params.dueAt))}.`, href: "/finance/subscription" };
     case "SUBSCRIPTION_OVERDUE":

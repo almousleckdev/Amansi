@@ -2,7 +2,6 @@ import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/network_providers.dart';
 import '../../../user_auth/presentation/providers/session_provider.dart';
-import '../../data/slot_dto.dart';
 
 typedef SlotsQuery = ({String locationId, DateTime day, int partySize, String? excludingBookingId});
 
@@ -16,3 +15,7 @@ final locationBookingsProvider = FutureProvider.autoDispose.family<List<BookingD
   if (!ref.watch(isSignedInProvider)) return const [];
   return ref.read(bookingRepositoryProvider).list(locationId);
 });
+
+final bookingProvider = FutureProvider.autoDispose.family<BookingDto, String>(
+  (ref, bookingId) => ref.watch(bookingRepositoryProvider).find(bookingId),
+);

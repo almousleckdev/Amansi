@@ -8,9 +8,11 @@ import 'package:vendor_app/features/bookings/data/booking_agenda.dart';
 import 'package:vendor_app/features/bookings/data/booking_repository.dart';
 import 'package:vendor_app/features/bookings/data/booking_table.dart';
 import 'package:vendor_app/features/bookings/data/booking_view.dart';
+import 'package:vendor_app/features/bookings/data/guest_booking.dart';
 import 'package:vendor_app/features/bookings/data/table_choice.dart';
 import 'package:vendor_app/features/bookings/data/vendor_booking.dart';
 
+import 'test_bookings.dart';
 import 'test_orders.dart';
 
 class FakeBookingRepository implements BookingRepository {
@@ -18,6 +20,9 @@ class FakeBookingRepository implements BookingRepository {
   List<TableChoice> choices = [];
   ApiException? listFailure;
   ApiException? actionFailure;
+  List<SlotDto> times = [];
+  final List<String> timesAsked = [];
+  final List<Map<String, dynamic>> added = [];
   final List<String> actions = [];
   final List<String> agendas = [];
   int lists = 0;
@@ -95,6 +100,7 @@ class FakeBookingRepository implements BookingRepository {
         partySize: booking.partySize,
         occasion: booking.occasion,
         contactPhone: booking.contactPhone,
+        addedByRestaurant: booking.addedByRestaurant,
         status: status ?? booking.status,
         reason: reason,
         items: booking.items,
@@ -127,6 +133,36 @@ class FakeBookingRepository implements BookingRepository {
 
   @override
   Future<List<TableChoice>> tableChoices(String bookingId) async => choices;
+
+  @override
+  Future<List<SlotDto>> freeTimes(String locationId, DateTime day, int guests) async {
+    if (listFailure case final failure?) throw failure;
+    timesAsked.add('$locationId ${formatOperatingDate(day)} $guests');
+    return [
+      for (final slot in times)
+        if (operatingTime(slot.startsAt).day == day.day) slot,
+    ];
+  }
+
+  @override
+  Future<List<TableChoice>> freeTables(String locationId, DateTime startsAt, int guests) async => choices;
+
+  @override
+  Future<void> add(GuestBooking booking) async {
+    added.add(booking.toJson());
+    if (actionFailure case final failure?) throw failure;
+    bookings = [
+      ...bookings,
+      testBooking(
+        booking.requestId,
+        status: BookingStatus.accepted,
+        startsIn: booking.startsAt.difference(noon),
+        guests: booking.guests,
+        client: booking.name,
+        addedByRestaurant: true,
+      ),
+    ];
+  }
 
   @override
   Future<VendorBooking> moveTo(String bookingId, List<String> tableIds) async => _change(

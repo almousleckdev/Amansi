@@ -13,7 +13,7 @@ export type ActionSpec<A extends string> = {
   action: A;
   label: string;
   destructive?: boolean;
-  reasonDialog?: { title: string; confirmLabel: string };
+  reasonDialog?: { title: string; confirmLabel: string; description?: string };
   preparationDialog?: { title: string; confirmLabel: string };
 };
 
@@ -128,6 +128,7 @@ export function RespondActions<A extends string>({
           open
           title={reasonSpec.reasonDialog.title}
           confirmLabel={reasonSpec.reasonDialog.confirmLabel}
+          description={reasonSpec.reasonDialog.description}
           pending={mutation.isPending}
           onConfirm={handleReasonConfirm}
           onCancel={() => setReasonSpec(null)}

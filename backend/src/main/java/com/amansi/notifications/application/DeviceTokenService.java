@@ -6,7 +6,7 @@ import com.amansi.identityinfrastructure.domain.SessionSlot;
 import com.amansi.notifications.domain.CallDeviceRepository;
 import com.amansi.notifications.domain.DeviceToken;
 import com.amansi.notifications.domain.DeviceTokenRepository;
-import com.amansi.notifications.domain.OrderActivityRepository;
+import com.amansi.notifications.domain.ProgressActivityRepository;
 import com.amansi.notifications.domain.PushDeviceKind;
 import com.amansi.notifications.domain.PushPlatform;
 import com.amansi.platform.api.SessionReplacedException;
@@ -22,11 +22,11 @@ public class DeviceTokenService {
 
     private final DeviceTokenRepository tokens;
     private final CallDeviceRepository callDevices;
-    private final OrderActivityRepository activities;
+    private final ProgressActivityRepository activities;
     private final Clock clock;
 
     public DeviceTokenService(
-            DeviceTokenRepository tokens, CallDeviceRepository callDevices, OrderActivityRepository activities, Clock clock) {
+            DeviceTokenRepository tokens, CallDeviceRepository callDevices, ProgressActivityRepository activities, Clock clock) {
         this.tokens = tokens;
         this.callDevices = callDevices;
         this.activities = activities;

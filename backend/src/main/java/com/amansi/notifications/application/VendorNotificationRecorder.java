@@ -1,6 +1,9 @@
 package com.amansi.notifications.application;
 
 import com.amansi.booking.application.BookingCancelledByCustomer;
+import com.amansi.booking.application.BookingConfirmedByCustomer;
+import com.amansi.booking.application.BookingDaySummary;
+import com.amansi.booking.application.BookingReminderDue;
 import com.amansi.booking.application.BookingRequested;
 import com.amansi.booking.application.BookingRevisedByCustomer;
 import com.amansi.booking.application.BookingStillWaiting;
@@ -69,6 +72,29 @@ class VendorNotificationRecorder {
     @ApplicationModuleListener
     void on(BookingCancelledByCustomer event) {
         record(event.businessId(), NotificationType.BOOKING_CANCELLED_BY_CUSTOMER, bookingParams(event.locationName(), event.startsAt(), event.partySize()));
+    }
+
+    @ApplicationModuleListener
+    void on(BookingConfirmedByCustomer event) {
+        record(event.businessId(), NotificationType.BOOKING_CONFIRMED_BY_CUSTOMER,
+            bookingParams(event.locationName(), event.startsAt(), event.partySize()));
+    }
+
+    @ApplicationModuleListener
+    void on(BookingDaySummary event) {
+        record(event.businessId(), NotificationType.BOOKING_DAY_SUMMARY, Map.of(
+            "locationName", event.locationName(), "bookings", Integer.toString(event.bookings()),
+            "guests", Integer.toString(event.guests()), "startsAt", event.firstStartsAt().toString()));
+    }
+
+    @ApplicationModuleListener
+    void on(BookingReminderDue event) {
+        var params = bookingParams(event.locationName(), event.startsAt(), event.partySize());
+        switch (event.reminder()) {
+            case RESTAURANT_ONE_HOUR -> record(event.businessId(), NotificationType.BOOKING_IN_ONE_HOUR, params);
+            case RESTAURANT_ATTENDANCE -> record(event.businessId(), NotificationType.BOOKING_ATTENDANCE_DUE, params);
+            default -> { }
+        }
     }
 
     @ApplicationModuleListener

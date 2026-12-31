@@ -1,3 +1,4 @@
+import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 
@@ -6,6 +7,7 @@ import 'attendance_action.dart';
 import 'booking_agenda.dart';
 import 'booking_repository.dart';
 import 'booking_view.dart';
+import 'guest_booking.dart';
 import 'table_choice.dart';
 import 'vendor_booking.dart';
 
@@ -52,8 +54,38 @@ class ApiBookingRepository implements BookingRepository {
   @override
   Future<List<TableChoice>> tableChoices(String bookingId) async {
     final response = await _client.get('$_root/$bookingId/tables');
-    return [for (final choice in response.data as List<dynamic>) TableChoice.fromJson(choice as Map<String, dynamic>)];
+    return _choices(response.data);
   }
+
+  static List<TableChoice> _choices(Object? data) => [
+    for (final choice in data as List<dynamic>) TableChoice.fromJson(choice as Map<String, dynamic>),
+  ];
+
+  @override
+  Future<List<SlotDto>> freeTimes(String locationId, DateTime day, int guests) async {
+    final response = await _client.get(
+      '$_root/free-times',
+      queryParameters: {'locationId': locationId, 'date': formatOperatingDate(day), 'partySize': guests},
+    );
+    return [for (final slot in response.data as List<dynamic>) SlotDto.fromJson(slot as Map<String, dynamic>)];
+  }
+
+  @override
+  Future<List<TableChoice>> freeTables(String locationId, DateTime startsAt, int guests) async {
+    final response = await _client.get(
+      '$_root/free-tables',
+      queryParameters: {
+        'locationId': locationId,
+        'date': formatOperatingDate(operatingTime(startsAt)),
+        'time': formatOperatingTime(startsAt),
+        'partySize': guests,
+      },
+    );
+    return _choices(response.data);
+  }
+
+  @override
+  Future<void> add(GuestBooking booking) => _client.post(_root, data: booking.toJson());
 
   @override
   Future<VendorBooking> moveTo(String bookingId, List<String> tableIds) async {

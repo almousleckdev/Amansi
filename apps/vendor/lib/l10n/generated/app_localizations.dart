@@ -4358,6 +4358,48 @@ abstract class AppLocalizations {
   /// **'Cette table a des réservations à venir. Changez-les de table d\'abord.'**
   String get tableHasBookingsMessage;
 
+  /// No description provided for @notificationBookingConfirmedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un client confirme sa venue'**
+  String get notificationBookingConfirmedTitle;
+
+  /// No description provided for @notificationBookingWhen.
+  ///
+  /// In fr, this message translates to:
+  /// **'{when} · {guests}'**
+  String notificationBookingWhen(String when, String guests);
+
+  /// No description provided for @notificationBookingDayTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservations du jour'**
+  String get notificationBookingDayTitle;
+
+  /// No description provided for @notificationBookingDayMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{1 réservation, à {when}} other{{count} réservations, la première {when}}}'**
+  String notificationBookingDayMessage(int count, String when);
+
+  /// No description provided for @notificationBookingSoonTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservation dans une heure'**
+  String get notificationBookingSoonTitle;
+
+  /// No description provided for @notificationBookingAttendanceTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client est-il arrivé ?'**
+  String get notificationBookingAttendanceTitle;
+
+  /// No description provided for @guestConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmée'**
+  String get guestConfirmed;
+
   /// No description provided for @notificationBookingStillWaitingTitle.
   ///
   /// In fr, this message translates to:
@@ -4369,6 +4411,84 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Répondez au client avant que sa demande ne se ferme.'**
   String get notificationBookingStillWaitingMessage;
+
+  /// No description provided for @addBookingAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une réservation'**
+  String get addBookingAction;
+
+  /// No description provided for @addedBookingHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour un client qui appelle ou se présente. Naddina ne lui envoie aucun message. Son nom et son numéro sont effacés 30 jours après.'**
+  String get addedBookingHint;
+
+  /// No description provided for @guestNameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du client'**
+  String get guestNameLabel;
+
+  /// No description provided for @guestNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get guestNameHint;
+
+  /// No description provided for @guestPhoneLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone du client'**
+  String get guestPhoneLabel;
+
+  /// No description provided for @bookingDayLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour'**
+  String get bookingDayLabel;
+
+  /// No description provided for @bookingHourLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heure'**
+  String get bookingHourLabel;
+
+  /// No description provided for @noBookingHours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le restaurant est fermé ce jour-là.'**
+  String get noBookingHours;
+
+  /// No description provided for @bookingAddedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservation ajoutée'**
+  String get bookingAddedMessage;
+
+  /// No description provided for @bookingAlreadyAddedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette réservation est déjà enregistrée. Vérifiez l\'agenda.'**
+  String get bookingAlreadyAddedMessage;
+
+  /// No description provided for @guestNotTold.
+  ///
+  /// In fr, this message translates to:
+  /// **'Naddina ne prévient pas ce client. Appelez-le.'**
+  String get guestNotTold;
+
+  /// No description provided for @cancellationReasonHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif'**
+  String get cancellationReasonHint;
+
+  /// No description provided for @guestDetailsErased.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom et numéro effacés après 30 jours'**
+  String get guestDetailsErased;
 }
 
 class _AppLocalizationsDelegate

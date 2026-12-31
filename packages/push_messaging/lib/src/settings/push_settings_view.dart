@@ -16,6 +16,7 @@ class PushSettingsView extends ConsumerStatefulWidget {
     required this.blockedHint,
     required this.onOpenPhoneSettings,
     this.offWarning,
+    this.more = const [],
   });
 
   final AsyncNotifierProvider<PushPreferenceNotifier, bool> preference;
@@ -23,6 +24,7 @@ class PushSettingsView extends ConsumerStatefulWidget {
   final String blockedHint;
   final Future<void> Function() onOpenPhoneSettings;
   final String? offWarning;
+  final List<Widget> more;
 
   @override
   ConsumerState<PushSettingsView> createState() => _PushSettingsViewState();
@@ -51,23 +53,6 @@ class _PushSettingsViewState extends ConsumerState<PushSettingsView> {
     ref.invalidate(pushPermissionProvider);
   }
 
-  Widget _switchRow(PushSettingsStrings strings, bool enabled) => Row(
-    children: [
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(strings.title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-            const SizedBox(height: AmansiSpacing.xs),
-            Text(widget.subtitle, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13)),
-          ],
-        ),
-      ),
-      const SizedBox(width: AmansiSpacing.s),
-      AmansiSwitch(value: enabled, onChanged: _toggle),
-    ],
-  );
-
   @override
   Widget build(BuildContext context) {
     final strings = PushSettingsStrings.of(context);
@@ -80,7 +65,7 @@ class _PushSettingsViewState extends ConsumerState<PushSettingsView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _switchRow(strings, enabled),
+              AmansiSwitchRow(title: strings.title, subtitle: widget.subtitle, value: enabled, onChanged: _toggle),
               if (status != null) ...[const AmansiDivider(spacing: AmansiSpacing.m), Text(strings.describe(status))],
             ],
           ),
@@ -95,6 +80,7 @@ class _PushSettingsViewState extends ConsumerState<PushSettingsView> {
           const SizedBox(height: AmansiSpacing.m),
           AmansiButton(label: strings.openPhoneSettings, onPressed: widget.onOpenPhoneSettings),
         ],
+        ...widget.more,
       ],
     );
   }

@@ -12,6 +12,10 @@ enum NotificationType {
   bookingChanged('BOOKING_CHANGED_BY_CUSTOMER'),
   bookingCancelled('BOOKING_CANCELLED_BY_CUSTOMER'),
   bookingStillWaiting('BOOKING_STILL_WAITING'),
+  bookingConfirmed('BOOKING_CONFIRMED_BY_CUSTOMER'),
+  bookingDaySummary('BOOKING_DAY_SUMMARY'),
+  bookingInOneHour('BOOKING_IN_ONE_HOUR'),
+  bookingAttendanceDue('BOOKING_ATTENDANCE_DUE'),
   reviewReceived('REVIEW_RECEIVED'),
   subscriptionDueSoon('SUBSCRIPTION_DUE_SOON'),
   subscriptionOverdue('SUBSCRIPTION_OVERDUE'),
@@ -41,8 +45,16 @@ enum NotificationType {
     orderUnanswered,
   }.contains(this);
 
-  bool get isAboutABooking =>
-      const {bookingRequested, bookingChanged, bookingCancelled, bookingStillWaiting}.contains(this);
+  bool get isAboutABooking => const {
+    bookingRequested,
+    bookingChanged,
+    bookingCancelled,
+    bookingStillWaiting,
+    bookingConfirmed,
+    bookingDaySummary,
+    bookingInOneHour,
+    bookingAttendanceDue,
+  }.contains(this);
 
   bool get isAboutAnOffer => const {offerApproved, offerRejected}.contains(this);
 

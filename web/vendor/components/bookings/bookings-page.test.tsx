@@ -1,16 +1,16 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { BookingsPage } from "./bookings-page";
 import { buildBooking } from "./booking-fixtures";
-import { fetchBookingCounts, fetchBookings } from "@/lib/bookings/queries";
+import { fetchBookingCounts, fetchBookings, fetchTableChoices } from "@/lib/bookings/queries";
 import type { BookingCounts } from "@/lib/bookings/booking-counts";
 import type { BookingPage } from "@/lib/bookings/booking-page";
 import { ApiError } from "@/types/api-error";
 
 vi.mock("@/lib/bookings/queries", async () => {
   const actual = await vi.importActual<typeof import("@/lib/bookings/queries")>("@/lib/bookings/queries");
-  return { ...actual, fetchBookings: vi.fn(), fetchBookingCounts: vi.fn() };
+  return { ...actual, fetchBookings: vi.fn(), fetchBookingCounts: vi.fn(), fetchTableChoices: vi.fn() };
 });
 vi.mock("@/components/providers/auth-provider", () => ({
   useAuth: () => ({ can: () => true }),
@@ -43,10 +43,16 @@ beforeAll(() => {
 
 describe("BookingsPage", () => {
   beforeEach(() => {
+    vi.useFakeTimers({ now: new Date("2026-10-08T12:00:00Z"), toFake: ["Date"] });
+    vi.mocked(fetchTableChoices).mockResolvedValue([]);
     mockedFetchBookings.mockReset();
     mockedFetchCounts.mockReset();
     mockedFetchCounts.mockResolvedValue(COUNTS);
     mockedFetchBookings.mockResolvedValue(pageOf(buildBooking()));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it("opens on the requests with a count on every choice", async () => {

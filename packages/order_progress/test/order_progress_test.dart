@@ -26,13 +26,34 @@ void main() {
     final card = OrderProgressCard.ofPush(push)!;
 
     expect(card.toMap(), {
-      'orderId': 'order-1',
+      'subject': 'ORDER',
+      'id': 'order-1',
       'stage': 'COOKING',
       'percent': 20,
       'headline': 'Le chef de Chez Awa cuisine',
       'detail': null,
+      'countdownTo': null,
+      'shownUntil': null,
       'updatedAt': 1000,
+      'sounds': false,
     });
+  });
+
+  test('a booking push carries its countdown and its sound', () {
+    final card = OrderProgressCard.ofPush({
+      'type': 'BOOKING_PROGRESS',
+      'bookingId': 'booking-1',
+      'stage': 'TIME_TO_LEAVE',
+      'percent': '0',
+      'headline': "C'est l'heure de partir",
+      'countdownTo': '5000',
+      'shownUntil': '9000',
+      'sound': 'true',
+      'updatedAt': '1000',
+    })!;
+
+    expect(card.target, (subject: ProgressSubject.booking, id: 'booking-1'));
+    expect((card.countdownTo, card.shownUntil, card.sounds), (5000, 9000, true));
   });
 
   test('another push or an incomplete one shows nothing', () {
@@ -50,7 +71,7 @@ void main() {
     await display.clear();
 
     expect(calls.map((call) => call.method), ['show', 'clear']);
-    expect((calls.first.arguments as Map)['orderId'], 'order-1');
+    expect((calls.first.arguments as Map)['id'], 'order-1');
   });
 
   test('a phone that refuses never breaks the app', () async {
@@ -67,10 +88,10 @@ void main() {
     display.tokens.listen(tokens.add);
 
     await receive('token', {'token': 'aa'});
-    await receive('token', {'token': 'bb', 'orderId': 'order-1'});
-    await receive('tap', {'orderId': 'order-1'});
+    await receive('token', {'token': 'bb', 'subject': 'ORDER', 'id': 'order-1'});
+    await receive('tap', {'subject': 'BOOKING', 'id': 'booking-1'});
 
-    expect(tokens.map((token) => (token.value, token.orderId)), [('aa', null), ('bb', 'order-1')]);
-    expect(display.tappedOrder.value, 'order-1');
+    expect(tokens.map((token) => (token.value, token.target?.id)), [('aa', null), ('bb', 'order-1')]);
+    expect(display.tapped.value, (subject: ProgressSubject.booking, id: 'booking-1'));
   });
 }

@@ -17,6 +17,11 @@ struct OrderProgressLockScreen: View {
             HStack(spacing: 12) {
                 OrderProgressText(state: state)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                if let countdown = state.countdown {
+                    OrderProgressCountdown(interval: countdown)
+                        .font(.title.bold())
+                        .frame(width: 104)
+                }
                 if state.isCooking {
                     Image("Chef")
                         .resizable()
@@ -26,7 +31,9 @@ struct OrderProgressLockScreen: View {
                         .transition(.scale)
                 }
             }
-            OrderProgressTrack(state: state)
+            if !state.isBooking {
+                OrderProgressTrack(state: state)
+            }
         }
         .padding(16)
     }

@@ -9,7 +9,6 @@ import '../../../../core/providers/network_providers.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../restaurant/data/restaurant_menu_dto.dart';
 import '../../application/booking_draft.dart';
-import '../../data/slot_dto.dart';
 import '../booking_error_message.dart';
 import '../providers/booking_providers.dart';
 import '../widgets/booking_dishes_section.dart';

@@ -1,3 +1,8 @@
+import 'package:amansi_order_progress/amansi_order_progress.dart';
+import 'package:amansi_order_progress/testing.dart';
+import 'package:user_app/core/order_progress/order_progress_api_provider.dart';
+import 'package:user_app/core/order_progress/order_progress_display_provider.dart';
+import 'package:user_app/features/booking/presentation/screens/booking_screen.dart';
 import 'package:user_app/core/push/push_preference.dart';
 import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/features/referrals/presentation/screens/invite_friends_screen.dart';
@@ -26,6 +31,8 @@ import 'package:user_app/features/orders/presentation/screens/orders_screen.dart
 import 'package:user_app/features/profile/presentation/screens/profile_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
+import '../features/booking/support/fakes.dart';
+import '../support/fake_order_progress_api.dart';
 import '../features/referrals/support/fake_referral_repository.dart';
 import '../features/addresses/support/fakes.dart';
 import '../features/cart/support/fakes.dart';
@@ -40,6 +47,8 @@ import '../support/push_test_overrides.dart';
 import '../support/chat_test_overrides.dart';
 
 Widget _harness({
+  FakeOrderProgressDisplay? progress,
+  FakeBookingRepository? bookings,
   FakeCartRepository? cart,
   FakeStorefrontRepository? storefront,
   FakeOrderRepository? orders,
@@ -52,6 +61,9 @@ Widget _harness({
   return ProviderScope(
     overrides: [
       isSignedInProvider.overrideWithValue(true),
+      orderProgressApiProvider.overrideWithValue(FakeOrderProgressApi()),
+      orderProgressDisplayProvider.overrideWithValue(progress ?? FakeOrderProgressDisplay()),
+      bookingRepositoryProvider.overrideWithValue(bookings ?? FakeBookingRepository()),
       ...pushTestOverrides(gateway: pushGateway, api: pushApi, presenter: alerts),
       ...chatTestOverrides(api: chatApi),
       envConfigProvider.overrideWithValue(
@@ -221,6 +233,45 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.openStatusLabel), findsWidgets);
+  });
+
+  testWidgets('a booking card that arrives while the app is open goes to the lock screen, not to an alert', (
+    tester,
+  ) async {
+    final gateway = FakePushGateway();
+    final alerts = FakeAlertPresenter();
+    final progress = FakeOrderProgressDisplay();
+    await tester.pumpWidget(_harness(pushGateway: gateway, alerts: alerts, progress: progress));
+    await tester.pumpAndSettle();
+
+    gateway.arrivalController.add(
+      PushTap.fromData(const {
+        'type': 'BOOKING_PROGRESS',
+        'bookingId': 'b-1',
+        'stage': 'TIME_TO_LEAVE',
+        'percent': '0',
+        'headline': "C'est l'heure de partir",
+        'sound': 'true',
+        'updatedAt': '1000',
+      }),
+    );
+    await tester.pumpAndSettle();
+
+    expect(progress.shown.single.target, (subject: ProgressSubject.booking, id: 'b-1'));
+    expect(progress.shown.single.sounds, isTrue);
+    expect(alerts.shown, isEmpty);
+  });
+
+  testWidgets('a tap on a booking reminder opens the booking', (tester) async {
+    final gateway = FakePushGateway();
+    final bookings = FakeBookingRepository()..bookings = [buildBooking()];
+    await tester.pumpWidget(_harness(pushGateway: gateway, bookings: bookings));
+    await tester.pumpAndSettle();
+
+    gateway.tapController.add(const PushTap(type: 'BOOKING_TOMORROW', bookingId: 'b-1'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BookingScreen), findsOneWidget);
   });
 
   testWidgets('keeps the cards on screen while the refresh is running', (tester) async {

@@ -45,6 +45,10 @@ Write next to each line: OK, or what happened, with the phone model and the time
 - [ ] Answer a customer in the chat, then a review and a booking.
 - [ ] With no table saved, open Réservations: the start page appears. Add tables, then check that the client app shows "Réserver".
 - [ ] Accept a booking on another table than the proposed one, find it in the agenda, mark the customer as arrived, then free the table.
+- [ ] Add a booking for a customer who calls ("+" in Réservations) and find it in the agenda and on the web panel.
+- [ ] Accept a booking about two hours ahead: the card with the countdown appears on a locked Android phone and a locked iPhone, rings 30 minutes before, says the table is ready at the time, and disappears when the restaurant marks the customer as arrived.
+- [ ] Have an order and a booking at the same time: each keeps its own card, and a tap opens the right one.
+- [ ] The evening before, open the alert, tap "Je viens": the restaurant sees "Confirmée". Then switch the booking reminders off in Notifications.
 - [ ] Sign in on a second phone: the first one is signed out.
 - [ ] Turn notifications off in the phone settings: the app says so.
 

@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
-import { BookingCapacityControl } from "@/components/restaurant/booking-capacity-control";
+import { BookingSetupSheet } from "@/components/restaurant/booking-setup/booking-setup-sheet";
 import { LocationFormSheet } from "@/components/restaurant/location-form-sheet";
 import { useAuth } from "@/components/providers/auth-provider";
 import { clientFetch } from "@/lib/api/client";
@@ -59,6 +59,8 @@ export function LocationsPage() {
   const canManage = can("LOCATION_MANAGE");
   const [editing, setEditing] = useState<Editing>({ kind: "closed" });
   const [pending, setPending] = useState<{ location: RestaurantLocation; action: Exclude<StatusAction, "open"> } | null>(null);
+
+  const [tablesOf, setTablesOf] = useState<RestaurantLocation | null>(null);
 
   const locations = useQuery({ queryKey: LOCATIONS_KEY, queryFn: fetchLocations });
   const edited = editing.kind === "edit" ? (locations.data ?? []).find((location) => location.id === editing.locationId) ?? null : null;
@@ -144,13 +146,15 @@ export function LocationsPage() {
                     </Button>
                   </>
                 )}
+                <Button size="sm" variant="outline" onClick={() => setTablesOf(location)}>
+                  Tables and rules
+                </Button>
                 <Button size="sm" variant="outline" onClick={() => setEditing({ kind: "edit", locationId: location.id })}>
                   Edit
                 </Button>
               </div>
             ) : null}
             </div>
-            <BookingCapacityControl location={location} canManage={canManage} />
           </li>
         ))}
       </ul>
@@ -160,6 +164,8 @@ export function LocationsPage() {
         location={edited}
         onClose={() => setEditing({ kind: "closed" })}
       />
+
+      {tablesOf ? <BookingSetupSheet location={tablesOf} onClose={() => setTablesOf(null)} /> : null}
 
       <AlertDialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
         <AlertDialogContent>
