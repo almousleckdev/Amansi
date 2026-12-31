@@ -15,6 +15,7 @@ class ChatUnreadController extends AutoDisposeAsyncNotifier<int> {
 
   @override
   Future<int> build() async {
+    _disposed = false;
     final socket = ref.read(chatSocketProvider);
     final subscriptions = [
       socket.events

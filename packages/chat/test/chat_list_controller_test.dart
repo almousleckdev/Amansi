@@ -122,4 +122,26 @@ void main() {
 
     expect(current(), hasLength(2));
   });
+
+  test('keeps refreshing after the list was loaded again', () async {
+    await open([support, restaurant]);
+    container.invalidate(chatListProvider);
+    await container.read(chatListProvider.future);
+
+    harness.api.list = [support, restaurant, rider];
+    await container.read(chatListProvider.notifier).refresh();
+
+    expect(current(), hasLength(3));
+  });
+
+  test('a chat read while the list is loading stays read', () async {
+    await open([support, chatConversation(id: 'c-1', unread: 2)]);
+
+    final refreshing = container.read(chatListProvider.notifier).refresh();
+    harness.api.list = [support, chatConversation(id: 'c-1', unread: 0)];
+    container.read(chatListProvider.notifier).markRead('c-1');
+    await refreshing;
+
+    expect(current().last.unreadCount, 0);
+  });
 }

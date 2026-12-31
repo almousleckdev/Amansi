@@ -757,6 +757,13 @@ Scope: a targeted follow-up audit, requested by the Project Owner on 2026-12-23,
 - **Remediation:** persist pending messages per account with their `clientMessageId` and resend them automatically on reconnect (the server is already idempotent); clear them on sign-out.
 - **Priority:** P3.
 
+### CHAT-002 — Unread numbers stayed after the messages were read
+- **Severity:** Low. **Confidence:** High (reproduced by tests).
+- **Files:** `packages/chat/lib/src/state/chat_unread_controller.dart`, `chat_list_controller.dart`, `conversation_controller.dart`.
+- **Evidence:** A push reloads the unread counter. Its `_disposed` flag stayed set after the reload, so every later refresh was ignored until the app restarted. A chat list being loaded while a chat was read also brought the old number back. Affects the three apps.
+- **Status: resolved in the working tree on 2026-12-31, not released.** Evidence: three new tests in `chat_unread_controller_test.dart` and `chat_list_controller_test.dart`, failing before the fix and passing after; `flutter test` in `packages/chat`, 149 passed.
+- **Priority:** P3.
+
 ### Not covered by this pass
 
 The Next.js panels beyond what section 11 already records; a full IDOR sweep of vendor and admin endpoints (section 6 covers authorization); Flutter rebuild performance and memory; WebSocket behaviour with thousands of connections; notification behaviour on real devices (risk 14); background location on real devices (risk 17).

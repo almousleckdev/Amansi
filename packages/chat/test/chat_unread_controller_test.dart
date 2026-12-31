@@ -102,4 +102,17 @@ void main() {
 
     expect(container.read(chatUnreadProvider).requireValue, 0);
   });
+
+  test('a chat read after a notification arrived is no longer counted', () async {
+    harness.api.unread = 3;
+    container.listen(chatUnreadProvider, (_, _) {});
+    await container.read(chatUnreadProvider.future);
+    container.invalidate(chatUnreadProvider);
+    expect(await container.read(chatUnreadProvider.future), 3);
+
+    harness.api.unread = 0;
+    await container.read(chatUnreadProvider.notifier).refresh();
+
+    expect(container.read(chatUnreadProvider).requireValue, 0);
+  });
 }
