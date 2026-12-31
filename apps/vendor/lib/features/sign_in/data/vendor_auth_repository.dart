@@ -7,5 +7,7 @@ abstract interface class VendorAuthRepository {
 
   Future<VendorSignIn> signInWithPassword(String phoneNumber, String password);
 
+  Future<void> deleteAccount(String onboardingToken);
+
   Future<void> logout(String accessToken);
 }

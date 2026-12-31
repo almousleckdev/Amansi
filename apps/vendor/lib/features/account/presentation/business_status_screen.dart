@@ -13,6 +13,7 @@ import '../data/vendor_account.dart';
 import '../data/vendor_permission.dart';
 import 'business_status_notice.dart';
 import 'vendor_account_provider.dart';
+import 'widgets/delete_vendor_account_button.dart';
 
 class BusinessStatusScreen extends ConsumerStatefulWidget {
   const BusinessStatusScreen({super.key, required this.account});
@@ -53,6 +54,7 @@ class _BusinessStatusScreenState extends ConsumerState<BusinessStatusScreen> wit
                 Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SubscriptionScreen())),
           ),
         SignOutButton(onSignOut: ref.read(sessionProvider.notifier).signOut),
+        if (widget.account.status != BusinessStatus.deleted) DeleteVendorAccountButton(account: widget.account),
       ],
       child: BusinessStatusNotice(account: widget.account),
     );

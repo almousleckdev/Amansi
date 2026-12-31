@@ -110,12 +110,9 @@
   "emailFieldHint": "vous@exemple.com",
   "changeAvatarAction": "Changer la photo",
   "deleteAccountAction": "Supprimer le compte",
-  "deleteAccountConfirmTitle": "Supprimer votre compte ?",
   "deleteAccountConfirmContent": "Cela efface définitivement votre compte et vos données personnelles : nom, numéro de téléphone, adresses, messages, restaurants enregistrés et photos. Vos commandes passées sont conservées sous forme anonyme pour la comptabilité. Cette action est irréversible.",
   "deleteAccountBlockedActiveOrders": "Vous ne pouvez pas supprimer votre compte tant qu'une commande est en cours. Attendez qu'elle soit livrée ou annulée, puis réessayez.",
   "deleteAccountBlockedOpenBookings": "Vous ne pouvez pas supprimer votre compte tant qu'une réservation est en attente ou acceptée. Annulez-la d'abord, puis réessayez.",
-  "deleteAccountPasswordContent": "Cela efface définitivement votre compte et vos données personnelles. Saisissez votre mot de passe pour confirmer. Cette action est irréversible.",
-  "deleteAccountPasswordLabel": "Mot de passe",
   "errorPasswordConfirmationFailed": "Le mot de passe est incorrect. Votre compte n’a pas été supprimé.",
   "signInOrCreateAccount": "Se connecter ou créer un compte",
   "guestOrdersTitle": "Vos commandes apparaîtront ici",
@@ -1264,5 +1261,6 @@
   },
   "notificationAccountBlockedTitle": "Compte bloqué",
   "notificationAccountUnblockedTitle": "Compte débloqué",
-  "notificationAccountUnblockedBody": "Vous pouvez de nouveau commander."
+  "notificationAccountUnblockedBody": "Vous pouvez de nouveau commander.",
+  "errorOrderAlreadyPlaced": "Votre commande est déjà enregistrée. Retrouvez-la dans vos commandes."
 }

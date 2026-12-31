@@ -740,12 +740,6 @@ abstract class AppLocalizations {
   /// **'Supprimer le compte'**
   String get deleteAccountAction;
 
-  /// No description provided for @deleteAccountConfirmTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Supprimer votre compte ?'**
-  String get deleteAccountConfirmTitle;
-
   /// No description provided for @deleteAccountConfirmContent.
   ///
   /// In fr, this message translates to:
@@ -763,18 +757,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vous ne pouvez pas supprimer votre compte tant qu\'une réservation est en attente ou acceptée. Annulez-la d\'abord, puis réessayez.'**
   String get deleteAccountBlockedOpenBookings;
-
-  /// No description provided for @deleteAccountPasswordContent.
-  ///
-  /// In fr, this message translates to:
-  /// **'Cela efface définitivement votre compte et vos données personnelles. Saisissez votre mot de passe pour confirmer. Cette action est irréversible.'**
-  String get deleteAccountPasswordContent;
-
-  /// No description provided for @deleteAccountPasswordLabel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Mot de passe'**
-  String get deleteAccountPasswordLabel;
 
   /// No description provided for @errorPasswordConfirmationFailed.
   ///
@@ -4627,6 +4609,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vous pouvez de nouveau commander.'**
   String get notificationAccountUnblockedBody;
+
+  /// No description provided for @errorOrderAlreadyPlaced.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre commande est déjà enregistrée. Retrouvez-la dans vos commandes.'**
+  String get errorOrderAlreadyPlaced;
 }
 
 class _AppLocalizationsDelegate

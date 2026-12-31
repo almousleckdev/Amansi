@@ -24,6 +24,10 @@ class ApiVendorAuthRepository implements VendorAuthRepository {
       _authenticate('password/login', {'phoneNumber': phoneNumber, 'password': password});
 
   @override
+  Future<void> deleteAccount(String onboardingToken) =>
+      _client.post('$_root/account/delete', data: const <String, dynamic>{}, bearerToken: onboardingToken);
+
+  @override
   Future<void> logout(String accessToken) => _client.post('$_root/logout', bearerToken: accessToken);
 
   Future<VendorSignIn> _authenticate(String path, Map<String, String> credentials) async {

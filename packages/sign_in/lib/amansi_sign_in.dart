@@ -1,5 +1,8 @@
+export 'src/ask_deletion_password.dart';
 export 'src/code_sign_in_layout.dart';
+export 'src/confirm_account_deletion.dart';
 export 'src/confirm_sign_out.dart';
+export 'src/delete_account_button.dart';
 export 'src/legal_consent_row.dart';
 export 'src/new_password_layout.dart';
 export 'src/open_link_or_explain.dart';

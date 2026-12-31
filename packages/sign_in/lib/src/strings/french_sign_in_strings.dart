@@ -86,4 +86,13 @@ class FrenchSignInStrings extends SignInStrings {
   String get cancel => 'Annuler';
   @override
   String get languageTitle => 'Langue';
+  @override
+  String get deleteAccount => 'Supprimer le compte';
+  @override
+  String get deleteAccountTitle => 'Supprimer votre compte ?';
+  @override
+  String get deleteAccountExplanation =>
+      'Cela efface définitivement votre compte et vos données personnelles. Saisissez votre mot de passe pour confirmer. Cette action est irréversible.';
+  @override
+  String get passwordLabel => 'Mot de passe';
 }

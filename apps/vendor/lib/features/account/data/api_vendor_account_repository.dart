@@ -19,4 +19,7 @@ class ApiVendorAccountRepository implements VendorAccountRepository {
   @override
   Future<void> changePassword(String currentPassword, String newPassword) =>
       _client.post('$_root/password', data: {'currentPassword': currentPassword, 'newPassword': newPassword});
+
+  @override
+  Future<void> deleteAccount(String password) => _client.post('$_root/delete', data: {'password': password});
 }

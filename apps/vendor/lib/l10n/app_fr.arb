@@ -1194,5 +1194,13 @@
   "offerBudgetLabel": "Budget total",
   "approvalNote": "Une réduction importante, ou sans limite par client, est vérifiée par Naddina avant d'être publiée.",
   "yesAnswer": "Oui",
-  "noAnswer": "Non"
+  "noAnswer": "Non",
+  "closeRestaurantTitle": "Fermer le restaurant et supprimer votre compte ?",
+  "closeRestaurantExplanation": "Vous êtes le propriétaire : cela ferme votre restaurant. Il disparaît de Naddina, tous les comptes de l'équipe sont supprimés, et vos nom, numéro, pièces d'identité, coordonnées, logo et messages sont effacés définitivement. Les commandes passées sont conservées sous forme anonyme pour la comptabilité. Saisissez votre mot de passe pour confirmer. Cette action est irréversible.",
+  "leaveTeamExplanation": "Vos nom, numéro et connexion sont effacés définitivement. Le restaurant et le reste de l'équipe ne sont pas concernés. Saisissez votre mot de passe pour confirmer. Cette action est irréversible.",
+  "closeRestaurantBlockedByOrders": "Vous ne pouvez pas fermer le restaurant tant que des commandes sont en cours. Attendez qu'elles soient livrées ou annulées, puis réessayez.",
+  "closeRestaurantBlockedByBookings": "Vous ne pouvez pas fermer le restaurant tant que des réservations sont en attente ou acceptées. Traitez-les d'abord, puis réessayez.",
+  "deleteUnregisteredAccountExplanation": "Votre numéro de téléphone est effacé définitivement et ce que vous avez saisi pour l'inscription est perdu. Vous pourrez vous inscrire de nouveau plus tard.",
+  "accountDeletedMessage": "Votre compte est supprimé.",
+  "accountAlreadyRegisteredMessage": "Ce numéro a déjà un restaurant. Connectez-vous pour gérer votre compte."
 }

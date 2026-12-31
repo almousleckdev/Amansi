@@ -3,8 +3,8 @@ package com.amansi.vendormanagement.application;
 import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.SessionSlot;
-import com.amansi.platform.api.AccountNotFoundException;
 import com.amansi.platform.api.DomainException;
+import com.amansi.platform.api.InvalidCredentialsException;
 import com.amansi.platform.storage.DocumentStorageService;
 import com.amansi.platformadmin.application.CategorySuggestionService;
 import com.amansi.platformadmin.domain.CategorySuggestionKind;
@@ -33,6 +33,7 @@ import java.util.UUID;
 public class VendorRegistrationService {
 
     private final VendorStaffAccountAuthRepository staffAccountRepository;
+    private final UnregisteredVendorAccounts unregisteredAccounts;
     private final BusinessRepository businessRepository;
     private final BusinessCategorySelector categorySelector;
     private final CategorySuggestionService categorySuggestionService;
@@ -44,13 +45,15 @@ public class VendorRegistrationService {
     private final Clock clock;
 
     public VendorRegistrationService(
-            VendorStaffAccountAuthRepository staffAccountRepository, BusinessRepository businessRepository,
+            VendorStaffAccountAuthRepository staffAccountRepository, UnregisteredVendorAccounts unregisteredAccounts,
+            BusinessRepository businessRepository,
             BusinessCategorySelector categorySelector, CategorySuggestionService categorySuggestionService,
             DocumentStorageService storageService,
             TokenService tokenService, PasswordEncoder passwordEncoder, BusinessPhoneCheck phoneCheck,
             ApplicationEventPublisher events, Clock clock) {
         this.events = events;
         this.staffAccountRepository = staffAccountRepository;
+        this.unregisteredAccounts = unregisteredAccounts;
         this.businessRepository = businessRepository;
         this.categorySelector = categorySelector;
         this.categorySuggestionService = categorySuggestionService;
@@ -71,7 +74,8 @@ public class VendorRegistrationService {
             List<String> suggestedCategories, SessionSlot sessionSlot) {
 
         var staffAccount = staffAccountRepository.findById(staffAccountId)
-            .orElseThrow(() -> new AccountNotFoundException(staffAccountId.toString()));
+            .filter(found -> !found.isRemoved())
+            .orElseThrow(() -> new InvalidCredentialsException("this account no longer exists"));
         if (staffAccount.isLinkedToBusiness()) {
             throw new DomainException("vendor staff account is already linked to a business");
         }
@@ -100,16 +104,18 @@ public class VendorRegistrationService {
             staffAccount.id(), VendorDocumentType.OWNER_ID_FRONT.name(), ownerIdFrontFile);
         String idBackUrl = storageService.uploadSensitive(
             staffAccount.id(), VendorDocumentType.OWNER_ID_BACK.name(), ownerIdBackFile);
-        staffAccount.recordOwnerIdentity(new OwnerIdentity(ownerFullName, ownerIdDocumentType, idFrontUrl, idBackUrl));
-        staffAccount.setPasswordHash(passwordEncoder.encode(rawPassword.value()));
-        staffAccount.linkToBusiness(business.id());
-
-        business.assignOwner(staffAccount.id(), now);
-
-        businessRepository.save(business);
-        staffAccountRepository.save(staffAccount);
-
-        businessRepository.saveCategories(business.id(), primaryCategoryId, additionalIds);
+        var ownerIdentity = new OwnerIdentity(ownerFullName, ownerIdDocumentType, idFrontUrl, idBackUrl);
+        var passwordHash = passwordEncoder.encode(rawPassword.value());
+        unregisteredAccounts.whileLocked(staffAccountId, owner -> {
+            owner.recordOwnerIdentity(ownerIdentity);
+            owner.setPasswordHash(passwordHash);
+            owner.linkToBusiness(business.id());
+            business.assignOwner(owner.id(), now);
+            businessRepository.save(business);
+            staffAccountRepository.save(owner);
+            businessRepository.saveCategories(business.id(), primaryCategoryId, additionalIds);
+            return owner;
+        });
 
         for (String suggestion : suggestedCategories) {
             categorySuggestionService.submit(CategorySuggestionKind.BUSINESS, suggestion, business.id().value());

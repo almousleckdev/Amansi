@@ -7,7 +7,7 @@ import javax.sql.DataSource;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-final class SeedDataSource {
+public final class SeedDataSource {
 
     private static final int MAX_CONNECTIONS = 4;
     private static final Map<String, DataSource> POOLS = new ConcurrentHashMap<>();
@@ -15,7 +15,7 @@ final class SeedDataSource {
     private SeedDataSource() {
     }
 
-    static DataSource of(String jdbcUrl) {
+    public static DataSource of(String jdbcUrl) {
         return POOLS.computeIfAbsent(jdbcUrl, SeedDataSource::open);
     }
 

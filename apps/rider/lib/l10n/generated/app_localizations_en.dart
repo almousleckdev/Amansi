@@ -720,23 +720,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get termsTitle => 'Terms of use';
 
   @override
-  String get deleteAccountAction => 'Delete account';
-
-  @override
-  String get deleteAccountConfirmTitle => 'Delete your account?';
-
-  @override
-  String get deleteAccountConfirmMessage =>
-      'This permanently erases your account and personal data: your name, phone number, identity and vehicle documents, photos, messages and payout details. Your past deliveries and payments stay in anonymous form for accounting. This cannot be undone.';
-
-  @override
-  String get deleteAccountPasswordMessage =>
-      'This permanently erases your account and personal data. Enter your password to confirm. This cannot be undone.';
-
-  @override
-  String get deleteAccountPasswordLabel => 'Password';
-
-  @override
   String get errorPasswordConfirmationFailed =>
       'The password is incorrect. Your account was not deleted.';
 

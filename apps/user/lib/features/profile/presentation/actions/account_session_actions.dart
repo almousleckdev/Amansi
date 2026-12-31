@@ -1,5 +1,6 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_error_localizer.dart';
@@ -32,25 +33,10 @@ Future<void> confirmAndDeleteAccount(BuildContext context, WidgetRef ref) async 
   if (!context.mounted) return;
   String? password;
   if (profile.hasPassword) {
-    password = await showAmansiPasswordConfirmationDialog(
-      context: context,
-      title: l10n.deleteAccountConfirmTitle,
-      content: l10n.deleteAccountPasswordContent,
-      passwordLabel: l10n.deleteAccountPasswordLabel,
-      confirmText: l10n.deleteAccountAction,
-      cancelText: l10n.cancelAction,
-      isDestructive: true,
-    );
+    password = await askDeletionPassword(context);
     if (password == null) return;
   } else {
-    final confirmed = await showAmansiConfirmationDialog(
-      context: context,
-      title: l10n.deleteAccountConfirmTitle,
-      content: l10n.deleteAccountConfirmContent,
-      confirmText: l10n.deleteAccountAction,
-      cancelText: l10n.cancelAction,
-      isDestructive: true,
-    );
+    final confirmed = await confirmAccountDeletion(context, explanation: l10n.deleteAccountConfirmContent);
     if (!confirmed) return;
   }
   try {

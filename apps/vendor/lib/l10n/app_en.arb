@@ -1062,5 +1062,13 @@
   "offerBudgetLabel": "Total budget",
   "approvalNote": "A large discount, or one without a limit per customer, is checked by Naddina before it goes live.",
   "yesAnswer": "Yes",
-  "noAnswer": "No"
+  "noAnswer": "No",
+  "closeRestaurantTitle": "Close the restaurant and delete your account?",
+  "closeRestaurantExplanation": "You are the owner, so this closes your restaurant. It leaves Naddina, every team account is removed, and your name, phone number, identity documents, contact details, logo and messages are permanently erased. Past orders stay in anonymous form for accounting. Enter your password to confirm. This cannot be undone.",
+  "leaveTeamExplanation": "Your name, phone number and sign-in are permanently erased. The restaurant and the rest of its team are not affected. Enter your password to confirm. This cannot be undone.",
+  "closeRestaurantBlockedByOrders": "You can't close the restaurant while orders are still in progress. Wait until they are delivered or cancelled, then try again.",
+  "closeRestaurantBlockedByBookings": "You can't close the restaurant while bookings are pending or accepted. Resolve them first, then try again.",
+  "deleteUnregisteredAccountExplanation": "Your phone number is permanently erased and what you entered for the registration is lost. You can register again later.",
+  "accountDeletedMessage": "Your account is deleted.",
+  "accountAlreadyRegisteredMessage": "This number already has a restaurant. Sign in to manage your account."
 }

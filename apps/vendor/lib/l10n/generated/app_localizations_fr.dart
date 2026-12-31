@@ -2225,4 +2225,35 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noAnswer => 'Non';
+
+  @override
+  String get closeRestaurantTitle =>
+      'Fermer le restaurant et supprimer votre compte ?';
+
+  @override
+  String get closeRestaurantExplanation =>
+      'Vous êtes le propriétaire : cela ferme votre restaurant. Il disparaît de Naddina, tous les comptes de l\'équipe sont supprimés, et vos nom, numéro, pièces d\'identité, coordonnées, logo et messages sont effacés définitivement. Les commandes passées sont conservées sous forme anonyme pour la comptabilité. Saisissez votre mot de passe pour confirmer. Cette action est irréversible.';
+
+  @override
+  String get leaveTeamExplanation =>
+      'Vos nom, numéro et connexion sont effacés définitivement. Le restaurant et le reste de l\'équipe ne sont pas concernés. Saisissez votre mot de passe pour confirmer. Cette action est irréversible.';
+
+  @override
+  String get closeRestaurantBlockedByOrders =>
+      'Vous ne pouvez pas fermer le restaurant tant que des commandes sont en cours. Attendez qu\'elles soient livrées ou annulées, puis réessayez.';
+
+  @override
+  String get closeRestaurantBlockedByBookings =>
+      'Vous ne pouvez pas fermer le restaurant tant que des réservations sont en attente ou acceptées. Traitez-les d\'abord, puis réessayez.';
+
+  @override
+  String get deleteUnregisteredAccountExplanation =>
+      'Votre numéro de téléphone est effacé définitivement et ce que vous avez saisi pour l\'inscription est perdu. Vous pourrez vous inscrire de nouveau plus tard.';
+
+  @override
+  String get accountDeletedMessage => 'Votre compte est supprimé.';
+
+  @override
+  String get accountAlreadyRegisteredMessage =>
+      'Ce numéro a déjà un restaurant. Connectez-vous pour gérer votre compte.';
 }

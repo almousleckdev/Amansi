@@ -10,6 +10,8 @@ import '../../../../core/providers/app_links_provider.dart';
 import '../../../../core/providers/locale_provider.dart';
 import '../../../../core/session/session_controller.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../account/presentation/vendor_account_provider.dart';
+import '../../../account/presentation/widgets/delete_vendor_account_button.dart';
 import 'change_password_screen.dart';
 import 'notification_settings_screen.dart';
 
@@ -20,6 +22,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final strings = SignInStrings.of(context);
+    final account = ref.watch(vendorAccountProvider).valueOrNull;
     final links = ref.watch(appLinksProvider);
     void open(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
     return Scaffold(
@@ -74,6 +77,10 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: AmansiSpacing.l),
           SignOutButton(onSignOut: ref.read(sessionProvider.notifier).signOut),
+          if (account != null) ...[
+            const SizedBox(height: AmansiSpacing.m),
+            DeleteVendorAccountButton(account: account),
+          ],
         ],
       ),
     );

@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/vendor/staff/me/delete")
+@RequestMapping("/api/v1/vendor")
 public class VendorAccountDeletionController {
 
     private final VendorAccountDeletionService service;
@@ -19,10 +19,17 @@ public class VendorAccountDeletionController {
         this.service = service;
     }
 
-    @PostMapping
+    @PostMapping("/staff/me/delete")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@RequestBody VendorAccountDeletionRequest request) {
         var staffAccountId = AuthenticatedActorContext.current().orElseThrow().accountId();
         service.deleteOwnAccount(staffAccountId, request.password());
+    }
+
+    @PostMapping("/auth/account/delete")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteUnregistered(@RequestBody VendorAccountDeletionRequest request) {
+        var accountId = AuthenticatedActorContext.current().orElseThrow().accountId();
+        service.deleteUnregisteredAccount(accountId, request.password());
     }
 }
