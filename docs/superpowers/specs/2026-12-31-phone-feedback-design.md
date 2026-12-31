@@ -24,7 +24,7 @@ its own detailed section, reviewed before code.
 |---|---|---|
 | 1 | Customer details on orders, the Ready tab, bell on Orders, sign-out on Restaurant | No |
 | 2 | Lock-screen card: map rider picture, rider → restaurant → home, chef animation | To check |
-| 3 | Bookings: guided start, tables, duration, closed days, agenda, arrived and no-show | Yes |
+| 3 | Bookings: guided start, tables, duration, closed days, agenda, arrived and no-show, in `2026-12-31-table-bookings-design.md` | Yes |
 | 3b | Booking reminders and booking card on the lock screen, after parts 2 and 3 | Yes |
 | 4 | Parties: occasion details, requests above the online limit | Yes |
 | 5 | Restaurant tab: busy mode, closed days, customers | Yes |

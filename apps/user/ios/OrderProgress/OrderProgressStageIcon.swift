@@ -4,9 +4,15 @@ struct OrderProgressStageIcon: View {
     let state: OrderProgressState
 
     var body: some View {
-        Image(state.waitsForRider ? "Storefront" : "Bike")
-            .resizable()
-            .frame(width: 20, height: 20)
-            .foregroundStyle(Color("Accent"))
+        if state.waitsForRider {
+            Image("Storefront")
+                .resizable()
+                .frame(width: 20, height: 20)
+                .foregroundStyle(Color("Accent"))
+        } else {
+            Image("Rider")
+                .resizable()
+                .frame(width: 26, height: 26)
+        }
     }
 }

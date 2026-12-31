@@ -6,6 +6,7 @@ import com.amansi.vendormanagement.application.BookingLocationQueryService;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 
 @Component
@@ -19,7 +20,11 @@ class OrderProgressTexts {
     }
 
     @Nullable String detailOf(
-            OrderProgressStage stage, String businessName, @Nullable ArrivalWindow arrival, String language) {
+            OrderProgressStage stage, String businessName, @Nullable Instant readyAt, @Nullable ArrivalWindow arrival,
+            String language) {
+        if (stage == OrderProgressStage.COOKING && readyAt != null) {
+            return ("en".equals(language) ? "Ready around " : "Prête vers ") + HOUR.format(readyAt);
+        }
         if (stage == OrderProgressStage.RIDER_COMING && arrival != null) {
             var window = HOUR.format(arrival.earliest()) + " – " + HOUR.format(arrival.latest());
             return "en".equals(language) ? "Estimated arrival " + window : "Arrivée estimée " + window;

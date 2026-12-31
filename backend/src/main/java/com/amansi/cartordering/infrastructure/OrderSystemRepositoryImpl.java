@@ -3,6 +3,7 @@ package com.amansi.cartordering.infrastructure;
 import com.amansi.cartordering.domain.OrderStatus;
 import com.amansi.cartordering.domain.PlacedOrderIdentity;
 import com.amansi.cartordering.domain.OrderSystemRepository;
+import com.amansi.cartordering.domain.PreparationEstimate;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -61,6 +62,18 @@ class OrderSystemRepositoryImpl implements OrderSystemRepository {
                 (rs, rowNum) -> new PlacedOrderIdentity(
                     (UUID) rs.getObject("business_id"), (UUID) rs.getObject("customer_id"),
                     rs.getString("business_display_name"), rs.getString("reference")), orderId)
+            .stream().findFirst();
+    }
+
+    @Override
+    public Optional<Instant> estimatedReadyAt(UUID orderId) {
+        return adminJdbc.query(
+                """
+                select accepted_at, preparation_minutes from cartordering.orders
+                where id = ? and accepted_at is not null and preparation_minutes is not null
+                """,
+                (rs, rowNum) -> PreparationEstimate.readyAt(
+                    rs.getTimestamp("accepted_at").toInstant(), rs.getInt("preparation_minutes")), orderId)
             .stream().findFirst();
     }
 
