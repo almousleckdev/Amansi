@@ -85,6 +85,7 @@ export 'src/cards/amansi_category_rail_label.dart';
 export 'src/cards/amansi_category_tile.dart';
 export 'src/cards/amansi_price.dart';
 export 'src/cards/amansi_restaurant_card.dart';
+export 'src/cards/amansi_rider_picture.dart';
 export 'src/cards/amansi_image_tile.dart';
 export 'src/cards/amansi_amount_tile.dart';
 export 'src/cards/amansi_avatar.dart';

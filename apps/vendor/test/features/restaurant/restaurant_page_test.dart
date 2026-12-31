@@ -1,6 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_reviews/amansi_reviews.dart';
+import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/core/widgets/action_button.dart';
@@ -146,4 +147,15 @@ void main() {
     expect(find.text('Réglages'), findsOneWidget);
     expect(app.money.salesPeriods, isEmpty);
   });
+
+  testWidgets('signing out from the restaurant asks first', (tester) async {
+    await open(tester);
+    await tap(tester, find.byType(SignOutIconButton));
+    await tap(tester, find.text('Annuler'));
+    expect(app.tokens.accessToken, isNotNull);
+
+    await tap(tester, find.byType(SignOutIconButton));
+    await tap(tester, find.text('Se déconnecter').last);
+    expect(find.text('Restaurant'), findsNothing);
+  }, variant: bothPlatforms);
 }

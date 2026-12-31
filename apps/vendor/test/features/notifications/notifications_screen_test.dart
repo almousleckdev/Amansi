@@ -26,24 +26,20 @@ void main() {
 
   Future<void> openList(WidgetTester tester) async {
     await app.open(tester);
-    await tester.tap(find.text('Restaurant'));
-    await tester.pumpAndSettle();
     await tester.tap(find.byType(AmansiNotificationBell));
     await tester.pumpAndSettle();
   }
 
-  testWidgets('the bell and the tab count what is unread, and opening the list clears it', (tester) async {
+  testWidgets('the bell next to the orders counts what is unread, and opening the list clears it', (tester) async {
     app.notifications
       ..items = [
         notice(NotificationType.riderAssigned, {'orderReference': 'AMS-1'}),
       ]
       ..unread = 2;
     await app.open(tester);
-    await tester.tap(find.text('Restaurant'));
-    await tester.pumpAndSettle();
     final badge = find.descendant(of: find.byKey(AmansiNotificationBell.badgeKey), matching: find.text('2'));
     expect(badge, findsOneWidget);
-    expect(find.text('2'), findsNWidgets(2));
+    expect(find.text('2'), findsOneWidget);
 
     await tester.tap(find.byType(AmansiNotificationBell));
     await tester.pumpAndSettle();

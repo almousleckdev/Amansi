@@ -1202,5 +1202,35 @@
   "closeRestaurantBlockedByBookings": "Vous ne pouvez pas fermer le restaurant tant que des réservations sont en attente ou acceptées. Traitez-les d'abord, puis réessayez.",
   "deleteUnregisteredAccountExplanation": "Votre numéro de téléphone est effacé définitivement et ce que vous avez saisi pour l'inscription est perdu. Vous pourrez vous inscrire de nouveau plus tard.",
   "accountDeletedMessage": "Votre compte est supprimé.",
-  "accountAlreadyRegisteredMessage": "Ce numéro a déjà un restaurant. Connectez-vous pour gérer votre compte."
+  "accountAlreadyRegisteredMessage": "Ce numéro a déjà un restaurant. Connectez-vous pour gérer votre compte.",
+  "unknownCustomer": "Client",
+  "orderForRecipient": "Pour {name}",
+  "@orderForRecipient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryAddressLabel": "Adresse de livraison",
+  "dishCount": "{count, plural, one{1 plat} other{{count} plats}}",
+  "@dishCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stillInKitchen": "{count, plural, one{1 commande est en cuisine} other{{count} commandes sont en cuisine}}",
+  "@stillInKitchen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayTitle": "Aujourd'hui",
+  "deliveredCaption": "livrées",
+  "salesCaption": "ventes",
+  "averagePreparationCaption": "préparation"
 }

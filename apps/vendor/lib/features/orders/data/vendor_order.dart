@@ -1,6 +1,8 @@
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 
+import 'order_customer.dart';
 import 'order_line.dart';
+import 'order_recipient.dart';
 import 'order_status.dart';
 import 'short_order_code.dart';
 
@@ -10,11 +12,13 @@ class VendorOrder {
     required this.reference,
     required this.status,
     required this.locationName,
+    required this.recipient,
     required this.lines,
     required this.subtotal,
     required this.placedAt,
     this.expediteRequested = false,
     this.statusReason,
+    this.customer,
     this.note,
     this.paidAt,
     this.acceptedAt,
@@ -32,13 +36,17 @@ class VendorOrder {
       final String value => DateTime.parse(value),
       _ => null,
     };
-    final note = ((json['delivery'] as Map<String, dynamic>)['note'] as String?)?.trim();
+    final delivery = json['delivery'] as Map<String, dynamic>;
+    final note = (delivery['note'] as String?)?.trim();
+    final customer = json['customer'] as Map<String, dynamic>?;
     return VendorOrder(
       id: json['id'] as String,
       reference: json['reference'] as String,
       status: OrderStatus.fromApi(json['status'] as String),
       statusReason: json['statusReason'] as String?,
       locationName: (json['location'] as Map<String, dynamic>)['name'] as String,
+      customer: customer == null ? null : OrderCustomer.fromJson(customer),
+      recipient: OrderRecipient.fromJson(delivery),
       note: note == null || note.isEmpty ? null : note,
       lines: [for (final line in json['lines'] as List<dynamic>) OrderLine.fromJson(line as Map<String, dynamic>)],
       subtotal: MoneyDto.fromJson(json['subtotal'] as Map<String, dynamic>),
@@ -61,6 +69,8 @@ class VendorOrder {
   final OrderStatus status;
   final String? statusReason;
   final String locationName;
+  final OrderCustomer? customer;
+  final OrderRecipient recipient;
   final String? note;
   final List<OrderLine> lines;
   final MoneyDto subtotal;
@@ -77,6 +87,8 @@ class VendorOrder {
   final bool expediteRequested;
 
   String get shortCode => shortOrderCode(reference);
+
+  int get dishCount => lines.fold(0, (count, line) => count + line.quantity);
 
   DateTime get receivedAt => paidAt ?? placedAt;
 

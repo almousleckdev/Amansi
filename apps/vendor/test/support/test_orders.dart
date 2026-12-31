@@ -1,5 +1,7 @@
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
+import 'package:vendor_app/features/orders/data/order_customer.dart';
 import 'package:vendor_app/features/orders/data/order_line.dart';
+import 'package:vendor_app/features/orders/data/order_recipient.dart';
 import 'package:vendor_app/features/orders/data/order_status.dart';
 import 'package:vendor_app/features/orders/data/vendor_order.dart';
 
@@ -19,6 +21,8 @@ VendorOrder testOrder(
   String? note,
   String? statusReason,
   bool expediteRequested = false,
+  OrderCustomer? customer,
+  OrderRecipient recipient = const OrderRecipient(address: 'Près du pont'),
 }) {
   final paidAt = noon.subtract(paidAgo);
   final accepted = {
@@ -35,6 +39,8 @@ VendorOrder testOrder(
     statusReason: statusReason,
     locationName: locationName,
     note: note,
+    customer: customer,
+    recipient: recipient,
     lines: [
       OrderLine(productName: 'Riz au gras', options: const ['Sauce à part'], quantity: 2, lineTotal: cfa(5000)),
       OrderLine(productName: 'Jus de bissap', options: const [], quantity: 1, lineTotal: cfa(500)),

@@ -33,6 +33,10 @@ Write next to each line: OK, or what happened, with the phone model and the time
 - [ ] Register a restaurant with photos and the address search. An admin accepts it and the phone is notified.
 - [ ] Mark a dish as sold out: the customer app shows it.
 - [ ] Pause the restaurant, then reopen it.
+- [ ] An order shows the customer; message and call work while it is open, and disappear once it is delivered.
+- [ ] The Ready tab shows the rider, then the number to check when the rider arrives.
+- [ ] Customer phone, locked, on Android and iPhone: the card shows the chef and the promised time, then the rider before, at and after the restaurant.
+- [ ] The bell opens from Orders; signing out works from Restaurant.
 - [ ] Create an offer, publish it, and see it in the customer app.
 - [ ] Answer a customer in the chat, then a review and a booking.
 - [ ] Sign in on a second phone: the first one is signed out.

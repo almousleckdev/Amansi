@@ -22,7 +22,12 @@ class ClosedOrderRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(order.shortCode, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                Text(
+                  [order.shortCode, ?order.customer?.name].join(', '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                ),
                 Text(subtitle, style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted)),
               ],
             ),

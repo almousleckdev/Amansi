@@ -35,6 +35,10 @@ class OrderTicketHeader extends StatelessWidget {
             ],
           ),
         ),
+        if (order.status == OrderStatus.readyForPickup) ...[
+          const SizedBox(width: AmansiSpacing.s),
+          AmansiStatusPill(label: l10n.dishCount(order.dishCount), tone: AmansiStatusTone.neutral),
+        ],
         if (order.status == OrderStatus.placed) ...[
           const SizedBox(width: AmansiSpacing.s),
           Text(

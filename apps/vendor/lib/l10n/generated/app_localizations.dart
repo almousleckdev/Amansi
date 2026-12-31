@@ -3913,6 +3913,60 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce numéro a déjà un restaurant. Connectez-vous pour gérer votre compte.'**
   String get accountAlreadyRegisteredMessage;
+
+  /// No description provided for @unknownCustomer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client'**
+  String get unknownCustomer;
+
+  /// No description provided for @orderForRecipient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour {name}'**
+  String orderForRecipient(String name);
+
+  /// No description provided for @deliveryAddressLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse de livraison'**
+  String get deliveryAddressLabel;
+
+  /// No description provided for @dishCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{1 plat} other{{count} plats}}'**
+  String dishCount(int count);
+
+  /// No description provided for @stillInKitchen.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{1 commande est en cuisine} other{{count} commandes sont en cuisine}}'**
+  String stillInKitchen(int count);
+
+  /// No description provided for @todayTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd\'hui'**
+  String get todayTitle;
+
+  /// No description provided for @deliveredCaption.
+  ///
+  /// In fr, this message translates to:
+  /// **'livrées'**
+  String get deliveredCaption;
+
+  /// No description provided for @salesCaption.
+  ///
+  /// In fr, this message translates to:
+  /// **'ventes'**
+  String get salesCaption;
+
+  /// No description provided for @averagePreparationCaption.
+  ///
+  /// In fr, this message translates to:
+  /// **'préparation'**
+  String get averagePreparationCaption;
 }
 
 class _AppLocalizationsDelegate
