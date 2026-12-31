@@ -12,11 +12,10 @@ class BookingSlotTests {
     private static final ZoneId BAMAKO = ZoneId.of("Africa/Bamako");
 
     @Test
-    void aSlotStartsOnTheHourAndLastsOneHour() {
+    void aSlotStartsOnTheHour() {
         var slot = BookingSlot.starting(Instant.parse("2026-10-10T19:00:00Z"), BAMAKO);
 
         assertThat(slot.start()).isEqualTo(Instant.parse("2026-10-10T19:00:00Z"));
-        assertThat(slot.end()).isEqualTo(Instant.parse("2026-10-10T20:00:00Z"));
     }
 
     @Test

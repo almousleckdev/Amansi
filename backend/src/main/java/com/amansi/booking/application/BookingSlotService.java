@@ -50,15 +50,16 @@ public class BookingSlotService {
         var zone = location.zone();
         var now = clock.instant();
         var dayStart = date.atStartOfDay(zone);
-        var guests = capacity.acceptedGuestsBySlot(
-            locationId, dayStart.toInstant(), dayStart.plusDays(1).toInstant(), ownBookingId);
+        var occupancy = capacity.occupancyBetween(
+            locationId, dayStart.toInstant(), dayStart.plusDays(1).toInstant().plus(policy.visit()), ownBookingId);
         var slots = new ArrayList<SlotAvailability>();
         for (var moment = dayStart; moment.toLocalDate().equals(date); moment = moment.plusHours(1)) {
             var startsAt = moment.toInstant();
             if (!location.isOpenAt(startsAt)) {
                 continue;
             }
-            var remaining = Math.max(0, location.capacityPerSlot() - guests.getOrDefault(startsAt, 0));
+            var guests = occupancy.mostGuestsBetween(startsAt, startsAt.plus(policy.visit()));
+            var remaining = Math.max(0, location.capacityPerSlot() - guests);
             slots.add(new SlotAvailability(
                 startsAt, policy.isWithinWindow(now, startsAt) && remaining >= partySize, remaining));
         }

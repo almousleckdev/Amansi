@@ -1,6 +1,7 @@
 # Table bookings: detailed rules (part 3)
 
-Status: draft, waiting for the Project Owner's review. Nothing is built.
+Status: approved by the Project Owner on 2026-12-31, with every proposal in the questions below. Step 3.1a is built and waits for
+the Project Owner to commit it; the rest is not built.
 
 Screens: approved on 2026-12-31 (`BookingsStart`, `BookingSetup`, `BookingsDay`, `BookingRequest`).
 Parent: `2026-12-31-phone-feedback-design.md`. Today's rules: `docs/DOMAIN_MODEL.md` section 23.
@@ -111,7 +112,8 @@ Each step is its own branch and pull request, tests first.
 
 | Step | Content |
 |---|---|
-| 3.1 | Server: duration and settings, so a booking blocks its whole period. Fixes the main fault alone |
+| 3.1a | Server: a booking blocks its whole visit of 2 hours. Fixes the main fault alone |
+| 3.1b | Server: the settings of a location, half hours, closed days |
 | 3.2 | Server: tables, free times by table, choosing the table when accepting |
 | 3.3 | Server: arrived, did not come, free the table, expired requests |
 | 3.4 | Restaurant app: guided start, tables and rules, agenda of the day |
@@ -130,9 +132,9 @@ Parts 3b (reminders), 4 (parties) and 6 (customer app) follow.
 - An expired request closes once, even with two servers running.
 - An older app reads a list that contains an arrived and an expired booking.
 
-## Questions for the Project Owner
+## Questions, answered by the Project Owner
 
-| # | Question | Proposal |
+| # | Question | Decision |
 |---|---|---|
 | B1 | Consequence of not coming | None for now; only recorded |
 | B2 | When an unanswered request closes | 24 hours, or one hour before the booked time |

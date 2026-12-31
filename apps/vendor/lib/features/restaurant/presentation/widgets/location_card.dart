@@ -25,7 +25,7 @@ class LocationCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final address = location.address;
     final seats = location.bookingSeats;
-    final seatsText = seats == 0 ? l10n.noBookingSeats : l10n.bookingSeatsPerHour(seats);
+    final seatsText = seats == 0 ? l10n.noBookingSeats : l10n.bookingSeatsAtOnce(seats);
     void open(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
     return AmansiSectionCard(
       title: location.name,

@@ -19,6 +19,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.LinkedHashSet;
@@ -52,7 +53,7 @@ public class BookingService {
         var plan = plan(location, request.date(), request.time(), request.partySize(), request.items(), null);
         var booking = Booking.request(
             customerId, location.businessId(), location.id(), location.name(), location.businessDisplayName(),
-            plan.startsAt(), request.partySize(), request.occasion(), request.note(), request.contactPhone(),
+            plan.startsAt(), policy.visit(), request.partySize(), request.occasion(), request.note(), request.contactPhone(),
             plan.items(), plan.now());
         return transactions.insert(booking, plan.slot());
     }
@@ -64,7 +65,7 @@ public class BookingService {
         return transactions.revise(
             bookingId, plan.slot(),
             booking -> booking.revise(
-                plan.now(), plan.startsAt(), revision.partySize(), revision.occasion(), revision.note(),
+                plan.now(), plan.startsAt(), policy.visit(), revision.partySize(), revision.occasion(), revision.note(),
                 revision.contactPhone(), plan.items()));
     }
 
@@ -104,13 +105,15 @@ public class BookingService {
             throw new BookingRuleViolation(BookingRuleViolationReason.CLOSED, "the restaurant is closed at that time");
         }
         var slot = BookingSlot.containing(startsAt, zone);
-        requireRoom(location, slot, partySize, ownBookingId);
+        requireRoom(location, startsAt, partySize, ownBookingId);
         return new BookingServicePlan(now, startsAt, slot, itemsOf(location, requested));
     }
 
-    private void requireRoom(BookableLocation location, BookingSlot slot, int partySize, @Nullable UUID ownBookingId) {
-        var accepted = capacity.acceptedGuests(location.id(), slot, ownBookingId);
-        if (accepted + partySize > location.capacityPerSlot()) {
+    private void requireRoom(BookableLocation location, Instant startsAt, int partySize, @Nullable UUID ownBookingId) {
+        var endsAt = startsAt.plus(policy.visit());
+        var guests = capacity.occupancyBetween(location.id(), startsAt, endsAt, ownBookingId)
+            .mostGuestsBetween(startsAt, endsAt);
+        if (guests + partySize > location.capacityPerSlot()) {
             throw new BookingRuleViolation(BookingRuleViolationReason.SLOT_FULL, "this time slot is full");
         }
     }

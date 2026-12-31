@@ -3167,7 +3167,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookingSeatsLabel.
   ///
   /// In fr, this message translates to:
-  /// **'Nombre de personnes par heure'**
+  /// **'Nombre de personnes en même temps'**
   String get bookingSeatsLabel;
 
   /// No description provided for @bookingSeatsHint.
@@ -3182,11 +3182,11 @@ abstract class AppLocalizations {
   /// **'{most} personnes au maximum'**
   String bookingSeatsTooMany(int most);
 
-  /// No description provided for @bookingSeatsPerHour.
+  /// No description provided for @bookingSeatsAtOnce.
   ///
   /// In fr, this message translates to:
-  /// **'{count} par heure'**
-  String bookingSeatsPerHour(int count);
+  /// **'{count} en même temps'**
+  String bookingSeatsAtOnce(int count);
 
   /// No description provided for @noBookingSeats.
   ///

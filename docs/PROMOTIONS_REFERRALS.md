@@ -5,6 +5,9 @@ Status: **approved by the Project Owner on 2026-10-06. Promotions, coupons and c
 built" below, which overrides §3.5 and §9 wherever they differ.** The defaults of §15 stand as written until
 the Owner says otherwise.
 
+Next change: promotions by occasion, dish and category, without admin approval, in
+`superpowers/specs/2026-12-31-occasion-promotions-design.md` (approved 2026-12-31; not built).
+
 ## Referrals as built (2026-10-08)
 
 Confirmed by the Project Owner and implemented in the module `referrals` (it depends on `cartordering`,

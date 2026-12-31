@@ -292,6 +292,29 @@ class BookingServiceIntegrationTests extends PostgresIntegrationTest {
     }
 
     @Test
+    void aVisitTakesItsSeatsFromEveryStartItOverlaps() {
+        seed.booking(UUID.randomUUID(), business, location, Instant.parse("2026-10-10T19:00:00Z"), 30, "ACCEPTED");
+
+        var evening = slots.slotsFor(location, DAY, 20).subList(9, 14);
+
+        assertThat(evening).extracting(SlotAvailability::remainingSeats).containsExactly(40, 10, 10, 10, 40);
+        assertThat(evening).extracting(SlotAvailability::available).containsExactly(true, false, false, false, true);
+    }
+
+    @Test
+    void aVisitThatStartedBeforeMidnightStillHoldsItsSeatsTheNextDay() {
+        var night = seed.location(business, "Awa Nuit", 12.64, -8.0, "OPEN", 5000);
+        seed.hoursEveryDay(night, business, "18:00", "03:00");
+        seed.bookingCapacity(night, 40);
+        seed.booking(UUID.randomUUID(), business, night, Instant.parse("2026-10-09T23:00:00Z"), 30, "ACCEPTED");
+
+        var midnight = slots.slotsFor(night, DAY, 2).get(0);
+
+        assertThat(midnight.startsAt()).isEqualTo(Instant.parse("2026-10-10T00:00:00Z"));
+        assertThat(midnight.remainingSeats()).isEqualTo(10);
+    }
+
+    @Test
     void daysBeyondTheBookingWindowAreListedButNotAvailable() {
         var farAway = slots.slotsFor(location, LocalDate.of(2027, 1, 20), 2);
 

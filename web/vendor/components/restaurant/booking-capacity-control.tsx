@@ -20,7 +20,7 @@ type BookingCapacityControlProps = {
 };
 
 export function describeBookingCapacity(capacity: number): string {
-  return capacity > 0 ? `Seats ${capacity} guests per hour for bookings` : "Not taking table bookings";
+  return capacity > 0 ? `Seats ${capacity} booked guests at the same time` : "Not taking table bookings";
 }
 
 export function isValidCapacity(value: string): boolean {
@@ -56,7 +56,7 @@ export function BookingCapacityControl({ location, canManage }: BookingCapacityC
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={`capacity-${location.id}`} className="text-xs">
-        Guests per hour for table bookings (0 turns bookings off)
+        Booked guests at the same time (0 turns bookings off)
       </Label>
       <div className="flex gap-2">
         <Input

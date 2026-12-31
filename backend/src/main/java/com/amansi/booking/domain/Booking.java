@@ -6,8 +6,8 @@ import com.amansi.sharedkernel.Money;
 import com.amansi.sharedkernel.PhoneNumber;
 import org.jspecify.annotations.Nullable;
 
+import java.time.Duration;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 
@@ -16,6 +16,8 @@ public final class Booking {
     public static final int MAX_NOTE_LENGTH = 500;
     public static final int MAX_REASON_LENGTH = 200;
     public static final int MAX_ITEMS = 20;
+    public static final Duration SHORTEST_VISIT = Duration.ofHours(1);
+    public static final Duration LONGEST_VISIT = Duration.ofHours(4);
 
     private final UUID id;
     private final UUID customerId;
@@ -24,6 +26,7 @@ public final class Booking {
     private final String locationName;
     private final String businessDisplayName;
     private Instant startsAt;
+    private Duration visit;
     private int partySize;
     private Occasion occasion;
     private @Nullable String note;
@@ -38,7 +41,7 @@ public final class Booking {
 
     private Booking(
             UUID id, UUID customerId, UUID businessId, UUID locationId, String locationName,
-            String businessDisplayName, Instant startsAt, int partySize, Occasion occasion, @Nullable String note,
+            String businessDisplayName, Instant startsAt, Duration visit, int partySize, Occasion occasion, @Nullable String note,
             PhoneNumber contactPhone, List<BookingItem> items, BookingStatus status, @Nullable String reason,
             @Nullable Instant respondedAt, boolean hiddenByCustomer, Instant createdAt, Instant updatedAt) {
         this.id = id;
@@ -48,6 +51,7 @@ public final class Booking {
         this.locationName = locationName;
         this.businessDisplayName = businessDisplayName;
         this.startsAt = startsAt;
+        this.visit = visit;
         this.partySize = partySize;
         this.occasion = occasion;
         this.note = note;
@@ -63,23 +67,23 @@ public final class Booking {
 
     public static Booking request(
             UUID customerId, UUID businessId, UUID locationId, String locationName, String businessDisplayName,
-            Instant startsAt, int partySize, Occasion occasion, @Nullable String note, PhoneNumber contactPhone,
+            Instant startsAt, Duration visit, int partySize, Occasion occasion, @Nullable String note, PhoneNumber contactPhone,
             List<BookingItem> items, Instant now) {
-        requireValidDetails(partySize, items);
+        requireValidDetails(visit, partySize, items);
         return new Booking(
             UUID.randomUUID(), customerId, businessId, locationId, locationName, businessDisplayName, startsAt,
-            partySize, occasion, normalizedNote(note), contactPhone, items, BookingStatus.PENDING, null, null, false,
+            visit, partySize, occasion, normalizedNote(note), contactPhone, items, BookingStatus.PENDING, null, null, false,
             now, now);
     }
 
     public static Booking reconstitute(
             UUID id, UUID customerId, UUID businessId, UUID locationId, String locationName,
-            String businessDisplayName, Instant startsAt, int partySize, Occasion occasion, @Nullable String note,
+            String businessDisplayName, Instant startsAt, Duration visit, int partySize, Occasion occasion, @Nullable String note,
             PhoneNumber contactPhone, List<BookingItem> items, BookingStatus status, @Nullable String reason,
             @Nullable Instant respondedAt, boolean hiddenByCustomer, Instant createdAt, Instant updatedAt) {
         return new Booking(
-            id, customerId, businessId, locationId, locationName, businessDisplayName, startsAt, partySize, occasion,
-            note, contactPhone, items, status, reason, respondedAt, hiddenByCustomer, createdAt, updatedAt);
+            id, customerId, businessId, locationId, locationName, businessDisplayName, startsAt, visit, partySize,
+            occasion, note, contactPhone, items, status, reason, respondedAt, hiddenByCustomer, createdAt, updatedAt);
     }
 
     public void accept(Instant now) {
@@ -106,12 +110,13 @@ public final class Booking {
     }
 
     public void revise(
-            Instant now, Instant startsAt, int partySize, Occasion occasion, @Nullable String note,
+            Instant now, Instant startsAt, Duration visit, int partySize, Occasion occasion, @Nullable String note,
             PhoneNumber contactPhone, List<BookingItem> items) {
         requireNotStarted(now);
         requireOpen("changed");
-        requireValidDetails(partySize, items);
+        requireValidDetails(visit, partySize, items);
         this.startsAt = startsAt;
+        this.visit = visit;
         this.partySize = partySize;
         this.occasion = occasion;
         this.note = normalizedNote(note);
@@ -129,7 +134,10 @@ public final class Booking {
         }
     }
 
-    private static void requireValidDetails(int partySize, List<BookingItem> items) {
+    private static void requireValidDetails(Duration visit, int partySize, List<BookingItem> items) {
+        if (visit.compareTo(SHORTEST_VISIT) < 0 || visit.compareTo(LONGEST_VISIT) > 0) {
+            throw new IllegalArgumentException("a visit lasts 1 to 4 hours");
+        }
         if (partySize < 1) {
             throw new IllegalArgumentException("a booking is for at least one guest");
         }
@@ -189,10 +197,6 @@ public final class Booking {
         return trimmed;
     }
 
-    public BookingSlot slot(ZoneId zone) {
-        return BookingSlot.containing(startsAt, zone);
-    }
-
     public Money estimatedTotal() {
         return items.stream().map(BookingItem::lineTotal).reduce(Money::add).orElse(Money.zero(CurrencyCode.XOF));
     }
@@ -223,6 +227,14 @@ public final class Booking {
 
     public Instant startsAt() {
         return startsAt;
+    }
+
+    public Duration visit() {
+        return visit;
+    }
+
+    public Instant endsAt() {
+        return startsAt.plus(visit);
     }
 
     public int partySize() {

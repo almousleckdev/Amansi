@@ -759,9 +759,11 @@ and an `ACCEPTED` booking releases its seats until the restaurant accepts again.
 Invariants:
 - The start time is inside the Location's opening hours, on the hour, at least the minimum lead
   time ahead and at most the maximum lead time ahead, in the operating time zone.
-- A Location accepts bookings only when its booking capacity (guests per slot) is above zero.
-- The guests of `ACCEPTED` bookings in one slot never exceed the Location's capacity; this is checked
-  when the request is made and again when the restaurant accepts.
+- A Location accepts bookings only when its booking capacity (guests seated at the same time) is above zero.
+- A booking keeps its seats for the whole visit: 2 hours, saved with the booking when it is made.
+- The guests of `ACCEPTED` bookings present at the same moment never exceed the Location's capacity; this
+  is checked when the request is made and again when the restaurant accepts, one acceptance at a time per
+  Location.
 - A customer has at most one non-terminal booking per Location and slot.
 - Pre-ordered items belong to the Business, are active, and satisfy the same option rules as a cart
   line (`ProductSpec`). They are informational: no payment, no order is created.
