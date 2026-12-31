@@ -220,6 +220,21 @@ Severity reasoning. FIN-001 and FIN-002 are rated High because they block proces
 - **Logging:** I searched for logging of phone numbers, tokens, passwords and codes. The only hit is the development `LoggingOtpSender`, which is not active under `prod`.
 - **Mobile:** tokens are in `flutter_secure_storage`; cleartext traffic is enabled only in debug and profile manifests; no `badCertificateCallback` or certificate bypass found.
 
+### SEC-011 — The limited access of a restaurant account outlived the account and the registration
+- **Severity:** Low. **Confidence:** High (reproduced by tests).
+- **Files:** `vendormanagement/application/VendorRegistrationService.java`, `VendorStaffAuthenticationService.java` (`setPassword`).
+- **Evidence:** The access given after the SMS code lasts 24 hours and is not tied to a session. Registration and `password/set` did not check that the account still existed, and `password/set` accepted it after the restaurant was registered.
+- **Impact:** A restaurant could be registered on a deleted account, or a password changed without the current one, by whoever held an access less than 24 hours old.
+- **Status: resolved in the working tree on 2026-12-31, not released.** `UnregisteredVendorAccounts` locks the account and refuses a deleted one (401) or one with a restaurant (409 `ACCOUNT_ALREADY_REGISTERED`) for registration, `password/set` and deletion. Evidence: `UnregisteredVendorAccountDeletionIntegrationTests` (6 tests, including registering and deleting at the same moment).
+- **Priority:** P3.
+
+### SEC-012 — A registration that fails after its uploads leaves identity documents in storage
+- **Severity:** Low. **Confidence:** Medium (read in the code, not reproduced).
+- **Files:** `vendormanagement/application/VendorRegistrationService.java`.
+- **Evidence:** The certificate and the identity documents are uploaded before the account is saved. If saving fails, or the account is deleted at that moment, nothing removes them. This existed before the deletion change.
+- **Remediation:** Remove the uploaded files when the registration fails. Belongs with the sensitive document step (section 16, step 5).
+- **Priority:** P3.
+
 ## 7. Financial Integrity and Accounting Findings
 
 ### What was verified (answers to the checklist in the brief)
@@ -712,6 +727,7 @@ Scope: a targeted follow-up audit, requested by the Project Owner on 2026-12-23,
 - **Files:** `DeliveryOffer.accept` → `requireOpen` throws `OFFER_NO_LONGER_AVAILABLE` for an offer already `ACCEPTED`; `apps/rider/.../dispatch_actions.dart` invalidates the offer on error but not the current delivery.
 - **Failure sequence:** the accept succeeds, the response is lost on a weak network, the app retries and receives `409`, and the rider briefly sees the offer as missed until the delivery refresh picks up the assignment.
 - **Remediation:** when the offer is already `ACCEPTED` by the same driver, return the existing delivery (idempotent accept); in the app, refresh the current delivery on a `409` too.
+- **Status: resolved in the working tree on 2026-12-31, not released.** A repeated accept, step or completion returns the delivery (`DispatchService.acceptOffer`, `DriverDeliveryService`, `ArrivalProofService`). The rider app reloads the delivery after any failed accept, and keeps it on screen when the answer to a completion was lost; before, it announced the delivery as cancelled. Evidence: new tests in `DispatchFlowIntegrationTests`, `ArrivalGeofenceIntegrationTests`, `dispatch_actions_test.dart` and `current_delivery_controller_test.dart`, which failed before the change.
 - **Priority:** P3.
 
 ### DISP-003 — The requested dispatch model differs from the confirmed one (decision needed, not a defect)
@@ -760,7 +776,7 @@ Not executed: the backend suites of the other modules, and anything on a real de
 ### Proposed order (for the Project Owner to place against section 16)
 
 1. Decide RT-001 (background session while online) and DISP-003 (dispatch model, offer lifetime). Both change confirmed decisions.
-2. DISP-001 (lock order) and DISP-002 (idempotent accept): small backend changes, no product decision.
+2. DISP-001 (lock order): small backend change, no product decision. DISP-002 (idempotent accept) is done, 2026-12-31.
 3. RT-002 and RT-003 (urgent offer alert, offer closed signal), after RT-001.
 4. NOTIF-001 (push retry and delivery record).
 5. RT-004 (road-following marker).
@@ -1092,17 +1108,33 @@ Restaurant app: deliveries, addresses and settings (2026-12-30, in the working t
 - A restaurant can now turn notifications off on a phone. Risk: missed orders while the app is closed. The screen says so, and orders still ring while the app is open.
 - The password screen uses the existing server call, which ends the other device's session.
 - Language choice, notification settings and distance text are now one shared copy (`packages/shared_kernel`, `packages/sign_in`, `packages/push_messaging`).
-- Gap: the restaurant app has no in-app account deletion, although the server call exists (`POST /api/v1/vendor/staff/me/delete`).
+- Gap closed on 2026-12-31: the restaurant app now has in-app account deletion (see the entry below).
 - Evidence: `flutter test`: `apps/vendor` 361, `apps/user` 981, `apps/rider` 427, `packages/shared_kernel` 25, `packages/sign_in` 21, `packages/push_messaging` 50, `packages/bookings` 10, `packages/live_tracking` 34, `packages/calls` 99, `packages/chat` 146, all passed; `flutter analyze` clean in the three apps and in `shared_kernel`, `sign_in`, `push_messaging`, `bookings`, `live_tracking`.
 - Not verified: real phones, including the map, the phone's notification settings and a language change with a real push.
 
 Repeated money requests, change A (2026-12-30, in the working tree; touches money, needs the Project Owner's review before release):
 
-- FIN-004 and FIN-010 above. DISP-002 and order placement are change B, not started.
+- FIN-004 and FIN-010 above. DISP-002 and order placement are change B, built on 2026-12-31 (entry below).
 - The migration only adds nullable columns and unique indexes; no recorded payment or withdrawal is changed.
 - `RequestIdGenerator` moved from `packages/chat` to `packages/network`, so chat, calls and the rider app share one generator.
 - Evidence: `./mvnw -o test` 2,788 tests, 0 failures; `flutter test`: `apps/rider` 427, `apps/user` 981, `apps/vendor` 326, `packages/chat` 146, `packages/calls` 99, `packages/network` 62, all passed, `flutter analyze` clean in the six; `web/admin` 453 tests passed, typecheck and lint clean.
 - Not verified: the migration on staging or production data, and real phones on a weak network.
+
+Repeated orders and delivery steps, change B (2026-12-31, in the working tree; touches orders, delivery and rider earnings, needs the Project Owner's review before release):
+
+- An order carries an optional `requestId`, unique per customer (`V106__repeated_orders.sql`, a nullable column and a unique index). A retry returns the first order; another total or address is refused with `REQUEST_ALREADY_USED`; another customer never reads it. Customer apps not yet updated send none and behave as before.
+- DISP-002 above: a repeated accept, step or completion returns the delivery, with one earning, one photo and one notification.
+- Three existing tests expected a refusal of a repeated accept or step and now expect the same delivery, as the approved spec says.
+- Evidence: the full backend suite, run in two halves (1,403 and 1,413 tests), 0 failures; `flutter test`: `apps/user` 985, `apps/rider` 430, all passed, `flutter analyze` clean.
+- Not verified: V106 on staging or production data, and real phones on a weak network.
+
+Account deletion in the restaurant app (2026-12-31, in the working tree; touches deletion and authentication, needs the Project Owner's review before release):
+
+- The button and the password dialog are one shared copy for the three apps (`packages/sign_in`). The rider app now also ends the session with the shared `endSession`.
+- An owner is told that the restaurant closes with every team account; an open order or booking is refused with its reason.
+- A person who never registered a restaurant can delete the account too (`docs/superpowers/specs/2026-12-31-unregistered-restaurant-account-deletion-design.md`), which needs the new server call; see SEC-011 and SEC-012. The restaurant, its owner and its categories are now saved in one transaction.
+- Evidence: the full backend suite, 2,816 tests, 0 failures; `flutter test`: `apps/vendor` 414, `packages/sign_in` 26, `packages/application_form` 16, `apps/user` 985, `apps/rider` 430, all passed; `flutter analyze` clean in the five.
+- Not verified: real phones.
 
 Restaurant app: money (2026-12-30, in the working tree, no backend change; related: FIN-004):
 

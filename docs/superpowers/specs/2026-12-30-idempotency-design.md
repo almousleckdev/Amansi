@@ -1,6 +1,6 @@
 # Repeated requests (idempotency)
 
-Status: **approved by the Project Owner on 2026-12-30**. Change A (subscription payment, rider withdrawal) is built and awaits review before release. Change B (orders, delivery steps) is not started.
+Status: **approved by the Project Owner on 2026-12-30**. Change A (subscription payment, rider withdrawal) is merged. Change B (orders, delivery steps) was built on 2026-12-31 and awaits review before release.
 
 ## Goal
 
@@ -49,6 +49,8 @@ This is the pattern chat already uses (`clientMessageId`).
 
 - `requestId` is unique per customer. It is looked up before the cart is priced, so a retry returns the existing order and the app continues to payment.
 - Prices, coupons, the total check and the 15-minute payment window do not change.
+- The content compared is the total and the delivery address.
+- The app keeps the identifier as long as the cart on the phone does not change.
 
 ### 4. Rider delivery steps
 

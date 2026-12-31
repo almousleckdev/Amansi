@@ -123,6 +123,14 @@ public class DeliveryTask {
         moveTo(next, now);
     }
 
+    public boolean hasJustPassed(DeliveryStatus step) {
+        return step.nextStep().filter(next -> next == status).isPresent();
+    }
+
+    public boolean isDelivered() {
+        return status == DeliveryStatus.DELIVERED;
+    }
+
     public CompletionResult complete(String providedCode, int maxFailures, Instant now) {
         requireStatus(DeliveryStatus.ARRIVED_AT_CUSTOMER, "completed");
         return enterCode(providedCode, maxFailures, now);

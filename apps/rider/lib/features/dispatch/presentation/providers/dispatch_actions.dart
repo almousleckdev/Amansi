@@ -38,6 +38,7 @@ class DispatchActions {
     } on ApiException catch (error) {
       _ringAgainIfUnheard(offerId, error);
       _ref.invalidate(currentOfferProvider);
+      _ref.invalidate(currentDeliveryProvider);
       rethrow;
     }
   }

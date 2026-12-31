@@ -1,5 +1,12 @@
 package com.amansi.cartordering.interfaces;
 
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.Future;
+import java.util.concurrent.Executors;
+import java.util.concurrent.CountDownLatch;
+import java.util.HashSet;
+import java.util.ArrayList;
 import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
@@ -596,5 +603,110 @@ class OrderControllerIntegrationTests extends PostgresRedisIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON).content(placeBody(withNote, quotedTotal(customerToken))))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.delivery.note").value("Sans piment, merci"));
+    }
+
+    private static String repeatableBody(String address, long total, UUID requestId) {
+        return "{%s,\"requestId\":\"%s\",\"expectedTotal\":{\"amountMinorUnits\":%d,\"currency\":\"XOF\"}}"
+            .formatted(address, requestId, total);
+    }
+
+    private MockHttpServletRequestBuilder repeatable(String token, String address, long total, UUID requestId) {
+        return post(ORDERS).header("Authorization", token)
+            .contentType(MediaType.APPLICATION_JSON).content(repeatableBody(address, total, requestId));
+    }
+
+    private void expectOrders(String token, int count) throws Exception {
+        mockMvc.perform(get(ORDERS).header("Authorization", token)).andExpect(jsonPath("$.total").value(count));
+    }
+
+    @Test
+    void anOrderSentAgainAfterALostAnswerIsTheSameOrder() throws Exception {
+        fillCart(customerToken, 2);
+        var total = quotedTotal(customerToken);
+        var requestId = UUID.randomUUID();
+        var first = orderId(mockMvc.perform(repeatable(customerToken, ONE_OFF, total, requestId))
+            .andExpect(status().isCreated()).andReturn());
+
+        mockMvc.perform(repeatable(customerToken, ONE_OFF, total, requestId))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.id").value(first))
+            .andExpect(jsonPath("$.status").value("PENDING_PAYMENT"))
+            .andExpect(jsonPath("$.lines.length()").value(1));
+
+        expectOrders(customerToken, 1);
+    }
+
+    @Test
+    void theSameOrderSentManyTimesAtTheSameMomentIsOneOrderAndOneAnswer() throws Exception {
+        fillCart(customerToken, 2);
+        var total = quotedTotal(customerToken);
+        var requestId = UUID.randomUUID();
+        var start = new CountDownLatch(1);
+        var answers = new ArrayList<Future<String>>();
+        try (var pool = Executors.newFixedThreadPool(8)) {
+            for (int i = 0; i < 8; i++) {
+                answers.add(pool.submit(() -> {
+                    start.await();
+                    return orderId(mockMvc.perform(repeatable(customerToken, ONE_OFF, total, requestId))
+                        .andExpect(status().isCreated()).andReturn());
+                }));
+            }
+            start.countDown();
+            var ids = new HashSet<String>();
+            for (var answer : answers) {
+                ids.add(answer.get(60, TimeUnit.SECONDS));
+            }
+            assertThat(ids).hasSize(1);
+        }
+
+        expectOrders(customerToken, 1);
+    }
+
+    @Test
+    void theSameRequestWithAnotherTotalOrAddressIsRefusedAndKeepsTheFirstOrder() throws Exception {
+        fillCart(customerToken, 2);
+        var total = quotedTotal(customerToken);
+        var requestId = UUID.randomUUID();
+        mockMvc.perform(repeatable(customerToken, ONE_OFF, total, requestId)).andExpect(status().isCreated());
+
+        for (var changed : List.of(
+                repeatable(customerToken, ONE_OFF, total + 1, requestId),
+                repeatable(customerToken, ONE_OFF.replace("blue gate", "red gate"), total, requestId))) {
+            mockMvc.perform(changed)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("REQUEST_ALREADY_USED"));
+        }
+
+        expectOrders(customerToken, 1);
+    }
+
+    @Test
+    void aRefusedOrderStoresNothingSoTheSameRequestCanBeCorrected() throws Exception {
+        fillCart(customerToken, 2);
+        var total = quotedTotal(customerToken);
+        var requestId = UUID.randomUUID();
+
+        mockMvc.perform(repeatable(customerToken, ONE_OFF, total - 1, requestId))
+            .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("TOTAL_CHANGED"));
+        mockMvc.perform(repeatable(customerToken, ONE_OFF, total, requestId)).andExpect(status().isCreated());
+
+        expectOrders(customerToken, 1);
+    }
+
+    @Test
+    void anotherCustomerUsingTheSameRequestNeverSeesTheFirstOrder() throws Exception {
+        fillCart(customerToken, 2);
+        var requestId = UUID.randomUUID();
+        var total = quotedTotal(customerToken);
+        var first = orderId(mockMvc.perform(repeatable(customerToken, ONE_OFF, total, requestId))
+            .andExpect(status().isCreated()).andReturn());
+
+        mockMvc.perform(repeatable(otherCustomerToken, ONE_OFF, total, requestId))
+            .andExpect(status().isUnprocessableEntity());
+
+        fillCart(otherCustomerToken, 2);
+        var second = orderId(mockMvc.perform(repeatable(otherCustomerToken, ONE_OFF, total, requestId))
+            .andExpect(status().isCreated()).andReturn());
+        assertThat(second).isNotEqualTo(first);
     }
 }

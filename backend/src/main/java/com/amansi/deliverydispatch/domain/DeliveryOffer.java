@@ -52,6 +52,10 @@ public class DeliveryOffer {
         return status == OfferStatus.PENDING && now.isBefore(expiresAt);
     }
 
+    public boolean isAccepted() {
+        return status == OfferStatus.ACCEPTED;
+    }
+
     public void accept(Instant now) {
         requireOpen(now);
         status = OfferStatus.ACCEPTED;

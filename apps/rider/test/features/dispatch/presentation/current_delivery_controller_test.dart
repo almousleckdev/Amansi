@@ -21,7 +21,7 @@ void main() {
     container.listen(presenceProvider, (_, _) {});
   });
 
-  Future<void> loaded() => container.read(currentDeliveryProvider.future);
+  Future<DeliveryDto?> loaded() => container.read(currentDeliveryProvider.future);
 
   test('loads the delivery in progress', () async {
     await loaded();
@@ -81,6 +81,39 @@ void main() {
     await expectLater(container.read(currentDeliveryProvider.notifier).complete('0000'), throwsA(isA<ApiException>()));
 
     expect(container.read(currentDeliveryProvider).value, isNotNull);
+  });
+
+  test('a completion whose answer was lost keeps the delivery on screen until it is sent again', () async {
+    app.repository.delivery = DeliveryDto.fromJson(deliveryJson(status: 'ARRIVED_AT_CUSTOMER'));
+    await loaded();
+    app.repository.failNextWith = const ApiException(kind: ApiErrorKind.network);
+    await expectLater(container.read(currentDeliveryProvider.notifier).complete('4821'), throwsA(isA<ApiException>()));
+
+    app.repository.delivery = null;
+    container.invalidate(currentDeliveryProvider);
+    expect((await loaded())?.id, 'delivery-1');
+
+    final completed = await container.read(currentDeliveryProvider.notifier).complete('4821');
+    expect(completed.driverEarning.amountMinorUnits, 1850);
+    expect(container.read(currentDeliveryProvider).value, isNull);
+    container.invalidate(currentDeliveryProvider);
+    expect(await loaded(), isNull);
+  });
+
+  test('a refused completion no longer keeps a delivery the server closed', () async {
+    app.repository.delivery = DeliveryDto.fromJson(deliveryJson(status: 'ARRIVED_AT_CUSTOMER'));
+    await loaded();
+    for (final kind in [ApiErrorKind.network, ApiErrorKind.unknown]) {
+      app.repository.failNextWith = ApiException(kind: kind);
+      await expectLater(
+        container.read(currentDeliveryProvider.notifier).complete('4821'),
+        throwsA(isA<ApiException>()),
+      );
+    }
+
+    app.repository.delivery = null;
+    container.invalidate(currentDeliveryProvider);
+    expect(await loaded(), isNull);
   });
 
   test('giving up clears the delivery', () async {

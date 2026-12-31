@@ -70,7 +70,7 @@ Rollback: redeploy the previous Railway deployment, or ship the previous app ver
 
 ## Real-device checklist (before every release)
 
-Run on one Android and one iOS device, with staging.
+Run on one Android and one iOS device, with staging. The first release also uses the detailed list in `docs/PHONE_TESTS.md`.
 
 - [ ] Sign up with a phone number and a code; sign in again with the password.
 - [ ] Customer: browse as a guest, sign in, add to cart, pay with a Stripe test card, follow the order.

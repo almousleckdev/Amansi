@@ -130,6 +130,9 @@ public class DispatchService {
         var offer = ownOffer(driverId, offerId);
         var task = tasks.findByIdForUpdate(offer.deliveryTaskId())
             .orElseThrow(() -> new ResourceNotFoundException("delivery not found"));
+        if (offer.isAccepted() && task.isAssignedTo(driverId)) {
+            return task;
+        }
         offer.accept(now);
         if (task.status() != DeliveryStatus.UNASSIGNED) {
             throw new ConflictException(

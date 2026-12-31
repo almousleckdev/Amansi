@@ -43,6 +43,8 @@ final apiClientProvider = Provider<ApiClient>((ref) {
   return client;
 });
 
+final requestIdGeneratorProvider = Provider<RequestIdGenerator>((ref) => RequestIdGenerator());
+
 final authTokenStoreProvider = Provider<AuthTokenStore>((ref) {
   return AuthTokenStore(actor: ApiActor.customer);
 });

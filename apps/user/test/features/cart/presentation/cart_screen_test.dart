@@ -14,9 +14,11 @@ import 'package:user_app/features/addresses/presentation/providers/chosen_addres
 import 'package:user_app/features/addresses/presentation/screens/address_list_screen.dart';
 import 'package:user_app/features/cart/data/cart_dto.dart';
 import 'package:user_app/features/cart/data/cart_line_dto.dart';
+import 'package:user_app/features/cart/presentation/providers/cart_provider.dart';
 import 'package:user_app/features/cart/presentation/screens/cart_screen.dart';
 import 'package:user_app/features/cart/presentation/widgets/cart_checkout_bar.dart';
 import 'package:user_app/features/checkout/data/rejected_code_dto.dart';
+import 'package:user_app/features/checkout/presentation/providers/checkout_providers.dart';
 import 'package:user_app/features/checkout/presentation/screens/checkout_note_screen.dart';
 import 'package:user_app/features/payment/presentation/providers/payment_providers.dart';
 import 'package:user_app/features/payment/presentation/screens/payment_screen.dart';
@@ -80,6 +82,11 @@ Future<void> _openNote(WidgetTester tester) async {
   await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
   await tester.pumpAndSettle();
   await tester.tap(row);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _letMessageGo(WidgetTester tester) async {
+  await tester.pump(const Duration(seconds: 10));
   await tester.pumpAndSettle();
 }
 
@@ -320,6 +327,67 @@ void main() {
     expect(find.text(l10n.checkoutTotalChanged), findsOneWidget);
     expect(find.byType(PaymentScreen), findsNothing);
     expect(checkout.quoteRequests.length, 2);
+  });
+
+  testWidgets('an order whose answer was lost is sent again as the same request', (tester) async {
+    final checkout = FakeCheckoutRepository()..placeError = const ApiException(kind: ApiErrorKind.network);
+    await _pump(tester, address: buildAddress(isDefault: true), checkout: checkout);
+    final l10n = _l10n(tester);
+
+    await tester.tap(find.text(l10n.checkoutAction));
+    await tester.pumpAndSettle();
+    expect(find.byType(PaymentScreen), findsNothing);
+    await _letMessageGo(tester);
+    await tester.tap(find.text(l10n.checkoutAction));
+    await tester.pumpAndSettle();
+
+    expect(checkout.requestIds, hasLength(2));
+    expect(checkout.requestIds.toSet(), hasLength(1));
+    expect(find.byType(PaymentScreen), findsOneWidget);
+  });
+
+  testWidgets('a changed cart is a new request', (tester) async {
+    final checkout = FakeCheckoutRepository()..placeError = const ApiException(kind: ApiErrorKind.network);
+    await _pump(tester, address: buildAddress(isDefault: true), checkout: checkout);
+    final l10n = _l10n(tester);
+    final container = ProviderScope.containerOf(tester.element(find.byType(CartScreen)));
+
+    await tester.tap(find.text(l10n.checkoutAction));
+    await tester.pumpAndSettle();
+    await _letMessageGo(tester);
+    await container.read(cartProvider.notifier).changeQuantity('l1', 3);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.checkoutAction));
+    await tester.pumpAndSettle();
+
+    expect(checkout.requestIds.toSet(), hasLength(2));
+  });
+
+  testWidgets('a placed order makes the next one a new request', (tester) async {
+    final checkout = FakeCheckoutRepository();
+    await _pump(tester, address: buildAddress(isDefault: true), checkout: checkout);
+    final container = ProviderScope.containerOf(tester.element(find.byType(CartScreen)));
+
+    await tester.tap(find.text(_l10n(tester).checkoutAction));
+    await tester.pumpAndSettle();
+
+    expect(container.read(checkoutRequestIdProvider), isNot(checkout.requestIds.single));
+  });
+
+  testWidgets('an order already recorded with other details reloads the cart and says where to find it', (
+    tester,
+  ) async {
+    final checkout = FakeCheckoutRepository()
+      ..placeError = const ApiException(kind: ApiErrorKind.conflict, code: 'REQUEST_ALREADY_USED');
+    final cart = await _pump(tester, address: buildAddress(isDefault: true), checkout: checkout);
+    final l10n = _l10n(tester);
+    cart.cart = buildCart();
+
+    await tester.tap(find.text(l10n.checkoutAction));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.errorOrderAlreadyPlaced), findsOneWidget);
+    expect(find.text(l10n.checkoutAction), findsNothing);
   });
 
   testWidgets('the note row shows the saved note and the note screen limits it to 200 characters', (tester) async {

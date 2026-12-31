@@ -21,6 +21,7 @@ String? _messageForCode(AppLocalizations l10n, String? code) => switch (code) {
   'APPLE_SIGN_IN_FAILED' => l10n.appleSignInFailed,
   'SOCIAL_ACCOUNT_ALREADY_LINKED' => l10n.errorSocialAccountAlreadyLinked,
   'PHONE_ALREADY_USED' => l10n.errorPhoneAlreadyUsed,
+  'REQUEST_ALREADY_USED' => l10n.errorOrderAlreadyPlaced,
   'ORDER_ALREADY_PICKED_UP' => l10n.errorOrderAlreadyPickedUp,
   'ORDER_DETAILS_LOCKED' => l10n.errorOrderDetailsLocked,
   'ORDER_NOT_BEING_PREPARED' => l10n.errorOrderNotBeingPrepared,

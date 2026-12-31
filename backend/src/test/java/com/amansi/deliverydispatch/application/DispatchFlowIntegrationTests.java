@@ -54,6 +54,7 @@ import static com.amansi.testsupport.DispatchScenario.THREE_KM_AWAY;
 import static com.amansi.testsupport.DispatchScenario.TWO_KM_AWAY;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.awaitility.Awaitility.await;
 
 @SpringBootTest
 @Import(MutableClockConfiguration.class)
@@ -287,7 +288,7 @@ class DispatchFlowIntegrationTests extends PostgresRedisIntegrationTest {
     }
 
     @Test
-    void twoSimultaneousAcceptsOfTheSameOfferHaveExactlyOneWinner() throws Exception {
+    void twoSimultaneousAcceptsOfTheSameOfferAssignTheDeliveryOnceAndAnswerTheSame() throws Exception {
         var driver = onlineDriverAt(ONE_KM_AWAY);
         var task = readyTask();
         var offerId = offerOf(driver).offer().id();
@@ -296,9 +297,8 @@ class DispatchFlowIntegrationTests extends PostgresRedisIntegrationTest {
             () -> dispatch.acceptOffer(driver, offerId).status(),
             () -> dispatch.acceptOffer(driver, offerId).status());
 
-        assertThat(outcomes.stream().filter(ConcurrentOutcome::succeeded)).hasSize(1);
-        assertThat(outcomes.stream().filter(outcome -> !outcome.succeeded())).hasSize(1)
-            .allSatisfy(outcome -> assertThat(outcome.error()).isInstanceOf(ConflictException.class));
+        assertThat(outcomes).hasSize(2).allMatch(ConcurrentOutcome::succeeded);
+        assertThat(seed.assignmentCount(task.id())).isEqualTo(1);
         assertThat(reload(task).driverId()).isEqualTo(driver);
         assertThat(reload(task).status()).isEqualTo(DeliveryStatus.ASSIGNED);
     }
@@ -764,5 +764,73 @@ class DispatchFlowIntegrationTests extends PostgresRedisIntegrationTest {
         } finally {
             executor.shutdownNow();
         }
+    }
+
+    @Test
+    void anOfferAcceptedAgainAfterALostAnswerIsStillTheirDelivery() {
+        var driver = onlineDriverAt(ONE_KM_AWAY);
+        var task = readyTask();
+        var offerId = offerOf(driver).offer().id();
+        dispatch.acceptOffer(driver, offerId);
+        clock.advance(Duration.ofMinutes(5));
+
+        var again = dispatch.acceptOffer(driver, offerId);
+
+        assertThat(again.id()).isEqualTo(task.id());
+        assertThat(again.status()).isEqualTo(DeliveryStatus.ASSIGNED);
+        assertThat(seed.assignmentCount(task.id())).isEqualTo(1);
+    }
+
+    @Test
+    void anAcceptedOfferNoLongerAnswersOnceTheRiderGaveTheDeliveryUp() {
+        var driver = onlineDriverAt(ONE_KM_AWAY);
+        var task = readyTask();
+        var offerId = offerOf(driver).offer().id();
+        dispatch.acceptOffer(driver, offerId);
+        deliveries.release(driver, task.id(), "Flat tyre");
+
+        assertThatThrownBy(() -> dispatch.acceptOffer(driver, offerId))
+            .isInstanceOfSatisfying(ConflictException.class,
+                refused -> assertThat(refused.code()).isEqualTo("OFFER_NO_LONGER_AVAILABLE"));
+        assertThat(reload(task).driverId()).isNull();
+    }
+
+    @Test
+    void aStepSentAgainMovesTheDeliveryOnce() {
+        var driver = onlineDriverAt(ONE_KM_AWAY);
+        var task = readyTask();
+        accept(driver);
+        deliveries.advance(driver, task.id(), DeliveryStatus.ASSIGNED);
+
+        var again = deliveries.advance(driver, task.id(), DeliveryStatus.ASSIGNED);
+
+        assertThat(again.task().status()).isEqualTo(DeliveryStatus.EN_ROUTE_TO_VENDOR);
+        assertThat(reload(task).version()).isEqualTo(again.task().version());
+        deliveries.advance(driver, task.id(), DeliveryStatus.EN_ROUTE_TO_VENDOR);
+        for (var refusedStep : List.of(DeliveryStatus.ASSIGNED, DeliveryStatus.PICKED_UP)) {
+            assertThatThrownBy(() -> deliveries.advance(driver, task.id(), refusedStep))
+                .isInstanceOfSatisfying(ConflictException.class,
+                    refused -> assertThat(refused.code()).isEqualTo("DELIVERY_STATE_CONFLICT"));
+        }
+        assertThat(reload(task).status()).isEqualTo(DeliveryStatus.ARRIVED_AT_VENDOR);
+    }
+
+    @Test
+    void aDeliveryCompletedAgainStaysCompletedAndIsPaidOnce() {
+        var driver = onlineDriverAt(ONE_KM_AWAY);
+        var other = onlineDriverAt(TWO_KM_AWAY);
+        var task = readyTask();
+        accept(driver);
+        driveToCustomer(driver, task);
+        deliveries.complete(driver, task.id(), task.deliveryCode());
+        var completed = reload(task);
+
+        assertThat(deliveries.complete(driver, task.id(), "wrong")).isEqualTo(CompletionResult.DELIVERED);
+
+        assertThat(reload(task).version()).isEqualTo(completed.version());
+        assertThat(reload(task).deliveryCodeFailures()).isZero();
+        await().untilAsserted(() -> assertThat(seed.earningCount(task.id())).isEqualTo(1));
+        assertThatThrownBy(() -> deliveries.complete(other, task.id(), task.deliveryCode()))
+            .isInstanceOf(ResourceNotFoundException.class);
     }
 }

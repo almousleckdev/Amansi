@@ -91,6 +91,9 @@ public class DriverDeliveryService {
     @Transactional
     public DriverDeliveryView advance(UUID driverId, UUID taskId, DeliveryStatus expected) {
         var task = ownTask(driverId, tasks.findByIdForUpdate(taskId));
+        if (task.hasJustPassed(expected)) {
+            return viewFor(task);
+        }
         if (task.status() == expected) {
             requireArrivalLocation(driverId, task, expected);
         }
@@ -116,6 +119,9 @@ public class DriverDeliveryService {
     @Transactional
     public CompletionResult complete(UUID driverId, UUID taskId, String code) {
         var task = ownTask(driverId, tasks.findByIdForUpdate(taskId));
+        if (task.isDelivered()) {
+            return CompletionResult.DELIVERED;
+        }
         var now = clock.instant();
         return codeEntry.record(
             task, driverId, now, () -> task.complete(code, policy.maxCodeFailures(), now));

@@ -9,7 +9,6 @@ import com.amansi.driveridentity.domain.DriverAccountRepository;
 import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.notifications.domain.Notification;
 import com.amansi.notifications.domain.NotificationType;
-import com.amansi.platform.api.ConflictException;
 import com.amansi.platformadmin.domain.AdminUserRepository;
 import com.amansi.platformadmin.domain.Permission;
 import com.amansi.platformadmin.domain.RoleRepository;
@@ -39,7 +38,6 @@ import java.util.function.BooleanSupplier;
 
 import static com.amansi.testsupport.DispatchScenario.ONE_KM_AWAY;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -121,7 +119,7 @@ class CustomerDeliveryNotificationIntegrationTests extends PostgresRedisIntegrat
     }
 
     @Test
-    void aRefusedRepeatOfAStepNeverNotifiesTwice() {
+    void aRepeatedStepNeverNotifiesTwice() {
         presence.goOnline(driverId, fixes.at(ONE_KM_AWAY));
         var event = scenario.readyOrder(customerId, Instant.now());
         dispatch.createTaskFor(event);
@@ -132,10 +130,10 @@ class CustomerDeliveryNotificationIntegrationTests extends PostgresRedisIntegrat
         }
         awaitInbox(3);
 
-        assertThatThrownBy(() -> deliveries.advance(driverId, task.id(), DeliveryStatus.ARRIVED_AT_VENDOR))
-            .isInstanceOf(ConflictException.class);
+        var repeated = deliveries.advance(driverId, task.id(), DeliveryStatus.ARRIVED_AT_VENDOR);
         pauseBriefly();
 
+        assertThat(repeated.task().status()).isEqualTo(DeliveryStatus.PICKED_UP);
         assertThat(customerInbox()).containsExactlyInAnyOrder(
             NotificationType.RIDER_ASSIGNED, NotificationType.RIDER_AT_RESTAURANT, NotificationType.ORDER_PICKED_UP);
     }

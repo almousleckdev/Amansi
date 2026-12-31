@@ -24,7 +24,8 @@ public record CheckoutRequest(
     @Nullable String city,
     @Nullable String buildingDetails,
     @Nullable @Valid ExpectedTotal expectedTotal,
-    @Nullable @Size(max = 3) List<@Size(max = 20) String> couponCodes) {
+    @Nullable @Size(max = 3) List<@Size(max = 20) String> couponCodes,
+    @Nullable UUID requestId) {
 
     DeliveryChoice toChoice() {
         return new DeliveryChoice(

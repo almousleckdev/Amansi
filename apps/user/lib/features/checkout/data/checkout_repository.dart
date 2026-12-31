@@ -15,8 +15,14 @@ class CheckoutRepository {
     return CheckoutQuoteDto.fromJson(response.data as Map<String, dynamic>);
   }
 
-  Future<OrderDto> placeOrder(CheckoutRequestDto request, MoneyDto expectedTotal) async {
-    final response = await _client.post('/api/v1/customer/orders', data: request.toJson(expectedTotal: expectedTotal));
+  Future<OrderDto> placeOrder(CheckoutRequestDto request, MoneyDto expectedTotal, {required String requestId}) async {
+    final response = await _client.post(
+      '/api/v1/customer/orders',
+      data: {
+        ...request.toJson(expectedTotal: expectedTotal),
+        'requestId': requestId,
+      },
+    );
     return OrderDto.fromJson(response.data as Map<String, dynamic>);
   }
 }

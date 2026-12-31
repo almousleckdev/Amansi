@@ -159,7 +159,7 @@ class PromotionCheckoutIntegrationTests extends PostgresIntegrationTest {
     }
 
     private Order place(UUID customer, Money expected, String... codes) {
-        return asCustomer(customer, () -> orders.place(customer, near(), List.of(codes), expected));
+        return asCustomer(customer, () -> orders.place(customer, near(), List.of(codes), expected, null));
     }
 
     private long usageRows(String table, String status) {
@@ -282,11 +282,11 @@ class PromotionCheckoutIntegrationTests extends PostgresIntegrationTest {
         try {
             var one = pool.submit(() -> {
                 start.await();
-                return asCustomer(first, () -> orders.place(first, near(), List.of("LASTONE5"), firstTotal));
+                return asCustomer(first, () -> orders.place(first, near(), List.of("LASTONE5"), firstTotal, null));
             });
             var two = pool.submit(() -> {
                 start.await();
-                return asCustomer(second, () -> orders.place(second, near(), List.of("LASTONE5"), secondTotal));
+                return asCustomer(second, () -> orders.place(second, near(), List.of("LASTONE5"), secondTotal, null));
             });
             start.countDown();
             var failures = 0;
