@@ -82,6 +82,7 @@ function campaign(overrides: Partial<Campaign>): Campaign {
     validFrom: base.validFrom,
     validUntil: base.validUntil,
     status: "ACTIVE",
+    pausedByPlatform: false,
     promotions: 1,
     coupons: 0,
     uses: 4,
@@ -229,6 +230,15 @@ describe("a coupon paused by Naddina", () => {
 });
 
 describe("CampaignsPage", () => {
+  it("explains a campaign paused by Naddina and does not offer to resume it", async () => {
+    mockList([campaign({ status: "PAUSED", pausedByPlatform: true })]);
+    renderWith(<CampaignsPage />);
+
+    expect(await screen.findByText("Naddina paused it. Contact us to put it back.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Resume" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "End" })).toBeInTheDocument();
+  });
+
   it("pauses a campaign", async () => {
     mockList([campaign({})]);
     renderWith(<CampaignsPage />);

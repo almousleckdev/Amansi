@@ -108,17 +108,21 @@ export function CampaignsPage() {
                 {formatFcfa(campaign.amountGiven)} taken off your sales
                 {campaign.budget ? ` of a ${formatFcfa(campaign.budget)} budget` : ""}.
               </p>
+              {campaign.pausedByPlatform ? (
+                <p className="rounded-xl border bg-muted p-3 text-sm">Naddina paused it. Contact us to put it back.</p>
+              ) : null}
               {canManage && campaign.status !== "ENDED" ? (
                 <div className="flex gap-2">
                   {campaign.status === "ACTIVE" ? (
                     <Button size="sm" variant="outline" onClick={() => act.mutate({ id: campaign.id, action: "pause" })}>
                       Pause
                     </Button>
-                  ) : (
+                  ) : null}
+                  {campaign.status === "PAUSED" && !campaign.pausedByPlatform ? (
                     <Button size="sm" variant="outline" onClick={() => act.mutate({ id: campaign.id, action: "resume" })}>
                       Resume
                     </Button>
-                  )}
+                  ) : null}
                   <Button size="sm" variant="ghost" onClick={() => act.mutate({ id: campaign.id, action: "end" })}>
                     End
                   </Button>

@@ -333,6 +333,7 @@ Confirmed by the Project Owner on 2026-12-31:
 - Any change to an approved offer of a restaurant withdraws its approval.
 - An offer paused by an admin (`paused_by_platform`, V104) can only be resumed by an admin
   (`409 OFFER_PAUSED_BY_PLATFORM`). The restaurant may still edit or end it.
+- The same holds for a campaign paused by an admin (V105): the restaurant may end it, not resume it.
 
 ### 5.3 Customer
 

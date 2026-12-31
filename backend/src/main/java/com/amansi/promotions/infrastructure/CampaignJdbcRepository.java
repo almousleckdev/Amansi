@@ -52,7 +52,7 @@ class CampaignJdbcRepository implements CampaignRepository {
 
     @Override
     public boolean update(Campaign campaign) {
-        return jdbc.update("update promotions.campaign set status = :status, updated_at = :updatedAt where id = :id", parameters(campaign)) == 1;
+        return jdbc.update("update promotions.campaign set status = :status, paused_by_platform = :pausedByPlatform, updated_at = :updatedAt where id = :id", parameters(campaign)) == 1;
     }
 
     @Override
@@ -90,7 +90,7 @@ class CampaignJdbcRepository implements CampaignRepository {
             (UUID) rs.getObject("id"), PromotionOwner.valueOf(rs.getString("owner")), (UUID) rs.getObject("business_id"),
             (UUID) rs.getObject("created_by"), rs.getTimestamp("created_at").toInstant(), rs.getString("name"), rs.getString("objective"),
             OfferColumns.longOrNull(rs, "budget_minor_units"), new OfferWindow(rs.getTimestamp("valid_from").toInstant(), rs.getTimestamp("valid_until").toInstant()),
-            CampaignStatus.valueOf(rs.getString("status")), rs.getTimestamp("updated_at").toInstant());
+            CampaignStatus.valueOf(rs.getString("status")), rs.getBoolean("paused_by_platform"), rs.getTimestamp("updated_at").toInstant());
         return new CampaignView(campaign, rs.getString("business_name"), rs.getLong("promotions"), rs.getLong("coupons"), rs.getLong("uses"), rs.getLong("amount_given"));
     }
 
@@ -100,7 +100,7 @@ class CampaignJdbcRepository implements CampaignRepository {
             .addValue("name", campaign.name()).addValue("objective", campaign.objective()).addValue("budget", campaign.budget())
             .addValue("validFrom", OfferColumns.timestamp(campaign.window().from()))
             .addValue("validUntil", OfferColumns.timestamp(campaign.window().until()))
-            .addValue("status", campaign.status().name()).addValue("createdBy", campaign.createdBy())
+            .addValue("status", campaign.status().name()).addValue("pausedByPlatform", campaign.isPausedByPlatform()).addValue("createdBy", campaign.createdBy())
             .addValue("updatedAt", OfferColumns.timestamp(campaign.updatedAt()));
     }
 }

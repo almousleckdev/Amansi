@@ -20,6 +20,7 @@ public record CampaignResponse(
     Instant validFrom,
     Instant validUntil,
     CampaignStatus status,
+    boolean pausedByPlatform,
     long promotions,
     long coupons,
     long uses,
@@ -38,7 +39,7 @@ public record CampaignResponse(
             Campaign campaign, @Nullable String businessName, long promotions, long coupons, long uses, long amountGiven) {
         return new CampaignResponse(
             campaign.id(), campaign.owner(), campaign.businessId(), businessName, campaign.name(), campaign.objective(),
-            campaign.budget(), campaign.window().from(), campaign.window().until(), campaign.status(), promotions, coupons, uses,
+            campaign.budget(), campaign.window().from(), campaign.window().until(), campaign.status(), campaign.isPausedByPlatform(), promotions, coupons, uses,
             amountGiven, campaign.createdAt());
     }
 }
