@@ -95,6 +95,12 @@ class NotificationContent {
         l10n.notificationBookingCancelledTitle,
         l10n.notificationBookingCancelledMessage,
       ),
+      NotificationType.bookingStillWaiting => (
+        AmansiIcons.waiting,
+        AmansiColors.messageWarning,
+        l10n.notificationBookingStillWaitingTitle,
+        l10n.notificationBookingStillWaitingMessage,
+      ),
       NotificationType.reviewReceived => (
         AmansiIcons.star,
         AmansiColors.success,

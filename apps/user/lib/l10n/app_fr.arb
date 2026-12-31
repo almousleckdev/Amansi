@@ -332,6 +332,15 @@
   },
   "notificationBookingDeclinedTitle": "Demande de table refusée",
   "notificationBookingCancelledTitle": "Réservation annulée par le restaurant",
+  "notificationBookingUnansweredTitle": "Demande de table sans réponse",
+  "notificationBookingUnansweredBody": "{restaurant} n'a pas répondu à temps. Choisissez une autre heure ou un autre restaurant.",
+  "@notificationBookingUnansweredBody": {
+    "placeholders": {
+      "restaurant": {
+        "type": "String"
+      }
+    }
+  },
   "notificationReviewReplyTitle": "Le restaurant a répondu à votre avis",
   "notificationReviewReplyBody": "Ouvrez la page du restaurant pour la lire.",
   "checkoutCouponLabel": "Code promo",

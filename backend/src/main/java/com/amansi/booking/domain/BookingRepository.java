@@ -5,6 +5,7 @@ import com.amansi.sharedkernel.PageRequest;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -15,9 +16,13 @@ public interface BookingRepository {
 
     Optional<Booking> findById(UUID id);
 
+    List<Booking> findAll(List<UUID> ids);
+
     boolean update(Booking booking, BookingStatus previousStatus);
 
     boolean revise(Booking booking, BookingStatus previousStatus, Instant slotStart);
+
+    boolean saveOutcome(Booking booking);
 
     Page<Booking> listForCustomer(@Nullable UUID locationId, PageRequest pageRequest);
 

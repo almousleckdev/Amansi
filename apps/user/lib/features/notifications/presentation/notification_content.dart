@@ -102,6 +102,12 @@ class NotificationContent {
         l10n.notificationBookingCancelledTitle,
         l10n.notificationReasonBody(restaurant, params['reason'] ?? ''),
       ),
+      NotificationType.bookingUnanswered => (
+        AmansiIcons.cancelled,
+        AmansiColors.danger,
+        l10n.notificationBookingUnansweredTitle,
+        l10n.notificationBookingUnansweredBody(restaurant),
+      ),
       NotificationType.reviewReply => (
         AmansiIcons.review,
         AmansiColors.primary,

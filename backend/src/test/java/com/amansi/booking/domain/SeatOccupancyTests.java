@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -14,7 +15,7 @@ class SeatOccupancyTests {
     }
 
     private static AcceptedVisit visit(String from, String until, int guests) {
-        return new AcceptedVisit(at(from), at(until), guests);
+        return new AcceptedVisit(at(from), at(until), guests, Set.of());
     }
 
     @Test

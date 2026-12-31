@@ -295,6 +295,15 @@
   "notificationBookingBody": "{restaurant}, {when}",
   "notificationBookingDeclinedTitle": "Table request declined",
   "notificationBookingCancelledTitle": "Booking cancelled by the restaurant",
+  "notificationBookingUnansweredTitle": "Table request not answered",
+  "notificationBookingUnansweredBody": "{restaurant} did not answer in time. Try another time or restaurant.",
+  "@notificationBookingUnansweredBody": {
+    "placeholders": {
+      "restaurant": {
+        "type": "String"
+      }
+    }
+  },
   "notificationReviewReplyTitle": "The restaurant replied to your review",
   "notificationReviewReplyBody": "Open the restaurant page to read it.",
   "checkoutCouponLabel": "Promo code",

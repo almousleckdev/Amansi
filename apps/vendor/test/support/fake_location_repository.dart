@@ -44,10 +44,6 @@ class FakeLocationRepository implements LocationRepository {
       _change('address $locationId', locationId, (known) => known.copyWith(address: address));
 
   @override
-  Future<void> changeBookingSeats(String locationId, int seats) async =>
-      _change('seats $seats $locationId', locationId, (known) => known.copyWith(bookingSeats: seats));
-
-  @override
   Future<void> setStatus(String locationId, LocationStatus status) async =>
       _change('${status.name} $locationId', locationId, (known) => known.copyWith(status: status));
 

@@ -19,8 +19,9 @@ class VendorApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       locale: AppLanguage.of(ref.watch(localeProvider).valueOrNull).locale,
       theme: AmansiTheme.material(),
-      builder: (context, child) =>
-          AmansiTextScaleGuard(child: AmansiSystemBarInset(child: child ?? const SizedBox.shrink())),
+      builder: (context, child) => AmansiTextScaleGuard(
+        child: AmansiSplashGate(child: AmansiSystemBarInset(child: child ?? const SizedBox.shrink())),
+      ),
       home: const SessionGate(),
     );
   }

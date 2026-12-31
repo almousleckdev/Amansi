@@ -49,6 +49,17 @@ void main() {
     expect(find.text('Compte débloqué'), findsOneWidget);
   });
 
+  testWidgets('explains a table request the restaurant never answered', (tester) async {
+    final repository = FakeNotificationsRepository()
+      ..items = [
+        buildNotification(id: 'a', type: NotificationType.bookingUnanswered, params: {'businessName': 'Chez Awa'}),
+      ];
+    await _pump(tester, repository);
+
+    expect(find.text('Demande de table sans réponse'), findsOneWidget);
+    expect(find.textContaining("Chez Awa n'a pas répondu à temps."), findsOneWidget);
+  });
+
   testWidgets('tells the customer what the restaurant did with the order', (tester) async {
     final repository = FakeNotificationsRepository()
       ..items = [

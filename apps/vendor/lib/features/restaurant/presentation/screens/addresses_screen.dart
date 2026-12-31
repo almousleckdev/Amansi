@@ -8,6 +8,7 @@ import '../../../../core/widgets/bottom_action_bar.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../account/data/vendor_permission.dart';
 import '../../../account/presentation/vendor_account_provider.dart';
+import '../../../bookings/presentation/providers/operating_today_provider.dart';
 import '../../data/restaurant_location.dart';
 import '../providers/locations_provider.dart';
 import '../widgets/location_card.dart';
@@ -28,7 +29,7 @@ class AddressesScreen extends ConsumerWidget {
           Padding(
             key: ValueKey(location.id),
             padding: const EdgeInsets.only(bottom: AmansiSpacing.m),
-            child: LocationCard(location: location, canChange: canChange),
+            child: LocationCard(location: location, canChange: canChange, today: ref.watch(operatingTodayProvider)),
           ),
       ],
     );

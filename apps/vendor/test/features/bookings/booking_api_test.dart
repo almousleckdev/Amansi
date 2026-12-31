@@ -2,6 +2,8 @@ import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_network/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/features/bookings/data/api_booking_repository.dart';
+import 'package:vendor_app/features/bookings/data/attendance.dart';
+import 'package:vendor_app/features/bookings/data/attendance_action.dart';
 import 'package:vendor_app/features/bookings/data/booking_view.dart';
 
 void main() {
@@ -23,6 +25,15 @@ void main() {
     'items': <Object>[],
     'estimatedTotal': {'amountMinorUnits': 0, 'currency': 'XOF'},
     'createdAt': '2026-12-29T12:00:00Z',
+    'endsAt': '2026-12-31T21:00:00Z',
+    'tables': [
+      {'id': 't5', 'number': 5, 'seats': 4, 'area': 'Terrasse'},
+    ],
+    'attendance': 'ARRIVED',
+    'attendanceMarkedAt': '2026-12-31T19:05:00Z',
+    'leftAt': null,
+    'customer': {'name': 'Aminata Diallo', 'avatarUrl': null},
+    'attendanceActions': ['LEFT', 'CLEAR'],
   };
 
   setUp(() {
@@ -37,11 +48,11 @@ void main() {
       'size': 1,
       'total': 2,
     };
-    final page = await bookings.list(BookingView.upcoming, page: 0, size: 1);
+    final page = await bookings.list(BookingView.history, page: 0, size: 1);
 
     expect(server.path, '/api/v1/vendor/bookings');
-    expect(server.queryParameters, {'view': 'UPCOMING', 'page': 0, 'size': 1});
-    expect(page.items.single.status, BookingStatus.accepted);
+    expect(server.queryParameters, {'view': 'HISTORY', 'page': 0, 'size': 1});
+    expect(page.items.single.booking.status, BookingStatus.accepted);
     expect(page.hasMore, isTrue);
   });
 
@@ -66,6 +77,58 @@ void main() {
     expect(server.requests.skip(1).map((request) => request.body), [
       {'reason': 'Complet'},
       {'reason': 'Fermeture'},
+    ]);
+  });
+
+  test('a day is read with its places, its tables and what can be recorded', () async {
+    server.nextResponse = {
+      'date': '2026-12-31',
+      'seats': 40,
+      'bookedDays': ['2026-12-31', '2027-01-02'],
+      'bookings': [json],
+    };
+    final agenda = await bookings.agenda('l1', DateTime.utc(2026, 12, 31));
+
+    expect(server.path, '/api/v1/vendor/bookings/agenda');
+    expect(server.queryParameters, {'locationId': 'l1', 'date': '2026-12-31'});
+    expect(agenda.bookedDays, {DateTime.utc(2026, 12, 31), DateTime.utc(2027, 1, 2)});
+    final entry = agenda.bookings.single;
+    expect(
+      (entry.client?.name, entry.tables.single.number, entry.attendance),
+      ('Aminata Diallo', 5, Attendance.arrived),
+    );
+    expect(entry.attendanceActions, [AttendanceAction.left, AttendanceAction.clear]);
+  });
+
+  test('tables are chosen when accepting and can be changed later', () async {
+    server.nextResponse = json;
+    await bookings.accept('b1', tableIds: ['t5']);
+    expect((server.method, server.path), ('POST', '/api/v1/vendor/bookings/b1/accept'));
+    expect(server.body, {
+      'tableIds': ['t5'],
+    });
+
+    expect((await bookings.moveTo('b1', ['t5'])).tables.single.id, 't5');
+    expect((server.method, server.path), ('PUT', '/api/v1/vendor/bookings/b1/tables'));
+
+    server.nextResponse = [
+      {'id': 't5', 'number': 5, 'seats': 4, 'area': null, 'free': false, 'proposed': true},
+    ];
+    final choice = (await bookings.tableChoices('b1')).single;
+    expect((choice.table.number, choice.free, choice.proposed), (5, false, true));
+  });
+
+  test('each attendance action has its own address', () async {
+    server.nextResponse = json;
+    for (final action in AttendanceAction.values) {
+      await bookings.record('b1', action);
+    }
+
+    expect(server.requests.map((request) => '${request.method} ${request.path}'), [
+      'POST /api/v1/vendor/bookings/b1/arrived',
+      'POST /api/v1/vendor/bookings/b1/no-show',
+      'POST /api/v1/vendor/bookings/b1/left',
+      'DELETE /api/v1/vendor/bookings/b1/attendance',
     ]);
   });
 }

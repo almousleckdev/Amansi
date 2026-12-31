@@ -32,6 +32,11 @@ Map<String, dynamic> _bookingJson({String status = 'PENDING', String? reason}) =
 };
 
 void main() {
+  test('knows when nobody answered, also from a server that does not say it', () {
+    expect(BookingDto.fromJson(_bookingJson(status: 'DECLINED')).unanswered, isFalse);
+    expect(BookingDto.fromJson({..._bookingJson(status: 'DECLINED'), 'unanswered': true}).unanswered, isTrue);
+  });
+
   test('parses a booking with its dishes and total', () {
     final booking = BookingDto.fromJson(_bookingJson());
 

@@ -1448,6 +1448,18 @@ abstract class AppLocalizations {
   /// **'Réservation annulée par le restaurant'**
   String get notificationBookingCancelledTitle;
 
+  /// No description provided for @notificationBookingUnansweredTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande de table sans réponse'**
+  String get notificationBookingUnansweredTitle;
+
+  /// No description provided for @notificationBookingUnansweredBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{restaurant} n\'a pas répondu à temps. Choisissez une autre heure ou un autre restaurant.'**
+  String notificationBookingUnansweredBody(String restaurant);
+
   /// No description provided for @notificationReviewReplyTitle.
   ///
   /// In fr, this message translates to:

@@ -3,6 +3,7 @@ package com.amansi.notifications.application;
 import com.amansi.booking.application.BookingCancelledByCustomer;
 import com.amansi.booking.application.BookingRequested;
 import com.amansi.booking.application.BookingRevisedByCustomer;
+import com.amansi.booking.application.BookingStillWaiting;
 import com.amansi.cartordering.application.OrderCancelledByCustomer;
 import com.amansi.cartordering.application.OrderPaid;
 import com.amansi.notifications.domain.Notification;
@@ -53,6 +54,11 @@ class VendorNotificationRecorder {
     @ApplicationModuleListener
     void on(BookingRequested event) {
         record(event.businessId(), NotificationType.NEW_BOOKING_REQUEST, bookingParams(event.locationName(), event.startsAt(), event.partySize()));
+    }
+
+    @ApplicationModuleListener
+    void on(BookingStillWaiting event) {
+        record(event.businessId(), NotificationType.BOOKING_STILL_WAITING, bookingParams(event.locationName(), event.startsAt(), event.partySize()));
     }
 
     @ApplicationModuleListener

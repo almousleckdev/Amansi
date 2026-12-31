@@ -6,6 +6,9 @@ class FrenchBookingStrings extends BookingStrings {
   const FrenchBookingStrings();
 
   @override
+  String get unanswered => 'Sans réponse';
+
+  @override
   String occasion(Occasion occasion) => switch (occasion) {
     Occasion.dinner => 'Dîner',
     Occasion.lunch => 'Déjeuner',

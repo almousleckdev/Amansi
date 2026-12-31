@@ -1,0 +1,51 @@
+import 'dart:math';
+
+import 'hour_load.dart';
+import 'vendor_booking.dart';
+
+class BookingAgenda {
+  const BookingAgenda({required this.date, required this.seats, required this.bookedDays, required this.bookings});
+
+  factory BookingAgenda.fromJson(Map<String, dynamic> json) => BookingAgenda(
+    date: _dayFrom(json['date'] as String),
+    seats: (json['seats'] as num).toInt(),
+    bookedDays: {for (final day in json['bookedDays'] as List<dynamic>) _dayFrom(day as String)},
+    bookings: [
+      for (final booking in json['bookings'] as List<dynamic>) VendorBooking.fromJson(booking as Map<String, dynamic>),
+    ],
+  );
+
+  static DateTime _dayFrom(String day) => DateTime.parse('${day}T00:00:00Z');
+
+  final DateTime date;
+  final int seats;
+  final Set<DateTime> bookedDays;
+  final List<VendorBooking> bookings;
+
+  List<HourLoad> get hours {
+    if (bookings.isEmpty) return const [];
+    final first = bookings.map((entry) => _hourOf(entry.booking.startsAt)).reduce(_earlier);
+    final end = bookings.map((entry) => entry.endsAt).reduce(_later);
+    return [
+      for (var hour = first; hour.isBefore(end); hour = hour.add(const Duration(hours: 1)))
+        HourLoad(startsAt: hour, guests: _mostGuestsFrom(hour)),
+    ];
+  }
+
+  int _mostGuestsFrom(DateTime hour) {
+    final arrivals = bookings.map((entry) => entry.booking.startsAt).where((start) => _hourOf(start) == hour);
+    return [hour, ...arrivals].map(_guestsAt).reduce(max);
+  }
+
+  int _guestsAt(DateTime moment) =>
+      bookings.where((entry) => entry.isSeatedAt(moment)).fold(0, (guests, entry) => guests + entry.booking.partySize);
+
+  static DateTime _hourOf(DateTime moment) {
+    final utc = moment.toUtc();
+    return DateTime.utc(utc.year, utc.month, utc.day, utc.hour);
+  }
+
+  static DateTime _earlier(DateTime one, DateTime other) => one.isBefore(other) ? one : other;
+
+  static DateTime _later(DateTime one, DateTime other) => one.isAfter(other) ? one : other;
+}

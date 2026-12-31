@@ -2,17 +2,26 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../bookings/presentation/screens/booking_setup_screen.dart';
 import '../../data/location_status.dart';
+import '../../data/opening_day.dart';
 import '../../data/restaurant_location.dart';
-import '../screens/booking_seats_screen.dart';
 import '../screens/edit_address_screen.dart';
 import '../screens/opening_hours_screen.dart';
 
 class LocationCard extends StatelessWidget {
-  const LocationCard({super.key, required this.location, required this.canChange});
+  const LocationCard({super.key, required this.location, required this.canChange, required this.today});
 
   final RestaurantLocation location;
   final bool canChange;
+  final DateTime today;
+
+  String _hoursOn(DateTime day, AppLocalizations l10n) {
+    final hours = location.openingDays.firstWhere((known) => known.weekday == day.weekday);
+    return hours.isOpen
+        ? '${OpeningDay.clockLabel(hours.opensAt)} – ${OpeningDay.clockLabel(hours.closesAt)}'
+        : l10n.closedDayLabel;
+  }
 
   Widget _status(AppLocalizations l10n) => switch (location.status) {
     LocationStatus.open => AmansiStatusPill(label: l10n.statusOnline, tone: AmansiStatusTone.positive),
@@ -24,8 +33,6 @@ class LocationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final address = location.address;
-    final seats = location.bookingSeats;
-    final seatsText = seats == 0 ? l10n.noBookingSeats : l10n.bookingSeatsAtOnce(seats);
     void open(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
     return AmansiSectionCard(
       title: location.name,
@@ -45,14 +52,13 @@ class LocationCard extends StatelessWidget {
                   onTap: () => open(OpeningHoursScreen(location: location)),
                 ),
                 AmansiMenuRow(
-                  icon: AmansiIcons.guests,
-                  title: l10n.bookingSeatsTitle,
-                  subtitle: seatsText,
-                  onTap: () => open(BookingSeatsScreen(location: location)),
+                  icon: AmansiIcons.table,
+                  title: l10n.tablesAndRulesTitle,
+                  onTap: () => open(BookingSetupScreen(location: location)),
                 ),
               ],
             )
-          : AmansiFactRow(label: l10n.bookingSeatsTitle, value: seatsText),
+          : AmansiFactRow(label: l10n.todayTitle, value: _hoursOn(today, l10n)),
     );
   }
 }

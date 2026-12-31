@@ -43,11 +43,11 @@ void main() {
   testWidgets('a login screen can start with the brand', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: AmansiAuthLayout(header: AmansiElephantMark(height: 52), title: 'Title', children: []),
+        home: AmansiAuthLayout(header: AmansiLogo(height: 52), title: 'Title', children: []),
       ),
     );
 
-    expect(tester.getTopLeft(find.byType(AmansiElephantMark)).dy, lessThan(tester.getTopLeft(find.text('Title')).dy));
+    expect(tester.getTopLeft(find.byType(AmansiLogo)).dy, lessThan(tester.getTopLeft(find.text('Title')).dy));
     expect(tester.takeException(), isNull);
   });
 }

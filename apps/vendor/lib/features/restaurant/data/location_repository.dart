@@ -11,8 +11,6 @@ abstract interface class LocationRepository {
 
   Future<void> changeAddress(String locationId, RestaurantAddress address);
 
-  Future<void> changeBookingSeats(String locationId, int seats);
-
   Future<void> setStatus(String locationId, LocationStatus status);
 
   Future<void> changeOpeningDays(String locationId, List<OpeningDay> days);

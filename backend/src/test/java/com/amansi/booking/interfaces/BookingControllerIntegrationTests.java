@@ -127,7 +127,7 @@ class BookingControllerIntegrationTests extends PostgresRedisIntegrationTest {
         mockMvc.perform(get("/api/v1/customer/storefront/locations/" + location + "/booking-slots")
                 .param("date", "2026-10-10").param("partySize", "4").header("Authorization", awa))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$", hasSize(14)))
+            .andExpect(jsonPath("$", hasSize(27)))
             .andExpect(jsonPath("$[0].startsAt").value("2026-10-10T08:00:00Z"))
             .andExpect(jsonPath("$[0].available").value(true))
             .andExpect(jsonPath("$[0].remainingSeats").value(10));
@@ -379,13 +379,13 @@ class BookingControllerIntegrationTests extends PostgresRedisIntegrationTest {
 
         mockMvc.perform(get("/api/v1/customer/storefront/locations/" + location + "/booking-slots")
                 .param("date", "2026-10-10").param("partySize", "8").header("Authorization", awa))
-            .andExpect(jsonPath("$[11].remainingSeats").value(2))
-            .andExpect(jsonPath("$[11].available").value(false));
+            .andExpect(jsonPath("$[22].remainingSeats").value(2))
+            .andExpect(jsonPath("$[22].available").value(false));
         mockMvc.perform(get("/api/v1/customer/storefront/locations/" + location + "/booking-slots")
                 .param("date", "2026-10-10").param("partySize", "8").param("excludingBookingId", id)
                 .header("Authorization", awa))
-            .andExpect(jsonPath("$[11].remainingSeats").value(10))
-            .andExpect(jsonPath("$[11].available").value(true));
+            .andExpect(jsonPath("$[22].remainingSeats").value(10))
+            .andExpect(jsonPath("$[22].available").value(true));
         mockMvc.perform(get("/api/v1/customer/storefront/locations/" + location + "/booking-slots")
                 .param("date", "2026-10-10").param("partySize", "8").param("excludingBookingId", id)
                 .header("Authorization", moussa))

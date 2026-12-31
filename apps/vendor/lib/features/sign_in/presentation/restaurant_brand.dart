@@ -12,7 +12,7 @@ class RestaurantBrand extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     spacing: AmansiSpacing.m,
     children: [
-      const AmansiElephantMark(height: _markHeight),
+      const AmansiLogo(height: _markHeight),
       Flexible(
         child: Text(
           AppLocalizations.of(context).appName,

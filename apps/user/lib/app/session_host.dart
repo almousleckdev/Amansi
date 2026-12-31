@@ -34,7 +34,7 @@ class _SessionHostState extends State<SessionHost> {
     return ProviderScope(
       key: ValueKey<int>(widget.restarter.generation),
       overrides: widget.overrides,
-      child: const CustomerApp(),
+      child: CustomerApp(showsSplash: widget.restarter.generation == 0),
     );
   }
 }

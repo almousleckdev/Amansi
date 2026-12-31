@@ -1,32 +1,59 @@
 import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:vendor_app/core/state/api_page.dart';
+import 'package:vendor_app/features/bookings/data/attendance.dart';
+import 'package:vendor_app/features/bookings/data/attendance_action.dart';
+import 'package:vendor_app/features/bookings/data/booking_agenda.dart';
 import 'package:vendor_app/features/bookings/data/booking_repository.dart';
+import 'package:vendor_app/features/bookings/data/booking_table.dart';
 import 'package:vendor_app/features/bookings/data/booking_view.dart';
+import 'package:vendor_app/features/bookings/data/table_choice.dart';
+import 'package:vendor_app/features/bookings/data/vendor_booking.dart';
 
 import 'test_orders.dart';
 
 class FakeBookingRepository implements BookingRepository {
-  List<BookingDto> bookings = [];
+  List<VendorBooking> bookings = [];
+  List<TableChoice> choices = [];
   ApiException? listFailure;
   ApiException? actionFailure;
   final List<String> actions = [];
+  final List<String> agendas = [];
   int lists = 0;
 
-  BookingView _viewOf(BookingDto booking) => switch (booking.status) {
-    BookingStatus.pending when booking.isOpenAt(noon) => BookingView.requests,
-    BookingStatus.accepted when booking.isOpenAt(noon) => BookingView.upcoming,
+  BookingView? _viewOf(VendorBooking entry) => switch (entry.booking.status) {
+    BookingStatus.pending when entry.booking.isOpenAt(noon) => BookingView.requests,
+    BookingStatus.accepted when entry.booking.isOpenAt(noon) => null,
     _ => BookingView.history,
   };
 
-  List<BookingDto> _in(BookingView view) => bookings.where((booking) => _viewOf(booking) == view).toList();
+  List<VendorBooking> _in(BookingView view) => bookings.where((entry) => _viewOf(entry) == view).toList();
 
   @override
-  Future<ApiPage<BookingDto>> list(BookingView view, {required int page, required int size}) async {
+  Future<ApiPage<VendorBooking>> list(BookingView view, {required int page, required int size}) async {
     lists++;
     if (listFailure case final failure?) throw failure;
     final found = _in(view);
     return ApiPage(items: found.skip(page * size).take(size).toList(), page: page, size: size, total: found.length);
+  }
+
+  @override
+  Future<BookingAgenda> agenda(String locationId, DateTime day) async {
+    if (listFailure case final failure?) throw failure;
+    agendas.add('$locationId ${formatOperatingDate(day)}');
+    final accepted = bookings.where((entry) => entry.isAccepted);
+    DateTime dayOf(VendorBooking entry) {
+      final start = entry.booking.startsAt.toUtc();
+      return DateTime.utc(start.year, start.month, start.day);
+    }
+
+    return BookingAgenda(
+      date: day,
+      seats: 40,
+      bookedDays: accepted.map(dayOf).toSet(),
+      bookings: accepted.where((entry) => dayOf(entry) == day).toList(),
+    );
   }
 
   @override
@@ -35,39 +62,110 @@ class FakeBookingRepository implements BookingRepository {
     return _in(BookingView.requests).length;
   }
 
-  void _answer(String action, String id, BookingStatus status, [String? reason]) {
+  VendorBooking _change(String action, String id, VendorBooking Function(VendorBooking known) apply) {
     if (actionFailure case final failure?) throw failure;
-    actions.add([action, id, ?reason].join(' '));
-    bookings = [
-      for (final booking in bookings)
-        booking.id == id
-            ? BookingDto(
-                id: booking.id,
-                locationId: booking.locationId,
-                locationName: booking.locationName,
-                businessDisplayName: booking.businessDisplayName,
-                startsAt: booking.startsAt,
-                partySize: booking.partySize,
-                occasion: booking.occasion,
-                contactPhone: booking.contactPhone,
-                status: status,
-                reason: reason,
-                items: booking.items,
-                estimatedTotal: booking.estimatedTotal,
-                createdAt: booking.createdAt,
-              )
-            : booking,
-    ];
+    actions.add(action);
+    bookings = [for (final entry in bookings) entry.id == id ? apply(entry) : entry];
+    return bookings.firstWhere((entry) => entry.id == id);
+  }
+
+  VendorBooking _copy(
+    VendorBooking entry, {
+    BookingStatus? status,
+    String? reason,
+    List<BookingTable>? tables,
+    Attendance? attendance,
+    DateTime? leftAt,
+    List<AttendanceAction> attendanceActions = const [],
+  }) {
+    final booking = entry.booking;
+    return VendorBooking(
+      endsAt: entry.endsAt,
+      client: entry.client,
+      tables: tables ?? entry.tables,
+      attendance: attendance,
+      leftAt: leftAt,
+      attendanceActions: attendanceActions,
+      booking: BookingDto(
+        id: booking.id,
+        locationId: booking.locationId,
+        locationName: booking.locationName,
+        businessDisplayName: booking.businessDisplayName,
+        startsAt: booking.startsAt,
+        partySize: booking.partySize,
+        occasion: booking.occasion,
+        contactPhone: booking.contactPhone,
+        status: status ?? booking.status,
+        reason: reason,
+        items: booking.items,
+        estimatedTotal: booking.estimatedTotal,
+        createdAt: booking.createdAt,
+      ),
+    );
   }
 
   @override
-  Future<void> accept(String bookingId) async => _answer('accept', bookingId, BookingStatus.accepted);
+  Future<void> accept(String bookingId, {List<String>? tableIds}) async => _change(
+    ['accept', bookingId, ...?tableIds].join(' '),
+    bookingId,
+    (known) => _copy(known, status: BookingStatus.accepted),
+  );
 
   @override
-  Future<void> decline(String bookingId, String reason) async =>
-      _answer('decline', bookingId, BookingStatus.declined, reason);
+  Future<void> decline(String bookingId, String reason) async => _change(
+    'decline $bookingId $reason',
+    bookingId,
+    (known) => _copy(known, status: BookingStatus.declined, reason: reason),
+  );
 
   @override
-  Future<void> cancel(String bookingId, String reason) async =>
-      _answer('cancel', bookingId, BookingStatus.cancelled, reason);
+  Future<void> cancel(String bookingId, String reason) async => _change(
+    'cancel $bookingId $reason',
+    bookingId,
+    (known) => _copy(known, status: BookingStatus.cancelled, reason: reason),
+  );
+
+  @override
+  Future<List<TableChoice>> tableChoices(String bookingId) async => choices;
+
+  @override
+  Future<VendorBooking> moveTo(String bookingId, List<String> tableIds) async => _change(
+    ['move', bookingId, ...tableIds].join(' '),
+    bookingId,
+    (known) => _copy(
+      known,
+      tables: [
+        for (final choice in choices)
+          if (tableIds.contains(choice.table.id)) choice.table,
+      ],
+    ),
+  );
+
+  @override
+  Future<VendorBooking> record(String bookingId, AttendanceAction action) async => _change(
+    '${action.name} $bookingId',
+    bookingId,
+    (known) => switch (action) {
+      AttendanceAction.arrived => _copy(
+        known,
+        attendance: Attendance.arrived,
+        attendanceActions: const [AttendanceAction.left, AttendanceAction.clear],
+      ),
+      AttendanceAction.noShow => _copy(
+        known,
+        attendance: Attendance.noShow,
+        attendanceActions: const [AttendanceAction.arrived, AttendanceAction.clear],
+      ),
+      AttendanceAction.left => _copy(
+        known,
+        attendance: Attendance.arrived,
+        leftAt: noon,
+        attendanceActions: const [AttendanceAction.clear],
+      ),
+      AttendanceAction.clear => _copy(
+        known,
+        attendanceActions: const [AttendanceAction.arrived, AttendanceAction.noShow],
+      ),
+    },
+  );
 }

@@ -2,6 +2,7 @@ package com.amansi.vendormanagement.domain;
 
 import java.time.DayOfWeek;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.Arrays;
@@ -32,14 +33,19 @@ public record OpeningHours(List<DaySchedule> days) {
     }
 
     public boolean isOpenAt(Instant instant, ZoneId zone) {
+        return serviceDayAt(instant, zone).isPresent();
+    }
+
+    public Optional<LocalDate> serviceDayAt(Instant instant, ZoneId zone) {
         var now = instant.atZone(zone);
         var time = now.toLocalTime();
         var today = scheduleFor(now.getDayOfWeek());
         if (today.isPresent() && isWithinToday(today.get(), time)) {
-            return true;
+            return Optional.of(now.toLocalDate());
         }
-        var yesterday = scheduleFor(now.getDayOfWeek().minus(1));
-        return yesterday.isPresent() && yesterday.get().closesNextDay() && time.isBefore(yesterday.get().closesAt());
+        return scheduleFor(now.getDayOfWeek().minus(1))
+            .filter(yesterday -> yesterday.closesNextDay() && time.isBefore(yesterday.closesAt()))
+            .map(yesterday -> now.toLocalDate().minusDays(1));
     }
 
     public Instant nextOpeningAfter(Instant instant, ZoneId zone) {

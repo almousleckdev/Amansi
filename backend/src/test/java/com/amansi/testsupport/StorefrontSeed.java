@@ -26,12 +26,13 @@ public class StorefrontSeed {
                 promotions.coupon, promotions.promotion, promotions.campaign,
                 cartordering.order_discount, cartordering.order_line_option, cartordering.order_line, cartordering.orders,
                 cartordering.cart_line_option, cartordering.cart_line, cartordering.cart,
+                vendormanagement.dining_table, vendormanagement.booking_closed_day, vendormanagement.booking_settings,
                 vendormanagement.location_opening_hours, vendormanagement.location,
                 vendormanagement.subscription_payment, vendormanagement.business_subscription,
                 vendormanagement.vendor_staff_account, vendormanagement.business,
                 catalog.option, catalog.option_group, catalog.product_image,
                 catalog.menu_group_product, catalog.menu_group, catalog.product, reviews.platform_feedback, reviews.review_report, reviews.review_reply, reviews.review,
-                booking.booking_item_option, booking.booking_item, booking.booking,
+                booking.booking_table, booking.booking_item_option, booking.booking_item, booking.booking,
                 driveridentity.driver_support_request, notifications.notification, paymentscommission.driver_earning, paymentscommission.driver_payout_account, paymentscommission.driver_withdrawal,
                 deliverydispatch.driver_online_session, deliverydispatch.delivery_assignment, deliverydispatch.delivery_offer,
                 deliverydispatch.arrival_proof, deliverydispatch.delivery_task, notifications.device_token, notifications.order_ring,
@@ -282,8 +283,22 @@ public class StorefrontSeed {
                  party_size, occasion, contact_phone, status, created_at, updated_at)
             values (?, ?, ?, ?, 'Seeded Restaurant', 'Seeded Location', ?, ?, ?, 'DINNER', '+22370000009', ?, now(), now())
             """, id, customerId, businessId, locationId, java.sql.Timestamp.from(startsAt),
-            java.sql.Timestamp.from(startsAt.truncatedTo(java.time.temporal.ChronoUnit.HOURS)), partySize, status);
+            java.sql.Timestamp.from(com.amansi.booking.domain.BookingSlot.containing(startsAt, java.time.ZoneOffset.UTC).start()), partySize, status);
         return id;
+    }
+
+    public void holdTable(UUID bookingId, UUID businessId, UUID tableId, String startsAt, String endsAt) {
+        jdbc.update(
+            """
+            insert into booking.booking_table (booking_id, table_id, business_id, starts_at, ends_at)
+            values (?, ?, ?, ?::timestamptz, ?::timestamptz)
+            """,
+            bookingId, tableId, businessId, startsAt, endsAt);
+    }
+
+    public void requestedAt(UUID bookingId, Instant requestedAt) {
+        jdbc.update(
+            "update booking.booking set requested_at = ? where id = ?", java.sql.Timestamp.from(requestedAt), bookingId);
     }
 
     public void setBookingStatus(UUID bookingId, String status) {
@@ -325,6 +340,12 @@ public class StorefrontSeed {
         for (DayOfWeek day : DayOfWeek.values()) {
             hours(locationId, businessId, day, opens, closes);
         }
+    }
+
+    public UUID customer(String name) {
+        var id = UUID.randomUUID();
+        jdbc.update("insert into customeridentity.customer_account (id, name) values (?, ?)", id, name);
+        return id;
     }
 
     public UUID staffAccount(UUID businessId) {

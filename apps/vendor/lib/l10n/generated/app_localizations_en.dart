@@ -1386,19 +1386,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingRequestsTab => 'Requests';
 
   @override
-  String get upcomingBookingsTab => 'Upcoming';
-
-  @override
   String get noBookingRequestsTitle => 'No requests';
 
   @override
   String get noBookingRequestsMessage => 'Table requests will appear here.';
-
-  @override
-  String get noUpcomingBookingsTitle => 'No upcoming bookings';
-
-  @override
-  String get noUpcomingBookingsMessage => 'Accepted bookings will appear here.';
 
   @override
   String get noPastBookingsTitle => 'No past bookings';
@@ -1791,31 +1782,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addressAddedMessage => 'Address added. Open it to receive orders.';
-
-  @override
-  String get bookingSeatsTitle => 'Places for bookings';
-
-  @override
-  String get bookingSeatsLabel => 'Number of guests at the same time';
-
-  @override
-  String get bookingSeatsHint => 'Enter 0 to take no bookings at this address.';
-
-  @override
-  String bookingSeatsTooMany(int most) {
-    return '$most guests at most';
-  }
-
-  @override
-  String bookingSeatsAtOnce(int count) {
-    return '$count at a time';
-  }
-
-  @override
-  String get noBookingSeats => 'No bookings';
-
-  @override
-  String get bookingSeatsSavedMessage => 'Places saved';
 
   @override
   String get helpAndSettingsTitle => 'Help and settings';
@@ -2282,4 +2248,294 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get averagePreparationCaption => 'cooking time';
+
+  @override
+  String get bookingAgendaTab => 'Agenda';
+
+  @override
+  String get noBookingThatDayTitle => 'No bookings that day';
+
+  @override
+  String get noBookingThatDayMessage =>
+      'A dot under a date marks a day with bookings.';
+
+  @override
+  String get busyHoursTitle => 'Guests per hour';
+
+  @override
+  String hourGuests(String time, String guests) {
+    return 'At $time: $guests';
+  }
+
+  @override
+  String hourGuestsOfSeats(String time, String guests, int seats) {
+    return 'At $time: $guests for $seats places';
+  }
+
+  @override
+  String get tablesAndRulesTitle => 'Tables and rules';
+
+  @override
+  String get acceptBookingsLabel => 'Accept bookings';
+
+  @override
+  String get bookingButtonVisible => 'Customers see the \"Book\" button.';
+
+  @override
+  String get bookingButtonHidden => 'Customers cannot book.';
+
+  @override
+  String get myTablesTitle => 'My tables';
+
+  @override
+  String get firstTablesHint => 'How many tables, and for how many guests';
+
+  @override
+  String tablesOf(int seats) {
+    return 'Tables for $seats';
+  }
+
+  @override
+  String tablesSummary(int tables, int seats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      tables,
+      locale: localeName,
+      other: '$tables tables',
+      one: '1 table',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      seats,
+      locale: localeName,
+      other: '$seats places',
+      one: '1 place',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String tableLabel(int number) {
+    return 'Table $number';
+  }
+
+  @override
+  String placesCount(int seats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seats,
+      locale: localeName,
+      other: '$seats places',
+      one: '1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tableNotUsed => 'Not in use';
+
+  @override
+  String get addTableAction => 'Add a table';
+
+  @override
+  String get newTableTitle => 'New table';
+
+  @override
+  String get tableNumberLabel => 'Table number';
+
+  @override
+  String tableNumberLimits(int most) {
+    return 'A number between 1 and $most';
+  }
+
+  @override
+  String get tableSeatsLabel => 'Number of places';
+
+  @override
+  String get tableAreaLabel => 'Area (optional)';
+
+  @override
+  String get tableAreaHint => 'Terrace, upstairs…';
+
+  @override
+  String get stopUsingTableAction => 'Stop using this table';
+
+  @override
+  String get stopUsingTableHint =>
+      'It will no longer be offered for bookings. You can bring it back later.';
+
+  @override
+  String get useTableAgainAction => 'Use this table again';
+
+  @override
+  String get tableSaved => 'Table saved';
+
+  @override
+  String get bookingRulesTitle => 'Rules';
+
+  @override
+  String get visitLengthLabel => 'Length of a booking';
+
+  @override
+  String hoursLong(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String hoursAndHalfLong(int hours) {
+    return '$hours h 30';
+  }
+
+  @override
+  String get minNoticeLabel => 'Book at the latest';
+
+  @override
+  String hoursBefore(int hours) {
+    return '$hours h before';
+  }
+
+  @override
+  String get largestPartyLabel => 'Largest group';
+
+  @override
+  String guestsAtMost(int guests) {
+    return '$guests guests';
+  }
+
+  @override
+  String get closedDaysTitle => 'Days without bookings';
+
+  @override
+  String get closedDaysHint => 'Customers cannot book on these days.';
+
+  @override
+  String get addClosedDayAction => 'Add a day';
+
+  @override
+  String get removeClosedDayAction => 'Remove this day';
+
+  @override
+  String get bookingSetupSaved => 'Tables and rules saved';
+
+  @override
+  String get bookingsStartTitle => 'Receive table bookings';
+
+  @override
+  String get bookingsStartMessage =>
+      'Your customers choose the day, the time and the number of guests. You accept or decline.';
+
+  @override
+  String get toBeginTitle => 'To begin';
+
+  @override
+  String get openingHoursStep => 'Customers book within these hours';
+
+  @override
+  String get stepDone => 'Done';
+
+  @override
+  String get yourTablesStep => 'Your tables';
+
+  @override
+  String get noTablesNoBookings =>
+      'Until your tables are saved, customers do not see the \"Book\" button.';
+
+  @override
+  String get addMyTablesAction => 'Add my tables';
+
+  @override
+  String get guestExpected => 'Expected';
+
+  @override
+  String get guestArrived => 'Here';
+
+  @override
+  String get guestLeft => 'Finished';
+
+  @override
+  String get guestDidNotCome => 'Did not come';
+
+  @override
+  String get guestArrivedAction => 'The customer arrived';
+
+  @override
+  String get guestDidNotComeAction => 'The customer did not come';
+
+  @override
+  String get freeTableAction => 'Free the table';
+
+  @override
+  String get correctAttendanceAction => 'Correct';
+
+  @override
+  String get attendanceTitle => 'Attendance';
+
+  @override
+  String get attendanceLater =>
+      'You can record the arrival from one hour before.';
+
+  @override
+  String get attendanceClosed => 'The day is over.';
+
+  @override
+  String get chooseTablesTitle => 'Choose the tables';
+
+  @override
+  String chosenPlaces(int seats, String guests) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seats,
+      locale: localeName,
+      other: '$seats places',
+      one: '1 place',
+    );
+    return '$_temp0 for $guests';
+  }
+
+  @override
+  String get tableTaken => 'Taken';
+
+  @override
+  String get tableFactLabel => 'Table';
+
+  @override
+  String get withoutTable => 'No table';
+
+  @override
+  String get noFreeTable => 'No free table at that time';
+
+  @override
+  String get changeTableAction => 'Change';
+
+  @override
+  String get attendanceTooEarlyMessage => 'It is still too early for that.';
+
+  @override
+  String get attendanceDayOverMessage => 'The day of this booking is over.';
+
+  @override
+  String get tableTakenMessage =>
+      'That table was just taken. Choose another one.';
+
+  @override
+  String get tablesTooSmallMessage =>
+      'These tables are too small for the group.';
+
+  @override
+  String get unknownTableMessage => 'That table is no longer in use.';
+
+  @override
+  String get tableNumberTakenMessage =>
+      'Another table already has this number.';
+
+  @override
+  String get tablesAlreadyStartedMessage => 'Your tables are already saved.';
+
+  @override
+  String get tableHasBookingsMessage =>
+      'This table has upcoming bookings. Move them to another table first.';
+
+  @override
+  String get notificationBookingStillWaitingTitle =>
+      'A booking awaits your answer';
+
+  @override
+  String get notificationBookingStillWaitingMessage =>
+      'Answer the customer before the request closes.';
 }

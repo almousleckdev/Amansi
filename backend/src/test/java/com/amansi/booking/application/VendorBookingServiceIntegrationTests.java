@@ -1,6 +1,7 @@
 package com.amansi.booking.application;
 
 import com.amansi.booking.domain.Booking;
+import com.amansi.booking.domain.BookingCustomerDataEraser;
 import com.amansi.booking.domain.BookingStatus;
 import com.amansi.booking.domain.Occasion;
 import com.amansi.booking.domain.VendorBookingView;
@@ -65,6 +66,9 @@ class VendorBookingServiceIntegrationTests extends PostgresIntegrationTest {
     }
 
     @Autowired
+    BookingCustomerDataEraser customerData;
+
+    @Autowired
     VendorBookingService vendor;
 
     @Autowired
@@ -127,7 +131,7 @@ class VendorBookingServiceIntegrationTests extends PostgresIntegrationTest {
     void theRestaurantAcceptsAPendingRequestAndTheGuestsNowCountAgainstTheSlot() {
         var booking = request(locationA, 19, 6);
 
-        var accepted = owner(businessA, () -> vendor.accept(booking.id()));
+        var accepted = owner(businessA, () -> vendor.accept(booking.id(), null));
 
         assertThat(accepted.status()).isEqualTo(BookingStatus.ACCEPTED);
         assertThat(accepted.respondedAt()).isEqualTo(NOW);
@@ -138,9 +142,9 @@ class VendorBookingServiceIntegrationTests extends PostgresIntegrationTest {
     void acceptingIsRefusedWhenTheSlotWouldBeOverbooked() {
         var first = request(locationA, 19, 6);
         var second = request(locationA, 19, 6);
-        owner(businessA, () -> vendor.accept(first.id()));
+        owner(businessA, () -> vendor.accept(first.id(), null));
 
-        assertThatThrownBy(() -> owner(businessA, () -> vendor.accept(second.id())))
+        assertThatThrownBy(() -> owner(businessA, () -> vendor.accept(second.id(), null)))
             .isInstanceOf(DomainException.class)
             .hasMessageContaining("exceed")
             .extracting(error -> ((DomainException) error).code()).isEqualTo("BOOKING_SLOT_FULL");
@@ -151,15 +155,15 @@ class VendorBookingServiceIntegrationTests extends PostgresIntegrationTest {
     void theSeatsAreFreeAgainWhenTheVisitEnds() {
         var evening = request(locationA, 19, 8);
         var later = request(locationA, 21, 8);
-        owner(businessA, () -> vendor.accept(evening.id()));
+        owner(businessA, () -> vendor.accept(evening.id(), null));
 
-        assertThat(owner(businessA, () -> vendor.accept(later.id())).status()).isEqualTo(BookingStatus.ACCEPTED);
+        assertThat(owner(businessA, () -> vendor.accept(later.id(), null)).status()).isEqualTo(BookingStatus.ACCEPTED);
     }
 
     @Test
     void theSeatsOfAVisitStayTakenUntilItEnds() {
         var evening = request(locationA, 19, 8);
-        owner(businessA, () -> vendor.accept(evening.id()));
+        owner(businessA, () -> vendor.accept(evening.id(), null));
 
         assertThatThrownBy(() -> request(locationA, 20, 8))
             .isInstanceOf(DomainException.class)
@@ -174,9 +178,9 @@ class VendorBookingServiceIntegrationTests extends PostgresIntegrationTest {
     void acceptingIsRefusedWhenAnEarlierVisitStillHoldsTheSeats() {
         var evening = request(locationA, 19, 8);
         var overlapping = request(locationA, 20, 8);
-        owner(businessA, () -> vendor.accept(evening.id()));
+        owner(businessA, () -> vendor.accept(evening.id(), null));
 
-        assertThatThrownBy(() -> owner(businessA, () -> vendor.accept(overlapping.id())))
+        assertThatThrownBy(() -> owner(businessA, () -> vendor.accept(overlapping.id(), null)))
             .isInstanceOf(DomainException.class)
             .extracting(error -> ((DomainException) error).code()).isEqualTo("BOOKING_SLOT_FULL");
         assertThat(seed.bookingStatus(overlapping.id())).isEqualTo("PENDING");
@@ -187,16 +191,16 @@ class VendorBookingServiceIntegrationTests extends PostgresIntegrationTest {
         var early = request(locationA, 17, 6);
         var late = request(locationA, 19, 6);
         var between = request(locationA, 18, 4);
-        owner(businessA, () -> vendor.accept(early.id()));
-        owner(businessA, () -> vendor.accept(late.id()));
+        owner(businessA, () -> vendor.accept(early.id(), null));
+        owner(businessA, () -> vendor.accept(late.id(), null));
 
-        assertThat(owner(businessA, () -> vendor.accept(between.id())).status()).isEqualTo(BookingStatus.ACCEPTED);
+        assertThat(owner(businessA, () -> vendor.accept(between.id(), null)).status()).isEqualTo(BookingStatus.ACCEPTED);
     }
 
     @Test
     void aFullSlotRefusesNewRequestsOnceBookingsAreAccepted() {
         var accepted = request(locationA, 19, 9);
-        owner(businessA, () -> vendor.accept(accepted.id()));
+        owner(businessA, () -> vendor.accept(accepted.id(), null));
 
         assertThatThrownBy(() -> request(locationA, 19, 2))
             .isInstanceOf(DomainException.class)
@@ -224,7 +228,7 @@ class VendorBookingServiceIntegrationTests extends PostgresIntegrationTest {
                 ready.countDown();
                 go.await(10, TimeUnit.SECONDS);
                 try {
-                    owner(businessA, () -> vendor.accept(id));
+                    owner(businessA, () -> vendor.accept(id, null));
                     return true;
                 } catch (DomainException refused) {
                     return false;
@@ -252,9 +256,9 @@ class VendorBookingServiceIntegrationTests extends PostgresIntegrationTest {
     @Test
     void aBookingCannotBeAcceptedTwice() {
         var booking = request(locationA, 19, 2);
-        owner(businessA, () -> vendor.accept(booking.id()));
+        owner(businessA, () -> vendor.accept(booking.id(), null));
 
-        assertThatThrownBy(() -> owner(businessA, () -> vendor.accept(booking.id())))
+        assertThatThrownBy(() -> owner(businessA, () -> vendor.accept(booking.id(), null)))
             .isInstanceOf(ConflictException.class);
     }
 
@@ -274,7 +278,7 @@ class VendorBookingServiceIntegrationTests extends PostgresIntegrationTest {
     void theRestaurantCancelsAnAcceptedBookingButNotAPendingOne() {
         var pending = request(locationA, 19, 2);
         var accepted = request(locationA, 20, 2);
-        owner(businessA, () -> vendor.accept(accepted.id()));
+        owner(businessA, () -> vendor.accept(accepted.id(), null));
 
         assertThatThrownBy(() -> owner(businessA, () -> vendor.cancel(pending.id(), "Fermé")))
             .isInstanceOf(ConflictException.class);
@@ -285,9 +289,22 @@ class VendorBookingServiceIntegrationTests extends PostgresIntegrationTest {
     }
 
     @Test
+    void theHistoryStaysReadableAfterACustomerDeletesTheirAccount() {
+        var booking = request(locationA, 19, 2);
+        customerData.eraseFor(booking.customerId());
+
+        var requests = owner(businessA, () -> vendor.list(VendorBookingView.REQUESTS, PageRequest.of(0, 20, 50)));
+
+        assertThat(requests.items()).singleElement().satisfies(erased -> {
+            assertThat(erased.contactPhone()).isEqualTo(PhoneNumber.erasedFor(booking.customerId()));
+            assertThat(erased.note()).isNull();
+        });
+    }
+
+    @Test
     void aCancelledAcceptedBookingGivesItsSeatsBack() {
         var big = request(locationA, 19, 9);
-        owner(businessA, () -> vendor.accept(big.id()));
+        owner(businessA, () -> vendor.accept(big.id(), null));
         owner(businessA, () -> vendor.cancel(big.id(), "Fermeture"));
 
         assertThat(request(locationA, 19, 9).status()).isEqualTo(BookingStatus.PENDING);
@@ -303,7 +320,7 @@ class VendorBookingServiceIntegrationTests extends PostgresIntegrationTest {
         assertThat(myList.items()).extracting(Booking::id).containsExactly(mine.id());
         assertThatThrownBy(() -> owner(businessA, () -> vendor.get(theirs.id())))
             .isInstanceOf(ResourceNotFoundException.class);
-        assertThatThrownBy(() -> owner(businessA, () -> vendor.accept(theirs.id())))
+        assertThatThrownBy(() -> owner(businessA, () -> vendor.accept(theirs.id(), null)))
             .isInstanceOf(ResourceNotFoundException.class);
         assertThatThrownBy(() -> owner(businessA, () -> vendor.decline(theirs.id(), "Non")))
             .isInstanceOf(ResourceNotFoundException.class);
@@ -315,7 +332,7 @@ class VendorBookingServiceIntegrationTests extends PostgresIntegrationTest {
         var request = request(locationA, 12, 2);
         var toAccept = request(locationA, 13, 2);
         var toDecline = request(locationA, 14, 2);
-        owner(businessA, () -> vendor.accept(toAccept.id()));
+        owner(businessA, () -> vendor.accept(toAccept.id(), null));
         owner(businessA, () -> vendor.decline(toDecline.id(), "Non"));
         seed.booking(UUID.randomUUID(), businessA, locationA, NOW.minusSeconds(86_400), 2, "ACCEPTED");
 
@@ -352,7 +369,7 @@ class VendorBookingServiceIntegrationTests extends PostgresIntegrationTest {
     void aRequestWhoseTimeHasPassedCanNoLongerBeAnswered() {
         var past = seed.booking(UUID.randomUUID(), businessA, locationA, NOW.minusSeconds(3600), 2, "PENDING");
 
-        assertThatThrownBy(() -> owner(businessA, () -> vendor.accept(past))).isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> owner(businessA, () -> vendor.accept(past, null))).isInstanceOf(DomainException.class);
         assertThat(owner(businessA, () -> vendor.list(VendorBookingView.REQUESTS, PageRequest.of(0, 20, 50))).items())
             .isEmpty();
     }
@@ -361,7 +378,7 @@ class VendorBookingServiceIntegrationTests extends PostgresIntegrationTest {
     void aStaffMemberCanHandleBookings() {
         var booking = request(locationA, 19, 2);
 
-        var accepted = asVendor(businessA, VendorStaffRole.STAFF, () -> vendor.accept(booking.id()));
+        var accepted = asVendor(businessA, VendorStaffRole.STAFF, () -> vendor.accept(booking.id(), null));
 
         assertThat(accepted.status()).isEqualTo(BookingStatus.ACCEPTED);
     }

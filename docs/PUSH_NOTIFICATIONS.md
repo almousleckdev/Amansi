@@ -101,7 +101,7 @@ Every line is an in-app notification and a push. The lock screen never shows a n
 | Order cancelled because nobody answered | Rider assigned, at the restaurant, order picked up, rider arrived | Earning added, tip received |
 | Rider found, at the restaurant, order collected, order delivered | Rider gave the order up, another is being looked for | Withdrawal paid or refused |
 | Rider gave the order up, no rider found | Refund sent | Application accepted or refused |
-| Booking asked, changed or cancelled by the customer | Booking accepted, declined, cancelled by the restaurant | Account suspended, reactivated, deactivated |
+| Booking asked, changed or cancelled by the customer, or still waiting after one hour | Booking accepted, declined, cancelled by the restaurant, or closed without an answer | Account suspended, reactivated, deactivated |
 | New review | Reply to a review | Help request dealt with |
 | Subscription due soon, due, unpaid, paid | Invitation unlocked, joined, rewarded | Set offline |
 | Application accepted or refused; restaurant suspended, reactivated, deactivated | Account blocked, unblocked | |

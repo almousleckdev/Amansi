@@ -16,6 +16,7 @@ class BookingDto {
     required this.contactPhone,
     required this.status,
     this.reason,
+    this.unanswered = false,
     required this.items,
     required this.estimatedTotal,
     required this.createdAt,
@@ -33,6 +34,7 @@ class BookingDto {
     contactPhone: json['contactPhone'] as String,
     status: BookingStatus.parse(json['status'] as String),
     reason: json['reason'] as String?,
+    unanswered: json['unanswered'] as bool? ?? false,
     items: (json['items'] as List).map((item) => BookingItemDto.fromJson(item as Map<String, dynamic>)).toList(),
     estimatedTotal: MoneyDto.fromJson(json['estimatedTotal'] as Map<String, dynamic>),
     createdAt: DateTime.parse(json['createdAt'] as String),
@@ -49,6 +51,7 @@ class BookingDto {
   final String contactPhone;
   final BookingStatus status;
   final String? reason;
+  final bool unanswered;
   final List<BookingItemDto> items;
   final MoneyDto estimatedTotal;
   final DateTime createdAt;

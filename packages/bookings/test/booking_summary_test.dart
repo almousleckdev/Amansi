@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/booking_test_app.dart';
 
 void main() {
-  BookingDto booking(BookingStatus status, {String? reason, int guests = 4}) => BookingDto(
+  BookingDto booking(BookingStatus status, {String? reason, int guests = 4, bool unanswered = false}) => BookingDto(
     id: 'b',
     locationId: 'l',
     locationName: 'ACI 2000',
@@ -17,6 +17,7 @@ void main() {
     contactPhone: '+22370000001',
     status: status,
     reason: reason,
+    unanswered: unanswered,
     items: const [
       BookingItemDto(
         productId: 'p',
@@ -33,7 +34,9 @@ void main() {
   );
 
   testWidgets('says when, for how many, for what and with which dishes', (tester) async {
-    await tester.pumpWidget(bookingTestApp(BookingSummary(booking: booking(BookingStatus.pending), place: 'ACI 2000')));
+    await tester.pumpWidget(
+      bookingTestApp(BookingSummary(booking: booking(BookingStatus.pending), detail: 'ACI 2000')),
+    );
 
     expect(find.text('Samedi · 19:00'), findsOneWidget);
     expect(find.text('10'), findsOneWidget);
@@ -54,6 +57,13 @@ void main() {
     expect(find.text('Motif : Complet'), findsOneWidget);
     expect(find.text('1 personne · Anniversaire'), findsOneWidget);
     expect(find.textContaining('plats'), findsNothing);
+  });
+
+  testWidgets('a request the restaurant never answered is not shown as refused', (tester) async {
+    await tester.pumpWidget(bookingTestApp(BookingSummary(booking: booking(BookingStatus.declined, unanswered: true))));
+
+    expect(find.text('Sans réponse'), findsOneWidget);
+    expect(find.text('Refusée'), findsNothing);
   });
 
   testWidgets('speaks English when the app does', (tester) async {

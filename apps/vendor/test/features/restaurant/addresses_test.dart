@@ -8,7 +8,7 @@ import 'package:vendor_app/features/account/data/vendor_account.dart';
 import 'package:vendor_app/features/account/data/vendor_permission.dart';
 import 'package:vendor_app/features/restaurant/data/location_status.dart';
 import 'package:vendor_app/features/restaurant/presentation/screens/addresses_screen.dart';
-import 'package:vendor_app/features/restaurant/presentation/screens/booking_seats_screen.dart';
+import 'package:vendor_app/features/bookings/presentation/screens/booking_setup_screen.dart';
 import 'package:vendor_app/features/restaurant/presentation/screens/opening_hours_screen.dart';
 
 import '../../support/fixed_location_service.dart';
@@ -48,9 +48,9 @@ void main() {
 
   bool canSave(WidgetTester tester) => tester.widget<ActionButton>(find.byType(ActionButton)).onPressed != null;
 
-  testWidgets('every address shows where it is, its state and its places', (tester) async {
+  testWidgets('every address shows where it is and its state', (tester) async {
     app.locations.locations = [
-      testLocation(bookingSeats: 20),
+      testLocation(),
       testLocation(id: 'aci', name: 'ACI 2000', status: LocationStatus.closed),
     ];
     await open(tester);
@@ -59,8 +59,6 @@ void main() {
     expect(find.text('Rue 12, ACI 2000, Bamako'), findsOneWidget);
     expect(find.text('En ligne'), findsOneWidget);
     expect(find.text('Hors ligne'), findsOneWidget);
-    expect(find.text('20 en même temps'), findsOneWidget);
-    expect(find.text('Pas de réservation'), findsOneWidget);
   }, variant: bothPlatforms);
 
   testWidgets('an address is corrected', (tester) async {
@@ -116,22 +114,6 @@ void main() {
     expect(find.byType(AddressesScreen), findsOneWidget);
   });
 
-  testWidgets('the places for bookings are limited to what the server takes', (tester) async {
-    await open(tester);
-    await tap(tester, 'Places pour les réservations');
-    expect(find.byType(BookingSeatsScreen), findsOneWidget);
-    await write(tester, 0, '501');
-    expect(canSave(tester), isFalse);
-    await write(tester, 0, '');
-    expect(canSave(tester), isFalse);
-    await write(tester, 0, '40');
-    await tap(tester, 'Enregistrer');
-
-    expect(app.locations.changes, ['seats 40 badalabougou']);
-    expect(find.text('40 en même temps'), findsOneWidget);
-    await letMessageGo(tester);
-  }, variant: bothPlatforms);
-
   testWidgets('the hours of one address open from its card', (tester) async {
     app.locations.locations = [testLocation(), testLocation(id: 'aci', name: 'ACI 2000')];
     await open(tester);
@@ -139,6 +121,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.widget<OpeningHoursScreen>(find.byType(OpeningHoursScreen)).location.id, 'aci');
+  });
+
+  testWidgets('the tables and rules of one address open from its card', (tester) async {
+    app.locations.locations = [testLocation(), testLocation(id: 'aci', name: 'ACI 2000')];
+    await open(tester);
+    await tester.tap(find.text('Tables et règles').last);
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<BookingSetupScreen>(find.byType(BookingSetupScreen)).location.id, 'aci');
   });
 
   testWidgets('staff see the addresses and change nothing', (tester) async {
@@ -151,7 +142,7 @@ void main() {
     await open(tester);
 
     expect(find.text('Rue 12, Badalabougou, Bamako'), findsOneWidget);
-    expect(find.text('Pas de réservation'), findsOneWidget);
+    expect(find.text('08:00 – 22:00'), findsOneWidget);
     expect(find.byType(AmansiMenuRow), findsNothing);
     for (final change in ["Modifier l'adresse", 'Horaires', 'Ajouter une adresse']) {
       expect(find.text(change), findsNothing, reason: change);
