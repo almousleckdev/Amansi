@@ -1,8 +1,8 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 
-class MoneyNote extends StatelessWidget {
-  const MoneyNote(this.text, {super.key});
+class MutedNote extends StatelessWidget {
+  const MutedNote(this.text, {super.key});
 
   final String text;
 

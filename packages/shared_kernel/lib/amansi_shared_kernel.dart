@@ -13,3 +13,4 @@ export 'src/operating_time.dart';
 export 'src/app_language.dart';
 export 'src/distance_label.dart';
 export 'src/language_notifier.dart';
+export 'src/percent_label.dart';

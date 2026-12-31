@@ -16,6 +16,7 @@ import '../../features/notifications/data/notification_type.dart';
 import '../../features/bookings/presentation/refresh_bookings.dart';
 import '../../features/notifications/presentation/notification_destination.dart';
 import '../../features/notifications/presentation/open_notifications.dart';
+import '../../features/promotions/presentation/refresh_offers.dart';
 import '../../features/reviews/presentation/refresh_reviews.dart';
 import '../../features/notifications/presentation/providers/notification_list_controller.dart';
 import '../../features/notifications/presentation/providers/unread_count_provider.dart';
@@ -51,6 +52,7 @@ class VendorPushReactions {
     if (type.isAboutAnOrder && _isWorking) unawaited(ref.read(orderBoardProvider.notifier).refresh());
     if (type.isAboutABooking) unawaited(refreshBookings(ref));
     if (type == NotificationType.reviewReceived) unawaited(refreshReviews(ref));
+    if (type.isAboutAnOffer) unawaited(refreshOffers(ref));
     if (type.isAboutTheSubscription && ref.exists(subscriptionProvider)) {
       unawaited(ref.read(subscriptionProvider.notifier).refreshQuietly());
     }

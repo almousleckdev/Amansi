@@ -1855,4 +1855,374 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get passwordChangedMessage => 'Mot de passe changé';
+
+  @override
+  String get promotionsTitle => 'Promotions';
+
+  @override
+  String get offersTab => 'Offres';
+
+  @override
+  String get couponsTab => 'Coupons';
+
+  @override
+  String get campaignsTab => 'Campagnes';
+
+  @override
+  String get offerTitle => 'Offre';
+
+  @override
+  String get couponTitle => 'Coupon';
+
+  @override
+  String get campaignTitle => 'Campagne';
+
+  @override
+  String get newOfferAction => 'Nouvelle offre';
+
+  @override
+  String get newCouponAction => 'Nouveau coupon';
+
+  @override
+  String get newCampaignAction => 'Nouvelle campagne';
+
+  @override
+  String get noOffersTitle => 'Pas encore d\'offre';
+
+  @override
+  String get noOffersMessage =>
+      'Une offre s\'applique toute seule quand la commande remplit ses conditions.';
+
+  @override
+  String get noCouponsTitle => 'Pas encore de coupon';
+
+  @override
+  String get noCouponsMessage =>
+      'Un coupon est un code que le client saisit au moment de payer.';
+
+  @override
+  String get noCampaignsTitle => 'Pas encore de campagne';
+
+  @override
+  String get noCampaignsMessage =>
+      'Une campagne regroupe vos offres et vos coupons, pour suivre leur coût et tout arrêter en une fois.';
+
+  @override
+  String get offerDraftStatus => 'Brouillon';
+
+  @override
+  String get offerPendingStatus => 'En attente de Naddina';
+
+  @override
+  String get offerActiveStatus => 'En cours';
+
+  @override
+  String get offerScheduledStatus => 'À venir';
+
+  @override
+  String offerExpiredStatus(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'coupon': 'Expiré',
+      'other': 'Expirée',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String offerEndedStatus(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'coupon': 'Terminé',
+      'other': 'Terminée',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String offerRejectedStatus(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'coupon': 'Refusé',
+      'other': 'Refusée',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String percentOffLabel(String percent) {
+    return '$percent % de réduction';
+  }
+
+  @override
+  String amountOffLabel(String amount) {
+    return '$amount de réduction';
+  }
+
+  @override
+  String get offerDatesFact => 'Dates';
+
+  @override
+  String get offerUsesFact => 'Utilisations';
+
+  @override
+  String get offerAmountGivenFact => 'Réductions accordées';
+
+  @override
+  String get offerStartFact => 'Début';
+
+  @override
+  String get offerEndFact => 'Fin';
+
+  @override
+  String campaignContent(int promotions, int coupons) {
+    String _temp0 = intl.Intl.pluralLogic(
+      promotions,
+      locale: localeName,
+      other: '$promotions offres',
+      one: '$promotions offre',
+      zero: 'Aucune offre',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      coupons,
+      locale: localeName,
+      other: '$coupons coupons',
+      one: '$coupons coupon',
+      zero: 'aucun coupon',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String get offerBudgetFact => 'Budget';
+
+  @override
+  String get noLimit => 'Sans limite';
+
+  @override
+  String get publishAction => 'Publier';
+
+  @override
+  String get sendAgainAction => 'Envoyer à nouveau';
+
+  @override
+  String get pauseOfferAction => 'Mettre en pause';
+
+  @override
+  String get resumeOfferAction => 'Reprendre';
+
+  @override
+  String get endOfferAction => 'Terminer';
+
+  @override
+  String get editOfferAction => 'Modifier';
+
+  @override
+  String get pauseCampaignHint =>
+      'Arrête toutes ses offres et tous ses coupons';
+
+  @override
+  String endOfferQuestion(String name) {
+    return 'Terminer « $name » ?';
+  }
+
+  @override
+  String get endOfferMessage =>
+      'C\'est définitif : vos clients n\'en profiteront plus et vous ne pourrez pas revenir en arrière.';
+
+  @override
+  String offerSentMessage(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'coupon': 'Coupon envoyé',
+      'other': 'Offre envoyée',
+    });
+    return '$_temp0 à Naddina pour approbation';
+  }
+
+  @override
+  String get offerOnlineMessage => 'En ligne pour vos clients';
+
+  @override
+  String get offerPausedMessage => 'Mis en pause';
+
+  @override
+  String get offerEndedMessage => 'C\'est terminé';
+
+  @override
+  String get offerDraftSavedMessage =>
+      'Enregistré comme brouillon. Publiez quand vous êtes prêt.';
+
+  @override
+  String get offerChangesSavedMessage => 'Modifications enregistrées';
+
+  @override
+  String get campaignCreatedMessage => 'Campagne créée';
+
+  @override
+  String get offerRejectedReasonTitle => 'Refus de Naddina';
+
+  @override
+  String offerPausedByNaddina(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'coupon': 'ce coupon',
+      'campaign': 'cette campagne',
+      'other': 'cette offre',
+    });
+    return 'Naddina a mis en pause $_temp0. Contactez-nous pour reprendre.';
+  }
+
+  @override
+  String get offerPausedByNaddinaError =>
+      'Naddina a fait cette mise en pause. Contactez-nous pour reprendre.';
+
+  @override
+  String get offerStateChangedMessage =>
+      'L\'état a changé entre-temps. Revenez à la liste pour voir le dernier.';
+
+  @override
+  String get couponCodeTakenMessage =>
+      'Ce code est déjà utilisé. Choisissez-en un autre.';
+
+  @override
+  String get offerDetailsSection => 'L\'essentiel';
+
+  @override
+  String get offerDiscountSection => 'La réduction';
+
+  @override
+  String get offerDatesSection => 'Les dates';
+
+  @override
+  String get offerLimitsSection => 'Les limites';
+
+  @override
+  String get offerNameLabel => 'Nom vu par les clients';
+
+  @override
+  String get offerNameHint => 'Midi à petit prix';
+
+  @override
+  String get offerDescriptionLabel => 'Description (facultatif)';
+
+  @override
+  String get offerDescriptionHint => 'Expliquez l\'offre en une phrase';
+
+  @override
+  String get couponCodeLabel => 'Code';
+
+  @override
+  String get couponCodeHint => 'BAMAKO10';
+
+  @override
+  String get couponCodeRule => '4 à 20 lettres et chiffres, sans espace.';
+
+  @override
+  String get couponListedTitle => 'Afficher ce code dans l\'application';
+
+  @override
+  String get couponListedMessage => 'Sinon, vous partagez le code vous-même.';
+
+  @override
+  String get campaignNameLabel => 'Nom de la campagne';
+
+  @override
+  String get campaignNameHint => 'Ramadan';
+
+  @override
+  String get campaignObjectiveLabel => 'Objectif (facultatif)';
+
+  @override
+  String get campaignObjectiveHint => 'Attirer de nouveaux clients';
+
+  @override
+  String get discountKindLabel => 'Type de réduction';
+
+  @override
+  String get percentageChoice => 'Un pourcentage';
+
+  @override
+  String get fixedChoice => 'Un montant fixe';
+
+  @override
+  String get percentageLabel => 'Pourcentage';
+
+  @override
+  String get discountAmountLabel => 'Montant de la réduction';
+
+  @override
+  String get percentageTooHigh => '100 % au maximum';
+
+  @override
+  String get amountAboveZero => 'Le chiffre doit être supérieur à zéro';
+
+  @override
+  String get maxDiscountLabel => 'Réduction maximale';
+
+  @override
+  String get minimumOrderLabel => 'Commande minimale';
+
+  @override
+  String get noMinimum => 'Aucun minimum';
+
+  @override
+  String get discountCostNote => 'La réduction est déduite de vos ventes.';
+
+  @override
+  String get audienceLabel => 'Pour qui';
+
+  @override
+  String get everyoneChoice => 'Tous les clients';
+
+  @override
+  String get newCustomersChoice => 'Nouveaux clients';
+
+  @override
+  String get scopeLabel => 'Où';
+
+  @override
+  String get everywhereChoice => 'Toutes mes adresses';
+
+  @override
+  String get someLocationsChoice => 'Certaines adresses';
+
+  @override
+  String get offerLocationsLabel => 'Adresses concernées';
+
+  @override
+  String get offerCampaignLabel => 'Campagne';
+
+  @override
+  String get noCampaignChoice => 'Aucune campagne';
+
+  @override
+  String get currentCampaignChoice => 'Campagne actuelle';
+
+  @override
+  String get campaignsUnavailable =>
+      'Campagnes indisponibles. Touchez pour réessayer.';
+
+  @override
+  String get offerStartLabel => 'Début';
+
+  @override
+  String get offerEndLabel => 'Fin';
+
+  @override
+  String get offerEndsTooEarly => 'La fin doit être après le début';
+
+  @override
+  String get customerLimitLabel => 'Utilisations par client';
+
+  @override
+  String get totalLimitLabel => 'Utilisations au total';
+
+  @override
+  String get offerBudgetLabel => 'Budget total';
+
+  @override
+  String get approvalNote =>
+      'Une réduction importante, ou sans limite par client, est vérifiée par Naddina avant d\'être publiée.';
+
+  @override
+  String get yesAnswer => 'Oui';
+
+  @override
+  String get noAnswer => 'Non';
 }

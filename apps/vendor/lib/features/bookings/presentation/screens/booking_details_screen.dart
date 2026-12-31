@@ -10,7 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/link_opener_provider.dart';
 import '../../../../core/widgets/bottom_action_bar.dart';
-import '../../../../core/widgets/customer_note.dart';
+import '../../../../core/widgets/highlighted_note.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../account/data/vendor_permission.dart';
 import '../../../account/presentation/vendor_account_provider.dart';
@@ -35,7 +35,7 @@ class BookingDetailsScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             BookingSummary(booking: booking, showDishes: false),
-            if (booking.note case final note?) CustomerNote(note: note),
+            if (booking.note case final note?) HighlightedNote(note: note),
           ],
         ),
       ),

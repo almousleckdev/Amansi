@@ -1847,4 +1847,363 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passwordChangedMessage => 'Password changed';
+
+  @override
+  String get promotionsTitle => 'Promotions';
+
+  @override
+  String get offersTab => 'Offers';
+
+  @override
+  String get couponsTab => 'Coupons';
+
+  @override
+  String get campaignsTab => 'Campaigns';
+
+  @override
+  String get offerTitle => 'Offer';
+
+  @override
+  String get couponTitle => 'Coupon';
+
+  @override
+  String get campaignTitle => 'Campaign';
+
+  @override
+  String get newOfferAction => 'New offer';
+
+  @override
+  String get newCouponAction => 'New coupon';
+
+  @override
+  String get newCampaignAction => 'New campaign';
+
+  @override
+  String get noOffersTitle => 'No offer yet';
+
+  @override
+  String get noOffersMessage =>
+      'An offer applies by itself when the order meets its conditions.';
+
+  @override
+  String get noCouponsTitle => 'No coupon yet';
+
+  @override
+  String get noCouponsMessage =>
+      'A coupon is a code the customer enters when paying.';
+
+  @override
+  String get noCampaignsTitle => 'No campaign yet';
+
+  @override
+  String get noCampaignsMessage =>
+      'A campaign groups your offers and coupons, to follow what they cost and stop them all at once.';
+
+  @override
+  String get offerDraftStatus => 'Draft';
+
+  @override
+  String get offerPendingStatus => 'Waiting for Naddina';
+
+  @override
+  String get offerActiveStatus => 'Live';
+
+  @override
+  String get offerScheduledStatus => 'Upcoming';
+
+  @override
+  String offerExpiredStatus(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {'other': 'Expired'});
+    return '$_temp0';
+  }
+
+  @override
+  String offerEndedStatus(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {'other': 'Ended'});
+    return '$_temp0';
+  }
+
+  @override
+  String offerRejectedStatus(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {'other': 'Refused'});
+    return '$_temp0';
+  }
+
+  @override
+  String percentOffLabel(String percent) {
+    return '$percent% off';
+  }
+
+  @override
+  String amountOffLabel(String amount) {
+    return '$amount off';
+  }
+
+  @override
+  String get offerDatesFact => 'Dates';
+
+  @override
+  String get offerUsesFact => 'Uses';
+
+  @override
+  String get offerAmountGivenFact => 'Discounts given';
+
+  @override
+  String get offerStartFact => 'Starts';
+
+  @override
+  String get offerEndFact => 'Ends';
+
+  @override
+  String campaignContent(int promotions, int coupons) {
+    String _temp0 = intl.Intl.pluralLogic(
+      promotions,
+      locale: localeName,
+      other: '$promotions offers',
+      one: '$promotions offer',
+      zero: 'No offer',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      coupons,
+      locale: localeName,
+      other: '$coupons coupons',
+      one: '$coupons coupon',
+      zero: 'no coupon',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String get offerBudgetFact => 'Budget';
+
+  @override
+  String get noLimit => 'No limit';
+
+  @override
+  String get publishAction => 'Publish';
+
+  @override
+  String get sendAgainAction => 'Send again';
+
+  @override
+  String get pauseOfferAction => 'Pause';
+
+  @override
+  String get resumeOfferAction => 'Resume';
+
+  @override
+  String get endOfferAction => 'End';
+
+  @override
+  String get editOfferAction => 'Edit';
+
+  @override
+  String get pauseCampaignHint => 'Stops all its offers and coupons';
+
+  @override
+  String endOfferQuestion(String name) {
+    return 'End “$name”?';
+  }
+
+  @override
+  String get endOfferMessage =>
+      'This is final: your customers will no longer get it and you cannot undo it.';
+
+  @override
+  String offerSentMessage(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'coupon': 'Coupon',
+      'other': 'Offer',
+    });
+    return '$_temp0 sent to Naddina for approval';
+  }
+
+  @override
+  String get offerOnlineMessage => 'Live for your customers';
+
+  @override
+  String get offerPausedMessage => 'Paused';
+
+  @override
+  String get offerEndedMessage => 'Ended';
+
+  @override
+  String get offerDraftSavedMessage =>
+      'Saved as a draft. Publish it when you are ready.';
+
+  @override
+  String get offerChangesSavedMessage => 'Changes saved';
+
+  @override
+  String get campaignCreatedMessage => 'Campaign created';
+
+  @override
+  String get offerRejectedReasonTitle => 'Refused by Naddina';
+
+  @override
+  String offerPausedByNaddina(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'coupon': 'coupon',
+      'campaign': 'campaign',
+      'other': 'offer',
+    });
+    return 'Naddina paused this $_temp0. Contact us to resume it.';
+  }
+
+  @override
+  String get offerPausedByNaddinaError =>
+      'Naddina paused this. Contact us to resume it.';
+
+  @override
+  String get offerStateChangedMessage =>
+      'This changed in the meantime. Go back to the list to see the latest.';
+
+  @override
+  String get couponCodeTakenMessage =>
+      'This code is already used. Choose another one.';
+
+  @override
+  String get offerDetailsSection => 'The essentials';
+
+  @override
+  String get offerDiscountSection => 'The discount';
+
+  @override
+  String get offerDatesSection => 'The dates';
+
+  @override
+  String get offerLimitsSection => 'The limits';
+
+  @override
+  String get offerNameLabel => 'Name customers see';
+
+  @override
+  String get offerNameHint => 'Lunch deal';
+
+  @override
+  String get offerDescriptionLabel => 'Description (optional)';
+
+  @override
+  String get offerDescriptionHint => 'Explain the offer in one sentence';
+
+  @override
+  String get couponCodeLabel => 'Code';
+
+  @override
+  String get couponCodeHint => 'BAMAKO10';
+
+  @override
+  String get couponCodeRule => '4 to 20 letters and digits, no spaces.';
+
+  @override
+  String get couponListedTitle => 'Show this code in the app';
+
+  @override
+  String get couponListedMessage => 'Otherwise, you share the code yourself.';
+
+  @override
+  String get campaignNameLabel => 'Campaign name';
+
+  @override
+  String get campaignNameHint => 'Ramadan';
+
+  @override
+  String get campaignObjectiveLabel => 'Goal (optional)';
+
+  @override
+  String get campaignObjectiveHint => 'Attract new customers';
+
+  @override
+  String get discountKindLabel => 'Kind of discount';
+
+  @override
+  String get percentageChoice => 'A percentage';
+
+  @override
+  String get fixedChoice => 'A fixed amount';
+
+  @override
+  String get percentageLabel => 'Percentage';
+
+  @override
+  String get discountAmountLabel => 'Amount of the discount';
+
+  @override
+  String get percentageTooHigh => '100% at most';
+
+  @override
+  String get amountAboveZero => 'The number must be above zero';
+
+  @override
+  String get maxDiscountLabel => 'Largest discount';
+
+  @override
+  String get minimumOrderLabel => 'Minimum order';
+
+  @override
+  String get noMinimum => 'No minimum';
+
+  @override
+  String get discountCostNote => 'The discount comes out of your sales.';
+
+  @override
+  String get audienceLabel => 'Who gets it';
+
+  @override
+  String get everyoneChoice => 'All customers';
+
+  @override
+  String get newCustomersChoice => 'New customers';
+
+  @override
+  String get scopeLabel => 'Where';
+
+  @override
+  String get everywhereChoice => 'All my addresses';
+
+  @override
+  String get someLocationsChoice => 'Some addresses';
+
+  @override
+  String get offerLocationsLabel => 'Addresses included';
+
+  @override
+  String get offerCampaignLabel => 'Campaign';
+
+  @override
+  String get noCampaignChoice => 'No campaign';
+
+  @override
+  String get currentCampaignChoice => 'Current campaign';
+
+  @override
+  String get campaignsUnavailable => 'Campaigns unavailable. Tap to try again.';
+
+  @override
+  String get offerStartLabel => 'Starts';
+
+  @override
+  String get offerEndLabel => 'Ends';
+
+  @override
+  String get offerEndsTooEarly => 'The end must be after the start';
+
+  @override
+  String get customerLimitLabel => 'Uses per customer';
+
+  @override
+  String get totalLimitLabel => 'Uses in total';
+
+  @override
+  String get offerBudgetLabel => 'Total budget';
+
+  @override
+  String get approvalNote =>
+      'A large discount, or one without a limit per customer, is checked by Naddina before it goes live.';
+
+  @override
+  String get yesAnswer => 'Yes';
+
+  @override
+  String get noAnswer => 'No';
 }

@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 import '../choice_draft.dart';
-import '../formatting/whole_amount.dart';
+import '../../../../core/forms/whole_amount.dart';
 
 class ChoiceOptionsSection extends StatelessWidget {
   const ChoiceOptionsSection({super.key, required this.draft});

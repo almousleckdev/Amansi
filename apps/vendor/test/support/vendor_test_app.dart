@@ -31,6 +31,7 @@ import 'fake_document_picker.dart';
 import 'fake_menu_repository.dart';
 import 'fake_money_repository.dart';
 import 'fake_notifications_repository.dart';
+import 'fake_offer_repository.dart';
 import 'fake_order_repository.dart';
 import 'fake_order_rider_repository.dart';
 import 'fake_registration_repository.dart';
@@ -59,6 +60,7 @@ class VendorTestApp {
   final FakeMoneyRepository money = FakeMoneyRepository();
   final FakeBookingRepository bookings = FakeBookingRepository();
   final FakeReviewRepository reviews = FakeReviewRepository();
+  final FakeOfferRepository offers = FakeOfferRepository();
   final FakeNotificationsRepository notifications = FakeNotificationsRepository();
   final FakeTeamRepository team = FakeTeamRepository();
   final FakeOrderRiderRepository riders = FakeOrderRiderRepository();
@@ -95,6 +97,7 @@ class VendorTestApp {
           moneyRepositoryProvider.overrideWithValue(money),
           bookingRepositoryProvider.overrideWithValue(bookings),
           reviewRepositoryProvider.overrideWithValue(reviews),
+          offerRepositoryProvider.overrideWithValue(offers),
           notificationsRepositoryProvider.overrideWithValue(notifications),
           teamRepositoryProvider.overrideWithValue(team),
           registrationRepositoryProvider.overrideWithValue(registration),

@@ -1,0 +1,32 @@
+import 'offer_action.dart';
+import 'offer_details.dart';
+import 'offer_kind.dart';
+import 'offer_period.dart';
+import 'offer_record.dart';
+import 'offer_status.dart';
+
+abstract class Offer {
+  const Offer(this.record);
+
+  final OfferRecord record;
+
+  OfferDetails get details;
+
+  String get title;
+
+  String? get description;
+
+  OfferKind get kind => details.kind;
+
+  OfferPeriod get period => details.period;
+
+  bool get canEdit => const {OfferStatus.draft, OfferStatus.paused, OfferStatus.rejected}.contains(record.status);
+
+  List<OfferAction> get actions => switch (record.status) {
+    OfferStatus.draft || OfferStatus.rejected => const [OfferAction.submit, OfferAction.end],
+    OfferStatus.active => const [OfferAction.pause, OfferAction.end],
+    OfferStatus.paused when !record.pausedByPlatform => const [OfferAction.resume, OfferAction.end],
+    OfferStatus.paused || OfferStatus.pendingApproval => const [OfferAction.end],
+    OfferStatus.ended => const [],
+  };
+}

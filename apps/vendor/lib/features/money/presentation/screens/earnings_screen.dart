@@ -6,7 +6,7 @@ import '../../data/earnings_report.dart';
 import '../providers/report_providers.dart';
 import '../widgets/daily_sales_card.dart';
 import '../widgets/headline_amount.dart';
-import '../widgets/money_note.dart';
+import '../../../../core/widgets/muted_note.dart';
 import '../widgets/ranked_sales_card.dart';
 import '../widgets/report_view.dart';
 import '../widgets/sales_change.dart';
@@ -46,8 +46,8 @@ class EarningsScreen extends StatelessWidget {
           ],
         ),
       ),
-      MoneyNote(l10n.earningsNote),
-      MoneyNote(l10n.payoutsNote),
+      MutedNote(l10n.earningsNote),
+      MutedNote(l10n.payoutsNote),
     ];
   }
 

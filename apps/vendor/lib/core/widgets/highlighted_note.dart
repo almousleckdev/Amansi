@@ -1,8 +1,8 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 
-class CustomerNote extends StatelessWidget {
-  const CustomerNote({super.key, required this.note});
+class HighlightedNote extends StatelessWidget {
+  const HighlightedNote({super.key, required this.note});
 
   final String note;
 
