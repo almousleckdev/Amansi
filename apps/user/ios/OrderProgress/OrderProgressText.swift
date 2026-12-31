@@ -7,7 +7,7 @@ struct OrderProgressText: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(state.title)
                 .font(.headline)
-                .lineLimit(2)
+                .lineLimit(state.waitsForRider ? 2 : 1)
             if let detail = state.detail {
                 Text(detail)
                     .font(.subheadline)

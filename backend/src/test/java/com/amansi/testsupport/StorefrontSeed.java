@@ -198,6 +198,10 @@ public class StorefrontSeed {
         jdbc.update("update cartordering.orders set accepted_at = ? where id = ?", Timestamp.from(acceptedAt), orderId);
     }
 
+    public void setOrderPreparationMinutes(UUID orderId, int minutes) {
+        jdbc.update("update cartordering.orders set preparation_minutes = ? where id = ?", minutes, orderId);
+    }
+
     public int assignmentCount(UUID deliveryTaskId) {
         return jdbc.queryForObject(
             "select count(*) from deliverydispatch.delivery_assignment where delivery_task_id = ?",

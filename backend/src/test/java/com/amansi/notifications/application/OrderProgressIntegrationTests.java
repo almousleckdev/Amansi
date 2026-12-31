@@ -113,12 +113,15 @@ class OrderProgressIntegrationTests extends PostgresRedisIntegrationTest {
         var event = new DispatchScenario(accounts, seed).readyOrder(customerId, Instant.now());
 
         seed.setOrderStatus(event.orderId(), "PREPARING");
+        seed.setOrderAcceptedAt(event.orderId(), Instant.parse("2026-10-20T12:30:00Z"));
+        seed.setOrderPreparationMinutes(event.orderId(), 20);
         progressed(event.orderId());
         awaitStage("COOKING");
         assertThat(lastProgress().message()).satisfies(message -> {
             assertThat(message.kind()).isEqualTo(PushAlertKind.SILENT);
             assertThat(message.data())
                 .containsEntry("headline", "Le chef de Chez Awa cuisine")
+                .containsEntry("detail", "Prête vers 12:50")
                 .containsEntry("orderId", event.orderId().toString())
                 .containsKeys("updatedAt", "percent");
         });

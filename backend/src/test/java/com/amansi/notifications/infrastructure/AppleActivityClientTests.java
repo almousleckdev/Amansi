@@ -78,7 +78,7 @@ class AppleActivityClientTests {
 
         apple.verify(postRequestedFor(urlEqualTo(PATH)).withRequestBody(equalToJson("""
             {"aps":{"timestamp":%d,"event":"update","stale-date":%d,
-            "content-state":{"stage":"RIDER_COMING","title":"Title","detail":"Detail","percent":74}}}
+            "content-state":{"stage":"RIDER_COMING","title":"Title","detail":"Detail","percent":76}}}
             """.formatted(SECOND, SECOND + 3600))));
     }
 

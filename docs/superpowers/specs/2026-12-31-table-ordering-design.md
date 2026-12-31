@@ -1,8 +1,8 @@
 # Ordering at the table with a QR code: design
 
-Status: screens and proposals approved by the Project Owner on 2026-12-31. Nothing is built. T3 and T7 are still open. It creates a new kind of order and the first cash
+Status: screens and proposals approved by the Project Owner on 2026-12-31. Nothing is built. T3 is still open. It creates a new kind of order and the first cash
 payments of the platform, so each part gets its detailed section reviewed
-before code. Nothing is printed before T7 is answered, and no cash order exists before the balance excludes cash.
+before code. No cash order exists before the balance excludes cash.
 
 Screens: page "Commander à table, à valider" of the design canvas (approved).
 
@@ -67,8 +67,9 @@ marks the cash as paid.
 
 ## Questions and answers
 
-The approval of 2026-12-31 accepted the proposals. T3 needs an answer only if a fee is ever charged on cash. T7 needs
-the actual domain name.
+The approval of 2026-12-31 accepted the proposals. T3 needs an answer only if a fee is ever charged on cash. T7 was
+answered on 2026-12-31: `https://naddinaexpress.com`. Before the first card is printed, the domain must serve the page
+that opens the app and the two files iPhone and Android need to trust the link.
 
 | # | Question | Accepted proposal |
 |---|---|---|
@@ -78,7 +79,7 @@ the actual domain name.
 | T4 | Must a customer have an account to order at the table? | Yes, as today; the menu is visible without one |
 | T5 | Who may confirm cash? | Owner and manager, staff if the owner allows it |
 | T6 | Do promotions and coupons apply at the table? | Not in the first version |
-| T7 | Which permanent domain goes in the printed codes? | The Project Owner's own domain |
+| T7 | Which permanent domain goes in the printed codes? | `https://naddinaexpress.com` |
 | T8 | What happens when a customer leaves without paying cash? | The restaurant closes the visit as unpaid, with a reason |
 | T9 | Can friends split the bill? | Not in the first version |
 

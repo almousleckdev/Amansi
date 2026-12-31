@@ -20,7 +20,8 @@ public class OrderProgressQuery {
 
     public Optional<OrderProgressView> find(UUID orderId) {
         return system.identityOf(orderId).flatMap(order -> system.statusOf(orderId)
-            .map(status -> new OrderProgressView(order.customerId(), order.businessName(), phaseOf(status))));
+            .map(status -> new OrderProgressView(
+                order.customerId(), order.businessName(), phaseOf(status), system.estimatedReadyAt(orderId).orElse(null))));
     }
 
     private static OrderProgressPhase phaseOf(OrderStatus status) {

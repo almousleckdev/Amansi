@@ -10,8 +10,8 @@ struct OrderProgressSpot: View {
         Image(icon)
             .resizable()
             .frame(width: 16, height: 16)
-            .foregroundStyle(Color(isActive ? "Accent" : "Place"))
+            .foregroundStyle(Color(isActive ? "Primary" : "Place"))
             .frame(width: Self.size, height: Self.size)
-            .background(Circle().fill(Color(isActive ? "Primary" : "Spot")))
+            .background(Circle().fill(Color(isActive ? "Accent" : "Spot")))
     }
 }

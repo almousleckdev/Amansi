@@ -13,18 +13,25 @@ class OrderProgressViews(private val context: Context) {
     }
 
     fun expanded(card: OrderProgressCard) = textOf(card, R.layout.order_progress_expanded).apply {
-        val arrived = card.stage == OrderProgressStage.RIDER_ARRIVED
-        val filled = (card.percent * STEPS / 100).coerceIn(0, STEPS)
         removeAllViews(R.id.order_progress_track)
-        repeat(filled) { add(R.layout.order_progress_step_done) }
-        if (!card.stage.waitsForRider && !arrived) add(R.layout.order_progress_rider)
-        repeat(STEPS - filled) { add(R.layout.order_progress_step_left) }
-        if (card.stage.waitsForRider) highlight(R.id.order_progress_restaurant)
+        OrderProgressTrack.of(card.stage, card.percent).forEach { addView(R.id.order_progress_track, pieceOf(it)) }
+        val arrived = card.stage == OrderProgressStage.RIDER_ARRIVED
         setViewVisibility(R.id.order_progress_home, if (arrived) View.GONE else View.VISIBLE)
-        setViewVisibility(R.id.order_progress_arrived, if (arrived) View.VISIBLE else View.GONE)
     }
 
-    private fun textOf(card: OrderProgressCard, layout: Int) = RemoteViews(context.packageName, layout).apply {
+    private fun pieceOf(piece: OrderProgressPiece) = when (piece) {
+        OrderProgressPiece.STEP_DONE -> view(R.layout.order_progress_step_done)
+        OrderProgressPiece.STEP_LEFT -> view(R.layout.order_progress_step_left)
+        OrderProgressPiece.RIDER -> view(R.layout.order_progress_rider)
+        OrderProgressPiece.RESTAURANT_AHEAD -> view(R.layout.order_progress_restaurant)
+        OrderProgressPiece.RESTAURANT_ACTIVE -> view(R.layout.order_progress_restaurant).apply {
+            setInt(R.id.order_progress_restaurant, "setBackgroundResource", R.drawable.order_progress_spot_active)
+            val color = ContextCompat.getColor(context, R.color.order_progress_primary)
+            setInt(R.id.order_progress_restaurant, "setColorFilter", color)
+        }
+    }
+
+    private fun textOf(card: OrderProgressCard, layout: Int) = view(layout).apply {
         setTextViewText(R.id.order_progress_headline, card.headline)
         setTextViewText(R.id.order_progress_detail, card.detail)
         setViewVisibility(R.id.order_progress_detail, if (card.detail == null) View.GONE else View.VISIBLE)
@@ -32,14 +39,5 @@ class OrderProgressViews(private val context: Context) {
         setViewVisibility(R.id.order_progress_chef, if (cooks) View.VISIBLE else View.GONE)
     }
 
-    private fun RemoteViews.add(layout: Int) = addView(R.id.order_progress_track, RemoteViews(context.packageName, layout))
-
-    private fun RemoteViews.highlight(place: Int) {
-        setInt(place, "setBackgroundResource", R.drawable.order_progress_spot_active)
-        setInt(place, "setColorFilter", ContextCompat.getColor(context, R.color.order_progress_accent))
-    }
-
-    private companion object {
-        const val STEPS = 20
-    }
+    private fun view(layout: Int) = RemoteViews(context.packageName, layout)
 }

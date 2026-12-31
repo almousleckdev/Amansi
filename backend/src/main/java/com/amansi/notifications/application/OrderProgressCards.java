@@ -44,7 +44,7 @@ class OrderProgressCards {
                 var arrival = delivery.map(DeliveryProgress::arrival).orElse(null);
                 return new OrderProgressCard(
                     orderId, stage, texts.titleOf(stage, order.businessName(), language),
-                    texts.detailOf(stage, order.businessName(), arrival, language), readAt);
+                    texts.detailOf(stage, order.businessName(), order.readyAt(), arrival, language), readAt);
             });
     }
 

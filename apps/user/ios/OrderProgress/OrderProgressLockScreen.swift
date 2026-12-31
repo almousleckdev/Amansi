@@ -22,6 +22,8 @@ struct OrderProgressLockScreen: View {
                         .resizable()
                         .frame(width: 64, height: 64)
                         .accessibilityHidden(true)
+                        .id(state)
+                        .transition(.scale)
                 }
             }
             OrderProgressTrack(state: state)

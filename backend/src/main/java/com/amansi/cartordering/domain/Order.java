@@ -343,7 +343,7 @@ public class Order {
     }
 
     public @Nullable Instant estimatedReadyAt() {
-        return acceptedAt == null || preparationMinutes == null ? null : acceptedAt.plus(Duration.ofMinutes(preparationMinutes));
+        return PreparationEstimate.readyAt(acceptedAt, preparationMinutes);
     }
 
     public @Nullable Instant preparingAt() {

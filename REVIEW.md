@@ -757,6 +757,13 @@ Scope: a targeted follow-up audit, requested by the Project Owner on 2026-12-23,
 - **Remediation:** persist pending messages per account with their `clientMessageId` and resend them automatically on reconnect (the server is already idempotent); clear them on sign-out.
 - **Priority:** P3.
 
+### BOOK-001 — An accepted booking only blocks its first hour
+
+- **Severity:** Medium. **Status:** Open. Found 2026-12-31 by reading the code; not reproduced by a test yet.
+- **Evidence:** `BookingCapacityReaderImpl.acceptedGuestsBySlot` counts the guests of the slot in which a booking starts, and `BookingSlot` lasts one hour. Nothing stores how long a table is kept.
+- **Impact:** a restaurant that is full from 19:00 is offered as free at 20:00, so two groups can be promised the same seats.
+- **Fix:** step 3.1 of `docs/superpowers/specs/2026-12-31-table-bookings-design.md`, awaiting the Project Owner's review.
+
 ### CHAT-002 — Unread numbers stayed after the messages were read
 - **Severity:** Low. **Confidence:** High (reproduced by tests).
 - **Files:** `packages/chat/lib/src/state/chat_unread_controller.dart`, `chat_list_controller.dart`, `conversation_controller.dart`.

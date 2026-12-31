@@ -26,6 +26,7 @@
 		A56545342AFD7C4BC21F3406 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CF17744F0930F265D40E3695 /* Pods_RunnerTests.framework */; };
 		D59CD1C6B2D7DA994184B361 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6982C7B33A7A68CAB332DF0E /* Assets.xcassets */; };
 		D919A4CFACE48B84FA9D18B3 /* OrderProgressStageIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A7357982381EDA378EB585 /* OrderProgressStageIcon.swift */; };
+		D919A4CFACE48B84FA9D18B4 /* OrderProgressRider.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A7357982381EDA378EB586 /* OrderProgressRider.swift */; };
 		E219A50E7B01136F443F28F2 /* OrderProgressAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA7B22B77E626BEED74A3710 /* OrderProgressAttributes.swift */; };
 		FD1A0DF547DD9FFB1292D698 /* OrderProgressLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDE51AC29B46C22FC7470F95 /* OrderProgressLink.swift */; };
 		FD51C0D71563859C60725F98 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A90884DC91CE2465DCDADBBE /* Foundation.framework */; };
@@ -109,6 +110,7 @@
 		A90884DC91CE2465DCDADBBE /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		CF17744F0930F265D40E3695 /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		E2A7357982381EDA378EB585 /* OrderProgressStageIcon.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OrderProgressStageIcon.swift; sourceTree = "<group>"; };
+		E2A7357982381EDA378EB586 /* OrderProgressRider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OrderProgressRider.swift; sourceTree = "<group>"; };
 		E2B8996DE9DB42220FA518A9 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
 		EA7B22B77E626BEED74A3710 /* OrderProgressAttributes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = OrderProgressAttributes.swift; path = ../../../../packages/order_progress/ios/amansi_order_progress/Sources/amansi_order_progress/OrderProgressAttributes.swift; sourceTree = "<group>"; };
 		ED5F742E3914F5CA404CF386 /* OrderProgressLockScreen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OrderProgressLockScreen.swift; sourceTree = "<group>"; };
@@ -182,6 +184,7 @@
 				ED5F742E3914F5CA404CF386 /* OrderProgressLockScreen.swift */,
 				30B496A0AE4BE5022B45C961 /* OrderProgressSpot.swift */,
 				E2A7357982381EDA378EB585 /* OrderProgressStageIcon.swift */,
+				E2A7357982381EDA378EB586 /* OrderProgressRider.swift */,
 				05D1F435509F9BCF7B1FD714 /* OrderProgressText.swift */,
 				23ABB39D604B44BE7C00B371 /* OrderProgressTrack.swift */,
 				A25B0001B1A63A667170C5E7 /* Info.plist */,
@@ -524,6 +527,7 @@
 				FF6CE4EBC9A491DF26DDF38B /* OrderProgressLockScreen.swift in Sources */,
 				46986BA9024765499BD160EC /* OrderProgressSpot.swift in Sources */,
 				D919A4CFACE48B84FA9D18B3 /* OrderProgressStageIcon.swift in Sources */,
+				D919A4CFACE48B84FA9D18B4 /* OrderProgressRider.swift in Sources */,
 				71218A133C7C7A33DC205A7A /* OrderProgressText.swift in Sources */,
 				4DAAC6FB5EBCEF9298415F45 /* OrderProgressTrack.swift in Sources */,
 				E219A50E7B01136F443F28F2 /* OrderProgressAttributes.swift in Sources */,
