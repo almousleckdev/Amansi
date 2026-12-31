@@ -21,6 +21,7 @@ import '../../../money/presentation/screens/earnings_screen.dart';
 import '../../../money/presentation/screens/payments_screen.dart';
 import '../../../money/presentation/screens/sales_screen.dart';
 import '../../../money/presentation/screens/subscription_screen.dart';
+import '../../../promotions/presentation/screens/promotions_screen.dart';
 import '../../../reviews/presentation/providers/rating_summary_provider.dart';
 import '../../../reviews/presentation/screens/reviews_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
@@ -78,6 +79,12 @@ class _RestaurantPageState extends ConsumerState<RestaurantPage> with PeriodicRe
         ),
       if (account.can(VendorPermission.reviewRead))
         AmansiFeatureTile(icon: AmansiIcons.star, label: l10n.reviewsTitle, onTap: () => _open(const ReviewsScreen())),
+      if (account.can(VendorPermission.promotionRead))
+        AmansiFeatureTile(
+          icon: AmansiIcons.gift,
+          label: l10n.promotionsTitle,
+          onTap: () => _open(const PromotionsScreen()),
+        ),
       if (account.can(VendorPermission.profileUpdate))
         AmansiFeatureTile(
           icon: AmansiIcons.storefront,

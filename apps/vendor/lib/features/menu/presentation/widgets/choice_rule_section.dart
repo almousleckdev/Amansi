@@ -3,6 +3,7 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../../core/widgets/chip_choice.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../choice_draft.dart';
 import 'choice_limit_row.dart';
@@ -27,19 +28,12 @@ class ChoiceRuleSection extends StatelessWidget {
             inputFormatters: [LengthLimitingTextInputFormatter(ChoiceDraft.longestName)],
           ),
         ),
-        ApplicationLabel(
+        ChipChoice(
           label: l10n.choiceCountLabel,
-          child: Wrap(
-            spacing: AmansiSpacing.s,
-            children: [
-              for (final several in const [false, true])
-                AmansiFilterChip(
-                  label: several ? l10n.choiceSeveralAction : l10n.choiceOneAction,
-                  selected: draft.several == several,
-                  onTap: () => draft.chooseSeveral(several: several),
-                ),
-            ],
-          ),
+          choices: const [false, true],
+          describe: (several) => several ? l10n.choiceSeveralAction : l10n.choiceOneAction,
+          isSelected: (several) => draft.several == several,
+          onSelected: (several) => draft.chooseSeveral(several: several),
         ),
         AmansiSectionCard(
           title: l10n.choiceRequiredTitle,

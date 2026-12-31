@@ -1,5 +1,4 @@
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
-import 'package:intl/intl.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 
@@ -16,7 +15,9 @@ class RewardDescription {
     int? validDays,
   }) {
     final parts = <String>[
-      percentage ? l10n.rewardPercentOff(_percent(value, localeName)) : l10n.rewardFixedOff(_money(value, localeName)),
+      percentage
+          ? l10n.rewardPercentOff(percentLabel(value, localeName))
+          : l10n.rewardFixedOff(_money(value, localeName)),
       if (percentage && maxDiscount != null) l10n.rewardUpTo(_money(maxDiscount, localeName)),
       if (minimumOrder != null) l10n.rewardMinimumOrder(_money(minimumOrder, localeName)),
       if (validDays != null) l10n.rewardValidDays(validDays),
@@ -26,11 +27,4 @@ class RewardDescription {
 
   static String _money(int amount, String localeName) =>
       MoneyDto(amountMinorUnits: amount, currency: 'XOF').format(localeName);
-
-  static String _percent(int basisPoints, String localeName) {
-    final percent = basisPoints / 100;
-    return NumberFormat.decimalPattern(
-      localeName,
-    ).format(percent == percent.roundToDouble() ? percent.round() : percent);
-  }
 }

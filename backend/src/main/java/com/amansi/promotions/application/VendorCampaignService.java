@@ -55,14 +55,14 @@ public class VendorCampaignService {
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.PROMOTION_MANAGE)
     public Campaign pause(UUID id) {
-        return act(id, Campaign::pause);
+        return act(id, (campaign, now) -> campaign.pause(PromotionOwner.VENDOR, now));
     }
 
     @Transactional
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.PROMOTION_MANAGE)
     public Campaign resume(UUID id) {
-        return act(id, Campaign::resume);
+        return act(id, (campaign, now) -> campaign.resume(PromotionOwner.VENDOR, now));
     }
 
     @Transactional

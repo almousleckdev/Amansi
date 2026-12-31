@@ -115,9 +115,7 @@ public final class OfferLifecycle {
 
     public void resume(PromotionOwner by, boolean needsApproval) {
         requireStatus("resumed", OfferStatus.PAUSED);
-        if (pausedByPlatform && by != PromotionOwner.PLATFORM) {
-            throw new ConflictException("Naddina paused this offer, only Naddina can resume it", "OFFER_PAUSED_BY_PLATFORM", Map.of());
-        }
+        PlatformPause.requireMayResume(pausedByPlatform, by);
         status = needsApproval && approvedBy == null ? OfferStatus.PENDING_APPROVAL : OfferStatus.ACTIVE;
         pausedByPlatform = false;
     }

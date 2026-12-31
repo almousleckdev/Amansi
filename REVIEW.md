@@ -356,7 +356,9 @@ Planned or absent: partial refunds, dispute handling, vendor payouts, inventory 
 - **Evidence:** A restaurant could publish a 10% offer, pause it, change it to 90% and resume it: it was live without approval. It could also resume an offer paused by an admin. The discount is paid by the restaurant, so no money of Naddina was directly at risk.
 - **Status: resolved in the working tree on 2026-12-31, not released.** Resuming applies `ApprovalPolicy`, a change withdraws the approval, and `paused_by_platform` (V104) records who paused.
 - **Tests:** five in `PromotionControllerIntegrationTests` that failed on the old code, and five in `OfferRulesTests`. Command: `./mvnw -o test`, Tests run: 2798, Failures: 0, Errors: 0; `web/vendor` 644 passed, typecheck, lint and build clean.
-- **Left open:** offers already live above the limits are not found again by the fix, so an admin should look at them once. Offers paused by an admin before V104 are not marked. A restaurant can still resume its own campaign after an admin paused it: the rule approved on 2026-12-31 covers offers and coupons only. Two writes at the same instant (an admin and the restaurant both pausing) keep the last one.
+- **Left open:** offers already live above the limits are not found again by the fix, so an admin should look at them once. Offers paused by an admin before V104 are not marked. Two writes at the same instant (an admin and the restaurant both pausing) keep the last one.
+
+- **Campaigns (2026-12-31, in the working tree, not released):** a restaurant could resume its own campaign after an admin paused it, which put all its offers back on. `Campaign` now records who paused it (V105) and refuses with `409 OFFER_PAUSED_BY_PLATFORM`; `PlatformPause` holds the rule for offers, coupons and campaigns. `aCampaignPausedByAnAdminIsOnlyResumedByAnAdmin` failed on the old code (200 instead of 409) and passes now. Command: `./mvnw -o test`, Tests run: 2799, Failures: 0, Errors: 0; `web/vendor` 645 passed, typecheck, lint and build clean.
 
 ### BL-003 — Delivery code is 4 digits
 - **Informational.** Confirmed product decision. Protection is the 3-strike lock (`DeliveryTask.complete`) with admin unlock, and the arrival geofence. The code is only shown to the customer once the order is out for delivery.
@@ -1075,6 +1077,13 @@ Restaurant app: bookings and reviews (2026-12-30, in the working tree, no backen
 - Two apps now share the booking and review models and cards (`packages/bookings`, `packages/reviews`), so the customer app no longer has its own copy.
 - Evidence: `flutter test`: `apps/vendor` 304, `apps/user` 981, `packages/design_system` 381, `packages/bookings` 10, `packages/reviews` 16, `packages/shared_kernel` 20, all passed; `flutter analyze` clean in the six. `apps/rider` 424 passed, `flutter analyze` clean.
 - Not verified: real phones, and a booking or review notification touched on a locked phone.
+
+Restaurant app: promotions (2026-12-31, in the working tree; related: BL-005):
+
+- Offers, coupons and campaigns are listed, created, published, paused, resumed and ended through the existing `/api/v1/vendor` endpoints. The app calculates no discount and sends no price; the server decides what needs approval (`PROMOTION_READ`, `PROMOTION_MANAGE`).
+- The percentage text is now one shared copy (`percentLabel` in `packages/shared_kernel`) used by the customer and restaurant apps. In French the customer app now writes 12,5 % instead of 12.5 %.
+- Evidence: `flutter test`: `apps/vendor` 392, `apps/user` 981, `packages/shared_kernel` 26, all passed; `flutter analyze` clean in the three.
+- Not verified: real phones, V105 on staging or production data. `apps/rider` was not run again: it does not use the new helper.
 
 Restaurant app: deliveries, addresses and settings (2026-12-30, in the working tree, no backend change; related: NOTIF-001, which stays open):
 

@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/app_links_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../providers/subscription_provider.dart';
-import '../widgets/money_note.dart';
+import '../../../../core/widgets/muted_note.dart';
 import '../widgets/money_sections.dart';
 import '../widgets/subscription_card.dart';
 import '../widgets/subscription_payments_card.dart';
@@ -25,7 +25,7 @@ class SubscriptionScreen extends ConsumerWidget {
         onRefresh: ref.read(subscriptionProvider.notifier).refreshQuietly,
         sections: (subscription) => [
           SubscriptionCard(subscription: subscription),
-          MoneyNote(l10n.howToPaySubscription),
+          MutedNote(l10n.howToPaySubscription),
           AmansiButton(
             label: l10n.contactAction,
             secondary: true,

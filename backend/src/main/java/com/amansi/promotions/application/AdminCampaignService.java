@@ -53,12 +53,12 @@ public class AdminCampaignService {
 
     @RequiresPermission(Permission.PROMOTION_MANAGE)
     public Campaign pause(UUID id) {
-        return act(id, "CAMPAIGN_PAUSED", Campaign::pause);
+        return act(id, "CAMPAIGN_PAUSED", (campaign, now) -> campaign.pause(PromotionOwner.PLATFORM, now));
     }
 
     @RequiresPermission(Permission.PROMOTION_MANAGE)
     public Campaign resume(UUID id) {
-        return act(id, "CAMPAIGN_RESUMED", Campaign::resume);
+        return act(id, "CAMPAIGN_RESUMED", (campaign, now) -> campaign.resume(PromotionOwner.PLATFORM, now));
     }
 
     @RequiresPermission(Permission.PROMOTION_MANAGE)

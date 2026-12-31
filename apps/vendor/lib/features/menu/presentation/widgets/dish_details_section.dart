@@ -8,7 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/menu_section.dart';
 import '../dish_draft.dart';
-import '../formatting/whole_amount.dart';
+import '../../../../core/forms/whole_amount.dart';
+import '../../../../core/widgets/chip_choice.dart';
 import '../providers/dish_categories_provider.dart';
 
 class DishDetailsSection extends ConsumerWidget {
@@ -80,20 +81,12 @@ class DishDetailsSection extends ConsumerWidget {
           ),
         ),
         if (sections.isNotEmpty)
-          ApplicationLabel(
+          ChipChoice(
             label: l10n.dishSectionsLabel,
-            child: Wrap(
-              spacing: AmansiSpacing.s,
-              runSpacing: AmansiSpacing.s,
-              children: [
-                for (final section in sections)
-                  AmansiFilterChip(
-                    label: section.name,
-                    selected: draft.sectionIds.contains(section.id),
-                    onTap: () => draft.toggleSection(section.id),
-                  ),
-              ],
-            ),
+            choices: sections,
+            describe: (section) => section.name,
+            isSelected: (section) => draft.sectionIds.contains(section.id),
+            onSelected: (section) => draft.toggleSection(section.id),
           ),
       ],
     );

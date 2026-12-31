@@ -13,7 +13,9 @@ enum VendorPermission {
   bookingRead('BOOKING_READ'),
   bookingUpdate('BOOKING_UPDATE'),
   reviewRead('REVIEW_READ'),
-  reviewRespond('REVIEW_RESPOND');
+  reviewRespond('REVIEW_RESPOND'),
+  promotionRead('PROMOTION_READ'),
+  promotionManage('PROMOTION_MANAGE');
 
   const VendorPermission(this.apiName);
 

@@ -99,7 +99,6 @@ After step 5 the app is already useful to a restaurant, and can be tried on real
 - **Opening hours and profile.** Same rules as the web panel. Photos are sent as soon as they are chosen; the logo can be replaced but not removed. The legal name cannot be changed.
 - **Team.** Add a person with a temporary password, change a role, set a new password, deactivate, reactivate, remove. The owner manages everyone; a manager manages staff only and cannot give a role. The server enforces both.
 - **Notifications.** A bell with the unread number, also on the tab and the app icon, opens the list. Opening it marks everything read. A notification about an order opens that order; any other opens its details. A touched alert does the same; a message alert opens its conversation. A restaurant that waits for approval already receives alerts, and its screen changes by itself when the answer comes.
-- **Not yet shown.** Promotions get their tile with step 12b.
 
 ## Messages
 
@@ -141,6 +140,16 @@ No backend change. The rules are those of the web panel.
 - **Places for bookings.** Guests per hour for each address, from 0 (no bookings) to 500.
 - **Settings.** Language, notifications, password, contact, terms, privacy and logout, for everyone. Changing the password logs the other device out.
 - **Notifications off.** Stops push notifications on this phone and message alerts while the app is open. New orders still ring while the app is open. The screen warns that a closed app will be silent.
+
+## Promotions
+
+The rules are those of the web panel. The server calculates every discount and decides what needs approval.
+
+- **Three tabs.** Offers, coupons and campaigns, each with its state, dates, uses and discounts given. An offer still marked active after its end date reads "expired", and "upcoming" before its start date.
+- **Who.** Everyone sees them (`PROMOTION_READ`); the owner and managers change them (`PROMOTION_MANAGE`).
+- **Create and edit.** A new offer or coupon is saved as a draft, then published. The app says when it was sent to Naddina for approval. Only a draft, a paused or a refused one can be edited. A campaign cannot be edited: the server has no way to do it.
+- **Actions.** Pause, resume and end. Ending asks for confirmation because it is final. A refusal shows its reason.
+- **Paused by Naddina.** The restaurant cannot resume it. The screen says so and opens Amansi Support.
 
 ## Not included
 

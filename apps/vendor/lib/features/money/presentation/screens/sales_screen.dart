@@ -9,7 +9,7 @@ import '../../data/sales_report.dart';
 import '../providers/report_providers.dart';
 import '../widgets/daily_sales_card.dart';
 import '../widgets/headline_amount.dart';
-import '../widgets/money_note.dart';
+import '../../../../core/widgets/muted_note.dart';
 import '../widgets/ranked_sales_card.dart';
 import '../widgets/report_view.dart';
 import '../widgets/sales_change.dart';
@@ -50,7 +50,7 @@ class SalesScreen extends StatelessWidget {
         RankedSalesCard(title: l10n.bestDishesTitle, entries: report.dishes, countLabel: l10n.soldCount),
       if (report.locations.length > 1)
         RankedSalesCard(title: l10n.byLocationTitle, entries: report.locations, countLabel: l10n.ordersCount),
-      MoneyNote(l10n.salesNote),
+      MutedNote(l10n.salesNote),
     ];
   }
 

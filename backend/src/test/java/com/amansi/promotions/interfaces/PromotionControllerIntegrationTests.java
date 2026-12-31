@@ -460,4 +460,24 @@ class PromotionControllerIntegrationTests extends PostgresRedisIntegrationTest {
 
         resumeExpecting(ADMIN_COUPONS + "/" + id, manager, "ACTIVE");
     }
+
+    @Test
+    void aCampaignPausedByAnAdminIsOnlyResumedByAnAdmin() throws Exception {
+        var campaign = new LinkedHashMap<String, Object>();
+        campaign.put("name", "Ramadan");
+        campaign.put("validFrom", Instant.now().minus(Duration.ofDays(1)).toString());
+        campaign.put("validUntil", Instant.now().plus(Duration.ofDays(3)).toString());
+        var id = create("/api/v1/vendor/campaigns", owner, campaign);
+        var path = "/api/v1/vendor/campaigns/" + id;
+        act("/api/v1/admin/campaigns/" + id + "/pause", manager, 200);
+
+        mockMvc.perform(post(path + "/resume").header("Authorization", owner))
+            .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("OFFER_PAUSED_BY_PLATFORM"));
+        mockMvc.perform(get("/api/v1/vendor/campaigns").header("Authorization", owner))
+            .andExpect(jsonPath("$.items[0].pausedByPlatform").value(true));
+
+        resumeExpecting("/api/v1/admin/campaigns/" + id, manager, "ACTIVE");
+        act(path + "/pause", owner, 200);
+        resumeExpecting(path, owner, "ACTIVE");
+    }
 }

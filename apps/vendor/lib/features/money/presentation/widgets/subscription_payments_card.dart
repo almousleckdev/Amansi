@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/subscription_payment.dart';
-import 'money_note.dart';
+import '../../../../core/widgets/muted_note.dart';
 
 class SubscriptionPaymentsCard extends StatelessWidget {
   const SubscriptionPaymentsCard({super.key, required this.payments});
@@ -21,7 +21,7 @@ class SubscriptionPaymentsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (payments.isEmpty) MoneyNote(l10n.noSubscriptionPayments),
+          if (payments.isEmpty) MutedNote(l10n.noSubscriptionPayments),
           for (final payment in payments)
             AmansiAmountTile(
               key: ValueKey(payment.id),

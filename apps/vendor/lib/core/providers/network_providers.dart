@@ -17,6 +17,8 @@ import '../../features/notifications/data/api_notifications_repository.dart';
 import '../../features/notifications/data/notifications_repository.dart';
 import '../../features/orders/data/api_order_repository.dart';
 import '../../features/orders/data/order_repository.dart';
+import '../../features/promotions/data/api_offer_repository.dart';
+import '../../features/promotions/data/offer_repository.dart';
 import '../../features/registration/data/api_registration_repository.dart';
 import '../../features/registration/data/registration_repository.dart';
 import '../../features/restaurant/data/api_business_profile_repository.dart';
@@ -85,6 +87,8 @@ final bookingRepositoryProvider = Provider<BookingRepository>(
 );
 
 final reviewRepositoryProvider = Provider<ReviewRepository>((ref) => ApiReviewRepository(ref.watch(apiClientProvider)));
+
+final offerRepositoryProvider = Provider<OfferRepository>((ref) => ApiOfferRepository(ref.watch(apiClientProvider)));
 
 final orderRiderRepositoryProvider = Provider<OrderRiderRepository>(
   (ref) => ApiOrderRiderRepository(ref.watch(apiClientProvider)),

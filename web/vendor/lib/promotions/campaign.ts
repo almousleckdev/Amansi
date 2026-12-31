@@ -12,6 +12,7 @@ export type Campaign = {
   validFrom: string;
   validUntil: string;
   status: CampaignStatus;
+  pausedByPlatform: boolean;
   promotions: number;
   coupons: number;
   uses: number;

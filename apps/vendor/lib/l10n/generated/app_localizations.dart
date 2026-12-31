@@ -3253,6 +3253,618 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Mot de passe changé'**
   String get passwordChangedMessage;
+
+  /// No description provided for @promotionsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Promotions'**
+  String get promotionsTitle;
+
+  /// No description provided for @offersTab.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offres'**
+  String get offersTab;
+
+  /// No description provided for @couponsTab.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coupons'**
+  String get couponsTab;
+
+  /// No description provided for @campaignsTab.
+  ///
+  /// In fr, this message translates to:
+  /// **'Campagnes'**
+  String get campaignsTab;
+
+  /// No description provided for @offerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offre'**
+  String get offerTitle;
+
+  /// No description provided for @couponTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coupon'**
+  String get couponTitle;
+
+  /// No description provided for @campaignTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Campagne'**
+  String get campaignTitle;
+
+  /// No description provided for @newOfferAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle offre'**
+  String get newOfferAction;
+
+  /// No description provided for @newCouponAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau coupon'**
+  String get newCouponAction;
+
+  /// No description provided for @newCampaignAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle campagne'**
+  String get newCampaignAction;
+
+  /// No description provided for @noOffersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore d\'offre'**
+  String get noOffersTitle;
+
+  /// No description provided for @noOffersMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une offre s\'applique toute seule quand la commande remplit ses conditions.'**
+  String get noOffersMessage;
+
+  /// No description provided for @noCouponsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de coupon'**
+  String get noCouponsTitle;
+
+  /// No description provided for @noCouponsMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un coupon est un code que le client saisit au moment de payer.'**
+  String get noCouponsMessage;
+
+  /// No description provided for @noCampaignsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de campagne'**
+  String get noCampaignsTitle;
+
+  /// No description provided for @noCampaignsMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une campagne regroupe vos offres et vos coupons, pour suivre leur coût et tout arrêter en une fois.'**
+  String get noCampaignsMessage;
+
+  /// No description provided for @offerDraftStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Brouillon'**
+  String get offerDraftStatus;
+
+  /// No description provided for @offerPendingStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de Naddina'**
+  String get offerPendingStatus;
+
+  /// No description provided for @offerActiveStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get offerActiveStatus;
+
+  /// No description provided for @offerScheduledStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'À venir'**
+  String get offerScheduledStatus;
+
+  /// No description provided for @offerExpiredStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'{kind, select, coupon{Expiré} other{Expirée}}'**
+  String offerExpiredStatus(String kind);
+
+  /// No description provided for @offerEndedStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'{kind, select, coupon{Terminé} other{Terminée}}'**
+  String offerEndedStatus(String kind);
+
+  /// No description provided for @offerRejectedStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'{kind, select, coupon{Refusé} other{Refusée}}'**
+  String offerRejectedStatus(String kind);
+
+  /// No description provided for @percentOffLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'{percent} % de réduction'**
+  String percentOffLabel(String percent);
+
+  /// No description provided for @amountOffLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} de réduction'**
+  String amountOffLabel(String amount);
+
+  /// No description provided for @offerDatesFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dates'**
+  String get offerDatesFact;
+
+  /// No description provided for @offerUsesFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisations'**
+  String get offerUsesFact;
+
+  /// No description provided for @offerAmountGivenFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réductions accordées'**
+  String get offerAmountGivenFact;
+
+  /// No description provided for @offerStartFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Début'**
+  String get offerStartFact;
+
+  /// No description provided for @offerEndFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin'**
+  String get offerEndFact;
+
+  /// No description provided for @campaignContent.
+  ///
+  /// In fr, this message translates to:
+  /// **'{promotions, plural, =0{Aucune offre} one{{promotions} offre} other{{promotions} offres}}, {coupons, plural, =0{aucun coupon} one{{coupons} coupon} other{{coupons} coupons}}'**
+  String campaignContent(int promotions, int coupons);
+
+  /// No description provided for @offerBudgetFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Budget'**
+  String get offerBudgetFact;
+
+  /// No description provided for @noLimit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans limite'**
+  String get noLimit;
+
+  /// No description provided for @publishAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier'**
+  String get publishAction;
+
+  /// No description provided for @sendAgainAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer à nouveau'**
+  String get sendAgainAction;
+
+  /// No description provided for @pauseOfferAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettre en pause'**
+  String get pauseOfferAction;
+
+  /// No description provided for @resumeOfferAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre'**
+  String get resumeOfferAction;
+
+  /// No description provided for @endOfferAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer'**
+  String get endOfferAction;
+
+  /// No description provided for @editOfferAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get editOfferAction;
+
+  /// No description provided for @pauseCampaignHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrête toutes ses offres et tous ses coupons'**
+  String get pauseCampaignHint;
+
+  /// No description provided for @endOfferQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer « {name} » ?'**
+  String endOfferQuestion(String name);
+
+  /// No description provided for @endOfferMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est définitif : vos clients n\'en profiteront plus et vous ne pourrez pas revenir en arrière.'**
+  String get endOfferMessage;
+
+  /// No description provided for @offerSentMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'{kind, select, coupon{Coupon envoyé} other{Offre envoyée}} à Naddina pour approbation'**
+  String offerSentMessage(String kind);
+
+  /// No description provided for @offerOnlineMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'En ligne pour vos clients'**
+  String get offerOnlineMessage;
+
+  /// No description provided for @offerPausedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mis en pause'**
+  String get offerPausedMessage;
+
+  /// No description provided for @offerEndedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est terminé'**
+  String get offerEndedMessage;
+
+  /// No description provided for @offerDraftSavedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistré comme brouillon. Publiez quand vous êtes prêt.'**
+  String get offerDraftSavedMessage;
+
+  /// No description provided for @offerChangesSavedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifications enregistrées'**
+  String get offerChangesSavedMessage;
+
+  /// No description provided for @campaignCreatedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Campagne créée'**
+  String get campaignCreatedMessage;
+
+  /// No description provided for @offerRejectedReasonTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refus de Naddina'**
+  String get offerRejectedReasonTitle;
+
+  /// No description provided for @offerPausedByNaddina.
+  ///
+  /// In fr, this message translates to:
+  /// **'Naddina a mis en pause {kind, select, coupon{ce coupon} campaign{cette campagne} other{cette offre}}. Contactez-nous pour reprendre.'**
+  String offerPausedByNaddina(String kind);
+
+  /// No description provided for @offerPausedByNaddinaError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Naddina a fait cette mise en pause. Contactez-nous pour reprendre.'**
+  String get offerPausedByNaddinaError;
+
+  /// No description provided for @offerStateChangedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'état a changé entre-temps. Revenez à la liste pour voir le dernier.'**
+  String get offerStateChangedMessage;
+
+  /// No description provided for @couponCodeTakenMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce code est déjà utilisé. Choisissez-en un autre.'**
+  String get couponCodeTakenMessage;
+
+  /// No description provided for @offerDetailsSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'essentiel'**
+  String get offerDetailsSection;
+
+  /// No description provided for @offerDiscountSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'La réduction'**
+  String get offerDiscountSection;
+
+  /// No description provided for @offerDatesSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les dates'**
+  String get offerDatesSection;
+
+  /// No description provided for @offerLimitsSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les limites'**
+  String get offerLimitsSection;
+
+  /// No description provided for @offerNameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom vu par les clients'**
+  String get offerNameLabel;
+
+  /// No description provided for @offerNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Midi à petit prix'**
+  String get offerNameHint;
+
+  /// No description provided for @offerDescriptionLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description (facultatif)'**
+  String get offerDescriptionLabel;
+
+  /// No description provided for @offerDescriptionHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expliquez l\'offre en une phrase'**
+  String get offerDescriptionHint;
+
+  /// No description provided for @couponCodeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code'**
+  String get couponCodeLabel;
+
+  /// No description provided for @couponCodeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'BAMAKO10'**
+  String get couponCodeHint;
+
+  /// No description provided for @couponCodeRule.
+  ///
+  /// In fr, this message translates to:
+  /// **'4 à 20 lettres et chiffres, sans espace.'**
+  String get couponCodeRule;
+
+  /// No description provided for @couponListedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher ce code dans l\'application'**
+  String get couponListedTitle;
+
+  /// No description provided for @couponListedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sinon, vous partagez le code vous-même.'**
+  String get couponListedMessage;
+
+  /// No description provided for @campaignNameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la campagne'**
+  String get campaignNameLabel;
+
+  /// No description provided for @campaignNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ramadan'**
+  String get campaignNameHint;
+
+  /// No description provided for @campaignObjectiveLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Objectif (facultatif)'**
+  String get campaignObjectiveLabel;
+
+  /// No description provided for @campaignObjectiveHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attirer de nouveaux clients'**
+  String get campaignObjectiveHint;
+
+  /// No description provided for @discountKindLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type de réduction'**
+  String get discountKindLabel;
+
+  /// No description provided for @percentageChoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un pourcentage'**
+  String get percentageChoice;
+
+  /// No description provided for @fixedChoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un montant fixe'**
+  String get fixedChoice;
+
+  /// No description provided for @percentageLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourcentage'**
+  String get percentageLabel;
+
+  /// No description provided for @discountAmountLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant de la réduction'**
+  String get discountAmountLabel;
+
+  /// No description provided for @percentageTooHigh.
+  ///
+  /// In fr, this message translates to:
+  /// **'100 % au maximum'**
+  String get percentageTooHigh;
+
+  /// No description provided for @amountAboveZero.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le chiffre doit être supérieur à zéro'**
+  String get amountAboveZero;
+
+  /// No description provided for @maxDiscountLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réduction maximale'**
+  String get maxDiscountLabel;
+
+  /// No description provided for @minimumOrderLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande minimale'**
+  String get minimumOrderLabel;
+
+  /// No description provided for @noMinimum.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun minimum'**
+  String get noMinimum;
+
+  /// No description provided for @discountCostNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'La réduction est déduite de vos ventes.'**
+  String get discountCostNote;
+
+  /// No description provided for @audienceLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour qui'**
+  String get audienceLabel;
+
+  /// No description provided for @everyoneChoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les clients'**
+  String get everyoneChoice;
+
+  /// No description provided for @newCustomersChoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveaux clients'**
+  String get newCustomersChoice;
+
+  /// No description provided for @scopeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où'**
+  String get scopeLabel;
+
+  /// No description provided for @everywhereChoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes mes adresses'**
+  String get everywhereChoice;
+
+  /// No description provided for @someLocationsChoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Certaines adresses'**
+  String get someLocationsChoice;
+
+  /// No description provided for @offerLocationsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresses concernées'**
+  String get offerLocationsLabel;
+
+  /// No description provided for @offerCampaignLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Campagne'**
+  String get offerCampaignLabel;
+
+  /// No description provided for @noCampaignChoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune campagne'**
+  String get noCampaignChoice;
+
+  /// No description provided for @currentCampaignChoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Campagne actuelle'**
+  String get currentCampaignChoice;
+
+  /// No description provided for @campaignsUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Campagnes indisponibles. Touchez pour réessayer.'**
+  String get campaignsUnavailable;
+
+  /// No description provided for @offerStartLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Début'**
+  String get offerStartLabel;
+
+  /// No description provided for @offerEndLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin'**
+  String get offerEndLabel;
+
+  /// No description provided for @offerEndsTooEarly.
+  ///
+  /// In fr, this message translates to:
+  /// **'La fin doit être après le début'**
+  String get offerEndsTooEarly;
+
+  /// No description provided for @customerLimitLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisations par client'**
+  String get customerLimitLabel;
+
+  /// No description provided for @totalLimitLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisations au total'**
+  String get totalLimitLabel;
+
+  /// No description provided for @offerBudgetLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Budget total'**
+  String get offerBudgetLabel;
+
+  /// No description provided for @approvalNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une réduction importante, ou sans limite par client, est vérifiée par Naddina avant d\'être publiée.'**
+  String get approvalNote;
+
+  /// No description provided for @yesAnswer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui'**
+  String get yesAnswer;
+
+  /// No description provided for @noAnswer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non'**
+  String get noAnswer;
 }
 
 class _AppLocalizationsDelegate

@@ -20,6 +20,9 @@ String localizeApiError(
     ApiException(code: 'BOOKING_PASSED') => l10n.bookingPassedMessage,
     ApiException(code: 'REVIEW_HIDDEN') => l10n.reviewHiddenMessage,
     ApiException(code: 'ALREADY_REPORTED') => l10n.reviewAlreadyReportedMessage,
+    ApiException(code: 'COUPON_CODE_TAKEN') => l10n.couponCodeTakenMessage,
+    ApiException(code: 'OFFER_PAUSED_BY_PLATFORM') => l10n.offerPausedByNaddinaError,
+    ApiException(code: 'OFFER_STATE_INVALID' || 'CAMPAIGN_STATE_INVALID') => l10n.offerStateChangedMessage,
     ApiException(kind: ApiErrorKind.domainRuleViolated) when refusedMessage != null => refusedMessage,
     _ => ApiErrorStrings.of(context).describe(failure, invalidCredentialsMessage: invalidCredentialsMessage),
   };
