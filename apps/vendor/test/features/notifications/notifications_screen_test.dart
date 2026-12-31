@@ -30,6 +30,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('a table request that still waits is explained', (tester) async {
+    app.notifications.items = [notice(NotificationType.bookingStillWaiting)];
+    await openList(tester);
+
+    expect(find.text('Une réservation attend votre réponse'), findsOneWidget);
+    expect(find.text('Répondez au client avant que sa demande ne se ferme.'), findsOneWidget);
+  });
+
   testWidgets('the bell next to the orders counts what is unread, and opening the list clears it', (tester) async {
     app.notifications
       ..items = [

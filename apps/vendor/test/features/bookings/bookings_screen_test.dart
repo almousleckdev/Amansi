@@ -7,9 +7,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/features/account/data/business_status.dart';
 import 'package:vendor_app/features/account/data/vendor_account.dart';
 import 'package:vendor_app/features/account/data/vendor_permission.dart';
+import 'package:vendor_app/features/bookings/data/attendance_action.dart';
+import 'package:vendor_app/features/bookings/data/table_choice.dart';
 import 'package:vendor_app/features/bookings/presentation/screens/booking_details_screen.dart';
 
 import '../../support/test_bookings.dart';
+import '../../support/test_location.dart';
 import '../../support/vendor_test_app.dart';
 
 void main() {
@@ -33,6 +36,11 @@ void main() {
     await tap(tester, find.text('Réservations'));
   }
 
+  Future<void> openTomorrow(WidgetTester tester) async {
+    await tap(tester, find.text('Agenda'));
+    await tap(tester, find.byKey(AmansiDayStrip.dayKey(1)));
+  }
+
   testWidgets('the tile counts the requests, and each tab has its own bookings', (tester) async {
     app.bookings.bookings = [
       testBooking('b1', note: 'Près de la fenêtre'),
@@ -49,21 +57,21 @@ void main() {
     expect(find.text('Près de la fenêtre'), findsOneWidget);
     expect(find.text('2 personnes · Anniversaire'), findsNothing);
 
-    await tap(tester, find.text('À venir'));
+    await openTomorrow(tester);
     expect(find.text('2 personnes · Anniversaire'), findsOneWidget);
     await tap(tester, find.text('Historique'));
     expect(find.text('Motif : Complet'), findsOneWidget);
   }, variant: phones);
 
-  testWidgets('accepting a request moves it to the upcoming bookings', (tester) async {
+  testWidgets('accepting a request puts it in the agenda', (tester) async {
     app.bookings.bookings = [testBooking('b1')];
     await openBookings(tester);
     await tap(tester, button('Accepter'));
 
     expect(app.bookings.actions, ['accept b1']);
     expect(find.text('Aucune demande'), findsOneWidget);
-    await tap(tester, find.text('À venir'));
-    expect(find.text('Acceptée'), findsOneWidget);
+    await openTomorrow(tester);
+    expect(find.text('Prévue'), findsOneWidget);
     await tester.pump(messageStays);
   }, variant: phones);
 
@@ -100,7 +108,7 @@ void main() {
   testWidgets('an accepted booking can be cancelled from its details', (tester) async {
     app.bookings.bookings = [testBooking('b1', status: BookingStatus.accepted)];
     await openBookings(tester);
-    await tap(tester, find.text('À venir'));
+    await openTomorrow(tester);
     expect(find.widgetWithText(AmansiButton, 'Annuler la réservation'), findsNothing);
     await tap(tester, find.text('4 personnes · Anniversaire'));
     await tap(tester, button('Annuler la réservation'));
@@ -201,5 +209,127 @@ void main() {
     await tap(tester, find.text('Réessayer'));
 
     expect(find.text('4 personnes · Anniversaire'), findsOneWidget);
+  });
+
+  testWidgets('the agenda shows who comes, their table and the busiest hour', (tester) async {
+    app.bookings.bookings = [
+      testBooking('b1', status: BookingStatus.accepted, client: 'Aminata Diallo', tables: [testTable(5)]),
+      testBooking('b2', status: BookingStatus.accepted, guests: 8, startsIn: const Duration(hours: 25)),
+    ];
+    await openBookings(tester);
+    await tap(tester, find.text('Agenda'));
+    expect(find.text('Aucune réservation ce jour'), findsOneWidget);
+    expect(find.byKey(AmansiDayStrip.markKey(1)), findsOneWidget);
+    await tap(tester, find.byKey(AmansiDayStrip.dayKey(1)));
+
+    expect(find.text('Aminata Diallo'), findsOneWidget);
+    expect(find.text('Table 5'), findsOneWidget);
+    expect(find.text('À 13:00 : 12 personnes pour 40 places'), findsOneWidget);
+    await tester.tap(find.byKey(AmansiBarChart.barKey(0)), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.text('À 12:00 : 4 personnes pour 40 places'), findsOneWidget);
+  }, variant: phones);
+
+  testWidgets('each address has its own agenda', (tester) async {
+    app.locations.locations = [testLocation(), testLocation(id: 'aci', name: 'ACI 2000')];
+    await openBookings(tester);
+    await tap(tester, find.text('Agenda'));
+    await tap(tester, find.text('ACI 2000'));
+
+    expect(app.bookings.agendas.map((agenda) => agenda.split(' ').first).toSet(), {'badalabougou', 'aci'});
+  });
+
+  testWidgets('a request is accepted with the tables the restaurant chose', (tester) async {
+    app.bookings
+      ..bookings = [testBooking('b1', guests: 6)]
+      ..choices = [
+        TableChoice(table: testTable(1, seats: 8), free: true, proposed: true),
+        TableChoice(table: testTable(2), free: true, proposed: false),
+        TableChoice(table: testTable(3), free: false, proposed: false),
+      ];
+    await openBookings(tester);
+    await tap(tester, find.text('6 personnes · Anniversaire'));
+    expect(find.text('Table 1'), findsOneWidget);
+    await tap(tester, find.text('Changer'));
+    await tap(tester, find.text('Table 1 · 8 places'));
+    await tap(tester, find.text('Table 3 · 4 places'));
+    await tap(tester, find.text('Table 2 · 4 places'));
+    expect(find.text('4 places pour 6 personnes'), findsOneWidget);
+    expect(tester.widget<AmansiButton>(button('Valider')).onPressed, isNull);
+    await tap(tester, find.text('Table 1 · 8 places'));
+    await tap(tester, button('Valider'));
+    expect(find.text('Table 1, Table 2'), findsOneWidget);
+    await tap(tester, button('Accepter'));
+
+    expect(app.bookings.actions, ['accept b1 table-1 table-2']);
+    await tester.pump(messageStays);
+  }, variant: phones);
+
+  testWidgets('an accepted booking moves to another table at once', (tester) async {
+    app.bookings
+      ..bookings = [
+        testBooking('b1', status: BookingStatus.accepted, tables: [testTable(1)]),
+      ]
+      ..choices = [
+        TableChoice(table: testTable(1), free: true, proposed: true),
+        TableChoice(table: testTable(2), free: true, proposed: false),
+      ];
+    await openBookings(tester);
+    await openTomorrow(tester);
+    await tap(tester, find.text('4 personnes · Anniversaire'));
+    await tap(tester, find.text('Changer'));
+    await tap(tester, find.text('Table 1 · 4 places'));
+    await tap(tester, find.text('Table 2 · 4 places'));
+    await tap(tester, button('Valider'));
+
+    expect(app.bookings.actions, ['move b1 table-2']);
+    expect(find.text('Table 2'), findsOneWidget);
+  });
+
+  testWidgets('the arrival, the departure and a mistake are recorded', (tester) async {
+    app.bookings.bookings = [
+      testBooking(
+        'b1',
+        status: BookingStatus.accepted,
+        startsIn: const Duration(minutes: -20),
+        actions: const [AttendanceAction.arrived, AttendanceAction.noShow],
+      ),
+    ];
+    await openBookings(tester);
+    await tap(tester, find.text('Agenda'));
+    await tap(tester, find.text('4 personnes · Anniversaire'));
+    expect(find.text('Annuler la réservation'), findsNothing);
+    await tap(tester, button('Le client est arrivé'));
+    expect(find.text('Sur place'), findsOneWidget);
+    await tap(tester, button('Libérer la table'));
+    expect(find.text('Terminée'), findsOneWidget);
+    await tap(tester, button('Corriger'));
+    await tap(tester, button("Le client n'est pas venu"));
+    expect(find.text('Pas venu'), findsOneWidget);
+
+    expect(app.bookings.actions, ['arrived b1', 'left b1', 'clear b1', 'noShow b1']);
+  }, variant: phones);
+
+  testWidgets('an arrival recorded too early is explained', (tester) async {
+    app.bookings
+      ..bookings = [
+        testBooking(
+          'b1',
+          status: BookingStatus.accepted,
+          startsIn: const Duration(hours: 1),
+          actions: const [AttendanceAction.arrived],
+        ),
+      ]
+      ..actionFailure = const ApiException(kind: ApiErrorKind.domainRuleViolated, code: 'BOOKING_TOO_EARLY');
+    await openBookings(tester);
+    await tap(tester, find.text('Agenda'));
+    await tap(tester, find.text('4 personnes · Anniversaire'));
+    await tester.tap(button('Le client est arrivé'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(find.text("C'est encore trop tôt pour cela."), findsOneWidget);
+    expect(find.text('Prévue'), findsOneWidget);
+    await tester.pump(messageStays);
   });
 }

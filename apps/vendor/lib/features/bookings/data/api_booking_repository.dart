@@ -1,9 +1,13 @@
-import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 
 import '../../../core/state/api_page.dart';
+import 'attendance_action.dart';
+import 'booking_agenda.dart';
 import 'booking_repository.dart';
 import 'booking_view.dart';
+import 'table_choice.dart';
+import 'vendor_booking.dart';
 
 class ApiBookingRepository implements BookingRepository {
   const ApiBookingRepository(this._client);
@@ -13,9 +17,18 @@ class ApiBookingRepository implements BookingRepository {
   final ApiClient _client;
 
   @override
-  Future<ApiPage<BookingDto>> list(BookingView view, {required int page, required int size}) async {
+  Future<ApiPage<VendorBooking>> list(BookingView view, {required int page, required int size}) async {
     final response = await _client.get(_root, queryParameters: {'view': view.apiName, 'page': page, 'size': size});
-    return ApiPage.fromJson(response.data as Map<String, dynamic>, BookingDto.fromJson);
+    return ApiPage.fromJson(response.data as Map<String, dynamic>, VendorBooking.fromJson);
+  }
+
+  @override
+  Future<BookingAgenda> agenda(String locationId, DateTime day) async {
+    final response = await _client.get(
+      '$_root/agenda',
+      queryParameters: {'locationId': locationId, 'date': formatOperatingDate(day)},
+    );
+    return BookingAgenda.fromJson(response.data as Map<String, dynamic>);
   }
 
   @override
@@ -25,7 +38,8 @@ class ApiBookingRepository implements BookingRepository {
   }
 
   @override
-  Future<void> accept(String bookingId) => _client.post('$_root/$bookingId/accept');
+  Future<void> accept(String bookingId, {List<String>? tableIds}) =>
+      _client.post('$_root/$bookingId/accept', data: tableIds == null ? null : {'tableIds': tableIds});
 
   @override
   Future<void> decline(String bookingId, String reason) =>
@@ -34,4 +48,28 @@ class ApiBookingRepository implements BookingRepository {
   @override
   Future<void> cancel(String bookingId, String reason) =>
       _client.post('$_root/$bookingId/cancel', data: {'reason': reason});
+
+  @override
+  Future<List<TableChoice>> tableChoices(String bookingId) async {
+    final response = await _client.get('$_root/$bookingId/tables');
+    return [for (final choice in response.data as List<dynamic>) TableChoice.fromJson(choice as Map<String, dynamic>)];
+  }
+
+  @override
+  Future<VendorBooking> moveTo(String bookingId, List<String> tableIds) async {
+    final response = await _client.put('$_root/$bookingId/tables', data: {'tableIds': tableIds});
+    return VendorBooking.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<VendorBooking> record(String bookingId, AttendanceAction action) async {
+    final booking = '$_root/$bookingId';
+    final response = await switch (action) {
+      AttendanceAction.arrived => _client.post('$booking/arrived'),
+      AttendanceAction.noShow => _client.post('$booking/no-show'),
+      AttendanceAction.left => _client.post('$booking/left'),
+      AttendanceAction.clear => _client.delete('$booking/attendance'),
+    };
+    return VendorBooking.fromJson(response.data as Map<String, dynamic>);
+  }
 }

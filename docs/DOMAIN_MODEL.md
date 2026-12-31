@@ -757,13 +757,31 @@ and an `ACCEPTED` booking releases its seats until the restaurant accepts again.
 `CANCELLED` are terminal.
 
 Invariants:
-- The start time is inside the Location's opening hours, on the hour, at least the minimum lead
-  time ahead and at most the maximum lead time ahead, in the operating time zone.
-- A Location accepts bookings only when its booking capacity (guests seated at the same time) is above zero.
-- A booking keeps its seats for the whole visit: 2 hours, saved with the booking when it is made.
-- The guests of `ACCEPTED` bookings present at the same moment never exceed the Location's capacity; this
-  is checked when the request is made and again when the restaurant accepts, one acceptance at a time per
+- Each Location has its **booking settings** (owned by Vendor Management): how long a table is kept (1 to 4
+  hours by half hours, 2 by default), how late a customer may book (2 to 48 hours ahead, 2 by default), the
+  largest group (1 to 20, 20 by default) and its **closed days** (from today to one year ahead). Changing them
+  needs `LOCATION_MANAGE`.
+- The start time is on the hour or the half hour, inside the Location's opening hours and at least one hour
+  before closing, at least the Location's notice ahead and at most 60 days ahead, in the operating time zone.
+- A closed day takes no new booking, including its hours after midnight. Bookings already accepted on it stay.
+- A Location may list its **tables** (Vendor Management: a number unique among the tables in use, 1 to 20 seats, an
+  optional area). A table is switched off, never deleted, and not while it has coming bookings.
+- A Location takes bookings when its settings allow it and it has a table in use or, if it never entered tables, a
+  number of guests above zero.
+- A booking keeps its seats for the whole visit. The length is the Location's setting when the booking is made
+  or revised, saved with it: changing the setting later does not move bookings already made.
+- With tables, a time is free when one free table seats the group; only a group larger than every table may use
+  several. The restaurant keeps the proposed table or chooses others, and may move an accepted booking. The database
+  refuses two accepted bookings on one table at the same time. Bookings accepted before the tables were entered
+  still take room.
+- Without tables, the guests of `ACCEPTED` bookings present at the same moment never exceed the Location's number.
+- Both are checked when the request is made and again when the restaurant accepts, one acceptance at a time per
   Location.
+- The restaurant records the **attendance** of an `ACCEPTED` booking: arrived (from one hour before the start) or did
+  not come (from 15 minutes after), who recorded it and when. It is a separate field; the status does not change. Not
+  coming, or leaving early, frees the table. It can be corrected until the end of the day.
+- A `PENDING` request closes 24 hours after it was made (or last changed), or one hour before the booked time: it
+  becomes `DECLINED` and marked unanswered. The restaurant is reminded once, after one hour.
 - A customer has at most one non-terminal booking per Location and slot.
 - Pre-ordered items belong to the Business, are active, and satisfy the same option rules as a cart
   line (`ProductSpec`). They are informational: no payment, no order is created.

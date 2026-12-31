@@ -14,9 +14,10 @@ import '../booking_refusal.dart';
 import '../refresh_bookings.dart';
 
 class BookingActions extends ConsumerStatefulWidget {
-  const BookingActions({super.key, required this.booking, this.onDone});
+  const BookingActions({super.key, required this.booking, this.tableIds, this.onDone});
 
   final BookingDto booking;
+  final List<String>? tableIds;
   final VoidCallback? onDone;
 
   @override
@@ -32,7 +33,9 @@ class _BookingActionsState extends ConsumerState<BookingActions> with ApiActionR
 
   Future<void> _accept() async {
     final doneMessage = AppLocalizations.of(context).bookingAcceptedMessage;
-    final accepted = await run(() => ref.read(bookingRepositoryProvider).accept(widget.booking.id));
+    final accepted = await run(
+      () => ref.read(bookingRepositoryProvider).accept(widget.booking.id, tableIds: widget.tableIds),
+    );
     if (accepted && mounted) showAmansiMessage(context, doneMessage, tone: AmansiMessageTone.success);
     _finish(accepted);
   }

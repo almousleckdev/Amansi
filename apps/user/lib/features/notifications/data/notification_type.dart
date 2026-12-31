@@ -13,6 +13,7 @@ enum NotificationType {
   bookingAccepted('BOOKING_ACCEPTED'),
   bookingDeclined('BOOKING_DECLINED'),
   bookingCancelledByRestaurant('BOOKING_CANCELLED_BY_RESTAURANT'),
+  bookingUnanswered('BOOKING_UNANSWERED'),
   reviewReply('REVIEW_REPLY'),
   referralUnlocked('REFERRAL_UNLOCKED'),
   referralJoined('REFERRAL_JOINED'),

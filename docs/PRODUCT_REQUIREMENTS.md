@@ -519,18 +519,20 @@ Product-level risks:
   not the domain model itself.
 29. **Table booking defaults** — Rules approved by the Owner on 2026-12-31 in
     `docs/superpowers/specs/2026-12-31-table-bookings-design.md`, being built step by step. Implemented today:
-    one-hour time slots on the hour inside the location's opening hours; a booking must start at
-    least 2 hours from now and at most 60 days ahead; 1 to 20 guests; capacity counts the guests
-    of `ACCEPTED` bookings present at the same moment, each staying 2 hours (Owner decision, 2026-12-31),
-    and a request that would exceed it is refused; a
+    a booking starts on the hour or the half hour, inside the location's opening hours and at least one
+    hour before closing, at most 60 days ahead; each location sets how long a table is kept (1 to 4 hours,
+    2 by default), the notice it needs (2 to 48 hours, 2 by default), its largest group (1 to 20, 20 by
+    default) and its closed days, which take no new booking; a location that lists its tables gives each
+    accepted booking its tables, any other counts the guests of `ACCEPTED` bookings present at the same
+    moment (Owner decision, 2026-12-31), and a request without room is refused; a
     customer may cancel a `PENDING` or `ACCEPTED` booking any time before it starts and must give a
     reason (Owner decision, 2026-10-04), and a restaurant may cancel an `ACCEPTED` one with a
     reason; a customer may change the day, time, guests, occasion, note, phone and dishes of a
     `PENDING` or `ACCEPTED` booking before it starts (Owner decision, 2026-10-04), and a change
     to an `ACCEPTED` booking sends it back to `PENDING` so the restaurant confirms again (default,
     not confirmed: it protects the restaurant from a table it never agreed to); a `PENDING`
-    booking is not auto-expired. Open: cancellation windows, no-show handling, whether a PENDING request should
-    expire, whether pre-selected dishes become a real order on arrival, deposits (blocked on
+    booking closes 24 hours after it was made or one hour before its time; the restaurant records who
+    arrived or did not come, with no consequence for the customer. Open: whether pre-selected dishes become a real order on arrival, deposits (blocked on
     payment custody, question 1), and whether bookings should notify by SMS or push (the
     notifications module is not built).
 30. **Review submission** — Writing a review needs a `DELIVERED` order, which does not exist until

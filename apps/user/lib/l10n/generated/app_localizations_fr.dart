@@ -766,6 +766,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Réservation annulée par le restaurant';
 
   @override
+  String get notificationBookingUnansweredTitle =>
+      'Demande de table sans réponse';
+
+  @override
+  String notificationBookingUnansweredBody(String restaurant) {
+    return '$restaurant n\'a pas répondu à temps. Choisissez une autre heure ou un autre restaurant.';
+  }
+
+  @override
   String get notificationReviewReplyTitle =>
       'Le restaurant a répondu à votre avis';
 

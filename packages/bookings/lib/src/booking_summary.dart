@@ -10,10 +10,10 @@ import 'booking_status.dart';
 import 'strings/booking_strings.dart';
 
 class BookingSummary extends StatelessWidget {
-  const BookingSummary({super.key, required this.booking, this.place, this.showDishes = true});
+  const BookingSummary({super.key, required this.booking, this.detail, this.showDishes = true});
 
   final BookingDto booking;
-  final String? place;
+  final String? detail;
   final bool showDishes;
 
   AmansiStatusTone get _tone => switch (booking.status) {
@@ -48,13 +48,16 @@ class BookingSummary extends StatelessWidget {
                     '${strings.guests(booking.partySize)} · ${strings.occasion(booking.occasion)}',
                     style: const TextStyle(color: AmansiColors.textMuted),
                   ),
-                  if (place case final place?) Text(place, style: const TextStyle(color: AmansiColors.textMuted)),
+                  if (detail case final detail?) Text(detail, style: const TextStyle(color: AmansiColors.textMuted)),
                 ],
               ),
             ),
             const SizedBox(width: AmansiSpacing.s),
             AmansiRowTrailing(
-              child: AmansiStatusPill(label: strings.status(booking.status), tone: _tone),
+              child: AmansiStatusPill(
+                label: booking.unanswered ? strings.unanswered : strings.status(booking.status),
+                tone: _tone,
+              ),
             ),
           ],
         ),

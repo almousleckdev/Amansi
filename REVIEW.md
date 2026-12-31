@@ -765,6 +765,12 @@ Scope: a targeted follow-up audit, requested by the Project Owner on 2026-12-23,
 - **Fix:** `duration_minutes` on the booking (V107), `SeatOccupancy` counts the guests present at the same moment, and accepting locks the location.
 - **Left open:** bookings accepted before the release for overlapping times stay accepted, so a restaurant may already be overbooked.
 
+### BOOK-002 — A deleted customer account made the restaurant's bookings unreadable
+
+- **Severity:** Medium. **Status:** resolved in the working tree on 2026-12-31, not released. Evidence: `theHistoryStaysReadableAfterACustomerDeletesTheirAccount` fails on the old code ("phone number must be in E.164 format") and passes now.
+- **Evidence (before the fix):** `JdbcBookingCustomerDataEraser` emptied `contact_phone`, and `BookingRepositoryImpl` refuses to read an empty number, so every page of the restaurant's list holding that booking failed.
+- **Fix:** the erased number is `PhoneNumber.erasedFor`, as in the other modules. V110 repairs rows already emptied.
+
 ### CHAT-002 — Unread numbers stayed after the messages were read
 - **Severity:** Low. **Confidence:** High (reproduced by tests).
 - **Files:** `packages/chat/lib/src/state/chat_unread_controller.dart`, `chat_list_controller.dart`, `conversation_controller.dart`.

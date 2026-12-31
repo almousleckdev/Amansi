@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/account/data/api_vendor_account_repository.dart';
 import '../../features/account/data/vendor_account_repository.dart';
 import '../../features/bookings/data/api_booking_repository.dart';
+import '../../features/bookings/data/api_booking_setup_repository.dart';
 import '../../features/bookings/data/booking_repository.dart';
+import '../../features/bookings/data/booking_setup_repository.dart';
 import '../../features/deliveries/data/api_delivery_repository.dart';
 import '../../features/deliveries/data/delivery_repository.dart';
 import '../../features/menu/data/api_menu_repository.dart';
@@ -84,6 +86,10 @@ final menuRepositoryProvider = Provider<MenuRepository>((ref) => ApiMenuReposito
 
 final bookingRepositoryProvider = Provider<BookingRepository>(
   (ref) => ApiBookingRepository(ref.watch(apiClientProvider)),
+);
+
+final bookingSetupRepositoryProvider = Provider<BookingSetupRepository>(
+  (ref) => ApiBookingSetupRepository(ref.watch(apiClientProvider)),
 );
 
 final reviewRepositoryProvider = Provider<ReviewRepository>((ref) => ApiReviewRepository(ref.watch(apiClientProvider)));

@@ -19,12 +19,6 @@ class LocationsController extends RefreshableController<List<RestaurantLocation>
     (known) => known.copyWith(address: address),
   );
 
-  Future<void> changeBookingSeats(RestaurantLocation location, int seats) => _change(
-    location,
-    () => ref.read(locationRepositoryProvider).changeBookingSeats(location.id, seats),
-    (known) => known.copyWith(bookingSeats: seats),
-  );
-
   Future<void> setStatus(RestaurantLocation location, LocationStatus status) => _change(
     location,
     () => ref.read(locationRepositoryProvider).setStatus(location.id, status),

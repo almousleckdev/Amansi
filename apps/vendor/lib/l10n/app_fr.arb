@@ -831,11 +831,8 @@
   "bookingsTitle": "Réservations",
   "bookingTitle": "Réservation",
   "bookingRequestsTab": "Demandes",
-  "upcomingBookingsTab": "À venir",
   "noBookingRequestsTitle": "Aucune demande",
   "noBookingRequestsMessage": "Les demandes de table apparaîtront ici.",
-  "noUpcomingBookingsTitle": "Aucune réservation à venir",
-  "noUpcomingBookingsMessage": "Les réservations acceptées apparaîtront ici.",
   "noPastBookingsTitle": "Aucune réservation passée",
   "noPastBookingsMessage": "Les réservations passées, refusées ou annulées apparaîtront ici.",
   "bookingAcceptedMessage": "Réservation acceptée",
@@ -1054,27 +1051,6 @@
   "newAddressTitle": "Nouvelle adresse",
   "addressSavedMessage": "Adresse enregistrée",
   "addressAddedMessage": "Adresse ajoutée. Ouvrez-la pour recevoir des commandes.",
-  "bookingSeatsTitle": "Places pour les réservations",
-  "bookingSeatsLabel": "Nombre de personnes en même temps",
-  "bookingSeatsHint": "Mettez 0 pour ne pas prendre de réservations à cette adresse.",
-  "bookingSeatsTooMany": "{most} personnes au maximum",
-  "@bookingSeatsTooMany": {
-    "placeholders": {
-      "most": {
-        "type": "int"
-      }
-    }
-  },
-  "bookingSeatsAtOnce": "{count} en même temps",
-  "@bookingSeatsAtOnce": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "noBookingSeats": "Pas de réservation",
-  "bookingSeatsSavedMessage": "Places enregistrées",
   "helpAndSettingsTitle": "Aide et réglages",
   "settingsTitle": "Réglages",
   "notificationSettingsTitle": "Notifications",
@@ -1232,5 +1208,181 @@
   "todayTitle": "Aujourd'hui",
   "deliveredCaption": "livrées",
   "salesCaption": "ventes",
-  "averagePreparationCaption": "préparation"
+  "averagePreparationCaption": "préparation",
+  "bookingAgendaTab": "Agenda",
+  "noBookingThatDayTitle": "Aucune réservation ce jour",
+  "noBookingThatDayMessage": "Un point sous une date indique un jour avec des réservations.",
+  "busyHoursTitle": "Personnes par heure",
+  "hourGuests": "À {time} : {guests}",
+  "@hourGuests": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "guests": {
+        "type": "String"
+      }
+    }
+  },
+  "hourGuestsOfSeats": "À {time} : {guests} pour {seats} places",
+  "@hourGuestsOfSeats": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "guests": {
+        "type": "String"
+      },
+      "seats": {
+        "type": "int"
+      }
+    }
+  },
+  "tablesAndRulesTitle": "Tables et règles",
+  "acceptBookingsLabel": "Accepter les réservations",
+  "bookingButtonVisible": "Les clients voient le bouton « Réserver ».",
+  "bookingButtonHidden": "Les clients ne peuvent pas réserver.",
+  "myTablesTitle": "Mes tables",
+  "firstTablesHint": "Combien de tables, et pour combien de personnes",
+  "tablesOf": "Tables de {seats} personnes",
+  "@tablesOf": {
+    "placeholders": {
+      "seats": {
+        "type": "int"
+      }
+    }
+  },
+  "tablesSummary": "{tables, plural, =0{0 table} =1{1 table} other{{tables} tables}}, {seats, plural, =0{0 place} =1{1 place} other{{seats} places}}",
+  "@tablesSummary": {
+    "placeholders": {
+      "tables": {
+        "type": "int"
+      },
+      "seats": {
+        "type": "int"
+      }
+    }
+  },
+  "tableLabel": "Table {number}",
+  "@tableLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "placesCount": "{seats, plural, =0{0 place} =1{1 place} other{{seats} places}}",
+  "@placesCount": {
+    "placeholders": {
+      "seats": {
+        "type": "int"
+      }
+    }
+  },
+  "tableNotUsed": "Non utilisée",
+  "addTableAction": "Ajouter une table",
+  "newTableTitle": "Nouvelle table",
+  "tableNumberLabel": "Numéro de la table",
+  "tableNumberLimits": "Un numéro entre 1 et {most}",
+  "@tableNumberLimits": {
+    "placeholders": {
+      "most": {
+        "type": "int"
+      }
+    }
+  },
+  "tableSeatsLabel": "Nombre de places",
+  "tableAreaLabel": "Emplacement (facultatif)",
+  "tableAreaHint": "Terrasse, étage…",
+  "stopUsingTableAction": "Ne plus utiliser cette table",
+  "stopUsingTableHint": "Elle ne sera plus proposée pour les réservations. Vous pourrez la remettre plus tard.",
+  "useTableAgainAction": "Utiliser à nouveau cette table",
+  "tableSaved": "Table enregistrée",
+  "bookingRulesTitle": "Règles",
+  "visitLengthLabel": "Durée d'une réservation",
+  "hoursLong": "{hours} h",
+  "@hoursLong": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAndHalfLong": "{hours} h 30",
+  "@hoursAndHalfLong": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "minNoticeLabel": "Réserver au plus tard",
+  "hoursBefore": "{hours} h avant",
+  "@hoursBefore": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "largestPartyLabel": "Groupe maximum",
+  "guestsAtMost": "{guests} personnes",
+  "@guestsAtMost": {
+    "placeholders": {
+      "guests": {
+        "type": "int"
+      }
+    }
+  },
+  "closedDaysTitle": "Jours sans réservation",
+  "closedDaysHint": "Les clients ne peuvent pas réserver ces jours-là.",
+  "addClosedDayAction": "Ajouter un jour",
+  "removeClosedDayAction": "Retirer ce jour",
+  "bookingSetupSaved": "Tables et règles enregistrées",
+  "bookingsStartTitle": "Recevez des réservations de table",
+  "bookingsStartMessage": "Vos clients choisissent le jour, l'heure et le nombre de personnes. Vous acceptez ou refusez.",
+  "toBeginTitle": "Pour commencer",
+  "openingHoursStep": "Les clients réservent pendant ces heures",
+  "stepDone": "Fait",
+  "yourTablesStep": "Vos tables",
+  "noTablesNoBookings": "Tant que vos tables ne sont pas enregistrées, les clients ne voient pas le bouton « Réserver ».",
+  "addMyTablesAction": "Ajouter mes tables",
+  "guestExpected": "Prévue",
+  "guestArrived": "Sur place",
+  "guestLeft": "Terminée",
+  "guestDidNotCome": "Pas venu",
+  "guestArrivedAction": "Le client est arrivé",
+  "guestDidNotComeAction": "Le client n'est pas venu",
+  "freeTableAction": "Libérer la table",
+  "correctAttendanceAction": "Corriger",
+  "attendanceTitle": "Venue du client",
+  "attendanceLater": "Vous pourrez noter l'arrivée à partir d'une heure avant.",
+  "attendanceClosed": "La journée est terminée.",
+  "chooseTablesTitle": "Choisir les tables",
+  "chosenPlaces": "{seats, plural, =0{0 place} =1{1 place} other{{seats} places}} pour {guests}",
+  "@chosenPlaces": {
+    "placeholders": {
+      "seats": {
+        "type": "int"
+      },
+      "guests": {
+        "type": "String"
+      }
+    }
+  },
+  "tableTaken": "Occupée",
+  "tableFactLabel": "Table",
+  "withoutTable": "Sans table",
+  "noFreeTable": "Aucune table libre à cette heure",
+  "changeTableAction": "Changer",
+  "attendanceTooEarlyMessage": "C'est encore trop tôt pour cela.",
+  "attendanceDayOverMessage": "La journée de cette réservation est terminée.",
+  "tableTakenMessage": "Cette table vient d'être prise. Choisissez-en une autre.",
+  "tablesTooSmallMessage": "Ces tables sont trop petites pour le groupe.",
+  "unknownTableMessage": "Cette table n'est plus utilisée.",
+  "tableNumberTakenMessage": "Une autre table porte déjà ce numéro.",
+  "tablesAlreadyStartedMessage": "Vos tables sont déjà enregistrées.",
+  "tableHasBookingsMessage": "Cette table a des réservations à venir. Changez-les de table d'abord.",
+  "notificationBookingStillWaitingTitle": "Une réservation attend votre réponse",
+  "notificationBookingStillWaitingMessage": "Répondez au client avant que sa demande ne se ferme."
 }

@@ -35,6 +35,15 @@ void main() {
     expect(find.text('Mon restaurant'), findsOneWidget);
   });
 
+  testWidgets('a request that still waits opens the requests', (tester) async {
+    app.bookings.bookings = [testBooking('b1')];
+    await app.open(tester);
+    await tapAlert(tester, 'BOOKING_STILL_WAITING');
+
+    expect(find.byType(BookingsScreen), findsOneWidget);
+    expect(find.text('4 personnes · Anniversaire'), findsOneWidget);
+  });
+
   testWidgets('a cancelled booking alert opens the history', (tester) async {
     app.bookings.bookings = [testBooking('b1', status: BookingStatus.cancelled, reason: 'Un imprévu')];
     await app.open(tester);

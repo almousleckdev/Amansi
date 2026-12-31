@@ -23,7 +23,9 @@ class RiderApp extends ConsumerWidget {
         supportedLocales: AppLocalizations.supportedLocales,
         theme: AmansiTheme.material(),
         builder: (context, child) => AmansiTextScaleGuard(
-          child: CallOverlay(child: AmansiSystemBarInset(child: child ?? const SizedBox.shrink())),
+          child: CallOverlay(
+            child: AmansiSplashGate(child: AmansiSystemBarInset(child: child ?? const SizedBox.shrink())),
+          ),
         ),
         home: const SessionGate(),
       ),

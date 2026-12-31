@@ -9,7 +9,7 @@ public record BookingPolicy(Duration minLead, Duration maxLead, int maxPartySize
     public void requireBookable(Instant now, Instant startsAt, int partySize, ZoneId zone) {
         requirePartySize(partySize);
         if (!BookingSlot.isSlotStart(startsAt, zone)) {
-            throw new BookingRuleViolation(BookingRuleViolationReason.NOT_ON_THE_HOUR, "a booking starts on the hour");
+            throw new BookingRuleViolation(BookingRuleViolationReason.NOT_ON_THE_HALF_HOUR, "a booking starts on the hour or the half hour");
         }
         if (isTooSoon(now, startsAt)) {
             throw new BookingRuleViolation(

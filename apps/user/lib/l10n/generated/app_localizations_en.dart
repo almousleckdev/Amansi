@@ -758,6 +758,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Booking cancelled by the restaurant';
 
   @override
+  String get notificationBookingUnansweredTitle => 'Table request not answered';
+
+  @override
+  String notificationBookingUnansweredBody(String restaurant) {
+    return '$restaurant did not answer in time. Try another time or restaurant.';
+  }
+
+  @override
   String get notificationReviewReplyTitle =>
       'The restaurant replied to your review';
 

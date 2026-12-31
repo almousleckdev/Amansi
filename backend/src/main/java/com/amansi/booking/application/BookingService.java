@@ -4,7 +4,6 @@ import com.amansi.booking.domain.Booking;
 import com.amansi.booking.domain.BookingCapacityReader;
 import com.amansi.booking.domain.BookingItem;
 import com.amansi.booking.domain.ChosenOption;
-import com.amansi.booking.domain.BookingPolicy;
 import com.amansi.booking.domain.BookingSlot;
 import com.amansi.catalog.application.StorefrontMenuQueryService;
 import com.amansi.catalog.application.PublicProduct;
@@ -33,17 +32,17 @@ public class BookingService {
     private final BookingLocationQueryService locations;
     private final StorefrontMenuQueryService menus;
     private final BookingCapacityReader capacity;
-    private final BookingPolicy policy;
+    private final BookingPolicies policies;
     private final BookingTransactions transactions;
     private final Clock clock;
 
     public BookingService(
             BookingLocationQueryService locations, StorefrontMenuQueryService menus, BookingCapacityReader capacity,
-            BookingPolicy policy, BookingTransactions transactions, Clock clock) {
+            BookingPolicies policies, BookingTransactions transactions, Clock clock) {
         this.locations = locations;
         this.menus = menus;
         this.capacity = capacity;
-        this.policy = policy;
+        this.policies = policies;
         this.transactions = transactions;
         this.clock = clock;
     }
@@ -53,7 +52,7 @@ public class BookingService {
         var plan = plan(location, request.date(), request.time(), request.partySize(), request.items(), null);
         var booking = Booking.request(
             customerId, location.businessId(), location.id(), location.name(), location.businessDisplayName(),
-            plan.startsAt(), policy.visit(), request.partySize(), request.occasion(), request.note(), request.contactPhone(),
+            plan.startsAt(), location.visit(), request.partySize(), request.occasion(), request.note(), request.contactPhone(),
             plan.items(), plan.now());
         return transactions.insert(booking, plan.slot());
     }
@@ -65,7 +64,7 @@ public class BookingService {
         return transactions.revise(
             bookingId, plan.slot(),
             booking -> booking.revise(
-                plan.now(), plan.startsAt(), policy.visit(), revision.partySize(), revision.occasion(), revision.note(),
+                plan.now(), plan.startsAt(), location.visit(), revision.partySize(), revision.occasion(), revision.note(),
                 revision.contactPhone(), plan.items()));
     }
 
@@ -100,9 +99,9 @@ public class BookingService {
         var zone = location.zone();
         var now = clock.instant();
         var startsAt = date.atTime(time).atZone(zone).toInstant();
-        policy.requireBookable(now, startsAt, partySize, zone);
-        if (!location.isOpenAt(startsAt)) {
-            throw new BookingRuleViolation(BookingRuleViolationReason.CLOSED, "the restaurant is closed at that time");
+        policies.of(location).requireBookable(now, startsAt, partySize, zone);
+        if (!location.welcomesArrivalAt(startsAt)) {
+            throw new BookingRuleViolation(BookingRuleViolationReason.CLOSED, "the restaurant is closed or about to close at that time");
         }
         var slot = BookingSlot.containing(startsAt, zone);
         requireRoom(location, startsAt, partySize, ownBookingId);
@@ -110,10 +109,9 @@ public class BookingService {
     }
 
     private void requireRoom(BookableLocation location, Instant startsAt, int partySize, @Nullable UUID ownBookingId) {
-        var endsAt = startsAt.plus(policy.visit());
-        var guests = capacity.occupancyBetween(location.id(), startsAt, endsAt, ownBookingId)
-            .mostGuestsBetween(startsAt, endsAt);
-        if (guests + partySize > location.capacityPerSlot()) {
+        var endsAt = startsAt.plus(location.visit());
+        var occupancy = capacity.occupancyBetween(location.id(), startsAt, endsAt, ownBookingId);
+        if (!SeatingPlans.of(location.seating()).hasRoomFor(partySize, occupancy, startsAt, endsAt)) {
             throw new BookingRuleViolation(BookingRuleViolationReason.SLOT_FULL, "this time slot is full");
         }
     }

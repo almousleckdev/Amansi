@@ -2456,12 +2456,6 @@ abstract class AppLocalizations {
   /// **'Demandes'**
   String get bookingRequestsTab;
 
-  /// No description provided for @upcomingBookingsTab.
-  ///
-  /// In fr, this message translates to:
-  /// **'À venir'**
-  String get upcomingBookingsTab;
-
   /// No description provided for @noBookingRequestsTitle.
   ///
   /// In fr, this message translates to:
@@ -2473,18 +2467,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Les demandes de table apparaîtront ici.'**
   String get noBookingRequestsMessage;
-
-  /// No description provided for @noUpcomingBookingsTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucune réservation à venir'**
-  String get noUpcomingBookingsTitle;
-
-  /// No description provided for @noUpcomingBookingsMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Les réservations acceptées apparaîtront ici.'**
-  String get noUpcomingBookingsMessage;
 
   /// No description provided for @noPastBookingsTitle.
   ///
@@ -3157,48 +3139,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Adresse ajoutée. Ouvrez-la pour recevoir des commandes.'**
   String get addressAddedMessage;
-
-  /// No description provided for @bookingSeatsTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Places pour les réservations'**
-  String get bookingSeatsTitle;
-
-  /// No description provided for @bookingSeatsLabel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Nombre de personnes en même temps'**
-  String get bookingSeatsLabel;
-
-  /// No description provided for @bookingSeatsHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Mettez 0 pour ne pas prendre de réservations à cette adresse.'**
-  String get bookingSeatsHint;
-
-  /// No description provided for @bookingSeatsTooMany.
-  ///
-  /// In fr, this message translates to:
-  /// **'{most} personnes au maximum'**
-  String bookingSeatsTooMany(int most);
-
-  /// No description provided for @bookingSeatsAtOnce.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count} en même temps'**
-  String bookingSeatsAtOnce(int count);
-
-  /// No description provided for @noBookingSeats.
-  ///
-  /// In fr, this message translates to:
-  /// **'Pas de réservation'**
-  String get noBookingSeats;
-
-  /// No description provided for @bookingSeatsSavedMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Places enregistrées'**
-  String get bookingSeatsSavedMessage;
 
   /// No description provided for @helpAndSettingsTitle.
   ///
@@ -3967,6 +3907,468 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'préparation'**
   String get averagePreparationCaption;
+
+  /// No description provided for @bookingAgendaTab.
+  ///
+  /// In fr, this message translates to:
+  /// **'Agenda'**
+  String get bookingAgendaTab;
+
+  /// No description provided for @noBookingThatDayTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune réservation ce jour'**
+  String get noBookingThatDayTitle;
+
+  /// No description provided for @noBookingThatDayMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un point sous une date indique un jour avec des réservations.'**
+  String get noBookingThatDayMessage;
+
+  /// No description provided for @busyHoursTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personnes par heure'**
+  String get busyHoursTitle;
+
+  /// No description provided for @hourGuests.
+  ///
+  /// In fr, this message translates to:
+  /// **'À {time} : {guests}'**
+  String hourGuests(String time, String guests);
+
+  /// No description provided for @hourGuestsOfSeats.
+  ///
+  /// In fr, this message translates to:
+  /// **'À {time} : {guests} pour {seats} places'**
+  String hourGuestsOfSeats(String time, String guests, int seats);
+
+  /// No description provided for @tablesAndRulesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tables et règles'**
+  String get tablesAndRulesTitle;
+
+  /// No description provided for @acceptBookingsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter les réservations'**
+  String get acceptBookingsLabel;
+
+  /// No description provided for @bookingButtonVisible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les clients voient le bouton « Réserver ».'**
+  String get bookingButtonVisible;
+
+  /// No description provided for @bookingButtonHidden.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les clients ne peuvent pas réserver.'**
+  String get bookingButtonHidden;
+
+  /// No description provided for @myTablesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes tables'**
+  String get myTablesTitle;
+
+  /// No description provided for @firstTablesHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Combien de tables, et pour combien de personnes'**
+  String get firstTablesHint;
+
+  /// No description provided for @tablesOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tables de {seats} personnes'**
+  String tablesOf(int seats);
+
+  /// No description provided for @tablesSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'{tables, plural, =0{0 table} =1{1 table} other{{tables} tables}}, {seats, plural, =0{0 place} =1{1 place} other{{seats} places}}'**
+  String tablesSummary(int tables, int seats);
+
+  /// No description provided for @tableLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Table {number}'**
+  String tableLabel(int number);
+
+  /// No description provided for @placesCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{seats, plural, =0{0 place} =1{1 place} other{{seats} places}}'**
+  String placesCount(int seats);
+
+  /// No description provided for @tableNotUsed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non utilisée'**
+  String get tableNotUsed;
+
+  /// No description provided for @addTableAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une table'**
+  String get addTableAction;
+
+  /// No description provided for @newTableTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle table'**
+  String get newTableTitle;
+
+  /// No description provided for @tableNumberLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de la table'**
+  String get tableNumberLabel;
+
+  /// No description provided for @tableNumberLimits.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un numéro entre 1 et {most}'**
+  String tableNumberLimits(int most);
+
+  /// No description provided for @tableSeatsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre de places'**
+  String get tableSeatsLabel;
+
+  /// No description provided for @tableAreaLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Emplacement (facultatif)'**
+  String get tableAreaLabel;
+
+  /// No description provided for @tableAreaHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terrasse, étage…'**
+  String get tableAreaHint;
+
+  /// No description provided for @stopUsingTableAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ne plus utiliser cette table'**
+  String get stopUsingTableAction;
+
+  /// No description provided for @stopUsingTableHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Elle ne sera plus proposée pour les réservations. Vous pourrez la remettre plus tard.'**
+  String get stopUsingTableHint;
+
+  /// No description provided for @useTableAgainAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utiliser à nouveau cette table'**
+  String get useTableAgainAction;
+
+  /// No description provided for @tableSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Table enregistrée'**
+  String get tableSaved;
+
+  /// No description provided for @bookingRulesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Règles'**
+  String get bookingRulesTitle;
+
+  /// No description provided for @visitLengthLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Durée d\'une réservation'**
+  String get visitLengthLabel;
+
+  /// No description provided for @hoursLong.
+  ///
+  /// In fr, this message translates to:
+  /// **'{hours} h'**
+  String hoursLong(int hours);
+
+  /// No description provided for @hoursAndHalfLong.
+  ///
+  /// In fr, this message translates to:
+  /// **'{hours} h 30'**
+  String hoursAndHalfLong(int hours);
+
+  /// No description provided for @minNoticeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réserver au plus tard'**
+  String get minNoticeLabel;
+
+  /// No description provided for @hoursBefore.
+  ///
+  /// In fr, this message translates to:
+  /// **'{hours} h avant'**
+  String hoursBefore(int hours);
+
+  /// No description provided for @largestPartyLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Groupe maximum'**
+  String get largestPartyLabel;
+
+  /// No description provided for @guestsAtMost.
+  ///
+  /// In fr, this message translates to:
+  /// **'{guests} personnes'**
+  String guestsAtMost(int guests);
+
+  /// No description provided for @closedDaysTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jours sans réservation'**
+  String get closedDaysTitle;
+
+  /// No description provided for @closedDaysHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les clients ne peuvent pas réserver ces jours-là.'**
+  String get closedDaysHint;
+
+  /// No description provided for @addClosedDayAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un jour'**
+  String get addClosedDayAction;
+
+  /// No description provided for @removeClosedDayAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer ce jour'**
+  String get removeClosedDayAction;
+
+  /// No description provided for @bookingSetupSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tables et règles enregistrées'**
+  String get bookingSetupSaved;
+
+  /// No description provided for @bookingsStartTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recevez des réservations de table'**
+  String get bookingsStartTitle;
+
+  /// No description provided for @bookingsStartMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos clients choisissent le jour, l\'heure et le nombre de personnes. Vous acceptez ou refusez.'**
+  String get bookingsStartMessage;
+
+  /// No description provided for @toBeginTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour commencer'**
+  String get toBeginTitle;
+
+  /// No description provided for @openingHoursStep.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les clients réservent pendant ces heures'**
+  String get openingHoursStep;
+
+  /// No description provided for @stepDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fait'**
+  String get stepDone;
+
+  /// No description provided for @yourTablesStep.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos tables'**
+  String get yourTablesStep;
+
+  /// No description provided for @noTablesNoBookings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tant que vos tables ne sont pas enregistrées, les clients ne voient pas le bouton « Réserver ».'**
+  String get noTablesNoBookings;
+
+  /// No description provided for @addMyTablesAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter mes tables'**
+  String get addMyTablesAction;
+
+  /// No description provided for @guestExpected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévue'**
+  String get guestExpected;
+
+  /// No description provided for @guestArrived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur place'**
+  String get guestArrived;
+
+  /// No description provided for @guestLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminée'**
+  String get guestLeft;
+
+  /// No description provided for @guestDidNotCome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas venu'**
+  String get guestDidNotCome;
+
+  /// No description provided for @guestArrivedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client est arrivé'**
+  String get guestArrivedAction;
+
+  /// No description provided for @guestDidNotComeAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client n\'est pas venu'**
+  String get guestDidNotComeAction;
+
+  /// No description provided for @freeTableAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Libérer la table'**
+  String get freeTableAction;
+
+  /// No description provided for @correctAttendanceAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corriger'**
+  String get correctAttendanceAction;
+
+  /// No description provided for @attendanceTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Venue du client'**
+  String get attendanceTitle;
+
+  /// No description provided for @attendanceLater.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pourrez noter l\'arrivée à partir d\'une heure avant.'**
+  String get attendanceLater;
+
+  /// No description provided for @attendanceClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'La journée est terminée.'**
+  String get attendanceClosed;
+
+  /// No description provided for @chooseTablesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir les tables'**
+  String get chooseTablesTitle;
+
+  /// No description provided for @chosenPlaces.
+  ///
+  /// In fr, this message translates to:
+  /// **'{seats, plural, =0{0 place} =1{1 place} other{{seats} places}} pour {guests}'**
+  String chosenPlaces(int seats, String guests);
+
+  /// No description provided for @tableTaken.
+  ///
+  /// In fr, this message translates to:
+  /// **'Occupée'**
+  String get tableTaken;
+
+  /// No description provided for @tableFactLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Table'**
+  String get tableFactLabel;
+
+  /// No description provided for @withoutTable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans table'**
+  String get withoutTable;
+
+  /// No description provided for @noFreeTable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune table libre à cette heure'**
+  String get noFreeTable;
+
+  /// No description provided for @changeTableAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer'**
+  String get changeTableAction;
+
+  /// No description provided for @attendanceTooEarlyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est encore trop tôt pour cela.'**
+  String get attendanceTooEarlyMessage;
+
+  /// No description provided for @attendanceDayOverMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'La journée de cette réservation est terminée.'**
+  String get attendanceDayOverMessage;
+
+  /// No description provided for @tableTakenMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette table vient d\'être prise. Choisissez-en une autre.'**
+  String get tableTakenMessage;
+
+  /// No description provided for @tablesTooSmallMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces tables sont trop petites pour le groupe.'**
+  String get tablesTooSmallMessage;
+
+  /// No description provided for @unknownTableMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette table n\'est plus utilisée.'**
+  String get unknownTableMessage;
+
+  /// No description provided for @tableNumberTakenMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une autre table porte déjà ce numéro.'**
+  String get tableNumberTakenMessage;
+
+  /// No description provided for @tablesAlreadyStartedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos tables sont déjà enregistrées.'**
+  String get tablesAlreadyStartedMessage;
+
+  /// No description provided for @tableHasBookingsMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette table a des réservations à venir. Changez-les de table d\'abord.'**
+  String get tableHasBookingsMessage;
+
+  /// No description provided for @notificationBookingStillWaitingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une réservation attend votre réponse'**
+  String get notificationBookingStillWaitingTitle;
+
+  /// No description provided for @notificationBookingStillWaitingMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répondez au client avant que sa demande ne se ferme.'**
+  String get notificationBookingStillWaitingMessage;
 }
 
 class _AppLocalizationsDelegate

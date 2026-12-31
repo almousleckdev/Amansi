@@ -7,11 +7,13 @@ import '../core/calls/customer_call_scope.dart';
 import '../core/order_progress/order_progress_scope.dart';
 import '../core/providers/locale_provider.dart';
 import '../core/providers/root_navigator_key_provider.dart';
-import '../features/user_auth/presentation/screens/splash_screen.dart';
 import '../l10n/generated/app_localizations.dart';
+import 'session_gate.dart';
 
 class CustomerApp extends ConsumerWidget {
-  const CustomerApp({super.key});
+  const CustomerApp({super.key, this.showsSplash = true});
+
+  final bool showsSplash;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,9 +27,13 @@ class CustomerApp extends ConsumerWidget {
           locale: AppLanguage.of(ref.watch(localeProvider).valueOrNull).locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) =>
-              CallOverlay(child: AmansiSystemBarInset(child: child ?? const SizedBox.shrink())),
-          home: const SplashScreen(),
+          builder: (context, child) => CallOverlay(
+            child: AmansiSplashGate(
+              enabled: showsSplash,
+              child: AmansiSystemBarInset(child: child ?? const SizedBox.shrink()),
+            ),
+          ),
+          home: const SessionGate(),
         ),
       ),
     );

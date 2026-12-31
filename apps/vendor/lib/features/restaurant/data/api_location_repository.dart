@@ -31,10 +31,6 @@ class ApiLocationRepository implements LocationRepository {
       _client.put('$_root/$locationId', data: address.toJson());
 
   @override
-  Future<void> changeBookingSeats(String locationId, int seats) =>
-      _client.put('$_root/$locationId/booking-capacity', data: {'capacityPerSlot': seats});
-
-  @override
   Future<void> setStatus(String locationId, LocationStatus status) {
     final action = switch (status) {
       LocationStatus.open => 'open',

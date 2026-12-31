@@ -57,15 +57,11 @@ void main() {
     ]);
   });
 
-  test('an address and its places are sent to their own calls', () async {
+  test('an address is changed and added with its own calls', () async {
     final address = testAddress('Badala');
     await locations.changeAddress('1', address);
     expect((server.method, server.path), ('PUT', '/api/v1/vendor/locations/1'));
     expect(server.body, address.toJson());
-
-    await locations.changeBookingSeats('1', 40);
-    expect((server.method, server.path), ('PUT', '/api/v1/vendor/locations/1/booking-capacity'));
-    expect(server.body, {'capacityPerSlot': 40});
 
     await locations.create(NewLocation(address: address, openingDays: [OpeningDay.wholeWeek.first]));
     expect((server.method, server.path), ('POST', '/api/v1/vendor/locations'));

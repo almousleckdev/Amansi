@@ -8,10 +8,6 @@ class AmansiLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Image.asset(
-      'packages/amansi_design_system/assets/logo/logo.png',
-      height: height,
-      width: width,
-    );
+    return Image.asset('packages/amansi_design_system/assets/logo/logo.png', height: height, width: width);
   }
 }

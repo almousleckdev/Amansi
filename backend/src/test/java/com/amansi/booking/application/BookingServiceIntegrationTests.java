@@ -271,9 +271,9 @@ class BookingServiceIntegrationTests extends PostgresIntegrationTest {
     void theSlotsOfADayListOpenHoursWithTheSeatsLeft() {
         var slotsOfTheDay = slots.slotsFor(location, DAY, 4);
 
-        assertThat(slotsOfTheDay).hasSize(14);
+        assertThat(slotsOfTheDay).hasSize(27);
         assertThat(slotsOfTheDay.get(0).startsAt()).isEqualTo(Instant.parse("2026-10-10T08:00:00Z"));
-        assertThat(slotsOfTheDay.get(13).startsAt()).isEqualTo(Instant.parse("2026-10-10T21:00:00Z"));
+        assertThat(slotsOfTheDay.get(26).startsAt()).isEqualTo(Instant.parse("2026-10-10T21:00:00Z"));
         assertThat(slotsOfTheDay).allSatisfy(slot -> {
             assertThat(slot.available()).isTrue();
             assertThat(slot.remainingSeats()).isEqualTo(40);
@@ -282,7 +282,7 @@ class BookingServiceIntegrationTests extends PostgresIntegrationTest {
 
     @Test
     void aPartyBiggerThanTheSeatsLeftMakesTheSlotUnavailable() {
-        var slot = slots.slotsFor(location, DAY, 20).get(11);
+        var slot = slots.slotsFor(location, DAY, 20).get(22);
 
         assertThat(slot.available()).isTrue();
         seed.bookingCapacity(location, 10);
@@ -295,10 +295,11 @@ class BookingServiceIntegrationTests extends PostgresIntegrationTest {
     void aVisitTakesItsSeatsFromEveryStartItOverlaps() {
         seed.booking(UUID.randomUUID(), business, location, Instant.parse("2026-10-10T19:00:00Z"), 30, "ACCEPTED");
 
-        var evening = slots.slotsFor(location, DAY, 20).subList(9, 14);
+        var evening = slots.slotsFor(location, DAY, 20).subList(18, 27);
 
-        assertThat(evening).extracting(SlotAvailability::remainingSeats).containsExactly(40, 10, 10, 10, 40);
-        assertThat(evening).extracting(SlotAvailability::available).containsExactly(true, false, false, false, true);
+        assertThat(evening).extracting(SlotAvailability::remainingSeats).containsExactly(40, 10, 10, 10, 10, 10, 10, 10, 40);
+        assertThat(evening).extracting(SlotAvailability::available).containsExactly(
+            true, false, false, false, false, false, false, false, true);
     }
 
     @Test
@@ -373,12 +374,12 @@ class BookingServiceIntegrationTests extends PostgresIntegrationTest {
         var customer = UUID.randomUUID();
         var booking = book(customer, 19, 20);
         seed.setBookingStatus(booking.id(), "ACCEPTED");
-        assertThat(slots.slotsFor(location, DAY, 4).get(11).remainingSeats()).isEqualTo(20);
+        assertThat(slots.slotsFor(location, DAY, 4).get(22).remainingSeats()).isEqualTo(20);
 
         revise(customer, booking.id(), revision(19, 18, null, List.of()));
 
         assertThat(seed.bookingStatus(booking.id())).isEqualTo("PENDING");
-        assertThat(slots.slotsFor(location, DAY, 4).get(11).remainingSeats()).isEqualTo(40);
+        assertThat(slots.slotsFor(location, DAY, 4).get(22).remainingSeats()).isEqualTo(40);
     }
 
     @Test
@@ -482,7 +483,7 @@ class BookingServiceIntegrationTests extends PostgresIntegrationTest {
         var booking = book(customer, 19, 20);
         seed.setBookingStatus(booking.id(), "ACCEPTED");
         seed.bookingCapacity(location, 25);
-        var evening = 11;
+        var evening = 22;
 
         var others = slots.slotsFor(location, DAY, 20);
         var mine = asCustomer(customer, () -> slots.slotsFor(location, DAY, 20, booking.id()));

@@ -47,11 +47,11 @@ class BookingPolicyTests {
     }
 
     @Test
-    void aTimeOffTheHourIsRefused() {
-        assertThatThrownBy(() -> check(Instant.parse("2026-10-10T19:30:00Z"), 2))
+    void aTimeOffTheHalfHourIsRefused() {
+        assertThatThrownBy(() -> check(Instant.parse("2026-10-10T19:15:00Z"), 2))
             .isInstanceOf(BookingRuleViolation.class)
-            .hasMessageContaining("on the hour")
-            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolationReason.NOT_ON_THE_HOUR);
+            .hasMessageContaining("half hour")
+            .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolationReason.NOT_ON_THE_HALF_HOUR);
     }
 
     @Test

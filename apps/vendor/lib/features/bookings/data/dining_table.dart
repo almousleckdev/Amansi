@@ -1,0 +1,15 @@
+import 'booking_table.dart';
+
+class DiningTable {
+  const DiningTable({required this.table, required this.active});
+
+  factory DiningTable.fromJson(Map<String, dynamic> json) =>
+      DiningTable(table: BookingTable.fromJson(json), active: json['active'] as bool);
+
+  static const highestNumber = 999;
+  static const mostSeats = 20;
+  static const longestArea = 40;
+
+  final BookingTable table;
+  final bool active;
+}

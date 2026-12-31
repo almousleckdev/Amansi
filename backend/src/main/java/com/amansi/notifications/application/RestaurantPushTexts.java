@@ -36,6 +36,9 @@ final class RestaurantPushTexts {
             case BOOKING_CANCELLED_BY_CUSTOMER -> new LocalizedPushText(
                 "Réservation annulée", "Un client a annulé sa réservation.",
                 "Booking cancelled", "A customer cancelled their booking.");
+            case BOOKING_STILL_WAITING -> new LocalizedPushText(
+                "Réservation en attente", "Une demande de table attend votre réponse.",
+                "Booking waiting", "A table request is waiting for your answer.");
             case SUBSCRIPTION_DUE_SOON -> new LocalizedPushText(
                 "Abonnement bientôt à payer", "Votre abonnement arrive à échéance.",
                 "Subscription due soon", "Your subscription payment is due soon.");

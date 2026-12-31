@@ -8,7 +8,9 @@ import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.List;
+import java.util.ArrayList;
 import java.util.UUID;
 
 public final class Booking {
@@ -37,13 +39,16 @@ public final class Booking {
     private @Nullable String reason;
     private @Nullable Instant respondedAt;
     private boolean hiddenByCustomer;
+    private final boolean unanswered;
+    private @Nullable VisitOutcome outcome;
     private Instant updatedAt;
 
     private Booking(
             UUID id, UUID customerId, UUID businessId, UUID locationId, String locationName,
             String businessDisplayName, Instant startsAt, Duration visit, int partySize, Occasion occasion, @Nullable String note,
             PhoneNumber contactPhone, List<BookingItem> items, BookingStatus status, @Nullable String reason,
-            @Nullable Instant respondedAt, boolean hiddenByCustomer, Instant createdAt, Instant updatedAt) {
+            @Nullable Instant respondedAt, boolean hiddenByCustomer, boolean unanswered, @Nullable VisitOutcome outcome,
+            Instant createdAt, Instant updatedAt) {
         this.id = id;
         this.customerId = customerId;
         this.businessId = businessId;
@@ -61,6 +66,8 @@ public final class Booking {
         this.reason = reason;
         this.respondedAt = respondedAt;
         this.hiddenByCustomer = hiddenByCustomer;
+        this.unanswered = unanswered;
+        this.outcome = outcome;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -73,17 +80,19 @@ public final class Booking {
         return new Booking(
             UUID.randomUUID(), customerId, businessId, locationId, locationName, businessDisplayName, startsAt,
             visit, partySize, occasion, normalizedNote(note), contactPhone, items, BookingStatus.PENDING, null, null, false,
-            now, now);
+            false, null, now, now);
     }
 
     public static Booking reconstitute(
             UUID id, UUID customerId, UUID businessId, UUID locationId, String locationName,
             String businessDisplayName, Instant startsAt, Duration visit, int partySize, Occasion occasion, @Nullable String note,
             PhoneNumber contactPhone, List<BookingItem> items, BookingStatus status, @Nullable String reason,
-            @Nullable Instant respondedAt, boolean hiddenByCustomer, Instant createdAt, Instant updatedAt) {
+            @Nullable Instant respondedAt, boolean hiddenByCustomer, boolean unanswered, @Nullable VisitOutcome outcome,
+            Instant createdAt, Instant updatedAt) {
         return new Booking(
             id, customerId, businessId, locationId, locationName, businessDisplayName, startsAt, visit, partySize,
-            occasion, note, contactPhone, items, status, reason, respondedAt, hiddenByCustomer, createdAt, updatedAt);
+            occasion, note, contactPhone, items, status, reason, respondedAt, hiddenByCustomer, unanswered,
+            outcome, createdAt, updatedAt);
     }
 
     public void accept(Instant now) {
@@ -165,6 +174,78 @@ public final class Booking {
         this.updatedAt = now;
     }
 
+    public void requireSeated(Instant now) {
+        if (!keepsItsTable(now)) {
+            throw new ConflictException("only an accepted booking that is not over has a table");
+        }
+    }
+
+    public boolean keepsItsTable(Instant now) {
+        return status == BookingStatus.ACCEPTED && now.isBefore(endsAt()) && (outcome == null || outcome.isStillThere());
+    }
+
+    public void markArrived(Instant now, UUID staffId, ZoneId zone) {
+        requireAccepted();
+        attendanceWindow(zone).requireArrivalAt(now);
+        record(new VisitOutcome(Attendance.ARRIVED, now, staffId, null), now);
+    }
+
+    public void markNoShow(Instant now, UUID staffId, ZoneId zone) {
+        requireAccepted();
+        attendanceWindow(zone).requireNoShowAt(now);
+        record(new VisitOutcome(Attendance.NO_SHOW, now, staffId, null), now);
+    }
+
+    public void clearAttendance(Instant now, ZoneId zone) {
+        requireAccepted();
+        attendanceWindow(zone).requireSameDay(now);
+        record(null, now);
+    }
+
+    public void leave(Instant now) {
+        if (outcome == null || !outcome.isStillThere()) {
+            throw new ConflictException("only a guest who arrived and is still there can leave");
+        }
+        record(outcome.leaving(now), now);
+    }
+
+    public List<AttendanceAction> attendanceActionsAt(Instant now, ZoneId zone) {
+        var window = attendanceWindow(zone);
+        if (status != BookingStatus.ACCEPTED || window.isOverAt(now)) {
+            return List.of();
+        }
+        var actions = new ArrayList<AttendanceAction>();
+        var arrived = outcome != null && outcome.attendance() == Attendance.ARRIVED;
+        if (!arrived && window.isOpenForArrivalAt(now)) {
+            actions.add(AttendanceAction.ARRIVED);
+        }
+        if (outcome == null && window.isOpenForNoShowAt(now)) {
+            actions.add(AttendanceAction.NO_SHOW);
+        }
+        if (outcome != null) {
+            if (outcome.isStillThere()) {
+                actions.add(AttendanceAction.LEFT);
+            }
+            actions.add(AttendanceAction.CLEAR);
+        }
+        return List.copyOf(actions);
+    }
+
+    private void record(@Nullable VisitOutcome newOutcome, Instant now) {
+        this.outcome = newOutcome;
+        this.updatedAt = now;
+    }
+
+    private void requireAccepted() {
+        if (status != BookingStatus.ACCEPTED) {
+            throw new ConflictException("only an accepted booking has an attendance");
+        }
+    }
+
+    private AttendanceWindow attendanceWindow(ZoneId zone) {
+        return new AttendanceWindow(startsAt, endsAt(), zone);
+    }
+
     private void requireAnswerable(BookingStatus expected, String action, Instant now) {
         if (status != expected) {
             throw new ConflictException("this booking cannot be " + action + " from its current status");
@@ -173,6 +254,9 @@ public final class Booking {
     }
 
     private void requireNotStarted(Instant now) {
+        if (outcome != null) {
+            throw new ConflictException("the guest of this booking was already recorded");
+        }
         if (now.isAfter(startsAt)) {
             throw new BookingRuleViolation(BookingRuleViolationReason.PASSED, "the time of this booking has passed");
         }
@@ -271,6 +355,14 @@ public final class Booking {
 
     public boolean hiddenByCustomer() {
         return hiddenByCustomer;
+    }
+
+    public boolean unanswered() {
+        return unanswered;
+    }
+
+    public @Nullable VisitOutcome outcome() {
+        return outcome;
     }
 
     public Instant createdAt() {

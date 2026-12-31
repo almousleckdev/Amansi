@@ -25,6 +25,7 @@ import 'package:vendor_app/core/session/session_controller.dart';
 
 import 'fake_location_repository.dart';
 import 'fake_booking_repository.dart';
+import 'fake_booking_setup_repository.dart';
 import 'fake_business_profile_repository.dart';
 import 'fake_delivery_repository.dart';
 import 'fake_document_picker.dart';
@@ -59,6 +60,7 @@ class VendorTestApp {
   final FakeBusinessProfileRepository profile = FakeBusinessProfileRepository();
   final FakeMoneyRepository money = FakeMoneyRepository();
   final FakeBookingRepository bookings = FakeBookingRepository();
+  final FakeBookingSetupRepository bookingSetup = FakeBookingSetupRepository();
   final FakeReviewRepository reviews = FakeReviewRepository();
   final FakeOfferRepository offers = FakeOfferRepository();
   final FakeNotificationsRepository notifications = FakeNotificationsRepository();
@@ -96,6 +98,7 @@ class VendorTestApp {
           businessProfileRepositoryProvider.overrideWithValue(profile),
           moneyRepositoryProvider.overrideWithValue(money),
           bookingRepositoryProvider.overrideWithValue(bookings),
+          bookingSetupRepositoryProvider.overrideWithValue(bookingSetup),
           reviewRepositoryProvider.overrideWithValue(reviews),
           offerRepositoryProvider.overrideWithValue(offers),
           notificationsRepositoryProvider.overrideWithValue(notifications),

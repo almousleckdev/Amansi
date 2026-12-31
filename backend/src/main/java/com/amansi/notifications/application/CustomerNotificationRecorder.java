@@ -1,6 +1,7 @@
 package com.amansi.notifications.application;
 
 import com.amansi.booking.application.BookingStatusChanged;
+import com.amansi.booking.application.BookingUnanswered;
 import com.amansi.cartordering.application.OrderPartiesQuery;
 import com.amansi.cartordering.application.OrderStatusChanged;
 import com.amansi.cartordering.application.OrderUnanswered;
@@ -66,6 +67,13 @@ class CustomerNotificationRecorder {
             }
             record(event.customerId(), type, params);
         });
+    }
+
+    @ApplicationModuleListener
+    void on(BookingUnanswered event) {
+        record(event.customerId(), NotificationType.BOOKING_UNANSWERED, Map.of(
+            "businessName", event.businessName(), "locationName", event.locationName(),
+            "startsAt", event.startsAt().toString()));
     }
 
     @ApplicationModuleListener

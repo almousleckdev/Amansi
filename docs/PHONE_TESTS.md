@@ -6,10 +6,14 @@ Write next to each line: OK, or what happened, with the phone model and the time
 
 ## Before starting
 
-- [ ] Staging runs the server version being released, with migrations V104, V105 and V106 applied.
+- [ ] Staging runs the server version being released, with migrations V104 to V110 applied, and `btree_gist` available.
 - [ ] The APNs key is in Firebase for the three iOS apps, and the Google Maps keys accept the three app identifiers.
 - [ ] Three phones, or two and a browser: a customer, a restaurant, a rider.
 - [ ] The three apps are installed as release builds, not debug builds.
+
+- [ ] Each app shows the official logo as its icon, on iPhone and Android.
+- [ ] Opening each app after closing it shows the green screen writing NADDINA, with no white flash before it, and an
+      incoming call is still answered while it shows.
 
 ## 1. One full order
 
@@ -39,6 +43,8 @@ Write next to each line: OK, or what happened, with the phone model and the time
 - [ ] The bell opens from Orders; signing out works from Restaurant.
 - [ ] Create an offer, publish it, and see it in the customer app.
 - [ ] Answer a customer in the chat, then a review and a booking.
+- [ ] With no table saved, open Réservations: the start page appears. Add tables, then check that the client app shows "Réserver".
+- [ ] Accept a booking on another table than the proposed one, find it in the agenda, mark the customer as arrived, then free the table.
 - [ ] Sign in on a second phone: the first one is signed out.
 - [ ] Turn notifications off in the phone settings: the app says so.
 

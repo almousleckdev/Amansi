@@ -29,18 +29,14 @@ class RestaurantLocation {
 
   bool get online => status == LocationStatus.open;
 
-  RestaurantLocation copyWith({
-    RestaurantAddress? address,
-    LocationStatus? status,
-    List<OpeningDay>? openingDays,
-    int? bookingSeats,
-  }) => RestaurantLocation(
-    id: id,
-    address: address ?? this.address,
-    status: status ?? this.status,
-    openingDays: openingDays ?? this.openingDays,
-    bookingSeats: bookingSeats ?? this.bookingSeats,
-  );
+  RestaurantLocation copyWith({RestaurantAddress? address, LocationStatus? status, List<OpeningDay>? openingDays}) =>
+      RestaurantLocation(
+        id: id,
+        address: address ?? this.address,
+        status: status ?? this.status,
+        openingDays: openingDays ?? this.openingDays,
+        bookingSeats: bookingSeats,
+      );
 
   int? closingTimeAt(DateTime moment) {
     final minutes = _minutesOf(moment);

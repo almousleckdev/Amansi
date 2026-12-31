@@ -1,8 +1,16 @@
 import 'package:amansi_bookings/amansi_bookings.dart';
+import 'package:vendor_app/features/bookings/data/attendance.dart';
+import 'package:vendor_app/features/bookings/data/attendance_action.dart';
+import 'package:vendor_app/features/bookings/data/booking_client.dart';
+import 'package:vendor_app/features/bookings/data/booking_table.dart';
+import 'package:vendor_app/features/bookings/data/vendor_booking.dart';
 
 import 'test_orders.dart';
 
-BookingDto testBooking(
+BookingTable testTable(int number, {int seats = 4, String? area}) =>
+    BookingTable(id: 'table-$number', number: number, seats: seats, area: area);
+
+VendorBooking testBooking(
   String id, {
   BookingStatus status = BookingStatus.pending,
   Duration startsIn = const Duration(days: 1),
@@ -11,30 +19,43 @@ BookingDto testBooking(
   String? note,
   String? reason,
   bool withDishes = false,
-}) => BookingDto(
-  id: id,
-  locationId: 'badala',
-  locationName: 'Badala',
-  businessDisplayName: 'Chez Awa',
-  startsAt: noon.add(startsIn),
-  partySize: guests,
-  occasion: occasion,
-  note: note,
-  contactPhone: '+22370000001',
-  status: status,
-  reason: reason,
-  items: [
-    if (withDishes)
-      BookingItemDto(
-        productId: 'riz',
-        productName: 'Riz au gras',
-        optionIds: const ['sauce'],
-        optionNames: const ['Sauce à part'],
-        quantity: 2,
-        unitPrice: cfa(2500),
-        lineTotal: cfa(5000),
-      ),
-  ],
-  estimatedTotal: cfa(withDishes ? 5000 : 0),
-  createdAt: noon,
+  String? client,
+  List<BookingTable> tables = const [],
+  Attendance? attendance,
+  DateTime? leftAt,
+  List<AttendanceAction> actions = const [],
+}) => VendorBooking(
+  endsAt: noon.add(startsIn + const Duration(hours: 2)),
+  client: client == null ? null : BookingClient(name: client),
+  tables: tables,
+  attendance: attendance,
+  leftAt: leftAt,
+  attendanceActions: actions,
+  booking: BookingDto(
+    id: id,
+    locationId: 'badala',
+    locationName: 'Badala',
+    businessDisplayName: 'Chez Awa',
+    startsAt: noon.add(startsIn),
+    partySize: guests,
+    occasion: occasion,
+    note: note,
+    contactPhone: '+22370000001',
+    status: status,
+    reason: reason,
+    items: [
+      if (withDishes)
+        BookingItemDto(
+          productId: 'riz',
+          productName: 'Riz au gras',
+          optionIds: const ['sauce'],
+          optionNames: const ['Sauce à part'],
+          quantity: 2,
+          unitPrice: cfa(2500),
+          lineTotal: cfa(5000),
+        ),
+    ],
+    estimatedTotal: cfa(withDishes ? 5000 : 0),
+    createdAt: noon,
+  ),
 );

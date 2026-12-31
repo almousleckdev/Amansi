@@ -13,6 +13,7 @@ abstract class BookingStrings {
       : const FrenchBookingStrings();
 
   String occasion(Occasion occasion);
+  String get unanswered;
   String status(BookingStatus status);
   String guests(int count);
   String dishes(int count);

@@ -19,4 +19,8 @@ public record SeatOccupancy(List<AcceptedVisit> visits) {
     private int guestsAt(Instant moment) {
         return visits.stream().filter(visit -> visit.isPresentAt(moment)).mapToInt(AcceptedVisit::guests).sum();
     }
+
+    List<AcceptedVisit> between(Instant from, Instant until) {
+        return visits.stream().filter(visit -> visit.overlaps(from, until)).toList();
+    }
 }
