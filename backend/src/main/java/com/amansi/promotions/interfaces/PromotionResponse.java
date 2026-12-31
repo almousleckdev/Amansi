@@ -41,6 +41,7 @@ public record PromotionResponse(
     int priority,
     OfferStatus status,
     @Nullable String rejectionReason,
+    boolean pausedByPlatform,
     long uses,
     long amountGiven,
     Instant createdAt) {
@@ -61,6 +62,6 @@ public record PromotionResponse(
             details.terms().kind(), details.terms().value(), details.terms().maxDiscount(), details.terms().minimumOrder(),
             details.funding().party(), details.funding().platformShareBasisPoints(), details.perCustomerLimit(),
             details.totalUsageLimit(), details.totalBudget(), details.window().from(), details.window().until(), details.priority(),
-            promotion.status(), promotion.lifecycle().rejectionReason(), uses, amountGiven, promotion.createdAt());
+            promotion.status(), promotion.lifecycle().rejectionReason(), promotion.lifecycle().isPausedByPlatform(), uses, amountGiven, promotion.createdAt());
     }
 }

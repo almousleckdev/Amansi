@@ -1,3 +1,5 @@
+import type { OfferStatus } from "./offer-status";
+import type { CampaignStatus } from "./campaign-status";
 import { clientFetch } from "@/lib/api/client";
 import { OFFERS_PAGE_SIZE } from "./presentation";
 import type { Campaign } from "./campaign";
@@ -37,4 +39,4 @@ export const saveOffer = (resource: "promotions" | "coupons" | "campaigns", body
   clientFetch<unknown>(id ? `/api/${resource}/${encodeURIComponent(id)}` : `/api/${resource}`, { method: id ? "PUT" : "POST", body });
 
 export const actOnOffer = (resource: "promotions" | "coupons" | "campaigns", id: string, action: string) =>
-  clientFetch<unknown>(`/api/${resource}/${encodeURIComponent(id)}/${action}`, { method: "POST" });
+  clientFetch<{ status: OfferStatus | CampaignStatus }>(`/api/${resource}/${encodeURIComponent(id)}/${action}`, { method: "POST" });

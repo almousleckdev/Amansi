@@ -88,12 +88,15 @@ public final class Coupon {
     public void revise(CouponDetails details, Instant now) {
         lifecycle.requireEditable();
         OfferRules.validate(owner, businessId, details.terms(), details.funding());
+        if (owner == PromotionOwner.VENDOR && !details.equals(details())) {
+            lifecycle.withdrawApproval();
+        }
         apply(details);
         this.updatedAt = now;
     }
 
     public void submit(ApprovalPolicy policy, Instant now) {
-        lifecycle.submit(owner == PromotionOwner.VENDOR && policy.requiresApproval(terms, usageLimitPerCustomer != null));
+        lifecycle.submit(needsApproval(policy));
         updatedAt = now;
     }
 
@@ -112,19 +115,23 @@ public final class Coupon {
         updatedAt = now;
     }
 
-    public void pause(Instant now) {
-        lifecycle.pause();
+    public void pause(PromotionOwner by, Instant now) {
+        lifecycle.pause(by);
         updatedAt = now;
     }
 
-    public void resume(Instant now) {
-        lifecycle.resume();
+    public void resume(PromotionOwner by, ApprovalPolicy policy, Instant now) {
+        lifecycle.resume(by, needsApproval(policy));
         updatedAt = now;
     }
 
     public void end(Instant now) {
         lifecycle.end();
         updatedAt = now;
+    }
+
+    private boolean needsApproval(ApprovalPolicy policy) {
+        return owner == PromotionOwner.VENDOR && policy.requiresApproval(terms, usageLimitPerCustomer != null);
     }
 
     private void apply(CouponDetails details) {

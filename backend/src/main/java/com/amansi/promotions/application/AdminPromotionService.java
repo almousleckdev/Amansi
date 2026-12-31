@@ -6,6 +6,7 @@ import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platformadmin.application.AdminActionAuditor;
 import com.amansi.platformadmin.application.RequiresPermission;
 import com.amansi.platformadmin.domain.Permission;
+import com.amansi.promotions.domain.ApprovalPolicy;
 import com.amansi.promotions.domain.CampaignRepository;
 import com.amansi.promotions.domain.OfferFilter;
 import com.amansi.promotions.domain.Promotion;
@@ -33,6 +34,7 @@ public class AdminPromotionService {
     private final PromotionRepository promotions;
     private final CampaignRepository campaigns;
     private final AdminActionAuditor auditor;
+    private final ApprovalPolicy approvalPolicy;
     private final TransactionTemplate transaction;
     private final ApplicationEventPublisher events;
     private final Clock clock;
@@ -40,10 +42,12 @@ public class AdminPromotionService {
     public AdminPromotionService(
             @Qualifier("adminPromotionRepository") PromotionRepository promotions,
             @Qualifier("adminCampaignRepository") CampaignRepository campaigns, AdminActionAuditor auditor,
+            ApprovalPolicy approvalPolicy,
             @Qualifier("adminTransactionTemplate") TransactionTemplate transaction, ApplicationEventPublisher events, Clock clock) {
         this.promotions = promotions;
         this.campaigns = campaigns;
         this.auditor = auditor;
+        this.approvalPolicy = approvalPolicy;
         this.transaction = transaction;
         this.events = events;
         this.clock = clock;
@@ -88,12 +92,12 @@ public class AdminPromotionService {
 
     @RequiresPermission(Permission.PROMOTION_MANAGE)
     public Promotion pause(UUID id) {
-        return act(id, "PROMOTION_PAUSED", null, (promotion, now) -> promotion.pause(now));
+        return act(id, "PROMOTION_PAUSED", null, (promotion, now) -> promotion.pause(PromotionOwner.PLATFORM, now));
     }
 
     @RequiresPermission(Permission.PROMOTION_MANAGE)
     public Promotion resume(UUID id) {
-        return act(id, "PROMOTION_RESUMED", null, (promotion, now) -> promotion.resume(now));
+        return act(id, "PROMOTION_RESUMED", null, (promotion, now) -> promotion.resume(PromotionOwner.PLATFORM, approvalPolicy, now));
     }
 
     @RequiresPermission(Permission.PROMOTION_MANAGE)

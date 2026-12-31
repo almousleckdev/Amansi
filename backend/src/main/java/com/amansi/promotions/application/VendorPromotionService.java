@@ -90,14 +90,14 @@ public class VendorPromotionService {
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.PROMOTION_MANAGE)
     public Promotion pause(UUID id) {
-        return act(id, (promotion, now) -> promotion.pause(now));
+        return act(id, (promotion, now) -> promotion.pause(PromotionOwner.VENDOR, now));
     }
 
     @Transactional
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.PROMOTION_MANAGE)
     public Promotion resume(UUID id) {
-        return act(id, (promotion, now) -> promotion.resume(now));
+        return act(id, (promotion, now) -> promotion.resume(PromotionOwner.VENDOR, approvalPolicy, now));
     }
 
     @Transactional

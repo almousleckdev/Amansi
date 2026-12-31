@@ -31,6 +31,6 @@ public record PromotionDetails(
                 || totalBudget != null && totalBudget <= 0) {
             throw new IllegalArgumentException("a limit must be positive");
         }
-        locationIds = List.copyOf(locationIds);
+        locationIds = locationIds.stream().sorted().toList();
     }
 }

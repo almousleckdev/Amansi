@@ -31,6 +31,7 @@ type OfferTerms = {
   validUntil: string;
   status: OfferStatus;
   rejectionReason: string | null;
+  pausedByPlatform: boolean;
   uses: number;
   amountGiven: number;
   createdAt: string;

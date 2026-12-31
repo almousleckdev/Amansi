@@ -45,7 +45,7 @@ final class OfferColumns {
         var approvedAt = rs.getTimestamp("approved_at");
         return OfferLifecycle.restore(
             OfferStatus.valueOf(rs.getString("status")), (UUID) rs.getObject("approved_by"),
-            approvedAt == null ? null : approvedAt.toInstant(), rs.getString("rejection_reason"));
+            approvedAt == null ? null : approvedAt.toInstant(), rs.getString("rejection_reason"), rs.getBoolean("paused_by_platform"));
     }
 
     static Integer intOrNull(ResultSet rs, String column) throws SQLException {

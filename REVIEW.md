@@ -350,6 +350,14 @@ Planned or absent: partial refunds, dispute handling, vendor payouts, inventory 
 - **Remediation:** Add device and payment-instrument signals to first-order eligibility; monitor first-order redemption rate per device.
 - **Priority:** P3.
 
+### BL-005 — A paused offer could be raised above the approval limits and resumed
+- **Severity:** Medium. **Confidence:** High (reproduced through the API on 2026-12-31).
+- **Files:** `promotions/domain/OfferLifecycle.java`, `Promotion.java`, `Coupon.java`.
+- **Evidence:** A restaurant could publish a 10% offer, pause it, change it to 90% and resume it: it was live without approval. It could also resume an offer paused by an admin. The discount is paid by the restaurant, so no money of Naddina was directly at risk.
+- **Status: resolved in the working tree on 2026-12-31, not released.** Resuming applies `ApprovalPolicy`, a change withdraws the approval, and `paused_by_platform` (V104) records who paused.
+- **Tests:** five in `PromotionControllerIntegrationTests` that failed on the old code, and five in `OfferRulesTests`. Command: `./mvnw -o test`, Tests run: 2798, Failures: 0, Errors: 0; `web/vendor` 644 passed, typecheck, lint and build clean.
+- **Left open:** offers already live above the limits are not found again by the fix, so an admin should look at them once. Offers paused by an admin before V104 are not marked. A restaurant can still resume its own campaign after an admin paused it: the rule approved on 2026-12-31 covers offers and coupons only. Two writes at the same instant (an admin and the restaurant both pausing) keep the last one.
+
 ### BL-003 — Delivery code is 4 digits
 - **Informational.** Confirmed product decision. Protection is the 3-strike lock (`DeliveryTask.complete`) with admin unlock, and the arrival geofence. The code is only shown to the customer once the order is out for delivery.
 

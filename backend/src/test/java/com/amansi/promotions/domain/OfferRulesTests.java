@@ -95,16 +95,85 @@ class OfferRulesTests {
         var change = Offers.details(percent(DiscountTarget.FOOD, 500), Funding.vendor(), PromotionScope.BUSINESS, List.of());
 
         assertThatThrownBy(() -> promotion.revise(change, NOW)).isInstanceOf(ConflictException.class);
-        promotion.pause(NOW);
+        promotion.pause(PromotionOwner.VENDOR, NOW);
         promotion.revise(change, NOW);
         assertThat(promotion.terms().value()).isEqualTo(500);
+    }
+
+    private static PromotionDetails vendorDetails(DiscountTerms terms, Integer perCustomerLimit, OfferWindow window) {
+        return new PromotionDetails(null, "Offer", null, PromotionScope.BUSINESS, List.of(), PromotionAudience.EVERYONE, terms, Funding.vendor(), perCustomerLimit, null, null, window, 0);
+    }
+
+    private static Promotion approvedAndPaused(DiscountTerms terms) {
+        var promotion = vendorDraft(terms, 1);
+        promotion.submit(POLICY, NOW);
+        promotion.approve(ADMIN, NOW);
+        promotion.pause(PromotionOwner.VENDOR, NOW);
+        return promotion;
+    }
+
+    @Test
+    void anApprovedOfferSavedWithoutAChangeIsResumedAtOnce() {
+        var terms = percent(DiscountTarget.FOOD, 5_000);
+        var promotion = approvedAndPaused(terms);
+
+        promotion.revise(vendorDetails(terms, 1, Offers.OPEN), NOW);
+        promotion.resume(PromotionOwner.VENDOR, POLICY, NOW);
+
+        assertThat(promotion.status()).isEqualTo(OfferStatus.ACTIVE);
+    }
+
+    @Test
+    void anyChangeToAnApprovedOfferAboveTheLimitsIsReviewedAgain() {
+        var terms = percent(DiscountTarget.FOOD, 5_000);
+        var longer = new OfferWindow(NOW.minusSeconds(3600), NOW.plusSeconds(360_000));
+        for (var change : List.of(
+                vendorDetails(percent(DiscountTarget.FOOD, 9_000), 1, Offers.OPEN), vendorDetails(terms, null, Offers.OPEN),
+                vendorDetails(terms, 1, longer))) {
+            var promotion = approvedAndPaused(terms);
+
+            promotion.revise(change, NOW);
+            promotion.resume(PromotionOwner.VENDOR, POLICY, NOW);
+
+            assertThat(promotion.status()).isEqualTo(OfferStatus.PENDING_APPROVAL);
+        }
+    }
+
+    @Test
+    void anOfferLoweredUnderTheLimitsIsResumedAtOnce() {
+        var promotion = approvedAndPaused(percent(DiscountTarget.FOOD, 5_000));
+
+        promotion.revise(vendorDetails(percent(DiscountTarget.FOOD, 2_000), 1, Offers.OPEN), NOW);
+        promotion.resume(PromotionOwner.VENDOR, POLICY, NOW);
+
+        assertThat(promotion.status()).isEqualTo(OfferStatus.ACTIVE);
+    }
+
+    @Test
+    void theSameLocationsInAnotherOrderAreNotAChange() {
+        var first = UUID.randomUUID();
+        var second = UUID.randomUUID();
+        var terms = percent(DiscountTarget.FOOD, 5_000);
+
+        assertThat(Offers.details(terms, Funding.vendor(), PromotionScope.LOCATIONS, List.of(first, second)))
+            .isEqualTo(Offers.details(terms, Funding.vendor(), PromotionScope.LOCATIONS, List.of(second, first)));
+    }
+
+    @Test
+    void anOfferFromAmansiIsResumedWithoutApproval() {
+        var promotion = Offers.platformPromotion(percent(DiscountTarget.FOOD, 9_000));
+        promotion.pause(PromotionOwner.PLATFORM, NOW);
+
+        promotion.resume(PromotionOwner.PLATFORM, POLICY, NOW);
+
+        assertThat(promotion.status()).isEqualTo(OfferStatus.ACTIVE);
     }
 
     @Test
     void transitionsOutOfOrderAreRefused() {
         var promotion = vendorDraft(percent(DiscountTarget.FOOD, 1_000), 1);
 
-        assertThatThrownBy(() -> promotion.pause(NOW)).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> promotion.pause(PromotionOwner.VENDOR, NOW)).isInstanceOf(ConflictException.class);
         assertThatThrownBy(() -> promotion.approve(ADMIN, NOW)).isInstanceOf(ConflictException.class);
         promotion.end(NOW);
         assertThatThrownBy(() -> promotion.end(NOW)).isInstanceOf(ConflictException.class);

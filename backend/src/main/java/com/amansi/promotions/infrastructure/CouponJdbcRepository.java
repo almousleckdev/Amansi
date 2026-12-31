@@ -47,11 +47,11 @@ class CouponJdbcRepository implements CouponRepository {
                 insert into promotions.coupon
                     (id, code, source, owner, business_id, campaign_id, description, target, kind, value, max_discount_minor_units,
                      minimum_order_minor_units, funding, platform_share_basis_points, valid_from, valid_until, usage_limit_total,
-                     usage_limit_per_customer, listed, status, created_by, approved_by, approved_at, rejection_reason, created_at, updated_at,
+                     usage_limit_per_customer, listed, status, created_by, approved_by, approved_at, rejection_reason, paused_by_platform, created_at, updated_at,
                      holder_customer_id, referral_id)
                 values (:id, :code, :source, :owner, :businessId, :campaignId, :description, :target, :kind, :value, :maxDiscount,
                         :minimumOrder, :funding, :share, :validFrom, :validUntil, :usageLimitTotal, :usageLimitPerCustomer, :listed, :status,
-                        :createdBy, :approvedBy, :approvedAt, :rejectionReason, :createdAt, :updatedAt,
+                        :createdBy, :approvedBy, :approvedAt, :rejectionReason, :pausedByPlatform, :createdAt, :updatedAt,
                         :holderCustomerId, :referralId)
                 """, parameters(coupon).addValue("createdAt", OfferColumns.timestamp(coupon.createdAt())));
             return true;
@@ -69,7 +69,7 @@ class CouponJdbcRepository implements CouponRepository {
                     max_discount_minor_units = :maxDiscount, minimum_order_minor_units = :minimumOrder, funding = :funding,
                     platform_share_basis_points = :share, valid_from = :validFrom, valid_until = :validUntil,
                     usage_limit_total = :usageLimitTotal, usage_limit_per_customer = :usageLimitPerCustomer, listed = :listed, status = :status,
-                    approved_by = :approvedBy, approved_at = :approvedAt, rejection_reason = :rejectionReason, updated_at = :updatedAt
+                    approved_by = :approvedBy, approved_at = :approvedAt, rejection_reason = :rejectionReason, paused_by_platform = :pausedByPlatform, updated_at = :updatedAt
                 where id = :id
                 """, parameters(coupon)) == 1;
         } catch (DuplicateKeyException duplicate) {
@@ -176,6 +176,7 @@ class CouponJdbcRepository implements CouponRepository {
             .addValue("approvedBy", lifecycle.approvedBy())
             .addValue("approvedAt", lifecycle.approvedAt() == null ? null : OfferColumns.timestamp(lifecycle.approvedAt()))
             .addValue("rejectionReason", lifecycle.rejectionReason())
+            .addValue("pausedByPlatform", lifecycle.isPausedByPlatform())
             .addValue("updatedAt", OfferColumns.timestamp(coupon.updatedAt()));
     }
 }

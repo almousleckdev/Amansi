@@ -79,6 +79,9 @@ public final class Promotion {
         lifecycle.requireEditable();
         OfferRules.validate(owner, businessId, details.terms(), details.funding());
         requireScopeFits(owner, details.scope(), details.locationIds());
+        if (owner == PromotionOwner.VENDOR && !details.equals(details())) {
+            lifecycle.withdrawApproval();
+        }
         this.campaignId = details.campaignId();
         this.name = details.name().trim();
         this.description = details.description();
@@ -96,7 +99,7 @@ public final class Promotion {
     }
 
     public void submit(ApprovalPolicy policy, Instant now) {
-        lifecycle.submit(owner == PromotionOwner.VENDOR && policy.requiresApproval(terms, perCustomerLimit != null));
+        lifecycle.submit(needsApproval(policy));
         updatedAt = now;
     }
 
@@ -115,19 +118,23 @@ public final class Promotion {
         updatedAt = now;
     }
 
-    public void pause(Instant now) {
-        lifecycle.pause();
+    public void pause(PromotionOwner by, Instant now) {
+        lifecycle.pause(by);
         updatedAt = now;
     }
 
-    public void resume(Instant now) {
-        lifecycle.resume();
+    public void resume(PromotionOwner by, ApprovalPolicy policy, Instant now) {
+        lifecycle.resume(by, needsApproval(policy));
         updatedAt = now;
     }
 
     public void end(Instant now) {
         lifecycle.end();
         updatedAt = now;
+    }
+
+    private boolean needsApproval(ApprovalPolicy policy) {
+        return owner == PromotionOwner.VENDOR && policy.requiresApproval(terms, perCustomerLimit != null);
     }
 
     public boolean appliesTo(UUID orderBusinessId, UUID orderLocationId) {
