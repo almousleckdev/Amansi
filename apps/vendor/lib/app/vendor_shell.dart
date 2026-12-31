@@ -23,7 +23,6 @@ class VendorShell extends ConsumerWidget {
     AppLocalizations l10n, {
     required int waitingOrders,
     required int unreadMessages,
-    required int unread,
   }) => switch (tab) {
     VendorTab.orders => AmansiNavItem(icon: AmansiIcons.orders, label: l10n.ordersTabLabel, badgeCount: waitingOrders),
     VendorTab.menu => AmansiNavItem(icon: AmansiIcons.restaurant, label: l10n.menuTabLabel),
@@ -32,11 +31,7 @@ class VendorShell extends ConsumerWidget {
       label: l10n.messagesTabLabel,
       badgeCount: unreadMessages,
     ),
-    VendorTab.restaurant => AmansiNavItem(
-      icon: AmansiIcons.storefront,
-      label: l10n.restaurantTabLabel,
-      badgeCount: unread,
-    ),
+    VendorTab.restaurant => AmansiNavItem(icon: AmansiIcons.storefront, label: l10n.restaurantTabLabel),
   };
 
   @override
@@ -48,7 +43,7 @@ class VendorShell extends ConsumerWidget {
     final unreadMessages = ref.watch(chatUnreadProvider).valueOrNull;
     final items = [
       for (final tab in VendorTab.values)
-        _itemOf(tab, l10n, waitingOrders: waitingOrders, unreadMessages: unreadMessages ?? 0, unread: unread ?? 0),
+        _itemOf(tab, l10n, waitingOrders: waitingOrders, unreadMessages: unreadMessages ?? 0),
     ];
     return UnreadOnAppIcon(
       count: waitingOrders > 0 || unread == null || unreadMessages == null ? null : unread + unreadMessages,

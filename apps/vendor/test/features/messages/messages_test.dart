@@ -52,6 +52,9 @@ void main() {
 
   AmansiNavBar navigation(WidgetTester tester) => tester.widget<AmansiNavBar>(find.byType(AmansiNavBar));
 
+  Finder contact(String label) =>
+      find.byWidgetPredicate((widget) => widget is AmansiContactButton && widget.label == label);
+
   testWidgets('the messages tab lists support and the customers, and counts what is unread', (tester) async {
     await openMessages(tester);
 
@@ -136,7 +139,7 @@ void main() {
     await tester.tap(find.text('9XHB'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Écrire au client'));
+    await tester.tap(contact('Écrire au client'));
     await tester.pumpAndSettle();
 
     expect(app.chat.calls, contains('open:id-9XHB:CUSTOMER'));
@@ -150,7 +153,7 @@ void main() {
     await tester.tap(find.text('9XHB'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Écrire au client'));
+    await tester.tap(contact('Écrire au client'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
 
@@ -179,7 +182,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('9XHB'));
     await tester.pumpAndSettle();
-    final button = find.byType(AmansiContactButton);
+    final button = contact('Écrire au livreur');
     expect(find.descendant(of: button, matching: find.text('3')), findsOneWidget);
 
     await tester.tap(button);

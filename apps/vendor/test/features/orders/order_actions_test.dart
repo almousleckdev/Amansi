@@ -105,6 +105,9 @@ void main() {
   });
 
   testWidgets('an accepted order can be cancelled from its details, not once it is cooking', (tester) async {
+    tester.view.physicalSize = const Size(1170, 3600);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
     app.orders.orders = [testOrder('K7PD', status: OrderStatus.accepted)];
     await app.open(tester);
     await openTab(tester, 'En cuisine 1');

@@ -1,8 +1,16 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_live_tracking/amansi_live_tracking.dart';
 import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vendor_app/features/account/data/business_status.dart';
+import 'package:vendor_app/features/account/data/vendor_account.dart';
+import 'package:vendor_app/features/account/data/vendor_permission.dart';
+import 'package:vendor_app/features/orders/data/order_customer.dart';
 import 'package:vendor_app/features/orders/data/order_status.dart';
+import 'package:vendor_app/features/rider_tracking/data/order_rider.dart';
+import 'package:vendor_app/features/rider_tracking/presentation/order_rider_provider.dart';
 
 import '../../support/test_orders.dart';
 import '../../support/vendor_test_app.dart';
@@ -16,6 +24,13 @@ void main() {
     await tester.tap(find.text(label));
     await tester.pumpAndSettle();
   }
+
+  OrderRider rider(DeliveryStatus status) => OrderRider(
+    deliveryId: 'd-1',
+    status: status,
+    restaurant: const GeoPositionDto(latitude: 12.63, longitude: -8),
+    firstName: 'Seydou',
+  );
 
   Finder badges(int count) => find.byWidgetPredicate((widget) => widget is AmansiCountBadge && widget.count == count);
 
@@ -57,20 +72,78 @@ void main() {
     expect(find.text('Client pressé'), findsOneWidget);
   });
 
-  testWidgets('the ready tab reminds the number and lists what was delivered today', (tester) async {
+  testWidgets('the ready tab shows the customer, the dishes to hand over and what was delivered today', (tester) async {
     app.orders.orders = [
-      testOrder('H8YE', status: OrderStatus.readyForPickup),
-      testOrder('T6QA', status: OrderStatus.delivered, deliveredAt: noon.subtract(const Duration(minutes: 10))),
+      testOrder(
+        'H8YE',
+        status: OrderStatus.readyForPickup,
+        customer: const OrderCustomer(name: 'Aminata Diallo'),
+      ),
+      testOrder(
+        'T6QA',
+        status: OrderStatus.delivered,
+        customer: const OrderCustomer(name: 'Moussa Keïta'),
+        acceptedAgo: const Duration(minutes: 40),
+        readyAgo: const Duration(minutes: 22),
+        deliveredAt: noon.subtract(const Duration(minutes: 10)),
+      ),
       testOrder('OLD1', status: OrderStatus.delivered, deliveredAt: noon.subtract(const Duration(days: 1))),
     ];
     await app.open(tester);
     await openTab(tester, 'Prêtes 1');
 
     expect(find.text('Prête depuis 2 min'), findsOneWidget);
-    expect(find.text('Vérifiez le numéro avec le livreur : H8YE.'), findsOneWidget);
+    expect(find.text('Aminata Diallo'), findsOneWidget);
+    expect(find.text('3 plats'), findsOneWidget);
+    expect(find.text('Riz au gras'), findsNothing);
+    expect(find.text('Le livreur apparaît ici dès qu’il accepte la livraison.'), findsOneWidget);
+    expect(find.text('18 min'), findsOneWidget);
     expect(find.text('Livrées aujourd\'hui'), findsOneWidget);
+    expect(find.text('T6QA, Moussa Keïta'), findsOneWidget);
     expect(find.text('Livrée à 11:50'), findsOneWidget);
-    expect(find.text('OLD1'), findsNothing);
+    expect(find.textContaining('OLD1'), findsNothing);
+  }, variant: const TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.android}));
+
+  testWidgets('a rider who waits is shown with the number to check', (tester) async {
+    app.orders.orders = [testOrder('H8YE', status: OrderStatus.readyForPickup)];
+    app.riders.rider = rider(DeliveryStatus.enRouteToVendor);
+    await app.open(tester);
+    await openTab(tester, 'Prêtes 1');
+    expect(find.text('Seydou'), findsOneWidget);
+    expect(find.text('En route vers vous'), findsOneWidget);
+    expect(find.text('Vérifiez le numéro avec le livreur : H8YE.'), findsNothing);
+
+    app.riders.rider = rider(DeliveryStatus.arrivedAtVendor);
+    await tester.pump(orderRiderRefreshInterval);
+    await tester.pumpAndSettle();
+    expect(find.text('Attend dans votre restaurant'), findsOneWidget);
+    expect(find.text('Vérifiez le numéro avec le livreur : H8YE.'), findsOneWidget);
+  });
+
+  testWidgets('with nothing ready, the kitchen is one tap away', (tester) async {
+    app.orders.orders = [testOrder('K7PD', status: OrderStatus.preparing)];
+    await app.open(tester);
+    await openTab(tester, 'Prêtes 0');
+    await tester.tap(find.text('1 commande est en cuisine'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('K7PD'), findsOneWidget);
+  });
+
+  testWidgets('staff without access to money see no sales on the ready tab', (tester) async {
+    app.account.account = const VendorAccount(
+      staffId: 'fanta',
+      businessName: 'Chez Awa',
+      status: BusinessStatus.active,
+      permissions: {VendorPermission.orderRead, VendorPermission.orderUpdate},
+    );
+    app.orders.orders = [testOrder('T6QA', status: OrderStatus.delivered)];
+    await app.open(tester);
+    await openTab(tester, 'Prêtes 0');
+
+    expect(find.text('livrées'), findsOneWidget);
+    expect(find.text('ventes'), findsNothing);
+    expect(app.money.salesPeriods, isEmpty);
   });
 
   testWidgets('each empty tab says what will come', (tester) async {

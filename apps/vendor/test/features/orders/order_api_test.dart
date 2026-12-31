@@ -64,6 +64,39 @@ void main() {
     expect(order.expediteRequested, isFalse);
   });
 
+  test('the customer and where the order goes are read', () async {
+    server.nextResponse = {
+      ...orderJson(),
+      'customer': {'name': 'Awa Traoré', 'avatarUrl': 'https://img/awa.jpg'},
+      'delivery': {
+        'label': 'Maison',
+        'recipientName': 'Moussa Keïta',
+        'recipientPhone': '+22370000001',
+        'landmark': 'Près du pont',
+        'street': 'Rue 14',
+        'neighborhood': ' ',
+        'city': 'Bamako',
+        'buildingDetails': null,
+        'note': null,
+      },
+    };
+
+    final order = await ApiOrderRepository(server.client).fetch('o1');
+
+    expect(order.customer!.name, 'Awa Traoré');
+    expect(order.customer!.avatarUrl, 'https://img/awa.jpg');
+    expect(order.recipient.name, 'Moussa Keïta');
+    expect(order.recipient.phone, '+22370000001');
+    expect(order.recipient.label, 'Maison');
+    expect(order.recipient.address, 'Rue 14, Près du pont, Bamako');
+  });
+
+  test('an order keeps working when the customer deleted the account', () async {
+    server.nextResponse = {...orderJson(), 'customer': null};
+
+    expect((await ApiOrderRepository(server.client).fetch('o1')).customer, isNull);
+  });
+
   test('one order can be read alone', () async {
     server.nextResponse = orderJson(status: 'DELIVERED');
 

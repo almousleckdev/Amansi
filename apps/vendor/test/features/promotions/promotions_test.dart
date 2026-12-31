@@ -257,11 +257,7 @@ void main() {
   });
 
   testWidgets('the list follows the answer of Naddina while it is open', (tester) async {
-    app.offers.offers = [
-      testPromotion(
-        record: testRecord('midi', status: OfferStatus.pendingApproval),
-      ),
-    ];
+    app.offers.offers = [testPromotion(record: testRecord('midi', status: OfferStatus.pendingApproval))];
     await open(tester);
     expect(find.text('En attente de Naddina'), findsOneWidget);
 

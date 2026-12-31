@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 
+import '../cards/amansi_rider_picture.dart';
 import '../tokens/amansi_colors.dart';
 import 'heading_pointer_image.dart';
 import 'marker_picture.dart';
@@ -13,13 +14,12 @@ class MovingRiderMarker {
   static const pointerSize = 94.0;
   static const pixelRatio = 3.0;
   static const _clearlySideways = 0.26;
-  static const _picture = 'packages/amansi_design_system/assets/icons/rider_marker.png';
 
   final Uint8List facingRight;
   final Uint8List facingLeft;
   final Uint8List pointer;
 
-  static Future<MovingRiderMarker> load() async => render(await rootBundle.load(_picture));
+  static Future<MovingRiderMarker> load() async => render(await rootBundle.load(AmansiRiderPicture.asset));
 
   static Future<MovingRiderMarker> render(ByteData picture) async {
     final images = await Future.wait([

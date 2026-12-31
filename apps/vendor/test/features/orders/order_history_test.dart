@@ -18,6 +18,9 @@ void main() {
   }
 
   testWidgets('the history keeps only finished orders, and opens them', (tester) async {
+    tester.view.physicalSize = const Size(1170, 3600);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
     app.orders.orders = [
       testOrder('9XHB'),
       testOrder('T6QA', status: OrderStatus.delivered),

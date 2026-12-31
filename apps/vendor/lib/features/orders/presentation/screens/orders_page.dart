@@ -10,6 +10,8 @@ import '../../../../core/network/api_error_retry.dart';
 import '../../../../core/widgets/page_tabs.dart';
 import '../../../../core/widgets/page_title.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../notifications/presentation/open_notifications.dart';
+import '../../../notifications/presentation/providers/unread_count_provider.dart';
 import '../../../account/presentation/vendor_account_provider.dart';
 import '../../../restaurant/presentation/short_restaurant_name.dart';
 import '../../../restaurant/presentation/widgets/online_button.dart';
@@ -59,7 +61,12 @@ class _OrdersPageState extends ConsumerState<OrdersPage> with PeriodicRefresh {
           onChanged: (index) => setState(() => _tab = OrdersTab.values[index]),
         ),
         Expanded(
-          child: OrderBoardList(board: board, tab: _tab, onRefresh: _refresh),
+          child: OrderBoardList(
+            board: board,
+            tab: _tab,
+            onRefresh: _refresh,
+            onOpenKitchen: () => setState(() => _tab = OrdersTab.kitchen),
+          ),
         ),
       ],
     );
@@ -79,6 +86,11 @@ class _OrdersPageState extends ConsumerState<OrdersPage> with PeriodicRefresh {
         ),
         actions: [
           const OnlineButton(),
+          AmansiNotificationBell(
+            unreadCount: ref.watch(unreadCountProvider).valueOrNull ?? 0,
+            tooltip: l10n.notificationsTitle,
+            onPressed: () => openNotifications(context),
+          ),
           AmansiIconButton(icon: AmansiIcons.history, tooltip: l10n.historyTitle, onPressed: _openHistory),
         ],
       ),

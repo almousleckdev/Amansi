@@ -1070,5 +1070,35 @@
   "closeRestaurantBlockedByBookings": "You can't close the restaurant while bookings are pending or accepted. Resolve them first, then try again.",
   "deleteUnregisteredAccountExplanation": "Your phone number is permanently erased and what you entered for the registration is lost. You can register again later.",
   "accountDeletedMessage": "Your account is deleted.",
-  "accountAlreadyRegisteredMessage": "This number already has a restaurant. Sign in to manage your account."
+  "accountAlreadyRegisteredMessage": "This number already has a restaurant. Sign in to manage your account.",
+  "unknownCustomer": "Customer",
+  "orderForRecipient": "For {name}",
+  "@orderForRecipient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryAddressLabel": "Delivery address",
+  "dishCount": "{count, plural, one{1 dish} other{{count} dishes}}",
+  "@dishCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stillInKitchen": "{count, plural, one{1 order is in the kitchen} other{{count} orders are in the kitchen}}",
+  "@stillInKitchen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayTitle": "Today",
+  "deliveredCaption": "delivered",
+  "salesCaption": "sales",
+  "averagePreparationCaption": "cooking time"
 }

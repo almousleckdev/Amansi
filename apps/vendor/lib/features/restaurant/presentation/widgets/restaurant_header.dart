@@ -1,12 +1,12 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/session/session_controller.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../account/data/vendor_account.dart';
 import '../../../account/data/vendor_permission.dart';
-import '../../../notifications/presentation/open_notifications.dart';
-import '../../../notifications/presentation/providers/unread_count_provider.dart';
 import '../../data/restaurant_location.dart';
 import '../providers/current_location_provider.dart';
 import '../providers/locations_provider.dart';
@@ -31,7 +31,6 @@ class RestaurantHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
     final locations = ref.watch(locationsProvider).valueOrNull ?? const <RestaurantLocation>[];
     final location = ref.watch(currentLocationProvider);
     final hasChoice = locations.length > 1;
@@ -84,11 +83,7 @@ class RestaurantHeader extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(width: AmansiSpacing.s),
-                  AmansiNotificationBell(
-                    unreadCount: ref.watch(unreadCountProvider).valueOrNull ?? 0,
-                    tooltip: l10n.notificationsTitle,
-                    onPressed: () => openNotifications(context),
-                  ),
+                  SignOutIconButton(onSignOut: ref.read(sessionProvider.notifier).signOut),
                 ],
               ),
               if (account.can(VendorPermission.financeRead)) ...[

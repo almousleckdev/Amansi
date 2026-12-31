@@ -2256,4 +2256,49 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get accountAlreadyRegisteredMessage =>
       'Ce numéro a déjà un restaurant. Connectez-vous pour gérer votre compte.';
+
+  @override
+  String get unknownCustomer => 'Client';
+
+  @override
+  String orderForRecipient(String name) {
+    return 'Pour $name';
+  }
+
+  @override
+  String get deliveryAddressLabel => 'Adresse de livraison';
+
+  @override
+  String dishCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plats',
+      one: '1 plat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stillInKitchen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count commandes sont en cuisine',
+      one: '1 commande est en cuisine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get todayTitle => 'Aujourd\'hui';
+
+  @override
+  String get deliveredCaption => 'livrées';
+
+  @override
+  String get salesCaption => 'ventes';
+
+  @override
+  String get averagePreparationCaption => 'préparation';
 }

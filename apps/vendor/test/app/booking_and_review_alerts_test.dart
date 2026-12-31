@@ -74,8 +74,6 @@ void main() {
       ),
     ];
     await app.open(tester);
-    await tester.tap(find.text('Restaurant'));
-    await tester.pumpAndSettle();
     await tester.tap(find.byType(AmansiNotificationBell));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Nouvel avis'));

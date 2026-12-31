@@ -992,10 +992,18 @@ Vendor app orders (2026-12-29, in the working tree, no backend change; needs the
 
 - `apps/vendor` lists, accepts, refuses, prepares, marks ready and cancels orders through the existing `/api/v1/vendor/orders`. Every rule stays on the server: a status that has changed answers 409, and the app then reloads the order and says so. Buttons follow the `ORDER_UPDATE` permission of `staff/me`.
 - Open orders are read every 5 seconds while the app is in front, all pages, with a 20-second limit. When reading fails, the last orders stay visible under a red notice, so a restaurant does not take an old list for a quiet evening. An older list that arrives after an answer is dropped (`OrderBoardController`).
-- The app does not show the customer's name, phone number or address. Losing the session or a suspension closes any open order page.
+- Since 2026-12-31 the app shows the customer's name, picture and delivery address on an order; see "Customer details on restaurant orders" below. Losing the session or a suspension closes any open order page.
 - Money, clock, countdown and periodic refresh moved from `apps/user` and `apps/rider` to `packages/shared_kernel`; the reason sheet and the empty state moved to the design system. The rider app still prints the currency code (`formatWithCode`).
 - Checks run: `flutter test` in `apps/vendor` 83, `apps/user` 1062, `apps/rider` 419, `packages/design_system` 368, `packages/shared_kernel` 12, all passed; `flutter analyze` clean in the five. The totals of `apps/user` and `apps/rider` fell because their money and countdown tests moved to `packages/shared_kernel`. Not checked: a build, a real phone, a real order against a server, a real refund, CI.
 - `.github/workflows/flutter.yml` runs `apps/vendor` and every shared package since 2026-12-30 (not yet run on GitHub).
+
+Customer details on restaurant orders (2026-12-31, in the working tree, no backend change; needs the Project Owner's review because it shows personal data; related: PRIV-101):
+
+- `apps/vendor` shows the name, picture, address and, while the order is open, message and call buttons (`OrderCustomerCard`). The server already sent this data to the restaurant. The phone number itself is not displayed; calling opens the phone's own dialer, which does show it. It is not offered once the order is closed.
+- An order whose customer deleted the account shows no name.
+- Sales on the Ready tab come from the existing sales endpoint and are asked only with `FINANCE_READ`; a test covers staff without it.
+- Remaining: the server still sends the recipient's phone for closed orders, so hiding it there is display only.
+- Checks run: `flutter test` in `apps/vendor` 435, `packages/design_system` 387, `packages/sign_in` 26, all passed, `flutter analyze` clean. Not checked: a build, a real phone, CI.
 
 New orders ring at the restaurant (2026-12-29, in the working tree; related: NOTIF-001, which stays open):
 
