@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { toast } from "sonner";
 import { CampaignsPage } from "./campaigns-page";
 import { CouponsPage } from "./coupons-page";
 import { PromotionsPage } from "./promotions-page";
@@ -38,6 +39,7 @@ const base = {
   validUntil: "2026-10-31T00:00:00Z",
   status: "ACTIVE",
   rejectionReason: null,
+  pausedByPlatform: false,
   uses: 4,
   amountGiven: 4000,
   createdAt: "2026-09-30T00:00:00Z",
@@ -143,6 +145,28 @@ describe("PromotionsPage", () => {
     expect(screen.getByRole("button", { name: "Resume" })).toBeInTheDocument();
   });
 
+  it("says that a changed promotion went back to Naddina when it is resumed", async () => {
+    mockList([promotion({ status: "PAUSED" })]);
+    const lists = fetchMock.getMockImplementation();
+    fetchMock.mockImplementation(async (path, options) =>
+      String(path).endsWith("/resume") ? { status: "PENDING_APPROVAL" } : lists?.(path, options),
+    );
+    renderWith(<PromotionsPage />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Resume" }));
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Sent to Naddina for approval."));
+  });
+
+  it("explains a promotion paused by Naddina and does not offer to resume it", async () => {
+    mockList([promotion({ status: "PAUSED", pausedByPlatform: true })]);
+    renderWith(<PromotionsPage />);
+
+    expect(await screen.findByText("Naddina paused it. Contact us to put it back.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Resume" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Edit" })).toBeInTheDocument();
+  });
+
   it("creates a draft for some locations only and asks for at least one", async () => {
     mockList([]);
     renderWith(<PromotionsPage />);
@@ -191,6 +215,16 @@ describe("CouponsPage", () => {
       const call = fetchMock.mock.calls.find(([path, options]) => path === "/api/coupons" && (options as { method?: string })?.method === "POST");
       expect(call?.[1]).toMatchObject({ body: { code: "LUNCH5", target: "FOOD", kind: "FIXED", value: 500 } });
     });
+  });
+});
+
+describe("a coupon paused by Naddina", () => {
+  it("cannot be resumed by the restaurant", async () => {
+    mockList([coupon({ status: "PAUSED", pausedByPlatform: true })]);
+    renderWith(<CouponsPage />);
+
+    expect(await screen.findByText("Naddina paused it. Contact us to put it back.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Resume" })).not.toBeInTheDocument();
   });
 });
 

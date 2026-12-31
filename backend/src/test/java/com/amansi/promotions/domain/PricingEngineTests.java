@@ -176,7 +176,7 @@ class PricingEngineTests {
     @Test
     void aCouponIsRefusedWithThePreciseReason() {
         var paused = Offers.platformCoupon("PAUSED10", fixed(DiscountTarget.FOOD, 100));
-        paused.pause(NOW);
+        paused.pause(PromotionOwner.PLATFORM, NOW);
         var future = Offers.withDetails(new CouponDetails("FUTURE10", null, null, fixed(DiscountTarget.FOOD, 100), Funding.platform(),
             new OfferWindow(NOW.plusSeconds(60), NOW.plus(Duration.ofDays(1))), null, null));
         var expired = Offers.withDetails(new CouponDetails("OLDCODE10", null, null, fixed(DiscountTarget.FOOD, 100), Funding.platform(),
@@ -248,7 +248,7 @@ class PricingEngineTests {
     @Test
     void aPausedOrEndedPromotionNeverApplies() {
         var paused = Offers.vendorPromotion(fixed(DiscountTarget.FOOD, 500));
-        paused.pause(NOW);
+        paused.pause(PromotionOwner.PLATFORM, NOW);
         var ended = Offers.vendorPromotion(fixed(DiscountTarget.FOOD, 500));
         ended.end(NOW);
 

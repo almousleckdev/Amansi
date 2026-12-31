@@ -53,12 +53,12 @@ final class Offers {
 
     static Promotion consentedPromotion(PromotionDetails details) {
         return Promotion.restore(
-            UUID.randomUUID(), PromotionOwner.PLATFORM, null, ADMIN, NOW, OfferLifecycle.restore(OfferStatus.ACTIVE, ADMIN, NOW, null), details, NOW);
+            UUID.randomUUID(), PromotionOwner.PLATFORM, null, ADMIN, NOW, OfferLifecycle.restore(OfferStatus.ACTIVE, ADMIN, NOW, null, false), details, NOW);
     }
 
     static Coupon consentedCoupon(CouponDetails details) {
         return Coupon.restore(
-            UUID.randomUUID(), CouponSource.MANUAL, PromotionOwner.PLATFORM, null, ADMIN, NOW, OfferLifecycle.restore(OfferStatus.ACTIVE, ADMIN, NOW, null), details, NOW);
+            UUID.randomUUID(), CouponSource.MANUAL, PromotionOwner.PLATFORM, null, ADMIN, NOW, OfferLifecycle.restore(OfferStatus.ACTIVE, ADMIN, NOW, null, false), details, NOW);
     }
 
     static CouponDetails couponDetails(String code, DiscountTerms terms, Funding funding) {

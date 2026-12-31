@@ -48,6 +48,7 @@ class PromotionControllerIntegrationTests extends PostgresRedisIntegrationTest {
     private static final String ADMIN_PROMOTIONS = "/api/v1/admin/promotions";
     private static final String ADMIN_COUPONS = "/api/v1/admin/coupons";
     private static final String VENDOR_PROMOTIONS = "/api/v1/vendor/promotions";
+    private static final String VENDOR_COUPONS = "/api/v1/vendor/coupons";
 
     @Autowired
     MockMvc mockMvc;
@@ -363,5 +364,100 @@ class PromotionControllerIntegrationTests extends PostgresRedisIntegrationTest {
         org.assertj.core.api.Assertions.assertThat(codesAt.get(otherLocation.toString())).containsExactly("EVERYONE5");
         org.assertj.core.api.Assertions.assertThat(promotionsAt.get(location.toString())).isEqualTo(1);
         org.assertj.core.api.Assertions.assertThat(promotionsAt.get(otherLocation.toString())).isZero();
+    }
+
+    private void change(String path, Object body) throws Exception {
+        mockMvc.perform(put(path).header("Authorization", owner)
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body)))
+            .andExpect(status().isOk());
+    }
+
+    private void resumeExpecting(String path, String token, String expectedStatus) throws Exception {
+        mockMvc.perform(post(path + "/resume").header("Authorization", token))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.status").value(expectedStatus));
+    }
+
+    private Map<String, Object> couponOf(long percentage) {
+        var body = coupon("LUNCH10", true);
+        body.put("kind", "PERCENTAGE");
+        body.put("value", percentage);
+        body.put("usageLimitPerCustomer", 1);
+        return body;
+    }
+
+    @Test
+    void aPausedPromotionMadeMoreGenerousNeedsApprovalBeforeItIsLiveAgain() throws Exception {
+        var id = create(VENDOR_PROMOTIONS, owner, promotion("Lunch", "PERCENTAGE", 1_000));
+        var path = VENDOR_PROMOTIONS + "/" + id;
+        act(path + "/submit", owner, 200);
+        act(path + "/pause", owner, 200);
+        change(path, promotion("Lunch", "PERCENTAGE", 9_000));
+
+        resumeExpecting(path, owner, "PENDING_APPROVAL");
+        mockMvc.perform(get("/api/v1/customer/promotions/active").param("locationId", location.toString()).header("Authorization", customer))
+            .andExpect(jsonPath("$", hasSize(0)));
+
+        act(ADMIN_PROMOTIONS + "/" + id + "/approve", manager, 200);
+        act(path + "/pause", owner, 200);
+        resumeExpecting(path, owner, "ACTIVE");
+    }
+
+    @Test
+    void aPausedCouponMadeMoreGenerousNeedsApprovalBeforeItIsLiveAgain() throws Exception {
+        var id = create(VENDOR_COUPONS, owner, couponOf(1_000));
+        var path = VENDOR_COUPONS + "/" + id;
+        act(path + "/submit", owner, 200);
+        act(path + "/pause", owner, 200);
+        change(path, couponOf(9_000));
+
+        resumeExpecting(path, owner, "PENDING_APPROVAL");
+
+        act(ADMIN_COUPONS + "/" + id + "/approve", manager, 200);
+        act(path + "/pause", owner, 200);
+        resumeExpecting(path, owner, "ACTIVE");
+    }
+
+    @Test
+    void anApprovedPromotionChangedWhilePausedIsReviewedAgainEvenWhenAnAdminResumesIt() throws Exception {
+        var id = create(VENDOR_PROMOTIONS, owner, promotion("Half price", "PERCENTAGE", 5_000));
+        var path = VENDOR_PROMOTIONS + "/" + id;
+        act(path + "/submit", owner, 200);
+        act(ADMIN_PROMOTIONS + "/" + id + "/approve", manager, 200);
+        act(path + "/pause", owner, 200);
+        change(path, promotion("Half price", "PERCENTAGE", 9_000));
+
+        resumeExpecting(ADMIN_PROMOTIONS + "/" + id, manager, "PENDING_APPROVAL");
+    }
+
+    @Test
+    void aPromotionPausedByAnAdminIsOnlyResumedByAnAdmin() throws Exception {
+        var id = create(VENDOR_PROMOTIONS, owner, promotion("Lunch", "PERCENTAGE", 1_000));
+        var path = VENDOR_PROMOTIONS + "/" + id;
+        act(path + "/submit", owner, 200);
+        act(ADMIN_PROMOTIONS + "/" + id + "/pause", manager, 200);
+
+        mockMvc.perform(post(path + "/resume").header("Authorization", owner))
+            .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("OFFER_PAUSED_BY_PLATFORM"));
+        mockMvc.perform(get(VENDOR_PROMOTIONS).header("Authorization", owner))
+            .andExpect(jsonPath("$.items[0].pausedByPlatform").value(true));
+
+        resumeExpecting(ADMIN_PROMOTIONS + "/" + id, manager, "ACTIVE");
+        act(path + "/pause", owner, 200);
+        resumeExpecting(path, owner, "ACTIVE");
+    }
+
+    @Test
+    void aCouponPausedByAnAdminIsOnlyResumedByAnAdmin() throws Exception {
+        var id = create(VENDOR_COUPONS, owner, couponOf(1_000));
+        var path = VENDOR_COUPONS + "/" + id;
+        act(path + "/submit", owner, 200);
+        act(ADMIN_COUPONS + "/" + id + "/pause", manager, 200);
+
+        mockMvc.perform(post(path + "/resume").header("Authorization", owner))
+            .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("OFFER_PAUSED_BY_PLATFORM"));
+        mockMvc.perform(get(VENDOR_COUPONS).header("Authorization", owner))
+            .andExpect(jsonPath("$.items[0].pausedByPlatform").value(true));
+
+        resumeExpecting(ADMIN_COUPONS + "/" + id, manager, "ACTIVE");
     }
 }

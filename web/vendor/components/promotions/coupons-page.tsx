@@ -18,7 +18,7 @@ import { CouponFormDialog } from "@/components/promotions/coupon-form-dialog";
 import { OfferActions } from "@/components/promotions/offer-actions";
 import { OfferStatusBadge } from "@/components/promotions/offer-status-badge";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { OFFERS_PAGE_SIZE, OFFER_STATUS_OPTIONS, describeDiscount, describeWindow, formatFcfa } from "@/lib/promotions/presentation";
+import { OFFERS_PAGE_SIZE, OFFER_STATUS_OPTIONS, describeDiscount, describeWindow, formatFcfa, offerActionMessage } from "@/lib/promotions/presentation";
 import { COUPONS_KEY, actOnOffer, fetchCoupons } from "@/lib/promotions/queries";
 import type { Coupon } from "@/lib/promotions/coupon";
 import type { OfferStatus } from "@/lib/promotions/offer-status";
@@ -43,8 +43,8 @@ export function CouponsPage() {
 
   const act = useMutation({
     mutationFn: ({ id, action }: { id: string; action: string }) => actOnOffer("coupons", id, action),
-    onSuccess: async () => {
-      toast.success("Done.");
+    onSuccess: async (offer) => {
+      toast.success(offerActionMessage(offer.status));
       await queryClient.invalidateQueries({ queryKey: COUPONS_KEY });
     },
     onError: (failure) => toast.error(failure instanceof ApiError ? failure.message : "That did not work."),
@@ -115,7 +115,11 @@ export function CouponsPage() {
               {coupon.rejectionReason ? (
                 <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm">Naddina refused it: {coupon.rejectionReason}</p>
               ) : null}
+              {coupon.pausedByPlatform ? (
+                <p className="rounded-xl border bg-muted p-3 text-sm">Naddina paused it. Contact us to put it back.</p>
+              ) : null}
               <OfferActions
+                pausedByPlatform={coupon.pausedByPlatform}
                 status={coupon.status}
                 canManage={can("PROMOTION_MANAGE")}
                 onAct={(action) => act.mutate({ id: coupon.id, action })}

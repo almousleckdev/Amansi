@@ -18,7 +18,7 @@ import { OfferActions } from "@/components/promotions/offer-actions";
 import { OfferStatusBadge } from "@/components/promotions/offer-status-badge";
 import { PromotionFormDialog } from "@/components/promotions/promotion-form-dialog";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { OFFERS_PAGE_SIZE, OFFER_STATUS_OPTIONS, describeDiscount, describeWindow, formatFcfa } from "@/lib/promotions/presentation";
+import { OFFERS_PAGE_SIZE, OFFER_STATUS_OPTIONS, describeDiscount, describeWindow, formatFcfa, offerActionMessage } from "@/lib/promotions/presentation";
 import { PROMOTIONS_KEY, actOnOffer, fetchPromotions } from "@/lib/promotions/queries";
 import type { OfferStatus } from "@/lib/promotions/offer-status";
 import type { Promotion } from "@/lib/promotions/promotion";
@@ -43,8 +43,8 @@ export function PromotionsPage() {
 
   const act = useMutation({
     mutationFn: ({ id, action }: { id: string; action: string }) => actOnOffer("promotions", id, action),
-    onSuccess: async () => {
-      toast.success("Done.");
+    onSuccess: async (offer) => {
+      toast.success(offerActionMessage(offer.status));
       await queryClient.invalidateQueries({ queryKey: PROMOTIONS_KEY });
     },
     onError: (failure) => toast.error(failure instanceof ApiError ? failure.message : "That did not work."),
@@ -117,7 +117,11 @@ export function PromotionsPage() {
               {promotion.rejectionReason ? (
                 <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm">Naddina refused it: {promotion.rejectionReason}</p>
               ) : null}
+              {promotion.pausedByPlatform ? (
+                <p className="rounded-xl border bg-muted p-3 text-sm">Naddina paused it. Contact us to put it back.</p>
+              ) : null}
               <OfferActions
+                pausedByPlatform={promotion.pausedByPlatform}
                 status={promotion.status}
                 canManage={can("PROMOTION_MANAGE")}
                 onAct={(action) => act.mutate({ id: promotion.id, action })}

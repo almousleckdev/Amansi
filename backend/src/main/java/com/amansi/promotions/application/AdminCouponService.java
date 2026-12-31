@@ -6,6 +6,7 @@ import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platformadmin.application.AdminActionAuditor;
 import com.amansi.platformadmin.application.RequiresPermission;
 import com.amansi.platformadmin.domain.Permission;
+import com.amansi.promotions.domain.ApprovalPolicy;
 import com.amansi.promotions.domain.CampaignRepository;
 import com.amansi.promotions.domain.Coupon;
 import com.amansi.promotions.domain.CouponDetails;
@@ -36,6 +37,7 @@ public class AdminCouponService {
     private final CouponRepository coupons;
     private final CampaignRepository campaigns;
     private final AdminActionAuditor auditor;
+    private final ApprovalPolicy approvalPolicy;
     private final TransactionTemplate transaction;
     private final ApplicationEventPublisher events;
     private final Clock clock;
@@ -43,10 +45,12 @@ public class AdminCouponService {
     public AdminCouponService(
             @Qualifier("adminCouponRepository") CouponRepository coupons,
             @Qualifier("adminCampaignRepository") CampaignRepository campaigns, AdminActionAuditor auditor,
+            ApprovalPolicy approvalPolicy,
             @Qualifier("adminTransactionTemplate") TransactionTemplate transaction, ApplicationEventPublisher events, Clock clock) {
         this.coupons = coupons;
         this.campaigns = campaigns;
         this.auditor = auditor;
+        this.approvalPolicy = approvalPolicy;
         this.transaction = transaction;
         this.events = events;
         this.clock = clock;
@@ -95,12 +99,12 @@ public class AdminCouponService {
 
     @RequiresPermission(Permission.PROMOTION_MANAGE)
     public Coupon pause(UUID id) {
-        return act(id, "COUPON_PAUSED", null, (coupon, now) -> coupon.pause(now));
+        return act(id, "COUPON_PAUSED", null, (coupon, now) -> coupon.pause(PromotionOwner.PLATFORM, now));
     }
 
     @RequiresPermission(Permission.PROMOTION_MANAGE)
     public Coupon resume(UUID id) {
-        return act(id, "COUPON_RESUMED", null, (coupon, now) -> coupon.resume(now));
+        return act(id, "COUPON_RESUMED", null, (coupon, now) -> coupon.resume(PromotionOwner.PLATFORM, approvalPolicy, now));
     }
 
     @RequiresPermission(Permission.PROMOTION_MANAGE)

@@ -49,10 +49,10 @@ class PromotionJdbcRepository implements PromotionRepository {
                 (id, owner, business_id, campaign_id, name, description, scope, audience, target, kind, value,
                  max_discount_minor_units, minimum_order_minor_units, funding, platform_share_basis_points, per_customer_limit,
                  total_usage_limit, total_budget_minor_units, valid_from, valid_until, priority, status, created_by, approved_by,
-                 approved_at, rejection_reason, created_at, updated_at)
+                 approved_at, rejection_reason, paused_by_platform, created_at, updated_at)
             values (:id, :owner, :businessId, :campaignId, :name, :description, :scope, :audience, :target, :kind, :value,
                     :maxDiscount, :minimumOrder, :funding, :share, :perCustomerLimit, :totalUsageLimit, :totalBudget, :validFrom,
-                    :validUntil, :priority, :status, :createdBy, :approvedBy, :approvedAt, :rejectionReason, :createdAt, :updatedAt)
+                    :validUntil, :priority, :status, :createdBy, :approvedBy, :approvedAt, :rejectionReason, :pausedByPlatform, :createdAt, :updatedAt)
             """, parameters(promotion).addValue("createdAt", OfferColumns.timestamp(promotion.createdAt())));
         replaceLocations(promotion.id(), details.locationIds());
     }
@@ -66,7 +66,7 @@ class PromotionJdbcRepository implements PromotionRepository {
                 minimum_order_minor_units = :minimumOrder, funding = :funding, platform_share_basis_points = :share,
                 per_customer_limit = :perCustomerLimit, total_usage_limit = :totalUsageLimit, total_budget_minor_units = :totalBudget,
                 valid_from = :validFrom, valid_until = :validUntil, priority = :priority, status = :status, approved_by = :approvedBy,
-                approved_at = :approvedAt, rejection_reason = :rejectionReason, updated_at = :updatedAt
+                approved_at = :approvedAt, rejection_reason = :rejectionReason, paused_by_platform = :pausedByPlatform, updated_at = :updatedAt
             where id = :id
             """, parameters(promotion)) == 1;
         if (updated) {
@@ -203,6 +203,7 @@ class PromotionJdbcRepository implements PromotionRepository {
             .addValue("approvedBy", lifecycle.approvedBy())
             .addValue("approvedAt", lifecycle.approvedAt() == null ? null : OfferColumns.timestamp(lifecycle.approvedAt()))
             .addValue("rejectionReason", lifecycle.rejectionReason())
+            .addValue("pausedByPlatform", lifecycle.isPausedByPlatform())
             .addValue("updatedAt", OfferColumns.timestamp(promotion.updatedAt()));
     }
 }

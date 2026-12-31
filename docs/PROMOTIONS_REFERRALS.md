@@ -326,6 +326,14 @@ amount above 5,000 XOF, no per-customer limit, or any `ITEMS`/`CATEGORIES` scope
 products. Below those thresholds the vendor promotion is `ACTIVE` immediately (still visible to
 admin, who can pause it). Thresholds are configuration.
 
+Confirmed by the Project Owner on 2026-12-31:
+
+- Resuming a paused offer or coupon applies the same limits. Above them it goes back to
+  `PENDING_APPROVAL`, whoever resumes it, unless an admin approved it and nothing in it changed since.
+- Any change to an approved offer of a restaurant withdraws its approval.
+- An offer paused by an admin (`paused_by_platform`, V104) can only be resumed by an admin
+  (`409 OFFER_PAUSED_BY_PLATFORM`). The restaurant may still edit or end it.
+
 ### 5.3 Customer
 
 Customers only call: validate/apply a coupon code at checkout, list their wallet of coupons, create

@@ -87,14 +87,14 @@ public class VendorCouponService {
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.PROMOTION_MANAGE)
     public Coupon pause(UUID id) {
-        return act(id, (coupon, now) -> coupon.pause(now));
+        return act(id, (coupon, now) -> coupon.pause(PromotionOwner.VENDOR, now));
     }
 
     @Transactional
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.PROMOTION_MANAGE)
     public Coupon resume(UUID id) {
-        return act(id, (coupon, now) -> coupon.resume(now));
+        return act(id, (coupon, now) -> coupon.resume(PromotionOwner.VENDOR, approvalPolicy, now));
     }
 
     @Transactional

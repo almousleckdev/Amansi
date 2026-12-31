@@ -16,20 +16,26 @@ public final class OfferLifecycle {
     private @Nullable UUID approvedBy;
     private @Nullable Instant approvedAt;
     private @Nullable String rejectionReason;
+    private boolean pausedByPlatform;
 
-    private OfferLifecycle(OfferStatus status, @Nullable UUID approvedBy, @Nullable Instant approvedAt, @Nullable String rejectionReason) {
+    private OfferLifecycle(
+            OfferStatus status, @Nullable UUID approvedBy, @Nullable Instant approvedAt, @Nullable String rejectionReason,
+            boolean pausedByPlatform) {
         this.status = status;
         this.approvedBy = approvedBy;
         this.approvedAt = approvedAt;
         this.rejectionReason = rejectionReason;
+        this.pausedByPlatform = pausedByPlatform;
     }
 
     public static OfferLifecycle draft() {
-        return new OfferLifecycle(OfferStatus.DRAFT, null, null, null);
+        return new OfferLifecycle(OfferStatus.DRAFT, null, null, null, false);
     }
 
-    public static OfferLifecycle restore(OfferStatus status, @Nullable UUID approvedBy, @Nullable Instant approvedAt, @Nullable String rejectionReason) {
-        return new OfferLifecycle(status, approvedBy, approvedAt, rejectionReason);
+    public static OfferLifecycle restore(
+            OfferStatus status, @Nullable UUID approvedBy, @Nullable Instant approvedAt, @Nullable String rejectionReason,
+            boolean pausedByPlatform) {
+        return new OfferLifecycle(status, approvedBy, approvedAt, rejectionReason, pausedByPlatform);
     }
 
     public OfferStatus status() {
@@ -46,6 +52,10 @@ public final class OfferLifecycle {
 
     public @Nullable String rejectionReason() {
         return rejectionReason;
+    }
+
+    public boolean isPausedByPlatform() {
+        return pausedByPlatform;
     }
 
     public boolean isEditable() {
@@ -92,14 +102,24 @@ public final class OfferLifecycle {
         rejectionReason = reason.trim();
     }
 
-    public void pause() {
-        requireStatus("paused", OfferStatus.ACTIVE);
-        status = OfferStatus.PAUSED;
+    public void withdrawApproval() {
+        approvedBy = null;
+        approvedAt = null;
     }
 
-    public void resume() {
+    public void pause(PromotionOwner by) {
+        requireStatus("paused", OfferStatus.ACTIVE);
+        status = OfferStatus.PAUSED;
+        pausedByPlatform = by == PromotionOwner.PLATFORM;
+    }
+
+    public void resume(PromotionOwner by, boolean needsApproval) {
         requireStatus("resumed", OfferStatus.PAUSED);
-        status = OfferStatus.ACTIVE;
+        if (pausedByPlatform && by != PromotionOwner.PLATFORM) {
+            throw new ConflictException("Naddina paused this offer, only Naddina can resume it", "OFFER_PAUSED_BY_PLATFORM", Map.of());
+        }
+        status = needsApproval && approvedBy == null ? OfferStatus.PENDING_APPROVAL : OfferStatus.ACTIVE;
+        pausedByPlatform = false;
     }
 
     public void end() {
@@ -107,6 +127,7 @@ public final class OfferLifecycle {
             throw invalid("this offer already ended");
         }
         status = OfferStatus.ENDED;
+        pausedByPlatform = false;
     }
 
     private void requireStatus(String action, OfferStatus... allowed) {

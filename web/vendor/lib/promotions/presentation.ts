@@ -58,3 +58,7 @@ export function offerStatusVariant(status: OfferStatus | CampaignStatus): "defau
   if (status === "PENDING_APPROVAL") return "outline";
   return "secondary";
 }
+
+export function offerActionMessage(status: OfferStatus | CampaignStatus): string {
+  return status === "PENDING_APPROVAL" ? "Sent to Naddina for approval." : "Done.";
+}

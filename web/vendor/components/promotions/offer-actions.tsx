@@ -3,12 +3,13 @@ import type { OfferStatus } from "@/lib/promotions/offer-status";
 
 type OfferActionsProps = {
   status: OfferStatus;
+  pausedByPlatform: boolean;
   canManage: boolean;
   onAct: (action: "submit" | "pause" | "resume" | "end") => void;
   onEdit: () => void;
 };
 
-export function OfferActions({ status, canManage, onAct, onEdit }: OfferActionsProps) {
+export function OfferActions({ status, pausedByPlatform, canManage, onAct, onEdit }: OfferActionsProps) {
   if (!canManage) return null;
   const editable = status === "DRAFT" || status === "PAUSED" || status === "REJECTED";
 
@@ -24,7 +25,7 @@ export function OfferActions({ status, canManage, onAct, onEdit }: OfferActionsP
           Pause
         </Button>
       ) : null}
-      {status === "PAUSED" ? (
+      {status === "PAUSED" && !pausedByPlatform ? (
         <Button size="sm" variant="outline" onClick={() => onAct("resume")}>
           Resume
         </Button>
