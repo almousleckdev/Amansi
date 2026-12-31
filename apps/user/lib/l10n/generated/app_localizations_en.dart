@@ -348,9 +348,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccountAction => 'Delete account';
 
   @override
-  String get deleteAccountConfirmTitle => 'Delete your account?';
-
-  @override
   String get deleteAccountConfirmContent =>
       'This permanently erases your account and personal data: your name, phone number, addresses, messages, saved restaurants and photos. Your past orders stay in anonymous form for accounting. This cannot be undone.';
 
@@ -361,13 +358,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteAccountBlockedOpenBookings =>
       'You can\'t delete your account while a table booking is pending or accepted. Cancel it first, then try again.';
-
-  @override
-  String get deleteAccountPasswordContent =>
-      'This permanently erases your account and personal data. Enter your password to confirm. This cannot be undone.';
-
-  @override
-  String get deleteAccountPasswordLabel => 'Password';
 
   @override
   String get errorPasswordConfirmationFailed =>
@@ -2581,4 +2571,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationAccountUnblockedBody => 'You can order again.';
+
+  @override
+  String get errorOrderAlreadyPlaced =>
+      'Your order is already recorded. Find it in your orders.';
 }

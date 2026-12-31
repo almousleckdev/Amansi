@@ -59,7 +59,8 @@ public class OrderController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public OrderResponse place(@Valid @RequestBody CheckoutRequest request) {
-        return respond(service.place(currentCustomerId(), request.toChoice(), request.codes(), request.requiredExpectedTotal()));
+        return respond(service.place(
+            currentCustomerId(), request.toChoice(), request.codes(), request.requiredExpectedTotal(), request.requestId()));
     }
 
     @GetMapping

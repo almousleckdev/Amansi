@@ -5,7 +5,6 @@ import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/account/ask_deletion_password.dart';
 import '../../../../core/network/api_error_localizer.dart';
 import '../../../../core/providers/app_links_provider.dart';
 import '../../../../core/session/session_controller.dart';
@@ -145,7 +144,7 @@ class ProfileScreen extends ConsumerWidget {
             ),
             AmansiMenuRow(
               icon: AmansiIcons.delete,
-              title: l10n.deleteAccountAction,
+              title: SignInStrings.of(context).deleteAccount,
               destructive: true,
               onTap: () => _deleteAccount(context, ref),
             ),

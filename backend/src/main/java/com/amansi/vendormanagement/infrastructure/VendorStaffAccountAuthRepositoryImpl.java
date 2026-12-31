@@ -56,6 +56,13 @@ class VendorStaffAccountAuthRepositoryImpl implements VendorStaffAccountAuthRepo
     }
 
     @Override
+    public Optional<VendorStaffAccount> findByIdForUpdate(UUID id) {
+        return adminJdbcTemplate.query(
+                "select * from vendormanagement.vendor_staff_account where id = ? for update", ROW_MAPPER, id)
+            .stream().findFirst();
+    }
+
+    @Override
     public Optional<VendorStaffAccount> findByPhoneNumber(PhoneNumber phoneNumber) {
         return adminJdbcTemplate.query(
                 "select * from vendormanagement.vendor_staff_account where phone_number = ? and not removed",

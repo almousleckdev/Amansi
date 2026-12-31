@@ -10,17 +10,22 @@ import 'dispatch_timing.dart';
 import 'presence_controller.dart';
 
 class CurrentDeliveryController extends AutoDisposeAsyncNotifier<DeliveryDto?> {
+  DeliveryDto? _completionUnanswered;
+
   @override
   Future<DeliveryDto?> build() async {
     final timer = Timer.periodic(DispatchTiming.deliveryRefresh, (_) => _refreshQuietly());
     ref.onDispose(timer.cancel);
-    return ref.read(dispatchRepositoryProvider).currentDelivery();
+    return _current();
   }
+
+  Future<DeliveryDto?> _current() async =>
+      await ref.read(dispatchRepositoryProvider).currentDelivery() ?? _completionUnanswered;
 
   Future<void> _refreshQuietly() async {
     if (state.valueOrNull == null) return;
     try {
-      state = AsyncData(await ref.read(dispatchRepositoryProvider).currentDelivery());
+      state = AsyncData(await _current());
     } on ApiException {
       return;
     }
@@ -42,11 +47,21 @@ class CurrentDeliveryController extends AutoDisposeAsyncNotifier<DeliveryDto?> {
 
   Future<DeliveryDto> _finish(Future<DeliveryDto> Function(String deliveryId) send) async {
     final delivery = state.requireValue!;
-    final completed = await _refreshingOnConflict(() => send(delivery.id));
+    final completed = await _rememberingIfUnanswered(delivery, () => _refreshingOnConflict(() => send(delivery.id)));
     state = const AsyncData(null);
     ref.invalidate(daySummaryProvider);
     await ref.read(presenceProvider.notifier).refresh();
     return completed;
+  }
+
+  Future<DeliveryDto> _rememberingIfUnanswered(DeliveryDto delivery, Future<DeliveryDto> Function() finish) async {
+    _completionUnanswered = null;
+    try {
+      return await finish();
+    } on ApiException catch (error) {
+      if (error.kind == ApiErrorKind.network) _completionUnanswered = delivery;
+      rethrow;
+    }
   }
 
   Future<void> release(String reason) async {
@@ -61,7 +76,7 @@ class CurrentDeliveryController extends AutoDisposeAsyncNotifier<DeliveryDto?> {
       return await action();
     } on ApiException catch (error) {
       if (error.kind == ApiErrorKind.conflict && error.code == 'DELIVERY_STATE_CONFLICT') {
-        state = AsyncData(await ref.read(dispatchRepositoryProvider).currentDelivery());
+        state = AsyncData(await _current());
       }
       rethrow;
     }

@@ -151,6 +151,15 @@ The rules are those of the web panel. The server calculates every discount and d
 - **Actions.** Pause, resume and end. Ending asks for confirmation because it is final. A refusal shows its reason.
 - **Paused by Naddina.** The restaurant cannot resume it. The screen says so and opens Amansi Support.
 
+## Deleting the account
+
+Rules in `docs/ACCOUNT_DELETION.md`. The button is in the settings and on the waiting, refused and suspended screens, and asks for the password.
+
+- **Owner.** The app says that the restaurant closes and that every team account is deleted. Refused while an order or a booking is open, with the reason.
+- **Manager and staff.** Only their own account is deleted.
+- **No restaurant yet.** The button is on the "Aucun restaurant" screen and at the end of the registration form, with a confirmation and no password (`2026-12-31-unregistered-restaurant-account-deletion-design.md`). This part has its own server call.
+- The button and the password dialog are shared with the customer and rider apps (`packages/sign_in`).
+
 ## Not included
 
 - Creating, renaming or ordering menu sections, and suggesting a category for dishes: still on the web.

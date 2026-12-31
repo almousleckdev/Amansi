@@ -7,7 +7,6 @@ import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../app/session_gate.dart';
-import '../../../../../core/account/ask_deletion_password.dart';
 import '../../../../../core/network/api_error_localizer.dart';
 import '../../../../../core/providers/app_resume_provider.dart';
 import '../../../../../core/providers/network_providers.dart';
@@ -97,9 +96,7 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> {
     );
   }
 
-  Future<void> _deleteAccount() async {
-    final password = await askDeletionPassword(context);
-    if (password == null || !mounted) return;
+  Future<void> _deleteAccount(String password) async {
     final token = ref.read(riderOnboardingProvider).onboardingToken;
     if (token == null) return;
     try {
@@ -133,12 +130,7 @@ class _WaitingApprovalStepState extends ConsumerState<WaitingApprovalStep> {
       else if (!_decided.contains(onboarding.accountStatus))
         AmansiButton(label: l10n.onbCheckStatusAction, loading: _checking, onPressed: () => _refresh(asked: true)),
       SignOutButton(onSignOut: _leave),
-      AmansiButton(
-        label: l10n.deleteAccountAction,
-        secondary: true,
-        foregroundColor: AmansiColors.danger,
-        onPressed: _deleteAccount,
-      ),
+      DeleteAccountButton(onDelete: _deleteAccount),
     ];
   }
 

@@ -11,6 +11,7 @@ import com.amansi.testsupport.RecordingPushSenderConfiguration;
 import com.amansi.testsupport.SentPush;
 import com.amansi.testsupport.SharedContainers;
 import com.amansi.testsupport.StorefrontSeed;
+import com.amansi.testsupport.VendorRegistrationSteps;
 import com.amansi.vendormanagement.application.VendorApplicationReviewService;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,7 +22,6 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.MediaType;
-import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -33,7 +33,6 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -54,47 +53,18 @@ class VendorRegistrationDeviceIntegrationTests extends PostgresRedisIntegrationT
     @Autowired VendorApplicationReviewService applications;
     @Autowired RecordingPushSender pushes;
 
+    private VendorRegistrationSteps registration;
+
     @BeforeEach
     void setUp() {
         SharedContainers.flushRedis();
         pushes.reset();
         new StorefrontSeed(postgres.getJdbcUrl()).reset();
-    }
-
-    private ResultActions postJson(String path, String body) throws Exception {
-        return mockMvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(body));
-    }
-
-    private String onboardingToken() throws Exception {
-        postJson("/api/v1/vendor/auth/otp/request", "{\"phoneNumber\":\"%s\"}".formatted(PHONE_NUMBER))
-            .andExpect(status().is2xxSuccessful());
-        var code = redisTemplate.<String, String>opsForHash().get("otp:VENDOR_STAFF_PHONE_AUTH:" + PHONE_NUMBER, "code");
-        var answer = postJson("/api/v1/vendor/auth/otp/verify",
-            "{\"phoneNumber\":\"%s\",\"code\":\"%s\",\"device\":\"PHONE\"}".formatted(PHONE_NUMBER, code))
-            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        return JsonPath.read(answer, "$.onboardingToken");
-    }
-
-    private static MockMultipartFile picture(String name) {
-        return new MockMultipartFile(name, name + ".jpg", "image/jpeg", new byte[] {1, 2, 3});
+        registration = new VendorRegistrationSteps(mockMvc, redisTemplate, categories);
     }
 
     private ResultActions register(String device) throws Exception {
-        var request = multipart("/api/v1/vendor/registration")
-            .file(picture("certificate")).file(picture("ownerIdFront")).file(picture("ownerIdBack"))
-            .param("password", PASSWORD)
-            .param("legalName", "Chez Awa SARL")
-            .param("displayName", "Chez Awa")
-            .param("businessPhoneNumber", PHONE_NUMBER)
-            .param("businessEmail", "awa@example.com")
-            .param("businessType", "RESTAURANT")
-            .param("ownerFullName", "Awa Traore")
-            .param("ownerIdDocumentType", "NATIONAL_ID")
-            .param("primaryCategoryId", categories.activeTopLevel().getFirst().id().toString());
-        if (device != null) {
-            request.param("device", device);
-        }
-        return mockMvc.perform(request.header("Authorization", "Bearer " + onboardingToken()));
+        return registration.register(registration.limitedAccess(PHONE_NUMBER), PHONE_NUMBER, PASSWORD, device);
     }
 
     private String registered(String device) throws Exception {
@@ -102,7 +72,7 @@ class VendorRegistrationDeviceIntegrationTests extends PostgresRedisIntegrationT
     }
 
     private String signIn(String device) throws Exception {
-        return postJson("/api/v1/vendor/auth/password/login",
+        return registration.postJson("/api/v1/vendor/auth/password/login",
             "{\"phoneNumber\":\"%s\",\"password\":\"%s\",\"device\":\"%s\"}".formatted(PHONE_NUMBER, PASSWORD, device))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
     }

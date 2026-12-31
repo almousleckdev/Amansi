@@ -107,12 +107,9 @@
   "emailFieldHint": "you@example.com",
   "changeAvatarAction": "Change photo",
   "deleteAccountAction": "Delete account",
-  "deleteAccountConfirmTitle": "Delete your account?",
   "deleteAccountConfirmContent": "This permanently erases your account and personal data: your name, phone number, addresses, messages, saved restaurants and photos. Your past orders stay in anonymous form for accounting. This cannot be undone.",
   "deleteAccountBlockedActiveOrders": "You can't delete your account while an order is still in progress. Wait until it is delivered or cancelled, then try again.",
   "deleteAccountBlockedOpenBookings": "You can't delete your account while a table booking is pending or accepted. Cancel it first, then try again.",
-  "deleteAccountPasswordContent": "This permanently erases your account and personal data. Enter your password to confirm. This cannot be undone.",
-  "deleteAccountPasswordLabel": "Password",
   "errorPasswordConfirmationFailed": "The password is incorrect. Your account was not deleted.",
   "signInOrCreateAccount": "Sign in or create an account",
   "guestOrdersTitle": "Your orders will appear here",
@@ -1109,5 +1106,6 @@
   },
   "notificationAccountBlockedTitle": "Account blocked",
   "notificationAccountUnblockedTitle": "Account unblocked",
-  "notificationAccountUnblockedBody": "You can order again."
+  "notificationAccountUnblockedBody": "You can order again.",
+  "errorOrderAlreadyPlaced": "Your order is already recorded. Find it in your orders."
 }

@@ -1,6 +1,7 @@
 package com.amansi.cartordering.domain;
 
 import com.amansi.platform.api.ConflictException;
+import com.amansi.sharedkernel.Money;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
@@ -177,6 +178,10 @@ public class Order {
         this.acceptedAt = now;
         this.preparationMinutes = preparationMinutes;
         this.updatedAt = now;
+    }
+
+    public boolean isFor(DeliveryAddress requestedDelivery, Money requestedTotal) {
+        return delivery.equals(requestedDelivery) && quote.total().equals(requestedTotal);
     }
 
     public void requestExpedite(Instant now) {

@@ -145,7 +145,8 @@ The client creates one identifier per action and repeats it on every retry. The 
 row it creates, in the same transaction, unique per owner of the action, and answers a repeated request
 with the stored result. The same identifier with different content is refused with
 `REQUEST_ALREADY_USED`. Provider calls keep their own keys (Stripe). Built for chat messages, calls,
-subscription payments and rider withdrawals; order placement is approved and not built.
+subscription payments, rider withdrawals and order placement. A rider's delivery steps need no
+identifier: the delivery itself says what was done, and a repeated step returns it unchanged.
 
 ### 5.3 Authorization
 

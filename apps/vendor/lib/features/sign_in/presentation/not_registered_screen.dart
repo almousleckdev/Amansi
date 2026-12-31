@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 import '../../registration/presentation/restaurant_application_screen.dart';
+import '../../registration/presentation/widgets/delete_unregistered_account_button.dart';
 
 class NotRegisteredScreen extends StatelessWidget {
   const NotRegisteredScreen({super.key, required this.phoneNumber, required this.onboardingToken});
@@ -27,6 +28,8 @@ class NotRegisteredScreen extends StatelessWidget {
         ),
         const SizedBox(height: AmansiSpacing.s),
         AmansiButton(label: l10n.otherNumberAction, secondary: true, onPressed: () => Navigator.of(context).maybePop()),
+        const SizedBox(height: AmansiSpacing.s),
+        DeleteUnregisteredAccountButton(onboardingToken: onboardingToken),
       ],
     );
   }

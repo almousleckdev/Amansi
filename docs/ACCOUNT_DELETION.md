@@ -1,6 +1,6 @@
 # Account deletion and personal data erasure
 
-Confirmed by the Project Owner (2026-10-10). Customers, riders and restaurant staff can delete their own account from the customer app, the rider app and the vendor panel. Deletion erases personal data and keeps anonymous money records.
+Confirmed by the Project Owner (2026-10-10). Customers, riders and restaurant staff can delete their own account from the customer app, the rider app, the vendor panel and, since 2026-12-31, the restaurant app. Deletion erases personal data and keeps anonymous money records.
 
 ## Decisions
 
@@ -28,6 +28,7 @@ No module reads another module's tables: each listener lives in the module that 
 | Rider (approved) | `POST /api/v1/driver/account/delete` |
 | Rider (pending, rejected, onboarding token) | `POST /api/v1/driver/auth/account/delete` |
 | Restaurant staff | `POST /api/v1/vendor/staff/me/delete` (allowed whatever the business status) |
+| Restaurant account that never registered a restaurant (limited access) | `POST /api/v1/vendor/auth/account/delete`, restaurant app only; refused with `ACCOUNT_ALREADY_REGISTERED` once a restaurant is linked |
 
 ## Blockers
 

@@ -38,6 +38,7 @@ import static com.amansi.testsupport.DispatchScenario.ONE_KM_AWAY;
 import static com.amansi.testsupport.DispatchScenario.RESTAURANT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.awaitility.Awaitility.await;
 
 @SpringBootTest(properties = "amansi.dispatch.arrival-radius-meters=200")
 @ActiveProfiles("test")
@@ -183,5 +184,30 @@ class ArrivalGeofenceIntegrationTests extends PostgresRedisIntegrationTest {
 
         asAdmin(Permission.DELIVERY_READ);
         assertThat(arrivalProofs.proofOf(task.id())).isEmpty();
+    }
+
+    @Test
+    void aProofSentAgainKeepsTheFirstPhotoAndTheCompletedDelivery() {
+        leaveForTheCustomer();
+        arrivalProofs.completeWithProof(driverId, task.id(), task.deliveryCode(), photo());
+        asAdmin(Permission.DELIVERY_READ);
+        var recorded = arrivalProofs.proofOf(task.id()).orElseThrow();
+
+        var again = arrivalProofs.completeWithProof(driverId, task.id(), wrongCode(), photo());
+
+        assertThat(again).isEqualTo(CompletionResult.DELIVERED);
+        assertThat(arrivalProofs.proofOf(task.id())).contains(recorded);
+        await().untilAsserted(() -> assertThat(seed.earningCount(task.id())).isEqualTo(1));
+    }
+
+    @Test
+    void anArrivalSentAgainNeedsNoSecondLocationCheck() {
+        presence.reportLocation(driverId, fixes.at(RESTAURANT));
+        deliveries.advance(driverId, task.id(), DeliveryStatus.EN_ROUTE_TO_VENDOR);
+        presence.reportLocation(driverId, fixes.at(ONE_KM_AWAY));
+
+        var again = deliveries.advance(driverId, task.id(), DeliveryStatus.EN_ROUTE_TO_VENDOR);
+
+        assertThat(again.task().status()).isEqualTo(DeliveryStatus.ARRIVED_AT_VENDOR);
     }
 }

@@ -14,6 +14,7 @@ import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -54,7 +55,7 @@ public class OrderTransactions {
     @Transactional
     @CustomerScoped
     public Order place(UUID customerId, UUID cartId, Instant cartUpdatedAt, OrderDraft draft) {
-        return place(customerId, cartId, cartUpdatedAt, draft, new PricedOrder(List.of(), List.of(), List.of(), 0));
+        return place(customerId, cartId, cartUpdatedAt, draft, new PricedOrder(List.of(), List.of(), List.of(), 0), null);
     }
 
     @Transactional(readOnly = true)
@@ -65,7 +66,9 @@ public class OrderTransactions {
 
     @Transactional
     @CustomerScoped
-    public Order place(UUID customerId, UUID cartId, Instant cartUpdatedAt, OrderDraft draft, PricedOrder promotions) {
+    public Order place(
+            UUID customerId, UUID cartId, Instant cartUpdatedAt, OrderDraft draft, PricedOrder promotions,
+            @Nullable UUID requestId) {
         carts.lockCartsOf(customerId);
         var cart = carts.findActiveByCustomerId(customerId)
             .orElseThrow(() -> new DomainException("cannot place the order: EMPTY_CART"));
@@ -75,7 +78,7 @@ public class OrderTransactions {
         var now = clock.instant();
         for (int attempt = 0; attempt < MAX_REFERENCE_ATTEMPTS; attempt++) {
             var order = Order.place(draft, OrderReference.generate(random), now);
-            if (orders.insert(order)) {
+            if (orders.insert(order, requestId)) {
                 cart.markConverted(now);
                 carts.save(cart);
                 usage.reserve(order.id(), customerId, promotions);
@@ -153,6 +156,12 @@ public class OrderTransactions {
     @CustomerScoped
     public Optional<Order> find(UUID customerId, UUID orderId) {
         return orders.findByIdAndCustomerId(orderId, customerId);
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    @CustomerScoped
+    public Optional<Order> findByRequestId(UUID customerId, UUID requestId) {
+        return orders.findByRequestId(customerId, requestId);
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)

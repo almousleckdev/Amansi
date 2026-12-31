@@ -5,6 +5,7 @@ import com.amansi.cartordering.domain.OrderRepository;
 import com.amansi.cartordering.domain.OrderStatus;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
+import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -26,12 +27,12 @@ class OrderRepositoryImpl implements OrderRepository {
     }
 
     @Override
-    public boolean insert(Order order) {
+    public boolean insert(Order order, @Nullable UUID requestId) {
         var quote = order.quote();
         var delivery = order.delivery();
         var inserted = jdbc.update("""
-            insert into cartordering.orders (%s)
-            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            insert into cartordering.orders (%s, request_id)
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             on conflict (reference) do nothing
             """.formatted(OrderRows.COLUMNS),
             order.id(), order.customerId(), order.businessId(), order.locationId(), order.businessDisplayName(),
@@ -47,7 +48,7 @@ class OrderRepositoryImpl implements OrderRepository {
             OrderRows.timestampOf(order.rejectedAt()), OrderRows.timestampOf(order.cancelledAt()),
             OrderRows.cancelReasonName(order.cancelReason()), order.statusReason(), order.preparationMinutes(),
             OrderRows.timestampOf(order.expediteRequestedAt()), Timestamp.from(order.updatedAt()),
-            quote.discount().amountMinorUnits(), fundedBy(order, true), fundedBy(order, false));
+            quote.discount().amountMinorUnits(), fundedBy(order, true), fundedBy(order, false), requestId);
         if (inserted == 0) {
             return false;
         }
@@ -127,6 +128,14 @@ class OrderRepositoryImpl implements OrderRepository {
         var rows = jdbc.query(
             "select " + OrderRows.COLUMNS + " from cartordering.orders where id = ? and customer_id = ?",
             OrderRows::map, orderId, customerId);
+        return OrderRows.hydrate(named, rows).stream().findFirst();
+    }
+
+    @Override
+    public Optional<Order> findByRequestId(UUID customerId, UUID requestId) {
+        var rows = jdbc.query(
+            "select " + OrderRows.COLUMNS + " from cartordering.orders where customer_id = ? and request_id = ?",
+            OrderRows::map, customerId, requestId);
         return OrderRows.hydrate(named, rows).stream().findFirst();
     }
 

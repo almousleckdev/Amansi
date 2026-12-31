@@ -1,3 +1,4 @@
+import '../../team/data/team_role.dart';
 import 'business_status.dart';
 import 'vendor_permission.dart';
 
@@ -6,6 +7,7 @@ class VendorAccount {
     required this.staffId,
     required this.businessName,
     required this.status,
+    this.isOwner = false,
     this.permissions = const {},
     this.mustChangePassword = false,
     this.canResubmit = false,
@@ -18,6 +20,7 @@ class VendorAccount {
     staffId: json['staffAccountId'] as String,
     businessName: json['businessDisplayName'] as String,
     status: BusinessStatus.fromApi(json['businessStatus'] as String),
+    isOwner: TeamRole.fromApi(json['role'] as String) == TeamRole.owner,
     permissions: VendorPermission.known(json['permissions'] as List<dynamic>),
     mustChangePassword: json['mustChangePassword'] as bool,
     canResubmit: json['businessCanResubmit'] as bool,
@@ -29,6 +32,7 @@ class VendorAccount {
   final String staffId;
   final String businessName;
   final BusinessStatus status;
+  final bool isOwner;
   final Set<VendorPermission> permissions;
   final bool mustChangePassword;
   final bool canResubmit;

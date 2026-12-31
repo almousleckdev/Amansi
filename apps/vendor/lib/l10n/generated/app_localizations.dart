@@ -3865,6 +3865,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Non'**
   String get noAnswer;
+
+  /// No description provided for @closeRestaurantTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer le restaurant et supprimer votre compte ?'**
+  String get closeRestaurantTitle;
+
+  /// No description provided for @closeRestaurantExplanation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes le propriétaire : cela ferme votre restaurant. Il disparaît de Naddina, tous les comptes de l\'équipe sont supprimés, et vos nom, numéro, pièces d\'identité, coordonnées, logo et messages sont effacés définitivement. Les commandes passées sont conservées sous forme anonyme pour la comptabilité. Saisissez votre mot de passe pour confirmer. Cette action est irréversible.'**
+  String get closeRestaurantExplanation;
+
+  /// No description provided for @leaveTeamExplanation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos nom, numéro et connexion sont effacés définitivement. Le restaurant et le reste de l\'équipe ne sont pas concernés. Saisissez votre mot de passe pour confirmer. Cette action est irréversible.'**
+  String get leaveTeamExplanation;
+
+  /// No description provided for @closeRestaurantBlockedByOrders.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas fermer le restaurant tant que des commandes sont en cours. Attendez qu\'elles soient livrées ou annulées, puis réessayez.'**
+  String get closeRestaurantBlockedByOrders;
+
+  /// No description provided for @closeRestaurantBlockedByBookings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas fermer le restaurant tant que des réservations sont en attente ou acceptées. Traitez-les d\'abord, puis réessayez.'**
+  String get closeRestaurantBlockedByBookings;
+
+  /// No description provided for @deleteUnregisteredAccountExplanation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre numéro de téléphone est effacé définitivement et ce que vous avez saisi pour l\'inscription est perdu. Vous pourrez vous inscrire de nouveau plus tard.'**
+  String get deleteUnregisteredAccountExplanation;
+
+  /// No description provided for @accountDeletedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte est supprimé.'**
+  String get accountDeletedMessage;
+
+  /// No description provided for @accountAlreadyRegisteredMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce numéro a déjà un restaurant. Connectez-vous pour gérer votre compte.'**
+  String get accountAlreadyRegisteredMessage;
 }
 
 class _AppLocalizationsDelegate

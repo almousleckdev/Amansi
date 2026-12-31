@@ -13,6 +13,8 @@ class FakeVendorAccountRepository implements VendorAccountRepository {
   );
   ApiException? fetchFailure;
   ApiException? passwordFailure;
+  ApiException? deletionFailure;
+  final List<String> deletions = [];
   int fetches = 0;
   final List<(String, String)> passwordChanges = [];
 
@@ -33,5 +35,11 @@ class FakeVendorAccountRepository implements VendorAccountRepository {
       status: account.status,
       permissions: account.permissions,
     );
+  }
+
+  @override
+  Future<void> deleteAccount(String password) async {
+    if (deletionFailure case final failure?) throw failure;
+    deletions.add(password);
   }
 }

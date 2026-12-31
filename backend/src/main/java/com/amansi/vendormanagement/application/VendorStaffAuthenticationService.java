@@ -8,7 +8,6 @@ import com.amansi.identityinfrastructure.domain.SessionSlot;
 import com.amansi.identityinfrastructure.domain.TokenPair;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
 import com.amansi.platform.api.AccountLockedException;
-import com.amansi.platform.api.AccountNotFoundException;
 import com.amansi.platform.api.InvalidCredentialsException;
 import com.amansi.platform.api.RateLimitedException;
 import com.amansi.sharedkernel.PhoneNumber;
@@ -39,6 +38,7 @@ public class VendorStaffAuthenticationService {
     private final OtpService otpService;
     private final TokenService tokenService;
     private final VendorStaffAccountAuthRepository accountRepository;
+    private final UnregisteredVendorAccounts unregisteredAccounts;
     private final BusinessRepository businessRepository;
     private final PasswordEncoder passwordEncoder;
     private final RateLimiter rateLimiter;
@@ -46,10 +46,12 @@ public class VendorStaffAuthenticationService {
 
     public VendorStaffAuthenticationService(
             OtpService otpService, TokenService tokenService, VendorStaffAccountAuthRepository accountRepository,
-            BusinessRepository businessRepository, PasswordEncoder passwordEncoder, RateLimiter rateLimiter, Clock clock) {
+            UnregisteredVendorAccounts unregisteredAccounts, BusinessRepository businessRepository,
+            PasswordEncoder passwordEncoder, RateLimiter rateLimiter, Clock clock) {
         this.otpService = otpService;
         this.tokenService = tokenService;
         this.accountRepository = accountRepository;
+        this.unregisteredAccounts = unregisteredAccounts;
         this.businessRepository = businessRepository;
         this.passwordEncoder = passwordEncoder;
         this.rateLimiter = rateLimiter;
@@ -87,10 +89,12 @@ public class VendorStaffAuthenticationService {
     public void setPassword(UUID accountId, String rawPassword) {
         var password = RawPassword.of(rawPassword);
 
-        var account = accountRepository.findById(accountId)
-            .orElseThrow(() -> new AccountNotFoundException(accountId.toString()));
-        account.setPasswordHash(passwordEncoder.encode(password.value()));
-        accountRepository.save(account);
+        var passwordHash = passwordEncoder.encode(password.value());
+        unregisteredAccounts.whileLocked(accountId, account -> {
+            account.setPasswordHash(passwordHash);
+            accountRepository.save(account);
+            return account;
+        });
     }
 
     @Transactional

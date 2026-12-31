@@ -9,6 +9,11 @@ final checkoutNoteProvider = StateProvider<String>((ref) => '');
 
 final checkoutCouponProvider = StateProvider<String>((ref) => '');
 
+final checkoutRequestIdProvider = Provider<String>((ref) {
+  ref.watch(cartProvider);
+  return ref.watch(requestIdGeneratorProvider).next();
+});
+
 final checkoutQuoteProvider = FutureProvider.autoDispose<CheckoutQuoteDto?>((ref) async {
   final address = await ref.watch(selectedAddressProvider.future);
   final cart = await ref.watch(cartProvider.future);

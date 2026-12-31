@@ -14,6 +14,7 @@ import com.amansi.cartordering.domain.PricingConfig;
 import com.amansi.catalog.application.StorefrontMenuQueryService;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.DomainException;
+import com.amansi.platform.api.RequestAlreadyUsedException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.promotions.domain.PricedOrder;
 import com.amansi.promotions.application.PricingRequest;
@@ -25,6 +26,7 @@ import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
 import com.amansi.vendormanagement.application.StorefrontLocationQueryService;
 import com.amansi.vendormanagement.application.PublicLocation;
+import org.jspecify.annotations.Nullable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -90,11 +92,37 @@ public class OrderService {
     }
 
     public Order place(UUID customerId, DeliveryChoice choice, Money expectedTotal) {
-        return place(customerId, choice, List.of(), expectedTotal);
+        return place(customerId, choice, List.of(), expectedTotal, null);
     }
 
-    public Order place(UUID customerId, DeliveryChoice choice, List<String> couponCodes, Money expectedTotal) {
+    public Order place(
+            UUID customerId, DeliveryChoice choice, List<String> couponCodes, Money expectedTotal,
+            @Nullable UUID requestId) {
         var delivery = resolve(customerId, choice);
+        return recorded(customerId, requestId, delivery, expectedTotal).orElseGet(() -> {
+            try {
+                return placeNew(customerId, delivery, couponCodes, expectedTotal, requestId);
+            } catch (DomainException | ConflictException refused) {
+                return recorded(customerId, requestId, delivery, expectedTotal).orElseThrow(() -> refused);
+            }
+        });
+    }
+
+    private Optional<Order> recorded(
+            UUID customerId, @Nullable UUID requestId, DeliveryAddress delivery, Money expectedTotal) {
+        if (requestId == null) {
+            return Optional.empty();
+        }
+        var order = transactions.findByRequestId(customerId, requestId);
+        if (order.filter(found -> !found.isFor(delivery, expectedTotal)).isPresent()) {
+            throw new RequestAlreadyUsedException();
+        }
+        return order;
+    }
+
+    private Order placeNew(
+            UUID customerId, DeliveryAddress delivery, List<String> couponCodes, Money expectedTotal,
+            @Nullable UUID requestId) {
         var priced = price(customerId, delivery, couponCodes)
             .orElseThrow(() -> new DomainException("cannot place the order: EMPTY_CART"));
         if (priced.reason() != null) {
@@ -115,7 +143,8 @@ public class OrderService {
             customerId, priced.cart().businessId(), priced.cart().locationId(), location.businessDisplayName(),
             location.name(), delivery, quote, orderLinesOf(priced.lines()), location.businessLogoUrl(),
             discountsOf(priced.promotions(), quote.subtotal().currency()));
-        return transactions.place(customerId, priced.cart().id(), priced.cart().updatedAt(), draft, priced.promotions());
+        return transactions.place(
+            customerId, priced.cart().id(), priced.cart().updatedAt(), draft, priced.promotions(), requestId);
     }
 
     public Page<Order> list(UUID customerId, PageRequest pageRequest) {

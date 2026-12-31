@@ -727,23 +727,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get termsTitle => 'Conditions d\'utilisation';
 
   @override
-  String get deleteAccountAction => 'Supprimer le compte';
-
-  @override
-  String get deleteAccountConfirmTitle => 'Supprimer votre compte ?';
-
-  @override
-  String get deleteAccountConfirmMessage =>
-      'Cela efface définitivement votre compte et vos données personnelles : nom, numéro de téléphone, pièces d\'identité et documents du véhicule, photos, messages et coordonnées de paiement. Vos livraisons et paiements passés sont conservés sous forme anonyme pour la comptabilité. Cette action est irréversible.';
-
-  @override
-  String get deleteAccountPasswordMessage =>
-      'Cela efface définitivement votre compte et vos données personnelles. Saisissez votre mot de passe pour confirmer. Cette action est irréversible.';
-
-  @override
-  String get deleteAccountPasswordLabel => 'Mot de passe';
-
-  @override
   String get errorPasswordConfirmationFailed =>
       'Le mot de passe est incorrect. Votre compte n’a pas été supprimé.';
 

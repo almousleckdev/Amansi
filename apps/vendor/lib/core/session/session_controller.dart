@@ -27,6 +27,12 @@ class SessionController extends AsyncNotifier<SessionState> {
     expire();
   }
 
+  Future<void> deleteAccount(String password) async {
+    await ref.read(vendorAccountRepositoryProvider).deleteAccount(password);
+    await endSession(tokens: ref.read(authTokenStoreProvider), stopAlerts: ref.read(pushRegistrationProvider).stop);
+    expire();
+  }
+
   void expire() => state = const AsyncData(SessionState.signedOut);
 }
 

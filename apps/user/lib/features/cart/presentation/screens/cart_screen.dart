@@ -57,6 +57,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         ref.invalidate(checkoutQuoteProvider);
         showAmansiMessage(context, AppLocalizations.of(context).checkoutTotalChanged, tone: AmansiMessageTone.warning);
       } else {
+        if (error.code == 'REQUEST_ALREADY_USED') ref.invalidate(cartProvider);
         showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
       }
     } finally {

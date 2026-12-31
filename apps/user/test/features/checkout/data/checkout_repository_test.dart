@@ -67,6 +67,7 @@ void main() {
     final order = await repository.placeOrder(
       CheckoutRequestDto(address: address, note: '  No spice  '),
       const MoneyDto(amountMinorUnits: 7700, currency: 'XOF'),
+      requestId: 'request-1',
     );
 
     expect(adapter.method, 'POST');
@@ -77,6 +78,7 @@ void main() {
       'recipientPhone': '+22370000001',
       'deliveryNote': 'No spice',
       'expectedTotal': {'amountMinorUnits': 7700, 'currency': 'XOF'},
+      'requestId': 'request-1',
     });
     expect(order.reference, 'AMS-0001');
   });
@@ -87,6 +89,7 @@ void main() {
     await repository.placeOrder(
       CheckoutRequestDto(address: address, note: '   '),
       const MoneyDto(amountMinorUnits: 7700, currency: 'XOF'),
+      requestId: 'request-1',
     );
 
     expect((adapter.body as Map).containsKey('deliveryNote'), isFalse);
@@ -98,7 +101,11 @@ void main() {
       ..nextResponse = {'detail': 'the total has changed', 'code': 'TOTAL_CHANGED'};
 
     await expectLater(
-      repository.placeOrder(CheckoutRequestDto(address: address), const MoneyDto(amountMinorUnits: 1, currency: 'XOF')),
+      repository.placeOrder(
+        CheckoutRequestDto(address: address),
+        const MoneyDto(amountMinorUnits: 1, currency: 'XOF'),
+        requestId: 'request-1',
+      ),
       throwsA(isA<ApiException>().having((error) => error.code, 'code', 'TOTAL_CHANGED')),
     );
   });

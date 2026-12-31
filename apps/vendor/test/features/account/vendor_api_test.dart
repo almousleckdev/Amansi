@@ -32,9 +32,20 @@ void main() {
     expect(server.requests.single.body, {'phoneNumber': '+22370000001', 'password': 'secret-pass', 'device': 'PHONE'});
   });
 
+  test('an account without a restaurant is deleted with its limited access', () async {
+    server.nextResponse = null;
+
+    await ApiVendorAuthRepository(server.client).deleteAccount('limited');
+
+    expect(server.requests.single.path, '/api/v1/vendor/auth/account/delete');
+    expect(server.requests.single.body, isEmpty);
+    expect(server.headers!['Authorization'], 'Bearer limited');
+  });
+
   test('the account carries the state of the restaurant', () async {
     server.nextResponse = {
       'staffAccountId': 'awa',
+      'role': 'OWNER',
       'businessDisplayName': 'Chez Awa',
       'businessLogoUrl': 'https://photos.example/logo.jpg',
       'businessStatus': 'REJECTED',
@@ -51,8 +62,16 @@ void main() {
     expect(account.status, BusinessStatus.rejected);
     expect(account.rejectionReason, 'Pièce illisible');
     expect(account.canResubmit, isTrue);
+    expect(account.isOwner, isTrue);
     expect(account.can(VendorPermission.orderUpdate), isTrue);
     expect(server.requests.single.path, '/api/v1/vendor/staff/me');
+  });
+
+  test('deleting the account sends the password', () async {
+    await ApiVendorAccountRepository(server.client).deleteAccount('mon-secret');
+
+    expect(server.requests.single.path, '/api/v1/vendor/staff/me/delete');
+    expect(server.requests.single.body, {'password': 'mon-secret'});
   });
 
   test('every state of the backend is known', () {

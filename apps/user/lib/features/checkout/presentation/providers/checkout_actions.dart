@@ -16,7 +16,9 @@ Future<OrderDto> placeOrder(WidgetRef ref, CheckoutQuoteDto quote) async {
     note: ref.read(checkoutNoteProvider),
     couponCodes: code.isEmpty ? const [] : [code],
   );
-  final order = await ref.read(checkoutRepositoryProvider).placeOrder(request, quote.total);
+  final order = await ref
+      .read(checkoutRepositoryProvider)
+      .placeOrder(request, quote.total, requestId: ref.read(checkoutRequestIdProvider));
   ref.read(checkoutNoteProvider.notifier).state = '';
   ref.read(checkoutCouponProvider.notifier).state = '';
   ref.invalidate(cartProvider);

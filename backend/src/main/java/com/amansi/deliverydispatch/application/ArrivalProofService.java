@@ -54,6 +54,9 @@ public class ArrivalProofService {
         var task = tasks.findByIdForUpdate(taskId)
             .filter(found -> found.isAssignedTo(driverId))
             .orElseThrow(() -> new ResourceNotFoundException("delivery not found"));
+        if (task.isDelivered()) {
+            return CompletionResult.DELIVERED;
+        }
         var now = clock.instant();
         var result = codeEntry.record(
             task, driverId, now, () -> task.completeWithProof(code, policy.maxCodeFailures(), now));

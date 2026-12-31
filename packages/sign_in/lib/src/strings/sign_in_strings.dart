@@ -50,4 +50,8 @@ abstract class SignInStrings {
   String get signOutQuestion;
   String get cancel;
   String get languageTitle;
+  String get deleteAccount;
+  String get deleteAccountTitle;
+  String get deleteAccountExplanation;
+  String get passwordLabel;
 }

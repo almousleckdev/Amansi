@@ -1382,36 +1382,6 @@ abstract class AppLocalizations {
   /// **'Conditions d\'utilisation'**
   String get termsTitle;
 
-  /// No description provided for @deleteAccountAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'Supprimer le compte'**
-  String get deleteAccountAction;
-
-  /// No description provided for @deleteAccountConfirmTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Supprimer votre compte ?'**
-  String get deleteAccountConfirmTitle;
-
-  /// No description provided for @deleteAccountConfirmMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Cela efface définitivement votre compte et vos données personnelles : nom, numéro de téléphone, pièces d\'identité et documents du véhicule, photos, messages et coordonnées de paiement. Vos livraisons et paiements passés sont conservés sous forme anonyme pour la comptabilité. Cette action est irréversible.'**
-  String get deleteAccountConfirmMessage;
-
-  /// No description provided for @deleteAccountPasswordMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Cela efface définitivement votre compte et vos données personnelles. Saisissez votre mot de passe pour confirmer. Cette action est irréversible.'**
-  String get deleteAccountPasswordMessage;
-
-  /// No description provided for @deleteAccountPasswordLabel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Mot de passe'**
-  String get deleteAccountPasswordLabel;
-
   /// No description provided for @errorPasswordConfirmationFailed.
   ///
   /// In fr, this message translates to:

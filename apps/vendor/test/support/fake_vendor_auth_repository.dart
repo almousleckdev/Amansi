@@ -12,6 +12,7 @@ class FakeVendorAuthRepository implements VendorAuthRepository {
   final List<String> codeRequests = [];
   final List<(String, String)> attempts = [];
   final List<String> loggedOut = [];
+  final List<String> deletions = [];
 
   void _failIfAsked() {
     if (failure case final failure?) throw failure;
@@ -34,6 +35,12 @@ class FakeVendorAuthRepository implements VendorAuthRepository {
 
   @override
   Future<VendorSignIn> signInWithPassword(String phoneNumber, String password) => _answer(phoneNumber, password);
+
+  @override
+  Future<void> deleteAccount(String onboardingToken) async {
+    _failIfAsked();
+    deletions.add(onboardingToken);
+  }
 
   @override
   Future<void> logout(String accessToken) async {

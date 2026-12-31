@@ -128,7 +128,7 @@ class OrderRepositoryIntegrationTests extends PostgresIntegrationTest {
         var customer = UUID.randomUUID();
         var order = order(customer, businessA, locationA, "AMS-ABCDEFGH", NOON);
 
-        var inserted = asCustomer(customer, () -> repository.insert(order));
+        var inserted = asCustomer(customer, () -> repository.insert(order, null));
         var loaded = asCustomer(customer, () -> repository.findByIdAndCustomerId(order.id(), customer)).orElseThrow();
 
         assertThat(inserted).isTrue();
@@ -168,7 +168,7 @@ class OrderRepositoryIntegrationTests extends PostgresIntegrationTest {
             OrderPricing.quote(xof(3000), 0, CONFIG).orElseThrow(), List.of(line));
         var order = Order.place(draft, "AMS-ABCDEFGH", NOON);
 
-        asCustomer(customer, () -> repository.insert(order));
+        asCustomer(customer, () -> repository.insert(order, null));
         var loaded = asCustomer(customer, () -> repository.findByIdAndCustomerId(order.id(), customer)).orElseThrow();
 
         assertThat(loaded.delivery().label()).isNull();
@@ -180,10 +180,10 @@ class OrderRepositoryIntegrationTests extends PostgresIntegrationTest {
     void aCollidingReferenceInsertsNothingAndReturnsFalse() {
         var first = UUID.randomUUID();
         var second = UUID.randomUUID();
-        asCustomer(first, () -> repository.insert(order(first, businessA, locationA, "AMS-ABCDEFGH", NOON)));
+        asCustomer(first, () -> repository.insert(order(first, businessA, locationA, "AMS-ABCDEFGH", NOON), null));
         var clash = order(second, businessB, locationB, "AMS-ABCDEFGH", NOON);
 
-        var inserted = asCustomer(second, () -> repository.insert(clash));
+        var inserted = asCustomer(second, () -> repository.insert(clash, null));
 
         assertThat(inserted).isFalse();
         assertThat(asCustomer(second, () -> repository.findByIdAndCustomerId(clash.id(), second))).isEmpty();
@@ -194,7 +194,7 @@ class OrderRepositoryIntegrationTests extends PostgresIntegrationTest {
     void cancellingIsPersistedAndUpdatedAtChanges() {
         var customer = UUID.randomUUID();
         var order = order(customer, businessA, locationA, "AMS-ABCDEFGH", NOON);
-        asCustomer(customer, () -> repository.insert(order));
+        asCustomer(customer, () -> repository.insert(order, null));
         var later = NOON.plusSeconds(90);
         order.cancel(later, CancelReason.CUSTOMER_REQUEST);
 
@@ -212,7 +212,7 @@ class OrderRepositoryIntegrationTests extends PostgresIntegrationTest {
         var owner = UUID.randomUUID();
         var stranger = UUID.randomUUID();
         var order = order(owner, businessA, locationA, "AMS-ABCDEFGH", NOON);
-        asCustomer(owner, () -> repository.insert(order));
+        asCustomer(owner, () -> repository.insert(order, null));
         var hijack = Order.reconstitute(
             order.id(), stranger, businessA, locationA, "Chez Awa", "Awa Hamdallaye", "AMS-ABCDEFGH", OrderStatus.CANCELLED,
             order.delivery(), order.quote(), order.lines(), NOON, null, null, null, null, null,
@@ -231,7 +231,7 @@ class OrderRepositoryIntegrationTests extends PostgresIntegrationTest {
     void aStaleExpectedStatusLosesTheUpdate() {
         var customer = UUID.randomUUID();
         var order = order(customer, businessA, locationA, "AMS-ABCDEFGH", NOON);
-        asCustomer(customer, () -> repository.insert(order));
+        asCustomer(customer, () -> repository.insert(order, null));
         order.cancel(NOON.plusSeconds(30), CancelReason.CUSTOMER_REQUEST);
 
         var lost = asCustomer(customer, () -> repository.update(order, OrderStatus.PLACED));
@@ -249,7 +249,7 @@ class OrderRepositoryIntegrationTests extends PostgresIntegrationTest {
         var customer = UUID.randomUUID();
         var paid = order(customer, businessA, locationA, "AMS-BCDEFGHJ", NOON);
         paid.markPaid(NOON.plusSeconds(10));
-        asCustomer(customer, () -> repository.insert(paid));
+        asCustomer(customer, () -> repository.insert(paid, null));
 
         var loaded = asCustomer(customer, () -> repository.findByIdAndCustomerId(paid.id(), customer)).orElseThrow();
 
@@ -271,7 +271,7 @@ class OrderRepositoryIntegrationTests extends PostgresIntegrationTest {
             base.delivery(), base.quote(), base.lines(), NOON, NOON, accepted, preparing, ready, rejected, null, null,
             "out of rice", NOON);
 
-        asCustomer(customer, () -> repository.insert(stored));
+        asCustomer(customer, () -> repository.insert(stored, null));
         var loaded = asCustomer(customer, () -> repository.findByIdAndCustomerId(stored.id(), customer)).orElseThrow();
 
         assertThat(loaded.acceptedAt()).isEqualTo(accepted);
@@ -304,7 +304,7 @@ class OrderRepositoryIntegrationTests extends PostgresIntegrationTest {
         var middle = order(customer, businessA, locationA, "AMS-BBBBBBBB", NOON.plusSeconds(60));
         var newest = order(customer, businessA, locationA, "AMS-CCCCCCCC", NOON.plusSeconds(120));
         for (var order : List.of(middle, oldest, newest)) {
-            asCustomer(customer, () -> repository.insert(order));
+            asCustomer(customer, () -> repository.insert(order, null));
         }
 
         var firstPage = asCustomer(customer, () -> repository.findByCustomerId(customer, false, PageRequest.of(0, 2, 50)));
@@ -326,7 +326,7 @@ class OrderRepositoryIntegrationTests extends PostgresIntegrationTest {
         var owner = UUID.randomUUID();
         var stranger = UUID.randomUUID();
         var order = order(owner, businessA, locationA, "AMS-ABCDEFGH", NOON);
-        asCustomer(owner, () -> repository.insert(order));
+        asCustomer(owner, () -> repository.insert(order, null));
 
         assertThat(asCustomer(stranger, () -> repository.findByIdAndCustomerId(order.id(), stranger))).isEmpty();
         assertThat(asCustomer(stranger, () -> repository.findByIdAndCustomerId(order.id(), owner))).isEmpty();

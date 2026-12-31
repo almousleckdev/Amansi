@@ -12,6 +12,7 @@ class ApplicationFormLayout extends StatefulWidget {
     this.complete = true,
     this.onIncomplete,
     this.saving = false,
+    this.footer,
   });
 
   final List<Widget> children;
@@ -20,6 +21,7 @@ class ApplicationFormLayout extends StatefulWidget {
   final bool complete;
   final VoidCallback? onIncomplete;
   final bool saving;
+  final Widget? footer;
 
   @override
   State<ApplicationFormLayout> createState() => _ApplicationFormLayoutState();
@@ -86,6 +88,7 @@ class _ApplicationFormLayoutState extends State<ApplicationFormLayout> {
               loading: widget.saving,
               onPressed: widget.onSubmit == null ? null : _submit,
             ),
+            if (widget.footer case final footer?) ...[const SizedBox(height: AmansiSpacing.s), footer],
           ],
         ),
       ),

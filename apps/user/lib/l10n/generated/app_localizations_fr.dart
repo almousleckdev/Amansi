@@ -351,9 +351,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deleteAccountAction => 'Supprimer le compte';
 
   @override
-  String get deleteAccountConfirmTitle => 'Supprimer votre compte ?';
-
-  @override
   String get deleteAccountConfirmContent =>
       'Cela efface définitivement votre compte et vos données personnelles : nom, numéro de téléphone, adresses, messages, restaurants enregistrés et photos. Vos commandes passées sont conservées sous forme anonyme pour la comptabilité. Cette action est irréversible.';
 
@@ -364,13 +361,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get deleteAccountBlockedOpenBookings =>
       'Vous ne pouvez pas supprimer votre compte tant qu\'une réservation est en attente ou acceptée. Annulez-la d\'abord, puis réessayez.';
-
-  @override
-  String get deleteAccountPasswordContent =>
-      'Cela efface définitivement votre compte et vos données personnelles. Saisissez votre mot de passe pour confirmer. Cette action est irréversible.';
-
-  @override
-  String get deleteAccountPasswordLabel => 'Mot de passe';
 
   @override
   String get errorPasswordConfirmationFailed =>
@@ -2607,4 +2597,8 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get notificationAccountUnblockedBody =>
       'Vous pouvez de nouveau commander.';
+
+  @override
+  String get errorOrderAlreadyPlaced =>
+      'Votre commande est déjà enregistrée. Retrouvez-la dans vos commandes.';
 }

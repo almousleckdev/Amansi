@@ -9,6 +9,7 @@ import 'registration_password_screen.dart';
 import 'registration_providers.dart';
 import '../../restaurant/presentation/widgets/address_section.dart';
 import 'widgets/business_section.dart';
+import 'widgets/delete_unregistered_account_button.dart';
 import 'widgets/documents_section.dart';
 import 'widgets/owner_section.dart';
 
@@ -40,7 +41,7 @@ class _RestaurantApplicationScreenState extends ConsumerState<RestaurantApplicat
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(registeredSessionProvider(widget.onboardingToken));
+    final registered = ref.watch(registeredSessionProvider(widget.onboardingToken)) != null;
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AmansiColors.surfaceMuted,
@@ -52,6 +53,7 @@ class _RestaurantApplicationScreenState extends ConsumerState<RestaurantApplicat
           complete: _draft.isComplete,
           onIncomplete: _draft.showProblems,
           onSubmit: _continue,
+          footer: registered ? null : DeleteUnregisteredAccountButton(onboardingToken: widget.onboardingToken),
           children: [
             BusinessSection(draft: _draft),
             AddressSection(draft: _draft.address, openingWeek: _draft.openingWeek, problemsShown: _draft.problemsShown),

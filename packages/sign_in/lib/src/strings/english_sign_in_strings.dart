@@ -85,4 +85,13 @@ class EnglishSignInStrings extends SignInStrings {
   String get cancel => 'Cancel';
   @override
   String get languageTitle => 'Language';
+  @override
+  String get deleteAccount => 'Delete account';
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+  @override
+  String get deleteAccountExplanation =>
+      'This permanently erases your account and personal data. Enter your password to confirm. This cannot be undone.';
+  @override
+  String get passwordLabel => 'Password';
 }

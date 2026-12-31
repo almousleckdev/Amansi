@@ -4,6 +4,7 @@ import com.amansi.identityinfrastructure.application.PasswordReconfirmation;
 import com.amansi.identityinfrastructure.application.TokenService;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.platform.api.AccountNotFoundException;
+import com.amansi.vendormanagement.domain.ErasedVendorAccounts;
 import com.amansi.vendormanagement.domain.VendorAccountEraser;
 import com.amansi.vendormanagement.domain.VendorStaffAccountAuthRepository;
 import com.amansi.vendormanagement.domain.VendorStaffRole;
@@ -18,15 +19,18 @@ import java.util.UUID;
 public class VendorAccountDeletionService {
 
     private final VendorStaffAccountAuthRepository accounts;
+    private final UnregisteredVendorAccounts unregisteredAccounts;
     private final VendorAccountEraser eraser;
     private final TokenService tokenService;
     private final PasswordReconfirmation passwordReconfirmation;
     private final ApplicationEventPublisher events;
 
     public VendorAccountDeletionService(
-            VendorStaffAccountAuthRepository accounts, VendorAccountEraser eraser, TokenService tokenService,
-            PasswordReconfirmation passwordReconfirmation, ApplicationEventPublisher events) {
+            VendorStaffAccountAuthRepository accounts, UnregisteredVendorAccounts unregisteredAccounts,
+            VendorAccountEraser eraser, TokenService tokenService, PasswordReconfirmation passwordReconfirmation,
+            ApplicationEventPublisher events) {
         this.accounts = accounts;
+        this.unregisteredAccounts = unregisteredAccounts;
         this.eraser = eraser;
         this.tokenService = tokenService;
         this.passwordReconfirmation = passwordReconfirmation;
@@ -42,8 +46,17 @@ public class VendorAccountDeletionService {
         if (account.role() == VendorStaffRole.OWNER && account.isLinkedToBusiness()) {
             closeBusiness(account.businessId().value());
         } else {
-            eraseStaffAccount(staffAccountId);
+            endStaffAccount(staffAccountId, eraser.eraseStaffAccount(staffAccountId));
         }
+    }
+
+    @Transactional
+    public void deleteUnregisteredAccount(UUID accountId, @Nullable String password) {
+        var erased = unregisteredAccounts.whileLocked(accountId, account -> {
+            passwordReconfirmation.require(accountId, account.passwordHash(), password);
+            return eraser.eraseStaffAccount(accountId);
+        });
+        endStaffAccount(accountId, erased);
     }
 
     private void closeBusiness(UUID businessId) {
@@ -53,8 +66,7 @@ public class VendorAccountDeletionService {
         events.publishEvent(new VendorBusinessClosed(businessId, erased.staffAccountIds(), erased.storedFileUrls()));
     }
 
-    private void eraseStaffAccount(UUID staffAccountId) {
-        var erased = eraser.eraseStaffAccount(staffAccountId);
+    private void endStaffAccount(UUID staffAccountId, ErasedVendorAccounts erased) {
         tokenService.revokeSessions(staffAccountId, ActorType.VENDOR_STAFF);
         events.publishEvent(new VendorStaffAccountDeleted(staffAccountId, erased.storedFileUrls()));
     }

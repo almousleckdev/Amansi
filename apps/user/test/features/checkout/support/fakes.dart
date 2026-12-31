@@ -105,6 +105,7 @@ class FakeCheckoutRepository implements CheckoutRepository {
   ApiException? placeError;
   final List<CheckoutRequestDto> quoteRequests = [];
   final List<CheckoutRequestDto> placedRequests = [];
+  final List<String> requestIds = [];
   final List<MoneyDto> expectedTotals = [];
 
   @override
@@ -115,8 +116,9 @@ class FakeCheckoutRepository implements CheckoutRepository {
   }
 
   @override
-  Future<OrderDto> placeOrder(CheckoutRequestDto request, MoneyDto expectedTotal) async {
+  Future<OrderDto> placeOrder(CheckoutRequestDto request, MoneyDto expectedTotal, {required String requestId}) async {
     placedRequests.add(request);
+    requestIds.add(requestId);
     expectedTotals.add(expectedTotal);
     if (placeError != null) {
       final error = placeError!;

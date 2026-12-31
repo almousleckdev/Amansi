@@ -113,6 +113,7 @@ public class ActorTypeAuthenticationFilter extends OncePerRequestFilter {
             return new ActorTypeAuthenticationFilterRequirement(ActorType.DRIVER, TokenPurpose.ONBOARDING);
         }
         if (path.equals("/api/v1/vendor/auth/password/set")
+                || path.equals("/api/v1/vendor/auth/account/delete")
                 || path.equals("/api/v1/vendor/registration")) {
             return new ActorTypeAuthenticationFilterRequirement(ActorType.VENDOR_STAFF, TokenPurpose.ONBOARDING);
         }

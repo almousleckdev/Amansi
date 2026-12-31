@@ -357,7 +357,7 @@ class DeliveryControllersIntegrationTests extends PostgresRedisIntegrationTest {
         assertThat(delivery.get("restaurantLogoUrl").asString()).isEqualTo("https://img.test/logo.png");
         var deliveryId = delivery.get("id").asString();
         mockMvc.perform(post(DRIVER + "/offers/" + offer.get("id").asString() + "/accept").header("Authorization", driver))
-            .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("OFFER_NO_LONGER_AVAILABLE"));
+            .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(deliveryId));
 
         var tracking = body(get("/api/v1/customer/orders/" + orderId + "/delivery").header("Authorization", customer));
         assertExactKeys(tracking, TRACKING_KEYS);

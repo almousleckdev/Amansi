@@ -57,6 +57,11 @@ class VendorTenantContextFilterTests {
             }
 
             @Override
+            public Optional<VendorStaffAccount> findByIdForUpdate(UUID id) {
+                return findById(id);
+            }
+
+            @Override
             public Optional<VendorStaffAccount> findByPhoneNumber(PhoneNumber phoneNumber) {
                 return Optional.empty();
             }
