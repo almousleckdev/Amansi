@@ -304,6 +304,13 @@
       }
     }
   },
+  "notificationBookingTomorrowTitle": "Your table tomorrow",
+  "notificationOpenBooking": "View the booking",
+  "bookingScreenTitle": "My booking",
+  "bookingComingAction": "I am coming",
+  "bookingComingConfirmed": "You confirmed that you are coming.",
+  "bookingRemindersTitle": "Booking reminders",
+  "bookingRemindersSubtitle": "The day before, then on the lock screen before your table",
   "notificationReviewReplyTitle": "The restaurant replied to your review",
   "notificationReviewReplyBody": "Open the restaurant page to read it.",
   "checkoutCouponLabel": "Promo code",

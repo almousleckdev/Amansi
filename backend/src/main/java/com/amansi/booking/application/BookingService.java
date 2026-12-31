@@ -3,17 +3,17 @@ package com.amansi.booking.application;
 import com.amansi.booking.domain.Booking;
 import com.amansi.booking.domain.BookingCapacityReader;
 import com.amansi.booking.domain.BookingItem;
-import com.amansi.booking.domain.ChosenOption;
-import com.amansi.booking.domain.BookingSlot;
-import com.amansi.catalog.application.StorefrontMenuQueryService;
-import com.amansi.catalog.application.PublicProduct;
 import com.amansi.booking.domain.BookingRuleViolation;
 import com.amansi.booking.domain.BookingRuleViolationReason;
+import com.amansi.booking.domain.BookingSlot;
+import com.amansi.booking.domain.ChosenOption;
+import com.amansi.catalog.application.PublicProduct;
+import com.amansi.catalog.application.StorefrontMenuQueryService;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
-import com.amansi.vendormanagement.application.BookingLocationQueryService;
 import com.amansi.vendormanagement.application.BookableLocation;
+import com.amansi.vendormanagement.application.BookingLocationQueryService;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
@@ -78,6 +78,10 @@ public class BookingService {
 
     public void delete(UUID bookingId) {
         transactions.delete(bookingId);
+    }
+
+    public Booking confirm(UUID bookingId) {
+        return transactions.confirm(bookingId);
     }
 
     public Booking cancel(UUID bookingId, String reason) {

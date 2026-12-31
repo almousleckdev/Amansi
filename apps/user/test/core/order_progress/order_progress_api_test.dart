@@ -23,17 +23,47 @@ void main() {
       'updatedAt': 1000,
     };
 
-    final card = await api.card('order-1', language: 'fr');
+    final card = await api.card((subject: ProgressSubject.order, id: 'order-1'), language: 'fr');
 
     expect((server.method, server.path), ('GET', '$root/order-1'));
     expect(server.queryParameters, {'language': 'fr'});
     expect((card.stage, card.percent, card.detail), ('RIDER_COMING', 74, 'Arrivée estimée 12:42 – 12:47'));
   });
 
+  test('a booking has its own card, list and address', () async {
+    const booking = (subject: ProgressSubject.booking, id: 'booking-1');
+    const bookings = '/api/v1/customer/booking-progress';
+    server.nextResponse = {
+      'bookingId': 'booking-1',
+      'stage': 'TABLE_SOON',
+      'percent': 0,
+      'headline': 'Votre table chez Chez Awa',
+      'detail': '20:00 · 4 personnes',
+      'countdownTo': 5000,
+      'shownUntil': 9000,
+      'updatedAt': 1000,
+    };
+
+    final card = await api.card(booking, language: 'fr');
+
+    expect(server.path, '$bookings/booking-1');
+    expect((card.target, card.countdownTo, card.shownUntil), (booking, 5000, 9000));
+
+    server.nextResponse = ['booking-1'];
+    expect(await api.currentBookings(), ['booking-1']);
+    expect(server.path, bookings);
+
+    await api.register(
+      const OrderProgressToken(value: 'cc', target: booking),
+      environment: 'SANDBOX',
+    );
+    expect(server.path, '$bookings/booking-1/iphone');
+  });
+
   test('registers the phone and an order on their own addresses', () async {
     await api.register(const OrderProgressToken(value: 'aa'), environment: 'SANDBOX');
     await api.register(
-      const OrderProgressToken(value: 'bb', orderId: 'order-1'),
+      const OrderProgressToken(value: 'bb', target: (subject: ProgressSubject.order, id: 'order-1')),
       environment: 'SANDBOX',
     );
 

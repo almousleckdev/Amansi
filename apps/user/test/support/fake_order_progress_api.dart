@@ -7,17 +7,21 @@ class FakeOrderProgressApi implements OrderProgressApi {
   final List<String> asked = [];
   ApiErrorKind? failure;
   String stage = 'COOKING';
+  List<String> bookings = [];
 
   @override
-  Future<OrderProgressCard> card(String orderId, {required String language}) async {
-    asked.add(orderId);
+  Future<OrderProgressCard> card(ProgressTarget target, {required String language}) async {
+    asked.add(target.id);
     _failIfAsked();
-    return OrderProgressCard(orderId: orderId, stage: stage, percent: 20, headline: language, updatedAt: 1);
+    return OrderProgressCard(target: target, stage: stage, percent: 20, headline: language, updatedAt: 1);
   }
 
   @override
+  Future<List<String>> currentBookings() async => bookings;
+
+  @override
   Future<void> register(OrderProgressToken token, {required String environment}) async {
-    registered.add((token.value, token.orderId, environment));
+    registered.add((token.value, token.target?.id, environment));
     _failIfAsked();
   }
 

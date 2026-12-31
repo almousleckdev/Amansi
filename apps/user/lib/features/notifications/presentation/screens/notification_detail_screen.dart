@@ -2,6 +2,7 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../booking/presentation/screens/booking_screen.dart';
 import '../../../orders/presentation/screens/order_tracking_screen.dart';
 import '../../../referrals/presentation/screens/invite_friends_screen.dart';
 import '../../data/notification_dto.dart';
@@ -29,13 +30,14 @@ class NotificationDetailScreen extends StatelessWidget {
       (l10n.notificationFactReason, params['reason']),
       (l10n.notificationFactCoupon, params['couponCode']),
     ];
-    final (actionLabel, destination) = switch (orderId) {
-      final id? => (l10n.notificationOpenOrder, OrderTrackingScreen(orderId: id)),
-      null when notification.type?.isAboutInvitations ?? false => (
+    final (actionLabel, destination) = switch ((orderId, params['bookingId'])) {
+      (final id?, _) => (l10n.notificationOpenOrder, OrderTrackingScreen(orderId: id)),
+      (_, final id?) => (l10n.notificationOpenBooking, BookingScreen(bookingId: id)),
+      _ when notification.type?.isAboutInvitations ?? false => (
         l10n.notificationOpenInvitations,
         const InviteFriendsScreen(),
       ),
-      null => (null, null),
+      _ => (null, null),
     };
     return Scaffold(
       backgroundColor: AmansiColors.surface,

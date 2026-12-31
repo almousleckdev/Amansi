@@ -1,7 +1,10 @@
+import 'package:amansi_bookings/amansi_bookings.dart';
+
 import '../../../core/state/api_page.dart';
 import 'attendance_action.dart';
 import 'booking_agenda.dart';
 import 'booking_view.dart';
+import 'guest_booking.dart';
 import 'table_choice.dart';
 import 'vendor_booking.dart';
 
@@ -19,6 +22,12 @@ abstract interface class BookingRepository {
   Future<void> cancel(String bookingId, String reason);
 
   Future<List<TableChoice>> tableChoices(String bookingId);
+
+  Future<List<SlotDto>> freeTimes(String locationId, DateTime day, int guests);
+
+  Future<List<TableChoice>> freeTables(String locationId, DateTime startsAt, int guests);
+
+  Future<void> add(GuestBooking booking);
 
   Future<VendorBooking> moveTo(String bookingId, List<String> tableIds);
 

@@ -17,9 +17,12 @@ class BookingClientCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final phone = entry.booking.contactPhone;
+    final erased = entry.detailsErased;
     return AmansiSectionCard(
       child: AmansiTappable(
-        onTap: () => unawaited(openLinkOrExplain(context, ref.read(linkOpenerProvider), phoneUri(phone))),
+        onTap: erased
+            ? null
+            : () => unawaited(openLinkOrExplain(context, ref.read(linkOpenerProvider), phoneUri(phone))),
         child: Row(
           children: [
             AmansiAvatar(imageUrl: entry.client?.avatarUrl, size: 44, backgroundColor: AmansiColors.surfaceMuted),
@@ -32,14 +35,18 @@ class BookingClientCard extends ConsumerWidget {
                     entry.client?.name ?? l10n.unknownCustomer,
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AmansiColors.textPrimary),
                   ),
-                  Text(phone, style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted)),
+                  Text(
+                    erased ? l10n.guestDetailsErased : phone,
+                    style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted),
+                  ),
                 ],
               ),
             ),
-            Semantics(
-              label: l10n.callCustomerAction,
-              child: const AmansiIcon(AmansiIcons.phone, color: AmansiColors.primary),
-            ),
+            if (!erased)
+              Semantics(
+                label: l10n.callCustomerAction,
+                child: const AmansiIcon(AmansiIcons.phone, color: AmansiColors.primary),
+              ),
           ],
         ),
       ),

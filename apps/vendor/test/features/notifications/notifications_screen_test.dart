@@ -38,6 +38,23 @@ void main() {
     expect(find.text('Répondez au client avant que sa demande ne se ferme.'), findsOneWidget);
   });
 
+  testWidgets('the reminders of the day are explained', (tester) async {
+    const booking = {'locationName': 'Badala', 'startsAt': '2026-10-10T20:00:00Z', 'partySize': '4'};
+    app.notifications.items = [
+      notice(NotificationType.bookingConfirmed, booking),
+      notice(NotificationType.bookingDaySummary, {...booking, 'bookings': '2'}),
+      notice(NotificationType.bookingInOneHour, booking),
+      notice(NotificationType.bookingAttendanceDue, booking),
+    ];
+    await openList(tester);
+
+    expect(find.text('Un client confirme sa venue'), findsOneWidget);
+    expect(find.textContaining('2 réservations, la première'), findsOneWidget);
+    expect(find.text('Réservation dans une heure'), findsOneWidget);
+    expect(find.text('Le client est-il arrivé ?'), findsOneWidget);
+    expect(find.textContaining('4 personnes'), findsNWidgets(3));
+  });
+
   testWidgets('the bell next to the orders counts what is unread, and opening the list clears it', (tester) async {
     app.notifications
       ..items = [

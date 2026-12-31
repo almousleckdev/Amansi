@@ -1,4 +1,8 @@
 import type { Money } from "@/lib/menu/money";
+import type { Attendance } from "./attendance";
+import type { AttendanceAction } from "./attendance-action";
+import type { BookedTable } from "./booked-table";
+import type { BookingClient } from "./booking-client";
 import type { BookingStatus } from "./booking-status";
 import type { Occasion } from "./occasion";
 import type { BookingItem } from "./booking-item";
@@ -14,8 +18,17 @@ export type VendorBooking = {
   contactPhone: string;
   status: BookingStatus;
   reason: string | null;
+  unanswered: boolean;
+  addedByRestaurant: boolean;
+  confirmedByCustomer: boolean;
   items: BookingItem[];
   estimatedTotal: Money;
   respondedAt: string | null;
   createdAt: string;
+  endsAt: string;
+  tables: BookedTable[];
+  attendance: Attendance | null;
+  leftAt: string | null;
+  customer: BookingClient | null;
+  attendanceActions: AttendanceAction[];
 };

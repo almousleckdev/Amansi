@@ -12,12 +12,21 @@ type ReasonDialogProps = {
   open: boolean;
   title: string;
   confirmLabel: string;
+  description?: string;
   onConfirm: (reason: string) => Promise<void> | void;
   onCancel: () => void;
   pending: boolean;
 };
 
-export function ReasonDialog({ open, title, confirmLabel, onConfirm, onCancel, pending }: ReasonDialogProps) {
+export function ReasonDialog({
+  open,
+  title,
+  confirmLabel,
+  description = "This reason will be shown to the customer.",
+  onConfirm,
+  onCancel,
+  pending,
+}: ReasonDialogProps) {
   const [reason, setReason] = useState("");
 
   const trimmedReason = reason.trim();
@@ -32,7 +41,7 @@ export function ReasonDialog({ open, title, confirmLabel, onConfirm, onCancel, p
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>This reason will be shown to the customer.</DialogDescription>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-1.5">

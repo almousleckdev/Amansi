@@ -2,11 +2,12 @@ import 'package:flutter/foundation.dart';
 
 import 'order_progress_card.dart';
 import 'order_progress_token.dart';
+import 'progress_target.dart';
 
 abstract interface class OrderProgressDisplay {
   Stream<OrderProgressToken> get tokens;
 
-  ValueNotifier<String?> get tappedOrder;
+  ValueNotifier<ProgressTarget?> get tapped;
 
   Future<void> start();
 

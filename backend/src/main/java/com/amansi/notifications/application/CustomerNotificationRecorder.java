@@ -1,7 +1,9 @@
 package com.amansi.notifications.application;
 
+import com.amansi.booking.application.BookingReminderDue;
 import com.amansi.booking.application.BookingStatusChanged;
 import com.amansi.booking.application.BookingUnanswered;
+import com.amansi.booking.domain.BookingReminder;
 import com.amansi.cartordering.application.OrderPartiesQuery;
 import com.amansi.cartordering.application.OrderStatusChanged;
 import com.amansi.cartordering.application.OrderUnanswered;
@@ -10,9 +12,9 @@ import com.amansi.customeridentity.application.CustomerUnblocked;
 import com.amansi.deliverydispatch.application.DeliveryMilestone;
 import com.amansi.deliverydispatch.application.DeliveryMilestoneReached;
 import com.amansi.deliverydispatch.application.DeliveryRiderReleased;
-import com.amansi.paymentscommission.application.PaymentRefunded;
 import com.amansi.notifications.domain.Notification;
 import com.amansi.notifications.domain.NotificationType;
+import com.amansi.paymentscommission.application.PaymentRefunded;
 import com.amansi.referrals.application.ReferralJoined;
 import com.amansi.referrals.application.ReferralRewarded;
 import com.amansi.referrals.application.ReferralUnlocked;
@@ -74,6 +76,18 @@ class CustomerNotificationRecorder {
         record(event.customerId(), NotificationType.BOOKING_UNANSWERED, Map.of(
             "businessName", event.businessName(), "locationName", event.locationName(),
             "startsAt", event.startsAt().toString()));
+    }
+
+    @ApplicationModuleListener
+    void on(BookingReminderDue event) {
+        var customerId = event.customerId();
+        if (event.reminder() != BookingReminder.DAY_BEFORE || customerId == null) {
+            return;
+        }
+        record(customerId, NotificationType.BOOKING_TOMORROW, Map.of(
+            "bookingId", event.bookingId().toString(), "businessName", event.businessName(),
+            "locationName", event.locationName(), "startsAt", event.startsAt().toString(),
+            "partySize", Integer.toString(event.partySize())));
     }
 
     @ApplicationModuleListener

@@ -17,6 +17,24 @@ describe("describeNotification", () => {
     expect(four.body).toContain("4 guests at Hamdallaye");
   });
 
+  it("sends a table request that still waits to the bookings", () => {
+    expect(describeNotification({ type: "BOOKING_STILL_WAITING", params: {} })).toMatchObject({
+      title: "A table request is waiting",
+      href: "/bookings",
+    });
+  });
+
+  it.each([
+    ["BOOKING_CONFIRMED_BY_CUSTOMER", "They are coming: 4 guests at Hamdallaye, 31 Dec, 20:00."],
+    ["BOOKING_DAY_SUMMARY", "2 bookings at Hamdallaye, the first at 31 Dec, 20:00."],
+    ["BOOKING_IN_ONE_HOUR", "4 guests at Hamdallaye, 31 Dec, 20:00."],
+    ["BOOKING_ATTENDANCE_DUE", "4 guests at Hamdallaye, 31 Dec, 20:00."],
+  ] as const)("explains %s and leads to the bookings", (type, body) => {
+    const params = { locationName: "Hamdallaye", startsAt: "2026-12-31T20:00:00Z", partySize: "4", bookings: "2" };
+
+    expect(describeNotification({ type, params })).toMatchObject({ body, href: "/bookings" });
+  });
+
   it("points an unpaid subscription to the subscription page", () => {
     expect(describeNotification({ type: "SUBSCRIPTION_LAPSED", params: {} }).href).toBe("/finance/subscription");
   });

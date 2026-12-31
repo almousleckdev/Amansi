@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.Clock;
 import java.util.List;
+import java.util.Objects;
 
 @Component
 class VendorBookingAssembler {
@@ -28,7 +29,7 @@ class VendorBookingAssembler {
 
     List<VendorBookingResponse> describe(List<Booking> described) {
         var tables = bookings.tablesOf(described.stream().map(Booking::id).toList());
-        var clients = customers.summariesOf(described.stream().map(Booking::customerId).distinct().toList());
+        var clients = customers.summariesOf(described.stream().map(Booking::customerId).filter(Objects::nonNull).distinct().toList());
         var now = clock.instant();
         return described.stream()
             .map(booking -> VendorBookingResponse.from(

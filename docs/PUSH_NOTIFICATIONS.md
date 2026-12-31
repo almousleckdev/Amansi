@@ -35,6 +35,15 @@ Status: customer and rider apps, and the vendor and admin web panels (confirmed 
 - Before iOS 17.2 the card starts only when the app is opened during the order. If the person force-quits the app, iOS does not wake it for the new activity, so a card started by push may stay on its first step until the app is opened.
 - Tokens (`notifications.activity_device`, `notifications.order_activity`) belong to one account and one sign-in, and are erased on sign-out and with the account. An activity token is also erased when the order closes, or after a day.
 
+### Table bookings on the same card (V112)
+
+- `ProgressCard` serves an order or a booking (`ProgressSubject`); each keeps its own card. `BookingReminderJob` looks every 30 seconds (`amansi.booking.reminder-scan-interval`) and publishes `BookingReminderDue`; `ProgressCardListener` and the two recorders send.
+- Steps: table soon (2 hours before), time to leave (30 minutes before, with a sound), table ready, closed (30 minutes after, or when the customer arrives, cancels or changes the booking). The countdown runs on the phone. The card shows the restaurant, the time and the number of people only.
+- Android: data message `BOOKING_PROGRESS`; "time to leave" uses its own channel, `amansi_booking_reminders`. An unchanged card is not posted again, so a refresh never cuts the sound.
+- iPhone: the same Live Activity, with `subject` in its attributes. `notifications.order_activity.order_id` holds the id of the order or of the booking. When the card cannot be started or updated, "table soon" and "time to leave" arrive as an ordinary alert (`BOOKING_REMINDER`).
+- The evening-before alert opens the booking, where "Je viens" and "Modifier" are: the notification itself has no buttons.
+- Endpoints: `GET /api/v1/customer/booking-progress`, `GET .../{bookingId}`, `PUT .../{bookingId}/iphone`, `POST /api/v1/customer/bookings/{bookingId}/confirm`, `GET` and `PUT /api/v1/customer/booking-reminders`.
+
 ## Voice calls in the apps
 
 - `MISSED_CALL` is an ordinary notification, sent when a call was not answered and the called person is not in the app. A tap opens the conversation, where the call can be tapped to call back.
@@ -101,7 +110,7 @@ Every line is an in-app notification and a push. The lock screen never shows a n
 | Order cancelled because nobody answered | Rider assigned, at the restaurant, order picked up, rider arrived | Earning added, tip received |
 | Rider found, at the restaurant, order collected, order delivered | Rider gave the order up, another is being looked for | Withdrawal paid or refused |
 | Rider gave the order up, no rider found | Refund sent | Application accepted or refused |
-| Booking asked, changed or cancelled by the customer, or still waiting after one hour | Booking accepted, declined, cancelled by the restaurant, or closed without an answer | Account suspended, reactivated, deactivated |
+| Booking asked, changed or cancelled by the customer, or still waiting after one hour; confirmed by the customer, morning summary, one hour before, attendance to record | Booking accepted, declined, cancelled by the restaurant, or closed without an answer; your table tomorrow | Account suspended, reactivated, deactivated |
 | New review | Reply to a review | Help request dealt with |
 | Subscription due soon, due, unpaid, paid | Invitation unlocked, joined, rewarded | Set offline |
 | Application accepted or refused; restaurant suspended, reactivated, deactivated | Account blocked, unblocked | |

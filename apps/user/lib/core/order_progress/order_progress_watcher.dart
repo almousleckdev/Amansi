@@ -5,8 +5,10 @@ import 'package:amansi_order_progress/amansi_order_progress.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/booking/presentation/screens/booking_screen.dart';
 import '../../features/orders/presentation/providers/active_order_id_provider.dart';
 import '../../features/orders/presentation/screens/order_tracking_screen.dart';
+import 'current_bookings_provider.dart';
 import 'order_progress_api_provider.dart';
 import 'order_progress_display_provider.dart';
 
@@ -21,42 +23,47 @@ class OrderProgressWatcher extends ConsumerStatefulWidget {
 
 class _OrderProgressWatcherState extends ConsumerState<OrderProgressWatcher> {
   late final OrderProgressDisplay _display;
-  String? _followed;
+  final Map<ProgressSubject, Set<String>> _followed = {};
 
   @override
   void initState() {
     super.initState();
     _display = ref.read(orderProgressDisplayProvider);
-    _display.tappedOrder.addListener(_openTapped);
+    _display.tapped.addListener(_openTapped);
     WidgetsBinding.instance.addPostFrameCallback((_) => _openTapped());
   }
 
   @override
   void dispose() {
-    _display.tappedOrder.removeListener(_openTapped);
+    _display.tapped.removeListener(_openTapped);
     super.dispose();
   }
 
   void _openTapped() {
-    final orderId = _display.tappedOrder.value;
-    if (!mounted || orderId == null) return;
-    _display.tappedOrder.value = null;
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => OrderTrackingScreen(orderId: orderId)));
+    final target = _display.tapped.value;
+    if (!mounted || target == null) return;
+    _display.tapped.value = null;
+    final screen = switch (target.subject) {
+      ProgressSubject.order => OrderTrackingScreen(orderId: target.id),
+      ProgressSubject.booking => BookingScreen(bookingId: target.id),
+    };
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
   }
 
-  void _follow(AsyncValue<String?> active) {
-    if (active.isLoading || !active.hasValue) return;
-    final orderId = active.value;
-    final previous = _followed;
-    _followed = orderId;
-    if (previous != null && previous != orderId) unawaited(_show(previous));
-    if (orderId != null) unawaited(_show(orderId));
+  void _follow(ProgressSubject subject, AsyncValue<Iterable<String>> current) {
+    if (current.isLoading || !current.hasValue) return;
+    final ids = current.requireValue.toSet();
+    final previous = _followed[subject] ?? const <String>{};
+    _followed[subject] = ids;
+    for (final id in previous.union(ids)) {
+      unawaited(_show((subject: subject, id: id)));
+    }
   }
 
-  Future<void> _show(String orderId) async {
+  Future<void> _show(ProgressTarget target) async {
     final language = Localizations.localeOf(context).languageCode;
     try {
-      final card = await ref.read(orderProgressApiProvider).card(orderId, language: language);
+      final card = await ref.read(orderProgressApiProvider).card(target, language: language);
       if (mounted) await _display.show(card);
     } on ApiException {
       return;
@@ -65,7 +72,8 @@ class _OrderProgressWatcherState extends ConsumerState<OrderProgressWatcher> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(activeOrderIdProvider, (_, next) => _follow(next));
+    ref.listen(activeOrderIdProvider, (_, next) => _follow(ProgressSubject.order, next.whenData((id) => [?id])));
+    ref.listen(currentBookingsProvider, (_, next) => _follow(ProgressSubject.booking, next));
     return widget.child;
   }
 }

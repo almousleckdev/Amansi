@@ -13,12 +13,16 @@ struct OrderProgressLiveActivity: Widget {
                     OrderProgressText(state: context.state)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    OrderProgressTrack(state: context.state)
+                    if let countdown = context.state.countdown {
+                        OrderProgressCountdown(interval: countdown).font(.title2.bold())
+                    } else if !context.state.isBooking {
+                        OrderProgressTrack(state: context.state)
+                    }
                 }
             } compactLeading: {
                 OrderProgressStageIcon(state: context.state)
             } compactTrailing: {
-                Text("\(context.state.percent) %")
+                OrderProgressCompact(state: context.state)
                     .font(.caption2)
                     .foregroundStyle(Color("Accent"))
             } minimal: {

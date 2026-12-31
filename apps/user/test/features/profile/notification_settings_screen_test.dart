@@ -1,3 +1,4 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_push/amansi_push.dart';
 import 'package:amansi_push/testing.dart';
 import 'package:flutter/material.dart';
@@ -5,25 +6,37 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:user_app/core/providers/external_actions_provider.dart';
+import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/core/push/push_preference.dart';
+import 'package:user_app/features/booking/presentation/widgets/booking_reminders_card.dart';
 import 'package:user_app/features/profile/presentation/screens/notification_settings_screen.dart';
+import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../../core/platform/support/fake_external_actions.dart';
+import '../booking/support/fakes.dart';
 
 class _Setup {
   _Setup({bool permission = true}) : gateway = FakePushGateway()..permission = permission;
 
   final FakePushGateway gateway;
+  final FakeBookingRepository bookings = FakeBookingRepository();
   final FakeExternalActions actions = FakeExternalActions();
 }
 
-Future<ProviderContainer> _open(WidgetTester tester, _Setup setup, {Map<String, Object> saved = const {}}) async {
+Future<ProviderContainer> _open(
+  WidgetTester tester,
+  _Setup setup, {
+  Map<String, Object> saved = const {},
+  bool signedIn = false,
+}) async {
   SharedPreferences.setMockInitialValues(saved);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         pushGatewayProvider.overrideWithValue(setup.gateway),
+        isSignedInProvider.overrideWithValue(signedIn),
+        bookingRepositoryProvider.overrideWithValue(setup.bookings),
         externalActionsProvider.overrideWithValue(setup.actions),
       ],
       child: MaterialApp(
@@ -39,6 +52,37 @@ Future<ProviderContainer> _open(WidgetTester tester, _Setup setup, {Map<String, 
 }
 
 void main() {
+  Finder reminders() => find.descendant(of: find.byType(BookingRemindersCard), matching: find.byType(Switch));
+
+  testWidgets('booking reminders are switched off alone', (tester) async {
+    final setup = _Setup();
+    final container = await _open(tester, setup, signedIn: true);
+    expect(tester.widget<Switch>(reminders()).value, isTrue);
+
+    await tester.tap(reminders());
+    await tester.pumpAndSettle();
+
+    expect(setup.bookings.reminders, isFalse);
+    expect(tester.widget<Switch>(reminders()).value, isFalse);
+    expect(await container.read(pushPreferenceProvider.future), isTrue);
+  });
+
+  testWidgets('a change the server did not save is put back', (tester) async {
+    final setup = _Setup()..bookings.remindersError = const ApiException(kind: ApiErrorKind.network);
+    await _open(tester, setup, signedIn: true);
+
+    await tester.tap(reminders());
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<Switch>(reminders()).value, isTrue);
+  });
+
+  testWidgets('somebody who is not signed in has no booking reminders to change', (tester) async {
+    await _open(tester, _Setup());
+
+    expect(find.byType(BookingRemindersCard), findsNothing);
+  });
+
   testWidgets('shows push on and allowed by default', (tester) async {
     await _open(tester, _Setup());
 

@@ -9,6 +9,7 @@ import com.amansi.platform.tenancy.TenantScoped;
 import com.amansi.vendormanagement.application.BookingLocationQueryService;
 import com.amansi.vendormanagement.application.RequiresVendorPermission;
 import com.amansi.vendormanagement.domain.VendorPermission;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,13 +25,16 @@ public class BookingAttendanceService {
     private final BookingRepository repository;
     private final BookingTableRepository tables;
     private final BookingSeats seats;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     public BookingAttendanceService(
-            BookingRepository repository, BookingTableRepository tables, BookingSeats seats, Clock clock) {
+            BookingRepository repository, BookingTableRepository tables, BookingSeats seats,
+            ApplicationEventPublisher events, Clock clock) {
         this.repository = repository;
         this.tables = tables;
         this.seats = seats;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -76,6 +80,9 @@ public class BookingAttendanceService {
             takeTablesBack(booking);
         } else {
             tables.free(booking.id());
+        }
+        if (booking.customerId() != null) {
+            events.publishEvent(new BookingProgressed(booking.id()));
         }
         return booking;
     }

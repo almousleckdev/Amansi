@@ -1,57 +1,76 @@
+import 'progress_subject.dart';
+import 'progress_target.dart';
+
 class OrderProgressCard {
   const OrderProgressCard({
-    required this.orderId,
+    required this.target,
     required this.stage,
     required this.percent,
     required this.headline,
     required this.updatedAt,
     this.detail,
+    this.countdownTo,
+    this.shownUntil,
+    this.sounds = false,
   });
 
-  factory OrderProgressCard.fromJson(Map<String, dynamic> json) => OrderProgressCard(
-    orderId: json['orderId'] as String,
+  factory OrderProgressCard.fromJson(ProgressSubject subject, Map<String, dynamic> json) => OrderProgressCard(
+    target: (subject: subject, id: json[subject.idName] as String),
     stage: json['stage'] as String,
     percent: json['percent'] as int,
     headline: json['headline'] as String,
     detail: json['detail'] as String?,
+    countdownTo: json['countdownTo'] as int?,
+    shownUntil: json['shownUntil'] as int?,
     updatedAt: json['updatedAt'] as int,
   );
 
-  static const pushType = 'ORDER_PROGRESS';
-
   static OrderProgressCard? ofPush(Map<String, dynamic> data) {
-    if (data['type'] != pushType) return null;
-    final orderId = data['orderId'];
+    final subject = ProgressSubject.ofPushType(data['type']);
+    if (subject == null) return null;
+    final id = data[subject.idName];
     final stage = data['stage'];
     final headline = data['headline'];
-    final percent = int.tryParse('${data['percent']}');
-    final updatedAt = int.tryParse('${data['updatedAt']}');
-    if (orderId is! String || stage is! String || headline is! String || percent == null || updatedAt == null) {
+    final percent = _number(data['percent']);
+    final updatedAt = _number(data['updatedAt']);
+    if (id is! String || stage is! String || headline is! String || percent == null || updatedAt == null) {
       return null;
     }
     return OrderProgressCard(
-      orderId: orderId,
+      target: (subject: subject, id: id),
       stage: stage,
       percent: percent,
       headline: headline,
       detail: data['detail'] as String?,
+      countdownTo: _number(data['countdownTo']),
+      shownUntil: _number(data['shownUntil']),
       updatedAt: updatedAt,
+      sounds: data['sound'] == 'true',
     );
   }
 
-  final String orderId;
+  final ProgressTarget target;
   final String stage;
   final int percent;
   final String headline;
   final String? detail;
+  final int? countdownTo;
+  final int? shownUntil;
   final int updatedAt;
+  final bool sounds;
 
   Map<String, Object?> toMap() => {
-    'orderId': orderId,
+    'subject': target.subject.wireName,
+    'id': target.id,
     'stage': stage,
     'percent': percent,
     'headline': headline,
     'detail': detail,
+    'countdownTo': countdownTo,
+    'shownUntil': shownUntil,
     'updatedAt': updatedAt,
+    'sounds': sounds,
   };
+
+  static int? _number(Object? value) => int.tryParse('$value');
 }

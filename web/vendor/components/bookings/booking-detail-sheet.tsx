@@ -1,19 +1,27 @@
 "use client";
 
+import { useState } from "react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { BookingActions } from "@/components/bookings/booking-actions";
+import { BookingAttendance } from "@/components/bookings/booking-attendance";
 import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
+import { BookingTables } from "@/components/bookings/booking-tables";
 import { ProductThumbnail } from "@/components/menu/product-thumbnail";
 import { formatMoney } from "@/lib/menu/format";
-import { OCCASION_LABELS, formatBookingTime } from "@/lib/bookings/status";
+import { describePurpose, phoneOf } from "@/lib/bookings/client-words";
+import { formatBookingTime } from "@/lib/bookings/status";
+import type { TableChoice } from "@/lib/bookings/table-choice";
 import type { VendorBooking } from "@/lib/bookings/vendor-booking";
 
 type BookingDetailSheetProps = {
   booking: VendorBooking | null;
+  onChanged: (booking: VendorBooking) => void;
   onClose: () => void;
 };
 
-export function BookingDetailSheet({ booking, onClose }: BookingDetailSheetProps) {
+export function BookingDetailSheet({ booking, onChanged, onClose }: BookingDetailSheetProps) {
+  const [chosen, setChosen] = useState<TableChoice[] | null>(null);
+
   if (booking === null) {
     return null;
   }
@@ -28,7 +36,7 @@ export function BookingDetailSheet({ booking, onClose }: BookingDetailSheetProps
 
         <div className="flex flex-col gap-6 px-4 pb-6">
           <div>
-            <BookingStatusBadge status={booking.status} />
+            <BookingStatusBadge booking={booking} />
           </div>
 
           {booking.reason ? (
@@ -45,13 +53,20 @@ export function BookingDetailSheet({ booking, onClose }: BookingDetailSheetProps
             </div>
             <div>
               <p className="text-xs font-medium text-muted-foreground">Occasion</p>
-              <p className="font-medium">{OCCASION_LABELS[booking.occasion]}</p>
+              <p className="font-medium">{describePurpose(booking)}</p>
             </div>
-            <div className="col-span-2">
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">Customer</p>
+              <p className="font-medium">{booking.customer?.name ?? "—"}</p>
+            </div>
+            <div>
               <p className="text-xs font-medium text-muted-foreground">Contact phone</p>
-              <p className="font-medium">{booking.contactPhone}</p>
+              <p className="font-medium">{phoneOf(booking)}</p>
             </div>
           </div>
+
+          <BookingTables booking={booking} chosen={chosen} onChosen={setChosen} onChanged={onChanged} />
+          <BookingAttendance booking={booking} onChanged={onChanged} />
 
           {booking.note ? (
             <div className="rounded-lg border p-3">
@@ -86,7 +101,7 @@ export function BookingDetailSheet({ booking, onClose }: BookingDetailSheetProps
             </div>
           ) : null}
 
-          <BookingActions booking={booking} onDone={onClose} />
+          <BookingActions booking={booking} tableIds={chosen?.map((table) => table.id) ?? null} onDone={onClose} />
         </div>
       </SheetContent>
     </Sheet>

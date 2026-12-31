@@ -759,7 +759,7 @@ Scope: a targeted follow-up audit, requested by the Project Owner on 2026-12-23,
 
 ### BOOK-001 — An accepted booking only blocks its first hour
 
-- **Severity:** Medium. **Status:** resolved in the working tree on 2026-12-31, not released. Evidence: four integration tests failed on the old code and pass now (`theSeatsOfAVisitStayTakenUntilItEnds`, `acceptingIsRefusedWhenAnEarlierVisitStillHoldsTheSeats`, `twoAcceptancesForOverlappingVisitsAtTheSameMomentOnlyOneWins`, `aVisitTakesItsSeatsFromEveryStartItOverlaps`), plus `SeatOccupancyTests`. Whole server suite on the final code: 2832 tests, 0 failures, 0 skipped.
+- **Severity:** Medium. **Status:** resolved on 2026-12-31 and merged (PR 56 and 57), not released. Evidence: four integration tests failed on the old code and pass now (`theSeatsOfAVisitStayTakenUntilItEnds`, `acceptingIsRefusedWhenAnEarlierVisitStillHoldsTheSeats`, `twoAcceptancesForOverlappingVisitsAtTheSameMomentOnlyOneWins`, `aVisitTakesItsSeatsFromEveryStartItOverlaps`), plus `SeatOccupancyTests`. Whole server suite on the final code: 2832 tests, 0 failures, 0 skipped.
 - **Evidence (before the fix):** `BookingCapacityReaderImpl.acceptedGuestsBySlot` counted the guests of the slot in which a booking starts, and `BookingSlot` lasted one hour. Nothing stored how long a table is kept, and accepting locked one hour only.
 - **Impact:** a restaurant that is full from 19:00 is offered as free at 20:00, so two groups can be promised the same seats.
 - **Fix:** `duration_minutes` on the booking (V107), `SeatOccupancy` counts the guests present at the same moment, and accepting locks the location.
@@ -767,7 +767,7 @@ Scope: a targeted follow-up audit, requested by the Project Owner on 2026-12-23,
 
 ### BOOK-002 — A deleted customer account made the restaurant's bookings unreadable
 
-- **Severity:** Medium. **Status:** resolved in the working tree on 2026-12-31, not released. Evidence: `theHistoryStaysReadableAfterACustomerDeletesTheirAccount` fails on the old code ("phone number must be in E.164 format") and passes now.
+- **Severity:** Medium. **Status:** resolved on 2026-12-31 and merged (PR 56 and 57), not released. Evidence: `theHistoryStaysReadableAfterACustomerDeletesTheirAccount` fails on the old code ("phone number must be in E.164 format") and passes now.
 - **Evidence (before the fix):** `JdbcBookingCustomerDataEraser` emptied `contact_phone`, and `BookingRepositoryImpl` refuses to read an empty number, so every page of the restaurant's list holding that booking failed.
 - **Fix:** the erased number is `PhoneNumber.erasedFor`, as in the other modules. V110 repairs rows already emptied.
 

@@ -6,6 +6,9 @@ class EnglishBookingStrings extends BookingStrings {
   const EnglishBookingStrings();
 
   @override
+  String get addedByRestaurant => 'Added by the restaurant';
+
+  @override
   String get unanswered => 'Not answered';
 
   @override

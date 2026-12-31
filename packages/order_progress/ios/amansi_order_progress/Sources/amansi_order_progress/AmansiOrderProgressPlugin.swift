@@ -4,7 +4,7 @@ import UIKit
 public final class AmansiOrderProgressPlugin: NSObject, FlutterPlugin {
     private let channel: FlutterMethodChannel
     private var activities: Any?
-    private var waitingTap: String?
+    private var waitingTap: OrderProgressTarget?
     private var started = false
 
     @MainActor
@@ -12,9 +12,9 @@ public final class AmansiOrderProgressPlugin: NSObject, FlutterPlugin {
         self.channel = channel
         super.init()
         if #available(iOS 16.2, *) {
-            activities = OrderProgressActivities { [weak self] orderId, token in
-                var content = ["token": token]
-                content["orderId"] = orderId
+            activities = OrderProgressActivities { [weak self] target, token in
+                var content = target?.content ?? [:]
+                content["token"] = token
                 self?.channel.invokeMethod("token", arguments: content)
             }
         }
@@ -50,7 +50,7 @@ public final class AmansiOrderProgressPlugin: NSObject, FlutterPlugin {
 
     private func start() {
         started = true
-        if let orderId = waitingTap { opened(orderId) }
+        if let target = waitingTap { opened(target) }
         waitingTap = nil
         if #available(iOS 16.2, *), let activities = activities as? OrderProgressActivities {
             Task { @MainActor in activities.start() }
@@ -68,17 +68,17 @@ public final class AmansiOrderProgressPlugin: NSObject, FlutterPlugin {
         }
     }
 
-    private func opened(_ orderId: String) {
+    private func opened(_ target: OrderProgressTarget) {
         if started {
-            channel.invokeMethod("tap", arguments: ["orderId": orderId])
+            channel.invokeMethod("tap", arguments: target.content)
         } else {
-            waitingTap = orderId
+            waitingTap = target
         }
     }
 
     private func open(_ contexts: Set<UIOpenURLContext>) -> Bool {
-        guard let orderId = contexts.lazy.compactMap({ OrderProgressLink.order(in: $0.url) }).first else { return false }
-        opened(orderId)
+        guard let target = contexts.lazy.compactMap({ OrderProgressLink.target(in: $0.url) }).first else { return false }
+        opened(target)
         return true
     }
 }

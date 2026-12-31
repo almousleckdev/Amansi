@@ -22,5 +22,6 @@ class JdbcBookingCustomerDataEraser implements BookingCustomerDataEraser {
         jdbc.update(
             "update booking.booking set contact_phone = ?, note = null where customer_id = ?",
             PhoneNumber.erasedFor(customerId).value(), customerId);
+        jdbc.update("delete from booking.reminders_switched_off where customer_id = ?", customerId);
     }
 }

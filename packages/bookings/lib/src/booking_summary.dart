@@ -45,7 +45,7 @@ class BookingSummary extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${strings.guests(booking.partySize)} · ${strings.occasion(booking.occasion)}',
+                    '${strings.guests(booking.partySize)} · ${strings.purpose(booking)}',
                     style: const TextStyle(color: AmansiColors.textMuted),
                   ),
                   if (detail case final detail?) Text(detail, style: const TextStyle(color: AmansiColors.textMuted)),

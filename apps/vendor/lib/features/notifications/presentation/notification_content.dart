@@ -1,3 +1,4 @@
+import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 
@@ -22,6 +23,7 @@ class NotificationContent {
       return date == null ? '' : amansiMomentLabel(context, date, now);
     }
 
+    final guests = BookingStrings.of(context).guests(int.tryParse(params['partySize'] ?? '') ?? 0);
     final (icon, color, title, body) = switch (notification.type) {
       NotificationType.newOrder => (
         AmansiIcons.orders,
@@ -100,6 +102,30 @@ class NotificationContent {
         AmansiColors.messageWarning,
         l10n.notificationBookingStillWaitingTitle,
         l10n.notificationBookingStillWaitingMessage,
+      ),
+      NotificationType.bookingConfirmed => (
+        AmansiIcons.check,
+        AmansiColors.success,
+        l10n.notificationBookingConfirmedTitle,
+        l10n.notificationBookingWhen(moment('startsAt'), guests),
+      ),
+      NotificationType.bookingDaySummary => (
+        AmansiIcons.calendar,
+        AmansiColors.primary,
+        l10n.notificationBookingDayTitle,
+        l10n.notificationBookingDayMessage(int.tryParse(params['bookings'] ?? '') ?? 0, moment('startsAt')),
+      ),
+      NotificationType.bookingInOneHour => (
+        AmansiIcons.waiting,
+        AmansiColors.primary,
+        l10n.notificationBookingSoonTitle,
+        l10n.notificationBookingWhen(moment('startsAt'), guests),
+      ),
+      NotificationType.bookingAttendanceDue => (
+        AmansiIcons.calendar,
+        AmansiColors.messageWarning,
+        l10n.notificationBookingAttendanceTitle,
+        l10n.notificationBookingWhen(moment('startsAt'), guests),
       ),
       NotificationType.reviewReceived => (
         AmansiIcons.star,

@@ -43,13 +43,14 @@ class _BookingActionsState extends ConsumerState<BookingActions> with ApiActionR
   Future<void> _refuse(BookingRefusal refusal) async {
     final l10n = AppLocalizations.of(context);
     final bookings = ref.read(bookingRepositoryProvider);
+    final addedHere = widget.booking.addedByRestaurant;
     final refused = await askInSheet(
       context,
       title: refusal.title(l10n),
-      message: l10n.customerReadsReason,
+      message: addedHere ? l10n.guestNotTold : l10n.customerReadsReason,
       reasons: [l10n.fullyBookedReason, l10n.closedThatDayReason],
       otherReason: l10n.otherReason,
-      hintText: l10n.messageToCustomer,
+      hintText: addedHere ? l10n.cancellationReasonHint : l10n.messageToCustomer,
       maxLength: BookingRefusal.maxReasonLength,
       submitLabel: refusal.submitLabel(l10n),
       dismissLabel: l10n.keepBookingAction,

@@ -19,14 +19,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
-import java.util.Map;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 @Service
 public class VendorBookingService {
@@ -140,9 +140,14 @@ public class VendorBookingService {
         if (!repository.update(booking, previous)) {
             throw changedMeanwhile();
         }
+        var customer = booking.customerId();
+        if (customer == null) {
+            return booking;
+        }
         events.publishEvent(new BookingStatusChanged(
-            booking.customerId(), booking.businessDisplayName(), booking.locationName(), booking.startsAt(), booking.status(),
+            customer, booking.businessDisplayName(), booking.locationName(), booking.startsAt(), booking.status(),
             booking.reason()));
+        events.publishEvent(new BookingProgressed(booking.id()));
         return booking;
     }
 

@@ -2,8 +2,10 @@ package com.amansi.notifications.infrastructure;
 
 import com.amansi.notifications.domain.AppleActivityToken;
 import com.amansi.notifications.domain.ApplePushEnvironment;
-import com.amansi.notifications.domain.OrderProgressCard;
+import com.amansi.notifications.domain.BookingProgressStage;
 import com.amansi.notifications.domain.OrderProgressStage;
+import com.amansi.notifications.domain.ProgressCard;
+import com.amansi.notifications.domain.ProgressSubject;
 import com.amansi.notifications.domain.PushOutcome;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import org.junit.jupiter.api.AfterEach;
@@ -74,7 +76,7 @@ class AppleActivityClientTests {
 
     @Test
     void anUpdateReplacesTheCard() {
-        client.update(TOKEN, card(OrderProgressStage.RIDER_COMING, "Detail"));
+        client.update(TOKEN, card(OrderProgressStage.RIDER_COMING, "Detail"), false);
 
         apple.verify(postRequestedFor(urlEqualTo(PATH)).withRequestBody(equalToJson("""
             {"aps":{"timestamp":%d,"event":"update","stale-date":%d,
@@ -84,14 +86,34 @@ class AppleActivityClientTests {
 
     @Test
     void aClosedOrderLeavesTheLockScreenAtOnce() {
-        client.update(TOKEN, card(OrderProgressStage.CLOSED, null));
+        client.update(TOKEN, card(OrderProgressStage.CLOSED, null), false);
 
         apple.verify(postRequestedFor(urlEqualTo(PATH)).withRequestBody(equalToJson("""
             {"aps":{"event":"end","dismissal-date":%d}}
             """.formatted(SECOND), true, true)));
     }
 
-    private OrderProgressCard card(OrderProgressStage stage, String detail) {
-        return new OrderProgressCard(orderId, stage, "Title", detail, NOW);
+    @Test
+    void aBookingCountsDownAndRingsWhenItIsTimeToLeave() {
+        var startsAt = NOW.plusSeconds(1800);
+        var booking = new ProgressCard(
+            ProgressSubject.BOOKING, orderId, BookingProgressStage.TIME_TO_LEAVE, "Title", "Detail", startsAt,
+            startsAt.plusSeconds(1800), NOW);
+
+        client.start(TOKEN, booking);
+        client.update(TOKEN, booking, true);
+
+        apple.verify(postRequestedFor(urlEqualTo(PATH)).withRequestBody(equalToJson("""
+            {"aps":{"event":"start","attributes":{"orderId":"%s","subject":"BOOKING"}}}
+            """.formatted(orderId), true, true)));
+        apple.verify(postRequestedFor(urlEqualTo(PATH)).withRequestBody(equalToJson("""
+            {"aps":{"timestamp":%d,"event":"update","stale-date":%d,"alert":{"title":"Title","body":"Detail"},
+            "sound":"default","content-state":{"stage":"TIME_TO_LEAVE","title":"Title","detail":"Detail","percent":0,
+            "countdownTo":%d}}}
+            """.formatted(SECOND, SECOND + 3600, SECOND + 1800))));
+    }
+
+    private ProgressCard card(OrderProgressStage stage, String detail) {
+        return new ProgressCard(ProgressSubject.ORDER, orderId, stage, "Title", detail, null, null, NOW);
     }
 }

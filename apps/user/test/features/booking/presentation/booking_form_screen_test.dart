@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/booking/presentation/screens/booking_form_screen.dart';
-import 'package:user_app/features/booking/presentation/widgets/booking_time_slot_chip.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../../restaurant/support/fakes.dart';

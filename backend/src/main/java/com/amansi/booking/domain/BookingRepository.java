@@ -16,6 +16,8 @@ public interface BookingRepository {
 
     Optional<Booking> findById(UUID id);
 
+    Optional<Booking> findByRequestId(UUID requestId);
+
     List<Booking> findAll(List<UUID> ids);
 
     boolean update(Booking booking, BookingStatus previousStatus);

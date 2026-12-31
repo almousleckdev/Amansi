@@ -49,6 +49,23 @@ void main() {
     expect(find.text('Compte débloqué'), findsOneWidget);
   });
 
+  testWidgets('the reminder of the evening before leads to the booking', (tester) async {
+    final repository = FakeNotificationsRepository()
+      ..items = [
+        buildNotification(
+          id: 'a',
+          type: NotificationType.bookingTomorrow,
+          params: {'businessName': 'Chez Awa', 'bookingId': 'b-1', 'startsAt': '2026-12-31T20:00:00Z'},
+        ),
+      ];
+    await _pump(tester, repository);
+
+    await tester.tap(find.text('Votre table demain'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Voir la réservation'), findsOneWidget);
+  });
+
   testWidgets('explains a table request the restaurant never answered', (tester) async {
     final repository = FakeNotificationsRepository()
       ..items = [

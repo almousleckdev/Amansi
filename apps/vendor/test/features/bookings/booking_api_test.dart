@@ -56,6 +56,23 @@ void main() {
     expect(page.hasMore, isTrue);
   });
 
+  test('free times and tables are asked for one day, time and number of guests', () async {
+    server.nextResponse = [
+      {'startsAt': '2026-12-31T19:30:00Z', 'available': true, 'remainingSeats': 6},
+    ];
+    final times = await bookings.freeTimes('l1', DateTime.utc(2026, 12, 31), 2);
+    expect(server.path, '/api/v1/vendor/bookings/free-times');
+    expect(server.queryParameters, {'locationId': 'l1', 'date': '2026-12-31', 'partySize': 2});
+
+    server.nextResponse = [
+      {'id': 't5', 'number': 5, 'seats': 4, 'area': null, 'free': true, 'proposed': true},
+    ];
+    final tables = await bookings.freeTables('l1', times.single.startsAt, 2);
+    expect(server.path, '/api/v1/vendor/bookings/free-tables');
+    expect(server.queryParameters, {'locationId': 'l1', 'date': '2026-12-31', 'time': '19:30', 'partySize': 2});
+    expect(tables.single.proposed, isTrue);
+  });
+
   test('the waiting requests are counted', () async {
     server.nextResponse = {'REQUESTS': 3, 'UPCOMING': 1, 'HISTORY': 9};
 

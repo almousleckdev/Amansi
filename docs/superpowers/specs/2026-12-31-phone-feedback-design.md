@@ -68,8 +68,9 @@ Status: built on 2026-12-31, not yet tried on a phone.
 
 ## Part 3b: booking reminders
 
-Asked by the Project Owner on 2026-12-31. Status: approved, not built. Today a customer is told when a booking
-is accepted, declined or cancelled; nothing reminds anyone before the time.
+Asked by the Project Owner on 2026-12-31. Status: built on `feat/bookings-web-and-reminders`, not released, not yet tried
+on a phone. Two details were chosen while building: the morning summary is sent at 08:00 per location with bookings that
+day, and "Je viens" and "Modifier" are on the booking the alert opens, not inside the notification.
 
 **Customer**, for an accepted booking only:
 

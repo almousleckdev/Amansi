@@ -13,7 +13,7 @@ import java.util.List;
 public record VendorBookingResponse(
     @JsonUnwrapped BookingResponse booking, Instant endsAt, List<BookedTableResponse> tables,
     @Nullable String attendance, @Nullable Instant attendanceMarkedAt, @Nullable Instant leftAt,
-    @Nullable BookingClientResponse customer, List<AttendanceAction> attendanceActions) {
+    @Nullable BookingClientResponse customer, boolean addedByRestaurant, List<AttendanceAction> attendanceActions) {
 
     static VendorBookingResponse from(
             Booking booking, List<BookableTable> tables, @Nullable CustomerSummary customer, List<AttendanceAction> actions) {
@@ -22,6 +22,14 @@ public record VendorBookingResponse(
             BookingResponse.from(booking), booking.endsAt(), tables.stream().map(BookedTableResponse::from).toList(),
             outcome == null ? null : outcome.attendance().name(), outcome == null ? null : outcome.markedAt(),
             outcome == null ? null : outcome.leftAt(),
-            customer == null ? null : BookingClientResponse.from(customer), actions);
+            clientOf(booking, customer), booking.guest() != null, actions);
+    }
+
+    private static @Nullable BookingClientResponse clientOf(Booking booking, @Nullable CustomerSummary customer) {
+        var guest = booking.guest();
+        if (guest != null) {
+            return new BookingClientResponse(guest.name(), null);
+        }
+        return customer == null ? null : BookingClientResponse.from(customer);
     }
 }

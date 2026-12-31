@@ -24,6 +24,8 @@ VendorBooking testBooking(
   Attendance? attendance,
   DateTime? leftAt,
   List<AttendanceAction> actions = const [],
+  bool addedByRestaurant = false,
+  bool confirmed = false,
 }) => VendorBooking(
   endsAt: noon.add(startsIn + const Duration(hours: 2)),
   client: client == null ? null : BookingClient(name: client),
@@ -41,6 +43,8 @@ VendorBooking testBooking(
     occasion: occasion,
     note: note,
     contactPhone: '+22370000001',
+    addedByRestaurant: addedByRestaurant,
+    confirmedByCustomer: confirmed,
     status: status,
     reason: reason,
     items: [

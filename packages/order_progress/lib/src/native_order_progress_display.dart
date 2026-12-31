@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'order_progress_card.dart';
 import 'order_progress_display.dart';
 import 'order_progress_token.dart';
+import 'progress_subject.dart';
+import 'progress_target.dart';
 
 class NativeOrderProgressDisplay implements OrderProgressDisplay {
   NativeOrderProgressDisplay() {
@@ -17,7 +19,7 @@ class NativeOrderProgressDisplay implements OrderProgressDisplay {
   final StreamController<OrderProgressToken> _tokens = StreamController.broadcast();
 
   @override
-  final ValueNotifier<String?> tappedOrder = ValueNotifier(null);
+  final ValueNotifier<ProgressTarget?> tapped = ValueNotifier(null);
 
   @override
   Stream<OrderProgressToken> get tokens => _tokens.stream;
@@ -30,19 +32,24 @@ class NativeOrderProgressDisplay implements OrderProgressDisplay {
 
   @override
   Future<void> clear() {
-    tappedOrder.value = null;
+    tapped.value = null;
     return _call('clear');
   }
 
   Future<void> _receive(MethodCall call) async {
     final content = (call.arguments as Map).cast<String, Object?>();
-    final orderId = content['orderId'] as String?;
+    final target = _targetOf(content);
     switch (call.method) {
       case 'token':
-        _tokens.add(OrderProgressToken(value: content['token']! as String, orderId: orderId));
+        _tokens.add(OrderProgressToken(value: content['token']! as String, target: target));
       case 'tap':
-        tappedOrder.value = orderId;
+        tapped.value = target;
     }
+  }
+
+  static ProgressTarget? _targetOf(Map<String, Object?> content) {
+    final id = content['id'] as String?;
+    return id == null ? null : (subject: ProgressSubject.parse(content['subject']), id: id);
   }
 
   Future<void> _call(String method, [Object? content]) async {

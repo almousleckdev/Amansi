@@ -39,7 +39,7 @@ class AgendaBookingRow extends StatelessWidget {
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AmansiColors.textPrimary),
                   ),
                   Text(
-                    '${strings.guests(booking.partySize)} · ${strings.occasion(booking.occasion)}',
+                    '${strings.guests(booking.partySize)} · ${strings.purpose(booking)}',
                     style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted),
                   ),
                   if (entry.tables.isNotEmpty)

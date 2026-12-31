@@ -17,6 +17,10 @@ Widget? notificationDestination(NotificationType? type, VendorAccount? account) 
   return switch (type) {
     NotificationType.bookingRequested ||
     NotificationType.bookingChanged ||
+    NotificationType.bookingConfirmed ||
+    NotificationType.bookingDaySummary ||
+    NotificationType.bookingInOneHour ||
+    NotificationType.bookingAttendanceDue ||
     NotificationType.bookingStillWaiting when canReadBookings => const BookingsScreen(),
     NotificationType.bookingCancelled when canReadBookings => const BookingsScreen(initialTab: BookingTab.history),
     NotificationType.reviewReceived when account.can(VendorPermission.reviewRead) => const ReviewsScreen(),

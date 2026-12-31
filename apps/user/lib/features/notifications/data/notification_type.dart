@@ -14,6 +14,7 @@ enum NotificationType {
   bookingDeclined('BOOKING_DECLINED'),
   bookingCancelledByRestaurant('BOOKING_CANCELLED_BY_RESTAURANT'),
   bookingUnanswered('BOOKING_UNANSWERED'),
+  bookingTomorrow('BOOKING_TOMORROW'),
   reviewReply('REVIEW_REPLY'),
   referralUnlocked('REFERRAL_UNLOCKED'),
   referralJoined('REFERRAL_JOINED'),

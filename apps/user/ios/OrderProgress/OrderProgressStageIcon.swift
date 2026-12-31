@@ -4,7 +4,7 @@ struct OrderProgressStageIcon: View {
     let state: OrderProgressState
 
     var body: some View {
-        if state.waitsForRider {
+        if state.waitsForRider || state.isBooking {
             Image("Storefront")
                 .resizable()
                 .frame(width: 20, height: 20)

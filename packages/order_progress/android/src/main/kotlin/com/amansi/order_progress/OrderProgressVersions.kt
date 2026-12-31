@@ -7,11 +7,11 @@ class OrderProgressVersions(context: Context) {
 
     @Synchronized
     fun accept(card: OrderProgressCard): Boolean {
-        if (card.updatedAt < shown.getLong(card.orderId, 0)) return false
+        if (card.updatedAt < shown.getLong(card.target.id, 0)) return false
         val forgotten = shown.all.filterValues { it is Long && it < card.updatedAt - KEPT_FOR }.keys
         shown.edit().apply {
             forgotten.forEach(::remove)
-            putLong(card.orderId, card.updatedAt)
+            putLong(card.target.id, card.updatedAt)
         }.commit()
         return true
     }

@@ -90,6 +90,15 @@ class NotificationContent {
           amansiMomentLabel(context, DateTime.parse(params['startsAt'] ?? ''), now),
         ),
       ),
+      NotificationType.bookingTomorrow => (
+        AmansiIcons.calendar,
+        AmansiColors.primary,
+        l10n.notificationBookingTomorrowTitle,
+        l10n.notificationBookingBody(
+          restaurant,
+          amansiMomentLabel(context, DateTime.parse(params['startsAt'] ?? ''), now),
+        ),
+      ),
       NotificationType.bookingDeclined => (
         AmansiIcons.cancelled,
         AmansiColors.danger,

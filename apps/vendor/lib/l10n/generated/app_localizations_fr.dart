@@ -2557,10 +2557,82 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cette table a des réservations à venir. Changez-les de table d\'abord.';
 
   @override
+  String get notificationBookingConfirmedTitle => 'Un client confirme sa venue';
+
+  @override
+  String notificationBookingWhen(String when, String guests) {
+    return '$when · $guests';
+  }
+
+  @override
+  String get notificationBookingDayTitle => 'Réservations du jour';
+
+  @override
+  String notificationBookingDayMessage(int count, String when) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count réservations, la première $when',
+      one: '1 réservation, à $when',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationBookingSoonTitle => 'Réservation dans une heure';
+
+  @override
+  String get notificationBookingAttendanceTitle => 'Le client est-il arrivé ?';
+
+  @override
+  String get guestConfirmed => 'Confirmée';
+
+  @override
   String get notificationBookingStillWaitingTitle =>
       'Une réservation attend votre réponse';
 
   @override
   String get notificationBookingStillWaitingMessage =>
       'Répondez au client avant que sa demande ne se ferme.';
+
+  @override
+  String get addBookingAction => 'Ajouter une réservation';
+
+  @override
+  String get addedBookingHint =>
+      'Pour un client qui appelle ou se présente. Naddina ne lui envoie aucun message. Son nom et son numéro sont effacés 30 jours après.';
+
+  @override
+  String get guestNameLabel => 'Nom du client';
+
+  @override
+  String get guestNameHint => 'Nom';
+
+  @override
+  String get guestPhoneLabel => 'Téléphone du client';
+
+  @override
+  String get bookingDayLabel => 'Jour';
+
+  @override
+  String get bookingHourLabel => 'Heure';
+
+  @override
+  String get noBookingHours => 'Le restaurant est fermé ce jour-là.';
+
+  @override
+  String get bookingAddedMessage => 'Réservation ajoutée';
+
+  @override
+  String get bookingAlreadyAddedMessage =>
+      'Cette réservation est déjà enregistrée. Vérifiez l\'agenda.';
+
+  @override
+  String get guestNotTold => 'Naddina ne prévient pas ce client. Appelez-le.';
+
+  @override
+  String get cancellationReasonHint => 'Motif';
+
+  @override
+  String get guestDetailsErased => 'Nom et numéro effacés après 30 jours';
 }

@@ -51,6 +51,7 @@ import java.util.function.BooleanSupplier;
 import static com.amansi.testsupport.DispatchScenario.ONE_KM_AWAY;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.after;
@@ -102,7 +103,7 @@ class OrderProgressIntegrationTests extends PostgresRedisIntegrationTest {
         customerId = UUID.randomUUID();
         customer = bearer(customerId);
         when(iphones.start(any(), any())).thenReturn(PushOutcome.DELIVERED);
-        when(iphones.update(any(), any())).thenReturn(PushOutcome.DELIVERED);
+        when(iphones.update(any(), any(), anyBoolean())).thenReturn(PushOutcome.DELIVERED);
     }
 
     @Test
@@ -175,14 +176,14 @@ class OrderProgressIntegrationTests extends PostgresRedisIntegrationTest {
         progressed(orderId);
         verify(iphones, timeout(WAIT)).start(eq(token("aa")), argThat(
             card -> card.title().equals("The chef at Chez Awa is cooking") && card.detail() == null));
-        verify(iphones, after(QUIET).never()).update(any(), any());
+        verify(iphones, after(QUIET).never()).update(any(), any(), anyBoolean());
 
         putToken(PROGRESS + orderId + "/iphone", "bb").andExpect(status().isNoContent());
-        verify(iphones).update(eq(token("bb")), argThat(card -> card.stage() == OrderProgressStage.COOKING));
+        verify(iphones).update(eq(token("bb")), argThat(card -> card.stage() == OrderProgressStage.COOKING), eq(false));
 
         seed.setOrderStatus(orderId, "CANCELLED");
         progressed(orderId);
-        verify(iphones, timeout(WAIT)).update(eq(token("bb")), argThat(card -> card.isClosed()));
+        verify(iphones, timeout(WAIT)).update(eq(token("bb")), argThat(card -> card.isClosed()), eq(false));
         await(() -> rows("order_activity") == 0);
         verify(iphones).start(any(), any());
     }
@@ -207,12 +208,12 @@ class OrderProgressIntegrationTests extends PostgresRedisIntegrationTest {
         registerPhone("IOS", "fr");
         var orderId = order("ACCEPTED");
         putToken(PROGRESS + orderId + "/iphone", "bb");
-        verify(iphones).update(any(), any());
+        verify(iphones).update(any(), any(), anyBoolean());
 
         bearer(customerId);
         progressed(orderId);
 
-        verify(iphones, after(QUIET)).update(any(), any());
+        verify(iphones, after(QUIET)).update(any(), any(), anyBoolean());
         verify(iphones, never()).start(any(), any());
     }
 

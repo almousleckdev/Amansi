@@ -33,6 +33,16 @@
             android:maxLines="1" />
     </LinearLayout>
 
+    <Chronometer
+        android:id="@+id/order_progress_countdown"
+        style="@style/TextAppearance.Compat.Notification.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:maxLines="1"
+        android:textSize="30sp"
+        android:textStyle="bold" />
+
     <ProgressBar
         android:id="@+id/order_progress_chef"
         android:layout_width="76dp"
@@ -48,6 +58,7 @@
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/order_progress_route"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"

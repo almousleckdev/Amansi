@@ -1460,6 +1460,48 @@ abstract class AppLocalizations {
   /// **'{restaurant} n\'a pas répondu à temps. Choisissez une autre heure ou un autre restaurant.'**
   String notificationBookingUnansweredBody(String restaurant);
 
+  /// No description provided for @notificationBookingTomorrowTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre table demain'**
+  String get notificationBookingTomorrowTitle;
+
+  /// No description provided for @notificationOpenBooking.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la réservation'**
+  String get notificationOpenBooking;
+
+  /// No description provided for @bookingScreenTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma réservation'**
+  String get bookingScreenTitle;
+
+  /// No description provided for @bookingComingAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je viens'**
+  String get bookingComingAction;
+
+  /// No description provided for @bookingComingConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez confirmé votre venue.'**
+  String get bookingComingConfirmed;
+
+  /// No description provided for @bookingRemindersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappels de réservation'**
+  String get bookingRemindersTitle;
+
+  /// No description provided for @bookingRemindersSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'La veille, puis sur l\'écran verrouillé avant l\'heure de votre table'**
+  String get bookingRemindersSubtitle;
+
   /// No description provided for @notificationReviewReplyTitle.
   ///
   /// In fr, this message translates to:

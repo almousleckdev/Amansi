@@ -33,6 +33,10 @@ class PushMessageCatalog {
         if (orderId != null) {
             data.put("orderId", orderId);
         }
+        var bookingId = notification.params().get("bookingId");
+        if (bookingId != null) {
+            data.put("bookingId", bookingId);
+        }
         var lockedDeliveryId = notification.params().get("deliveryId");
         if (notification.type() == NotificationType.DELIVERY_CODE_LOCKED && lockedDeliveryId != null) {
             data.put("path", "/deliveries?delivery=" + lockedDeliveryId);
@@ -55,7 +59,8 @@ class PushMessageCatalog {
                 Optional.of("/orders/active");
             case ORDER_CANCELLED_BY_CUSTOMER, ORDER_HANDED_TO_RIDER, ORDER_REACHED_CUSTOMER, ORDER_UNANSWERED ->
                 Optional.of("/orders/history");
-            case NEW_BOOKING_REQUEST, BOOKING_CHANGED_BY_CUSTOMER, BOOKING_CANCELLED_BY_CUSTOMER, BOOKING_STILL_WAITING ->
+            case NEW_BOOKING_REQUEST, BOOKING_CHANGED_BY_CUSTOMER, BOOKING_CANCELLED_BY_CUSTOMER, BOOKING_STILL_WAITING,
+                BOOKING_CONFIRMED_BY_CUSTOMER, BOOKING_DAY_SUMMARY, BOOKING_IN_ONE_HOUR, BOOKING_ATTENDANCE_DUE ->
                 Optional.of("/bookings");
             case REVIEW_RECEIVED -> Optional.of("/reviews");
             case OFFER_APPROVED, OFFER_REJECTED -> Optional.of("/promotions/offers");
@@ -136,6 +141,9 @@ class PushMessageCatalog {
             case BOOKING_UNANSWERED -> text(
                 "Réservation sans réponse", "Le restaurant n'a pas répondu à temps. Choisissez une autre heure.",
                 "No answer to your booking", "The restaurant did not answer in time. Please choose another time.");
+            case BOOKING_TOMORROW -> text(
+                "Votre table demain", "Dites au restaurant si vous venez.",
+                "Your table tomorrow", "Tell the restaurant whether you are coming.");
             case BOOKING_CANCELLED_BY_RESTAURANT -> text(
                 "Réservation annulée", "Le restaurant a annulé votre réservation.",
                 "Booking cancelled", "The restaurant cancelled your booking.");
@@ -223,7 +231,8 @@ class PushMessageCatalog {
             case ORDER_RIDER_ASSIGNED, ORDER_RIDER_AT_RESTAURANT, ORDER_HANDED_TO_RIDER,
                 ORDER_REACHED_CUSTOMER, ORDER_RIDER_LEFT, ORDER_RIDER_NOT_FOUND,
                 ORDER_UNANSWERED, BOOKING_CHANGED_BY_CUSTOMER, BOOKING_CANCELLED_BY_CUSTOMER,
-                BOOKING_STILL_WAITING, SUBSCRIPTION_DUE_SOON, SUBSCRIPTION_OVERDUE, BUSINESS_APPROVED,
+                BOOKING_STILL_WAITING, BOOKING_CONFIRMED_BY_CUSTOMER, BOOKING_DAY_SUMMARY,
+                BOOKING_IN_ONE_HOUR, BOOKING_ATTENDANCE_DUE, SUBSCRIPTION_DUE_SOON, SUBSCRIPTION_OVERDUE, BUSINESS_APPROVED,
                 BUSINESS_REJECTED, BUSINESS_SUSPENDED, BUSINESS_REACTIVATED,
                 BUSINESS_DEACTIVATED, OFFER_APPROVED,
                 OFFER_REJECTED -> RestaurantPushTexts.of(type);

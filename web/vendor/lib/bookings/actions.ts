@@ -1,11 +1,40 @@
 import { clientFetch } from "@/lib/api/client";
-import { actionRequiresReason } from "./status";
+import type { AttendanceAction } from "./attendance-action";
 import type { BookingAction } from "./booking-action";
+import type { GuestBooking } from "./guest-booking";
 import type { VendorBooking } from "./vendor-booking";
 
-export function runBookingAction(bookingId: string, action: BookingAction, reason?: string): Promise<VendorBooking> {
-  return clientFetch<VendorBooking>(`/api/bookings/${bookingId}/${action}`, {
+const ATTENDANCE_REQUESTS: Record<AttendanceAction, { method: "POST" | "DELETE"; path: string }> = {
+  ARRIVED: { method: "POST", path: "arrived" },
+  NO_SHOW: { method: "POST", path: "no-show" },
+  LEFT: { method: "POST", path: "left" },
+  CLEAR: { method: "DELETE", path: "attendance" },
+};
+
+export function refuseBooking(
+  bookingId: string,
+  action: Exclude<BookingAction, "accept">,
+  reason?: string,
+): Promise<VendorBooking> {
+  return clientFetch<VendorBooking>(`/api/bookings/${bookingId}/${action}`, { method: "POST", body: { reason } });
+}
+
+export function acceptBooking(bookingId: string, tableIds: string[] | null): Promise<VendorBooking> {
+  return clientFetch<VendorBooking>(`/api/bookings/${bookingId}/accept`, {
     method: "POST",
-    body: actionRequiresReason(action) ? { reason } : undefined,
+    body: tableIds === null ? undefined : { tableIds },
   });
+}
+
+export function moveBooking(bookingId: string, tableIds: string[]): Promise<VendorBooking> {
+  return clientFetch<VendorBooking>(`/api/bookings/${bookingId}/tables`, { method: "PUT", body: { tableIds } });
+}
+
+export function recordAttendance(bookingId: string, action: AttendanceAction): Promise<VendorBooking> {
+  const { method, path } = ATTENDANCE_REQUESTS[action];
+  return clientFetch<VendorBooking>(`/api/bookings/${bookingId}/${path}`, { method });
+}
+
+export function addBooking(booking: GuestBooking): Promise<VendorBooking> {
+  return clientFetch<VendorBooking>("/api/bookings", { method: "POST", body: booking });
 }

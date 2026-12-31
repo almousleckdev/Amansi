@@ -1,7 +1,7 @@
 import { Phone, Users } from "lucide-react";
 import { BookingDishes } from "@/components/bookings/booking-dishes";
 import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
-import { OCCASION_LABELS } from "@/lib/bookings/status";
+import { describePurpose, phoneOf } from "@/lib/bookings/client-words";
 import { bookingStub } from "@/lib/bookings/stub";
 import type { VendorBooking } from "@/lib/bookings/vendor-booking";
 import { cn } from "@/lib/utils";
@@ -46,16 +46,16 @@ export function BookingCard({ booking, onSelect }: BookingCardProps) {
               <span className="sr-only">guests</span>
             </span>
             <span className="block truncate text-xs text-muted-foreground">
-              {OCCASION_LABELS[booking.occasion]} · {booking.locationName}
+              {describePurpose(booking)} · {booking.locationName}
             </span>
           </span>
-          <BookingStatusBadge status={booking.status} />
+          <BookingStatusBadge booking={booking} />
         </span>
 
         <span className="flex items-center justify-between gap-3">
           <span className="flex items-center gap-1.5 text-sm">
             <Phone className="size-3.5 text-muted-foreground" aria-hidden />
-            {booking.contactPhone}
+            {booking.customer?.name ? `${booking.customer.name} · ${phoneOf(booking)}` : phoneOf(booking)}
           </span>
           <BookingDishes items={booking.items} />
         </span>

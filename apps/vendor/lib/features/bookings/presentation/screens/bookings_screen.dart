@@ -20,6 +20,7 @@ import '../providers/waiting_bookings_provider.dart';
 import '../widgets/agenda_view.dart';
 import '../widgets/booking_list_view.dart';
 import '../widgets/bookings_start.dart';
+import 'add_booking_screen.dart';
 import 'booking_setup_screen.dart';
 
 class BookingsScreen extends ConsumerStatefulWidget {
@@ -49,6 +50,13 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with PeriodicRe
     if (location == null || !canManage || location.bookingSeats > 0) return false;
     final setup = ref.watch(bookingSetupProvider(location.id)).valueOrNull;
     return setup != null && setup.tables.isEmpty;
+  }
+
+  Future<void> _addBooking(RestaurantLocation location) async {
+    final added = await Navigator.of(
+      context,
+    ).push(MaterialPageRoute<bool>(builder: (_) => AddBookingScreen(locationId: location.id)));
+    if (added == true && mounted) setState(() => _tab = BookingTab.agenda);
   }
 
   Widget _agenda(List<RestaurantLocation> locations, RestaurantLocation? location, bool mustStart) => Column(
@@ -95,6 +103,12 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with PeriodicRe
       appBar: AmansiAppBar(
         title: l10n.bookingsTitle,
         actions: [
+          if (canAnswer && location != null && !mustStart)
+            AmansiIconButton(
+              icon: AmansiIcons.add,
+              tooltip: l10n.addBookingAction,
+              onPressed: () => unawaited(_addBooking(location)),
+            ),
           if (canManage && location != null)
             AmansiIconButton(
               icon: AmansiIcons.tune,

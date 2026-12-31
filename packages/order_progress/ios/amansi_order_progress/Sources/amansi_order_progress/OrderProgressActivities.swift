@@ -4,13 +4,11 @@ import Foundation
 @available(iOS 16.2, *)
 @MainActor
 final class OrderProgressActivities {
-    private static let freshFor: TimeInterval = 3600
-
-    private let onToken: (String?, String) -> Void
-    private var followed: [String: String] = [:]
+    private let onToken: (OrderProgressTarget?, String) -> Void
+    private var followed: [OrderProgressTarget: String] = [:]
     private var tasks: [Task<Void, Never>] = []
 
-    init(onToken: @escaping (String?, String) -> Void) {
+    init(onToken: @escaping (OrderProgressTarget?, String) -> Void) {
         self.onToken = onToken
     }
 
@@ -26,8 +24,8 @@ final class OrderProgressActivities {
     }
 
     func show(_ card: OrderProgressCard) async {
-        let content = ActivityContent(state: card.state, staleDate: card.updatedAt.addingTimeInterval(Self.freshFor))
-        let current = activities(of: card.orderId)
+        let content = ActivityContent(state: card.state, staleDate: card.freshUntil)
+        let current = activities(of: card.target)
         if card.state.isClosed {
             for activity in current { await activity.end(content, dismissalPolicy: .immediate) }
             return
@@ -42,7 +40,7 @@ final class OrderProgressActivities {
             return
         }
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
-        let attributes = OrderProgressAttributes(orderId: card.orderId)
+        let attributes = OrderProgressAttributes(target: card.target)
         if let activity = try? Activity.request(attributes: attributes, content: content, pushType: .token) {
             follow(activity)
         }
@@ -61,25 +59,25 @@ final class OrderProgressActivities {
         followed = [:]
     }
 
-    private func activities(of orderId: String) -> [Activity<OrderProgressAttributes>] {
+    private func activities(of target: OrderProgressTarget) -> [Activity<OrderProgressAttributes>] {
         Activity<OrderProgressAttributes>.activities.filter {
-            $0.attributes.orderId == orderId && ($0.activityState == .active || $0.activityState == .stale)
+            $0.attributes.target == target && ($0.activityState == .active || $0.activityState == .stale)
         }
     }
 
     private func follow(_ activity: Activity<OrderProgressAttributes>) {
-        let orderId = activity.attributes.orderId
-        if let known = followed[orderId], activities(of: orderId).contains(where: { $0.id == known }) {
+        let target = activity.attributes.target
+        if let known = followed[target], activities(of: target).contains(where: { $0.id == known }) {
             if known != activity.id {
                 Task { await activity.end(nil, dismissalPolicy: .immediate) }
             }
             return
         }
-        followed[orderId] = activity.id
-        if let token = activity.pushToken { onToken(orderId, Self.text(of: token)) }
+        followed[target] = activity.id
+        if let token = activity.pushToken { onToken(target, Self.text(of: token)) }
         tasks.append(Task { [weak self] in
             for await token in activity.pushTokenUpdates {
-                self?.onToken(orderId, Self.text(of: token))
+                self?.onToken(target, Self.text(of: token))
             }
         })
     }

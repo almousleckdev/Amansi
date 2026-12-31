@@ -1,0 +1,92 @@
+import 'package:amansi_bookings/amansi_bookings.dart';
+import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_network/amansi_network.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/order_progress/current_bookings_provider.dart';
+import '../../../../core/providers/network_providers.dart';
+import '../../../../l10n/generated/app_localizations.dart';
+import '../../../profile/presentation/providers/customer_profile_provider.dart';
+import '../../../restaurant/data/restaurant_menu_dto.dart';
+import '../../../user_auth/presentation/guest/require_sign_in.dart';
+import '../booking_error_message.dart';
+import '../providers/booking_providers.dart';
+import '../screens/booking_form_screen.dart';
+import 'cancel_booking_sheet.dart';
+
+class BookingActions {
+  const BookingActions(this.context, this.ref, {required this.locationId});
+
+  final BuildContext context;
+  final WidgetRef ref;
+  final String locationId;
+
+  Future<void> openForm(RestaurantMenuDto menu, {BookingDto? existing}) async {
+    if (!await requireSignIn(context, ref)) return;
+    if (!context.mounted) return;
+    final phone = localDigitsOf(ref.read(customerProfileProvider).valueOrNull?.phoneNumber);
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => BookingFormScreen(locationId: locationId, menu: menu, initialPhone: phone, existing: existing),
+      ),
+    );
+    if (saved != true || !context.mounted) return;
+    _refresh();
+    final l10n = AppLocalizations.of(context);
+    showAmansiMessage(
+      context,
+      existing == null ? l10n.bookingSentMessage : l10n.bookingChangesSentMessage,
+      tone: AmansiMessageTone.success,
+    );
+  }
+
+  Future<void> confirm(BookingDto booking) => _change(
+    () => ref.read(bookingRepositoryProvider).confirm(booking.id),
+    done: AppLocalizations.of(context).bookingComingConfirmed,
+  );
+
+  Future<void> cancel(BookingDto booking) async {
+    final reason = await showCancelBookingSheet(context);
+    if (reason == null || !context.mounted) return;
+    await _change(
+      () => ref.read(bookingRepositoryProvider).cancel(booking.id, reason),
+      done: AppLocalizations.of(context).bookingCancelledMessage,
+    );
+  }
+
+  Future<bool> delete(BookingDto booking) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showAmansiConfirmationDialog(
+      context: context,
+      title: l10n.bookingDeleteTitle,
+      content: l10n.bookingDeleteMessage,
+      confirmText: l10n.bookingDeleteAction,
+      cancelText: l10n.cancelAction,
+      isDestructive: true,
+    );
+    if (!confirmed || !context.mounted) return false;
+    return _change(() => ref.read(bookingRepositoryProvider).delete(booking.id), done: l10n.bookingDeletedMessage);
+  }
+
+  Future<bool> _change(Future<void> Function() change, {required String done}) async {
+    var changed = false;
+    try {
+      await change();
+      changed = true;
+      if (context.mounted) showAmansiMessage(context, done, tone: AmansiMessageTone.success);
+    } on ApiException catch (error) {
+      if (context.mounted) {
+        showAmansiMessage(context, describeBookingError(context, error), tone: AmansiMessageTone.error);
+      }
+    }
+    if (context.mounted) _refresh();
+    return changed;
+  }
+
+  void _refresh() {
+    ref.invalidate(locationBookingsProvider(locationId));
+    ref.invalidate(bookingProvider);
+    ref.invalidate(currentBookingsProvider);
+  }
+}

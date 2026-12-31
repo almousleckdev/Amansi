@@ -42,6 +42,8 @@ class VendorBooking {
 
   String get id => booking.id;
 
+  bool get detailsErased => booking.addedByRestaurant && client?.name == null;
+
   bool get isAccepted => booking.status == BookingStatus.accepted;
 
   bool get keepsItsTable => attendance != Attendance.noShow && leftAt == null;

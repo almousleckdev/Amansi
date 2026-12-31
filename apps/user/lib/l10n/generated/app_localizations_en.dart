@@ -766,6 +766,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get notificationBookingTomorrowTitle => 'Your table tomorrow';
+
+  @override
+  String get notificationOpenBooking => 'View the booking';
+
+  @override
+  String get bookingScreenTitle => 'My booking';
+
+  @override
+  String get bookingComingAction => 'I am coming';
+
+  @override
+  String get bookingComingConfirmed => 'You confirmed that you are coming.';
+
+  @override
+  String get bookingRemindersTitle => 'Booking reminders';
+
+  @override
+  String get bookingRemindersSubtitle =>
+      'The day before, then on the lock screen before your table';
+
+  @override
   String get notificationReviewReplyTitle =>
       'The restaurant replied to your review';
 
