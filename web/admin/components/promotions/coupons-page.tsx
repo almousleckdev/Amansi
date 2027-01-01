@@ -17,7 +17,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { CouponFormDialog } from "@/components/promotions/coupon-form-dialog";
 import { OfferActions } from "@/components/promotions/offer-actions";
 import { OfferStatusBadge } from "@/components/promotions/offer-status-badge";
-import { RejectOfferDialog } from "@/components/promotions/reject-offer-dialog";
+import { PauseOfferDialog } from "@/components/promotions/pause-offer-dialog";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { formatFcfa } from "@/lib/settings/presentation";
 import {
@@ -47,7 +47,7 @@ export function CouponsPage() {
   const debouncedSearch = useDebouncedValue(search);
   const [page, setPage] = useState(0);
   const [editing, setEditing] = useState<Coupon | "new" | null>(null);
-  const [refusing, setRefusing] = useState<Coupon | null>(null);
+  const [pausing, setPausing] = useState<Coupon | null>(null);
 
   const query = { status, owner, funding, search: debouncedSearch, page };
   const { data, isLoading, isError, error, refetch } = useQuery({
@@ -135,6 +135,9 @@ export function CouponsPage() {
                 Used {coupon.uses}
                 {coupon.usageLimitTotal ? ` of ${coupon.usageLimitTotal}` : ""} {coupon.uses === 1 ? "time" : "times"}, {formatFcfa(coupon.amountGiven)} given
               </p>
+              {coupon.status === "PAUSED" && coupon.pauseReason ? (
+                <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm">Paused by Naddina: {coupon.pauseReason}</p>
+              ) : null}
               {coupon.rejectionReason ? (
                 <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm">Refused: {coupon.rejectionReason}</p>
               ) : null}
@@ -142,10 +145,9 @@ export function CouponsPage() {
                 status={coupon.status}
                 owner={coupon.owner}
                 canManage={can("PROMOTION_MANAGE")}
-                canApprove={can("PROMOTION_APPROVE")}
                 onAct={(action) => act.mutate({ id: coupon.id, action })}
                 onEdit={() => setEditing(coupon)}
-                onReject={() => setRefusing(coupon)}
+                onPauseWithReason={() => setPausing(coupon)}
               />
             </li>
           ))}
@@ -157,7 +159,7 @@ export function CouponsPage() {
       ) : null}
 
       {editing ? <CouponFormDialog key={editing === "new" ? "new" : editing.id} coupon={editing === "new" ? null : editing} onClose={() => setEditing(null)} /> : null}
-      {refusing ? <RejectOfferDialog resource="coupons" id={refusing.id} title={refusing.code} queryKey={COUPONS_KEY} onClose={() => setRefusing(null)} /> : null}
+      {pausing ? <PauseOfferDialog resource="coupons" id={pausing.id} title={pausing.code} queryKey={COUPONS_KEY} onClose={() => setPausing(null)} /> : null}
     </div>
   );
 }

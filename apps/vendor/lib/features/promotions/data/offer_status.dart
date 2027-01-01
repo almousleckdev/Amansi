@@ -1,6 +1,5 @@
 enum OfferStatus {
   draft('DRAFT'),
-  pendingApproval('PENDING_APPROVAL'),
   active('ACTIVE'),
   paused('PAUSED'),
   ended('ENDED'),

@@ -114,7 +114,7 @@ Every line is an in-app notification and a push. The lock screen never shows a n
 | New review | Reply to a review | Help request dealt with |
 | Subscription due soon, due, unpaid, paid | Invitation unlocked, joined, rewarded | Set offline |
 | Application accepted or refused; restaurant suspended, reactivated, deactivated | Account blocked, unblocked | |
-| Promotion or coupon accepted or refused | | |
+| Promotion or coupon paused by Naddina, with the reason (`OFFER_PAUSED`) | | |
 | New message | New message, missed call | New message, missed call |
 
 - Restaurant deliveries: `RestaurantDeliveryNotificationRecorder`. Account and offers: `RestaurantAccountNotificationRecorder`.

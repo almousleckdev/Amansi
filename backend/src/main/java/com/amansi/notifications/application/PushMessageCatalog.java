@@ -63,7 +63,7 @@ class PushMessageCatalog {
                 BOOKING_CONFIRMED_BY_CUSTOMER, BOOKING_DAY_SUMMARY, BOOKING_IN_ONE_HOUR, BOOKING_ATTENDANCE_DUE ->
                 Optional.of("/bookings");
             case REVIEW_RECEIVED -> Optional.of("/reviews");
-            case OFFER_APPROVED, OFFER_REJECTED -> Optional.of("/promotions/offers");
+            case OFFER_APPROVED, OFFER_REJECTED, OFFER_PAUSED -> Optional.of("/promotions/offers");
             case SUBSCRIPTION_LAPSED, SUBSCRIPTION_PAYMENT_RECORDED, SUBSCRIPTION_DUE_SOON, SUBSCRIPTION_OVERDUE ->
                 Optional.of("/finance/subscription");
             case DELIVERY_CODE_LOCKED, DISPATCH_FAILED -> Optional.of("/delivery/live");
@@ -235,7 +235,7 @@ class PushMessageCatalog {
                 BOOKING_IN_ONE_HOUR, BOOKING_ATTENDANCE_DUE, SUBSCRIPTION_DUE_SOON, SUBSCRIPTION_OVERDUE, BUSINESS_APPROVED,
                 BUSINESS_REJECTED, BUSINESS_SUSPENDED, BUSINESS_REACTIVATED,
                 BUSINESS_DEACTIVATED, OFFER_APPROVED,
-                OFFER_REJECTED -> RestaurantPushTexts.of(type);
+                OFFER_REJECTED, OFFER_PAUSED -> RestaurantPushTexts.of(type);
         };
     }
 

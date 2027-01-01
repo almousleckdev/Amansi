@@ -6,7 +6,6 @@ import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platform.tenancy.MissingTenantContextException;
 import com.amansi.platform.tenancy.TenantContext;
 import com.amansi.platform.tenancy.TenantScoped;
-import com.amansi.promotions.domain.ApprovalPolicy;
 import com.amansi.promotions.domain.CampaignRepository;
 import com.amansi.promotions.domain.LocationOwnership;
 import com.amansi.promotions.domain.OfferFilter;
@@ -26,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 
@@ -35,17 +35,17 @@ public class VendorPromotionService {
     private final PromotionRepository promotions;
     private final CampaignRepository campaigns;
     private final LocationOwnership locations;
-    private final ApprovalPolicy approvalPolicy;
+    private final RestaurantDishes dishes;
     private final Clock clock;
 
     public VendorPromotionService(
             @Qualifier("tenantPromotionRepository") PromotionRepository promotions,
             @Qualifier("tenantCampaignRepository") CampaignRepository campaigns, LocationOwnership locations,
-            ApprovalPolicy approvalPolicy, Clock clock) {
+            RestaurantDishes dishes, Clock clock) {
         this.promotions = promotions;
         this.campaigns = campaigns;
         this.locations = locations;
-        this.approvalPolicy = approvalPolicy;
+        this.dishes = dishes;
         this.clock = clock;
     }
 
@@ -70,10 +70,14 @@ public class VendorPromotionService {
     @Transactional
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.PROMOTION_MANAGE)
-    public Promotion update(UUID id, PromotionDetails details) {
+    public Promotion update(UUID id, PromotionDetails details, boolean choosesDishes) {
         var businessId = currentBusiness();
         check(businessId, details);
         var promotion = load(id);
+        if (!choosesDishes && !promotion.isForEveryDishAllDay()) {
+            throw new ConflictException(
+                "this promotion is for chosen dishes or hours, change it in the restaurant app", "PROMOTION_NEEDS_APP", Map.of());
+        }
         promotion.revise(details, clock.instant());
         save(promotion);
         return promotion;
@@ -83,21 +87,21 @@ public class VendorPromotionService {
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.PROMOTION_MANAGE)
     public Promotion submit(UUID id) {
-        return act(id, (promotion, now) -> promotion.submit(approvalPolicy, now));
+        return publish(id, Promotion::submit);
     }
 
     @Transactional
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.PROMOTION_MANAGE)
     public Promotion pause(UUID id) {
-        return act(id, (promotion, now) -> promotion.pause(PromotionOwner.VENDOR, now));
+        return act(id, (promotion, now) -> promotion.pause(PromotionOwner.VENDOR, null, now));
     }
 
     @Transactional
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.PROMOTION_MANAGE)
     public Promotion resume(UUID id) {
-        return act(id, (promotion, now) -> promotion.resume(PromotionOwner.VENDOR, approvalPolicy, now));
+        return publish(id, (promotion, now) -> promotion.resume(PromotionOwner.VENDOR, now));
     }
 
     @Transactional
@@ -105,6 +109,13 @@ public class VendorPromotionService {
     @RequiresVendorPermission(VendorPermission.PROMOTION_MANAGE)
     public Promotion end(UUID id) {
         return act(id, (promotion, now) -> promotion.end(now));
+    }
+
+    private Promotion publish(UUID id, BiConsumer<Promotion, Instant> transition) {
+        return act(id, (promotion, now) -> {
+            transition.accept(promotion, now);
+            dishes.requirePublishable(currentBusiness(), promotion.details());
+        });
     }
 
     private Promotion act(UUID id, BiConsumer<Promotion, Instant> transition) {
@@ -118,6 +129,7 @@ public class VendorPromotionService {
         if (!locations.allBelongTo(businessId, details.locationIds())) {
             throw new DomainException("one of the locations does not belong to your restaurant");
         }
+        dishes.requireOwn(businessId, details.selection());
         if (details.campaignId() != null) {
             var campaign = campaigns.findById(details.campaignId()).orElseThrow(() -> new ResourceNotFoundException("campaign not found"));
             if (!businessId.equals(campaign.businessId())) {

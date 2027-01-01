@@ -9,8 +9,15 @@ import 'package:vendor_app/features/account/data/vendor_account.dart';
 import 'package:vendor_app/features/account/data/vendor_permission.dart';
 import 'package:vendor_app/features/promotions/data/campaign_details.dart';
 import 'package:vendor_app/features/promotions/data/coupon_details.dart';
+import 'package:vendor_app/features/promotions/data/dish_example.dart';
+import 'package:vendor_app/features/promotions/data/offer_period.dart';
 import 'package:vendor_app/features/promotions/data/offer_status.dart';
 import 'package:vendor_app/features/promotions/data/promotion_details.dart';
+import 'package:vendor_app/features/promotions/data/promotion_hours.dart';
+import 'package:vendor_app/features/promotions/data/promotion_occasion.dart';
+import 'package:vendor_app/features/promotions/data/promotion_preview.dart';
+import 'package:vendor_app/features/promotions/data/promotion_selection.dart';
+import 'package:vendor_app/features/promotions/data/selection_kind.dart';
 import 'package:vendor_app/features/promotions/presentation/screens/promotions_screen.dart';
 
 import '../../support/test_location.dart';
@@ -54,9 +61,16 @@ void main() {
 
   bool canSave(WidgetTester tester) => tester.widget<ActionButton>(find.byType(ActionButton)).onPressed != null;
 
+  Future<void> reachDiscount(WidgetTester tester, {String occasion = 'Ouverture'}) async {
+    await tap(tester, occasion);
+    await tap(tester, 'Continuer');
+    await tap(tester, 'Continuer');
+    await tap(tester, '-20 %');
+  }
+
   testWidgets('each tab shows its offers with their state, uses and cost', (tester) async {
     app.offers.offers = [
-      testPromotion(record: testRecord('midi', uses: 12, amountGiven: 24000)),
+      testPromotion(record: testRecord('midi', uses: 12, amountGiven: 24000, sales: 218000, newCustomers: 7)),
       testCoupon(record: testRecord('bamako', status: OfferStatus.paused)),
       testCampaign(),
     ];
@@ -65,7 +79,9 @@ void main() {
     expect(find.text('20 % de réduction'), findsOneWidget);
     expect(find.text('En cours'), findsOneWidget);
     expect(find.text('12'), findsOneWidget);
-    expect(find.textContaining('24'), findsWidgets);
+    expect(find.text('7'), findsOneWidget);
+    expect(find.text('nouveaux clients'), findsOneWidget);
+    expect(find.text('FCFA de ventes'), findsOneWidget);
 
     await tap(tester, 'Coupons');
     expect(find.text('BAMAKO10'), findsOneWidget);
@@ -139,34 +155,174 @@ void main() {
     await letMessageGo(tester);
   });
 
-  testWidgets('a new offer is saved as a draft', (tester) async {
+  testWidgets('a promotion is made in three steps and is online at once', (tester) async {
+    app.offers.previewAnswer = const PromotionPreview(
+      example: DishExample(dishName: 'Yassa', price: 3000, discount: 600, customerPays: 2400, restaurantReceives: 2400),
+    );
     await open(tester);
-    await tap(tester, 'Nouvelle offre');
+    await tap(tester, 'Nouvelle promotion');
     expect(canSave(tester), isFalse);
-    await write(tester, 0, 'Midi');
-    await write(tester, 2, '20');
-    await tap(tester, 'Enregistrer');
+    await tap(tester, 'Ouverture');
+    await tap(tester, 'Continuer');
+    await tap(tester, 'Catégories');
+    expect(canSave(tester), isFalse);
+    await tester.tap(find.text('Plats').first);
+    await tester.pumpAndSettle();
+    expect(canSave(tester), isFalse);
+    await tap(tester, 'Yassa');
+    await tap(tester, 'Continuer avec 1 plat');
+    expect(canSave(tester), isFalse);
+    await tap(tester, '-20 %');
+    expect(find.textContaining('Pour Yassa'), findsOneWidget);
+    expect(find.text('Vous recevez'), findsOneWidget);
+    await tap(tester, 'Publier');
 
-    final (id, details) = app.offers.saved.single;
-    expect(id, isNull);
-    expect((details as PromotionDetails).terms.value, 2000);
+    final (id, saved) = app.offers.saved.single;
+    final details = saved as PromotionDetails;
+    expect((id, details.name, details.terms.value), (null, "Offre d'ouverture", 2000));
+    expect((details.occasion, details.selection.itemIds.single), (PromotionOccasion.opening, 'yassa'));
+    expect(app.offers.actions, ['submit new']);
     expect(find.byType(PromotionsScreen), findsOneWidget);
-    expect(find.textContaining('brouillon'), findsOneWidget);
+    expect(find.text('En ligne pour vos clients'), findsOneWidget);
     await letMessageGo(tester);
   }, variant: bothPlatforms);
 
-  testWidgets('an offer can be kept to one address', (tester) async {
+  testWidgets('a whole category is chosen, or opened to leave a dish out', (tester) async {
+    await open(tester);
+    await tap(tester, 'Nouvelle promotion');
+    await tap(tester, 'Nouvel An');
+    await tap(tester, 'Continuer');
+    await tap(tester, 'Catégories');
+    await tap(tester, 'Boissons');
+    expect(find.text('1 plat, choisi'), findsOneWidget);
+    await tester.tap(find.text('Plats').last);
+    await tester.pumpAndSettle();
+    expect(find.text('2 plats, tous choisis'), findsOneWidget);
+    await tester.tap(
+      find.byWidgetPredicate((widget) => widget is AmansiIconButton && widget.tooltip == 'Voir les plats de Plats'),
+    );
+    await tester.pumpAndSettle();
+    await tap(tester, 'Yassa');
+    expect(find.text('1 plat sur 2'), findsOneWidget);
+    expect(find.text('Continuer avec 2 plats'), findsOneWidget);
+  }, variant: bothPlatforms);
+
+  testWidgets('a promotion can be kept to one address', (tester) async {
     app.locations.locations = [testLocation(), testLocation(id: 'aci', name: 'ACI 2000')];
     await open(tester);
-    await tap(tester, 'Nouvelle offre');
-    await write(tester, 0, 'Midi');
-    await write(tester, 2, '20');
+    await tap(tester, 'Nouvelle promotion');
+    await reachDiscount(tester);
     await tap(tester, 'Certaines adresses');
     expect(canSave(tester), isFalse);
     await tap(tester, 'ACI 2000');
-    await tap(tester, 'Enregistrer');
+    await tap(tester, 'Publier');
 
     expect((app.offers.saved.single.$2 as PromotionDetails).locationIds, ['aci']);
+    await letMessageGo(tester);
+  });
+
+  testWidgets('a dish whose price was just raised stops the promotion', (tester) async {
+    app.offers.previewAnswer = const PromotionPreview(recentlyRaisedDishes: ['Yassa']);
+    await open(tester);
+    await tap(tester, 'Nouvelle promotion');
+    await reachDiscount(tester);
+    expect(find.textContaining('moins de 7 jours : Yassa'), findsOneWidget);
+    expect(canSave(tester), isFalse);
+  });
+
+  testWidgets('a discount above 70 % cannot be published', (tester) async {
+    await open(tester);
+    await tap(tester, 'Nouvelle promotion');
+    await reachDiscount(tester);
+    await tap(tester, 'Autre');
+    await write(tester, 0, '71');
+    expect(find.text('70 % au maximum'), findsOneWidget);
+    expect(canSave(tester), isFalse);
+    await write(tester, 0, '70');
+    expect(canSave(tester), isTrue);
+  });
+
+  testWidgets('a second try after a failed publication does not create it twice', (tester) async {
+    app.offers.publishFailure = const ApiException(kind: ApiErrorKind.network);
+    await open(tester);
+    await tap(tester, 'Nouvelle promotion');
+    await reachDiscount(tester);
+    await tap(tester, 'Publier');
+    expect(find.byType(PromotionsScreen), findsNothing);
+    await letMessageGo(tester);
+
+    app.offers.publishFailure = null;
+    await tap(tester, 'Publier');
+    expect([for (final (id, _) in app.offers.saved) id], [null, 'new']);
+    expect(app.offers.actions, ['submit new']);
+    await letMessageGo(tester);
+  });
+
+  testWidgets('a finished promotion is done again as a new one', (tester) async {
+    app.offers.offers = [testPromotion(record: testRecord('fini', status: OfferStatus.ended))];
+    await open(tester);
+    expect(find.text('Terminées'), findsOneWidget);
+    await tap(tester, 'Refaire');
+    await tap(tester, 'Continuer');
+    await tap(tester, 'Continuer');
+    await tap(tester, 'Publier');
+
+    final (id, details) = app.offers.saved.single;
+    expect((id, (details as PromotionDetails).name), (null, 'Midi à petit prix'));
+    expect(details.period.start, app.now);
+    await letMessageGo(tester);
+  });
+
+  testWidgets('a promotion that starts later waits under Bientôt', (tester) async {
+    app.offers.offers = [
+      testPromotion(
+        period: OfferPeriod(start: testPeriod.end, end: testPeriod.end.add(const Duration(days: 2))),
+        selection: const PromotionSelection(SelectionKind.dishes, ['yassa']),
+        hours: const PromotionHours(weekdays: {1, 2, 3, 4}, from: 15 * 60, until: 17 * 60),
+      ),
+    ];
+    await open(tester);
+    expect(find.text('Bientôt'), findsOneWidget);
+    expect(find.textContaining('1 plat · Lundi à jeudi, 15:00 à 17:00'), findsOneWidget);
+  });
+
+  testWidgets('a promotion refused before is corrected and published', (tester) async {
+    app.offers.offers = [
+      testPromotion(
+        record: testRecord('midi', status: OfferStatus.rejected, rejectionReason: 'Trop généreuse'),
+      ),
+    ];
+    await open(tester);
+    await tap(tester, 'Midi à petit prix');
+    expect(find.text('Trop généreuse'), findsOneWidget);
+    await tap(tester, 'Modifier');
+    await tap(tester, 'Continuer');
+    await tap(tester, 'Continuer');
+    await tap(tester, '-10 %');
+    await tap(tester, 'Publier');
+
+    final (id, details) = app.offers.saved.single;
+    expect((id, (details as PromotionDetails).terms.value), ('midi', 1000));
+    expect(app.offers.actions, ['submit midi']);
+    await letMessageGo(tester);
+  });
+
+  testWidgets('a promotion Naddina paused can be corrected but not put back online', (tester) async {
+    app.offers.offers = [
+      testPromotion(
+        record: testRecord('midi', status: OfferStatus.paused, pausedByPlatform: true, pauseReason: 'Photo trompeuse'),
+      ),
+    ];
+    await open(tester);
+    await tap(tester, 'Midi à petit prix');
+    expect(find.text('Photo trompeuse'), findsOneWidget);
+    await tap(tester, 'Modifier');
+    await tap(tester, 'Continuer');
+    await tap(tester, 'Continuer');
+    await tap(tester, '-10 %');
+    await tap(tester, 'Enregistrer');
+    expect(app.offers.saved.single.$1, 'midi');
+    expect(app.offers.actions, isEmpty);
     await letMessageGo(tester);
   });
 
@@ -203,50 +359,16 @@ void main() {
     await letMessageGo(tester);
 
     await tap(tester, 'Offres');
-    await tap(tester, 'Nouvelle offre');
-    await write(tester, 0, 'Midi');
-    await write(tester, 2, '20');
+    await tap(tester, 'Nouvelle promotion');
+    await reachDiscount(tester);
+    await tap(tester, 'Plus de réglages');
     await tap(tester, 'Aucune campagne');
     expect(find.text('Tabaski'), findsNothing);
     await tap(tester, 'Ramadan');
-    await tap(tester, 'Enregistrer');
+    await tap(tester, 'Publier');
     expect((app.offers.saved.last.$2 as PromotionDetails).campaignId, 'ramadan');
     await letMessageGo(tester);
   }, variant: bothPlatforms);
-
-  testWidgets('publishing says when Naddina has to approve', (tester) async {
-    app.offers
-      ..offers = [testPromotion(record: testRecord('midi', status: OfferStatus.draft))]
-      ..answer = OfferStatus.pendingApproval;
-    await open(tester);
-    await tap(tester, 'Midi à petit prix');
-    await tap(tester, 'Publier');
-
-    expect(app.offers.actions, ['submit midi']);
-    expect(find.textContaining('envoyée à Naddina'), findsOneWidget);
-    expect(find.byType(PromotionsScreen), findsOneWidget);
-    await letMessageGo(tester);
-  });
-
-  testWidgets('a refused offer shows why, is corrected and sent again', (tester) async {
-    app.offers.offers = [
-      testPromotion(
-        record: testRecord('midi', status: OfferStatus.rejected, rejectionReason: 'Trop généreuse'),
-      ),
-    ];
-    await open(tester);
-    await tap(tester, 'Midi à petit prix');
-    expect(find.text('Trop généreuse'), findsOneWidget);
-    expect(find.text('Envoyer à nouveau'), findsOneWidget);
-    await tap(tester, 'Modifier');
-    expect(canSave(tester), isFalse);
-    await write(tester, 2, '10');
-    await tap(tester, 'Enregistrer');
-
-    final (id, details) = app.offers.saved.single;
-    expect((id, (details as PromotionDetails).terms.value), ('midi', 1000));
-    await letMessageGo(tester);
-  });
 
   testWidgets('ending asks first, because it is final', (tester) async {
     app.offers.offers = [testPromotion()];
@@ -311,10 +433,10 @@ void main() {
     expect(find.text('Midi à petit prix'), findsOneWidget);
   });
 
-  testWidgets('the list follows the answer of Naddina while it is open', (tester) async {
-    app.offers.offers = [testPromotion(record: testRecord('midi', status: OfferStatus.pendingApproval))];
+  testWidgets('the list follows what Naddina does while it is open', (tester) async {
+    app.offers.offers = [testPromotion(record: testRecord('midi', status: OfferStatus.draft))];
     await open(tester);
-    expect(find.text('En attente de Naddina'), findsOneWidget);
+    expect(find.text('Brouillon'), findsOneWidget);
 
     app.offers.offers = [testPromotion()];
     app.push.arrivalController.add(const PushTap(type: 'OFFER_APPROVED'));

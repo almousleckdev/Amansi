@@ -1,6 +1,6 @@
 # Promotions by occasion, dish and category: detailed rules
 
-Status: approved by the Project Owner on 2026-12-31, with every proposal in the questions below. Nothing is built yet.
+Status: approved by the Project Owner on 2026-12-31, with every proposal in the questions below. Steps P-1, P-2 and P-3 are built on `feat/occasion-promotions` (2027-01-01), not released; P-4 to P-8 are not started.
 
 Screens: approved on 2026-12-31, canvas page "Promotions", with the categories above the campaign banner.
 Extends `docs/PROMOTIONS_REFERRALS.md`. Where they differ, this document wins once approved.

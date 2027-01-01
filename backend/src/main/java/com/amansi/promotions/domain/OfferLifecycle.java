@@ -17,25 +17,28 @@ public final class OfferLifecycle {
     private @Nullable Instant approvedAt;
     private @Nullable String rejectionReason;
     private boolean pausedByPlatform;
+    private @Nullable String pauseReason;
 
     private OfferLifecycle(
             OfferStatus status, @Nullable UUID approvedBy, @Nullable Instant approvedAt, @Nullable String rejectionReason,
-            boolean pausedByPlatform) {
+            boolean pausedByPlatform, @Nullable String pauseReason) {
         this.status = status;
         this.approvedBy = approvedBy;
         this.approvedAt = approvedAt;
         this.rejectionReason = rejectionReason;
         this.pausedByPlatform = pausedByPlatform;
+        this.pauseReason = pauseReason;
     }
 
     public static OfferLifecycle draft() {
-        return new OfferLifecycle(OfferStatus.DRAFT, null, null, null, false);
+        return new OfferLifecycle(OfferStatus.DRAFT, null, null, null, false, null);
     }
 
     public static OfferLifecycle restore(
             OfferStatus status, @Nullable UUID approvedBy, @Nullable Instant approvedAt, @Nullable String rejectionReason,
-            boolean pausedByPlatform) {
-        return new OfferLifecycle(status, approvedBy, approvedAt, rejectionReason, pausedByPlatform);
+            boolean pausedByPlatform, @Nullable String pauseReason) {
+        return new OfferLifecycle(
+            status == OfferStatus.PENDING_APPROVAL ? OfferStatus.DRAFT : status, approvedBy, approvedAt, rejectionReason, pausedByPlatform, pauseReason);
     }
 
     public OfferStatus status() {
@@ -58,6 +61,10 @@ public final class OfferLifecycle {
         return pausedByPlatform;
     }
 
+    public @Nullable String pauseReason() {
+        return pauseReason;
+    }
+
     public boolean isEditable() {
         return EDITABLE.contains(status);
     }
@@ -72,9 +79,9 @@ public final class OfferLifecycle {
         }
     }
 
-    public void submit(boolean needsApproval) {
-        requireStatus("submitted", OfferStatus.DRAFT, OfferStatus.REJECTED);
-        status = needsApproval ? OfferStatus.PENDING_APPROVAL : OfferStatus.ACTIVE;
+    public void submit() {
+        requireStatus("published", OfferStatus.DRAFT, OfferStatus.REJECTED);
+        status = OfferStatus.ACTIVE;
         rejectionReason = null;
     }
 
@@ -85,39 +92,19 @@ public final class OfferLifecycle {
         approvedAt = now;
     }
 
-    public void approve(UUID adminId, Instant now) {
-        requireStatus("approved", OfferStatus.PENDING_APPROVAL);
-        status = OfferStatus.ACTIVE;
-        approvedBy = adminId;
-        approvedAt = now;
-        rejectionReason = null;
-    }
-
-    public void reject(String reason) {
-        requireStatus("refused", OfferStatus.PENDING_APPROVAL);
-        if (reason.isBlank()) {
-            throw new IllegalArgumentException("a reason is required to refuse an offer");
-        }
-        status = OfferStatus.REJECTED;
-        rejectionReason = reason.trim();
-    }
-
-    public void withdrawApproval() {
-        approvedBy = null;
-        approvedAt = null;
-    }
-
-    public void pause(PromotionOwner by) {
+    public void pause(PromotionOwner by, @Nullable String reason) {
         requireStatus("paused", OfferStatus.ACTIVE);
         status = OfferStatus.PAUSED;
         pausedByPlatform = by == PromotionOwner.PLATFORM;
+        pauseReason = reason == null || reason.isBlank() ? null : reason.trim();
     }
 
-    public void resume(PromotionOwner by, boolean needsApproval) {
+    public void resume(PromotionOwner by) {
         requireStatus("resumed", OfferStatus.PAUSED);
         PlatformPause.requireMayResume(pausedByPlatform, by);
-        status = needsApproval && approvedBy == null ? OfferStatus.PENDING_APPROVAL : OfferStatus.ACTIVE;
+        status = OfferStatus.ACTIVE;
         pausedByPlatform = false;
+        pauseReason = null;
     }
 
     public void end() {
@@ -126,6 +113,7 @@ public final class OfferLifecycle {
         }
         status = OfferStatus.ENDED;
         pausedByPlatform = false;
+        pauseReason = null;
     }
 
     private void requireStatus(String action, OfferStatus... allowed) {

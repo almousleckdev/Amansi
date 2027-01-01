@@ -3,6 +3,9 @@ import 'discount_terms.dart';
 import 'offer_kind.dart';
 import 'offer_period.dart';
 import 'promotion_audience.dart';
+import 'promotion_hours.dart';
+import 'promotion_occasion.dart';
+import 'promotion_selection.dart';
 
 class PromotionDetails extends DiscountDetails {
   const PromotionDetails({
@@ -12,6 +15,9 @@ class PromotionDetails extends DiscountDetails {
     required super.period,
     this.locationIds = const [],
     this.budget,
+    this.occasion = PromotionOccasion.other,
+    this.selection = const PromotionSelection.wholeMenu(),
+    this.hours,
     super.description,
     super.campaignId,
     super.customerLimit,
@@ -25,6 +31,9 @@ class PromotionDetails extends DiscountDetails {
     period: OfferPeriod.fromJson(json),
     locationIds: json['scope'] == _someLocations ? (json['locationIds'] as List<dynamic>).cast<String>() : const [],
     budget: (json['totalBudget'] as num?)?.toInt(),
+    occasion: PromotionOccasion.fromApi(json['occasion'] as String),
+    selection: PromotionSelection.fromJson(json),
+    hours: PromotionHours.fromJson(json),
     description: json['description'] as String?,
     campaignId: json['campaignId'] as String?,
     customerLimit: (json['perCustomerLimit'] as num?)?.toInt(),
@@ -38,6 +47,24 @@ class PromotionDetails extends DiscountDetails {
   final PromotionAudience audience;
   final List<String> locationIds;
   final int? budget;
+  final PromotionOccasion occasion;
+  final PromotionSelection selection;
+  final PromotionHours? hours;
+
+  PromotionDetails repeatedFrom(DateTime start) => PromotionDetails(
+    name: name,
+    audience: audience,
+    terms: terms,
+    period: period.startingAt(start),
+    locationIds: locationIds,
+    budget: budget,
+    occasion: occasion,
+    selection: selection,
+    hours: hours,
+    description: description,
+    customerLimit: customerLimit,
+    totalLimit: totalLimit,
+  );
 
   @override
   OfferKind get kind => OfferKind.promotion;
@@ -52,5 +79,8 @@ class PromotionDetails extends DiscountDetails {
     'perCustomerLimit': customerLimit,
     'totalUsageLimit': totalLimit,
     'totalBudget': budget,
+    'occasion': occasion.apiName,
+    ...selection.toJson(),
+    ...?hours?.toJson(),
   };
 }

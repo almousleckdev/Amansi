@@ -5,6 +5,7 @@ import com.amansi.cartordering.application.OrderStatusChanged;
 import com.amansi.cartordering.domain.OrderStatus;
 import com.amansi.promotions.application.PricingRequest;
 import com.amansi.promotions.application.PricingService;
+import com.amansi.promotions.domain.OrderedDish;
 import com.amansi.promotions.domain.CouponRejection;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 
+import java.util.Set;
 import java.util.List;
 import java.util.UUID;
 
@@ -225,9 +227,9 @@ class ReferralQualificationIntegrationTests extends ReferralTestBase {
         qualification.reevaluate(friend);
         var code = body(getAs(bearer(inviter), CUSTOMER + "/rewards")).get(0).get("code").asText();
 
-        var owner = pricing.price(new PricingRequest(inviter, false, businessId, locationId, 5_000, 1_000, 750, List.of(code)));
-        var stranger = pricing.price(new PricingRequest(friend, false, businessId, locationId, 5_000, 1_000, 750, List.of(code)));
-        var belowMinimum = pricing.price(new PricingRequest(inviter, false, businessId, locationId, 2_000, 1_000, 300, List.of(code)));
+        var owner = pricing.price(new PricingRequest(inviter, false, businessId, locationId, dishAt(5_000), 1_000, 750, List.of(code)));
+        var stranger = pricing.price(new PricingRequest(friend, false, businessId, locationId, dishAt(5_000), 1_000, 750, List.of(code)));
+        var belowMinimum = pricing.price(new PricingRequest(inviter, false, businessId, locationId, dishAt(2_000), 1_000, 300, List.of(code)));
 
         assertThat(owner.totalDiscount()).isEqualTo(1_000);
         assertThat(owner.platformFunded()).isEqualTo(1_000);
@@ -308,5 +310,9 @@ class ReferralQualificationIntegrationTests extends ReferralTestBase {
 
         var types = events.findValuesAsString("type");
         assertThat(types).containsSubsequence("ATTACHED", "QUALIFIED", "REWARD_ISSUED", "REWARD_ISSUED", "REWARDED");
+    }
+
+    private static List<OrderedDish> dishAt(long price) {
+        return List.of(new OrderedDish(UUID.randomUUID(), Set.of(), 1, price));
     }
 }

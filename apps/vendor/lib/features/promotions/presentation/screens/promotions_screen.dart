@@ -16,11 +16,16 @@ import '../../../account/data/vendor_permission.dart';
 import '../../../account/presentation/vendor_account_provider.dart';
 import '../../data/offer.dart';
 import '../../data/offer_kind.dart';
+import '../../data/offer_shelf.dart';
+import '../../data/promotion.dart';
+import '../offer_form_for.dart';
 import '../providers/offer_list_providers.dart';
 import '../widgets/offer_card.dart';
+import '../widgets/running_promotion_card.dart';
 import '../words/offer_kind_words.dart';
+import '../words/offer_shelf_words.dart';
 import 'offer_details_screen.dart';
-import 'offer_form_screen.dart';
+import 'promotion_occasion_screen.dart';
 
 class PromotionsScreen extends ConsumerStatefulWidget {
   const PromotionsScreen({super.key});
@@ -46,9 +51,14 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> with ApiAct
   }
 
   Widget _offer(Offer offer, {required bool removable}) {
+    void openDetails() => _open(OfferDetailsScreen(offer: offer));
+    if (offer is Promotion && offer.shelfAt(ref.read(clockProvider)()) == OfferShelf.running) {
+      return RunningPromotionCard(promotion: offer, onTap: openDetails);
+    }
     final card = OfferCard(
       offer: offer,
-      onTap: () => _open(OfferDetailsScreen(offer: offer)),
+      onTap: openDetails,
+      onRepeat: removable && offer is Promotion ? () => _open(PromotionOccasionScreen.again(promotion: offer)) : null,
     );
     if (!removable) return card;
     return AmansiSwipeToRemove(
@@ -57,6 +67,31 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> with ApiAct
       onRemove: () => _remove(offer),
       child: card,
     );
+  }
+
+  List<Widget> _shelf(OfferShelf shelf, List<Offer> offers, {required bool canChange}) {
+    if (offers.isEmpty) return const [];
+    final l10n = AppLocalizations.of(context);
+    final title = shelf.title(l10n);
+    final removable = canChange && shelf == OfferShelf.over;
+    return [
+      if (title != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: AmansiSpacing.s),
+          child: Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+        ),
+      if (removable)
+        Padding(
+          padding: const EdgeInsets.only(bottom: AmansiSpacing.s),
+          child: MutedNote(l10n.removeOfferHint),
+        ),
+      for (final offer in offers)
+        Padding(
+          key: ValueKey(offer.record.id),
+          padding: const EdgeInsets.only(bottom: AmansiSpacing.m),
+          child: _offer(offer, removable: removable),
+        ),
+    ];
   }
 
   void _open(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
@@ -69,7 +104,6 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> with ApiAct
       vendorAccountProvider.select((account) => account.valueOrNull?.can(VendorPermission.promotionManage) ?? false),
     );
     final now = ref.watch(clockProvider)();
-    final hasOver = canChange && (ref.watch(provider).valueOrNull?.items.any((offer) => offer.isOverAt(now)) ?? false);
     return Scaffold(
       backgroundColor: AmansiColors.surfaceMuted,
       appBar: AmansiAppBar(title: l10n.promotionsTitle),
@@ -93,17 +127,11 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> with ApiAct
                 message: _kind.emptyMessage(l10n),
               ),
               builder: (offers) => [
-                if (hasOver)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AmansiSpacing.s),
-                    child: MutedNote(l10n.removeOfferHint),
-                  ),
-                for (final offer in offers)
-                  Padding(
-                    key: ValueKey(offer.record.id),
-                    padding: const EdgeInsets.only(bottom: AmansiSpacing.m),
-                    child: _offer(offer, removable: canChange && offer.isOverAt(now)),
-                  ),
+                for (final shelf in OfferShelf.values)
+                  ..._shelf(shelf, [
+                    for (final offer in offers)
+                      if (offer.shelfAt(now) == shelf) offer,
+                  ], canChange: canChange),
               ],
             ),
           ),
@@ -111,10 +139,7 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> with ApiAct
       ),
       bottomNavigationBar: canChange
           ? BottomActionBar(
-              child: ActionButton(
-                label: _kind.createAction(l10n),
-                onPressed: () => _open(OfferFormScreen(kind: _kind)),
-              ),
+              child: ActionButton(label: _kind.createAction(l10n), onPressed: () => _open(offerFormFor(_kind))),
             )
           : null,
     );

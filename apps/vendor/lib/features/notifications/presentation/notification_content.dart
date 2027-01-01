@@ -199,6 +199,12 @@ class NotificationContent {
         l10n.notificationOfferRejectedTitle,
         l10n.notificationOfferRejectedMessage(params['offerName'] ?? ''),
       ),
+      NotificationType.offerPaused => (
+        AmansiIcons.paused,
+        AmansiColors.danger,
+        l10n.notificationOfferPausedTitle,
+        l10n.notificationOfferPausedMessage(params['offerName'] ?? ''),
+      ),
       null => (AmansiIcons.notifications, AmansiColors.primary, l10n.notificationUnknownTitle, ''),
     };
     return NotificationContent(icon: icon, color: color, title: title, body: body, table: moment('startsAt'));

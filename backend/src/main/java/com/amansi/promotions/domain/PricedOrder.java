@@ -5,10 +5,13 @@ import org.springframework.modulith.NamedInterface;
 import java.util.List;
 
 @NamedInterface
-public record PricedOrder(List<AppliedDiscount> discounts, List<OfferLimit> limits, List<RejectedCode> rejectedCodes, long total) {
+public record PricedOrder(
+    List<AppliedDiscount> discounts, List<LineDiscount> lineDiscounts, List<OfferLimit> limits, List<RejectedCode> rejectedCodes,
+    long total) {
 
     public PricedOrder {
         discounts = List.copyOf(discounts);
+        lineDiscounts = List.copyOf(lineDiscounts);
         limits = List.copyOf(limits);
         rejectedCodes = List.copyOf(rejectedCodes);
     }

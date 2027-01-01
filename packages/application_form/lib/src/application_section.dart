@@ -3,17 +3,18 @@ import 'package:flutter/widgets.dart';
 import 'application_form_attempts.dart';
 
 class ApplicationSection extends StatefulWidget {
-  const ApplicationSection({super.key, required this.title, required this.children});
+  const ApplicationSection({super.key, required this.title, required this.children, this.startsOpen = true});
 
   final String title;
   final List<Widget> children;
+  final bool startsOpen;
 
   @override
   State<ApplicationSection> createState() => _ApplicationSectionState();
 }
 
 class _ApplicationSectionState extends State<ApplicationSection> {
-  bool _open = true;
+  late bool _open = widget.startsOpen;
   int _attempts = 0;
 
   @override

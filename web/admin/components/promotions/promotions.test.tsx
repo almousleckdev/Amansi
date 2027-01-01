@@ -38,6 +38,7 @@ const base = {
   validUntil: "2026-10-31T00:00:00Z",
   status: "ACTIVE",
   rejectionReason: null,
+  pauseReason: null,
   uses: 3,
   amountGiven: 3000,
   createdAt: "2026-09-30T00:00:00Z",
@@ -60,6 +61,11 @@ function promotion(overrides: Partial<Promotion>): Promotion {
     totalUsageLimit: null,
     totalBudget: null,
     priority: 0,
+    selection: "MENU",
+    itemIds: [],
+    activeDays: null,
+    activeFrom: null,
+    activeUntil: null,
     ...overrides,
   };
 }
@@ -105,14 +111,14 @@ function mockList<T>(items: T[]) {
 beforeEach(() => {
   fetchMock.mockReset();
   permissions.clear();
-  ["PROMOTION_READ", "PROMOTION_MANAGE", "PROMOTION_APPROVE"].forEach((permission) => permissions.add(permission));
+  ["PROMOTION_READ", "PROMOTION_MANAGE"].forEach((permission) => permissions.add(permission));
 });
 
 describe("PromotionsPage", () => {
   it("shows what each promotion does, who made it and what it cost", async () => {
     mockList([
       promotion({}),
-      promotion({ id: "p2", name: "Lunch deal", owner: "VENDOR", funding: "VENDOR", businessName: "Chez Awa", status: "PENDING_APPROVAL", kind: "FIXED", value: 1500 }),
+      promotion({ id: "p2", name: "Lunch deal", owner: "VENDOR", funding: "VENDOR", businessName: "Chez Awa", status: "ENDED", kind: "FIXED", value: 1500, selection: "DISHES", itemIds: ["d1", "d2"], activeDays: ["MONDAY"], activeFrom: "15:00:00", activeUntil: "17:00:00" }),
     ]);
     renderWith(<PromotionsPage />);
 
@@ -120,7 +126,7 @@ describe("PromotionsPage", () => {
     expect(screen.getByText("10 % off the food")).toBeInTheDocument();
     expect(screen.getByText("Chez Awa")).toBeInTheDocument();
     expect(screen.getByText("1 500 FCFA off the food")).toBeInTheDocument();
-    expect(screen.getByText("Waiting for approval")).toBeInTheDocument();
+    expect(screen.getByText("On 2 chosen dishes, Mon, 15:00 to 17:00")).toBeInTheDocument();
     expect(screen.getAllByText(/Used 3 times, 3 000 FCFA given/).length).toBe(2);
   });
 
@@ -130,39 +136,47 @@ describe("PromotionsPage", () => {
     await screen.findByText("Free week");
 
     fireEvent.click(screen.getByRole("combobox", { name: "Status" }));
-    fireEvent.click(await screen.findByRole("option", { name: "Waiting for approval" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Paused" }));
     fireEvent.click(screen.getByRole("combobox", { name: "Made by" }));
     fireEvent.click(await screen.findByRole("option", { name: "Restaurant" }));
 
     await waitFor(() => {
       const path = String(fetchMock.mock.calls.filter(([p]) => String(p).startsWith("/api/promotions?")).at(-1)?.[0]);
-      expect(path).toContain("status=PENDING_APPROVAL");
+      expect(path).toContain("status=PAUSED");
       expect(path).toContain("owner=VENDOR");
     });
   });
 
-  it("approves a restaurant promotion that waits for it", async () => {
-    mockList([promotion({ owner: "VENDOR", funding: "VENDOR", status: "PENDING_APPROVAL" })]);
+  it("pauses a restaurant's promotion with a reason the restaurant will see", async () => {
+    mockList([promotion({ owner: "VENDOR", funding: "VENDOR" })]);
     renderWith(<PromotionsPage />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Approve" }));
-
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/promotions/p1/approve", { method: "POST", body: undefined }));
-  });
-
-  it("refuses with a reason the restaurant will see", async () => {
-    mockList([promotion({ owner: "VENDOR", funding: "VENDOR", status: "PENDING_APPROVAL" })]);
-    renderWith(<PromotionsPage />);
-
-    fireEvent.click(await screen.findByRole("button", { name: "Refuse" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Pause" }));
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByRole("button", { name: "Refuse" })).toBeDisabled();
-    fireEvent.change(within(dialog).getByLabelText("Reason"), { target: { value: "Too generous" } });
-    fireEvent.click(within(dialog).getByRole("button", { name: "Refuse" }));
+    expect(within(dialog).getByRole("button", { name: "Pause" })).toBeDisabled();
+    fireEvent.change(within(dialog).getByLabelText("Reason"), { target: { value: "Misleading price" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Pause" }));
 
     await waitFor(() =>
-      expect(fetchMock).toHaveBeenCalledWith("/api/promotions/p1/reject", { method: "POST", body: { reason: "Too generous" } }),
+      expect(fetchMock).toHaveBeenCalledWith("/api/promotions/p1/pause", { method: "POST", body: { reason: "Misleading price" } }),
     );
+  });
+
+  it("pauses a promotion of Naddina at once", async () => {
+    mockList([promotion({})]);
+    renderWith(<PromotionsPage />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Pause" }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/promotions/p1/pause", { method: "POST", body: undefined }));
+  });
+
+  it("shows why a promotion was paused and never asks to approve one", async () => {
+    mockList([promotion({ owner: "VENDOR", funding: "VENDOR", status: "PAUSED", pauseReason: "Misleading price" })]);
+    renderWith(<PromotionsPage />);
+
+    expect(await screen.findByText("Paused by Naddina: Misleading price")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Approve|Refuse/ })).not.toBeInTheDocument();
   });
 
   it("offers Go live on a draft of Naddina and Edit, but never Edit on a restaurant's promotion", async () => {
@@ -198,7 +212,6 @@ describe("PromotionsPage", () => {
 
   it("shows no create or action buttons to an admin who can only read", async () => {
     permissions.delete("PROMOTION_MANAGE");
-    permissions.delete("PROMOTION_APPROVE");
     mockList([promotion({})]);
     renderWith(<PromotionsPage />);
 

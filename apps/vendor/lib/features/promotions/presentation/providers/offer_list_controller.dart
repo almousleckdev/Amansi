@@ -19,14 +19,17 @@ class OfferListController extends PagedListController<Offer> {
   @override
   Object idOf(Offer item) => item.record.id;
 
-  Future<void> save(OfferDetails details, {String? id}) =>
-      changeAndReload(() => ref.read(offerRepositoryProvider).save(details, id: id));
+  Future<String> save(OfferDetails details, {String? id}) async {
+    late String savedId;
+    await changeAndReload(() async => savedId = await ref.read(offerRepositoryProvider).save(details, id: id));
+    return savedId;
+  }
 
   Future<void> remove(Offer offer) => changeAndReload(() => ref.read(offerRepositoryProvider).remove(offer));
 
-  Future<OfferStatus> act(Offer offer, OfferAction action) async {
+  Future<OfferStatus> act(String id, OfferAction action) async {
     late OfferStatus status;
-    await changeAndReload(() async => status = await ref.read(offerRepositoryProvider).act(offer, action));
+    await changeAndReload(() async => status = await ref.read(offerRepositoryProvider).act(_kind, id, action));
     return status;
   }
 }

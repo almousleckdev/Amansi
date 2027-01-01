@@ -6,6 +6,8 @@ class OfferPeriod {
     end: DateTime.parse(json['validUntil'] as String),
   );
 
+  OfferPeriod startingAt(DateTime moment) => OfferPeriod(start: moment, end: moment.add(end.difference(start)));
+
   final DateTime start;
   final DateTime end;
 

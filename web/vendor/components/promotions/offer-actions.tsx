@@ -5,19 +5,20 @@ type OfferActionsProps = {
   status: OfferStatus;
   pausedByPlatform: boolean;
   canManage: boolean;
+  canEdit?: boolean;
   onAct: (action: "submit" | "pause" | "resume" | "end") => void;
   onEdit: () => void;
 };
 
-export function OfferActions({ status, pausedByPlatform, canManage, onAct, onEdit }: OfferActionsProps) {
+export function OfferActions({ status, pausedByPlatform, canManage, canEdit = true, onAct, onEdit }: OfferActionsProps) {
   if (!canManage) return null;
-  const editable = status === "DRAFT" || status === "PAUSED" || status === "REJECTED";
+  const editable = canEdit && (status === "DRAFT" || status === "PAUSED" || status === "REJECTED");
 
   return (
     <div className="flex flex-wrap gap-2">
       {status === "DRAFT" || status === "REJECTED" ? (
         <Button size="sm" onClick={() => onAct("submit")}>
-          {status === "REJECTED" ? "Send again" : "Publish"}
+          Publish
         </Button>
       ) : null}
       {status === "ACTIVE" ? (

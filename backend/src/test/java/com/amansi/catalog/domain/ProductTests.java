@@ -49,7 +49,7 @@ class ProductTests {
         var product = newProduct();
         var newPrice = Money.of(3000, CurrencyCode.XOF);
 
-        product.updatePrice(newPrice);
+        product.updatePrice(newPrice, NOW);
 
         assertThat(product.basePrice()).isEqualTo(newPrice);
     }
@@ -117,5 +117,18 @@ class ProductTests {
         product.removeImage(first.id());
         assertThat(product.images()).hasSize(Product.MAX_IMAGES - 1);
         assertThatThrownBy(() -> product.removeImage(first.id())).isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void onlyARaiseOfThePriceIsRemembered() {
+        var dish = newProduct();
+        var later = NOW.plusSeconds(60);
+
+        dish.updatePrice(BASE_PRICE, later);
+        dish.updatePrice(Money.of(2000, CurrencyCode.XOF), later);
+        assertThat(dish.priceRaisedAt()).isNull();
+
+        dish.updatePrice(Money.of(2100, CurrencyCode.XOF), later);
+        assertThat(dish.priceRaisedAt()).isEqualTo(later);
     }
 }

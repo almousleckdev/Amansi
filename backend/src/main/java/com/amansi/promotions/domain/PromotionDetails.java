@@ -18,7 +18,10 @@ public record PromotionDetails(
     @Nullable Integer totalUsageLimit,
     @Nullable Long totalBudget,
     OfferWindow window,
-    int priority) {
+    int priority,
+    PromotionOccasion occasion,
+    PromotionSelection selection,
+    @Nullable PromotionHours hours) {
 
     public PromotionDetails {
         if (name.isBlank() || name.trim().length() > 120) {
@@ -31,6 +34,10 @@ public record PromotionDetails(
                 || totalBudget != null && totalBudget <= 0) {
             throw new IllegalArgumentException("a limit must be positive");
         }
+        if (!selection.isWholeMenu() && terms.maxDiscount() != null) {
+            throw new IllegalArgumentException("a largest discount only exists for the whole menu");
+        }
+        name = name.trim();
         locationIds = locationIds.stream().sorted().toList();
     }
 }

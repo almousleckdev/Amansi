@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
@@ -7,10 +8,19 @@ import '../../data/offer.dart';
 import '../../data/offer_action.dart';
 import '../../data/offer_kind.dart';
 import '../../data/offer_status.dart';
+import '../../data/promotion.dart';
 import 'discount_words.dart';
+import 'promotion_words.dart';
 
 extension OfferWords on Offer {
-  String summary(AppLocalizations l10n) => switch (this) {
+  String summary(BuildContext context) => _summary(context, AppLocalizations.of(context));
+
+  String _summary(BuildContext context, AppLocalizations l10n) => switch (this) {
+    final Promotion promotion => [
+      promotion.discount.describe(l10n),
+      if (!promotion.details.selection.isWholeMenu) promotion.details.selection.describe(l10n),
+      ?promotion.details.hours?.describe(context),
+    ].join(' · '),
     final DiscountOffer offer => offer.discount.describe(l10n),
     final Campaign campaign => l10n.campaignContent(campaign.promotions, campaign.coupons),
     _ => title,
@@ -22,7 +32,6 @@ extension OfferWords on Offer {
   }
 
   String actionLabel(OfferAction action, AppLocalizations l10n) => switch (action) {
-    OfferAction.submit when record.status == OfferStatus.rejected => l10n.sendAgainAction,
     OfferAction.submit => l10n.publishAction,
     OfferAction.pause => l10n.pauseOfferAction,
     OfferAction.resume => l10n.resumeOfferAction,
@@ -32,7 +41,6 @@ extension OfferWords on Offer {
   String? pauseHint(AppLocalizations l10n) => kind == OfferKind.campaign ? l10n.pauseCampaignHint : null;
 
   String doneMessage(OfferStatus status, AppLocalizations l10n) => switch (status) {
-    OfferStatus.pendingApproval => l10n.offerSentMessage(kind.name),
     OfferStatus.active => l10n.offerOnlineMessage,
     OfferStatus.paused => l10n.offerPausedMessage,
     OfferStatus.ended => l10n.offerEndedMessage,

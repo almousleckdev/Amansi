@@ -8,13 +8,21 @@ import com.amansi.promotions.domain.FundingParty;
 import com.amansi.promotions.domain.OfferLifecycle;
 import com.amansi.promotions.domain.OfferStatus;
 import com.amansi.promotions.domain.OfferWindow;
+import com.amansi.promotions.domain.PromotionHours;
+import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.sql.Types;
+import java.time.DayOfWeek;
 import java.time.Instant;
+import java.time.LocalTime;
+import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 final class OfferColumns {
 
@@ -45,7 +53,27 @@ final class OfferColumns {
         var approvedAt = rs.getTimestamp("approved_at");
         return OfferLifecycle.restore(
             OfferStatus.valueOf(rs.getString("status")), (UUID) rs.getObject("approved_by"),
-            approvedAt == null ? null : approvedAt.toInstant(), rs.getString("rejection_reason"), rs.getBoolean("paused_by_platform"));
+            approvedAt == null ? null : approvedAt.toInstant(), rs.getString("rejection_reason"), rs.getBoolean("paused_by_platform"),
+            rs.getString("pause_reason"));
+    }
+
+    static List<UUID> idsOf(ResultSet rs, String column) throws SQLException {
+        return List.of((UUID[]) rs.getArray(column).getArray());
+    }
+
+    static @Nullable PromotionHours hoursOf(ResultSet rs) throws SQLException {
+        var days = rs.getArray("active_days");
+        return days == null ? null : new PromotionHours(
+            Arrays.stream((String[]) days.getArray()).map(DayOfWeek::valueOf).collect(Collectors.toSet()),
+            rs.getObject("active_from", LocalTime.class), rs.getObject("active_until", LocalTime.class));
+    }
+
+    static MapSqlParameterSource hoursParameters(@Nullable PromotionHours hours) {
+        return new MapSqlParameterSource()
+            .addValue("activeDays", hours == null ? null
+                : hours.days().stream().map(DayOfWeek::name).collect(Collectors.joining(",", "{", "}")), Types.VARCHAR)
+            .addValue("activeFrom", hours == null ? null : hours.from(), Types.TIME)
+            .addValue("activeUntil", hours == null ? null : hours.until(), Types.TIME);
     }
 
     static Integer intOrNull(ResultSet rs, String column) throws SQLException {

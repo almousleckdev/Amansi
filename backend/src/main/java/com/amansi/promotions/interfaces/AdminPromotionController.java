@@ -62,8 +62,8 @@ public class AdminPromotionController {
     }
 
     @PostMapping("/{id}/pause")
-    public PromotionResponse pause(@PathVariable UUID id) {
-        return PromotionResponse.from(service.pause(id));
+    public PromotionResponse pause(@PathVariable UUID id, @Valid @RequestBody(required = false) @Nullable PauseOfferRequest request) {
+        return PromotionResponse.from(service.pause(id, request == null ? null : request.reason()));
     }
 
     @PostMapping("/{id}/resume")
@@ -74,15 +74,5 @@ public class AdminPromotionController {
     @PostMapping("/{id}/end")
     public PromotionResponse end(@PathVariable UUID id) {
         return PromotionResponse.from(service.end(id));
-    }
-
-    @PostMapping("/{id}/approve")
-    public PromotionResponse approve(@PathVariable UUID id) {
-        return PromotionResponse.from(service.approve(id));
-    }
-
-    @PostMapping("/{id}/reject")
-    public PromotionResponse reject(@PathVariable UUID id, @Valid @RequestBody RejectOfferRequest request) {
-        return PromotionResponse.from(service.reject(id, request.reason()));
     }
 }

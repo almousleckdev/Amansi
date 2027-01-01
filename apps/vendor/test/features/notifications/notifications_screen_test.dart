@@ -125,6 +125,18 @@ void main() {
     expect(find.text('Trop généreuse'), findsOneWidget);
   });
 
+  testWidgets('an offer Naddina paused is explained', (tester) async {
+    app.notifications.items = [
+      notice(NotificationType.offerPaused, {'offerName': 'Midi', 'reason': 'Photo trompeuse'}),
+    ];
+    await openList(tester);
+
+    await tester.tap(find.text('Offre mise en pause'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Photo trompeuse'), findsOneWidget);
+  });
+
   testWidgets('an empty list and a notification from a newer version are both explained', (tester) async {
     await openList(tester);
     expect(find.text('Aucune notification pour le moment.'), findsOneWidget);

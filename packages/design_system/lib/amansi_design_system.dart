@@ -21,6 +21,7 @@ export 'src/adaptive/amansi_message_tone.dart';
 export 'src/adaptive/amansi_refreshable_list.dart';
 export 'src/adaptive/amansi_text_button.dart';
 export 'src/adaptive/amansi_time_picker.dart';
+export 'src/adaptive/amansi_check_mark.dart';
 export 'src/adaptive/amansi_chip.dart';
 export 'src/adaptive/amansi_filter_chip.dart';
 export 'src/adaptive/amansi_floating_cart_button.dart';

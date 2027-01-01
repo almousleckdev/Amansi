@@ -24,7 +24,7 @@ abstract class DiscountDraft extends OfferDraft {
   }
 
   static const _usualLength = Duration(days: 30);
-  static const _wholePercentage = 10000;
+  static const _highestPercentage = 7000;
 
   late final TextEditingController description;
   late final TextEditingController value;
@@ -50,7 +50,7 @@ abstract class DiscountDraft extends OfferDraft {
     return percent == null ? null : (percent * 100).round();
   }
 
-  bool get isPercentageTooHigh => isPercentage && (_amount ?? 0) > _wholePercentage;
+  bool get isPercentageTooHigh => isPercentage && (_amount ?? 0) > _highestPercentage;
 
   bool get isValueZero => _amount == 0;
 

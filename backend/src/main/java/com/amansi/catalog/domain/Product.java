@@ -24,6 +24,7 @@ public class Product {
     private final List<ProductImage> images = new ArrayList<>();
     private final List<OptionGroup> optionGroups = new ArrayList<>();
     private final Instant createdAt;
+    private @Nullable Instant priceRaisedAt;
 
     private Product(
             UUID id, TenantId businessId, UUID categoryId, String name, @Nullable String description,
@@ -49,8 +50,9 @@ public class Product {
     public static Product reconstitute(
             UUID id, TenantId businessId, UUID categoryId, String name, @Nullable String description,
             Money basePrice, ProductStatus status, List<ProductImage> images, List<OptionGroup> optionGroups,
-            Instant createdAt) {
+            Instant createdAt, @Nullable Instant priceRaisedAt) {
         var product = new Product(id, businessId, categoryId, name, description, basePrice, status, createdAt);
+        product.priceRaisedAt = priceRaisedAt;
         product.images.addAll(images);
         product.optionGroups.addAll(optionGroups);
         return product;
@@ -71,7 +73,14 @@ public class Product {
         this.description = newDescription;
     }
 
-    public void updatePrice(Money newPrice) {
+    public boolean isRaisedBy(Money newPrice) {
+        return newPrice.amountMinorUnits() > basePrice.amountMinorUnits();
+    }
+
+    public void updatePrice(Money newPrice, Instant now) {
+        if (isRaisedBy(newPrice)) {
+            this.priceRaisedAt = now;
+        }
         this.basePrice = newPrice;
     }
 
@@ -162,5 +171,9 @@ public class Product {
 
     public Instant createdAt() {
         return createdAt;
+    }
+
+    public @Nullable Instant priceRaisedAt() {
+        return priceRaisedAt;
     }
 }

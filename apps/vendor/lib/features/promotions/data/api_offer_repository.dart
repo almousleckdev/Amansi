@@ -10,6 +10,8 @@ import 'offer_kind.dart';
 import 'offer_repository.dart';
 import 'offer_status.dart';
 import 'promotion.dart';
+import 'promotion_details.dart';
+import 'promotion_preview.dart';
 
 class ApiOfferRepository implements OfferRepository {
   const ApiOfferRepository(this._client);
@@ -34,15 +36,24 @@ class ApiOfferRepository implements OfferRepository {
   }
 
   @override
-  Future<void> save(OfferDetails details, {String? id}) {
+  Future<String> save(OfferDetails details, {String? id}) async {
     final root = _root(details.kind);
-    return id == null ? _client.post(root, data: details.toJson()) : _client.put('$root/$id', data: details.toJson());
+    final response = id == null
+        ? await _client.post(root, data: details.toJson())
+        : await _client.put('$root/$id', data: details.toJson());
+    return (response.data as Map<String, dynamic>)['id'] as String;
   }
 
   @override
-  Future<OfferStatus> act(Offer offer, OfferAction action) async {
-    final response = await _client.post('${_root(offer.kind)}/${offer.record.id}/${action.apiName}');
+  Future<OfferStatus> act(OfferKind kind, String id, OfferAction action) async {
+    final response = await _client.post('${_root(kind)}/$id/${action.apiName}');
     return OfferStatus.fromApi((response.data as Map<String, dynamic>)['status'] as String);
+  }
+
+  @override
+  Future<PromotionPreview> preview(PromotionDetails details) async {
+    final response = await _client.post('${_root(details.kind)}/preview', data: details.toJson());
+    return PromotionPreview.fromJson(response.data as Map<String, dynamic>);
   }
 
   @override

@@ -1,1 +1,1 @@
-export type OfferStatus = "DRAFT" | "PENDING_APPROVAL" | "ACTIVE" | "PAUSED" | "ENDED" | "REJECTED";
+export type OfferStatus = "DRAFT" | "ACTIVE" | "PAUSED" | "ENDED" | "REJECTED";

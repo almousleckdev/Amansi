@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../tokens/amansi_colors.dart';
+import 'amansi_check_mark.dart';
 import 'amansi_platform.dart';
 
 class AmansiSelectionTile extends StatelessWidget {
@@ -25,18 +26,13 @@ class AmansiSelectionTile extends StatelessWidget {
         ? null
         : Text(trailingText!, style: const TextStyle(color: AmansiColors.textMuted));
     if (isCupertinoPlatform(context)) {
-      return CupertinoListTile(
-        title: Text(title),
-        additionalInfo: trailing,
-        trailing: Icon(_materialIcon, color: _markColor),
-        onTap: onChanged,
-      );
+      return CupertinoListTile(title: Text(title), additionalInfo: trailing, trailing: _mark, onTap: onChanged);
     }
     return Material(
       type: MaterialType.transparency,
       child: ListTile(
         title: Text(title),
-        leading: Icon(_materialIcon, color: _markColor),
+        leading: _mark,
         trailing: trailing,
         enabled: onChanged != null,
         onTap: onChanged,
@@ -44,10 +40,10 @@ class AmansiSelectionTile extends StatelessWidget {
     );
   }
 
-  Color get _markColor => selected ? AmansiColors.primary : AmansiColors.textMuted;
-
-  IconData get _materialIcon {
-    if (multiple) return selected ? Icons.check_box : Icons.check_box_outline_blank;
-    return selected ? Icons.radio_button_checked : Icons.radio_button_unchecked;
-  }
+  Widget get _mark => multiple
+      ? AmansiCheckMark(selected: selected)
+      : Icon(
+          selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+          color: selected ? AmansiColors.primary : AmansiColors.textMuted,
+        );
 }

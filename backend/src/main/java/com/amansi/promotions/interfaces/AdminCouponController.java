@@ -62,8 +62,8 @@ public class AdminCouponController {
     }
 
     @PostMapping("/{id}/pause")
-    public CouponResponse pause(@PathVariable UUID id) {
-        return CouponResponse.from(service.pause(id));
+    public CouponResponse pause(@PathVariable UUID id, @Valid @RequestBody(required = false) @Nullable PauseOfferRequest request) {
+        return CouponResponse.from(service.pause(id, request == null ? null : request.reason()));
     }
 
     @PostMapping("/{id}/resume")
@@ -74,15 +74,5 @@ public class AdminCouponController {
     @PostMapping("/{id}/end")
     public CouponResponse end(@PathVariable UUID id) {
         return CouponResponse.from(service.end(id));
-    }
-
-    @PostMapping("/{id}/approve")
-    public CouponResponse approve(@PathVariable UUID id) {
-        return CouponResponse.from(service.approve(id));
-    }
-
-    @PostMapping("/{id}/reject")
-    public CouponResponse reject(@PathVariable UUID id, @Valid @RequestBody RejectOfferRequest request) {
-        return CouponResponse.from(service.reject(id, request.reason()));
     }
 }

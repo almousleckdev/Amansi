@@ -3233,7 +3233,7 @@ abstract class AppLocalizations {
   /// No description provided for @newOfferAction.
   ///
   /// In fr, this message translates to:
-  /// **'Nouvelle offre'**
+  /// **'Nouvelle promotion'**
   String get newOfferAction;
 
   /// No description provided for @newCouponAction.
@@ -3289,12 +3289,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Brouillon'**
   String get offerDraftStatus;
-
-  /// No description provided for @offerPendingStatus.
-  ///
-  /// In fr, this message translates to:
-  /// **'En attente de Naddina'**
-  String get offerPendingStatus;
 
   /// No description provided for @offerActiveStatus.
   ///
@@ -3392,12 +3386,6 @@ abstract class AppLocalizations {
   /// **'Publier'**
   String get publishAction;
 
-  /// No description provided for @sendAgainAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'Envoyer à nouveau'**
-  String get sendAgainAction;
-
   /// No description provided for @pauseOfferAction.
   ///
   /// In fr, this message translates to:
@@ -3463,12 +3451,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'C\'est définitif : vos clients n\'en profiteront plus et vous ne pourrez pas revenir en arrière.'**
   String get endOfferMessage;
-
-  /// No description provided for @offerSentMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'{kind, select, coupon{Coupon envoyé} other{Offre envoyée}} à Naddina pour approbation'**
-  String offerSentMessage(String kind);
 
   /// No description provided for @offerOnlineMessage.
   ///
@@ -3557,7 +3539,7 @@ abstract class AppLocalizations {
   /// No description provided for @offerLimitsSection.
   ///
   /// In fr, this message translates to:
-  /// **'Les limites'**
+  /// **'Plus de réglages'**
   String get offerLimitsSection;
 
   /// No description provided for @offerNameLabel.
@@ -3647,13 +3629,13 @@ abstract class AppLocalizations {
   /// No description provided for @percentageChoice.
   ///
   /// In fr, this message translates to:
-  /// **'Un pourcentage'**
+  /// **'Pourcentage'**
   String get percentageChoice;
 
   /// No description provided for @fixedChoice.
   ///
   /// In fr, this message translates to:
-  /// **'Un montant fixe'**
+  /// **'Montant fixe'**
   String get fixedChoice;
 
   /// No description provided for @percentageLabel.
@@ -3671,7 +3653,7 @@ abstract class AppLocalizations {
   /// No description provided for @percentageTooHigh.
   ///
   /// In fr, this message translates to:
-  /// **'100 % au maximum'**
+  /// **'70 % au maximum'**
   String get percentageTooHigh;
 
   /// No description provided for @amountAboveZero.
@@ -3805,12 +3787,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Budget total'**
   String get offerBudgetLabel;
-
-  /// No description provided for @approvalNote.
-  ///
-  /// In fr, this message translates to:
-  /// **'Une réduction importante, ou sans limite par client, est vérifiée par Naddina avant d\'être publiée.'**
-  String get approvalNote;
 
   /// No description provided for @yesAnswer.
   ///
@@ -4627,6 +4603,492 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =1{1 réservation} other{{count} réservations}}, {guests}'**
   String dayBookings(int count, String guests);
+
+  /// No description provided for @soonOffersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bientôt'**
+  String get soonOffersTitle;
+
+  /// No description provided for @offlineOffersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas en ligne'**
+  String get offlineOffersTitle;
+
+  /// No description provided for @overOffersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminées'**
+  String get overOffersTitle;
+
+  /// No description provided for @repeatOfferAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refaire'**
+  String get repeatOfferAction;
+
+  /// No description provided for @pauseReasonFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Raison'**
+  String get pauseReasonFact;
+
+  /// No description provided for @offerSalesFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ventes'**
+  String get offerSalesFact;
+
+  /// No description provided for @offerNewCustomersFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveaux clients'**
+  String get offerNewCustomersFact;
+
+  /// No description provided for @promotionOrdersCaption.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{commande} =1{commande} other{commandes}}'**
+  String promotionOrdersCaption(int count);
+
+  /// No description provided for @promotionNewCustomersCaption.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{nouveau client} =1{nouveau client} other{nouveaux clients}}'**
+  String promotionNewCustomersCaption(int count);
+
+  /// No description provided for @promotionSalesCaption.
+  ///
+  /// In fr, this message translates to:
+  /// **'{currency} de ventes'**
+  String promotionSalesCaption(String currency);
+
+  /// No description provided for @promotionGivenCaption.
+  ///
+  /// In fr, this message translates to:
+  /// **'{currency} de remise'**
+  String promotionGivenCaption(String currency);
+
+  /// No description provided for @offerScheduledMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publiée. Elle commencera à la date prévue.'**
+  String get offerScheduledMessage;
+
+  /// No description provided for @publishedAtOnceNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publiée tout de suite. Vous pouvez l\'arrêter quand vous voulez.'**
+  String get publishedAtOnceNote;
+
+  /// No description provided for @occasionQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qu\'est-ce que vous fêtez ?'**
+  String get occasionQuestion;
+
+  /// No description provided for @occasionRestaurantGroup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre restaurant'**
+  String get occasionRestaurantGroup;
+
+  /// No description provided for @occasionFeastGroup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les fêtes'**
+  String get occasionFeastGroup;
+
+  /// No description provided for @occasionMomentGroup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le bon moment'**
+  String get occasionMomentGroup;
+
+  /// No description provided for @openingOfferName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offre d\'ouverture'**
+  String get openingOfferName;
+
+  /// No description provided for @anniversaryOfferName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notre anniversaire'**
+  String get anniversaryOfferName;
+
+  /// No description provided for @occasionOpening.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouverture'**
+  String get occasionOpening;
+
+  /// No description provided for @occasionOpeningHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous venez d\'arriver'**
+  String get occasionOpeningHint;
+
+  /// No description provided for @occasionNewDish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau plat'**
+  String get occasionNewDish;
+
+  /// No description provided for @occasionNewDishHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le faire goûter'**
+  String get occasionNewDishHint;
+
+  /// No description provided for @occasionNewAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle adresse'**
+  String get occasionNewAddress;
+
+  /// No description provided for @occasionNewAddressHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'annoncer au quartier'**
+  String get occasionNewAddressHint;
+
+  /// No description provided for @occasionAnniversary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre anniversaire'**
+  String get occasionAnniversary;
+
+  /// No description provided for @occasionAnniversaryHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un an de plus'**
+  String get occasionAnniversaryHint;
+
+  /// No description provided for @occasionNewYear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvel An'**
+  String get occasionNewYear;
+
+  /// No description provided for @occasionNewYearHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bien commencer l\'année'**
+  String get occasionNewYearHint;
+
+  /// No description provided for @occasionRamadan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ramadan et Korité'**
+  String get occasionRamadan;
+
+  /// No description provided for @occasionRamadanHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rupture et fête'**
+  String get occasionRamadanHint;
+
+  /// No description provided for @occasionTabaski.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tabaski'**
+  String get occasionTabaski;
+
+  /// No description provided for @occasionTabaskiHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'La fête en famille'**
+  String get occasionTabaskiHint;
+
+  /// No description provided for @occasionIndependence.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indépendance'**
+  String get occasionIndependence;
+
+  /// No description provided for @occasionIndependenceHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'La fête nationale'**
+  String get occasionIndependenceHint;
+
+  /// No description provided for @occasionOtherFeast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une autre fête'**
+  String get occasionOtherFeast;
+
+  /// No description provided for @occasionOtherFeastHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Noël, Maouloud, Saint-Valentin…'**
+  String get occasionOtherFeastHint;
+
+  /// No description provided for @occasionQuietHours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heures creuses'**
+  String get occasionQuietHours;
+
+  /// No description provided for @occasionQuietHoursHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remplir l\'après-midi'**
+  String get occasionQuietHoursHint;
+
+  /// No description provided for @occasionMatchNight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soir de match'**
+  String get occasionMatchNight;
+
+  /// No description provided for @occasionMatchNightHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des plats à partager'**
+  String get occasionMatchNightHint;
+
+  /// No description provided for @occasionFestival.
+  ///
+  /// In fr, this message translates to:
+  /// **'Festival, concert'**
+  String get occasionFestival;
+
+  /// No description provided for @occasionFestivalHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un événement en ville'**
+  String get occasionFestivalHint;
+
+  /// No description provided for @occasionOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get occasionOther;
+
+  /// No description provided for @occasionOtherHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire le titre'**
+  String get occasionOtherHint;
+
+  /// No description provided for @promotedDishesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que mettre en promotion ?'**
+  String get promotedDishesTitle;
+
+  /// No description provided for @wholeMenuChoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toute la carte'**
+  String get wholeMenuChoice;
+
+  /// No description provided for @groupsTab.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégories'**
+  String get groupsTab;
+
+  /// No description provided for @dishesTab.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plats'**
+  String get dishesTab;
+
+  /// No description provided for @wholeMenuNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'La remise s\'applique à toute la commande. Votre carte : {dishes}.'**
+  String wholeMenuNote(String dishes);
+
+  /// No description provided for @noGroupsNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre carte n\'a pas encore de catégories. Choisissez des plats.'**
+  String get noGroupsNote;
+
+  /// No description provided for @groupCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 catégorie} other{{count} catégories}}'**
+  String groupCount(int count);
+
+  /// No description provided for @allDishesChosen.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 plat, choisi} other{{count} plats, tous choisis}}'**
+  String allDishesChosen(int count);
+
+  /// No description provided for @someDishesChosen.
+  ///
+  /// In fr, this message translates to:
+  /// **'{chosen, plural, =1{1 plat} other{{chosen} plats}} sur {total}'**
+  String someDishesChosen(int chosen, int total);
+
+  /// No description provided for @continueWithDishes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer avec {dishes}'**
+  String continueWithDishes(String dishes);
+
+  /// No description provided for @showDishesAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les plats de {group}'**
+  String showDishesAction(String group);
+
+  /// No description provided for @discountTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'La remise'**
+  String get discountTitle;
+
+  /// No description provided for @anotherPercentage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get anotherPercentage;
+
+  /// No description provided for @minusPercent.
+  ///
+  /// In fr, this message translates to:
+  /// **'-{percent} %'**
+  String minusPercent(String percent);
+
+  /// No description provided for @discountExampleTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour {dish} à {price}'**
+  String discountExampleTitle(String dish, String price);
+
+  /// No description provided for @customerPaysFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client paie'**
+  String get customerPaysFact;
+
+  /// No description provided for @discountPaidByYouFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'La remise, payée par vous'**
+  String get discountPaidByYouFact;
+
+  /// No description provided for @youReceiveFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous recevez'**
+  String get youReceiveFact;
+
+  /// No description provided for @recentlyRaisedNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix augmenté il y a moins de 7 jours : {dishes}. Retirez ces plats ou attendez.'**
+  String recentlyRaisedNote(String dishes);
+
+  /// No description provided for @promotedDishesFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'En promotion'**
+  String get promotedDishesFact;
+
+  /// No description provided for @promotionHoursSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jours et heures'**
+  String get promotionHoursSection;
+
+  /// No description provided for @everyDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'tous les jours'**
+  String get everyDay;
+
+  /// No description provided for @wholeDayChoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toute la journée'**
+  String get wholeDayChoice;
+
+  /// No description provided for @chosenHoursChoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Certaines heures'**
+  String get chosenHoursChoice;
+
+  /// No description provided for @fromDayToDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'{first} à {last}'**
+  String fromDayToDay(String first, String last);
+
+  /// No description provided for @fromHourToHour.
+  ///
+  /// In fr, this message translates to:
+  /// **'{from} à {until}'**
+  String fromHourToHour(String from, String until);
+
+  /// No description provided for @fromHourLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'De'**
+  String get fromHourLabel;
+
+  /// No description provided for @untilHourLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'À'**
+  String get untilHourLabel;
+
+  /// No description provided for @sameHoursMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les deux heures doivent être différentes'**
+  String get sameHoursMessage;
+
+  /// No description provided for @chooseADayMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez au moins un jour.'**
+  String get chooseADayMessage;
+
+  /// No description provided for @discountTooHighMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'La remise ne peut pas dépasser 70 % du prix d\'un plat.'**
+  String get discountTooHighMessage;
+
+  /// No description provided for @promotionWithoutDishMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il n\'y a aucun plat dans cette promotion.'**
+  String get promotionWithoutDishMessage;
+
+  /// No description provided for @priceRaisedRecentlyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le prix d\'un plat a augmenté il y a moins de 7 jours. Retirez-le ou attendez.'**
+  String get priceRaisedRecentlyMessage;
+
+  /// No description provided for @dishInPromotionMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce plat est en promotion. Terminez la promotion avant d\'augmenter son prix.'**
+  String get dishInPromotionMessage;
+
+  /// No description provided for @notificationOfferPausedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offre mise en pause'**
+  String get notificationOfferPausedTitle;
+
+  /// No description provided for @notificationOfferPausedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Naddina a mis en pause « {offer} ».'**
+  String notificationOfferPausedMessage(String offer);
 }
 
 class _AppLocalizationsDelegate

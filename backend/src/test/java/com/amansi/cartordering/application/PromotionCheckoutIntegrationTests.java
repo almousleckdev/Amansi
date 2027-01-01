@@ -1,6 +1,7 @@
 package com.amansi.cartordering.application;
 
 import com.amansi.cartordering.domain.Order;
+import com.amansi.cartordering.domain.OrderLine;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.domain.AuthenticatedToken;
 import com.amansi.identityinfrastructure.domain.TokenPurpose;
@@ -18,9 +19,11 @@ import com.amansi.promotions.domain.OfferWindow;
 import com.amansi.promotions.domain.Promotion;
 import com.amansi.promotions.domain.PromotionAudience;
 import com.amansi.promotions.domain.PromotionDetails;
+import com.amansi.promotions.domain.PromotionOccasion;
 import com.amansi.promotions.domain.PromotionOwner;
 import com.amansi.promotions.domain.PromotionRepository;
 import com.amansi.promotions.domain.PromotionScope;
+import com.amansi.promotions.domain.PromotionSelection;
 import com.amansi.sharedkernel.CurrencyCode;
 import com.amansi.sharedkernel.Money;
 import com.amansi.testsupport.PostgresIntegrationTest;
@@ -40,6 +43,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -47,6 +51,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
@@ -145,13 +150,18 @@ class PromotionCheckoutIntegrationTests extends PostgresIntegrationTest {
     }
 
     private void restaurantPromotion(long basisPoints) {
+        restaurantPromotion(basisPoints, PromotionSelection.wholeMenu(), null);
+    }
+
+    private Promotion restaurantPromotion(long basisPoints, PromotionSelection selection, Long budget) {
         var details = new PromotionDetails(
             null, "Lunch deal", null, PromotionScope.BUSINESS, List.of(), PromotionAudience.EVERYONE,
-            new DiscountTerms(DiscountTarget.FOOD, DiscountKind.PERCENTAGE, basisPoints, null, null), Funding.vendor(), null, null, null,
-            WINDOW, 0);
+            new DiscountTerms(DiscountTarget.FOOD, DiscountKind.PERCENTAGE, basisPoints, null, null), Funding.vendor(), null, null,
+            budget, WINDOW, 0, PromotionOccasion.OTHER, selection, null);
         var promotion = Promotion.create(PromotionOwner.VENDOR, business, ADMIN, details, NOW);
         promotion.activate(ADMIN, NOW);
         promotions.insert(promotion);
+        return promotion;
     }
 
     private CheckoutQuote quote(UUID customer, String... codes) {
@@ -273,20 +283,36 @@ class PromotionCheckoutIntegrationTests extends PostgresIntegrationTest {
     @Test
     void twoCustomersRacingForTheLastUseOfACouponCannotBothHaveIt() throws Exception {
         platformCoupon("LASTONE5", 500, null, 1);
+
+        assertThat(failuresWhenTwoCustomersOrderTogether("LASTONE5")).isEqualTo(1);
+
+        assertThat(usageRows("coupon_redemption", "RESERVED")).isEqualTo(1);
+    }
+
+    @Test
+    void twoCustomersRacingForTheEndOfADishPromotionsBudgetCannotBothHaveIt() throws Exception {
+        restaurantPromotion(1_000, PromotionSelection.dishes(List.of(riz)), 600L);
+
+        assertThat(failuresWhenTwoCustomersOrderTogether()).isEqualTo(1);
+
+        assertThat(usageRows("promotion_application", "RESERVED")).isEqualTo(1);
+    }
+
+    private int failuresWhenTwoCustomersOrderTogether(String... codes) throws Exception {
         var first = customerWithCart();
         var second = customerWithCart();
-        var firstTotal = quote(first, "LASTONE5").total();
-        var secondTotal = quote(second, "LASTONE5").total();
+        var firstTotal = quote(first, codes).total();
+        var secondTotal = quote(second, codes).total();
         var start = new CountDownLatch(1);
         var pool = Executors.newFixedThreadPool(2);
         try {
             var one = pool.submit(() -> {
                 start.await();
-                return asCustomer(first, () -> orders.place(first, near(), List.of("LASTONE5"), firstTotal, null));
+                return asCustomer(first, () -> orders.place(first, near(), List.of(codes), firstTotal, null));
             });
             var two = pool.submit(() -> {
                 start.await();
-                return asCustomer(second, () -> orders.place(second, near(), List.of("LASTONE5"), secondTotal, null));
+                return asCustomer(second, () -> orders.place(second, near(), List.of(codes), secondTotal, null));
             });
             start.countDown();
             var failures = 0;
@@ -298,10 +324,62 @@ class PromotionCheckoutIntegrationTests extends PostgresIntegrationTest {
                     failures++;
                 }
             }
-            assertThat(failures).isEqualTo(1);
+            return failures;
         } finally {
             pool.shutdownNow();
         }
-        assertThat(usageRows("coupon_redemption", "RESERVED")).isEqualTo(1);
+    }
+
+    @Test
+    void theOrderKeepsTheDiscountOfEachDish() {
+        var soup = soupInGroup("Soupes");
+        var promotion = restaurantPromotion(2_000, PromotionSelection.groups(List.of(soup.getKey())), null);
+        var customer = customerWithCart();
+        asCustomer(customer, () -> carts.addItem(customer, location, soup.getValue(), List.of(), 3));
+        var expected = quote(customer);
+
+        var order = place(customer, expected.total());
+
+        var stored = asCustomer(customer, () -> orders.get(customer, order.id()));
+        assertThat(expected.discount()).isEqualTo(Money.of(600, CurrencyCode.XOF));
+        assertThat(stored.lines())
+            .extracting(line -> line.discount().amountMinorUnits(), OrderLine::promotionId)
+            .containsExactlyInAnyOrder(tuple(0L, null), tuple(600L, promotion.id()));
+        assertThat(jdbc.queryForMap("select food_subtotal_minor_units, first_at_restaurant from promotions.promotion_application"))
+            .containsEntry("food_subtotal_minor_units", 9_000L).containsEntry("first_at_restaurant", true);
+    }
+
+    private Map.Entry<UUID, UUID> soupInGroup(String groupName) {
+        var seed = new StorefrontSeed(postgres.getJdbcUrl());
+        var soup = seed.product(business, seed.category("Soups", "ACTIVE"), "Soupe", 1_000, "ACTIVE");
+        var group = seed.menuGroup(business, groupName, 1);
+        seed.menuGroupProduct(business, group, soup);
+        return Map.entry(group, soup);
+    }
+
+    @Test
+    void aPromotionPausedBetweenTheCartAndTheOrderChangesTheTotal() {
+        var promotion = restaurantPromotion(2_000, PromotionSelection.dishes(List.of(riz)), null);
+        var customer = customerWithCart();
+        var expected = quote(customer);
+
+        promotion.pause(PromotionOwner.VENDOR, null, NOW);
+        promotions.update(promotion);
+
+        assertThatThrownBy(() -> place(customer, expected.total()))
+            .isInstanceOfSatisfying(ConflictException.class, refused -> assertThat(refused.code()).isEqualTo("TOTAL_CHANGED"));
+    }
+
+    @Test
+    void aCancelledOrderGivesBackTheUseOfADishPromotion() {
+        restaurantPromotion(1_000, PromotionSelection.dishes(List.of(riz)), 600L);
+        var customer = customerWithCart();
+        var order = place(customer, quote(customer).total());
+        var next = customerWithCart();
+        assertThat(quote(next).discounts()).isEmpty();
+
+        asCustomer(customer, () -> orders.cancel(customer, order.id(), "changed my mind"));
+
+        assertThat(quote(next).discount()).isEqualTo(Money.of(600, CurrencyCode.XOF));
     }
 }

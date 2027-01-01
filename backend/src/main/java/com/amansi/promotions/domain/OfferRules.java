@@ -23,6 +23,9 @@ public final class OfferRules {
         if (owner == PromotionOwner.VENDOR && terms.target() != DiscountTarget.FOOD) {
             throw new DomainException("a restaurant can only discount its food");
         }
+        if (owner == PromotionOwner.VENDOR && terms.isPercentage() && terms.value() > RestaurantDiscountLimit.MAX_BASIS_POINTS) {
+            throw new DomainException("a restaurant's discount is at most 70%", "DISCOUNT_TOO_HIGH");
+        }
         if (owner == PromotionOwner.PLATFORM && funding.party() != FundingParty.PLATFORM) {
             throw new DomainException("an offer from Naddina that charges a restaurant needs that restaurant's consent, which is not available yet");
         }

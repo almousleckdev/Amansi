@@ -16,13 +16,13 @@ import '../../../messages/presentation/open_support_chat.dart';
 import '../../data/offer.dart';
 import '../../data/offer_action.dart';
 import '../../data/offer_status.dart';
+import '../offer_form_for.dart';
 import '../providers/offer_list_providers.dart';
 import '../widgets/offer_facts.dart';
 import '../widgets/offer_results.dart';
 import '../widgets/offer_status_pill.dart';
 import '../words/offer_kind_words.dart';
 import '../words/offer_words.dart';
-import 'offer_form_screen.dart';
 
 class OfferDetailsScreen extends ConsumerStatefulWidget {
   const OfferDetailsScreen({super.key, required this.offer});
@@ -40,7 +40,7 @@ class _OfferDetailsScreenState extends ConsumerState<OfferDetailsScreen> with Ap
     final l10n = AppLocalizations.of(context);
     late OfferStatus status;
     final done = await run(
-      () async => status = await ref.read(offerListProviders[_offer.kind]!.notifier).act(_offer, action),
+      () async => status = await ref.read(offerListProviders[_offer.kind]!.notifier).act(_offer.record.id, action),
     );
     if (!done || !mounted) return;
     showAmansiMessage(context, _offer.doneMessage(status, l10n), tone: AmansiMessageTone.success);
@@ -63,9 +63,7 @@ class _OfferDetailsScreenState extends ConsumerState<OfferDetailsScreen> with Ap
   Future<void> _edit() async {
     final navigator = Navigator.of(context);
     final saved = await navigator.push(
-      MaterialPageRoute<bool>(
-        builder: (_) => OfferFormScreen(kind: _offer.kind, offer: _offer),
-      ),
+      MaterialPageRoute<bool>(builder: (_) => offerFormFor(_offer.kind, offer: _offer)),
     );
     if (saved == true && mounted) navigator.pop();
   }
@@ -107,6 +105,7 @@ class _OfferDetailsScreenState extends ConsumerState<OfferDetailsScreen> with Ap
           child: Column(
             children: [
               HighlightedNote(note: l10n.offerPausedByNaddina(_offer.kind.name)),
+              if (record.pauseReason case final reason?) AmansiFactRow(label: l10n.pauseReasonFact, value: reason),
               AmansiMenuRow(
                 icon: AmansiIcons.support,
                 title: l10n.contactAction,
@@ -117,7 +116,7 @@ class _OfferDetailsScreenState extends ConsumerState<OfferDetailsScreen> with Ap
         ),
       AmansiSectionCard(
         title: _offer.title,
-        subtitle: _offer.summary(l10n),
+        subtitle: _offer.summary(context),
         trailing: OfferStatusPill(offer: _offer),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

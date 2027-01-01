@@ -5,8 +5,10 @@ import com.amansi.sharedkernel.TenantId;
 
 import java.time.Instant;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class MenuGroup {
 
@@ -40,6 +42,10 @@ public class MenuGroup {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("menu group name must not be blank");
         }
+    }
+
+    public static Set<UUID> idsOfThoseWith(UUID productId, List<MenuGroup> groups) {
+        return groups.stream().filter(group -> group.productIds.contains(productId)).map(MenuGroup::id).collect(Collectors.toUnmodifiableSet());
     }
 
     public void rename(String newName) {

@@ -1,5 +1,6 @@
 package com.amansi.promotions.application;
 
+import com.amansi.promotions.domain.OrderedDish;
 import org.springframework.modulith.NamedInterface;
 
 import java.util.List;
@@ -11,7 +12,7 @@ public record PricingRequest(
     boolean newCustomer,
     UUID businessId,
     UUID locationId,
-    long foodSubtotal,
+    List<OrderedDish> dishes,
     long deliveryFee,
     long commission,
     List<String> couponCodes) {

@@ -27,4 +27,5 @@ export type VendorNotificationType =
   | "BUSINESS_REACTIVATED"
   | "BUSINESS_DEACTIVATED"
   | "OFFER_APPROVED"
-  | "OFFER_REJECTED";
+  | "OFFER_REJECTED"
+  | "OFFER_PAUSED";

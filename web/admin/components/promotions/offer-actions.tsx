@@ -6,35 +6,24 @@ type OfferActionsProps = {
   status: OfferStatus;
   owner: OfferOwner;
   canManage: boolean;
-  canApprove: boolean;
-  onAct: (action: "activate" | "pause" | "resume" | "end" | "approve") => void;
+  onAct: (action: "activate" | "pause" | "resume" | "end") => void;
   onEdit: () => void;
-  onReject: () => void;
+  onPauseWithReason: () => void;
 };
 
-export function OfferActions({ status, owner, canManage, canApprove, onAct, onEdit, onReject }: OfferActionsProps) {
+export function OfferActions({ status, owner, canManage, onAct, onEdit, onPauseWithReason }: OfferActionsProps) {
   const own = owner === "PLATFORM";
-  const editable = own && (status === "DRAFT" || status === "PAUSED" || status === "REJECTED");
+  const editable = own && (status === "DRAFT" || status === "PAUSED");
 
   return (
     <div className="flex flex-wrap gap-2">
-      {canApprove && status === "PENDING_APPROVAL" ? (
-        <>
-          <Button size="sm" onClick={() => onAct("approve")}>
-            Approve
-          </Button>
-          <Button size="sm" variant="destructive" onClick={onReject}>
-            Refuse
-          </Button>
-        </>
-      ) : null}
       {canManage && own && status === "DRAFT" ? (
         <Button size="sm" onClick={() => onAct("activate")}>
           Go live
         </Button>
       ) : null}
       {canManage && status === "ACTIVE" ? (
-        <Button size="sm" variant="outline" onClick={() => onAct("pause")}>
+        <Button size="sm" variant="outline" onClick={() => (own ? onAct("pause") : onPauseWithReason())}>
           Pause
         </Button>
       ) : null}

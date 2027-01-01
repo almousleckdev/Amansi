@@ -138,7 +138,7 @@ class PromotionControllerIntegrationTests extends PostgresRedisIntegrationTest {
         mockMvc.perform(post(ADMIN_PROMOTIONS).header("Authorization", reader)
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(promotion("Nope", "FIXED", 500))))
             .andExpect(status().isForbidden());
-        act(ADMIN_PROMOTIONS + "/" + UUID.randomUUID() + "/approve", reader, 403);
+        act(ADMIN_PROMOTIONS + "/" + UUID.randomUUID() + "/pause", reader, 403);
     }
 
     @Test
@@ -186,49 +186,6 @@ class PromotionControllerIntegrationTests extends PostgresRedisIntegrationTest {
     }
 
     @Test
-    void aGenerousRestaurantPromotionWaitsForAdminApprovalWhichCanRefuseWithAReason() throws Exception {
-        var inbox = new AccountInbox(notifications, business);
-        var id = create(VENDOR_PROMOTIONS, owner, promotion("Half price", "PERCENTAGE", 5_000));
-        act(VENDOR_PROMOTIONS + "/" + id + "/submit", owner, 200);
-        mockMvc.perform(get(ADMIN_PROMOTIONS).param("status", "PENDING_APPROVAL").header("Authorization", reader))
-            .andExpect(jsonPath("$.items", hasSize(1))).andExpect(jsonPath("$.items[0].businessName").value("Chez Awa"));
-
-        mockMvc.perform(post(ADMIN_PROMOTIONS + "/" + id + "/reject").header("Authorization", manager)
-                .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\" \"}"))
-            .andExpect(status().isBadRequest());
-        mockMvc.perform(post(ADMIN_PROMOTIONS + "/" + id + "/reject").header("Authorization", manager)
-                .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"Too generous\"}"))
-            .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("REJECTED"));
-        mockMvc.perform(get(VENDOR_PROMOTIONS).header("Authorization", owner))
-            .andExpect(jsonPath("$.items[0].rejectionReason").value("Too generous"));
-        assertThat(inbox.whenAtLeast(1)).singleElement().satisfies(notification -> {
-            assertThat(notification.type()).isEqualTo(NotificationType.OFFER_REJECTED);
-            assertThat(notification.params()).containsEntry("offerName", "Half price").containsEntry("reason", "Too generous");
-        });
-
-        var lowered = promotion("Quarter off", "PERCENTAGE", 2_500);
-        mockMvc.perform(put(VENDOR_PROMOTIONS + "/" + id).header("Authorization", owner)
-                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(lowered)))
-            .andExpect(status().isOk());
-        act(VENDOR_PROMOTIONS + "/" + id + "/submit", owner, 200);
-        mockMvc.perform(get(VENDOR_PROMOTIONS).header("Authorization", owner))
-            .andExpect(jsonPath("$.items[0].status").value("ACTIVE"));
-    }
-
-    @Test
-    void theRestaurantIsToldWhenItsPromotionIsAccepted() throws Exception {
-        var id = create(VENDOR_PROMOTIONS, owner, promotion("Half price", "PERCENTAGE", 5_000));
-        act(VENDOR_PROMOTIONS + "/" + id + "/submit", owner, 200);
-        act(ADMIN_PROMOTIONS + "/" + id + "/approve", manager, 200);
-        act(ADMIN_PROMOTIONS + "/" + id + "/approve", manager, 409);
-
-        var inbox = new AccountInbox(notifications, business);
-        inbox.whenAtLeast(1);
-        assertThat(inbox.typesAfterAPause()).containsExactly(NotificationType.OFFER_APPROVED);
-        assertThat(new AccountInbox(notifications, otherBusiness).all()).isEmpty();
-    }
-
-    @Test
     void anAdminCanPauseARestaurantPromotionButNotEditIt() throws Exception {
         var id = create(VENDOR_PROMOTIONS, owner, promotion("Lunch", "PERCENTAGE", 1_000));
         act(VENDOR_PROMOTIONS + "/" + id + "/submit", owner, 200);
@@ -236,7 +193,7 @@ class PromotionControllerIntegrationTests extends PostgresRedisIntegrationTest {
         mockMvc.perform(put(ADMIN_PROMOTIONS + "/" + id).header("Authorization", manager)
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(promotion("Edited", "FIXED", 100))))
             .andExpect(status().isUnprocessableEntity());
-        act(ADMIN_PROMOTIONS + "/" + id + "/pause", manager, 200);
+        pauseWithReason(ADMIN_PROMOTIONS + "/" + id);
     }
 
     @Test
@@ -373,6 +330,12 @@ class PromotionControllerIntegrationTests extends PostgresRedisIntegrationTest {
             .andExpect(status().isOk());
     }
 
+    private void pauseWithReason(String path) throws Exception {
+        mockMvc.perform(post(path + "/pause").header("Authorization", manager)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"Misleading price\"}"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PAUSED"));
+    }
+
     private void resumeExpecting(String path, String token, String expectedStatus) throws Exception {
         mockMvc.perform(post(path + "/resume").header("Authorization", token))
             .andExpect(status().isOk()).andExpect(jsonPath("$.status").value(expectedStatus));
@@ -387,47 +350,38 @@ class PromotionControllerIntegrationTests extends PostgresRedisIntegrationTest {
     }
 
     @Test
-    void aPausedPromotionMadeMoreGenerousNeedsApprovalBeforeItIsLiveAgain() throws Exception {
-        var id = create(VENDOR_PROMOTIONS, owner, promotion("Lunch", "PERCENTAGE", 1_000));
-        var path = VENDOR_PROMOTIONS + "/" + id;
-        act(path + "/submit", owner, 200);
-        act(path + "/pause", owner, 200);
-        change(path, promotion("Lunch", "PERCENTAGE", 9_000));
+    void anOfferOfAnySizeUpToSeventyPercentIsLiveAtOnce() throws Exception {
+        var promotion = create(VENDOR_PROMOTIONS, owner, promotion("Opening", "PERCENTAGE", 7_000));
+        var coupon = create(VENDOR_COUPONS, owner, couponOf(7_000));
 
-        resumeExpecting(path, owner, "PENDING_APPROVAL");
-        mockMvc.perform(get("/api/v1/customer/promotions/active").param("locationId", location.toString()).header("Authorization", customer))
-            .andExpect(jsonPath("$", hasSize(0)));
-
-        act(ADMIN_PROMOTIONS + "/" + id + "/approve", manager, 200);
-        act(path + "/pause", owner, 200);
-        resumeExpecting(path, owner, "ACTIVE");
+        for (var path : List.of(VENDOR_PROMOTIONS + "/" + promotion, VENDOR_COUPONS + "/" + coupon)) {
+            mockMvc.perform(post(path + "/submit").header("Authorization", owner))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ACTIVE"));
+        }
+        for (var refused : Map.of(VENDOR_PROMOTIONS, promotion("Too much", "PERCENTAGE", 7_001), VENDOR_COUPONS, couponOf(7_001)).entrySet()) {
+            mockMvc.perform(post(refused.getKey()).header("Authorization", owner)
+                    .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(refused.getValue())))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("DISCOUNT_TOO_HIGH"));
+        }
     }
 
     @Test
-    void aPausedCouponMadeMoreGenerousNeedsApprovalBeforeItIsLiveAgain() throws Exception {
-        var id = create(VENDOR_COUPONS, owner, couponOf(1_000));
-        var path = VENDOR_COUPONS + "/" + id;
-        act(path + "/submit", owner, 200);
-        act(path + "/pause", owner, 200);
-        change(path, couponOf(9_000));
-
-        resumeExpecting(path, owner, "PENDING_APPROVAL");
-
-        act(ADMIN_COUPONS + "/" + id + "/approve", manager, 200);
-        act(path + "/pause", owner, 200);
-        resumeExpecting(path, owner, "ACTIVE");
-    }
-
-    @Test
-    void anApprovedPromotionChangedWhilePausedIsReviewedAgainEvenWhenAnAdminResumesIt() throws Exception {
+    void theRestaurantIsToldWhyNaddinaPausedItsOffer() throws Exception {
+        var inbox = new AccountInbox(notifications, business);
         var id = create(VENDOR_PROMOTIONS, owner, promotion("Half price", "PERCENTAGE", 5_000));
-        var path = VENDOR_PROMOTIONS + "/" + id;
-        act(path + "/submit", owner, 200);
-        act(ADMIN_PROMOTIONS + "/" + id + "/approve", manager, 200);
-        act(path + "/pause", owner, 200);
-        change(path, promotion("Half price", "PERCENTAGE", 9_000));
+        act(VENDOR_PROMOTIONS + "/" + id + "/submit", owner, 200);
 
-        resumeExpecting(ADMIN_PROMOTIONS + "/" + id, manager, "PENDING_APPROVAL");
+        mockMvc.perform(post(ADMIN_PROMOTIONS + "/" + id + "/pause").header("Authorization", manager))
+            .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("PAUSE_REASON_REQUIRED"));
+        pauseWithReason(ADMIN_PROMOTIONS + "/" + id);
+
+        mockMvc.perform(get(VENDOR_PROMOTIONS).header("Authorization", owner))
+            .andExpect(jsonPath("$.items[0].pauseReason").value("Misleading price"));
+        assertThat(inbox.whenAtLeast(1)).singleElement().satisfies(notification -> {
+            assertThat(notification.type()).isEqualTo(NotificationType.OFFER_PAUSED);
+            assertThat(notification.params()).containsEntry("offerName", "Half price").containsEntry("reason", "Misleading price");
+        });
+        assertThat(new AccountInbox(notifications, otherBusiness).all()).isEmpty();
     }
 
     @Test
@@ -435,7 +389,7 @@ class PromotionControllerIntegrationTests extends PostgresRedisIntegrationTest {
         var id = create(VENDOR_PROMOTIONS, owner, promotion("Lunch", "PERCENTAGE", 1_000));
         var path = VENDOR_PROMOTIONS + "/" + id;
         act(path + "/submit", owner, 200);
-        act(ADMIN_PROMOTIONS + "/" + id + "/pause", manager, 200);
+        pauseWithReason(ADMIN_PROMOTIONS + "/" + id);
 
         mockMvc.perform(post(path + "/resume").header("Authorization", owner))
             .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("OFFER_PAUSED_BY_PLATFORM"));
@@ -452,7 +406,7 @@ class PromotionControllerIntegrationTests extends PostgresRedisIntegrationTest {
         var id = create(VENDOR_COUPONS, owner, couponOf(1_000));
         var path = VENDOR_COUPONS + "/" + id;
         act(path + "/submit", owner, 200);
-        act(ADMIN_COUPONS + "/" + id + "/pause", manager, 200);
+        pauseWithReason(ADMIN_COUPONS + "/" + id);
 
         mockMvc.perform(post(path + "/resume").header("Authorization", owner))
             .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("OFFER_PAUSED_BY_PLATFORM"));

@@ -2,6 +2,7 @@ package com.amansi.promotions.domain;
 
 import org.junit.jupiter.api.Test;
 
+import java.time.ZoneOffset;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -29,7 +30,7 @@ class PersonalCouponPricingTests {
     }
 
     private static PricingContext orderBy(UUID customer, String... codes) {
-        return new PricingContext(customer, false, BUSINESS, LOCATION, 10_000, 1_140, 1_500, List.of(codes), NOW);
+        return new PricingContext(customer, false, BUSINESS, LOCATION, List.of(Offers.dish(10_000)), 1_140, 1_500, List.of(codes), NOW, ZoneOffset.UTC);
     }
 
     private static PricedOrder price(PricingContext context, List<Promotion> promotions, Coupon coupon, OfferUsage usage) {
@@ -84,7 +85,7 @@ class PersonalCouponPricingTests {
     @Test
     void anExpiredReferralCouponIsRefused() {
         var coupon = referralCoupon("REFAAAA5", 1_000);
-        var later = new PricingContext(HOLDER, false, BUSINESS, LOCATION, 10_000, 0, 0, List.of("REFAAAA5"), NOW.plus(Duration.ofDays(1)));
+        var later = new PricingContext(HOLDER, false, BUSINESS, LOCATION, List.of(Offers.dish(10_000)), 0, 0, List.of("REFAAAA5"), NOW.plus(Duration.ofDays(1)), ZoneOffset.UTC);
 
         var priced = price(later, List.of(), coupon, OfferUsage.NONE);
 

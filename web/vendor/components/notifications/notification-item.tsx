@@ -34,6 +34,7 @@ const ICONS: Record<string, typeof Bell> = {
   BUSINESS_DEACTIVATED: CircleAlert,
   OFFER_APPROVED: Tag,
   OFFER_REJECTED: CircleAlert,
+  OFFER_PAUSED: CircleAlert,
 };
 
 type NotificationItemProps = {

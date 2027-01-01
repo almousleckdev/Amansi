@@ -7,7 +7,10 @@ class OfferRecord {
     required this.pausedByPlatform,
     required this.uses,
     required this.amountGiven,
+    this.sales,
+    this.newCustomers,
     this.rejectionReason,
+    this.pauseReason,
   });
 
   factory OfferRecord.fromJson(Map<String, dynamic> json) => OfferRecord(
@@ -16,7 +19,10 @@ class OfferRecord {
     pausedByPlatform: json['pausedByPlatform'] as bool,
     uses: (json['uses'] as num).toInt(),
     amountGiven: (json['amountGiven'] as num).toInt(),
+    sales: (json['sales'] as num?)?.toInt(),
+    newCustomers: (json['newCustomers'] as num?)?.toInt(),
     rejectionReason: json['rejectionReason'] as String?,
+    pauseReason: json['pauseReason'] as String?,
   );
 
   final String id;
@@ -24,5 +30,8 @@ class OfferRecord {
   final bool pausedByPlatform;
   final int uses;
   final int amountGiven;
+  final int? sales;
+  final int? newCustomers;
   final String? rejectionReason;
+  final String? pauseReason;
 }

@@ -6,7 +6,6 @@ import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platformadmin.application.AdminActionAuditor;
 import com.amansi.platformadmin.application.RequiresPermission;
 import com.amansi.platformadmin.domain.Permission;
-import com.amansi.promotions.domain.ApprovalPolicy;
 import com.amansi.promotions.domain.CampaignRepository;
 import com.amansi.promotions.domain.Coupon;
 import com.amansi.promotions.domain.CouponDetails;
@@ -37,7 +36,6 @@ public class AdminCouponService {
     private final CouponRepository coupons;
     private final CampaignRepository campaigns;
     private final AdminActionAuditor auditor;
-    private final ApprovalPolicy approvalPolicy;
     private final TransactionTemplate transaction;
     private final ApplicationEventPublisher events;
     private final Clock clock;
@@ -45,12 +43,10 @@ public class AdminCouponService {
     public AdminCouponService(
             @Qualifier("adminCouponRepository") CouponRepository coupons,
             @Qualifier("adminCampaignRepository") CampaignRepository campaigns, AdminActionAuditor auditor,
-            ApprovalPolicy approvalPolicy,
             @Qualifier("adminTransactionTemplate") TransactionTemplate transaction, ApplicationEventPublisher events, Clock clock) {
         this.coupons = coupons;
         this.campaigns = campaigns;
         this.auditor = auditor;
-        this.approvalPolicy = approvalPolicy;
         this.transaction = transaction;
         this.events = events;
         this.clock = clock;
@@ -78,7 +74,7 @@ public class AdminCouponService {
     public Coupon update(UUID id, CouponDetails details) {
         var coupon = load(id);
         if (coupon.owner() != PromotionOwner.PLATFORM) {
-            throw new DomainException("a restaurant's coupon can only be approved, refused or paused, not edited", "VENDOR_OFFER_READ_ONLY");
+            throw new DomainException("a restaurant's coupon can only be paused or ended, not edited", "VENDOR_OFFER_READ_ONLY");
         }
         requirePlatformCampaign(details);
         coupon.revise(details, clock.instant());
@@ -98,39 +94,24 @@ public class AdminCouponService {
     }
 
     @RequiresPermission(Permission.PROMOTION_MANAGE)
-    public Coupon pause(UUID id) {
-        return act(id, "COUPON_PAUSED", null, (coupon, now) -> coupon.pause(PromotionOwner.PLATFORM, now));
+    public Coupon pause(UUID id, @Nullable String reason) {
+        return transaction.execute(status -> {
+            var paused = act(id, "COUPON_PAUSED", reason, (coupon, now) -> coupon.pause(PromotionOwner.PLATFORM, reason, now));
+            if (paused.businessId() != null && reason != null) {
+                events.publishEvent(new VendorOfferPaused(paused.businessId(), VendorOfferKind.COUPON, paused.code(), reason.trim()));
+            }
+            return paused;
+        });
     }
 
     @RequiresPermission(Permission.PROMOTION_MANAGE)
     public Coupon resume(UUID id) {
-        return act(id, "COUPON_RESUMED", null, (coupon, now) -> coupon.resume(PromotionOwner.PLATFORM, approvalPolicy, now));
+        return act(id, "COUPON_RESUMED", null, (coupon, now) -> coupon.resume(PromotionOwner.PLATFORM, now));
     }
 
     @RequiresPermission(Permission.PROMOTION_MANAGE)
     public Coupon end(UUID id) {
         return act(id, "COUPON_ENDED", null, (coupon, now) -> coupon.end(now));
-    }
-
-    @RequiresPermission(Permission.PROMOTION_APPROVE)
-    public Coupon approve(UUID id) {
-        return review(id, "COUPON_APPROVED", null, (coupon, now) -> coupon.approve(adminId(), now));
-    }
-
-    @RequiresPermission(Permission.PROMOTION_APPROVE)
-    public Coupon reject(UUID id, String reason) {
-        return review(id, "COUPON_REJECTED", reason, (coupon, now) -> coupon.reject(reason, now));
-    }
-
-    private Coupon review(UUID id, String action, @Nullable String reason, BiConsumer<Coupon, Instant> transition) {
-        return transaction.execute(status -> {
-            var coupon = act(id, action, reason, transition);
-            if (coupon.businessId() != null) {
-                events.publishEvent(new VendorOfferReviewed(
-                    coupon.businessId(), VendorOfferKind.COUPON, coupon.code(), reason == null, reason));
-            }
-            return coupon;
-        });
     }
 
     private Coupon act(UUID id, String action, @Nullable String detail, BiConsumer<Coupon, Instant> transition) {

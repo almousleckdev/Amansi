@@ -198,4 +198,16 @@ class OrderTests {
         assertThat(restored.cancelReason()).isEqualTo(CancelReason.PAYMENT_EXPIRED);
         assertThat(restored.lines()).isEqualTo(draft.lines());
     }
+
+    @Test
+    void aLineDiscountComesFromAPromotionAndNeverExceedsTheLine() {
+        var line = OrderLine.of(UUID.randomUUID(), "Riz", xof(2500), 2, List.of());
+        var promotion = UUID.randomUUID();
+
+        assertThat(line.discount()).isEqualTo(xof(0));
+        assertThat(line.discountedBy(promotion, 1000).discount()).isEqualTo(xof(1000));
+        assertThat(line.discountedBy(promotion, 1000).promotionId()).isEqualTo(promotion);
+        assertThatThrownBy(() -> line.discountedBy(promotion, 5001)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> line.discountedBy(promotion, 0)).isInstanceOf(IllegalArgumentException.class);
+    }
 }

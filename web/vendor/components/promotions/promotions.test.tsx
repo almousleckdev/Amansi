@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { toast } from "sonner";
 import { CampaignsPage } from "./campaigns-page";
 import { CouponsPage } from "./coupons-page";
 import { PromotionsPage } from "./promotions-page";
@@ -39,6 +38,7 @@ const base = {
   validUntil: "2026-10-31T00:00:00Z",
   status: "ACTIVE",
   rejectionReason: null,
+  pauseReason: null,
   pausedByPlatform: false,
   uses: 4,
   amountGiven: 4000,
@@ -62,6 +62,11 @@ function promotion(overrides: Partial<Promotion>): Promotion {
     totalUsageLimit: null,
     totalBudget: null,
     priority: 0,
+    selection: "MENU",
+    itemIds: [],
+    activeDays: null,
+    activeFrom: null,
+    activeUntil: null,
     ...overrides,
   };
 }
@@ -123,7 +128,7 @@ describe("PromotionsPage", () => {
     expect(screen.getByText(/Used 4 times, 4 000 FCFA taken off your sales/)).toBeInTheDocument();
   });
 
-  it("publishes a draft, and sends a refused one again with Naddina's reason shown", async () => {
+  it("publishes a draft, and a promotion refused before with its reason shown", async () => {
     mockList([
       promotion({ status: "DRAFT" }),
       promotion({ id: "p2", name: "Half price", status: "REJECTED", rejectionReason: "Too generous" }),
@@ -131,9 +136,9 @@ describe("PromotionsPage", () => {
     renderWith(<PromotionsPage />);
 
     expect(await screen.findByText("Naddina refused it: Too generous")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Publish" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Publish" })[0]);
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/promotions/p1/submit", { method: "POST", body: undefined }));
-    expect(screen.getByRole("button", { name: "Send again" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Publish" })).toHaveLength(2);
   });
 
   it("only lets a draft, paused or refused promotion be edited", async () => {
@@ -146,24 +151,22 @@ describe("PromotionsPage", () => {
     expect(screen.getByRole("button", { name: "Resume" })).toBeInTheDocument();
   });
 
-  it("says that a changed promotion went back to Naddina when it is resumed", async () => {
-    mockList([promotion({ status: "PAUSED" })]);
-    const lists = fetchMock.getMockImplementation();
-    fetchMock.mockImplementation(async (path, options) =>
-      String(path).endsWith("/resume") ? { status: "PENDING_APPROVAL" } : lists?.(path, options),
-    );
+  it("shows chosen dishes and hours, and leaves changing them to the restaurant app", async () => {
+    mockList([
+      promotion({ status: "DRAFT", selection: "DISHES", itemIds: ["d1"], activeDays: ["MONDAY", "TUESDAY"], activeFrom: "15:00:00", activeUntil: "17:00:00" }),
+    ]);
     renderWith(<PromotionsPage />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Resume" }));
-
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Sent to Naddina for approval."));
+    expect(await screen.findByText("On 1 chosen dish, Mon, Tue, 15:00 to 17:00. Change it in the restaurant app.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Publish" })).toBeInTheDocument();
   });
 
   it("explains a promotion paused by Naddina and does not offer to resume it", async () => {
-    mockList([promotion({ status: "PAUSED", pausedByPlatform: true })]);
+    mockList([promotion({ status: "PAUSED", pausedByPlatform: true, pauseReason: "Misleading price" })]);
     renderWith(<PromotionsPage />);
 
-    expect(await screen.findByText("Naddina paused it. Contact us to put it back.")).toBeInTheDocument();
+    expect(await screen.findByText("Naddina paused it. Contact us to put it back. Reason: Misleading price")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Resume" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Edit" })).toBeInTheDocument();
   });

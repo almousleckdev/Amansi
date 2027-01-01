@@ -5,8 +5,9 @@ Status: **approved by the Project Owner on 2026-10-06. Promotions, coupons and c
 built" below, which overrides §3.5 and §9 wherever they differ.** The defaults of §15 stand as written until
 the Owner says otherwise.
 
-Next change: promotions by occasion, dish and category, without admin approval, in
-`superpowers/specs/2026-12-31-occasion-promotions-design.md` (approved 2026-12-31; not built).
+Promotions by occasion, dish and category, published without admin approval, follow
+`superpowers/specs/2026-12-31-occasion-promotions-design.md` (approved 2026-12-31). Its steps P-1 to P-3 are
+built (V114). Where this document still describes approval (`PENDING_APPROVAL`, approve, reject), that one wins.
 
 ## Referrals as built (2026-10-08)
 
@@ -324,16 +325,13 @@ or pause it).
 - never create platform-wide scope, never `DELIVERY_FEE`/`SERVICE_FEE` targets, never choose another
   funding, never modify a promotion with `owner = PLATFORM`.
 
-Vendor promotions need **admin approval** when **[DEFAULT]** any of: percentage above 30%, fixed
-amount above 5,000 XOF, no per-customer limit, or any `ITEMS`/`CATEGORIES` scope on more than 20
-products. Below those thresholds the vendor promotion is `ACTIVE` immediately (still visible to
-admin, who can pause it). Thresholds are configuration.
+Vendor promotions and coupons need **no approval** (Project Owner, 2026-12-31). They are live once published, or at
+their start date. Instead:
 
-Confirmed by the Project Owner on 2026-12-31:
-
-- Resuming a paused offer or coupon applies the same limits. Above them it goes back to
-  `PENDING_APPROVAL`, whoever resumes it, unless an admin approved it and nothing in it changed since.
-- Any change to an approved offer of a restaurant withdraws its approval.
+- A restaurant's discount is at most 70%, for each promotion (`422 DISCOUNT_TOO_HIGH`) and for one whole order.
+- A dish whose price was raised in the last 7 days cannot enter a new promotion, and the price of a promoted dish
+  cannot be raised.
+- An admin can pause any offer with a reason, which the restaurant receives (`OFFER_PAUSED`).
 - An offer paused by an admin (`paused_by_platform`, V104) can only be resumed by an admin
   (`409 OFFER_PAUSED_BY_PLATFORM`). The restaurant may still edit or end it.
 - The same holds for a campaign paused by an admin (V105): the restaurant may end it, not resume it.

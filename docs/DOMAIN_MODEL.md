@@ -515,6 +515,10 @@ with no resolution path, or a double-booked driver) rather than a cosmetic gap.
 > `docs/PROMOTIONS_REFERRALS.md`; the money side is `docs/FINANCIAL_LEDGER.md`. Where this section and
 > those documents differ, those documents govern once approved. This section is kept until then.
 
+**Built since 2027-01-01 (V114):** a restaurant's promotion has an occasion and covers the whole menu, menu groups or
+named dishes, on chosen days and hours. Each order line keeps its own discount. Rules:
+`docs/superpowers/specs/2026-12-31-occasion-promotions-design.md`.
+
 **Promotion** attributes: id, funding source (`PLATFORM`, `VENDOR`, `SPLIT` with a defined ratio),
 scope (`business_id` if vendor-funded, platform-wide if platform-funded), rules (minimum order
 value, applicable Products/Categories, usage limit per customer, validity window), discount type

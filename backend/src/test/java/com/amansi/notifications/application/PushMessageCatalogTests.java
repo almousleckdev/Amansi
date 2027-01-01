@@ -75,7 +75,7 @@ class PushMessageCatalogTests {
     void anAnsweredOfferOpensTheListItBelongsTo() {
         assertThat(catalog.messageFor(notification(NotificationType.OFFER_APPROVED, Map.of("kind", "PROMOTION")), "fr").data())
             .containsEntry("path", "/promotions/offers");
-        assertThat(catalog.messageFor(notification(NotificationType.OFFER_REJECTED, Map.of("kind", "COUPON")), "fr").data())
+        assertThat(catalog.messageFor(notification(NotificationType.OFFER_PAUSED, Map.of("kind", "COUPON")), "fr").data())
             .containsEntry("path", "/promotions/coupons");
     }
 
