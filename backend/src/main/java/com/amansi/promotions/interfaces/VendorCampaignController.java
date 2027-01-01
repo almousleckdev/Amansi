@@ -2,10 +2,12 @@ package com.amansi.promotions.interfaces;
 
 import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
 import com.amansi.promotions.application.VendorCampaignService;
+import com.amansi.promotions.application.VendorOfferRemovalService;
 import com.amansi.promotions.domain.CampaignFilter;
 import com.amansi.promotions.domain.CampaignStatus;
 import com.amansi.promotions.domain.FundingParty;
 import com.amansi.promotions.domain.OfferFilter;
+import com.amansi.promotions.domain.OfferKind;
 import com.amansi.promotions.domain.OfferStatus;
 import com.amansi.promotions.domain.PromotionOwner;
 import com.amansi.sharedkernel.Page;
@@ -13,6 +15,7 @@ import com.amansi.sharedkernel.PageRequest;
 import jakarta.validation.Valid;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,16 +34,18 @@ public class VendorCampaignController {
     private static final int MAX_PAGE_SIZE = 50;
 
     private final VendorCampaignService service;
+    private final VendorOfferRemovalService removal;
 
-    public VendorCampaignController(VendorCampaignService service) {
+    public VendorCampaignController(VendorCampaignService service, VendorOfferRemovalService removal) {
         this.service = service;
+        this.removal = removal;
     }
 
     @GetMapping
     public Page<CampaignResponse> list(
             @RequestParam(required = false) @Nullable CampaignStatus status, @RequestParam(required = false) @Nullable String search,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
-        return service.search(new CampaignFilter(status, null, search), PageRequest.of(page, size, MAX_PAGE_SIZE)).map(CampaignResponse::from);
+        return service.search(new CampaignFilter(status, null, search, true), PageRequest.of(page, size, MAX_PAGE_SIZE)).map(CampaignResponse::from);
     }
 
     @PostMapping
@@ -63,5 +68,11 @@ public class VendorCampaignController {
     @PostMapping("/{id}/end")
     public CampaignResponse end(@PathVariable UUID id) {
         return CampaignResponse.from(service.end(id));
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void remove(@PathVariable UUID id) {
+        removal.remove(OfferKind.CAMPAIGN, id);
     }
 }

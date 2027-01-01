@@ -19,7 +19,7 @@ class RiderApplicationScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     return RiderPage(
       title: correcting ? l10n.resubmitScreenTitle : l10n.applicationTitle,
-      showBack: Navigator.of(context).canPop(),
+      showBack: amansiCanGoBack(context),
       bodyColor: AmansiColors.surfaceMuted,
       body: ref
           .watch(applicationProfileProvider(token))

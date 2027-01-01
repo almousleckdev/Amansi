@@ -3,8 +3,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Widget _harness(TargetPlatform platform, AmansiAppBar bar) =>
-    MaterialApp(theme: ThemeData(platform: platform), home: Scaffold(appBar: bar, body: const SizedBox()));
+Widget _harness(TargetPlatform platform, AmansiAppBar bar) => MaterialApp(
+  theme: ThemeData(platform: platform),
+  home: Scaffold(appBar: bar, body: const SizedBox()),
+);
 
 void main() {
   testWidgets('is a Cupertino navigation bar on iOS and never an AppBar', (tester) async {
@@ -38,9 +40,7 @@ void main() {
     });
 
     testWidgets('shows a custom title widget instead of text on $platform', (tester) async {
-      await tester.pumpWidget(
-        _harness(platform, const AmansiAppBar(titleWidget: Text('CUSTOM'), centerTitle: false)),
-      );
+      await tester.pumpWidget(_harness(platform, const AmansiAppBar(titleWidget: Text('CUSTOM'), centerTitle: false)));
 
       expect(find.text('CUSTOM'), findsOneWidget);
     });
@@ -57,7 +57,10 @@ void main() {
               body: TextButton(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => const Scaffold(appBar: AmansiAppBar(title: 'Pushed'), body: SizedBox()),
+                    builder: (_) => const Scaffold(
+                      appBar: AmansiAppBar(title: 'Pushed'),
+                      body: SizedBox(),
+                    ),
                   ),
                 ),
                 child: const Text('push'),
@@ -80,4 +83,36 @@ void main() {
 
     expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, AmansiColors.primary);
   });
+
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+    testWidgets('a page redrawn under another one never keeps a back button on $platform', (tester) async {
+      final unread = ValueNotifier(1);
+      addTearDown(unread.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(platform: platform),
+          home: ValueListenableBuilder(
+            valueListenable: unread,
+            builder: (_, count, _) => Scaffold(appBar: AmansiAppBar(title: 'Messages $count')),
+          ),
+        ),
+      );
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      navigator.push(
+        MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(appBar: AmansiAppBar(title: 'Chat')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(AmansiBackButton), findsOneWidget);
+
+      unread.value = 0;
+      await tester.pump();
+      navigator.pop();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Messages 0'), findsOneWidget);
+      expect(find.byType(AmansiBackButton), findsNothing);
+    });
+  }
 }

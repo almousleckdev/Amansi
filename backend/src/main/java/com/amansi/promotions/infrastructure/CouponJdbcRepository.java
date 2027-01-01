@@ -129,6 +129,9 @@ class CouponJdbcRepository implements CouponRepository {
             conditions.append(" and c.status = :status");
             parameters.addValue("status", filter.status().name());
         }
+        if (filter.hidingRemoved()) {
+            conditions.append(" and c.removed_at is null");
+        }
         if (filter.owner() != null) {
             conditions.append(" and c.owner = :owner");
             parameters.addValue("owner", filter.owner().name());

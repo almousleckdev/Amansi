@@ -26,7 +26,7 @@ class BookingTab extends ConsumerWidget {
         padding: const EdgeInsets.all(AmansiSpacing.l),
         child: Center(
           child: Text(
-            l10n.bookingNotAcceptingMessage,
+            BookingStrings.of(context).notTakingBookings,
             textAlign: TextAlign.center,
             style: const TextStyle(color: AmansiColors.textMuted),
           ),

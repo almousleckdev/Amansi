@@ -383,6 +383,37 @@ class StorefrontControllerIntegrationTests extends PostgresRedisIntegrationTest 
             .andExpect(jsonPath("$.location.acceptsBookings").value(true));
     }
 
+    private void expectBookings(boolean open) throws Exception {
+        mockMvc.perform(get("/api/v1/customer/storefront/locations").header("Authorization", customerToken))
+            .andExpect(jsonPath("$.items[0].acceptsBookings").value(open));
+        mockMvc.perform(get("/api/v1/customer/storefront/locations/" + location + "/menu")
+                .header("Authorization", customerToken))
+            .andExpect(jsonPath("$.location.acceptsBookings").value(open));
+    }
+
+    @Test
+    void aRestaurantThatEnteredItsTablesTakesBookingsWithoutANumberOfGuests() throws Exception {
+        seed.diningTable(business, location, 1, true);
+
+        expectBookings(true);
+    }
+
+    @Test
+    void aRestaurantWhoseTablesAreAllSwitchedOffTakesNoBookings() throws Exception {
+        seed.bookingCapacity(location, 30);
+        seed.diningTable(business, location, 1, false);
+
+        expectBookings(false);
+    }
+
+    @Test
+    void aRestaurantThatSwitchedBookingsOffIsNotShownAsTakingThem() throws Exception {
+        seed.diningTable(business, location, 1, true);
+        seed.bookingsSwitchedOff(business, location);
+
+        expectBookings(false);
+    }
+
     @Test
     void aLocationCarriesItsCoordinatesPhoneAndWeeklyOpeningHours() throws Exception {
         mockMvc.perform(get("/api/v1/customer/storefront/locations/" + location + "/menu")

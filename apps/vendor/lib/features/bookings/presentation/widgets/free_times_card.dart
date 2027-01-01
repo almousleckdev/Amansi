@@ -7,18 +7,16 @@ import '../../../../core/network/api_error_retry.dart';
 import '../../../../core/widgets/muted_note.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../guest_booking_draft.dart';
-import '../providers/free_times_provider.dart';
 
 class FreeTimesCard extends ConsumerWidget {
-  const FreeTimesCard({super.key, required this.locationId, required this.draft});
+  const FreeTimesCard({super.key, required this.draft, required this.times});
 
-  final String locationId;
   final GuestBookingDraft draft;
+  final AutoDisposeFutureProvider<List<SlotDto>> times;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final times = freeTimesProvider((locationId: locationId, day: draft.day, guests: draft.guests));
     return AmansiSectionCard(
       title: l10n.bookingHourLabel,
       child: ref

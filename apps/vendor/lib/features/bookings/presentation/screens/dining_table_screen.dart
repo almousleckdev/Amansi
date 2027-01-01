@@ -26,7 +26,7 @@ class DiningTableScreen extends ConsumerStatefulWidget {
 }
 
 class _DiningTableScreenState extends ConsumerState<DiningTableScreen> with ApiActionRunner {
-  late final _draft = DiningTableDraft(widget.saved?.table);
+  late final _draft = DiningTableDraft(widget.saved?.table, suggestedNumber: widget.suggestedNumber);
 
   @override
   void dispose() {

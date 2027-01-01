@@ -4,6 +4,7 @@ import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/features/account/data/business_status.dart';
 import 'package:vendor_app/features/account/data/vendor_account.dart';
+import 'package:vendor_app/features/bookings/presentation/screens/booking_list_screen.dart';
 import 'package:vendor_app/features/bookings/presentation/screens/bookings_screen.dart';
 import 'package:vendor_app/features/notifications/data/notification_type.dart';
 import 'package:vendor_app/features/notifications/presentation/screens/notifications_screen.dart';
@@ -28,7 +29,7 @@ void main() {
     await app.open(tester);
     await tapAlert(tester, 'NEW_BOOKING_REQUEST');
 
-    expect(find.byType(BookingsScreen), findsOneWidget);
+    expect(find.byType(BookingListScreen), findsOneWidget);
     expect(find.text('4 personnes · Anniversaire'), findsOneWidget);
     await tester.tap(find.byType(AmansiBackButton));
     await tester.pumpAndSettle();
@@ -40,8 +41,15 @@ void main() {
     await app.open(tester);
     await tapAlert(tester, 'BOOKING_STILL_WAITING');
 
-    expect(find.byType(BookingsScreen), findsOneWidget);
+    expect(find.byType(BookingListScreen), findsOneWidget);
     expect(find.text('4 personnes · Anniversaire'), findsOneWidget);
+  });
+
+  testWidgets('a reminder about the day opens the day', (tester) async {
+    await app.open(tester);
+    await tapAlert(tester, 'BOOKING_DAY_SUMMARY');
+
+    expect(find.byType(BookingsScreen), findsOneWidget);
   });
 
   testWidgets('a cancelled booking alert opens the history', (tester) async {

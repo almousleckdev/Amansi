@@ -22,6 +22,8 @@ class FakeBookingRepository implements BookingRepository {
   ApiException? actionFailure;
   List<SlotDto> times = [];
   final List<String> timesAsked = [];
+  List<SlotDto> clientTimes = [];
+  final List<String> clientTimesAsked = [];
   final List<Map<String, dynamic>> added = [];
   final List<String> actions = [];
   final List<String> agendas = [];
@@ -133,6 +135,12 @@ class FakeBookingRepository implements BookingRepository {
 
   @override
   Future<List<TableChoice>> tableChoices(String bookingId) async => choices;
+
+  @override
+  Future<List<SlotDto>> timesForClients(String locationId, DateTime day, int guests) async {
+    clientTimesAsked.add('$locationId ${formatOperatingDate(day)} $guests');
+    return clientTimes;
+  }
 
   @override
   Future<List<SlotDto>> freeTimes(String locationId, DateTime day, int guests) async {

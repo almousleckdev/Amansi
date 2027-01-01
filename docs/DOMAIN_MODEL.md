@@ -767,7 +767,7 @@ Invariants:
 - A Location may list its **tables** (Vendor Management: a number unique among the tables in use, 1 to 20 seats, an
   optional area). A table is switched off, never deleted, and not while it has coming bookings.
 - A Location takes bookings when its settings allow it and it has a table in use or, if it never entered tables, a
-  number of guests above zero.
+  number of guests above zero. The restaurant page and the booking itself read this one rule (`BookableLocation`).
 - A booking keeps its seats for the whole visit. The length is the Location's setting when the booking is made
   or revised, saved with it: changing the setting later does not move bookings already made.
 - With tables, a time is free when one free table seats the group; only a group larger than every table may use

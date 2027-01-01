@@ -1,5 +1,8 @@
 package com.amansi.vendormanagement.application;
 
+import com.amansi.testsupport.BookingRules;
+import com.amansi.vendormanagement.domain.DiningTableRepository;
+import com.amansi.vendormanagement.domain.BookingSettings;
 import com.amansi.sharedkernel.BusinessType;
 import com.amansi.sharedkernel.GeoPoint;
 import com.amansi.sharedkernel.Page;
@@ -53,7 +56,8 @@ class StorefrontCoverImageTests {
                 return Optional.of(snapshot);
             }
         };
-        return new StorefrontLocationQueryService(reader, NOON, DeliveryAreaPolicy.enforcing(), new NearbyPolicy(10_000), mock(SubscriptionService.class), mock(com.amansi.platformadmin.application.CategoryQueryService.class));
+        return new StorefrontLocationQueryService(reader, NOON, DeliveryAreaPolicy.enforcing(), new NearbyPolicy(10_000), mock(SubscriptionService.class), mock(com.amansi.platformadmin.application.CategoryQueryService.class),
+            new BookableLocations(BookingRules.everywhere(BookingSettings.usual()), mock(DiningTableRepository.class)));
     }
 
     @Test

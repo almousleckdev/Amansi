@@ -1,16 +1,20 @@
 import 'dart:async';
 
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/network/api_action_runner.dart';
 import '../../../../core/widgets/action_button.dart';
 import '../../../../core/widgets/bottom_action_bar.dart';
+import '../../../../core/widgets/muted_note.dart';
 import '../../../../core/widgets/page_tabs.dart';
 import '../../../../core/widgets/paged_list_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../account/data/vendor_permission.dart';
 import '../../../account/presentation/vendor_account_provider.dart';
+import '../../data/offer.dart';
 import '../../data/offer_kind.dart';
 import '../providers/offer_list_providers.dart';
 import '../widgets/offer_card.dart';
@@ -25,8 +29,35 @@ class PromotionsScreen extends ConsumerStatefulWidget {
   ConsumerState<PromotionsScreen> createState() => _PromotionsScreenState();
 }
 
-class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
+class _PromotionsScreenState extends ConsumerState<PromotionsScreen> with ApiActionRunner {
   OfferKind _kind = OfferKind.promotion;
+
+  Future<bool> _remove(Offer offer) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showAmansiConfirmationDialog(
+      context: context,
+      title: l10n.removeOfferQuestion(offer.title),
+      content: l10n.removeOfferMessage,
+      confirmText: l10n.removeOfferAction,
+      cancelText: l10n.cancelAction,
+      isDestructive: true,
+    );
+    return confirmed && mounted && await run(() => ref.read(offerListProviders[offer.kind]!.notifier).remove(offer));
+  }
+
+  Widget _offer(Offer offer, {required bool removable}) {
+    final card = OfferCard(
+      offer: offer,
+      onTap: () => _open(OfferDetailsScreen(offer: offer)),
+    );
+    if (!removable) return card;
+    return AmansiSwipeToRemove(
+      id: offer.record.id,
+      label: AppLocalizations.of(context).removeOfferAction,
+      onRemove: () => _remove(offer),
+      child: card,
+    );
+  }
 
   void _open(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
 
@@ -37,6 +68,8 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
     final canChange = ref.watch(
       vendorAccountProvider.select((account) => account.valueOrNull?.can(VendorPermission.promotionManage) ?? false),
     );
+    final now = ref.watch(clockProvider)();
+    final hasOver = canChange && (ref.watch(provider).valueOrNull?.items.any((offer) => offer.isOverAt(now)) ?? false);
     return Scaffold(
       backgroundColor: AmansiColors.surfaceMuted,
       appBar: AmansiAppBar(title: l10n.promotionsTitle),
@@ -60,14 +93,16 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
                 message: _kind.emptyMessage(l10n),
               ),
               builder: (offers) => [
+                if (hasOver)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AmansiSpacing.s),
+                    child: MutedNote(l10n.removeOfferHint),
+                  ),
                 for (final offer in offers)
                   Padding(
                     key: ValueKey(offer.record.id),
                     padding: const EdgeInsets.only(bottom: AmansiSpacing.m),
-                    child: OfferCard(
-                      offer: offer,
-                      onTap: () => _open(OfferDetailsScreen(offer: offer)),
-                    ),
+                    child: _offer(offer, removable: canChange && offer.isOverAt(now)),
                   ),
               ],
             ),

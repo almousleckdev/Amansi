@@ -1401,10 +1401,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get newBookingTitle => 'Réserver une table';
 
   @override
-  String get bookingNotAcceptingMessage =>
-      'Ce restaurant ne prend pas encore de réservations de table.';
-
-  @override
   String get bookingDateLabel => 'Date';
 
   @override

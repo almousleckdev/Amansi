@@ -32,8 +32,16 @@ class DiningTableRepositoryImpl implements DiningTableRepository {
 
     @Override
     public List<DiningTable> findByLocation(UUID locationId) {
-        return jdbc.query(
-            SELECT + " where location_id = ? order by active desc, number, id", DiningTableRepositoryImpl::mapRow, locationId);
+        return findByLocations(List.of(locationId));
+    }
+
+    @Override
+    public List<DiningTable> findByLocations(Collection<UUID> locationIds) {
+        return locationIds.isEmpty()
+            ? List.of()
+            : named.query(
+                SELECT + " where location_id in (:ids) order by active desc, number, id", Map.of("ids", locationIds),
+                DiningTableRepositoryImpl::mapRow);
     }
 
     @Override

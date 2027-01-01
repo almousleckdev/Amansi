@@ -534,7 +534,6 @@
   "restaurantTabBook": "Book",
   "myBookingsTitle": "My bookings",
   "newBookingTitle": "Book a table",
-  "bookingNotAcceptingMessage": "This restaurant doesn't take table bookings yet.",
   "bookingDateLabel": "Date",
   "bookingChooseDate": "Choose a date",
   "bookingDoneAction": "Done",

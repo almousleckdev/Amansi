@@ -44,4 +44,7 @@ class ApiOfferRepository implements OfferRepository {
     final response = await _client.post('${_root(offer.kind)}/${offer.record.id}/${action.apiName}');
     return OfferStatus.fromApi((response.data as Map<String, dynamic>)['status'] as String);
   }
+
+  @override
+  Future<void> remove(Offer offer) => _client.delete('${_root(offer.kind)}/${offer.record.id}');
 }

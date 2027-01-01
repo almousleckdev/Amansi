@@ -531,7 +531,8 @@ GET    /customer/referrals                         my referrals and their status
 **Vendor** (tenant-scoped)
 ```
 GET/POST        /vendor/promotions                  list / create (own business only)
-GET/PUT/DELETE  /vendor/promotions/{id}             edit while DRAFT/PAUSED; DELETE only when never used
+GET/PUT/DELETE  /vendor/promotions/{id}             edit while DRAFT/PAUSED; DELETE only when finished:
+                                                    it leaves the restaurant's list, admins and reports keep it
 POST            /vendor/promotions/{id}/submit | pause | resume | end
 GET/POST        /vendor/coupons ... same shape
 GET/POST        /vendor/campaigns ...

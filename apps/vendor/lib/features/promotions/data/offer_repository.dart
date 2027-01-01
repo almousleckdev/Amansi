@@ -11,4 +11,6 @@ abstract interface class OfferRepository {
   Future<void> save(OfferDetails details, {String? id});
 
   Future<OfferStatus> act(Offer offer, OfferAction action);
+
+  Future<void> remove(Offer offer);
 }

@@ -6,6 +6,9 @@ class FrenchBookingStrings extends BookingStrings {
   const FrenchBookingStrings();
 
   @override
+  String get notTakingBookings => 'Ce restaurant ne prend pas de réservation en ligne pour le moment.';
+
+  @override
   String get addedByRestaurant => 'Ajoutée par le restaurant';
 
   @override

@@ -1,5 +1,6 @@
 package com.amansi.vendormanagement.application;
 
+import com.amansi.testsupport.BookingRules;
 import com.amansi.sharedkernel.BusinessType;
 import com.amansi.sharedkernel.GeoPoint;
 import com.amansi.sharedkernel.Page;
@@ -11,7 +12,6 @@ import com.amansi.vendormanagement.domain.PublicLocationReader;
 import com.amansi.vendormanagement.domain.PublicLocationSnapshot;
 import org.jspecify.annotations.Nullable;
 import com.amansi.vendormanagement.domain.BookingSettings;
-import com.amansi.vendormanagement.domain.BookingSettingsRepository;
 import com.amansi.vendormanagement.domain.DiningTableRepository;
 import com.amansi.vendormanagement.domain.LocationRepository;
 import org.junit.jupiter.api.Test;
@@ -27,7 +27,6 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class BookingLocationQueryServiceTests {
 
@@ -36,12 +35,6 @@ class BookingLocationQueryServiceTests {
 
     private static BookingLocationQueryService serviceFor(int capacity, @Nullable OpeningHours hours) {
         return serviceFor(capacity, hours, BookingSettings.usual());
-    }
-
-    private static BookingSettingsRepository settingsOf(BookingSettings settings) {
-        var repository = mock(BookingSettingsRepository.class);
-        when(repository.findByLocation(LOCATION_ID)).thenReturn(settings);
-        return repository;
     }
 
     private static BookingLocationQueryService serviceFor(
@@ -65,7 +58,9 @@ class BookingLocationQueryServiceTests {
                 return locationId.equals(LOCATION_ID) ? Optional.of(snapshot) : Optional.empty();
             }
         };
-        return new BookingLocationQueryService(reader, mock(LocationRepository.class), settingsOf(settings), mock(DiningTableRepository.class));
+        var tables = mock(DiningTableRepository.class);
+        return new BookingLocationQueryService(
+            reader, mock(LocationRepository.class), new BookableLocations(BookingRules.everywhere(settings), tables), tables);
     }
 
     private static final OpeningHours EIGHT_TO_TEN = OpeningHours.everyDay(LocalTime.of(8, 0), LocalTime.of(22, 0));

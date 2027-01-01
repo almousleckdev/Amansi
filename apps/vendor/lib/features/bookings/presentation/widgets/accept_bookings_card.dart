@@ -1,12 +1,16 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
+
 import '../../../../core/widgets/muted_note.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../data/booking_readiness.dart';
+import '../booking_words.dart';
 
 class AcceptBookingsCard extends StatelessWidget {
-  const AcceptBookingsCard({super.key, required this.accepts, required this.onChanged});
+  const AcceptBookingsCard({super.key, required this.accepts, required this.readiness, required this.onChanged});
 
   final bool accepts;
+  final BookingReadiness readiness;
   final ValueChanged<bool> onChanged;
 
   @override
@@ -20,7 +24,7 @@ class AcceptBookingsCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(l10n.acceptBookingsLabel, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                MutedNote(accepts ? l10n.bookingButtonVisible : l10n.bookingButtonHidden),
+                MutedNote(readiness.reason(l10n)),
               ],
             ),
           ),

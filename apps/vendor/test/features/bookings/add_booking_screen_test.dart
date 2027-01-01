@@ -42,7 +42,7 @@ void main() {
     await tap(tester, find.text('Réservations'));
   }
 
-  final addButton = find.widgetWithIcon(AmansiIconButton, Icons.add);
+  final addButton = find.widgetWithText(AmansiButton, 'Ajouter une réservation');
 
   Future<void> openForm(WidgetTester tester) async {
     await openBookings(tester);
@@ -169,7 +169,6 @@ void main() {
       testBooking('b1', status: BookingStatus.accepted, client: 'Moussa Keita', addedByRestaurant: true),
     ];
     await openBookings(tester);
-    await tap(tester, find.text('Agenda'));
     await tap(tester, find.byKey(AmansiDayStrip.dayKey(1)));
     await tap(tester, find.text('Moussa Keita'));
     await tap(tester, find.widgetWithText(AmansiButton, 'Annuler la réservation'));
@@ -182,7 +181,7 @@ void main() {
       testBooking('b1', status: BookingStatus.accepted, startsIn: const Duration(days: -31), addedByRestaurant: true),
     ];
     await openBookings(tester);
-    await tap(tester, find.text('Historique'));
+    await tap(tester, find.byIcon(AmansiIcons.history.icon));
     await tap(tester, find.text('4 personnes · Ajoutée par le restaurant'));
 
     expect(find.text('Nom et numéro effacés après 30 jours'), findsOneWidget);

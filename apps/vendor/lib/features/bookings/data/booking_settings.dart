@@ -17,9 +17,9 @@ class BookingSettings {
     closedDays: [for (final day in json['closedDays'] as List<dynamic>) DateTime.parse(day as String)],
   );
 
-  static const visitChoices = [60, 90, 120, 150, 180, 210, 240];
-  static const noticeChoices = [2, 3, 4, 6, 12, 24, 48];
-  static const largestPartyChoices = [2, 4, 6, 8, 10, 12, 15, 20];
+  static const visitChoices = [60, 90, 120, 180, 240];
+  static const noticeChoices = [2, 6, 24, 48];
+  static const largestPartyChoices = [4, 8, 12, 16, 20];
 
   final bool acceptsBookings;
   final int visitMinutes;

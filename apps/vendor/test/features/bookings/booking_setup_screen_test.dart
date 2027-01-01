@@ -2,10 +2,12 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vendor_app/core/widgets/action_button.dart';
+import 'package:amansi_bookings/amansi_bookings.dart';
+import 'package:vendor_app/features/bookings/data/dining_table.dart';
 import 'package:vendor_app/features/bookings/presentation/screens/booking_setup_screen.dart';
 import 'package:vendor_app/features/bookings/presentation/widgets/bookings_start.dart';
 
+import '../../support/test_bookings.dart';
 import '../../support/test_location.dart';
 import '../../support/vendor_test_app.dart';
 
@@ -33,8 +35,13 @@ void main() {
 
   Future<void> openSetup(WidgetTester tester) async {
     await openBookings(tester);
-    await tap(tester, find.byType(AmansiIconButton).last);
+    await tap(tester, find.byIcon(AmansiIcons.tune.icon));
     expect(find.byType(BookingSetupScreen), findsOneWidget);
+  }
+
+  Future<void> openRow(WidgetTester tester, String title) async {
+    await openSetup(tester);
+    await tap(tester, find.text(title));
   }
 
   Future<void> letMessageGo(WidgetTester tester) async {
@@ -45,12 +52,13 @@ void main() {
   Finder more(int seats) =>
       find.descendant(of: find.byKey(ValueKey(seats)), matching: find.byKey(AmansiQuantityStepper.incrementKey));
 
-  testWidgets('a restaurant without tables is guided, then sees its bookings', (tester) async {
+  testWidgets('a restaurant without tables is told what is missing, then sees its day', (tester) async {
     app.bookingSetup.tables = [];
     await openBookings(tester);
     expect(find.byType(BookingsStart), findsOneWidget);
-    expect(find.text('Fait'), findsOneWidget);
-    await tap(tester, find.text('Ajouter mes tables'));
+    expect(find.text('Encore une étape'), findsOneWidget);
+    expect(find.textContaining('ne prend pas de réservation en ligne'), findsOneWidget);
+    await tap(tester, find.text('Vos tables'));
     await tap(tester, more(2));
     await tap(tester, more(4));
     await tap(tester, more(4));
@@ -59,7 +67,7 @@ void main() {
 
     expect(app.bookingSetup.changes, ['start badalabougou 1 2 0']);
     expect(find.byType(BookingsStart), findsNothing);
-    expect(find.text('Aucune demande'), findsOneWidget);
+    expect(find.text('Vos clients peuvent réserver'), findsOneWidget);
     await letMessageGo(tester);
   }, variant: phones);
 
@@ -67,69 +75,87 @@ void main() {
     app.bookingSetup.tables = [];
     app.locations.locations = [testLocation(), testLocation(id: 'aci', name: 'ACI 2000', bookingSeats: 20)];
     await openBookings(tester);
-    expect(find.byType(BookingsStart), findsNothing);
-    await tap(tester, find.text('Agenda'));
     expect(find.byType(BookingsStart), findsOneWidget);
     await tap(tester, find.text('ACI 2000'));
     expect(find.byType(BookingsStart), findsNothing);
   });
 
-  testWidgets('the rules are changed and saved together', (tester) async {
+  testWidgets('bookings are closed and opened at once, and the reason is shown on the day', (tester) async {
     await openSetup(tester);
-    expect(tester.widget<ActionButton>(find.byType(ActionButton)).onPressed, isNull);
-    await tap(tester, find.text('2 h avant'));
-    await tap(tester, find.text('24 h avant'));
-    await tap(tester, find.text('2 h'));
-    await tap(tester, find.text('1 h 30'));
     await tap(tester, find.byType(AmansiSwitch));
-    expect(find.text('Les clients ne peuvent pas réserver.'), findsOneWidget);
-    await tap(tester, find.text('Enregistrer'));
+    expect(app.bookingSetup.settings.acceptsBookings, isFalse);
+    expect(find.text('Vous avez fermé les réservations.'), findsOneWidget);
+    await tap(tester, find.byType(AmansiBackButton).last);
+    expect(find.text('Vos clients ne peuvent pas réserver'), findsOneWidget);
+    expect(find.text('Vous avez fermé les réservations.'), findsOneWidget);
+  }, variant: phones);
+
+  testWidgets('a change the server refuses comes back to what it was', (tester) async {
+    await openSetup(tester);
+    app.bookingSetup.settingsFailure = const ApiException(kind: ApiErrorKind.network);
+    await tap(tester, find.byType(AmansiSwitch));
+    expect(tester.widget<AmansiSwitch>(find.byType(AmansiSwitch)).value, isTrue);
+    expect(app.bookingSetup.settings.acceptsBookings, isTrue);
+    await letMessageGo(tester);
+  });
+
+  testWidgets('each rule is a question, saved at once, with its example', (tester) async {
+    await openRow(tester, 'Les règles');
+    expect(find.text('Exemple : arrivé à 19:00, la table est libre à 21:00.'), findsOneWidget);
+    await tap(tester, find.text('1 h 30'));
+    expect(find.text('Exemple : arrivé à 19:00, la table est libre à 20:30.'), findsOneWidget);
+    await tap(tester, find.text('24 h'));
+    expect(find.text('Exemple : pour 19:00, il faut réserver avant 19:00 la veille.'), findsOneWidget);
+    await tap(tester, find.text('8'));
 
     final saved = app.bookingSetup.settings;
-    expect((saved.acceptsBookings, saved.visitMinutes, saved.minNoticeHours, saved.largestParty), (false, 90, 24, 20));
-    expect(find.byType(BookingSetupScreen), findsNothing);
-    await letMessageGo(tester);
+    expect((saved.acceptsBookings, saved.visitMinutes, saved.minNoticeHours, saved.largestParty), (true, 90, 24, 8));
+    await tap(tester, find.byType(AmansiBackButton).last);
+    expect(find.text('1 h 30 par table, 24 h avant, 8 personnes au plus'), findsOneWidget);
   }, variant: phones);
+
+  testWidgets('a rule saved before that is not in the short list stays shown', (tester) async {
+    app.bookingSetup.settings = app.bookingSetup.settings.copyWith(visitMinutes: 150, largestParty: 10);
+    await openRow(tester, 'Les règles');
+    bool chosen(String label) => tester.widget<AmansiFilterChip>(find.widgetWithText(AmansiFilterChip, label)).selected;
+    expect(chosen('2 h 30'), isTrue);
+    expect(chosen('10'), isTrue);
+  });
 
   testWidgets('a day without bookings is added and removed', (tester) async {
     app.bookingSetup.settings = app.bookingSetup.settings.copyWith(closedDays: [DateTime(2027, 2, 14)]);
-    await openSetup(tester);
+    await openRow(tester, 'Les règles');
     await tap(tester, find.text('Ajouter un jour'));
     await tap(tester, find.text('OK'));
-    expect(find.byIcon(AmansiIcons.close.icon), findsNWidgets(2));
+    expect(app.bookingSetup.settings.closedDays, hasLength(2));
     await tap(tester, find.byIcon(AmansiIcons.close.icon).last);
-    await tap(tester, find.text('Enregistrer'));
 
     expect(app.bookingSetup.settings.closedDays, [DateTime(app.now.year, app.now.month, app.now.day)]);
-    await letMessageGo(tester);
   });
 
-  testWidgets('tables that were created are not created twice when the rules fail', (tester) async {
-    app.bookingSetup
-      ..tables = []
-      ..settingsFailure = const ApiException(kind: ApiErrorKind.network);
-    await openBookings(tester);
-    await tap(tester, find.text('Ajouter mes tables'));
-    await tap(tester, more(8));
-    await tap(tester, find.byType(AmansiSwitch));
-    await tap(tester, find.text('Enregistrer'));
-    expect(find.byType(BookingSetupScreen), findsOneWidget);
-    expect(find.text('Table 1'), findsOneWidget);
-    await letMessageGo(tester);
-    app.bookingSetup.settingsFailure = null;
-    await tap(tester, find.text('Enregistrer'));
+  testWidgets('the tables are grouped by size, and plus adds one of that size', (tester) async {
+    app.bookingSetup.tables = [
+      DiningTable(table: testTable(1, seats: 2), active: true),
+      DiningTable(table: testTable(2), active: true),
+      DiningTable(table: testTable(3), active: true),
+      DiningTable(table: testTable(4, seats: 6), active: false),
+    ];
+    await openRow(tester, 'Mes tables');
+    expect(find.text('3 tables, 10 places'), findsOneWidget);
+    expect(find.text('Tables de 2 personnes'), findsOneWidget);
+    expect(find.text('Tables de 4 personnes'), findsOneWidget);
+    expect(find.text('Tables de 6 personnes'), findsNothing);
+    expect(find.text('Non utilisées'), findsOneWidget);
+    await tap(tester, find.bySemanticsLabel('Ajouter une table de 2 personnes'));
 
-    expect(app.bookingSetup.changes.where((change) => change.startsWith('start')), hasLength(1));
-    expect(app.bookingSetup.settings.acceptsBookings, isFalse);
+    expect(app.bookingSetup.changes, ['add 5 2 null']);
+    expect(find.text('4 tables, 12 places'), findsOneWidget);
     await letMessageGo(tester);
-  });
+  }, variant: phones);
 
-  testWidgets('a table is added, and a number already used is explained', (tester) async {
-    await openSetup(tester);
-    expect(find.text('1 table, 4 places'), findsOneWidget);
-    expect(find.text('Non utilisée'), findsOneWidget);
-    await tap(tester, find.text('Ajouter une table'));
-    await tester.enterText(find.byType(EditableText).first, '1');
+  testWidgets('another size is added, and a number already used is explained', (tester) async {
+    await openRow(tester, 'Mes tables');
+    await tap(tester, find.text('Une autre taille de table'));
     await tester.enterText(find.byType(EditableText).last, 'Étage');
     await tester.pumpAndSettle();
     await tap(tester, find.byKey(AmansiQuantityStepper.incrementKey));
@@ -141,17 +167,15 @@ void main() {
     await letMessageGo(tester);
 
     app.bookingSetup.failure = null;
-    await tester.enterText(find.byType(EditableText).first, '3');
-    await tester.pumpAndSettle();
     await tap(tester, find.text('Enregistrer'));
     expect(app.bookingSetup.changes, ['add 3 5 Étage']);
-    expect(find.text('5 places · Étage'), findsOneWidget);
+    expect(find.text('Tables de 5 personnes'), findsOneWidget);
     await letMessageGo(tester);
   }, variant: phones);
 
   testWidgets('a table with bookings cannot be stopped, a free one can', (tester) async {
-    await openSetup(tester);
-    await tap(tester, find.text('Table 1'));
+    await openRow(tester, 'Mes tables');
+    await tap(tester, find.bySemanticsLabel('Table 1, 4 places · Terrasse'));
     app.bookingSetup.failure = const ApiException(kind: ApiErrorKind.conflict, code: 'TABLE_HAS_BOOKINGS');
     await tester.tap(find.text('Ne plus utiliser cette table'));
     await tester.pump();
@@ -162,7 +186,22 @@ void main() {
     app.bookingSetup.failure = null;
     await tap(tester, find.text('Ne plus utiliser cette table'));
     expect(app.bookingSetup.changes, ['stop table-1']);
-    expect(find.text('Non utilisée'), findsNWidgets(2));
+    expect(find.text('0 table, 0 place'), findsOneWidget);
     await letMessageGo(tester);
+  });
+
+  testWidgets('the view of a customer shows the times customers get', (tester) async {
+    app.bookings.clientTimes = [SlotDto(startsAt: DateTime.utc(2026, 12, 29, 19), available: true, remainingSeats: 8)];
+    await openRow(tester, 'Voir comme un client');
+    expect(find.text('19:00'), findsOneWidget);
+    expect(app.bookings.clientTimesAsked.single, endsWith(' 2'));
+    expect(app.bookings.timesAsked, isEmpty);
+  }, variant: phones);
+
+  testWidgets('the view of a customer says when booking is closed', (tester) async {
+    app.bookingSetup.settings = app.bookingSetup.settings.copyWith(acceptsBookings: false);
+    await openRow(tester, 'Voir comme un client');
+    expect(find.text('Ce restaurant ne prend pas de réservation en ligne pour le moment.'), findsOneWidget);
+    expect(app.bookings.clientTimesAsked, isEmpty);
   });
 }

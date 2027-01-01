@@ -1383,9 +1383,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingTitle => 'Booking';
 
   @override
-  String get bookingRequestsTab => 'Requests';
-
-  @override
   String get noBookingRequestsTitle => 'No requests';
 
   @override
@@ -1958,6 +1955,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resumeOfferAction => 'Resume';
 
   @override
+  String get removeOfferAction => 'Remove';
+
+  @override
+  String removeOfferQuestion(String name) {
+    return 'Remove \"$name\"?';
+  }
+
+  @override
+  String get removeOfferMessage =>
+      'It leaves your list. Past orders and amounts already given are kept.';
+
+  @override
+  String get removeOfferHint =>
+      'Swipe a finished offer left or right to remove it.';
+
+  @override
   String get endOfferAction => 'End';
 
   @override
@@ -2250,9 +2263,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get averagePreparationCaption => 'cooking time';
 
   @override
-  String get bookingAgendaTab => 'Agenda';
-
-  @override
   String get noBookingThatDayTitle => 'No bookings that day';
 
   @override
@@ -2273,16 +2283,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get tablesAndRulesTitle => 'Tables and rules';
-
-  @override
   String get acceptBookingsLabel => 'Accept bookings';
 
   @override
   String get bookingButtonVisible => 'Customers see the \"Book\" button.';
-
-  @override
-  String get bookingButtonHidden => 'Customers cannot book.';
 
   @override
   String get myTablesTitle => 'My tables';
@@ -2329,12 +2333,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get tableNotUsed => 'Not in use';
-
-  @override
-  String get addTableAction => 'Add a table';
-
-  @override
   String get newTableTitle => 'New table';
 
   @override
@@ -2368,10 +2366,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tableSaved => 'Table saved';
 
   @override
-  String get bookingRulesTitle => 'Rules';
-
-  @override
-  String get visitLengthLabel => 'Length of a booking';
+  String get bookingRulesTitle => 'The rules';
 
   @override
   String hoursLong(int hours) {
@@ -2384,15 +2379,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get minNoticeLabel => 'Book at the latest';
-
-  @override
   String hoursBefore(int hours) {
     return '$hours h before';
   }
-
-  @override
-  String get largestPartyLabel => 'Largest group';
 
   @override
   String guestsAtMost(int guests) {
@@ -2412,22 +2401,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removeClosedDayAction => 'Remove this day';
 
   @override
-  String get bookingSetupSaved => 'Tables and rules saved';
-
-  @override
-  String get bookingsStartTitle => 'Receive table bookings';
-
-  @override
-  String get bookingsStartMessage =>
-      'Your customers choose the day, the time and the number of guests. You accept or decline.';
-
-  @override
-  String get toBeginTitle => 'To begin';
-
-  @override
-  String get openingHoursStep => 'Customers book within these hours';
-
-  @override
   String get stepDone => 'Done';
 
   @override
@@ -2436,9 +2409,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noTablesNoBookings =>
       'Until your tables are saved, customers do not see the \"Book\" button.';
-
-  @override
-  String get addMyTablesAction => 'Add my tables';
 
   @override
   String get guestExpected => 'Expected';
@@ -2610,4 +2580,160 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guestDetailsErased => 'Name and number erased after 30 days';
+
+  @override
+  String get bookingSetupTitle => 'Booking settings';
+
+  @override
+  String get bookingsSwitchedOff => 'You closed bookings.';
+
+  @override
+  String get noHoursNoBookings =>
+      'Add your opening hours: customers book within these hours.';
+
+  @override
+  String get customersCanBook => 'Your customers can book';
+
+  @override
+  String get customersCannotBook => 'Your customers cannot book';
+
+  @override
+  String get customersCannotBookYet => 'Your customers cannot book yet.';
+
+  @override
+  String get previewAction => 'Preview';
+
+  @override
+  String get seeAsCustomerAction => 'See it as a customer';
+
+  @override
+  String get customerViewNote =>
+      'These are the day, time and number of guests your customers can choose. Nothing is booked here.';
+
+  @override
+  String get whatCustomersSeeTitle => 'What customers see now';
+
+  @override
+  String stepsLeft(int steps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      steps,
+      locale: localeName,
+      other: '$steps steps left',
+      one: 'One step left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get yourHoursStep => 'Your opening hours';
+
+  @override
+  String daysOpenSummary(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Open $days days a week',
+      one: 'Open 1 day a week',
+      zero: 'No opening hours',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookableHoursTitle => 'When customers can book';
+
+  @override
+  String bookingRulesSummary(String visit, String notice, String guests) {
+    return '$visit per table, $notice, $guests at most';
+  }
+
+  @override
+  String get savedAtOnceNote => 'Each change is saved at once.';
+
+  @override
+  String get visitLengthQuestion => 'How long does a customer keep the table?';
+
+  @override
+  String visitExample(String time) {
+    return 'Example: seated at 19:00, the table is free at $time.';
+  }
+
+  @override
+  String get minNoticeQuestion => 'Until when can customers book?';
+
+  @override
+  String noticeExample(String time, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: ' two days before',
+      one: ' the day before',
+      zero: '',
+    );
+    return 'Example: for 19:00, book before $time$_temp0.';
+  }
+
+  @override
+  String get largestPartyQuestion => 'The largest group you accept?';
+
+  @override
+  String get largestPartyNote => 'A larger group cannot book in the app.';
+
+  @override
+  String tableAdded(int number) {
+    return 'Table $number added';
+  }
+
+  @override
+  String addTableOf(int seats) {
+    return 'Add a table for $seats';
+  }
+
+  @override
+  String get unusedTablesTitle => 'Not used';
+
+  @override
+  String get touchTableHint =>
+      'Tap a table to change its number, seats or area.';
+
+  @override
+  String get anotherTableSizeAction => 'Another table size';
+
+  @override
+  String get firstTablesSaved => 'Your tables are saved';
+
+  @override
+  String requestsToAnswer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count requests to answer',
+      one: '1 request to answer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get requestsCloseNote =>
+      'A request closes by itself if you do not answer.';
+
+  @override
+  String get answerRequestsAction => 'Answer';
+
+  @override
+  String get seeRequestsAction => 'See';
+
+  @override
+  String get bookingRequestsTitle => 'Requests';
+
+  @override
+  String dayBookings(int count, String guests) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bookings',
+      one: '1 booking',
+    );
+    return '$_temp0, $guests';
+  }
 }

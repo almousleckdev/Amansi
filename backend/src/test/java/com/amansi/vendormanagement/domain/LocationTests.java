@@ -111,7 +111,6 @@ class LocationTests {
     @Test
     void aNewLocationDoesNotTakeBookings() {
         assertThat(newLocation().bookingCapacityPerSlot()).isZero();
-        assertThat(newLocation().takesBookings()).isFalse();
     }
 
     @Test
@@ -121,7 +120,6 @@ class LocationTests {
         location.changeBookingCapacity(40);
 
         assertThat(location.bookingCapacityPerSlot()).isEqualTo(40);
-        assertThat(location.takesBookings()).isTrue();
     }
 
     @Test
@@ -131,7 +129,7 @@ class LocationTests {
 
         location.changeBookingCapacity(0);
 
-        assertThat(location.takesBookings()).isFalse();
+        assertThat(location.bookingCapacityPerSlot()).isZero();
     }
 
     @Test

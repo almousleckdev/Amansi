@@ -41,7 +41,7 @@ public class AdminPromotionController {
             @RequestParam(required = false) @Nullable OfferStatus status, @RequestParam(required = false) @Nullable PromotionOwner owner,
             @RequestParam(required = false) @Nullable FundingParty funding, @RequestParam(required = false) @Nullable String search,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
-        return service.search(new OfferFilter(status, owner, funding, search), PageRequest.of(page, size, MAX_PAGE_SIZE))
+        return service.search(new OfferFilter(status, owner, funding, search, false), PageRequest.of(page, size, MAX_PAGE_SIZE))
             .map(PromotionResponse::from);
     }
 

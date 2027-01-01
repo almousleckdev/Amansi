@@ -22,6 +22,10 @@ abstract class Offer {
 
   bool get canEdit => const {OfferStatus.draft, OfferStatus.paused, OfferStatus.rejected}.contains(record.status);
 
+  bool hasPassedAt(DateTime now) => !period.end.isAfter(now);
+
+  bool isOverAt(DateTime now) => record.status == OfferStatus.ended || hasPassedAt(now);
+
   List<OfferAction> get actions => switch (record.status) {
     OfferStatus.draft || OfferStatus.rejected => const [OfferAction.submit, OfferAction.end],
     OfferStatus.active => const [OfferAction.pause, OfferAction.end],

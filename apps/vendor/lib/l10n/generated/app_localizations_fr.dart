@@ -1392,9 +1392,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bookingTitle => 'Réservation';
 
   @override
-  String get bookingRequestsTab => 'Demandes';
-
-  @override
   String get noBookingRequestsTitle => 'Aucune demande';
 
   @override
@@ -1973,6 +1970,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get resumeOfferAction => 'Reprendre';
 
   @override
+  String get removeOfferAction => 'Retirer';
+
+  @override
+  String removeOfferQuestion(String name) {
+    return 'Retirer « $name » ?';
+  }
+
+  @override
+  String get removeOfferMessage =>
+      'Elle disparaît de votre liste. Les commandes et les montants déjà donnés sont conservés.';
+
+  @override
+  String get removeOfferHint =>
+      'Glissez une offre terminée vers la gauche ou la droite pour la retirer.';
+
+  @override
   String get endOfferAction => 'Terminer';
 
   @override
@@ -2267,9 +2280,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get averagePreparationCaption => 'préparation';
 
   @override
-  String get bookingAgendaTab => 'Agenda';
-
-  @override
   String get noBookingThatDayTitle => 'Aucune réservation ce jour';
 
   @override
@@ -2290,17 +2300,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get tablesAndRulesTitle => 'Tables et règles';
-
-  @override
   String get acceptBookingsLabel => 'Accepter les réservations';
 
   @override
   String get bookingButtonVisible =>
       'Les clients voient le bouton « Réserver ».';
-
-  @override
-  String get bookingButtonHidden => 'Les clients ne peuvent pas réserver.';
 
   @override
   String get myTablesTitle => 'Mes tables';
@@ -2351,12 +2355,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get tableNotUsed => 'Non utilisée';
-
-  @override
-  String get addTableAction => 'Ajouter une table';
-
-  @override
   String get newTableTitle => 'Nouvelle table';
 
   @override
@@ -2390,10 +2388,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tableSaved => 'Table enregistrée';
 
   @override
-  String get bookingRulesTitle => 'Règles';
-
-  @override
-  String get visitLengthLabel => 'Durée d\'une réservation';
+  String get bookingRulesTitle => 'Les règles';
 
   @override
   String hoursLong(int hours) {
@@ -2406,15 +2401,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get minNoticeLabel => 'Réserver au plus tard';
-
-  @override
   String hoursBefore(int hours) {
     return '$hours h avant';
   }
-
-  @override
-  String get largestPartyLabel => 'Groupe maximum';
 
   @override
   String guestsAtMost(int guests) {
@@ -2435,22 +2424,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get removeClosedDayAction => 'Retirer ce jour';
 
   @override
-  String get bookingSetupSaved => 'Tables et règles enregistrées';
-
-  @override
-  String get bookingsStartTitle => 'Recevez des réservations de table';
-
-  @override
-  String get bookingsStartMessage =>
-      'Vos clients choisissent le jour, l\'heure et le nombre de personnes. Vous acceptez ou refusez.';
-
-  @override
-  String get toBeginTitle => 'Pour commencer';
-
-  @override
-  String get openingHoursStep => 'Les clients réservent pendant ces heures';
-
-  @override
   String get stepDone => 'Fait';
 
   @override
@@ -2459,9 +2432,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get noTablesNoBookings =>
       'Tant que vos tables ne sont pas enregistrées, les clients ne voient pas le bouton « Réserver ».';
-
-  @override
-  String get addMyTablesAction => 'Ajouter mes tables';
 
   @override
   String get guestExpected => 'Prévue';
@@ -2635,4 +2605,163 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get guestDetailsErased => 'Nom et numéro effacés après 30 jours';
+
+  @override
+  String get bookingSetupTitle => 'Régler les réservations';
+
+  @override
+  String get bookingsSwitchedOff => 'Vous avez fermé les réservations.';
+
+  @override
+  String get noHoursNoBookings =>
+      'Ajoutez vos horaires : les clients réservent pendant ces heures.';
+
+  @override
+  String get customersCanBook => 'Vos clients peuvent réserver';
+
+  @override
+  String get customersCannotBook => 'Vos clients ne peuvent pas réserver';
+
+  @override
+  String get customersCannotBookYet =>
+      'Vos clients ne peuvent pas encore réserver.';
+
+  @override
+  String get previewAction => 'Aperçu';
+
+  @override
+  String get seeAsCustomerAction => 'Voir comme un client';
+
+  @override
+  String get customerViewNote =>
+      'Voici le jour, l\'heure et le nombre de personnes que vos clients peuvent choisir. Rien n\'est réservé ici.';
+
+  @override
+  String get whatCustomersSeeTitle => 'Ce que voit le client maintenant';
+
+  @override
+  String stepsLeft(int steps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      steps,
+      locale: localeName,
+      other: 'Encore $steps étapes',
+      one: 'Encore une étape',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get yourHoursStep => 'Vos horaires';
+
+  @override
+  String daysOpenSummary(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Ouvert $days jours sur 7',
+      one: 'Ouvert 1 jour sur 7',
+      zero: 'Aucun horaire',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookableHoursTitle => 'Quand on peut réserver';
+
+  @override
+  String bookingRulesSummary(String visit, String notice, String guests) {
+    return '$visit par table, $notice, $guests au plus';
+  }
+
+  @override
+  String get savedAtOnceNote =>
+      'Chaque changement est enregistré tout de suite.';
+
+  @override
+  String get visitLengthQuestion =>
+      'Combien de temps un client garde sa table ?';
+
+  @override
+  String visitExample(String time) {
+    return 'Exemple : arrivé à 19:00, la table est libre à $time.';
+  }
+
+  @override
+  String get minNoticeQuestion => 'Jusqu\'à quand peut-on réserver ?';
+
+  @override
+  String noticeExample(String time, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: ' l\'avant-veille',
+      one: ' la veille',
+      zero: '',
+    );
+    return 'Exemple : pour 19:00, il faut réserver avant $time$_temp0.';
+  }
+
+  @override
+  String get largestPartyQuestion => 'Le plus grand groupe accepté ?';
+
+  @override
+  String get largestPartyNote =>
+      'Au-delà, le client ne peut pas réserver dans l\'application.';
+
+  @override
+  String tableAdded(int number) {
+    return 'Table $number ajoutée';
+  }
+
+  @override
+  String addTableOf(int seats) {
+    return 'Ajouter une table de $seats personnes';
+  }
+
+  @override
+  String get unusedTablesTitle => 'Non utilisées';
+
+  @override
+  String get touchTableHint =>
+      'Touchez une table pour changer son numéro, ses places ou son emplacement.';
+
+  @override
+  String get anotherTableSizeAction => 'Une autre taille de table';
+
+  @override
+  String get firstTablesSaved => 'Vos tables sont enregistrées';
+
+  @override
+  String requestsToAnswer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count demandes à répondre',
+      one: '1 demande à répondre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get requestsCloseNote => 'Sans réponse, une demande se ferme seule.';
+
+  @override
+  String get answerRequestsAction => 'Répondre';
+
+  @override
+  String get seeRequestsAction => 'Voir';
+
+  @override
+  String get bookingRequestsTitle => 'Demandes';
+
+  @override
+  String dayBookings(int count, String guests) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count réservations',
+      one: '1 réservation',
+    );
+    return '$_temp0, $guests';
+  }
 }

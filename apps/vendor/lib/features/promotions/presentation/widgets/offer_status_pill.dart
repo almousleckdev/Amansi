@@ -20,10 +20,7 @@ class OfferStatusPill extends ConsumerWidget {
     final (label, tone) = switch (offer.record.status) {
       OfferStatus.draft => (l10n.offerDraftStatus, AmansiStatusTone.neutral),
       OfferStatus.pendingApproval => (l10n.offerPendingStatus, AmansiStatusTone.warning),
-      OfferStatus.active when !offer.period.end.isAfter(now) => (
-        l10n.offerExpiredStatus(kind),
-        AmansiStatusTone.neutral,
-      ),
+      OfferStatus.active when offer.hasPassedAt(now) => (l10n.offerExpiredStatus(kind), AmansiStatusTone.neutral),
       OfferStatus.active when offer.period.start.isAfter(now) => (l10n.offerScheduledStatus, AmansiStatusTone.neutral),
       OfferStatus.active => (l10n.offerActiveStatus, AmansiStatusTone.positive),
       OfferStatus.paused => (l10n.statusPaused, AmansiStatusTone.warning),

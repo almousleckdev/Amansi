@@ -9,6 +9,8 @@ public interface DiningTableRepository {
 
     List<DiningTable> findByLocation(UUID locationId);
 
+    List<DiningTable> findByLocations(Collection<UUID> locationIds);
+
     List<DiningTable> findAll(Collection<UUID> ids);
 
     Optional<DiningTable> findById(UUID locationId, UUID tableId);

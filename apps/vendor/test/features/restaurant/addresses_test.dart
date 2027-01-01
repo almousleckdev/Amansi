@@ -126,7 +126,7 @@ void main() {
   testWidgets('the tables and rules of one address open from its card', (tester) async {
     app.locations.locations = [testLocation(), testLocation(id: 'aci', name: 'ACI 2000')];
     await open(tester);
-    await tester.tap(find.text('Tables et règles').last);
+    await tester.tap(find.text('Régler les réservations').last);
     await tester.pumpAndSettle();
 
     expect(tester.widget<BookingSetupScreen>(find.byType(BookingSetupScreen)).location.id, 'aci');

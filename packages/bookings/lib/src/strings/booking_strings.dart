@@ -14,6 +14,7 @@ abstract class BookingStrings {
       : const FrenchBookingStrings();
 
   String occasion(Occasion occasion);
+  String get notTakingBookings;
   String get addedByRestaurant;
   String purpose(BookingDto booking) => booking.addedByRestaurant ? addedByRestaurant : occasion(booking.occasion);
   String get unanswered;

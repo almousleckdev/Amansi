@@ -771,6 +771,13 @@ Scope: a targeted follow-up audit, requested by the Project Owner on 2026-12-23,
 - **Evidence (before the fix):** `JdbcBookingCustomerDataEraser` emptied `contact_phone`, and `BookingRepositoryImpl` refuses to read an empty number, so every page of the restaurant's list holding that booking failed.
 - **Fix:** the erased number is `PhoneNumber.erasedFor`, as in the other modules. V110 repairs rows already emptied.
 
+### BOOK-003 — A restaurant that entered its tables was shown as not taking bookings
+
+- **Severity:** High for the feature (no customer could book), no data or money at risk. **Status:** resolved in the working tree on 2026-12-31, not released. Reported by the Project Owner on a real phone.
+- **Evidence (before the fix):** `StorefrontLocationQueryService.viewOf` answered `acceptsBookings` from the old number of guests only, while booking itself used the tables and the booking switch. `aRestaurantThatEnteredItsTablesTakesBookingsWithoutANumberOfGuests` and `aRestaurantWhoseTablesAreAllSwitchedOffTakesNoBookings` failed on the old code.
+- **Fix:** both now use `BookableLocation.takesBookings`, loaded for a whole page in three queries (`BookableLocations`). The second copy of the rule in `Location` is removed.
+- **Verified:** full server suite on 2026-12-31, 3,128 tests, 0 failures. Not tried on a phone: the server has to be deployed first.
+
 ### CHAT-002 — Unread numbers stayed after the messages were read
 - **Severity:** Low. **Confidence:** High (reproduced by tests).
 - **Files:** `packages/chat/lib/src/state/chat_unread_controller.dart`, `chat_list_controller.dart`, `conversation_controller.dart`.
