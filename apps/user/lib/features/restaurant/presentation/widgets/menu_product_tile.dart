@@ -14,6 +14,7 @@ class MenuProductTile extends StatelessWidget {
     this.inCart = false,
     this.restaurantIsNew = false,
     this.hint,
+    this.readOnly = false,
   });
 
   static const addButtonSize = 28.0;
@@ -25,13 +26,14 @@ class MenuProductTile extends StatelessWidget {
   final bool inCart;
   final bool restaurantIsNew;
   final String? hint;
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final promotion = product.promotion;
     return Opacity(
-      opacity: onTap == null ? 0.5 : 1,
+      opacity: onTap == null && !readOnly ? 0.5 : 1,
       child: AmansiDishTile(
         name: product.name,
         note: hint ?? product.description,
@@ -45,7 +47,9 @@ class MenuProductTile extends StatelessWidget {
         symbol: product.price.symbol,
         nameColor: inCart ? AmansiColors.messageWarning : AmansiColors.textPrimary,
         onTap: onTap,
-        action: action ?? AmansiAddButton(accent: true, onPressed: onTap, diameter: addButtonSize, iconSize: 20),
+        action: readOnly
+            ? const SizedBox.shrink()
+            : action ?? AmansiAddButton(accent: true, onPressed: onTap, diameter: addButtonSize, iconSize: 20),
       ),
     );
   }

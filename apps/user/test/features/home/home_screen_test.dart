@@ -23,8 +23,8 @@ import 'package:user_app/features/home/presentation/widgets/home_header.dart';
 import 'package:user_app/features/home/presentation/widgets/home_panel_corner_band.dart';
 import 'package:user_app/features/home/presentation/widgets/scan_invitation_button.dart';
 import 'package:user_app/features/notifications/presentation/screens/notifications_screen.dart';
-import 'package:user_app/features/referrals/presentation/providers/invitation_scanner_builder_provider.dart';
-import 'package:user_app/features/referrals/presentation/screens/scan_invitation_screen.dart';
+import 'package:user_app/features/scan/presentation/providers/code_scanner_builder_provider.dart';
+import 'package:user_app/features/scan/presentation/screens/scan_code_screen.dart';
 import 'package:user_app/features/restaurant/presentation/screens/restaurant_screen.dart';
 import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
@@ -533,12 +533,12 @@ void main() {
     expect(find.byType(NotificationsScreen), findsOneWidget);
   });
 
-  testWidgets('a plus button next to the bell opens the invitation scanner', (tester) async {
+  testWidgets('a plus button next to the bell opens the scanner', (tester) async {
     await tester.pumpWidget(
       _harness(
         extraOverrides: [
-          invitationScannerBuilderProvider.overrideWithValue(
-            (context, onCode, onUnavailable) => const SizedBox.expand(),
+          codeScannerBuilderProvider.overrideWithValue(
+            ({required onCode, required onUnavailable, required hasRead}) => const SizedBox.expand(),
           ),
         ],
       ),
@@ -553,7 +553,7 @@ void main() {
     await tester.tap(find.byKey(ScanInvitationButton.buttonKey));
     await tester.pumpAndSettle();
 
-    expect(find.byType(ScanInvitationScreen), findsOneWidget);
+    expect(find.byType(ScanCodeScreen), findsOneWidget);
   });
 
   testWidgets('no badge is drawn when everything was read', (tester) async {

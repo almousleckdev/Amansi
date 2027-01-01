@@ -3968,12 +3968,6 @@ abstract class AppLocalizations {
   /// **'{seats, plural, =0{0 place} =1{1 place} other{{seats} places}}'**
   String placesCount(int seats);
 
-  /// No description provided for @newTableTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Nouvelle table'**
-  String get newTableTitle;
-
   /// No description provided for @tableNumberLabel.
   ///
   /// In fr, this message translates to:
@@ -4003,24 +3997,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Terrasse, étage…'**
   String get tableAreaHint;
-
-  /// No description provided for @stopUsingTableAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ne plus utiliser cette table'**
-  String get stopUsingTableAction;
-
-  /// No description provided for @stopUsingTableHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Elle ne sera plus proposée pour les réservations. Vous pourrez la remettre plus tard.'**
-  String get stopUsingTableHint;
-
-  /// No description provided for @useTableAgainAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'Utiliser à nouveau cette table'**
-  String get useTableAgainAction;
 
   /// No description provided for @tableSaved.
   ///
@@ -4514,35 +4490,11 @@ abstract class AppLocalizations {
   /// **'Au-delà, le client ne peut pas réserver dans l\'application.'**
   String get largestPartyNote;
 
-  /// No description provided for @tableAdded.
-  ///
-  /// In fr, this message translates to:
-  /// **'Table {number} ajoutée'**
-  String tableAdded(int number);
-
-  /// No description provided for @addTableOf.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ajouter une table de {seats} personnes'**
-  String addTableOf(int seats);
-
   /// No description provided for @unusedTablesTitle.
   ///
   /// In fr, this message translates to:
   /// **'Non utilisées'**
   String get unusedTablesTitle;
-
-  /// No description provided for @touchTableHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Touchez une table pour changer son numéro, ses places ou son emplacement.'**
-  String get touchTableHint;
-
-  /// No description provided for @anotherTableSizeAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'Une autre taille de table'**
-  String get anotherTableSizeAction;
 
   /// No description provided for @firstTablesSaved.
   ///
@@ -5155,6 +5107,276 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'À encaisser sur place'**
   String get collectOnSite;
+
+  /// No description provided for @tablesAndCodesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tables et QR codes'**
+  String get tablesAndCodesTitle;
+
+  /// No description provided for @tableCodeAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'QR code de la table {number}'**
+  String tableCodeAction(int number);
+
+  /// No description provided for @useTableLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utiliser la table {number}'**
+  String useTableLabel(int number);
+
+  /// No description provided for @unusedTablesHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Elles ne sont plus proposées aux clients et leur QR code ne marche pas.'**
+  String get unusedTablesHint;
+
+  /// No description provided for @lostCodeNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un QR code perdu ou copié ? Touchez-le pour le changer, l\'ancien ne marchera plus.'**
+  String get lostCodeNote;
+
+  /// No description provided for @printCodesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimer les QR codes'**
+  String get printCodesTitle;
+
+  /// No description provided for @addTablesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter des tables'**
+  String get addTablesTitle;
+
+  /// No description provided for @whichNumbersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quels numéros ?'**
+  String get whichNumbersTitle;
+
+  /// No description provided for @fromTableLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'De la table'**
+  String get fromTableLabel;
+
+  /// No description provided for @toTableLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'À la table'**
+  String get toTableLabel;
+
+  /// No description provided for @tableRangeLimits.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des numéros entre 1 et {highest}, {most} tables au plus à la fois.'**
+  String tableRangeLimits(int highest, int most);
+
+  /// No description provided for @newTablesCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Ces tables existent déjà.} =1{1 nouvelle table.} other{{count} nouvelles tables.}}'**
+  String newTablesCount(int count);
+
+  /// No description provided for @existingTablesKeepCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les tables déjà créées gardent leur QR code.'**
+  String get existingTablesKeepCode;
+
+  /// No description provided for @seatsPerTableTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Combien de places par table ?'**
+  String get seatsPerTableTitle;
+
+  /// No description provided for @changeTableLaterNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pourrez changer une table ensuite.'**
+  String get changeTableLaterNote;
+
+  /// No description provided for @tablesAreaTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où sont-elles ?'**
+  String get tablesAreaTitle;
+
+  /// No description provided for @areaRoom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Salle'**
+  String get areaRoom;
+
+  /// No description provided for @areaTerrace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terrasse'**
+  String get areaTerrace;
+
+  /// No description provided for @oneCodePerTableTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un QR code pour chaque table'**
+  String get oneCodePerTableTitle;
+
+  /// No description provided for @createTablesAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Créer les tables} =1{Créer la table et son QR code} other{Créer {count} tables et leurs QR codes}}'**
+  String createTablesAction(int count);
+
+  /// No description provided for @tablesCreated.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 table créée} other{{count} tables créées}}'**
+  String tablesCreated(int count);
+
+  /// No description provided for @tableNumbersTakenMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous ces numéros sont déjà utilisés.'**
+  String get tableNumbersTakenMessage;
+
+  /// No description provided for @tablesChosen.
+  ///
+  /// In fr, this message translates to:
+  /// **'{total, plural, =1{{chosen} table sur 1} other{{chosen} tables sur {total}}}'**
+  String tablesChosen(int chosen, int total);
+
+  /// No description provided for @chooseAllAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout choisir'**
+  String get chooseAllAction;
+
+  /// No description provided for @chooseNoneAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ne rien choisir'**
+  String get chooseNoneAction;
+
+  /// No description provided for @cardSizeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taille des cartes'**
+  String get cardSizeTitle;
+
+  /// No description provided for @cardSizeLarge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Grande'**
+  String get cardSizeLarge;
+
+  /// No description provided for @cardSizeMedium.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moyenne'**
+  String get cardSizeMedium;
+
+  /// No description provided for @cardSizeSmall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Petite'**
+  String get cardSizeSmall;
+
+  /// No description provided for @cardsPerPage.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} par page'**
+  String cardsPerPage(int count);
+
+  /// No description provided for @seePagesAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Choisissez des tables} =1{Voir la page} other{Voir les {count} pages}}'**
+  String seePagesAction(int count);
+
+  /// No description provided for @cardsPreviewTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aperçu'**
+  String get cardsPreviewTitle;
+
+  /// No description provided for @a4Pages.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 page A4.} other{{count} pages A4.}}'**
+  String a4Pages(int count);
+
+  /// No description provided for @cutNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Découpez sur les pointillés.'**
+  String get cutNote;
+
+  /// No description provided for @cardsFileName.
+  ///
+  /// In fr, this message translates to:
+  /// **'QR codes des tables'**
+  String get cardsFileName;
+
+  /// No description provided for @sharePdfAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager le PDF'**
+  String get sharePdfAction;
+
+  /// No description provided for @printAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimer'**
+  String get printAction;
+
+  /// No description provided for @printFailedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cela n\'a pas marché. Réessayez, ou partagez le PDF pour l\'imprimer ailleurs.'**
+  String get printFailedMessage;
+
+  /// No description provided for @previewFailedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aperçu indisponible. Vous pouvez quand même imprimer ou partager.'**
+  String get previewFailedMessage;
+
+  /// No description provided for @printCardAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimer la carte'**
+  String get printCardAction;
+
+  /// No description provided for @replaceCodeAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer le QR code'**
+  String get replaceCodeAction;
+
+  /// No description provided for @replaceCodeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer le QR code de la table {number} ?'**
+  String replaceCodeTitle(int number);
+
+  /// No description provided for @replaceCodeMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'ancien arrête de marcher tout de suite. Imprimez la nouvelle carte et jetez l\'ancienne.'**
+  String get replaceCodeMessage;
+
+  /// No description provided for @replaceCodeConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer'**
+  String get replaceCodeConfirm;
+
+  /// No description provided for @codeReplaced.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau QR code pour la table {number}. Imprimez sa carte.'**
+  String codeReplaced(int number);
 }
 
 class _AppLocalizationsDelegate

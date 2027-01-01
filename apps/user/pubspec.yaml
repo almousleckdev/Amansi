@@ -85,8 +85,8 @@ dependencies:
   flutter_stripe: ^14.1.0
   firebase_core: ^4.15.0
   firebase_messaging: ^16.7.0
-  qr_flutter: ^4.1.0
   mobile_scanner: ^7.4.2
+  audioplayers: ^6.8.1
   gal: ^2.3.3
   flutter_svg: ^2.3.0
 dev_dependencies:
@@ -116,6 +116,7 @@ flutter:
 
   assets:
     - assets/brands/
+    - assets/sounds/scan_tink.wav
 
   # To add assets to your application, add an assets section, like this:
   # assets:

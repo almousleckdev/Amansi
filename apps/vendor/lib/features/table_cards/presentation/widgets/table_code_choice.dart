@@ -1,0 +1,1 @@
+enum TableCodeChoice { print, replace }

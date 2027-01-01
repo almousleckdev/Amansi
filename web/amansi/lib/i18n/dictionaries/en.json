@@ -1382,5 +1382,22 @@
       "title": "Get the Naddina app",
       "body": "The app is coming soon to the stores. Message us on WhatsApp and we will tell you the day it lands."
     }
+  },
+  "table": {
+    "meta": {
+      "title": "The menu of your table",
+      "description": "Open the Naddina app to see the restaurant's menu at your table."
+    },
+    "hero": {
+      "eyebrow": "At the table",
+      "title": "The menu is in the Naddina app.",
+      "body": "You scanned the QR code of a table. Open the app to see the restaurant's dishes and prices."
+    },
+    "stepsTitle": "How to see the menu",
+    "steps": [
+      "Install the Naddina app on your phone.",
+      "Open it and tap the + button at the top of the screen.",
+      "Scan the QR code of your table again. You do not need an account."
+    ]
   }
 }

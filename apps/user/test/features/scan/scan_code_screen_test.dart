@@ -5,22 +5,40 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/referrals/data/attach_result_dto.dart';
 import 'package:user_app/features/referrals/data/referral_status.dart';
-import 'package:user_app/features/referrals/presentation/providers/invitation_scanner_builder_provider.dart';
-import 'package:user_app/features/referrals/presentation/screens/scan_invitation_screen.dart';
+import 'package:user_app/features/table_visit/data/table_dto.dart';
+import 'package:user_app/features/table_visit/presentation/screens/table_menu_screen.dart';
+import 'package:user_app/features/table_visit/presentation/widgets/table_welcome_dialog.dart';
+import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
+import 'package:user_app/features/user_auth/presentation/screens/phone_entry_screen.dart';
+import 'package:user_app/features/scan/presentation/providers/code_scanner_builder_provider.dart';
+import 'package:user_app/features/scan/presentation/providers/scan_sound_provider.dart';
+import 'package:user_app/features/scan/presentation/screens/scan_code_screen.dart';
 import 'package:user_app/features/referrals/presentation/widgets/attach_result_content.dart';
 import 'package:user_app/features/referrals/presentation/widgets/enter_code_sheet.dart';
+import 'package:user_app/features/scan/presentation/widgets/scan_overlay.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
-import 'support/fake_referral_repository.dart';
+import '../home/support/fakes.dart';
+import '../referrals/support/fake_referral_repository.dart';
+import '../restaurant/support/fakes.dart';
+import 'support/fake_scan_sound.dart';
 
 void main() {
   late FakeReferralRepository repository;
   late void Function(String) scan;
+  late FakeStorefrontRepository storefront;
+  late FakeScanSound sound;
+  var frameIsGreen = false;
   var cameraAvailable = true;
+  var signedIn = true;
 
   setUp(() {
     repository = FakeReferralRepository();
+    storefront = FakeStorefrontRepository()..table = TableDto(number: 5, location: buildLocation());
+    sound = FakeScanSound();
+    frameIsGreen = false;
     cameraAvailable = true;
+    signedIn = true;
     scan = (_) {};
   });
 
@@ -28,18 +46,23 @@ void main() {
     WidgetTester tester, {
     TargetPlatform platform = TargetPlatform.android,
     Locale locale = const Locale('en'),
+    Size size = const Size(900, 2000),
   }) async {
-    tester.view.physicalSize = const Size(900, 2000);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           referralRepositoryProvider.overrideWithValue(repository),
-          invitationScannerBuilderProvider.overrideWithValue((context, onCode, onUnavailable) {
+          storefrontRepositoryProvider.overrideWithValue(storefront),
+          isSignedInProvider.overrideWithValue(signedIn),
+          scanSoundProvider.overrideWithValue(sound),
+          codeScannerBuilderProvider.overrideWithValue(({required onCode, required onUnavailable, required hasRead}) {
             scan = onCode;
+            frameIsGreen = hasRead;
             return cameraAvailable
-                ? const SizedBox.expand(key: Key('fake_scanner'))
+                ? ScanOverlay(key: const Key('fake_scanner'), hasRead: hasRead, lightIsOn: true, onLight: () {})
                 : onUnavailable('The camera is off');
           }),
         ],
@@ -53,7 +76,7 @@ void main() {
               body: Center(
                 child: TextButton(
                   onPressed: () =>
-                      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ScanInvitationScreen())),
+                      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ScanCodeScreen())),
                   child: const Text('open'),
                 ),
               ),
@@ -64,7 +87,7 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    return AppLocalizations.of(tester.element(find.byType(ScanInvitationScreen)));
+    return AppLocalizations.of(tester.element(find.byType(ScanCodeScreen)));
   }
 
   testWidgets('shows the scanner with a hint and a way to type the code instead', (tester) async {
@@ -72,8 +95,18 @@ void main() {
 
     expect(find.byKey(const Key('fake_scanner')), findsOneWidget);
     expect(find.text(l10n.scanHint), findsOneWidget);
-    expect(find.byKey(ScanInvitationScreen.manualKey), findsOneWidget);
+    expect(find.byKey(ScanCodeScreen.manualKey), findsOneWidget);
   });
+
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+    testWidgets('the light stays clear of the hint on a small ${platform.name} phone', (tester) async {
+      final l10n = await pump(tester, platform: platform, locale: const Locale('fr'), size: const Size(320, 568));
+
+      final light = tester.getRect(find.byKey(ScanOverlay.lightKey));
+      expect(light.bottom, lessThan(tester.getRect(find.text(l10n.scanHint)).top));
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('scanning a shared link sends only the token to the backend and confirms the join', (tester) async {
     final l10n = await pump(tester);
@@ -99,7 +132,7 @@ void main() {
     await tester.tap(find.byKey(AttachResultContent.doneKey));
     await tester.pumpAndSettle();
 
-    expect(find.byType(ScanInvitationScreen), findsNothing);
+    expect(find.byType(ScanCodeScreen), findsNothing);
     expect(find.text('open'), findsOneWidget);
   });
 
@@ -184,7 +217,7 @@ void main() {
   testWidgets('the code can be typed or pasted instead', (tester) async {
     final l10n = await pump(tester);
 
-    await tester.tap(find.byKey(ScanInvitationScreen.manualKey));
+    await tester.tap(find.byKey(ScanCodeScreen.manualKey));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(EnterCodeSheet.inputKey), 'https://naddinaexpress.com/r/$sampleToken');
     await tester.pump();
@@ -199,7 +232,7 @@ void main() {
     repository.attachFailure = referralRefusal('REFERRAL_EXPIRED');
     final l10n = await pump(tester);
 
-    await tester.tap(find.byKey(ScanInvitationScreen.manualKey));
+    await tester.tap(find.byKey(ScanCodeScreen.manualKey));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(EnterCodeSheet.inputKey), sampleToken);
     await tester.pump();
@@ -213,7 +246,7 @@ void main() {
   testWidgets('the join button waits for something to be typed', (tester) async {
     await pump(tester);
 
-    await tester.tap(find.byKey(ScanInvitationScreen.manualKey));
+    await tester.tap(find.byKey(ScanCodeScreen.manualKey));
     await tester.pumpAndSettle();
 
     expect(
@@ -231,17 +264,89 @@ void main() {
     await pump(tester);
 
     expect(find.text('The camera is off'), findsOneWidget);
-    await tester.tap(find.byKey(ScanInvitationScreen.manualKey));
+    await tester.tap(find.byKey(ScanCodeScreen.manualKey));
     await tester.pumpAndSettle();
 
     expect(find.byType(EnterCodeSheet), findsOneWidget);
   });
 
+  testWidgets('the code of a table opens that table, without an account', (tester) async {
+    signedIn = false;
+    await pump(tester);
+
+    scan('https://naddinaexpress.com/t/a1b2c3');
+    scan('https://naddinaexpress.com/t/a1b2c3');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TableWelcomeDialog), findsOneWidget);
+    expect(storefront.codesAsked, ['a1b2c3']);
+    expect(repository.attachedTokens, isEmpty);
+
+    storefront.menu = buildMenu();
+    await tester.tap(find.text('See the menu'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TableMenuScreen), findsOneWidget);
+    expect(find.byType(ScanCodeScreen, skipOffstage: false), findsNothing);
+  });
+
+  testWidgets('closing the table dialog goes back to the scanner, which reads again a moment later', (tester) async {
+    await pump(tester);
+    scan('https://naddinaexpress.com/t/a1b2c3');
+    await tester.pumpAndSettle();
+    expect(sound.played, 1);
+    expect(frameIsGreen, isTrue);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ScanCodeScreen), findsOneWidget);
+
+    scan('https://naddinaexpress.com/t/a1b2c3');
+    await tester.pumpAndSettle();
+    expect(find.byType(TableWelcomeDialog), findsNothing);
+
+    await tester.pump(const Duration(seconds: 3));
+    expect(frameIsGreen, isFalse);
+    scan('https://naddinaexpress.com/t/a1b2c3');
+    await tester.pumpAndSettle();
+    expect(find.byType(TableWelcomeDialog), findsOneWidget);
+    expect(sound.played, 1);
+  });
+
+  testWidgets('a friend\'s invitation makes the sound once', (tester) async {
+    await pump(tester);
+    scan(sampleToken);
+    scan(sampleToken);
+    await tester.pumpAndSettle();
+    expect(sound.played, 1);
+  });
+
+  testWidgets('a QR code that is not from Naddina makes no sound', (tester) async {
+    await pump(tester);
+    scan('https://example.com/menu');
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(sound.played, 0);
+    expect(frameIsGreen, isFalse);
+  });
+
+  testWidgets('an invitation asks for an account first, and is not sent without one', (tester) async {
+    signedIn = false;
+    await pump(tester);
+
+    scan(sampleToken);
+    await tester.pumpAndSettle();
+    expect(find.byType(PhoneEntryScreen), findsOneWidget);
+    Navigator.of(tester.element(find.byType(PhoneEntryScreen))).pop(false);
+    await tester.pumpAndSettle();
+
+    expect(repository.attachedTokens, isEmpty);
+    expect(find.byType(ScanCodeScreen), findsNothing);
+  });
+
   testWidgets('speaks French', (tester) async {
     await pump(tester, locale: const Locale('fr'));
 
-    expect(find.text('Scanner une invitation'), findsOneWidget);
-    expect(find.text("Pointez la caméra vers le QR code Naddina d'un ami"), findsOneWidget);
+    expect(find.text('Scanner un QR code'), findsOneWidget);
+    expect(find.text("Pointez la caméra vers le QR code de votre table ou l'invitation d'un ami"), findsOneWidget);
   });
 
   testWidgets('works with the iPhone style too', (tester) async {

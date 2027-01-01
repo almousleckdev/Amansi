@@ -14,6 +14,7 @@ class ApplicationTextField extends StatelessWidget {
     this.error,
     this.unit,
     this.maxLines = 1,
+    this.color = AmansiColors.surface,
   });
 
   final TextEditingController controller;
@@ -23,6 +24,7 @@ class ApplicationTextField extends StatelessWidget {
   final String? error;
   final String? unit;
   final int maxLines;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +32,7 @@ class ApplicationTextField extends StatelessWidget {
     return ApplicationProblemSpot(
       present: error != null,
       child: ApplicationFieldBox(
+        color: color,
         child: AmansiInput(
           controller: controller,
           hintText: hint,

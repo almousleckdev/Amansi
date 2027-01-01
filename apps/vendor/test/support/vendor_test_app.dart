@@ -22,6 +22,8 @@ import 'package:vendor_app/core/providers/link_opener_provider.dart';
 import 'package:vendor_app/core/providers/network_providers.dart';
 import 'package:vendor_app/core/push/push_registration_provider.dart';
 import 'package:vendor_app/core/session/session_controller.dart';
+import 'package:vendor_app/features/table_cards/presentation/providers/cards_document_builder_provider.dart';
+import 'package:vendor_app/features/table_cards/presentation/providers/document_printer_provider.dart';
 
 import 'fake_location_repository.dart';
 import 'fake_booking_repository.dart';
@@ -29,6 +31,7 @@ import 'fake_booking_setup_repository.dart';
 import 'fake_business_profile_repository.dart';
 import 'fake_delivery_repository.dart';
 import 'fake_document_picker.dart';
+import 'fake_document_printer.dart';
 import 'fake_menu_repository.dart';
 import 'fake_money_repository.dart';
 import 'fake_notifications_repository.dart';
@@ -61,6 +64,7 @@ class VendorTestApp {
   final FakeMoneyRepository money = FakeMoneyRepository();
   final FakeBookingRepository bookings = FakeBookingRepository();
   final FakeBookingSetupRepository bookingSetup = FakeBookingSetupRepository();
+  final FakeDocumentPrinter printer = FakeDocumentPrinter();
   final FakeReviewRepository reviews = FakeReviewRepository();
   final FakeOfferRepository offers = FakeOfferRepository();
   final FakeNotificationsRepository notifications = FakeNotificationsRepository();
@@ -99,6 +103,8 @@ class VendorTestApp {
           moneyRepositoryProvider.overrideWithValue(money),
           bookingRepositoryProvider.overrideWithValue(bookings),
           bookingSetupRepositoryProvider.overrideWithValue(bookingSetup),
+          documentPrinterProvider.overrideWithValue(printer),
+          cardsDocumentBuilderProvider.overrideWithValue(printer.build),
           reviewRepositoryProvider.overrideWithValue(reviews),
           offerRepositoryProvider.overrideWithValue(offers),
           notificationsRepositoryProvider.overrideWithValue(notifications),

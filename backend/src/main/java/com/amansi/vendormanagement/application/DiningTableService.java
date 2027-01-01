@@ -8,6 +8,7 @@ import com.amansi.vendormanagement.domain.DiningTableRepository;
 import com.amansi.vendormanagement.domain.FirstTables;
 import com.amansi.vendormanagement.domain.Location;
 import com.amansi.vendormanagement.domain.LocationRepository;
+import com.amansi.vendormanagement.domain.TableRange;
 import com.amansi.vendormanagement.domain.VendorPermission;
 import org.jspecify.annotations.Nullable;
 import org.springframework.context.ApplicationEventPublisher;
@@ -18,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class DiningTableService {
@@ -60,6 +62,28 @@ public class DiningTableService {
         var table = DiningTable.at(ownLocation(locationId), number, seats, area);
         keepingNumbersUnique(() -> repository.insert(List.of(table)));
         return table;
+    }
+
+    @Transactional
+    @TenantScoped
+    @RequiresVendorPermission(VendorPermission.LOCATION_MANAGE)
+    public List<DiningTable> addRange(UUID locationId, TableRange range) {
+        var location = ownLocation(locationId);
+        var numbersInUse = repository.findByLocation(locationId).stream()
+            .filter(DiningTable::active).map(DiningTable::number).collect(Collectors.toSet());
+        var tables = range.newTablesAt(location, numbersInUse);
+        if (tables.isEmpty()) {
+            throw new ConflictException("every number is already used", "TABLE_NUMBERS_TAKEN", Map.of());
+        }
+        keepingNumbersUnique(() -> repository.insert(tables));
+        return tables;
+    }
+
+    @Transactional
+    @TenantScoped
+    @RequiresVendorPermission(VendorPermission.LOCATION_MANAGE)
+    public DiningTable replaceCode(UUID locationId, UUID tableId) {
+        return save(ownTable(locationId, tableId).withNewCode());
     }
 
     @Transactional

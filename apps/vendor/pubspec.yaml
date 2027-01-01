@@ -43,6 +43,8 @@ dependencies:
   intl: any
   firebase_core: ^4.15.0
   firebase_messaging: ^16.7.0
+  pdf: ^3.14.0
+  printing: ^5.16.0
 
 dev_dependencies:
   amansi_realtime:

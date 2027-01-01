@@ -91,6 +91,9 @@ class AmansiIcons {
   static const tune = AmansiIconData(Icons.tune);
   static const table = AmansiIconData(Icons.table_restaurant_outlined);
   static const offer = AmansiIconData(Icons.sell_outlined);
+  static const qrCode = AmansiIconData(Icons.qr_code_2);
+  static const lightOff = AmansiIconData(Icons.lightbulb_outline);
+  static const lightOn = AmansiIconData(Icons.lightbulb);
   static const celebration = AmansiIconData(Icons.celebration_outlined);
 
   static const all = <AmansiIconData>[
@@ -101,5 +104,8 @@ class AmansiIcons {
     table,
     offer,
     celebration,
+    qrCode,
+    lightOff,
+    lightOn,
   ];
 }

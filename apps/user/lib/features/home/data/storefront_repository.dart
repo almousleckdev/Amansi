@@ -1,13 +1,15 @@
 import 'package:amansi_network/amansi_network.dart';
 
 import '../../restaurant/data/restaurant_menu_dto.dart';
+import '../../table_visit/data/table_dto.dart';
 import 'storefront_location_dto.dart';
 
 class StorefrontRepository {
   StorefrontRepository(this._client);
 
   final ApiClient _client;
-  static const _basePath = '/api/v1/customer/storefront/locations';
+  static const _root = '/api/v1/customer/storefront';
+  static const _basePath = '$_root/locations';
 
   Future<List<StorefrontLocationDto>> listNearby({double? latitude, double? longitude, String? categoryId}) async {
     final response = await _client.get(
@@ -24,5 +26,10 @@ class StorefrontRepository {
       queryParameters: {'lat': ?latitude, 'lng': ?longitude},
     );
     return RestaurantMenuDto.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  Future<TableDto> fetchTable(String code) async {
+    final response = await _client.get('$_root/tables/$code');
+    return TableDto.fromJson(response.data as Map<String, dynamic>);
   }
 }

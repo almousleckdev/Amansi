@@ -13,19 +13,24 @@ class BookingSetupLoader extends ConsumerWidget {
     required this.locationId,
     required this.builder,
     this.saving = false,
+    this.actions = const [],
+    this.bottomBar,
   });
 
   final String title;
   final String locationId;
   final List<Widget> Function(BookingSetup setup) builder;
   final bool saving;
+  final List<Widget> actions;
+  final Widget? bottomBar;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = bookingSetupProvider(locationId);
     return Scaffold(
       backgroundColor: AmansiColors.surfaceMuted,
-      appBar: AmansiAppBar(title: title),
+      appBar: AmansiAppBar(title: title, actions: actions),
+      bottomNavigationBar: bottomBar,
       body: ref
           .watch(provider)
           .when(

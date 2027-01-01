@@ -9,12 +9,11 @@ class BookingSetup {
 
   BookingSetup withSettings(BookingSettings settings) => BookingSetup(settings: settings, tables: tables);
 
+  List<DiningTable> get inUse => _byNumber(_inUse);
+
   List<DiningTable> get unused => _byNumber(tables.where((table) => !table.active));
 
-  Map<int, List<DiningTable>> get bySize {
-    final sizes = {for (final table in _inUse) table.table.seats}.toList()..sort();
-    return {for (final seats in sizes) seats: _byNumber(_inUse.where((table) => table.table.seats == seats))};
-  }
+  Set<int> get numbersInUse => {for (final table in _inUse) table.table.number};
 
   static List<DiningTable> _byNumber(Iterable<DiningTable> tables) =>
       [...tables]..sort((one, other) => one.table.number.compareTo(other.table.number));

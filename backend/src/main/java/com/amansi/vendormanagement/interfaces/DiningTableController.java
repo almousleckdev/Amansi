@@ -1,6 +1,7 @@
 package com.amansi.vendormanagement.interfaces;
 
 import com.amansi.vendormanagement.application.DiningTableService;
+import com.amansi.vendormanagement.domain.DiningTable;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,42 +21,64 @@ import java.util.UUID;
 public class DiningTableController {
 
     private final DiningTableService service;
+    private final TableCardLinks links;
 
-    public DiningTableController(DiningTableService service) {
+    public DiningTableController(DiningTableService service, TableCardLinks links) {
         this.service = service;
+        this.links = links;
     }
 
     @GetMapping
     public List<DiningTableResponse> list(@PathVariable UUID locationId) {
-        return service.list(locationId).stream().map(DiningTableResponse::from).toList();
+        return described(service.list(locationId));
     }
 
     @PostMapping("/start")
     @ResponseStatus(HttpStatus.CREATED)
     public List<DiningTableResponse> start(@PathVariable UUID locationId, @Valid @RequestBody StartTablesRequest request) {
-        return service.start(locationId, request.toFirstTables()).stream().map(DiningTableResponse::from).toList();
+        return described(service.start(locationId, request.toFirstTables()));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public DiningTableResponse add(@PathVariable UUID locationId, @Valid @RequestBody SaveDiningTableRequest request) {
-        return DiningTableResponse.from(service.add(locationId, request.number(), request.seats(), request.area()));
+        return described(service.add(locationId, request.number(), request.seats(), request.area()));
+    }
+
+    @PostMapping("/range")
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<DiningTableResponse> addRange(
+            @PathVariable UUID locationId, @Valid @RequestBody AddTableRangeRequest request) {
+        return described(service.addRange(locationId, request.toRange()));
+    }
+
+    @PostMapping("/{tableId}/replace-code")
+    public DiningTableResponse replaceCode(@PathVariable UUID locationId, @PathVariable UUID tableId) {
+        return described(service.replaceCode(locationId, tableId));
     }
 
     @PutMapping("/{tableId}")
     public DiningTableResponse change(
             @PathVariable UUID locationId, @PathVariable UUID tableId, @Valid @RequestBody SaveDiningTableRequest request) {
-        return DiningTableResponse.from(
+        return described(
             service.change(locationId, tableId, request.number(), request.seats(), request.area()));
     }
 
     @PostMapping("/{tableId}/switch-on")
     public DiningTableResponse switchOn(@PathVariable UUID locationId, @PathVariable UUID tableId) {
-        return DiningTableResponse.from(service.switchOn(locationId, tableId));
+        return described(service.switchOn(locationId, tableId));
     }
 
     @PostMapping("/{tableId}/switch-off")
     public DiningTableResponse switchOff(@PathVariable UUID locationId, @PathVariable UUID tableId) {
-        return DiningTableResponse.from(service.switchOff(locationId, tableId));
+        return described(service.switchOff(locationId, tableId));
+    }
+
+    private List<DiningTableResponse> described(List<DiningTable> tables) {
+        return tables.stream().map(this::described).toList();
+    }
+
+    private DiningTableResponse described(DiningTable table) {
+        return DiningTableResponse.from(table, links);
     }
 }

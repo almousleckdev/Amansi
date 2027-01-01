@@ -2,6 +2,7 @@ package com.amansi.vendormanagement.infrastructure;
 
 import com.amansi.vendormanagement.domain.DiningTable;
 import com.amansi.vendormanagement.domain.DiningTableRepository;
+import com.amansi.vendormanagement.domain.TableCode;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -18,7 +19,7 @@ import java.util.UUID;
 class DiningTableRepositoryImpl implements DiningTableRepository {
 
     private static final String SELECT = """
-        select id, business_id, location_id, number, seats, area, active
+        select id, business_id, location_id, number, seats, area, active, code
         from vendormanagement.dining_table
         """;
 
@@ -59,27 +60,35 @@ class DiningTableRepositoryImpl implements DiningTableRepository {
     }
 
     @Override
+    public Optional<DiningTable> findInUseByCode(TableCode code) {
+        return jdbc.query(SELECT + " where code = ? and active", DiningTableRepositoryImpl::mapRow, code.value())
+            .stream().findFirst();
+    }
+
+    @Override
     public void insert(List<DiningTable> tables) {
         jdbc.batchUpdate(
             """
-            insert into vendormanagement.dining_table (id, business_id, location_id, number, seats, area, active)
-            values (?, ?, ?, ?, ?, ?, ?)
+            insert into vendormanagement.dining_table (id, business_id, location_id, number, seats, area, active, code)
+            values (?, ?, ?, ?, ?, ?, ?, ?)
             """,
             tables.stream().map(table -> new Object[] {
                 table.id(), table.businessId(), table.locationId(), table.number(), table.seats(), table.area(),
-                table.active()}).toList());
+                table.active(), table.code().value()}).toList());
     }
 
     @Override
     public void update(DiningTable table) {
         jdbc.update(
-            "update vendormanagement.dining_table set number = ?, seats = ?, area = ?, active = ? where id = ?",
-            table.number(), table.seats(), table.area(), table.active(), table.id());
+            "update vendormanagement.dining_table set number = ?, seats = ?, area = ?, active = ?, code = ? where id = ?",
+            table.number(), table.seats(), table.area(), table.active(), table.code().value(),
+            table.id());
     }
 
     private static DiningTable mapRow(ResultSet rs, int row) throws SQLException {
         return new DiningTable(
             rs.getObject("id", UUID.class), rs.getObject("business_id", UUID.class), rs.getObject("location_id", UUID.class),
-            rs.getInt("number"), rs.getInt("seats"), rs.getString("area"), rs.getBoolean("active"));
+            rs.getInt("number"), rs.getInt("seats"), rs.getString("area"), rs.getBoolean("active"),
+            new TableCode(rs.getString("code")));
     }
 }

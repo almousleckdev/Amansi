@@ -28,6 +28,7 @@ String localizeApiError(
     ApiException(code: 'BOOKING_UNKNOWN_TABLE') => l10n.unknownTableMessage,
     ApiException(code: 'REQUEST_ALREADY_USED') => l10n.bookingAlreadyAddedMessage,
     ApiException(code: 'TABLE_NUMBER_TAKEN') => l10n.tableNumberTakenMessage,
+    ApiException(code: 'TABLE_NUMBERS_TAKEN') => l10n.tableNumbersTakenMessage,
     ApiException(code: 'TABLES_ALREADY_STARTED') => l10n.tablesAlreadyStartedMessage,
     ApiException(code: 'TABLE_HAS_BOOKINGS') => l10n.tableHasBookingsMessage,
     ApiException(code: 'REVIEW_HIDDEN') => l10n.reviewHiddenMessage,

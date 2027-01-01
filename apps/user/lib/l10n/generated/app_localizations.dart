@@ -4361,19 +4361,19 @@ abstract class AppLocalizations {
   /// No description provided for @scanTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Scanner une invitation'**
+  /// **'Scanner un QR code'**
   String get scanTitle;
 
   /// No description provided for @scanHint.
   ///
   /// In fr, this message translates to:
-  /// **'Pointez la caméra vers le QR code Naddina d\'un ami'**
+  /// **'Pointez la caméra vers le QR code de votre table ou l\'invitation d\'un ami'**
   String get scanHint;
 
   /// No description provided for @scanEnterCodeAction.
   ///
   /// In fr, this message translates to:
-  /// **'Saisir le code à la place'**
+  /// **'Saisir un code d\'invitation'**
   String get scanEnterCodeAction;
 
   /// No description provided for @scanCameraUnavailable.
@@ -4433,7 +4433,7 @@ abstract class AppLocalizations {
   /// No description provided for @attachInvalidCode.
   ///
   /// In fr, this message translates to:
-  /// **'Ce n\'est pas une invitation Naddina.'**
+  /// **'Ce QR code n\'est ni une table ni une invitation Naddina.'**
   String get attachInvalidCode;
 
   /// No description provided for @errorReferralNotUnlocked.
@@ -4801,6 +4801,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ajouter, {price}'**
   String bookingAddDishFor(String price);
+
+  /// No description provided for @tableWelcome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bienvenue chez {restaurant}'**
+  String tableWelcome(String restaurant);
+
+  /// No description provided for @tableNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Table {number}'**
+  String tableNumber(int number);
+
+  /// No description provided for @tableHowMany.
+  ///
+  /// In fr, this message translates to:
+  /// **'Combien êtes-vous ?'**
+  String get tableHowMany;
+
+  /// No description provided for @tablePeople.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 personne} other{{count} personnes}}'**
+  String tablePeople(int count);
+
+  /// No description provided for @tablePeopleOrMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} personnes ou plus'**
+  String tablePeopleOrMore(int count);
+
+  /// No description provided for @tableSeeMenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le menu'**
+  String get tableSeeMenu;
+
+  /// No description provided for @tableOrderWithWaiter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez ici, puis commandez auprès du serveur.'**
+  String get tableOrderWithWaiter;
+
+  /// No description provided for @tableCodeUnknownTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce QR code ne marche plus'**
+  String get tableCodeUnknownTitle;
+
+  /// No description provided for @tableCodeUnknownMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandez au restaurant le nouveau QR code de votre table.'**
+  String get tableCodeUnknownMessage;
+
+  /// No description provided for @scanLightOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Allumer la lumière'**
+  String get scanLightOn;
+
+  /// No description provided for @scanLightOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Éteindre la lumière'**
+  String get scanLightOff;
 }
 
 class _AppLocalizationsDelegate

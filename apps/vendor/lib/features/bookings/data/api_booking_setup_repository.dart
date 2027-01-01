@@ -6,11 +6,16 @@ import 'booking_setup_repository.dart';
 import 'dining_table.dart';
 import 'dining_table_details.dart';
 import 'first_tables.dart';
+import 'table_range.dart';
 
 class ApiBookingSetupRepository implements BookingSetupRepository {
   const ApiBookingSetupRepository(this._client);
 
   static String _location(String id) => '${ApiActor.vendor.apiRoot}/locations/$id';
+
+  static List<DiningTable> _tablesFrom(dynamic json) => [
+    for (final table in json as List<dynamic>) DiningTable.fromJson(table as Map<String, dynamic>),
+  ];
 
   final ApiClient _client;
 
@@ -22,7 +27,7 @@ class ApiBookingSetupRepository implements BookingSetupRepository {
     ]);
     return BookingSetup(
       settings: BookingSettings.fromJson(settings.data as Map<String, dynamic>),
-      tables: [for (final table in tables.data as List<dynamic>) DiningTable.fromJson(table as Map<String, dynamic>)],
+      tables: _tablesFrom(tables.data),
     );
   }
 
@@ -35,8 +40,10 @@ class ApiBookingSetupRepository implements BookingSetupRepository {
       _client.post('${_location(locationId)}/tables/start', data: tables.toJson());
 
   @override
-  Future<void> addTable(String locationId, DiningTableDetails details) =>
-      _client.post('${_location(locationId)}/tables', data: details.toJson());
+  Future<List<DiningTable>> addTables(String locationId, TableRange range) async {
+    final added = await _client.post('${_location(locationId)}/tables/range', data: range.toJson());
+    return _tablesFrom(added.data);
+  }
 
   @override
   Future<void> changeTable(String locationId, String tableId, DiningTableDetails details) =>
@@ -45,4 +52,8 @@ class ApiBookingSetupRepository implements BookingSetupRepository {
   @override
   Future<void> useTable(String locationId, String tableId, {required bool inUse}) =>
       _client.post('${_location(locationId)}/tables/$tableId/${inUse ? 'switch-on' : 'switch-off'}');
+
+  @override
+  Future<void> replaceCode(String locationId, String tableId) =>
+      _client.post('${_location(locationId)}/tables/$tableId/replace-code');
 }

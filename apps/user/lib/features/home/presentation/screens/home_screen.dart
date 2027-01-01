@@ -1,4 +1,4 @@
-import '../../../referrals/presentation/screens/scan_invitation_screen.dart';
+import '../../../scan/presentation/screens/scan_code_screen.dart';
 import '../../../user_auth/presentation/guest/require_sign_in.dart';
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
@@ -129,7 +129,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             unreadCount: ref.watch(unreadCountProvider).valueOrNull ?? 0,
             chatUnreadCount: ref.watch(chatUnreadProvider).valueOrNull ?? 0,
             onChatTap: _openChat,
-            onScanTap: () => _openSignedIn(const ScanInvitationScreen()),
+            onScanTap: () =>
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ScanCodeScreen())),
             onSearchTap: _openSearch,
             locationLabel: const HomeLocationLabel(),
           ),

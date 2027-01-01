@@ -73,4 +73,13 @@ void main() {
 
     expect(adapter.queryParameters, isEmpty);
   });
+
+  test('the table of a scanned code comes with its restaurant', () async {
+    adapter.nextResponse = {'number': 5, 'seats': 4, 'location': _location()};
+
+    final table = await repository.fetchTable('a1b2c3');
+
+    expect(adapter.path, '/api/v1/customer/storefront/tables/a1b2c3');
+    expect((table.number, table.location.businessDisplayName), (5, 'Chez Fatou'));
+  });
 }

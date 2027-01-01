@@ -60,7 +60,7 @@ class _BookingSetupScreenState extends ConsumerState<BookingSetupScreen> with Ap
             children: [
               AmansiMenuRow(
                 icon: AmansiIcons.table,
-                title: l10n.myTablesTitle,
+                title: l10n.tablesAndCodesTitle,
                 subtitle: l10n.tablesSummary(setup.tablesInUse, setup.seatsInUse),
                 onTap: () => _open(DiningTablesScreen(locationId: location.id)),
               ),

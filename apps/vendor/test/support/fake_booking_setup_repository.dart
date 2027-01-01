@@ -6,6 +6,7 @@ import 'package:vendor_app/features/bookings/data/booking_setup_repository.dart'
 import 'package:vendor_app/features/bookings/data/dining_table.dart';
 import 'package:vendor_app/features/bookings/data/dining_table_details.dart';
 import 'package:vendor_app/features/bookings/data/first_tables.dart';
+import 'package:vendor_app/features/bookings/data/table_range.dart';
 
 import 'test_bookings.dart';
 
@@ -16,10 +17,7 @@ class FakeBookingSetupRepository implements BookingSetupRepository {
     minNoticeHours: 2,
     largestParty: 20,
   );
-  List<DiningTable> tables = [
-    DiningTable(table: testTable(1, area: 'Terrasse'), active: true),
-    DiningTable(table: testTable(2, seats: 2), active: false),
-  ];
+  List<DiningTable> tables = [testDiningTable(1, area: 'Terrasse'), testDiningTable(2, seats: 2, active: false)];
   ApiException? failure;
   ApiException? settingsFailure;
   final List<String> changes = [];
@@ -42,21 +40,28 @@ class FakeBookingSetupRepository implements BookingSetupRepository {
   @override
   Future<void> start(String locationId, FirstTables first) async {
     _change('start $locationId ${first.ofTwo} ${first.ofFour} ${first.ofEight}');
-    tables = [
-      for (var number = 1; number <= first.count; number++) DiningTable(table: testTable(number), active: true),
-    ];
+    tables = [for (var number = 1; number <= first.count; number++) testDiningTable(number)];
   }
 
   @override
-  Future<void> addTable(String locationId, DiningTableDetails details) async {
-    _change('add ${details.number} ${details.seats} ${details.area}');
-    tables = [
-      ...tables,
-      DiningTable(
-        table: testTable(details.number, seats: details.seats, area: details.area),
-        active: true,
-      ),
+  Future<List<DiningTable>> addTables(String locationId, TableRange range) async {
+    _change('add ${range.first}-${range.last} ${range.seats} ${range.area}');
+    final used = {
+      for (final table in tables)
+        if (table.active) table.table.number,
+    };
+    final added = [
+      for (var number = range.first; number <= range.last; number++)
+        if (!used.contains(number)) testDiningTable(number, seats: range.seats, area: range.area),
     ];
+    tables = [...tables, ...added];
+    return added;
+  }
+
+  @override
+  Future<void> replaceCode(String locationId, String tableId) async {
+    _change('replace $tableId');
+    _replace(tableId, (known) => DiningTable(table: known.table, active: known.active, link: '${known.link}new'));
   }
 
   @override
@@ -67,6 +72,7 @@ class FakeBookingSetupRepository implements BookingSetupRepository {
       (known) => DiningTable(
         table: BookingTable(id: tableId, number: details.number, seats: details.seats, area: details.area),
         active: known.active,
+        link: known.link,
       ),
     );
   }
@@ -74,7 +80,7 @@ class FakeBookingSetupRepository implements BookingSetupRepository {
   @override
   Future<void> useTable(String locationId, String tableId, {required bool inUse}) async {
     _change('${inUse ? 'use' : 'stop'} $tableId');
-    _replace(tableId, (known) => DiningTable(table: known.table, active: inUse));
+    _replace(tableId, (known) => DiningTable(table: known.table, active: inUse, link: known.link));
   }
 
   void _replace(String tableId, DiningTable Function(DiningTable known) apply) =>

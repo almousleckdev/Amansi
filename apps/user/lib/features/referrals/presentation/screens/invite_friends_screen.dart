@@ -12,7 +12,7 @@ import '../widgets/invitation_section.dart';
 import '../widgets/invite_friends_section.dart';
 import '../widgets/invite_rewards_section.dart';
 import '../widgets/referred_by_card.dart';
-import 'scan_invitation_screen.dart';
+import '../../../scan/presentation/screens/scan_code_screen.dart';
 
 class InviteFriendsScreen extends ConsumerWidget {
   const InviteFriendsScreen({super.key});
@@ -42,7 +42,7 @@ class InviteFriendsScreen extends ConsumerWidget {
             icon: AmansiIcons.add,
             tooltip: l10n.scanQrAction,
             onPressed: () =>
-                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ScanInvitationScreen())),
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ScanCodeScreen())),
           ),
         ],
       ),
