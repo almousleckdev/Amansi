@@ -1,3 +1,4 @@
+import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_application_form/amansi_application_form.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
@@ -12,7 +13,6 @@ import '../../data/dining_table.dart';
 import '../dining_table_draft.dart';
 import '../providers/booking_setup_provider.dart';
 import '../table_words.dart';
-import '../widgets/seat_stepper_row.dart';
 
 class DiningTableScreen extends ConsumerStatefulWidget {
   const DiningTableScreen({super.key, required this.locationId, this.saved, this.suggestedNumber});

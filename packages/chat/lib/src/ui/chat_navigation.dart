@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/chat_api.dart';
 import '../models/chat_api_exception.dart';
+import '../models/chat_conversation.dart';
 import '../models/chat_role.dart';
 import '../state/chat_api_provider.dart';
 import 'chat_conversation_screen.dart';
@@ -29,28 +31,26 @@ class ChatNavigation {
     }
   }
 
-  static Future<ChatApiException?> openRestaurant(
-    BuildContext context,
-    WidgetRef ref, {
-    required String businessId,
-  }) async {
-    try {
-      final conversation = await ref.read(chatApiProvider).openRestaurantChat(businessId);
-      if (context.mounted) await openConversation(context, conversation.id);
-      return null;
-    } on ChatApiException catch (failure) {
-      return failure;
-    }
-  }
+  static Future<ChatApiException?> openRestaurant(BuildContext context, WidgetRef ref, {required String businessId}) =>
+      _open(context, ref, (api) => api.openRestaurantChat(businessId));
+
+  static Future<ChatApiException?> openBooking(BuildContext context, WidgetRef ref, {required String bookingId}) =>
+      _open(context, ref, (api) => api.openBookingChat(bookingId));
 
   static Future<ChatApiException?> openOrderChat(
     BuildContext context,
     WidgetRef ref, {
     required String orderId,
     required ChatRole counterpart,
-  }) async {
+  }) => _open(context, ref, (api) => api.openOrderChat(orderId: orderId, counterpart: counterpart));
+
+  static Future<ChatApiException?> _open(
+    BuildContext context,
+    WidgetRef ref,
+    Future<ChatConversation> Function(ChatApi api) find,
+  ) async {
     try {
-      final conversation = await ref.read(chatApiProvider).openOrderChat(orderId: orderId, counterpart: counterpart);
+      final conversation = await find(ref.read(chatApiProvider));
       if (context.mounted) await openConversation(context, conversation.id);
       return null;
     } on ChatApiException catch (failure) {

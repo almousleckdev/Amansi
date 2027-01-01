@@ -1,3 +1,4 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_push/amansi_push.dart';
@@ -14,6 +15,7 @@ import 'package:vendor_app/features/promotions/data/offer_period.dart';
 import 'package:vendor_app/features/promotions/data/offer_status.dart';
 import 'package:vendor_app/features/promotions/data/promotion_details.dart';
 import 'package:vendor_app/features/promotions/data/promotion_hours.dart';
+import 'package:vendor_app/features/promotions/data/feast.dart';
 import 'package:vendor_app/features/promotions/data/promotion_occasion.dart';
 import 'package:vendor_app/features/promotions/data/promotion_preview.dart';
 import 'package:vendor_app/features/promotions/data/promotion_selection.dart';
@@ -187,10 +189,68 @@ void main() {
     await letMessageGo(tester);
   }, variant: bothPlatforms);
 
+  Future<void> reachDiscountOn(WidgetTester tester, List<String> dishes) async {
+    await open(tester);
+    await tap(tester, 'Nouvelle promotion');
+    await tap(tester, 'Ouverture');
+    await tap(tester, 'Continuer');
+    await tap(tester, 'Plats');
+    for (final dish in dishes) {
+      await tap(tester, dish);
+    }
+    await tap(tester, 'Continuer avec ${dishes.length} plat${dishes.length > 1 ? 's' : ''}');
+  }
+
+  testWidgets('one bought one free asks no amount', (tester) async {
+    app.offers.previewAnswer = const PromotionPreview(
+      example: DishExample(
+        dishName: 'Yassa',
+        price: 6000,
+        discount: 3000,
+        customerPays: 3000,
+        restaurantReceives: 3000,
+      ),
+    );
+    await reachDiscountOn(tester, ['Yassa']);
+    expect(find.text('Menu à prix fixe'), findsNothing);
+    await tap(tester, '1 acheté, 1 offert');
+    expect(find.textContaining('Pour 2 × Yassa'), findsOneWidget);
+    await tap(tester, 'Publier');
+
+    final terms = (app.offers.saved.single.$2 as PromotionDetails).terms;
+    expect((terms.kind, terms.value), (DiscountKind.oneFree, 1));
+    await letMessageGo(tester);
+  }, variant: bothPlatforms);
+
+  testWidgets('a set menu asks its price', (tester) async {
+    await reachDiscountOn(tester, ['Yassa', 'Bissap']);
+    await tap(tester, 'Menu à prix fixe');
+    expect(find.text('Prix du menu'), findsOneWidget);
+    expect(canSave(tester), isFalse);
+    await write(tester, 0, '3000');
+    await tap(tester, 'Publier');
+
+    final details = app.offers.saved.single.$2 as PromotionDetails;
+    expect((details.terms.kind, details.terms.value), (DiscountKind.setPrice, 3000));
+    expect(details.selection.itemIds, unorderedEquals(['yassa', 'bissap']));
+    await letMessageGo(tester);
+  }, variant: bothPlatforms);
+
+  testWidgets('going back to the whole menu gives up the free dish', (tester) async {
+    await reachDiscountOn(tester, ['Yassa']);
+    await tap(tester, '1 acheté, 1 offert');
+    await tester.tap(find.byType(AmansiBackButton));
+    await tester.pumpAndSettle();
+    await tap(tester, 'Toute la carte');
+    await tap(tester, 'Continuer');
+    expect(find.text('1 acheté, 1 offert'), findsNothing);
+    expect(canSave(tester), isFalse);
+  });
+
   testWidgets('a whole category is chosen, or opened to leave a dish out', (tester) async {
     await open(tester);
     await tap(tester, 'Nouvelle promotion');
-    await tap(tester, 'Nouvel An');
+    await tap(tester, 'Soir de match');
     await tap(tester, 'Continuer');
     await tap(tester, 'Catégories');
     await tap(tester, 'Boissons');
@@ -206,6 +266,41 @@ void main() {
     expect(find.text('1 plat sur 2'), findsOneWidget);
     expect(find.text('Continuer avec 2 plats'), findsOneWidget);
   }, variant: bothPlatforms);
+
+  testWidgets('a feast of the calendar proposes its name and its dates', (tester) async {
+    app.offers.calendar = [
+      Feast.fromJson(const {'id': 'f-1', 'name': 'Tabaski', 'startsOn': '2030-04-13', 'endsOn': '2030-04-15'}),
+      const Feast(id: 'f-2', name: 'Maouloud'),
+    ];
+    await open(tester);
+    await tap(tester, 'Nouvelle promotion');
+    expect(find.text('13 avr. – 15 avr.'), findsOneWidget);
+    expect(find.text('Date à confirmer'), findsOneWidget);
+    await reachDiscount(tester, occasion: 'Tabaski');
+    await tap(tester, 'Publier');
+
+    final details = app.offers.saved.single.$2 as PromotionDetails;
+    expect((details.name, details.occasion, details.feastId), ('Tabaski', PromotionOccasion.feast, 'f-1'));
+    expect(details.period.start, DateTime(2030, 4, 13));
+    expect(details.period.end, DateTime(2030, 4, 15, 23, 59));
+    await letMessageGo(tester);
+  }, variant: bothPlatforms);
+
+  testWidgets('leaving a feast for another occasion gives back the usual dates', (tester) async {
+    app.offers.calendar = [
+      Feast.fromJson(const {'id': 'f-1', 'name': 'Tabaski', 'startsOn': '2030-04-13', 'endsOn': '2030-04-15'}),
+    ];
+    await open(tester);
+    await tap(tester, 'Nouvelle promotion');
+    await tap(tester, 'Tabaski');
+    await reachDiscount(tester);
+    await tap(tester, 'Publier');
+
+    final details = app.offers.saved.single.$2 as PromotionDetails;
+    expect((details.occasion, details.feastId), (PromotionOccasion.opening, null));
+    expect(details.period.start.year, isNot(2030));
+    await letMessageGo(tester);
+  });
 
   testWidgets('a promotion can be kept to one address', (tester) async {
     app.locations.locations = [testLocation(), testLocation(id: 'aci', name: 'ACI 2000')];

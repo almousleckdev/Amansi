@@ -12,6 +12,7 @@ class AmansiContactButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.unreadCount = 0,
+    this.accent = false,
   });
 
   static const _diameter = 40.0;
@@ -21,6 +22,7 @@ class AmansiContactButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final int unreadCount;
+  final bool accent;
 
   @override
   Widget build(BuildContext context) => AmansiBadged(
@@ -28,7 +30,7 @@ class AmansiContactButton extends StatelessWidget {
     child: AmansiCircleButton(
       icon: icon,
       tooltip: label,
-      backgroundColor: AmansiColors.surfaceMuted,
+      backgroundColor: accent ? AmansiColors.accent : AmansiColors.surfaceMuted,
       iconColor: AmansiColors.primary,
       iconSize: _iconSize,
       diameter: _diameter,

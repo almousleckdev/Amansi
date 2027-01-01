@@ -2,7 +2,7 @@ import type { DiscountKind } from "./discount-kind";
 import type { TermsForm } from "./terms-form";
 import type { PromotionForm } from "./promotion-form";
 import type { CouponForm } from "./coupon-form";
-import type { CampaignForm } from "./campaign-form";
+import type { FeastForm } from "./feast-form";
 
 export function localInput(iso: string): string {
   const date = new Date(iso);
@@ -90,19 +90,13 @@ export function couponBody(form: CouponForm) {
   };
 }
 
-export function campaignProblem(form: CampaignForm): string | null {
-  if (form.name.trim() === "") return "Give the campaign a name.";
-  if (form.validFrom === "" || form.validUntil === "") return "Choose when the campaign starts and ends.";
-  if (new Date(form.validUntil) <= new Date(form.validFrom)) return "The campaign must end after it starts.";
+export function feastProblem(form: FeastForm): string | null {
+  if (form.name.trim() === "") return "Give the event a name.";
+  if ((form.startsOn === "") !== (form.endsOn === "")) return "Enter the first and the last day, or neither.";
+  if (form.endsOn < form.startsOn) return "The last day cannot be before the first.";
   return null;
 }
 
-export function campaignBody(form: CampaignForm) {
-  return {
-    name: form.name.trim(),
-    objective: form.objective.trim() === "" ? null : form.objective.trim(),
-    budget: optionalNumber(form.budget),
-    validFrom: toIso(form.validFrom),
-    validUntil: toIso(form.validUntil),
-  };
+export function feastBody(form: FeastForm) {
+  return { name: form.name.trim(), startsOn: form.startsOn || null, endsOn: form.endsOn || null };
 }

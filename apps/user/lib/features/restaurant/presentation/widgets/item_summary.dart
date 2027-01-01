@@ -28,8 +28,24 @@ class ItemSummary extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          product.price.format(localeName),
+        Text.rich(
+          TextSpan(
+            text: product.currentPrice.format(localeName),
+            children: [
+              if (product.formerPrice case final former?) ...[
+                const TextSpan(text: '  '),
+                TextSpan(
+                  text: former.format(localeName),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                    color: AmansiColors.textMuted,
+                    decoration: TextDecoration.lineThrough,
+                  ),
+                ),
+              ],
+            ],
+          ),
           style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AmansiColors.danger),
         ),
         const SizedBox(height: AmansiSpacing.xs),

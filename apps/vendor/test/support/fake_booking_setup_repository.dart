@@ -1,8 +1,8 @@
+import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:vendor_app/features/bookings/data/booking_settings.dart';
 import 'package:vendor_app/features/bookings/data/booking_setup.dart';
 import 'package:vendor_app/features/bookings/data/booking_setup_repository.dart';
-import 'package:vendor_app/features/bookings/data/booking_table.dart';
 import 'package:vendor_app/features/bookings/data/dining_table.dart';
 import 'package:vendor_app/features/bookings/data/dining_table_details.dart';
 import 'package:vendor_app/features/bookings/data/first_tables.dart';

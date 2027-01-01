@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/order_dto.dart';
-import 'order_amount_row.dart';
+import '../../../../core/money/amount_row.dart';
 import 'order_line_row.dart';
 
 class OrderItemsCard extends StatelessWidget {
@@ -31,12 +31,12 @@ class OrderItemsCard extends StatelessWidget {
           for (final line in order.lines) OrderLineRow(line: line, localeName: localeName),
           const AmansiDivider(),
           const SizedBox(height: AmansiSpacing.s),
-          OrderAmountRow(label: l10n.cartSubtotalLabel, money: order.subtotal, localeName: localeName),
-          OrderAmountRow(label: l10n.checkoutDeliveryFeeLabel, money: order.deliveryFee, localeName: localeName),
-          OrderAmountRow(label: l10n.checkoutServiceFeeLabel, money: order.serviceFee, localeName: localeName),
+          AmountRow(label: l10n.cartSubtotalLabel, money: order.subtotal, localeName: localeName),
+          AmountRow(label: l10n.checkoutDeliveryFeeLabel, money: order.deliveryFee, localeName: localeName),
+          AmountRow(label: l10n.checkoutServiceFeeLabel, money: order.serviceFee, localeName: localeName),
           for (final discount in order.discounts)
-            OrderAmountRow(label: discount.label, money: discount.amount * -1, localeName: localeName),
-          OrderAmountRow(label: l10n.checkoutTotalLabel, money: order.total, localeName: localeName, strong: true),
+            AmountRow(label: discount.label, money: discount.amount * -1, localeName: localeName),
+          AmountRow(label: l10n.checkoutTotalLabel, money: order.total, localeName: localeName, strong: true),
         ],
       ),
     );

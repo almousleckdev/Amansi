@@ -1,7 +1,9 @@
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
+import 'package:intl/intl.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/active_promotion_dto.dart';
 import '../data/coupon_offer_dto.dart';
+import '../data/dish_promotion_dto.dart';
 import '../data/location_offers_dto.dart';
 
 String _amount(int value, String localeName) => MoneyDto(amountMinorUnits: value, currency: 'XOF').format(localeName);
@@ -30,22 +32,76 @@ String describeCoupon(AppLocalizations l10n, CouponOfferDto coupon, String local
   };
 }
 
+String describeMinimumOrder(AppLocalizations l10n, int amount, String localeName) =>
+    l10n.promotionMinimumOrder(_amount(amount, localeName));
+
 String? describePromotionCondition(AppLocalizations l10n, ActivePromotionDto promotion, String localeName) {
   final parts = <String>[
-    if (promotion.minimumOrder != null) l10n.promotionMinimumOrder(_amount(promotion.minimumOrder!, localeName)),
+    if (promotion.minimumOrder != null) describeMinimumOrder(l10n, promotion.minimumOrder!, localeName),
     if (promotion.newCustomersOnly) l10n.promotionNewCustomers,
   ];
   return parts.isEmpty ? null : parts.join(' · ');
 }
 
 String? describeCouponCondition(AppLocalizations l10n, CouponOfferDto coupon, String localeName) =>
-    coupon.minimumOrder == null ? null : l10n.promotionMinimumOrder(_amount(coupon.minimumOrder!, localeName));
+    coupon.minimumOrder == null ? null : describeMinimumOrder(l10n, coupon.minimumOrder!, localeName);
 
-String shortOfferLabel(AppLocalizations l10n, bool freeDelivery, bool percentage, int value, String localeName) {
-  if (freeDelivery) return l10n.offerShortFree;
-  return percentage
-      ? l10n.offerChipPercentOff(percentLabel(value, localeName))
-      : l10n.offerChipAmountOff(_amount(value, localeName));
+String discountLabel(
+  AppLocalizations l10n, {
+  required DiscountKind kind,
+  required int value,
+  required String localeName,
+}) => switch (kind) {
+  DiscountKind.percentage => l10n.offerChipPercentOff(percentLabel(value, localeName)),
+  DiscountKind.fixed => l10n.offerChipAmountOff(_amount(value, localeName)),
+  DiscountKind.oneFree => l10n.offerChipOneFree,
+  DiscountKind.setPrice => l10n.offerChipSetMenu(_amount(value, localeName)),
+};
+
+String dishPromotionLabel(AppLocalizations l10n, DishPromotionDto promotion, String localeName) {
+  final label = discountLabel(l10n, kind: promotion.kind, value: promotion.value, localeName: localeName);
+  return promotion.kind == DiscountKind.setPrice ? label : l10n.promotionOnSomeDishes(label);
+}
+
+String shortPromotionLabel(AppLocalizations l10n, ActivePromotionDto promotion, String localeName) {
+  if (promotion.isFreeDelivery) return l10n.promotionFreeDelivery;
+  final amount = discountLabel(l10n, kind: promotion.kind, value: promotion.value, localeName: localeName);
+  return promotion.target == 'FOOD'
+      ? l10n.promotionOnWholeMenu(amount)
+      : describePromotion(l10n, promotion, localeName);
+}
+
+String lastDayLabel(DateTime until, String localeName) =>
+    DateFormat.MMMMd(localeName).format(operatingTime(until.subtract(const Duration(seconds: 1))));
+
+String describeDishPromotion(AppLocalizations l10n, DishPromotionDto promotion, String localeName) => [
+  dishPromotionLabel(l10n, promotion, localeName),
+  ...dishPromotionConditions(l10n, promotion, localeName),
+].join(', ');
+
+List<String> dishPromotionConditions(AppLocalizations l10n, DishPromotionDto promotion, String localeName) {
+  final from = promotion.activeFrom;
+  final until = promotion.activeUntil;
+  return [
+    if (promotion.activeDays.isNotEmpty && promotion.activeDays.length < DateTime.daysPerWeek)
+      promotion.activeDays.map((day) => DateFormat.E(localeName).format(DateTime(2024, 1, day))).join(' '),
+    if (from != null && until != null) l10n.promotionHours(from, until),
+    if (promotion.minimumOrder case final minimum?) describeMinimumOrder(l10n, minimum, localeName),
+    if (promotion.newCustomersOnly) l10n.promotionNewCustomers,
+    l10n.offerEnds(lastDayLabel(promotion.validUntil, localeName)),
+  ];
+}
+
+String? bestOfferLine(AppLocalizations l10n, LocationOffersDto offers, String localeName) {
+  final promotion = offers.promotions.firstOrNull;
+  if (promotion != null) {
+    return [
+      shortPromotionLabel(l10n, promotion, localeName),
+      if (promotion.validUntil case final until?) l10n.offerEnds(lastDayLabel(until, localeName)),
+    ].join(', ');
+  }
+  final onDishes = offers.dishPromotions.firstOrNull;
+  return onDishes == null ? null : describeDishPromotion(l10n, onDishes, localeName);
 }
 
 List<String> offerChips(AppLocalizations l10n, LocationOffersDto offers, String localeName, {int max = 3}) {
@@ -53,11 +109,10 @@ List<String> offerChips(AppLocalizations l10n, LocationOffersDto offers, String 
   if (offers.hasFreeDelivery) chips.add(l10n.promotionFreeDelivery);
   for (final promotion in offers.promotions) {
     if (promotion.isFreeDelivery) continue;
-    chips.add(
-      promotion.isPercentage
-          ? l10n.offerChipPercentOff(percentLabel(promotion.value, localeName))
-          : l10n.offerChipAmountOff(_amount(promotion.value, localeName)),
-    );
+    chips.add(discountLabel(l10n, kind: promotion.kind, value: promotion.value, localeName: localeName));
+  }
+  for (final promotion in offers.dishPromotions.where((promotion) => promotion.runsNow)) {
+    chips.add(dishPromotionLabel(l10n, promotion, localeName));
   }
   for (final coupon in offers.coupons) {
     if (coupon.isFreeDelivery) continue;

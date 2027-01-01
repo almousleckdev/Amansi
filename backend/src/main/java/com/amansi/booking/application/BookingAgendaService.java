@@ -37,11 +37,12 @@ public class BookingAgendaService {
         var zone = BookingLocationQueryService.operatingZone();
         var today = LocalDate.ofInstant(clock.instant(), zone);
         var day = date == null ? today : date;
-        var seats = locations.seatingOfOwnLocation(locationId).seatsInUse();
+        var seating = locations.seatingOfOwnLocation(locationId);
         var ofTheDay = agenda.acceptedStartingBetween(
             locationId, day.atStartOfDay(zone).toInstant(), day.plusDays(1).atStartOfDay(zone).toInstant());
         return new BookingAgenda(
-            day, seats, agenda.bookedDaysFrom(locationId, today.atStartOfDay(zone).toInstant(), zone),
+            day, seating.seatsInUse(), seating.tables().size(),
+            agenda.bookedDaysFrom(locationId, today.atStartOfDay(zone).toInstant(), zone),
             bookings.findAll(ofTheDay));
     }
 }

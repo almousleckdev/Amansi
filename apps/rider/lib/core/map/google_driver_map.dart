@@ -18,7 +18,6 @@ class GoogleDriverMap extends StatefulWidget {
 
 class _GoogleDriverMapState extends State<GoogleDriverMap> with SingleTickerProviderStateMixin {
   static const _zoom = 14.5;
-  static const _routeColor = Color(0xFF1E4F8A);
   static const _routeWidth = 6;
   static const _boundsPadding = 70.0;
   static const _driverGlide = Duration(milliseconds: 1400);
@@ -178,7 +177,7 @@ class _GoogleDriverMapState extends State<GoogleDriverMap> with SingleTickerProv
         if (roadAhead.length > 1)
           maps.Polyline(
             polylineId: const maps.PolylineId('route'),
-            color: _routeColor,
+            color: AmansiColors.primary,
             width: _routeWidth,
             jointType: maps.JointType.round,
             startCap: maps.Cap.roundCap,

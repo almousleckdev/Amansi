@@ -3,12 +3,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/menu_product_tile.dart';
 
+import 'package:user_app/l10n/generated/app_localizations.dart';
+
+import '../../promotions/support/fake_promotions_repository.dart';
 import '../support/fakes.dart';
 
 void main() {
   testWidgets('shows the name, description, formatted price and an add button', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: MenuProductTile(
             product: buildProduct(name: 'Pepperoni Pizza', price: 7500),
@@ -26,6 +31,8 @@ void main() {
   testWidgets('decodes the image at the card width instead of its full resolution', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: SizedBox(
             width: 260,
@@ -48,6 +55,8 @@ void main() {
   testWidgets('is dimmed and the add button is disabled when onTap is null', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: MenuProductTile(product: buildProduct(), localeName: 'fr_ML', onTap: null),
         ),
@@ -63,6 +72,8 @@ void main() {
   testWidgets('a narrow phone and large text keep the price and the action readable', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: MediaQuery(
           data: const MediaQueryData(size: Size(320, 640), textScaler: TextScaler.linear(1.5)),
           child: Scaffold(
@@ -88,6 +99,8 @@ void main() {
   testWidgets('a dish is a plain row without a card border', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: MenuProductTile(product: buildProduct(), localeName: 'fr', onTap: () {}),
         ),
@@ -105,6 +118,8 @@ void main() {
     Future<Color?> nameColor({required bool inCart}) async {
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: MenuProductTile(product: buildProduct(), localeName: 'fr', onTap: () {}, inCart: inCart),
           ),
@@ -127,6 +142,8 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: SizedBox(
             width: 360,
@@ -140,5 +157,47 @@ void main() {
     final quantity = tester.getRect(find.byWidget(stepper));
     expect(price.right, lessThanOrEqualTo(quantity.left));
     expect(price.center.dy, inInclusiveRange(quantity.top, quantity.bottom));
+  });
+
+  testWidgets('a promoted dish shows the new price, the former one and what is taken off', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: MenuProductTile(
+            product: buildProduct(price: 6500, promotion: buildDishPrice(), isNew: true),
+            localeName: 'en',
+            onTap: () {},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('5,200 FCFA  6,500'), findsOneWidget);
+    expect(find.text('-20%'), findsOneWidget);
+    expect(find.text('New'), findsNothing);
+  });
+
+  testWidgets('a recent dish is marked new, except in a restaurant that is new itself', (tester) async {
+    for (final (restaurantIsNew, marks) in [(false, 1), (true, 0)]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: MenuProductTile(
+              product: buildProduct(isNew: true),
+              localeName: 'en',
+              onTap: () {},
+              restaurantIsNew: restaurantIsNew,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('New'), findsNWidgets(marks));
+    }
   });
 }

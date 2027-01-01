@@ -15,33 +15,12 @@ class SignInPrompt extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AmansiSpacing.l),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AmansiIcon(icon, size: 48, color: AmansiColors.primary),
-            const SizedBox(height: AmansiSpacing.m),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: AmansiSpacing.s),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: AmansiColors.textMuted),
-            ),
-            const SizedBox(height: AmansiSpacing.l),
-            SizedBox(
-              width: double.infinity,
-              child: AmansiButton(label: l10n.signInOrCreateAccount, onPressed: () => requireSignIn(context, ref)),
-            ),
-          ],
-        ),
-      ),
+    return AmansiActionPrompt(
+      icon: icon,
+      title: title,
+      message: message,
+      actionLabel: l10n.signInOrCreateAccount,
+      onAction: () => requireSignIn(context, ref),
     );
   }
 }

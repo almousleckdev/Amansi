@@ -10,6 +10,7 @@ import '../../../addresses/presentation/screens/address_list_screen.dart';
 import '../../../feedback/presentation/screens/feedback_screen.dart';
 import '../../../footprint/presentation/screens/footprint_screen.dart';
 import '../../../invoices/presentation/screens/invoices_screen.dart';
+import '../../../promotions/presentation/screens/my_coupons_screen.dart';
 import '../../../referrals/presentation/screens/invite_friends_screen.dart';
 import '../../../reviews/presentation/screens/my_reviews_screen.dart';
 import '../../../support/presentation/screens/customer_support_screen.dart';
@@ -123,6 +124,11 @@ class ProfileScreen extends ConsumerWidget {
                   icon: AmansiIcons.review,
                   label: l10n.myReviewsTitle,
                   onTap: () => _openSignedIn(context, ref, const MyReviewsScreen()),
+                ),
+                AmansiFeatureTile(
+                  icon: AmansiIcons.gift,
+                  label: l10n.myCouponsTitle,
+                  onTap: () => _openSignedIn(context, ref, const MyCouponsScreen()),
                 ),
                 AmansiFeatureTile(
                   icon: AmansiIcons.favorite,

@@ -1,5 +1,9 @@
 package com.amansi.vendormanagement.application;
 
+import java.util.stream.Collectors;
+import java.util.Map;
+import com.amansi.platformadmin.application.CategoryRef;
+import com.amansi.vendormanagement.domain.NewRestaurantPolicy;
 import com.amansi.platform.tenancy.StorefrontRead;
 import com.amansi.platformadmin.application.CategoryQueryService;
 import com.amansi.sharedkernel.GeoPoint;
@@ -79,6 +83,23 @@ public class StorefrontLocationQueryService {
         return viewsOf(reader.findOfBusinesses(businessIds, pin), clock.instant());
     }
 
+    @Transactional(readOnly = true)
+    @StorefrontRead
+    public List<PublicLocation> newNear(GeoPoint pin, int limit) {
+        var now = clock.instant();
+        return viewsOf(reader.findApprovedAfter(pin, nearbyPolicy.radiusMeters(), NewRestaurantPolicy.approvedAfter(now), limit), now);
+    }
+
+    @Transactional(readOnly = true)
+    @StorefrontRead
+    public Map<UUID, List<CategoryRef>> categoriesOf(Collection<UUID> businessIds) {
+        var idsByBusiness = reader.categoryIdsOf(businessIds);
+        var refs = categories.refsOf(idsByBusiness.values().stream().flatMap(List::stream).collect(Collectors.toSet())).stream()
+            .collect(Collectors.toMap(CategoryRef::id, ref -> ref));
+        return idsByBusiness.entrySet().stream().collect(Collectors.toMap(
+            Map.Entry::getKey, entry -> entry.getValue().stream().filter(refs::containsKey).map(refs::get).toList()));
+    }
+
     private List<PublicLocation> viewsOf(List<PublicLocationSnapshot> snapshots, Instant now) {
         var lapsed = subscriptions.lapsedAmong(snapshots.stream().map(PublicLocationSnapshot::businessId).distinct().toList());
         var bookableById = bookable.of(snapshots);
@@ -105,7 +126,8 @@ public class StorefrontLocationQueryService {
             snapshot.businessPhoneNumber(), snapshot.businessLogoUrl(), snapshot.businessCoverImageUrl(),
             snapshot.businessType(), dayHoursOf(hours), takesBookings, availability.name(), nextOpensAt, distance,
             distance == null ? null : isDeliverable(distance),
-            blockedBy == null, blockedBy == null ? null : blockedBy.name());
+            blockedBy == null, blockedBy == null ? null : blockedBy.name(),
+            NewRestaurantPolicy.newSince(snapshot.approvedAt(), now));
     }
 
     private static List<DayHours> dayHoursOf(@Nullable OpeningHours hours) {

@@ -4,10 +4,10 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 final class DishDeals {
 
@@ -24,30 +24,48 @@ final class DishDeals {
             .filter(promotion -> !promotion.selection().isWholeMenu())
             .sorted(Comparator.comparingInt(Promotion::priority).reversed().thenComparing(Promotion::id))
             .toList();
-        var budgets = new HashMap<UUID, Long>();
-        ranked.forEach(promotion -> budgets.put(promotion.id(), promotion.budgetLeft(usage.getOrDefault(promotion.id(), OfferUsage.NONE))));
-        var restaurantLeft = RestaurantDiscountLimit.of(context.foodSubtotal());
-        var lines = new ArrayList<LineDiscount>();
-        for (var index = 0; index < context.dishes().size(); index++) {
-            var line = bestOn(index, context.dishes().get(index), ranked, budgets, restaurantLeft);
-            if (line != null) {
-                lines.add(line);
-                budgets.merge(line.promotionId(), -line.amount(), Long::sum);
-                restaurantLeft -= line.amount();
+        var possible = ranked.stream().flatMap(promotion -> DishBundle.of(promotion, context.dishes()).stream()).toList();
+        var chosen = List.<DishBundle>of();
+        var best = with(chosen, context, ranked, usage);
+        for (var improved = true; improved;) {
+            improved = false;
+            var kept = chosen;
+            for (var bundle : possible.stream().filter(candidate -> candidate.sharesNoDishWith(kept)).toList()) {
+                var tried = Stream.concat(kept.stream(), Stream.of(bundle)).toList();
+                var deals = with(tried, context, ranked, usage);
+                if (deals.total() > best.total()) {
+                    best = deals;
+                    chosen = tried;
+                    improved = true;
+                }
             }
         }
-        return new DishDeals(ranked, lines);
+        return best;
     }
 
-    private static @Nullable LineDiscount bestOn(
-            int index, OrderedDish dish, List<Promotion> ranked, Map<UUID, Long> budgets, long restaurantLeft) {
+    private static DishDeals with(
+            List<DishBundle> bundles, PricingContext context, List<Promotion> ranked, Map<UUID, OfferUsage> usage) {
+        var purse = new DiscountPurse(context, ranked, usage);
+        bundles.forEach(bundle -> bundle.lines().forEach(purse::give));
+        for (var index = 0; index < context.dishes().size(); index++) {
+            var dish = context.dishes().get(index);
+            if (bundles.stream().noneMatch(bundle -> bundle.dishes().contains(dish.productId()))) {
+                var line = bestOn(index, dish, ranked, purse);
+                if (line != null) {
+                    purse.give(line);
+                }
+            }
+        }
+        return new DishDeals(ranked, purse.given());
+    }
+
+    private static @Nullable LineDiscount bestOn(int index, OrderedDish dish, List<Promotion> ranked, DiscountPurse purse) {
         LineDiscount best = null;
         for (var promotion : ranked) {
             if (!promotion.selection().covers(dish)) {
                 continue;
             }
-            var amount = Math.min(
-                DishDiscount.on(dish, promotion.terms()), Math.min(budgets.getOrDefault(promotion.id(), 0L), restaurantLeft));
+            var amount = purse.affordable(promotion.id(), DishDiscount.on(dish, promotion.terms()));
             if (amount > (best == null ? 0 : best.amount())) {
                 best = new LineDiscount(index, promotion.id(), amount);
             }

@@ -1,4 +1,6 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 
 import '../booking_dto.dart';
 import '../booking_status.dart';
@@ -22,4 +24,21 @@ abstract class BookingStrings {
   String guests(int count);
   String dishes(int count);
   String reason(String reason);
+  String get languageCode;
+  String dayAt(String day, String time);
+  String tables(List<int> numbers);
+  String atTables(List<int> numbers);
+  String until(String time);
+  String get dayLabel;
+  String get hourLabel;
+  String get tableLabel;
+  String get guestsLabel;
+  String get payOnSite;
+  String monthOf(DateTime startsAt) => DateFormat.MMMM(languageCode).format(operatingTime(startsAt));
+  String dayOf(DateTime startsAt) =>
+      toBeginningOfSentenceCase(DateFormat('E d', languageCode).format(operatingTime(startsAt)), languageCode);
+  String moment(DateTime startsAt) => dayAt(
+    toBeginningOfSentenceCase(DateFormat.EEEE(languageCode).format(operatingTime(startsAt)), languageCode),
+    formatOperatingTime(startsAt),
+  );
 }

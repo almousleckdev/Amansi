@@ -1,5 +1,6 @@
 package com.amansi.wishlist.infrastructure;
 
+import java.util.Set;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
 import com.amansi.wishlist.domain.WishlistAddOutcome;
@@ -50,6 +51,11 @@ class JdbcWishlistRepository implements WishlistRepository {
         return Boolean.TRUE.equals(jdbc.queryForObject(
             "select exists (select 1 from wishlist.item where customer_id = ? and business_id = ?)",
             Boolean.class, customerId, businessId));
+    }
+
+    @Override
+    public Set<UUID> businessIdsOf(UUID customerId) {
+        return Set.copyOf(jdbc.queryForList("select business_id from wishlist.item where customer_id = ?", UUID.class, customerId));
     }
 
     @Override

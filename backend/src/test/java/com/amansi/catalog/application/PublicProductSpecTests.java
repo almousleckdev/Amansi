@@ -28,7 +28,7 @@ class PublicProductSpecTests {
             UUID.randomUUID(), "Size", true, 1, 1,
             List.of(new PublicOption(REGULAR, "Regular", xof(0)), new PublicOption(LARGE, "Large", xof(500))));
         return new PublicProduct(
-            UUID.randomUUID(), "Burger", null, xof(2000), UUID.randomUUID(), "Fast food", List.of(), List.of(size));
+            UUID.randomUUID(), "Burger", null, xof(2000), UUID.randomUUID(), "Fast food", List.of(), List.of(size), false);
     }
 
     @Test

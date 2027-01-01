@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { campaignProblem, couponBody, couponProblem, promotionBody, promotionProblem, valueFromInput, valueToInput } from "./form";
+import { campaignProblem } from "./campaign-body";
+import { feastBody, feastProblem, couponBody, couponProblem, promotionBody, promotionProblem, valueFromInput, valueToInput } from "./form";
 import { type CouponForm } from "./coupon-form";
 import { type PromotionForm } from "./promotion-form";
 
@@ -86,10 +87,23 @@ describe("coupon form", () => {
 
 describe("campaign form", () => {
   it("needs a name and an end after the start", () => {
-    expect(campaignProblem({ name: "", objective: "", budget: "", ...window })).toBe("Give the campaign a name.");
-    expect(campaignProblem({ name: "Weekend", objective: "", budget: "", validFrom: window.validUntil, validUntil: window.validFrom })).toBe(
+    expect(campaignProblem({ name: "", objective: "", budget: "", headline: "", feastId: "", coupon: { amount: "", minimumOrder: "" }, ...window })).toBe("Give the campaign a name.");
+    expect(campaignProblem({ name: "Weekend", objective: "", budget: "", headline: "", feastId: "", coupon: { amount: "", minimumOrder: "" }, validFrom: window.validUntil, validUntil: window.validFrom })).toBe(
       "The campaign must end after it starts.",
     );
-    expect(campaignProblem({ name: "Weekend", objective: "", budget: "", ...window })).toBeNull();
+    expect(campaignProblem({ name: "Weekend", objective: "", budget: "", headline: "", feastId: "", coupon: { amount: "", minimumOrder: "" }, ...window })).toBeNull();
+    expect(campaignProblem({ name: "Weekend", objective: "", budget: "", headline: "Bonne année", feastId: "", coupon: { amount: "", minimumOrder: "" }, ...window })).toBe(
+      "Choose the event whose restaurants the banner shows.",
+    );
+  });
+});
+
+describe("event form", () => {
+  it("needs both days or neither, in order", () => {
+    expect(feastProblem({ name: " ", startsOn: "", endsOn: "" })).toBe("Give the event a name.");
+    expect(feastProblem({ name: "Tabaski", startsOn: "2027-05-16", endsOn: "" })).toBe("Enter the first and the last day, or neither.");
+    expect(feastProblem({ name: "Tabaski", startsOn: "2027-05-16", endsOn: "2027-05-15" })).toBe("The last day cannot be before the first.");
+    expect(feastProblem({ name: "Tabaski", startsOn: "", endsOn: "" })).toBeNull();
+    expect(feastBody({ name: " Tabaski ", startsOn: "", endsOn: "" })).toEqual({ name: "Tabaski", startsOn: null, endsOn: null });
   });
 });

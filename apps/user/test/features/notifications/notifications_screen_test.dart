@@ -66,6 +66,44 @@ void main() {
     expect(find.text('Voir la réservation'), findsOneWidget);
   });
 
+  testWidgets('another table is told with every table number', (tester) async {
+    final repository = FakeNotificationsRepository()
+      ..items = [
+        buildNotification(
+          id: 'a',
+          type: NotificationType.bookingTableChanged,
+          params: const {'businessName': 'Chez Awa', 'bookingId': 'b-1', 'tables': '8, 9'},
+        ),
+      ];
+    await _pump(tester, repository);
+
+    expect(find.text('Votre table a changé'), findsOneWidget);
+    expect(find.text('Nouvelle table chez Chez Awa : 8, 9.'), findsOneWidget);
+  });
+
+  testWidgets('a promotion and a new restaurant nearby lead to the restaurant', (tester) async {
+    final repository = FakeNotificationsRepository()
+      ..items = [
+        buildNotification(
+          id: 'a',
+          type: NotificationType.promotionNearby,
+          params: const {'businessName': 'Chez Awa', 'promotionName': 'Ramadan', 'locationId': 'loc-1'},
+        ),
+        buildNotification(
+          id: 'b',
+          type: NotificationType.restaurantOpenedNearby,
+          params: const {'businessName': 'Chez Bakary', 'locationId': 'loc-2'},
+        ),
+      ];
+    await _pump(tester, repository);
+    expect(find.text('Chez Bakary livre chez vous.'), findsOneWidget);
+
+    await tester.tap(find.text('Chez Awa : Ramadan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Voir le restaurant'), findsOneWidget);
+  });
+
   testWidgets('explains a table request the restaurant never answered', (tester) async {
     final repository = FakeNotificationsRepository()
       ..items = [

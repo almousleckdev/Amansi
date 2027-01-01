@@ -17,12 +17,17 @@ BookingDto buildBooking({
   String? note,
   bool confirmed = false,
   List<BookingItemDto> items = const [],
+  List<BookingTable> tables = const [],
+  DateTime? tableChangedAt,
 }) => BookingDto(
   id: id,
   locationId: 'loc-1',
   locationName: 'ACI 2000',
   businessDisplayName: 'Chez Fatou',
   startsAt: startsAt ?? DateTime.now().toUtc().add(const Duration(days: 5)),
+  endsAt: (startsAt ?? DateTime.now().toUtc().add(const Duration(days: 5))).add(const Duration(hours: 2)),
+  tables: tables,
+  tableChangedAt: tableChangedAt,
   partySize: partySize,
   occasion: occasion,
   note: note,
@@ -35,6 +40,22 @@ BookingDto buildBooking({
       ? const MoneyDto(amountMinorUnits: 0, currency: 'XOF')
       : items.map((item) => item.lineTotal).reduce((sum, line) => sum + line),
   createdAt: DateTime.now().toUtc(),
+);
+
+BookingItemDto buildBookingItem({
+  String name = 'Poulet braisé',
+  int quantity = 1,
+  int price = 2000,
+  String? imageUrl,
+}) => BookingItemDto(
+  productId: name,
+  productName: name,
+  imageUrl: imageUrl,
+  optionIds: const [],
+  optionNames: const [],
+  quantity: quantity,
+  unitPrice: MoneyDto(amountMinorUnits: price, currency: 'XOF'),
+  lineTotal: MoneyDto(amountMinorUnits: price * quantity, currency: 'XOF'),
 );
 
 class FakeBookingRepository implements BookingRepository {
@@ -52,8 +73,6 @@ class FakeBookingRepository implements BookingRepository {
   final List<String> deleted = [];
   Exception? deleteError;
   Exception? confirmError;
-  Exception? remindersError;
-  bool reminders = true;
 
   @override
   Future<BookingDto> find(String bookingId) async => bookings.firstWhere((booking) => booking.id == bookingId);
@@ -64,15 +83,6 @@ class FakeBookingRepository implements BookingRepository {
     final confirmed = buildBooking(id: bookingId, status: BookingStatus.accepted, confirmed: true);
     bookings = [for (final booking in bookings) booking.id == bookingId ? confirmed : booking];
     return confirmed;
-  }
-
-  @override
-  Future<bool> remindersEnabled() async => reminders;
-
-  @override
-  Future<bool> changeReminders({required bool enabled}) async {
-    if (remindersError != null) throw remindersError!;
-    return reminders = enabled;
   }
 
   @override
@@ -110,7 +120,8 @@ class FakeBookingRepository implements BookingRepository {
   Future<BookingDto> cancel(String bookingId, String reason) async {
     if (cancelError != null) throw cancelError!;
     cancelled[bookingId] = reason;
-    bookings = bookings.where((booking) => booking.id != bookingId).toList();
-    return buildBooking(id: bookingId, status: BookingStatus.cancelled);
+    final closed = buildBooking(id: bookingId, status: BookingStatus.cancelled, reason: reason);
+    bookings = [for (final booking in bookings) booking.id == bookingId ? closed : booking];
+    return closed;
   }
 }

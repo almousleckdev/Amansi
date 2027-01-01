@@ -1,4 +1,5 @@
-import '../../../core/state/api_page.dart';
+import 'package:amansi_network/amansi_network.dart';
+import 'feast.dart';
 import 'offer.dart';
 import 'offer_action.dart';
 import 'offer_details.dart';
@@ -17,4 +18,6 @@ abstract interface class OfferRepository {
   Future<PromotionPreview> preview(PromotionDetails details);
 
   Future<void> remove(Offer offer);
+
+  Future<List<Feast>> feasts();
 }

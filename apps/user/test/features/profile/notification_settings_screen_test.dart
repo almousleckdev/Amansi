@@ -8,20 +8,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:user_app/core/providers/external_actions_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/core/push/push_preference.dart';
-import 'package:user_app/features/booking/presentation/widgets/booking_reminders_card.dart';
+import 'package:user_app/features/notifications/data/notification_switch.dart';
+import 'package:user_app/features/notifications/presentation/widgets/notification_switch_card.dart';
 import 'package:user_app/features/profile/presentation/screens/notification_settings_screen.dart';
 import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
-import '../../core/platform/support/fake_external_actions.dart';
-import '../booking/support/fakes.dart';
+import '../../core/platform/support/fake_sharing_actions.dart';
+import '../notifications/support/fake_notification_switch_repository.dart';
 
 class _Setup {
   _Setup({bool permission = true}) : gateway = FakePushGateway()..permission = permission;
 
   final FakePushGateway gateway;
-  final FakeBookingRepository bookings = FakeBookingRepository();
-  final FakeExternalActions actions = FakeExternalActions();
+  final FakeNotificationSwitchRepository switches = FakeNotificationSwitchRepository();
+  final FakeSharingActions actions = FakeSharingActions();
 }
 
 Future<ProviderContainer> _open(
@@ -36,7 +37,7 @@ Future<ProviderContainer> _open(
       overrides: [
         pushGatewayProvider.overrideWithValue(setup.gateway),
         isSignedInProvider.overrideWithValue(signedIn),
-        bookingRepositoryProvider.overrideWithValue(setup.bookings),
+        notificationSwitchRepositoryProvider.overrideWithValue(setup.switches),
         externalActionsProvider.overrideWithValue(setup.actions),
       ],
       child: MaterialApp(
@@ -52,35 +53,40 @@ Future<ProviderContainer> _open(
 }
 
 void main() {
-  Finder reminders() => find.descendant(of: find.byType(BookingRemindersCard), matching: find.byType(Switch));
+  Finder switchOf(NotificationSwitch which) => find.descendant(
+    of: find.byWidgetPredicate((widget) => widget is NotificationSwitchCard && widget.which == which),
+    matching: find.byType(Switch),
+  );
 
-  testWidgets('booking reminders are switched off alone', (tester) async {
-    final setup = _Setup();
-    final container = await _open(tester, setup, signedIn: true);
-    expect(tester.widget<Switch>(reminders()).value, isTrue);
+  for (final which in NotificationSwitch.values) {
+    testWidgets('$which is switched off alone', (tester) async {
+      final setup = _Setup();
+      final container = await _open(tester, setup, signedIn: true);
+      expect(tester.widget<Switch>(switchOf(which)).value, isTrue);
 
-    await tester.tap(reminders());
-    await tester.pumpAndSettle();
+      await tester.tap(switchOf(which));
+      await tester.pumpAndSettle();
 
-    expect(setup.bookings.reminders, isFalse);
-    expect(tester.widget<Switch>(reminders()).value, isFalse);
-    expect(await container.read(pushPreferenceProvider.future), isTrue);
-  });
+      expect(setup.switches.off, {which});
+      expect(tester.widget<Switch>(switchOf(which)).value, isFalse);
+      expect(await container.read(pushPreferenceProvider.future), isTrue);
+    });
+  }
 
   testWidgets('a change the server did not save is put back', (tester) async {
-    final setup = _Setup()..bookings.remindersError = const ApiException(kind: ApiErrorKind.network);
+    final setup = _Setup()..switches.error = const ApiException(kind: ApiErrorKind.network);
     await _open(tester, setup, signedIn: true);
 
-    await tester.tap(reminders());
+    await tester.tap(switchOf(NotificationSwitch.restaurantNews));
     await tester.pumpAndSettle();
 
-    expect(tester.widget<Switch>(reminders()).value, isTrue);
+    expect(tester.widget<Switch>(switchOf(NotificationSwitch.restaurantNews)).value, isTrue);
   });
 
-  testWidgets('somebody who is not signed in has no booking reminders to change', (tester) async {
+  testWidgets('somebody who is not signed in has none of these to change', (tester) async {
     await _open(tester, _Setup());
 
-    expect(find.byType(BookingRemindersCard), findsNothing);
+    expect(find.byType(NotificationSwitchCard), findsNothing);
   });
 
   testWidgets('shows push on and allowed by default', (tester) async {

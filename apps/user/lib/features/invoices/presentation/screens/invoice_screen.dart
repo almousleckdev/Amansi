@@ -7,7 +7,7 @@ import '../../../../core/providers/external_actions_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../orders/data/order_dto.dart';
 import '../formatting/invoice_share_text.dart';
-import '../widgets/invoice_amount_row.dart';
+import '../../../../core/money/amount_row.dart';
 import '../widgets/invoice_line_row.dart';
 
 class InvoiceScreen extends ConsumerWidget {
@@ -75,21 +75,12 @@ class InvoiceScreen extends ConsumerWidget {
                 const SizedBox(height: AmansiSpacing.s),
                 const AmansiDivider(),
                 const SizedBox(height: AmansiSpacing.s),
-                InvoiceAmountRow(label: l10n.cartSubtotalLabel, money: order.subtotal, localeName: localeName),
-                InvoiceAmountRow(
-                  label: l10n.checkoutDeliveryFeeLabel,
-                  money: order.deliveryFee,
-                  localeName: localeName,
-                ),
-                InvoiceAmountRow(label: l10n.checkoutServiceFeeLabel, money: order.serviceFee, localeName: localeName),
+                AmountRow(label: l10n.cartSubtotalLabel, money: order.subtotal, localeName: localeName),
+                AmountRow(label: l10n.checkoutDeliveryFeeLabel, money: order.deliveryFee, localeName: localeName),
+                AmountRow(label: l10n.checkoutServiceFeeLabel, money: order.serviceFee, localeName: localeName),
                 for (final discount in order.discounts)
-                  InvoiceAmountRow(label: discount.label, money: discount.amount * -1, localeName: localeName),
-                InvoiceAmountRow(
-                  label: l10n.checkoutTotalLabel,
-                  money: order.total,
-                  localeName: localeName,
-                  strong: true,
-                ),
+                  AmountRow(label: discount.label, money: discount.amount * -1, localeName: localeName),
+                AmountRow(label: l10n.checkoutTotalLabel, money: order.total, localeName: localeName, strong: true),
                 const SizedBox(height: AmansiSpacing.s),
                 const AmansiDivider(),
                 const SizedBox(height: AmansiSpacing.s),

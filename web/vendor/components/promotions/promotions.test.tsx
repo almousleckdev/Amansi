@@ -62,6 +62,8 @@ function promotion(overrides: Partial<Promotion>): Promotion {
     totalUsageLimit: null,
     totalBudget: null,
     priority: 0,
+    occasion: "OTHER",
+    feastId: null,
     selection: "MENU",
     itemIds: [],
     activeDays: null,
@@ -106,6 +108,19 @@ function mockList<T>(items: T[]) {
   fetchMock.mockImplementation(async (path: string) => {
     const url = String(path);
     if (url === "/api/restaurant/locations") return [{ id: "l1", name: "Hamdallaye" }, { id: "l2", name: "ACI" }];
+    if (url === "/api/feasts") return [{ id: "f1", code: null, name: "Tabaski", startsOn: null, endsOn: null }];
+    if (url === "/api/menu/products") {
+      return [
+        { id: "d1", name: "Yassa", basePrice: { amountMinorUnits: 3000, currency: "XOF" } },
+        { id: "d2", name: "Bissap", basePrice: { amountMinorUnits: 500, currency: "XOF" } },
+      ];
+    }
+    if (url === "/api/promotions/preview") {
+      return {
+        example: { dishName: "Yassa + Bissap", price: 3500, discount: 500, customerPays: 3000, restaurantReceives: 3000 },
+        recentlyRaisedDishes: [],
+      };
+    }
     if (url.includes("?")) return { items, page: 0, size: 20, total: items.length };
     return {};
   });
@@ -151,15 +166,50 @@ describe("PromotionsPage", () => {
     expect(screen.getByRole("button", { name: "Resume" })).toBeInTheDocument();
   });
 
-  it("shows chosen dishes and hours, and leaves changing them to the restaurant app", async () => {
+  it("shows chosen dishes and hours, and changes them", async () => {
     mockList([
       promotion({ status: "DRAFT", selection: "DISHES", itemIds: ["d1"], activeDays: ["MONDAY", "TUESDAY"], activeFrom: "15:00:00", activeUntil: "17:00:00" }),
     ]);
     renderWith(<PromotionsPage />);
 
-    expect(await screen.findByText("On 1 chosen dish, Mon, Tue, 15:00 to 17:00. Change it in the restaurant app.")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Publish" })).toBeInTheDocument();
+    expect(await screen.findByText("On 1 chosen dish, Mon, Tue, 15:00 to 17:00")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(await within(dialog).findByRole("checkbox", { name: /Bissap/ }));
+    fireEvent.click(within(dialog).getByRole("checkbox", { name: "Tuesday" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => {
+      const call = fetchMock.mock.calls.find(([path]) => path === "/api/promotions/p1");
+      expect(call?.[1]).toMatchObject({
+        method: "PUT",
+        body: { selection: "DISHES", itemIds: ["d1", "d2"], activeDays: ["MONDAY"], activeFrom: "15:00", activeUntil: "17:00" },
+      });
+    });
+  });
+
+  it("creates a set menu and shows what the customer pays before saving", async () => {
+    mockList([]);
+    renderWith(<PromotionsPage />);
+    await screen.findByText("No promotion found");
+
+    fireEvent.click(screen.getByRole("button", { name: /New promotion/ }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("Name customers see"), { target: { value: "Full lunch" } });
+    fireEvent.click(within(dialog).getByRole("combobox", { name: "What is on offer" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Some dishes" }));
+    fireEvent.click(await within(dialog).findByRole("checkbox", { name: /Yassa/ }));
+    fireEvent.click(within(dialog).getByRole("checkbox", { name: /Bissap/ }));
+    fireEvent.click(within(dialog).getByRole("combobox", { name: "The discount is" }));
+    fireEvent.click(await screen.findByRole("option", { name: "A set menu at one price" }));
+    fireEvent.change(within(dialog).getByLabelText("Price of the menu (FCFA)"), { target: { value: "3000" } });
+
+    expect(await within(dialog).findByText(/Yassa \+ Bissap at 3 500 FCFA: the customer pays 3 000 FCFA/)).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Create" }));
+    await waitFor(() => {
+      const call = fetchMock.mock.calls.find(([path]) => path === "/api/promotions");
+      expect(call?.[1]).toMatchObject({ method: "POST", body: { kind: "SET_PRICE", value: 3000, selection: "DISHES", itemIds: ["d1", "d2"] } });
+    });
   });
 
   it("explains a promotion paused by Naddina and does not offer to resume it", async () => {
@@ -169,6 +219,21 @@ describe("PromotionsPage", () => {
     expect(await screen.findByText("Naddina paused it. Contact us to put it back. Reason: Misleading price")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Resume" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Edit" })).toBeInTheDocument();
+  });
+
+  it("keeps the occasion and the event of a promotion made in the restaurant app", async () => {
+    mockList([promotion({ status: "PAUSED", occasion: "FEAST", feastId: "f1" })]);
+    renderWith(<PromotionsPage />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("Name customers see"), { target: { value: "Tabaski" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => {
+      const call = fetchMock.mock.calls.find(([path]) => path === "/api/promotions/p1");
+      expect(call?.[1]).toMatchObject({ method: "PUT", body: { name: "Tabaski", occasion: "FEAST", feastId: "f1" } });
+    });
   });
 
   it("creates a draft for some locations only and asks for at least one", async () => {

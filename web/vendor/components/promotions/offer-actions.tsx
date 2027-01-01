@@ -5,14 +5,13 @@ type OfferActionsProps = {
   status: OfferStatus;
   pausedByPlatform: boolean;
   canManage: boolean;
-  canEdit?: boolean;
   onAct: (action: "submit" | "pause" | "resume" | "end") => void;
   onEdit: () => void;
 };
 
-export function OfferActions({ status, pausedByPlatform, canManage, canEdit = true, onAct, onEdit }: OfferActionsProps) {
+export function OfferActions({ status, pausedByPlatform, canManage, onAct, onEdit }: OfferActionsProps) {
   if (!canManage) return null;
-  const editable = canEdit && (status === "DRAFT" || status === "PAUSED" || status === "REJECTED");
+  const editable = status === "DRAFT" || status === "PAUSED" || status === "REJECTED";
 
   return (
     <div className="flex flex-wrap gap-2">

@@ -30,7 +30,7 @@ void main() {
     await tapAlert(tester, 'NEW_BOOKING_REQUEST');
 
     expect(find.byType(BookingListScreen), findsOneWidget);
-    expect(find.text('4 personnes · Anniversaire'), findsOneWidget);
+    expect(find.text('4 personnes, Anniversaire'), findsOneWidget);
     await tester.tap(find.byType(AmansiBackButton));
     await tester.pumpAndSettle();
     expect(find.text('Mon restaurant'), findsOneWidget);
@@ -42,7 +42,7 @@ void main() {
     await tapAlert(tester, 'BOOKING_STILL_WAITING');
 
     expect(find.byType(BookingListScreen), findsOneWidget);
-    expect(find.text('4 personnes · Anniversaire'), findsOneWidget);
+    expect(find.text('4 personnes, Anniversaire'), findsOneWidget);
   });
 
   testWidgets('a reminder about the day opens the day', (tester) async {

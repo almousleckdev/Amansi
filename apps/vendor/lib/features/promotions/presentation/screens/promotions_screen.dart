@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_action_runner.dart';
 import '../../../../core/widgets/action_button.dart';
-import '../../../../core/widgets/bottom_action_bar.dart';
 import '../../../../core/widgets/muted_note.dart';
 import '../../../../core/widgets/page_tabs.dart';
 import '../../../../core/widgets/paged_list_view.dart';
@@ -138,7 +137,7 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> with ApiAct
         ],
       ),
       bottomNavigationBar: canChange
-          ? BottomActionBar(
+          ? AmansiBottomBar(
               child: ActionButton(label: _kind.createAction(l10n), onPressed: () => _open(offerFormFor(_kind))),
             )
           : null,

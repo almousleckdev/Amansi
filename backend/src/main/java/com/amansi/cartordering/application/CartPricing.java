@@ -1,5 +1,7 @@
 package com.amansi.cartordering.application;
 
+import com.amansi.promotions.domain.OrderedDish;
+import com.amansi.catalog.application.PublicMenu;
 import com.amansi.cartordering.domain.CartLine;
 import com.amansi.catalog.application.PublicOption;
 import com.amansi.catalog.application.PublicProduct;
@@ -39,6 +41,20 @@ public final class CartPricing {
             }
         }
         return null;
+    }
+
+    public static List<OrderedDish> dishesOf(List<LineView> lines, PublicMenu menu) {
+        return lines.stream()
+            .map(line -> new OrderedDish(
+                line.productId(), menu.groupIdsOf(line.productId()), line.quantity(), line.currentUnitPrice().amountMinorUnits(),
+                priceWithoutOptions(line)))
+            .toList();
+    }
+
+    private static long priceWithoutOptions(LineView line) {
+        var withOptions = line.currentUnitPrice().amountMinorUnits();
+        var options = line.options().stream().mapToLong(option -> option.priceDelta().amountMinorUnits()).sum();
+        return Math.min(withOptions, withOptions - options);
     }
 
     public static LineView lineView(CartLine line, Map<UUID, PublicProduct> products) {

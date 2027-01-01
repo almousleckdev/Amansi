@@ -8,13 +8,14 @@ Chat is its own bounded context. It is not part of Notifications: a chat message
 
 | Kind | Between | Available when |
 |---|---|---|
-| `CUSTOMER_VENDOR` | one customer and one restaurant, a single permanent thread for all their orders | the customer has a paid order with that restaurant that is not ended; otherwise the thread is read-only |
+| `CUSTOMER_VENDOR` | one customer and one restaurant, a single permanent thread for all their orders | the customer has a paid order with that restaurant that is not ended, or an open table booking (from the request until the visit ends); otherwise the thread is read-only |
 | `VENDOR_RIDER` | the restaurant and the rider of the order | a rider has accepted (is assigned to) the delivery |
 | `CUSTOMER_RIDER` | the customer and the rider of the order | the rider has picked the order up from the restaurant (before that the chat exists but is read-only: `409 CHAT_BEFORE_PICKUP`, "You can chat with the rider once the order has been picked up from the restaurant.") |
 | `SUPPORT` | one customer, restaurant or rider and Amansi Support | always, independent of any order |
 
 - A conversation has exactly two parties. A party is `CUSTOMER` (customer id), `VENDOR` (business id, shared by all the staff of the business), `RIDER` (driver id) or `SUPPORT` (one fixed id for all Amansi staff).
 - The customer and restaurant share one thread (`order_id` is empty) however many orders they have. Each message stores the order it was sent for (`order_id`, `order_reference`), so clients draw an "Order AMS-123" divider when the order changes. The thread is never suspended; whether it can be written to is computed on each call from the running orders between the two parties, and clients are told when the last one ends. A customer opens it from the restaurant page with `POST /conversations/restaurants {businessId}`; without a thread and without a running order the answer is `409 CHAT_NO_ORDER` ("Place an order to chat with this restaurant."). Rider chats stay per order.
+- The next open booking of the two parties is shown at the top of their thread (day, guests, table numbers once accepted). When the restaurant moves an accepted booking to another table, the thread gets a `TABLE_CHANGED` line with the new numbers, then the restaurant's optional word as a normal message (V119). Rules: `docs/superpowers/specs/2026-12-31-table-bookings-design.md`.
 - Order conversations are created on demand: when a participant lists their chats (every active order gets its chats, a rider chat only once a rider is assigned) or opens one with `POST /conversations/orders`. Creation is idempotent (unique per order, kind and pair).
 - Every person always has one `SUPPORT` conversation, created on first listing, always first in the list, shown with the Amansi logo.
 - Nothing about who the parties are comes from the request. The caller is the authenticated account (the business comes from the staff member's tenant context); the order, its customer, restaurant and assigned rider are read server-side. An unknown conversation and a conversation of someone else both answer `404`.
@@ -97,6 +98,7 @@ No phone number, address or other personal data is part of a chat response.
 | `POST /ws-ticket` | single-use WebSocket ticket |
 | `GET /conversations` | the chat list, support first, with unread counts and state |
 | `POST /conversations/orders` | open (or create) the chat of an order with `VENDOR`, `RIDER` or `CUSTOMER` (with the restaurant it returns the permanent thread) |
+| `POST /conversations/bookings` | the customer or the restaurant of an open booking opens their permanent thread, `{bookingId}`; refused for a booking the restaurant added itself |
 | `POST /conversations/restaurants` | a customer opens the thread with a restaurant from its page |
 | `DELETE /conversations/{id}` | delete the conversation from my list (soft, per party) |
 | `GET /conversations/{id}` | one conversation |

@@ -55,6 +55,7 @@ public record PromotionResponse(
     @Nullable Set<DayOfWeek> activeDays,
     @Nullable LocalTime activeFrom,
     @Nullable LocalTime activeUntil,
+    @Nullable UUID feastId,
     long uses,
     long amountGiven,
     @Nullable Long sales,
@@ -80,7 +81,7 @@ public record PromotionResponse(
             details.totalUsageLimit(), details.totalBudget(), details.window().from(), details.window().until(), details.priority(),
             promotion.status(), promotion.lifecycle().rejectionReason(), promotion.lifecycle().isPausedByPlatform(),
             promotion.lifecycle().pauseReason(), details.occasion(), details.selection().kind(), details.selection().itemIds(),
-            hours == null ? null : hours.days(), hours == null ? null : hours.from(), hours == null ? null : hours.until(),
+            hours == null ? null : hours.days(), hours == null ? null : hours.from(), hours == null ? null : hours.until(), details.feastId(),
             results.uses(), results.amountGiven(), results.sales(), results.newCustomers(), promotion.createdAt());
     }
 }

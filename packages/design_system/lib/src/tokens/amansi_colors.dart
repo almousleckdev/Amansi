@@ -9,6 +9,7 @@ class AmansiColors {
   static const Color surfaceMuted = Color(0xFFF4F4F5);
   static const Color textPrimary = Color(0xFF18181B);
   static const Color textMuted = Color(0xFF71717A);
+  static const Color hint = Color(0xFFCCCCCC);
   static const Color shimmerBase = Color(0xFFE4E4E7);
   static const Color shimmerHighlight = Color(0xFFF4F4F5);
   static const Color accent = Color(0xFFFACC15);

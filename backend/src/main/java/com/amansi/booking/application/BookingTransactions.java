@@ -2,6 +2,7 @@ package com.amansi.booking.application;
 
 import com.amansi.booking.domain.Booking;
 import com.amansi.booking.domain.BookingRepository;
+import com.amansi.booking.domain.BookingTableRepository;
 import com.amansi.booking.domain.BookingSlot;
 import com.amansi.customeridentity.application.CustomerScoped;
 import com.amansi.platform.api.ConflictException;
@@ -15,6 +16,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -23,12 +27,14 @@ import java.util.function.Consumer;
 public class BookingTransactions {
 
     private final BookingRepository repository;
+    private final BookingTableRepository tables;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    public BookingTransactions(BookingRepository repository, ApplicationEventPublisher events, Clock clock) {
+    public BookingTransactions(BookingRepository repository, BookingTableRepository tables, ApplicationEventPublisher events, Clock clock) {
         this.events = events;
         this.repository = repository;
+        this.tables = tables;
         this.clock = clock;
     }
 
@@ -122,6 +128,18 @@ public class BookingTransactions {
         events.publishEvent(new BookingConfirmedByCustomer(
             booking.businessId(), booking.locationName(), booking.startsAt(), booking.partySize()));
         return booking;
+    }
+
+    @Transactional(readOnly = true)
+    @CustomerScoped
+    public Map<UUID, List<UUID>> tablesOf(Collection<UUID> bookingIds) {
+        return tables.tablesOf(bookingIds);
+    }
+
+    @Transactional(readOnly = true)
+    @CustomerScoped
+    public Map<UUID, Instant> tableMovesOf(Collection<UUID> bookingIds) {
+        return tables.movesOf(bookingIds);
     }
 
     private static ConflictException alreadyBooked() {

@@ -15,6 +15,7 @@ void main() {
 
     expect((base + extra).amountMinorUnits, 2500);
     expect((base * 3).amountMinorUnits, 6000);
+    expect((base - extra).amountMinorUnits, 1500);
   });
 
   test('refuses to add amounts of different currencies', () {

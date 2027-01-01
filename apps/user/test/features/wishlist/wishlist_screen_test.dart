@@ -1,3 +1,4 @@
+import 'package:user_app/features/remembered/presentation/remembered_restaurant_tile.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -112,7 +113,7 @@ void main() {
     repository.entries = [wishlistEntry(), wishlistEntry(businessId: 'b-2', name: 'Le Jardin')];
     final l10n = await pump(tester);
 
-    await tester.tap(find.byKey(WishlistTile.removeKey).first);
+    await tester.tap(find.byKey(RememberedRestaurantTile.removeKey).first);
     await tester.pumpAndSettle();
 
     expect(find.text('Chez Awa'), findsNothing);
@@ -126,7 +127,7 @@ void main() {
     repository.removeFailure = const ApiException(kind: ApiErrorKind.network);
     await pump(tester);
 
-    await tester.tap(find.byKey(WishlistTile.removeKey));
+    await tester.tap(find.byKey(RememberedRestaurantTile.removeKey));
     await tester.pumpAndSettle();
 
     expect(find.text('Chez Awa'), findsOneWidget);

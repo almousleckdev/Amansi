@@ -1,37 +1,33 @@
 import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
-import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import '../../../../core/providers/network_providers.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../restaurant/data/restaurant_menu_dto.dart';
 import '../../application/booking_draft.dart';
 import '../booking_error_message.dart';
-import '../providers/booking_providers.dart';
 import '../widgets/booking_dishes_section.dart';
 import '../widgets/booking_field_tag.dart';
-import '../widgets/booking_guests_section.dart';
-import '../widgets/booking_restaurant_card.dart';
 import '../widgets/booking_occasion_section.dart';
 import '../../../../core/widgets/bottom_action_bar.dart';
-import '../widgets/booking_when_section.dart';
-import '../widgets/dish_picker_sheet.dart';
+import '../../application/dish_selection.dart';
+import '../widgets/booking_moment_picker.dart';
+import 'booking_dishes_screen.dart';
 
 class BookingFormScreen extends ConsumerStatefulWidget {
   const BookingFormScreen({
     super.key,
     required this.locationId,
     required this.menu,
-    required this.initialPhone,
+    required this.draft,
     this.existing,
   });
 
   final String locationId;
   final RestaurantMenuDto menu;
-  final String initialPhone;
+  final BookingDraft draft;
   final BookingDto? existing;
 
   @override
@@ -39,9 +35,8 @@ class BookingFormScreen extends ConsumerStatefulWidget {
 }
 
 class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
-  late final BookingDraft _draft = widget.existing == null
-      ? BookingDraft(contactPhone: widget.initialPhone)
-      : BookingDraft.fromBooking(widget.existing!);
+  late final BookingDraft _draft = widget.draft;
+  late bool _choosingMoment = !_draft.hasAvailableSlot;
   late final TextEditingController _phone = TextEditingController(text: _draft.contactPhone);
   late final TextEditingController _note = TextEditingController(text: _draft.note);
   bool _sending = false;
@@ -62,57 +57,18 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
     super.dispose();
   }
 
-  DateTime get _today {
-    final now = operatingTime(DateTime.now());
-    return DateTime(now.year, now.month, now.day);
-  }
-
   void _edit(VoidCallback change) => setState(() {
     change();
     _errorMessage = null;
   });
 
-  SlotsQuery? get _slotsQuery {
-    final day = _draft.date;
-    if (day == null) return null;
-    return (
-      locationId: widget.locationId,
-      day: day,
-      partySize: _draft.partySize,
-      excludingBookingId: widget.existing?.id,
+  Future<void> _chooseDishes() async {
+    final chosen = await Navigator.of(context).push<DishSelection>(
+      MaterialPageRoute<DishSelection>(
+        builder: (_) => BookingDishesScreen(menu: widget.menu, selection: _draft.dishes),
+      ),
     );
-  }
-
-  void _settleSlotCheck(AsyncValue<List<SlotDto>> slots) {
-    if (!_draft.slotNeedsCheck) return;
-    slots.whenOrNull(
-      data: (offered) => _afterFrame(() => _draft.confirmSlotAgainst(offered)),
-      error: (_, _) => _afterFrame(_draft.skipSlotCheck),
-    );
-  }
-
-  void _afterFrame(VoidCallback change) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _draft.slotNeedsCheck) setState(change);
-    });
-  }
-
-  void _changeGuests(int guests) => _edit(() => _draft.changePartySize(guests));
-
-  Future<void> _pickDate() async {
-    final picked = await showAmansiDatePicker(
-      context: context,
-      initialDate: _draft.date ?? _today,
-      firstDate: _today,
-      lastDate: _today.add(const Duration(days: BookingDraft.maxDaysAhead)),
-      doneLabel: AppLocalizations.of(context).bookingDoneAction,
-    );
-    if (picked != null) _edit(() => _draft.changeDate(picked));
-  }
-
-  Future<void> _addDish() async {
-    final dish = await pickBookingDish(context, widget.menu, AppLocalizations.of(context).bookingAddDishAction);
-    if (dish != null && mounted) _edit(() => _draft.addDish(dish));
+    if (chosen != null && mounted) _edit(() => _draft.dishes = chosen);
   }
 
   Future<void> _submit() async {
@@ -143,132 +99,91 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
     }
   }
 
-  String? _summary(String localeName, AppLocalizations l10n) {
-    final day = _draft.date;
-    final slot = _draft.slot;
-    if (!_draft.isReady || day == null || slot == null) return null;
-    return [
-      DateFormat.MMMEd(localeName).format(day),
-      formatOperatingTime(slot.startsAt),
-      BookingStrings.of(context).guests(_draft.partySize),
-    ].join(' · ');
-  }
-
   String? _missing(AppLocalizations l10n) {
-    if (_draft.date == null) return l10n.bookingMissingDate;
     if (_draft.slotNeedsCheck) return l10n.bookingCheckingAvailability;
     if (!_draft.hasAvailableSlot) return l10n.bookingMissingTime;
     if (!isValidLocalPhoneDigits(_draft.contactPhone)) return l10n.bookingMissingPhone;
     return null;
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final localeName = Localizations.localeOf(context).languageCode;
-    final slotsQuery = _slotsQuery;
-    if (slotsQuery != null && _draft.slotNeedsCheck) {
-      _settleSlotCheck(ref.watch(bookingSlotsProvider(slotsQuery)));
+  Widget _moment(AppLocalizations l10n) {
+    final slot = _draft.slot;
+    if (_choosingMoment || slot == null) {
+      return BookingMomentPicker(
+        locationId: widget.locationId,
+        draft: _draft,
+        excludingBookingId: widget.existing?.id,
+        onChanged: () => _edit(() {}),
+        onSlotChosen: () => setState(() => _choosingMoment = false),
+      );
     }
-    return Scaffold(
-      backgroundColor: AmansiColors.surface,
-      appBar: AmansiAppBar(title: _editing ? l10n.editBookingTitle : l10n.newBookingTitle),
-      body: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(AmansiSpacing.m),
-              children: [
-                if (_editing && widget.existing!.status == BookingStatus.accepted) ...[
-                  _EditNotice(message: l10n.bookingEditNotice),
-                  const SizedBox(height: AmansiSpacing.m),
-                ],
-                BookingRestaurantCard(location: widget.menu.location),
-                const SizedBox(height: AmansiSpacing.m),
-                BookingGuestsSection(partySize: _draft.partySize, onChanged: _changeGuests),
-                const SizedBox(height: AmansiSpacing.m),
-                BookingWhenSection(
-                  locationId: widget.locationId,
-                  draft: _draft,
-                  excludingBookingId: widget.existing?.id,
-                  onPickDate: _pickDate,
-                  onChooseSlot: (slot) => _edit(() => _draft.chooseSlot(slot)),
-                ),
-                const SizedBox(height: AmansiSpacing.m),
-                BookingOccasionSection(
-                  occasion: _draft.occasion,
-                  onChanged: (occasion) => _edit(() => _draft.occasion = occasion),
-                ),
-                const SizedBox(height: AmansiSpacing.m),
-                BookingDishesSection(
-                  dishes: _draft.dishes,
-                  onAdd: _addDish,
-                  onRemove: (index) => _edit(() => _draft.removeDish(index)),
-                ),
-                const SizedBox(height: AmansiSpacing.m),
-                AmansiSectionCard(
-                  title: l10n.bookingNoteLabel,
-                  trailing: const BookingFieldTag(isRequired: false),
-                  child: AmansiTextField(
-                    controller: _note,
-                    hintText: l10n.bookingNoteHint,
-                    dense: true,
-                    minLines: 2,
-                    maxLines: 4,
-                    maxLength: BookingDraft.maxNoteLength,
-                    onChanged: (value) => _edit(() => _draft.note = value),
-                  ),
-                ),
-                const SizedBox(height: AmansiSpacing.m),
-                AmansiSectionCard(
-                  title: l10n.bookingPhoneLabel,
-                  trailing: const BookingFieldTag(isRequired: true),
-                  child: PhoneNumberField(
-                    controller: _phone,
-                    placeholder: l10n.bookingPhoneHint,
-                    showCountryCode: false,
-                  ),
-                ),
-                const SizedBox(height: AmansiSpacing.m),
-              ],
-            ),
-          ),
-          BottomActionBar(
-            actionLabel: _editing ? l10n.bookingSaveChangesAction : l10n.bookingSendAction,
-            loading: _sending,
-            onPressed: _draft.isReady ? _submit : null,
-            summary: _summary(localeName, l10n),
-            hint: _missing(l10n),
-            errorText: _errorMessage,
-          ),
-        ],
+    return AmansiSectionCard(
+      child: BookingMomentRow(
+        startsAt: slot.startsAt,
+        details: [BookingStrings.of(context).guests(_draft.partySize), widget.menu.location.businessDisplayName],
+        trailing: AmansiTextButton(
+          label: l10n.bookingChangeAction,
+          onPressed: () => setState(() => _choosingMoment = true),
+        ),
       ),
     );
   }
-}
-
-class _EditNotice extends StatelessWidget {
-  const _EditNotice({required this.message});
-
-  final String message;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AmansiSpacing.m),
-      decoration: BoxDecoration(
-        color: AmansiColors.primary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      backgroundColor: AmansiColors.surfaceMuted,
+      appBar: AmansiAppBar(title: _editing ? l10n.editBookingTitle : l10n.bookingFormTitle),
+      body: ListView(
+        padding: const EdgeInsets.all(AmansiSpacing.m),
         children: [
-          const AmansiIcon(AmansiIcons.info, color: AmansiColors.primary, size: 20),
-          const SizedBox(width: AmansiSpacing.s),
-          Expanded(
-            child: Text(message, style: const TextStyle(color: AmansiColors.primary, fontSize: 13)),
+          if (_editing && widget.existing!.status == BookingStatus.accepted)
+            AmansiNote(
+              icon: AmansiIcons.info,
+              message: l10n.bookingEditNotice,
+              margin: const EdgeInsets.only(bottom: AmansiSpacing.m),
+            ),
+          _moment(l10n),
+          const SizedBox(height: AmansiSpacing.m),
+          BookingOccasionSection(
+            occasion: _draft.occasion,
+            onChanged: (occasion) => _edit(() => _draft.occasion = occasion),
+          ),
+          const SizedBox(height: AmansiSpacing.m),
+          BookingDishesSection(
+            dishes: _draft.dishes,
+            onAdd: _chooseDishes,
+            onRemove: (index) => _edit(() => _draft.dishes.removeAt(index)),
+          ),
+          const SizedBox(height: AmansiSpacing.m),
+          AmansiSectionCard(
+            title: l10n.bookingNoteLabel,
+            trailing: const BookingFieldTag(isRequired: false),
+            child: AmansiTextField(
+              controller: _note,
+              hintText: l10n.bookingNoteHint,
+              dense: true,
+              minLines: 2,
+              maxLines: 4,
+              maxLength: BookingDraft.maxNoteLength,
+              onChanged: (value) => _edit(() => _draft.note = value),
+            ),
+          ),
+          const SizedBox(height: AmansiSpacing.m),
+          AmansiSectionCard(
+            title: l10n.bookingPhoneLabel,
+            trailing: const BookingFieldTag(isRequired: true),
+            child: PhoneNumberField(controller: _phone, placeholder: l10n.bookingPhoneHint, showCountryCode: false),
           ),
         ],
+      ),
+      bottomNavigationBar: BottomActionBar(
+        actionLabel: _editing ? l10n.bookingSaveChangesAction : l10n.bookingSendAction,
+        loading: _sending,
+        onPressed: _draft.isReady ? _submit : null,
+        hint: _missing(l10n),
+        errorText: _errorMessage,
       ),
     );
   }

@@ -12,7 +12,7 @@ class StompTopicConnection implements TopicConnection {
   StompTopicConnection({
     required this.tickets,
     required this.serverUrl,
-    required this.topic,
+    this.topic,
     this.backoff = const RealtimeBackoff(),
   });
 
@@ -21,7 +21,7 @@ class StompTopicConnection implements TopicConnection {
 
   final RealtimeTicketSource tickets;
   final String serverUrl;
-  final String topic;
+  final String? topic;
   final RealtimeBackoff backoff;
 
   final _frames = StreamController<String>.broadcast();
@@ -59,6 +59,11 @@ class StompTopicConnection implements TopicConnection {
     _setConnected(false);
   }
 
+  @override
+  void send(String destination) {
+    if (_connected) _client?.send(destination: destination, body: '');
+  }
+
   Future<void> _connect() async {
     _connecting = true;
     try {
@@ -79,7 +84,7 @@ class StompTopicConnection implements TopicConnection {
           onConnect: (_) {
             _attempt = 0;
             _connecting = false;
-            client.subscribe(destination: topic, callback: _onFrame);
+            client.subscribe(destination: topic ?? ticket.partyTopic!, callback: _onFrame);
             _setConnected(true);
           },
           onStompError: (_) => _lost(client),

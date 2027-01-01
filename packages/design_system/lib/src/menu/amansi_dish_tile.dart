@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../adaptive/amansi_tappable.dart';
-import '../cards/amansi_image_tile.dart';
+import '../cards/amansi_tagged_image.dart';
 import '../cards/amansi_price.dart';
 import '../icons/amansi_icons.dart';
 import '../tokens/amansi_colors.dart';
@@ -14,6 +14,8 @@ class AmansiDishTile extends StatelessWidget {
     required this.symbol,
     required this.action,
     required this.onTap,
+    this.formerAmount,
+    this.tag,
     this.imageUrl,
     this.note,
     this.noteColor = AmansiColors.textMuted,
@@ -27,6 +29,8 @@ class AmansiDishTile extends StatelessWidget {
   final String name;
   final String amount;
   final String symbol;
+  final String? formerAmount;
+  final String? tag;
   final Widget action;
   final VoidCallback? onTap;
   final String? imageUrl;
@@ -45,8 +49,9 @@ class AmansiDishTile extends StatelessWidget {
         children: [
           Opacity(
             opacity: imageOpacity,
-            child: AmansiImageTile(
+            child: AmansiTaggedImage(
               url: imageUrl,
+              tag: tag,
               size: imageSize,
               placeholder: AmansiIcons.restaurant,
               borderRadius: _imageRadius,
@@ -86,7 +91,7 @@ class AmansiDishTile extends StatelessWidget {
                       alignment: MainAxisAlignment.spaceBetween,
                       overflowSpacing: AmansiSpacing.xs,
                       children: [
-                        AmansiPrice(amount: amount, symbol: symbol),
+                        AmansiPrice(amount: amount, symbol: symbol, formerAmount: formerAmount),
                         FittedBox(fit: BoxFit.scaleDown, child: action),
                       ],
                     ),

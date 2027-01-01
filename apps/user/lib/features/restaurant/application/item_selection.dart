@@ -58,5 +58,9 @@ class ItemSelection {
       .where((option) => isSelected(option.id))
       .fold(product.price, (sum, option) => sum + option.priceDelta);
 
-  MoneyDto get total => unitPrice * _quantity;
+  MoneyDto get currentUnitPrice => unitPrice - _saving;
+
+  MoneyDto get total => unitPrice * _quantity - _saving;
+
+  MoneyDto get _saving => product.price - product.currentPrice;
 }

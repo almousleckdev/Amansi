@@ -110,15 +110,16 @@ Every line is an in-app notification and a push. The lock screen never shows a n
 | Order cancelled because nobody answered | Rider assigned, at the restaurant, order picked up, rider arrived | Earning added, tip received |
 | Rider found, at the restaurant, order collected, order delivered | Rider gave the order up, another is being looked for | Withdrawal paid or refused |
 | Rider gave the order up, no rider found | Refund sent | Application accepted or refused |
-| Booking asked, changed or cancelled by the customer, or still waiting after one hour; confirmed by the customer, morning summary, one hour before, attendance to record | Booking accepted, declined, cancelled by the restaurant, or closed without an answer; your table tomorrow | Account suspended, reactivated, deactivated |
+| Booking asked, changed or cancelled by the customer, or still waiting after one hour; confirmed by the customer, morning summary, one hour before, attendance to record | Booking accepted, declined, cancelled by the restaurant, or closed without an answer; given another table (`BOOKING_TABLE_CHANGED`); your table tomorrow | Account suspended, reactivated, deactivated |
 | New review | Reply to a review | Help request dealt with |
 | Subscription due soon, due, unpaid, paid | Invitation unlocked, joined, rewarded | Set offline |
-| Application accepted or refused; restaurant suspended, reactivated, deactivated | Account blocked, unblocked | |
+| Application accepted or refused; restaurant suspended, reactivated, deactivated | Account blocked, unblocked; a promotion or a new restaurant near you | |
 | Promotion or coupon paused by Naddina, with the reason (`OFFER_PAUSED`) | | |
 | New message | New message, missed call | New message, missed call |
 
 - Restaurant deliveries: `RestaurantDeliveryNotificationRecorder`. Account and offers: `RestaurantAccountNotificationRecorder`.
 - Subscription: `SubscriptionReminderJob` tells a restaurant once, `amansi.subscription.reminder-days` (3, confirmed 2026-12-30) before the due date, and once when the payment is due. `V102` remembers which due date was announced, so two servers never remind twice. A suspended restaurant is not reminded.
+- Promotions and openings (V118): `NewsJob` looks every 30 seconds (`amansi.news.scan-interval`) at the next 100 customers, each at most once an hour, and publishes `RestaurantNews`; `CustomerNotificationRecorder` writes `PROMOTION_NEARBY` or `RESTAURANT_OPENED_NEARBY`. At most two promotions and one opening in seven days, one a day, from 9:00 to 20:00 in Mali. The lock screen names no restaurant. A tap opens the restaurant. The switch is `GET` and `PUT /api/v1/customer/restaurant-news`.
 - A message to a restaurant also reaches its phone when the web panel is open, because the panel being open does not mean that anybody is looking at it.
 - Deliberately not sent: "the rider is at the customer's door" to the restaurant; a rider's own rating, which the rider app does not show.
 - A blocked customer and a suspended rider are signed out by the server, but their phone still receives that last alert.

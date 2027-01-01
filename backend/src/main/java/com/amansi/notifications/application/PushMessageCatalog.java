@@ -37,6 +37,10 @@ class PushMessageCatalog {
         if (bookingId != null) {
             data.put("bookingId", bookingId);
         }
+        var locationId = notification.params().get("locationId");
+        if (locationId != null) {
+            data.put("locationId", locationId);
+        }
         var lockedDeliveryId = notification.params().get("deliveryId");
         if (notification.type() == NotificationType.DELIVERY_CODE_LOCKED && lockedDeliveryId != null) {
             data.put("path", "/deliveries?delivery=" + lockedDeliveryId);
@@ -141,6 +145,9 @@ class PushMessageCatalog {
             case BOOKING_UNANSWERED -> text(
                 "Réservation sans réponse", "Le restaurant n'a pas répondu à temps. Choisissez une autre heure.",
                 "No answer to your booking", "The restaurant did not answer in time. Please choose another time.");
+            case BOOKING_TABLE_CHANGED -> text(
+                "Votre table a changé", "Le restaurant vous a donné une autre table.",
+                "Your table changed", "The restaurant gave you another table.");
             case BOOKING_TOMORROW -> text(
                 "Votre table demain", "Dites au restaurant si vous venez.",
                 "Your table tomorrow", "Tell the restaurant whether you are coming.");
@@ -207,6 +214,12 @@ class PushMessageCatalog {
             case REFERRAL_REWARDED -> text(
                 "Réduction gagnée", "Vous avez gagné une réduction grâce à une invitation. Ouvrez l'application pour la voir.",
                 "Discount earned", "You earned a discount through an invitation. Open the app to see it.");
+            case PROMOTION_NEARBY -> text(
+                "Promotion près de vous", "Un restaurant qui livre chez vous fait une promotion.",
+                "Offer near you", "A restaurant that delivers to you has an offer.");
+            case RESTAURANT_OPENED_NEARBY -> text(
+                "Nouveau restaurant", "Un nouveau restaurant livre chez vous.",
+                "New restaurant", "A new restaurant delivers to you.");
             case MISSED_CALL -> text(
                 "Appel manqué", "Touchez pour rappeler.",
                 "Missed call", "Tap to call back.");

@@ -1,3 +1,4 @@
+import 'package:user_app/features/remembered/presentation/remembered_restaurant_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,7 +66,7 @@ void main() {
     repository.entries = [footprintEntry(), footprintEntry(businessId: 'b-2', name: 'Le Jardin')];
     await pump(tester);
 
-    await tester.tap(find.byKey(FootprintTile.removeKey).first);
+    await tester.tap(find.byKey(RememberedRestaurantTile.removeKey).first);
     await tester.pumpAndSettle();
 
     expect(repository.calls, contains('remove:business-1'));

@@ -25,7 +25,9 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
 
   void _refresh() {
     ref.invalidate(currentDeliveryProvider);
-    ref.invalidate(historyListProvider);
+    for (final outcome in HistoryOutcome.values) {
+      ref.invalidate(historyListProvider(outcome));
+    }
   }
 
   @override

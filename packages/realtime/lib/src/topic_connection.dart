@@ -8,4 +8,6 @@ abstract interface class TopicConnection {
   Future<void> start();
 
   Future<void> stop();
+
+  void send(String destination);
 }

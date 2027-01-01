@@ -4,11 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/chat_api_exception.dart';
 import '../models/chat_counterpart.dart';
+import '../models/chat_role.dart';
 import '../state/chat_clock_provider.dart';
 import '../state/chat_self_avatar_url_provider.dart';
 import '../state/chat_self_role_provider.dart';
 import '../state/conversation_controller.dart';
 import '../strings/chat_strings.dart';
+import 'chat_booking_card.dart';
 import 'chat_call_button.dart';
 import 'chat_composer.dart';
 import 'chat_conversation_header.dart';
@@ -46,6 +48,7 @@ class ChatConversationScreen extends ConsumerWidget {
         error: (_, _) => ChatErrorView(onRetry: () => ref.invalidate(provider)),
         data: (state) => Column(
           children: [
+            if (state.conversation.booking case final booking?) ChatBookingCard(booking: booking),
             Expanded(
               child: ChatMessageList(
                 state: state,
@@ -66,6 +69,9 @@ class ChatConversationScreen extends ConsumerWidget {
                 onImage: controller.sendImage,
                 onVoice: controller.sendVoice,
                 onTyping: controller.typing,
+                quickReplies: state.conversation.booking != null && ref.watch(chatSelfRoleProvider) == ChatRole.vendor
+                    ? strings.bookingReplies
+                    : const [],
               )
             else
               ChatNoticeBanner(text: _notice(strings, state.conversation.blockedCode)),

@@ -1,3 +1,4 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,7 +8,9 @@ import 'package:user_app/features/promotions/data/active_promotion_dto.dart';
 import 'package:user_app/features/promotions/data/coupon_offer_dto.dart';
 import 'package:user_app/features/promotions/data/location_offers_dto.dart';
 import 'package:user_app/features/promotions/presentation/widgets/promotion_banners.dart';
+import 'package:user_app/features/promotions/presentation/promotion_label.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
+import 'package:user_app/l10n/generated/app_localizations_en.dart';
 
 import 'support/fake_promotions_repository.dart';
 
@@ -47,9 +50,9 @@ void main() {
       tester,
       promotions: [
         buildPromotion(id: 'a', value: 1500),
-        buildPromotion(id: 'b', kind: 'FIXED', value: 1000, minimumOrder: 8000),
+        buildPromotion(id: 'b', kind: DiscountKind.fixed, value: 1000, minimumOrder: 8000),
         buildPromotion(id: 'c', target: 'DELIVERY_FEE', value: 10000),
-        buildPromotion(id: 'd', target: 'DELIVERY_FEE', kind: 'FIXED', value: 500, newCustomersOnly: true),
+        buildPromotion(id: 'd', target: 'DELIVERY_FEE', kind: DiscountKind.fixed, value: 500, newCustomersOnly: true),
       ],
     );
 
@@ -84,7 +87,7 @@ void main() {
     await tester.tap(find.descendant(of: find.byKey(const Key('coupon-AWA10')), matching: find.text('Use')));
     await tester.pump();
 
-    expect(container.read(checkoutCouponProvider), 'AWA10');
+    expect(container.read(couponChoiceProvider), 'AWA10');
     expect(find.text('Code AWA10 will be applied to your order.'), findsOneWidget);
     await tester.pumpAndSettle(const Duration(seconds: 5));
   });
@@ -94,5 +97,34 @@ void main() {
 
     expect(find.byKey(const Key('promotion-p-1')), findsNothing);
     expect(find.text('Codes promo'), findsNothing);
+  });
+
+  test('reads the promotions on dishes, and an answer without them', () {
+    final json = {
+      'locationId': 'loc-1',
+      'promotions': <Object>[],
+      'coupons': <Object>[],
+      'dishPromotions': [
+        {
+          'id': 'd-1',
+          'name': 'Heures creuses',
+          'kind': 'PERCENTAGE',
+          'value': 2000,
+          'newCustomersOnly': false,
+          'validUntil': '2027-01-16T00:00:00Z',
+          'activeDays': ['TUESDAY', 'MONDAY'],
+          'activeFrom': '15:00:00',
+          'activeUntil': '18:00:00',
+          'runsNow': false,
+        },
+      ],
+    };
+
+    final offers = LocationOffersDto.fromJson(json);
+    final line = describeDishPromotion(AppLocalizationsEn(), offers.dishPromotions.single, 'en');
+
+    expect(line, '-20% on some dishes, Mon Tue, from 15:00 to 18:00, until January 15');
+    expect(offerChips(AppLocalizationsEn(), offers, 'en'), isEmpty);
+    expect(LocationOffersDto.fromJson({...json}..remove('dishPromotions')).isEmpty, isTrue);
   });
 }

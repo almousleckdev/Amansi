@@ -175,7 +175,7 @@ void main() {
 
   testWidgets('a table with bookings cannot be stopped, a free one can', (tester) async {
     await openRow(tester, 'Mes tables');
-    await tap(tester, find.bySemanticsLabel('Table 1, 4 places · Terrasse'));
+    await tap(tester, find.bySemanticsLabel('Table 1, 4 places, Terrasse'));
     app.bookingSetup.failure = const ApiException(kind: ApiErrorKind.conflict, code: 'TABLE_HAS_BOOKINGS');
     await tester.tap(find.text('Ne plus utiliser cette table'));
     await tester.pump();

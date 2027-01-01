@@ -21,7 +21,9 @@ import '../../features/orders/presentation/providers/order_tracking_provider.dar
 import '../../features/orders/presentation/screens/order_tracking_screen.dart';
 import '../../features/referrals/presentation/providers/invitation_overview_controller.dart';
 import '../../features/referrals/presentation/providers/referral_rewards_provider.dart';
+import '../../features/promotions/presentation/providers/customer_coupons_provider.dart';
 import '../../features/referrals/presentation/screens/invite_friends_screen.dart';
+import '../../features/restaurant/presentation/open_restaurant.dart';
 import 'customer_push_types.dart';
 
 class CustomerPushReactions {
@@ -52,6 +54,7 @@ class CustomerPushReactions {
     ref.invalidate(orderHistoryProvider);
     ref.invalidate(invitationOverviewProvider);
     ref.invalidate(referralRewardsProvider);
+    ref.invalidate(customerCouponsProvider);
     ref.invalidate(chatUnreadProvider);
     if (ref.exists(chatListProvider)) ref.read(chatListProvider.notifier).refresh();
   }
@@ -84,6 +87,10 @@ class CustomerPushReactions {
     final bookingId = push.bookingId;
     if (bookingId != null) {
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BookingScreen(bookingId: bookingId)));
+      return;
+    }
+    if (push.data['locationId'] case final String locationId) {
+      unawaited(openRestaurant(context, locationId));
       return;
     }
     if (push.type.startsWith('REFERRAL_')) {

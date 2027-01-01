@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:amansi_design_system/amansi_design_system.dart';
-import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,12 +33,9 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
   EarningsSummaryDto? _latest;
 
   Future<void> _loadMore() async {
-    try {
-      await ref.read(transactionListProvider.notifier).loadMore();
-    } on ApiException {
-      if (mounted) {
-        showAmansiMessage(context, AppLocalizations.of(context).loadMoreFailed, tone: AmansiMessageTone.error);
-      }
+    final loaded = await ref.read(transactionListProvider.notifier).loadMore();
+    if (!loaded && mounted) {
+      showAmansiMessage(context, AppLocalizations.of(context).loadMoreFailed, tone: AmansiMessageTone.error);
     }
   }
 

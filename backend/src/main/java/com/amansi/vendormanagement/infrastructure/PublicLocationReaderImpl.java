@@ -1,5 +1,7 @@
 package com.amansi.vendormanagement.infrastructure;
 
+import java.time.Instant;
+import java.sql.Timestamp;
 import com.amansi.sharedkernel.BusinessType;
 import com.amansi.sharedkernel.GeoPoint;
 import com.amansi.sharedkernel.Page;
@@ -43,7 +45,7 @@ class PublicLocationReaderImpl implements PublicLocationReader {
     private static final String SELECT = """
         select l.id, l.business_id, l.name, l.address, l.city, l.province, l.latitude, l.longitude, l.status,
                l.booking_capacity_per_slot, b.display_name, b.business_phone_number, b.logo_url, b.cover_image_url, b.business_type,
-               b.status as business_status, %s as distance_meters
+               b.status as business_status, b.approved_at, %s as distance_meters
         from vendormanagement.location l
         join vendormanagement.business b on b.id = l.business_id
         """;
@@ -61,6 +63,13 @@ class PublicLocationReaderImpl implements PublicLocationReader {
         """;
 
     private static final String WITHIN_RADIUS = "st_dwithin(l.geo_point, " + PIN + ", :radius)";
+
+    private static final String CATEGORIES_OF = """
+        select business_id, category_id
+        from vendormanagement.business_category
+        where business_id in (:businessIds)
+        order by business_id, is_primary desc, category_id
+        """;
 
     private static final String HOURS = """
         select location_id, day_of_week, opens_at, closes_at
@@ -98,6 +107,27 @@ class PublicLocationReaderImpl implements PublicLocationReader {
     }
 
     @Override
+    public List<PublicLocationSnapshot> findApprovedAfter(GeoPoint pin, int radiusMeters, Instant approvedAfter, int limit) {
+        var params = parametersFor(pin).addValue("radius", radiusMeters).addValue("limit", limit)
+            .addValue("approvedAfter", Timestamp.from(approvedAfter));
+        return snapshotsOf(jdbc.query(
+            selectFor(pin) + " where " + WITHIN_RADIUS + " and b.approved_at > :approvedAfter order by distance_meters, l.id limit :limit",
+            params, PublicLocationReaderImpl::mapRow));
+    }
+
+    @Override
+    public Map<UUID, List<UUID>> categoryIdsOf(Collection<UUID> businessIds) {
+        if (businessIds.isEmpty()) {
+            return Map.of();
+        }
+        var categories = new HashMap<UUID, List<UUID>>();
+        jdbc.query(CATEGORIES_OF, Map.of("businessIds", businessIds), (RowCallbackHandler) rs ->
+            categories.computeIfAbsent((UUID) rs.getObject("business_id"), id -> new ArrayList<>())
+                .add((UUID) rs.getObject("category_id")));
+        return categories;
+    }
+
+    @Override
     public List<PublicLocationSnapshot> findOfBusinesses(Collection<UUID> businessIds, @Nullable GeoPoint pin) {
         if (businessIds.isEmpty()) {
             return List.of();
@@ -132,6 +162,7 @@ class PublicLocationReaderImpl implements PublicLocationReader {
     private static LocationRow mapRow(ResultSet rs, int rowNum) throws SQLException {
         var rawDistance = rs.getDouble("distance_meters");
         Double distance = rs.wasNull() ? null : rawDistance;
+        var approvedAt = rs.getTimestamp("approved_at");
         return new LocationRow(
             (UUID) rs.getObject("id"),
             (UUID) rs.getObject("business_id"),
@@ -149,7 +180,8 @@ class PublicLocationReaderImpl implements PublicLocationReader {
             rs.getString("cover_image_url"),
             BusinessType.valueOf(rs.getString("business_type")),
             BusinessStatus.valueOf(rs.getString("business_status")),
-            distance);
+            distance,
+            approvedAt == null ? null : approvedAt.toInstant());
     }
 
     private List<PublicLocationSnapshot> snapshotsOf(List<LocationRow> rows) {
@@ -159,7 +191,7 @@ class PublicLocationReaderImpl implements PublicLocationReader {
                 row.id(), row.businessId(), row.name(), row.address(), row.city(), row.province(), row.latitude(),
                 row.longitude(), row.status(), row.bookingCapacityPerSlot(),
                 hours.get(row.id()), row.businessDisplayName(), row.businessPhoneNumber(), row.businessLogoUrl(), row.businessCoverImageUrl(), row.businessType(), row.businessStatus(),
-                row.distanceMeters()))
+                row.distanceMeters(), row.approvedAt()))
             .toList();
     }
 

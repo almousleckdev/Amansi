@@ -9,6 +9,7 @@ import '../strings/chat_strings.dart';
 import 'chat_call_entry.dart';
 import 'chat_day_separator.dart';
 import 'chat_message_bubble.dart';
+import 'chat_note_pill.dart';
 import 'chat_order_separator.dart';
 import 'chat_time_format.dart';
 import 'chat_unread_mark.dart';
@@ -114,18 +115,25 @@ class _ChatMessageListState extends State<ChatMessageList> {
     if (index == messages.length - 1) return true;
     final message = messages[index];
     final next = messages[index + 1];
-    return next.kind == ChatMessageKind.call ||
-        next.mine != message.mine ||
-        !ChatTimeFormat.sameDay(message.createdAt, next.createdAt);
+    return next.kind.isNote || next.mine != message.mine || !ChatTimeFormat.sameDay(message.createdAt, next.createdAt);
   }
 
-  Widget _entry(ChatMessage message, {required bool showAvatar}) => message.kind == ChatMessageKind.call
-      ? ChatCallEntry(key: ValueKey(message.clientMessageId), message: message, conversation: widget.state.conversation)
-      : ChatMessageBubble(
-          key: ValueKey(message.clientMessageId),
-          message: message,
-          sender: message.mine ? widget.self : widget.state.conversation.counterpart,
-          showAvatar: showAvatar,
-          onRetry: () => widget.onRetry(message.clientMessageId),
-        );
+  Widget _entry(ChatMessage message, {required bool showAvatar}) {
+    final key = ValueKey(message.clientMessageId);
+    return switch (message.kind) {
+      ChatMessageKind.call => ChatCallEntry(key: key, message: message, conversation: widget.state.conversation),
+      ChatMessageKind.tableChanged => ChatNotePill(
+        key: key,
+        icon: AmansiIcons.table,
+        label: ChatStrings.of(context).tableChanged(message),
+      ),
+      ChatMessageKind.text || ChatMessageKind.image || ChatMessageKind.voice => ChatMessageBubble(
+        key: key,
+        message: message,
+        sender: message.mine ? widget.self : widget.state.conversation.counterpart,
+        showAvatar: showAvatar,
+        onRetry: () => widget.onRetry(message.clientMessageId),
+      ),
+    };
+  }
 }

@@ -5,6 +5,7 @@ import type { DiscountKind } from "./discount-kind";
 import type { FundingParty } from "./funding-party";
 import type { PromotionAudience } from "./promotion-audience";
 import type { PromotionCoverage } from "./promotion-coverage";
+import type { PromotionOccasion } from "./promotion-occasion";
 import type { PromotionScope } from "./promotion-scope";
 
 export type Promotion = OfferTerms & PromotionCoverage & {
@@ -14,6 +15,8 @@ export type Promotion = OfferTerms & PromotionCoverage & {
   scope: PromotionScope;
   locationIds: string[];
   audience: PromotionAudience;
+  occasion: PromotionOccasion;
+  feastId: string | null;
   perCustomerLimit: number | null;
   totalUsageLimit: number | null;
   totalBudget: number | null;

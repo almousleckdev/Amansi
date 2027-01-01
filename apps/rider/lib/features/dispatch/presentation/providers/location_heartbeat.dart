@@ -1,3 +1,4 @@
+import 'package:amansi_external_links/amansi_external_links.dart';
 import 'dart:async';
 
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
@@ -8,7 +9,6 @@ import '../../../../core/location/geo_distance.dart';
 import '../../../../core/location/geo_position.dart';
 import '../../../../core/location/latest_fix_sender.dart';
 import '../../../../core/location/location_fix_filter.dart';
-import '../../../../core/location/location_permission_status.dart';
 import '../../../../core/location/tracking_mode.dart';
 import '../../../../core/providers/app_resume_provider.dart';
 import '../../../../core/providers/location_service_provider.dart';

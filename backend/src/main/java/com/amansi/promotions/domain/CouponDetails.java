@@ -25,6 +25,9 @@ public record CouponDetails(
         if (description != null && description.length() > 500) {
             throw new IllegalArgumentException("the description must be at most 500 characters");
         }
+        if (terms.isBundle()) {
+            throw new IllegalArgumentException("a coupon takes a percentage or an amount off");
+        }
         if (usageLimitTotal != null && usageLimitTotal <= 0 || usageLimitPerCustomer != null && usageLimitPerCustomer <= 0) {
             throw new IllegalArgumentException("a limit must be positive");
         }

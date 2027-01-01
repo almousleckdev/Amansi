@@ -109,7 +109,7 @@ export function PromotionsPage() {
                 {promotion.audience === "NEW_CUSTOMERS" ? ", new customers only" : ""}
               </p>
               {describeCoverage(promotion) ? (
-                <p className="text-xs text-muted-foreground">{describeCoverage(promotion)}. Change it in the restaurant app.</p>
+                <p className="text-xs text-muted-foreground">{describeCoverage(promotion)}</p>
               ) : null}
               <p className="text-xs text-muted-foreground">
                 {describeWindow(promotion.validFrom, promotion.validUntil)}{promotion.scope === "LOCATIONS" ? " · some locations" : ""}
@@ -130,7 +130,6 @@ export function PromotionsPage() {
                 pausedByPlatform={promotion.pausedByPlatform}
                 status={promotion.status}
                 canManage={can("PROMOTION_MANAGE")}
-                canEdit={describeCoverage(promotion) === null}
                 onAct={(action) => act.mutate({ id: promotion.id, action })}
                 onEdit={() => setEditing(promotion)}
               />

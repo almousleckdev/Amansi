@@ -190,6 +190,39 @@ class DishPromotionControllerIntegrationTests extends PostgresRedisIntegrationTe
     }
 
     @Test
+    void aFreeDishAndASetMenuShowTheirPriceArePublishedAndReachTheCustomerApp() throws Exception {
+        send(post(PROMOTIONS + "/preview"), owner, promotion("ONE_FREE", 1, "DISHES", rice, fish))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.example.price").value(13000))
+            .andExpect(jsonPath("$.example.discount").value(6500)).andExpect(jsonPath("$.example.customerPays").value(6500));
+        send(post(PROMOTIONS + "/preview"), owner, promotion("SET_PRICE", 6_000, "DISHES", rice, fish))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.example.price").value(7500))
+            .andExpect(jsonPath("$.example.customerPays").value(6000));
+
+        published(promotion("ONE_FREE", 1, "GROUPS", grills));
+        published(promotion("SET_PRICE", 6_000, "DISHES", rice, fish));
+
+        mockMvc.perform(get("/api/v1/customer/offers").param("locationIds", location.toString()).header("Authorization", customer))
+            .andExpect(jsonPath("$[0].dishPromotions", hasSize(2)))
+            .andExpect(jsonPath("$[0].dishPromotions[?(@.kind == 'SET_PRICE')].value").value(6000))
+            .andExpect(jsonPath("$[0].dishPromotions[?(@.kind == 'SET_PRICE')].itemIds.length()").value(2));
+        mockMvc.perform(get("/api/v1/customer/storefront/locations/" + location + "/menu").header("Authorization", customer))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$..[?(@.name == 'Capitaine braisé')].promotion.kind").value("ONE_FREE"))
+            .andExpect(jsonPath("$..[?(@.name == 'Capitaine braisé')].promotion.price.amountMinorUnits").value(6500));
+    }
+
+    @Test
+    void anUnfairSetMenuIsRefused() throws Exception {
+        send(post(PROMOTIONS + "/preview"), owner, promotion("SET_PRICE", 7_500, "DISHES", rice, fish))
+            .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("SET_MENU_NOT_CHEAPER"));
+        send(post(PROMOTIONS + "/preview"), owner, promotion("SET_PRICE", 2_000, "DISHES", rice, fish))
+            .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("DISCOUNT_TOO_HIGH"));
+        send(post(PROMOTIONS), owner, promotion("SET_PRICE", 6_000, "DISHES", fish)).andExpect(status().isBadRequest());
+        send(post(PROMOTIONS), owner, promotion("ONE_FREE", 1, "MENU")).andExpect(status().isBadRequest());
+        send(post(PROMOTIONS), owner, promotion("SET_PRICE", 6_000, "DISHES", fish, otherDish)).andExpect(status().isNotFound());
+    }
+
+    @Test
     void aFixedAmountAboveSeventyPercentOfADishIsRefused() throws Exception {
         send(post(PROMOTIONS + "/preview"), owner, promotion("FIXED", 701, "DISHES", fish, rice))
             .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("DISCOUNT_TOO_HIGH"));

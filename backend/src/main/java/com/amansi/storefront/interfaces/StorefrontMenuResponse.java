@@ -1,5 +1,8 @@
 package com.amansi.storefront.interfaces;
 
+import java.util.UUID;
+import java.util.Map;
+import com.amansi.promotions.application.DishOffer;
 import com.amansi.catalog.application.PublicMenuGroup;
 import com.amansi.catalog.application.PublicOption;
 import com.amansi.catalog.application.PublicOptionGroup;
@@ -13,21 +16,23 @@ public record StorefrontMenuResponse(
 
     public static StorefrontMenuResponse from(StorefrontMenu storefrontMenu) {
         var menu = storefrontMenu.menu();
+        var offers = storefrontMenu.offers();
         return new StorefrontMenuResponse(
             StorefrontLocationResponse.from(storefrontMenu.location()),
-            menu.menuGroups().stream().map(StorefrontMenuResponse::groupOf).toList(),
-            menu.uncategorized().stream().map(StorefrontMenuResponse::productOf).toList());
+            menu.menuGroups().stream().map(group -> groupOf(group, offers)).toList(),
+            menu.uncategorized().stream().map(product -> productOf(product, offers)).toList());
     }
 
-    private static MenuGroup groupOf(PublicMenuGroup group) {
-        return new MenuGroup(group.id(), group.name(), group.products().stream().map(StorefrontMenuResponse::productOf).toList());
+    private static MenuGroup groupOf(PublicMenuGroup group, Map<UUID, DishOffer> offers) {
+        return new MenuGroup(group.id(), group.name(), group.products().stream().map(product -> productOf(product, offers)).toList());
     }
 
-    private static StorefrontMenuProductResponse productOf(PublicProduct product) {
+    private static StorefrontMenuProductResponse productOf(PublicProduct product, Map<UUID, DishOffer> offers) {
         return new StorefrontMenuProductResponse(
             product.id(), product.name(), product.description(), StorefrontMenuPriceResponse.from(product.price()),
             new StorefrontMenuCategoryResponse(product.categoryId(), product.categoryName()), product.imageUrls(),
-            product.optionGroups().stream().map(StorefrontMenuResponse::optionGroupOf).toList());
+            product.optionGroups().stream().map(StorefrontMenuResponse::optionGroupOf).toList(),
+            DishPromotionPriceResponse.ofNullable(offers.get(product.id())), product.isNew());
     }
 
     private static OptionGroup optionGroupOf(PublicOptionGroup group) {

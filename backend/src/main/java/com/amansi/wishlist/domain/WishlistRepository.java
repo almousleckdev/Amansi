@@ -1,5 +1,6 @@
 package com.amansi.wishlist.domain;
 
+import java.util.Set;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
 
@@ -12,6 +13,8 @@ public interface WishlistRepository {
     boolean remove(UUID customerId, UUID businessId);
 
     boolean contains(UUID customerId, UUID businessId);
+
+    Set<UUID> businessIdsOf(UUID customerId);
 
     long countOf(UUID customerId);
 

@@ -11,7 +11,7 @@ import 'package:user_app/features/restaurant/presentation/widgets/restaurant_inf
 import 'package:user_app/features/restaurant/presentation/widgets/restaurant_map_card.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
-import '../../../core/platform/support/fake_external_actions.dart';
+import '../../../core/platform/support/fake_sharing_actions.dart';
 import '../support/fakes.dart';
 
 const _mapKey = Key('fake-map');
@@ -22,7 +22,7 @@ Widget _fakeMap(double latitude, double longitude) => SizedBox(key: _mapKey, chi
 Future<AppLocalizations> _pump(
   WidgetTester tester,
   StorefrontLocationDto location, {
-  FakeExternalActions? actions,
+  FakeSharingActions? actions,
   TargetPlatform platform = TargetPlatform.android,
 }) async {
   tester.view.physicalSize = const Size(800, 3000);
@@ -30,7 +30,7 @@ Future<AppLocalizations> _pump(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [externalActionsProvider.overrideWithValue(actions ?? FakeExternalActions())],
+      overrides: [externalActionsProvider.overrideWithValue(actions ?? FakeSharingActions())],
       child: MaterialApp(
         theme: ThemeData(platform: platform),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -78,7 +78,7 @@ void main() {
   });
 
   testWidgets('tapping the phone number calls the restaurant', (tester) async {
-    final actions = FakeExternalActions();
+    final actions = FakeSharingActions();
     await _pump(tester, buildLocation(), actions: actions);
 
     await tester.tap(find.text('70000000'));
@@ -88,7 +88,7 @@ void main() {
   });
 
   testWidgets('tapping the address opens directions to the restaurant coordinates', (tester) async {
-    final actions = FakeExternalActions();
+    final actions = FakeSharingActions();
     await _pump(tester, buildLocation(), actions: actions);
 
     await tester.tap(find.text('ACI 2000, Bamako'));
@@ -100,7 +100,7 @@ void main() {
   });
 
   testWidgets('shows a map of the restaurant at the bottom with an icon that opens directions', (tester) async {
-    final actions = FakeExternalActions();
+    final actions = FakeSharingActions();
     final l10n = await _pump(tester, buildLocation(), actions: actions);
 
     expect(find.byKey(_mapKey), findsOneWidget);
@@ -117,7 +117,7 @@ void main() {
   });
 
   testWidgets('tapping the map itself opens directions too', (tester) async {
-    final actions = FakeExternalActions();
+    final actions = FakeSharingActions();
     await _pump(tester, buildLocation(), actions: actions);
 
     await tester.tap(find.byKey(_mapKey));
@@ -127,7 +127,7 @@ void main() {
   });
 
   testWidgets('tells the customer when the phone or the maps app cannot be opened', (tester) async {
-    final actions = FakeExternalActions(canOpen: false);
+    final actions = FakeSharingActions()..succeeds = false;
     final l10n = await _pump(tester, buildLocation(), actions: actions);
 
     await tester.tap(find.text('70000000'));

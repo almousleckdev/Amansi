@@ -14,6 +14,8 @@ class RestaurantMenuSliver extends StatelessWidget {
     required this.onProductTap,
     this.productActionBuilder,
     this.quantitiesInCart = const {},
+    this.restaurantIsNew = false,
+    this.hintOf,
   });
 
   final List<MenuSection> sections;
@@ -22,6 +24,8 @@ class RestaurantMenuSliver extends StatelessWidget {
   final ValueChanged<MenuProductDto>? onProductTap;
   final Widget Function(MenuProductDto product)? productActionBuilder;
   final Map<String, int> quantitiesInCart;
+  final bool restaurantIsNew;
+  final String? Function(MenuProductDto product)? hintOf;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +49,8 @@ class RestaurantMenuSliver extends StatelessWidget {
                   onTap: tap == null ? null : () => tap(product),
                   action: productActionBuilder?.call(product),
                   inCart: quantitiesInCart.containsKey(product.id),
+                  restaurantIsNew: restaurantIsNew,
+                  hint: hintOf?.call(product),
                 ),
             ],
           ),

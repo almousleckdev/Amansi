@@ -11,6 +11,7 @@ import '../core/push/push_preference.dart';
 import '../core/push/push_registration_provider.dart';
 import '../core/push/rider_push_reactions.dart';
 import '../core/session/session_controller.dart';
+import '../features/dispatch/data/history_outcome.dart';
 import '../features/dispatch/presentation/providers/current_delivery_controller.dart';
 import '../features/dispatch/presentation/providers/current_offer_provider.dart';
 import '../features/dispatch/presentation/providers/day_summary_provider.dart';
@@ -46,7 +47,9 @@ class RiderShell extends ConsumerWidget {
         ref.invalidate(unreadCountProvider);
       case RiderTab.orders:
         ref.invalidate(currentDeliveryProvider);
-        ref.invalidate(historyListProvider);
+        for (final outcome in HistoryOutcome.values) {
+          ref.invalidate(historyListProvider(outcome));
+        }
       case RiderTab.earnings:
         ref.invalidate(earningsSummaryProvider);
         ref.invalidate(transactionListProvider);

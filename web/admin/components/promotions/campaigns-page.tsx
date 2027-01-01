@@ -15,6 +15,9 @@ import { PageHeader } from "@/components/layout/page-header";
 import { PaginationBar } from "@/components/navigation/pagination-bar";
 import { useAuth } from "@/components/providers/auth-provider";
 import { CampaignFormDialog } from "@/components/promotions/campaign-form-dialog";
+import { CampaignOverviewTiles } from "@/components/promotions/campaign-overview-tiles";
+import { FeastCalendar } from "@/components/promotions/feast-calendar";
+import { LowPriceSetting } from "@/components/promotions/low-price-setting";
 import { OfferStatusBadge } from "@/components/promotions/offer-status-badge";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { formatFcfa } from "@/lib/settings/presentation";
@@ -26,6 +29,7 @@ import {
   describeWindow,
 } from "@/lib/promotions/presentation";
 import { CAMPAIGNS_KEY, actOnOffer, fetchCampaigns } from "@/lib/promotions/queries";
+import type { Campaign } from "@/lib/promotions/campaign";
 import type { CampaignStatus } from "@/lib/promotions/campaign-status";
 import type { OfferOwner } from "@/lib/promotions/offer-owner";
 import { ApiError } from "@/types/api-error";
@@ -39,7 +43,7 @@ export function CampaignsPage() {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search);
   const [page, setPage] = useState(0);
-  const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<Campaign | "new" | null>(null);
 
   const query = { status, owner, search: debouncedSearch, page };
   const { data, isLoading, isError, error, refetch } = useQuery({
@@ -74,13 +78,20 @@ export function CampaignsPage() {
         description="Groups of promotions and coupons, with what they cost. Pausing a campaign switches all of its offers off at once."
         actions={
           canManage ? (
-            <Button size="sm" onClick={() => setCreating(true)}>
+            <Button size="sm" onClick={() => setEditing("new")}>
               <Plus className="size-4" />
               New campaign
             </Button>
           ) : null
         }
       />
+
+      <CampaignOverviewTiles />
+
+      <div className="grid items-start gap-3 xl:grid-cols-[2fr_1fr]">
+        <FeastCalendar canManage={canManage} />
+        <LowPriceSetting canManage={canManage} />
+      </div>
 
       <FilterBar
         search={<SearchField value={search} onChange={reset(setSearch)} placeholder="Campaign or restaurant" label="Search campaigns" />}
@@ -115,6 +126,17 @@ export function CampaignsPage() {
                 </span>
               </header>
               {campaign.objective ? <p className="text-sm text-muted-foreground">{campaign.objective}</p> : null}
+              {campaign.headline ? (
+                <p className="text-sm">
+                  Banner: {campaign.headline} ({campaign.feastName})
+                </p>
+              ) : null}
+              {campaign.coupon ? (
+                <p className="text-sm">
+                  Coupon: {formatFcfa(campaign.coupon.amount)} from {formatFcfa(campaign.coupon.minimumOrder)}, given to {campaign.couponsGiven}{" "}
+                  {campaign.couponsGiven === 1 ? "customer" : "customers"}
+                </p>
+              ) : null}
               <p className="text-xs text-muted-foreground">{describeWindow(campaign.validFrom, campaign.validUntil)}</p>
               <p className="text-xs text-muted-foreground">
                 {campaign.promotions} {campaign.promotions === 1 ? "promotion" : "promotions"}, {campaign.coupons}{" "}
@@ -124,6 +146,11 @@ export function CampaignsPage() {
               </p>
               {canManage && campaign.status !== "ENDED" ? (
                 <div className="flex gap-2">
+                  {campaign.owner === "PLATFORM" ? (
+                    <Button size="sm" variant="outline" onClick={() => setEditing(campaign)}>
+                      Edit
+                    </Button>
+                  ) : null}
                   {campaign.status === "ACTIVE" ? (
                     <Button size="sm" variant="outline" onClick={() => act.mutate({ id: campaign.id, action: "pause" })}>
                       Pause
@@ -147,7 +174,7 @@ export function CampaignsPage() {
         <PaginationBar page={page} size={OFFERS_PAGE_SIZE} total={data.total} onPageChange={setPage} />
       ) : null}
 
-      {creating ? <CampaignFormDialog onClose={() => setCreating(false)} /> : null}
+      {editing ? <CampaignFormDialog campaign={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} /> : null}
     </div>
   );
 }

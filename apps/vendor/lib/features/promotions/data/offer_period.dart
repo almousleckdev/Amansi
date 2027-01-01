@@ -8,6 +8,8 @@ class OfferPeriod {
 
   OfferPeriod startingAt(DateTime moment) => OfferPeriod(start: moment, end: moment.add(end.difference(start)));
 
+  bool matches(OfferPeriod other) => start.isAtSameMomentAs(other.start) && end.isAtSameMomentAs(other.end);
+
   final DateTime start;
   final DateTime end;
 

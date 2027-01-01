@@ -1,8 +1,8 @@
 import 'package:amansi_network/amansi_network.dart';
 
-import '../../../core/state/api_page.dart';
 import 'campaign.dart';
 import 'coupon.dart';
+import 'feast.dart';
 import 'offer.dart';
 import 'offer_action.dart';
 import 'offer_details.dart';
@@ -58,4 +58,10 @@ class ApiOfferRepository implements OfferRepository {
 
   @override
   Future<void> remove(Offer offer) => _client.delete('${_root(offer.kind)}/${offer.record.id}');
+
+  @override
+  Future<List<Feast>> feasts() async {
+    final response = await _client.get('${ApiActor.vendor.apiRoot}/feasts');
+    return [for (final item in response.data as List<dynamic>) Feast.fromJson(item as Map<String, dynamic>)];
+  }
 }

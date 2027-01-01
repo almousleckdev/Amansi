@@ -1,20 +1,24 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../../../l10n/generated/app_localizations.dart';
-import '../occasion_idea.dart';
-import '../words/occasion_words.dart';
-
 class OccasionTile extends StatelessWidget {
-  const OccasionTile({super.key, required this.idea, required this.selected, required this.onTap});
+  const OccasionTile({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.hint,
+    required this.selected,
+    required this.onTap,
+  });
 
-  final OccasionIdea idea;
+  final AmansiIconData icon;
+  final String title;
+  final String hint;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return Semantics(
       button: true,
       selected: selected,
@@ -33,9 +37,9 @@ class OccasionTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AmansiSpacing.xs,
             children: [
-              AmansiIcon(idea.icon, color: AmansiColors.primary),
-              Text(idea.title(l10n), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-              Text(idea.hint(l10n), style: const TextStyle(fontSize: 12, color: AmansiColors.textMuted)),
+              AmansiIcon(icon, color: AmansiColors.primary),
+              Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+              Text(hint, style: const TextStyle(fontSize: 12, color: AmansiColors.textMuted)),
             ],
           ),
         ),

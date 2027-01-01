@@ -6,8 +6,9 @@ built" below, which overrides §3.5 and §9 wherever they differ.** The defaults
 the Owner says otherwise.
 
 Promotions by occasion, dish and category, published without admin approval, follow
-`superpowers/specs/2026-12-31-occasion-promotions-design.md` (approved 2026-12-31). Its steps P-1 to P-3 are
-built (V114). Where this document still describes approval (`PENDING_APPROVAL`, approve, reject), that one wins.
+`superpowers/specs/2026-12-31-occasion-promotions-design.md` (approved 2026-12-31). Its steps P-1 to P-8 are
+built (V114 to V118). Naddina gives personal coupons (welcome, return, campaign) within a monthly budget kept in the admin panel, see "Coupons from Naddina" there. Admins keep the event calendar, the customer title of a campaign and the "low prices" amount;
+the home banner shows only while such a campaign is live and a nearby restaurant has a promotion for its event. Where this document still describes approval (`PENDING_APPROVAL`, approve, reject), that one wins.
 
 ## Referrals as built (2026-10-08)
 

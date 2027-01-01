@@ -32,10 +32,13 @@ public class BookingController {
 
     private final BookingService bookings;
     private final BookingSlotService slots;
+    private final CustomerBookingAssembler assembler;
 
-    public BookingController(BookingService bookings, BookingSlotService slots) {
+    public BookingController(
+            BookingService bookings, BookingSlotService slots, CustomerBookingAssembler assembler) {
         this.bookings = bookings;
         this.slots = slots;
+        this.assembler = assembler;
     }
 
     @GetMapping("/storefront/locations/{locationId}/booking-slots")
@@ -47,21 +50,22 @@ public class BookingController {
 
     @PostMapping("/bookings")
     @ResponseStatus(HttpStatus.CREATED)
-    public BookingResponse create(@Valid @RequestBody CreateBookingRequest request) {
-        return BookingResponse.from(bookings.request(currentCustomerId(), request.toNewBooking()));
+    public CustomerBookingResponse create(@Valid @RequestBody CreateBookingRequest request) {
+        return assembler.describe(bookings.request(currentCustomerId(), request.toNewBooking()));
     }
 
     @GetMapping("/bookings")
-    public Page<BookingResponse> list(
+    public Page<CustomerBookingResponse> list(
             @RequestParam(required = false) @Nullable UUID locationId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return bookings.list(locationId, PageRequest.of(page, size, MAX_PAGE_SIZE)).map(BookingResponse::from);
+        var found = bookings.list(locationId, PageRequest.of(page, size, MAX_PAGE_SIZE));
+        return new Page<>(assembler.describe(found.items()), found.page(), found.size(), found.total());
     }
 
     @GetMapping("/bookings/{bookingId}")
-    public BookingResponse get(@PathVariable UUID bookingId) {
-        return BookingResponse.from(bookings.get(bookingId));
+    public CustomerBookingResponse get(@PathVariable UUID bookingId) {
+        return assembler.describe(bookings.get(bookingId));
     }
 
     @DeleteMapping("/bookings/{bookingId}")
@@ -71,18 +75,18 @@ public class BookingController {
     }
 
     @PutMapping("/bookings/{bookingId}")
-    public BookingResponse revise(@PathVariable UUID bookingId, @Valid @RequestBody ReviseBookingRequest request) {
-        return BookingResponse.from(bookings.revise(bookingId, request.toRevision()));
+    public CustomerBookingResponse revise(@PathVariable UUID bookingId, @Valid @RequestBody ReviseBookingRequest request) {
+        return assembler.describe(bookings.revise(bookingId, request.toRevision()));
     }
 
     @PostMapping("/bookings/{bookingId}/cancel")
-    public BookingResponse cancel(@PathVariable UUID bookingId, @Valid @RequestBody ReasonRequest request) {
-        return BookingResponse.from(bookings.cancel(bookingId, request.reason()));
+    public CustomerBookingResponse cancel(@PathVariable UUID bookingId, @Valid @RequestBody ReasonRequest request) {
+        return assembler.describe(bookings.cancel(bookingId, request.reason()));
     }
 
     @PostMapping("/bookings/{bookingId}/confirm")
-    public BookingResponse confirm(@PathVariable UUID bookingId) {
-        return BookingResponse.from(bookings.confirm(bookingId));
+    public CustomerBookingResponse confirm(@PathVariable UUID bookingId) {
+        return assembler.describe(bookings.confirm(bookingId));
     }
 
     private static UUID currentCustomerId() {

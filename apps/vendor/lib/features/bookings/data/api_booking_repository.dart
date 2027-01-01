@@ -2,7 +2,6 @@ import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 
-import '../../../core/state/api_page.dart';
 import 'attendance_action.dart';
 import 'booking_agenda.dart';
 import 'booking_repository.dart';
@@ -31,6 +30,12 @@ class ApiBookingRepository implements BookingRepository {
       queryParameters: {'locationId': locationId, 'date': formatOperatingDate(day)},
     );
     return BookingAgenda.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<VendorBooking> find(String bookingId) async {
+    final response = await _client.get('$_root/$bookingId');
+    return VendorBooking.fromJson(response.data as Map<String, dynamic>);
   }
 
   @override
@@ -101,8 +106,8 @@ class ApiBookingRepository implements BookingRepository {
   Future<void> add(GuestBooking booking) => _client.post(_root, data: booking.toJson());
 
   @override
-  Future<VendorBooking> moveTo(String bookingId, List<String> tableIds) async {
-    final response = await _client.put('$_root/$bookingId/tables', data: {'tableIds': tableIds});
+  Future<VendorBooking> moveTo(String bookingId, List<String> tableIds, {String? message}) async {
+    final response = await _client.put('$_root/$bookingId/tables', data: {'tableIds': tableIds, 'message': ?message});
     return VendorBooking.fromJson(response.data as Map<String, dynamic>);
   }
 

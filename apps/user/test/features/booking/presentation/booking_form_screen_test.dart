@@ -1,12 +1,13 @@
 import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/providers/network_providers.dart';
+import 'package:user_app/features/booking/application/booking_draft.dart';
 import 'package:user_app/features/booking/presentation/screens/booking_form_screen.dart';
+import 'package:user_app/features/booking/presentation/widgets/booking_moment_picker.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../../restaurant/support/fakes.dart';
@@ -46,7 +47,9 @@ Future<_Run> _pump(
                       builder: (_) => BookingFormScreen(
                         locationId: 'loc-1',
                         menu: buildMenu(),
-                        initialPhone: initialPhone,
+                        draft: existing == null
+                            ? BookingDraft(contactPhone: initialPhone)
+                            : BookingDraft.fromBooking(existing),
                         existing: existing,
                       ),
                     ),
@@ -73,25 +76,22 @@ Finder _sendButton(WidgetTester tester, {bool editing = false}) {
 
 bool _enabled(WidgetTester tester, Finder button) => tester.widget<AmansiButton>(button).onPressed != null;
 
-Future<void> _chooseDate(WidgetTester tester) async {
-  await tester.tap(find.text(_l10n(tester).bookingChooseDate));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('OK'));
+Future<void> _chooseSlot(WidgetTester tester, {String time = '19:00'}) async {
+  await tester.tap(find.text(time));
   await tester.pumpAndSettle();
 }
 
-Future<void> _chooseDateAndSlot(WidgetTester tester, {String time = '19:00'}) async {
-  await _chooseDate(tester);
-  await tester.tap(find.text(time));
+Future<void> _changeMoment(WidgetTester tester) async {
+  await tester.tap(find.text(_l10n(tester).bookingChangeAction));
   await tester.pumpAndSettle();
 }
 
 Future<void> _addWater(WidgetTester tester) async {
   await tester.tap(find.text(_l10n(tester).bookingAddDishAction));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Water'));
+  await tester.tap(find.byKey(const ValueKey('booking-dish-p-2')));
   await tester.pumpAndSettle();
-  await tester.tap(find.byType(ElevatedButton).last);
+  await tester.tap(find.widgetWithText(AmansiButton, 'Ajouter à la réservation'));
   await tester.pumpAndSettle();
 }
 
@@ -99,33 +99,6 @@ bool _selected(WidgetTester tester, String time) =>
     tester.widget<BookingTimeSlotChip>(find.widgetWithText(BookingTimeSlotChip, time)).selected;
 
 void main() {
-  testWidgets('has a section for when, guests, occasion, dishes, special request and contact phone', (tester) async {
-    await _pump(tester, FakeBookingRepository());
-    final l10n = _l10n(tester);
-
-    expect(find.text(l10n.newBookingTitle), findsOneWidget);
-    for (final title in [
-      l10n.bookingWhenTitle,
-      l10n.bookingGuestsLabel,
-      l10n.bookingOccasionLabel,
-      l10n.bookingDishesTitle,
-      l10n.bookingNoteLabel,
-      l10n.bookingPhoneLabel,
-    ]) {
-      expect(find.text(title), findsOneWidget, reason: title);
-    }
-  });
-
-  testWidgets('marks the day and time, the guests and the phone as required, and the dishes and note as optional', (
-    tester,
-  ) async {
-    await _pump(tester, FakeBookingRepository());
-    final l10n = _l10n(tester);
-
-    expect(find.text(l10n.requiredLabel), findsNWidgets(3));
-    expect(find.text(l10n.optionalLabel), findsNWidgets(2));
-  });
-
   testWidgets('does not show the country code on the contact phone', (tester) async {
     await _pump(tester, FakeBookingRepository());
 
@@ -139,26 +112,9 @@ void main() {
     expect(find.text('70000001'), findsOneWidget);
   });
 
-  testWidgets('cannot be sent until a day, a time and a phone are given, and says which is missing', (tester) async {
-    await _pump(tester, FakeBookingRepository());
-    final l10n = _l10n(tester);
-
-    expect(_enabled(tester, _sendButton(tester)), isFalse);
-    expect(find.text(l10n.bookingMissingDate), findsOneWidget);
-
-    await _chooseDate(tester);
-    expect(_enabled(tester, _sendButton(tester)), isFalse);
-    expect(find.text(l10n.bookingMissingTime), findsOneWidget);
-
-    await tester.tap(find.text('19:00'));
-    await tester.pumpAndSettle();
-    expect(_enabled(tester, _sendButton(tester)), isTrue);
-    expect(find.text(l10n.bookingMissingTime), findsNothing);
-  });
-
   testWidgets('asks for a contact phone when it is missing or invalid', (tester) async {
     await _pump(tester, FakeBookingRepository(), initialPhone: '');
-    await _chooseDateAndSlot(tester);
+    await _chooseSlot(tester);
     final l10n = _l10n(tester);
 
     expect(_enabled(tester, _sendButton(tester)), isFalse);
@@ -170,28 +126,8 @@ void main() {
     expect(_enabled(tester, _sendButton(tester)), isTrue);
   });
 
-  testWidgets('summarises the chosen day, time and guests once the booking is ready', (tester) async {
-    await _pump(tester, FakeBookingRepository());
-    await _chooseDateAndSlot(tester);
-
-    expect(find.textContaining('19:00 · 2 personnes'), findsOneWidget);
-  });
-
-  testWidgets('choosing a day lists the times and greys out the ones that are full', (tester) async {
-    await _pump(tester, FakeBookingRepository());
-
-    await _chooseDate(tester);
-
-    expect(find.text('12:00'), findsOneWidget);
-    expect(find.text('19:00'), findsOneWidget);
-    expect(tester.widget<BookingTimeSlotChip>(find.widgetWithText(BookingTimeSlotChip, '19:00')).onTap, isNotNull);
-    expect(tester.widget<BookingTimeSlotChip>(find.widgetWithText(BookingTimeSlotChip, '20:00')).onTap, isNull);
-  });
-
   testWidgets('says so when no table is open that day', (tester) async {
     await _pump(tester, FakeBookingRepository()..slots = []);
-
-    await _chooseDate(tester);
 
     expect(find.text(_l10n(tester).bookingNoSlotsMessage), findsOneWidget);
   });
@@ -201,7 +137,8 @@ void main() {
   ) async {
     final repository = FakeBookingRepository();
     await _pump(tester, repository);
-    await _chooseDateAndSlot(tester);
+    await _chooseSlot(tester);
+    await _changeMoment(tester);
 
     await tester.tap(find.byKey(AmansiQuantityStepper.incrementKey));
     await tester.pumpAndSettle();
@@ -218,7 +155,8 @@ void main() {
     final repository = FakeBookingRepository()
       ..slotsForParty = (party) => [buildSlot(hour: 12), buildSlot(hour: 19, available: party <= 2)];
     await _pump(tester, repository);
-    await _chooseDateAndSlot(tester);
+    await _chooseSlot(tester);
+    await _changeMoment(tester);
     expect(_selected(tester, '19:00'), isTrue);
 
     await tester.tap(find.byKey(AmansiQuantityStepper.incrementKey));
@@ -243,7 +181,8 @@ void main() {
         return [buildSlot(hour: 19)];
       };
     await _pump(tester, repository);
-    await _chooseDateAndSlot(tester);
+    await _chooseSlot(tester);
+    await _changeMoment(tester);
 
     await tester.tap(find.byKey(AmansiQuantityStepper.incrementKey));
     await tester.pumpAndSettle();
@@ -256,7 +195,8 @@ void main() {
   testWidgets('going to a party and back keeps the time without asking for a new check', (tester) async {
     final repository = FakeBookingRepository();
     await _pump(tester, repository);
-    await _chooseDateAndSlot(tester);
+    await _chooseSlot(tester);
+    await _changeMoment(tester);
 
     await tester.tap(find.byKey(AmansiQuantityStepper.incrementKey));
     await tester.pumpAndSettle();
@@ -270,7 +210,7 @@ void main() {
   testWidgets('sends the request with the occasion, the note and the phone, then closes with success', (tester) async {
     final repository = FakeBookingRepository();
     final run = await _pump(tester, repository);
-    await _chooseDateAndSlot(tester);
+    await _chooseSlot(tester);
     await tester.tap(find.text('Anniversaire'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, '  Un gâteau  ');
@@ -293,7 +233,7 @@ void main() {
   testWidgets('the note is optional', (tester) async {
     final repository = FakeBookingRepository();
     await _pump(tester, repository);
-    await _chooseDateAndSlot(tester);
+    await _chooseSlot(tester);
 
     await tester.tap(_sendButton(tester));
     await tester.pumpAndSettle();
@@ -309,7 +249,7 @@ void main() {
         detail: 'this time slot is full',
       );
     final run = await _pump(tester, repository);
-    await _chooseDateAndSlot(tester);
+    await _chooseSlot(tester);
 
     await tester.tap(_sendButton(tester));
     await tester.pumpAndSettle();
@@ -325,8 +265,8 @@ void main() {
 
     await _addWater(tester);
 
-    expect(find.text('1 × Water'), findsOneWidget);
-    expect(find.text(_l10n(tester).bookingEstimatedTotal), findsOneWidget);
+    expect(find.text('Water'), findsOneWidget);
+    expect(find.text('À payer sur place'), findsOneWidget);
   });
 
   testWidgets('a dish added in advance can be removed again', (tester) async {
@@ -336,14 +276,14 @@ void main() {
     await tester.tap(find.byTooltip(_l10n(tester).bookingRemoveDishAction));
     await tester.pumpAndSettle();
 
-    expect(find.text('1 × Water'), findsNothing);
-    expect(find.text(_l10n(tester).bookingEstimatedTotal), findsNothing);
+    expect(find.text('Water'), findsNothing);
+    expect(find.text('À payer sur place'), findsNothing);
   });
 
   testWidgets('the dish chosen in advance travels with the request', (tester) async {
     final repository = FakeBookingRepository();
     await _pump(tester, repository);
-    await _chooseDateAndSlot(tester);
+    await _chooseSlot(tester);
     await _addWater(tester);
 
     await tester.tap(_sendButton(tester));
@@ -371,7 +311,7 @@ void main() {
       final l10n = _l10n(tester);
 
       expect(find.text(l10n.editBookingTitle), findsOneWidget);
-      expect(find.text('6 personnes'), findsWidgets);
+      expect(find.textContaining('6 personnes'), findsOneWidget);
       expect(find.text('Près de la fenêtre'), findsOneWidget);
       expect(find.text('70000001'), findsOneWidget);
       expect(_enabled(tester, _sendButton(tester, editing: true)), isTrue);
@@ -392,6 +332,7 @@ void main() {
     testWidgets('lists the times while ignoring the booking being changed', (tester) async {
       final repository = FakeBookingRepository();
       await _pump(tester, repository, existing: existing());
+      await _changeMoment(tester);
 
       expect(repository.requestedExclusions, ['b-1']);
     });
@@ -401,6 +342,7 @@ void main() {
     ) async {
       final repository = FakeBookingRepository();
       final run = await _pump(tester, repository, existing: existing());
+      await _changeMoment(tester);
       await tester.tap(find.byKey(AmansiQuantityStepper.incrementKey));
       await tester.pumpAndSettle();
       await tester.tap(find.text('12:00'));
@@ -434,26 +376,19 @@ void main() {
     });
   });
 
-  testWidgets('uses the Cupertino date wheel on iOS only', (tester) async {
-    await _pump(tester, FakeBookingRepository(), platform: TargetPlatform.iOS);
-
-    await tester.tap(find.text(_l10n(tester).bookingChooseDate));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(CupertinoDatePicker), findsOneWidget);
-    expect(find.byType(DatePickerDialog), findsNothing);
-    expect(find.byType(ActionChip), findsNothing);
-    expect(find.byType(IconButton), findsNothing);
-  });
-
-  testWidgets('uses the Material date dialog and chips on Android only', (tester) async {
+  testWidgets('asks for an hour first, then shows the choice in one line with a way to change it', (tester) async {
     await _pump(tester, FakeBookingRepository());
+    final l10n = _l10n(tester);
+    expect(_enabled(tester, _sendButton(tester)), isFalse);
+    expect(find.text(l10n.bookingMissingTime), findsOneWidget);
 
-    await tester.tap(find.text(_l10n(tester).bookingChooseDate));
-    await tester.pumpAndSettle();
+    await _chooseSlot(tester);
 
-    expect(find.byType(DatePickerDialog), findsOneWidget);
-    expect(find.byType(CupertinoDatePicker), findsNothing);
-    expect(find.byType(ActionChip), findsWidgets);
+    expect(find.byType(BookingMomentPicker), findsNothing);
+    expect(find.textContaining('2 personnes'), findsOneWidget);
+    expect(_enabled(tester, _sendButton(tester)), isTrue);
+
+    await _changeMoment(tester);
+    expect(find.byType(BookingMomentPicker), findsOneWidget);
   });
 }

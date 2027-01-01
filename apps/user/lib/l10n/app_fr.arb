@@ -11,7 +11,6 @@
   "editAction": "Modifier",
   "deleteAction": "Supprimer",
   "makeDefaultAction": "Définir par défaut",
-  "deliverHereAction": "Livrer ici",
   "labelHome": "Maison",
   "labelOffice": "Bureau",
   "labelCustom": "Autre",
@@ -23,9 +22,6 @@
   "deleteAddressConfirmContent": "Cette action est irréversible.",
   "cancelAction": "Annuler",
   "tryAgainAction": "Réessayer",
-  "openSettingsAction": "Ouvrir les paramètres",
-  "locationUnavailableMessage": "Position indisponible.",
-  "searchAddressHint": "Rechercher une adresse",
   "selectDeliveryAddressAction": "Choisir l'adresse de livraison",
   "locationPinnedLabel": "Position choisie",
   "newAddressTitle": "Nouvelle adresse",
@@ -58,21 +54,16 @@
   "logInAgainAction": "Se reconnecter",
   "authWelcomeTitle": "Bienvenue sur Naddina",
   "phoneAutoCreateHint": "Un compte Naddina sera créé automatiquement si ce numéro n'est pas déjà enregistré.",
-  "privacyPolicy": "Politique de confidentialité",
   "orContinueWith": "Ou continuer avec",
   "continueWithGoogle": "Continuer avec Google",
   "continueWithApple": "Continuer avec Apple",
   "setPasswordTitle": "Créer un mot de passe",
-  "setPasswordDescription": "Ajoutez un mot de passe pour vous connecter plus rapidement la prochaine fois. Vous pouvez aussi ignorer cette étape.",
   "createPasswordDescription": "Ajoutez un mot de passe pour vous connecter plus rapidement la prochaine fois.",
   "changePasswordTitle": "Modifier le mot de passe",
   "changePasswordDescription": "Saisissez votre mot de passe actuel, puis choisissez-en un nouveau.",
   "passwordSavedMessage": "Mot de passe enregistré",
-  "skipForNow": "Plus tard",
   "linkPhoneTitle": "Vérifiez votre numéro",
   "linkPhoneDescription": "Votre numéro sert à vos livraisons et protège votre compte. Nous vous enverrons un code par SMS.",
-  "searchRestaurantOrDishHint": "Rechercher un restaurant ou un plat",
-  "searchComingSoonMessage": "La recherche arrive bientôt",
   "categoryAllSubcategories": "Tout",
   "noRestaurantsInCategoryMessage": "Aucun restaurant dans cette catégorie pour le moment",
   "nearbyRestaurantsTitle": "Restaurants à proximité",
@@ -96,9 +87,6 @@
   "exploreTitle": "Explorer",
   "noNearbyRestaurantsMessage": "Pas encore de restaurant ici",
   "allCategoriesEmptyMessage": "Aucune catégorie pour le moment",
-  "ordersComingSoonTitle": "Commandes",
-  "ordersComingSoonMessage": "Vos commandes apparaîtront ici dès que vous en passerez une",
-  "profileTitle": "Profil",
   "languageFeatureLabel": "Langue",
   "languageScreenTitle": "Langue",
   "myAccountTitle": "Mon compte",
@@ -108,7 +96,6 @@
   "nameFieldHint": "Votre nom",
   "emailFieldLabel": "E-mail",
   "emailFieldHint": "vous@exemple.com",
-  "changeAvatarAction": "Changer la photo",
   "deleteAccountAction": "Supprimer le compte",
   "deleteAccountConfirmContent": "Cela efface définitivement votre compte et vos données personnelles : nom, numéro de téléphone, adresses, messages, restaurants enregistrés et photos. Vos commandes passées sont conservées sous forme anonyme pour la comptabilité. Cette action est irréversible.",
   "deleteAccountBlockedActiveOrders": "Vous ne pouvez pas supprimer votre compte tant qu'une commande est en cours. Attendez qu'elle soit livrée ou annulée, puis réessayez.",
@@ -118,7 +105,6 @@
   "guestOrdersTitle": "Vos commandes apparaîtront ici",
   "guestOrdersMessage": "Connectez-vous pour passer commande, suivre vos livraisons et retrouver votre historique.",
   "guestProfileTitle": "Bienvenue sur Naddina",
-  "guestProfileMessage": "Connectez-vous pour gérer votre compte, vos adresses et vos restaurants enregistrés.",
   "guestLocationLabel": "Choisissez votre adresse",
   "currentPositionLabel": "Position actuelle",
   "searchingPositionLabel": "Recherche de votre position…",
@@ -350,12 +336,12 @@
   "bookingRemindersSubtitle": "La veille, puis sur l'écran verrouillé avant l'heure de votre table",
   "notificationReviewReplyTitle": "Le restaurant a répondu à votre avis",
   "notificationReviewReplyBody": "Ouvrez la page du restaurant pour la lire.",
-  "checkoutCouponLabel": "Code promo",
+  "checkoutCouponLabel": "Coupon ou code",
   "checkoutCouponEmpty": "Ajouter un code",
-  "checkoutCouponTitle": "Code promo",
+  "checkoutCouponTitle": "Coupon ou code promo",
   "checkoutCouponHint": "Votre code",
   "checkoutCouponApply": "Appliquer",
-  "checkoutCouponRemove": "Retirer le code",
+  "checkoutCouponRemove": "Commander sans coupon",
   "couponUnknown": "Ce code n'existe pas.",
   "couponNotActive": "Ce code n'est pas actif.",
   "couponNotYetValid": "Ce code n'est pas encore valable.",
@@ -427,6 +413,20 @@
       "amount": {}
     }
   },
+  "offerChipOneFree": "1 acheté, 1 offert",
+  "offerChipSetMenu": "Menu à {price}",
+  "@offerChipSetMenu": {"placeholders": {"price": {"type": "String"}}},
+  "addSetMenuAction": "Ajouter le menu",
+  "setMenuAddedMessage": "Le menu est dans votre panier.",
+  "restaurantNewsTitle": "Promotions et nouveaux restaurants",
+  "restaurantNewsSubtitle": "Près de votre adresse, trois messages par semaine au plus, jamais la nuit",
+  "notificationPromotionNearbyTitle": "Promotion près de vous",
+  "notificationPromotionNearbyBody": "{restaurant} : {promotion}",
+  "@notificationPromotionNearbyBody": {"placeholders": {"restaurant": {"type": "String"}, "promotion": {"type": "String"}}},
+  "notificationRestaurantOpenedTitle": "Nouveau restaurant",
+  "notificationRestaurantOpenedBody": "{restaurant} livre chez vous.",
+  "@notificationRestaurantOpenedBody": {"placeholders": {"restaurant": {"type": "String"}}},
+  "notificationOpenRestaurant": "Voir le restaurant",
   "offerChipCode": "Code {code}",
   "@offerChipCode": {
     "placeholders": {
@@ -435,16 +435,6 @@
   },
   "filterPromotions": "Promotions",
   "filterFreeDelivery": "Livraison offerte",
-  "offersSectionTitle": "Offres flash",
-  "offersSectionMore": "Plus",
-  "offersBestTag": "Meilleure offre",
-  "offersOrderNow": "Commander",
-  "offersUseCode": "Utiliser le code {code}",
-  "@offersUseCode": {
-    "placeholders": {
-      "code": {}
-    }
-  },
   "couponUseAction": "Utiliser",
   "couponAppliedMessage": "Le code {code} sera appliqué à votre commande.",
   "@couponAppliedMessage": {
@@ -453,7 +443,6 @@
     }
   },
   "restaurantCouponsTitle": "Codes promo",
-  "restaurantOnlyHere": "Valable ici seulement",
   "exploreCouponTag": "CODE PROMO",
   "exploreCouponTitle": "Utilisez le code {code}",
   "@exploreCouponTitle": {
@@ -461,6 +450,47 @@
       "code": {}
     }
   },
+  "myCouponsTitle": "Mes coupons",
+  "couponsToUse": "À utiliser",
+  "couponsUsed": "Utilisés",
+  "couponsEnded": "Expirés",
+  "couponsEmpty": "Aucun coupon ici",
+  "couponsEmptyMessage": "Quand Naddina vous offre un coupon, il arrive ici.",
+  "couponWelcomeBack": "Heureux de vous revoir",
+  "couponFromNaddina": "Offert par Naddina",
+  "couponFromReferral": "Parrainage",
+  "couponAllRestaurants": "tous les restaurants",
+  "couponUsed": "Utilisé",
+  "couponEndsSoon": "Expire bientôt",
+  "couponEndedOn": "Expiré le {date}",
+  "@couponEndedOn": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "couponEndsToday": "Expire aujourd'hui à {time}",
+  "@couponEndsToday": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "couponDaysLeft": "{days, plural, =1{Encore 1 jour} other{Encore {days} jours}}",
+  "@couponDaysLeft": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "couponReceivedTitle": "{title}, un cadeau pour vous",
+  "@couponReceivedTitle": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "couponReceivedMessage": "Déjà ajouté à vos coupons. Il s'applique tout seul au paiement.",
+  "couponChooseMeal": "Choisir un repas",
+  "couponHaveCode": "Vous avez un code ?",
+  "couponBestIsChosen": "Le meilleur coupon est choisi pour vous",
+  "couponBestCanChange": "Vous pouvez en changer avant de payer",
   "checkoutAvailableCodes": "Codes disponibles pour ce restaurant",
   "checkoutCouponLine": "Code {code}",
   "@checkoutCouponLine": {
@@ -482,14 +512,95 @@
       "distance": {}
     }
   },
-  "offerShortFree": "Gratuit",
-  "offerEnds": "Jusqu'au {date}",
+  "newTag": "Nouveau",
+  "seeAllAction": "Tout voir",
+  "promotionOnWholeMenu": "{amount} sur toute la carte",
+  "@promotionOnWholeMenu": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "promotionOnSomeDishes": "{amount} sur des plats",
+  "@promotionOnSomeDishes": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "promotionHours": "de {from} à {until}",
+  "@promotionHours": {
+    "placeholders": {
+      "from": {},
+      "until": {}
+    }
+  },
+  "promotionsNearbyTitle": "Promos près de vous",
+  "promotionsOpenNow": "Ouverts maintenant",
+  "lowPricesTitle": "Petits prix",
+  "lowPricesUpTo": "Jusqu'à {amount}",
+  "@lowPricesUpTo": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "campaignRestaurantsCelebrate": "{count, plural, =1{1 restaurant fête avec vous} other{{count} restaurants fêtent avec vous}}",
+  "@campaignRestaurantsCelebrate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "campaignRestaurantCount": "{count, plural, =1{1 restaurant} other{{count} restaurants}}",
+  "@campaignRestaurantCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "campaignDishesTitle": "Plats en fête",
+  "campaignMenusTitle": "Toute la carte en promo",
+  "campaignWholeMenuNoMinimum": "Sans minimum de commande",
+  "campaignBookTitle": "Fêter au restaurant",
+  "campaignBookBody": "Réservez une table près de chez vous",
+  "newRestaurantsTitle": "Nouveaux restaurants",
+  "newRestaurantsIntro": "Ils viennent d'arriver près de vous",
+  "newRestaurantsEmpty": "Aucun nouveau restaurant près de vous pour l'instant",
+  "newRestaurantLikedCategory": "Vous aimez : {category}",
+  "@newRestaurantLikedCategory": {
+    "placeholders": {
+      "category": {}
+    }
+  },
+  "newRestaurantVeryClose": "Tout près de chez vous",
+  "newRestaurantDelivers": "Livre à votre adresse",
+  "onNaddinaSince": "{days, plural, =0{Sur Naddina depuis aujourd'hui} =1{Sur Naddina depuis 1 jour} other{Sur Naddina depuis {days} jours}}",
+  "@onNaddinaSince": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "menuPromotedSection": "En promotion",
+  "cartSavings": "Vous économisez {amount}",
+  "@cartSavings": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "campaignUntil": "Jusqu'au {date}",
+  "@campaignUntil": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "offerEnds": "jusqu'au {date}",
   "@offerEnds": {
     "placeholders": {
       "date": {}
     }
   },
-  "offersTopDeal": "Super affaire",
   "restaurantMinOrder": "Min {amount}",
   "@restaurantMinOrder": {
     "placeholders": {
@@ -638,7 +749,6 @@
   "infoAddressLabel": "Adresse",
   "infoStatusLabel": "Statut",
   "infoDistanceLabel": "Distance",
-  "favoriteAction": "Ajouter aux favoris",
   "chatListAction": "Messages",
   "trackingChatInApp": "Discuter dans l'application",
   "chatUnavailableMessage": "Cette conversation n'est pas disponible pour le moment.",
@@ -656,7 +766,6 @@
   "infoBookingsAvailable": "Disponible",
   "couldNotOpenMessage": "Impossible d'ouvrir ceci sur votre appareil",
   "viewCartAction": "Voir le panier",
-  "cartTitle": "Mon panier",
   "cartEmptyMessage": "Votre panier est vide",
   "cartEmptyHint": "Ajoutez des plats d'un restaurant pour les retrouver ici.",
   "cartClearAction": "Vider",
@@ -666,7 +775,6 @@
   "checkoutAction": "Commander",
   "cartLineUnavailable": "N'est plus disponible",
   "cartLinePriceChanged": "Le prix a changé",
-  "cartFromRestaurant": "De",
   "cartSubmitTitle": "Passer la commande",
   "cartAddDeliveryAddress": "Ajouter une adresse de livraison",
   "cartDeliverNow": "Livrer maintenant",
@@ -687,26 +795,16 @@
   "recentReviewsTitle": "Avis récents",
   "ratingStatCaption": "Avis",
   "restaurantTabBook": "Réserver",
-  "myBookingsTitle": "Mes réservations",
-  "newBookingTitle": "Réserver une table",
-  "bookingDateLabel": "Date",
-  "bookingChooseDate": "Choisir une date",
-  "bookingDoneAction": "OK",
-  "bookingGuestsLabel": "Personnes",
-  "bookingTimeLabel": "Heure",
-  "bookingPickDateFirst": "Choisissez une date pour voir les heures disponibles.",
   "bookingNoSlotsMessage": "Aucune table n'est ouverte ce jour-là.",
-  "bookingOccasionLabel": "Occasion",
-  "bookingNoteLabel": "Demande particulière",
+  "bookingOccasionLabel": "Une occasion ?",
+  "bookingNoteLabel": "Un mot pour le restaurant",
   "bookingNoteHint": "Un gâteau, une table calme, une allergie…",
   "bookingPhoneLabel": "Téléphone de contact",
   "bookingPhoneHint": "70 00 00 00",
-  "bookingDishesTitle": "Plats à l'avance",
-  "bookingDishesHint": "Facultatif. Dites au restaurant ce que vous aimeriez. Rien n'est payé maintenant.",
-  "bookingAddDishAction": "Ajouter un plat",
+  "bookingDishesTitle": "Plats commandés d'avance",
+  "bookingDishesHint": "Prêts à votre arrivée, payés sur place",
+  "bookingAddDishAction": "Ajouter",
   "bookingRemoveDishAction": "Retirer",
-  "bookingEstimatedTotal": "Total estimé",
-  "bookingChooseDishAction": "Choisir",
   "bookingSendAction": "Envoyer la demande",
   "bookingSentMessage": "Demande envoyée. Le restaurant vous répondra bientôt.",
   "bookingCancelAction": "Annuler la réservation",
@@ -723,11 +821,6 @@
   "bookingErrorUnknownDish": "Un des plats n'est plus au menu.",
   "bookingErrorInvalidOptions": "Un des plats a des options qui ne sont plus valides.",
   "bookingErrorAlreadyBooked": "Vous avez déjà une réservation ici à cette heure.",
-  "bookingHeroTitle": "Réserver une table",
-  "bookingHeroSubtitle": "Choisissez un jour, une heure et vos invités. Le restaurant confirme votre demande.",
-  "bookingHeroAction": "Faire une réservation",
-  "bookingHeroPointConfirmed": "Le restaurant confirme votre demande",
-  "bookingHeroPointFlexible": "Modifiez ou annulez avant l'heure de la réservation",
   "bookingTimeUnavailableForGuests": "Cet horaire n'est pas disponible pour {count, plural, one{1 personne} other{{count} personnes}}. Choisissez un autre horaire.",
   "@bookingTimeUnavailableForGuests": {
     "placeholders": {
@@ -737,21 +830,15 @@
     }
   },
   "bookingCheckingAvailability": "Vérification de cet horaire pour vos invités…",
-  "bookingRestaurantSectionHint": "Votre table chez",
-  "bookingUpcomingTitle": "À venir",
-  "bookingPastTitle": "Passées",
   "bookingEditAction": "Modifier",
   "editBookingTitle": "Modifier votre réservation",
   "bookingEditNotice": "Modifier le jour, l'heure, les invités ou les plats renvoie votre demande au restaurant pour confirmation.",
   "bookingChangesSentMessage": "Modifications envoyées. Le restaurant confirmera à nouveau.",
   "bookingSaveChangesAction": "Envoyer les modifications",
-  "bookingWhenTitle": "Quand",
   "requiredLabel": "Obligatoire",
   "optionalLabel": "Facultatif",
-  "bookingMissingDate": "Choisissez un jour pour continuer",
   "bookingMissingTime": "Choisissez une heure pour continuer",
   "bookingMissingPhone": "Saisissez un numéro de contact pour continuer",
-  "bookingCancelReasonTitle": "Pourquoi annulez-vous ?",
   "bookingCancelReasonHint": "Dites au restaurant pourquoi",
   "bookingReasonChangeOfPlans": "Changement de programme",
   "bookingReasonFoundAnotherPlace": "J'ai trouvé un autre endroit",
@@ -865,7 +952,6 @@
   "ordersEmptyAction": "Découvrir les restaurants",
   "ordersToReviewEmpty": "Aucune commande à évaluer",
   "ordersRefundsEmpty": "Aucun remboursement",
-  "ordersLoadError": "Impossible de charger vos commandes",
   "orderAgainAction": "Commander à nouveau",
   "orderReorderPartial": "Certains articles ne sont plus disponibles et n'ont pas été ajoutés",
   "orderReorderUnavailable": "Aucun article de cette commande n'est disponible actuellement",
@@ -923,24 +1009,12 @@
     }
   },
   "trackingCallRestaurant": "Appeler le restaurant",
-  "trackingContactRider": "Contacter le livreur",
   "trackingCallFailed": "Impossible de lancer l'appel",
   "trackingRefreshTooltip": "Actualiser",
   "trackingDeliveryCodeTitle": "Code de livraison",
   "trackingDeliveryCodeHint": "Donnez ce code au livreur quand il arrive chez vous",
   "trackingRiderTitle": "Votre livreur",
   "trackingRiderPositionStale": "La position du livreur ne se met pas à jour pour le moment.",
-  "trackingRiderVehicle": "{vehicle} · {plate}",
-  "@trackingRiderVehicle": {
-    "placeholders": {
-      "vehicle": {
-        "type": "String"
-      },
-      "plate": {
-        "type": "String"
-      }
-    }
-  },
   "trackingDeliveryInfoTitle": "Informations de livraison",
   "trackingAddressLabel": "Adresse",
   "trackingRecipientLabel": "Destinataire",
@@ -955,7 +1029,6 @@
       }
     }
   },
-  "trackingLoadError": "Impossible de charger le suivi de la commande",
   "activeOrderBannerSubtitleArrival": "Arrivée {from} – {to}",
   "@activeOrderBannerSubtitleArrival": {
     "placeholders": {
@@ -984,7 +1057,6 @@
   "trackingChatRider": "Message livreur",
   "trackingCallRider": "Appeler le livreur",
   "trackingExpediteSent": "Le restaurant sait que vous êtes pressé",
-  "trackingExpediteAlreadySent": "Vous avez déjà demandé au restaurant de se dépêcher",
   "trackingEditAddressTitle": "Modifier les détails de livraison",
   "trackingEditAddressHint": "Le repère sur la carte ne change pas. Modifiez les informations dont le livreur a besoin pour vous trouver.",
   "trackingEditLandmark": "Point de repère",
@@ -997,20 +1069,18 @@
   "trackingEditRecipientPhone": "Téléphone du destinataire",
   "trackingEditSave": "Enregistrer",
   "trackingEditSaved": "Détails de livraison mis à jour",
+  "otherReasonLabel": "Autre raison",
   "trackingCancelOrder": "Annuler la commande",
   "trackingCancelTitle": "Annuler cette commande ?",
   "trackingCancelMessage": "Vous serez remboursé en totalité. Vous ne pouvez plus annuler une fois la commande récupérée par le livreur.",
   "trackingCancelConfirm": "Oui, annuler",
   "trackingKeepOrder": "Garder ma commande",
-  "orderCancelReasonTitle": "Pourquoi annulez-vous ?",
   "orderCancelReasonHint": "Écrivez votre motif",
   "orderReasonChangedMind": "J'ai changé d'avis",
   "orderReasonOrderedByMistake": "Commande passée par erreur",
   "orderReasonWrongAddress": "Mauvaise adresse de livraison",
   "orderReasonTooLong": "Trop long",
   "trackingCancelDone": "Commande annulée. Votre remboursement est en cours.",
-  "trackingCancelLocked": "Le livreur a déjà récupéré votre commande, elle ne peut plus être annulée",
-  "trackingItemsTitle": "Votre commande",
   "errorOrderAlreadyPickedUp": "Le livreur a déjà récupéré cette commande",
   "errorOrderDetailsLocked": "Les détails de livraison ne peuvent plus être modifiés",
   "errorOrderNotBeingPrepared": "Le restaurant ne prépare pas cette commande",
@@ -1044,7 +1114,7 @@
   "wishlistRemoveAction": "Retirer de la liste de souhaits",
   "wishlistAddAction": "Ajouter à la liste de souhaits",
   "errorWishlistFull": "Votre liste de souhaits est pleine. Retirez un restaurant avant d'en ajouter un autre.",
-  "chatNoOrderMessage": "Passez une commande pour discuter avec ce restaurant.",
+  "chatNoOrderMessage": "Passez une commande ou réservez une table pour discuter avec ce restaurant.",
   "inviteLockedTitle": "Invitez vos amis après votre première commande",
   "inviteLockedMessage": "Dès que votre première commande est livrée, vous pouvez générer un QR code pour inviter des amis et gagner des réductions.",
   "inviteGenerateAction": "Générer une invitation",
@@ -1205,7 +1275,6 @@
   },
   "inviteReferredByPendingNoReward": "Faites livrer votre première commande pour finaliser votre invitation.",
   "inviteReferredByRewarded": "Votre récompense est prête. Retrouvez-la dans Récompenses gagnées.",
-  "inviteScanAction": "Scanner le code d'un ami",
   "scanTitle": "Scanner une invitation",
   "scanHint": "Pointez la caméra vers le QR code Naddina d'un ami",
   "scanEnterCodeAction": "Saisir le code à la place",
@@ -1277,5 +1346,55 @@
   "notificationAccountBlockedTitle": "Compte bloqué",
   "notificationAccountUnblockedTitle": "Compte débloqué",
   "notificationAccountUnblockedBody": "Vous pouvez de nouveau commander.",
-  "errorOrderAlreadyPlaced": "Votre commande est déjà enregistrée. Retrouvez-la dans vos commandes."
+  "errorOrderAlreadyPlaced": "Votre commande est déjà enregistrée. Retrouvez-la dans vos commandes.",
+  "bookingTableTitle": "Réserver une table",
+  "bookingWhichDay": "Quel jour ?",
+  "bookingWhichHour": "Quelle heure ?",
+  "bookingBookAction": "Réserver {moment}",
+  "@bookingBookAction": {
+    "placeholders": {
+      "moment": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingPromise": "Réponse du restaurant dans l'application. Gratuit, annulable jusqu'à l'heure.",
+  "bookingOthersTitle": "Vos autres réservations",
+  "bookingMessageAction": "Message",
+  "bookingSeeAction": "Voir ma réservation",
+  "bookingFormTitle": "Votre réservation",
+  "bookingChangeAction": "Changer",
+  "bookingChooseDishesTitle": "Choisir des plats",
+  "bookingSearchDish": "Chercher un plat",
+  "bookingChoiceToMake": "Choix à faire",
+  "bookingAddDishesAction": "Ajouter à la réservation",
+  "bookingTableChangedTitle": "Votre table a changé",
+  "bookingTableChangedBody": "Vous serez {table}.",
+  "@bookingTableChangedBody": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingMyDishesTitle": "Vos plats, prêts à l'arrivée",
+  "notificationTableChangedBody": "Nouvelle table chez {restaurant} : {tables}.",
+  "@notificationTableChangedBody": {
+    "placeholders": {
+      "restaurant": {
+        "type": "String"
+      },
+      "tables": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingAddDishFor": "Ajouter, {price}",
+  "@bookingAddDishFor": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  }
 }

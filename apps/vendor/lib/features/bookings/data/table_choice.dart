@@ -1,4 +1,4 @@
-import 'booking_table.dart';
+import 'package:amansi_bookings/amansi_bookings.dart';
 
 class TableChoice {
   const TableChoice({required this.table, required this.free, required this.proposed});

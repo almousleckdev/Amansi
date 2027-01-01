@@ -5,6 +5,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../booking/presentation/screens/booking_screen.dart';
 import '../../../orders/presentation/screens/order_tracking_screen.dart';
 import '../../../referrals/presentation/screens/invite_friends_screen.dart';
+import '../../../restaurant/presentation/screens/restaurant_screen.dart';
 import '../../data/notification_dto.dart';
 import '../notification_content.dart';
 
@@ -30,9 +31,10 @@ class NotificationDetailScreen extends StatelessWidget {
       (l10n.notificationFactReason, params['reason']),
       (l10n.notificationFactCoupon, params['couponCode']),
     ];
-    final (actionLabel, destination) = switch ((orderId, params['bookingId'])) {
-      (final id?, _) => (l10n.notificationOpenOrder, OrderTrackingScreen(orderId: id)),
-      (_, final id?) => (l10n.notificationOpenBooking, BookingScreen(bookingId: id)),
+    final (actionLabel, destination) = switch ((orderId, params['bookingId'], params['locationId'])) {
+      (final id?, _, _) => (l10n.notificationOpenOrder, OrderTrackingScreen(orderId: id)),
+      (_, final id?, _) => (l10n.notificationOpenBooking, BookingScreen(bookingId: id)),
+      (_, _, final id?) => (l10n.notificationOpenRestaurant, RestaurantScreen(locationId: id)),
       _ when notification.type?.isAboutInvitations ?? false => (
         l10n.notificationOpenInvitations,
         const InviteFriendsScreen(),

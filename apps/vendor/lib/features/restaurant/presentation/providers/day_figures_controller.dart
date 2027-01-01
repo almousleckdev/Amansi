@@ -1,7 +1,7 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 
 import '../../../../core/providers/network_providers.dart';
-import '../../../../core/state/refreshable_controller.dart';
 import '../../../money/data/report_period.dart';
 import '../../../money/data/sales_figures.dart';
 

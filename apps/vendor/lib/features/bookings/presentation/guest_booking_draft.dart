@@ -1,8 +1,8 @@
+import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../core/forms/form_draft.dart';
-import '../data/booking_table.dart';
 import '../data/guest_booking.dart';
 
 class GuestBookingDraft extends FormDraft {

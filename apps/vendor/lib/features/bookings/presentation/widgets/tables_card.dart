@@ -1,10 +1,10 @@
+import 'package:intl/intl.dart';
+import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../data/booking_table.dart';
 import '../../data/table_choice.dart';
-import '../table_words.dart';
 import 'table_choice_sheet.dart';
 
 class TablesCard extends StatelessWidget {
@@ -24,12 +24,8 @@ class TablesCard extends StatelessWidget {
   final ValueChanged<List<BookingTable>>? onChosen;
 
   Future<void> _change(BuildContext context) async {
-    final picked = await showAmansiModalSheet<List<BookingTable>>(
-      context: context,
-      backgroundColor: AmansiColors.surface,
-      builder: (_) => TableChoiceSheet(choices: choices, selected: tables, guests: guests),
-    );
-    if (picked != null) onChosen?.call(picked);
+    final picked = await TableChoiceSheet.show(context, choices: choices, current: tables, guests: guests);
+    if (picked != null) onChosen?.call(picked.tables);
   }
 
   @override
@@ -42,7 +38,7 @@ class TablesCard extends StatelessWidget {
         child: AmansiDetailRow(
           icon: AmansiIcons.table,
           label: tables.isEmpty ? l10n.tableFactLabel : l10n.placesCount(tables.seats),
-          value: tables.isEmpty ? emptyLabel : tables.summary(l10n),
+          value: tables.isEmpty ? emptyLabel : toBeginningOfSentenceCase(tables.names(BookingStrings.of(context))),
           trailing: choices.isEmpty
               ? null
               : Text(

@@ -1,5 +1,7 @@
 package com.amansi.promotions.application;
 
+import com.amansi.vendormanagement.application.BookingLocationQueryService;
+import java.util.stream.Collectors;
 import com.amansi.promotions.domain.Coupon;
 import com.amansi.promotions.domain.CouponRepository;
 import com.amansi.promotions.domain.LocationOwnership;
@@ -33,7 +35,7 @@ public class OfferCatalogService {
     public List<LocationOffers> forLocations(List<UUID> locationIds) {
         var businessOf = locations.businessesOf(locationIds);
         var now = clock.instant();
-        var livePromotions = promotions.liveEverywhere(now).stream().filter(Promotion::isForEveryDishAllDay).toList();
+        var livePromotions = promotions.liveEverywhere(now).stream().collect(Collectors.partitioningBy(Promotion::isForEveryDishAllDay));
         var liveCoupons = coupons.liveListed(now);
         return locationIds.stream()
             .filter(businessOf::containsKey)
@@ -41,7 +43,11 @@ public class OfferCatalogService {
                 var businessId = businessOf.get(locationId);
                 return new LocationOffers(
                     locationId,
-                    livePromotions.stream().filter(promotion -> promotion.appliesTo(businessId, locationId)).toList(),
+                    livePromotions.get(true).stream().filter(promotion -> promotion.appliesTo(businessId, locationId)).toList(),
+                    livePromotions.get(false).stream()
+                        .filter(promotion -> promotion.appliesTo(businessId, locationId))
+                        .map(promotion -> new DishPromotion(promotion, promotion.runsAt(now, BookingLocationQueryService.operatingZone())))
+                        .toList(),
                     liveCoupons.stream()
                         .filter(coupon -> coupon.owner() == PromotionOwner.PLATFORM || businessId.equals(coupon.businessId()))
                         .toList());

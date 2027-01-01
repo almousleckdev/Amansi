@@ -15,10 +15,13 @@ public class ConversationAccessPolicy {
 
     private final ConversationRepository conversations;
     private final OrderChatContextProvider orders;
+    private final RestaurantThreads threads;
 
-    ConversationAccessPolicy(ConversationRepository conversations, OrderChatContextProvider orders) {
+    ConversationAccessPolicy(
+            ConversationRepository conversations, OrderChatContextProvider orders, RestaurantThreads threads) {
         this.conversations = conversations;
         this.orders = orders;
+        this.threads = threads;
     }
 
     public Conversation requireParticipant(UUID conversationId, ChatActor actor) {
@@ -35,10 +38,7 @@ public class ConversationAccessPolicy {
             return ChatAccess.allowed();
         }
         if (conversation.isRestaurantThread()) {
-            var customer = conversation.first().id();
-            return orders.activeBetween(customer, conversation.second().id()).isPresent()
-                ? ChatAccess.allowed()
-                : ChatAccess.ended();
+            return threads.isOpen(conversation) ? ChatAccess.allowed() : ChatAccess.ended();
         }
         var context = orders.of(conversation.orderId());
         if (!conversation.isActive() || context.isEmpty() || context.get().ended()) {

@@ -1,12 +1,13 @@
 library;
 
+export 'package:amansi_external_links/amansi_external_links.dart' show LocationPermissionStatus;
+
 export 'src/app_identity_headers.dart';
 export 'src/bamako.dart';
 export 'src/device_app_identity_headers.dart';
 export 'src/geolocator_location_service.dart';
 export 'src/lat_lng.dart';
 export 'src/location_banner.dart';
-export 'src/location_permission_status.dart';
 export 'src/location_search_screen.dart';
 export 'src/location_service.dart';
 export 'src/location_unavailable.dart';

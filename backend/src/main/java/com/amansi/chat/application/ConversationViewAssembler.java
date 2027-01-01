@@ -1,5 +1,6 @@
 package com.amansi.chat.application;
 
+import com.amansi.chat.domain.BookingChatContextProvider;
 import com.amansi.chat.domain.ChatActor;
 import com.amansi.chat.domain.ChatPresence;
 import com.amansi.chat.domain.Conversation;
@@ -20,15 +21,17 @@ class ConversationViewAssembler {
     private final ParticipantStateRepository states;
     private final ChatPresence presence;
     private final ConversationAccessPolicy policy;
+    private final BookingChatContextProvider bookings;
 
     ConversationViewAssembler(
             PartyDirectory directory, MessageRepository messages, ParticipantStateRepository states,
-            ChatPresence presence, ConversationAccessPolicy policy) {
+            ChatPresence presence, ConversationAccessPolicy policy, BookingChatContextProvider bookings) {
         this.directory = directory;
         this.messages = messages;
         this.states = states;
         this.presence = presence;
         this.policy = policy;
+        this.bookings = bookings;
     }
 
     List<ConversationView> assemble(ChatActor actor, List<Conversation> conversations) {
@@ -45,8 +48,15 @@ class ConversationViewAssembler {
             return new ConversationView(
                 conversation, profiles.getOrDefault(counterpart, fallbackProfile(counterpart)), isOnline(counterpart),
                 latest.get(conversation.id()), unread.getOrDefault(conversation.id(), 0L),
-                policy.accessOf(conversation, actor));
+                policy.accessOf(conversation, actor), null);
         }).toList();
+    }
+
+    ConversationView assembleOne(ChatActor actor, Conversation conversation) {
+        var view = assemble(actor, List.of(conversation)).getFirst();
+        return conversation.isRestaurantThread()
+            ? view.about(bookings.nextOpenBetween(conversation.first().id(), conversation.second().id()).orElse(null))
+            : view;
     }
 
     private boolean isOnline(Party counterpart) {

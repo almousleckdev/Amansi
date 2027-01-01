@@ -9,12 +9,14 @@ class AmansiImageTile extends StatelessWidget {
     super.key,
     required this.url,
     required this.size,
+    this.height,
     this.placeholder = AmansiIcons.storefront,
     this.borderRadius = 8,
   });
 
   final String? url;
   final double size;
+  final double? height;
   final AmansiIconData placeholder;
   final double borderRadius;
 
@@ -22,7 +24,7 @@ class AmansiImageTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final fallback = Container(
       width: size,
-      height: size,
+      height: height ?? size,
       color: AmansiColors.surfaceMuted,
       child: AmansiIcon(placeholder, color: AmansiColors.textMuted),
     );
@@ -34,7 +36,7 @@ class AmansiImageTile extends StatelessWidget {
           : Image.network(
               source,
               width: size,
-              height: size,
+              height: height ?? size,
               cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
               fit: BoxFit.cover,
               gaplessPlayback: true,

@@ -17,21 +17,20 @@ class SocialSignInSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const dividerColor = Color(0xFFE0E0E0);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Row(
           children: [
-            Expanded(child: Container(height: 1, color: dividerColor)),
+            Expanded(child: Container(height: 1, color: AmansiColors.shimmerBase)),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Text(
                 AppLocalizations.of(context).orContinueWith,
-                style: const TextStyle(color: Color(0xFF8A8A8A), fontSize: 13),
+                style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13),
               ),
             ),
-            Expanded(child: Container(height: 1, color: dividerColor)),
+            Expanded(child: Container(height: 1, color: AmansiColors.shimmerBase)),
           ],
         ),
         const SizedBox(height: 16),

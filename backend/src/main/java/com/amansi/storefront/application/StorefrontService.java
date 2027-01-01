@@ -1,5 +1,11 @@
 package com.amansi.storefront.application;
 
+import java.util.function.Function;
+import com.amansi.promotions.domain.OrderedDish;
+import com.amansi.promotions.application.LocationDishes;
+import com.amansi.promotions.application.DishOfferService;
+import com.amansi.promotions.application.DishOffer;
+import com.amansi.catalog.application.PublicMenu;
 import com.amansi.catalog.application.StorefrontMenuQueryService;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.reviews.application.ReviewQueryService;
@@ -27,12 +33,15 @@ public class StorefrontService {
     private final StorefrontLocationQueryService locations;
     private final StorefrontMenuQueryService menus;
     private final ReviewQueryService reviews;
+    private final DishOfferService offers;
 
     public StorefrontService(
-            StorefrontLocationQueryService locations, StorefrontMenuQueryService menus, ReviewQueryService reviews) {
+            StorefrontLocationQueryService locations, StorefrontMenuQueryService menus, ReviewQueryService reviews,
+            DishOfferService offers) {
         this.locations = locations;
         this.menus = menus;
         this.reviews = reviews;
+        this.offers = offers;
     }
 
     public Page<StorefrontLocation> listLocations(@Nullable GeoPoint pin, PageRequest pageRequest) {
@@ -47,14 +56,27 @@ public class StorefrontService {
     }
 
     public List<StorefrontLocation> locationsOfBusinesses(Collection<UUID> businessIds, @Nullable GeoPoint pin) {
-        return List.copyOf(describe(locations.findOfBusinesses(businessIds, pin)).values());
+        return described(locations.findOfBusinesses(businessIds, pin));
     }
 
-    public StorefrontMenu menuOf(UUID locationId, @Nullable GeoPoint pin) {
+    List<StorefrontLocation> described(List<PublicLocation> found) {
+        return List.copyOf(describe(found).values());
+    }
+
+    public StorefrontMenu menuOf(UUID locationId, @Nullable GeoPoint pin, @Nullable UUID customerId) {
         var location = locations.find(locationId, pin)
             .orElseThrow(() -> new ResourceNotFoundException("location not found: " + locationId));
+        var menu = menus.menuOf(location.businessId());
         return new StorefrontMenu(
-            new StorefrontLocation(location, reviews.summaryOf(locationId), List.of()), menus.menuOf(location.businessId()));
+            new StorefrontLocation(location, reviews.summaryOf(locationId), List.of()), menu, offersOn(location, menu, customerId));
+    }
+
+    private Map<UUID, DishOffer> offersOn(PublicLocation location, PublicMenu menu, @Nullable UUID customerId) {
+        var dishes = menu.productsById().values().stream()
+            .map(product -> new OrderedDish(product.id(), menu.groupIdsOf(product.id()), 1, product.price().amountMinorUnits()))
+            .toList();
+        return offers.offersAt(List.of(new LocationDishes(location.businessId(), location.id(), dishes)), customerId).stream()
+            .collect(Collectors.toMap(DishOffer::productId, Function.identity()));
     }
 
     private Map<UUID, StorefrontLocation> describe(List<PublicLocation> found) {

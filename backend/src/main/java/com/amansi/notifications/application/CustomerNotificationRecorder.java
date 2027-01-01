@@ -2,6 +2,7 @@ package com.amansi.notifications.application;
 
 import com.amansi.booking.application.BookingReminderDue;
 import com.amansi.booking.application.BookingStatusChanged;
+import com.amansi.booking.application.BookingTableChanged;
 import com.amansi.booking.application.BookingUnanswered;
 import com.amansi.booking.domain.BookingReminder;
 import com.amansi.cartordering.application.OrderPartiesQuery;
@@ -19,6 +20,8 @@ import com.amansi.referrals.application.ReferralJoined;
 import com.amansi.referrals.application.ReferralRewarded;
 import com.amansi.referrals.application.ReferralUnlocked;
 import com.amansi.reviews.application.ReviewReplied;
+import com.amansi.storefront.application.RestaurantNews;
+import com.amansi.storefront.domain.NewsKind;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
 
@@ -27,6 +30,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Component
 class CustomerNotificationRecorder {
@@ -69,6 +73,14 @@ class CustomerNotificationRecorder {
             }
             record(event.customerId(), type, params);
         });
+    }
+
+    @ApplicationModuleListener
+    void on(BookingTableChanged event) {
+        record(event.customerId(), NotificationType.BOOKING_TABLE_CHANGED, Map.of(
+            "bookingId", event.bookingId().toString(), "businessName", event.businessName(),
+            "locationName", event.locationName(), "startsAt", event.startsAt().toString(),
+            "tables", event.tables().stream().map(String::valueOf).collect(Collectors.joining(", "))));
     }
 
     @ApplicationModuleListener
@@ -146,6 +158,22 @@ class CustomerNotificationRecorder {
     @ApplicationModuleListener
     void on(CustomerUnblocked event) {
         record(event.customerId(), NotificationType.CUSTOMER_UNBLOCKED, Map.of());
+    }
+
+    @ApplicationModuleListener
+    void on(RestaurantNews news) {
+        var params = new HashMap<>(Map.of("locationId", news.locationId().toString(), "businessName", news.businessName()));
+        if (news.promotionName() != null) {
+            params.put("promotionName", news.promotionName());
+        }
+        record(news.customerId(), newsType(news.kind()), params);
+    }
+
+    private static NotificationType newsType(NewsKind kind) {
+        return switch (kind) {
+            case OPENING -> NotificationType.RESTAURANT_OPENED_NEARBY;
+            case PROMOTION -> NotificationType.PROMOTION_NEARBY;
+        };
     }
 
     private static NotificationType milestoneType(DeliveryMilestone milestone) {

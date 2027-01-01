@@ -154,10 +154,13 @@ class PromotionCheckoutIntegrationTests extends PostgresIntegrationTest {
     }
 
     private Promotion restaurantPromotion(long basisPoints, PromotionSelection selection, Long budget) {
+        return restaurantPromotion(new DiscountTerms(DiscountTarget.FOOD, DiscountKind.PERCENTAGE, basisPoints, null, null), selection, budget);
+    }
+
+    private Promotion restaurantPromotion(DiscountTerms terms, PromotionSelection selection, Long budget) {
         var details = new PromotionDetails(
-            null, "Lunch deal", null, PromotionScope.BUSINESS, List.of(), PromotionAudience.EVERYONE,
-            new DiscountTerms(DiscountTarget.FOOD, DiscountKind.PERCENTAGE, basisPoints, null, null), Funding.vendor(), null, null,
-            budget, WINDOW, 0, PromotionOccasion.OTHER, selection, null);
+            null, "Lunch deal", null, PromotionScope.BUSINESS, List.of(), PromotionAudience.EVERYONE, terms, Funding.vendor(), null, null,
+            budget, WINDOW, 0, PromotionOccasion.OTHER, selection, null, null);
         var promotion = Promotion.create(PromotionOwner.VENDOR, business, ADMIN, details, NOW);
         promotion.activate(ADMIN, NOW);
         promotions.insert(promotion);
@@ -250,6 +253,29 @@ class PromotionCheckoutIntegrationTests extends PostgresIntegrationTest {
 
         assertThat(usageRows("coupon_redemption", "RELEASED")).isEqualTo(1);
         assertThat(quote(customer, "ONCEONLY").discounts()).hasSize(1);
+    }
+
+    @Test
+    void aCouponGivenToOneCustomerWorksForThemAloneOverItsMinimumAndComesBackWithACancelledOrder() {
+        var customer = customerWithCart();
+        var given = Coupon.issueAsGift(customer, ADMIN, new CouponDetails(
+            "NAGIFT2345", null, null, new DiscountTerms(DiscountTarget.FOOD, DiscountKind.FIXED, 1_000, null, 9_000L), Funding.platform(),
+            WINDOW, 1, 1, false), NOW);
+        assertThat(coupons.insert(given)).isTrue();
+
+        assertThat(quote(customerWithCart(), "NAGIFT2345").rejectedCodes()).singleElement()
+            .satisfies(rejected -> assertThat(rejected.reason()).isEqualTo("UNKNOWN_CODE"));
+        assertThat(quote(customer, "NAGIFT2345").rejectedCodes()).singleElement()
+            .satisfies(rejected -> assertThat(rejected.reason()).isEqualTo("MIN_ORDER_NOT_MET"));
+
+        asCustomer(customer, () -> carts.addItem(customer, location, riz, List.of(large), 1));
+        var order = place(customer, quote(customer, "NAGIFT2345").total(), "NAGIFT2345");
+        assertThat(order.discounts()).singleElement()
+            .satisfies(line -> assertThat(line.platformFunded().amountMinorUnits()).isEqualTo(1_000));
+
+        asCustomer(customer, () -> orders.cancel(customer, order.id(), "changed my mind"));
+        asCustomer(customer, () -> carts.addItem(customer, location, riz, List.of(large), 3));
+        assertThat(quote(customer, "NAGIFT2345").discounts()).hasSize(1);
     }
 
     @Test
@@ -347,6 +373,37 @@ class PromotionCheckoutIntegrationTests extends PostgresIntegrationTest {
             .containsExactlyInAnyOrder(tuple(0L, null), tuple(600L, promotion.id()));
         assertThat(jdbc.queryForMap("select food_subtotal_minor_units, first_at_restaurant from promotions.promotion_application"))
             .containsEntry("food_subtotal_minor_units", 9_000L).containsEntry("first_at_restaurant", true);
+    }
+
+    @Test
+    void oneOfTwoIsFreeAndTheOrderRemembersIt() {
+        var promotion = restaurantPromotion(
+            new DiscountTerms(DiscountTarget.FOOD, DiscountKind.ONE_FREE, 1, null, null), PromotionSelection.dishes(List.of(riz)), null);
+        var customer = customerWithCart();
+        asCustomer(customer, () -> carts.addItem(customer, location, riz, List.of(large), 2));
+
+        var expected = quote(customer);
+        var order = place(customer, expected.total());
+
+        assertThat(order.quote().discount()).isEqualTo(Money.of(6_000, CurrencyCode.XOF));
+        assertThat(order.lines()).singleElement().satisfies(line -> assertThat(line.promotionId()).isEqualTo(promotion.id()));
+    }
+
+    @Test
+    void aSetMenuLeavesPaidOptionsToTheCustomer() {
+        var drink = soupInGroup("Soups").getValue();
+        restaurantPromotion(
+            new DiscountTerms(DiscountTarget.FOOD, DiscountKind.SET_PRICE, 2_800, null, null),
+            PromotionSelection.dishes(List.of(riz, drink)), null);
+        var customer = customerWithCart();
+        assertThat(quote(customer).discount().amountMinorUnits()).isZero();
+
+        asCustomer(customer, () -> carts.addItem(customer, location, drink, List.of(), 1));
+        var expected = quote(customer);
+        var order = place(customer, expected.total());
+
+        assertThat(order.quote().discount()).isEqualTo(Money.of(700, CurrencyCode.XOF));
+        assertThat(order.lines().stream().mapToLong(line -> line.discount().amountMinorUnits()).sum()).isEqualTo(700);
     }
 
     private Map.Entry<UUID, UUID> soupInGroup(String groupName) {

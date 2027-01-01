@@ -21,7 +21,8 @@ public record PromotionDetails(
     int priority,
     PromotionOccasion occasion,
     PromotionSelection selection,
-    @Nullable PromotionHours hours) {
+    @Nullable PromotionHours hours,
+    @Nullable UUID feastId) {
 
     public PromotionDetails {
         if (name.isBlank() || name.trim().length() > 120) {
@@ -36,6 +37,15 @@ public record PromotionDetails(
         }
         if (!selection.isWholeMenu() && terms.maxDiscount() != null) {
             throw new IllegalArgumentException("a largest discount only exists for the whole menu");
+        }
+        if (terms.isBundle() && selection.isWholeMenu()) {
+            throw new IllegalArgumentException("a free dish or a set menu is for chosen dishes");
+        }
+        if (terms.kind() == DiscountKind.SET_PRICE && (selection.kind() != SelectionKind.DISHES || selection.itemIds().size() < 2)) {
+            throw new IllegalArgumentException("a set menu names at least two dishes");
+        }
+        if (feastId != null && occasion != PromotionOccasion.FEAST) {
+            throw new IllegalArgumentException("only an offer made for a feast names one");
         }
         name = name.trim();
         locationIds = locationIds.stream().sorted().toList();

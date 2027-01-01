@@ -6,7 +6,6 @@ import 'package:intl/intl.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../guest_booking_draft.dart';
 import '../providers/operating_today_provider.dart';
-import 'seat_stepper_row.dart';
 
 class BookingWishCard extends ConsumerWidget {
   const BookingWishCard({super.key, required this.draft, required this.mostGuests});

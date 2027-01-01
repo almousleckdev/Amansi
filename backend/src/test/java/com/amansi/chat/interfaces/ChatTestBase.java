@@ -16,7 +16,11 @@ abstract class ChatTestBase extends DeliveryWorldTestBase {
     private final Set<String> strangers = new HashSet<>();
 
     protected String strangerCustomer() {
-        var stranger = bearer(UUID.randomUUID(), ActorType.CUSTOMER);
+        return strangerCustomer(UUID.randomUUID());
+    }
+
+    protected String strangerCustomer(UUID accountId) {
+        var stranger = bearer(accountId, ActorType.CUSTOMER);
         strangers.add(stranger);
         return stranger;
     }

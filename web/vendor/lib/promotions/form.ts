@@ -21,7 +21,11 @@ export function toIso(local: string): string {
   return new Date(local).toISOString();
 }
 
+const ONE_FREE_DISH = 1;
+const HIGHEST_PERCENTAGE = 7_000;
+
 export function valueFromInput(kind: DiscountKind, text: string): number {
+  if (kind === "ONE_FREE") return ONE_FREE_DISH;
   const number = Number(text.replace(",", "."));
   return kind === "PERCENTAGE" ? Math.round(number * 100) : Math.round(number);
 }
@@ -37,7 +41,7 @@ export function optionalNumber(text: string): number | null {
 export function termsProblem(form: TermsForm): string | null {
   const value = valueFromInput(form.kind, form.value);
   if (!Number.isFinite(value) || value <= 0) return "Enter the size of the discount.";
-  if (form.kind === "PERCENTAGE" && value > 10_000) return "A percentage cannot be more than 100.";
+  if (form.kind === "PERCENTAGE" && value > HIGHEST_PERCENTAGE) return "A percentage cannot be more than 70.";
   if (form.validFrom === "" || form.validUntil === "") return "Choose when the offer starts and ends.";
   if (new Date(form.validUntil) <= new Date(form.validFrom)) return "The offer must end after it starts.";
   return null;
@@ -58,6 +62,10 @@ export function termsBody(form: TermsForm) {
 export function promotionProblem(form: PromotionForm): string | null {
   if (form.name.trim() === "") return "Give the promotion a name.";
   if (form.scope === "LOCATIONS" && form.locationIds.length === 0) return "Choose at least one location.";
+  if (form.selection !== "MENU" && form.itemIds.length === 0) return "Choose what is on offer.";
+  if (form.occasion === "FEAST" && form.feastId === null) return "Choose the event.";
+  if ((form.activeFrom === "") !== (form.activeUntil === "")) return "Give both hours, or none.";
+  if (form.activeFrom !== "" && form.activeFrom === form.activeUntil) return "The two hours must be different.";
   return termsProblem(form);
 }
 
@@ -67,8 +75,15 @@ export function promotionBody(form: PromotionForm) {
     name: form.name.trim(),
     description: form.description.trim() === "" ? null : form.description.trim(),
     audience: form.audience,
+    occasion: form.occasion,
+    feastId: form.feastId,
     scope: form.scope,
     locationIds: form.scope === "LOCATIONS" ? form.locationIds : [],
+    selection: form.selection,
+    itemIds: form.itemIds,
+    activeDays: form.activeDays.length === 0 ? null : form.activeDays,
+    activeFrom: form.activeFrom === "" ? null : form.activeFrom,
+    activeUntil: form.activeUntil === "" ? null : form.activeUntil,
     campaignId: form.campaignId === "" ? null : form.campaignId,
     perCustomerLimit: optionalNumber(form.perCustomerLimit),
     totalUsageLimit: optionalNumber(form.totalUsageLimit),

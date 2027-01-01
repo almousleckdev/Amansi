@@ -1,15 +1,16 @@
 enum ChatMessageKind {
-  text,
-  image,
-  voice,
-  call;
+  text('TEXT'),
+  image('IMAGE'),
+  voice('VOICE'),
+  call('CALL'),
+  tableChanged('TABLE_CHANGED');
 
-  static ChatMessageKind parse(String? value) => switch (value) {
-    'IMAGE' => image,
-    'VOICE' => voice,
-    'CALL' => call,
-    _ => text,
-  };
+  const ChatMessageKind(this.apiValue);
 
-  String get apiValue => name.toUpperCase();
+  final String apiValue;
+
+  static ChatMessageKind parse(String? value) =>
+      values.firstWhere((kind) => kind.apiValue == value, orElse: () => text);
+
+  bool get isNote => this == call || this == tableChanged;
 }

@@ -6,9 +6,10 @@ public final class DishDiscount {
     }
 
     public static long on(OrderedDish dish, DiscountTerms terms) {
-        if (terms.isPercentage()) {
-            return Math.min(terms.amountOn(dish.total()), RestaurantDiscountLimit.of(dish.total()));
-        }
-        return Math.min(terms.value(), RestaurantDiscountLimit.of(dish.unitPrice())) * dish.quantity();
+        return switch (terms.kind()) {
+            case PERCENTAGE -> Math.min(terms.amountOn(dish.total()), RestaurantDiscountLimit.of(dish.total()));
+            case FIXED -> Math.min(terms.value(), RestaurantDiscountLimit.of(dish.unitPrice())) * dish.quantity();
+            case ONE_FREE, SET_PRICE -> 0;
+        };
     }
 }

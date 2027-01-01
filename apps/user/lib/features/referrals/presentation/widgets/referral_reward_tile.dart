@@ -6,7 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../application/reward_description.dart';
 import '../../data/referral_reward_dto.dart';
-import '../../data/reward_state.dart';
+import '../../../promotions/data/personal_coupon_state.dart';
 
 class ReferralRewardTile extends StatelessWidget {
   const ReferralRewardTile({super.key, required this.reward});
@@ -17,9 +17,9 @@ class ReferralRewardTile extends StatelessWidget {
   final ReferralRewardDto reward;
 
   (String, Color) _state(AppLocalizations l10n) => switch (reward.state) {
-    RewardState.available => (l10n.rewardAvailable, AmansiColors.success),
-    RewardState.used => (l10n.rewardUsed, AmansiColors.textMuted),
-    RewardState.expired => (l10n.rewardExpired, AmansiColors.danger),
+    PersonalCouponState.available => (l10n.rewardAvailable, AmansiColors.success),
+    PersonalCouponState.used => (l10n.rewardUsed, AmansiColors.textMuted),
+    PersonalCouponState.expired => (l10n.rewardExpired, AmansiColors.danger),
   };
 
   Future<void> _copy(BuildContext context) async {
@@ -96,7 +96,7 @@ class ReferralRewardTile extends StatelessWidget {
                 AmansiTextButton(key: copyKey, label: l10n.rewardCopyCode, onPressed: () => _copy(context)),
               ],
             ),
-            if (reward.state == RewardState.available)
+            if (reward.state == PersonalCouponState.available)
               Padding(
                 padding: const EdgeInsets.only(top: AmansiSpacing.xs),
                 child: Text(

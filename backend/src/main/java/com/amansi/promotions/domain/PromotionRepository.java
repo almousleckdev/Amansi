@@ -1,5 +1,6 @@
 package com.amansi.promotions.domain;
 
+import java.util.Collection;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
 
@@ -21,6 +22,8 @@ public interface PromotionRepository {
     List<Promotion> liveAt(UUID businessId, UUID locationId, Instant now);
 
     List<Promotion> liveEverywhere(Instant now);
+
+    List<Promotion> liveOf(Collection<UUID> businessIds, Instant now);
 
     List<Promotion> publishedOf(UUID businessId, Instant now);
 }

@@ -27,7 +27,7 @@ void main() {
 
       expect(container.read(chatSelfRoleProvider), role);
       expect((container.read(chatApiProvider) as HttpChatApi).basePath, path);
-      expect((container.read(chatSocketProvider) as StompChatSocket).selfRole, role);
+      expect((container.read(chatSocketProvider) as TopicChatSocket).selfRole, role);
       expect(container.read(chatSelfAvatarUrlProvider), 'https://img.test/me.png');
       expect(incoming, ['c-7']);
     });

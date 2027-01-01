@@ -1,7 +1,9 @@
 import { formatFcfa } from "@/lib/settings/presentation";
 import type { CampaignStatus } from "./campaign-status";
 import type { DiscountKind } from "./discount-kind";
+import type { SimpleDiscountKind } from "./simple-discount-kind";
 import type { DiscountTarget } from "./discount-target";
+import type { Feast } from "./feast";
 import type { FundingParty } from "./funding-party";
 import type { OfferOwner } from "./offer-owner";
 import type { OfferStatus } from "./offer-status";
@@ -35,7 +37,7 @@ export const TARGET_LABELS: Record<DiscountTarget, string> = {
   DELIVERY_FEE: "The delivery fee",
   SERVICE_FEE: "The Naddina commission",
 };
-export const KIND_LABELS: Record<DiscountKind, string> = { PERCENTAGE: "A percentage", FIXED: "A fixed amount" };
+export const KIND_LABELS: Record<SimpleDiscountKind, string> = { PERCENTAGE: "A percentage", FIXED: "A fixed amount" };
 export const AUDIENCE_LABELS: Record<PromotionAudience, string> = { EVERYONE: "Everyone", NEW_CUSTOMERS: "New customers only" };
 
 const toOptions = <T extends string>(labels: Record<T, string>) =>
@@ -47,6 +49,8 @@ export const OWNER_OPTIONS = toOptions(OWNER_LABELS);
 export const FUNDING_OPTIONS = toOptions(FUNDING_LABELS);
 
 export function describeDiscount(kind: DiscountKind, value: number, target: DiscountTarget): string {
+  if (kind === "ONE_FREE") return "One bought, one free";
+  if (kind === "SET_PRICE") return `Set menu at ${formatFcfa(value)}`;
   const what = target === "FOOD" ? "off the food" : target === "DELIVERY_FEE" ? "off the delivery fee" : "off the commission";
   if (kind === "PERCENTAGE") {
     const percent = value / 100;
@@ -59,6 +63,11 @@ const WHEN = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", 
 
 export function describeWindow(from: string, until: string): string {
   return `${WHEN.format(new Date(from))} to ${WHEN.format(new Date(until))}`;
+}
+
+export function describeFeastDates({ startsOn, endsOn }: Feast): string | null {
+  if (!startsOn || !endsOn) return null;
+  return startsOn === endsOn ? WHEN.format(new Date(startsOn)) : describeWindow(startsOn, endsOn);
 }
 
 export function offerStatusVariant(status: OfferStatus | CampaignStatus): "default" | "secondary" | "destructive" {

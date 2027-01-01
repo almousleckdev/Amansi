@@ -10,5 +10,7 @@ public interface PublicMenuReader {
 
     PublicMenuSnapshot readMenu(TenantId businessId);
 
+    List<PublicDishSnapshot> readDishes(Collection<UUID> businessIds);
+
     List<PublicProductPreviewSnapshot> readPreviews(Collection<UUID> businessIds, int perBusiness);
 }

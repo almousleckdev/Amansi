@@ -1,5 +1,5 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vendor_app/features/promotions/data/discount_kind.dart';
 import 'package:vendor_app/features/promotions/data/offer_action.dart';
 import 'package:vendor_app/features/promotions/data/offer_period.dart';
 import 'package:vendor_app/features/promotions/data/offer_shelf.dart';

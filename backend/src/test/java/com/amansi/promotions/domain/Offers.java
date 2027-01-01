@@ -27,9 +27,17 @@ final class Offers {
         return new DiscountTerms(target, DiscountKind.PERCENTAGE, basisPoints, null, null);
     }
 
+    static DiscountTerms oneFree() {
+        return new DiscountTerms(DiscountTarget.FOOD, DiscountKind.ONE_FREE, 1, null, null);
+    }
+
+    static DiscountTerms setPrice(long price) {
+        return new DiscountTerms(DiscountTarget.FOOD, DiscountKind.SET_PRICE, price, null, null);
+    }
+
     static PromotionDetails details(DiscountTerms terms, Funding funding, PromotionScope scope, List<UUID> locations) {
         return new PromotionDetails(null, "Offer", null, scope, locations, PromotionAudience.EVERYONE, terms, funding, null, null, null, OPEN, 0,
-            PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null);
+            PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null, null);
     }
 
     static Promotion platformPromotion(DiscountTerms terms) {
@@ -112,6 +120,6 @@ final class Offers {
     static PromotionDetails dishDetails(DiscountTerms terms, PromotionSelection selection, @Nullable Long budget) {
         return new PromotionDetails(
             null, "Offer", null, PromotionScope.BUSINESS, List.of(), PromotionAudience.EVERYONE, terms, Funding.vendor(), null, null,
-            budget, OPEN, 0, PromotionOccasion.OTHER, selection, null);
+            budget, OPEN, 0, PromotionOccasion.OTHER, selection, null, null);
     }
 }

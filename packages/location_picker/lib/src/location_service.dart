@@ -1,4 +1,4 @@
-import 'location_permission_status.dart';
+import 'package:amansi_external_links/amansi_external_links.dart';
 import 'lat_lng.dart';
 
 abstract class LocationService {

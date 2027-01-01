@@ -22,7 +22,7 @@ public class StorefrontSeed {
     public void reset() {
         DeadlockRetry.run(() -> jdbc.execute("""
             truncate paymentscommission.payment_webhook_event, paymentscommission.payment, paymentscommission.tip,
-                promotions.coupon_redemption, promotions.promotion_application, promotions.promotion_location, promotions.promotion_item,
+                promotions.coupon_gift, promotions.coupon_redemption, promotions.promotion_application, promotions.promotion_location, promotions.promotion_item,
                 promotions.coupon, promotions.promotion, promotions.campaign,
                 cartordering.order_discount, cartordering.order_line_option, cartordering.order_line, cartordering.orders,
                 cartordering.cart_line_option, cartordering.cart_line, cartordering.cart,
@@ -37,9 +37,33 @@ public class StorefrontSeed {
                 deliverydispatch.driver_online_session, deliverydispatch.delivery_assignment, deliverydispatch.delivery_offer,
                 deliverydispatch.arrival_proof, deliverydispatch.delivery_task, notifications.device_token, notifications.order_ring,
                 chat.conversation_event, chat.image_upload, chat.voice_upload, chat.participant_state, chat.message, chat.conversation,
-                wishlist.item, referrals.event, referrals.reward, referrals.referral, referrals.invitation,
+                storefront.sent_news, storefront.news_switched_off, wishlist.item, referrals.event, referrals.reward, referrals.referral, referrals.invitation,
                 referrals.reward_policy, referrals.unlock
             """));
+        jdbc.update("update storefront.news_round set started_at = '2026-01-01T00:00:00Z', finished = true");
+        jdbc.update("delete from promotions.feast where code is null");
+        jdbc.update("update promotions.feast set starts_on = null, ends_on = null, confirmed_by = null, confirmed_at = null");
+        jdbc.update("update promotions.promotion_settings set low_price_limit_minor_units = null, monthly_coupon_budget_minor_units = 100000, updated_by = null, updated_at = null");
+        jdbc.update("""
+            update promotions.coupon_gift_rule
+            set enabled = false, amount_minor_units = null, minimum_order_minor_units = null, valid_days = null
+            """);
+    }
+
+    public UUID feast(String code) {
+        return jdbc.queryForObject("select id from promotions.feast where code = ?", UUID.class, code);
+    }
+
+    public void lowPriceLimit(long limitXof) {
+        jdbc.update("update promotions.promotion_settings set low_price_limit_minor_units = ?", limitXof);
+    }
+
+    public void approvedAt(UUID businessId, Instant approvedAt) {
+        jdbc.update("update vendormanagement.business set approved_at = ? where id = ?", java.sql.Timestamp.from(approvedAt), businessId);
+    }
+
+    public void publishedAt(UUID productId, Instant publishedAt) {
+        jdbc.update("update catalog.product set created_at = ? where id = ?", java.sql.Timestamp.from(publishedAt), productId);
     }
 
     public UUID cart(UUID customerId, UUID businessId, UUID locationId, String status) {
@@ -304,6 +328,13 @@ public class StorefrontSeed {
         return id;
     }
 
+    public void pastVisit(UUID customerId, UUID businessId, UUID locationId, Instant startsAt, String attendance) {
+        var id = booking(customerId, businessId, locationId, startsAt, 2, "ACCEPTED");
+        jdbc.update(
+            "update booking.booking set attendance = ?, attendance_marked_at = starts_at, attendance_marked_by = ? where id = ?",
+            attendance, UUID.randomUUID(), id);
+    }
+
     public void holdTable(UUID bookingId, UUID businessId, UUID tableId, String startsAt, String endsAt) {
         jdbc.update(
             """
@@ -529,6 +560,14 @@ public class StorefrontSeed {
             update paymentscommission.payment set amount_minor_units = ?, captured_at = ?, refunded_at = ?
             where id = ?
             """, amount, Timestamp.from(capturedAt), refundedAt == null ? null : Timestamp.from(refundedAt), id);
+        return id;
+    }
+
+    public UUID customerWithPhone() {
+        var id = UUID.randomUUID();
+        jdbc.update(
+            "insert into customeridentity.customer_account (id, phone_number, phone_verified) values (?, ?, true)",
+            id, "+2237" + String.format("%07d", STAFF_PHONE_SEQUENCE.incrementAndGet()));
         return id;
     }
 }

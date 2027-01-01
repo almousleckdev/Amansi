@@ -1,5 +1,8 @@
 package com.amansi.cartordering.infrastructure;
 
+import java.time.Instant;
+import java.sql.Timestamp;
+import java.util.Set;
 import com.amansi.cartordering.domain.CustomerOrderFactsReader;
 import com.amansi.cartordering.domain.DeliveredOrderFact;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -38,6 +41,20 @@ class JdbcCustomerOrderFactsReader implements CustomerOrderFactsReader {
                 where customer_id = ? and paid_at is not null
                 and status in ('PLACED', 'ACCEPTED', 'PREPARING', 'READY_FOR_PICKUP'))
             """, customerId);
+    }
+
+    @Override
+    public Optional<Instant> lastDeliveredAt(UUID customerId) {
+        return Optional.ofNullable(adminJdbc.queryForObject(
+                "select max(delivered_at) from cartordering.orders where customer_id = ? and status = 'DELIVERED' and paid_at is not null",
+                Timestamp.class, customerId))
+            .map(Timestamp::toInstant);
+    }
+
+    @Override
+    public Set<UUID> businessesDeliveredFrom(UUID customerId) {
+        return Set.copyOf(adminJdbc.queryForList(
+            "select distinct business_id from cartordering.orders where customer_id = ? and status = 'DELIVERED'", UUID.class, customerId));
     }
 
     @Override

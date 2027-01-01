@@ -44,9 +44,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get makeDefaultAction => 'Définir par défaut';
 
   @override
-  String get deliverHereAction => 'Livrer ici';
-
-  @override
   String get labelHome => 'Maison';
 
   @override
@@ -78,15 +75,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tryAgainAction => 'Réessayer';
-
-  @override
-  String get openSettingsAction => 'Ouvrir les paramètres';
-
-  @override
-  String get locationUnavailableMessage => 'Position indisponible.';
-
-  @override
-  String get searchAddressHint => 'Rechercher une adresse';
 
   @override
   String get selectDeliveryAddressAction => 'Choisir l\'adresse de livraison';
@@ -188,9 +176,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Un compte Naddina sera créé automatiquement si ce numéro n\'est pas déjà enregistré.';
 
   @override
-  String get privacyPolicy => 'Politique de confidentialité';
-
-  @override
   String get orContinueWith => 'Ou continuer avec';
 
   @override
@@ -201,10 +186,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get setPasswordTitle => 'Créer un mot de passe';
-
-  @override
-  String get setPasswordDescription =>
-      'Ajoutez un mot de passe pour vous connecter plus rapidement la prochaine fois. Vous pouvez aussi ignorer cette étape.';
 
   @override
   String get createPasswordDescription =>
@@ -221,21 +202,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get passwordSavedMessage => 'Mot de passe enregistré';
 
   @override
-  String get skipForNow => 'Plus tard';
-
-  @override
   String get linkPhoneTitle => 'Vérifiez votre numéro';
 
   @override
   String get linkPhoneDescription =>
       'Votre numéro sert à vos livraisons et protège votre compte. Nous vous enverrons un code par SMS.';
-
-  @override
-  String get searchRestaurantOrDishHint =>
-      'Rechercher un restaurant ou un plat';
-
-  @override
-  String get searchComingSoonMessage => 'La recherche arrive bientôt';
 
   @override
   String get categoryAllSubcategories => 'Tout';
@@ -308,16 +279,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get allCategoriesEmptyMessage => 'Aucune catégorie pour le moment';
 
   @override
-  String get ordersComingSoonTitle => 'Commandes';
-
-  @override
-  String get ordersComingSoonMessage =>
-      'Vos commandes apparaîtront ici dès que vous en passerez une';
-
-  @override
-  String get profileTitle => 'Profil';
-
-  @override
   String get languageFeatureLabel => 'Langue';
 
   @override
@@ -343,9 +304,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get emailFieldHint => 'vous@exemple.com';
-
-  @override
-  String get changeAvatarAction => 'Changer la photo';
 
   @override
   String get deleteAccountAction => 'Supprimer le compte';
@@ -378,10 +336,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get guestProfileTitle => 'Bienvenue sur Naddina';
-
-  @override
-  String get guestProfileMessage =>
-      'Connectez-vous pour gérer votre compte, vos adresses et vos restaurants enregistrés.';
 
   @override
   String get guestLocationLabel => 'Choisissez votre adresse';
@@ -805,13 +759,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ouvrez la page du restaurant pour la lire.';
 
   @override
-  String get checkoutCouponLabel => 'Code promo';
+  String get checkoutCouponLabel => 'Coupon ou code';
 
   @override
   String get checkoutCouponEmpty => 'Ajouter un code';
 
   @override
-  String get checkoutCouponTitle => 'Code promo';
+  String get checkoutCouponTitle => 'Coupon ou code promo';
 
   @override
   String get checkoutCouponHint => 'Votre code';
@@ -820,7 +774,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get checkoutCouponApply => 'Appliquer';
 
   @override
-  String get checkoutCouponRemove => 'Retirer le code';
+  String get checkoutCouponRemove => 'Commander sans coupon';
 
   @override
   String get couponUnknown => 'Ce code n\'existe pas.';
@@ -909,6 +863,46 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get offerChipOneFree => '1 acheté, 1 offert';
+
+  @override
+  String offerChipSetMenu(String price) {
+    return 'Menu à $price';
+  }
+
+  @override
+  String get addSetMenuAction => 'Ajouter le menu';
+
+  @override
+  String get setMenuAddedMessage => 'Le menu est dans votre panier.';
+
+  @override
+  String get restaurantNewsTitle => 'Promotions et nouveaux restaurants';
+
+  @override
+  String get restaurantNewsSubtitle =>
+      'Près de votre adresse, trois messages par semaine au plus, jamais la nuit';
+
+  @override
+  String get notificationPromotionNearbyTitle => 'Promotion près de vous';
+
+  @override
+  String notificationPromotionNearbyBody(String restaurant, String promotion) {
+    return '$restaurant : $promotion';
+  }
+
+  @override
+  String get notificationRestaurantOpenedTitle => 'Nouveau restaurant';
+
+  @override
+  String notificationRestaurantOpenedBody(String restaurant) {
+    return '$restaurant livre chez vous.';
+  }
+
+  @override
+  String get notificationOpenRestaurant => 'Voir le restaurant';
+
+  @override
   String offerChipCode(Object code) {
     return 'Code $code';
   }
@@ -918,23 +912,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get filterFreeDelivery => 'Livraison offerte';
-
-  @override
-  String get offersSectionTitle => 'Offres flash';
-
-  @override
-  String get offersSectionMore => 'Plus';
-
-  @override
-  String get offersBestTag => 'Meilleure offre';
-
-  @override
-  String get offersOrderNow => 'Commander';
-
-  @override
-  String offersUseCode(Object code) {
-    return 'Utiliser le code $code';
-  }
 
   @override
   String get couponUseAction => 'Utiliser';
@@ -948,15 +925,91 @@ class AppLocalizationsFr extends AppLocalizations {
   String get restaurantCouponsTitle => 'Codes promo';
 
   @override
-  String get restaurantOnlyHere => 'Valable ici seulement';
-
-  @override
   String get exploreCouponTag => 'CODE PROMO';
 
   @override
   String exploreCouponTitle(Object code) {
     return 'Utilisez le code $code';
   }
+
+  @override
+  String get myCouponsTitle => 'Mes coupons';
+
+  @override
+  String get couponsToUse => 'À utiliser';
+
+  @override
+  String get couponsUsed => 'Utilisés';
+
+  @override
+  String get couponsEnded => 'Expirés';
+
+  @override
+  String get couponsEmpty => 'Aucun coupon ici';
+
+  @override
+  String get couponsEmptyMessage =>
+      'Quand Naddina vous offre un coupon, il arrive ici.';
+
+  @override
+  String get couponWelcomeBack => 'Heureux de vous revoir';
+
+  @override
+  String get couponFromNaddina => 'Offert par Naddina';
+
+  @override
+  String get couponFromReferral => 'Parrainage';
+
+  @override
+  String get couponAllRestaurants => 'tous les restaurants';
+
+  @override
+  String get couponUsed => 'Utilisé';
+
+  @override
+  String get couponEndsSoon => 'Expire bientôt';
+
+  @override
+  String couponEndedOn(Object date) {
+    return 'Expiré le $date';
+  }
+
+  @override
+  String couponEndsToday(Object time) {
+    return 'Expire aujourd\'hui à $time';
+  }
+
+  @override
+  String couponDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Encore $days jours',
+      one: 'Encore 1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String couponReceivedTitle(Object title) {
+    return '$title, un cadeau pour vous';
+  }
+
+  @override
+  String get couponReceivedMessage =>
+      'Déjà ajouté à vos coupons. Il s\'applique tout seul au paiement.';
+
+  @override
+  String get couponChooseMeal => 'Choisir un repas';
+
+  @override
+  String get couponHaveCode => 'Vous avez un code ?';
+
+  @override
+  String get couponBestIsChosen => 'Le meilleur coupon est choisi pour vous';
+
+  @override
+  String get couponBestCanChange => 'Vous pouvez en changer avant de payer';
 
   @override
   String get checkoutAvailableCodes => 'Codes disponibles pour ce restaurant';
@@ -981,15 +1034,127 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get offerShortFree => 'Gratuit';
+  String get newTag => 'Nouveau';
 
   @override
-  String offerEnds(Object date) {
+  String get seeAllAction => 'Tout voir';
+
+  @override
+  String promotionOnWholeMenu(Object amount) {
+    return '$amount sur toute la carte';
+  }
+
+  @override
+  String promotionOnSomeDishes(Object amount) {
+    return '$amount sur des plats';
+  }
+
+  @override
+  String promotionHours(Object from, Object until) {
+    return 'de $from à $until';
+  }
+
+  @override
+  String get promotionsNearbyTitle => 'Promos près de vous';
+
+  @override
+  String get promotionsOpenNow => 'Ouverts maintenant';
+
+  @override
+  String get lowPricesTitle => 'Petits prix';
+
+  @override
+  String lowPricesUpTo(Object amount) {
+    return 'Jusqu\'à $amount';
+  }
+
+  @override
+  String campaignRestaurantsCelebrate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count restaurants fêtent avec vous',
+      one: '1 restaurant fête avec vous',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String campaignRestaurantCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count restaurants',
+      one: '1 restaurant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get campaignDishesTitle => 'Plats en fête';
+
+  @override
+  String get campaignMenusTitle => 'Toute la carte en promo';
+
+  @override
+  String get campaignWholeMenuNoMinimum => 'Sans minimum de commande';
+
+  @override
+  String get campaignBookTitle => 'Fêter au restaurant';
+
+  @override
+  String get campaignBookBody => 'Réservez une table près de chez vous';
+
+  @override
+  String get newRestaurantsTitle => 'Nouveaux restaurants';
+
+  @override
+  String get newRestaurantsIntro => 'Ils viennent d\'arriver près de vous';
+
+  @override
+  String get newRestaurantsEmpty =>
+      'Aucun nouveau restaurant près de vous pour l\'instant';
+
+  @override
+  String newRestaurantLikedCategory(Object category) {
+    return 'Vous aimez : $category';
+  }
+
+  @override
+  String get newRestaurantVeryClose => 'Tout près de chez vous';
+
+  @override
+  String get newRestaurantDelivers => 'Livre à votre adresse';
+
+  @override
+  String onNaddinaSince(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Sur Naddina depuis $days jours',
+      one: 'Sur Naddina depuis 1 jour',
+      zero: 'Sur Naddina depuis aujourd\'hui',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get menuPromotedSection => 'En promotion';
+
+  @override
+  String cartSavings(Object amount) {
+    return 'Vous économisez $amount';
+  }
+
+  @override
+  String campaignUntil(Object date) {
     return 'Jusqu\'au $date';
   }
 
   @override
-  String get offersTopDeal => 'Super affaire';
+  String offerEnds(Object date) {
+    return 'jusqu\'au $date';
+  }
 
   @override
   String restaurantMinOrder(Object amount) {
@@ -1263,9 +1428,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get infoDistanceLabel => 'Distance';
 
   @override
-  String get favoriteAction => 'Ajouter aux favoris';
-
-  @override
   String get chatListAction => 'Messages';
 
   @override
@@ -1319,9 +1481,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get viewCartAction => 'Voir le panier';
 
   @override
-  String get cartTitle => 'Mon panier';
-
-  @override
   String get cartEmptyMessage => 'Votre panier est vide';
 
   @override
@@ -1349,9 +1508,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cartLinePriceChanged => 'Le prix a changé';
-
-  @override
-  String get cartFromRestaurant => 'De';
 
   @override
   String get cartSubmitTitle => 'Passer la commande';
@@ -1395,38 +1551,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get restaurantTabBook => 'Réserver';
 
   @override
-  String get myBookingsTitle => 'Mes réservations';
-
-  @override
-  String get newBookingTitle => 'Réserver une table';
-
-  @override
-  String get bookingDateLabel => 'Date';
-
-  @override
-  String get bookingChooseDate => 'Choisir une date';
-
-  @override
-  String get bookingDoneAction => 'OK';
-
-  @override
-  String get bookingGuestsLabel => 'Personnes';
-
-  @override
-  String get bookingTimeLabel => 'Heure';
-
-  @override
-  String get bookingPickDateFirst =>
-      'Choisissez une date pour voir les heures disponibles.';
-
-  @override
   String get bookingNoSlotsMessage => 'Aucune table n\'est ouverte ce jour-là.';
 
   @override
-  String get bookingOccasionLabel => 'Occasion';
+  String get bookingOccasionLabel => 'Une occasion ?';
 
   @override
-  String get bookingNoteLabel => 'Demande particulière';
+  String get bookingNoteLabel => 'Un mot pour le restaurant';
 
   @override
   String get bookingNoteHint => 'Un gâteau, une table calme, une allergie…';
@@ -1438,23 +1569,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bookingPhoneHint => '70 00 00 00';
 
   @override
-  String get bookingDishesTitle => 'Plats à l\'avance';
+  String get bookingDishesTitle => 'Plats commandés d\'avance';
 
   @override
-  String get bookingDishesHint =>
-      'Facultatif. Dites au restaurant ce que vous aimeriez. Rien n\'est payé maintenant.';
+  String get bookingDishesHint => 'Prêts à votre arrivée, payés sur place';
 
   @override
-  String get bookingAddDishAction => 'Ajouter un plat';
+  String get bookingAddDishAction => 'Ajouter';
 
   @override
   String get bookingRemoveDishAction => 'Retirer';
-
-  @override
-  String get bookingEstimatedTotal => 'Total estimé';
-
-  @override
-  String get bookingChooseDishAction => 'Choisir';
 
   @override
   String get bookingSendAction => 'Envoyer la demande';
@@ -1514,24 +1638,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous avez déjà une réservation ici à cette heure.';
 
   @override
-  String get bookingHeroTitle => 'Réserver une table';
-
-  @override
-  String get bookingHeroSubtitle =>
-      'Choisissez un jour, une heure et vos invités. Le restaurant confirme votre demande.';
-
-  @override
-  String get bookingHeroAction => 'Faire une réservation';
-
-  @override
-  String get bookingHeroPointConfirmed =>
-      'Le restaurant confirme votre demande';
-
-  @override
-  String get bookingHeroPointFlexible =>
-      'Modifiez ou annulez avant l\'heure de la réservation';
-
-  @override
   String bookingTimeUnavailableForGuests(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1545,15 +1651,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get bookingCheckingAvailability =>
       'Vérification de cet horaire pour vos invités…';
-
-  @override
-  String get bookingRestaurantSectionHint => 'Votre table chez';
-
-  @override
-  String get bookingUpcomingTitle => 'À venir';
-
-  @override
-  String get bookingPastTitle => 'Passées';
 
   @override
   String get bookingEditAction => 'Modifier';
@@ -1573,16 +1670,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bookingSaveChangesAction => 'Envoyer les modifications';
 
   @override
-  String get bookingWhenTitle => 'Quand';
-
-  @override
   String get requiredLabel => 'Obligatoire';
 
   @override
   String get optionalLabel => 'Facultatif';
-
-  @override
-  String get bookingMissingDate => 'Choisissez un jour pour continuer';
 
   @override
   String get bookingMissingTime => 'Choisissez une heure pour continuer';
@@ -1590,9 +1681,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get bookingMissingPhone =>
       'Saisissez un numéro de contact pour continuer';
-
-  @override
-  String get bookingCancelReasonTitle => 'Pourquoi annulez-vous ?';
 
   @override
   String get bookingCancelReasonHint => 'Dites au restaurant pourquoi';
@@ -1862,9 +1950,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ordersRefundsEmpty => 'Aucun remboursement';
 
   @override
-  String get ordersLoadError => 'Impossible de charger vos commandes';
-
-  @override
   String get orderAgainAction => 'Commander à nouveau';
 
   @override
@@ -1950,9 +2035,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trackingCallRestaurant => 'Appeler le restaurant';
 
   @override
-  String get trackingContactRider => 'Contacter le livreur';
-
-  @override
   String get trackingCallFailed => 'Impossible de lancer l\'appel';
 
   @override
@@ -1971,11 +2053,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get trackingRiderPositionStale =>
       'La position du livreur ne se met pas à jour pour le moment.';
-
-  @override
-  String trackingRiderVehicle(String vehicle, String plate) {
-    return '$vehicle · $plate';
-  }
 
   @override
   String get trackingDeliveryInfoTitle => 'Informations de livraison';
@@ -1999,10 +2076,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String trackingStatusReason(String reason) {
     return 'Motif : $reason';
   }
-
-  @override
-  String get trackingLoadError =>
-      'Impossible de charger le suivi de la commande';
 
   @override
   String activeOrderBannerSubtitleArrival(String from, String to) {
@@ -2061,10 +2134,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trackingExpediteSent => 'Le restaurant sait que vous êtes pressé';
 
   @override
-  String get trackingExpediteAlreadySent =>
-      'Vous avez déjà demandé au restaurant de se dépêcher';
-
-  @override
   String get trackingEditAddressTitle => 'Modifier les détails de livraison';
 
   @override
@@ -2102,6 +2171,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trackingEditSaved => 'Détails de livraison mis à jour';
 
   @override
+  String get otherReasonLabel => 'Autre raison';
+
+  @override
   String get trackingCancelOrder => 'Annuler la commande';
 
   @override
@@ -2116,9 +2188,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trackingKeepOrder => 'Garder ma commande';
-
-  @override
-  String get orderCancelReasonTitle => 'Pourquoi annulez-vous ?';
 
   @override
   String get orderCancelReasonHint => 'Écrivez votre motif';
@@ -2138,13 +2207,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get trackingCancelDone =>
       'Commande annulée. Votre remboursement est en cours.';
-
-  @override
-  String get trackingCancelLocked =>
-      'Le livreur a déjà récupéré votre commande, elle ne peut plus être annulée';
-
-  @override
-  String get trackingItemsTitle => 'Votre commande';
 
   @override
   String get errorOrderAlreadyPickedUp =>
@@ -2235,7 +2297,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatNoOrderMessage =>
-      'Passez une commande pour discuter avec ce restaurant.';
+      'Passez une commande ou réservez une table pour discuter avec ce restaurant.';
 
   @override
   String get inviteLockedTitle =>
@@ -2427,9 +2489,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get inviteReferredByRewarded =>
       'Votre récompense est prête. Retrouvez-la dans Récompenses gagnées.';
-
-  @override
-  String get inviteScanAction => 'Scanner le code d\'un ami';
 
   @override
   String get scanTitle => 'Scanner une invitation';
@@ -2628,4 +2687,70 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorOrderAlreadyPlaced =>
       'Votre commande est déjà enregistrée. Retrouvez-la dans vos commandes.';
+
+  @override
+  String get bookingTableTitle => 'Réserver une table';
+
+  @override
+  String get bookingWhichDay => 'Quel jour ?';
+
+  @override
+  String get bookingWhichHour => 'Quelle heure ?';
+
+  @override
+  String bookingBookAction(String moment) {
+    return 'Réserver $moment';
+  }
+
+  @override
+  String get bookingPromise =>
+      'Réponse du restaurant dans l\'application. Gratuit, annulable jusqu\'à l\'heure.';
+
+  @override
+  String get bookingOthersTitle => 'Vos autres réservations';
+
+  @override
+  String get bookingMessageAction => 'Message';
+
+  @override
+  String get bookingSeeAction => 'Voir ma réservation';
+
+  @override
+  String get bookingFormTitle => 'Votre réservation';
+
+  @override
+  String get bookingChangeAction => 'Changer';
+
+  @override
+  String get bookingChooseDishesTitle => 'Choisir des plats';
+
+  @override
+  String get bookingSearchDish => 'Chercher un plat';
+
+  @override
+  String get bookingChoiceToMake => 'Choix à faire';
+
+  @override
+  String get bookingAddDishesAction => 'Ajouter à la réservation';
+
+  @override
+  String get bookingTableChangedTitle => 'Votre table a changé';
+
+  @override
+  String bookingTableChangedBody(String table) {
+    return 'Vous serez $table.';
+  }
+
+  @override
+  String get bookingMyDishesTitle => 'Vos plats, prêts à l\'arrivée';
+
+  @override
+  String notificationTableChangedBody(String restaurant, String tables) {
+    return 'Nouvelle table chez $restaurant : $tables.';
+  }
+
+  @override
+  String bookingAddDishFor(String price) {
+    return 'Ajouter, $price';
+  }
 }

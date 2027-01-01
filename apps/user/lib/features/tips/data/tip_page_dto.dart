@@ -1,19 +1,9 @@
+import 'package:amansi_network/amansi_network.dart';
+
 import 'tip_dto.dart';
 
-class TipPageDto {
-  const TipPageDto({required this.items, required this.page, required this.size, required this.total});
+class TipPageDto extends ApiPage<TipDto> {
+  const TipPageDto({required super.items, required super.page, required super.size, required super.total});
 
-  factory TipPageDto.fromJson(Map<String, dynamic> json) => TipPageDto(
-    items: [for (final item in json['items'] as List) TipDto.fromJson(item as Map<String, dynamic>)],
-    page: (json['page'] as num).toInt(),
-    size: (json['size'] as num).toInt(),
-    total: (json['total'] as num).toInt(),
-  );
-
-  final List<TipDto> items;
-  final int page;
-  final int size;
-  final int total;
-
-  bool get hasMore => (page + 1) * size < total;
+  TipPageDto.fromJson(Map<String, dynamic> json) : super.fromJson(json, TipDto.fromJson);
 }

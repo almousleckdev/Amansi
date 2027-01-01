@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_error_retry.dart';
 import '../../../../core/widgets/action_button.dart';
-import '../../../../core/widgets/bottom_action_bar.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../account/data/vendor_permission.dart';
 import '../../../account/presentation/vendor_account_provider.dart';
@@ -52,7 +51,7 @@ class AddressesScreen extends ConsumerWidget {
             data: (locations) => _list(context, ref, locations, canChange),
           ),
       bottomNavigationBar: canChange
-          ? BottomActionBar(
+          ? AmansiBottomBar(
               child: ActionButton(
                 label: l10n.addAddressAction,
                 onPressed: () =>

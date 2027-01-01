@@ -146,4 +146,14 @@ void main() {
     expect(sent, ['Merci']);
     expect(tester.widget<AmansiButton>(find.byType(AmansiButton)).backgroundColor, AmansiColors.primary);
   });
+
+  testWidgets('a reason written without choosing one counts as another reason', (tester) async {
+    await tester.pumpWidget(harness(reasons: reasons, otherReason: 'Autre raison'));
+
+    await tester.enterText(find.byType(TextField), 'Un imprévu');
+    await tester.pump();
+    await submit(tester);
+
+    expect(sent, ['Un imprévu']);
+  });
 }

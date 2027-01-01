@@ -1,4 +1,4 @@
-import '../../../core/state/api_page.dart';
+import 'package:amansi_network/amansi_network.dart';
 import 'order_status.dart';
 import 'vendor_order.dart';
 

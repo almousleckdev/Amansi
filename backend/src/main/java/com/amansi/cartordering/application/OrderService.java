@@ -11,13 +11,11 @@ import com.amansi.cartordering.domain.OrderLine;
 import com.amansi.cartordering.domain.OrderLineOption;
 import com.amansi.cartordering.domain.OrderPricing;
 import com.amansi.cartordering.domain.PricingConfig;
-import com.amansi.catalog.application.PublicMenu;
 import com.amansi.catalog.application.StorefrontMenuQueryService;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.RequestAlreadyUsedException;
 import com.amansi.platform.api.ResourceNotFoundException;
-import com.amansi.promotions.domain.OrderedDish;
 import com.amansi.promotions.domain.PricedOrder;
 import com.amansi.promotions.application.PricingRequest;
 import com.amansi.promotions.application.PricingService;
@@ -244,7 +242,7 @@ public class OrderService {
                 return new OrderServicePriced(cart, delivery, location, lines, quote, NO_PROMOTIONS, reason);
             }
             var promotions = promotionPricing.price(new PricingRequest(
-                customerId, !transactions.hasOrdered(customerId), cart.businessId(), cart.locationId(), dishesOf(lines, menu),
+                customerId, !transactions.hasOrdered(customerId), cart.businessId(), cart.locationId(), CartPricing.dishesOf(lines, menu),
                 quote.deliveryFee().amountMinorUnits(), quote.commission().amountMinorUnits(), couponCodes));
             var discounted = quote.withDiscount(Money.of(promotions.totalDiscount(), quote.subtotal().currency()));
             return new OrderServicePriced(cart, delivery, location, lines, discounted, promotions, null);
@@ -268,13 +266,6 @@ public class OrderService {
                 OrderDiscountSource.valueOf(discount.source().name()), discount.sourceId(), discount.label(),
                 OrderDiscountTarget.valueOf(discount.target().name()), Money.of(discount.amount(), currency),
                 Money.of(discount.platformFunded(), currency), Money.of(discount.vendorFunded(), currency)))
-            .toList();
-    }
-
-    private static List<OrderedDish> dishesOf(List<LineView> lines, PublicMenu menu) {
-        return lines.stream()
-            .map(line -> new OrderedDish(
-                line.productId(), menu.groupIdsOf(line.productId()), line.quantity(), line.currentUnitPrice().amountMinorUnits()))
             .toList();
     }
 

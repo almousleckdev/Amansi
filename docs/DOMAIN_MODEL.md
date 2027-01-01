@@ -516,7 +516,14 @@ with no resolution path, or a double-booked driver) rather than a cosmetic gap.
 > those documents differ, those documents govern once approved. This section is kept until then.
 
 **Built since 2027-01-01 (V114):** a restaurant's promotion has an occasion and covers the whole menu, menu groups or
-named dishes, on chosen days and hours. Each order line keeps its own discount. Rules:
+named dishes, on chosen days and hours. Each order line keeps its own discount. V115 adds the **Feast** (name, optional
+first and last day, kept by admins, never fixed in code), which a promotion and a platform campaign may point to, and the
+**low price limit** in the promotion settings. A restaurant is new for 30 days after approval, a dish for 14 days after it
+is created. V116 adds the **Coupon gift**: a personal coupon Naddina gives for a welcome, a return or a campaign, counted
+in the **monthly coupon budget** when it is given and returned if it expires unused, and the two **gift rules** (amount,
+smallest order, days) that an admin switches on. V117 adds two kinds of discount on chosen dishes: **one bought one free**
+(two of the same dish) and the **set menu** (one of each named dish at one price). V118 remembers the **restaurant news**
+sent to each customer, and who switched it off. Rules:
 `docs/superpowers/specs/2026-12-31-occasion-promotions-design.md`.
 
 **Promotion** attributes: id, funding source (`PLATFORM`, `VENDOR`, `SPLIT` with a defined ratio),
@@ -778,6 +785,8 @@ Invariants:
   several. The restaurant keeps the proposed table or chooses others, and may move an accepted booking. The database
   refuses two accepted bookings on one table at the same time. Bookings accepted before the tables were entered
   still take room.
+- The customer sees the table numbers of their own booking once it is accepted, and is told when the restaurant moves it.
+- Customer and restaurant may chat from the request until the visit ends; not for a booking the restaurant added itself.
 - Without tables, the guests of `ACCEPTED` bookings present at the same moment never exceed the Location's number.
 - Both are checked when the request is made and again when the restaurant accepts, one acceptance at a time per
   Location.

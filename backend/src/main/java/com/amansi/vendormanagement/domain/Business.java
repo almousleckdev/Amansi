@@ -31,6 +31,7 @@ public class Business {
     private int resubmissionCount;
     private final Instant createdAt;
     private Instant updatedAt;
+    private @Nullable Instant approvedAt;
 
     private Business(
             TenantId id, String legalName, String displayName, PhoneNumber businessPhoneNumber,
@@ -72,10 +73,13 @@ public class Business {
             @Nullable String certificateDocumentUrl, @Nullable String logoUrl, @Nullable String coverImageUrl,
             @Nullable String description,
             @Nullable UUID ownerStaffAccountId, @Nullable String rejectionReason, @Nullable String statusReason,
-            boolean resubmissionAllowed, int resubmissionCount, Instant createdAt, Instant updatedAt) {
-        return new Business(id, legalName, displayName, businessPhoneNumber, businessEmail, status, businessType,
+            boolean resubmissionAllowed, int resubmissionCount, Instant createdAt, Instant updatedAt,
+            @Nullable Instant approvedAt) {
+        var business = new Business(id, legalName, displayName, businessPhoneNumber, businessEmail, status, businessType,
             certificateDocumentUrl, logoUrl, coverImageUrl, description, ownerStaffAccountId, rejectionReason, statusReason,
             resubmissionAllowed, resubmissionCount, createdAt, updatedAt);
+        business.approvedAt = approvedAt;
+        return business;
     }
 
     public void approve(Instant now) {
@@ -83,6 +87,7 @@ public class Business {
             throw new InvalidStateTransitionException("cannot approve a business with status " + status);
         }
         status = BusinessStatus.ACTIVE;
+        approvedAt = now;
         updatedAt = now;
     }
 
@@ -285,6 +290,10 @@ public class Business {
 
     public Instant createdAt() {
         return createdAt;
+    }
+
+    public @Nullable Instant approvedAt() {
+        return approvedAt;
     }
 
     public Instant updatedAt() {

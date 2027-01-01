@@ -13,10 +13,19 @@ type TablesSectionProps = {
   partySize: number;
   emptyLabel: string;
   pending: boolean;
-  onConfirm: (tables: TableChoice[], done: () => void) => void;
+  customerIsTold?: boolean;
+  onConfirm: (tables: TableChoice[], done: () => void, message?: string) => void;
 };
 
-export function TablesSection({ tables, choices, partySize, emptyLabel, pending, onConfirm }: TablesSectionProps) {
+export function TablesSection({
+  tables,
+  choices,
+  partySize,
+  emptyLabel,
+  pending,
+  customerIsTold = false,
+  onConfirm,
+}: TablesSectionProps) {
   const [editing, setEditing] = useState(false);
   if (tables.length === 0 && choices.length === 0) {
     return null;
@@ -41,7 +50,8 @@ export function TablesSection({ tables, choices, partySize, emptyLabel, pending,
           initialIds={tables.map((table) => table.id)}
           partySize={partySize}
           pending={pending}
-          onConfirm={(picked) => onConfirm(picked, () => setEditing(false))}
+          customerIsTold={customerIsTold}
+          onConfirm={(picked, message) => onConfirm(picked, () => setEditing(false), message)}
           onCancel={() => setEditing(false)}
         />
       ) : null}

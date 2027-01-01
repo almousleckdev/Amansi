@@ -2,7 +2,7 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/order_dto.dart';
-import 'order_amount_row.dart';
+import '../../../../core/money/amount_row.dart';
 import 'order_details_header.dart';
 import 'order_details_heading.dart';
 import 'order_details_separator.dart';
@@ -85,21 +85,12 @@ class OrderDetailsDialog extends StatelessWidget {
                   const OrderDetailsSeparator(),
                   OrderDetailsHeading(l10n.orderDetailsAmounts),
                   const SizedBox(height: AmansiSpacing.s),
-                  OrderAmountRow(label: l10n.cartSubtotalLabel, money: order.subtotal, localeName: localeName),
-                  OrderAmountRow(
-                    label: l10n.checkoutDeliveryFeeLabel,
-                    money: order.deliveryFee,
-                    localeName: localeName,
-                  ),
-                  OrderAmountRow(label: l10n.checkoutServiceFeeLabel, money: order.serviceFee, localeName: localeName),
+                  AmountRow(label: l10n.cartSubtotalLabel, money: order.subtotal, localeName: localeName),
+                  AmountRow(label: l10n.checkoutDeliveryFeeLabel, money: order.deliveryFee, localeName: localeName),
+                  AmountRow(label: l10n.checkoutServiceFeeLabel, money: order.serviceFee, localeName: localeName),
                   for (final discount in order.discounts)
-                    OrderAmountRow(label: discount.label, money: discount.amount * -1, localeName: localeName),
-                  OrderAmountRow(
-                    label: l10n.checkoutTotalLabel,
-                    money: order.total,
-                    localeName: localeName,
-                    strong: true,
-                  ),
+                    AmountRow(label: discount.label, money: discount.amount * -1, localeName: localeName),
+                  AmountRow(label: l10n.checkoutTotalLabel, money: order.total, localeName: localeName, strong: true),
                   if (note != null) ...[
                     const OrderDetailsSeparator(),
                     OrderDetailsHeading(l10n.orderDetailsNote),

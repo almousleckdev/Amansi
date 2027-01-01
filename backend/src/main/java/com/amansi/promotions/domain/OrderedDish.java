@@ -6,13 +6,20 @@ import java.util.Set;
 import java.util.UUID;
 
 @NamedInterface
-public record OrderedDish(UUID productId, Set<UUID> groupIds, int quantity, long unitPrice) {
+public record OrderedDish(UUID productId, Set<UUID> groupIds, int quantity, long unitPrice, long basePrice) {
 
     public OrderedDish {
         if (quantity < 1 || unitPrice < 0) {
             throw new IllegalArgumentException("a dish is ordered at least once and its price is not negative");
         }
+        if (basePrice < 0 || basePrice > unitPrice) {
+            throw new IllegalArgumentException("a dish without its options costs no more than with them");
+        }
         groupIds = Set.copyOf(groupIds);
+    }
+
+    public OrderedDish(UUID productId, Set<UUID> groupIds, int quantity, long unitPrice) {
+        this(productId, groupIds, quantity, unitPrice, unitPrice);
     }
 
     public long total() {

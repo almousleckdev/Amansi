@@ -164,12 +164,6 @@ abstract class AppLocalizations {
   /// **'Définir par défaut'**
   String get makeDefaultAction;
 
-  /// No description provided for @deliverHereAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'Livrer ici'**
-  String get deliverHereAction;
-
   /// No description provided for @labelHome.
   ///
   /// In fr, this message translates to:
@@ -235,24 +229,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Réessayer'**
   String get tryAgainAction;
-
-  /// No description provided for @openSettingsAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ouvrir les paramètres'**
-  String get openSettingsAction;
-
-  /// No description provided for @locationUnavailableMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Position indisponible.'**
-  String get locationUnavailableMessage;
-
-  /// No description provided for @searchAddressHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Rechercher une adresse'**
-  String get searchAddressHint;
 
   /// No description provided for @selectDeliveryAddressAction.
   ///
@@ -434,12 +410,6 @@ abstract class AppLocalizations {
   /// **'Un compte Naddina sera créé automatiquement si ce numéro n\'est pas déjà enregistré.'**
   String get phoneAutoCreateHint;
 
-  /// No description provided for @privacyPolicy.
-  ///
-  /// In fr, this message translates to:
-  /// **'Politique de confidentialité'**
-  String get privacyPolicy;
-
   /// No description provided for @orContinueWith.
   ///
   /// In fr, this message translates to:
@@ -463,12 +433,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Créer un mot de passe'**
   String get setPasswordTitle;
-
-  /// No description provided for @setPasswordDescription.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ajoutez un mot de passe pour vous connecter plus rapidement la prochaine fois. Vous pouvez aussi ignorer cette étape.'**
-  String get setPasswordDescription;
 
   /// No description provided for @createPasswordDescription.
   ///
@@ -494,12 +458,6 @@ abstract class AppLocalizations {
   /// **'Mot de passe enregistré'**
   String get passwordSavedMessage;
 
-  /// No description provided for @skipForNow.
-  ///
-  /// In fr, this message translates to:
-  /// **'Plus tard'**
-  String get skipForNow;
-
   /// No description provided for @linkPhoneTitle.
   ///
   /// In fr, this message translates to:
@@ -511,18 +469,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre numéro sert à vos livraisons et protège votre compte. Nous vous enverrons un code par SMS.'**
   String get linkPhoneDescription;
-
-  /// No description provided for @searchRestaurantOrDishHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Rechercher un restaurant ou un plat'**
-  String get searchRestaurantOrDishHint;
-
-  /// No description provided for @searchComingSoonMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'La recherche arrive bientôt'**
-  String get searchComingSoonMessage;
 
   /// No description provided for @categoryAllSubcategories.
   ///
@@ -656,24 +602,6 @@ abstract class AppLocalizations {
   /// **'Aucune catégorie pour le moment'**
   String get allCategoriesEmptyMessage;
 
-  /// No description provided for @ordersComingSoonTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Commandes'**
-  String get ordersComingSoonTitle;
-
-  /// No description provided for @ordersComingSoonMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vos commandes apparaîtront ici dès que vous en passerez une'**
-  String get ordersComingSoonMessage;
-
-  /// No description provided for @profileTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Profil'**
-  String get profileTitle;
-
   /// No description provided for @languageFeatureLabel.
   ///
   /// In fr, this message translates to:
@@ -728,12 +656,6 @@ abstract class AppLocalizations {
   /// **'vous@exemple.com'**
   String get emailFieldHint;
 
-  /// No description provided for @changeAvatarAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'Changer la photo'**
-  String get changeAvatarAction;
-
   /// No description provided for @deleteAccountAction.
   ///
   /// In fr, this message translates to:
@@ -787,12 +709,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Bienvenue sur Naddina'**
   String get guestProfileTitle;
-
-  /// No description provided for @guestProfileMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Connectez-vous pour gérer votre compte, vos adresses et vos restaurants enregistrés.'**
-  String get guestProfileMessage;
 
   /// No description provided for @guestLocationLabel.
   ///
@@ -1517,7 +1433,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkoutCouponLabel.
   ///
   /// In fr, this message translates to:
-  /// **'Code promo'**
+  /// **'Coupon ou code'**
   String get checkoutCouponLabel;
 
   /// No description provided for @checkoutCouponEmpty.
@@ -1529,7 +1445,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkoutCouponTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Code promo'**
+  /// **'Coupon ou code promo'**
   String get checkoutCouponTitle;
 
   /// No description provided for @checkoutCouponHint.
@@ -1547,7 +1463,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkoutCouponRemove.
   ///
   /// In fr, this message translates to:
-  /// **'Retirer le code'**
+  /// **'Commander sans coupon'**
   String get checkoutCouponRemove;
 
   /// No description provided for @couponUnknown.
@@ -1676,6 +1592,72 @@ abstract class AppLocalizations {
   /// **'-{amount}'**
   String offerChipAmountOff(Object amount);
 
+  /// No description provided for @offerChipOneFree.
+  ///
+  /// In fr, this message translates to:
+  /// **'1 acheté, 1 offert'**
+  String get offerChipOneFree;
+
+  /// No description provided for @offerChipSetMenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Menu à {price}'**
+  String offerChipSetMenu(String price);
+
+  /// No description provided for @addSetMenuAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter le menu'**
+  String get addSetMenuAction;
+
+  /// No description provided for @setMenuAddedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le menu est dans votre panier.'**
+  String get setMenuAddedMessage;
+
+  /// No description provided for @restaurantNewsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Promotions et nouveaux restaurants'**
+  String get restaurantNewsTitle;
+
+  /// No description provided for @restaurantNewsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Près de votre adresse, trois messages par semaine au plus, jamais la nuit'**
+  String get restaurantNewsSubtitle;
+
+  /// No description provided for @notificationPromotionNearbyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Promotion près de vous'**
+  String get notificationPromotionNearbyTitle;
+
+  /// No description provided for @notificationPromotionNearbyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{restaurant} : {promotion}'**
+  String notificationPromotionNearbyBody(String restaurant, String promotion);
+
+  /// No description provided for @notificationRestaurantOpenedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau restaurant'**
+  String get notificationRestaurantOpenedTitle;
+
+  /// No description provided for @notificationRestaurantOpenedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{restaurant} livre chez vous.'**
+  String notificationRestaurantOpenedBody(String restaurant);
+
+  /// No description provided for @notificationOpenRestaurant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le restaurant'**
+  String get notificationOpenRestaurant;
+
   /// No description provided for @offerChipCode.
   ///
   /// In fr, this message translates to:
@@ -1693,36 +1675,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Livraison offerte'**
   String get filterFreeDelivery;
-
-  /// No description provided for @offersSectionTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Offres flash'**
-  String get offersSectionTitle;
-
-  /// No description provided for @offersSectionMore.
-  ///
-  /// In fr, this message translates to:
-  /// **'Plus'**
-  String get offersSectionMore;
-
-  /// No description provided for @offersBestTag.
-  ///
-  /// In fr, this message translates to:
-  /// **'Meilleure offre'**
-  String get offersBestTag;
-
-  /// No description provided for @offersOrderNow.
-  ///
-  /// In fr, this message translates to:
-  /// **'Commander'**
-  String get offersOrderNow;
-
-  /// No description provided for @offersUseCode.
-  ///
-  /// In fr, this message translates to:
-  /// **'Utiliser le code {code}'**
-  String offersUseCode(Object code);
 
   /// No description provided for @couponUseAction.
   ///
@@ -1742,12 +1694,6 @@ abstract class AppLocalizations {
   /// **'Codes promo'**
   String get restaurantCouponsTitle;
 
-  /// No description provided for @restaurantOnlyHere.
-  ///
-  /// In fr, this message translates to:
-  /// **'Valable ici seulement'**
-  String get restaurantOnlyHere;
-
   /// No description provided for @exploreCouponTag.
   ///
   /// In fr, this message translates to:
@@ -1759,6 +1705,132 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Utilisez le code {code}'**
   String exploreCouponTitle(Object code);
+
+  /// No description provided for @myCouponsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes coupons'**
+  String get myCouponsTitle;
+
+  /// No description provided for @couponsToUse.
+  ///
+  /// In fr, this message translates to:
+  /// **'À utiliser'**
+  String get couponsToUse;
+
+  /// No description provided for @couponsUsed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisés'**
+  String get couponsUsed;
+
+  /// No description provided for @couponsEnded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expirés'**
+  String get couponsEnded;
+
+  /// No description provided for @couponsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun coupon ici'**
+  String get couponsEmpty;
+
+  /// No description provided for @couponsEmptyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand Naddina vous offre un coupon, il arrive ici.'**
+  String get couponsEmptyMessage;
+
+  /// No description provided for @couponWelcomeBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heureux de vous revoir'**
+  String get couponWelcomeBack;
+
+  /// No description provided for @couponFromNaddina.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offert par Naddina'**
+  String get couponFromNaddina;
+
+  /// No description provided for @couponFromReferral.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parrainage'**
+  String get couponFromReferral;
+
+  /// No description provided for @couponAllRestaurants.
+  ///
+  /// In fr, this message translates to:
+  /// **'tous les restaurants'**
+  String get couponAllRestaurants;
+
+  /// No description provided for @couponUsed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisé'**
+  String get couponUsed;
+
+  /// No description provided for @couponEndsSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expire bientôt'**
+  String get couponEndsSoon;
+
+  /// No description provided for @couponEndedOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expiré le {date}'**
+  String couponEndedOn(Object date);
+
+  /// No description provided for @couponEndsToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expire aujourd\'hui à {time}'**
+  String couponEndsToday(Object time);
+
+  /// No description provided for @couponDaysLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days, plural, =1{Encore 1 jour} other{Encore {days} jours}}'**
+  String couponDaysLeft(int days);
+
+  /// No description provided for @couponReceivedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{title}, un cadeau pour vous'**
+  String couponReceivedTitle(Object title);
+
+  /// No description provided for @couponReceivedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà ajouté à vos coupons. Il s\'applique tout seul au paiement.'**
+  String get couponReceivedMessage;
+
+  /// No description provided for @couponChooseMeal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir un repas'**
+  String get couponChooseMeal;
+
+  /// No description provided for @couponHaveCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez un code ?'**
+  String get couponHaveCode;
+
+  /// No description provided for @couponBestIsChosen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le meilleur coupon est choisi pour vous'**
+  String get couponBestIsChosen;
+
+  /// No description provided for @couponBestCanChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez en changer avant de payer'**
+  String get couponBestCanChange;
 
   /// No description provided for @checkoutAvailableCodes.
   ///
@@ -1790,23 +1862,167 @@ abstract class AppLocalizations {
   /// **'Livraison ({distance} par route)'**
   String checkoutDeliveryFeeAt(Object distance);
 
-  /// No description provided for @offerShortFree.
+  /// No description provided for @newTag.
   ///
   /// In fr, this message translates to:
-  /// **'Gratuit'**
-  String get offerShortFree;
+  /// **'Nouveau'**
+  String get newTag;
+
+  /// No description provided for @seeAllAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout voir'**
+  String get seeAllAction;
+
+  /// No description provided for @promotionOnWholeMenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} sur toute la carte'**
+  String promotionOnWholeMenu(Object amount);
+
+  /// No description provided for @promotionOnSomeDishes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} sur des plats'**
+  String promotionOnSomeDishes(Object amount);
+
+  /// No description provided for @promotionHours.
+  ///
+  /// In fr, this message translates to:
+  /// **'de {from} à {until}'**
+  String promotionHours(Object from, Object until);
+
+  /// No description provided for @promotionsNearbyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Promos près de vous'**
+  String get promotionsNearbyTitle;
+
+  /// No description provided for @promotionsOpenNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouverts maintenant'**
+  String get promotionsOpenNow;
+
+  /// No description provided for @lowPricesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Petits prix'**
+  String get lowPricesTitle;
+
+  /// No description provided for @lowPricesUpTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu\'à {amount}'**
+  String lowPricesUpTo(Object amount);
+
+  /// No description provided for @campaignRestaurantsCelebrate.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 restaurant fête avec vous} other{{count} restaurants fêtent avec vous}}'**
+  String campaignRestaurantsCelebrate(int count);
+
+  /// No description provided for @campaignRestaurantCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 restaurant} other{{count} restaurants}}'**
+  String campaignRestaurantCount(int count);
+
+  /// No description provided for @campaignDishesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plats en fête'**
+  String get campaignDishesTitle;
+
+  /// No description provided for @campaignMenusTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toute la carte en promo'**
+  String get campaignMenusTitle;
+
+  /// No description provided for @campaignWholeMenuNoMinimum.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans minimum de commande'**
+  String get campaignWholeMenuNoMinimum;
+
+  /// No description provided for @campaignBookTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fêter au restaurant'**
+  String get campaignBookTitle;
+
+  /// No description provided for @campaignBookBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservez une table près de chez vous'**
+  String get campaignBookBody;
+
+  /// No description provided for @newRestaurantsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveaux restaurants'**
+  String get newRestaurantsTitle;
+
+  /// No description provided for @newRestaurantsIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ils viennent d\'arriver près de vous'**
+  String get newRestaurantsIntro;
+
+  /// No description provided for @newRestaurantsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun nouveau restaurant près de vous pour l\'instant'**
+  String get newRestaurantsEmpty;
+
+  /// No description provided for @newRestaurantLikedCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous aimez : {category}'**
+  String newRestaurantLikedCategory(Object category);
+
+  /// No description provided for @newRestaurantVeryClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout près de chez vous'**
+  String get newRestaurantVeryClose;
+
+  /// No description provided for @newRestaurantDelivers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livre à votre adresse'**
+  String get newRestaurantDelivers;
+
+  /// No description provided for @onNaddinaSince.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days, plural, =0{Sur Naddina depuis aujourd\'hui} =1{Sur Naddina depuis 1 jour} other{Sur Naddina depuis {days} jours}}'**
+  String onNaddinaSince(int days);
+
+  /// No description provided for @menuPromotedSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'En promotion'**
+  String get menuPromotedSection;
+
+  /// No description provided for @cartSavings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous économisez {amount}'**
+  String cartSavings(Object amount);
+
+  /// No description provided for @campaignUntil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu\'au {date}'**
+  String campaignUntil(Object date);
 
   /// No description provided for @offerEnds.
   ///
   /// In fr, this message translates to:
-  /// **'Jusqu\'au {date}'**
+  /// **'jusqu\'au {date}'**
   String offerEnds(Object date);
-
-  /// No description provided for @offersTopDeal.
-  ///
-  /// In fr, this message translates to:
-  /// **'Super affaire'**
-  String get offersTopDeal;
 
   /// No description provided for @restaurantMinOrder.
   ///
@@ -2276,12 +2492,6 @@ abstract class AppLocalizations {
   /// **'Distance'**
   String get infoDistanceLabel;
 
-  /// No description provided for @favoriteAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ajouter aux favoris'**
-  String get favoriteAction;
-
   /// No description provided for @chatListAction.
   ///
   /// In fr, this message translates to:
@@ -2384,12 +2594,6 @@ abstract class AppLocalizations {
   /// **'Voir le panier'**
   String get viewCartAction;
 
-  /// No description provided for @cartTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Mon panier'**
-  String get cartTitle;
-
   /// No description provided for @cartEmptyMessage.
   ///
   /// In fr, this message translates to:
@@ -2443,12 +2647,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Le prix a changé'**
   String get cartLinePriceChanged;
-
-  /// No description provided for @cartFromRestaurant.
-  ///
-  /// In fr, this message translates to:
-  /// **'De'**
-  String get cartFromRestaurant;
 
   /// No description provided for @cartSubmitTitle.
   ///
@@ -2528,54 +2726,6 @@ abstract class AppLocalizations {
   /// **'Réserver'**
   String get restaurantTabBook;
 
-  /// No description provided for @myBookingsTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Mes réservations'**
-  String get myBookingsTitle;
-
-  /// No description provided for @newBookingTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Réserver une table'**
-  String get newBookingTitle;
-
-  /// No description provided for @bookingDateLabel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Date'**
-  String get bookingDateLabel;
-
-  /// No description provided for @bookingChooseDate.
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisir une date'**
-  String get bookingChooseDate;
-
-  /// No description provided for @bookingDoneAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'OK'**
-  String get bookingDoneAction;
-
-  /// No description provided for @bookingGuestsLabel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Personnes'**
-  String get bookingGuestsLabel;
-
-  /// No description provided for @bookingTimeLabel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Heure'**
-  String get bookingTimeLabel;
-
-  /// No description provided for @bookingPickDateFirst.
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisissez une date pour voir les heures disponibles.'**
-  String get bookingPickDateFirst;
-
   /// No description provided for @bookingNoSlotsMessage.
   ///
   /// In fr, this message translates to:
@@ -2585,13 +2735,13 @@ abstract class AppLocalizations {
   /// No description provided for @bookingOccasionLabel.
   ///
   /// In fr, this message translates to:
-  /// **'Occasion'**
+  /// **'Une occasion ?'**
   String get bookingOccasionLabel;
 
   /// No description provided for @bookingNoteLabel.
   ///
   /// In fr, this message translates to:
-  /// **'Demande particulière'**
+  /// **'Un mot pour le restaurant'**
   String get bookingNoteLabel;
 
   /// No description provided for @bookingNoteHint.
@@ -2615,19 +2765,19 @@ abstract class AppLocalizations {
   /// No description provided for @bookingDishesTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Plats à l\'avance'**
+  /// **'Plats commandés d\'avance'**
   String get bookingDishesTitle;
 
   /// No description provided for @bookingDishesHint.
   ///
   /// In fr, this message translates to:
-  /// **'Facultatif. Dites au restaurant ce que vous aimeriez. Rien n\'est payé maintenant.'**
+  /// **'Prêts à votre arrivée, payés sur place'**
   String get bookingDishesHint;
 
   /// No description provided for @bookingAddDishAction.
   ///
   /// In fr, this message translates to:
-  /// **'Ajouter un plat'**
+  /// **'Ajouter'**
   String get bookingAddDishAction;
 
   /// No description provided for @bookingRemoveDishAction.
@@ -2635,18 +2785,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Retirer'**
   String get bookingRemoveDishAction;
-
-  /// No description provided for @bookingEstimatedTotal.
-  ///
-  /// In fr, this message translates to:
-  /// **'Total estimé'**
-  String get bookingEstimatedTotal;
-
-  /// No description provided for @bookingChooseDishAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisir'**
-  String get bookingChooseDishAction;
 
   /// No description provided for @bookingSendAction.
   ///
@@ -2744,36 +2882,6 @@ abstract class AppLocalizations {
   /// **'Vous avez déjà une réservation ici à cette heure.'**
   String get bookingErrorAlreadyBooked;
 
-  /// No description provided for @bookingHeroTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Réserver une table'**
-  String get bookingHeroTitle;
-
-  /// No description provided for @bookingHeroSubtitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisissez un jour, une heure et vos invités. Le restaurant confirme votre demande.'**
-  String get bookingHeroSubtitle;
-
-  /// No description provided for @bookingHeroAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'Faire une réservation'**
-  String get bookingHeroAction;
-
-  /// No description provided for @bookingHeroPointConfirmed.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le restaurant confirme votre demande'**
-  String get bookingHeroPointConfirmed;
-
-  /// No description provided for @bookingHeroPointFlexible.
-  ///
-  /// In fr, this message translates to:
-  /// **'Modifiez ou annulez avant l\'heure de la réservation'**
-  String get bookingHeroPointFlexible;
-
   /// No description provided for @bookingTimeUnavailableForGuests.
   ///
   /// In fr, this message translates to:
@@ -2785,24 +2893,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vérification de cet horaire pour vos invités…'**
   String get bookingCheckingAvailability;
-
-  /// No description provided for @bookingRestaurantSectionHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Votre table chez'**
-  String get bookingRestaurantSectionHint;
-
-  /// No description provided for @bookingUpcomingTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'À venir'**
-  String get bookingUpcomingTitle;
-
-  /// No description provided for @bookingPastTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Passées'**
-  String get bookingPastTitle;
 
   /// No description provided for @bookingEditAction.
   ///
@@ -2834,12 +2924,6 @@ abstract class AppLocalizations {
   /// **'Envoyer les modifications'**
   String get bookingSaveChangesAction;
 
-  /// No description provided for @bookingWhenTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Quand'**
-  String get bookingWhenTitle;
-
   /// No description provided for @requiredLabel.
   ///
   /// In fr, this message translates to:
@@ -2852,12 +2936,6 @@ abstract class AppLocalizations {
   /// **'Facultatif'**
   String get optionalLabel;
 
-  /// No description provided for @bookingMissingDate.
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisissez un jour pour continuer'**
-  String get bookingMissingDate;
-
   /// No description provided for @bookingMissingTime.
   ///
   /// In fr, this message translates to:
@@ -2869,12 +2947,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Saisissez un numéro de contact pour continuer'**
   String get bookingMissingPhone;
-
-  /// No description provided for @bookingCancelReasonTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Pourquoi annulez-vous ?'**
-  String get bookingCancelReasonTitle;
 
   /// No description provided for @bookingCancelReasonHint.
   ///
@@ -3368,12 +3440,6 @@ abstract class AppLocalizations {
   /// **'Aucun remboursement'**
   String get ordersRefundsEmpty;
 
-  /// No description provided for @ordersLoadError.
-  ///
-  /// In fr, this message translates to:
-  /// **'Impossible de charger vos commandes'**
-  String get ordersLoadError;
-
   /// No description provided for @orderAgainAction.
   ///
   /// In fr, this message translates to:
@@ -3506,12 +3572,6 @@ abstract class AppLocalizations {
   /// **'Appeler le restaurant'**
   String get trackingCallRestaurant;
 
-  /// No description provided for @trackingContactRider.
-  ///
-  /// In fr, this message translates to:
-  /// **'Contacter le livreur'**
-  String get trackingContactRider;
-
   /// No description provided for @trackingCallFailed.
   ///
   /// In fr, this message translates to:
@@ -3547,12 +3607,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La position du livreur ne se met pas à jour pour le moment.'**
   String get trackingRiderPositionStale;
-
-  /// No description provided for @trackingRiderVehicle.
-  ///
-  /// In fr, this message translates to:
-  /// **'{vehicle} · {plate}'**
-  String trackingRiderVehicle(String vehicle, String plate);
 
   /// No description provided for @trackingDeliveryInfoTitle.
   ///
@@ -3595,12 +3649,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Motif : {reason}'**
   String trackingStatusReason(String reason);
-
-  /// No description provided for @trackingLoadError.
-  ///
-  /// In fr, this message translates to:
-  /// **'Impossible de charger le suivi de la commande'**
-  String get trackingLoadError;
 
   /// No description provided for @activeOrderBannerSubtitleArrival.
   ///
@@ -3710,12 +3758,6 @@ abstract class AppLocalizations {
   /// **'Le restaurant sait que vous êtes pressé'**
   String get trackingExpediteSent;
 
-  /// No description provided for @trackingExpediteAlreadySent.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous avez déjà demandé au restaurant de se dépêcher'**
-  String get trackingExpediteAlreadySent;
-
   /// No description provided for @trackingEditAddressTitle.
   ///
   /// In fr, this message translates to:
@@ -3788,6 +3830,12 @@ abstract class AppLocalizations {
   /// **'Détails de livraison mis à jour'**
   String get trackingEditSaved;
 
+  /// No description provided for @otherReasonLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre raison'**
+  String get otherReasonLabel;
+
   /// No description provided for @trackingCancelOrder.
   ///
   /// In fr, this message translates to:
@@ -3817,12 +3865,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Garder ma commande'**
   String get trackingKeepOrder;
-
-  /// No description provided for @orderCancelReasonTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Pourquoi annulez-vous ?'**
-  String get orderCancelReasonTitle;
 
   /// No description provided for @orderCancelReasonHint.
   ///
@@ -3859,18 +3901,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Commande annulée. Votre remboursement est en cours.'**
   String get trackingCancelDone;
-
-  /// No description provided for @trackingCancelLocked.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le livreur a déjà récupéré votre commande, elle ne peut plus être annulée'**
-  String get trackingCancelLocked;
-
-  /// No description provided for @trackingItemsTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Votre commande'**
-  String get trackingItemsTitle;
 
   /// No description provided for @errorOrderAlreadyPickedUp.
   ///
@@ -4031,7 +4061,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatNoOrderMessage.
   ///
   /// In fr, this message translates to:
-  /// **'Passez une commande pour discuter avec ce restaurant.'**
+  /// **'Passez une commande ou réservez une table pour discuter avec ce restaurant.'**
   String get chatNoOrderMessage;
 
   /// No description provided for @inviteLockedTitle.
@@ -4327,12 +4357,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre récompense est prête. Retrouvez-la dans Récompenses gagnées.'**
   String get inviteReferredByRewarded;
-
-  /// No description provided for @inviteScanAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'Scanner le code d\'un ami'**
-  String get inviteScanAction;
 
   /// No description provided for @scanTitle.
   ///
@@ -4663,6 +4687,120 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre commande est déjà enregistrée. Retrouvez-la dans vos commandes.'**
   String get errorOrderAlreadyPlaced;
+
+  /// No description provided for @bookingTableTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réserver une table'**
+  String get bookingTableTitle;
+
+  /// No description provided for @bookingWhichDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quel jour ?'**
+  String get bookingWhichDay;
+
+  /// No description provided for @bookingWhichHour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quelle heure ?'**
+  String get bookingWhichHour;
+
+  /// No description provided for @bookingBookAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réserver {moment}'**
+  String bookingBookAction(String moment);
+
+  /// No description provided for @bookingPromise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse du restaurant dans l\'application. Gratuit, annulable jusqu\'à l\'heure.'**
+  String get bookingPromise;
+
+  /// No description provided for @bookingOthersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos autres réservations'**
+  String get bookingOthersTitle;
+
+  /// No description provided for @bookingMessageAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message'**
+  String get bookingMessageAction;
+
+  /// No description provided for @bookingSeeAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir ma réservation'**
+  String get bookingSeeAction;
+
+  /// No description provided for @bookingFormTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre réservation'**
+  String get bookingFormTitle;
+
+  /// No description provided for @bookingChangeAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer'**
+  String get bookingChangeAction;
+
+  /// No description provided for @bookingChooseDishesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir des plats'**
+  String get bookingChooseDishesTitle;
+
+  /// No description provided for @bookingSearchDish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher un plat'**
+  String get bookingSearchDish;
+
+  /// No description provided for @bookingChoiceToMake.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choix à faire'**
+  String get bookingChoiceToMake;
+
+  /// No description provided for @bookingAddDishesAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter à la réservation'**
+  String get bookingAddDishesAction;
+
+  /// No description provided for @bookingTableChangedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre table a changé'**
+  String get bookingTableChangedTitle;
+
+  /// No description provided for @bookingTableChangedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous serez {table}.'**
+  String bookingTableChangedBody(String table);
+
+  /// No description provided for @bookingMyDishesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos plats, prêts à l\'arrivée'**
+  String get bookingMyDishesTitle;
+
+  /// No description provided for @notificationTableChangedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle table chez {restaurant} : {tables}.'**
+  String notificationTableChangedBody(String restaurant, String tables);
+
+  /// No description provided for @bookingAddDishFor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter, {price}'**
+  String bookingAddDishFor(String price);
 }
 
 class _AppLocalizationsDelegate

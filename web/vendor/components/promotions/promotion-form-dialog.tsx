@@ -11,7 +11,13 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { DiscountTermsFields } from "@/components/promotions/discount-terms-fields";
-import { defaultWindow, localInput, promotionBody, promotionProblem, valueToInput } from "@/lib/promotions/form";
+import { PromotionDishesFields } from "@/components/promotions/promotion-dishes-fields";
+import { PromotionHoursFields } from "@/components/promotions/promotion-hours-fields";
+import { PromotionOccasionFields } from "@/components/promotions/promotion-occasion-fields";
+import { PromotionPreviewPanel } from "@/components/promotions/promotion-preview-panel";
+import { availableKinds } from "@/lib/promotions/available-kinds";
+import { promotionBody, promotionProblem } from "@/lib/promotions/form";
+import { promotionFormOf } from "@/lib/promotions/promotion-form-of";
 import { type PromotionForm } from "@/lib/promotions/promotion-form";
 import { CAMPAIGNS_KEY, PROMOTIONS_KEY, fetchCampaigns, saveOffer } from "@/lib/promotions/queries";
 import { LOCATIONS_KEY, fetchLocations } from "@/lib/restaurant/queries";
@@ -22,46 +28,6 @@ import { ApiError } from "@/types/api-error";
 
 const NO_CAMPAIGN = "NONE";
 
-function formOf(promotion: Promotion | null): PromotionForm {
-  if (!promotion) {
-    return {
-      target: "FOOD",
-      kind: "PERCENTAGE",
-      value: "",
-      maxDiscount: "",
-      minimumOrder: "",
-      name: "",
-      description: "",
-      audience: "EVERYONE",
-      scope: "BUSINESS",
-      locationIds: [],
-      campaignId: "",
-      perCustomerLimit: "",
-      totalUsageLimit: "",
-      totalBudget: "",
-      ...defaultWindow(),
-    };
-  }
-  return {
-    target: promotion.target,
-    kind: promotion.kind,
-    value: valueToInput(promotion.kind, promotion.value),
-    maxDiscount: promotion.maxDiscount === null ? "" : String(promotion.maxDiscount),
-    minimumOrder: promotion.minimumOrder === null ? "" : String(promotion.minimumOrder),
-    name: promotion.name,
-    description: promotion.description ?? "",
-    audience: promotion.audience,
-    scope: promotion.scope === "LOCATIONS" ? "LOCATIONS" : "BUSINESS",
-    locationIds: promotion.locationIds,
-    campaignId: promotion.campaignId ?? "",
-    perCustomerLimit: promotion.perCustomerLimit === null ? "" : String(promotion.perCustomerLimit),
-    totalUsageLimit: promotion.totalUsageLimit === null ? "" : String(promotion.totalUsageLimit),
-    totalBudget: promotion.totalBudget === null ? "" : String(promotion.totalBudget),
-    validFrom: localInput(promotion.validFrom),
-    validUntil: localInput(promotion.validUntil),
-  };
-}
-
 type PromotionFormDialogProps = {
   promotion: Promotion | null;
   onClose: () => void;
@@ -69,7 +35,7 @@ type PromotionFormDialogProps = {
 
 export function PromotionFormDialog({ promotion, onClose }: PromotionFormDialogProps) {
   const queryClient = useQueryClient();
-  const [form, setForm] = useState(() => formOf(promotion));
+  const [form, setForm] = useState(() => promotionFormOf(promotion));
   const campaigns = useQuery({
     queryKey: [...CAMPAIGNS_KEY, "live"],
     queryFn: () => fetchCampaigns({ status: "ACTIVE", search: "", page: 0 }),
@@ -108,6 +74,7 @@ export function PromotionFormDialog({ promotion, onClose }: PromotionFormDialogP
             </DialogDescription>
           </DialogHeader>
 
+          <PromotionOccasionFields form={form} onChange={setForm} />
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="promotion-name">Name customers see</Label>
             <Input id="promotion-name" maxLength={120} value={form.name} onChange={(event) => change({ name: event.target.value })} />
@@ -117,7 +84,17 @@ export function PromotionFormDialog({ promotion, onClose }: PromotionFormDialogP
             <Textarea id="promotion-description" rows={2} maxLength={500} value={form.description} onChange={(event) => change({ description: event.target.value })} />
           </div>
 
-          <DiscountTermsFields form={form} idPrefix="promotion" onChange={change} lockedTarget="FOOD" />
+          <PromotionDishesFields form={form} onChange={setForm} />
+          <DiscountTermsFields
+            form={form}
+            idPrefix="promotion"
+            onChange={change}
+            lockedTarget="FOOD"
+            kinds={availableKinds(form.selection, form.itemIds)}
+            hasLargestDiscount={form.selection === "MENU"}
+          />
+          <PromotionHoursFields form={form} onChange={change} />
+          {problem === null ? <PromotionPreviewPanel form={form} /> : null}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">

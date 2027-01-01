@@ -1,3 +1,5 @@
+import 'package:user_app/features/promotions/data/dish_promotion_dto.dart';
+import 'package:user_app/features/promotions/data/location_offers_dto.dart';
 import 'package:amansi_reviews/amansi_reviews.dart';
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_chat/amansi_chat.dart';
@@ -33,7 +35,7 @@ import 'package:user_app/features/restaurant/presentation/widgets/more_from_vend
 import 'package:user_app/features/restaurant/presentation/widgets/restaurant_top_bar.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
-import '../../../core/platform/support/fake_external_actions.dart';
+import '../../../core/platform/support/fake_sharing_actions.dart';
 import '../../addresses/support/fakes.dart';
 import '../../reviews/support/fakes.dart';
 import '../../cart/support/fakes.dart';
@@ -49,7 +51,7 @@ class _Setup {
     FakeStorefrontRepository? storefront,
     FakeCartRepository? cart,
     FakeReviewRepository? reviews,
-    FakeExternalActions? actions,
+    FakeSharingActions? actions,
     FakeWishlistRepository? wishlist,
     FakeChatApi? chatApi,
   }) : wishlist = wishlist ?? FakeWishlistRepository(),
@@ -57,12 +59,12 @@ class _Setup {
        storefront = storefront ?? (FakeStorefrontRepository()..menu = buildMenu()),
        cart = cart ?? FakeCartRepository(),
        reviews = reviews ?? FakeReviewRepository(),
-       actions = actions ?? FakeExternalActions();
+       actions = actions ?? FakeSharingActions();
 
   final FakeStorefrontRepository storefront;
   final FakeCartRepository cart;
   final FakeReviewRepository reviews;
-  final FakeExternalActions actions;
+  final FakeSharingActions actions;
   final FakeWishlistRepository wishlist;
   final FakeChatApi chatApi;
 }
@@ -72,6 +74,7 @@ Future<void> _pump(
   _Setup setup, {
   TargetPlatform platform = TargetPlatform.android,
   List<Override> extraOverrides = const [],
+  String? dishId,
 }) async {
   tester.view.physicalSize = const Size(800, 2000);
   tester.view.devicePixelRatio = 1;
@@ -99,7 +102,7 @@ Future<void> _pump(
         theme: ThemeData(platform: platform),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const RestaurantScreen(locationId: 'loc-1'),
+        home: RestaurantScreen(locationId: 'loc-1', dishId: dishId),
       ),
     ),
   );
@@ -116,7 +119,7 @@ Future<void> _openBurger(WidgetTester tester) async {
 Future<void> _chooseLargeAndAdd(WidgetTester tester) async {
   await tester.tap(find.textContaining('Large'));
   await tester.pumpAndSettle();
-  await tester.tap(find.byType(ElevatedButton));
+  await tester.tap(find.byType(ElevatedButton).last);
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
 }
@@ -130,6 +133,133 @@ void main() {
     expect(find.text('Cheeseburger'), findsOneWidget);
     expect(find.text('2,500 FCFA'), findsOneWidget);
     expect(find.text('300 FCFA'), findsOneWidget);
+  });
+
+  testWidgets('the promoted dishes come first, at their new price', (tester) async {
+    final promoted = buildProduct(id: 'p-9', name: 'Capitaine', price: 6500, promotion: buildDishPrice());
+    final storefront = FakeStorefrontRepository()
+      ..menu = buildMenu(
+        menuGroups: [
+          MenuGroupDto(id: 'g-1', name: 'Grills', products: [promoted]),
+          MenuGroupDto(id: 'g-2', name: 'Lunch', products: [promoted]),
+        ],
+      );
+    await _pump(tester, _Setup(storefront: storefront));
+
+    expect(find.text('On offer'), findsWidgets);
+    expect(find.text('5,200 FCFA  6,500'), findsNWidgets(3));
+  });
+
+  List<Override> offering(DishPromotionDto promotion) => [
+    promotionsRepositoryProvider.overrideWithValue(
+      FakePromotionsRepository()
+        ..offers = {
+          'loc-1': LocationOffersDto(
+            locationId: 'loc-1',
+            promotions: const [],
+            coupons: const [],
+            dishPromotions: [promotion],
+          ),
+        },
+    ),
+  ];
+
+  testWidgets('a set menu puts each of its dishes in the cart, options included', (tester) async {
+    final setup = _Setup();
+    await _pump(tester, setup, extraOverrides: offering(buildSetMenu()));
+    expect(find.text('Cheeseburger + Water'), findsOneWidget);
+    expect(find.text('2,500 FCFA  2,800'), findsOneWidget);
+
+    await tester.tap(find.text('Add the set menu'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ChooseOptionsDialog), findsOneWidget);
+    expect(setup.cart.addCalls, isEmpty);
+    await _chooseLargeAndAdd(tester);
+    await tester.pumpAndSettle();
+
+    expect(
+      [for (final call in setup.cart.addCalls) (call.productId, call.optionIds.join())],
+      [('p-1', 'large'), ('p-2', '')],
+    );
+    expect(find.text('The set menu is in your cart.'), findsOneWidget);
+  });
+
+  testWidgets('leaving the options of a set menu adds nothing', (tester) async {
+    final setup = _Setup();
+    await _pump(tester, setup, extraOverrides: offering(buildSetMenu()));
+    await tester.tap(find.text('Add the set menu'));
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.byType(ChooseOptionsDialog))).pop();
+    await tester.pumpAndSettle();
+
+    expect(setup.cart.addCalls, isEmpty);
+    expect(find.text('The set menu is in your cart.'), findsNothing);
+  });
+
+  testWidgets('a set menu with a missing dish, or no cheaper than its dishes, is not shown', (tester) async {
+    for (final promotion in [
+      buildSetMenu(itemIds: const ['p-1', 'gone']),
+      buildSetMenu(price: 2800),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await _pump(tester, _Setup(), extraOverrides: offering(promotion));
+      expect(find.text('Midi complet'), findsNothing);
+    }
+  });
+
+  testWidgets('a set menu that does not run now cannot be added', (tester) async {
+    await _pump(tester, _Setup(), extraOverrides: offering(buildSetMenu(runsNow: false)));
+
+    expect(find.text('Midi complet'), findsOneWidget);
+    expect(find.text('Add the set menu'), findsNothing);
+  });
+
+  testWidgets('one bought one free is a badge and crosses out no price', (tester) async {
+    final dish = buildProduct(
+      price: 3000,
+      promotion: buildDishPrice(price: 3000, value: 1, kind: DiscountKind.oneFree),
+    );
+    await _pump(
+      tester,
+      _Setup(
+        storefront: FakeStorefrontRepository()
+          ..menu = buildMenu(
+            menuGroups: [
+              MenuGroupDto(id: 'g', name: 'Grills', products: [dish]),
+            ],
+          ),
+      ),
+    );
+
+    expect(find.text('Buy 1, get 1 free'), findsWidgets);
+    expect(find.text('3,000 FCFA'), findsWidgets);
+    expect(find.textContaining('3,000 FCFA  '), findsNothing);
+  });
+
+  testWidgets('opening a restaurant for one dish shows that dish once', (tester) async {
+    await _pump(tester, _Setup(), dishId: 'p-2');
+
+    expect(find.byType(ItemSheetBody), findsOneWidget);
+    expect(tester.widget<ItemSheetBody>(find.byType(ItemSheetBody)).product.name, 'Water');
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(ItemSheetBody), findsNothing);
+  });
+
+  testWidgets('a dish that left the menu opens the restaurant alone', (tester) async {
+    await _pump(tester, _Setup(), dishId: 'gone');
+
+    expect(find.byType(ItemSheetBody), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the cart bar shows what the promotions save', (tester) async {
+    final cart = FakeCartRepository()..cart = buildCart(lines: [buildLine(unitPrice: 6500)], savings: 1300);
+    await _pump(tester, _Setup(cart: cart));
+
+    final bar = find.byType(CartSummaryBar);
+    expect(find.descendant(of: bar, matching: find.text('5,200 FCFA')), findsOneWidget);
+    expect(find.descendant(of: bar, matching: find.text('You save 1,300 FCFA')), findsOneWidget);
   });
 
   testWidgets('dishes in no section are shown under their own category, never under Other', (tester) async {
@@ -209,7 +339,7 @@ void main() {
     await tester.tap(find.textContaining('Large'));
     await tester.tap(find.byKey(AmansiQuantityStepper.incrementKey));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(ElevatedButton));
+    await tester.tap(find.byType(ElevatedButton).last);
     await tester.pumpAndSettle();
 
     final call = setup.cart.addCalls.single;

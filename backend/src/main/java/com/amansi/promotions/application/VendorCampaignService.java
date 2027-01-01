@@ -1,5 +1,6 @@
 package com.amansi.promotions.application;
 
+import com.amansi.promotions.domain.CampaignDetails;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platform.tenancy.TenantScoped;
@@ -7,13 +8,11 @@ import com.amansi.promotions.domain.Campaign;
 import com.amansi.promotions.domain.CampaignFilter;
 import com.amansi.promotions.domain.CampaignRepository;
 import com.amansi.promotions.domain.CampaignView;
-import com.amansi.promotions.domain.OfferWindow;
 import com.amansi.promotions.domain.PromotionOwner;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
 import com.amansi.vendormanagement.application.RequiresVendorPermission;
 import com.amansi.vendormanagement.domain.VendorPermission;
-import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,9 +43,9 @@ public class VendorCampaignService {
     @Transactional
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.PROMOTION_MANAGE)
-    public Campaign create(UUID staffId, String name, @Nullable String objective, @Nullable Long budget, OfferWindow window) {
+    public Campaign create(UUID staffId, CampaignDetails details) {
         var campaign = Campaign.create(
-            PromotionOwner.VENDOR, VendorPromotionService.currentBusiness(), staffId, name, objective, budget, window, clock.instant());
+            PromotionOwner.VENDOR, VendorPromotionService.currentBusiness(), staffId, details, clock.instant());
         campaigns.insert(campaign);
         return campaign;
     }

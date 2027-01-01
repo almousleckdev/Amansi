@@ -1,6 +1,6 @@
+import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:flutter/widgets.dart';
 import '../../../core/forms/form_draft.dart';
-import '../data/booking_table.dart';
 import '../data/dining_table.dart';
 import '../data/dining_table_details.dart';
 

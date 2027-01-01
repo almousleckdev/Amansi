@@ -1,9 +1,12 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
+
 import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 
 import '../../../menu/data/restaurant_menu.dart';
-import '../../data/discount_kind.dart';
+import '../../data/feast.dart';
+import '../../data/offer_period.dart';
 import '../../data/promotion_audience.dart';
 import '../../data/promotion_details.dart';
 import '../../data/promotion_hours.dart';
@@ -19,6 +22,7 @@ class PromotionDraft extends DiscountDraft {
       _locationIds = {...?details?.locationIds},
       _everywhere = details?.locationIds.isEmpty ?? true,
       _occasion = details?.occasion,
+      _feastId = details?.feastId,
       _selection = details?.selection ?? const PromotionSelection.wholeMenu(),
       _promoted = PromotedDishes.of(details?.selection ?? const PromotionSelection.wholeMenu()),
       _weekdays = details?.hours?.weekdays ?? PromotionHours.everyDay,
@@ -39,6 +43,9 @@ class PromotionDraft extends DiscountDraft {
   Set<String> _locationIds;
   bool _everywhere;
   PromotionOccasion? _occasion;
+  String? _feastId;
+  OfferPeriod? _feastPeriod;
+  OfferPeriod? _ownPeriod;
   PromotionSelection _selection;
   PromotedDishes _promoted;
   Set<int> _weekdays;
@@ -50,9 +57,17 @@ class PromotionDraft extends DiscountDraft {
   bool get everywhere => _everywhere;
   Set<String> get locationIds => _locationIds;
   PromotionOccasion? get occasion => _occasion;
+  String? get feastId => _feastId;
   PromotionSelection get selection => _selection;
   PromotedDishes get promoted => _promoted;
   PromotionHours get hours => PromotionHours(weekdays: _weekdays, from: _from, until: _until);
+
+  @override
+  List<DiscountKind> get availableKinds => [
+    ...super.availableKinds,
+    if (!_selection.isWholeMenu) DiscountKind.oneFree,
+    if (_selection.canBeASetMenu) DiscountKind.setPrice,
+  ];
 
   @override
   PromotionDetails get details => PromotionDetails(
@@ -63,6 +78,7 @@ class PromotionDraft extends DiscountDraft {
     locationIds: _everywhere ? const [] : _locationIds.toList(),
     budget: OfferDraft.amountOf(budget),
     occasion: _occasion ?? PromotionOccasion.other,
+    feastId: _feastId,
     selection: _selection,
     hours: hours.isEveryDay && hours.isWholeDay ? null : hours,
     description: OfferDraft.textOf(description),
@@ -78,6 +94,7 @@ class PromotionDraft extends DiscountDraft {
     _everywhere,
     ...[..._locationIds]..sort(),
     _occasion,
+    _feastId,
     jsonEncode(_selection.toJson()),
     jsonEncode(hours.toJson()),
   ];
@@ -107,7 +124,36 @@ class PromotionDraft extends DiscountDraft {
     notifyListeners();
   }
 
+  void chooseFeast(Feast feast) {
+    chooseOccasion(PromotionOccasion.feast, proposedName: feast.name);
+    _feastId = feast.id;
+    _proposePeriodOf(feast);
+    notifyListeners();
+  }
+
+  void _proposePeriodOf(Feast feast) {
+    final first = feast.firstDay;
+    final last = feast.lastDay;
+    if (first == null || last == null) return;
+    final proposed = OfferPeriod(
+      start: first.isAfter(start) ? first : start,
+      end: DateTime(last.year, last.month, last.day, 23, 59),
+    );
+    _ownPeriod = period;
+    _feastPeriod = proposed;
+    changePeriod(proposed);
+  }
+
+  void _forgetFeast() {
+    final own = _ownPeriod;
+    if (own != null && (_feastPeriod?.matches(period) ?? false)) changePeriod(own);
+    _feastId = null;
+    _feastPeriod = null;
+    _ownPeriod = null;
+  }
+
   void chooseOccasion(PromotionOccasion occasion, {required String proposedName}) {
+    _forgetFeast();
     _occasion = occasion;
     if (name.text.trim().isEmpty || name.text == _proposedName) name.text = proposedName;
     _proposedName = proposedName;
@@ -116,14 +162,18 @@ class PromotionDraft extends DiscountDraft {
   }
 
   void chooseWholeMenu() {
-    _selection = const PromotionSelection.wholeMenu();
-    notifyListeners();
+    _select(const PromotionSelection.wholeMenu());
   }
 
   void chooseDishes(PromotedDishes promoted, RestaurantMenu menu) {
     _promoted = promoted;
-    _selection = promoted.selectionIn(menu);
     maxDiscount.clear();
+    _select(promoted.selectionIn(menu));
+  }
+
+  void _select(PromotionSelection selection) {
+    _selection = selection;
+    if (!availableKinds.contains(kind)) chooseKind(DiscountKind.percentage);
     notifyListeners();
   }
 

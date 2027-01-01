@@ -1445,13 +1445,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bookingReceivedFact => 'Demande reçue';
 
   @override
-  String get bookingDishesTitle => 'Plats choisis';
-
-  @override
   String get nothingPaidNotice => 'Rien n\'est payé d\'avance.';
-
-  @override
-  String get estimatedTotalFact => 'Total estimé';
 
   @override
   String get bookingSlotFullMessage =>
@@ -2415,13 +2409,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Tant que vos tables ne sont pas enregistrées, les clients ne voient pas le bouton « Réserver ».';
 
   @override
-  String get guestExpected => 'Prévue';
+  String get guestExpected => 'Attendu';
 
   @override
-  String get guestArrived => 'Sur place';
+  String get guestArrived => 'À table';
 
   @override
-  String get guestLeft => 'Terminée';
+  String get guestLeft => 'Parti';
 
   @override
   String get guestDidNotCome => 'Pas venu';
@@ -2430,16 +2424,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get guestArrivedAction => 'Le client est arrivé';
 
   @override
-  String get guestDidNotComeAction => 'Le client n\'est pas venu';
+  String get guestDidNotComeAction => 'Pas venu';
 
   @override
   String get freeTableAction => 'Libérer la table';
 
   @override
   String get correctAttendanceAction => 'Corriger';
-
-  @override
-  String get attendanceTitle => 'Venue du client';
 
   @override
   String get attendanceLater =>
@@ -2536,7 +2527,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notificationBookingAttendanceTitle => 'Le client est-il arrivé ?';
 
   @override
-  String get guestConfirmed => 'Confirmée';
+  String get guestConfirmed => 'Confirmé';
 
   @override
   String get notificationBookingStillWaitingTitle =>
@@ -2713,38 +2704,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get firstTablesSaved => 'Vos tables sont enregistrées';
 
   @override
-  String requestsToAnswer(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count demandes à répondre',
-      one: '1 demande à répondre',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get requestsCloseNote => 'Sans réponse, une demande se ferme seule.';
 
   @override
-  String get answerRequestsAction => 'Répondre';
-
-  @override
-  String get seeRequestsAction => 'Voir';
-
-  @override
   String get bookingRequestsTitle => 'Demandes';
-
-  @override
-  String dayBookings(int count, String guests) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count réservations',
-      one: '1 réservation',
-    );
-    return '$_temp0, $guests';
-  }
 
   @override
   String get soonOffersTitle => 'Bientôt';
@@ -2852,28 +2815,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get occasionAnniversaryHint => 'Un an de plus';
 
   @override
-  String get occasionNewYear => 'Nouvel An';
-
-  @override
-  String get occasionNewYearHint => 'Bien commencer l\'année';
-
-  @override
-  String get occasionRamadan => 'Ramadan et Korité';
-
-  @override
-  String get occasionRamadanHint => 'Rupture et fête';
-
-  @override
-  String get occasionTabaski => 'Tabaski';
-
-  @override
-  String get occasionTabaskiHint => 'La fête en famille';
-
-  @override
-  String get occasionIndependence => 'Indépendance';
-
-  @override
-  String get occasionIndependenceHint => 'La fête nationale';
+  String get feastDateToConfirm => 'Date à confirmer';
 
   @override
   String get occasionOtherFeast => 'Une autre fête';
@@ -3037,6 +2979,41 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chooseADayMessage => 'Choisissez au moins un jour.';
 
   @override
+  String get oneFreeChoice => '1 acheté, 1 offert';
+
+  @override
+  String get setMenuChoice => 'Menu à prix fixe';
+
+  @override
+  String setMenuLabel(String price) {
+    return 'Menu à $price';
+  }
+
+  @override
+  String get setMenuPriceLabel => 'Prix du menu';
+
+  @override
+  String get oneFreeNote =>
+      'Pour deux fois le même plat, le moins cher est offert, options comprises.';
+
+  @override
+  String get setMenuNote =>
+      'Un exemplaire de chaque plat choisi. Les options payantes restent à la charge du client.';
+
+  @override
+  String twoOfDish(String dish) {
+    return '2 × $dish';
+  }
+
+  @override
+  String get setMenuDishMissingMessage =>
+      'Un plat de ce menu n\'est plus à la carte.';
+
+  @override
+  String get setMenuNotCheaperMessage =>
+      'Le prix du menu doit être plus bas que celui des plats achetés séparément.';
+
+  @override
   String get discountTooHighMessage =>
       'La remise ne peut pas dépasser 70 % du prix d\'un plat.';
 
@@ -3059,4 +3036,76 @@ class AppLocalizationsFr extends AppLocalizations {
   String notificationOfferPausedMessage(String offer) {
     return 'Naddina a mis en pause « $offer ».';
   }
+
+  @override
+  String get toAnswerTitle => 'À répondre';
+
+  @override
+  String firstOfRequests(int count) {
+    return '1 sur $count';
+  }
+
+  @override
+  String acceptAt(String tables) {
+    return 'Accepter, $tables';
+  }
+
+  @override
+  String get freeTablesLabel => 'Tables libres';
+
+  @override
+  String get middayTitle => 'Midi';
+
+  @override
+  String get eveningTitle => 'Soir';
+
+  @override
+  String bookingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count réservations',
+      one: '1 réservation',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String visitNumber(int visit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      visit,
+      locale: localeName,
+      other: '${visit}e visite chez vous',
+      one: '1re visite chez vous',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get changeTableTitle => 'Changer de table';
+
+  @override
+  String get currentTable => 'Actuelle';
+
+  @override
+  String get otherTables => 'Autres tables';
+
+  @override
+  String get guestToldOfChange => 'Le client sera prévenu du changement.';
+
+  @override
+  String get wordForGuestHint => 'Ajouter un mot (facultatif)';
+
+  @override
+  String seatAt(String tables) {
+    return 'Mettre $tables';
+  }
+
+  @override
+  String dishesToPrepare(String time) {
+    return 'À préparer pour $time';
+  }
+
+  @override
+  String get collectOnSite => 'À encaisser sur place';
 }

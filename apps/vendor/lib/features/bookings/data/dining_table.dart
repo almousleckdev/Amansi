@@ -1,4 +1,4 @@
-import 'booking_table.dart';
+import 'package:amansi_bookings/amansi_bookings.dart';
 
 class DiningTable {
   const DiningTable({required this.table, required this.active});

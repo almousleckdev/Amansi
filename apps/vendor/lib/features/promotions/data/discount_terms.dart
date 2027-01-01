@@ -1,4 +1,4 @@
-import 'discount_kind.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 
 class DiscountTerms {
   const DiscountTerms({required this.kind, required this.value, this.maxDiscount, this.minimumOrder});

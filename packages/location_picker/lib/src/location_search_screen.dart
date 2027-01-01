@@ -1,3 +1,4 @@
+import 'package:amansi_external_links/amansi_external_links.dart';
 import 'dart:async';
 
 import 'package:amansi_design_system/amansi_design_system.dart';
@@ -7,7 +8,6 @@ import 'package:google_maps_flutter/google_maps_flutter.dart' as maps;
 import 'geolocator_location_service.dart';
 import 'lat_lng.dart';
 import 'location_banner.dart';
-import 'location_permission_status.dart';
 import 'location_service.dart';
 import 'picked_location.dart';
 import 'place_autocomplete_service.dart';

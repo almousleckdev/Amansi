@@ -274,6 +274,19 @@ void main() {
     expect(find.byType(BookingScreen), findsOneWidget);
   });
 
+  testWidgets('a tap on a promotion nearby opens the restaurant', (tester) async {
+    final gateway = FakePushGateway();
+    await tester.pumpWidget(_harness(pushGateway: gateway));
+    await tester.pumpAndSettle();
+
+    gateway.tapController.add(PushTap.fromData(const {'type': 'PROMOTION_NEARBY', 'locationId': 'loc-9'}));
+    for (var frame = 0; frame < 5; frame++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+
+    expect(tester.widget<RestaurantScreen>(find.byType(RestaurantScreen)).locationId, 'loc-9');
+  });
+
   testWidgets('keeps the cards on screen while the refresh is running', (tester) async {
     final storefront = FakeStorefrontRepository()..locations = [buildLocation()];
     await tester.pumpWidget(_harness(storefront: storefront));

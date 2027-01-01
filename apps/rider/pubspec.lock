@@ -16,6 +16,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  amansi_bookings:
+    dependency: transitive
+    description:
+      path: "../../packages/bookings"
+      relative: true
+    source: path
+    version: "0.1.0"
   amansi_calls:
     dependency: "direct main"
     description:

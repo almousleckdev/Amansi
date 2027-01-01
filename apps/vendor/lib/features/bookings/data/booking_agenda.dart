@@ -1,14 +1,24 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'dart:math';
 
 import 'hour_load.dart';
 import 'vendor_booking.dart';
 
 class BookingAgenda {
-  const BookingAgenda({required this.date, required this.seats, required this.bookedDays, required this.bookings});
+  const BookingAgenda({
+    required this.date,
+    required this.seats,
+    required this.tables,
+    required this.bookedDays,
+    required this.bookings,
+  });
+
+  static const _eveningHour = 17;
 
   factory BookingAgenda.fromJson(Map<String, dynamic> json) => BookingAgenda(
     date: _dayFrom(json['date'] as String),
     seats: (json['seats'] as num).toInt(),
+    tables: (json['tables'] as num?)?.toInt() ?? 0,
     bookedDays: {for (final day in json['bookedDays'] as List<dynamic>) _dayFrom(day as String)},
     bookings: [
       for (final booking in json['bookings'] as List<dynamic>) VendorBooking.fromJson(booking as Map<String, dynamic>),
@@ -19,8 +29,26 @@ class BookingAgenda {
 
   final DateTime date;
   final int seats;
+  final int tables;
   final Set<DateTime> bookedDays;
   final List<VendorBooking> bookings;
+
+  int get guests => bookings.fold(0, (total, entry) => total + entry.booking.partySize);
+
+  int get freeTables {
+    final held = {
+      for (final entry in bookings)
+        if (entry.keepsItsTable)
+          for (final table in entry.tables) table.id,
+    };
+    return max(0, tables - held.length);
+  }
+
+  List<VendorBooking> get midday => bookings.where((entry) => !_isEvening(entry)).toList();
+
+  List<VendorBooking> get evening => bookings.where(_isEvening).toList();
+
+  static bool _isEvening(VendorBooking entry) => operatingTime(entry.booking.startsAt).hour >= _eveningHour;
 
   List<HourLoad> get hours {
     if (bookings.isEmpty) return const [];

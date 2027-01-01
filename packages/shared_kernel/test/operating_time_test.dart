@@ -26,4 +26,8 @@ void main() {
     expect(formatOperatingTime(DateTime.parse('2026-10-10T08:00:00Z')), '08:00');
     expect(formatOperatingTime(DateTime.parse('2026-10-10T21:00:00Z')), '21:00');
   });
+
+  test('the day of a moment has no hour', () {
+    expect(operatingDay(DateTime.utc(2026, 10, 10, 23, 59)), DateTime.utc(2026, 10, 10));
+  });
 }

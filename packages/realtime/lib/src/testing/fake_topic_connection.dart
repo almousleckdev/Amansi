@@ -8,6 +8,7 @@ class FakeTopicConnection implements TopicConnection {
   bool _connected = false;
   int starts = 0;
   int stops = 0;
+  final List<String> sent = [];
 
   @override
   Stream<String> get frames => _frames.stream;
@@ -26,6 +27,9 @@ class FakeTopicConnection implements TopicConnection {
     stops++;
     setConnected(false);
   }
+
+  @override
+  void send(String destination) => sent.add(destination);
 
   void setConnected(bool connected) {
     if (_connected == connected) return;

@@ -216,7 +216,7 @@ class DishPromotionPricingTests {
             new PromotionDetails(
                 null, "Quiet", null, PromotionScope.BUSINESS, List.of(), PromotionAudience.EVERYONE, terms, Funding.vendor(), null, null,
                 null, new OfferWindow(monday, monday.plusSeconds(86_400)), 0, PromotionOccasion.QUIET_HOURS,
-                PromotionSelection.wholeMenu(), hours),
+                PromotionSelection.wholeMenu(), hours, null),
             PromotionOwner.VENDOR);
         var dishes = List.of(ordered(rice, 1, 10_000));
 

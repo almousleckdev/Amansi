@@ -1,49 +1,23 @@
-class WishlistEntryDto {
+import '../../remembered/data/remembered_restaurant_dto.dart';
+
+class WishlistEntryDto extends RememberedRestaurantDto {
   const WishlistEntryDto({
-    required this.businessId,
-    required this.displayName,
-    required this.available,
-    required this.canOrder,
-    required this.ratingCount,
+    required super.businessId,
+    required super.displayName,
+    required super.available,
+    required super.canOrder,
+    required super.ratingCount,
     required this.addedAt,
-    this.locationId,
-    this.logoUrl,
-    this.coverImageUrl,
-    this.address,
-    this.availability,
-    this.distanceMeters,
-    this.ratingAverage,
+    super.locationId,
+    super.logoUrl,
+    super.coverImageUrl,
+    super.address,
+    super.availability,
+    super.distanceMeters,
+    super.ratingAverage,
   });
 
-  factory WishlistEntryDto.fromJson(Map<String, dynamic> json) => WishlistEntryDto(
-    businessId: json['businessId'] as String,
-    locationId: json['locationId'] as String?,
-    displayName: json['displayName'] as String,
-    logoUrl: json['logoUrl'] as String?,
-    coverImageUrl: json['coverImageUrl'] as String?,
-    address: json['address'] as String?,
-    available: json['available'] as bool,
-    availability: json['availability'] as String?,
-    canOrder: json['canOrder'] as bool,
-    distanceMeters: (json['distanceMeters'] as num?)?.toDouble(),
-    ratingAverage: (json['ratingAverage'] as num?)?.toDouble(),
-    ratingCount: (json['ratingCount'] as num).toInt(),
-    addedAt: DateTime.parse(json['addedAt'] as String),
-  );
+  WishlistEntryDto.fromJson(super.json) : addedAt = DateTime.parse(json['addedAt'] as String), super.fromJson();
 
-  final String businessId;
-  final String? locationId;
-  final String displayName;
-  final String? logoUrl;
-  final String? coverImageUrl;
-  final String? address;
-  final bool available;
-  final String? availability;
-  final bool canOrder;
-  final double? distanceMeters;
-  final double? ratingAverage;
-  final int ratingCount;
   final DateTime addedAt;
-
-  bool get isOpen => availability == 'OPEN';
 }

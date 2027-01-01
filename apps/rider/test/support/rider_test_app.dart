@@ -27,7 +27,7 @@ import 'fake_notifications_repository.dart';
 import 'fake_profile_repository.dart';
 import 'fake_support_repository.dart';
 import 'fake_driver_map.dart';
-import 'fake_external_actions.dart';
+import 'package:amansi_external_links/testing.dart';
 import 'fake_location_service.dart';
 
 final DateTime testNow = DateTime.utc(2026, 9, 26, 12);

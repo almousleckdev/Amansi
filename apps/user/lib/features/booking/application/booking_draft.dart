@@ -4,21 +4,21 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import '../data/new_booking_item.dart';
 import '../data/booking_details.dart';
 import '../data/new_booking_request.dart';
+import 'dish_selection.dart';
 import 'draft_dish.dart';
 
 class BookingDraft {
-  BookingDraft({required this.contactPhone});
+  BookingDraft({this.contactPhone = ''});
 
   factory BookingDraft.fromBooking(BookingDto booking) {
-    final start = operatingTime(booking.startsAt);
     final draft = BookingDraft(contactPhone: localDigitsOf(booking.contactPhone))
-      ..date = DateTime(start.year, start.month, start.day)
+      ..date = operatingDay(booking.startsAt)
       ..slot = SlotDto(startsAt: booking.startsAt, available: true, remainingSeats: 0)
       ..partySize = booking.partySize
       ..occasion = booking.occasion
       ..note = booking.note ?? '';
     for (final item in booking.items) {
-      draft._dishes.add(
+      draft.dishes.add(
         DraftDish(
           productId: item.productId,
           productName: item.productName,
@@ -33,7 +33,6 @@ class BookingDraft {
   }
 
   static const maxPartySize = 20;
-  static const maxDaysAhead = 60;
   static const maxNoteLength = 500;
   static const maxReasonLength = 200;
 
@@ -43,7 +42,7 @@ class BookingDraft {
   Occasion occasion = Occasion.dinner;
   String note = '';
   String contactPhone;
-  final List<DraftDish> _dishes = [];
+  DishSelection dishes = DishSelection();
   bool _slotNeedsCheck = false;
   bool _slotWasDropped = false;
 
@@ -51,14 +50,9 @@ class BookingDraft {
 
   bool get slotWasDropped => _slotWasDropped;
 
-  List<DraftDish> get dishes => List.unmodifiable(_dishes);
-
   bool get hasAvailableSlot => slot != null && slot!.available;
 
   bool get isReady => date != null && hasAvailableSlot && !_slotNeedsCheck && isValidLocalPhoneDigits(contactPhone);
-
-  MoneyDto? get estimatedTotal =>
-      _dishes.isEmpty ? null : _dishes.map((dish) => dish.lineTotal).reduce((sum, line) => sum + line);
 
   void changeDate(DateTime day) {
     date = day;
@@ -98,17 +92,6 @@ class BookingDraft {
     }
   }
 
-  void addDish(DraftDish dish) {
-    final index = _dishes.indexWhere(dish.sameChoiceAs);
-    if (index == -1) {
-      _dishes.add(dish.withQuantity(dish.quantity));
-    } else {
-      _dishes[index] = _dishes[index].withQuantity(_dishes[index].quantity + dish.quantity);
-    }
-  }
-
-  void removeDish(int index) => _dishes.removeAt(index);
-
   NewBookingRequest toRequest(String locationId) => NewBookingRequest(locationId: locationId, details: toDetails());
 
   BookingDetails toDetails() {
@@ -122,7 +105,7 @@ class BookingDraft {
       occasion: occasion,
       note: note.trim().isEmpty ? null : note.trim(),
       contactPhone: toE164(contactPhone),
-      items: _dishes
+      items: dishes.lines
           .map((dish) => NewBookingItem(productId: dish.productId, optionIds: dish.optionIds, quantity: dish.quantity))
           .toList(),
     );

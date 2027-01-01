@@ -60,7 +60,17 @@ class RestaurantHeader extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AmansiSpacing.s),
-              AmansiStatusPill(label: pillLabel, tone: _isOpen ? AmansiStatusTone.positive : AmansiStatusTone.negative),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                spacing: AmansiSpacing.xs,
+                children: [
+                  if (location.newSince != null) AmansiTag(label: l10n.newTag),
+                  AmansiStatusPill(
+                    label: pillLabel,
+                    tone: _isOpen ? AmansiStatusTone.positive : AmansiStatusTone.negative,
+                  ),
+                ],
+              ),
             ],
           ),
           if (statusText != pillLabel && !_isOpen) ...[

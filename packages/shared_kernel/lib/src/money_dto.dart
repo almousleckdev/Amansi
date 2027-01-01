@@ -20,6 +20,8 @@ class MoneyDto {
     return MoneyDto(amountMinorUnits: amountMinorUnits + other.amountMinorUnits, currency: currency);
   }
 
+  MoneyDto operator -(MoneyDto other) => this + other * -1;
+
   MoneyDto operator *(int factor) => MoneyDto(amountMinorUnits: amountMinorUnits * factor, currency: currency);
 
   String format(String localeName) => '${formatAmount(localeName)} $symbol';

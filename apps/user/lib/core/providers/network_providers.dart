@@ -11,6 +11,7 @@ import '../../features/footprint/data/footprint_repository.dart';
 import '../../features/home/data/category_repository.dart';
 import '../../features/home/data/storefront_repository.dart';
 import '../../features/notifications/data/api_notifications_repository.dart';
+import '../../features/notifications/data/notification_switch_repository.dart';
 import '../../features/notifications/data/notifications_repository.dart';
 import '../../features/orders/application/order_reorder_service.dart';
 import '../../features/orders/data/delivery_tracking_repository.dart';
@@ -124,6 +125,10 @@ final pricingRepositoryProvider = Provider<PricingRepository>((ref) {
 
 final reviewRepositoryProvider = Provider<ReviewRepository>((ref) {
   return ReviewRepository(ref.watch(apiClientProvider));
+});
+
+final notificationSwitchRepositoryProvider = Provider<NotificationSwitchRepository>((ref) {
+  return NotificationSwitchRepository(ref.watch(apiClientProvider));
 });
 
 final bookingRepositoryProvider = Provider<BookingRepository>((ref) {

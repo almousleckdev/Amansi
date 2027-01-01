@@ -8,6 +8,7 @@ CartDto buildCart({
   List<CartLineDto> lines = const [],
   String locationId = 'loc-1',
   String businessDisplayName = 'Chez Fatou',
+  int? savings,
 }) {
   final subtotal = lines.fold(
     const MoneyDto(amountMinorUnits: 0, currency: 'XOF'),
@@ -19,6 +20,7 @@ CartDto buildCart({
         : CartLocationDto(id: locationId, name: 'ACI 2000', businessDisplayName: businessDisplayName),
     lines: lines,
     subtotal: subtotal,
+    savings: savings == null ? null : MoneyDto(amountMinorUnits: savings, currency: 'XOF'),
     canOrder: lines.isNotEmpty,
   );
 }

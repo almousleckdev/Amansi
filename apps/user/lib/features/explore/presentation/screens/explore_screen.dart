@@ -50,6 +50,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       exploreOffersRequestProvider,
       (_, _) => setState(() => _filter = _filter.copyWith(withOffers: true)),
     );
+    ref.listen<int>(exploreBookingRequestProvider, (_, _) => _showTableBooking());
     final coupon = bestListedCoupon(ref.watch(nearbyOffersProvider).valueOrNull ?? const {});
     final noRestaurant = ref.watch(noRestaurantNearbyProvider);
 
@@ -117,7 +118,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                     ExploreCouponBanner(
                       coupon: coupon,
                       onAction: () {
-                        ref.read(checkoutCouponProvider.notifier).state = coupon.code;
+                        ref.read(couponChoiceProvider.notifier).state = coupon.code;
                         showAmansiMessage(
                           context,
                           l10n.couponAppliedMessage(coupon.code),

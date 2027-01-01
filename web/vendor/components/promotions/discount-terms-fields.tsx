@@ -3,6 +3,7 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SIMPLE_KINDS } from "@/lib/promotions/available-kinds";
 import type { TermsForm } from "@/lib/promotions/terms-form";
 import { KIND_LABELS, TARGET_LABELS } from "@/lib/promotions/presentation";
 import type { DiscountKind } from "@/lib/promotions/discount-kind";
@@ -13,10 +14,19 @@ type DiscountTermsFieldsProps = {
   idPrefix: string;
   onChange: (patch: Partial<TermsForm>) => void;
   lockedTarget?: DiscountTarget;
+  kinds?: DiscountKind[];
+  hasLargestDiscount?: boolean;
 };
 
-export function DiscountTermsFields({ form, idPrefix, onChange, lockedTarget }: DiscountTermsFieldsProps) {
-  const percentage = form.kind === "PERCENTAGE";
+export function DiscountTermsFields({
+  form,
+  idPrefix,
+  onChange,
+  lockedTarget,
+  kinds = SIMPLE_KINDS,
+  hasLargestDiscount = true,
+}: DiscountTermsFieldsProps) {
+  const valueLabel = form.kind === "PERCENTAGE" ? "Percentage" : form.kind === "SET_PRICE" ? "Price of the menu (FCFA)" : "Amount (FCFA)";
 
   return (
     <>
@@ -38,12 +48,12 @@ export function DiscountTermsFields({ form, idPrefix, onChange, lockedTarget }: 
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${idPrefix}-kind`}>The discount is</Label>
-          <Select value={form.kind} onValueChange={(value) => onChange({ kind: value as DiscountKind })}>
+          <Select value={form.kind} onValueChange={(value) => onChange({ kind: value as DiscountKind, value: "" })}>
             <SelectTrigger id={`${idPrefix}-kind`} className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {(Object.keys(KIND_LABELS) as DiscountKind[]).map((kind) => (
+              {kinds.map((kind) => (
                 <SelectItem key={kind} value={kind}>
                   {KIND_LABELS[kind]}
                 </SelectItem>
@@ -54,19 +64,26 @@ export function DiscountTermsFields({ form, idPrefix, onChange, lockedTarget }: 
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${idPrefix}-value`}>{percentage ? "Percentage" : "Amount (FCFA)"}</Label>
-          <Input id={`${idPrefix}-value`} inputMode="decimal" value={form.value} onChange={(event) => onChange({ value: event.target.value })} />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${idPrefix}-max`}>Largest discount (FCFA)</Label>
-          <Input id={`${idPrefix}-max`} inputMode="numeric" placeholder="No limit" value={form.maxDiscount} onChange={(event) => onChange({ maxDiscount: event.target.value })} />
-        </div>
+        {form.kind === "ONE_FREE" ? null : (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`${idPrefix}-value`}>{valueLabel}</Label>
+            <Input id={`${idPrefix}-value`} inputMode="decimal" value={form.value} onChange={(event) => onChange({ value: event.target.value })} />
+          </div>
+        )}
+        {hasLargestDiscount ? (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`${idPrefix}-max`}>Largest discount (FCFA)</Label>
+            <Input id={`${idPrefix}-max`} inputMode="numeric" placeholder="No limit" value={form.maxDiscount} onChange={(event) => onChange({ maxDiscount: event.target.value })} />
+          </div>
+        ) : null}
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${idPrefix}-minimum`}>Minimum food (FCFA)</Label>
           <Input id={`${idPrefix}-minimum`} inputMode="numeric" placeholder="None" value={form.minimumOrder} onChange={(event) => onChange({ minimumOrder: event.target.value })} />
         </div>
       </div>
+
+      {form.kind === "ONE_FREE" ? <p className="text-xs text-muted-foreground">For two of the same dish, the cheaper one is free, options included.</p> : null}
+      {form.kind === "SET_PRICE" ? <p className="text-xs text-muted-foreground">One of each chosen dish. The customer still pays for paid options.</p> : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">

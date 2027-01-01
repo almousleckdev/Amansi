@@ -10,7 +10,7 @@ import 'package:user_app/core/providers/external_actions_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/referrals/data/referral_status.dart';
 import 'package:user_app/features/referrals/data/referred_by_dto.dart';
-import 'package:user_app/features/referrals/data/reward_state.dart';
+import 'package:user_app/features/promotions/data/personal_coupon_state.dart';
 import 'package:user_app/features/referrals/presentation/screens/invite_friends_screen.dart';
 import 'package:user_app/features/referrals/presentation/widgets/invitation_countdown.dart';
 import 'package:user_app/features/referrals/presentation/widgets/invitation_qr_card.dart';
@@ -26,17 +26,17 @@ import 'package:user_app/features/referrals/presentation/widgets/referred_by_car
 import 'package:user_app/features/referrals/presentation/widgets/reward_summary_card.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
-import '../../core/platform/support/fake_external_actions.dart';
+import '../../core/platform/support/fake_sharing_actions.dart';
 import 'support/fake_referral_repository.dart';
 
 void main() {
   late FakeReferralRepository repository;
-  late FakeExternalActions actions;
+  late FakeSharingActions actions;
   late DateTime now;
 
   setUp(() {
     repository = FakeReferralRepository();
-    actions = FakeExternalActions();
+    actions = FakeSharingActions();
     now = referralNow;
   });
 
@@ -294,8 +294,8 @@ void main() {
     testWidgets('lists each reward with its code, terms and state', (tester) async {
       repository.rewardsData = [
         reward(),
-        reward(id: 'r-2', side: 'INVITEE', code: 'RFZZ99YY88', state: RewardState.used, value: 500),
-        reward(id: 'r-3', code: 'RFOLD00001', state: RewardState.expired),
+        reward(id: 'r-2', side: 'INVITEE', code: 'RFZZ99YY88', state: PersonalCouponState.used, value: 500),
+        reward(id: 'r-3', code: 'RFOLD00001', state: PersonalCouponState.expired),
       ];
 
       final l10n = await pump(tester);

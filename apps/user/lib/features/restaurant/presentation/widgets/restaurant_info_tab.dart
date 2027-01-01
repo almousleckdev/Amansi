@@ -4,6 +4,7 @@ import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/platform/report_failed_opening.dart';
 import '../../../../core/providers/external_actions_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../home/data/storefront_location_dto.dart';
@@ -20,21 +21,14 @@ class RestaurantInfoTab extends ConsumerWidget {
 
   MapDestination get _destination => MapDestination(latitude: location.latitude, longitude: location.longitude);
 
-  Future<void> _reportIfFailed(BuildContext context, Future<bool> action) async {
-    final opened = await action;
-    if (!opened && context.mounted) {
-      showAmansiMessage(context, AppLocalizations.of(context).couldNotOpenMessage, tone: AmansiMessageTone.error);
-    }
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final actions = ref.read(externalActionsProvider);
     final isOpen = location.availability == 'OPEN';
     final distanceMeters = location.distanceMeters;
-    void openDirections() => _reportIfFailed(context, actions.openDirections(_destination));
-    void call() => _reportIfFailed(context, actions.call(location.phoneNumber));
+    void openDirections() => reportFailedOpening(context, actions.openDirections(_destination));
+    void call() => reportFailedOpening(context, actions.call(location.phoneNumber));
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, 0, AmansiSpacing.m, AmansiSpacing.xl),

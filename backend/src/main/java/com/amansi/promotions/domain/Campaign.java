@@ -14,57 +14,56 @@ public final class Campaign {
     private final @Nullable UUID businessId;
     private final UUID createdBy;
     private final Instant createdAt;
-    private String name;
-    private @Nullable String objective;
-    private @Nullable Long budget;
-    private OfferWindow window;
+    private CampaignDetails details;
     private CampaignStatus status;
     private boolean pausedByPlatform;
     private Instant updatedAt;
 
     private Campaign(
-            UUID id, PromotionOwner owner, @Nullable UUID businessId, UUID createdBy, Instant createdAt, String name,
-            @Nullable String objective, @Nullable Long budget, OfferWindow window, CampaignStatus status, boolean pausedByPlatform,
-            Instant updatedAt) {
-        if (name.isBlank() || name.trim().length() > 120) {
-            throw new IllegalArgumentException("the name must be 1 to 120 characters");
-        }
-        if (objective != null && objective.length() > 500) {
-            throw new IllegalArgumentException("the objective must be at most 500 characters");
-        }
-        if (budget != null && budget <= 0) {
-            throw new IllegalArgumentException("the budget must be positive");
-        }
+            UUID id, PromotionOwner owner, @Nullable UUID businessId, UUID createdBy, Instant createdAt, CampaignDetails details,
+            CampaignStatus status, boolean pausedByPlatform, Instant updatedAt) {
         if (owner == PromotionOwner.VENDOR && businessId == null || owner == PromotionOwner.PLATFORM && businessId != null) {
             throw new IllegalArgumentException("a campaign belongs to its restaurant, or to Naddina alone");
         }
+        requireAllowed(owner, details);
         this.id = id;
         this.owner = owner;
         this.businessId = businessId;
         this.createdBy = createdBy;
         this.createdAt = createdAt;
-        this.name = name.trim();
-        this.objective = objective;
-        this.budget = budget;
-        this.window = window;
+        this.details = details;
         this.status = status;
         this.pausedByPlatform = pausedByPlatform;
         this.updatedAt = updatedAt;
     }
 
     public static Campaign create(
-            PromotionOwner owner, @Nullable UUID businessId, UUID createdBy, String name, @Nullable String objective,
-            @Nullable Long budget, OfferWindow window, Instant now) {
-        return new Campaign(
-            UUID.randomUUID(), owner, businessId, createdBy, now, name, objective, budget, window, CampaignStatus.ACTIVE, false, now);
+            PromotionOwner owner, @Nullable UUID businessId, UUID createdBy, CampaignDetails details, Instant now) {
+        return new Campaign(UUID.randomUUID(), owner, businessId, createdBy, now, details, CampaignStatus.ACTIVE, false, now);
     }
 
     public static Campaign restore(
-            UUID id, PromotionOwner owner, @Nullable UUID businessId, UUID createdBy, Instant createdAt, String name,
-            @Nullable String objective, @Nullable Long budget, OfferWindow window, CampaignStatus status, boolean pausedByPlatform,
-            Instant updatedAt) {
-        return new Campaign(
-            id, owner, businessId, createdBy, createdAt, name, objective, budget, window, status, pausedByPlatform, updatedAt);
+            UUID id, PromotionOwner owner, @Nullable UUID businessId, UUID createdBy, Instant createdAt, CampaignDetails details,
+            CampaignStatus status, boolean pausedByPlatform, Instant updatedAt) {
+        return new Campaign(id, owner, businessId, createdBy, createdAt, details, status, pausedByPlatform, updatedAt);
+    }
+
+    public void revise(CampaignDetails changed, Instant now) {
+        if (status == CampaignStatus.ENDED) {
+            throw new ConflictException("a campaign that ended cannot be changed", "CAMPAIGN_STATE_INVALID", Map.of());
+        }
+        requireAllowed(owner, changed);
+        details = changed;
+        updatedAt = now;
+    }
+
+    private static void requireAllowed(PromotionOwner owner, CampaignDetails details) {
+        if (owner == PromotionOwner.VENDOR && details.hasBanner()) {
+            throw new IllegalArgumentException("only Naddina has a banner");
+        }
+        if (owner == PromotionOwner.VENDOR && details.givesCoupon()) {
+            throw new IllegalArgumentException("only Naddina gives coupons to its customers");
+        }
     }
 
     public void pause(PromotionOwner by, Instant now) {
@@ -118,20 +117,12 @@ public final class Campaign {
         return createdAt;
     }
 
+    public CampaignDetails details() {
+        return details;
+    }
+
     public String name() {
-        return name;
-    }
-
-    public @Nullable String objective() {
-        return objective;
-    }
-
-    public @Nullable Long budget() {
-        return budget;
-    }
-
-    public OfferWindow window() {
-        return window;
+        return details.name();
     }
 
     public CampaignStatus status() {

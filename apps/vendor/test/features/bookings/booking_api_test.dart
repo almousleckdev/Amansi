@@ -112,6 +112,7 @@ void main() {
     server.nextResponse = {
       'date': '2026-12-31',
       'seats': 40,
+      'tables': 9,
       'bookedDays': ['2026-12-31', '2027-01-02'],
       'bookings': [json],
     };
@@ -120,6 +121,7 @@ void main() {
     expect(server.path, '/api/v1/vendor/bookings/agenda');
     expect(server.queryParameters, {'locationId': 'l1', 'date': '2026-12-31'});
     expect(agenda.bookedDays, {DateTime.utc(2026, 12, 31), DateTime.utc(2027, 1, 2)});
+    expect(agenda.tables, 9);
     final entry = agenda.bookings.single;
     expect(
       (entry.client?.name, entry.tables.single.number, entry.attendance),
@@ -138,6 +140,16 @@ void main() {
 
     expect((await bookings.moveTo('b1', ['t5'])).tables.single.id, 't5');
     expect((server.method, server.path), ('PUT', '/api/v1/vendor/bookings/b1/tables'));
+    expect(server.body, {
+      'tableIds': ['t5'],
+    });
+    await bookings.moveTo('b1', ['t5'], message: 'Plus au calme');
+    expect(server.body, {
+      'tableIds': ['t5'],
+      'message': 'Plus au calme',
+    });
+    expect((await bookings.find('b1')).id, 'b1');
+    expect((server.method, server.path), ('GET', '/api/v1/vendor/bookings/b1'));
 
     server.nextResponse = [
       {'id': 't5', 'number': 5, 'seats': 4, 'area': null, 'free': false, 'proposed': true},

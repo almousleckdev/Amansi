@@ -21,6 +21,26 @@ export function listHandler(backendPath: string, forwarded: string[]) {
   };
 }
 
+export function readHandler(backendPath: string) {
+  return async function GET() {
+    try {
+      return NextResponse.json(await apiFetch(backendPath));
+    } catch (error) {
+      return apiErrorResponse(error);
+    }
+  };
+}
+
+export function replaceHandler(backendPath: string) {
+  return async function PUT(request: Request) {
+    try {
+      return NextResponse.json(await apiFetch(backendPath, { method: "PUT", body: await request.json() }));
+    } catch (error) {
+      return apiErrorResponse(error);
+    }
+  };
+}
+
 export function createHandler(backendPath: string) {
   return async function POST(request: Request) {
     try {

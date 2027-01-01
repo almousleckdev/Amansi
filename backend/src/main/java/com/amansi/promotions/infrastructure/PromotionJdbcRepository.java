@@ -1,5 +1,6 @@
 package com.amansi.promotions.infrastructure;
 
+import java.util.Collection;
 import com.amansi.promotions.domain.FundingParty;
 import com.amansi.promotions.domain.OfferFilter;
 import com.amansi.promotions.domain.Promotion;
@@ -63,11 +64,11 @@ class PromotionJdbcRepository implements PromotionRepository {
                  max_discount_minor_units, minimum_order_minor_units, funding, platform_share_basis_points, per_customer_limit,
                  total_usage_limit, total_budget_minor_units, valid_from, valid_until, priority, status, created_by, approved_by,
                  approved_at, rejection_reason, paused_by_platform, pause_reason, occasion, selection,
-                 active_days, active_from, active_until, created_at, updated_at)
+                 active_days, active_from, active_until, feast_id, created_at, updated_at)
             values (:id, :owner, :businessId, :campaignId, :name, :description, :scope, :audience, :target, :kind, :value,
                     :maxDiscount, :minimumOrder, :funding, :share, :perCustomerLimit, :totalUsageLimit, :totalBudget, :validFrom,
                     :validUntil, :priority, :status, :createdBy, :approvedBy, :approvedAt, :rejectionReason, :pausedByPlatform, :pauseReason, :occasion,
-                    :selection, cast(:activeDays as text[]), :activeFrom, :activeUntil, :createdAt, :updatedAt)
+                    :selection, cast(:activeDays as text[]), :activeFrom, :activeUntil, :feastId, :createdAt, :updatedAt)
             """, parameters(promotion).addValue("createdAt", OfferColumns.timestamp(promotion.createdAt())));
         replaceLocations(promotion);
         replaceItems(promotion);
@@ -84,7 +85,7 @@ class PromotionJdbcRepository implements PromotionRepository {
                 valid_from = :validFrom, valid_until = :validUntil, priority = :priority, status = :status, approved_by = :approvedBy,
                 approved_at = :approvedAt, rejection_reason = :rejectionReason, paused_by_platform = :pausedByPlatform,
                 pause_reason = :pauseReason, occasion = :occasion, selection = :selection, active_days = cast(:activeDays as text[]),
-                active_from = :activeFrom, active_until = :activeUntil, updated_at = :updatedAt
+                active_from = :activeFrom, active_until = :activeUntil, feast_id = :feastId, updated_at = :updatedAt
             where id = :id
             """, parameters(promotion)) == 1;
         if (updated) {
@@ -148,6 +149,12 @@ class PromotionJdbcRepository implements PromotionRepository {
     }
 
     @Override
+    public List<Promotion> liveOf(Collection<UUID> businessIds, Instant now) {
+        return businessIds.isEmpty()
+            ? List.of() : promotionsWhere(LIVE + " and p.business_id in (:businesses)", at(now).addValue("businesses", businessIds));
+    }
+
+    @Override
     public List<Promotion> publishedOf(UUID businessId, Instant now) {
         return promotionsWhere(
             " where p.business_id = :business and p.status = 'ACTIVE' and p.valid_until > :now", at(now).addValue("business", businessId));
@@ -169,7 +176,7 @@ class PromotionJdbcRepository implements PromotionRepository {
             OfferColumns.intOrNull(rs, "total_usage_limit"), OfferColumns.longOrNull(rs, "total_budget_minor_units"),
             OfferColumns.windowOf(rs), rs.getInt("priority"), PromotionOccasion.valueOf(rs.getString("occasion")),
             new PromotionSelection(SelectionKind.valueOf(rs.getString("selection")), OfferColumns.idsOf(rs, "item_ids")),
-            OfferColumns.hoursOf(rs));
+            OfferColumns.hoursOf(rs), (UUID) rs.getObject("feast_id"));
         var promotion = Promotion.restore(
             (UUID) rs.getObject("id"), PromotionOwner.valueOf(rs.getString("owner")), (UUID) rs.getObject("business_id"),
             (UUID) rs.getObject("created_by"), rs.getTimestamp("created_at").toInstant(), OfferColumns.lifecycleOf(rs), details,
@@ -204,6 +211,7 @@ class PromotionJdbcRepository implements PromotionRepository {
         return OfferColumns.termsParameters(details.terms(), details.funding(), details.window())
             .addValues(OfferColumns.hoursParameters(details.hours()).getValues())
             .addValue("occasion", details.occasion().name()).addValue("selection", details.selection().kind().name())
+            .addValue("feastId", details.feastId())
             .addValue("id", promotion.id()).addValue("owner", promotion.owner().name())
             .addValue("businessId", promotion.businessId()).addValue("campaignId", details.campaignId())
             .addValue("name", details.name()).addValue("description", details.description())

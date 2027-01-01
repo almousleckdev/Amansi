@@ -114,6 +114,7 @@ class BookingAgendaIntegrationTests extends PostgresRedisIntegrationTest {
         agenda(day(0)).andExpect(status().isOk())
             .andExpect(jsonPath("$.date").value(day(0)))
             .andExpect(jsonPath("$.seats").value(2))
+            .andExpect(jsonPath("$.tables").value(1))
             .andExpect(jsonPath("$.bookedDays", contains(day(0), day(2))))
             .andExpect(jsonPath("$.bookings[*].id", contains(earlier.toString(), booking.toString())))
             .andExpect(jsonPath("$.bookings[1].tables[*].number", contains(1)))

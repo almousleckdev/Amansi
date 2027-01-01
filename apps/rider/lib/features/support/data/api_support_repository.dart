@@ -1,6 +1,6 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_network/amansi_network.dart';
 
-import 'feedback_kind.dart';
 import 'support_category.dart';
 import 'support_contacts_dto.dart';
 import 'support_repository.dart';

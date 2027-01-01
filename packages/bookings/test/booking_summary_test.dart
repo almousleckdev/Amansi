@@ -38,9 +38,9 @@ void main() {
       bookingTestApp(BookingSummary(booking: booking(BookingStatus.pending), detail: 'ACI 2000')),
     );
 
-    expect(find.text('Samedi · 19:00'), findsOneWidget);
+    expect(find.text('Samedi à 19:00'), findsOneWidget);
     expect(find.text('10'), findsOneWidget);
-    expect(find.text('4 personnes · Anniversaire'), findsOneWidget);
+    expect(find.text('4 personnes, Anniversaire'), findsOneWidget);
     expect(find.text('ACI 2000'), findsOneWidget);
     expect(find.text('En attente de réponse'), findsOneWidget);
     expect(find.textContaining('2 plats'), findsOneWidget);
@@ -55,7 +55,7 @@ void main() {
 
     expect(find.text('Refusée'), findsOneWidget);
     expect(find.text('Motif : Complet'), findsOneWidget);
-    expect(find.text('1 personne · Anniversaire'), findsOneWidget);
+    expect(find.text('1 personne, Anniversaire'), findsOneWidget);
     expect(find.textContaining('plats'), findsNothing);
   });
 
@@ -69,8 +69,8 @@ void main() {
   testWidgets('speaks English when the app does', (tester) async {
     await tester.pumpWidget(bookingTestApp(BookingSummary(booking: booking(BookingStatus.accepted)), locale: 'en'));
 
-    expect(find.text('Saturday · 19:00'), findsOneWidget);
-    expect(find.text('4 guests · Birthday'), findsOneWidget);
+    expect(find.text('Saturday at 19:00'), findsOneWidget);
+    expect(find.text('4 guests, Birthday'), findsOneWidget);
     expect(find.text('Accepted'), findsOneWidget);
   });
 

@@ -2,7 +2,7 @@ import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../restaurant/presentation/screens/restaurant_screen.dart';
+import '../../../restaurant/presentation/open_restaurant.dart';
 import '../../../pricing/data/pricing_rules_dto.dart';
 import '../../../promotions/data/location_offers_dto.dart';
 import '../../../promotions/presentation/promotion_label.dart';
@@ -32,6 +32,7 @@ class StorefrontRestaurantCard extends StatelessWidget {
     return AmansiRestaurantCard(
       name: location.businessDisplayName,
       imageUrl: location.businessCoverImageUrl ?? location.businessLogoUrl,
+      imageTag: location.newSince == null ? null : l10n.newTag,
       rating: location.rating?.average,
       ratingCount: location.rating?.count ?? 0,
       distanceKm: distance == null ? null : distance / 1000,
@@ -48,9 +49,7 @@ class StorefrontRestaurantCard extends StatelessWidget {
       footer: location.previewProducts.isEmpty
           ? null
           : RestaurantDishPreviews(products: location.previewProducts, localeName: localeName),
-      onTap: () => Navigator.of(
-        context,
-      ).push(MaterialPageRoute<void>(builder: (_) => RestaurantScreen(locationId: location.id))),
+      onTap: () => openRestaurant(context, location.id),
     );
   }
 

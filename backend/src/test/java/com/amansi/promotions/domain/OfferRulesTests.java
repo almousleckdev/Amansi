@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class OfferRulesTests {
 
     private static Promotion vendorDraft(DiscountTerms terms, Integer perCustomerLimit) {
-        var details = new PromotionDetails(null, "Offer", null, PromotionScope.BUSINESS, List.of(), PromotionAudience.EVERYONE, terms, Funding.vendor(), perCustomerLimit, null, null, Offers.OPEN, 0, PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null);
+        var details = new PromotionDetails(null, "Offer", null, PromotionScope.BUSINESS, List.of(), PromotionAudience.EVERYONE, terms, Funding.vendor(), perCustomerLimit, null, null, Offers.OPEN, 0, PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null, null);
         return Promotion.create(PromotionOwner.VENDOR, BUSINESS, ADMIN, details, NOW);
     }
 
@@ -143,7 +143,7 @@ class OfferRulesTests {
         var dishes = Offers.dishDetails(percent(DiscountTarget.FOOD, 1_000), PromotionSelection.dishes(List.of(UUID.randomUUID())), null);
         var platform = new PromotionDetails(
             null, "Offer", null, PromotionScope.PLATFORM_WIDE, List.of(), PromotionAudience.EVERYONE, dishes.terms(), Funding.platform(),
-            null, null, null, Offers.OPEN, 0, PromotionOccasion.OTHER, dishes.selection(), null);
+            null, null, null, Offers.OPEN, 0, PromotionOccasion.OTHER, dishes.selection(), null, null);
 
         assertThat(Offers.with(dishes, PromotionOwner.VENDOR).status()).isEqualTo(OfferStatus.ACTIVE);
         assertThatThrownBy(() -> Offers.with(platform, PromotionOwner.PLATFORM)).isInstanceOf(IllegalArgumentException.class);
@@ -179,7 +179,7 @@ class OfferRulesTests {
     }
 
     private static PromotionDetails vendorDetails(DiscountTerms terms, Integer perCustomerLimit, OfferWindow window) {
-        return new PromotionDetails(null, "Offer", null, PromotionScope.BUSINESS, List.of(), PromotionAudience.EVERYONE, terms, Funding.vendor(), perCustomerLimit, null, null, window, 0, PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null);
+        return new PromotionDetails(null, "Offer", null, PromotionScope.BUSINESS, List.of(), PromotionAudience.EVERYONE, terms, Funding.vendor(), perCustomerLimit, null, null, window, 0, PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null, null);
     }
 
     @Test

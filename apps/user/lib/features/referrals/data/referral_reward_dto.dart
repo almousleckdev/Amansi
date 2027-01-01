@@ -1,4 +1,4 @@
-import 'reward_state.dart';
+import '../../promotions/data/personal_coupon_state.dart';
 
 class ReferralRewardDto {
   const ReferralRewardDto({
@@ -20,7 +20,7 @@ class ReferralRewardDto {
     referralId: json['referralId'] as String,
     side: json['side'] as String,
     code: json['code'] as String?,
-    state: RewardState.parse(json['state'] as String?),
+    state: PersonalCouponState.parse(json['state'] as String?),
     kind: (json['kind'] as String?) ?? 'FIXED',
     value: (json['value'] as num).toInt(),
     maxDiscountMinorUnits: (json['maxDiscountMinorUnits'] as num?)?.toInt(),
@@ -36,7 +36,7 @@ class ReferralRewardDto {
   final String referralId;
   final String side;
   final String? code;
-  final RewardState state;
+  final PersonalCouponState state;
   final String kind;
   final int value;
   final int? maxDiscountMinorUnits;

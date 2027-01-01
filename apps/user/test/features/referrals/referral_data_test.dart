@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/referrals/data/invitation_overview_dto.dart';
 import 'package:user_app/features/referrals/data/referral_repository.dart';
 import 'package:user_app/features/referrals/data/referral_status.dart';
-import 'package:user_app/features/referrals/data/reward_state.dart';
+import 'package:user_app/features/promotions/data/personal_coupon_state.dart';
 
 Map<String, dynamic> _invitationJson() => {
   'id': 'inv-1',
@@ -71,8 +71,8 @@ void main() {
     expect(ReferralStatus.parse('REWARDED'), ReferralStatus.rewarded);
     expect(ReferralStatus.parse('REGISTERED'), ReferralStatus.registered);
     expect(ReferralStatus.parse('SOMETHING_NEW'), ReferralStatus.pending);
-    expect(RewardState.parse('USED'), RewardState.used);
-    expect(RewardState.parse(null), RewardState.expired);
+    expect(PersonalCouponState.parse('USED'), PersonalCouponState.used);
+    expect(PersonalCouponState.parse(null), PersonalCouponState.expired);
   });
 
   group('ReferralRepository', () {
@@ -167,7 +167,7 @@ void main() {
 
       expect(http.path, '/api/v1/customer/referrals/rewards');
       expect(rewards.single.code, 'RFAB12CD34');
-      expect(rewards.single.state, RewardState.available);
+      expect(rewards.single.state, PersonalCouponState.available);
       expect(rewards.single.earnedAsInviter, isTrue);
     });
 

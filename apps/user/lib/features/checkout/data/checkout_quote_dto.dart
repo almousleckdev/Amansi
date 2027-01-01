@@ -48,4 +48,6 @@ class CheckoutQuoteDto {
   final MoneyDto discount;
   final List<DiscountLineDto> discounts;
   final List<RejectedCodeDto> rejectedCodes;
+
+  String? get couponCode => discounts.where((line) => line.isCoupon).firstOrNull?.label;
 }

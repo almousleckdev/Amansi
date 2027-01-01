@@ -1,6 +1,6 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/state/paged_list.dart';
 import '../../data/offer.dart';
 import '../../data/offer_kind.dart';
 import 'offer_list_controller.dart';

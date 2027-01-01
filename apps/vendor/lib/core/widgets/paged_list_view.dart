@@ -1,9 +1,9 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../network/api_error_retry.dart';
-import '../state/paged_list.dart';
 
 class PagedListView<T> extends StatelessWidget {
   const PagedListView({

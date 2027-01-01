@@ -17,6 +17,7 @@ import '../features/explore/presentation/screens/explore_screen.dart';
 import '../features/notifications/presentation/providers/unread_count_provider.dart';
 import '../features/home/presentation/providers/nearby_storefront_list_provider.dart';
 import '../features/home/presentation/screens/home_screen.dart';
+import '../features/promotions/presentation/widgets/gift_of_the_day.dart';
 import '../features/orders/presentation/providers/active_order_id_provider.dart';
 import '../features/orders/presentation/providers/order_history_provider.dart';
 import '../features/orders/presentation/widgets/active_order_banner.dart';
@@ -36,7 +37,7 @@ class AppShell extends ConsumerStatefulWidget {
 }
 
 class _AppShellState extends ConsumerState<AppShell> with PeriodicRefresh<AppShell> {
-  static const _screens = [HomeScreen(), ExploreScreen(), OrdersScreen(), ProfileScreen()];
+  static const _screens = [GiftOfTheDay(child: HomeScreen()), ExploreScreen(), OrdersScreen(), ProfileScreen()];
 
   static const _tabsWithCart = {ShellTab.home, ShellTab.explore};
   static const _tabsWithRestaurants = {ShellTab.home, ShellTab.explore};

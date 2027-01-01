@@ -1,5 +1,8 @@
 package com.amansi.cartordering.application;
 
+import com.amansi.promotions.application.PricingService;
+import com.amansi.promotions.application.PricingRequest;
+import com.amansi.catalog.application.PublicMenu;
 import com.amansi.cartordering.domain.Cart;
 import com.amansi.catalog.application.StorefrontMenuQueryService;
 import com.amansi.platform.api.DomainException;
@@ -19,12 +22,17 @@ public class CartService {
     private final CartTransactions transactions;
     private final StorefrontLocationQueryService locations;
     private final StorefrontMenuQueryService menus;
+    private final OrderTransactions orders;
+    private final PricingService pricing;
 
     public CartService(
-            CartTransactions transactions, StorefrontLocationQueryService locations, StorefrontMenuQueryService menus) {
+            CartTransactions transactions, StorefrontLocationQueryService locations, StorefrontMenuQueryService menus,
+            OrderTransactions orders, PricingService pricing) {
         this.transactions = transactions;
         this.locations = locations;
         this.menus = menus;
+        this.orders = orders;
+        this.pricing = pricing;
     }
 
     public CartView addItem(UUID customerId, UUID locationId, UUID productId, List<UUID> optionIds, int quantity) {
@@ -61,14 +69,23 @@ public class CartService {
 
     private CartView assemble(Cart cart) {
         var location = locations.find(cart.locationId(), null);
-        var products = menus.menuOf(cart.businessId()).productsById();
+        var menu = menus.menuOf(cart.businessId());
+        var products = menu.productsById();
         var lines = cart.lines().stream().map(line -> CartPricing.lineView(line, products)).toList();
         var subtotal = lines.stream()
             .filter(LineView::available)
             .map(LineView::lineTotal)
             .reduce(Money.zero(CurrencyCode.XOF), Money::add);
         var reason = CartPricing.reasonFor(location, lines, products);
-        return new CartView(location.map(CartService::summaryOf).orElse(null), lines, subtotal, reason == null, reason);
+        return new CartView(location.map(CartService::summaryOf).orElse(null), lines, subtotal,
+            reason == null ? savingsOn(cart, lines, menu) : Money.zero(CurrencyCode.XOF), reason == null, reason);
+    }
+
+    private Money savingsOn(Cart cart, List<LineView> lines, PublicMenu menu) {
+        var onFoodAlone = new PricingRequest(
+            cart.customerId(), !orders.hasOrdered(cart.customerId()), cart.businessId(), cart.locationId(),
+            CartPricing.dishesOf(lines, menu), 0, 0, List.of());
+        return Money.of(pricing.price(onFoodAlone).totalDiscount(), CurrencyCode.XOF);
     }
 
     private static LocationSummary summaryOf(PublicLocation location) {

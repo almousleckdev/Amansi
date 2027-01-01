@@ -1,6 +1,6 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_bookings/amansi_bookings.dart';
 
-import '../../../core/state/api_page.dart';
 import 'attendance_action.dart';
 import 'booking_agenda.dart';
 import 'booking_view.dart';
@@ -12,6 +12,8 @@ abstract interface class BookingRepository {
   Future<ApiPage<VendorBooking>> list(BookingView view, {required int page, required int size});
 
   Future<BookingAgenda> agenda(String locationId, DateTime day);
+
+  Future<VendorBooking> find(String bookingId);
 
   Future<int> waitingCount();
 
@@ -31,7 +33,7 @@ abstract interface class BookingRepository {
 
   Future<void> add(GuestBooking booking);
 
-  Future<VendorBooking> moveTo(String bookingId, List<String> tableIds);
+  Future<VendorBooking> moveTo(String bookingId, List<String> tableIds, {String? message});
 
   Future<VendorBooking> record(String bookingId, AttendanceAction action);
 }
